@@ -53428,3 +53428,14 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Continue splitting the remaining Makefile workflows; the root file is still about 19,864 lines.
 - [ ] Continue the full correctness-first optimization objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; 846 catalog rows remain open or unverified.
 - [ ] Reconcile retained-tip dispositions; zero live topic branches are present, but the unclassified retained-tip total remains unknown.
+
+### Checkpoint 2831 — wire optimization candidate review (2026-12-04 19:08 SGT)
+
+- [x] Re-inventoried the root Makefile at 19,865 lines. The largest remaining cohesive regions include TT-048 priority visibility queues (4,456 lines) and safe test temporary cleanup (5,990 lines).
+- [x] Reviewed the pooled command request/response code in `hat/hatCommand/wire.go` and matching benchmark history before selecting another candidate.
+- [x] Confirmed the prior 64-entry response-pool candidate is a closed regression: four children showed no memory gain; 256 children were 1.128x slower with 42.27x more transient heap and one extra allocation. Do not retry unchanged.
+- [x] Found no matching prior measurements for request `Pairs` map reuse. No candidate code, test, or benchmark was run; map backing cannot be safely bounded from `len` alone, so this idea remains unselected pending a bounded design and representative workload.
+- [x] Added `make optimization-wire-review` for repeatable source/history inspection. No test or benchmark ran during this review, so there were no test-owned temporary files to clean.
+- [ ] Select the next materially distinct optimization only after checking its affected code, workload, and failed-attempt history; 846 catalog rows remain open or unverified.
+- [ ] Split the remaining large Makefile regions while preserving ordered target behavior.
+- [ ] Reconcile retained-tip dispositions; there are zero live topic branches, but the unclassified retained-tip total remains unknown.

@@ -151,14 +151,18 @@ def stage_progress() -> None:
     require_primary()
     if staged_paths():
         raise SystemExit("index is not clean; preserve existing staged work before publishing progress")
-    for path in PROGRESS_PATHS:
+    changed = set(git("diff", "--name-only").stdout.decode("utf-8", errors="replace").splitlines())
+    selected = changed & PROGRESS_EXPECTED
+    if not selected:
+        raise SystemExit("no changed progress paths are available to stage")
+    for path in selected:
         if not Path(path).exists():
             raise SystemExit(f"expected progress path is missing: {path}")
-    git("add", "--", *PROGRESS_PATHS)
+    git("add", "--", *sorted(selected))
     actual = staged_paths()
-    if actual != PROGRESS_EXPECTED:
-        git("reset", "--", *PROGRESS_PATHS, check=False)
-        raise SystemExit(f"staged progress paths differ from the allowlist: {sorted(actual ^ PROGRESS_EXPECTED)}")
+    if actual != selected:
+        git("reset", "--", *sorted(selected), check=False)
+        raise SystemExit(f"staged progress paths differ from the reviewed changes: {sorted(actual ^ selected)}")
     whitespace = git("diff", "--cached", "--check", check=False)
     if whitespace.returncode:
         details = (whitespace.stdout + whitespace.stderr).decode("utf-8", errors="replace")
@@ -170,8 +174,8 @@ def stage_progress() -> None:
 def review_progress() -> None:
     require_primary()
     actual = staged_paths()
-    if actual != PROGRESS_EXPECTED:
-        raise SystemExit(f"staged progress paths differ from the allowlist: {sorted(actual ^ PROGRESS_EXPECTED)}")
+    if not actual or not actual.issubset(PROGRESS_EXPECTED):
+        raise SystemExit(f"staged progress paths fall outside the allowlist: {sorted(actual - PROGRESS_EXPECTED)}")
     whitespace = git("diff", "--cached", "--check", check=False)
     if whitespace.returncode:
         details = (whitespace.stdout + whitespace.stderr).decode("utf-8", errors="replace")

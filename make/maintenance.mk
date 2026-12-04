@@ -36,6 +36,18 @@ makefile-split-progress-review:
 		--source-term 'Checkpoint 2830' \
 		--term C015
 
+optimization-wire-review:
+	python3 scripts/optimization_source_report.py \
+		--source hat/hatCommand/wire.go \
+		--history BENCHMARK.md \
+		--tail 240 \
+		--term 'hat/hatCommand/wire.go' \
+		--term 'CommandResponse' \
+		--term 'releaseCommandResponseProto' \
+		--term '64-entry candidate' \
+		--term 'request.Pairs' \
+		--term 'map reuse'
+
 makefile-split-publish-check:
 	python3 scripts/publish_makefile_split.py check
 
