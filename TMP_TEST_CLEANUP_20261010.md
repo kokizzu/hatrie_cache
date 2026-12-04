@@ -28868,3 +28868,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; isolated runner scratch removed: `true`. Paired-ratio spread remained above 5% for every case; no candidate comparison or production change ran.
 - Durable output: `recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T185657.556446Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-028 longer-window paired A/A cleanup — 2026-12-04T190404.031172Z
+
+- Benchmark target: `make optimization-mz028-paired-aa-long`; eight 1 s paired samples for 2-, 4-, 8-, and 128-group workloads with `GOMAXPROCS=1` and `-cpu=1`.
+- Result: exit code `0`; isolated runner scratch removed: `true`. Every paired-ratio spread met the preregistered 5% gate; the candidate is eligible for test-first comparison.
+- Durable output: `recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T190404.031172Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-028 exact-capacity parity test cleanup — 2026-12-04T191024.911721Z
+
+- Test target: `make optimization-mz028-small-batch-test`; unchanged-source parity for 2-, 4-, and 8-group batches plus exact cached-reference capacity.
+- Result: exit code `0`; isolated runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mz028-small-batch-20261205/test-20261204T191024.911721Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.

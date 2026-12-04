@@ -94,6 +94,18 @@ optimization-mz028-paired-aa: optimization-mz028-small-batch-fixture-syntax
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/mz028-small-batch-20261205
 
+.PHONY: optimization-mz028-paired-aa-long
+optimization-mz028-paired-aa-long: optimization-mz028-small-batch-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode benchmark \
+		--package ./hat/hatSql \
+		--bench '^BenchmarkMZ028SmallBatchOrderPairedAA$$' \
+		--benchtime 1s \
+		--count 8 \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/mz028-small-batch-20261205
+
 .PHONY: optimization-publish-mz028-small-batch-status optimization-publish-mz028-small-batch-stage optimization-publish-mz028-small-batch-review optimization-publish-mz028-small-batch-commit optimization-publish-mz028-small-batch-push
 optimization-publish-mz028-small-batch-status:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_mz028_small_batch.py status

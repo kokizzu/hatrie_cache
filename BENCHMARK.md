@@ -39465,6 +39465,15 @@ commands.
 - Evidence: `recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T185657.556446Z.log`. The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned total `0`. Cleanup receipt is in `TMP_TEST_CLEANUP_20261010.md`.
 - Outcome and retry restriction: close this measurement retry and leave the candidate unimplemented. Do not rerun either unchanged A/A method. Reopen only after a materially different scheduler/load or paired measurement setup is documented and first demonstrates stable controls within 5% across all four cases.
 
+### RETRY-MZ028-SMALL-BATCH-GROUP-ORDER-INSERT-LONG-PAIRED-001 — longer-window A/A preregistration — 2026-12-05
+
+- Reason to change the measurement: the paired 200 ms windows still had 7.71–11.47% ratio spread. Each window averaged roughly 100 pairs; a 1 s window should average about five times as many calls and reduce short-window scheduling noise while preserving the paired in-process design.
+- Method: reuse `BenchmarkMZ028SmallBatchOrderPairedAA`, run eight 1 s samples per case with `GOMAXPROCS=1` and `-cpu=1`, retaining the 2-, 4-, 8-, and 128-group cases. Require paired-ratio max/min spread at or below 5% for every case.
+- This is a measurement-only calibration; production remains unchanged. Reopen the candidate only if the longer-window controls meet the gate. Otherwise close it and do not repeat either shorter-window method unchanged.
+- Result: all paired A/A controls met the 5% gate. Ratio samples/spreads were 2 groups: 1.016, 1.004, 0.9979, 0.9830, 1.006, 1.015, 1.028, 1.006 (4.58%); 4 groups: 0.9984, 0.9972, 1.009, 0.9866, 1.007, 0.9932, 1.005, 1.014 (2.78%); 8 groups: 1.005, 1.020, 1.022, 0.9998, 0.9802, 0.9870, 0.9914, 0.9960 (4.26%); 128 groups: 1.014, 1.016, 1.020, 1.009, 0.9980, 1.012, 0.9884, 0.9994 (3.20%).
+- Baseline A/B median ns/op: 2 groups 1,140,120 / 1,151,056; 4 groups 1,118,396 / 1,116,750; 8 groups 1,138,986 / 1,152,207; 128 groups 1,345,050 / 1,327,254. Paired benchmark B/op was 2,523,602–2,523,603 / 16,406 allocs for 2 groups, 2,523,858–2,523,859 / 16,414 for 4, 2,524,370–2,524,371 / 16,430 for 8, and 2,590,418–2,590,419 / 16,910 for 128. The small-batch candidate is now eligible for a same-fixture comparison; production is still unchanged.
+- Evidence: `recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T190404.031172Z.log`. The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned total `0`. Cleanup receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+
 ### DEFER-TT024-POSTING-LOOKUP-CURSOR-001 — closed at unstable unchanged-source A/A — 2026-12-05
 
 - Affected code: `hat/hatSchema/text_index.go:materializedTextIndex.matchingRows`. The proposed adaptive monotonic cursor would replace repeated `sort.Search` calls for posting lists no longer than four times the shortest candidate list, retaining binary search for larger lists. No production code was changed.

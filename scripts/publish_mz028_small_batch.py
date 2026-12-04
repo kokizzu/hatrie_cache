@@ -22,6 +22,8 @@ STAGE_PATHS = (
     "recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T184112.158923Z.log",
     "recovery-artifacts/mz028-small-batch-20261205/test-20261204T185541.732089Z.log",
     "recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T185657.556446Z.log",
+    "recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T190404.031172Z.log",
+    "recovery-artifacts/mz028-small-batch-20261205/test-20261204T191024.911721Z.log",
     "scripts/publish_mz028_small_batch.py",
 )
 
@@ -129,7 +131,7 @@ def commit() -> None:
     if not expected or paths != expected:
         raise RuntimeError(f"staged paths differ from changed allowlist: expected {sorted(expected)}, got {sorted(paths)}")
     git("diff", "--cached", "--check")
-    git("commit", "-m", "docs(sql): close MZ-028 paired control")
+    git("commit", "-m", "test(sql): verify stable MZ-028 small-batch baseline")
     print(f"committed {git('rev-parse', 'HEAD')}")
 
 

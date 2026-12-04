@@ -177,6 +177,9 @@ func TestMZ028BatchedNewGroupsSmallBatchParity(t *testing.T) {
 			if aggregate.compactionCount != compactions {
 				t.Fatalf("small-batch merge compaction count = %d, want unchanged %d", aggregate.compactionCount, compactions)
 			}
+			if cap(aggregate.compactGroupOrder) != len(aggregate.compactGroupOrder) {
+				t.Fatalf("small-batch cached reference capacity = %d, want exact length %d", cap(aggregate.compactGroupOrder), len(aggregate.compactGroupOrder))
+			}
 
 			expectedTable, err := NewTypedTable(TypedTableSchema{
 				Name: "events_small_batch_expected",

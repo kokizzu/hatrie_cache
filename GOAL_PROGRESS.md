@@ -53521,6 +53521,16 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] The runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` covered both owned prefixes and returned total `0`. The durable benchmark log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [ ] Continue the full original objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
 
+### CP2841 — MZ-028 longer-window paired A/A (stable; candidate reopened) — 2026-12-05 03:03 SGT
+
+- [x] Preregistered one final measurement-only calibration: increase each paired sample from 200 ms to 1 s (about five times as many paired calls) to reduce short-window scheduling noise. Preserve all 2-, 4-, 8-, and 128-group cases and the same 5% ratio-spread gate. No production change is authorized unless every case passes.
+- [x] Ran eight 1 s paired samples for 2-, 4-, 8-, and 128-group cases. Paired-ratio spreads were 4.58%, 2.78%, 4.26%, and 3.20%, meeting the preregistered 5% gate. Baseline medians and allocation counts are in `BENCHMARK.md`.
+- [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` covered both owned prefixes and returned total `0`. The durable benchmark log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] The materially longer paired A/A method is stable, so the small-batch candidate may proceed to a test-first comparison. Production is still unchanged.
+- [x] Added an exact retained-reference-capacity assertion to the parity fixture; Go syntax and the focused 2/4/8 parity test passed on unchanged production code. The runner reported `scratch_removed=True`, and immediate `make optimization-tmp-current-status` returned total `0`; the new test log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] If that test passes, implement exact-capacity repeated insertion for batches of 2–4; rerun parity and the same 1 s paired benchmark, and roll back if latency, bytes, allocations, or capacity regress.
+- [ ] Continue the full original objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
+
 ### CP2840 — MZ-028 paired in-process measurement retry (closed at unstable A/A) — 2026-12-05 02:50 SGT
 
 - [x] Recorded why the prior end-to-end measurement was unstable and preregistered a changed method that prepares two identical aggregates outside the timer, alternates call order, and isolates `compactOrderedGroups`; the original 2-, 4-, 8-, and 128-group cases remain required. Details and the 5% paired-ratio gate are in `BENCHMARK.md`.
