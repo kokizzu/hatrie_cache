@@ -53698,3 +53698,10 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] The isolated runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`; receipt is in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Kept the raw benchmark log byte-for-byte in `recovery-artifacts/tt020-range-20261205/`; its trailing whitespace kept it out of the staged publication. The measurements and cleanup evidence are recorded in tracked Markdown.
 - [ ] Select a different untried behavior-preserving candidate; do not rerun the TT-020 suffix-search calibration unchanged. Continue the full five-source objective (846 catalog rows open or unverified), diagnose the four unverified `hatCache` package failures, and continue Makefile/retained-tip work without disturbing unrelated changes.
+
+### CP2859 — TT-020 unstable baseline record published — 2026-12-05 06:08 SGT
+
+- [x] Published the TT-020 candidate closure, timing spreads, cleanup receipt, and staging-safety update as `3aaf9def0` (`docs: update optimization evidence`) to verified `origin/master`. Local `master` and `origin/master` match with no staged paths.
+- [x] The raw benchmark log remains byte-for-byte in the local recovery-artifacts directory; tracked Markdown contains its measurements, decision, and cleanup result. The log was excluded from staging because its generated output contains trailing whitespace.
+- [ ] Select a different untried behavior-preserving optimization after checking its algorithm, symbols, workload, and full benchmark history. Do not retry the closed TT-020 calibration unchanged.
+- [ ] Diagnose the four unverified `hatCache` package failures and continue Makefile/retained-tip work while preserving unrelated dirty files.
