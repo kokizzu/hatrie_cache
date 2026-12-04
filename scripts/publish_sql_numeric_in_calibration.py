@@ -19,8 +19,10 @@ STAGE_PATHS = (
     "hat/hatSql/ch048_numeric_in_smallset_test.go",
     "hat/hatSchema/tt024_text_index_append_test.go",
     "make/wire-buffer-pool.mk",
+    "hat/hatSchema/tt024_text_index_cursor_test.go",
     "recovery-artifacts/tt024-text-index-append-20261205/benchmark-20261204T180243.120096Z.log",
     "recovery-artifacts/tt024-text-index-append-20261205/test-20261204T175258.846634Z.log",
+    "recovery-artifacts/tt024-text-index-cursor-20261205/test-20261204T182124.294323Z.log",
     "recovery-artifacts/wire-sql-columnar-numeric-in-20261205/test-20261204T171122.256528Z.log",
     "recovery-artifacts/wire-sql-columnar-numeric-in-20261205/benchmark-20261204T171441.647965Z.log",
     "recovery-artifacts/wire-sql-columnar-numeric-in-20261205/benchmark-20261204T172015.089727Z.log",
@@ -141,7 +143,7 @@ def commit() -> None:
     if not expected or paths != expected:
         raise RuntimeError(f"staged paths differ from changed allowlist: expected {sorted(expected)}, got {sorted(paths)}")
     git("diff", "--cached", "--check")
-    git("commit", "-m", "chore(opt): close TT-024 append calibration")
+    git("commit", "-m", "test(schema): cover TT-024 posting lookup parity")
     print(f"committed {git('rev-parse', 'HEAD')}")
 
 

@@ -53506,6 +53506,17 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] The isolated runner reported `scratch_removed=True`; the expanded `make optimization-tmp-current-status` check covered both owned prefixes and returned total `0`. The durable test log and cleanup receipt are in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Ran the unchanged-source one-worker build A/A: eight 200 ms samples ranged from 116.23 to 186.39 ms/op (60.4% max/min spread), exceeding the 5% gate; closed this candidate without a production edit. The failed-attempt register records the samples and retry restriction.
 - [x] The benchmark runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` covered both owned prefixes and returned total `0`. Durable benchmark evidence and the cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
-- [ ] Apply the append fast path: not implemented; candidate closed at unstable controls. Do not retry unchanged. Reopen only after the recorded stability condition is met.
+- [x] Closed the append fast-path candidate without implementation after unchanged-source controls missed the stability gate; do not retry it unchanged.
 - [ ] Continue the full original objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; 846 catalog rows remain open or unverified. Correctness remains the priority with no contract or behavior changes.
 - [ ] Split remaining large Makefile workflows and reconcile retained-tip dispositions.
+
+### CP2838 — TT-024 positional posting lookup cursor preregistered — 2026-12-05 02:19 SGT
+
+- [x] Re-screened `hat/hatCommand/wire.go` and its benchmark history. The visible Accept-selector, Pairs-map, protobuf ownership/decode, and request/response release candidates are already held, accepted, or closed; do not retry their existing calibrations unchanged.
+- [x] Reviewed `materializedTextIndex.matchingRows` and `postingForRow`, their exact failed-attempt history, and the existing 20,000-row phrase benchmark. The recent posting-append candidate affects index construction and is distinct from query lookup; no rejected lookup-cursor attempt was found.
+- [x] Preregistered an adaptive posting cursor: advance monotonically for lists no larger than four times the shortest candidate list, retaining binary search for much larger lists. Correctness and stability gates are recorded in `BENCHMARK.md`.
+- [x] Added focused parity coverage for exact phrases, bounded gaps, repeated query/document tokens, missing tokens, empty queries, and sorted output. Fixture syntax and the focused test passed on unchanged production code; no production edit was made.
+- [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` covered both owned prefixes and returned total `0`. The test log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Run the one-worker unchanged-source indexed phrase A/A; require timing spread within 5% before implementation.
+- [ ] Apply the cursor only after both gates; rerun parity and benchmark, clean owned temporary files, and roll back if correctness or performance regresses.
+- [ ] Continue the full original objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.

@@ -28820,6 +28820,13 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Durable output: `recovery-artifacts/tt024-text-index-append-20261205/test-20261204T175258.846634Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
 
+## TT-024 posting lookup cursor pre-change parity cleanup — 2026-12-04T182124.294323Z
+
+- Test target: `make wire-tt024-text-index-cursor-test`; focused exact-phrase, bounded-gap, repeated-token, missing-token, empty-query, and sorted-row parity test in `./hat/hatSchema`.
+- Result: exit code `0`; isolated runner scratch removed: `true`. Production source was unchanged.
+- Durable output: `recovery-artifacts/tt024-text-index-cursor-20261205/test-20261204T182124.294323Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
 ## TT-024 monotone-posting unchanged-source A/A cleanup — 2026-12-04T180243.120096Z
 
 - Benchmark target: `make wire-tt024-text-index-append-aa`; eight 200 ms `BenchmarkTT024TextIndexBuild` samples with `GOMAXPROCS=1` and `-cpu=1`.

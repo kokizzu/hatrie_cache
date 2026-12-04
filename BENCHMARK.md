@@ -39425,6 +39425,15 @@ preserved. See [T207_REPLICA_EVICTION_REJOIN.md](T207_REPLICA_EVICTION_REJOIN.md
 for the recovery sequence, API contract, security boundaries, and verification
 commands.
 
+## TT-024 positional posting lookup cursor preregistration — 2026-12-05
+
+- Candidate: `hat/hatSchema/text_index.go:materializedTextIndex.matchingRows`. Its sorted candidate rows currently trigger a fresh `sort.Search` in each query token's posting list. Use a monotonic cursor for a posting list when its length is at most four times the shortest candidate list; keep the existing binary-search path for much larger lists. The cursor advances only while candidate rows ascend, preserving exact membership and output order.
+- Workload: existing `BenchmarkTT024PhraseIndexed` over the deterministic 20,000-row materialized text fixture. Recorded baseline samples range from 32.37 to 55.01 us/op, with 30,896 B/op and 210 allocs/op; the same benchmark's full-scan control is about 26.8 ms/op. The previous posting-append experiment changed index construction and closed at unstable controls; it is a different function and is not a retry.
+- Correctness gate before production edits: add parity coverage for repeated query tokens, exact phrases, bounded gaps, missing tokens, no matches, and sorted results; run it on unchanged production code through the isolated runner and verify owned-temp cleanup immediately.
+- Measurement gate: run eight unchanged-source 200 ms samples of the indexed phrase benchmark with `GOMAXPROCS=1` and `-cpu=1`. Do not compare or implement unless timing spread is within 5% and allocation counts remain consistent.
+- Candidate gate: compare the same indexed phrase workload and preserve a sparse-list control where the binary-search fallback should remain active. Require exact result parity and no material latency, bytes, or allocation regression; roll back and retain the failure record otherwise.
+- Failed-attempt search: no rejected attempt for `matchingRows`, `postingForRow`, or this adaptive cursor strategy was found. Do not repeat the unrelated monotone-posting build candidate unchanged.
+
 ## Failed optimization attempt register
 
 ### DEFER-TT024-MONOTONE-POSTING-APPEND-001 — closed at unstable controls — 2026-12-05
