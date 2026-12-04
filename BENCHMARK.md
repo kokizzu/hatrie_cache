@@ -39451,3 +39451,39 @@ A materially different in-process control then ran 15 counts of each subbenchmar
 - Paired ratio range: 0.9223–1.0818; max/min spread: 17.29%; median paired ratio: 0.9754.
 
 Both unchanged-source controls exceeded the 5% gate, so the candidate is closed before production. The canonical-miss A/A and candidate comparisons were not run after the canonical-hit control failed. Temporary cleanup was verified locally after each run. Do not retry unchanged; reopen only after a materially changed workload, compiler, hardware, or measurement design first demonstrates stable A/A and compares against both controls.
+
+## REPLAY-CMD-PROTO-VALUES-REUSE-ORIGIN-001 — accepted bounded Values reuse on current primary — 2026-12-04
+
+- This is a current-primary replay of previously accepted commit `8f14a5cae1a9eef91117655e4cda70ba0ecc229a` (`perf(command): reuse bounded pooled request Values`), not a retry of a rejected candidate. Its exact parent `6331e141980496c6fc419294fc416a58f98ab4a8` is not an ancestor of current `origin/master` `8fbf0b50afdf05941c48714ab454d933cc8aa601`; current `wire.go` SHA-256 is `f930491a4e1c90b21b79f79560c9ec7504c06860ff09374e3c5a944b5a457eac` and still allocates a new `Values` slice in the pooled path.
+- Do not replay the old tip or its entire commit: the final preserved tree also removes unrelated request fields, and the exact feature commit includes a legacy `makefiles/10-go-test.mk` path absent from current primary. Recreate only the focused test fixture and bounded slice mechanism, with no field/API/serialization changes.
+- Historical gate results remain authoritative prior evidence: after correcting a clearing panic and removing a measured 256-value slowdown, the accepted implementation passed deterministic protobuf/error parity, capacity/reference clearing, race, package, vet, and paired allocation gates. It reduced 1-value allocations from 2 to 1 (40 B to 24 B) and 16-value allocations from 2 to 1 (280 B to 24 B); 0/17/256 allocation controls were unchanged. No CPU win was claimed. Preserve both failed attempts and their retry limits in the preceding saved history; never restore the panic-indexing loop or clear an oversized array that will be discarded.
+- Current-primary test-first plan: add the focused historical contract tests, first confirm the named bounded-backing/capacity assertions fail on unchanged source, then run parity/error-recovery controls. Only after those checks may the accepted bounded reuse be applied. Re-run focused/race/package/vet and the same 0/1/16/17/256 full-body benchmark. Require exact wire bytes/errors, no retained backing above capacity 16, exact 1/16 allocation savings, unchanged 0/17/256 allocation behavior, and no material timing regression; roll back if any gate fails.
+- Every run uses the cleanup-owning isolated test target and is followed by `make optimization-tmp-current-status`; preserve each receipt in `TMP_TEST_CLEANUP_20261010.md`.
+
+#### Current-primary unchanged-source benchmark baseline — 2026-12-04
+
+`make benchmark-command-wire-values-baseline` passed on unchanged `origin/master` with seven 500 ms samples per subbenchmark. The full `CommandRequestBody` path ran with the default `GOMAXPROCS=32`; use the same target and environment for the candidate comparison.
+
+| Values | Raw ns/op samples | Median ns/op | B/op | Allocs/op |
+| ---: | --- | ---: | ---: | ---: |
+| 0 | 402.8, 399.5, 396.1, 415.8, 427.8, 492.9, 427.9 | 415.8 | 24 | 1 |
+| 1 | 538.8, 527.0, 520.0, 578.6, 530.9, 590.8, 502.4 | 530.9 | 40 | 2 |
+| 16 | 1036, 1131, 996.7, 1033, 1116, 973.0, 1044 | 1036 | 283 | 2 |
+| 17 | 1053, 1093, 1015, 1008, 962.6, 993.5, 940.4 | 1008 | 315 | 2 |
+| 256 | 8161, 8148, 8532, 8282, 8242, 9100, 8954 | 8282 | 4946 | 2 |
+
+This is the current-primary baseline only; it establishes no candidate speedup. Output: `recovery-artifacts/cmd-proto-values-reuse-upstream-20261204/baseline-benchmark.log`. The runner reported `scratch_removed=true`, and immediate `make optimization-tmp-current-status` returned `total: 0`.
+
+#### Current-primary candidate benchmark — 2026-12-04
+
+`make benchmark-command-wire-values-candidate` used the same seven 500 ms samples and default `GOMAXPROCS=32`. The focused contract tests, race tests, full `hat/hatCommand` package suite, and vet all passed before this run.
+
+| Values | Raw candidate ns/op samples | Median ns/op | Change vs baseline | B/op | Allocs/op |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 0 | 427.8, 419.7, 477.7, 432.8, 443.0, 398.2, 443.4 | 432.8 | +4.09% | 24 | 1 |
+| 1 | 474.9, 442.1, 455.9, 472.8, 424.7, 465.0, 447.3 | 455.9 | -14.13% | 24 | 1 |
+| 16 | 729.8, 896.4, 695.9, 719.1, 765.3, 716.6, 753.0 | 729.8 | -29.56% | 24 | 1 |
+| 17 | 964.5, 974.2, 923.5, 924.1, 980.6, 985.4, 989.5 | 974.2 | -3.35% | 315 | 2 |
+| 256 | 8196, 8201, 8057, 8271, 7872, 8139, 8439 | 8196 | -1.04% | 4946 | 2 |
+
+The 1-value allocation profile changed from 40 B/2 allocs to 24 B/1 alloc; 16 values changed from 283 B/2 allocs to 24 B/1 alloc. The 0/17/256 allocation controls were unchanged. No control median showed more than 5% slowdown. The timing medians are unpaired and descriptive; the data show no material timing regression and substantial allocation reductions on the targeted 1/16-value cases, without claiming a separately calibrated CPU speedup. Output: `recovery-artifacts/cmd-proto-values-reuse-upstream-20261204/candidate-benchmark.log`. The runner reported `scratch_removed=true`, and immediate `make optimization-tmp-current-status` returned `total: 0`.

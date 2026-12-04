@@ -28611,3 +28611,4 @@ benchmark-t204:
 
 benchmark-t206:
 	@bash ./scripts/benchmark-t206.sh
+include make/resume-state.mk

@@ -1,0 +1,15 @@
+--- FAIL: TestFillCacheCommandRequestProtoReusesBoundedValuesBacking (0.00s)
+    --- FAIL: TestFillCacheCommandRequestProtoReusesBoundedValuesBacking/1-of-1 (0.00s)
+        wire_values_test.go:46: bounded Values backing was not reused: count=1 capacity=1
+    --- FAIL: TestFillCacheCommandRequestProtoReusesBoundedValuesBacking/4-of-16 (0.00s)
+        wire_values_test.go:46: bounded Values backing was not reused: count=4 capacity=16
+    --- FAIL: TestFillCacheCommandRequestProtoReusesBoundedValuesBacking/16-of-16 (0.00s)
+        wire_values_test.go:46: bounded Values backing was not reused: count=16 capacity=16
+--- FAIL: TestReleaseCommandRequestProtoRetainsBoundedValuesAndClearsReferences (0.00s)
+    --- FAIL: TestReleaseCommandRequestProtoRetainsBoundedValuesAndClearsReferences/4 (0.00s)
+        wire_values_test.go:71: bounded Values capacity was not retained: want len=0 cap=4, got len=0 cap=0
+    --- FAIL: TestReleaseCommandRequestProtoRetainsBoundedValuesAndClearsReferences/16 (0.00s)
+        wire_values_test.go:71: bounded Values capacity was not retained: want len=0 cap=16, got len=0 cap=0
+FAIL
+FAIL	hatrie_cache/hat/hatCommand	0.005s
+FAIL

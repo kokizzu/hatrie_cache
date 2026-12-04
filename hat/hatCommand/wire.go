@@ -80,6 +80,7 @@ var commandWireBufferPool = sync.Pool{
 const (
 	maxPooledCommandWireBufferCapacity  = 1 << 20
 	maxPooledCommandRequestBatchEntries = 16
+	maxPooledCommandRequestValues       = 16
 )
 
 func ParseCommandWireFormat(value string) (CommandWireFormat, error) {
@@ -575,6 +576,14 @@ func releaseCommandRequestProto(message *hatriecachev1.CommandRequest) {
 		return
 	}
 	children := message.Batch
+	values := message.Values
+	retainValues := cap(values) > 0 && cap(values) <= maxPooledCommandRequestValues
+	if retainValues {
+		values = values[:cap(values)]
+		for index := range values {
+			values[index] = ""
+		}
+	}
 	for _, child := range children {
 		releaseCommandRequestProto(child)
 	}
@@ -584,6 +593,9 @@ func releaseCommandRequestProto(message *hatriecachev1.CommandRequest) {
 	message.Reset()
 	if cap(children) > 0 && cap(children) <= maxPooledCommandRequestBatchEntries {
 		message.Batch = children[:0]
+	}
+	if retainValues {
+		message.Values = values[:0]
 	}
 	commandRequestProtoPool.Put(message)
 }
@@ -611,7 +623,11 @@ func fillCacheCommandRequestProto(out *hatriecachev1.CommandRequest, request Req
 	out.Batch = batch
 	out.BinaryValue = request.BinaryValue
 	if len(request.Values) > 0 {
-		out.Values = make([]string, len(request.Values))
+		if cap(out.Values) >= len(request.Values) && cap(out.Values) <= maxPooledCommandRequestValues {
+			out.Values = out.Values[:len(request.Values)]
+		} else {
+			out.Values = make([]string, len(request.Values))
+		}
 		for idx, value := range request.Values {
 			text, ok := commandWireScalar(value)
 			if !ok {

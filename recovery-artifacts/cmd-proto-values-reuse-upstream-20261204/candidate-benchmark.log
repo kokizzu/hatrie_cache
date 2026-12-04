@@ -1,0 +1,41 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatCommand
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkCommandRequestBodyProtobufValues/0-32  	 1440999	       427.8 ns/op	         0 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/0-32  	 1284249	       419.7 ns/op	         0 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/0-32  	 1427653	       477.7 ns/op	         0 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/0-32  	 1335858	       432.8 ns/op	         0 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/0-32  	 1302112	       443.0 ns/op	         0 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/0-32  	 1652878	       398.2 ns/op	         0 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/0-32  	 1481797	       443.4 ns/op	         0 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/1-32  	 1324796	       474.9 ns/op	         1.000 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/1-32  	 1219016	       442.1 ns/op	         1.000 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/1-32  	 1419103	       455.9 ns/op	         1.000 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/1-32  	 1323718	       472.8 ns/op	         1.000 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/1-32  	 1320193	       424.7 ns/op	         1.000 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/1-32  	 1186292	       465.0 ns/op	         1.000 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/1-32  	 1316359	       447.3 ns/op	         1.000 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/16-32 	  928582	       729.8 ns/op	        16.00 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/16-32 	  688081	       896.4 ns/op	        16.00 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/16-32 	  760124	       695.9 ns/op	        16.00 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/16-32 	  817399	       719.1 ns/op	        16.00 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/16-32 	  676779	       765.3 ns/op	        16.00 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/16-32 	  960589	       716.6 ns/op	        16.00 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/16-32 	  919465	       753.0 ns/op	        16.00 values/op	      24 B/op	       1 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/17-32 	  591129	       964.5 ns/op	        17.00 values/op	     315 B/op	       2 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/17-32 	  649260	       974.2 ns/op	        17.00 values/op	     315 B/op	       2 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/17-32 	  642862	       923.5 ns/op	        17.00 values/op	     315 B/op	       2 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/17-32 	  576144	       924.1 ns/op	        17.00 values/op	     315 B/op	       2 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/17-32 	  594360	       980.6 ns/op	        17.00 values/op	     315 B/op	       2 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/17-32 	  661902	       985.4 ns/op	        17.00 values/op	     315 B/op	       2 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/17-32 	  592237	       989.5 ns/op	        17.00 values/op	     315 B/op	       2 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/256-32         	   67068	      8196 ns/op	       256.0 values/op	    4945 B/op	       2 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/256-32         	   80386	      8201 ns/op	       256.0 values/op	    4944 B/op	       2 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/256-32         	   76448	      8057 ns/op	       256.0 values/op	    4946 B/op	       2 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/256-32         	   72405	      8271 ns/op	       256.0 values/op	    4946 B/op	       2 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/256-32         	   66662	      7872 ns/op	       256.0 values/op	    4946 B/op	       2 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/256-32         	   71324	      8139 ns/op	       256.0 values/op	    4946 B/op	       2 allocs/op
+BenchmarkCommandRequestBodyProtobufValues/256-32         	   77922	      8439 ns/op	       256.0 values/op	    4949 B/op	       2 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatCommand	29.914s
