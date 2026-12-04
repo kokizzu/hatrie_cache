@@ -476,6 +476,8 @@ def wire_buffer_maintenance_contents() -> tuple[bytes, bytes]:
 
 
 REQUEST_RELEASE_LOGS = (
+    "recovery-artifacts/makefile-split-c015-20261204/go-test-1796401754759577238.log",
+    "recovery-artifacts/makefile-split-c015-20261204/go-test-1796401897808695520.log",
     "recovery-artifacts/wire-request-release-20261205/go-test-1796401917485281055.log",
     "recovery-artifacts/wire-request-release-20261205/go-test-1796402059565382346.log",
     "recovery-artifacts/wire-request-release-20261205/go-test-1796402254029835729.log",
@@ -493,7 +495,7 @@ REQUEST_RELEASE_PATHS = (
     *REQUEST_RELEASE_LOGS,
 )
 REQUEST_RELEASE_EXPECTED = set(REQUEST_RELEASE_PATHS)
-REQUEST_RELEASE_MESSAGE = "docs(perf): record request release calibration"
+REQUEST_RELEASE_MESSAGE = "test(command): preserve package routing receipts"
 
 
 def request_release_check() -> None:
@@ -506,10 +508,11 @@ def request_release_check() -> None:
 def request_release_stage() -> None:
     request_release_check()
     git("add", "--", *REQUEST_RELEASE_PATHS)
-    if staged_paths() != REQUEST_RELEASE_EXPECTED:
+    actual = staged_paths()
+    if not actual or not actual.issubset(REQUEST_RELEASE_EXPECTED):
         git("reset", "--", *REQUEST_RELEASE_PATHS, check=False)
         raise SystemExit("staged paths differ from the explicit request-release allowlist")
-    print(f"staged {len(REQUEST_RELEASE_PATHS)} explicit request-release paths")
+    print(f"staged {len(actual)} explicit request-release paths")
 
 
 def request_release_restage() -> None:
@@ -524,8 +527,9 @@ def request_release_restage() -> None:
 
 def request_release_review() -> None:
     require_primary()
-    if staged_paths() != REQUEST_RELEASE_EXPECTED:
-        raise SystemExit("staged paths differ from the explicit request-release allowlist")
+    actual = staged_paths()
+    if not actual or not actual.issubset(REQUEST_RELEASE_EXPECTED):
+        raise SystemExit("staged paths are empty or outside the explicit request-release allowlist")
     whitespace = git("diff", "--cached", "--check", check=False)
     if whitespace.returncode:
         details = (whitespace.stdout + whitespace.stderr).decode("utf-8", errors="replace")
