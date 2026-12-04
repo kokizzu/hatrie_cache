@@ -39427,6 +39427,15 @@ commands.
 
 ## Failed optimization attempt register
 
+### DEFER-TT024-MONOTONE-POSTING-APPEND-001 — closed at unstable controls — 2026-12-05
+
+- Affected code: `hat/hatSchema/text_index.go:materializedTextIndex.add`. The proposed fast path would append a new posting when `row` is greater than the last posting row, keeping the existing binary-search update/insertion path for duplicate and out-of-order rows. No production code was changed.
+- The focused unchanged-source parity test passed for ascending and out-of-order rows, duplicate-row position replacement, row removal/re-addition, repeated token positions, posting count, and phrase matches. The candidate was not compared because its unchanged-source control failed the preregistered 5% stability gate.
+- One-worker unchanged-source build A/A: eight 200 ms samples, `GOMAXPROCS=1`, `-cpu=1`, `-benchmem`, Linux/amd64 on an AMD Ryzen 9 5950X. Samples were 160.03, 119.39, 162.32, 152.69, 186.39, 137.76, 116.23, and 134.97 ms/op; median 145.23 ms/op; max/min spread 60.4%. Samples reported 26,255,640–26,255,648 B/op and 260,259 allocs/op. No candidate performance result is available.
+- Rollback status: no production edit was applied, so no rollback was needed. Close this candidate under the current benchmark method; do not retry it unchanged.
+- Evidence: `recovery-artifacts/tt024-text-index-append-20261205/benchmark-20261204T180243.120096Z.log` and the focused test log in the same directory. Both isolated runs reported `scratch_removed=True`; the immediate post-benchmark `make optimization-tmp-current-status` returned total `0`. Cleanup receipts are in `TMP_TEST_CLEANUP_20261010.md`.
+- Retry condition: reopen only after a materially changed paired in-process measurement method, workload, compiler, or hardware first demonstrates unchanged-source controls within 5%; retain the same parity cases and compare build time, bytes, and allocations. Routine time passing is not a reason to retry.
+
 ### DEFER-SQL-COLUMNAR-NUMERIC-IN-SMALLSET-001 — closed at unstable controls — 2026-12-05
 
 - Affected code: `hat/hatSql/columnar_numeric_in_predicate.go:sqlColumnarNumericINPredicateKernel.matches`. The candidate was a linear equality scan for at most four distinct set values instead of `sort.Search` per row. No production code was changed.

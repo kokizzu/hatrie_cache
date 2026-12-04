@@ -1,0 +1,14 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSchema
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkTT024TextIndexBuild 	       2	 160025578 ns/op	26255648 B/op	  260259 allocs/op
+BenchmarkTT024TextIndexBuild 	       2	 119392070 ns/op	26255640 B/op	  260259 allocs/op
+BenchmarkTT024TextIndexBuild 	       2	 162316090 ns/op	26255648 B/op	  260259 allocs/op
+BenchmarkTT024TextIndexBuild 	       2	 152691674 ns/op	26255648 B/op	  260259 allocs/op
+BenchmarkTT024TextIndexBuild 	       2	 186390344 ns/op	26255648 B/op	  260259 allocs/op
+BenchmarkTT024TextIndexBuild 	       2	 137760828 ns/op	26255648 B/op	  260259 allocs/op
+BenchmarkTT024TextIndexBuild 	       2	 116226109 ns/op	26255648 B/op	  260259 allocs/op
+BenchmarkTT024TextIndexBuild 	       2	 134970843 ns/op	26255648 B/op	  260259 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSchema	3.171s
