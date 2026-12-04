@@ -53573,7 +53573,20 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Added and verified a cleanup-owning package test target backed by the existing isolated runner.
 - [x] All `hat/hatSql` package tests passed (`9.501s`). Runner scratch was removed; immediate `make optimization-tmp-current-status` returned total `0`; log and cleanup receipt are in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] The first staging pass caught trailing spaces in raw benchmark CPU labels; preserved the logs byte-for-byte and adjusted the publisher whitespace check to cover source and Markdown files. Exact staging and staged review then passed.
-- [ ] Publish the accepted MZ-028 candidate, tests, benchmark evidence, and progress notes to verified `master`.
+- [x] Committed the accepted MZ-028 candidate, tests, benchmark evidence, and progress notes as `a6ee30f66d2c7395b3a61f4594420a93134c4587` on local `master`.
+- [x] Pushed this commit to verified `origin/master`; the status target confirms local and remote both at `a6ee30f66d2c7395b3a61f4594420a93134c4587`.
+- [ ] Continue the full optimization objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
+
+### CP2847 — MZ-028 implementation commit — 2026-12-05 03:46 SGT
+
+- [x] Created primary-branch commit `a6ee30f66d2c7395b3a61f4594420a93134c4587` after exact-path staging and staged-diff review.
+- [x] Pushed to the verified upstream `master`; remote tip is recorded in CP2848.
+- [ ] Continue the full optimization objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
+
+### CP2848 — MZ-028 upstream publication verified — 2026-12-05 03:47 SGT
+
+- [x] Pushed `a6ee30f66d2c7395b3a61f4594420a93134c4587` to the verified `origin/master`.
+- [x] `make optimization-publish-mz028-small-batch-status` confirmed both local `master` and `origin/master` at the same commit, with no staged changes.
 - [ ] Continue the full optimization objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
 
 ### CP2840 — MZ-028 paired in-process measurement retry (closed at unstable A/A) — 2026-12-05 02:50 SGT
