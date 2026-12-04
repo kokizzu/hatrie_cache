@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 07:42 SGT
+## Current repository and optimization state — 2026-12-05 07:45 SGT
 
 - [x] Reconciled the saved MZ-038 page-snapshot result: focused parity passed on unchanged production; all four unchanged-source timing arms exceeded the 5% stability gate, so no implementation or candidate comparison occurred. Cleanup status was `total=0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Verified the primary publication state through the repository target: before this checkpoint publication, local `master` and `origin/master` both pointed to `16afb830c7196650364294dd5fa60ad5f1f44d59`. The publication set is limited to `BENCHMARK.md`, this checkpoint, `TMP_TEST_CLEANUP_20261010.md`, and the focused parity test; unrelated dirty files and recovery artifacts remain untouched.
@@ -14,8 +14,8 @@
 - [ ] Select and preregister a different untried optimization after reviewing its full failure history and production code path.
 - [ ] Continue the full five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
 - [ ] Finish the requested Makefile split and review the mixed worktree before changing or publishing user-owned files. Preserve the dirty `Makefile`, `make/maintenance.mk`, split script, and recovery artifacts.
-- [ ] Remove the temporary publication helper module, script, and root include after publishing the reviewed checkpoint paths; preserve all unrelated worktree changes and recovery artifacts.
-- [ ] Publish the reviewed checkpoint paths to verified `master`, then confirm local and remote equality.
+- [x] 2026-12-05 07:45 (0:03) Committed the reviewed four-path checkpoint as `9585c9b55` and pushed to verified `master`; local and remote tips match.
+- [x] 2026-12-05 07:45 (0:00) Removed the temporary publication module, scripts, and root include; verified the pre-existing dirty Makefiles, split script, and recovery artifacts remain untouched.
 
 ## Current repository and optimization state — 2026-12-05 04:53 SGT
 
