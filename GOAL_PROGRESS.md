@@ -53472,3 +53472,11 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Committed and pushed to verified upstream `master` as `7350f112b8ed6a4b9a4736f9b34432a5f81a8e52` (`perf(command): skip tiny pool for oversized wire buffers`). Post-push status confirmed `origin/master` at that commit.
 - [x] No tests or benchmarks were rerun during publication. The focused capacity test, package tests, race test, and seven-sample comparisons remain the validation evidence; all test-owned scratch cleanup was verified before publication.
 - [ ] Continue the original correctness-first objective: hundreds of behavior-preserving candidates inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; 846 catalog rows remain open or unverified. Do not retry closed rate-limiter, RBAC, or wire-response calibrations unchanged.
+
+### CP2835 — defer request-release loop fusion after unstable A/A — 2026-12-05 00:44 SGT
+
+- [x] Reviewed `releaseCommandRequestProto` and searched its affected symbol and workload in `BENCHMARK.md`; no matching prior attempt was found. The proposed single-pass child release/pointer clear is recorded as `DEFER-WIRE-REQUEST-RELEASE-SINGLE-PASS-001`.
+- [x] The focused nested-child test and full `hat/hatCommand` package test passed on unchanged production code. `make test-c015` was also run, but its receipt identified `./hat/hatPredicate`; the explicit command-package target provided the relevant coverage.
+- [x] Four unchanged-source A/A runs across default and one-worker/one-second settings remained too noisy for the 5% gate. Default-setting medians differed by 29–38%; one-worker medians differed by about 40–51% across 0/4/16 children. All runs reported zero allocations. No production change or candidate comparison was made.
+- [x] Each test/benchmark runner removed its owned scratch and the immediate `make optimization-tmp-current-status` check returned total `0`; durable logs and cleanup receipts are listed in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Do not retry this loop fusion unchanged. Reopen only after paired in-process A/A controls are stable within 5%; select the next distinct candidate from the original objective after reviewing its implementation, workload, and failed-attempt history. 846 catalog rows remain open or unverified.

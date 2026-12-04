@@ -28742,3 +28742,52 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796399969495180108.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## C015 target test cleanup — go-test-1796401754759577238
+
+- Test target: `make test-c015`; isolated Go package test `./hat/hatPredicate` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/makefile-split-c015-20261204/go-test-1796401754759577238.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## C015 target test cleanup — go-test-1796401897808695520
+
+- Test target: `make test-c015`; isolated Go package test `./hat/hatPredicate` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/makefile-split-c015-20261204/go-test-1796401897808695520.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## Command request proto release benchmark cleanup — go-test-1796401917485281055
+
+- Test target: `make wire-buffer-pool-release-benchmark`; isolated Go benchmark `./hat/hatCommand` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-request-release-20261205/go-test-1796401917485281055.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## Command request proto release benchmark cleanup — go-test-1796402059565382346
+
+- Test target: `make wire-buffer-pool-release-benchmark`; isolated Go benchmark `./hat/hatCommand` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-request-release-20261205/go-test-1796402059565382346.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## Command request proto release benchmark cleanup — go-test-1796402254029835729
+
+- Test target: `make wire-buffer-pool-release-benchmark`; isolated Go benchmark `./hat/hatCommand` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-request-release-20261205/go-test-1796402254029835729.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## Command request proto release benchmark cleanup — go-test-1796402361130639913
+
+- Test target: `make wire-buffer-pool-release-benchmark`; isolated Go benchmark `./hat/hatCommand` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-request-release-20261205/go-test-1796402361130639913.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## Command request proto release package test cleanup — go-test-1796402590969837135
+
+- Test target: `make wire-buffer-pool-release-package-test`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-request-release-20261205/go-test-1796402590969837135.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

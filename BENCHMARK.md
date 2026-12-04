@@ -39427,6 +39427,15 @@ commands.
 
 ## Failed optimization attempt register
 
+### DEFER-WIRE-REQUEST-RELEASE-SINGLE-PASS-001 — closed at unstable A/A — 2026-12-05
+
+- Affected code: `hat/hatCommand/wire.go:releaseCommandRequestProto`. The proposed change would fuse recursive child release and parent-slice pointer clearing into one loop. No production code was changed.
+- The first two unchanged-source controls at the default 32-worker setting had medians of 32.29/22.79 ns for 0 children, 208.3/147.9 ns for 4 children, and 823.5/507.6 ns for 16 children. A materially changed one-worker, one-second method still produced unchanged-source medians of 20.34/28.41 ns, 133.1/192.6 ns, and 463.2/701.4 ns for the same workloads. Every run reported 0 B/op and 0 allocs/op, but the A/A timing differences were far above the 5% stability gate. No candidate comparison was run.
+- Correctness: `make wire-buffer-pool-release-package-test` passed on the unchanged implementation, including nested child-reference and reset-field checks. An initial `make test-c015` receipt showed that target runs `./hat/hatPredicate`; it was not counted as command-package coverage. The explicit `hat/hatCommand` package target supplied the relevant check.
+- Rollback status: no production candidate was applied, so no production rollback was needed. Do not repeat the loop-fusion comparison with the same benchmark method.
+- Evidence: `recovery-artifacts/wire-request-release-20261205/go-test-1796401917485281055.log`, `go-test-1796402059565382346.log`, `go-test-1796402254029835729.log`, `go-test-1796402361130639913.log`, and package test `go-test-1796402590969837135.log`. Cleanup receipts are in `TMP_TEST_CLEANUP_20261010.md`; every isolated run removed scratch and the immediate status check returned total `0`.
+- Retry condition: only revisit after a materially different, paired in-process benchmark first demonstrates stable unchanged-source controls within 5%; then compare the fused and two-loop forms on 0/4/16 child workloads and retain the package, race, and cleanup checks.
+
 ### REJ-HAT-PARTITION-CANONICAL-ROUTE-FAST-PATH-001 — closed at A/A — 2026-12-04
 
 - Affected code: `hat/hatPartition/region_routing.go:RegionPartitionRouter.Route`. The proposed lowercase-ASCII direct lookup was never implemented; existing normalization behavior remains unchanged.

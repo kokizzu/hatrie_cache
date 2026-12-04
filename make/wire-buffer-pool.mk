@@ -103,5 +103,61 @@ wire-buffer-pool-review-staged:
 wire-buffer-pool-commit:
 	python3 scripts/publish_makefile_split.py wire-buffer-commit
 
+wire-buffer-pool-release-review:
+	python3 scripts/optimization_source_report.py \
+		--source hat/hatCommand/wire.go \
+		--history BENCHMARK.md \
+		--source-term releaseCommandRequestProto \
+		--source-term cacheCommandBatchToPooledProto \
+		--term releaseCommandRequestProto \
+		--term 'request proto release' \
+		--term 'batch cleanup'
+
+wire-buffer-pool-release-benchmark:
+	GOMAXPROCS=1 \
+	GO_TEST_MODE=bench \
+		GO_TEST_COUNT=7 \
+		GO_TEST_PACKAGE=./hat/hatCommand \
+		GO_TEST_BENCH='^BenchmarkWireRequestReleaseChildCleanup$$' \
+		GO_TEST_BENCHTIME=1s \
+		GO_TEST_EVIDENCE_DIR=recovery-artifacts/wire-request-release-20261205 \
+		GO_TEST_SCRATCH_PREFIX=hatrie-go-request-release. \
+		GO_TEST_TARGET='make wire-buffer-pool-release-benchmark' \
+		GO_TEST_LABEL='Command request proto release benchmark' \
+		PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
+
+wire-buffer-pool-release-package-test:
+	GO_TEST_MODE=test \
+		GO_TEST_COUNT=1 \
+		GO_TEST_PACKAGE=./hat/hatCommand \
+		GO_TEST_EVIDENCE_DIR=recovery-artifacts/wire-request-release-20261205 \
+		GO_TEST_SCRATCH_PREFIX=hatrie-go-request-release. \
+		GO_TEST_TARGET='make wire-buffer-pool-release-package-test' \
+		GO_TEST_LABEL='Command request proto release package test' \
+		PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
+
+WIRE_RELEASE_EVIDENCE_DIR ?= recovery-artifacts/wire-request-release-20261205
+
+wire-buffer-pool-release-report:
+	python3 scripts/optimization_benchmark_log_report.py '$(WIRE_RELEASE_EVIDENCE_DIR)'
+
+wire-request-release-check:
+	python3 scripts/publish_makefile_split.py request-release-check
+
+wire-request-release-stage:
+	python3 scripts/publish_makefile_split.py request-release-stage
+
+wire-request-release-restage:
+	python3 scripts/publish_makefile_split.py request-release-restage
+
+wire-request-release-review:
+	python3 scripts/publish_makefile_split.py request-release-review
+
+wire-request-release-commit:
+	python3 scripts/publish_makefile_split.py request-release-commit
+
+wire-request-release-push:
+	python3 scripts/publish_makefile_split.py request-release-push
+
 wire-buffer-pool-push:
 	python3 scripts/publish_makefile_split.py wire-buffer-push

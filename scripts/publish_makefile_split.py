@@ -475,6 +475,85 @@ def wire_buffer_maintenance_contents() -> tuple[bytes, bytes]:
     return head, head.replace(anchor, anchor + b"\n" + include, 1)
 
 
+REQUEST_RELEASE_LOGS = (
+    "recovery-artifacts/wire-request-release-20261205/go-test-1796401917485281055.log",
+    "recovery-artifacts/wire-request-release-20261205/go-test-1796402059565382346.log",
+    "recovery-artifacts/wire-request-release-20261205/go-test-1796402254029835729.log",
+    "recovery-artifacts/wire-request-release-20261205/go-test-1796402361130639913.log",
+    "recovery-artifacts/wire-request-release-20261205/go-test-1796402590969837135.log",
+)
+REQUEST_RELEASE_PATHS = (
+    "BENCHMARK.md",
+    "GOAL_PROGRESS.md",
+    "TMP_TEST_CLEANUP_20261010.md",
+    "hat/hatCommand/wire_request_release_test.go",
+    "make/wire-buffer-pool.mk",
+    "scripts/optimization_benchmark_log_report.py",
+    "scripts/publish_makefile_split.py",
+    *REQUEST_RELEASE_LOGS,
+)
+REQUEST_RELEASE_EXPECTED = set(REQUEST_RELEASE_PATHS)
+REQUEST_RELEASE_MESSAGE = "docs(perf): record request release calibration"
+
+
+def request_release_check() -> None:
+    require_primary()
+    if staged_paths():
+        raise SystemExit("index is not clean; preserve staged work before request-release publication")
+    print(f"{len(REQUEST_RELEASE_PATHS)} explicit request-release paths ready on verified primary")
+
+
+def request_release_stage() -> None:
+    request_release_check()
+    git("add", "--", *REQUEST_RELEASE_PATHS)
+    if staged_paths() != REQUEST_RELEASE_EXPECTED:
+        git("reset", "--", *REQUEST_RELEASE_PATHS, check=False)
+        raise SystemExit("staged paths differ from the explicit request-release allowlist")
+    print(f"staged {len(REQUEST_RELEASE_PATHS)} explicit request-release paths")
+
+
+def request_release_restage() -> None:
+    require_primary()
+    if staged_paths() != REQUEST_RELEASE_EXPECTED:
+        raise SystemExit("only the complete request-release path allowlist may be restaged")
+    git("add", "--", *REQUEST_RELEASE_PATHS)
+    if staged_paths() != REQUEST_RELEASE_EXPECTED:
+        raise SystemExit("restaging changed the explicit request-release path set")
+    print("restaged only the reviewed request-release allowlist")
+
+
+def request_release_review() -> None:
+    require_primary()
+    if staged_paths() != REQUEST_RELEASE_EXPECTED:
+        raise SystemExit("staged paths differ from the explicit request-release allowlist")
+    whitespace = git("diff", "--cached", "--check", check=False)
+    if whitespace.returncode:
+        details = (whitespace.stdout + whitespace.stderr).decode("utf-8", errors="replace")
+        raise SystemExit("staged whitespace check failed:\n" + details)
+    review_paths = [path for path in REQUEST_RELEASE_PATHS if path not in REQUEST_RELEASE_LOGS]
+    print(git("diff", "--cached", "--stat").stdout.decode("utf-8", errors="replace"))
+    print(git("diff", "--cached", "--unified=2", "--", *review_paths).stdout.decode("utf-8", errors="replace"))
+    print("benchmark evidence paths staged:")
+    print(git("diff", "--cached", "--numstat", "--", *REQUEST_RELEASE_LOGS).stdout.decode("utf-8", errors="replace"))
+    print("request-release code, evidence, and checkpoint passed staged review")
+
+
+def request_release_commit() -> None:
+    request_release_review()
+    git("commit", "-m", REQUEST_RELEASE_MESSAGE)
+
+
+def request_release_push() -> None:
+    require_primary(allow_ahead=True)
+    if staged_paths():
+        raise SystemExit("staged changes remain after request-release commit")
+    result = git("push")
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
+
+
 def wire_buffer_check() -> None:
     require_primary()
     if staged_paths():
@@ -561,7 +640,7 @@ def wire_buffer_push() -> None:
 
 
 def main() -> int:
-    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push", "tt048-progress-commit", "wire-buffer-check", "wire-buffer-stage", "wire-buffer-restage", "wire-buffer-review", "wire-buffer-commit", "wire-buffer-push"}
+    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push", "tt048-progress-commit", "wire-buffer-check", "wire-buffer-stage", "wire-buffer-restage", "wire-buffer-review", "wire-buffer-commit", "wire-buffer-push", "request-release-check", "request-release-stage", "request-release-restage", "request-release-review", "request-release-commit", "request-release-push"}
     if len(sys.argv) != 2 or sys.argv[1] not in actions:
         raise SystemExit(f"usage: publish_makefile_split.py {{{'|'.join(sorted(actions))}}}")
     action = sys.argv[1]
@@ -607,6 +686,18 @@ def main() -> int:
         wire_buffer_commit()
     elif action == "wire-buffer-push":
         wire_buffer_push()
+    elif action == "request-release-check":
+        request_release_check()
+    elif action == "request-release-stage":
+        request_release_stage()
+    elif action == "request-release-restage":
+        request_release_restage()
+    elif action == "request-release-review":
+        request_release_review()
+    elif action == "request-release-commit":
+        request_release_commit()
+    elif action == "request-release-push":
+        request_release_push()
     else:
         status()
     return 0
