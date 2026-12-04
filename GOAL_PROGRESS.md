@@ -53682,3 +53682,11 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Run the preregistered eight-sample one-worker baseline for middle, tail, and point workloads. Proceed only if all A/A spreads are at most 5%.
 - [ ] Apply the suffix-bounded upper search only if the baseline gate passes; rerun parity/package/race checks and the same benchmark cases, then revert and record any regression.
 - [ ] Diagnose the four unverified `hatCache` package failures and continue Makefile/retained-tip work while preserving unrelated dirty files.
+
+### CP2857 — TT-020 test-first checkpoint published — 2026-12-05 06:01 SGT
+
+- [x] The first TT-020 stage attempt left the index unchanged; narrowed whitespace checks to the explicit allowlist, then reviewed the staged diff. Exactly nine TT-020/evidence/progress paths were staged; the dirty root `Makefile` and unrelated work were excluded.
+- [x] Committed the test-first baseline as `96e89df4` (`test: add TT-020 range parity baseline`) and pushed to verified `origin/master`. Status confirms local `master` and `origin/master` both at `96e89df4fe7aa221bbeae1ff9715ebee96d157ce`, with nothing staged.
+- [ ] Run the preregistered eight-sample one-worker baseline for middle, tail, and point workloads. Proceed only if all A/A spreads are at most 5%.
+- [ ] Apply the suffix-bounded upper search only if the baseline gate passes; rerun parity/package/race checks and the same benchmark cases, then revert and record any regression.
+- [ ] Diagnose the four unverified `hatCache` package failures and continue Makefile/retained-tip work while preserving unrelated dirty files.
