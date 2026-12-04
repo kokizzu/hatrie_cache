@@ -1,0 +1,16 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "Makefile",
+  "source_sha256": "cb75d4989c0a299653f7a541939e88c3ea009a64a6166ee6752d5300de49f9ad",
+  "source_line_count": 19865,
+  "start_line": 8519,
+  "end_line": 12974,
+  "section_sha256": "11efe4e0547305e9168e0505e1da0012cf3ae53c0a16b74c8ade8f92fc1e2516",
+  "section_line_count": 4456,
+  "module_sha256": "199f3b2a73ce5af094e13f756aac99effd73444f69b02f1ef38663c640f249e6",
+  "module_line_count": 4455,
+  "separator_newlines": 1,
+  "destination": "make/tt048-priority-visibility-queue.mk",
+  "include_line": "include make/tt048-priority-visibility-queue.mk"
+}

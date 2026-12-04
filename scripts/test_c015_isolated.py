@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the C015 predicate package with owned Go scratch and durable output."""
+"""Run a Go test target with owned scratch, durable output, and cleanup receipt."""
 
 from __future__ import annotations
 
@@ -12,15 +12,31 @@ from pathlib import Path
 
 
 def main() -> int:
-    evidence = Path("recovery-artifacts/makefile-split-c015-20261204")
+    test_package = os.environ.get("GO_TEST_PACKAGE", "./hat/hatPredicate")
+    test_run = os.environ.get("GO_TEST_RUN", "")
+    test_mode = os.environ.get("GO_TEST_MODE", "test")
+    test_target = os.environ.get("GO_TEST_TARGET", "make test-c015")
+    test_label = os.environ.get("GO_TEST_LABEL", "C015 target test")
+    scratch_prefix = os.environ.get("GO_TEST_SCRATCH_PREFIX", "hatrie-go-test-values.")
+    if test_mode not in {"test", "race"}:
+        raise SystemExit(f"unsupported GO_TEST_MODE: {test_mode}")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", scratch_prefix):
+        raise SystemExit(f"invalid GO_TEST_SCRATCH_PREFIX: {scratch_prefix}")
+    evidence = Path(os.environ.get("GO_TEST_EVIDENCE_DIR", "recovery-artifacts/makefile-split-c015-20261204"))
     evidence.mkdir(parents=True, exist_ok=True)
-    log_path = evidence / f"test-c015-{time.time_ns()}.log"
+    log_path = evidence / f"go-test-{time.time_ns()}.log"
+    command = ["go", "test", "-count=1"]
+    if test_mode == "race":
+        command.insert(2, "-race")
+    if test_run:
+        command.extend(["-run", test_run])
+    command.append(test_package)
     scratch_path: Path | None = None
     exit_code = 1
     status_total: int | None = None
     status_exit = 1
     try:
-        with tempfile.TemporaryDirectory(prefix="hatrie-go-test-values.", dir="/tmp") as scratch:
+        with tempfile.TemporaryDirectory(prefix=scratch_prefix, dir="/tmp") as scratch:
             scratch_path = Path(scratch)
             go_tmp = scratch_path / "gotmp"
             go_cache = scratch_path / "gocache"
@@ -31,10 +47,10 @@ def main() -> int:
             env = os.environ.copy()
             env.update({"GOTMPDIR": str(go_tmp), "GOCACHE": str(go_cache), "TMPDIR": str(temp)})
             with log_path.open("w", encoding="utf-8") as output:
-                output.write("command: go test ./hat/hatPredicate\n")
+                output.write(f"command: {' '.join(command)}\n")
                 output.flush()
                 result = subprocess.run(
-                    ["go", "test", "./hat/hatPredicate"],
+                    command,
                     env=env,
                     stdout=output,
                     stderr=subprocess.STDOUT,
@@ -65,10 +81,10 @@ def main() -> int:
                 f"tmp_status_exit: {status_exit}\ntmp_status_total: {status_total}\n"
             )
         cleanup_doc = Path("TMP_TEST_CLEANUP_20261010.md")
-        title = f"## C015 target test cleanup — {log_path.stem}"
+        title = f"## {test_label} cleanup — {log_path.stem}"
         receipt = (
             f"\n{title}\n\n"
-            "- Test target: `make test-c015`; isolated Go package test `./hat/hatPredicate`.\n"
+            f"- Test target: `{test_target}`; isolated Go package test `{test_package}` with mode `{test_mode}`.\n"
             f"- Result: exit code `{exit_code}`; runner scratch removed: `{str(scratch_removed).lower()}`.\n"
             f"- Durable output: `{log_path}`.\n"
             f"- Immediate `make optimization-tmp-current-status`: exit `{status_exit}`, total `{status_total}`.\n"
@@ -78,6 +94,7 @@ def main() -> int:
             with cleanup_doc.open("a", encoding="utf-8") as output:
                 output.write(receipt)
     print(f"log: {log_path}")
+    print(f"test_target: {test_target}")
     print(f"exit_code: {exit_code}")
     print(f"scratch_removed: {str(scratch_removed).lower()}")
     print(f"tmp_status_total: {status_total}")

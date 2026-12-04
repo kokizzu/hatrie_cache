@@ -9,14 +9,16 @@ import os
 import re
 import tempfile
 import sys
+import argparse
 from pathlib import Path
 
 
 ROOT = Path("Makefile")
-PLAN = Path("recovery-artifacts/makefile-split-c015-20261204/plan.json")
-HEADING = b"# c015-simd-targets"
-DESTINATION = Path("make/c015-simd.mk")
-INCLUDE = b"include make/c015-simd.mk\n"
+DEFAULT_PLAN = Path("recovery-artifacts/makefile-split-c015-20261204/plan.json")
+DEFAULT_HEADING = b"# c015-simd-targets"
+DEFAULT_DESTINATION = Path("make/c015-simd.mk")
+DEFAULT_INCLUDE_LINE = "include make/c015-simd.mk"
+DEFAULT_PREVIEW_TARGET = "test-c015"
 
 
 def digest(data: bytes) -> str:
@@ -42,10 +44,10 @@ def atomic_write(path: Path, data: bytes) -> None:
     os.replace(temp_path, path)
 
 
-def selected_span(lines: list[bytes]) -> tuple[int, int]:
-    matches = [i for i, line in enumerate(lines) if line.rstrip(b"\r\n") == HEADING]
+def selected_span(lines: list[bytes], heading: bytes) -> tuple[int, int]:
+    matches = [i for i, line in enumerate(lines) if line.rstrip(b"\r\n") == heading]
     if len(matches) != 1:
-        raise SystemExit(f"expected one {HEADING.decode()} heading, found {len(matches)}")
+        raise SystemExit(f"expected one {heading.decode()} heading, found {len(matches)}")
     start = matches[0]
     def is_heading(index: int) -> bool:
         line = lines[index]
@@ -88,10 +90,16 @@ def recipe_preview(section: bytes, target_name: bytes) -> list[bytes]:
     return []
 
 
-def make_plan() -> dict[str, object]:
+def make_plan(
+    plan_path: Path,
+    heading: bytes,
+    destination: Path,
+    include_line: str,
+    preview_target: str,
+) -> dict[str, object]:
     original = ROOT.read_bytes()
     lines = original.splitlines(keepends=True)
-    start, end = selected_span(lines)
+    start, end = selected_span(lines, heading)
     section = b"".join(lines[start:end])
     module, separator = normalize_section(section)
     plan = {
@@ -107,14 +115,14 @@ def make_plan() -> dict[str, object]:
         "module_sha256": digest(module),
         "module_line_count": len(module.splitlines()),
         "separator_newlines": len(separator),
-        "destination": str(DESTINATION),
-        "include_line": INCLUDE.decode().rstrip("\n"),
+        "destination": str(destination),
+        "include_line": include_line,
     }
-    PLAN.parent.mkdir(parents=True, exist_ok=True)
-    PLAN.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    plan_path.parent.mkdir(parents=True, exist_ok=True)
+    plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
     names = target_preview(section)
     print(f"planned {ROOT}:{start + 1}-{end} ({end - start} lines)")
-    print(f"destination: {DESTINATION}")
+    print(f"destination: {destination}")
     print(f"source sha256: {plan['source_sha256']}")
     print(f"section sha256: {plan['section_sha256']}")
     print(f"module sha256: {plan['module_sha256']}; separator newlines: {plan['separator_newlines']}")
@@ -122,21 +130,21 @@ def make_plan() -> dict[str, object]:
     print("first target lines:")
     for name in names[:12]:
         print(f"  {name}")
-    recipe = recipe_preview(section, b"test-c015")
+    recipe = recipe_preview(section, preview_target.encode())
     if recipe:
-        print("test-c015 recipe preview:")
+        print(f"{preview_target} recipe preview:")
         for line in recipe:
             print(f"  {line.decode('utf-8', errors='replace')}")
-    print(f"plan: {PLAN}")
+    print(f"plan: {plan_path}")
     return plan
 
 
-def load_plan() -> dict[str, object]:
-    return json.loads(PLAN.read_text(encoding="utf-8"))
+def load_plan(plan_path: Path) -> dict[str, object]:
+    return json.loads(plan_path.read_text(encoding="utf-8"))
 
 
-def apply_plan() -> None:
-    plan = load_plan()
+def apply_plan(plan_path: Path) -> None:
+    plan = load_plan(plan_path)
     original = ROOT.read_bytes()
     if digest(original) != plan["source_sha256"]:
         raise SystemExit("Makefile changed after preview; regenerate and review the split plan")
@@ -150,48 +158,62 @@ def apply_plan() -> None:
     if destination.exists():
         raise SystemExit(f"refusing to overwrite existing module: {destination}")
     module, separator = normalize_section(section)
-    new_root = b"".join(lines[:start]) + INCLUDE + separator + b"".join(lines[end:])
+    include_line = (str(plan["include_line"]) + "\n").encode()
+    new_root = b"".join(lines[:start]) + include_line + separator + b"".join(lines[end:])
     atomic_write(destination, module)
     atomic_write(ROOT, new_root)
     plan["status"] = "applied"
-    PLAN.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
     print(f"extracted {plan['section_line_count']} lines into {destination}")
 
 
-def normalize_applied() -> None:
-    plan = load_plan()
+def normalize_applied(plan_path: Path) -> None:
+    plan = load_plan(plan_path)
     module_path = Path(str(plan["destination"]))
     module = module_path.read_bytes()
-    if digest(module) != plan["section_sha256"]:
-        raise SystemExit("existing module no longer matches the reviewed original section")
-    normalized, separator = normalize_section(module)
+    module_hash = digest(module)
+    if module_hash == plan["section_sha256"]:
+        normalized, separator = normalize_section(module)
+    elif module_hash == plan.get("module_sha256"):
+        normalized = module
+        separator = b"\n" * int(plan.get("separator_newlines", 0))
+    else:
+        raise SystemExit("existing module no longer matches the reviewed section or normalized module")
     lines = ROOT.read_bytes().splitlines(keepends=True)
-    positions = [i for i, line in enumerate(lines) if line == INCLUDE]
+    include_line = (str(plan["include_line"]) + "\n").encode()
+    positions = [i for i, line in enumerate(lines) if line == include_line]
     if len(positions) != 1:
         raise SystemExit(f"expected one include line, found {len(positions)}")
     index = positions[0]
-    lines[index] = INCLUDE + separator
+    suffix = index + 1
+    for _ in range(int(plan.get("separator_newlines", 0))):
+        if suffix >= len(lines) or lines[suffix] != b"\n":
+            raise SystemExit("root Makefile no longer contains the planned blank separator")
+        suffix += 1
+    lines[index] = include_line + separator
+    del lines[index + 1 : suffix]
     atomic_write(module_path, normalized)
     atomic_write(ROOT, b"".join(lines))
     plan["module_sha256"] = digest(normalized)
     plan["module_line_count"] = len(normalized.splitlines())
     plan["separator_newlines"] = len(separator)
     plan["status"] = "applied-normalized"
-    PLAN.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
     print(f"normalized module EOF while preserving the original Makefile bytes via {len(separator)} separator line(s)")
 
 
-def verify_plan() -> None:
-    plan = load_plan()
+def verify_plan(plan_path: Path) -> None:
+    plan = load_plan(plan_path)
     root = ROOT.read_bytes()
     module = Path(str(plan["destination"])).read_bytes()
     expected_module_hash = plan.get("module_sha256", plan["section_sha256"])
     if digest(module) != expected_module_hash:
         raise SystemExit("included module does not match the reviewed source section")
     lines = root.splitlines(keepends=True)
-    positions = [i for i, line in enumerate(lines) if line == INCLUDE]
+    include_line = (str(plan["include_line"]) + "\n").encode()
+    positions = [i for i, line in enumerate(lines) if line == include_line]
     if len(positions) != 1:
-        raise SystemExit(f"expected one {INCLUDE.decode().strip()} line, found {len(positions)}")
+        raise SystemExit(f"expected one {include_line.decode().strip()} line, found {len(positions)}")
     position = positions[0]
     separator = b"\n" * int(plan.get("separator_newlines", 0))
     suffix = position + 1
@@ -206,17 +228,23 @@ def verify_plan() -> None:
 
 
 def main() -> int:
-    if len(sys.argv) != 2 or sys.argv[1] not in {"plan", "apply", "normalize", "verify"}:
-        raise SystemExit("usage: split_makefile_section.py {plan|apply|normalize|verify}")
-    action = sys.argv[1]
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices={"plan", "apply", "normalize", "verify"})
+    parser.add_argument("--plan", type=Path, default=DEFAULT_PLAN)
+    parser.add_argument("--heading", default=DEFAULT_HEADING.decode())
+    parser.add_argument("--destination", type=Path, default=DEFAULT_DESTINATION)
+    parser.add_argument("--include-line", default=DEFAULT_INCLUDE_LINE)
+    parser.add_argument("--preview-target", default=DEFAULT_PREVIEW_TARGET)
+    args = parser.parse_args()
+    action = args.action
     if action == "plan":
-        make_plan()
+        make_plan(args.plan, args.heading.encode(), args.destination, args.include_line, args.preview_target)
     elif action == "apply":
-        apply_plan()
+        apply_plan(args.plan)
     elif action == "normalize":
-        normalize_applied()
+        normalize_applied(args.plan)
     else:
-        verify_plan()
+        verify_plan(args.plan)
     return 0
 
 

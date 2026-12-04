@@ -16,6 +16,8 @@ BRANCH = "master"
 UPSTREAM = "origin/master"
 MESSAGE = "build(make): extract C015 workflow into include"
 PLAN = Path("recovery-artifacts/makefile-split-c015-20261204/plan.json")
+TT048_MESSAGE = "build(make): extract TT-048 queue workflow into include"
+TT048_PLAN = Path("recovery-artifacts/makefile-split-tt048-20261204/plan.json")
 PATHS = [
     "GOAL_PROGRESS.md",
     "TMP_TEST_CLEANUP_20261010.md",
@@ -44,6 +46,22 @@ PROGRESS_PATHS = [
     "scripts/publish_makefile_split.py",
 ]
 PROGRESS_EXPECTED = set(PROGRESS_PATHS)
+TT048_PATHS = [
+    "GOAL_PROGRESS.md",
+    "TMP_TEST_CLEANUP_20261010.md",
+    "make/maintenance.mk",
+    "make/tt048-priority-visibility-queue.mk",
+    "recovery-artifacts/makefile-split-c015-20261204/go-test-1796383605495483762.log",
+    "recovery-artifacts/makefile-split-tt048-20261204/go-test-1796383134696454559.log",
+    "recovery-artifacts/makefile-split-tt048-20261204/go-test-1796383438978102653.log",
+    "recovery-artifacts/makefile-split-tt048-20261204/plan.json",
+    "scripts/publish_makefile_split.py",
+    "scripts/split_makefile_section.py",
+    "scripts/test-race-tt048-c296.sh",
+    "scripts/test_c015_isolated.py",
+    "Makefile",
+]
+TT048_EXPECTED = set(TT048_PATHS)
 
 
 def git(*args: str, check: bool = True, input_data: bytes | None = None) -> subprocess.CompletedProcess[bytes]:
@@ -108,6 +126,41 @@ def desired_makefile() -> tuple[bytes, bytes]:
         module = module[:-1]
         separator += b"\n"
     desired = b"".join(lines[:start]) + b"include make/c015-simd.mk\n" + separator + b"".join(lines[end:])
+    return head, desired
+
+
+def desired_tt048_makefile() -> tuple[bytes, bytes]:
+    plan = json.loads(TT048_PLAN.read_text(encoding="utf-8"))
+    head = git("show", "HEAD:Makefile").stdout
+    lines = head.splitlines(keepends=True)
+    heading = b"# TT-048 priority visibility queue targets"
+    positions = [i for i, line in enumerate(lines) if line.rstrip(b"\r\n") == heading]
+    if len(positions) != 1:
+        raise SystemExit(f"expected one TT-048 section in HEAD Makefile, found {len(positions)}")
+    start = positions[0]
+
+    def boundary(index: int) -> bool:
+        line = lines[index]
+        return (
+            line.startswith(b"# ")
+            and len(line) <= 122
+            and (index == 0 or not lines[index - 1].strip())
+            and (index + 1 == len(lines) or not lines[index + 1].startswith(b"#"))
+        )
+
+    end = next((i for i in range(start + 1, len(lines)) if boundary(i)), len(lines))
+    section = b"".join(lines[start:end])
+    if hashlib.sha256(section).hexdigest() != plan["section_sha256"]:
+        raise SystemExit("TT-048 section in HEAD differs from the reviewed split plan")
+    include_line = str(plan["include_line"]).encode("utf-8") + b"\n"
+    if include_line in head:
+        raise SystemExit("HEAD already includes the TT-048 module")
+    module = section
+    separator = b""
+    while module.endswith(b"\n\n"):
+        module = module[:-1]
+        separator += b"\n"
+    desired = b"".join(lines[:start]) + include_line + separator + b"".join(lines[end:])
     return head, desired
 
 
@@ -257,6 +310,102 @@ def push_progress() -> None:
         print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
 
 
+def tt048_check() -> None:
+    require_primary()
+    if staged_paths():
+        raise SystemExit("index is not clean; inspect staged work before TT-048 publication")
+    plan = json.loads(TT048_PLAN.read_text(encoding="utf-8"))
+    module = Path(str(plan["destination"]))
+    if hashlib.sha256(module.read_bytes()).hexdigest() != plan["module_sha256"]:
+        raise SystemExit("extracted TT-048 module does not match its plan")
+    for path in TT048_PATHS:
+        if path != "Makefile" and not Path(path).exists():
+            raise SystemExit(f"expected reviewed path is missing: {path}")
+    _, desired = desired_tt048_makefile()
+    include_line = str(plan["include_line"]).encode("utf-8") + b"\n"
+    if include_line not in desired:
+        raise SystemExit("planned Makefile is missing the TT-048 include")
+    print(f"ready to stage {len(TT048_PATHS)} explicit paths on {BRANCH}; unrelated working-tree diagnostics are excluded")
+
+
+def tt048_stage() -> None:
+    require_primary()
+    existing = staged_paths()
+    if existing:
+        if existing != TT048_EXPECTED:
+            raise SystemExit("index contains paths outside this publisher's exact TT-048 staging set")
+        git("reset", "--", *TT048_PATHS)
+        if staged_paths():
+            raise SystemExit("could not clear this publisher's previous TT-048 staging set")
+    for path in TT048_PATHS:
+        if path != "Makefile" and not Path(path).exists():
+            raise SystemExit(f"expected reviewed path is missing: {path}")
+    _, desired = desired_tt048_makefile()
+    try:
+        git("add", "--", *[path for path in TT048_PATHS if path != "Makefile"])
+        patch = makefile_patch(git("show", "HEAD:Makefile").stdout, desired)
+        git("apply", "--cached", input_data=patch)
+        if git("show", ":Makefile").stdout != desired:
+            raise SystemExit("staged Makefile does not match the exact TT-048-only transformation")
+        actual = staged_paths()
+        if actual != TT048_EXPECTED:
+            raise SystemExit(f"staged paths differ from the reviewed TT-048 allowlist: {sorted(actual ^ TT048_EXPECTED)}")
+    except BaseException:
+        git("reset", "--", *TT048_PATHS, check=False)
+        raise
+    print(f"staged {len(actual)} explicit paths; Makefile contains only the reviewed TT-048 section replacement")
+
+
+def tt048_review() -> None:
+    require_primary()
+    actual = staged_paths()
+    if actual != TT048_EXPECTED:
+        raise SystemExit(f"staged paths differ from the reviewed TT-048 allowlist: {sorted(actual ^ TT048_EXPECTED)}")
+    whitespace = git("diff", "--cached", "--check", check=False)
+    if whitespace.returncode:
+        details = (whitespace.stdout + whitespace.stderr).decode("utf-8", errors="replace")
+        raise SystemExit("staged whitespace check failed:\n" + details)
+    _, desired = desired_tt048_makefile()
+    if git("show", ":Makefile").stdout != desired:
+        raise SystemExit("staged Makefile includes changes outside the reviewed TT-048 extraction")
+    print(git("diff", "--cached", "--stat").stdout.decode())
+    diff = git("diff", "--cached", "--unified=3", "--", "Makefile").stdout.decode("utf-8", errors="replace").splitlines()
+    print("Makefile diff head:")
+    for line in diff[:14]:
+        print(line)
+    print("Makefile diff tail:")
+    for line in diff[-8:]:
+        print(line)
+    review_paths = [
+        path
+        for path in TT048_PATHS
+        if path not in {
+            "Makefile",
+            "make/tt048-priority-visibility-queue.mk",
+            "recovery-artifacts/makefile-split-tt048-20261204/go-test-1796383134696454559.log",
+            "recovery-artifacts/makefile-split-tt048-20261204/go-test-1796383438978102653.log",
+        }
+    ]
+    details = git("diff", "--cached", "--unified=2", "--", *review_paths).stdout.decode("utf-8", errors="replace")
+    print("reviewable staged diff:")
+    print(details)
+    print("staged TT-048 diff check passed; unrelated working-tree diagnostics are excluded")
+
+
+def tt048_commit() -> None:
+    tt048_review()
+    git("commit", "-m", TT048_MESSAGE)
+
+
+def tt048_push() -> None:
+    require_primary(allow_ahead=True)
+    result = git("push")
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
+
+
 def status() -> None:
     require_primary()
     commit = git("rev-parse", "HEAD").stdout.decode().strip()
@@ -265,7 +414,7 @@ def status() -> None:
 
 
 def main() -> int:
-    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push"}
+    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push"}
     if len(sys.argv) != 2 or sys.argv[1] not in actions:
         raise SystemExit(f"usage: publish_makefile_split.py {{{'|'.join(sorted(actions))}}}")
     action = sys.argv[1]
@@ -287,6 +436,16 @@ def main() -> int:
         commit_progress()
     elif action == "progress-push":
         push_progress()
+    elif action == "tt048-check":
+        tt048_check()
+    elif action == "tt048-stage":
+        tt048_stage()
+    elif action == "tt048-review":
+        tt048_review()
+    elif action == "tt048-commit":
+        tt048_commit()
+    elif action == "tt048-push":
+        tt048_push()
     else:
         status()
     return 0

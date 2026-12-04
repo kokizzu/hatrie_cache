@@ -28644,3 +28644,24 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/makefile-split-c015-20261204/test-c015-1796380929219900030.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## TT-048 C296 priority visibility race test cleanup — go-test-1796383134696454559
+
+- Test target: `make test-race-tt048-c296`; isolated Go package test `./hat/hatDataStructure` with mode `race`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/makefile-split-tt048-20261204/go-test-1796383134696454559.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## TT-048 C296 priority visibility race test cleanup — go-test-1796383438978102653
+
+- Test target: `make test-race-tt048-c296`; isolated Go package test `./hat/hatDataStructure` with mode `race`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/makefile-split-tt048-20261204/go-test-1796383438978102653.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## C015 target test cleanup — go-test-1796383605495483762
+
+- Test target: `make test-c015`; isolated Go package test `./hat/hatPredicate` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/makefile-split-c015-20261204/go-test-1796383605495483762.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
