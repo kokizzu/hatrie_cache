@@ -53741,6 +53741,6 @@ The candidate is not fully accepted until all remaining correctness and performa
 
 - [x] 2026-12-05 06:40 (0:05) Ran five one-worker baseline samples for `RowsPage`, `RowsRange`, offset page, and full snapshot. Their spreads were 13.64%, 16.01%, 14.81%, and 13.21%, so the preregistered 5% stability gate failed and no production implementation ran.
 - [x] 2026-12-05 06:40 (0:00) Recorded the exact samples, no-retry restriction, and cleanup receipts in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`; immediate temp status was total `0`.
-- [ ] Publish the validated test, cleanup-runner changes, candidate closure, and progress record on the verified primary branch; keep raw logs local and out of staging.
+- [x] 2026-12-05 06:45 (0:05) Published the validated test, cleanup-runner changes, and candidate closure as `3520c6a8` to verified `origin/master`. Staging contained six explicit paths; raw logs, the dirty root Makefile, and unrelated recovery artifacts were excluded. Remote master matches local master.
 - [ ] Select another untried optimization after reviewing its failure history, algorithm, symbols, workload, and test cleanup path. Do not repeat the closed MZ-038 page-copy, TT-020 suffix-search, or C220 reverse-seek candidates unchanged.
 - [ ] Continue the full five-source objective with 846 catalog rows open or unverified; diagnose four unverified `hatCache` failures and continue Makefile/retained-tip work without disturbing unrelated dirty files.
