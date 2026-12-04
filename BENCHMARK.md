@@ -39424,3 +39424,21 @@ difference is within normal benchmark noise. Existing join/leave behavior is
 preserved. See [T207_REPLICA_EVICTION_REJOIN.md](T207_REPLICA_EVICTION_REJOIN.md)
 for the recovery sequence, API contract, security boundaries, and verification
 commands.
+
+## 2026-12-04 — canonical region-route fast-path A/A calibration (closed)
+
+Candidate considered: bypass `TrimSpace` and `ToLower` only for already-lowercase ASCII region keys in `RegionPartitionRouter.Route`, retaining the existing normalization fallback for all other input. No production edit was made.
+
+The normalization-parity contract test passed locally. The candidate did not pass its preregistered unchanged-source stability gate: paired reference/current ratios had to stay within 5%.
+
+Separate-process A/A control: 15 alternating one-second pairs, `GOMAXPROCS=1`, `-cpu=1`. Every invocation passed; both sides reported 0 B/op and 0 allocs/op.
+- Reference ns/op: 25.98, 26.19, 25.63, 27.53, 26.66, 26.81, 27.48, 27.08, 26.80, 26.37, 26.69, 28.65, 25.45, 25.14, 24.40. Median: 26.66.
+- Current ns/op: 26.08, 24.49, 27.95, 30.63, 26.22, 28.32, 26.82, 28.64, 25.80, 26.57, 29.41, 25.77, 26.96, 25.19, 25.41. Median: 26.57.
+- Paired ratio range: 0.8995–1.1126; max/min spread: 23.69%.
+
+A materially different in-process control then ran 15 counts of each subbenchmark in one Go test process. Every invocation again passed with 0 B/op and 0 allocs/op.
+- Reference ns/op: 26.57, 24.91, 22.91, 23.37, 24.12, 23.49, 23.85, 25.63, 23.92, 23.51, 24.20, 23.86, 24.09, 23.68, 23.62. Median: 23.86.
+- Current ns/op: 24.56, 24.67, 24.45, 24.75, 22.63, 22.89, 24.81, 24.53, 23.52, 22.85, 22.32, 22.97, 26.06, 24.32, 23.04. Median: 24.32.
+- Paired ratio range: 0.9223–1.0818; max/min spread: 17.29%; median paired ratio: 0.9754.
+
+Both unchanged-source controls exceeded the 5% gate, so the candidate is closed before production. The canonical-miss A/A and candidate comparisons were not run after the canonical-hit control failed. Temporary cleanup was verified locally after each run. Do not retry unchanged; reopen only after a materially changed workload, compiler, hardware, or measurement design first demonstrates stable A/A and compares against both controls.
