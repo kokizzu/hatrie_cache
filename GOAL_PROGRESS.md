@@ -53628,3 +53628,8 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Published the TT-024 sparse text union calibration and test evidence to the verified upstream `master` as `985ed6f7a` (`test: record TT-024 sparse union calibration`). Focused parity passed; the A/A timing spread exceeded the 5% gate in all three arms, so production code was not changed. Full package validation still has four `hatCache` failures whose pre-session status is unverified; see `BENCHMARK.md`.
 - [x] Verified local `master` and `origin/master` both point to `985ed6f7ab49dbb69514f2b559a0981702414b1f`; no staged changes remain. Existing unrelated dirty worktree files were preserved.
 - [x] Verified the optimization test temp inventory is empty (`total: 0`).
+### CP2849 — TT-024 unchanged direct benchmark remained unstable — 2026-12-05 05:05 SGT
+
+- [x] Recorded the additional baseline-only TT-024 run. The direct benchmark's sparse-40, overlap-40, and dense-90 timing spreads were 42.15%, 18.44%, and 26.68%; the candidate was not compared and production code remains unchanged. This repeat followed a mistaken attribution of the separate MZ-028 paired-method checkpoint; the TT-024 retry restriction is now explicit in `BENCHMARK.md`.
+- [x] Verified the isolated runner removed scratch and `make optimization-tmp-current-status` reported total `0`; cleanup receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Select a new untried candidate; do not rerun the TT-024 direct benchmark unchanged. Continue Makefile splitting and reconcile retained-tip dispositions without disturbing unrelated dirty files.

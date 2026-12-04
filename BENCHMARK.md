@@ -39678,3 +39678,10 @@ also pass with clean temporary-file inventories. Retain and publish the
 implementation.
 
 - Evidence: `recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T192816.344603Z.log`. The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned total `0`.
+### DEFER-TT024-SPARSE-UNION-UNCHANGED-RERUN-002 — repeated unstable control; no candidate — 2026-12-05
+
+- Affected code: `hat/hatSchema/text_index.go:MaterializedSource.lookupTextUnion`. This reran the unchanged direct benchmark after mistaking the separate MZ-028 paired-measurement checkpoint for a TT-024 retry authorization; the target did not implement or measure a paired method.
+- Result: `make benchmark-tt024-text-union` exited `0`; this is baseline-only and no candidate was compared. Sparse-40 ranged 45,139–64,164 ns/op (42.15% spread), overlap-40 42,979–50,904 ns/op (18.44%), and dense-90 20,119,949–25,487,159 ns/op (26.68%). All cases exceeded the preregistered 5% gate. Allocation counts remained 35,512 B/96 allocs, 35,592 B/96 allocs, and 6,936,184 B/36,029 allocs, respectively.
+- Correctness: no parity test ran in this benchmark; the prior focused unchanged-production parity run passed. Rollback: no production changes were made.
+- Evidence: `recovery-artifacts/tt024-text-index-union-20261205/baseline-20261204T205956.252855301Z.log`. The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned total `0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- Retry restriction: TT-024 sparse union remains closed under this unchanged benchmark method. Do not rerun it unchanged. Reopen only after a genuinely changed paired measurement is preregistered and its unchanged-source controls first meet the stability gate.

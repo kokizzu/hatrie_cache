@@ -28951,3 +28951,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `1`; `hat/hatSql` passed in 6.588s and `hat/hatSchema` passed in 0.054s. `hat/hatCache` failed four tests outside the changed text-union files: `TestReleaseCommandRequestProtoClearsPooledData`, `TestHatTrieSQLJSONIndexValueEstimateUsesExactPostingCount`, `TestExecuteSQLQueryUsesOneSnapshotForRepeatedSources`, and `TestHatTrieSQLJSONIndexStatsExposeSkewAndExplainEstimate`. No production code changed in this task; because a full-package baseline was not run before this session, these failures are recorded without asserting they predated it.
 - Durable output: `recovery-artifacts/tt024-text-index-union-20261205/packages-20261204T205032.405379042Z.log`.
 - Isolated runner reported `scratch_removed=true`. Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+## TT-024 sparse-union unchanged-source benchmark rerun cleanup — 2026-12-04T205956.252855301Z
+
+- Benchmark target: `make benchmark-tt024-text-union`; eight 200 ms one-worker samples for sparse-40, overlap-40, and dense-90 union cases.
+- Result: exit code `0`; unchanged-source timing spread exceeded 5% in all cases, so no candidate comparison ran. Isolated runner reported `scratch_removed=true`.
+- Durable output: `recovery-artifacts/tt024-text-index-union-20261205/baseline-20261204T205956.252855301Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
