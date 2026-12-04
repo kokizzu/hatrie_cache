@@ -53481,3 +53481,17 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Each test/benchmark runner removed its owned scratch and the immediate `make optimization-tmp-current-status` check returned total `0`; durable logs and cleanup receipts are listed in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Published the calibration record, command-package guard test, benchmark harness, logs, and cleanup receipts to verified `master` as `9ea03a4edc9fa60b1fe8805eaad4bcacc3ad7c41`; post-push status confirmed `origin/master` at that commit.
 - [ ] Do not retry this loop fusion unchanged. Reopen only after paired in-process A/A controls are stable within 5%; select the next distinct candidate from the original objective after reviewing its implementation, workload, and failed-attempt history. 846 catalog rows remain open or unverified.
+
+### CP2836 — small numeric IN matcher baseline — 2026-12-05 01:14 SGT
+
+- [x] Reviewed `hat/hatSql/columnar_numeric_in_predicate.go`, its existing CH048 correctness cases, and `BENCHMARK.md`; no prior entry for this kernel or small-set matcher candidate was found.
+- [x] Added focused integer/float membership parity coverage and a hit-position/miss benchmark for set sizes 1, 2, 3, 4, 8, 16, and 32. Production code remains unchanged.
+- [x] The generic fixture syntax target mentioned in the workflow was absent, so added a `--fixture` option to `scripts/optimization_fixture_syntax.py` and a fixture-specific Make target. Syntax/format passed before running Go tests.
+- [x] `make wire-sql-columnar-numeric-in-test` passed on unchanged production code. The runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned total `0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Ran eight unchanged-source 200 ms samples per hit/miss case. A/A spread exceeded the 5% gate (singleton hit 13.2%; singleton miss 2.36x), so closed the candidate before implementation and recorded the retry condition in `BENCHMARK.md`.
+- [x] Recorded both test and benchmark cleanup receipts; the isolated runner removed scratch and the immediate temporary inventory returned total `0` after each run.
+- [x] Ran the preregistered one-worker A/A method; it also exceeded the 5% gate (singleton hit 33.4%, singleton miss 6.8%). No candidate comparison or production edit was made; the retry restriction and full log are in `BENCHMARK.md`.
+- [x] Recorded its cleanup receipt; the runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`.
+- [ ] Select the next distinct optimization from the original objective after reviewing its source, workload, and failed-attempt history.
+- [ ] Continue the full original goal: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; 846 catalog rows remain open or unverified. Correctness remains the priority with no contract or behavior changes.
+- [ ] Split remaining large Makefile workflows and reconcile retained-tip dispositions.

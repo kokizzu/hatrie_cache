@@ -39427,6 +39427,17 @@ commands.
 
 ## Failed optimization attempt register
 
+### DEFER-SQL-COLUMNAR-NUMERIC-IN-SMALLSET-001 — closed at unstable controls — 2026-12-05
+
+- Affected code: `hat/hatSql/columnar_numeric_in_predicate.go:sqlColumnarNumericINPredicateKernel.matches`. The candidate was a linear equality scan for at most four distinct set values instead of `sort.Search` per row. No production code was changed.
+- Baseline method: eight unchanged-source 200 ms samples per case, default `GOMAXPROCS=32`, on the Ryzen 9 5950X. Timing spread exceeded the 5% gate before any candidate comparison. For the singleton hit case, samples ranged from 4.144 to 4.692 ns/op (13.2% max/min spread); the singleton miss case ranged from 4.227 to 9.994 ns/op (2.36x). Two-value hit/miss cases also varied roughly 4.6–11.5 ns/op. All samples reported 0 B/op and 0 allocs/op. No speedup claim or candidate result is available.
+- Correctness: the unchanged-source focused parity test passed for integer sets with duplicates and 1–6 unique members, signed-zero float equality, NaN non-matching, and the existing SQL matcher tests inspected before selecting the candidate.
+- Rollback status: no production edit was applied, so no rollback was needed. Close this candidate under the current benchmark method; do not rerun it unchanged.
+- Evidence: `recovery-artifacts/wire-sql-columnar-numeric-in-20261205/test-20261204T171122.256528Z.log` and `benchmark-20261204T171441.647965Z.log`. Both runners reported `scratch_removed=true`; each immediate `make optimization-tmp-current-status` returned total `0`. Cleanup receipts are in `TMP_TEST_CLEANUP_20261010.md`.
+- Changed-method A/A rationale: the previous benchmark ran a serial matcher with Go's default `GOMAXPROCS=32` and still showed large repeated-sample spread. A one-worker run (`GOMAXPROCS=1`, `-cpu=1`) removes unrelated multi-P scheduling from this single-threaded loop. This is a measurement-only A/A calibration; no implementation comparison is authorized unless this changed control first stays within 5%.
+- Changed-method A/A result: still unstable, so no candidate comparison ran. The singleton hit case ranged from 4.959 to 6.618 ns/op (33.4% max/min spread), and singleton miss ranged from 4.013 to 4.287 ns/op (6.8%). Two-value first-hit spread was 6.6%; last-hit and miss spreads were 26.6% and 19.4%. All samples remained at 0 B/op and 0 allocs/op. Full samples: `recovery-artifacts/wire-sql-columnar-numeric-in-20261205/benchmark-20261204T172015.089727Z.log`.
+- Retry condition: reopen only after a materially different paired in-process A/A design first demonstrates stable controls within 5%, and compare both the small-list and larger-list paths on a representative end-to-end SQL workload. Do not reinterpret the unstable microbenchmark as a win.
+
 ### DEFER-WIRE-REQUEST-RELEASE-SINGLE-PASS-001 — closed at unstable A/A — 2026-12-05
 
 - Affected code: `hat/hatCommand/wire.go:releaseCommandRequestProto`. The proposed change would fuse recursive child release and parent-slice pointer clearing into one loop. No production code was changed.

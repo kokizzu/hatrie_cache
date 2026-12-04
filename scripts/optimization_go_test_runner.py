@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Run a focused Go test or benchmark with disposable build and temp state."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=("test", "benchmark"), required=True)
+    parser.add_argument("--package", required=True)
+    parser.add_argument("--run", default="^$")
+    parser.add_argument("--bench", default="^$")
+    parser.add_argument("--benchtime", default="1s")
+    parser.add_argument("--count", type=int, default=1)
+    parser.add_argument("--cpu")
+    parser.add_argument("--gomaxprocs", type=int)
+    parser.add_argument("--evidence", required=True)
+    args = parser.parse_args()
+
+    repo = Path(__file__).resolve().parents[1]
+    evidence_dir = repo / args.evidence
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
+    log_path = evidence_dir / f"{args.mode}-{timestamp}.log"
+
+    command = ["go", "test"]
+    if args.mode == "test":
+        command.extend(("-count=1", "-run", args.run))
+    else:
+        command.extend(
+            (
+                "-run",
+                "^$",
+                "-bench",
+                args.bench,
+                "-benchmem",
+                f"-benchtime={args.benchtime}",
+                f"-count={args.count}",
+            )
+        )
+        if args.cpu:
+            command.append(f"-cpu={args.cpu}")
+    command.append(args.package)
+
+    result_code = 1
+    output = ""
+    with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as scratch:
+        environment = os.environ.copy()
+        environment["TMPDIR"] = scratch
+        environment["GOTMPDIR"] = scratch
+        environment["GOCACHE"] = str(Path(scratch) / "gocache")
+        if args.gomaxprocs is not None:
+            environment["GOMAXPROCS"] = str(args.gomaxprocs)
+        scratch_path = Path(scratch)
+        scratch_log = scratch_path / "go-test.log"
+        try:
+            with scratch_log.open("w", encoding="utf-8") as output_file:
+                result = subprocess.run(
+                    command,
+                    cwd=repo,
+                    env=environment,
+                    text=True,
+                    stdout=output_file,
+                    stderr=subprocess.STDOUT,
+                    check=False,
+                )
+            result_code = result.returncode
+        finally:
+            if scratch_log.exists():
+                output = scratch_log.read_text(encoding="utf-8")
+                log_path.write_text(output, encoding="utf-8")
+
+    print(f"command_exit={result_code}")
+    print(f"evidence={log_path.relative_to(repo)}")
+    print(f"scratch_removed={not scratch_path.exists()}")
+    print("--- output ---")
+    print(output, end="" if output.endswith("\n") else "\n")
+
+    return result_code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

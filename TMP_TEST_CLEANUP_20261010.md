@@ -28791,3 +28791,24 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/wire-request-release-20261205/go-test-1796402590969837135.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## Small numeric IN candidate baseline contract test cleanup — 2026-12-04T171122.256528Z
+
+- Test target: `make wire-sql-columnar-numeric-in-test`; focused parity test in `./hat/hatSql`.
+- Result: exit code `0`; isolated runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-sql-columnar-numeric-in-20261205/test-20261204T171122.256528Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## Small numeric IN unchanged-source benchmark cleanup — 2026-12-04T171441.647965Z
+
+- Benchmark target: `make wire-sql-columnar-numeric-in-benchmark`; eight 200 ms samples for set sizes 1, 2, 3, 4, 8, 16, and 32, with hit-position and miss cases.
+- Result: exit code `0`; isolated runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-sql-columnar-numeric-in-20261205/benchmark-20261204T171441.647965Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## Small numeric IN one-worker A/A cleanup — 2026-12-04T172015.089727Z
+
+- Benchmark target: `make wire-sql-columnar-numeric-in-singlecpu-aa`; eight 200 ms samples per hit/miss case with `GOMAXPROCS=1` and `-cpu=1`.
+- Result: exit code `0`; isolated runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-sql-columnar-numeric-in-20261205/benchmark-20261204T172015.089727Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

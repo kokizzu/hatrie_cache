@@ -3,19 +3,26 @@
 
 from __future__ import annotations
 
+import argparse
 import subprocess
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = ROOT / "hat/hatCommand/wire_values_test.go"
+DEFAULT_FIXTURE = "hat/hatCommand/wire_values_test.go"
 
 
 def main() -> int:
-    if not FIXTURE.is_file():
-        raise SystemExit(f"fixture missing: {FIXTURE.relative_to(ROOT)}")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--fixture", default=DEFAULT_FIXTURE)
+    args = parser.parse_args()
+    fixture = (ROOT / args.fixture).resolve()
+    if ROOT not in fixture.parents or fixture.suffix != ".go":
+        raise SystemExit("fixture must be a Go source file inside the repository")
+    if not fixture.is_file():
+        raise SystemExit(f"fixture missing: {fixture.relative_to(ROOT)}")
     result = subprocess.run(
-        ["gofmt", "-d", str(FIXTURE)], cwd=ROOT, text=True,
+        ["gofmt", "-d", str(fixture)], cwd=ROOT, text=True,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
     )
     if result.returncode:
@@ -27,7 +34,7 @@ def main() -> int:
     print("Go fixture syntax and formatting passed; no workload executed")
     benchmark_names = [
         line.strip().split("(", 1)[0].removeprefix("func ")
-        for line in FIXTURE.read_text().splitlines()
+        for line in fixture.read_text().splitlines()
         if line.startswith("func Benchmark")
     ]
     print(f"fixture benchmark functions: {', '.join(benchmark_names) if benchmark_names else '(none)'}")
