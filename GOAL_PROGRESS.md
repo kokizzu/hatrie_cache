@@ -1,13 +1,24 @@
 # Optimization goal progress
 
-## Branch cleanup checkpoint (2026-12-01)
+## Current repository and optimization state — 2026-12-05 04:11 SGT
 
-- [x] Fresh `make branch-merge-current-state` audit confirms one local branch (`master`), one remote branch (`origin/master`), and zero live topic branches. The one-primary-branch count goal is complete; there is no remaining branch candidate to merge or delete.
+- [x] Verified the intended repository and primary branch through `make optimization-publish-mz028-small-batch-status`: `git@github.com:kokizzu/hatrie_cache.git`, default `master`; local `master` and `origin/master` both point to `4db4db79079ee091d763abe9ef208ee8e913dd6c`, with no staged paths.
+- [x] MZ-028 small-batch cached group-order insertion is implemented, validated, committed as `a6ee30f66d2c7395b3a61f4594420a93134c4587`, and pushed. Its progress follow-up is also published at `4db4db7`.
+- [x] The last remote branch inventory (2026-12-04) contained only `master`; the earlier local audit found no live topic branches. Branch cleanup is complete; no branch was created.
+- [x] Rescreened `hat/hatCommand/wire.go` against its failed-attempt history. The request-release loop-fusion candidate is closed at unstable A/A; bounded `Values` reuse is already present with prior accepted evidence. The existing packed-boolean predicate kernel is also already implemented and benchmarked as M065t. No wire or boolean candidate was repeated.
+- [x] Reviewed the preregistered TT-024 posting-cursor candidate against its later result: the unchanged-source `BenchmarkTT024PhraseIndexed` spread was 57.8%, so it closed before candidate comparison or production edits. Do not retry this method unchanged.
+- [ ] Select a different clean, high-impact production owner; inspect its complete failed-attempt history and source, preregister correctness/performance gates, then test before any implementation.
+- [ ] Continue the full five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
+- [ ] Finish the requested Makefile split and review the existing mixed worktree before changing or publishing its user-owned files. Current Make invocations emit duplicate-recipe warnings; preserve the dirty `Makefile`, `make/maintenance.mk`, split script, and recovery artifacts.
+
+## Historical branch cleanup checkpoint (2026-12-01; synchronization resolved 2026-12-05)
+
+- [x] The branch audit confirmed one local branch (`master`), one remote branch (`origin/master`), and zero live topic branches. The one-primary-branch count goal is complete; there is no remaining branch candidate to merge or delete.
 - [x] The report records 505 previously deleted/retired branch refs, all absent now. Historical notes record accepted exact commits and rejected/deferred candidates; retirement does not mean every branch was merged. The final whole-tip candidate, `codex/next-inspiration-round16`, was rejected because its 384 commits outside `master` were not justified for broad integration. No live topic branch remains to assess, merge, or delete.
-- [ ] Primary synchronization remains separate and unresolved: local `master` is 2,909 commits ahead and 325 behind `origin/master`. The fresh audit shows 32 unstaged paths, 231 untracked paths (263 total), no staged or unmerged paths. Review the exact changes and divergent history before integration or publication.
-- [ ] The separate full optimization objective remains active below; branch cleanup does not replace it.
+- [x] The old primary divergence was resolved through incremental primary-branch publication; the current local/upstream equality is recorded above.
+- [x] The separate full optimization objective remains active; branch cleanup does not replace it.
 
-## Current optimization checkpoint CP2624 — Bloom dual-FNV candidate preregistered; publish blocker confirmed (2026-12-04)
+## Historical optimization checkpoint CP2624 (superseded by CP2795 and CP2848) — Bloom dual-FNV candidate preregistered; publish blocker noted (2026-12-04)
 
 - [x] Full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness has priority, with no contract or behavior changes.
 - [x] Confirmed from GitHub that only `master` exists. Recent commits are two docs entries on Dec 4 and dependency/toolchain updates on Oct 21–22; no production optimization from this goal has been published since September.
@@ -19,10 +30,10 @@
 - [x] Removed the inapplicable fixture-syntax target after `optimization_fixture_syntax.py` rejected a regular package test path outside `scripts/recovery-fixtures`; no Go test or production change occurred in that attempt.
 - [x] Read `scripts/go-test-isolated.sh` through the reusable Make-backed source excerpt; its package and test selector are `GO_TEST_PACKAGE` and `GO_TEST_PATTERN`. Updated the focused target accordingly, and `make makefile-modularization-verify` passed.
 - [x] The corrected original-source Bloom parity target passed (`hat/hatDataStructure`, 0.007s) before any production change. Immediate temp inventory was total 0; both this pass and the earlier misrouted full-suite failure are recorded in `TMP_TEST_CLEANUP_20261010.md`.
-- [ ] Run the preregistered unchanged-source A/A and cleanup verification; close before production if calibration is unstable.
-- [ ] Run the preregistered unchanged-source A/A and cleanup verification; close before production if calibration is unstable.
-- [ ] Refresh the old 847-row open/unverified optimization catalog and continue the full five-source objective.
-- [ ] Resolve local/remote `master` divergence safely before publishing incremental work.
+- [x] The preregistered unchanged-source A/A later failed its stability gates and was closed by CP2795 before candidate comparison or production changes; do not retry unchanged.
+- [x] The 20-cell A/A had paired-ratio spreads above 5% throughout; CP2795 records the exact range and cleanup, with no production edit. Do not retry unchanged.
+- [ ] Refresh the old 847-row open/unverified optimization catalog; the current checkpoint records 846 rows open or unverified.
+- [x] The local/remote `master` divergence was resolved through validated incremental primary-branch publication, as recorded in the current state above.
 
 ## Previous optimization checkpoint CP2623 — membership sort-elision closed at A/A; choose next candidate (2026-12-04)
 
