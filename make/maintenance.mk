@@ -42,7 +42,7 @@ makefile-split-planner-review:
 		--tail 260 \
 		--term C015
 
-.PHONY: makefile-split-tt048-publish-check makefile-split-tt048-publish-stage makefile-split-tt048-publish-review makefile-split-tt048-publish-commit makefile-split-tt048-publish-push
+.PHONY: makefile-split-tt048-publish-check makefile-split-tt048-publish-stage makefile-split-tt048-publish-review makefile-split-tt048-publish-commit makefile-split-tt048-publish-push makefile-split-tt048-progress-stage makefile-split-tt048-progress-review makefile-split-tt048-progress-commit makefile-split-tt048-progress-push
 makefile-split-tt048-publish-check:
 	python3 scripts/publish_makefile_split.py tt048-check
 
@@ -57,6 +57,18 @@ makefile-split-tt048-publish-commit:
 
 makefile-split-tt048-publish-push:
 	python3 scripts/publish_makefile_split.py tt048-push
+
+makefile-split-tt048-progress-stage:
+	python3 scripts/publish_makefile_split.py progress-stage
+
+makefile-split-tt048-progress-review:
+	python3 scripts/publish_makefile_split.py progress-review
+
+makefile-split-tt048-progress-commit:
+	python3 scripts/publish_makefile_split.py tt048-progress-commit
+
+makefile-split-tt048-progress-push:
+	python3 scripts/publish_makefile_split.py progress-push
 
 .PHONY: optimization-goal-progress-review
 optimization-goal-progress-review:

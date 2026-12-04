@@ -17,6 +17,7 @@ UPSTREAM = "origin/master"
 MESSAGE = "build(make): extract C015 workflow into include"
 PLAN = Path("recovery-artifacts/makefile-split-c015-20261204/plan.json")
 TT048_MESSAGE = "build(make): extract TT-048 queue workflow into include"
+TT048_PROGRESS_MESSAGE = "docs(progress): record published TT-048 split"
 TT048_PLAN = Path("recovery-artifacts/makefile-split-tt048-20261204/plan.json")
 PATHS = [
     "GOAL_PROGRESS.md",
@@ -406,6 +407,15 @@ def tt048_push() -> None:
         print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
 
 
+def tt048_progress_commit() -> None:
+    review_progress()
+    result = git("commit", "-m", TT048_PROGRESS_MESSAGE)
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
+
+
 def status() -> None:
     require_primary()
     commit = git("rev-parse", "HEAD").stdout.decode().strip()
@@ -414,7 +424,7 @@ def status() -> None:
 
 
 def main() -> int:
-    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push"}
+    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push", "tt048-progress-commit"}
     if len(sys.argv) != 2 or sys.argv[1] not in actions:
         raise SystemExit(f"usage: publish_makefile_split.py {{{'|'.join(sorted(actions))}}}")
     action = sys.argv[1]
@@ -446,6 +456,8 @@ def main() -> int:
         tt048_commit()
     elif action == "tt048-push":
         tt048_push()
+    elif action == "tt048-progress-commit":
+        tt048_progress_commit()
     else:
         status()
     return 0

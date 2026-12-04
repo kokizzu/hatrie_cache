@@ -53439,15 +53439,14 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Select the next materially distinct optimization only after checking its affected code, workload, and failed-attempt history; 846 catalog rows remain open or unverified.
 - [ ] Split the remaining large Makefile regions while preserving ordered target behavior.
 - [ ] Reconcile retained-tip dispositions; there are zero live topic branches, but the unclassified retained-tip total remains unknown.
-### CP2832 — TT-048 Makefile extraction prepared for publication — 2026-12-04
+### CP2832 — TT-048 Makefile extraction published — 2026-12-04
 
 - [x] Extracted the TT-048 priority visibility queue targets into `make/tt048-priority-visibility-queue.mk`; the planner verified exact reconstruction of the pre-split Makefile. The root Makefile is 15,411 lines.
 - [x] The focused race test passed before and after extraction. Both runs removed their owned `/tmp` scratch and `make optimization-tmp-current-status` reported total `0`.
 - [x] Generalized the isolated Go test runner without changing C015 defaults; `make test-c015` passed afterward and also recorded cleanup total `0`.
 - [x] Fixed a splitter normalization check that initially compared the normalized module hash to the original section hash; no partial write occurred on that failed check, and the corrected normalize/verify flow passed.
 - [x] Added a checkpoint review target; its first invocation failed because the shared source-report script requires `--history`. Corrected the target and confirmed the new checkpoint is readable. This was a report setup error, not a test or optimization attempt.
-- [x] The extraction and test evidence are prepared for an exact-path commit on verified `master`; unrelated working-tree Makefile diagnostics must remain unstaged.
-- [ ] Publish the TT-048 extraction, runner updates, and cleanup receipts to verified `master` and confirm the upstream tip.
+- [x] Published the extraction, runner updates, and cleanup receipts to verified `master` in `afe5c9f37f6400efd1b417660fde798ff527860d`; status confirmed local `master` and `origin/master` at that commit. The unrelated working-tree Makefile diagnostics stayed unstaged.
 - [ ] Continue the original optimization objective: hundreds of behavior-preserving candidates inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; 846 catalog rows remain open or unverified. Correctness remains the priority; no contract or behavior changes are allowed.
 - [ ] Choose the next materially distinct candidate only after reviewing its implementation, workload, and failed-attempt history. Do not retry closed rate-limiter, RBAC, or wire-response calibrations unchanged.
 - [ ] Reconcile retained-tip dispositions; there are zero live topic branches, while the unclassified retained-tip count remains unknown.
