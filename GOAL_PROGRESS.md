@@ -53641,3 +53641,10 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Run focused parity and unchanged-source map/Row benchmarks; proceed only if both A/A controls meet the 5% stability gate.
 - [ ] Implement the direct map lookup only if the preregistered benefit and regression gates pass; otherwise record measurements and close this candidate.
 - [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified. Diagnose the four unverified `hatCache` package failures and continue the Makefile split/retained-tip work without disturbing unrelated dirty changes.
+### CP2851 — CH-037 map parity fixture passed on unchanged production — 2026-12-05 05:25 SGT
+
+- [x] `make format-ch037-nested-array-join` parsed/formatted the new fixture. `make test-ch037-nested-array-join` passed in `./hat/hatSql`, including nested plain-map expansion and nil/missing/named-key lookup parity; no production code changed.
+- [x] The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned total `0`. Log and receipt are in `recovery-artifacts/ch037-nested-map-array-join-20261205/test-20261204T212354.396999116Z.log` and `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Run the unchanged-source CH-037 map and `Row` benchmark controls. Continue only if both have at most 5% max/min timing spread.
+- [ ] Implement the direct map lookup only if the preregistered performance gates pass; otherwise record measurements and close this candidate.
+- [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified. Diagnose the four unverified `hatCache` package failures and continue the Makefile split/retained-tip work without disturbing unrelated dirty changes.

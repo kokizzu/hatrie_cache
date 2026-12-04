@@ -28957,3 +28957,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; unchanged-source timing spread exceeded 5% in all cases, so no candidate comparison ran. Isolated runner reported `scratch_removed=true`.
 - Durable output: `recovery-artifacts/tt024-text-index-union-20261205/baseline-20261204T205956.252855301Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+## CH-037 nested map ARRAY JOIN parity baseline cleanup — 2026-12-04T212354.396999116Z
+
+- Test target: `make test-ch037-nested-array-join`; focused nested ARRAY JOIN tests in `./hat/hatSql`, including plain map elements, present-nil versus missing keys, and named-string-key fallback.
+- Result: exit code `0`; all focused tests passed on unchanged production code. The isolated runner reported `scratch_removed=true`.
+- Durable output: `recovery-artifacts/ch037-nested-map-array-join-20261205/test-20261204T212354.396999116Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
