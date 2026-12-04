@@ -53496,3 +53496,14 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Select the next distinct optimization from the original objective after reviewing its source, workload, and failed-attempt history.
 - [ ] Continue the full original goal: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; 846 catalog rows remain open or unverified. Correctness remains the priority with no contract or behavior changes.
 - [ ] Split remaining large Makefile workflows and reconcile retained-tip dispositions.
+
+### CP2837 — TT-024 monotone posting append candidate — 2026-12-05 01:50 SGT
+
+- [x] Reviewed `hat/hatSchema/text_index.go`, its existing TT-024 correctness tests and benchmark, and the failed-attempt register plus `BENCHMARK.md` matches for `TT-024`, `materializedTextIndex`, and `sort.Search`; no rejected candidate for this append path was found.
+- [x] Selected a behavior-preserving fast path: append directly when a token posting receives a row greater than its current last row, while keeping the existing binary-search insertion/update path for duplicate or out-of-order rows.
+- [x] Reviewed existing 20,000-row index-build measurements: approximately 32.6–38.5 ms/op, 26.3 MB/op, and 260,258 allocations/op. The existing benchmark runner only isolates `GOCACHE`; the new candidate target will use the repository's cleanup-owning runner for `GOCACHE`, `GOTMPDIR`, and `TMPDIR`.
+- [ ] Add focused sorted-posting, duplicate-row, and out-of-order-row parity coverage; run it before any production edit and verify cleanup immediately.
+- [ ] Run a one-worker unchanged-source build A/A and require stable controls within 5% before comparing an implementation.
+- [ ] Apply the fast path only after the test and A/A gates; rerun correctness and the same benchmark, preserve logs, verify temporary cleanup, and roll back if correctness or performance regresses.
+- [ ] Continue the full original objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; 846 catalog rows remain open or unverified. Correctness remains the priority with no contract or behavior changes.
+- [ ] Split remaining large Makefile workflows and reconcile retained-tip dispositions.

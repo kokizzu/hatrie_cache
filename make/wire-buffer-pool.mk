@@ -265,6 +265,15 @@ wire-sql-columnar-numeric-in-publish-commit:
 wire-sql-columnar-numeric-in-publish-push:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_sql_numeric_in_calibration.py push
 
+WIRE_OPTIMIZATION_REVIEW_SOURCE ?= hat/hatSchema/text_index.go
+WIRE_OPTIMIZATION_REVIEW_TERMS ?= TT-024 materializedTextIndex sort.Search
+.PHONY: wire-optimization-candidate-review
+wire-optimization-candidate-review:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source '$(WIRE_OPTIMIZATION_REVIEW_SOURCE)' \
+		--history BENCHMARK.md \
+		$(foreach term,$(WIRE_OPTIMIZATION_REVIEW_TERMS),--source-term '$(term)' --term '$(term)')
+
 wire-request-release-check:
 	python3 scripts/publish_makefile_split.py request-release-check
 

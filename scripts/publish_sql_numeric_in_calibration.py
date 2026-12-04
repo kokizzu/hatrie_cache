@@ -137,7 +137,7 @@ def commit() -> None:
     if not expected or paths != expected:
         raise RuntimeError(f"staged paths differ from changed allowlist: expected {sorted(expected)}, got {sorted(paths)}")
     git("diff", "--cached", "--check")
-    git("commit", "-m", "fix(sql): verify calibration publication state")
+    git("commit", "-m", "chore(opt): checkpoint TT-024 posting append")
     print(f"committed {git('rev-parse', 'HEAD')}")
 
 
