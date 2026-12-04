@@ -53521,6 +53521,15 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] The runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` covered both owned prefixes and returned total `0`. The durable benchmark log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [ ] Continue the full original objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
 
+### CP2840 — MZ-028 paired in-process measurement retry (closed at unstable A/A) — 2026-12-05 02:50 SGT
+
+- [x] Recorded why the prior end-to-end measurement was unstable and preregistered a changed method that prepares two identical aggregates outside the timer, alternates call order, and isolates `compactOrderedGroups`; the original 2-, 4-, 8-, and 128-group cases remain required. Details and the 5% paired-ratio gate are in `BENCHMARK.md`.
+- [x] Added a paired in-process A/A fixture and safe Make target. Fixture syntax passed; focused parity tests passed on unchanged production code. The runner reported `scratch_removed=True`, and immediate `make optimization-tmp-current-status` returned total `0`; the test log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Ran eight paired one-worker 200 ms samples for 2-, 4-, 8-, and 128-group cases. Paired-ratio spreads were 9.20%, 7.71%, 11.47%, and 10.31%, all above the 5% gate. The candidate stayed closed; no comparison or production edit was made. Raw samples and the retry restriction are in `BENCHMARK.md`.
+- [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` covered both owned prefixes and returned total `0`. The durable benchmark log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Reopen the MZ-028 small-batch candidate only after a materially different scheduler/load or paired measurement setup first demonstrates stable controls within 5% across every case; do not retry either prior method unchanged.
+- [ ] Continue the full original objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
+
 ### CP2839 — MZ-028 small-batch cached group-order insertion (closed at unstable A/A) — 2026-12-05 02:36 SGT
 
 - [x] Reviewed `TypedTableAggregate.compactOrderedGroups`, `mergeGroupOrder`, existing MZ-028 parity tests and 128-group benchmark history. The failed-attempt register contains no rejection for the two-to-four-group path.

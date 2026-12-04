@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"reflect"
 	"testing"
+	"time"
 )
 
 func TestMZ028BatchedNewGroupsMergeOrderedReferences(t *testing.T) {
@@ -201,6 +202,100 @@ func TestMZ028BatchedNewGroupsSmallBatchParity(t *testing.T) {
 			if want := expected.Rows(); !reflect.DeepEqual(got, want) {
 				t.Fatalf("small-batch rows = %#v, want %#v", got, want)
 			}
+		})
+	}
+}
+
+var mz028PairedOrderBenchmarkRows []typedTableAggregateGroup
+
+func mz028PreparePairedOrderAggregate(tb testing.TB, batchGroups int, suffix string) (*TypedTableAggregate, []typedTableAggregateGroupReference, []typedTableAggregateGroupReference, []typedTableAggregateGroupReference) {
+	const initialGroups = 4096
+	table, err := NewTypedTable(TypedTableSchema{
+		Name: "events_paired_order_" + suffix,
+		Columns: []TypedTableColumn{
+			{Name: "team", Kind: TypedTableString},
+			{Name: "points", Kind: TypedTableInt64},
+		},
+	})
+	if err != nil {
+		tb.Fatal(err)
+	}
+	aggregate, err := NewTypedTableAggregate(table, TypedTableAggregateDefinition{
+		GroupBy:  []string{"team"},
+		SumField: "points",
+	})
+	if err != nil {
+		tb.Fatal(err)
+	}
+	initial := make([]TypedTableChange, initialGroups)
+	for index := range initial {
+		initial[index] = TypedTableChange{
+			Sequence: uint64(index + 1),
+			After:    []TypedTableValue{TypedString(fmt.Sprintf("team-%05d", index)), TypedInt64(int64(index))},
+		}
+	}
+	if err := aggregate.Apply(initial); err != nil {
+		tb.Fatal(err)
+	}
+	aggregate.Rows()
+	ordered := append([]typedTableAggregateGroupReference(nil), aggregate.compactGroupOrder...)
+	working := make([]typedTableAggregateGroupReference, len(ordered), len(ordered)+batchGroups)
+	copy(working, ordered)
+	pending := make([]TypedTableChange, batchGroups)
+	for index := range pending {
+		pending[index] = TypedTableChange{
+			Sequence: uint64(initialGroups + index + 1),
+			After: []TypedTableValue{
+				TypedString(fmt.Sprintf("team-%05d-new-%02d", batchGroups-index, index)),
+				TypedInt64(int64(index + 1000)),
+			},
+		}
+	}
+	if err := aggregate.Apply(pending); err != nil {
+		tb.Fatal(err)
+	}
+	pendingOrder := append([]typedTableAggregateGroupReference(nil), aggregate.pendingGroupOrder...)
+	return aggregate, ordered, working, pendingOrder
+}
+
+func mz028RunPairedOrderAggregate(aggregate *TypedTableAggregate, ordered, working, pending []typedTableAggregateGroupReference) time.Duration {
+	copy(working, ordered)
+	aggregate.compactGroupOrder = working[:len(ordered)]
+	aggregate.pendingGroupOrder = pending
+	aggregate.groupKeysReady = false
+	started := time.Now()
+	mz028PairedOrderBenchmarkRows = aggregate.compactOrderedGroups()
+	return time.Since(started)
+}
+
+func BenchmarkMZ028SmallBatchOrderPairedAA(b *testing.B) {
+	for _, batchGroups := range []int{2, 4, 8, 128} {
+		batchGroups := batchGroups
+		b.Run(fmt.Sprintf("batch_%d", batchGroups), func(b *testing.B) {
+			aggregateA, orderedA, workingA, pendingA := mz028PreparePairedOrderAggregate(b, batchGroups, "a")
+			aggregateB, orderedB, workingB, pendingB := mz028PreparePairedOrderAggregate(b, batchGroups, "b")
+			mz028RunPairedOrderAggregate(aggregateA, orderedA, workingA, pendingA)
+			rowsA := append([]typedTableAggregateGroup(nil), mz028PairedOrderBenchmarkRows...)
+			mz028RunPairedOrderAggregate(aggregateB, orderedB, workingB, pendingB)
+			rowsB := append([]typedTableAggregateGroup(nil), mz028PairedOrderBenchmarkRows...)
+			if !reflect.DeepEqual(rowsA, rowsB) {
+				b.Fatal("paired aggregate fixtures produced different ordered rows")
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			var elapsedA, elapsedB time.Duration
+			for iteration := 0; iteration < b.N; iteration++ {
+				if iteration%2 == 0 {
+					elapsedA += mz028RunPairedOrderAggregate(aggregateA, orderedA, workingA, pendingA)
+					elapsedB += mz028RunPairedOrderAggregate(aggregateB, orderedB, workingB, pendingB)
+				} else {
+					elapsedB += mz028RunPairedOrderAggregate(aggregateB, orderedB, workingB, pendingB)
+					elapsedA += mz028RunPairedOrderAggregate(aggregateA, orderedA, workingA, pendingA)
+				}
+			}
+			b.ReportMetric(float64(elapsedA.Nanoseconds())/float64(b.N), "aa-a-ns/op")
+			b.ReportMetric(float64(elapsedB.Nanoseconds())/float64(b.N), "aa-b-ns/op")
+			b.ReportMetric(float64(elapsedA)/float64(elapsedB), "aa-ratio")
 		})
 	}
 }

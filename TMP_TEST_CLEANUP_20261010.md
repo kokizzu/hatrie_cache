@@ -28854,3 +28854,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; isolated runner scratch removed: `true`. All cases exceeded the preregistered 5% stability gate; no candidate comparison or production change ran.
 - Durable output: `recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T184112.158923Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-028 paired A/A fixture parity test cleanup — 2026-12-04T185541.732089Z
+
+- Test target: `make optimization-mz028-small-batch-test`; focused unchanged-source parity for 2-, 4-, and 8-group batches in `./hat/hatSql`, with the paired benchmark fixture compiled.
+- Result: exit code `0`; isolated runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mz028-small-batch-20261205/test-20261204T185541.732089Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-028 paired in-process A/A cleanup — 2026-12-04T185657.556446Z
+
+- Benchmark target: `make optimization-mz028-paired-aa`; eight 200 ms paired samples for 2-, 4-, 8-, and 128-group workloads with `GOMAXPROCS=1` and `-cpu=1`.
+- Result: exit code `0`; isolated runner scratch removed: `true`. Paired-ratio spread remained above 5% for every case; no candidate comparison or production change ran.
+- Durable output: `recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T185657.556446Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
