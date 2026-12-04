@@ -53623,3 +53623,8 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` covered both owned prefixes and returned total `0`. The durable benchmark log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Reopened this candidate only after the materially changed paired in-process method passed stability; the earlier end-to-end A/A rejection remains closed to unchanged retries.
 - [ ] Continue the full original objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
+## Publication update — 2026-12-05 04:56 SGT
+
+- [x] Published the TT-024 sparse text union calibration and test evidence to the verified upstream `master` as `985ed6f7a` (`test: record TT-024 sparse union calibration`). Focused parity passed; the A/A timing spread exceeded the 5% gate in all three arms, so production code was not changed. Full package validation still has four `hatCache` failures whose pre-session status is unverified; see `BENCHMARK.md`.
+- [x] Verified local `master` and `origin/master` both point to `985ed6f7ab49dbb69514f2b559a0981702414b1f`; no staged changes remain. Existing unrelated dirty worktree files were preserved.
+- [x] Verified the optimization test temp inventory is empty (`total: 0`).
