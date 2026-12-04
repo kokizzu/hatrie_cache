@@ -1,5 +1,22 @@
 # Optimization goal progress
 
+## Current repository and optimization state — 2026-12-05 07:42 SGT
+
+- [x] Reconciled the saved MZ-038 page-snapshot result: focused parity passed on unchanged production; all four unchanged-source timing arms exceeded the 5% stability gate, so no implementation or candidate comparison occurred. Cleanup status was `total=0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Verified the primary publication state through the repository target: before this checkpoint publication, local `master` and `origin/master` both pointed to `16afb830c7196650364294dd5fa60ad5f1f44d59`. The publication set is limited to `BENCHMARK.md`, this checkpoint, `TMP_TEST_CLEANUP_20261010.md`, and the focused parity test; unrelated dirty files and recovery artifacts remain untouched.
+- [x] Reviewed `applyBulk`, `rebuildOrder`, comparator and dictionary behavior, existing sorted-arrangement tests/benchmarks, and the failed-attempt register. Preregistered a distinct order-preserving bulk-update candidate in `BENCHMARK.md`; implementation had not started at preregistration.
+- [x] Added and ran focused parity on unchanged production for legacy and dictionary-encoded order-preserving updates, changed-sort fallback, checkpoint, and a following single update. The test passed; after the isolated runner exited, immediate temp status returned `total=0` and the receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] The direct eight-sample baseline completed, but both timing arms were unstable (9.29% and 28.80% spread); no candidate comparison or production edit ran. Cleanup returned `total=0`. The direct method is closed in `BENCHMARK.md`.
+- [x] Preregistered a materially changed single-process paired A/A method that retains both previously unstable workloads and checks ordered snapshot parity; reason and thresholds are recorded in `BENCHMARK.md`.
+- [x] The paired unchanged-source calibration passed snapshot/checkpoint parity but remained unstable (342.11% and 41.57% paired-ratio spreads). No candidate comparison or production edit ran; cleanup returned `total=0`. Both methods are closed against unchanged retry in `BENCHMARK.md`.
+- [x] Removed this candidate's temporary calibration and direct-benchmark harnesses and the temporary Makefile include/module. Retained the focused parity test and durable evidence; no pre-existing dirty changes were removed.
+- [x] 2026-12-05 07:42 (0:10) Corrected the current publication status and moved the three sorted-arrangement cleanup receipts to chronological order at the end of the cleanup log.
+- [ ] Select and preregister a different untried optimization after reviewing its full failure history and production code path.
+- [ ] Continue the full five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
+- [ ] Finish the requested Makefile split and review the mixed worktree before changing or publishing user-owned files. Preserve the dirty `Makefile`, `make/maintenance.mk`, split script, and recovery artifacts.
+- [ ] Remove the temporary publication helper module, script, and root include after publishing the reviewed checkpoint paths; preserve all unrelated worktree changes and recovery artifacts.
+- [ ] Publish the reviewed checkpoint paths to verified `master`, then confirm local and remote equality.
+
 ## Current repository and optimization state — 2026-12-05 04:53 SGT
 
 - [x] Verified the intended repository and primary branch through `make optimization-publish-mz028-small-batch-status`: `git@github.com:kokizzu/hatrie_cache.git`, default `master`. The corrected checkpoint was pushed to `master`, and the post-push status confirmed local and upstream equality with no staged paths.

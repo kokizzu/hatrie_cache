@@ -546,6 +546,114 @@ func TestTypedTableSortedArrangementBulkApplyHandlesDeleteAndReinsert(t *testing
 	}
 }
 
+func TestMZ038SortedArrangementBulkUpdatesPreserveAndRebuildOrder(t *testing.T) {
+	for _, dictionaryEncoded := range []bool{false, true} {
+		name := "legacy"
+		if dictionaryEncoded {
+			name = "dictionary"
+		}
+		t.Run(name, func(t *testing.T) {
+			table := newSortedArrangementTable(t, "sorted_bulk_update_"+name)
+			arrangement, err := hatSql.NewTypedTableSortedArrangement(table, hatSql.TypedTableSortedArrangementDefinition{
+				Field:             "team",
+				DictionaryEncoded: dictionaryEncoded,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			const rowCount = 128
+			initial := make([]hatSql.TypedTableChange, rowCount)
+			for index := range initial {
+				initial[index] = hatSql.TypedTableChange{
+					Sequence:  uint64(index + 1),
+					Operation: "INSERT",
+					Key:       fmt.Sprintf("key-%03d", index),
+					After: []hatSql.TypedTableValue{
+						hatSql.TypedString(fmt.Sprintf("team-%03d", index)),
+						hatSql.TypedInt64(int64(index)),
+					},
+				}
+			}
+			if err := arrangement.Apply(initial); err != nil {
+				t.Fatal(err)
+			}
+
+			preserving := make([]hatSql.TypedTableChange, rowCount)
+			for index := range preserving {
+				preserving[index] = hatSql.TypedTableChange{
+					Sequence:  uint64(rowCount + index + 1),
+					Operation: "UPDATE",
+					Key:       fmt.Sprintf("key-%03d", index),
+					After: []hatSql.TypedTableValue{
+						hatSql.TypedString(fmt.Sprintf("team-%03d", index)),
+						hatSql.TypedInt64(int64(index + 1000)),
+					},
+				}
+			}
+			if err := arrangement.Apply(preserving); err != nil {
+				t.Fatal(err)
+			}
+			wantPreserved := make([]string, rowCount)
+			for index := range wantPreserved {
+				wantPreserved[index] = fmt.Sprintf("key-%03d", index)
+			}
+			assertSortedArrangementKeys(t, arrangement.Rows(), wantPreserved...)
+			for index, row := range arrangement.Rows() {
+				if row.Values[1].Int64 != int64(index+1000) {
+					t.Fatalf("preserving update score for %q = %d, want %d", row.Key, row.Values[1].Int64, index+1000)
+				}
+			}
+			if got := arrangement.Checkpoint(); got != 2*rowCount {
+				t.Fatalf("checkpoint after preserving updates = %d, want %d", got, 2*rowCount)
+			}
+
+			reordering := make([]hatSql.TypedTableChange, rowCount)
+			for index := range reordering {
+				team := fmt.Sprintf("team-%03d", index)
+				if index == 0 {
+					team = "team-999"
+				}
+				reordering[index] = hatSql.TypedTableChange{
+					Sequence:  uint64(2*rowCount + index + 1),
+					Operation: "UPDATE",
+					Key:       fmt.Sprintf("key-%03d", index),
+					After:     []hatSql.TypedTableValue{hatSql.TypedString(team), hatSql.TypedInt64(int64(index + 2000))},
+				}
+			}
+			if err := arrangement.Apply(reordering); err != nil {
+				t.Fatal(err)
+			}
+			wantAfterReorder := make([]string, rowCount)
+			for index := range wantAfterReorder {
+				if index == rowCount-1 {
+					wantAfterReorder[index] = "key-000"
+				} else {
+					wantAfterReorder[index] = fmt.Sprintf("key-%03d", index+1)
+				}
+			}
+			assertSortedArrangementKeys(t, arrangement.Rows(), wantAfterReorder...)
+
+			if err := arrangement.Apply([]hatSql.TypedTableChange{{
+				Sequence:  3*rowCount + 1,
+				Operation: "UPDATE",
+				Key:       "key-000",
+				After:     []hatSql.TypedTableValue{hatSql.TypedString("team-000"), hatSql.TypedInt64(3000)},
+			}}); err != nil {
+				t.Fatal(err)
+			}
+			wantRestored := make([]string, rowCount)
+			for index := range wantRestored {
+				wantRestored[index] = fmt.Sprintf("key-%03d", index)
+			}
+			assertSortedArrangementKeys(t, arrangement.Rows(), wantRestored...)
+			if got := arrangement.Checkpoint(); got != 3*rowCount+1 {
+				t.Fatalf("checkpoint after fallback and single update = %d, want %d", got, 3*rowCount+1)
+			}
+		})
+	}
+}
+
 func newSortedArrangementTable(t testing.TB, name string) *hatSql.TypedTable {
 	t.Helper()
 	table, err := hatSql.NewTypedTable(hatSql.TypedTableSchema{

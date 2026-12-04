@@ -28997,3 +28997,24 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; the direct page, range, offset-page, and full-snapshot timing spreads were 13.64%, 16.01%, 14.81%, and 13.21%. Every arm exceeded the preregistered 5% limit, so no candidate comparison or production edit ran. The runner reported `scratch_removed=true`.
 - Durable output: `recovery-artifacts/mz038-page-snapshot-20261205/benchmark-20261204T223610Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## Sorted-arrangement order-preserving bulk parity cleanup — 2026-12-04T230529Z
+
+- Test target: `make test-sorted-arrangement-order-preserving-update`; legacy and dictionary-encoded arrangements exercised unchanged-sort-field bulk updates, order-changing fallback, checkpoint, and a subsequent single update.
+- Result: exit code `0`; focused `hat/hatSql` test passed. The runner reported `scratch_removed=true`.
+- Durable output: `recovery-artifacts/sorted-arrangement-order-preserving-update-20261205/test-20261204T230529Z.log`.
+- The first inventory was taken while the Go runner was still compiling and correctly found its active owned scratch (`total=1`). After the runner exited, immediately reran `make optimization-tmp-current-status`: exit `0`, owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`, total `0`.
+
+## Sorted-arrangement order-preserving bulk A/A cleanup — 2026-12-04T230946Z
+
+- Benchmark target: `make benchmark-sorted-arrangement-order-preserving-update`; eight one-worker 1 s samples each for unchanged-order score updates and the alternating order-change control.
+- Result: exit code `0`; the workload completed. The isolated runner reported `scratch_removed=true`.
+- Durable output: `recovery-artifacts/sorted-arrangement-order-preserving-update-20261205/benchmark-20261204T230946Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## Sorted-arrangement paired unchanged-source A/A cleanup — 2026-12-04T232241Z
+
+- Calibration target: `make calibrate-sorted-arrangement-order-preserving-update-paired`; eight alternating baseline/production pairs per workload, 32 update batches per arm, one Go test process.
+- Result: test and full ordered-snapshot/checkpoint comparisons passed. The paired timing gate failed: order-preserving ratio spread was 342.11%, and order-change-control spread was 41.57%. Runner exit code was `0` because performance stability is reported for review rather than treated as a correctness failure. The isolated runner reported `scratch_removed=true`.
+- Durable output: `recovery-artifacts/sorted-arrangement-order-preserving-update-20261205/paired-aa-20261204T232241Z.log`.
+- An inventory poll during compilation saw the active owned scratch (`total=1`). After runner exit, immediately reran `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
