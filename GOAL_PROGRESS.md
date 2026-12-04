@@ -53633,3 +53633,11 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Recorded the additional baseline-only TT-024 run. The direct benchmark's sparse-40, overlap-40, and dense-90 timing spreads were 42.15%, 18.44%, and 26.68%; the candidate was not compared and production code remains unchanged. This repeat followed a mistaken attribution of the separate MZ-028 paired-method checkpoint; the TT-024 retry restriction is now explicit in `BENCHMARK.md`.
 - [x] Verified the isolated runner removed scratch and `make optimization-tmp-current-status` reported total `0`; cleanup receipt is in `TMP_TEST_CLEANUP_20261010.md`.
 - [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Select a new untried candidate; do not rerun the TT-024 direct benchmark unchanged. Continue Makefile splitting and reconcile retained-tip dispositions without disturbing unrelated dirty files.
+### CP2850 — CH-037 nested map lookup candidate preregistered — 2026-12-05 05:18 SGT
+
+- [x] Resumed the saved `wire.go` screen and confirmed bounded pooled `Values` reuse was already implemented, tested, and published as `f8b96e98d`; the loop-fusion release candidate is already closed at unstable A/A. No wire candidate was repeated.
+- [x] Reviewed CH-037 nested ARRAY JOIN implementation and benchmark history. Preregistered a direct lookup fast path for plain `map[string]interface{}` nested elements, retaining `Row` and reflection fallback behavior; see `CANDIDATE-CH037-NESTED-MAP-ARRAY-JOIN-LOOKUP-001` in `BENCHMARK.md`.
+- [ ] Convert the legacy CH-037 focused-test and benchmark scripts to the cleanup-owning isolated runner, then add map-element parity and benchmark fixtures before production edits.
+- [ ] Run focused parity and unchanged-source map/Row benchmarks; proceed only if both A/A controls meet the 5% stability gate.
+- [ ] Implement the direct map lookup only if the preregistered benefit and regression gates pass; otherwise record measurements and close this candidate.
+- [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified. Diagnose the four unverified `hatCache` package failures and continue the Makefile split/retained-tip work without disturbing unrelated dirty changes.
