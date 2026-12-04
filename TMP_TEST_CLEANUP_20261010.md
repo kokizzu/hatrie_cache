@@ -28923,3 +28923,31 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; package output `ok hatrie_cache/hat/hatSql 9.501s`; isolated runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/mz028-small-batch-20261205/test-20261204T194019.819822Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## TT-024 sparse-union baseline fixture compile failure cleanup — 2026-12-04T203612.307056821Z
+
+- Test target: `make test-tt024-text-union`; the isolated run selected the SQL OR-union, cache-union, and materialized-source union parity tests.
+- Result: exit code `2`. `hat/hatSql` and `hat/hatCache` passed; `hat/hatSchema` did not compile because the new test passed `[]hatSchema.Row` to the existing assertion helper, which accepts `[]hatSql.Row`. The fixture was corrected to convert through `sqlRows`; the parity assertions have not yet run.
+- Durable output: `recovery-artifacts/tt024-text-index-union-20261205/test-20261204T203612.307056821Z.log`.
+- Isolated runner reported `scratch_removed=true`. Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## TT-024 sparse-union unchanged-source parity cleanup — 2026-12-04T203956.724389530Z
+
+- Test target: `make test-tt024-text-union`; focused SQL OR-union, cache-union, and materialized-source parity tests across `./hat/hatSql`, `./hat/hatCache`, and `./hat/hatSchema`.
+- Result: exit code `0`; all three packages passed. The new large-source cases verified overlapping sparse matches, both query orders, source-order deduplication, dense matches, no matches, empty queries, and returned-row cloning on unchanged production.
+- Durable output: `recovery-artifacts/tt024-text-index-union-20261205/test-20261204T203956.724389530Z.log`.
+- Isolated runner reported `scratch_removed=true`. Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## TT-024 sparse-union unchanged-source A/A cleanup — 2026-12-04T204210.050475667Z
+
+- Benchmark target: `make benchmark-tt024-text-union`; eight 200 ms samples with `GOMAXPROCS=1` and `-cpu=1` for sparse-40, overlap-40, and dense-90 union cases.
+- Result: exit code `0`; isolated runner reported `scratch_removed=true`. All eight samples per case reported stable allocation counts, but timing max/min spreads exceeded the preregistered 5% gate in all cases. No candidate comparison or production change was made; the candidate was closed under this method.
+- Durable output: `recovery-artifacts/tt024-text-index-union-20261205/baseline-20261204T204210.050475667Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## TT-024 union full-package test cleanup — 2026-12-04T205032.405379042Z
+
+- Test target: `make test-tt024-text-union-package`; full tests in `./hat/hatSql`, `./hat/hatCache`, and `./hat/hatSchema` using the isolated no-filter runner.
+- Result: exit code `1`; `hat/hatSql` passed in 6.588s and `hat/hatSchema` passed in 0.054s. `hat/hatCache` failed four tests outside the changed text-union files: `TestReleaseCommandRequestProtoClearsPooledData`, `TestHatTrieSQLJSONIndexValueEstimateUsesExactPostingCount`, `TestExecuteSQLQueryUsesOneSnapshotForRepeatedSources`, and `TestHatTrieSQLJSONIndexStatsExposeSkewAndExplainEstimate`. No production code changed in this task; because a full-package baseline was not run before this session, these failures are recorded without asserting they predated it.
+- Durable output: `recovery-artifacts/tt024-text-index-union-20261205/packages-20261204T205032.405379042Z.log`.
+- Isolated runner reported `scratch_removed=true`. Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.

@@ -1,13 +1,17 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 04:14 SGT
+## Current repository and optimization state — 2026-12-05 04:53 SGT
 
 - [x] Verified the intended repository and primary branch through `make optimization-publish-mz028-small-batch-status`: `git@github.com:kokizzu/hatrie_cache.git`, default `master`. The corrected checkpoint was pushed to `master`, and the post-push status confirmed local and upstream equality with no staged paths.
 - [x] MZ-028 small-batch cached group-order insertion is implemented, validated, committed as `a6ee30f66d2c7395b3a61f4594420a93134c4587`, and pushed. Its progress follow-up is also published at `4db4db7`.
 - [x] The last remote branch inventory (2026-12-04) contained only `master`; the earlier local audit found no live topic branches. Branch cleanup is complete; no branch was created.
 - [x] Rescreened `hat/hatCommand/wire.go` against its failed-attempt history. The request-release loop-fusion candidate is closed at unstable A/A; bounded `Values` reuse is already present with prior accepted evidence. The existing packed-boolean predicate kernel is also already implemented and benchmarked as M065t. No wire or boolean candidate was repeated.
 - [x] Reviewed the preregistered TT-024 posting-cursor candidate against its later result: the unchanged-source `BenchmarkTT024PhraseIndexed` spread was 57.8%, so it closed before candidate comparison or production edits. Do not retry this method unchanged.
-- [ ] Select a different clean, high-impact production owner; inspect its complete failed-attempt history and source, preregister correctness/performance gates, then test before any implementation.
+- [x] Screened `MaterializedSource.lookupTextUnion` against the failed-attempt register and source. No rejected sparse text-index OR-union attempt exists; the closed posting cursor is a different function. Preregistered the sparse sorted-union candidate, dense fallback, correctness cases, and performance gates in `BENCHMARK.md`; production is unchanged.
+- [x] Converted the focused/package TT-024 union runners to use the cleanup-owning isolated runner and added sparse/overlapping/dense/empty parity cases plus a direct benchmark. The first focused run hit a fixture type error before assertions; it is recorded, corrected through `sqlRows`, and the unchanged-production retry passed across `hat/hatSql`, `hat/hatCache`, and `hat/hatSchema`. Both runs had immediate temp inventories of total `0`.
+- [x] The unchanged-source sparse, overlapping, and dense A/A ran for eight 200 ms samples per case at `GOMAXPROCS=1`/`-cpu=1`. Timing spreads were 25.9%, 39.7%, and 25.3%, above the 5% gate; the candidate is closed before comparison or production edits. Counts, cleanup, and no-retry conditions are recorded in `BENCHMARK.md`; immediate temp inventory was total `0`.
+- [x] The full TT-024 package runner passed `hat/hatSql` and `hat/hatSchema`; `hat/hatCache` failed four tests outside the changed text-union files. Their pre-session status is unverified because there was no full-package baseline run. The failure list and evidence are in `BENCHMARK.md`; immediate temp inventory was total `0`.
+- [ ] Select a different untried production optimization from the remaining catalog; review its full failure history and preregister correctness and performance gates before testing.
 - [ ] Continue the full five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
 - [ ] Finish the requested Makefile split and review the existing mixed worktree before changing or publishing its user-owned files. Current Make invocations emit duplicate-recipe warnings; preserve the dirty `Makefile`, `make/maintenance.mk`, split script, and recovery artifacts.
 

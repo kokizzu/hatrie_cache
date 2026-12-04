@@ -86,6 +86,84 @@ func TestTT024TextIndexUnionAdapterDeduplicatesAndPreservesSourceOrder(t *testin
 	assertTT024IDs(t, result.Rows, []int64{1, 2, 3})
 }
 
+func TestTT024TextIndexUnionLargeSourceParity(t *testing.T) {
+	newSource := func(rows int, body func(int) string) *MaterializedSource {
+		t.Helper()
+		source := NewMaterializedSource([]DerivedColumn{{Name: "id"}, {Name: "body"}})
+		for index := 0; index < rows; index++ {
+			if _, err := source.Insert(Row{"id": int64(index), "body": body(index)}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if _, err := source.BuildTextIndex("body"); err != nil {
+			t.Fatal(err)
+		}
+		return source
+	}
+
+	t.Run("sparse overlap and query order", func(t *testing.T) {
+		source := newSource(256, func(index int) string {
+			switch index {
+			case 21:
+				return "fast cache"
+			case 34:
+				return "slow cache"
+			case 77:
+				return "fast cache and slow cache"
+			case 201:
+				return "slow cache"
+			default:
+				return "unrelated"
+			}
+		})
+		want := []int64{21, 34, 77, 201}
+		for _, queries := range [][]hatSql.SQLTextProximityQuery{
+			{{Query: "slow cache"}, {Query: "fast cache"}},
+			{{Query: "fast cache"}, {Query: "slow cache"}},
+		} {
+			rows, available := source.lookupTextUnion(" body ", queries)
+			if !available {
+				t.Fatal("lookupTextUnion() unavailable for an indexed field")
+			}
+			assertTT024IDs(t, sqlRows(rows), want)
+			rows[0]["id"] = int64(-1)
+			if got := source.rows[21]["id"]; got != int64(21) {
+				t.Fatalf("mutating returned row changed source row id to %v", got)
+			}
+		}
+
+		rows, available := source.lookupTextUnion("body", []hatSql.SQLTextProximityQuery{{Query: "missing phrase"}})
+		if !available || len(rows) != 0 {
+			t.Fatalf("no-match union = (%d rows, available %t), want (0, true)", len(rows), available)
+		}
+		rows, available = source.lookupTextUnion("body", nil)
+		if !available || len(rows) != 0 {
+			t.Fatalf("empty-query union = (%d rows, available %t), want (0, true)", len(rows), available)
+		}
+	})
+
+	t.Run("dense union", func(t *testing.T) {
+		source := newSource(256, func(index int) string {
+			if index < 200 {
+				return "dense match"
+			}
+			return "unrelated"
+		})
+		rows, available := source.lookupTextUnion("body", []hatSql.SQLTextProximityQuery{
+			{Query: "dense match"},
+			{Query: "match"},
+		})
+		if !available {
+			t.Fatal("lookupTextUnion() unavailable for an indexed field")
+		}
+		want := make([]int64, 200)
+		for index := range want {
+			want[index] = int64(index)
+		}
+		assertTT024IDs(t, sqlRows(rows), want)
+	})
+}
+
 func TestTT024TextIndexMaintainsInsertAndUpsert(t *testing.T) {
 	source := NewMaterializedSource([]DerivedColumn{{Name: "id", Indexed: true}, {Name: "body"}})
 	if _, err := source.BuildUniqueIndex("id"); err != nil {
