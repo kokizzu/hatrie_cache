@@ -28969,3 +28969,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; the nested `Row` and map timing spreads were 17.27% and 34.22%, so no candidate comparison ran. Isolated runner reported `scratch_removed=true`.
 - Durable output: `recovery-artifacts/ch037-nested-map-array-join-20261205/benchmark-20261204T212614.357041373Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## TT-020 equal/tail range parity cleanup — 2026-12-04T215745.224019364Z
+
+- Test target: `make test-tt020`; focused `TestTT020` tests, including equal inclusive bounds with duplicate keys, the final key, and a missing tail key, ran against unchanged production code.
+- Result: exit code `0`; `hat/hatDataStructure` passed in 0.005s. The cleanup-owning runner reported `scratch_removed=true`.
+- Durable output: `recovery-artifacts/tt020-range-20261205/test-20261204T215745.224019364.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.

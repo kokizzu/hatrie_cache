@@ -53672,3 +53672,13 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Verified `master` and `origin/master` both at `a64d801fed3bcf098b7a67c56578eab165c3567a`, with nothing staged; existing unrelated dirty and untracked work remains preserved.
 - [ ] Inspect the failed-optimization register through an existing root Makefile target or safely extend the existing audit entry point without staging unrelated Makefile work; then choose and preregister an untried behavior-preserving candidate.
 - [ ] Diagnose the four unverified `hatCache` package failures and continue the Makefile/retained-tip work without disturbing unrelated changes.
+
+### CP2856 — TT-020 suffix-bound candidate preregistered — 2026-12-05 05:58 SGT
+
+- [x] Reviewed the current failed-attempt register, TT-020 benchmark history, `OrderedIndex.Range`, its parity fixture, benchmark, legacy runner, and publication scripts. No TT-020/`OrderedIndex.Range` rejection exists; the prior benchmark covers a 100,000-entry index and a 20,001-entry middle range.
+- [x] Preregistered `CANDIDATE-TT020-RANGE-UPPER-BOUND-SUFFIX-001` in `BENCHMARK.md`: restrict the upper-bound search to the suffix after the lower-bound position, preserving inclusive range and duplicate-key semantics. Required middle, narrow-tail, and point workloads and acceptance/rollback gates are specified.
+- [x] Added equal-bound duplicate, tail-match, and missing-tail parity tests. `make format-tt020` and `make test-tt020` passed against unchanged production code; the cleanup-owning runner reported `scratch_removed=true` and immediate temp status was total `0` (receipt in `TMP_TEST_CLEANUP_20261010.md`).
+- [x] Converted the TT-020 test/benchmark runner to isolated temp ownership and narrowed its staging allowlist so it excludes the dirty root `Makefile` and refuses pre-staged paths.
+- [ ] Run the preregistered eight-sample one-worker baseline for middle, tail, and point workloads. Proceed only if all A/A spreads are at most 5%.
+- [ ] Apply the suffix-bounded upper search only if the baseline gate passes; rerun parity/package/race checks and the same benchmark cases, then revert and record any regression.
+- [ ] Diagnose the four unverified `hatCache` package failures and continue Makefile/retained-tip work while preserving unrelated dirty files.

@@ -25084,6 +25084,15 @@ The final same-run baseline median is 56,991 ns/op and the `Range` median is
 behavior and iterator layout. Composite callers are responsible for choosing
 correct suffix bounds for their prefix.
 
+### CANDIDATE-TT020-RANGE-UPPER-BOUND-SUFFIX-001 — preregistered
+
+- Affected code: `hat/hatDataStructure/ordered_index.go:OrderedIndex.Range`. The lower-bound search already returns `first`, but the upper-bound `sort.Search` currently searches all `len(entries)` positions. Search only the valid suffix beginning at `first`, using `len(entries)-first` positions and translating the result back to the absolute iterator limit. Since `first` is the first key `>= start` and `start <= end`, entries before `first` cannot satisfy the upper-bound search. Inclusive endpoints, duplicate keys, inverted bounds, empty results, iterator validity, and zero-allocation behavior must remain unchanged.
+- History check: the failed-attempt register contains no TT-020 or `OrderedIndex.Range` rejection. The only existing TT-020 benchmark compares a 100,000-entry index and a 20,001-entry middle range; it reports `Range` at 44,680 ns/op versus the `Seek` plus caller-side filter baseline at 56,991 ns/op, with zero allocations. The tail and point workloads below are new coverage.
+- Test first: add parity for equal inclusive bounds with duplicate keys, a matching tail key, and a missing tail key; retain the existing composite-range and inverted-bound test. Run focused parity on unchanged production before any implementation.
+- Baseline and candidate benchmark: keep the existing 100,000-entry middle range as a fallback control; add a narrow tail range `[99,000, 99,010]` and a point range `[99,999, 99,999]`. Run eight 1 s samples with `GOMAXPROCS=1`, `-cpu=1`, `-benchmem`, and the cleanup-owning runner. Require every unchanged-source case to have at most 5% max/min timing spread before comparing an implementation.
+- Acceptance: the tail and point medians must each improve by at least 5%; the existing middle-range control must not regress by more than 5%; all paths must remain at zero allocations; focused parity, package tests, race, and cleanup checks must pass. Otherwise roll back the production change and record the measurements in the failed-attempt register.
+- Retry condition: if the unchanged-source controls are unstable, close this measurement method and do not repeat it unchanged. Reopen only with a materially different paired timing method, workload, compiler, or hardware that first stabilizes the same middle, tail, and point cases.
+
 ## TR-029 Reverse Ordered Index Iterators
 
 This benchmark compares descending traversal of 1,024 entries using a reused

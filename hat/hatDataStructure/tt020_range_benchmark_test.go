@@ -85,3 +85,51 @@ func BenchmarkTT020OrderedIndexRange(b *testing.B) {
 		tt020OrderedIndexBenchmarkSink = count
 	}
 }
+
+func BenchmarkTT020OrderedIndexRangeTail(b *testing.B) {
+	index := newTT020OrderedIndexBenchmarkFixture(b)
+	b.ReportAllocs()
+	b.ResetTimer()
+	for range b.N {
+		iterator, ok := index.Range(99_000, 99_010)
+		if !ok {
+			b.Fatal("Range() did not find the tail bounds")
+		}
+		count := 0
+		for {
+			_, next, err := iterator.Next()
+			if err != nil {
+				b.Fatal(err)
+			}
+			if !next {
+				break
+			}
+			count++
+		}
+		tt020OrderedIndexBenchmarkSink = count
+	}
+}
+
+func BenchmarkTT020OrderedIndexRangePoint(b *testing.B) {
+	index := newTT020OrderedIndexBenchmarkFixture(b)
+	b.ReportAllocs()
+	b.ResetTimer()
+	for range b.N {
+		iterator, ok := index.Range(99_999, 99_999)
+		if !ok {
+			b.Fatal("Range() did not find the point bound")
+		}
+		count := 0
+		for {
+			_, next, err := iterator.Next()
+			if err != nil {
+				b.Fatal(err)
+			}
+			if !next {
+				break
+			}
+			count++
+		}
+		tt020OrderedIndexBenchmarkSink = count
+	}
+}
