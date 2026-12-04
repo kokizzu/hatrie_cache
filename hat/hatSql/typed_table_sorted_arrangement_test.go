@@ -242,8 +242,15 @@ func TestTypedTableSortedArrangementRowsPageReturnsBoundedIndependentSnapshot(t 
 	}
 	assertSortedArrangementKeys(t, arrangement.RowsPage(-1, 2), "c", "a")
 
-	page := arrangement.RowsPage(0, 1)
+	page := arrangement.RowsPage(0, 2)
 	page[0].Values[0] = hatSql.TypedString("mutated")
+	if page[1].Values[0].String != "red" {
+		t.Fatalf("mutating one row changed the next row's values: %#v", page[1])
+	}
+	page[0].Values = append(page[0].Values, hatSql.TypedInt64(99))
+	if page[1].Values[0].String != "red" {
+		t.Fatalf("appending to one row changed the next row's values: %#v", page[1])
+	}
 	if fresh := arrangement.RowsPage(0, 1); fresh[0].Values[0].String != "blue" {
 		t.Fatalf("sorted arrangement page exposed row storage: %#v", fresh)
 	}

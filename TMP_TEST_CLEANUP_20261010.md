@@ -28983,3 +28983,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; all cases remained at zero allocations, but the middle/tail/point `Range` spreads were 14.37%, 6.56%, and 44.65%, respectively, so the candidate was closed before comparison. No production code changed; the isolated runner reported `scratch_removed=true`.
 - Durable output: `recovery-artifacts/tt020-range-20261205/benchmark-20261204T220306.167635262.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-038 sorted arrangement page snapshot parity cleanup — 2026-12-04T223233Z
+
+- Test target: `make test-mz038-sorted-arrangement-range`; focused MZ-038 range tests plus page snapshot cross-row mutation and append-isolation coverage.
+- Result: exit code `0`; `hat/hatSql` passed in 0.160s on unchanged production. The runner reported `scratch_removed=true`.
+- Durable output: `recovery-artifacts/mz038-page-snapshot-20261205/test-20261204T223233Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-038 packed page snapshot unchanged-source A/A cleanup — 2026-12-04T223610Z
+
+- Benchmark target: `make benchmark-mz038-sorted-arrangement-range`; five one-worker samples each for direct `RowsPage`, MZ-038 `RowsRange`, offset-page, and full-snapshot controls.
+- Result: exit code `0`; the direct page, range, offset-page, and full-snapshot timing spreads were 13.64%, 16.01%, 14.81%, and 13.21%. Every arm exceeded the preregistered 5% limit, so no candidate comparison or production edit ran. The runner reported `scratch_removed=true`.
+- Durable output: `recovery-artifacts/mz038-page-snapshot-20261205/benchmark-20261204T223610Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.

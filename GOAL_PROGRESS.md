@@ -53712,3 +53712,35 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] This was a read-only candidate audit; no tests, benchmarks, or production changes ran. Temporary inspection helpers were removed.
 - [ ] Select a different untried behavior-preserving optimization after checking its algorithm, symbols, workload, and full benchmark history. Continue the full five-source scope and do not repeat closed TT-020/C220 calibrations unchanged.
 - [ ] Diagnose the four unverified `hatCache` package failures and continue Makefile/retained-tip work while preserving unrelated dirty files.
+
+### CP2861 — MZ-038 packed page snapshot candidate preregistered — 2026-12-05 06:26 SGT
+
+- [x] 2026-12-05 06:26 (0:13) Read the saved goal checkpoint, the MZ-038 and typed sorted-arrangement benchmark history, the failed-attempt register, existing page tests, and current row-copy code. The unchanged TT-020 suffix-search candidate was ruled out as an already closed algorithm.
+- [x] 2026-12-05 06:26 (0:00) Preregistered a separate packed page-value copy candidate with cross-row aliasing parity, allocation and timing gates, cleanup-owned runners, and a no-retry rule in `BENCHMARK.md`.
+- [ ] Add test-first cross-row mutation and append-isolation coverage; adapt the focused MZ-038 runner so its cache and temp files use the cleanup status target's owned prefix.
+- [ ] Run focused parity against unchanged production, immediately verify temp cleanup, then collect the preregistered stable five-sample baseline and verify cleanup again.
+- [ ] Implement only if the baseline is stable; rerun parity, package, race, vet, and identical benchmarks, reverting and recording any regression.
+- [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue Makefile and retained-tip work, diagnose the four unverified `hatCache` package failures, and preserve unrelated dirty files.
+
+### CP2862 — MZ-038 page snapshot parity test prepared — 2026-12-05 06:32 SGT
+
+- [x] 2026-12-05 06:32 (0:01) Added cross-row mutation and append-isolation assertions; updated the focused test and benchmark runners with the registered scratch prefix, private build/temp paths, durable logs, guaranteed cleanup, and one-worker benchmark sampling. `make format-mz038-sorted-arrangement-range` passed; production code is unchanged.
+- [ ] Run focused parity on unchanged production and immediately verify cleanup with `make optimization-tmp-current-status`, then record it in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Collect the preregistered five-sample unchanged-source baseline; verify and record cleanup. Proceed only if every relevant timing spread is at most 5%.
+- [ ] Implement the page-local packed values slice only if the baseline is stable; rerun parity, package, race, vet, and the identical benchmark, rolling back and recording any regression.
+- [ ] Continue the full five-source optimization objective with 846 catalog rows open or unverified; diagnose the four unverified `hatCache` package failures and continue Makefile/retained-tip work without disturbing unrelated dirty files.
+
+### CP2863 — MZ-038 page snapshot parity passed with cleanup — 2026-12-05 06:35 SGT
+
+- [x] 2026-12-05 06:35 (0:03) `make test-mz038-sorted-arrangement-range` passed on unchanged production, including MZ-038 range parity and the new cross-row mutation/append-isolation checks. The runner removed its scratch; immediate `make optimization-tmp-current-status` returned total `0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Run the preregistered five-sample, one-worker unchanged-source baseline including direct `RowsPage`, range, offset-page, and full-snapshot controls. Immediately verify and record cleanup; continue only if every timing spread is at most 5%.
+- [ ] Implement the packed page-local values slice only if the baseline is stable; rerun parity, package, race, vet, and identical benchmarks, rolling back and recording any regression.
+- [ ] Continue the full five-source optimization objective with 846 catalog rows open or unverified; diagnose the four unverified `hatCache` package failures and continue Makefile/retained-tip work without disturbing unrelated dirty files.
+
+### CP2864 — MZ-038 page snapshot candidate closed at unstable baseline — 2026-12-05 06:40 SGT
+
+- [x] 2026-12-05 06:40 (0:05) Ran five one-worker baseline samples for `RowsPage`, `RowsRange`, offset page, and full snapshot. Their spreads were 13.64%, 16.01%, 14.81%, and 13.21%, so the preregistered 5% stability gate failed and no production implementation ran.
+- [x] 2026-12-05 06:40 (0:00) Recorded the exact samples, no-retry restriction, and cleanup receipts in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`; immediate temp status was total `0`.
+- [ ] Publish the validated test, cleanup-runner changes, candidate closure, and progress record on the verified primary branch; keep raw logs local and out of staging.
+- [ ] Select another untried optimization after reviewing its failure history, algorithm, symbols, workload, and test cleanup path. Do not repeat the closed MZ-038 page-copy, TT-020 suffix-search, or C220 reverse-seek candidates unchanged.
+- [ ] Continue the full five-source objective with 846 catalog rows open or unverified; diagnose four unverified `hatCache` failures and continue Makefile/retained-tip work without disturbing unrelated dirty files.
