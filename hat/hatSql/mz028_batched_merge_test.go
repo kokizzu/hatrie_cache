@@ -159,6 +159,12 @@ func TestMZ028BatchedNewGroupsSmallBatchParity(t *testing.T) {
 				t.Fatal(err)
 			}
 			aggregate.Rows()
+			if batchGroups == 2 {
+				ordered := aggregate.compactGroupOrder
+				withSpareCapacity := make([]typedTableAggregateGroupReference, len(ordered), len(ordered)+16)
+				copy(withSpareCapacity, ordered)
+				aggregate.compactGroupOrder = withSpareCapacity
+			}
 			compactions := aggregate.compactionCount
 			pending := make([]TypedTableChange, batchGroups)
 			for index := range pending {

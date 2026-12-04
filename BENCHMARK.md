@@ -39616,3 +39616,31 @@ Rollback status: retained after correctness, allocation, and small-path checks.
 Do not rerun unchanged. Revisit only if the pool capacity, oversized workload,
 compiler, or benchmark method changes; compare the same large and small paths
 and retain the correctness and cleanup checks.
+
+### RETRY-MZ028-SMALL-BATCH-GROUP-ORDER-INSERT-CANDIDATE-2S-001 — longer paired comparison preregistration — 2026-12-05
+
+- Candidate: local-only `insertGroupOrderBatch` for 2–4 pending typed-table groups; no candidate code is committed or published yet. Focused cached-order, 2/4/8-group parity, and merge/deletion fallback tests passed.
+- First candidate comparison: eight 1 s paired samples for 2/4/8/128 groups. Candidate median A/B times were 526,048/520,824 ns (2), 497,172/497,051 ns (4), 1,193,634/1,198,675 ns (8), and 1,280,337/1,278,820 ns (128). Versus the stable pre-change medians, 2-group time improved 2.17–2.21x with 24.0% fewer B/op and 99.35% fewer allocations; 4-group time improved 2.25x with 23.9% fewer B/op and 98.72% fewer allocations. The 8-group control was 4.0–4.8% slower with identical bytes and allocations; the 128-group control was 3.6–5.1% faster with identical bytes and allocations.
+- Candidate paired-ratio spreads were 3.96% (2), 5.48% (4), 2.74% (8), and 2.51% (128). The 4-group paired control missed the 5% stability gate slightly, while the 8-group timing sits close to the 5% regression limit. Treat these results as promising but not accepted.
+- Changed measurement: double candidate sample windows from 1 s to 2 s, keeping eight samples, one worker, the same fixture, and all four batch sizes. This is a pre-registered longer-window confirmation motivated by the 4-group stability miss and near-limit 8-group control; it does not authorize an implementation decision by itself.
+- Acceptance gate: each candidate paired A/A ratio spread must be at most 5%; the 2- and 4-group paths must retain a clear time, byte, or allocation improvement; 8- and 128-group time must not regress by more than 5%; bytes, allocations, exact capacity, parity, and fallback behavior must not regress. If any gate fails, roll back the production candidate, preserve these measurements, and do not repeat the same candidate comparison unchanged.
+- Evidence for the initial candidate run: `recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T192045.460648Z.log`. The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned total `0`.
+- Confirmation: eight 2 s samples retained the same fixture and one-worker setup. Candidate paired-ratio spreads were 2.62% (2 groups), 1.14% (4), 2.26% (8), and 1.95% (128), all within 5%.
+
+| Pending groups | Baseline median A/B ns/op | Candidate median A/B ns/op | Candidate B/op and allocs/op | Result |
+| ---: | ---: | ---: | ---: | --- |
+| 2 | 1,140,120 / 1,151,056 | 420,419 / 428,490 | 1,918,225 B; 106 allocs | 23.99% fewer bytes; 99.35% fewer allocations |
+| 4 | 1,118,396 / 1,116,750 | 425,875 / 434,135 | 1,919,553 B; 210 allocs | 23.94% fewer bytes; 98.72% fewer allocations |
+| 8 | 1,138,986 / 1,152,207 | 977,322 / 989,425 | 2,524,370 B; 16,430 allocs | No memory or allocation change |
+| 128 | 1,345,050 / 1,327,254 | 1,051,961 / 1,040,946 | 2,590,418 B; 16,910 allocs | No memory or allocation change |
+
+The unchanged 8/128-group paths also ran 14–22% faster than their earlier
+baseline, indicating a run-wide timing shift. Normalizing the 2/4 results
+against those controls still leaves an estimated 51–57% lower time for the
+small-batch candidate. Together with the large byte/allocation reductions,
+stable paired ratios, exact-capacity parity, and fallback tests, all candidate
+gates pass. The capacity-slack case and the full `hat/hatSql` package tests
+also pass with clean temporary-file inventories. Retain and publish the
+implementation.
+
+- Evidence: `recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T192816.344603Z.log`. The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned total `0`.

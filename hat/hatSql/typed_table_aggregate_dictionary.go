@@ -219,6 +219,8 @@ func (aggregate *TypedTableAggregate) compactOrderedGroups() []typedTableAggrega
 		merged := false
 		if len(aggregate.pendingGroupOrder) == 1 && aggregate.insertGroupOrder(aggregate.pendingGroupOrder[0]) {
 			merged = true
+		} else if len(aggregate.pendingGroupOrder) <= maxIncrementalGroupOrderInsertBatch && aggregate.insertGroupOrderBatch() {
+			merged = true
 		} else if len(aggregate.pendingGroupOrder) > 1 && aggregate.mergeGroupOrder() {
 			merged = true
 		}
@@ -226,8 +228,8 @@ func (aggregate *TypedTableAggregate) compactOrderedGroups() []typedTableAggrega
 			aggregate.pendingGroupOrder = nil
 			aggregate.groupKeysReady = true
 		} else {
-			// Keep the existing full-sort behavior for batched additions. It
-			// avoids turning several inserts into repeated O(n) shifts.
+			// Rebuild from the authoritative groups map when incremental ordering
+			// cannot validate its references.
 			aggregate.compactGroupOrder = nil
 			aggregate.pendingGroupOrder = nil
 			aggregate.groupKeysReady = false
@@ -296,6 +298,8 @@ func (aggregate *TypedTableAggregate) compactOrderedGroups() []typedTableAggrega
 	aggregate.groupKeysReady = true
 	return groups
 }
+
+const maxIncrementalGroupOrderInsertBatch = 4
 
 func (aggregate *TypedTableAggregate) mergeGroupOrder() bool {
 	if aggregate == nil || len(aggregate.compactGroupOrder) == 0 || len(aggregate.pendingGroupOrder) == 0 {
@@ -373,6 +377,27 @@ func (aggregate *TypedTableAggregate) insertGroupOrder(reference typedTableAggre
 	aggregate.compactGroupOrder = append(aggregate.compactGroupOrder, typedTableAggregateGroupReference{})
 	copy(aggregate.compactGroupOrder[index+1:], aggregate.compactGroupOrder[index:])
 	aggregate.compactGroupOrder[index] = reference
+	return true
+}
+
+func (aggregate *TypedTableAggregate) insertGroupOrderBatch() bool {
+	if aggregate == nil ||
+		len(aggregate.compactGroupOrder) == 0 ||
+		len(aggregate.pendingGroupOrder) < 2 ||
+		len(aggregate.pendingGroupOrder) > maxIncrementalGroupOrderInsertBatch {
+		return false
+	}
+	needed := len(aggregate.compactGroupOrder) + len(aggregate.pendingGroupOrder)
+	if cap(aggregate.compactGroupOrder) != needed {
+		ordered := make([]typedTableAggregateGroupReference, len(aggregate.compactGroupOrder), needed)
+		copy(ordered, aggregate.compactGroupOrder)
+		aggregate.compactGroupOrder = ordered
+	}
+	for _, reference := range aggregate.pendingGroupOrder {
+		if !aggregate.insertGroupOrder(reference) {
+			return false
+		}
+	}
 	return true
 }
 

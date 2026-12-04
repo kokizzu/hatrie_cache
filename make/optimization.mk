@@ -68,7 +68,15 @@ optimization-mz028-small-batch-test: optimization-mz028-small-batch-fixture-synt
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
 		--mode test \
 		--package ./hat/hatSql \
-		--run TestMZ028BatchedNewGroupsSmallBatchParity \
+		--run '^(TestMZ028LegacyAggregateCachesOrderedGroupReferences|TestMZ028SingleNewGroupMaintainsOrderIncrementally|TestMZ028BatchedNewGroupsKeepFullCompactionFallback|TestMZ028DeletionKeepsFullCompactionFallback|TestMZ028BatchedNewGroupsMergeOrderedReferences|TestMZ028BatchedNewGroupsSmallBatchParity)$$' \
+		--evidence recovery-artifacts/mz028-small-batch-20261205
+
+.PHONY: optimization-mz028-small-batch-package-test
+optimization-mz028-small-batch-package-test: optimization-mz028-small-batch-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '.' \
 		--evidence recovery-artifacts/mz028-small-batch-20261205
 
 optimization-mz028-small-batch-aa: optimization-mz028-small-batch-fixture-syntax
@@ -101,6 +109,18 @@ optimization-mz028-paired-aa-long: optimization-mz028-small-batch-fixture-syntax
 		--package ./hat/hatSql \
 		--bench '^BenchmarkMZ028SmallBatchOrderPairedAA$$' \
 		--benchtime 1s \
+		--count 8 \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/mz028-small-batch-20261205
+
+.PHONY: optimization-mz028-paired-aa-longer
+optimization-mz028-paired-aa-longer: optimization-mz028-small-batch-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode benchmark \
+		--package ./hat/hatSql \
+		--bench '^BenchmarkMZ028SmallBatchOrderPairedAA$$' \
+		--benchtime 2s \
 		--count 8 \
 		--cpu 1 \
 		--gomaxprocs 1 \

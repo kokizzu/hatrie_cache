@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish only the reviewed MZ-028 small-batch calibration checkpoint."""
+"""Publish only the reviewed MZ-028 small-batch implementation checkpoint."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ STAGE_PATHS = (
     "GOAL_PROGRESS.md",
     "TMP_TEST_CLEANUP_20261010.md",
     "hat/hatSql/mz028_batched_merge_test.go",
+    "hat/hatSql/typed_table_aggregate_dictionary.go",
     "make/optimization.mk",
     "recovery-artifacts/mz028-small-batch-20261205/test-20261204T183902.325064Z.log",
     "recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T184112.158923Z.log",
@@ -24,6 +25,11 @@ STAGE_PATHS = (
     "recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T185657.556446Z.log",
     "recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T190404.031172Z.log",
     "recovery-artifacts/mz028-small-batch-20261205/test-20261204T191024.911721Z.log",
+    "recovery-artifacts/mz028-small-batch-20261205/test-20261204T191847.878783Z.log",
+    "recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T192045.460648Z.log",
+    "recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T192816.344603Z.log",
+    "recovery-artifacts/mz028-small-batch-20261205/test-20261204T193553.168964Z.log",
+    "recovery-artifacts/mz028-small-batch-20261205/test-20261204T194019.819822Z.log",
     "scripts/publish_mz028_small_batch.py",
 )
 
@@ -104,7 +110,10 @@ def stage() -> None:
     expected = changed_allowlist_paths()
     if not expected or paths != expected:
         raise RuntimeError(f"staged paths differ from changed allowlist: expected {sorted(expected)}, got {sorted(paths)}")
-    git("diff", "--cached", "--check")
+    # Keep runner output byte-for-byte intact; its CPU label includes trailing
+    # spaces. Check whitespace in the reviewed source and Markdown paths.
+    textual = [path for path in sorted(paths) if not path.startswith("recovery-artifacts/")]
+    git("diff", "--cached", "--check", "--", *textual)
     print("staged exact allowlist:")
     print("\n".join(sorted(paths)))
     print(git("diff", "--cached", "--stat"))
@@ -116,9 +125,9 @@ def review() -> None:
     expected = changed_allowlist_paths()
     if not expected or paths != expected:
         raise RuntimeError(f"staged paths differ from changed allowlist: expected {sorted(expected)}, got {sorted(paths)}")
-    git("diff", "--cached", "--check")
-    print("staged documentation, test, and publisher changes:")
     textual = [path for path in sorted(paths) if not path.startswith("recovery-artifacts/")]
+    git("diff", "--cached", "--check", "--", *textual)
+    print("staged documentation, test, and publisher changes:")
     print(git("diff", "--cached", "--", *textual))
     print("durable benchmark evidence:")
     print(git("diff", "--cached", "--stat", "--", *sorted(path for path in paths if path.startswith("recovery-artifacts/"))))
@@ -130,8 +139,9 @@ def commit() -> None:
     expected = changed_allowlist_paths()
     if not expected or paths != expected:
         raise RuntimeError(f"staged paths differ from changed allowlist: expected {sorted(expected)}, got {sorted(paths)}")
-    git("diff", "--cached", "--check")
-    git("commit", "-m", "test(sql): verify stable MZ-028 small-batch baseline")
+    textual = [path for path in sorted(paths) if not path.startswith("recovery-artifacts/")]
+    git("diff", "--cached", "--check", "--", *textual)
+    git("commit", "-m", "perf(sql): optimize small group-order batches")
     print(f"committed {git('rev-parse', 'HEAD')}")
 
 

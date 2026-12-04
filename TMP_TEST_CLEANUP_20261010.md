@@ -28882,3 +28882,44 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; isolated runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/mz028-small-batch-20261205/test-20261204T191024.911721Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-028 expanded parity test cleanup — 2026-12-04T191847.878783Z
+
+- Test target: `make optimization-mz028-small-batch-test`; cached ordering, single insertion, small batches, merge, and deletion/full-compaction fallback tests in `./hat/hatSql`.
+- Result: exit code `0`; isolated runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mz028-small-batch-20261205/test-20261204T191847.878783Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-028 initial expanded-test target quoting failure — 2026-12-04
+
+- The first Make invocation failed before starting the Go runner: GNU Make consumed the single-dollar regex end anchor, leaving an unterminated shell quote. No test ran and no runner scratch was created.
+- The target now doubles the dollar anchor for Make; the corrected invocation passed and produced the durable test output listed above.
+- Immediate `make optimization-tmp-current-status` after the failed invocation: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-028 candidate paired benchmark cleanup — 2026-12-04T192045.460648Z
+
+- Benchmark target: `make optimization-mz028-paired-aa-long`; eight 1 s paired candidate samples for 2-, 4-, 8-, and 128-group workloads with `GOMAXPROCS=1` and `-cpu=1`.
+- Result: exit code `0`; isolated runner scratch removed: `true`. The 4-group paired-ratio spread was 5.48%, just above the 5% gate; candidate acceptance is deferred for a preregistered 2 s sample window.
+- Durable output: `recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T192045.460648Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-028 longer candidate paired benchmark cleanup — 2026-12-04T192816.344603Z
+
+- Benchmark target: `make optimization-mz028-paired-aa-longer`; eight 2 s paired candidate samples for 2-, 4-, 8-, and 128-group workloads with `GOMAXPROCS=1` and `-cpu=1`.
+- Result: exit code `0`; isolated runner scratch removed: `true`. Paired-ratio spreads were 2.62%, 1.14%, 2.26%, and 1.95%; all candidate gates passed. Two/four-group bytes fell 23.9% and allocations fell 98.7–99.4%.
+- Durable output: `recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T192816.344603Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-028 spare-capacity parity test cleanup — 2026-12-04T193553.168964Z
+
+- Test target: `make optimization-mz028-small-batch-test`; expanded cached-order, single insert, 2/4/8-group parity (including an initial cache with 16 spare references), merge, and deletion/full-compaction fallback tests in `./hat/hatSql`.
+- Result: exit code `0`; isolated runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mz028-small-batch-20261205/test-20261204T193553.168964Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-028 full hat/hatSql package test cleanup — 2026-12-04T194019.819822Z
+
+- Test target: `make optimization-mz028-small-batch-package-test`; all tests in `./hat/hatSql`.
+- Result: exit code `0`; package output `ok hatrie_cache/hat/hatSql 9.501s`; isolated runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mz028-small-batch-20261205/test-20261204T194019.819822Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.

@@ -53528,8 +53528,53 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` covered both owned prefixes and returned total `0`. The durable benchmark log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] The materially longer paired A/A method is stable, so the small-batch candidate may proceed to a test-first comparison. Production is still unchanged.
 - [x] Added an exact retained-reference-capacity assertion to the parity fixture; Go syntax and the focused 2/4/8 parity test passed on unchanged production code. The runner reported `scratch_removed=True`, and immediate `make optimization-tmp-current-status` returned total `0`; the new test log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
-- [ ] If that test passes, implement exact-capacity repeated insertion for batches of 2–4; rerun parity and the same 1 s paired benchmark, and roll back if latency, bytes, allocations, or capacity regress.
+- [x] Implemented exact-capacity repeated insertion for 2–4 groups; the expanded parity suite, 1 s candidate comparison, and 2 s confirmation are recorded in CP2842–CP2844.
 - [ ] Continue the full original objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
+
+### CP2842 — MZ-028 candidate parity and fallback verification — 2026-12-05 03:19 SGT
+
+- [x] Resumed the in-flight candidate from the saved working tree and tightened its capacity normalization to require exact final capacity even if the prior cached slice had spare room.
+- [x] Expanded `optimization-mz028-small-batch-test` to cover cached ordering, single insert, 2/4/8-group batches, merge, and deletion/full-compaction fallback behavior.
+- [x] The first expanded-test Make invocation failed before launching Go because GNU Make consumed the regex end-anchor `$`; corrected it to `$$`. No test ran on the failed invocation; the immediate `/tmp` inventory was empty and the failed harness call is recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] The corrected focused suite passed (`ok hatrie_cache/hat/hatSql 0.020s`); runner scratch was removed and immediate `make optimization-tmp-current-status` returned total `0`. Durable output and cleanup receipt are in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Ran the same eight-sample, 1 s paired candidate benchmark for 2/4/8/128 groups. The 2/4 paths improved 2.17–2.25x and cut 24% of bytes plus 98.7–99.4% of allocations; 8/128 controls stayed within the 5% time-regression limit. Candidate 4-group A/A spread was 5.48%, so acceptance is deferred. Raw evidence and cleanup are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- [x] The preregistered eight-sample 2 s paired confirmation passed all stability, latency, allocation, capacity, and parity gates; see CP2844.
+- [ ] Continue the full original objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
+
+### CP2843 — MZ-028 first candidate paired comparison — 2026-12-05 03:27 SGT
+
+- [x] The local 1 s candidate comparison showed large 2/4-group wins: 2.17–2.25x lower median time, 23.9–24.0% fewer bytes, and 98.7–99.4% fewer allocations versus the published stable baseline.
+- [x] The 8/128-group controls changed by -4.8% to +5.1% in median time with unchanged bytes/allocations. The 4-group candidate paired ratio spread was 5.48%, narrowly over the stability gate; the result remains provisional.
+- [x] Prespecified a materially longer 2 s paired confirmation with the same 2/4/8/128 cases and acceptance limits in `BENCHMARK.md` before running it.
+- [x] The runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned total `0`. Durable evidence and cleanup receipt are in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] The 2 s confirmation passed all paired-ratio gates (1.14–2.62% spreads). The 2/4 paths cut 23.9% of bytes and 98.7–99.4% of allocations; even after normalizing timing against fallback controls that shifted 14–22%, the small-batch path remained 51–57% faster. Record and evidence are in `BENCHMARK.md`.
+- [x] Added explicit spare-capacity coverage and reran the focused parity/fallback suite; see CP2845 for the cleanup receipt.
+- [x] Full `hat/hatSql` package tests passed; publication remains tracked in CP2846.
+- [ ] Continue the full original objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
+
+### CP2844 — MZ-028 longer candidate confirmation — 2026-12-05 03:34 SGT
+
+- [x] Ran the preregistered eight-sample, 2 s paired comparison across 2/4/8/128 groups. All paired-ratio spreads passed (1.14–2.62%).
+- [x] The 2/4 paths reduced allocated bytes by 23.9% and allocations by 98.7–99.4%; timing remained 51–57% faster after conservative normalization against unchanged fallback controls. The 8/128 paths retained their memory and allocation counts; exact metric tables and raw log path are in `BENCHMARK.md`.
+- [x] The isolated runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`.
+- [x] Added spare-capacity normalization coverage and reran the focused suite; see CP2845.
+- [ ] Continue the full optimization objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
+
+### CP2845 — MZ-028 spare-capacity normalization test — 2026-12-05 03:37 SGT
+
+- [x] Extended the 2-group parity case to begin with 16 unused entries in the cached reference slice, then assert that the resulting cache capacity equals its new length.
+- [x] Fixture syntax and the expanded cached-order, insertion, merge, deletion, parity, and fallback suite passed. Runner scratch was removed and immediate `make optimization-tmp-current-status` returned total `0`; evidence is in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Ran all `hat/hatSql` package tests successfully; output `ok hatrie_cache/hat/hatSql 9.501s`, and `/tmp` cleanup returned total `0` (see CP2846).
+- [x] Exact allowlisted publication files were staged and reviewed; commit and push remain tracked in CP2846.
+- [ ] Continue the full optimization objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
+
+### CP2846 — MZ-028 full package verification — 2026-12-05 03:42 SGT
+
+- [x] Added and verified a cleanup-owning package test target backed by the existing isolated runner.
+- [x] All `hat/hatSql` package tests passed (`9.501s`). Runner scratch was removed; immediate `make optimization-tmp-current-status` returned total `0`; log and cleanup receipt are in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] The first staging pass caught trailing spaces in raw benchmark CPU labels; preserved the logs byte-for-byte and adjusted the publisher whitespace check to cover source and Markdown files. Exact staging and staged review then passed.
+- [ ] Publish the accepted MZ-028 candidate, tests, benchmark evidence, and progress notes to verified `master`.
+- [ ] Continue the full optimization objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
 
 ### CP2840 — MZ-028 paired in-process measurement retry (closed at unstable A/A) — 2026-12-05 02:50 SGT
 
@@ -53537,7 +53582,7 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Added a paired in-process A/A fixture and safe Make target. Fixture syntax passed; focused parity tests passed on unchanged production code. The runner reported `scratch_removed=True`, and immediate `make optimization-tmp-current-status` returned total `0`; the test log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Ran eight paired one-worker 200 ms samples for 2-, 4-, 8-, and 128-group cases. Paired-ratio spreads were 9.20%, 7.71%, 11.47%, and 10.31%, all above the 5% gate. The candidate stayed closed; no comparison or production edit was made. Raw samples and the retry restriction are in `BENCHMARK.md`.
 - [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` covered both owned prefixes and returned total `0`. The durable benchmark log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
-- [ ] Reopen the MZ-028 small-batch candidate only after a materially different scheduler/load or paired measurement setup first demonstrates stable controls within 5% across every case; do not retry either prior method unchanged.
+- [x] Reopened the candidate only after the materially longer paired A/A method passed the 5% stability gate; the candidate was later measured in CP2843–CP2844.
 - [ ] Continue the full original objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.
 
 ### CP2839 — MZ-028 small-batch cached group-order insertion (closed at unstable A/A) — 2026-12-05 02:36 SGT
@@ -53548,5 +53593,5 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Added parity coverage for 2-, 4-, and 8-group batches and the small-batch size-sweep benchmark. Fixture syntax passed; the focused test passed on unchanged production code. The runner reported `scratch_removed=True`, and immediate `make optimization-tmp-current-status` returned total `0`; the log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Ran eight one-worker 200 ms unchanged-source samples for 2-, 4-, 8-, and 128-group batches. Spread was 18.6%, 25.0%, 39.7%, and 26.7%, respectively, exceeding the 5% gate in every case. No candidate comparison or production edit was made; full samples and the changed-method retry condition are in `BENCHMARK.md`.
 - [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` covered both owned prefixes and returned total `0`. The durable benchmark log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
-- [ ] Reopen this small-batch candidate only after a materially changed paired in-process benchmark first demonstrates stable controls within 5%; do not retry it unchanged.
+- [x] Reopened this candidate only after the materially changed paired in-process method passed stability; the earlier end-to-end A/A rejection remains closed to unchanged retries.
 - [ ] Continue the full original objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.

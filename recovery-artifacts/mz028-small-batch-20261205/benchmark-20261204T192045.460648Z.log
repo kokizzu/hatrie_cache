@@ -1,0 +1,38 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_2         	    1226	    978610 ns/op	    490041 aa-a-ns/op	    483837 aa-b-ns/op	         1.013 aa-ratio	 1918225 B/op	     106 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_2         	    1076	    989384 ns/op	    490574 aa-a-ns/op	    494057 aa-b-ns/op	         0.9929 aa-ratio	 1918225 B/op	     106 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_2         	    1129	    981124 ns/op	    495760 aa-a-ns/op	    480455 aa-b-ns/op	         1.032 aa-ratio	 1918225 B/op	     106 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_2         	    1144	   1072023 ns/op	    535171 aa-a-ns/op	    531242 aa-b-ns/op	         1.007 aa-ratio	 1918225 B/op	     106 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_2         	    1082	   1168625 ns/op	    588393 aa-a-ns/op	    573216 aa-b-ns/op	         1.026 aa-ratio	 1918225 B/op	     106 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_2         	     957	   1112370 ns/op	    556080 aa-a-ns/op	    550372 aa-b-ns/op	         1.010 aa-ratio	 1918225 B/op	     106 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_2         	    1081	   1034847 ns/op	    519141 aa-a-ns/op	    510405 aa-b-ns/op	         1.017 aa-ratio	 1918225 B/op	     106 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_2         	    1210	   1075321 ns/op	    532954 aa-a-ns/op	    536862 aa-b-ns/op	         0.9927 aa-ratio	 1918225 B/op	     106 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_4         	    1147	   1014460 ns/op	    503676 aa-a-ns/op	    505743 aa-b-ns/op	         0.9959 aa-ratio	 1919553 B/op	     210 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_4         	    1063	    988943 ns/op	    496466 aa-a-ns/op	    487570 aa-b-ns/op	         1.018 aa-ratio	 1919553 B/op	     210 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_4         	    1162	    988284 ns/op	    495063 aa-a-ns/op	    488229 aa-b-ns/op	         1.014 aa-ratio	 1919553 B/op	     210 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_4         	     972	   1049240 ns/op	    523988 aa-a-ns/op	    519894 aa-b-ns/op	         1.008 aa-ratio	 1919553 B/op	     210 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_4         	    1010	    990494 ns/op	    486064 aa-a-ns/op	    499689 aa-b-ns/op	         0.9727 aa-ratio	 1919553 B/op	     210 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_4         	    1238	    997640 ns/op	    497877 aa-a-ns/op	    494412 aa-b-ns/op	         1.007 aa-ratio	 1919553 B/op	     210 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_4         	    1047	    975102 ns/op	    491359 aa-a-ns/op	    478683 aa-b-ns/op	         1.026 aa-ratio	 1919553 B/op	     210 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_4         	    1106	   1065969 ns/op	    532237 aa-a-ns/op	    528319 aa-b-ns/op	         1.007 aa-ratio	 1919553 B/op	     210 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_8         	     523	   2385399 ns/op	   1180643 aa-a-ns/op	   1197452 aa-b-ns/op	         0.9860 aa-ratio	 2524371 B/op	   16430 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_8         	     462	   2269671 ns/op	   1127969 aa-a-ns/op	   1134601 aa-b-ns/op	         0.9942 aa-ratio	 2524371 B/op	   16430 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_8         	     535	   2331928 ns/op	   1168453 aa-a-ns/op	   1156782 aa-b-ns/op	         1.010 aa-ratio	 2524370 B/op	   16430 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_8         	     530	   2356143 ns/op	   1171734 aa-a-ns/op	   1176538 aa-b-ns/op	         0.9959 aa-ratio	 2524371 B/op	   16430 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_8         	     523	   2413640 ns/op	   1206413 aa-a-ns/op	   1199898 aa-b-ns/op	         1.005 aa-ratio	 2524371 B/op	   16430 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_8         	     524	   2423938 ns/op	   1202624 aa-a-ns/op	   1213167 aa-b-ns/op	         0.9913 aa-ratio	 2524371 B/op	   16430 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_8         	     468	   2495586 ns/op	   1251769 aa-a-ns/op	   1235720 aa-b-ns/op	         1.013 aa-ratio	 2524371 B/op	   16430 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_8         	     490	   2472293 ns/op	   1237514 aa-a-ns/op	   1225350 aa-b-ns/op	         1.010 aa-ratio	 2524371 B/op	   16430 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_128       	     452	   2771862 ns/op	   1382611 aa-a-ns/op	   1379114 aa-b-ns/op	         1.003 aa-ratio	 2590419 B/op	   16910 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_128       	     442	   2603438 ns/op	   1303748 aa-a-ns/op	   1291588 aa-b-ns/op	         1.009 aa-ratio	 2590419 B/op	   16910 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_128       	     451	   2524014 ns/op	   1251387 aa-a-ns/op	   1266284 aa-b-ns/op	         0.9882 aa-ratio	 2590419 B/op	   16910 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_128       	     475	   2563803 ns/op	   1277882 aa-a-ns/op	   1278661 aa-b-ns/op	         0.9994 aa-ratio	 2590419 B/op	   16910 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_128       	     474	   2556988 ns/op	   1269818 aa-a-ns/op	   1278979 aa-b-ns/op	         0.9928 aa-ratio	 2590419 B/op	   16910 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_128       	     489	   2556285 ns/op	   1282791 aa-a-ns/op	   1266828 aa-b-ns/op	         1.013 aa-ratio	 2590419 B/op	   16910 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_128       	     462	   2549718 ns/op	   1273986 aa-a-ns/op	   1268191 aa-b-ns/op	         1.005 aa-ratio	 2590419 B/op	   16910 allocs/op
+BenchmarkMZ028SmallBatchOrderPairedAA/batch_128       	     517	   2721152 ns/op	   1357680 aa-a-ns/op	   1355402 aa-b-ns/op	         1.002 aa-ratio	 2590419 B/op	   16910 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	46.284s
