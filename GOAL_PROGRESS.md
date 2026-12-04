@@ -53705,3 +53705,10 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] The raw benchmark log remains byte-for-byte in the local recovery-artifacts directory; tracked Markdown contains its measurements, decision, and cleanup result. The log was excluded from staging because its generated output contains trailing whitespace.
 - [ ] Select a different untried behavior-preserving optimization after checking its algorithm, symbols, workload, and full benchmark history. Do not retry the closed TT-020 calibration unchanged.
 - [ ] Diagnose the four unverified `hatCache` package failures and continue Makefile/retained-tip work while preserving unrelated dirty files.
+
+### CP2860 — C220 normal reverse-seek retry ruled out — 2026-12-05 06:13 SGT
+
+- [x] Read the C220 benchmark history and both normal-index and snapshot reverse-seek implementations. The historical note says ordinary iterator seeks were benchmarked and left unchanged because iterator setup dominated and no repeatable net win appeared. Do not retry a tiny-vector fast path for ordinary reverse iterators unchanged.
+- [x] This was a read-only candidate audit; no tests, benchmarks, or production changes ran. Temporary inspection helpers were removed.
+- [ ] Select a different untried behavior-preserving optimization after checking its algorithm, symbols, workload, and full benchmark history. Continue the full five-source scope and do not repeat closed TT-020/C220 calibrations unchanged.
+- [ ] Diagnose the four unverified `hatCache` package failures and continue Makefile/retained-tip work while preserving unrelated dirty files.
