@@ -274,6 +274,29 @@ wire-optimization-candidate-review:
 		--history BENCHMARK.md \
 		$(foreach term,$(WIRE_OPTIMIZATION_REVIEW_TERMS),--source-term '$(term)' --term '$(term)')
 
+.PHONY: wire-tt024-text-index-append-fixture-syntax wire-tt024-text-index-append-test wire-tt024-text-index-append-aa
+wire-tt024-text-index-append-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatSchema/tt024_text_index_append_test.go
+
+wire-tt024-text-index-append-test:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSchema \
+		--run '^TestTT024MaterializedTextIndexAddMaintainsOrderedPostings$$' \
+		--evidence recovery-artifacts/tt024-text-index-append-20261205
+
+wire-tt024-text-index-append-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode benchmark \
+		--package ./hat/hatSchema \
+		--bench '^BenchmarkTT024TextIndexBuild$$' \
+		--benchtime 200ms \
+		--count 8 \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/tt024-text-index-append-20261205
+
 wire-request-release-check:
 	python3 scripts/publish_makefile_split.py request-release-check
 

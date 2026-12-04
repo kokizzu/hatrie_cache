@@ -17,13 +17,16 @@ STAGE_PATHS = (
     "GOAL_PROGRESS.md",
     "TMP_TEST_CLEANUP_20261010.md",
     "hat/hatSql/ch048_numeric_in_smallset_test.go",
+    "hat/hatSchema/tt024_text_index_append_test.go",
     "make/wire-buffer-pool.mk",
+    "recovery-artifacts/tt024-text-index-append-20261205/test-20261204T175258.846634Z.log",
     "recovery-artifacts/wire-sql-columnar-numeric-in-20261205/test-20261204T171122.256528Z.log",
     "recovery-artifacts/wire-sql-columnar-numeric-in-20261205/benchmark-20261204T171441.647965Z.log",
     "recovery-artifacts/wire-sql-columnar-numeric-in-20261205/benchmark-20261204T172015.089727Z.log",
     "scripts/optimization_fixture_syntax.py",
     "scripts/optimization_go_test_runner.py",
     "scripts/optimization_test_inventory.py",
+    "scripts/optimization_tmp_status.py",
     "scripts/publish_sql_numeric_in_calibration.py",
 )
 
@@ -137,7 +140,7 @@ def commit() -> None:
     if not expected or paths != expected:
         raise RuntimeError(f"staged paths differ from changed allowlist: expected {sorted(expected)}, got {sorted(paths)}")
     git("diff", "--cached", "--check")
-    git("commit", "-m", "chore(opt): checkpoint TT-024 posting append")
+    git("commit", "-m", "test(schema): cover TT-024 posting order")
     print(f"committed {git('rev-parse', 'HEAD')}")
 
 

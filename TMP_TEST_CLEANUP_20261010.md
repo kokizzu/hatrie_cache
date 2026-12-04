@@ -28812,3 +28812,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; isolated runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/wire-sql-columnar-numeric-in-20261205/benchmark-20261204T172015.089727Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## TT-024 monotone-posting pre-change parity test cleanup — 2026-12-04T175258.846634Z
+
+- Test target: `make wire-tt024-text-index-append-test`; focused posting-order, duplicate-row, repeated-position, and out-of-order-row parity test in `./hat/hatSchema`.
+- Result: exit code `0`; isolated runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/tt024-text-index-append-20261205/test-20261204T175258.846634Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
