@@ -53658,3 +53658,10 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Committed the nested-map parity/benchmark fixture, cleanup-owning CH-037 runners, benchmark stability failure, and cleanup receipt as `6c53bcf22` (`test: add nested map ARRAY JOIN baseline`). No production optimization was applied.
 - [x] `make optimization-publish-mz028-small-batch-status` verified local `master` and `origin/master` both at `6c53bcf2220d384bae890b61c6e6e267bf878091`, with no staged changes. Existing unrelated dirty files and retained evidence directories remain untouched.
 - [ ] Select and preregister a different untried optimization; do not retry CH-037 under the unchanged benchmark method. Continue the full five-source objective (846 catalog rows open or unverified), package failure diagnosis, and Makefile/retained-tip work while preserving unrelated dirty changes.
+
+### CP2854 — catalog audit resumed — 2026-12-05 05:31 SGT
+
+- [x] `make inspect-open-ideas` and `make audit-next-engine-idea` refreshed the partial-work catalog. The visible CH-038 `OrNull` item is absent behavior, while CH-037 physical nested-column execution is a separate, larger path from the closed direct-map lookup candidate; neither was selected as the next behavior-preserving optimization.
+- [x] Published CP2853 as `3394cc544` (`docs: update optimization evidence`) to verified `origin/master`; post-push status confirms both refs match and no paths are staged. Existing unrelated dirty and untracked work remains preserved.
+- [ ] Select a different optimization within an existing behavior path only after checking its algorithm, symbols, workloads, and prior attempts in `BENCHMARK.md`; add focused tests before any production change.
+- [ ] Diagnose the four unverified `hatCache` package failures and continue the Makefile/retained-tip work without disturbing unrelated changes.
