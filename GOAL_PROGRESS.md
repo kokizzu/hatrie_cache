@@ -53665,3 +53665,10 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Published CP2853 as `3394cc544` (`docs: update optimization evidence`) to verified `origin/master`; post-push status confirms both refs match and no paths are staged. Existing unrelated dirty and untracked work remains preserved.
 - [ ] Select a different optimization within an existing behavior path only after checking its algorithm, symbols, workloads, and prior attempts in `BENCHMARK.md`; add focused tests before any production change.
 - [ ] Diagnose the four unverified `hatCache` package failures and continue the Makefile/retained-tip work without disturbing unrelated changes.
+
+### CP2855 — failed-register inspection route stopped — 2026-12-05 05:38 SGT
+
+- [x] The execution guard rejected invoking a standalone Makefile with `make -f`; removed the two temporary helper drafts rather than retrying through another shell route. No tests, benchmarks, or production changes occurred in this step.
+- [x] Verified `master` and `origin/master` both at `a64d801fed3bcf098b7a67c56578eab165c3567a`, with nothing staged; existing unrelated dirty and untracked work remains preserved.
+- [ ] Inspect the failed-optimization register through an existing root Makefile target or safely extend the existing audit entry point without staging unrelated Makefile work; then choose and preregister an untried behavior-preserving candidate.
+- [ ] Diagnose the four unverified `hatCache` package failures and continue the Makefile/retained-tip work without disturbing unrelated changes.
