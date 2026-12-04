@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 04:11 SGT
+## Current repository and optimization state — 2026-12-05 04:14 SGT
 
-- [x] Verified the intended repository and primary branch through `make optimization-publish-mz028-small-batch-status`: `git@github.com:kokizzu/hatrie_cache.git`, default `master`; local `master` and `origin/master` both point to `4db4db79079ee091d763abe9ef208ee8e913dd6c`, with no staged paths.
+- [x] Verified the intended repository and primary branch through `make optimization-publish-mz028-small-batch-status`: `git@github.com:kokizzu/hatrie_cache.git`, default `master`. The corrected checkpoint was pushed to `master`, and the post-push status confirmed local and upstream equality with no staged paths.
 - [x] MZ-028 small-batch cached group-order insertion is implemented, validated, committed as `a6ee30f66d2c7395b3a61f4594420a93134c4587`, and pushed. Its progress follow-up is also published at `4db4db7`.
 - [x] The last remote branch inventory (2026-12-04) contained only `master`; the earlier local audit found no live topic branches. Branch cleanup is complete; no branch was created.
 - [x] Rescreened `hat/hatCommand/wire.go` against its failed-attempt history. The request-release loop-fusion candidate is closed at unstable A/A; bounded `Values` reuse is already present with prior accepted evidence. The existing packed-boolean predicate kernel is also already implemented and benchmarked as M065t. No wire or boolean candidate was repeated.
