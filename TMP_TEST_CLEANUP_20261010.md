@@ -28833,3 +28833,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; isolated runner scratch removed: `true`. The benchmark was inconclusive because unchanged-source timing spread exceeded the preregistered 5% gate.
 - Durable output: `recovery-artifacts/tt024-text-index-append-20261205/benchmark-20261204T180243.120096Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## TT-024 posting lookup cursor unchanged-source A/A cleanup — 2026-12-04T182417.738291Z
+
+- Benchmark target: `make wire-tt024-text-index-cursor-aa`; eight 200 ms samples of `BenchmarkTT024PhraseIndexed` with `GOMAXPROCS=1` and `-cpu=1`.
+- Result: exit code `0`; isolated runner scratch removed: `true`. The unchanged-source control was unstable (108,988–171,926 ns/op, 57.8% max/min spread), so the candidate was closed before comparison or production changes.
+- Durable output: `recovery-artifacts/tt024-text-index-cursor-20261205/benchmark-20261204T182417.738291Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.

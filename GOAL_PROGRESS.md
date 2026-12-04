@@ -53510,13 +53510,13 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Continue the full original objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; 846 catalog rows remain open or unverified. Correctness remains the priority with no contract or behavior changes.
 - [ ] Split remaining large Makefile workflows and reconcile retained-tip dispositions.
 
-### CP2838 — TT-024 positional posting lookup cursor preregistered — 2026-12-05 02:19 SGT
+### CP2838 — TT-024 positional posting lookup cursor — 2026-12-05 02:19 SGT
 
 - [x] Re-screened `hat/hatCommand/wire.go` and its benchmark history. The visible Accept-selector, Pairs-map, protobuf ownership/decode, and request/response release candidates are already held, accepted, or closed; do not retry their existing calibrations unchanged.
 - [x] Reviewed `materializedTextIndex.matchingRows` and `postingForRow`, their exact failed-attempt history, and the existing 20,000-row phrase benchmark. The recent posting-append candidate affects index construction and is distinct from query lookup; no rejected lookup-cursor attempt was found.
 - [x] Preregistered an adaptive posting cursor: advance monotonically for lists no larger than four times the shortest candidate list, retaining binary search for much larger lists. Correctness and stability gates are recorded in `BENCHMARK.md`.
 - [x] Added focused parity coverage for exact phrases, bounded gaps, repeated query/document tokens, missing tokens, empty queries, and sorted output. Fixture syntax and the focused test passed on unchanged production code; no production edit was made.
 - [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` covered both owned prefixes and returned total `0`. The test log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
-- [ ] Run the one-worker unchanged-source indexed phrase A/A; require timing spread within 5% before implementation.
-- [ ] Apply the cursor only after both gates; rerun parity and benchmark, clean owned temporary files, and roll back if correctness or performance regresses.
+- [x] Ran the preregistered one-worker unchanged-source `BenchmarkTT024PhraseIndexed` A/A: eight 200 ms samples ranged from 108,988 to 171,926 ns/op (57.8% max/min spread), exceeding the 5% gate. No candidate comparison, sparse-list control, or production edit was made; the candidate is closed under this method. Full samples and retry restriction are in `BENCHMARK.md`.
+- [x] The runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` covered both owned prefixes and returned total `0`. The durable benchmark log and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [ ] Continue the full original objective; 846 catalog rows remain open or unverified. Split remaining large Makefile workflows and reconcile retained-tip dispositions.

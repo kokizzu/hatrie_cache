@@ -23,6 +23,7 @@ STAGE_PATHS = (
     "recovery-artifacts/tt024-text-index-append-20261205/benchmark-20261204T180243.120096Z.log",
     "recovery-artifacts/tt024-text-index-append-20261205/test-20261204T175258.846634Z.log",
     "recovery-artifacts/tt024-text-index-cursor-20261205/test-20261204T182124.294323Z.log",
+    "recovery-artifacts/tt024-text-index-cursor-20261205/benchmark-20261204T182417.738291Z.log",
     "recovery-artifacts/wire-sql-columnar-numeric-in-20261205/test-20261204T171122.256528Z.log",
     "recovery-artifacts/wire-sql-columnar-numeric-in-20261205/benchmark-20261204T171441.647965Z.log",
     "recovery-artifacts/wire-sql-columnar-numeric-in-20261205/benchmark-20261204T172015.089727Z.log",
@@ -143,7 +144,7 @@ def commit() -> None:
     if not expected or paths != expected:
         raise RuntimeError(f"staged paths differ from changed allowlist: expected {sorted(expected)}, got {sorted(paths)}")
     git("diff", "--cached", "--check")
-    git("commit", "-m", "test(schema): cover TT-024 posting lookup parity")
+    git("commit", "-m", "docs(schema): close TT-024 cursor after unstable control")
     print(f"committed {git('rev-parse', 'HEAD')}")
 
 

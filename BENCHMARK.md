@@ -39436,6 +39436,15 @@ commands.
 
 ## Failed optimization attempt register
 
+### DEFER-TT024-POSTING-LOOKUP-CURSOR-001 — closed at unstable unchanged-source A/A — 2026-12-05
+
+- Affected code: `hat/hatSchema/text_index.go:materializedTextIndex.matchingRows`. The proposed adaptive monotonic cursor would replace repeated `sort.Search` calls for posting lists no longer than four times the shortest candidate list, retaining binary search for larger lists. No production code was changed.
+- Correctness: `make wire-tt024-text-index-cursor-test` passed on unchanged production code for exact phrases, bounded gaps, repeated query/document tokens, missing tokens, empty queries, sorted output, and the full-scan reference parity cases.
+- One-worker unchanged-source A/A: eight 200 ms samples of `BenchmarkTT024PhraseIndexed`, `GOMAXPROCS=1`, `-cpu=1`, Linux/amd64 on an AMD Ryzen 9 5950X. Samples were 108,988, 171,926, 121,788, 119,619, 110,746, 131,815, 131,892, and 154,272 ns/op; median 126,801.5 ns/op; max/min spread 57.8%. Samples reported 31,040–31,044 B/op and 210 allocs/op. The unchanged-source control failed the preregistered 5% stability gate, so no candidate comparison or sparse-list control ran.
+- Rollback status: no production edit was applied, so no rollback was needed. Close this candidate under the current measurement method; do not retry it unchanged.
+- Evidence: `recovery-artifacts/tt024-text-index-cursor-20261205/test-20261204T182124.294323Z.log` and `benchmark-20261204T182417.738291Z.log`. Both isolated runs reported `scratch_removed=True`; the immediate post-benchmark `make optimization-tmp-current-status` returned total `0`. Cleanup receipts are in `TMP_TEST_CLEANUP_20261010.md`.
+- Retry condition: reopen only after a materially changed workload, compiler, hardware, or paired measurement method first demonstrates unchanged-source controls within 5%; then compare both the indexed phrase workload and the sparse-list binary-search fallback while retaining the parity cases and cleanup checks. Routine time passing is not a reason to retry.
+
 ### DEFER-TT024-MONOTONE-POSTING-APPEND-001 — closed at unstable controls — 2026-12-05
 
 - Affected code: `hat/hatSchema/text_index.go:materializedTextIndex.add`. The proposed fast path would append a new posting when `row` is greater than the last posting row, keeping the existing binary-search update/insertion path for duplicate and out-of-order rows. No production code was changed.
