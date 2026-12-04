@@ -39425,6 +39425,15 @@ preserved. See [T207_REPLICA_EVICTION_REJOIN.md](T207_REPLICA_EVICTION_REJOIN.md
 for the recovery sequence, API contract, security boundaries, and verification
 commands.
 
+## Failed optimization attempt register
+
+### REJ-HAT-PARTITION-CANONICAL-ROUTE-FAST-PATH-001 — closed at A/A — 2026-12-04
+
+- Affected code: `hat/hatPartition/region_routing.go:RegionPartitionRouter.Route`. The proposed lowercase-ASCII direct lookup was never implemented; existing normalization behavior remains unchanged.
+- Correctness and performance: the normalization contract test passed locally. Separate-process A/A spread was 23.69%; the materially different in-process A/A spread was 17.29%, both above the 5% stability gate. Both reported 0 B/op and 0 allocs/op. No candidate comparison ran; no rollback was needed.
+- The complete samples and exact retry rule are in the detailed calibration entry immediately below.
+- Retry restriction: do not rerun unchanged. Reopen only after a materially changed workload/compiler/hardware or measurement method first demonstrates stable A/A and compares against both recorded controls.
+
 ## 2026-12-04 — canonical region-route fast-path A/A calibration (closed)
 
 Candidate considered: bypass `TrimSpace` and `ToLower` only for already-lowercase ASCII region keys in `RegionPartitionRouter.Route`, retaining the existing normalization fallback for all other input. No production edit was made.
