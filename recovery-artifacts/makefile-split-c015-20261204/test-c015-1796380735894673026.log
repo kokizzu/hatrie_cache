@@ -1,0 +1,4 @@
+command: go test ./hat/hatPredicate
+ok  	hatrie_cache/hat/hatPredicate	0.002s
+exit_code: 0
+scratch_removed: true

@@ -1,0 +1,16 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "Makefile",
+  "source_sha256": "6d1896b011fa20d581fb3f7175e7085f4377864bc2ecfd012e62c85367379925",
+  "source_line_count": 28657,
+  "start_line": 7535,
+  "end_line": 16328,
+  "section_sha256": "1a03799766f8f1c99969722ce574efc351ee500e1330406ac224d5b30923ba80",
+  "section_line_count": 8794,
+  "destination": "make/c015-simd.mk",
+  "include_line": "include make/c015-simd.mk",
+  "module_sha256": "e2ec5c319b216a03f97613a7c3c31b990364bd99355d68670ca33b52cede46a8",
+  "module_line_count": 8793,
+  "separator_newlines": 1
+}

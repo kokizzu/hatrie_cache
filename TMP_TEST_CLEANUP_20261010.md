@@ -28625,3 +28625,22 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: passed. The 1/16-value medians improved with one fewer allocation and 16-byte/259-byte lower allocation size respectively; 0/17/256 allocation controls were unchanged and no control median slowed by more than 5%. See `BENCHMARK.md` for raw samples and timing caveats.
 - Durable output: `recovery-artifacts/cmd-proto-values-reuse-upstream-20261204/candidate-benchmark.log`.
 - The isolated runner reported `scratch_removed=true`; immediate post-run `make optimization-tmp-current-status` returned `total: 0`.
+
+## C015 initial runner attempts before inventory-prefix correction
+
+- First run: `recovery-artifacts/makefile-split-c015-20261204/test-c015-1796380735894673026.log`; test exit code 0 and isolated runner reported scratch removed. The immediate inventory reported `total: 0`, but the runner initially used a C015-specific prefix outside the inventory target's configured prefix.
+- Corrected-prefix rerun: `recovery-artifacts/makefile-split-c015-20261204/test-c015-1796380757197989593.log`; test exit code 0, runner reported scratch removed, and immediate inventory reported `total: 0` for the configured `hatrie-go-test-values.` prefix.
+
+## C015 target test cleanup — test-c015-1796380894489941880
+
+- Test target: `make test-c015`; isolated Go package test `./hat/hatPredicate`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/makefile-split-c015-20261204/test-c015-1796380894489941880.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## C015 target test cleanup — test-c015-1796380929219900030
+
+- Test target: `make test-c015`; isolated Go package test `./hat/hatPredicate`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/makefile-split-c015-20261204/test-c015-1796380929219900030.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

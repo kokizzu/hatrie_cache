@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-go test ./hat/hatPredicate
+python3 scripts/test_c015_isolated.py
