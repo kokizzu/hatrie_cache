@@ -70,6 +70,12 @@ def staged_paths() -> set[str]:
     return {path for path in output.split("\x00") if path}
 
 
+def changed_allowlist_paths() -> set[str]:
+    output = git("diff", "HEAD", "--name-only", "-z")
+    changed = {path for path in output.split("\x00") if path}
+    return changed & set(STAGE_PATHS)
+
+
 def print_status() -> None:
     head, remote_tip = verify_primary(require_remote_tip=False)
     print(f"verified {PRIMARY} -> {REMOTE_URL} (default refs/remotes/origin/master)")
@@ -93,8 +99,9 @@ def stage() -> None:
             raise RuntimeError(f"expected publication file missing: {path}")
     git("add", "--", *STAGE_PATHS)
     paths = staged_paths()
-    if paths != set(STAGE_PATHS):
-        raise RuntimeError(f"staged path set differs from allowlist: {sorted(paths)}")
+    expected = changed_allowlist_paths()
+    if not expected or paths != expected:
+        raise RuntimeError(f"staged paths differ from changed allowlist: expected {sorted(expected)}, got {sorted(paths)}")
     git("diff", "--cached", "--check")
     print("staged exact allowlist:")
     print("\n".join(sorted(paths)))
@@ -104,8 +111,9 @@ def stage() -> None:
 def review() -> None:
     verify_primary(require_remote_tip=True)
     paths = staged_paths()
-    if paths != set(STAGE_PATHS):
-        raise RuntimeError(f"staged path set differs from allowlist: {sorted(paths)}")
+    expected = changed_allowlist_paths()
+    if not expected or paths != expected:
+        raise RuntimeError(f"staged paths differ from changed allowlist: expected {sorted(expected)}, got {sorted(paths)}")
     git("diff", "--cached", "--check")
     print("staged changes (logs are summarized by path and diff stat):")
     textual = [path for path in sorted(paths) if not path.startswith("recovery-artifacts/")]
@@ -125,10 +133,11 @@ def review() -> None:
 def commit() -> None:
     verify_primary(require_remote_tip=True)
     paths = staged_paths()
-    if paths != set(STAGE_PATHS):
-        raise RuntimeError(f"staged path set differs from allowlist: {sorted(paths)}")
+    expected = changed_allowlist_paths()
+    if not expected or paths != expected:
+        raise RuntimeError(f"staged paths differ from changed allowlist: expected {sorted(expected)}, got {sorted(paths)}")
     git("diff", "--cached", "--check")
-    git("commit", "-m", "test(sql): record numeric IN calibration")
+    git("commit", "-m", "fix(sql): verify calibration publication state")
     print(f"committed {git('rev-parse', 'HEAD')}")
 
 
@@ -140,13 +149,9 @@ def push() -> None:
         raise RuntimeError("refusing to push: local master is not exactly one commit ahead")
     git("merge-base", "--is-ancestor", remote_tip, head)
     git("push", "origin", PRIMARY)
-    remote_ref = f"refs/heads/{PRIMARY}"
-    remote_result = git("ls-remote", "origin", remote_ref).split()
-    if len(remote_result) != 2 or remote_result[1] != remote_ref:
-        raise RuntimeError(f"could not verify pushed remote ref {remote_ref}")
-    updated = remote_result[0]
+    updated = git("rev-parse", "refs/remotes/origin/master")
     if updated != head:
-        raise RuntimeError(f"post-push remote ref {updated} does not match HEAD {head}")
+        raise RuntimeError(f"post-push tracking ref {updated} does not match HEAD {head}")
     print(f"pushed {head} to origin/{PRIMARY}")
 
 

@@ -53492,6 +53492,7 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Recorded both test and benchmark cleanup receipts; the isolated runner removed scratch and the immediate temporary inventory returned total `0` after each run.
 - [x] Ran the preregistered one-worker A/A method; it also exceeded the 5% gate (singleton hit 33.4%, singleton miss 6.8%). No candidate comparison or production edit was made; the retry restriction and full log are in `BENCHMARK.md`.
 - [x] Recorded its cleanup receipt; the runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`.
+- [x] Published this calibration record, parity test, harness, and durable logs to verified `master` as `e0296573b0a641799289f644bc5628a02f52eade`; GitHub commit lookup and the updated local `origin/master` both confirmed the push.
 - [ ] Select the next distinct optimization from the original objective after reviewing its source, workload, and failed-attempt history.
 - [ ] Continue the full original goal: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; 846 catalog rows remain open or unverified. Correctness remains the priority with no contract or behavior changes.
 - [ ] Split remaining large Makefile workflows and reconcile retained-tip dispositions.
