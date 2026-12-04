@@ -28963,3 +28963,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; all focused tests passed on unchanged production code. The isolated runner reported `scratch_removed=true`.
 - Durable output: `recovery-artifacts/ch037-nested-map-array-join-20261205/test-20261204T212354.396999116Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+## CH-037 nested map ARRAY JOIN unchanged-source benchmark cleanup — 2026-12-04T212614.357041373Z
+
+- Benchmark target: `make benchmark-ch037-array-join`; five 1 s samples for the existing CH-037 controls and the nested plain-map workload.
+- Result: exit code `0`; the nested `Row` and map timing spreads were 17.27% and 34.22%, so no candidate comparison ran. Isolated runner reported `scratch_removed=true`.
+- Durable output: `recovery-artifacts/ch037-nested-map-array-join-20261205/benchmark-20261204T212614.357041373Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.

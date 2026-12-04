@@ -53648,3 +53648,8 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Run the unchanged-source CH-037 map and `Row` benchmark controls. Continue only if both have at most 5% max/min timing spread.
 - [ ] Implement the direct map lookup only if the preregistered performance gates pass; otherwise record measurements and close this candidate.
 - [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified. Diagnose the four unverified `hatCache` package failures and continue the Makefile split/retained-tip work without disturbing unrelated dirty changes.
+### CP2852 — CH-037 map lookup candidate closed at unstable baseline — 2026-12-05 05:28 SGT
+
+- [x] The focused map parity tests passed on unchanged production. Five-sample baseline timing spreads were 17.27% for nested `Row` and 34.22% for nested plain maps; all selected CH-037 controls exceeded the 5% gate. No production candidate was applied; the exact measurements and no-retry rule are recorded in `BENCHMARK.md`.
+- [x] The isolated runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`; receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Select and preregister a different untried candidate before further testing; do not retry this CH-037 candidate under the unchanged benchmark method. Continue the full five-source objective (846 catalog rows open or unverified), the `hatCache` failure diagnosis, and Makefile/retained-tip work without disturbing unrelated dirty changes.
