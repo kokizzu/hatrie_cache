@@ -53461,7 +53461,14 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Initial staged diff review found trailing padding in CPU metadata on six benchmark logs; trimmed whitespace only, restaged the allowlist, and kept all measurement values unchanged.
 - [x] Test, race, and benchmark runs each recorded cleanup receipts in `TMP_TEST_CLEANUP_20261010.md`; runner scratch was removed and immediate `make optimization-tmp-current-status` returned total `0` after every run.
 - [x] Moved the wire-buffer test and benchmark targets into `make/wire-buffer-pool.mk`; the module review and focused test passed after the move, with cleanup total `0` (`go-test-1796399969495180108.log`).
-- [ ] Stage and publish only the reviewed optimization and evidence to verified `master`; preserve unrelated working-tree edits.
+- [x] Published only the reviewed optimization and evidence to verified `master` as `7350f112b8ed6a4b9a4736f9b34432a5f81a8e52`; unrelated working-tree edits remained unstaged.
 - [ ] Continue the original correctness-first objective of hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; 846 catalog rows remain open or unverified.
 - [ ] Split remaining large Makefile workflows while preserving target names, recipes, and dependencies.
 - [ ] Reconcile retained-tip dispositions; zero live topic branches exist, but the unclassified retained-tip count remains unknown.
+
+### CP2834 — publish oversized command wire buffer pool bypass — 2026-12-05 00:13 SGT
+
+- [x] Rechecked the exact staged path set and reviewed diff; the 22 paths contained the candidate, benchmark results, cleanup receipts, and a cohesive Makefile module. Unrelated dirty files and retained branch-review artifacts remained unstaged.
+- [x] Committed and pushed to verified upstream `master` as `7350f112b8ed6a4b9a4736f9b34432a5f81a8e52` (`perf(command): skip tiny pool for oversized wire buffers`). Post-push status confirmed `origin/master` at that commit.
+- [x] No tests or benchmarks were rerun during publication. The focused capacity test, package tests, race test, and seven-sample comparisons remain the validation evidence; all test-owned scratch cleanup was verified before publication.
+- [ ] Continue the original correctness-first objective: hundreds of behavior-preserving candidates inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; 846 catalog rows remain open or unverified. Do not retry closed rate-limiter, RBAC, or wire-response calibrations unchanged.
