@@ -28840,3 +28840,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; isolated runner scratch removed: `true`. The unchanged-source control was unstable (108,988–171,926 ns/op, 57.8% max/min spread), so the candidate was closed before comparison or production changes.
 - Durable output: `recovery-artifacts/tt024-text-index-cursor-20261205/benchmark-20261204T182417.738291Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-028 small-batch group-order parity test cleanup — 2026-12-04T183902.325064Z
+
+- Test target: `make optimization-mz028-small-batch-test`; focused parity for 2-, 4-, and 8-group insert batches in `./hat/hatSql`, on unchanged production code.
+- Result: exit code `0`; isolated runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mz028-small-batch-20261205/test-20261204T183902.325064Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-028 small-batch unchanged-source A/A cleanup — 2026-12-04T184112.158923Z
+
+- Benchmark target: `make optimization-mz028-small-batch-aa`; eight 200 ms samples for 2-, 4-, 8-, and 128-group workloads with `GOMAXPROCS=1` and `-cpu=1`.
+- Result: exit code `0`; isolated runner scratch removed: `true`. All cases exceeded the preregistered 5% stability gate; no candidate comparison or production change ran.
+- Durable output: `recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T184112.158923Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.

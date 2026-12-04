@@ -59,3 +59,41 @@ vet-command-wire-package-candidate: optimization-replay-harness-syntax optimizat
 
 benchmark-command-wire-values-candidate: optimization-replay-harness-syntax optimization-cmd-proto-values-fixture-syntax
 	python3 scripts/optimization_test_run.py --expect pass --mode benchmark --package ./hat/hatCommand --run '^$$' --bench '^BenchmarkCommandRequestBodyProtobufValues$$' --log recovery-artifacts/cmd-proto-values-reuse-upstream-20261204/candidate-benchmark.log
+
+.PHONY: optimization-mz028-small-batch-fixture-syntax optimization-mz028-small-batch-test optimization-mz028-small-batch-aa
+optimization-mz028-small-batch-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py --fixture hat/hatSql/mz028_batched_merge_test.go
+
+optimization-mz028-small-batch-test: optimization-mz028-small-batch-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run TestMZ028BatchedNewGroupsSmallBatchParity \
+		--evidence recovery-artifacts/mz028-small-batch-20261205
+
+optimization-mz028-small-batch-aa: optimization-mz028-small-batch-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode benchmark \
+		--package ./hat/hatSql \
+		--bench '^(BenchmarkMZ028BatchedNewGroupsSmallBatch|BenchmarkMZ028BatchedNewGroups)$$' \
+		--benchtime 200ms \
+		--count 8 \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/mz028-small-batch-20261205
+
+.PHONY: optimization-publish-mz028-small-batch-status optimization-publish-mz028-small-batch-stage optimization-publish-mz028-small-batch-review optimization-publish-mz028-small-batch-commit optimization-publish-mz028-small-batch-push
+optimization-publish-mz028-small-batch-status:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_mz028_small_batch.py status
+
+optimization-publish-mz028-small-batch-stage:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_mz028_small_batch.py stage
+
+optimization-publish-mz028-small-batch-review:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_mz028_small_batch.py review
+
+optimization-publish-mz028-small-batch-commit:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_mz028_small_batch.py commit
+
+optimization-publish-mz028-small-batch-push:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_mz028_small_batch.py push

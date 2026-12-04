@@ -1,0 +1,38 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkMZ028BatchedNewGroups           	      81	   3267514 ns/op	 2899791 B/op	   25614 allocs/op
+BenchmarkMZ028BatchedNewGroups           	      78	   2971523 ns/op	 2899792 B/op	   25614 allocs/op
+BenchmarkMZ028BatchedNewGroups           	      74	   2849472 ns/op	 2899790 B/op	   25614 allocs/op
+BenchmarkMZ028BatchedNewGroups           	      92	   2579667 ns/op	 2899790 B/op	   25614 allocs/op
+BenchmarkMZ028BatchedNewGroups           	      79	   2736770 ns/op	 2899793 B/op	   25614 allocs/op
+BenchmarkMZ028BatchedNewGroups           	      85	   2880343 ns/op	 2899790 B/op	   25614 allocs/op
+BenchmarkMZ028BatchedNewGroups           	      69	   3096058 ns/op	 2899791 B/op	   25614 allocs/op
+BenchmarkMZ028BatchedNewGroups           	      82	   3165506 ns/op	 2899794 B/op	   25614 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_2         	      70	   3386005 ns/op	 2778701 B/op	   24601 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_2         	     100	   3410571 ns/op	 2778700 B/op	   24601 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_2         	     100	   3322924 ns/op	 2778699 B/op	   24601 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_2         	     100	   2934621 ns/op	 2778700 B/op	   24601 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_2         	     100	   3345160 ns/op	 2778699 B/op	   24601 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_2         	     100	   2943030 ns/op	 2778701 B/op	   24601 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_2         	     100	   2924191 ns/op	 2778699 B/op	   24601 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_2         	     100	   2876454 ns/op	 2778699 B/op	   24601 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_4         	     100	   2980915 ns/op	 2780220 B/op	   24618 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_4         	     100	   3330539 ns/op	 2780220 B/op	   24618 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_4         	     100	   3170718 ns/op	 2780220 B/op	   24618 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_4         	     100	   2947956 ns/op	 2780220 B/op	   24618 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_4         	     100	   3145472 ns/op	 2780219 B/op	   24618 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_4         	     100	   2664122 ns/op	 2780218 B/op	   24618 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_4         	     100	   2927130 ns/op	 2780218 B/op	   24618 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_4         	     100	   2736435 ns/op	 2780218 B/op	   24618 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_8         	     100	   3757207 ns/op	 2783261 B/op	   24651 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_8         	     100	   3430315 ns/op	 2783261 B/op	   24651 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_8         	     100	   2689936 ns/op	 2783258 B/op	   24651 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_8         	     100	   3337047 ns/op	 2783260 B/op	   24651 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_8         	     100	   2724002 ns/op	 2783260 B/op	   24651 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_8         	     100	   2957417 ns/op	 2783260 B/op	   24651 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_8         	      99	   3230440 ns/op	 2783259 B/op	   24651 allocs/op
+BenchmarkMZ028BatchedNewGroupsSmallBatch/batch_8         	     100	   3171261 ns/op	 2783259 B/op	   24651 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	28.846s

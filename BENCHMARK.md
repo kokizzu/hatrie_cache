@@ -39434,7 +39434,25 @@ commands.
 - Candidate gate: compare the same indexed phrase workload and preserve a sparse-list control where the binary-search fallback should remain active. Require exact result parity and no material latency, bytes, or allocation regression; roll back and retain the failure record otherwise.
 - Failed-attempt search: no rejected attempt for `matchingRows`, `postingForRow`, or this adaptive cursor strategy was found. Do not repeat the unrelated monotone-posting build candidate unchanged.
 
+## MZ-028 small-batch cached group-order insertion preregistration — 2026-12-05
+
+- Candidate: `hat/hatSql/typed_table_aggregate_dictionary.go:TypedTableAggregate.compactOrderedGroups`. For two to four pending additions after a cached read, reserve the required reference capacity once and use the existing binary insertion path; retain the sorted-delta merge for larger batches and the full-sort fallback when references are invalid.
+- Rationale: the accepted 128-group delta merge already improves large batches, while a single pending group already uses binary insertion. This is a separate threshold case for small batches greater than one. The failed-attempt register contains no rejection for `compactOrderedGroups`, `mergeGroupOrder`, `compactGroupOrder`, or `pendingGroupOrder`.
+- Correctness gate before production edits: add parity coverage for 2, 4, and 8 out-of-order new groups against a full-sort aggregate, preserving the existing deletion fallback and compaction-count checks. Run focused tests on unchanged production code through the cleanup-owning isolated Go runner and verify `/tmp` immediately afterward.
+- Measurement gate: run eight 200 ms unchanged-source samples with `GOMAXPROCS=1` and `-cpu=1` for 2-, 4-, and 8-group batches plus the existing 128-group merge control. Require max/min timing spread at or below 5% for every measured case before implementation.
+- Candidate gate: compare the same cases after implementation, require exact row parity, no material latency regression on the 8- and 128-group controls, and no increase in retained reference capacity beyond the required new entries. Roll back and retain evidence if any gate fails. The legacy benchmark script only isolates `GOCACHE`; use the cleanup-owning runner that isolates `GOCACHE`, `GOTMPDIR`, and `TMPDIR`.
+
 ## Failed optimization attempt register
+
+### DEFER-MZ028-SMALL-BATCH-GROUP-ORDER-INSERT-001 — closed at unstable unchanged-source A/A — 2026-12-05
+
+- Affected code: `hat/hatSql/typed_table_aggregate_dictionary.go:TypedTableAggregate.compactOrderedGroups`. The proposed path would reserve exact reference capacity and use repeated binary insertion for 2–4 pending groups, retaining sorted-delta merge for larger batches. No production code was changed.
+- Correctness: `make optimization-mz028-small-batch-test` passed on unchanged production code for out-of-order 2-, 4-, and 8-group batches against a full-sort reference; compaction-count behavior was preserved.
+- One-worker unchanged-source A/A: eight 200 ms samples per case, `GOMAXPROCS=1`, `-cpu=1`, Linux/amd64 on an AMD Ryzen 9 5950X. The existing 128-group case ranged 2,579,667–3,267,514 ns/op (26.7% spread), 2,899,790–2,899,794 B/op, 25,614 allocs/op. The new 2-group case ranged 2,876,454–3,410,571 ns/op (18.6%), 2,778,699–2,778,701 B/op, 24,601 allocs/op. The 4-group case ranged 2,664,122–3,330,539 ns/op (25.0%), 2,780,218–2,780,220 B/op, 24,618 allocs/op. The 8-group case ranged 2,689,936–3,757,207 ns/op (39.7%), 2,783,258–2,783,261 B/op, 24,651 allocs/op. All four cases exceeded the preregistered 5% stability gate; no candidate comparison ran.
+- Raw ns/op samples: 128 groups: 3,267,514, 2,971,523, 2,849,472, 2,579,667, 2,736,770, 2,880,343, 3,096,058, 3,165,506; 2 groups: 3,386,005, 3,410,571, 3,322,924, 2,934,621, 3,345,160, 2,943,030, 2,924,191, 2,876,454; 4 groups: 2,980,915, 3,330,539, 3,170,718, 2,947,956, 3,145,472, 2,664,122, 2,927,130, 2,736,435; 8 groups: 3,757,207, 3,430,315, 2,689,936, 3,337,047, 2,724,002, 2,957,417, 3,230,440, 3,171,261.
+- Rollback status: no production edit was applied, so no rollback was needed. Close this candidate under the current end-to-end benchmark method; do not retry it unchanged.
+- Evidence: `recovery-artifacts/mz028-small-batch-20261205/test-20261204T183902.325064Z.log` and `benchmark-20261204T184112.158923Z.log`. Both isolated runs reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned total `0`. Cleanup receipts are in `TMP_TEST_CLEANUP_20261010.md`.
+- Retry condition: reopen only after a materially changed paired in-process measurement isolates the ordered-reference merge and first demonstrates unchanged-source controls within 5%, while retaining the 2-, 4-, 8-, and 128-group comparisons and the parity tests. Routine time passing is not a reason to retry.
 
 ### DEFER-TT024-POSTING-LOOKUP-CURSOR-001 — closed at unstable unchanged-source A/A — 2026-12-05
 
