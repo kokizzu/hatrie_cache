@@ -28976,3 +28976,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; `hat/hatDataStructure` passed in 0.005s. The cleanup-owning runner reported `scratch_removed=true`.
 - Durable output: `recovery-artifacts/tt020-range-20261205/test-20261204T215745.224019364.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## TT-020 range suffix A/A cleanup — 2026-12-04T220306.167635262Z
+
+- Benchmark target: `make benchmark-tt020`; eight 1 s one-worker samples for the existing middle range, the new narrow-tail and point ranges, and the existing `Seek` plus filter control.
+- Result: exit code `0`; all cases remained at zero allocations, but the middle/tail/point `Range` spreads were 14.37%, 6.56%, and 44.65%, respectively, so the candidate was closed before comparison. No production code changed; the isolated runner reported `scratch_removed=true`.
+- Durable output: `recovery-artifacts/tt020-range-20261205/benchmark-20261204T220306.167635262.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.

@@ -39463,6 +39463,15 @@ commands.
 
 ## Failed optimization attempt register
 
+### DEFER-TT020-RANGE-UPPER-BOUND-SUFFIX-001 — closed at unstable unchanged-source A/A — 2026-12-05
+
+- Affected code: `hat/hatDataStructure/ordered_index.go:OrderedIndex.Range`. The proposed optimization would restrict the upper-bound binary search to the suffix beginning at the lower-bound result. No production code was changed.
+- Correctness: the test-first `make test-tt020` parity suite passed on unchanged production code, including equal inclusive bounds with duplicate keys, a matching tail key, a missing tail key, composite bounds, and inverted bounds.
+- One-worker unchanged-source A/A: eight 1 s samples with `-cpu=1`, `-benchmem`, Linux/amd64 on an AMD Ryzen 9 5950X. The existing middle-range case ranged from 45,851 to 52,440 ns/op (14.37% spread); the new narrow-tail case ranged from 102.2 to 108.9 ns/op (6.56%); and the point case ranged from 85.45 to 123.6 ns/op (44.65%). The existing `Seek` plus caller-filter control ranged from 46,123 to 48,759 ns/op (5.72%). Every sample reported 0 B/op and 0 allocs/op.
+- Decision: the three required `Range` controls exceeded the preregistered 5% stability limit. Close before candidate comparison; no implementation, candidate result, or rollback occurred.
+- Evidence: `recovery-artifacts/tt020-range-20261205/benchmark-20261204T220306.167635262.log`. The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned total `0`, with receipt in `TMP_TEST_CLEANUP_20261010.md`.
+- Retry condition: do not repeat the unchanged benchmark method. Reopen only after a materially different paired measurement method, scheduler/load, workload, compiler, or hardware first stabilizes the same middle, tail, and point controls within 5%.
+
 ### DEFER-TT024-SPARSE-TEXT-UNION-001 — closed at unstable unchanged-source A/A — 2026-12-05
 
 - Affected code: `hat/hatSchema/text_index.go:MaterializedSource.lookupTextUnion`. The candidate would replace the row-sized boolean array and full-source scan with a sorted sparse row-position union below a fixed density threshold, retaining the bitmap path for dense results. No production change was made.

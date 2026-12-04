@@ -1,9 +1,17 @@
 #!/bin/sh
 set -eu
 
-if ! git diff --cached --quiet; then
-	printf '%s\n' 'refusing to mix TT-020 changes with pre-staged paths' >&2
-	exit 1
+staged_paths="$(git diff --cached --name-only)"
+if [ -n "$staged_paths" ]; then
+	expected_reviewed_paths="$(printf '%s\n' \
+		BENCHMARK.md \
+		GOAL_PROGRESS.md \
+		TMP_TEST_CLEANUP_20261010.md \
+		scripts/stage-tt020.sh)"
+	if [ "$staged_paths" != "$expected_reviewed_paths" ]; then
+		printf '%s\n' 'refusing to mix TT-020 changes with unreviewed staged paths' >&2
+		exit 1
+	fi
 fi
 git diff --check -- \
 	BENCHMARK.md \
@@ -12,7 +20,6 @@ git diff --check -- \
 	hat/hatDataStructure/ordered_index.go \
 	hat/hatDataStructure/tt020_range_test.go \
 	hat/hatDataStructure/tt020_range_benchmark_test.go \
-	recovery-artifacts/tt020-range-20261205 \
 	scripts/test-tt020.sh \
 	scripts/stage-tt020.sh \
 	scripts/commit-tt020.sh \
@@ -24,7 +31,6 @@ git add \
 	hat/hatDataStructure/ordered_index.go \
 	hat/hatDataStructure/tt020_range_test.go \
 	hat/hatDataStructure/tt020_range_benchmark_test.go \
-	recovery-artifacts/tt020-range-20261205 \
 	scripts/test-tt020.sh \
 	scripts/stage-tt020.sh \
 	scripts/commit-tt020.sh \

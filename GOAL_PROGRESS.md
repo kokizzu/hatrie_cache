@@ -53690,3 +53690,11 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Run the preregistered eight-sample one-worker baseline for middle, tail, and point workloads. Proceed only if all A/A spreads are at most 5%.
 - [ ] Apply the suffix-bounded upper search only if the baseline gate passes; rerun parity/package/race checks and the same benchmark cases, then revert and record any regression.
 - [ ] Diagnose the four unverified `hatCache` package failures and continue Makefile/retained-tip work while preserving unrelated dirty files.
+
+### CP2858 — TT-020 suffix-bound candidate closed at unstable baseline — 2026-12-05 06:04 SGT
+
+- [x] Ran the preregistered eight-sample, 1 s one-worker unchanged-source benchmark for the middle, tail, and point ranges. Timing spreads were 14.37%, 6.56%, and 44.65%; the existing seek/filter control was 5.72%. All reported zero allocations.
+- [x] Closed the candidate before comparison. No production implementation or rollback occurred; measurements and no-retry condition are recorded in the failed-attempt register in `BENCHMARK.md`.
+- [x] The isolated runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`; receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Kept the raw benchmark log byte-for-byte in `recovery-artifacts/tt020-range-20261205/`; its trailing whitespace kept it out of the staged publication. The measurements and cleanup evidence are recorded in tracked Markdown.
+- [ ] Select a different untried behavior-preserving candidate; do not rerun the TT-020 suffix-search calibration unchanged. Continue the full five-source objective (846 catalog rows open or unverified), diagnose the four unverified `hatCache` package failures, and continue Makefile/retained-tip work without disturbing unrelated changes.
