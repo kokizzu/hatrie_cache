@@ -53276,25 +53276,6 @@ No production optimization or Makefile split was applied in this checkpoint. No 
 - [ ] Continue the primary-only branch replay and retained-tip reconciliation; there are zero live topic branches, but the current unclassified retained-tip total remains unknown.
 - [ ] Continue the full correctness-first optimization objective; 846 catalog rows remain open or unverified.
 
-### Checkpoint 2828 — bounded Values optimization published (2026-12-04 18:24 SGT)
-
-- [x] Reviewed the exact staged diff and committed the behavior-preserving bounded `Values` reuse candidate as `f8b96e98d` on the verified local `master` branch.
-- [x] Pushed the commit with an ordinary push to the verified upstream `origin/master`; remote reported `8fbf0b50a..f8b96e98d master -> master`.
-- [x] The staged Makefile change was limited to the `make/resume-state.mk` include; unrelated branch-review targets were not included in this commit.
-- [ ] Reconcile retained-tip dispositions; zero live topic branches are present, but the unclassified retained-tip total remains unknown.
-- [ ] Split the oversized root Makefile into cohesive included modules while preserving existing target behavior and duplicate-recipe semantics.
-- [ ] Continue the full correctness-first optimization objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; 846 catalog rows remain open or unverified.
-
-### Checkpoint 2829 — first large Makefile workflow split verified (2026-12-04)
-
-- [x] Inventoried the 28,657-line root Makefile and planned the C015/SIMD section as an ordered include with recorded source and section hashes.
-- [x] Moved the exact 8,794-line section into `make/c015-simd.mk`; `make makefile-split-verify` reconstructed the exact pre-split Makefile hash.
-- [x] Converted the `test-c015` runner to owned temporary Go build/cache directories before reuse. `make test-c015` passed before and after the split, and both runs reported `scratch_removed=true` with immediate temporary status `total: 0`.
-- [ ] Review and publish this Makefile split and its test cleanup records to verified `master`, keeping unrelated working-tree diagnostics unstaged.
-- [ ] Continue splitting the remaining large Makefile workflows; the root Makefile is still about 19,864 lines.
-- [ ] Reconcile retained-tip dispositions; zero live topic branches are present, but the unclassified retained-tip total remains unknown.
-- [ ] Continue the full correctness-first optimization objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; 846 catalog rows remain open or unverified.
-
 No source change or test run occurred in this checkpoint.
 
 ### Checkpoint 2818 — replay preregistration and cleanup-history restore (2026-12-04 17:43 SGT)
@@ -53419,3 +53400,31 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Continue the one-by-one retained-tip disposition audit; zero live topic branches are present, but the current unclassified retained-tip total remains unknown.
 - [ ] Split the oversized root Makefile into cohesive included modules while preserving all established target behavior.
 - [ ] Continue the full correctness-first optimization objective; 846 catalog rows remain open or unverified.
+
+### Checkpoint 2828 — bounded Values optimization published (2026-12-04 18:24 SGT)
+
+- [x] Reviewed the exact staged diff and committed the behavior-preserving bounded `Values` reuse candidate as `f8b96e98d` on the verified local `master` branch.
+- [x] Pushed the commit with an ordinary push to the verified upstream `origin/master`; remote reported `8fbf0b50a..f8b96e98d master -> master`.
+- [x] The staged Makefile change was limited to the `make/resume-state.mk` include; unrelated branch-review targets were not included in this commit.
+- [ ] Reconcile retained-tip dispositions; zero live topic branches are present, but the unclassified retained-tip total remains unknown.
+- [ ] Split the oversized root Makefile into cohesive included modules while preserving existing target behavior and duplicate-recipe semantics.
+- [ ] Continue the full correctness-first optimization objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; 846 catalog rows remain open or unverified.
+
+### Checkpoint 2829 — first large Makefile workflow split verified (2026-12-04)
+
+- [x] Inventoried the 28,657-line root Makefile and planned the C015/SIMD section as an ordered include with recorded source and section hashes.
+- [x] Moved the exact 8,794-line section into `make/c015-simd.mk`; `make makefile-split-verify` reconstructed the exact pre-split Makefile hash.
+- [x] Converted the `test-c015` runner to owned temporary Go build/cache directories before reuse. `make test-c015` passed before and after the split, and both runs reported `scratch_removed=true` with immediate temporary status `total: 0`.
+- [x] Reviewed, committed, and pushed this split as `a00b7b3c646ce49802e556b6c2956d6af520bbd6`, keeping unrelated working-tree diagnostics unstaged.
+- [ ] Continue splitting the remaining large Makefile workflows; the root Makefile is still about 19,864 lines.
+- [ ] Reconcile retained-tip dispositions; zero live topic branches are present, but the unclassified retained-tip total remains unknown.
+- [ ] Continue the full correctness-first optimization objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; 846 catalog rows remain open or unverified.
+
+### Checkpoint 2830 — C015 workflow split published (2026-12-04 18:55 SGT)
+
+- [x] Committed the behavior-preserving C015/SIMD Makefile extraction as `a00b7b3c646ce49802e556b6c2956d6af520bbd6` (`build(make): extract C015 workflow into include`).
+- [x] Pushed the commit to verified `origin/master`; the post-push check confirmed local `master` and the remote tracking tip match.
+- [x] The 8,794-line section is isolated in `make/c015-simd.mk`; exact source reconstruction passed, and `make test-c015` passed before and after with cleanup inventory `total: 0`.
+- [ ] Continue splitting the remaining Makefile workflows; the root file is still about 19,864 lines.
+- [ ] Continue the full correctness-first optimization objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; 846 catalog rows remain open or unverified.
+- [ ] Reconcile retained-tip dispositions; zero live topic branches are present, but the unclassified retained-tip total remains unknown.

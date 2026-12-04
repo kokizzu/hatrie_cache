@@ -30,6 +30,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", required=True, type=Path)
     parser.add_argument("--history", required=True, type=Path)
+    parser.add_argument("--tail", type=int, default=0)
     parser.add_argument("--source-term", action="append", default=[])
     parser.add_argument("--term", action="append", default=[])
     args = parser.parse_args()
@@ -38,7 +39,10 @@ def main() -> int:
     history = args.history.read_text(encoding="utf-8").splitlines()
 
     print(f"SOURCE {args.source} ({len(source)} lines)")
-    if args.source_term:
+    if args.tail:
+        start = max(0, len(source) - args.tail)
+        print(numbered(source[start:], start + 1))
+    elif args.source_term:
         for start, end in windows(source, args.source_term, context=18, limit=3):
             print(f"--- {args.source}:{start + 1}-{end} ---")
             print(numbered(source[start:end], start + 1))

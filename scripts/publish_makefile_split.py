@@ -37,6 +37,13 @@ PATHS = [
     "Makefile",
 ]
 EXPECTED = set(PATHS)
+PROGRESS_PATHS = [
+    "GOAL_PROGRESS.md",
+    "make/maintenance.mk",
+    "scripts/optimization_source_report.py",
+    "scripts/publish_makefile_split.py",
+]
+PROGRESS_EXPECTED = set(PROGRESS_PATHS)
 
 
 def git(*args: str, check: bool = True, input_data: bytes | None = None) -> subprocess.CompletedProcess[bytes]:
@@ -140,6 +147,49 @@ def stage() -> None:
     print(f"staged {len(actual)} explicit paths; Makefile contains only the reviewed C015 section replacement")
 
 
+def stage_progress() -> None:
+    require_primary()
+    if staged_paths():
+        raise SystemExit("index is not clean; preserve existing staged work before publishing progress")
+    for path in PROGRESS_PATHS:
+        if not Path(path).exists():
+            raise SystemExit(f"expected progress path is missing: {path}")
+    git("add", "--", *PROGRESS_PATHS)
+    actual = staged_paths()
+    if actual != PROGRESS_EXPECTED:
+        git("reset", "--", *PROGRESS_PATHS, check=False)
+        raise SystemExit(f"staged progress paths differ from the allowlist: {sorted(actual ^ PROGRESS_EXPECTED)}")
+    whitespace = git("diff", "--cached", "--check", check=False)
+    if whitespace.returncode:
+        details = (whitespace.stdout + whitespace.stderr).decode("utf-8", errors="replace")
+        git("reset", "--", *PROGRESS_PATHS, check=False)
+        raise SystemExit("staged progress whitespace check failed:\n" + details)
+    print(f"staged {len(actual)} explicit progress paths")
+
+
+def review_progress() -> None:
+    require_primary()
+    actual = staged_paths()
+    if actual != PROGRESS_EXPECTED:
+        raise SystemExit(f"staged progress paths differ from the allowlist: {sorted(actual ^ PROGRESS_EXPECTED)}")
+    whitespace = git("diff", "--cached", "--check", check=False)
+    if whitespace.returncode:
+        details = (whitespace.stdout + whitespace.stderr).decode("utf-8", errors="replace")
+        raise SystemExit("staged progress whitespace check failed:\n" + details)
+    print(git("diff", "--cached", "--stat").stdout.decode())
+    print(git("diff", "--cached", "--", *PROGRESS_PATHS).stdout.decode("utf-8", errors="replace"))
+    print("staged progress diff check passed")
+
+
+def commit_progress() -> None:
+    review_progress()
+    result = git("commit", "-m", "docs(progress): record published C015 split")
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
+
+
 def check() -> None:
     require_primary()
     if staged_paths():
@@ -187,12 +237,33 @@ def commit() -> None:
 
 def push() -> None:
     require_primary(allow_ahead=True)
-    git("push")
+    result = git("push")
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
+
+
+def push_progress() -> None:
+    require_primary(allow_ahead=True)
+    result = git("push")
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
+
+
+def status() -> None:
+    require_primary()
+    commit = git("rev-parse", "HEAD").stdout.decode().strip()
+    subject = git("log", "-1", "--format=%s").stdout.decode().strip()
+    print(f"verified pushed primary tip: {commit} ({subject})")
 
 
 def main() -> int:
-    if len(sys.argv) != 2 or sys.argv[1] not in {"check", "stage", "review", "commit", "push"}:
-        raise SystemExit("usage: publish_makefile_split.py {check|stage|review|commit|push}")
+    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push"}
+    if len(sys.argv) != 2 or sys.argv[1] not in actions:
+        raise SystemExit(f"usage: publish_makefile_split.py {{{'|'.join(sorted(actions))}}}")
     action = sys.argv[1]
     if action == "check":
         check()
@@ -202,8 +273,18 @@ def main() -> int:
         review()
     elif action == "commit":
         commit()
-    else:
+    elif action == "push":
         push()
+    elif action == "progress-stage":
+        stage_progress()
+    elif action == "progress-review":
+        review_progress()
+    elif action == "progress-commit":
+        commit_progress()
+    elif action == "progress-push":
+        push_progress()
+    else:
+        status()
     return 0
 
 
