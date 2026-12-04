@@ -28665,3 +28665,80 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/makefile-split-c015-20261204/go-test-1796383605495483762.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## wire buffer capacity test cleanup — go-test-1796385719924035679
+
+- Test target: `make test-wire-buffer-pool`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796385719924035679.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## wire buffer small benchmark cleanup — go-test-1796385740314528920
+
+- Test target: `make benchmark-wire-buffer-pool-small`; isolated Go benchmark `./hat/hatCommand` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796385740314528920.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## wire buffer oversized benchmark cleanup — go-test-1796385836748367572
+
+- Test target: `make benchmark-wire-buffer-pool-large`; isolated Go benchmark `./hat/hatCommand` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796385836748367572.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## wire buffer oversized benchmark cleanup — go-test-1796386358393929618
+
+- Test target: `make benchmark-wire-buffer-pool-large`; isolated Go benchmark `./hat/hatCommand` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796386358393929618.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## wire buffer small benchmark cleanup — go-test-1796386388290381545
+
+- Test target: `make benchmark-wire-buffer-pool-small`; isolated Go benchmark `./hat/hatCommand` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796386388290381545.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## wire buffer capacity test cleanup — go-test-1796398842411439965
+
+- Test target: `make test-wire-buffer-pool`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796398842411439965.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## wire buffer oversized benchmark cleanup — go-test-1796398901142781406
+
+- Test target: `make benchmark-wire-buffer-pool-large`; isolated Go benchmark `./hat/hatCommand` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796398901142781406.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## wire buffer small benchmark cleanup — go-test-1796399010947739861
+
+- Test target: `make benchmark-wire-buffer-pool-small`; isolated Go benchmark `./hat/hatCommand` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796399010947739861.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire package tests cleanup — go-test-1796399218607001224
+
+- Test target: `make test-command-wire-package`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796399218607001224.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire package race tests cleanup — go-test-1796399272019085120
+
+- Test target: `make race-command-wire-package`; isolated Go package test `./hat/hatCommand` with mode `race`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796399272019085120.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## wire buffer capacity test cleanup — go-test-1796399969495180108
+
+- Test target: `make test-wire-buffer-pool`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796399969495180108.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

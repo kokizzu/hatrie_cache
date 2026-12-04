@@ -74,6 +74,8 @@ makefile-split-tt048-progress-push:
 optimization-goal-progress-review:
 	python3 scripts/optimization_source_report.py --source GOAL_PROGRESS.md --history GOAL_PROGRESS.md --source-term CP2832 --term CP2832
 
+include make/wire-buffer-pool.mk
+
 makefile-split-publisher-script-review:
 	python3 scripts/optimization_source_report.py \
 		--source scripts/publish_makefile_split.py \

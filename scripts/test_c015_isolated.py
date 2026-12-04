@@ -15,20 +15,30 @@ def main() -> int:
     test_package = os.environ.get("GO_TEST_PACKAGE", "./hat/hatPredicate")
     test_run = os.environ.get("GO_TEST_RUN", "")
     test_mode = os.environ.get("GO_TEST_MODE", "test")
+    test_count = os.environ.get("GO_TEST_COUNT", "1")
+    benchmark = os.environ.get("GO_TEST_BENCH", "")
+    benchmark_time = os.environ.get("GO_TEST_BENCHTIME", "")
     test_target = os.environ.get("GO_TEST_TARGET", "make test-c015")
     test_label = os.environ.get("GO_TEST_LABEL", "C015 target test")
     scratch_prefix = os.environ.get("GO_TEST_SCRATCH_PREFIX", "hatrie-go-test-values.")
-    if test_mode not in {"test", "race"}:
+    if test_mode not in {"test", "race", "bench"}:
         raise SystemExit(f"unsupported GO_TEST_MODE: {test_mode}")
+    if not test_count.isdigit() or int(test_count) < 1:
+        raise SystemExit(f"invalid GO_TEST_COUNT: {test_count}")
+    benchmark_time_pattern = r"(?:[0-9]+x|[0-9]+(?:\.[0-9]+)?(?:ns|us|µs|ms|s|m|h))"
+    if test_mode == "bench" and (not benchmark or not re.fullmatch(benchmark_time_pattern, benchmark_time)):
+        raise SystemExit("bench mode requires GO_TEST_BENCH and GO_TEST_BENCHTIME=<count>x or a Go duration")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", scratch_prefix):
         raise SystemExit(f"invalid GO_TEST_SCRATCH_PREFIX: {scratch_prefix}")
     evidence = Path(os.environ.get("GO_TEST_EVIDENCE_DIR", "recovery-artifacts/makefile-split-c015-20261204"))
     evidence.mkdir(parents=True, exist_ok=True)
     log_path = evidence / f"go-test-{time.time_ns()}.log"
-    command = ["go", "test", "-count=1"]
+    command = ["go", "test", f"-count={test_count}"]
     if test_mode == "race":
         command.insert(2, "-race")
-    if test_run:
+    if test_mode == "bench":
+        command.extend(["-run", test_run or "^$", "-bench", benchmark, "-benchmem", "-benchtime", benchmark_time])
+    elif test_run:
         command.extend(["-run", test_run])
     command.append(test_package)
     scratch_path: Path | None = None
@@ -82,9 +92,10 @@ def main() -> int:
             )
         cleanup_doc = Path("TMP_TEST_CLEANUP_20261010.md")
         title = f"## {test_label} cleanup — {log_path.stem}"
+        run_kind = "Go benchmark" if test_mode == "bench" else "Go package test"
         receipt = (
             f"\n{title}\n\n"
-            f"- Test target: `{test_target}`; isolated Go package test `{test_package}` with mode `{test_mode}`.\n"
+            f"- Test target: `{test_target}`; isolated {run_kind} `{test_package}` with mode `{test_mode}`.\n"
             f"- Result: exit code `{exit_code}`; runner scratch removed: `{str(scratch_removed).lower()}`.\n"
             f"- Durable output: `{log_path}`.\n"
             f"- Immediate `make optimization-tmp-current-status`: exit `{status_exit}`, total `{status_total}`.\n"

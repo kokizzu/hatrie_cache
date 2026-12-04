@@ -39486,4 +39486,48 @@ This is the current-primary baseline only; it establishes no candidate speedup. 
 | 17 | 964.5, 974.2, 923.5, 924.1, 980.6, 985.4, 989.5 | 974.2 | -3.35% | 315 | 2 |
 | 256 | 8196, 8201, 8057, 8271, 7872, 8139, 8439 | 8196 | -1.04% | 4946 | 2 |
 
-The 1-value allocation profile changed from 40 B/2 allocs to 24 B/1 alloc; 16 values changed from 283 B/2 allocs to 24 B/1 alloc. The 0/17/256 allocation controls were unchanged. No control median showed more than 5% slowdown. The timing medians are unpaired and descriptive; the data show no material timing regression and substantial allocation reductions on the targeted 1/16-value cases, without claiming a separately calibrated CPU speedup. Output: `recovery-artifacts/cmd-proto-values-reuse-upstream-20261204/candidate-benchmark.log`. The runner reported `scratch_removed=true`, and immediate `make optimization-tmp-current-status` returned `total: 0`.
+
+## Accepted oversized command wire buffer pool bypass — 2026-12-04
+
+`acquireCommandWireBuffer` now allocates oversized buffers directly when the
+requested capacity is above `maxPooledCommandWireBufferCapacity`. The prior
+path fetched a 4 KiB pool buffer, discarded it because it was too small, and
+then allocated the oversized buffer; release also declines to pool capacities
+above the same limit. Negative sizes are still clamped to zero, and the public
+wire buffer API and serialized behavior are unchanged.
+
+The reference and candidate comparisons used seven 500 ms samples per
+subbenchmark. The initial 10-iteration pilot was too short for timing decisions.
+An attempted `500ms` run first exposed that the isolated runner only accepted
+`<count>x`; its validation was updated to accept Go duration forms. This was a
+harness validation failure, not an optimization regression.
+
+| Workload | Reference median | Candidate median | Result |
+| --- | ---: | ---: | --- |
+| Oversized acquisition | 1,060,918 B/op; 3 allocs/op | 1,056,768 B/op; 1 alloc/op | 4,150 fewer B/op and 2 fewer allocations/op |
+| Small acquire/release | 151.2 ns/op; 24 B/op; 1 alloc/op | 155.6 ns/op; 24 B/op; 1 alloc/op | 2.9% slower in this run; unchanged-source A/A was already 2.4% apart, within sample spread |
+
+Oversized ns/op samples varied from 113,817 to 756,413 across the after-change
+run. The unchanged-source oversized A/A medians also differed substantially
+despite identical allocation counts. CPU timing is therefore not claimed. The
+candidate's byte and allocation results were stable across all seven samples.
+No material small-path slowdown was demonstrated; keep the candidate.
+
+Correctness: the capacity boundary test, all `hat/hatCommand` package tests,
+and the package race test passed. The capacity test covers negative, zero,
+pool-sized, boundary, and over-boundary requests. Every run removed its owned
+scratch, and the immediate `make optimization-tmp-current-status` check returned
+total `0`.
+
+Evidence:
+
+- Unchanged-source oversized A/A: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796386358393929618.log`.
+- Candidate oversized comparison: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796398901142781406.log`.
+- Unchanged-source small A/A: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796386388290381545.log`.
+- Candidate small comparison: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796399010947739861.log`.
+- Focused, package, and race results: `go-test-1796398842411439965.log`, `go-test-1796399218607001224.log`, and `go-test-1796399272019085120.log` in the same evidence directory. Cleanup receipts are in `TMP_TEST_CLEANUP_20261010.md`.
+
+Rollback status: retained after correctness, allocation, and small-path checks.
+Do not rerun unchanged. Revisit only if the pool capacity, oversized workload,
+compiler, or benchmark method changes; compare the same large and small paths
+and retain the correctness and cleanup checks.

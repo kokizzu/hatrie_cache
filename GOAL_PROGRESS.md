@@ -53450,3 +53450,18 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Continue the original optimization objective: hundreds of behavior-preserving candidates inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; 846 catalog rows remain open or unverified. Correctness remains the priority; no contract or behavior changes are allowed.
 - [ ] Choose the next materially distinct candidate only after reviewing its implementation, workload, and failed-attempt history. Do not retry closed rate-limiter, RBAC, or wire-response calibrations unchanged.
 - [ ] Reconcile retained-tip dispositions; there are zero live topic branches, while the unclassified retained-tip count remains unknown.
+
+### CP2833 — oversized command wire buffer pool bypass — 2026-12-04 23:53 SGT
+
+- [x] Reviewed `acquireCommandWireBuffer` and prior wire optimization history; the closed 64-entry response-pool and route calibrations were not retried.
+- [x] Changed `acquireCommandWireBuffer` to bypass the 4 KiB pool for capacities above `maxPooledCommandWireBufferCapacity`. Negative-size clamping and public wire buffer behavior remain unchanged.
+- [x] The focused capacity test passed before and after the change. The full `hat/hatCommand` package test and race test also passed.
+- [x] Seven 500 ms samples measured 3 to 1 allocs/op and 1,060,918 to 1,056,768 B/op for the oversized path (4,150 fewer B/op). Small-path medians were 151.2 and 155.6 ns/op (+2.9%); the pre-change A/A control was already +2.4%, so no material small-path regression was demonstrated. Large-path timing was too variable for a CPU claim.
+- [x] The first 500 ms benchmark invocation was rejected by the runner's `<count>x` validation before tests began; verified zero temporary files, extended validation to accept Go duration forms, then reran the benchmarks successfully. This was a runner validation failure, not a rejected optimization.
+- [x] Initial staged diff review found trailing padding in CPU metadata on six benchmark logs; trimmed whitespace only, restaged the allowlist, and kept all measurement values unchanged.
+- [x] Test, race, and benchmark runs each recorded cleanup receipts in `TMP_TEST_CLEANUP_20261010.md`; runner scratch was removed and immediate `make optimization-tmp-current-status` returned total `0` after every run.
+- [x] Moved the wire-buffer test and benchmark targets into `make/wire-buffer-pool.mk`; the module review and focused test passed after the move, with cleanup total `0` (`go-test-1796399969495180108.log`).
+- [ ] Stage and publish only the reviewed optimization and evidence to verified `master`; preserve unrelated working-tree edits.
+- [ ] Continue the original correctness-first objective of hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; 846 catalog rows remain open or unverified.
+- [ ] Split remaining large Makefile workflows while preserving target names, recipes, and dependencies.
+- [ ] Reconcile retained-tip dispositions; zero live topic branches exist, but the unclassified retained-tip count remains unknown.

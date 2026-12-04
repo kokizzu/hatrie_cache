@@ -63,6 +63,34 @@ TT048_PATHS = [
     "Makefile",
 ]
 TT048_EXPECTED = set(TT048_PATHS)
+WIRE_BUFFER_LOGS = [
+    "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796385719924035679.log",
+    "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796385740314528920.log",
+    "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796385836748367572.log",
+    "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796386358393929618.log",
+    "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796386388290381545.log",
+    "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796398842411439965.log",
+    "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796398901142781406.log",
+    "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796399010947739861.log",
+    "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796399218607001224.log",
+    "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796399272019085120.log",
+    "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796399969495180108.log",
+]
+WIRE_BUFFER_PATHS = [
+    "BENCHMARK.md",
+    "GOAL_PROGRESS.md",
+    "TMP_TEST_CLEANUP_20261010.md",
+    "hat/hatCommand/wire.go",
+    "hat/hatCommand/wire_buffer_pool_test.go",
+    "make/wire-buffer-pool.mk",
+    "scripts/optimization_benchmark_report.py",
+    "scripts/optimization_symbol_report.py",
+    "scripts/publish_makefile_split.py",
+    "scripts/test_c015_isolated.py",
+    *WIRE_BUFFER_LOGS,
+]
+WIRE_BUFFER_EXPECTED = {*WIRE_BUFFER_PATHS, "make/maintenance.mk"}
+WIRE_BUFFER_MESSAGE = "perf(command): skip tiny pool for oversized wire buffers"
 
 
 def git(*args: str, check: bool = True, input_data: bytes | None = None) -> subprocess.CompletedProcess[bytes]:
@@ -421,10 +449,119 @@ def status() -> None:
     commit = git("rev-parse", "HEAD").stdout.decode().strip()
     subject = git("log", "-1", "--format=%s").stdout.decode().strip()
     print(f"verified pushed primary tip: {commit} ({subject})")
+    worktree = git("status", "--short").stdout.decode().strip()
+    staged = git("diff", "--cached", "--stat").stdout.decode().strip()
+    unstaged = git("diff", "--stat").stdout.decode().strip()
+    print("worktree status: clean" if not worktree else f"worktree status:\n{worktree}")
+    print("staged diff: none" if not staged else f"staged diff:\n{staged}")
+    print("unstaged diff: none" if not unstaged else f"unstaged diff:\n{unstaged}")
+    build_diff = git("diff", "--", "Makefile", "make/maintenance.mk").stdout.decode()
+    if build_diff:
+        print("build-file diff:\n" + build_diff, end="")
+
+
+def wire_buffer_maintenance_contents() -> tuple[bytes, bytes]:
+    head = git("show", "HEAD:make/maintenance.mk").stdout
+    current = Path("make/maintenance.mk").read_bytes()
+    include = b"include make/wire-buffer-pool.mk\n"
+    if current.count(include) != 1:
+        raise SystemExit("working maintenance file must contain exactly one wire-buffer module include")
+    anchor = (
+        b"optimization-goal-progress-review:\n"
+        b"\tpython3 scripts/optimization_source_report.py --source GOAL_PROGRESS.md --history GOAL_PROGRESS.md --source-term CP2832 --term CP2832\n"
+    )
+    if head.count(anchor) != 1 or include in head:
+        raise SystemExit("verified HEAD does not have the expected progress-review anchor for the module include")
+    return head, head.replace(anchor, anchor + b"\n" + include, 1)
+
+
+def wire_buffer_check() -> None:
+    require_primary()
+    if staged_paths():
+        raise SystemExit("index is not clean; preserve existing staged work before wire-buffer publication")
+    for path in WIRE_BUFFER_PATHS:
+        if not Path(path).exists():
+            raise SystemExit(f"reviewed wire-buffer path is missing: {path}")
+    head_maintenance, desired_maintenance = wire_buffer_maintenance_contents()
+    if head_maintenance == desired_maintenance:
+        raise SystemExit("wire-buffer maintenance include would not change verified HEAD")
+    print(f"ready to stage {len(WIRE_BUFFER_EXPECTED)} explicit paths on {BRANCH}; unrelated worktree paths stay unstaged")
+
+
+def wire_buffer_stage() -> None:
+    wire_buffer_check()
+    _, desired_maintenance = wire_buffer_maintenance_contents()
+    try:
+        git("add", "--", *WIRE_BUFFER_PATHS)
+        head_maintenance = git("show", "HEAD:make/maintenance.mk").stdout
+        patch = difflib.unified_diff(
+            head_maintenance.decode("utf-8").splitlines(keepends=True),
+            desired_maintenance.decode("utf-8").splitlines(keepends=True),
+            fromfile="a/make/maintenance.mk",
+            tofile="b/make/maintenance.mk",
+            n=3,
+        )
+        git("apply", "--cached", input_data="".join(patch).encode("utf-8"))
+        actual = staged_paths()
+        if actual != WIRE_BUFFER_EXPECTED:
+            raise SystemExit(f"staged paths differ from the wire-buffer allowlist: {sorted(actual ^ WIRE_BUFFER_EXPECTED)}")
+        if git("show", ":make/maintenance.mk").stdout != desired_maintenance:
+            raise SystemExit("staged maintenance file is not the exact wire-buffer module include")
+    except BaseException:
+        git("reset", "--", *WIRE_BUFFER_PATHS, "make/maintenance.mk", check=False)
+        raise
+    print(f"staged {len(actual)} explicit wire-buffer paths; unrelated working-tree files remain unstaged")
+
+
+def wire_buffer_restage() -> None:
+    require_primary()
+    if staged_paths() != WIRE_BUFFER_EXPECTED:
+        raise SystemExit("only the complete wire-buffer path allowlist may be restaged")
+    git("add", "--", *WIRE_BUFFER_PATHS)
+    if staged_paths() != WIRE_BUFFER_EXPECTED:
+        raise SystemExit("restaging changed the explicit wire-buffer path set")
+    print("restaged only the reviewed wire-buffer allowlist")
+
+
+def wire_buffer_review() -> None:
+    require_primary()
+    actual = staged_paths()
+    if actual != WIRE_BUFFER_EXPECTED:
+        raise SystemExit(f"staged paths differ from the wire-buffer allowlist: {sorted(actual ^ WIRE_BUFFER_EXPECTED)}")
+    whitespace = git("diff", "--cached", "--check", check=False)
+    if whitespace.returncode:
+        details = (whitespace.stdout + whitespace.stderr).decode("utf-8", errors="replace")
+        raise SystemExit("staged whitespace check failed:\n" + details)
+    _, desired_maintenance = wire_buffer_maintenance_contents()
+    if git("show", ":make/maintenance.mk").stdout != desired_maintenance:
+        raise SystemExit("staged maintenance file includes changes outside the wire-buffer module include")
+    print(git("diff", "--cached", "--stat").stdout.decode())
+    review_paths = [path for path in WIRE_BUFFER_PATHS if path not in WIRE_BUFFER_LOGS]
+    review_paths.append("make/maintenance.mk")
+    print(git("diff", "--cached", "--unified=2", "--", *review_paths).stdout.decode("utf-8", errors="replace"))
+    print("benchmark log paths staged:")
+    print(git("diff", "--cached", "--numstat", "--", *WIRE_BUFFER_LOGS).stdout.decode("utf-8", errors="replace"))
+    print("staged source and documentation diff passed; benchmark samples are recorded in BENCHMARK.md")
+
+
+def wire_buffer_commit() -> None:
+    wire_buffer_review()
+    git("commit", "-m", WIRE_BUFFER_MESSAGE)
+
+
+def wire_buffer_push() -> None:
+    require_primary(allow_ahead=True)
+    if staged_paths():
+        raise SystemExit("staged changes remain after commit; review before pushing")
+    result = git("push")
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
 
 
 def main() -> int:
-    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push", "tt048-progress-commit"}
+    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push", "tt048-progress-commit", "wire-buffer-check", "wire-buffer-stage", "wire-buffer-restage", "wire-buffer-review", "wire-buffer-commit", "wire-buffer-push"}
     if len(sys.argv) != 2 or sys.argv[1] not in actions:
         raise SystemExit(f"usage: publish_makefile_split.py {{{'|'.join(sorted(actions))}}}")
     action = sys.argv[1]
@@ -458,6 +595,18 @@ def main() -> int:
         tt048_push()
     elif action == "tt048-progress-commit":
         tt048_progress_commit()
+    elif action == "wire-buffer-check":
+        wire_buffer_check()
+    elif action == "wire-buffer-stage":
+        wire_buffer_stage()
+    elif action == "wire-buffer-restage":
+        wire_buffer_restage()
+    elif action == "wire-buffer-review":
+        wire_buffer_review()
+    elif action == "wire-buffer-commit":
+        wire_buffer_commit()
+    elif action == "wire-buffer-push":
+        wire_buffer_push()
     else:
         status()
     return 0

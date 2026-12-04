@@ -679,6 +679,9 @@ func acquireCommandWireBuffer(size int) []byte {
 	if size < 0 {
 		size = 0
 	}
+	if size > maxPooledCommandWireBufferCapacity {
+		return make([]byte, 0, size)
+	}
 	data := commandWireBufferPool.Get().([]byte)
 	if cap(data) < size {
 		return make([]byte, 0, size)
