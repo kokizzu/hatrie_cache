@@ -195,6 +195,14 @@ optimization-review-mz028-state:
 		--term 'candidate implementation' \
 		--term 'rollback'
 
+.PHONY: optimization-review-columnar-null-predicate
+optimization-review-columnar-null-predicate:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source hat/hatSql/columnar_null_predicate.go \
+		--history BENCHMARK.md \
+		--source-term sqlColumnarNullPredicate \
+		--term sqlColumnarNullPredicate
+
 .PHONY: optimization-review-publication-workflow
 optimization-review-publication-workflow:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \

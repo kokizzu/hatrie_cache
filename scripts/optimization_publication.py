@@ -17,7 +17,7 @@ PATHS = [
     "make/optimization-inspect.mk",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "docs: reconcile MZ028 primary implementation status"
+MESSAGE = "docs: checkpoint columnar predicate screening"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 
