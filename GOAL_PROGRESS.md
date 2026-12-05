@@ -54112,4 +54112,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Reran fixture syntax and focused parity after retiring the timing harness. Both passed against unchanged production; the runner removed its scratch and the immediate inventory remained `total=0`. Evidence: `recovery-artifacts/wire-accept-exact-fast-path-20261206/go-test-1796490172179906968.log`.
 - [ ] Reopen only if recovered original evidence or a materially changed workload/compiler/hardware gives a concrete reason to expect stable measurement; preregister that reason and include the former controls.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first and no contract or behavior changes. 847 catalog rows remain open or unverified.
+
+## CP2884 — screen and preregister reusable M052aa join frames — 2026-12-06 01:22 SGT
+
+- [x] Re-read the current checkpoint, failed-attempt register, M052aa implementation, existing tests, and accepted benchmark history. `origin` is the verified `git@github.com:kokizzu/hatrie_cache.git` remote, GitHub default branch is `master`, and local/upstream primary are synchronized at `834e146ba`.
+- [x] Screened the CH-037 physical ARRAY JOIN lead: the columnar executor and accepted fast path already exist; the nested-map and direct-slice-view experiments have separate closed calibration notes, so neither is reopened.
+- [x] Selected and preregistered `CANDIDATE-M052AA-JOIN-FRAME-REUSE-001` in `BENCHMARK.md`. The fresh candidate reuses the ephemeral source/ordinal/order frame created per matched native hash-join row; no matching failed-attempt entry was found. Production and tests are unchanged.
+- [ ] Add test-only reusable-frame parity and native/fallback regression cases, plus cleanup-owning syntax/test/A/A targets. Run syntax and focused tests against unchanged production first; no production edit until parity and A/A stability pass.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes. 847 catalog rows remain open or unverified.
+- [ ] Continue modularizing the root Makefile; keep unrelated existing Makefile edits and recovery artifacts untouched.
 - [ ] Continue modularizing the 15,063-line root Makefile; prior mixed-section cuts remain rejected.
