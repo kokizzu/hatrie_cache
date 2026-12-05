@@ -53949,3 +53949,15 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
 - [ ] Continue modularizing the 15,202-line root Makefile.
 - Next step: screen a different unclosed hot path after reviewing its implementation and complete failed-attempt history; do not retry this calibration unchanged.
+
+### CP2878 — publish closure and select a fresh packed predicate candidate — 2026-12-05 16:43 SGT
+
+- [x] Published the CP2877 closure as `2720302` on verified `master`; the publication target confirmed local `master` and `origin/master` match.
+- [x] Resumed the read-only `hat/hatCommand/wire.go` screen and reviewed its related benchmark history. The response-size and Accept-comparison calibrations and request-release fusion are closed at unstable A/A; bounded response retention regressed both latency and transient heap; accepted request-value reuse and oversized-buffer bypass remain unchanged.
+- [x] Reviewed CH037 nested ARRAY JOIN source and history. Both its direct baseline and paired A/A are already closed as unstable, so neither is being retried.
+- [x] Reviewed the packed numeric predicate implementation, tests, and full failed-attempt register. Selected a distinct `NOT BETWEEN` kernel candidate because no rejection exists for that operator and the accepted numeric `BETWEEN` path has a relevant 10.10x matcher result. The correctness rule explicitly excludes NULL rows before negating the inclusive comparison conjunction.
+- [ ] Add test-first packed `NOT BETWEEN` parity cases and an isolated unchanged-source A/A harness; run correctness before any production edit and verify owned `/tmp` cleanup after each run.
+- [ ] Compare production only if all A/A workloads meet the preregistered 5% stability gate; otherwise record and close this calibration without an unchanged retry.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
+- [ ] Continue modularizing the 15,202-line root Makefile.
+- Next step: add parity coverage and a test-owned baseline harness for packed literal numeric `NOT BETWEEN`; no production implementation is authorized yet.
