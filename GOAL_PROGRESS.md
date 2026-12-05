@@ -53922,6 +53922,14 @@ The candidate is not fully accepted until all remaining correctness and performa
 
 - [x] Added a benchmark-only A/A harness for 64-byte, below-cap, above-cap, and 16x-cap response values with nested responses. It compares two identical size-aware arms and uses the existing isolated test runner; no production code changed.
 - [x] Preregistered the workload, 5% stability gate, candidate comparison gate, and retry restriction in `BENCHMARK.md` before running any benchmark.
-- [ ] Run the A/A target and immediately verify temporary cleanup. Do not compare a candidate unless every workload is stable within 5%.
+- [x] 2026-12-05 15:49 (0:06) Ran the unchanged-source A/A calibration and parsed all four workloads. Every baseline arm and paired ratio exceeded the 5% spread gate; no candidate comparison or production change occurred. The runner removed owned scratch and immediate temporary status was total `0`; full samples and spread values are in `BENCHMARK.md` and the receipt is in `TMP_TEST_CLEANUP_20261010.md`.
 - [ ] Continue modularizing the 15,202-line root Makefile by cohesive workflow.
 - [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified.
+
+### CP2875 — close unstable response marshal calibration — 2026-12-05 15:50 SGT
+
+- [x] Closed `CANDIDATE-WIRE-RESPONSE-SIZE-PREPASS-001` before candidate comparison because all four unchanged-source controls exceeded the preregistered 5% stability gate. No production edit or rollback occurred; the exact measurements, evidence, cleanup, and no-unchanged-retry rule are recorded in `BENCHMARK.md`.
+- [x] The test-first response protobuf byte-parity fixture passed on unchanged production. The benchmark runner removed its owned temporary directory, and the immediate `make optimization-tmp-current-status` result was total `0`; cleanup receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
+- [ ] Continue modularizing the 15,202-line root Makefile by cohesive workflow.
+- Next step: select a different unclosed source candidate only after reviewing its implementation, workload, and complete failed-attempt history. Do not retry the response-marshal calibration unchanged.

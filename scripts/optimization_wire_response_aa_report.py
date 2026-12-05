@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOG_DIR = ROOT / "recovery-artifacts/wire-response-marshal-aa-20261205"
 BENCHMARK = "BenchmarkCommandResponseMarshalSizeAABaseline"
 LINE = re.compile(
-    rf"^{BENCHMARK}/(?P<workload>[^/]+)/(?P<arm>baseline-[ab])-\d+\s+"
+    rf"^{BENCHMARK}/(?P<workload>[^/]+)/(?P<arm>baseline-[ab])(?:-\d+)?\s+"
     r"\d+\s+(?P<ns>[0-9.]+)\s+ns/op\s+"
     r"(?P<bytes>[0-9.]+)\s+B/op\s+(?P<allocs>[0-9.]+)\s+allocs/op$"
 )
@@ -31,7 +31,9 @@ def main() -> int:
         raise SystemExit(f"no isolated benchmark log found under {LOG_DIR}")
     log = logs[-1]
     samples: dict[str, dict[str, list[dict[str, float]]]] = {}
-    for raw_line in log.read_text(encoding="utf-8").splitlines():
+    log_lines = log.read_text(encoding="utf-8").splitlines()
+    raw_benchmark_lines = [line.strip() for line in log_lines if line.startswith(BENCHMARK)]
+    for raw_line in log_lines:
         match = LINE.match(raw_line.strip())
         if not match:
             continue
@@ -80,6 +82,7 @@ def main() -> int:
                 "log": str(log.relative_to(ROOT)),
                 "workloads": summary,
                 "all_controls_stable_within_5_pct": all_stable and len(summary) == 4,
+                "unparsed_benchmark_lines": raw_benchmark_lines if not samples else [],
             },
             indent=2,
             sort_keys=True,

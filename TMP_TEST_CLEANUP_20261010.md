@@ -29256,3 +29256,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/wire-request-release-20261205/go-test-1796455689019658799.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## Command response marshal size-pass A/A calibration cleanup — go-test-1796456590592183743
+
+- Test target: `make benchmark-command-response-size-aa`; isolated Go benchmark `./hat/hatCommand` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-response-marshal-aa-20261205/go-test-1796456590592183743.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
