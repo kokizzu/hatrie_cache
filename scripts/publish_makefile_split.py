@@ -63,6 +63,31 @@ TT048_PATHS = [
     "Makefile",
 ]
 TT048_EXPECTED = set(TT048_PATHS)
+PGWIRE_PLAN = Path("recovery-artifacts/makefile-split-pgwire-20261205/plan-bounded.json")
+PGWIRE_MESSAGE = "build(make): extract PGWire targets into include"
+PGWIRE_LOGS = [
+    "recovery-artifacts/makefile-split-pgwire-20261205/baseline.log",
+    "recovery-artifacts/makefile-split-pgwire-20261205/after.log",
+]
+PGWIRE_PATHS = [
+    "GOAL_PROGRESS.md",
+    "TMP_TEST_CLEANUP_20261010.md",
+    "Makefile",
+    "make/modularization-maintenance.mk",
+    "make/pgwire-feature-targets.mk",
+    "recovery-artifacts/makefile-split-pgwire-20261205/plan.json",
+    "recovery-artifacts/makefile-split-pgwire-20261205/plan-bounded.json",
+    *PGWIRE_LOGS,
+    "scripts/publish_makefile_split.py",
+]
+PGWIRE_EXPECTED = set(PGWIRE_PATHS)
+PGWIRE_HEADING = b"# pgwire-feature-targets"
+PGWIRE_START_ANCHOR = (
+    b".PHONY: format-pgwire-buffer-reuse test-pgwire-buffer-reuse test-pgwire-package "
+    b"benchmark-pgwire-buffer-baseline benchmark-pgwire-buffer-reuse race-pgwire-buffer-reuse"
+)
+PGWIRE_END_HEADING = b"# default-value-suppression-feature"
+PGWIRE_INCLUDE_LINE = "include make/pgwire-feature-targets.mk"
 WIRE_BUFFER_LOGS = [
     "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796385719924035679.log",
     "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796385740314528920.log",
@@ -444,6 +469,170 @@ def tt048_progress_commit() -> None:
         print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
 
 
+def pgwire_section_from_head(head: bytes) -> tuple[list[bytes], int, int, bytes, bytes, bytes]:
+    lines = head.splitlines(keepends=True)
+    if any(line.rstrip(b"\r\n") == PGWIRE_HEADING for line in lines):
+        raise SystemExit("verified HEAD unexpectedly contains the unextracted PGWire section heading")
+    anchors = [i for i, line in enumerate(lines) if line.rstrip(b"\r\n") == PGWIRE_START_ANCHOR]
+    if len(anchors) != 1:
+        raise SystemExit(f"expected one PGWire target start anchor in HEAD, found {len(anchors)}")
+    lines.insert(anchors[0], PGWIRE_HEADING + b"\n")
+    end_markers = [i for i, line in enumerate(lines) if line.rstrip(b"\r\n") == PGWIRE_END_HEADING]
+    if len(end_markers) != 1:
+        raise SystemExit(f"expected one PGWire end heading in HEAD, found {len(end_markers)}")
+    if end_markers[0] > 0 and lines[end_markers[0] - 1].strip():
+        lines.insert(end_markers[0], b"\n")
+
+    starts = [i for i, line in enumerate(lines) if line.rstrip(b"\r\n") == PGWIRE_HEADING]
+    if len(starts) != 1:
+        raise SystemExit(f"expected one PGWire section heading, found {len(starts)}")
+    start = starts[0]
+
+    def is_heading(index: int) -> bool:
+        line = lines[index]
+        if not line.startswith(b"# ") or len(line) > 122:
+            return False
+        if index > 0 and lines[index - 1].strip():
+            return False
+        if index + 1 < len(lines) and lines[index + 1].startswith(b"#"):
+            return False
+        return True
+
+    end = next((i for i in range(start + 1, len(lines)) if is_heading(i)), len(lines))
+    if end >= len(lines) or lines[end].rstrip(b"\r\n") != PGWIRE_END_HEADING:
+        raise SystemExit("PGWire split boundary no longer ends before default-value-suppression targets")
+    section = b"".join(lines[start:end])
+    module = section
+    separator = b""
+    while module.endswith(b"\n\n"):
+        module = module[:-1]
+        separator += b"\n"
+    return lines, start, end, section, module, separator
+
+
+def desired_pgwire_makefile() -> tuple[bytes, bytes, bytes, dict[str, object]]:
+    if not PGWIRE_PLAN.exists():
+        raise SystemExit(f"PGWire split plan is missing: {PGWIRE_PLAN}")
+    plan = json.loads(PGWIRE_PLAN.read_text(encoding="utf-8"))
+    if plan.get("status") not in {"applied", "applied-normalized"}:
+        raise SystemExit(f"PGWire split plan is not applied: {plan.get('status')!r}")
+    if plan.get("destination") != "make/pgwire-feature-targets.mk":
+        raise SystemExit("PGWire plan destination differs from the reviewed module path")
+    if plan.get("include_line") != PGWIRE_INCLUDE_LINE:
+        raise SystemExit("PGWire plan include line differs from the reviewed include")
+    head = git("show", "HEAD:Makefile").stdout
+    lines, start, end, section, expected_module, separator = pgwire_section_from_head(head)
+    if hashlib.sha256(section).hexdigest() != plan.get("section_sha256"):
+        raise SystemExit("PGWire target section in verified HEAD differs from the reviewed plan")
+    if hashlib.sha256(expected_module).hexdigest() != plan.get("module_sha256"):
+        raise SystemExit("PGWire module bytes differ from the reviewed plan")
+    module_path = Path(str(plan["destination"]))
+    module = module_path.read_bytes()
+    if module != expected_module:
+        raise SystemExit("working PGWire module differs from the exact verified-HEAD extraction")
+    include_line = (PGWIRE_INCLUDE_LINE + "\n").encode("utf-8")
+    if include_line in head:
+        raise SystemExit("verified HEAD already includes the PGWire module")
+    desired = b"".join(lines[:start]) + include_line + separator + b"".join(lines[end:])
+
+    current = Path("Makefile").read_bytes().splitlines(keepends=True)
+    positions = [i for i, line in enumerate(current) if line == include_line]
+    if len(positions) != 1:
+        raise SystemExit(f"expected one working Makefile PGWire include, found {len(positions)}")
+    index = positions[0]
+    suffix = index + 1
+    separator_count = int(plan.get("separator_newlines", 0))
+    for _ in range(separator_count):
+        if suffix >= len(current) or current[suffix] != b"\n":
+            raise SystemExit("working Makefile no longer preserves the planned PGWire separator")
+        suffix += 1
+    reconstructed = b"".join(current[:index]) + module + b"\n" * separator_count + b"".join(current[suffix:])
+    if hashlib.sha256(reconstructed).hexdigest() != plan.get("source_sha256"):
+        raise SystemExit("working Makefile contains changes beyond the verified PGWire extraction")
+    return head, desired, module, plan
+
+
+def pgwire_check() -> None:
+    require_primary()
+    if staged_paths():
+        raise SystemExit("index is not clean; preserve staged work before PGWire publication")
+    for path in PGWIRE_PATHS:
+        if path != "Makefile" and not Path(path).exists():
+            raise SystemExit(f"reviewed PGWire publication path is missing: {path}")
+    head, desired, _, _ = desired_pgwire_makefile()
+    if head == desired:
+        raise SystemExit("PGWire Makefile transformation would not change verified HEAD")
+    print(f"ready to stage {len(PGWIRE_PATHS)} explicit PGWire paths on {BRANCH}; unrelated worktree paths stay unstaged")
+
+
+def pgwire_stage() -> None:
+    pgwire_check()
+    head, desired, _, _ = desired_pgwire_makefile()
+    try:
+        git("add", "--", *[path for path in PGWIRE_PATHS if path != "Makefile"])
+        patch = makefile_patch(head, desired)
+        git("apply", "--cached", input_data=patch)
+        if git("show", ":Makefile").stdout != desired:
+            raise SystemExit("staged Makefile does not match the exact PGWire-only transformation")
+        actual = staged_paths()
+        if actual != PGWIRE_EXPECTED:
+            raise SystemExit(f"staged paths differ from the PGWire allowlist: {sorted(actual ^ PGWIRE_EXPECTED)}")
+    except BaseException:
+        git("reset", "--", *PGWIRE_PATHS, check=False)
+        raise
+    print(f"staged {len(actual)} explicit PGWire paths; unrelated working-tree files remain unstaged")
+
+
+def pgwire_review() -> None:
+    require_primary()
+    actual = staged_paths()
+    if actual != PGWIRE_EXPECTED:
+        raise SystemExit(f"staged paths differ from the PGWire allowlist: {sorted(actual ^ PGWIRE_EXPECTED)}")
+    whitespace = git("diff", "--cached", "--check", check=False)
+    if whitespace.returncode:
+        details = (whitespace.stdout + whitespace.stderr).decode("utf-8", errors="replace")
+        raise SystemExit("staged PGWire whitespace check failed:\n" + details)
+    head, desired, _, _ = desired_pgwire_makefile()
+    if git("show", ":Makefile").stdout != desired:
+        raise SystemExit("staged Makefile includes changes outside the reviewed PGWire extraction")
+    print(git("diff", "--cached", "--stat").stdout.decode())
+    review_paths = [path for path in PGWIRE_PATHS if path not in {"Makefile", *PGWIRE_LOGS}]
+    print(git("diff", "--cached", "--unified=2", "--", *review_paths).stdout.decode("utf-8", errors="replace"))
+    diff = git("diff", "--cached", "--unified=3", "--", "Makefile").stdout.decode("utf-8", errors="replace").splitlines()
+    print("staged Makefile extraction:")
+    print("\n".join(diff[:12]))
+    print("\n".join(diff[-8:]))
+    print("durable test log additions:")
+    print(git("diff", "--cached", "--numstat", "--", *PGWIRE_LOGS).stdout.decode("utf-8", errors="replace"))
+    print("PGWire staged path set, source module, and exact Makefile transformation passed review")
+
+
+def pgwire_commit() -> None:
+    pgwire_review()
+    result = git("commit", "-m", PGWIRE_MESSAGE)
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
+
+
+def pgwire_push() -> None:
+    require_primary(allow_ahead=True)
+    if staged_paths():
+        raise SystemExit("staged changes remain after PGWire commit; review before pushing")
+    result = git("push")
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
+    local = git("rev-parse", "HEAD").stdout.decode().strip()
+    remote_rows = git("ls-remote", "origin", "refs/heads/master").stdout.decode().splitlines()
+    remote_hashes = [row.split()[0] for row in remote_rows if len(row.split()) == 2 and row.split()[1] == "refs/heads/master"]
+    if remote_hashes != [local]:
+        raise SystemExit(f"PGWire push verification failed: local={local}, remote={remote_hashes!r}")
+    print(f"published={local} origin/master={local}")
+
+
 def status() -> None:
     require_primary()
     commit = git("rev-parse", "HEAD").stdout.decode().strip()
@@ -644,7 +833,7 @@ def wire_buffer_push() -> None:
 
 
 def main() -> int:
-    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push", "tt048-progress-commit", "wire-buffer-check", "wire-buffer-stage", "wire-buffer-restage", "wire-buffer-review", "wire-buffer-commit", "wire-buffer-push", "request-release-check", "request-release-stage", "request-release-restage", "request-release-review", "request-release-commit", "request-release-push"}
+    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push", "tt048-progress-commit", "pgwire-check", "pgwire-stage", "pgwire-review", "pgwire-commit", "pgwire-push", "wire-buffer-check", "wire-buffer-stage", "wire-buffer-restage", "wire-buffer-review", "wire-buffer-commit", "wire-buffer-push", "request-release-check", "request-release-stage", "request-release-restage", "request-release-review", "request-release-commit", "request-release-push"}
     if len(sys.argv) != 2 or sys.argv[1] not in actions:
         raise SystemExit(f"usage: publish_makefile_split.py {{{'|'.join(sorted(actions))}}}")
     action = sys.argv[1]
@@ -678,6 +867,16 @@ def main() -> int:
         tt048_push()
     elif action == "tt048-progress-commit":
         tt048_progress_commit()
+    elif action == "pgwire-check":
+        pgwire_check()
+    elif action == "pgwire-stage":
+        pgwire_stage()
+    elif action == "pgwire-review":
+        pgwire_review()
+    elif action == "pgwire-commit":
+        pgwire_commit()
+    elif action == "pgwire-push":
+        pgwire_push()
     elif action == "wire-buffer-check":
         wire_buffer_check()
     elif action == "wire-buffer-stage":

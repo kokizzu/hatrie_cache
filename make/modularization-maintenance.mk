@@ -9,3 +9,21 @@ makefile-split-sql-features-verify:
 .PHONY: optimization-failed-attempt-summary
 optimization-failed-attempt-summary:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_failed_attempt_summary.py
+
+.PHONY: makefile-split-pgwire-publish-check makefile-split-pgwire-publish-stage
+.PHONY: makefile-split-pgwire-publish-review makefile-split-pgwire-publish-commit
+.PHONY: makefile-split-pgwire-publish-push
+makefile-split-pgwire-publish-check:
+	python3 scripts/publish_makefile_split.py pgwire-check
+
+makefile-split-pgwire-publish-stage:
+	python3 scripts/publish_makefile_split.py pgwire-stage
+
+makefile-split-pgwire-publish-review:
+	python3 scripts/publish_makefile_split.py pgwire-review
+
+makefile-split-pgwire-publish-commit:
+	python3 scripts/publish_makefile_split.py pgwire-commit
+
+makefile-split-pgwire-publish-push:
+	python3 scripts/publish_makefile_split.py pgwire-push

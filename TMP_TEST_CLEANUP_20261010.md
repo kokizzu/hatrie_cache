@@ -29313,3 +29313,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/ch048-numeric-not-between-20261205/go-test-1796461976402654139.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## PGWire Makefile split baseline package test cleanup — 2026-12-05
+
+- Test target: `make makefile-split-pgwire-package-baseline`; isolated Go package test `./hat/hatPgWire` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/makefile-split-pgwire-20261205/baseline.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## PGWire Makefile split post-extraction package test cleanup — 2026-12-05
+
+- Test target: `make makefile-split-pgwire-package-after`; isolated Go package test `./hat/hatPgWire` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/makefile-split-pgwire-20261205/after.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

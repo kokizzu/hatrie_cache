@@ -1,0 +1,16 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "32e59c6ee6d8d889be306272f1e68692b10ce28c527d564f5cdbe041e76a03ad",
+  "source_line_count": 15204,
+  "start_line": 14654,
+  "end_line": 14796,
+  "section_sha256": "0f6b24100d0093dbcc6190a518ec1c43ce95633b2c20d6164daf281d0b6cc8e7",
+  "section_line_count": 143,
+  "module_sha256": "e78692988c4d9bb24e370f5c40a972ea35c5be7d2e4c3777291d3b2e3db29b16",
+  "module_line_count": 142,
+  "separator_newlines": 1,
+  "destination": "make/pgwire-feature-targets.mk",
+  "include_line": "include make/pgwire-feature-targets.mk"
+}
