@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 02:15 SGT
+## Current repository and optimization state — 2026-12-06 02:21 SGT
 
-50 finished not displayed
+51 finished not displayed
 
-- [x] 2026-12-06 01:39 (0:03) Retired the unstable M052aa timing harness, reran syntax and focused parity, and verified cleanup total zero.
 - [x] 2026-12-06 01:42 (0:03) Published the M052aa closure as `4d7337786` and verified local `master` matched `origin/master`.
 - [x] 2026-12-06 01:58 (0:16) Screened protobuf inbound wire-buffer reuse against `wire.go` and the failed-attempt history; preregistered a distinct candidate that preserves decoded-value copies.
 - [x] 2026-12-06 02:11 (0:13) Passed test-only protobuf pooled-read parity across request/response limits and ownership cases; verified scratch cleanup total zero.
 - [x] 2026-12-06 02:13 (0:02) Closed inbound pooled-read reuse before candidate comparison because all nine unchanged-source controls were unstable; retired its harness with cleanup total zero.
+- [x] 2026-12-06 02:21 (0:03) Published the calibration findings, cleanup receipts, and durable logs as `cf3a63975`; verified `master` has zero ahead/behind commits.
 
 ### Full objective and unfinished work
 
@@ -22,7 +22,7 @@ Historical Makefile split plans, command-hook regressions, and cleanup receipts 
 
 The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register.
 
-The earlier saved notes are superseded by the current checklist above. The preceding published checkpoint is `4d7337786`; this turn's closure and test receipts are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+The earlier saved notes are superseded by the current checklist above. The inbound-read calibration closure is published as `cf3a63975`; its measurements, test receipts, and durable logs are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
 
 ## Previous checkpoint — 2026-12-05 22:38 SGT
 
