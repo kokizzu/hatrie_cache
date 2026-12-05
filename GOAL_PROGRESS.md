@@ -53939,5 +53939,13 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] 2026-12-05 15:59 (0:06) Reviewed the accepted M065t implementation, its 4,096-row benchmark, and the failed-attempt register. Selected a distinct candidate to enumerate matches from packed boolean/value-validity masks and skip nonmatching rows for sparse predicates; no implementation or test has been added.
 - [x] Preregistered correctness cases, unchanged-source A/A workload, 5% stability gate, candidate acceptance gates, and the no-unchanged-retry condition in `BENCHMARK.md`.
 - [x] 2026-12-05 16:13 (0:09) Added the parity fixture and unchanged-source A/A baseline harness. `TestSQLColumnarBooleanSparseMaskParity` passed on unchanged production across bitmap boundaries, null validity, comparison operators, order, reversed operands, limit, and offset. The isolated runner removed scratch; the exact `/tmp` prefix was absent afterward and temporary status was total `0`. Receipt and log are recorded in `TMP_TEST_CLEANUP_20261010.md` and `recovery-artifacts/m065t-sparse-boolean-20261205/`.
-- [ ] Run the preregistered unchanged-source A/A controls. Do not compare a candidate unless every workload is stable within 5%.
+- [x] 2026-12-05 16:23 (0:07) Ran the unchanged-source A/A controls. All five workloads exceeded the 5% stability gate; no candidate comparison or production change occurred. The runner removed its scratch and immediate `make optimization-tmp-current-status` returned total `0`; detailed samples and cleanup evidence are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
 - [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified. Continue modularizing the 15,202-line root Makefile.
+
+### CP2877 — close unstable sparse packed-boolean calibration — 2026-12-05 16:24 SGT
+
+- [x] Closed `CANDIDATE-M065T-SPARSE-BOOLEAN-BIT-SCAN-001` before candidate comparison because all five unchanged-source A/A workloads exceeded the 5% stability gate. Exact spreads, allocation counts, evidence, cleanup, and the no-unchanged-retry condition are recorded under the failed-attempt register in `BENCHMARK.md`.
+- [x] No production change or rollback occurred. Retained the test-first parity fixture and removed the unstable A/A benchmark function and target to prevent unchanged retries.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
+- [ ] Continue modularizing the 15,202-line root Makefile.
+- Next step: screen a different unclosed hot path after reviewing its implementation and complete failed-attempt history; do not retry this calibration unchanged.

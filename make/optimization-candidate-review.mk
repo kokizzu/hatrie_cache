@@ -17,20 +17,6 @@ test-m065t-sparse-boolean-parity:
 	GO_TEST_LABEL='M065t sparse boolean mask test-first parity' \
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
 
-.PHONY: benchmark-m065t-sparse-boolean-aa
-benchmark-m065t-sparse-boolean-aa:
-	GOMAXPROCS=1 \
-	GO_TEST_MODE=bench \
-	GO_TEST_COUNT=8 \
-	GO_TEST_PACKAGE=./hat/hatSql \
-	GO_TEST_BENCH=BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline \
-	GO_TEST_BENCHTIME=200ms \
-	GO_TEST_EVIDENCE_DIR=recovery-artifacts/m065t-sparse-boolean-20261205 \
-	GO_TEST_SCRATCH_PREFIX=hatrie-go-test-values. \
-	GO_TEST_TARGET='make benchmark-m065t-sparse-boolean-aa' \
-	GO_TEST_LABEL='M065t sparse boolean mask unchanged-source A/A' \
-	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
-
 .PHONY: optimization-review-ch037-nested-map-array-join
 optimization-review-ch037-nested-map-array-join:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \

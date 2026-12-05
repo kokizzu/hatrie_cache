@@ -24,7 +24,7 @@ PATHS = [
     "scripts/optimization_wire_response_aa_report.py",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "test(sql): add sparse boolean parity harness"
+MESSAGE = "docs: close unstable packed boolean calibration"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 
