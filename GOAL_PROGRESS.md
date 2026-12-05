@@ -53894,3 +53894,13 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] 2026-12-05 14:39 (0:07) Staged the exact five allowlisted paths, passed staged-diff verification, committed as `c46d04b369893b6a8b5489d7a9962346d279d10b`, and pushed to verified `origin/master`; the publisher confirmed matching local and remote hashes.
 - [ ] Select a materially distinct untried candidate after reading its failed-attempt history; do not retry the closed sorted-arrangement calibration unchanged.
 - [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified, with Makefile splitting and retained-tip work still active.
+
+### CP2872 — verify primary publication handoff — 2026-12-05 15:03 SGT
+
+- [x] Re-ran `make optimization-publication-review`: it confirms `master` and `git@github.com:kokizzu/hatrie_cache.git`; no paths were staged. `make optimization-publication-verify` correctly stopped on unstaged edits in `make/optimization-inspect.mk`, `make/resume-state.mk`, and `scripts/optimization_publication.py`.
+- [x] Ran `make optimization-publication-push` as directed. It returned `Everything up-to-date` and reported `published=45396e45b9358a1722d0fb8fc4047b8b9c6ce215 origin/master=45396e45b9358a1722d0fb8fc4047b8b9c6ce215`; no new commit was pushed. GitHub ancestry verification below confirms the handoff commit is already included in this published tip.
+- [x] 2026-12-05 15:05 (0:02) Queried the GitHub commit and comparison: `f8b96e98dabcb5e1b4f65b37075796d0d6cb3efb` (`perf(command): reuse bounded pooled request Values`) is an ancestor of `45396e45`; the published tip is 60 commits ahead and 0 behind. The optimization is already on `master`, so no separate push was needed.
+- Publication stage attempt: `make optimization-publication-stage` added the reviewed allowlist, then its cached-diff check stopped on one extra blank line at EOF in `make/optimization-inspect.mk:221`. No commit or push occurred. Fix that whitespace before retrying the stage target.
+- [ ] Review and validate the local Makefile split, then stage and publish only its exact reviewed paths on `master`.
+- [ ] Continue the wire.go candidate screen using `BENCHMARK.md` history; the possible `proto.Size` traversal change remains only a hypothesis, with no test, benchmark, or production edit run.
+- [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified.

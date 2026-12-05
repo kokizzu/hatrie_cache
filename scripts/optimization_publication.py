@@ -15,9 +15,12 @@ PATHS = [
     "hat/hatSql/mu013_cardinality_estimates_internal_test.go",
     "hat/hatCommand/wire_accept_test.go",
     "make/optimization-inspect.mk",
+    "make/optimization-candidate-review.mk",
+    "make/optimization-publication.mk",
+    "make/resume-state.mk",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "docs: record master publication checkpoint"
+MESSAGE = "chore: split optimization review make modules"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 

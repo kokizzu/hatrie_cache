@@ -1,0 +1,59 @@
+.PHONY: optimization-review-packed-boolean-predicate
+optimization-review-packed-boolean-predicate:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source BENCHMARK.md \
+		--history BENCHMARK.md \
+		--source-term 'M065t: SQL Packed Boolean Predicate Kernel' \
+		--term M065t
+
+.PHONY: optimization-review-ch037-nested-map-array-join
+optimization-review-ch037-nested-map-array-join:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source hat/hatSql/array_join.go \
+		--history BENCHMARK.md \
+		--source-term sqlArrayJoinNestedField \
+		--term sqlArrayJoinNestedField
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source BENCHMARK.md \
+		--history BENCHMARK.md \
+		--source-term CANDIDATE-CH037-NESTED-MAP-ARRAY-JOIN-LOOKUP-001 \
+		--term sqlArrayJoinNestedField
+
+.PHONY: optimization-review-latest-optimization-state
+optimization-review-latest-optimization-state:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source GOAL_PROGRESS.md \
+		--history BENCHMARK.md \
+		--tail 60 \
+		--term __no_match__
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source BENCHMARK.md \
+		--history BENCHMARK.md \
+		--tail 20 \
+		--term __no_match__
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source Makefile \
+		--history BENCHMARK.md \
+		--source-term inspect-open-ideas \
+		--term __no_match__
+
+.PHONY: optimization-review-open-idea-inventory
+optimization-review-open-idea-inventory:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source scripts/inspect-open-ideas.sh \
+		--history BENCHMARK.md \
+		--tail 160 \
+		--term __no_match__
+
+.PHONY: optimization-review-wire-candidate-screen
+optimization-review-wire-candidate-screen:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source hat/hatCommand/wire.go \
+		--history BENCHMARK.md \
+		--source-term writeCommandResponseWire \
+		--term __no_match__
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source BENCHMARK.md \
+		--history BENCHMARK.md \
+		--source-term 'oversized command wire buffer' \
+		--term 'oversized command wire buffer'

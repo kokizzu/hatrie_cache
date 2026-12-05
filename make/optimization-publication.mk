@@ -1,0 +1,48 @@
+.PHONY: optimization-publication-review optimization-publication-register
+.PHONY: optimization-publication-stage optimization-publication-verify
+.PHONY: optimization-publication-commit optimization-publication-push
+optimization-publication-review:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_publication.py review
+
+optimization-publication-register:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_publication.py register
+
+optimization-publication-stage:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_publication.py stage
+
+optimization-publication-verify:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_publication.py verify
+
+optimization-publication-commit:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_publication.py commit
+
+optimization-publication-push:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_publication.py push
+
+.PHONY: optimization-review-publication-workflow
+optimization-review-publication-workflow:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source scripts/optimization_publication.py \
+		--history BENCHMARK.md \
+		--source-term 'def stage' \
+		--term __no_match__
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source scripts/optimization_publication.py \
+		--history BENCHMARK.md \
+		--source-term 'def review' \
+		--term __no_match__
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source scripts/optimization_publication.py \
+		--history BENCHMARK.md \
+		--source-term 'def verify_staged' \
+		--term __no_match__
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source make/resume-state.mk \
+		--history BENCHMARK.md \
+		--tail 100 \
+		--term __no_match__
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source make/optimization-inspect.mk \
+		--history BENCHMARK.md \
+		--tail 12 \
+		--term __no_match__
