@@ -150,3 +150,70 @@ func TestTypedTableAggregateArrangementsKeepDifferentDefinitionsSeparate(t *test
 	count.Release()
 	sum.Release()
 }
+
+func TestTypedTableAggregateArrangementsActiveCountTracksLeases(t *testing.T) {
+	var nilArrangements *hatSql.TypedTableAggregateArrangements
+	if got := nilArrangements.Active(); got != 0 {
+		t.Fatalf("nil Active() = %d, want 0", got)
+	}
+
+	table, err := hatSql.NewTypedTable(hatSql.TypedTableSchema{
+		Name: "scores",
+		Columns: []hatSql.TypedTableColumn{
+			{Name: "team", Kind: hatSql.TypedTableString},
+			{Name: "points", Kind: hatSql.TypedTableInt64},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	arrangements, err := hatSql.NewTypedTableAggregateArrangements(table)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := arrangements.Active(); got != 0 {
+		t.Fatalf("empty Active() = %d, want 0", got)
+	}
+
+	definition := hatSql.TypedTableAggregateDefinition{GroupBy: []string{"team"}}
+	first, err := arrangements.Acquire(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := arrangements.Acquire(definition)
+	if err != nil {
+		t.Fatal(err)
+	}
+	distinct, err := arrangements.Acquire(hatSql.TypedTableAggregateDefinition{
+		GroupBy: []string{"team"},
+		SumField: "points",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := arrangements.Acquire(hatSql.TypedTableAggregateDefinition{SumField: " "}); err == nil {
+		t.Fatal("Acquire() unexpectedly accepted a whitespace-only sum field")
+	}
+	if got := arrangements.Active(); got != 2 {
+		t.Fatalf("Active() after acquire = %d, want 2 distinct definitions", got)
+	}
+
+	if !first.Release() {
+		t.Fatal("first Release() failed")
+	}
+	if got := arrangements.Active(); got != 2 {
+		t.Fatalf("Active() after non-final release = %d, want 2", got)
+	}
+	if !second.Release() {
+		t.Fatal("second Release() failed")
+	}
+	if got := arrangements.Active(); got != 1 {
+		t.Fatalf("Active() after final shared release = %d, want 1", got)
+	}
+	if !distinct.Release() {
+		t.Fatal("distinct Release() failed")
+	}
+	if got := arrangements.Active(); got != 0 {
+		t.Fatalf("Active() after all releases = %d, want 0", got)
+	}
+}

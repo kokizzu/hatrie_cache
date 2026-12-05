@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 22:03 SGT
+## Current repository and optimization state — 2026-12-05 22:25 SGT
 
-13 finished not displayed
+16 finished not displayed
 
-- [x] 2026-12-05 21:25 (0:10) Published the CH-045 test-first parity fixture, cleanup-owning runners, closed calibration result, cleanup receipts, and raw logs to verified `master` as `113d28c6e`; unrelated dirty paths were excluded.
-- [x] 2026-12-05 21:40 (0:15) Screened the closed TT-024 posting cursor and sparse-union results without retrying them; registered the distinct TR-026 `BitmapIndex.Intersect` seed-probe candidate after confirming no matching rejection. Local `master` equals `origin/master`; unrelated dirty files and recovery artifacts remain untouched.
-- [x] 2026-12-05 21:44 (0:04) Added TR-026 intersection reference cases and a cleanup-owning test runner; unchanged-production `make test-tr026-bitmap-index` passed (`0.003s`), and immediate temp inventory returned `total=0`.
 - [x] 2026-12-05 21:48 (0:04) Closed TR-026 seed-probe elimination before implementation: three of four unchanged-source cases had 11.32%–13.77% spreads, above the 5% gate. Allocations were stable; final temp inventory returned `total=0`.
 - [x] 2026-12-05 22:03 (0:15) Published the TR-026 calibration, parity fixture, and cleanup checkpoint to verified `master` as `0fc15ed74762180ae575ea039b18535ef82d02bb`; post-push status confirmed equality.
+- [x] 2026-12-05 22:18 (0:15) Screened `TypedTableAggregateArrangements.Active()` after checking its exact implementation and benchmark history; registered a distinct O(1) active-definition count candidate. The related parallel-sharding experiment remains closed at unstable A/A; no production code changed.
+- [x] 2026-12-05 22:20 (0:00) Added the Active-count parity fixture and isolated runner; `make test-mz025-active-count` passed against unchanged production, and immediate temporary inventory returned total `0`.
+- [x] 2026-12-05 22:25 (0:04) Closed the Active-count candidate before implementation: four of five unchanged-source A/A cases exceeded the 5% stability gate. All reported zero allocations; scratch removal and immediate temp inventory (`total=0`) are verified.
 
 ### Full objective and unfinished work
 
@@ -23,7 +23,14 @@
 - [x] Preregistered skipping redundant membership probes against the selected seed bitmap in `BitmapIndex.Intersect`; parity cases, a 100,000-row multi-density workload, stability gates, cleanup, and rollback conditions are recorded in `BENCHMARK.md`.
 - [x] Added reference parity for single, multi-key order variants, duplicate, missing, and empty intersections; the unchanged-production suite passed and cleanup is verified in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] The unchanged-source A/A exceeded the 5% spread threshold in three of four cases; closed before candidate comparison and production edits. Exact samples and cleanup history are in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
-- [ ] Screen another distinct unclosed candidate; do not retry the TT-024 or TR-026 calibrations unchanged.
+- [x] Screened and preregistered a distinct `TypedTableAggregateArrangements.Active()` counter candidate; the earlier MZ-025 parallel-sharding calibration remains closed and unchanged.
+
+#### Latest MZ-025 active-definition count candidate — closed at unstable unchanged-source A/A — 2026-12-05 22:25 SGT
+
+- [x] Failed-attempt history has no rejection for `TypedTableAggregateArrangements.Active()` or its registry-size workload. The related `Acquire`/`Release` sharding experiment is a separate closed candidate.
+- [x] Preregistered a counter maintained under the existing mutex, preserving sharing, collision handling, lease semantics, snapshots, and public behavior. The parity matrix and 0/1/16/64/255-definition A/A gate are recorded in `BENCHMARK.md`.
+- [x] Added and passed Active-count parity on unchanged production; see `recovery-artifacts/mz025-active-count-20261205/test-20261205T141938.155177Z.log` and `TMP_TEST_CLEANUP_20261010.md`.
+- [x] The eight-sample unchanged-source A/A was stable only at 0 definitions (4.23% spread); 1, 16, 64, and 255 definitions spread 13.61%, 14.43%, 9.38%, and 5.90%. All samples reported zero allocations. Closed before candidate comparison or production edits; keep this schedule closed to unchanged retries. Full samples and retry condition are in `BENCHMARK.md`.
 
 The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, with correctness first and no contract or behavior changes. The catalog still has 847 rows open or unverified. No production optimization was adopted in this work session.
 

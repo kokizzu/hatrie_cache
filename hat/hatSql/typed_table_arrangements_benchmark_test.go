@@ -1,6 +1,7 @@
 package hatSql_test
 
 import (
+	"fmt"
 	"strconv"
 	"testing"
 
@@ -81,4 +82,43 @@ func newTypedTableArrangementBenchmarkInput(b *testing.B) (*hatSql.TypedTable, [
 		b.Fatal(err)
 	}
 	return table, changes
+}
+
+var typedTableAggregateArrangementsActiveBenchmarkSink int
+
+func BenchmarkTypedTableAggregateArrangementsActiveCount(b *testing.B) {
+	for _, definitionCount := range []int{0, 1, 16, 64, 255} {
+		definitionCount := definitionCount
+		b.Run(fmt.Sprintf("definitions_%d", definitionCount), func(b *testing.B) {
+			fields := []string{"key0", "key1", "key2", "key3", "key4", "key5", "key6", "key7"}
+			columns := make([]hatSql.TypedTableColumn, len(fields))
+			for index, field := range fields {
+				columns[index] = hatSql.TypedTableColumn{Name: field, Kind: hatSql.TypedTableString}
+			}
+			table, err := hatSql.NewTypedTable(hatSql.TypedTableSchema{Name: "active-count", Columns: columns})
+			if err != nil {
+				b.Fatal(err)
+			}
+			arrangements, err := hatSql.NewTypedTableAggregateArrangements(table)
+			if err != nil {
+				b.Fatal(err)
+			}
+			for mask := 1; mask <= definitionCount; mask++ {
+				groupBy := make([]string, 0, len(fields))
+				for bit, field := range fields {
+					if mask&(1<<bit) != 0 {
+						groupBy = append(groupBy, field)
+					}
+				}
+				if _, err := arrangements.Acquire(hatSql.TypedTableAggregateDefinition{GroupBy: groupBy}); err != nil {
+					b.Fatal(err)
+				}
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for index := 0; index < b.N; index++ {
+				typedTableAggregateArrangementsActiveBenchmarkSink = arrangements.Active()
+			}
+		})
+	}
 }

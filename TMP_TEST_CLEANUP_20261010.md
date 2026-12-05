@@ -1,5 +1,15 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-05 — MZ025 active-definition count unchanged-source A/A
+
+- [x] `make benchmark-mz025-active-count-aa` completed eight 200 ms samples each at 0, 1, 16, 64, and 255 definitions. Four unchanged-source cases exceeded the 5% A/A stability gate, so the candidate closed before comparison or production edits. Durable log: `recovery-artifacts/mz025-active-count-20261205/benchmark-20261205T142122.633545Z.log`.
+- [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`. No test-owned scratch, cache, or binary remains.
+
+## 2026-12-05 — MZ025 active-definition count unchanged-source parity
+
+- [x] `make test-mz025-active-count` passed against unchanged production (`hat/hatSql`, 0.008s). Durable log: `recovery-artifacts/mz025-active-count-20261205/test-20261205T141938.155177Z.log`.
+- [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`. No test-owned scratch, cache, or binary remains.
+
 ## 2026-12-05 — TR-026 bitmap intersection unchanged-source A/A
 
 - [x] `make benchmark-tr026-bitmap-intersection` completed eight 200 ms samples each for single, two-key, four-key dense-first, and four-key rare-first intersections. Three cases exceeded the 5% stability gate; the candidate closed before comparison or production edits. Durable log: `recovery-artifacts/tr026-bitmap-intersect-20261205/benchmark-20261205T134602.506468Z.log`.

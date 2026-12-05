@@ -122,3 +122,55 @@ benchmark-command-response-size-aa:
 .PHONY: optimization-review-command-response-size-aa
 optimization-review-command-response-size-aa:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_wire_response_aa_report.py
+
+.PHONY: test-mz025-active-count
+test-mz025-active-count:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestTypedTableAggregateArrangementsActiveCountTracksLeases$$' \
+		--evidence recovery-artifacts/mz025-active-count-20261205
+
+.PHONY: benchmark-mz025-active-count-aa
+.PHONY: optimization-checkpoint-view
+optimization-checkpoint-view:
+	python3 scripts/optimization_checkpoint_view.py
+
+.PHONY: optimization-candidate-diff
+optimization-candidate-diff:
+	python3 scripts/optimization_candidate_diff.py
+
+.PHONY: stage-mz025-active-count
+stage-mz025-active-count:
+	python3 scripts/optimization_stage_mz025_active_count.py
+
+.PHONY: commit-mz025-active-count
+commit-mz025-active-count:
+	python3 scripts/optimization_stage_mz025_active_count.py commit
+
+.PHONY: push-mz025-active-count
+push-mz025-active-count:
+	python3 scripts/optimization_stage_mz025_active_count.py push
+
+.PHONY: stage-mz025-progress
+stage-mz025-progress:
+	python3 scripts/optimization_stage_mz025_active_count.py stage-progress
+
+.PHONY: commit-mz025-progress
+commit-mz025-progress:
+	python3 scripts/optimization_stage_mz025_active_count.py commit-progress
+
+.PHONY: push-mz025-progress
+push-mz025-progress:
+	python3 scripts/optimization_stage_mz025_active_count.py push-progress
+
+benchmark-mz025-active-count-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode benchmark \
+		--package ./hat/hatSql \
+		--bench '^BenchmarkTypedTableAggregateArrangementsActiveCount$$' \
+		--benchtime 200ms \
+		--count 8 \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/mz025-active-count-20261205
