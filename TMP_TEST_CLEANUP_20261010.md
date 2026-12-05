@@ -29102,3 +29102,87 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796442132990952742.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M-U013 indexed scan estimate attachment tests cleanup — go-test-1796443112143656576
+
+- Test target: `make test-mu013-indexed-scan-estimates`; isolated Go package test `./hat/hatCache` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796443112143656576.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M-U013 indexed scan estimate attachment tests cleanup — go-test-1796443216508348430
+
+- Test target: `make test-mu013-indexed-scan-estimates`; isolated Go package test `./hat/hatCache` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796443216508348430.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M-U013 alias matcher test harness cleanup — go-test-1796443641673824063
+
+- Test target: `make test-mu013-indexed-scan-match`; compile failed because the external test package could not access private matcher types/functions.
+- Result: exit code `1`; runner scratch removed: `true`; no assertions ran.
+- Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796443641673824063.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M-U013 alias matcher test harness cleanup — go-test-1796443816209559180
+
+- Test target: `make test-mu013-indexed-scan-match`; compile failed because the external test package could not access private matcher types/functions.
+- Result: exit code `1`; runner scratch removed: `true`; no assertions ran.
+- Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796443816209559180.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M-U013 alias matcher test cleanup — go-test-1796444269809785263
+
+- Test target: `make test-mu013-indexed-scan-match`; valid internal-package assertion against unchanged production.
+- Result: exit code `1` on the expected same-alias assertion; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796444269809785263.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M-U013 alias matcher candidate unit cleanup — go-test-1796444716475829913
+
+- Test target: `make test-mu013-indexed-scan-match`; alias-match unit cases after implementation.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796444716475829913.log`.
+- Immediate explicit `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M-U013 indexed scan estimate integration cleanup — go-test-1796444801534432079
+
+- Test target: `make test-mu013-indexed-scan-estimates`; focused posting-count and skew EXPLAIN assertions.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796444801534432079.log`.
+- Immediate explicit `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M-U013 indexed scan estimate source matching test cleanup — go-test-1796443641673824063
+
+- Test target: `make test-mu013-indexed-scan-match`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796443641673824063.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M-U013 indexed scan estimate source matching test cleanup — go-test-1796443816209559180
+
+- Test target: `make test-mu013-indexed-scan-match`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796443816209559180.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M-U013 indexed scan estimate source matching test cleanup — go-test-1796444269809785263
+
+- Test target: `make test-mu013-indexed-scan-match`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796444269809785263.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M-U013 indexed scan estimate source matching test cleanup — go-test-1796444716475829913
+
+- Test target: `make test-mu013-indexed-scan-match`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796444716475829913.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M-U013 indexed scan estimate attachment tests cleanup — go-test-1796444801534432079
+
+- Test target: `make test-mu013-indexed-scan-estimates`; isolated Go package test `./hat/hatCache` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796444801534432079.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

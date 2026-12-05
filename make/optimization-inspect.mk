@@ -67,3 +67,50 @@ optimization-review-hatcache-failure-sources:
 		--term JSONIndexValueEstimate \
 		--term JSONIndexStatsExposeSkew \
 		--term OneSnapshotForRepeatedSources
+
+.PHONY: optimization-review-mu013-indexed-scan-estimates
+optimization-review-mu013-indexed-scan-estimates:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source hat/hatSql/mu013_cardinality_estimates.go \
+		--source hat/hatSql/mu013_cardinality_estimates_internal_test.go \
+		--history BENCHMARK.md \
+		--source-term sqlExplainCardinalityStepMatches \
+		--source-term TestMU013IndexedScanEstimateMatchesFilterForSameSource \
+		--term sqlMergeExplainCardinalityEstimates \
+		--term TestHatTrieSQLJSONIndexValueEstimateUsesExactPostingCount \
+		--term TestHatTrieSQLJSONIndexStatsExposeSkewAndExplainEstimate
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796444801534432079.log \
+		--history BENCHMARK.md \
+		--source-term TestHatTrieSQLJSONIndexValueEstimateUsesExactPostingCount \
+		--source-term TestHatTrieSQLJSONIndexStatsExposeSkewAndExplainEstimate
+
+.PHONY: test-mu013-indexed-scan-estimates
+test-mu013-indexed-scan-estimates:
+	GO_TEST_PACKAGE=./hat/hatCache \
+	GO_TEST_RUN='^TestHatTrieSQLJSONIndex(ValueEstimateUsesExactPostingCount|StatsExposeSkewAndExplainEstimate)$$' \
+	GO_TEST_MODE=test \
+	GO_TEST_TARGET='make test-mu013-indexed-scan-estimates' \
+	GO_TEST_LABEL='M-U013 indexed scan estimate attachment tests' \
+	GO_TEST_EVIDENCE_DIR='recovery-artifacts/mu013-indexed-scan-estimates-20261205' \
+	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-values.' \
+	python3 scripts/test_c015_isolated.py
+
+.PHONY: test-mu013-indexed-scan-match
+test-mu013-indexed-scan-match:
+	GO_TEST_PACKAGE=./hat/hatSql \
+	GO_TEST_RUN='^TestMU013IndexedScanEstimateMatchesFilterForSameSource$$' \
+	GO_TEST_MODE=test \
+	GO_TEST_TARGET='make test-mu013-indexed-scan-match' \
+	GO_TEST_LABEL='M-U013 indexed scan estimate source matching test' \
+	GO_TEST_EVIDENCE_DIR='recovery-artifacts/mu013-indexed-scan-estimates-20261205' \
+	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-values.' \
+	python3 scripts/test_c015_isolated.py
+
+.PHONY: optimization-review-mu013-indexed-scan-unit-log
+optimization-review-mu013-indexed-scan-unit-log:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796444716475829913.log \
+		--history BENCHMARK.md \
+		--tail 91 \
+		--term sqlExplainCardinalityStepMatches

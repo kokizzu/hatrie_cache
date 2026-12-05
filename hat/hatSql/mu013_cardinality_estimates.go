@@ -240,6 +240,9 @@ func sqlExplainCardinalityStepMatches(actual, planned SQLExplainStep) bool {
 	if actualNode == plannedNode {
 		return actual.Detail == planned.Detail
 	}
+	if strings.EqualFold(actualNode, "INDEX SCAN") && strings.EqualFold(plannedNode, "FILTER") {
+		return sqlExplainCardinalityIndexFilterMatches(actual.Detail, planned.Detail)
+	}
 	if sqlExplainCardinalityJoinNode(actualNode) && sqlExplainCardinalityJoinNode(plannedNode) {
 		return sqlExplainCardinalityJoinDetail(actual.Detail) == sqlExplainCardinalityJoinDetail(planned.Detail)
 	}
@@ -247,6 +250,126 @@ func sqlExplainCardinalityStepMatches(actual, planned SQLExplainStep) bool {
 		return actual.Detail == planned.Detail
 	}
 	return false
+}
+
+func sqlExplainCardinalityIndexFilterMatches(scanDetail, filterDetail string) bool {
+	scanAlias := sqlExplainCardinalityIndexScanAlias(scanDetail)
+	return scanAlias != "" && sqlExplainCardinalityFilterReferencesAlias(filterDetail, scanAlias)
+}
+
+func sqlExplainCardinalityIndexScanAlias(detail string) string {
+	for index := 0; index < len(detail); {
+		if detail[index] == '\'' {
+			index = sqlExplainCardinalitySkipQuoted(detail, index, '\'')
+			continue
+		}
+		identifier, next, ok := sqlExplainCardinalityReadIdentifier(detail, index)
+		if !ok {
+			index++
+			continue
+		}
+		if strings.EqualFold(identifier, "AS") {
+			aliasIndex := sqlExplainCardinalitySkipSpaces(detail, next)
+			alias, aliasEnd, aliasOK := sqlExplainCardinalityReadIdentifier(detail, aliasIndex)
+			if aliasOK && sqlExplainCardinalitySkipSpaces(detail, aliasEnd) == len(detail) {
+				return alias
+			}
+		}
+		index = next
+	}
+	return ""
+}
+
+func sqlExplainCardinalityFilterReferencesAlias(detail, alias string) bool {
+	for index := 0; index < len(detail); {
+		if detail[index] == '\'' {
+			index = sqlExplainCardinalitySkipQuoted(detail, index, '\'')
+			continue
+		}
+		identifier, next, ok := sqlExplainCardinalityReadIdentifier(detail, index)
+		if !ok {
+			index++
+			continue
+		}
+		if strings.EqualFold(identifier, alias) {
+			dotIndex := sqlExplainCardinalitySkipSpaces(detail, next)
+			if dotIndex < len(detail) && detail[dotIndex] == '.' {
+				fieldIndex := sqlExplainCardinalitySkipSpaces(detail, dotIndex+1)
+				if _, _, fieldOK := sqlExplainCardinalityReadIdentifier(detail, fieldIndex); fieldOK {
+					return true
+				}
+			}
+		}
+		index = next
+	}
+	return false
+}
+
+func sqlExplainCardinalityReadIdentifier(detail string, index int) (string, int, bool) {
+	if index >= len(detail) {
+		return "", index, false
+	}
+	if detail[index] == '"' || detail[index] == '`' || detail[index] == '[' {
+		quote := detail[index]
+		closeQuote := quote
+		if quote == '[' {
+			closeQuote = ']'
+		}
+		start := index + 1
+		var value strings.Builder
+		for index = start; index < len(detail); index++ {
+			if detail[index] != closeQuote {
+				value.WriteByte(detail[index])
+				continue
+			}
+			if index+1 < len(detail) && detail[index+1] == closeQuote {
+				value.WriteByte(closeQuote)
+				index++
+				continue
+			}
+			return value.String(), index + 1, true
+		}
+		return "", len(detail), false
+	}
+	if !sqlExplainCardinalityIdentifierStart(detail[index]) {
+		return "", index, false
+	}
+	start := index
+	for index++; index < len(detail) && sqlExplainCardinalityIdentifierContinue(detail[index]); index++ {
+	}
+	return detail[start:index], index, true
+}
+
+func sqlExplainCardinalityIdentifierStart(character byte) bool {
+	return character == '_' || character == '$' || character >= 0x80 ||
+		character >= 'a' && character <= 'z' || character >= 'A' && character <= 'Z'
+}
+
+func sqlExplainCardinalityIdentifierContinue(character byte) bool {
+	return sqlExplainCardinalityIdentifierStart(character) || character >= '0' && character <= '9'
+}
+
+func sqlExplainCardinalitySkipQuoted(detail string, index int, quote byte) int {
+	for index++; index < len(detail); index++ {
+		if detail[index] == quote {
+			if index+1 < len(detail) && detail[index+1] == quote {
+				index++
+				continue
+			}
+			return index + 1
+		}
+		if quote == '\'' && detail[index] == '\\' && index+1 < len(detail) {
+			index++
+		}
+	}
+	return len(detail)
+}
+
+func sqlExplainCardinalitySkipSpaces(detail string, index int) int {
+	for index < len(detail) && (detail[index] == ' ' || detail[index] == '\t' || detail[index] == '\n' || detail[index] == '\r') {
+		index++
+	}
+	return index
 }
 
 func sqlExplainCardinalityJoinNode(node string) bool {
