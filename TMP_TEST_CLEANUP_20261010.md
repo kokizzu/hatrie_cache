@@ -1,5 +1,20 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-05 — publication hash parser regression test
+
+- [x] The initial `make test-optimization-publication` run exposed the missing strict remote-hash parser before its implementation. The test failed as expected; no publication ran and no temporary files were created.
+- [x] Immediate `make optimization-tmp-current-status` returned `{"total":0,"categories":{}}`.
+
+## 2026-12-05 — publication hash parser test fixture correction
+
+- [x] The first post-implementation `make test-optimization-publication` run reached the helper but the mocked `ls-remote` result omitted `returncode`. Corrected the test fixture; no publication ran and no temporary files were created.
+- [x] Immediate `make optimization-tmp-current-status` returned `{"total":0,"categories":{}}`.
+
+## 2026-12-05 — publication hash parser verified
+
+- [x] `make test-optimization-publication` passed (1 unit test), confirming an SSH warning on stderr does not replace the exact `refs/heads/master` hash parsed from stdout.
+- [x] Immediate `make optimization-tmp-current-status` returned `{"total":0,"categories":{}}`; no test-owned temporary files remain.
+
 ## 2026-12-05 — SafeSince parity after Makefile target move
 
 - [x] `make test-frontier-read-hold-safe-since-baseline` passed (`hat/hatDataStructure`, 0.012s) through the included `make/resume-state.mk` target. Durable log: `recovery-artifacts/frontier-read-hold-safe-since-20261205/test-20261205T020929.232364145Z.log`.

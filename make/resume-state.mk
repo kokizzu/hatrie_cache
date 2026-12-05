@@ -32,3 +32,7 @@ optimization-safesince-publish-commit:
 
 optimization-safesince-publish-push:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_publication.py push
+
+.PHONY: test-optimization-publication
+test-optimization-publication:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_optimization_publication.py

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Review, stage, and publish the SafeSince optimization checkpoint."""
+"""Review, stage, and publish the current optimization checkpoint."""
 
 from pathlib import Path
 import subprocess
@@ -8,17 +8,13 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 PATHS = [
-    "BENCHMARK.md",
     "GOAL_PROGRESS.md",
     "TMP_TEST_CLEANUP_20261010.md",
-    "hat/hatDataStructure/frontier_read_hold_test.go",
-    "hat/hatDataStructure/frontier_read_hold_benchmark_test.go",
     "make/resume-state.mk",
-    "scripts/benchmark-frontier-read-hold-safe-since-baseline.sh",
-    "scripts/test-frontier-read-hold-safe-since-baseline.sh",
     "scripts/optimization_publication.py",
+    "scripts/test_optimization_publication.py",
 ]
-MESSAGE = "test: record SafeSince calibration outcome"
+MESSAGE = "fix: verify optimization publication refs"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 
@@ -54,6 +50,27 @@ def verify_staged() -> None:
     if sorted(staged) != expected:
         raise SystemExit(f"staged paths differ; expected={expected!r}, got={sorted(staged)!r}")
     run_git("diff", "--cached", "--check")
+
+
+def remote_master_hash() -> str:
+    result = subprocess.run(
+        ["git", "ls-remote", "origin", "refs/heads/master"],
+        cwd=ROOT,
+        check=False,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if result.returncode != 0:
+        raise SystemExit(f"git ls-remote failed: {result.stderr.strip()}")
+    matches = []
+    for line in result.stdout.splitlines():
+        fields = line.split()
+        if len(fields) == 2 and fields[1] == "refs/heads/master":
+            matches.append(fields[0])
+    if len(matches) != 1:
+        raise SystemExit(f"expected one origin/master ref, got {result.stdout!r}")
+    return matches[0]
 
 
 def review() -> None:
@@ -124,7 +141,7 @@ def push() -> None:
         raise SystemExit(f"refusing push: branch={branch!r}, upstream={upstream!r}")
     run_git("push", "origin", "master")
     local = run_git("rev-parse", "HEAD", capture=True)
-    remote = run_git("ls-remote", "origin", "refs/heads/master", capture=True).split()[0]
+    remote = remote_master_hash()
     if local != remote:
         raise SystemExit(f"push verification failed: local={local}, remote={remote}")
     print(f"published={local} origin/master={remote}")

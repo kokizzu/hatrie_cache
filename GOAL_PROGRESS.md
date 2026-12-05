@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 10:15 SGT
+## Current repository and optimization state — 2026-12-05 10:24 SGT
 
 - [x] 2026-12-05 09:12 (0:13) Reconciled local and published primary state: the verified upstream/default branch is `master`, GitHub lists only `master`, and local `master`/`origin/master` both point to `a05a83c2af3961b537998aa1981a7a27f98a660c`. Commit `f8b96e98` is already an ancestor of current `master`; there is no pending push for it. Existing dirty user files and recovery artifacts remain untouched.
 - [x] 2026-12-05 09:32 (0:20) Screened `FrontierReadHoldSet.SafeSince`, its tests, benchmark, documentation, and the failed-attempt register. The map scan measures 490.6–551.8 ns/op at 64 active holds; no prior SafeSince experiment was found. Preregistered a lazy minimum-cache candidate in `BENCHMARK.md`, preserving O(1) acquire/advance/release and all public behavior.
@@ -53821,5 +53821,13 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] `make test-frontier-read-hold-safe-since-baseline` passed through the new module target (`hat/hatDataStructure`, 0.012s). The isolated runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`; receipt is in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Rechecked the saved wire and MZ-025 candidate history. Wire value reuse and oversized-buffer bypass are adopted, release-loop fusion is closed, and MZ-025 sharding is closed at unstable A/A; neither is reopened.
 - [ ] Select and preregister a different untried production-path optimization after reviewing its failed-attempt and workload history.
-- [ ] Publish the validated SafeSince transition test, benchmark fixtures, target module, and evidence with exact-path staging and staged-diff review; leave unrelated changes unstaged.
+- [x] 2026-12-05 10:21 (0:06) Published the exact-path SafeSince transition test, benchmark fixtures, target module, and calibration evidence as `30e6f0151d72b2d3522ff326a8c684c27f81a077` (`test: record SafeSince calibration outcome`). GitHub confirms the commit is present; the push command reported `master -> master`.
+
+### CP2868 — SafeSince checkpoint published; push verifier corrected — 2026-12-05 10:24 SGT
+
+- [x] 2026-12-05 10:21 (0:06) Published SafeSince tests and unstable calibration evidence to `master` as `30e6f0151d72b2d3522ff326a8c684c27f81a077`. GitHub confirms the commit; its push output reported the expected `master -> master` update.
+- [x] 2026-12-05 10:24 (0:03) Added a regression test and fixed the publication verifier to parse the exact `refs/heads/master` line from stdout while keeping SSH diagnostics separate on stderr. The test passed; the two earlier failing test runs and all three cleanup checks are recorded in `TMP_TEST_CLEANUP_20261010.md`, each with `total=0`.
+- [ ] Publish this verifier fix and the test/cleanup checkpoint from the verified primary branch with exact-path staging and staged-diff review.
+- [ ] Select and preregister a different untried optimization candidate after reviewing its implementation, workload, and failed-attempt history; do not retry closed SafeSince, wire, or MZ-025 calibrations unchanged.
+- [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue Makefile splitting, diagnose four unverified `hatCache` failures, and reconcile retained-tip work without disturbing unrelated dirty files.
 - [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue the Makefile split, diagnose four unverified `hatCache` failures, and reconcile retained-tip work without disturbing unrelated dirty files.
