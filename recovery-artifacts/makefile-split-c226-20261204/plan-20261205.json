@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "rejected",
+  "review_note": "Reviewed 2026-12-05: this 793-line span contains 354 target-like declarations, including unrelated cleanup targets; do not apply this cut.",
+  "source": "Makefile",
+  "source_sha256": "4e2f9e67e3cb22b9880135114e519c3390aad3d2eee58ac0a8d19b48bd1afc34",
+  "source_line_count": 15413,
+  "start_line": 7578,
+  "end_line": 8370,
+  "section_sha256": "687d45c9a14e162abecb05e7990f4ee3a23465d9a6986dc08266c8b6787f4fad",
+  "section_line_count": 793,
+  "module_sha256": "d3b863d52c2fd52f8ed51ad6b394c7470206ac473ecbc2b7f90c1d54d4855648",
+  "module_line_count": 792,
+  "separator_newlines": 1,
+  "destination": "make/c226-partition-journal-tail-restore.mk",
+  "include_line": "include make/c226-partition-journal-tail-restore.mk"
+}

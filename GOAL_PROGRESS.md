@@ -1,6 +1,23 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 08:14 SGT
+## Current repository and optimization state — 2026-12-05 08:42 SGT
+
+- [x] 2026-12-05 08:37 (0:02) The first `make test-ch048-null` attempt stopped before Go ran because the isolated runner requires `GO_TEST_LOG`; no assertion ran, and immediate temp inventory was total `0`. The harness issue was corrected before retry.
+- [x] 2026-12-05 08:40 (0:03) Added a durable log path to the isolated CH048 test wrapper; unchanged-source `make test-ch048-null` passed (`hat/hatSql`, 4.952s). The runner reported `scratch_removed=true`; after it exited, immediate temp inventory was total `0`.
+- [x] 2026-12-05 08:42 (0:02) Extracted the 214-line SQL feature target group into `make/sql-feature-targets.mk` at its original include position. Exact reconstruction verification passed; `make test-ch048-null` passed before (4.952s) and after (4.502s) the split, and post-run temp inventory was total `0`. The root lost 213 lines. The test wrapper now uses `scripts/go-test-isolated.sh` with durable logs. C226 and CHU12 cuts were rejected because they grouped unrelated targets.
+- [ ] Review the current-vs-HEAD diff for the extracted section and publish only validated task-owned changes to verified `master`, preserving all unrelated dirty work.
+- [ ] Select and preregister a distinct optimization candidate after reviewing its symbol, workload, and failed-attempt history; do not retry closed candidates unchanged.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
+
+## Previous checkpoint — 2026-12-05 08:30 SGT
+
+- [x] 2026-12-05 08:22 (0:07) Rechecked the saved C226 Makefile split against current files and the failed-attempt history. A fresh plan selects 793 lines and 354 target-like declarations, mixing the C226 wrappers with unrelated cleanup targets; rejected this cut before moving source. The reviewed plan is retained at `recovery-artifacts/makefile-split-c226-20261204/plan-20261205.json` and must not be applied unchanged.
+- [x] 2026-12-05 08:29 (0:06) Repaired the missing `makefile-modularization-verify` target with `scripts/audit_makefile_sections.py`; include verification passed and reported a 15,413-line, 434,002-byte root with five large sections. Immediate `make optimization-tmp-current-status` returned total `0`. The initial missing-target invocation ran no test and created no test scratch.
+- [ ] Continue the requested Makefile split from a cohesive section, preserving target order and existing dirty user work. The C226 cut above is closed for this section boundary.
+- [ ] Select and preregister a distinct optimization candidate after reviewing its symbol, workload, and failed-attempt history; do not retry closed candidates unchanged.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
+
+## Previous checkpoint — 2026-12-05 08:14 SGT
 
 - [x] Reconciled the saved MZ-038 page-snapshot result: focused parity passed on unchanged production; all four unchanged-source timing arms exceeded the 5% stability gate, so no implementation or candidate comparison occurred. Cleanup status was `total=0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Verified the primary publication state through the repository target: before this checkpoint publication, local `master` and `origin/master` both pointed to `16afb830c7196650364294dd5fa60ad5f1f44d59`. The publication set is limited to `BENCHMARK.md`, this checkpoint, `TMP_TEST_CLEANUP_20261010.md`, and the focused parity test; unrelated dirty files and recovery artifacts remain untouched.

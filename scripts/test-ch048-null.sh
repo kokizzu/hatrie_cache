@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cache_dir=$(mktemp -d "${TMPDIR:-/tmp}/hatrie-cache-ch048-null-test.XXXXXX")
-cleanup() {
-	rm -rf "$cache_dir"
-}
-trap cleanup EXIT
-
-GOCACHE="$cache_dir" go test ./hat/hatSql -run '^TestCH048Null' -count=1
+GO_TEST_PACKAGE=./hat/hatSql \
+	GO_TEST_PATTERN='^TestCH048Null' \
+	GO_TEST_LOG=recovery-artifacts/makefile-split-sql-features-20261205/ch048-post-split.log \
+	bash ./scripts/go-test-isolated.sh

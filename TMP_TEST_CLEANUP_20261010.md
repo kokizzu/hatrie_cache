@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-05 — Makefile split CH048 baseline runner setup
+
+- [x] First `make test-ch048-null` attempt failed before Go started: the converted wrapper omitted the required `GO_TEST_LOG` setting. No test assertion ran.
+- [x] Immediate status after the setup failure returned total `0`; no test-owned directory had been created.
+- [x] Corrected the wrapper to pass a durable log path to `scripts/go-test-isolated.sh`, then reran unchanged-source `make test-ch048-null`. `hat/hatSql` passed in 4.952s; the runner reported `scratch_removed=true`. Durable log: `recovery-artifacts/makefile-split-sql-features-20261205/ch048-test.log`.
+- [x] The first cleanup poll occurred while the test was still active and reported its owned scratch directory. Waited for the runner to exit; it then reported `scratch_removed=true`, and the immediate post-exit `make optimization-tmp-current-status` returned total `0`. No cleanup remains pending.
+- [x] After extracting `make/sql-feature-targets.mk`, `make test-ch048-null` passed again (`hat/hatSql`, 4.502s). The isolated runner reported `scratch_removed=true`; immediate post-exit temp inventory returned total `0`. Durable log: `recovery-artifacts/makefile-split-sql-features-20261205/ch048-post-split.log`.
+
 ## 2026-12-04 — stash status restore helper final test
 
 - [x] After review found that the first helper version did not check `git diff --quiet`'s exit status correctly, the check was changed to inspect the exact path list and to reject only when `TMP_CURRENT_STATUS.json` itself is staged. The final `make worktree-stash-status-restore-test` rerun passed both tests (`Ran 2 tests ... OK`).
