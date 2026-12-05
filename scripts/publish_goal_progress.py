@@ -10,10 +10,9 @@ import publish_makefile_split as publication
 
 EXPECTED = {
     "GOAL_PROGRESS.md",
-    "make/modularization-maintenance.mk",
     "scripts/publish_goal_progress.py",
 }
-MESSAGE = "docs(progress): record wire optimization review"
+MESSAGE = "docs(progress): record optimization checkpoint"
 
 
 def stage() -> None:
