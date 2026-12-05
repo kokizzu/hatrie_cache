@@ -47,6 +47,7 @@ PROGRESS_PATHS = [
     "scripts/publish_makefile_split.py",
 ]
 PROGRESS_EXPECTED = set(PROGRESS_PATHS)
+PROGRESS_MESSAGE = "docs(progress): record optimization checkpoint"
 TT048_PATHS = [
     "GOAL_PROGRESS.md",
     "TMP_TEST_CLEANUP_20261010.md",
@@ -349,7 +350,7 @@ def review_progress() -> None:
 
 def commit_progress() -> None:
     review_progress()
-    result = git("commit", "-m", "docs(progress): record published C015 split")
+    result = git("commit", "-m", PROGRESS_MESSAGE)
     if result.stdout:
         print(result.stdout.decode("utf-8", errors="replace"), end="")
     if result.stderr:
