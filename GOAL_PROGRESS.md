@@ -53891,6 +53891,6 @@ The candidate is not fully accepted until all remaining correctness and performa
 
 - [x] Replaced the temporary publication-inspection target with reusable Make actions for the existing publisher's review, register, stage, verify, commit, and push operations. `make optimization-publication-review` confirmed the verified `master`/`origin` identity and printed the exact allowlisted changes; no paths were staged yet.
 - [x] Retained the existing packed-boolean source-review target in the inspection module; it supports the next catalog screen. The Make module now has no temporary publication diagnostic target.
-- [ ] Stage and inspect the exact allowlisted checkpoint diff, then commit and push it to verified `origin/master`.
+- [x] 2026-12-05 14:39 (0:07) Staged the exact five allowlisted paths, passed staged-diff verification, committed as `c46d04b369893b6a8b5489d7a9962346d279d10b`, and pushed to verified `origin/master`; the publisher confirmed matching local and remote hashes.
 - [ ] Select a materially distinct untried candidate after reading its failed-attempt history; do not retry the closed sorted-arrangement calibration unchanged.
 - [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified, with Makefile splitting and retained-tip work still active.

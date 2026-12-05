@@ -17,7 +17,7 @@ PATHS = [
     "make/optimization-inspect.mk",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "docs: checkpoint duplicate calibration and publication helpers"
+MESSAGE = "docs: record master publication checkpoint"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 
