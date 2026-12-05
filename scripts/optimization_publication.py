@@ -21,11 +21,13 @@ PATHS = [
     "make/optimization-inspect.mk",
     "make/optimization-candidate-review.mk",
     "make/optimization-publication.mk",
+    "make/modularization-maintenance.mk",
     "make/resume-state.mk",
     "scripts/optimization_wire_response_aa_report.py",
+    "scripts/optimization_failed_attempt_summary.py",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "docs(progress): reconcile closed calibration checkpoints"
+MESSAGE = "chore(tooling): summarize failed optimization attempts"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 
