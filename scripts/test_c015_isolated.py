@@ -15,6 +15,7 @@ def main() -> int:
     test_package = os.environ.get("GO_TEST_PACKAGE", "./hat/hatPredicate")
     test_run = os.environ.get("GO_TEST_RUN", "")
     test_mode = os.environ.get("GO_TEST_MODE", "test")
+    verbose = os.environ.get("GO_TEST_VERBOSE", "").strip().lower() in {"1", "true", "yes"}
     test_count = os.environ.get("GO_TEST_COUNT", "1")
     benchmark = os.environ.get("GO_TEST_BENCH", "")
     benchmark_time = os.environ.get("GO_TEST_BENCHTIME", "")
@@ -40,6 +41,8 @@ def main() -> int:
         command.extend(["-run", test_run or "^$", "-bench", benchmark, "-benchmem", "-benchtime", benchmark_time])
     elif test_run:
         command.extend(["-run", test_run])
+    if verbose:
+        command.append("-v")
     command.append(test_package)
     scratch_path: Path | None = None
     exit_code = 1

@@ -54121,4 +54121,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Add test-only reusable-frame parity and native/fallback regression cases, plus cleanup-owning syntax/test/A/A targets. Run syntax and focused tests against unchanged production first; no production edit until parity and A/A stability pass.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes. 847 catalog rows remain open or unverified.
 - [ ] Continue modularizing the root Makefile; keep unrelated existing Makefile edits and recovery artifacts untouched.
+
+## CP2885 — record M052aa parity fixture failure — 2026-12-06 01:33 SGT
+
+- [x] Added the test-only reusable-frame parity cases, end-to-end native/fallback checks, and isolated syntax/parity/calibration targets. Fixture syntax passed; production remains unchanged.
+- [x] The first focused parity run failed in the test snapshot helper because it changed nil `sources` and `ordinals` maps into empty maps. The failure is recorded in `BENCHMARK.md`; it is a fixture false positive, not a production regression. Evidence: `recovery-artifacts/m052aa-join-frame-reuse-20261206/go-test-1796491952232604299.log`.
+- [x] The isolated runner removed scratch; immediate `make optimization-tmp-current-status` returned total `0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Preserve nil maps in the snapshot helper, rerun syntax and focused parity on unchanged production, then run A/A only if parity passes.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes. 847 catalog rows remain open or unverified.
+- [ ] Continue modularizing the root Makefile; preserve unrelated existing Makefile edits and recovery artifacts.
+
+## CP2886 — M052aa test-only parity passes — 2026-12-06 01:35 SGT
+
+- [x] Corrected the snapshot helper to preserve nil maps after the recorded fixture false positive. `make optimization-m052aa-join-frame-fixture-syntax` passed and focused `make test-m052aa-join-frame-parity` passed against unchanged production.
+- [x] Test log: `recovery-artifacts/m052aa-join-frame-reuse-20261206/go-test-1796492058406459125.log`. The runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`; cleanup receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Run the preregistered 12-pair unchanged-source A/A; compare the test-only reusable frame only if every baseline arm and paired ratio stays within the 5% gate. No production edit before that gate.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes. 847 catalog rows remain open or unverified.
+- [ ] Continue modularizing the root Makefile; preserve unrelated existing Makefile edits and recovery artifacts.
 - [ ] Continue modularizing the 15,063-line root Makefile; prior mixed-section cuts remain rejected.

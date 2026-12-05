@@ -29422,3 +29422,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/wire-accept-exact-fast-path-20261206/go-test-1796490172179906968.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M052aa reusable join frame parity cleanup — go-test-1796491952232604299
+
+- Test target: `make test-m052aa-join-frame-parity`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/m052aa-join-frame-reuse-20261206/go-test-1796491952232604299.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M052aa reusable join frame parity cleanup — go-test-1796492058406459125
+
+- Test target: `make test-m052aa-join-frame-parity`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/m052aa-join-frame-reuse-20261206/go-test-1796492058406459125.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
