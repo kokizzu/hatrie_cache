@@ -19,6 +19,20 @@ optimization-publication-commit:
 optimization-publication-push:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_publication.py push
 
+.PHONY: ch045-map-validation-publish-review ch045-map-validation-publish-stage
+.PHONY: ch045-map-validation-publish-commit ch045-map-validation-publish-push
+ch045-map-validation-publish-review:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_ch045_map_validation.py review
+
+ch045-map-validation-publish-stage:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_ch045_map_validation.py stage
+
+ch045-map-validation-publish-commit:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_ch045_map_validation.py commit
+
+ch045-map-validation-publish-push:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_ch045_map_validation.py push
+
 .PHONY: optimization-review-publication-workflow
 optimization-review-publication-workflow:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \

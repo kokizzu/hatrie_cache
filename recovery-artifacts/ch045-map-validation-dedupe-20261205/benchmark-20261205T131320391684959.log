@@ -1,0 +1,54 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkCH045NestedMapSubcolumn/rows=1024/full-row         	      39	  25756855 ns/op	11814593 B/op	   21355 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/full-row         	      46	  25770578 ns/op	11814589 B/op	   21355 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/full-row         	      51	  27063707 ns/op	11814594 B/op	   21355 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/full-row         	      45	  27216445 ns/op	11814593 B/op	   21355 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/full-row         	      44	  28375644 ns/op	11814595 B/op	   21355 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/full-row         	      48	  26949500 ns/op	11814593 B/op	   21355 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/full-row         	      46	  25654595 ns/op	11814591 B/op	   21355 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/full-row         	      49	  27175878 ns/op	11814597 B/op	   21355 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/map-subcolumn    	    1230	   1075095 ns/op	  727026 B/op	    7937 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/map-subcolumn    	    1138	   1029066 ns/op	  727025 B/op	    7937 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/map-subcolumn    	    1070	    995364 ns/op	  727025 B/op	    7937 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/map-subcolumn    	    1041	   1037204 ns/op	  727025 B/op	    7937 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/map-subcolumn    	    1275	    951653 ns/op	  727025 B/op	    7937 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/map-subcolumn    	    1245	    931945 ns/op	  727025 B/op	    7937 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/map-subcolumn    	    1294	    905281 ns/op	  727025 B/op	    7937 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=1024/map-subcolumn    	    1294	    929675 ns/op	  727025 B/op	    7937 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/full-row        	       5	 242204062 ns/op	115178558 B/op	  208057 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/full-row        	       5	 249354476 ns/op	115178571 B/op	  208057 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/full-row        	       5	 243045381 ns/op	115178553 B/op	  208057 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/full-row        	       5	 243516408 ns/op	115178545 B/op	  208057 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/full-row        	       4	 261553361 ns/op	115178602 B/op	  208059 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/full-row        	       4	 254901631 ns/op	115178572 B/op	  208058 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/full-row        	       5	 250097206 ns/op	115178574 B/op	  208057 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/full-row        	       4	 250533225 ns/op	115178570 B/op	  208057 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/map-subcolumn   	     100	  10584671 ns/op	 7017871 B/op	   77051 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/map-subcolumn   	     100	  10441522 ns/op	 7017870 B/op	   77051 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/map-subcolumn   	     100	  10030905 ns/op	 7017869 B/op	   77051 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/map-subcolumn   	     100	  10114242 ns/op	 7017870 B/op	   77051 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/map-subcolumn   	     123	  10259768 ns/op	 7017869 B/op	   77051 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/map-subcolumn   	     100	  10152459 ns/op	 7017869 B/op	   77051 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/map-subcolumn   	     100	  10161289 ns/op	 7017869 B/op	   77051 allocs/op
+BenchmarkCH045NestedMapSubcolumn/rows=10000/map-subcolumn   	     123	   9557169 ns/op	 7017869 B/op	   77051 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=1024/map-subcolumn         	    1022	   1108656 ns/op	  910785 B/op	    9508 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=1024/map-subcolumn         	    1070	   1180056 ns/op	  910785 B/op	    9508 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=1024/map-subcolumn         	    1140	   1154131 ns/op	  910785 B/op	    9508 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=1024/map-subcolumn         	    1035	   1198563 ns/op	  910785 B/op	    9508 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=1024/map-subcolumn         	     930	   1308910 ns/op	  910785 B/op	    9508 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=1024/map-subcolumn         	     886	   1307346 ns/op	  910785 B/op	    9508 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=1024/map-subcolumn         	     951	   1291966 ns/op	  910785 B/op	    9508 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=1024/map-subcolumn         	     774	   1441920 ns/op	  910785 B/op	    9508 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=10000/map-subcolumn        	      75	  15776983 ns/op	 8751653 B/op	   92077 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=10000/map-subcolumn        	      79	  15974960 ns/op	 8751653 B/op	   92077 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=10000/map-subcolumn        	      80	  14556883 ns/op	 8751651 B/op	   92077 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=10000/map-subcolumn        	      81	  15060933 ns/op	 8751653 B/op	   92077 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=10000/map-subcolumn        	      76	  14518878 ns/op	 8751650 B/op	   92077 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=10000/map-subcolumn        	      87	  14679994 ns/op	 8751651 B/op	   92077 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=10000/map-subcolumn        	      76	  14494757 ns/op	 8751650 B/op	   92077 allocs/op
+BenchmarkCH045NestedMapSubcolumnMultiplePaths/rows=10000/map-subcolumn        	     100	  13176808 ns/op	 8751650 B/op	   92077 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	72.180s

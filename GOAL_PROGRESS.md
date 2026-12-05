@@ -1,19 +1,25 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 20:39 SGT
+## Current repository and optimization state — 2026-12-05 21:15 SGT
 
-5 finished not displayed
-- [x] 2026-12-05 20:05 (0:12) First paired A/A failed the 5% timing gate and showed noisy process-wide allocation counts between identical arms; no candidate comparison or production edit ran. Failure, cleanup, and the revised method are recorded in `BENCHMARK.md`.
-- [x] 2026-12-05 20:11 (0:06) Revised fixed-batch paired A/A still failed across all ten direct and SQL controls (28.66%–1636.94% ratio spreads). No candidate comparison or production edit ran; cleanup was verified at zero. The current slice-view calibration is closed for this environment and must not be rerun unchanged.
-- [x] 2026-12-05 20:14 (0:03) Retired only the failed CH-037 A/A benchmark source, script, and Make target after previewing those exact paths. The parity fixture and both logs remain; no test or production source was deleted.
+8 finished not displayed
 - [x] 2026-12-05 20:35 (0:21) Extracted 112 codec-target lines into `make/codec-feature-targets.mk`, verified exact reconstruction and the include audit, and published commit `a4fb44fd09738ccb7a497a9fee9a7fd0742bb2de` to verified `master`.
 - [x] 2026-12-05 20:39 (0:04) Published the CH-037 parity fixture, failed-calibration register, cleanup receipts, and seven referenced raw logs as `395a18ca402d679c3aba293587fc58ab2b784417`; primary-branch equality and Makefile include audit passed.
+- [x] 2026-12-05 20:57 (0:18) Screened CH-045 nested map-scan validation and preregistered validate-once-per-map-field; the exact symbol has no prior rejection, and production remains unchanged.
+
+- [x] 2026-12-05 21:08 (0:11) Added four-path CH-045 parity coverage and converted the focused test runner to owned-scratch cleanup. Unchanged-production tests passed; the isolated runner removed scratch and immediate temp inventory returned total `0`.
+- [x] 2026-12-05 21:15 (0:07) Closed the CH-045 validation-deduplication candidate before implementation: unchanged-source one-path and four-path A/A controls exceeded the 5% stability gate. Raw samples, cleanup, and retry restrictions are recorded; no production code changed.
 
 ### Full objective and unfinished work
 
+#### Latest CH-045 candidate disposition — 2026-12-05 21:15 SGT
+
+- [x] Added four-path parity coverage and converted the focused test runner to cleanup-owning isolation. The unchanged-production suite passed; the isolated scratch was removed and the immediate temporary inventory returned total `0`.
+- [x] Added a four-path benchmark and cleanup-owning runner. The one-path and four-path unchanged-source A/A controls exceeded the preregistered 5% stability gate, so `CANDIDATE-CH045-MAP-COLUMN-VALIDATION-DEDUPE-001` is closed before candidate comparison. No production code changed. Full measurements, the failed permission attempt, cleanup results, and retry conditions are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Screen the next unclosed optimization candidate; do not retry this CH-045 measurement unchanged.
+
 The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, with correctness first and no contract or behavior changes. The catalog still has 847 rows open or unverified. No production optimization was adopted in this work session.
 
-- [ ] Screen a different unclosed optimization candidate; do not retry the CH-037 slice-view calibration unchanged.
 - [ ] Continue splitting the oversized root Makefile by cohesive workflow. The codec and PGWire blocks are published; the root is 14,953 lines and four large mixed sections remain. Do not retry the rejected C226 or CHU12 cuts unchanged.
 - [ ] Complete the full optimization objective; the remaining catalog is not treated as complete by this checkpoint.
 

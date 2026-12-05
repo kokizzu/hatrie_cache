@@ -228,6 +228,50 @@ func TestCH045NestedMapSubcolumnQueryUsesSelectedPathAndMatchesRowExecution(t *t
 	}
 }
 
+func TestCH045NestedMapSubcolumnMultiplePathsMatchRowExecution(t *testing.T) {
+	rows := []Row{
+		{"id": int64(1), "doc": map[string]interface{}{
+			"profile": map[string]interface{}{"country": "SG", "city": "Singapore", "tags": []interface{}{"hot", "stable"}},
+			"account": map[string]interface{}{"tier": "gold"},
+		}},
+		{"id": int64(2), "doc": map[string]interface{}{
+			"profile": map[string]interface{}{"country": nil, "tags": []interface{}{}},
+			"account": nil,
+		}},
+		{"id": int64(3), "doc": map[string]interface{}{"profile": nil, "account": map[string]interface{}{}}},
+		{"id": int64(4), "doc": nil},
+		{"id": int64(5), "doc": map[string]interface{}{}},
+	}
+	query := "FROM CACHE('docs') AS src SELECT id, JSON_VALUE(src.doc, '$.profile.country') AS country, JSON_EXISTS(src.doc, '$.profile.country') AS country_exists, JSON_VALUE(src.doc, '$.profile.city') AS city, JSON_VALUE(src.doc, '$.account.tier') AS tier, JSON_VALUE(src.doc, '$.profile.tags[0]') AS first_tag"
+	optimizedResolver := &ch030MapSubcolumnResolver{rows: rows}
+	optimized, err := ExecuteSQLQuery(query, optimizedResolver)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline, err := ExecuteSQLQuery(query, ch030FullMapResolver{rows: rows})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(optimized.Rows, baseline.Rows) {
+		t.Fatalf("optimized rows = %#v, baseline rows = %#v", optimized.Rows, baseline.Rows)
+	}
+	if len(optimized.Rows) != len(rows) {
+		t.Fatalf("result rows = %d, want %d", len(optimized.Rows), len(rows))
+	}
+	wantPaths := []ColumnarMapSubcolumn{
+		{Field: "doc", Path: "$.profile.country"},
+		{Field: "doc", Path: "$.profile.city"},
+		{Field: "doc", Path: "$.account.tier"},
+		{Field: "doc", Path: "$.profile.tags[0]"},
+	}
+	if !reflect.DeepEqual(optimizedResolver.requestedPaths, wantPaths) {
+		t.Fatalf("requested paths = %#v, want %#v", optimizedResolver.requestedPaths, wantPaths)
+	}
+	if optimizedResolver.mapSubcolumnCalls != 1 || optimizedResolver.columnarCalls != 0 {
+		t.Fatalf("resolver calls = map:%d columnar:%d, want map:1 columnar:0", optimizedResolver.mapSubcolumnCalls, optimizedResolver.columnarCalls)
+	}
+}
+
 func TestCH045NestedMapSubcolumnArrayPathUsesSelectedPathAndMatchesRowExecution(t *testing.T) {
 	rows := []Row{
 		{"id": int64(1), "doc": map[string]interface{}{"profile": map[string]interface{}{"tags": []interface{}{"hot", "stable"}}}},

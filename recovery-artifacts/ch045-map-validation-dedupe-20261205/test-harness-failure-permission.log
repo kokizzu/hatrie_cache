@@ -1,0 +1,13 @@
+make test-ch045-map-subcolumns
+scripts/test-ch045-map-subcolumns.sh: line 8: scripts/go-test-isolated.sh: Permission denied
+make: *** [Makefile:11029: test-ch045-map-subcolumns] Error 126
+make optimization-tmp-current-status
+{
+  "owned_prefix": "hatrie-go-test-values.",
+  "owned_prefixes": [
+    "hatrie-go-test-values.",
+    "hatrie-sql-in-"
+  ],
+  "remaining": [],
+  "total": 0
+}

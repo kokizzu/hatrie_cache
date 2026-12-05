@@ -1,5 +1,17 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-05 — CH-045 test runner permission failure
+
+- [x] The first `make test-ch045-map-subcolumns` invocation stopped before Go started because the wrapper attempted to execute non-executable `scripts/go-test-isolated.sh` directly (exit 126). No test result or candidate measurement was produced; production code was unchanged.
+- [x] The wrapper still ran `make optimization-tmp-current-status`, which reported total `0`; no test-owned scratch or binary was created. Durable output: `recovery-artifacts/ch045-map-validation-dedupe-20261205/test-harness-failure-permission.log`.
+- [x] Fixed the wrapper to invoke the isolated helper through `bash`. At this point the parity test was still unfinished; the corrected pass and cleanup are recorded below.
+- [x] Corrected `make test-ch045-map-subcolumns` passed `hat/hatSql` (`0.011s`) against unchanged production. The isolated runner reported `scratch_removed=true`, then immediate `make optimization-tmp-current-status` returned total `0`. Durable log: `recovery-artifacts/ch045-map-validation-dedupe-20261205/test-20261205T130739442343374.log`.
+
+## 2026-12-05 — CH-045 unchanged-source multi-path A/A
+
+- [x] `make benchmark-ch045-map-subcolumns-nested` completed the existing one-path controls and new four-path workload with one CPU, `-benchmem`, eight 1-second samples; the benchmark package passed. The unchanged-source controls exceeded the 5% stability gate, so the candidate was closed before production comparison. Raw evidence: `recovery-artifacts/ch045-map-validation-dedupe-20261205/benchmark-20261205T131320391684959.log`.
+- [x] The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned `{"total":0,"categories":{}}`. No test-owned scratch, Go cache, or binary remains.
+
 ## 2026-12-05 — hatCache package failure diagnosis
 
 - [x] `make test-tt024-text-union-package` passed `hat/hatSql` (5.119s) and `hat/hatSchema` (0.030s), but `hat/hatCache` failed the same four previously unverified tests: `TestReleaseCommandRequestProtoClearsPooledData`, `TestHatTrieSQLJSONIndexValueEstimateUsesExactPostingCount`, `TestHatTrieSQLJSONIndexStatsExposeSkewAndExplainEstimate`, and `TestExecuteSQLQueryUsesOneSnapshotForRepeatedSources`. No production code changed. Durable log: `recovery-artifacts/tt024-text-index-union-20261205/packages-20261205T024343.265265227Z.log`.

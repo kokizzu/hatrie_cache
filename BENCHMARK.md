@@ -39474,6 +39474,25 @@ commands.
 
 ## Failed optimization attempt register
 
+### HARNESS-CH045-MAP-COLUMN-VALIDATION-DEDUPE-001 — isolated runner permission failure — 2026-12-05
+
+- Stage: first unchanged-source parity run, before any production edit.
+- Failure: `make test-ch045-map-subcolumns` exited 126 before launching Go because the wrapper directly executed non-executable `scripts/go-test-isolated.sh`.
+- Correctness and performance: no test assertion ran and no benchmark data was produced; this is not a candidate result.
+- Production and rollback: no production file changed; no rollback was needed. The wrapper continued to `make optimization-tmp-current-status`, which returned total `0`.
+- Evidence: `recovery-artifacts/ch045-map-validation-dedupe-20261205/test-harness-failure-permission.log`.
+- Retry condition: the wrapper now invokes the helper through `bash`; retry the same parity suite only with this fixed harness. This does not reopen or alter any performance calibration.
+- Resolution: after the harness fix, the unchanged-production CH-030/CH-045 parity suite passed (`hat/hatSql`, 0.011s); the helper removed scratch and the immediate temp inventory returned total `0`. Log: `recovery-artifacts/ch045-map-validation-dedupe-20261205/test-20261205T130739442343374.log`. No production edit was made.
+
+### CANDIDATE-CH045-MAP-COLUMN-VALIDATION-DEDUPE-001 — closed at unstable unchanged-source gate — 2026-12-05
+
+- Affected code: `hat/hatSql/columnar_map_scan.go:executeSQLColumnarMapScan`. The proposal was to validate a `ColumnarMapColumn` once per distinct map field instead of once per requested path. The failed-attempt search found no earlier rejection for this symbol or workload.
+- Correctness: the four-path parity test passed against unchanged production, comparing the map-subcolumn result to row execution across present values, explicit null, missing nested keys, empty arrays, null containers, and array indexing. Requested-path order was preserved.
+- Unchanged-source A/A: `make benchmark-ch045-map-subcolumns-nested` ran on Linux/amd64, AMD Ryzen 9 5950X, `-cpu=1`, `-benchmem`, eight 1-second samples per case. The required 5% stability gate failed before candidate comparison. Existing single-path map-subcolumn spread was 18.8% at 1,024 rows and 10.7% at 10,000 rows. The new four-path map-subcolumn spread was 30.1% at 1,024 rows and 21.2% at 10,000 rows. Existing full-row controls spread 10.6% and 8.0%, respectively. Allocations were stable within each case: single-path 1,024 rows 727,025–727,026 B/op and 7,937 allocs/op; single-path 10,000 rows 7,017,869–7,017,871 B/op and 77,051 allocs/op; four-path 1,024 rows 910,785 B/op and 9,508 allocs/op; four-path 10,000 rows 8,751,650–8,751,653 B/op and 92,077 allocs/op.
+- Decision: close before candidate timing or production edits. No candidate benchmark, implementation, or rollback occurred; production behavior is unchanged.
+- Evidence: `recovery-artifacts/ch045-map-validation-dedupe-20261205/benchmark-20261205T131320391684959.log`. The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned total `0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- Retry condition: do not repeat this measurement unchanged. Reopen only with a materially different measurement protocol or controlled runtime conditions that first stabilize all prior one-path, four-path, and full-row controls within 5%; then include those controls in the candidate comparison.
+
 ### DEFER-TT020-RANGE-UPPER-BOUND-SUFFIX-001 — closed at unstable unchanged-source A/A — 2026-12-05
 
 - Affected code: `hat/hatDataStructure/ordered_index.go:OrderedIndex.Range`. The proposed optimization would restrict the upper-bound binary search to the suffix beginning at the lower-bound result. No production code was changed.
@@ -40005,3 +40024,13 @@ implementation.
 - Attempt 2 evidence and cleanup: `recovery-artifacts/ch037-array-join-direct-slice-view-20261205/paired-aa-20261205T120921.332752873Z.log`; the isolated runner reported `scratch_removed=true` and immediate `make optimization-tmp-current-status` returned total `0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - Decision: close this candidate's current calibration on this environment. Do not rerun the slice-view candidate or either paired schedule unchanged. Retain the unchanged-production parity test and both raw logs. Retire only the failed A/A harness source/target (`hat/hatSql/ch037_array_join_aa_test.go`, `scripts/benchmark-ch037-array-join-aa.sh`, and its Makefile target); do not delete the parity test or evidence.
 - Retry condition: revisit only after a materially changed environment or workload produces a new unchanged-source A/A result within 5%, or after a distinct implementation/workload is preregistered with a concrete stability rationale. Include the same direct, row, columnar, LEFT, Row, and nested-map cases in any such calibration. This is not evidence that a candidate implementation improved performance.
+
+### CANDIDATE-CH045-MAP-COLUMN-VALIDATION-DEDUPE-001 — preregistration — 2026-12-05
+
+- Affected code: `hat/hatSql/columnar_map_scan.go:executeSQLColumnarMapScan`. When a query requests multiple nested paths from the same `ColumnarMapColumn`, the current executor validates the entire column once per path. The candidate validates a requested map field only on the first path that references it, preserving path order, missing-column fallback, and the existing validation error.
+- Failed-history review: searching `BENCHMARK.md` for `ColumnarMapColumn.Validate`, `map column validation`, `Validate(batch.Rows)`, and `CH045 duplicate map validation` found no prior validation-dedup attempt. The existing CH-045 nested map benchmark reports the subcolumn-pruning path for one requested path; it does not measure or change repeated validation for several paths from one field. The earlier CH-037 map and slice candidates affect different functions and remain closed.
+- Workload: add a four-path nested map query at 1,024 and 10,000 rows, with all projected paths under one `doc` field. Retain the existing single-path CH-045 nested map benchmark as an unaffected control. Compare ordered projected values against row execution, including NULL, missing, empty nested objects, and array-element paths.
+- Test-first sequence: add multi-path parity coverage and an isolated runner that owns `/tmp` scratch and runs `make optimization-tmp-current-status` after success or failure. Run focused parity against unchanged production, then collect one-worker `-benchmem` unchanged-source controls before any production edit. Do not reuse the legacy CH-045 test or benchmark scripts until they are converted to cleanup-owning wrappers.
+- Stability and adoption gates: every unchanged-source control must have max/min timing spread at most 5%; otherwise close this measurement before implementation. If stable, adopt only if the four-path 10,000-row median improves by at least 5%, the single-path control regresses by no more than 5%, bytes and allocations do not increase materially, and all parity cases pass. Run focused, package, race, and vet checks afterward; revert the implementation if correctness or performance regresses.
+- No production code has changed. If the baseline is unstable or the candidate misses any gate, record the measurements and close this exact candidate without an unchanged retry.
+- Final disposition: the baseline was unstable at the preregistered gate; this exact candidate is closed before implementation. See the failed-attempt entry above; retry only under its stated changed-measurement condition.
