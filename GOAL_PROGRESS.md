@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 21:48 SGT
+## Current repository and optimization state — 2026-12-05 22:03 SGT
 
-12 finished not displayed
+13 finished not displayed
 
-- [x] 2026-12-05 21:15 (0:07) Closed the CH-045 validation-deduplication candidate before implementation: unchanged-source one-path and four-path A/A controls exceeded the 5% stability gate. Raw samples, cleanup, and retry restrictions are recorded; no production code changed.
 - [x] 2026-12-05 21:25 (0:10) Published the CH-045 test-first parity fixture, cleanup-owning runners, closed calibration result, cleanup receipts, and raw logs to verified `master` as `113d28c6e`; unrelated dirty paths were excluded.
 - [x] 2026-12-05 21:40 (0:15) Screened the closed TT-024 posting cursor and sparse-union results without retrying them; registered the distinct TR-026 `BitmapIndex.Intersect` seed-probe candidate after confirming no matching rejection. Local `master` equals `origin/master`; unrelated dirty files and recovery artifacts remain untouched.
 - [x] 2026-12-05 21:44 (0:04) Added TR-026 intersection reference cases and a cleanup-owning test runner; unchanged-production `make test-tr026-bitmap-index` passed (`0.003s`), and immediate temp inventory returned `total=0`.
 - [x] 2026-12-05 21:48 (0:04) Closed TR-026 seed-probe elimination before implementation: three of four unchanged-source cases had 11.32%–13.77% spreads, above the 5% gate. Allocations were stable; final temp inventory returned `total=0`.
+- [x] 2026-12-05 22:03 (0:15) Published the TR-026 calibration, parity fixture, and cleanup checkpoint to verified `master` as `0fc15ed74762180ae575ea039b18535ef82d02bb`; post-push status confirmed equality.
 
 ### Full objective and unfinished work
 

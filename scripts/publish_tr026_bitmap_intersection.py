@@ -30,7 +30,7 @@ PATHS = sorted(
 RAW_LOGS = {
     path for path in PATHS if path.startswith("recovery-artifacts/") and path.endswith(".log")
 }
-MESSAGE = "test(perf): calibrate TR-026 bitmap intersections"
+MESSAGE = "docs(progress): record TR-026 checkpoint publication"
 
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess[bytes]:
