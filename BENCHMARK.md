@@ -39472,7 +39472,34 @@ commands.
 - Failed-attempt search: no prior rejected entry for `lookupTextUnion` or a sparse positional text-index OR union was found in `BENCHMARK.md`. The existing accepted TT-024 OR-union path is the baseline. The closed posting-lookup cursor experiment affects `materializedTextIndex.matchingRows` and failed its unchanged-source stability gate; it is a different function and is not being retried.
 - Cleanup: convert the legacy TT-024 test and benchmark runners before use so `TMPDIR`, `GOTMPDIR`, and `GOCACHE` live under one owned `/tmp/hatrie-go-test-values.*` directory, remove it on exit, preserve output under `recovery-artifacts/`, and immediately run `make optimization-tmp-current-status` after every test or benchmark.
 
+## TR-026 bitmap intersection seed-membership — preregistration and unstable A/A closure — 2026-12-05
+
+- Status: closed before candidate comparison because three of four unchanged-source workload controls exceeded the 5% stability gate. No production code changed; full samples and retry conditions are in the failed-attempt register below.
+
+- Candidate: `hat/hatDataStructure/tr026_bitmap_index.go:BitmapIndex.Intersect`. It selects the smallest bitmap for candidate iteration, then calls `Contains` for every supplied key, including the selected seed bitmap. Skip every probe for the seed key after selection. This removes redundant membership reads without changing the selected rows, result ownership, allocations, or public API.
+- Failed-attempt search: no prior rejection for `BitmapIndex.Intersect` or skipping the seed membership probe was found in this register or the TR-026 history. The existing TR-026 `Visit`/build measurements are related API context, not this candidate. The TT-024 posting cursor and sparse text-union candidates are separately closed at unstable unchanged-source gates and will not be retried.
+- Correctness gate before production edits: extend the focused TR-026 test to compare intersections against a full row-membership reference for a single key, two and four keys in different orders, duplicate keys, empty keys, and missing keys; also confirm the returned bitmap remains independent. Run on unchanged production through the cleanup-owning isolated test runner and immediately verify `make optimization-tmp-current-status`.
+- Workload: benchmark a 100,000-row bitmap index with nested memberships of 100,000, 50,000, 10,000, and 1,000 rows. Measure single-key, two-key, and four-key intersections with dense-first and rare-first key orders; index construction stays outside the timer. Check exact result cardinality on every call.
+- Baseline gate: eight 200 ms unchanged-source samples per case with `GOMAXPROCS=1`, `-cpu=1`, and `-benchmem`. Require max/min time spread at most 5% for every case and stable B/op/allocs/op before implementation. If any case fails, close this method without candidate timing or production edits.
+- Candidate gate: repeat the same samples after implementation. Require exact parity, at least 5% lower median time for the single-key and four-key cases, no more than 5% median regression for any case, and identical allocations. Roll back the production edit and preserve evidence if any correctness or performance gate fails.
+- Cleanup: use the existing `scripts/optimization_go_test_runner.py` from cleanup-owning wrappers, store only durable logs under `recovery-artifacts/tr026-bitmap-intersect-20261205/`, and run the existing temp-status target immediately after each test or benchmark.
+
 ## Failed optimization attempt register
+
+### DEFER-TR026-INTERSECT-SEED-MEMBERSHIP-001 — closed at unstable unchanged-source A/A — 2026-12-05
+
+- Affected code: `hat/hatDataStructure/tr026_bitmap_index.go:BitmapIndex.Intersect`. The candidate would skip redundant membership checks against the selected smallest bitmap. No production code was changed.
+- Correctness: `make test-tr026-bitmap-index` passed on unchanged production. The added reference matrix compared single-key, two-key and four-key intersections in both key orders, duplicate keys, missing keys, and empty keys to a full membership scan; it also confirmed the returned bitmap is independently mutable. Durable log: `recovery-artifacts/tr026-bitmap-intersect-20261205/test-20261205T134417.388282Z.log`.
+- Unchanged-source A/A: `make benchmark-tr026-bitmap-intersection` ran eight 200 ms samples per case with `GOMAXPROCS=1`, `-cpu=1`, and `-benchmem` on Linux/amd64, AMD Ryzen 9 5950X. The four cases use a 100,000-row fixture with nested bitmap densities. Raw `ns/op` samples:
+  - `single_key`: 49,214; 50,575; 51,868; 50,577; 48,113; 52,048; 47,944; 46,755 — 11.32% max/min spread.
+  - `two_keys`: 80,802; 80,675; 84,223; 91,749; 82,776; 82,721; 80,644; 81,182 — 13.77% spread.
+  - `four_dense_first`: 134,040; 135,617; 136,043; 131,553; 133,290; 136,795; 135,230; 132,564 — 3.98% spread.
+  - `four_rare_first`: 129,403; 125,479; 140,390; 125,699; 125,683; 125,982; 132,502; 129,718 — 11.88% spread.
+  Every sample reported 6,016 B/op and 19 allocs/op.
+- Decision: three of four controls exceeded the preregistered 5% threshold. Close before candidate timing or production edits. This is inconclusive calibration, not evidence of a candidate regression or gain.
+- Production and rollback: production code stayed unchanged; no candidate comparison or rollback was needed.
+- Evidence and cleanup: raw benchmark log: `recovery-artifacts/tr026-bitmap-intersect-20261205/benchmark-20261205T134602.506468Z.log`. The runner reported `scratch_removed=True`. The first temp-status check ran while the benchmark was still active and reported its owned `/tmp/hatrie-sql-in-8g8iot6b`; after the runner exited, the immediate final `make optimization-tmp-current-status` returned total `0` and no remaining paths. Receipt: `TMP_TEST_CLEANUP_20261010.md`.
+- Retry condition: do not repeat this benchmark method unchanged. Reopen only with a materially different measurement design that first stabilizes all four existing workloads within 5%, retaining their allocation checks.
 
 ### HARNESS-CH045-MAP-COLUMN-VALIDATION-DEDUPE-001 — isolated runner permission failure — 2026-12-05
 

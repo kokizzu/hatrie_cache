@@ -1,22 +1,29 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 21:25 SGT
+## Current repository and optimization state — 2026-12-05 21:48 SGT
 
-9 finished not displayed
-- [x] 2026-12-05 20:39 (0:04) Published the CH-037 parity fixture, failed-calibration register, cleanup receipts, and seven referenced raw logs as `395a18ca402d679c3aba293587fc58ab2b784417`; primary-branch equality and Makefile include audit passed.
-- [x] 2026-12-05 20:57 (0:18) Screened CH-045 nested map-scan validation and preregistered validate-once-per-map-field; the exact symbol has no prior rejection, and production remains unchanged.
+12 finished not displayed
 
-- [x] 2026-12-05 21:08 (0:11) Added four-path CH-045 parity coverage and converted the focused test runner to owned-scratch cleanup. Unchanged-production tests passed; the isolated runner removed scratch and immediate temp inventory returned total `0`.
 - [x] 2026-12-05 21:15 (0:07) Closed the CH-045 validation-deduplication candidate before implementation: unchanged-source one-path and four-path A/A controls exceeded the 5% stability gate. Raw samples, cleanup, and retry restrictions are recorded; no production code changed.
 - [x] 2026-12-05 21:25 (0:10) Published the CH-045 test-first parity fixture, cleanup-owning runners, closed calibration result, cleanup receipts, and raw logs to verified `master` as `113d28c6e`; unrelated dirty paths were excluded.
+- [x] 2026-12-05 21:40 (0:15) Screened the closed TT-024 posting cursor and sparse-union results without retrying them; registered the distinct TR-026 `BitmapIndex.Intersect` seed-probe candidate after confirming no matching rejection. Local `master` equals `origin/master`; unrelated dirty files and recovery artifacts remain untouched.
+- [x] 2026-12-05 21:44 (0:04) Added TR-026 intersection reference cases and a cleanup-owning test runner; unchanged-production `make test-tr026-bitmap-index` passed (`0.003s`), and immediate temp inventory returned `total=0`.
+- [x] 2026-12-05 21:48 (0:04) Closed TR-026 seed-probe elimination before implementation: three of four unchanged-source cases had 11.32%–13.77% spreads, above the 5% gate. Allocations were stable; final temp inventory returned `total=0`.
 
 ### Full objective and unfinished work
 
-#### Latest CH-045 candidate disposition — 2026-12-05 21:15 SGT
+#### Previous CH-045 candidate disposition — 2026-12-05 21:15 SGT
 
 - [x] Added four-path parity coverage and converted the focused test runner to cleanup-owning isolation. The unchanged-production suite passed; the isolated scratch was removed and the immediate temporary inventory returned total `0`.
 - [x] Added a four-path benchmark and cleanup-owning runner. The one-path and four-path unchanged-source A/A controls exceeded the preregistered 5% stability gate, so `CANDIDATE-CH045-MAP-COLUMN-VALIDATION-DEDUPE-001` is closed before candidate comparison. No production code changed. Full measurements, the failed permission attempt, cleanup results, and retry conditions are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
-- [ ] Screen the next unclosed optimization candidate; do not retry this CH-045 measurement unchanged.
+- [x] Screened the next candidate separately; see the current TR-026 checkpoint below. CH-045 remains closed to unchanged retry.
+
+#### Latest TR-026 calibration — closed at unstable A/A — 2026-12-05 21:48 SGT
+
+- [x] Preregistered skipping redundant membership probes against the selected seed bitmap in `BitmapIndex.Intersect`; parity cases, a 100,000-row multi-density workload, stability gates, cleanup, and rollback conditions are recorded in `BENCHMARK.md`.
+- [x] Added reference parity for single, multi-key order variants, duplicate, missing, and empty intersections; the unchanged-production suite passed and cleanup is verified in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] The unchanged-source A/A exceeded the 5% spread threshold in three of four cases; closed before candidate comparison and production edits. Exact samples and cleanup history are in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Screen another distinct unclosed candidate; do not retry the TT-024 or TR-026 calibrations unchanged.
 
 The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, with correctness first and no contract or behavior changes. The catalog still has 847 rows open or unverified. No production optimization was adopted in this work session.
 

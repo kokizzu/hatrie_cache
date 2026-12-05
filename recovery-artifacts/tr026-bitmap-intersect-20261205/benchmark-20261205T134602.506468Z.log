@@ -1,0 +1,38 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatDataStructure
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkTR026BitmapIndexIntersect/single_key         	    4882	     49214 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/single_key         	    4947	     50575 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/single_key         	    4676	     51868 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/single_key         	    4033	     50577 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/single_key         	    4839	     48113 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/single_key         	    4106	     52048 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/single_key         	    4964	     47944 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/single_key         	    4942	     46755 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/two_keys           	    2943	     80802 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/two_keys           	    3004	     80675 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/two_keys           	    3039	     84223 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/two_keys           	    2551	     91749 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/two_keys           	    3030	     82776 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/two_keys           	    3156	     82721 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/two_keys           	    2727	     80644 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/two_keys           	    3093	     81182 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_dense_first   	    1720	    134040 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_dense_first   	    1842	    135617 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_dense_first   	    1815	    136043 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_dense_first   	    1734	    131553 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_dense_first   	    1801	    133290 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_dense_first   	    1789	    136795 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_dense_first   	    1693	    135230 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_dense_first   	    1792	    132564 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_rare_first    	    1911	    129403 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_rare_first    	    1882	    125479 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_rare_first    	    1947	    140390 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_rare_first    	    1616	    125699 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_rare_first    	    1885	    125683 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_rare_first    	    1885	    125982 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_rare_first    	    1899	    132502 ns/op	    6016 B/op	      19 allocs/op
+BenchmarkTR026BitmapIndexIntersect/four_rare_first    	    1587	    129718 ns/op	    6016 B/op	      19 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	7.975s

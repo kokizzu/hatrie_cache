@@ -68,6 +68,71 @@ func TestTR026BitmapIndexUnionIntersectionAndVisit(t *testing.T) {
 	}
 }
 
+func TestTR026BitmapIndexIntersectMatchesMembershipReference(t *testing.T) {
+	index := NewBitmapIndex[string]()
+	const rowCount = uint32(256)
+	for row := uint32(0); row < rowCount; row++ {
+		index.Add("all", row)
+		if row%2 == 0 {
+			index.Add("half", row)
+		}
+		if row%4 == 0 {
+			index.Add("quarter", row)
+		}
+		if row%16 == 0 {
+			index.Add("sixteenth", row)
+		}
+	}
+
+	cases := []struct {
+		name string
+		keys []string
+	}{
+		{name: "single key", keys: []string{"sixteenth"}},
+		{name: "two keys with seed last", keys: []string{"all", "sixteenth"}},
+		{name: "four dense first", keys: []string{"all", "half", "quarter", "sixteenth"}},
+		{name: "four rare first", keys: []string{"sixteenth", "quarter", "half", "all"}},
+		{name: "duplicate seed key", keys: []string{"sixteenth", "all", "sixteenth"}},
+		{name: "missing key", keys: []string{"missing", "all"}},
+		{name: "empty keys"},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			got := index.Intersect(test.keys...).Values()
+			want := make([]uint32, 0)
+			for row := uint32(0); row < rowCount; row++ {
+				if len(test.keys) == 0 {
+					break
+				}
+				matched := true
+				for _, key := range test.keys {
+					if !index.Contains(key, row) {
+						matched = false
+						break
+					}
+				}
+				if matched {
+					want = append(want, row)
+				}
+			}
+			if len(got) != len(want) {
+				t.Fatalf("Intersect(%v) returned %d rows, reference returned %d", test.keys, len(got), len(want))
+			}
+			for position := range want {
+				if got[position] != want[position] {
+					t.Fatalf("Intersect(%v) row %d = %d, want %d", test.keys, position, got[position], want[position])
+				}
+			}
+
+			result := index.Intersect(test.keys...)
+			result.Add(rowCount)
+			if index.Contains("all", rowCount) {
+				t.Fatal("mutating intersection result changed the source index")
+			}
+		})
+	}
+}
+
 func TestTR026BitmapIndexVisitsDenseContainers(t *testing.T) {
 	index := NewBitmapIndex[string]()
 	for row := uint32(0); row < 5000; row++ {

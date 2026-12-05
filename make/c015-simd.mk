@@ -6494,6 +6494,11 @@ vet-tr026-bitmap-index:
 benchmark-tr026-bitmap-index:
 	bash ./scripts/benchmark-tr026-bitmap-index.sh
 
+.PHONY: benchmark-tr026-bitmap-intersection
+benchmark-tr026-bitmap-intersection:
+	bash ./scripts/benchmark-tr026-bitmap-intersection.sh
+
+
 .PHONY: review-tr026-bitmap-index
 review-tr026-bitmap-index:
 	bash ./scripts/review-tr026-bitmap-index.sh

@@ -1,5 +1,15 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-05 — TR-026 bitmap intersection unchanged-source A/A
+
+- [x] `make benchmark-tr026-bitmap-intersection` completed eight 200 ms samples each for single, two-key, four-key dense-first, and four-key rare-first intersections. Three cases exceeded the 5% stability gate; the candidate closed before comparison or production edits. Durable log: `recovery-artifacts/tr026-bitmap-intersect-20261205/benchmark-20261205T134602.506468Z.log`.
+- [x] The runner reported `scratch_removed=True`. A temp-status call made before the process returned found its live owned scratch `/tmp/hatrie-sql-in-8g8iot6b` and exited 2; no deletion was attempted. After the benchmark completed, immediate `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`. No test-owned files remain.
+
+## 2026-12-05 — TR-026 bitmap intersection unchanged-source parity
+
+- [x] `make test-tr026-bitmap-index` passed the focused intersection parity and existing TR-026 tests on unchanged production (`hat/hatDataStructure`, 0.003s). Durable log: `recovery-artifacts/tr026-bitmap-intersect-20261205/test-20261205T134417.388282Z.log`.
+- [x] The isolated runner reported `scratch_removed=True`; the immediate `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`. No test-owned scratch, cache, or binary remains.
+
 ## 2026-12-05 — CH-045 test runner permission failure
 
 - [x] The first `make test-ch045-map-subcolumns` invocation stopped before Go started because the wrapper attempted to execute non-executable `scripts/go-test-isolated.sh` directly (exit 126). No test result or candidate measurement was produced; production code was unchanged.

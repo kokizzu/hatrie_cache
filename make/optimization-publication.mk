@@ -33,6 +33,20 @@ ch045-map-validation-publish-commit:
 ch045-map-validation-publish-push:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_ch045_map_validation.py push
 
+.PHONY: tr026-bitmap-intersection-publish-review tr026-bitmap-intersection-publish-stage
+.PHONY: tr026-bitmap-intersection-publish-commit tr026-bitmap-intersection-publish-push
+tr026-bitmap-intersection-publish-review:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_tr026_bitmap_intersection.py review
+
+tr026-bitmap-intersection-publish-stage:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_tr026_bitmap_intersection.py stage
+
+tr026-bitmap-intersection-publish-commit:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_tr026_bitmap_intersection.py commit
+
+tr026-bitmap-intersection-publish-push:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_tr026_bitmap_intersection.py push
+
 .PHONY: optimization-review-publication-workflow
 optimization-review-publication-workflow:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
