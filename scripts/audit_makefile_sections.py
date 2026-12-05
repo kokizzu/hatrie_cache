@@ -15,6 +15,19 @@ root_bytes = root.read_bytes()
 root_lines = root_bytes.decode("utf-8", errors="replace").splitlines()
 print(f"root Makefile: {len(root_lines)} lines, {len(root_bytes)} bytes")
 
+root_diff = subprocess.run(
+    ["git", "diff", "--no-ext-diff", "--unified=2", "--", "Makefile"],
+    stdout=subprocess.PIPE,
+    stderr=subprocess.PIPE,
+    text=True,
+)
+diff_lines = root_diff.stdout.splitlines()
+print(f"root Makefile worktree diff: {len(diff_lines)} lines")
+for line in diff_lines[:400]:
+    print(line)
+if len(diff_lines) > 400:
+    print(f"... {len(diff_lines) - 400} diff lines omitted from this bounded preview")
+
 include_re = re.compile(r"^\s*(-?include|sinclude)\s+(.+?)\s*$")
 missing_includes: list[str] = []
 print("direct include modules:")

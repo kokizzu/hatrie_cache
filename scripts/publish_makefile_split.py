@@ -95,6 +95,21 @@ PGWIRE_START_ANCHOR = (
 )
 PGWIRE_END_HEADING = b"# default-value-suppression-feature"
 PGWIRE_INCLUDE_LINE = "include make/pgwire-feature-targets.mk"
+CODEC_HEADING = b"# default-value-suppression-feature"
+CODEC_END_ANCHOR = b"test-topk-c222:"
+CODEC_INCLUDE_LINE = "include make/codec-feature-targets.mk"
+CODEC_SECTION_SHA256 = "73a6614c169e5af6f67d7e18a418ef5239e68a654003436e61675eeb9402110e"
+CODEC_MODULE_SHA256 = "ceb221cd0ade7f1cbd00023e3451f0223866ea2692cddb0f02a4a85903f4f53a"
+CODEC_PATHS = [
+    "Makefile",
+    "make/codec-feature-targets.mk",
+    "make/modularization-maintenance.mk",
+    "scripts/audit_makefile_sections.py",
+    "scripts/publish_makefile_split.py",
+    "scripts/split_makefile_section.py",
+]
+CODEC_EXPECTED = set(CODEC_PATHS)
+CODEC_MESSAGE = "build(make): extract codec targets into include"
 WIRE_BUFFER_LOGS = [
     "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796385719924035679.log",
     "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796385740314528920.log",
@@ -700,6 +715,112 @@ def pgwire_progress_push() -> None:
     print(f"published={local} origin/master={local}")
 
 
+def desired_codec_makefile() -> tuple[bytes, bytes]:
+    head = git("show", "HEAD:Makefile").stdout
+    lines = head.splitlines(keepends=True)
+    starts = [i for i, line in enumerate(lines) if line.rstrip(b"\r\n") == CODEC_HEADING]
+    ends = [i for i, line in enumerate(lines) if line.rstrip(b"\r\n") == CODEC_END_ANCHOR]
+    if len(starts) != 1 or len(ends) != 1 or ends[0] <= starts[0]:
+        raise SystemExit("verified HEAD does not contain one ordered codec section and end anchor")
+    start, end = starts[0], ends[0]
+    section = b"".join(lines[start:end])
+    if hashlib.sha256(section).hexdigest() != CODEC_SECTION_SHA256:
+        raise SystemExit("codec section in verified HEAD differs from the reviewed split section")
+    module = Path("make/codec-feature-targets.mk").read_bytes()
+    if hashlib.sha256(module).hexdigest() != CODEC_MODULE_SHA256:
+        raise SystemExit("codec module differs from the reviewed split section")
+    include_line = (CODEC_INCLUDE_LINE + "\n").encode()
+    if include_line in head:
+        raise SystemExit("verified HEAD already includes the codec module")
+    normalized = section
+    separator = b""
+    while normalized.endswith(b"\n\n"):
+        normalized = normalized[:-1]
+        separator += b"\n"
+    if normalized != module:
+        raise SystemExit("codec module does not match the normalized HEAD section")
+    desired = b"".join(lines[:start]) + include_line + separator + b"".join(lines[end:])
+    return head, desired
+
+
+def codec_check() -> None:
+    require_primary()
+    if staged_paths():
+        raise SystemExit("index is not clean; preserve staged work before codec split publication")
+    for path in CODEC_PATHS:
+        if path != "Makefile" and not Path(path).exists():
+            raise SystemExit(f"reviewed codec publication path is missing: {path}")
+    head, desired = desired_codec_makefile()
+    if head == desired:
+        raise SystemExit("codec Makefile transformation would not change verified HEAD")
+    print(f"ready to stage {len(CODEC_PATHS)} explicit codec split paths on {BRANCH}; other work remains unstaged")
+
+
+def codec_stage() -> None:
+    codec_check()
+    head, desired = desired_codec_makefile()
+    try:
+        git("add", "--", *[path for path in CODEC_PATHS if path != "Makefile"])
+        git("apply", "--cached", input_data=makefile_patch(head, desired))
+        if git("show", ":Makefile").stdout != desired:
+            raise SystemExit("staged Makefile does not match the exact codec-only transformation")
+        actual = staged_paths()
+        if actual != CODEC_EXPECTED:
+            raise SystemExit(f"staged paths differ from codec allowlist: {sorted(actual ^ CODEC_EXPECTED)}")
+    except BaseException:
+        git("reset", "--", *CODEC_PATHS, check=False)
+        raise
+    print(f"staged {len(actual)} explicit codec split paths; unrelated worktree paths remain unstaged")
+
+
+def codec_review() -> None:
+    require_primary()
+    actual = staged_paths()
+    if actual != CODEC_EXPECTED:
+        raise SystemExit(f"staged paths differ from codec allowlist: {sorted(actual ^ CODEC_EXPECTED)}")
+    whitespace = git("diff", "--cached", "--check", check=False)
+    if whitespace.returncode:
+        details = (whitespace.stdout + whitespace.stderr).decode("utf-8", errors="replace")
+        raise SystemExit("staged codec split whitespace check failed:\n" + details)
+    head, desired = desired_codec_makefile()
+    if git("show", ":Makefile").stdout != desired:
+        raise SystemExit("staged Makefile contains changes outside the reviewed codec extraction")
+    print(git("diff", "--cached", "--stat").stdout.decode())
+    review_paths = [path for path in CODEC_PATHS if path != "Makefile"]
+    print(git("diff", "--cached", "--unified=2", "--", *review_paths).stdout.decode("utf-8", errors="replace"))
+    diff = git("diff", "--cached", "--unified=3", "--", "Makefile").stdout.decode("utf-8", errors="replace").splitlines()
+    print("staged Makefile codec extraction:")
+    print("\n".join(diff[:12]))
+    print("\n".join(diff[-8:]))
+    print("codec split staged path set and exact Makefile transformation passed review")
+
+
+def codec_commit() -> None:
+    codec_review()
+    result = git("commit", "-m", CODEC_MESSAGE)
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
+
+
+def codec_push() -> None:
+    require_primary(allow_ahead=True)
+    if staged_paths():
+        raise SystemExit("staged changes remain after codec split commit; review before pushing")
+    result = git("push")
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
+    local = git("rev-parse", "HEAD").stdout.decode().strip()
+    remote_rows = git("ls-remote", "origin", "refs/heads/master").stdout.decode().splitlines()
+    remote_hashes = [row.split()[0] for row in remote_rows if len(row.split()) == 2 and row.split()[1] == "refs/heads/master"]
+    if remote_hashes != [local]:
+        raise SystemExit(f"codec split push verification failed: local={local}, remote={remote_hashes!r}")
+    print(f"published={local} origin/master={local}")
+
+
 def status() -> None:
     require_primary()
     commit = git("rev-parse", "HEAD").stdout.decode().strip()
@@ -900,7 +1021,7 @@ def wire_buffer_push() -> None:
 
 
 def main() -> int:
-    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push", "tt048-progress-commit", "pgwire-check", "pgwire-stage", "pgwire-review", "pgwire-commit", "pgwire-push", "pgwire-progress-stage", "pgwire-progress-review", "pgwire-progress-commit", "pgwire-progress-push", "wire-buffer-check", "wire-buffer-stage", "wire-buffer-restage", "wire-buffer-review", "wire-buffer-commit", "wire-buffer-push", "request-release-check", "request-release-stage", "request-release-restage", "request-release-review", "request-release-commit", "request-release-push"}
+    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push", "tt048-progress-commit", "pgwire-check", "pgwire-stage", "pgwire-review", "pgwire-commit", "pgwire-push", "pgwire-progress-stage", "pgwire-progress-review", "pgwire-progress-commit", "pgwire-progress-push", "codec-check", "codec-stage", "codec-review", "codec-commit", "codec-push", "wire-buffer-check", "wire-buffer-stage", "wire-buffer-restage", "wire-buffer-review", "wire-buffer-commit", "wire-buffer-push", "request-release-check", "request-release-stage", "request-release-restage", "request-release-review", "request-release-commit", "request-release-push"}
     if len(sys.argv) != 2 or sys.argv[1] not in actions:
         raise SystemExit(f"usage: publish_makefile_split.py {{{'|'.join(sorted(actions))}}}")
     action = sys.argv[1]
@@ -952,6 +1073,16 @@ def main() -> int:
         pgwire_progress_review()
     elif action == "pgwire-progress-push":
         pgwire_progress_push()
+    elif action == "codec-check":
+        codec_check()
+    elif action == "codec-stage":
+        codec_stage()
+    elif action == "codec-review":
+        codec_review()
+    elif action == "codec-commit":
+        codec_commit()
+    elif action == "codec-push":
+        codec_push()
     elif action == "wire-buffer-check":
         wire_buffer_check()
     elif action == "wire-buffer-stage":

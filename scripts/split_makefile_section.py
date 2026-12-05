@@ -44,11 +44,19 @@ def atomic_write(path: Path, data: bytes) -> None:
     os.replace(temp_path, path)
 
 
-def selected_span(lines: list[bytes], heading: bytes) -> tuple[int, int]:
+def selected_span(lines: list[bytes], heading: bytes, end_anchor: bytes | None = None) -> tuple[int, int]:
     matches = [i for i, line in enumerate(lines) if line.rstrip(b"\r\n") == heading]
     if len(matches) != 1:
         raise SystemExit(f"expected one {heading.decode()} heading, found {len(matches)}")
     start = matches[0]
+    if end_anchor is not None:
+        ends = [i for i, line in enumerate(lines) if line.rstrip(b"\r\n") == end_anchor]
+        if len(ends) != 1:
+            raise SystemExit(f"expected one {end_anchor.decode()} end anchor, found {len(ends)}")
+        if ends[0] <= start:
+            raise SystemExit("end anchor must follow the selected section heading")
+        return start, ends[0]
+
     def is_heading(index: int) -> bool:
         line = lines[index]
         if not line.startswith(b"# ") or len(line) > 122:
@@ -96,10 +104,11 @@ def make_plan(
     destination: Path,
     include_line: str,
     preview_target: str,
+    end_anchor: bytes | None = None,
 ) -> dict[str, object]:
     original = ROOT.read_bytes()
     lines = original.splitlines(keepends=True)
-    start, end = selected_span(lines, heading)
+    start, end = selected_span(lines, heading, end_anchor)
     section = b"".join(lines[start:end])
     module, separator = normalize_section(section)
     plan = {
@@ -110,6 +119,7 @@ def make_plan(
         "source_line_count": len(lines),
         "start_line": start + 1,
         "end_line": end,
+        "end_anchor": end_anchor.decode() if end_anchor is not None else None,
         "section_sha256": digest(section),
         "section_line_count": end - start,
         "module_sha256": digest(module),
@@ -118,10 +128,14 @@ def make_plan(
         "destination": str(destination),
         "include_line": include_line,
     }
+    if plan_path.exists():
+        raise SystemExit(f"refusing to overwrite existing split plan: {plan_path}")
     plan_path.parent.mkdir(parents=True, exist_ok=True)
     plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
     names = target_preview(section)
     print(f"planned {ROOT}:{start + 1}-{end} ({end - start} lines)")
+    if end_anchor is not None:
+        print(f"end anchor: {end_anchor.decode()}")
     print(f"destination: {destination}")
     print(f"source sha256: {plan['source_sha256']}")
     print(f"section sha256: {plan['section_sha256']}")
@@ -232,13 +246,21 @@ def main() -> int:
     parser.add_argument("action", choices={"plan", "apply", "normalize", "verify"})
     parser.add_argument("--plan", type=Path, default=DEFAULT_PLAN)
     parser.add_argument("--heading", default=DEFAULT_HEADING.decode())
+    parser.add_argument("--end-anchor", default=None)
     parser.add_argument("--destination", type=Path, default=DEFAULT_DESTINATION)
     parser.add_argument("--include-line", default=DEFAULT_INCLUDE_LINE)
     parser.add_argument("--preview-target", default=DEFAULT_PREVIEW_TARGET)
     args = parser.parse_args()
     action = args.action
     if action == "plan":
-        make_plan(args.plan, args.heading.encode(), args.destination, args.include_line, args.preview_target)
+        make_plan(
+            args.plan,
+            args.heading.encode(),
+            args.destination,
+            args.include_line,
+            args.preview_target,
+            args.end_anchor.encode() if args.end_anchor else None,
+        )
     elif action == "apply":
         apply_plan(args.plan)
     elif action == "normalize":

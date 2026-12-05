@@ -2,6 +2,47 @@
 makefile-modularization-verify:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/audit_makefile_sections.py
 
+BOUNDED_SPLIT_PLAN ?= recovery-artifacts/makefile-split-codec-20261205/plan.json
+BOUNDED_SPLIT_HEADING ?= \# default-value-suppression-feature
+BOUNDED_SPLIT_END_ANCHOR ?= test-topk-c222:
+BOUNDED_SPLIT_DESTINATION ?= make/codec-feature-targets.mk
+BOUNDED_SPLIT_INCLUDE_LINE ?= include make/codec-feature-targets.mk
+BOUNDED_SPLIT_PREVIEW_TARGET ?= test-codec-default-value-suppression
+
+.PHONY: makefile-split-bounded-plan makefile-split-bounded-apply makefile-split-bounded-verify
+makefile-split-bounded-plan:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/split_makefile_section.py plan \
+		--plan '$(BOUNDED_SPLIT_PLAN)' \
+		--heading '$(BOUNDED_SPLIT_HEADING)' \
+		--end-anchor '$(BOUNDED_SPLIT_END_ANCHOR)' \
+		--destination '$(BOUNDED_SPLIT_DESTINATION)' \
+		--include-line '$(BOUNDED_SPLIT_INCLUDE_LINE)' \
+		--preview-target '$(BOUNDED_SPLIT_PREVIEW_TARGET)'
+
+makefile-split-bounded-apply:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/split_makefile_section.py apply --plan '$(BOUNDED_SPLIT_PLAN)'
+
+makefile-split-bounded-verify:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/split_makefile_section.py verify --plan '$(BOUNDED_SPLIT_PLAN)'
+
+.PHONY: makefile-split-codec-publish-check makefile-split-codec-publish-stage
+.PHONY: makefile-split-codec-publish-review makefile-split-codec-publish-commit
+.PHONY: makefile-split-codec-publish-push
+makefile-split-codec-publish-check:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py codec-check
+
+makefile-split-codec-publish-stage:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py codec-stage
+
+makefile-split-codec-publish-review:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py codec-review
+
+makefile-split-codec-publish-commit:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py codec-commit
+
+makefile-split-codec-publish-push:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py codec-push
+
 .PHONY: makefile-split-sql-features-verify
 makefile-split-sql-features-verify:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/audit_makefile_sections.py
