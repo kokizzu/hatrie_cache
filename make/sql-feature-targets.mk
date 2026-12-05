@@ -225,28 +225,3 @@ test-m052aa-join-frame-parity: optimization-m052aa-join-frame-fixture-syntax
 	GO_TEST_EVIDENCE_DIR='recovery-artifacts/m052aa-join-frame-reuse-20261206' \
 	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-m052aa-join-frame.' \
 	python3 scripts/test_c015_isolated.py
-
-.PHONY: benchmark-m052aa-join-frame-reuse-aa
-benchmark-m052aa-join-frame-reuse-aa: optimization-m052aa-join-frame-fixture-syntax
-	GO_TEST_PACKAGE=./hat/hatSql \
-	GO_TEST_RUN='^TestM052AAJoinFrameCalibration$$' \
-	GO_TEST_VERBOSE=1 \
-	GO_TEST_TARGET='make benchmark-m052aa-join-frame-reuse-aa' \
-	GO_TEST_LABEL='M052aa reusable join frame calibration' \
-	GO_TEST_EVIDENCE_DIR='recovery-artifacts/m052aa-join-frame-reuse-20261206' \
-	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-m052aa-join-frame.' \
-	python3 scripts/test_c015_isolated.py
-
-.PHONY: benchmark-m052aa-native-join-frame
-benchmark-m052aa-native-join-frame:
-	GO_TEST_PACKAGE=./hat/hatSql \
-	GO_TEST_MODE=bench \
-	GO_TEST_BENCH='^BenchmarkCompiledSQLAutomaticNativeJoin(Fallback)?$$' \
-	GO_TEST_BENCHTIME=500ms \
-	GO_TEST_COUNT=5 \
-	GO_TEST_VERBOSE=1 \
-	GO_TEST_TARGET='make benchmark-m052aa-native-join-frame' \
-	GO_TEST_LABEL='M052aa native join end-to-end benchmark' \
-	GO_TEST_EVIDENCE_DIR='recovery-artifacts/m052aa-join-frame-reuse-20261206' \
-	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-m052aa-join-frame.' \
-	python3 scripts/test_c015_isolated.py

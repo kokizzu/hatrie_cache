@@ -54138,4 +54138,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the preregistered 12-pair unchanged-source A/A; compare the test-only reusable frame only if every baseline arm and paired ratio stays within the 5% gate. No production edit before that gate.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes. 847 catalog rows remain open or unverified.
 - [ ] Continue modularizing the root Makefile; preserve unrelated existing Makefile edits and recovery artifacts.
+
+## CP2887 — close M052aa join-frame reuse at unstable A/A — 2026-12-06 01:39 SGT
+
+- [x] The preregistered 12-pair A/A failed the 5% gate: arm spreads were 9.51% and 6.89%, paired-ratio spread 11.88%. All samples and allocation observations are in `BENCHMARK.md` and `recovery-artifacts/m052aa-join-frame-reuse-20261206/go-test-1796492239710236762.log`.
+- [x] Closed the candidate before comparison; no candidate measurements, production edit, or rollback occurred. Do not retry the same A/A or candidate unchanged.
+- [x] The isolated runner removed its scratch; immediate `make optimization-tmp-current-status` returned total `0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Retire the unstable calibration harness and target, retain focused parity, then rerun fixture syntax and parity against unchanged production.
+- [ ] Screen a materially distinct candidate from the open catalogs and full failed-attempt register; keep the five-source objective and all retry restrictions.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes. 847 catalog rows remain open or unverified.
+- [ ] Continue modularizing the root Makefile; preserve unrelated existing Makefile edits and recovery artifacts.
+
+## CP2888 — retire unstable M052aa calibration harness — 2026-12-06 01:42 SGT
+
+- [x] Removed the unchanged-retry A/A harness and target, retaining the focused test-only parity helper and syntax/parity targets. Production code remains unchanged.
+- [x] After harness removal, syntax passed; the first syntax check had caught one trailing blank line, which was corrected with `gofmt`. Focused parity then passed again against unchanged production. Evidence: `recovery-artifacts/m052aa-join-frame-reuse-20261206/go-test-1796492494316202026.log`.
+- [x] The final isolated test removed scratch and `make optimization-tmp-current-status` returned total `0`; receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Screen the next materially distinct candidate against the open catalogs and full failed-attempt register. Do not retry M052aa join-frame reuse without the recorded changed-method condition.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes. 847 catalog rows remain open or unverified.
+- [ ] Continue modularizing the root Makefile; preserve unrelated existing Makefile edits and recovery artifacts.
 - [ ] Continue modularizing the 15,063-line root Makefile; prior mixed-section cuts remain rejected.
