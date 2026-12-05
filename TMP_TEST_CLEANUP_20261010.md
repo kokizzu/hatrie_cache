@@ -29263,3 +29263,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/wire-response-marshal-aa-20261205/go-test-1796456590592183743.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M065t sparse boolean mask test-first parity cleanup — go-test-1796458078737243670
+
+- Test target: `make test-m065t-sparse-boolean-parity`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/m065t-sparse-boolean-20261205/go-test-1796458078737243670.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+- The first run used the prefix `hatrie-go-m065t-sparse.`, which the inventory target does not enumerate. The runner confirmed its own scratch was removed, and a direct post-run `/tmp` prefix check found no matching directory. Both targets now use the inventory's `hatrie-go-test-values.` prefix.

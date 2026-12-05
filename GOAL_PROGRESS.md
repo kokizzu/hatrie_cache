@@ -53938,6 +53938,6 @@ The candidate is not fully accepted until all remaining correctness and performa
 
 - [x] 2026-12-05 15:59 (0:06) Reviewed the accepted M065t implementation, its 4,096-row benchmark, and the failed-attempt register. Selected a distinct candidate to enumerate matches from packed boolean/value-validity masks and skip nonmatching rows for sparse predicates; no implementation or test has been added.
 - [x] Preregistered correctness cases, unchanged-source A/A workload, 5% stability gate, candidate acceptance gates, and the no-unchanged-retry condition in `BENCHMARK.md`.
-- [ ] Add the focused parity fixture and run it on unchanged production with an isolated runner; immediately verify cleanup.
+- [x] 2026-12-05 16:13 (0:09) Added the parity fixture and unchanged-source A/A baseline harness. `TestSQLColumnarBooleanSparseMaskParity` passed on unchanged production across bitmap boundaries, null validity, comparison operators, order, reversed operands, limit, and offset. The isolated runner removed scratch; the exact `/tmp` prefix was absent afterward and temporary status was total `0`. Receipt and log are recorded in `TMP_TEST_CLEANUP_20261010.md` and `recovery-artifacts/m065t-sparse-boolean-20261205/`.
 - [ ] Run the preregistered unchanged-source A/A controls. Do not compare a candidate unless every workload is stable within 5%.
 - [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified. Continue modularizing the 15,202-line root Makefile.
