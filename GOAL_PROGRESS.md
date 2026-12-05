@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 10:41 SGT
+## Current repository and optimization state — 2026-12-05 11:45 SGT
 
 - [x] 2026-12-05 09:12 (0:13) Reconciled local and published primary state: the verified upstream/default branch is `master`, GitHub lists only `master`, and local `master`/`origin/master` both point to `a05a83c2af3961b537998aa1981a7a27f98a660c`. Commit `f8b96e98` is already an ancestor of current `master`; there is no pending push for it. Existing dirty user files and recovery artifacts remain untouched.
 - [x] 2026-12-05 09:32 (0:20) Screened `FrontierReadHoldSet.SafeSince`, its tests, benchmark, documentation, and the failed-attempt register. The map scan measures 490.6–551.8 ns/op at 64 active holds; no prior SafeSince experiment was found. Preregistered a lazy minimum-cache candidate in `BENCHMARK.md`, preserving O(1) acquire/advance/release and all public behavior.
@@ -53836,5 +53836,7 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] 2026-12-05 10:37 (0:03) Read the current `compactOrderedGroups` path and the preregistered MZ-028 failure history. The proposed 2–4 group path already dispatches through `insertGroupOrderBatch`, reserves exact capacity, and calls `insertGroupOrder`; no production change was needed.
 - [x] 2026-12-05 10:37 (0:00) `make optimization-mz028-small-batch-test` passed on unchanged code (`hat/hatSql`, 0.015s). The runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`.
 - [x] 2026-12-05 10:41 (0:04) Corrected the MZ-028 benchmark note: the stable paired A/A result remains historical evidence, while the proposed path is already in current source and is closed to unchanged implementation retries.
-- [ ] Diagnose the four unverified `hatCache` package failures before choosing another production optimization.
+- [x] 2026-12-05 10:46 (0:03) Re-ran the full package target as a separate correctness diagnosis: `hatSql` and `hatSchema` passed, while `hatCache` reproduced the same four failures. The isolated runner removed scratch and immediate temp status returned total `0`; evidence is in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- [x] 2026-12-05 11:45 (0:06) Inspected the four failing assertions, implementation paths, and available failed-attempt history. The protobuf test incorrectly required a nil pooled `Values` slice; corrected it to verify empty length and cleared backing slots, and the focused isolated test passed. Two EXPLAIN failures arise because cardinality estimates only match identical node names (`SCAN` does not match `INDEX SCAN`). The repeated-source test expects implicit snapshot reuse from a plain resolver, while the documented snapshot guarantee requires optional `SQLSnapshotProvider`. No SQL production behavior changed; detailed findings are in `BENCHMARK.md`.
+- [ ] Screen a new, unimplemented behavior-preserving optimization candidate from the full catalog and failed-attempt register.
 - [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue Makefile splitting and retained-tip work without disturbing unrelated dirty files.

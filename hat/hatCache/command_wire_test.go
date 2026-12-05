@@ -342,12 +342,18 @@ func TestReleaseCommandRequestProtoClearsPooledData(t *testing.T) {
 		},
 	}
 	children := message.Batch
+	values := message.Values
 	releaseCommandRequestProto(message)
 	if message.GetCommand() != "" || message.GetKey() != "" || message.GetValue() != "" || message.GetSubkey() != "" {
 		t.Fatalf("released parent retained scalar data: %#v", message)
 	}
-	if message.BinaryValue != nil || message.Values != nil || message.Pairs != nil {
+	if message.BinaryValue != nil || len(message.Values) != 0 || message.Pairs != nil {
 		t.Fatalf("released parent retained request payload: %#v", message)
+	}
+	for index, value := range values[:cap(values)] {
+		if value != "" {
+			t.Fatalf("released parent retained request value %d: %q", index, value)
+		}
 	}
 	if len(message.Batch) != 0 {
 		t.Fatalf("released parent batch length = %d, want 0", len(message.Batch))

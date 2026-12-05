@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-05 — hatCache package failure diagnosis
+
+- [x] `make test-tt024-text-union-package` passed `hat/hatSql` (5.119s) and `hat/hatSchema` (0.030s), but `hat/hatCache` failed the same four previously unverified tests: `TestReleaseCommandRequestProtoClearsPooledData`, `TestHatTrieSQLJSONIndexValueEstimateUsesExactPostingCount`, `TestHatTrieSQLJSONIndexStatsExposeSkewAndExplainEstimate`, and `TestExecuteSQLQueryUsesOneSnapshotForRepeatedSources`. No production code changed. Durable log: `recovery-artifacts/tt024-text-index-union-20261205/packages-20261205T024343.265265227Z.log`.
+- [x] The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned `{"total":0,"categories":{}}`.
+
 ## 2026-12-05 — MZ-028 small-batch current-source parity
 
 - [x] `make optimization-mz028-small-batch-test` passed against current unchanged production (`hat/hatSql`, 0.015s); the fixture syntax check passed before test execution. Durable log: `recovery-artifacts/mz028-small-batch-20261205/test-20261205T023335.776020Z.log`.
@@ -29090,3 +29095,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Runner exit: `0`; temporary scratch removed: `True`.
 - Immediate `make optimization-tmp-current-status`: exit `0`; "total": 0; cleanup verified: `True`.
 - Durable output: `recovery-artifacts/mz025-registry-sharding-20261205/baseline-20261205T000845Z.log`.
+
+## command request pool release test cleanup — go-test-1796442132990952742
+
+- Test target: `make test-command-request-pool-release`; isolated Go package test `./hat/hatCache` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796442132990952742.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

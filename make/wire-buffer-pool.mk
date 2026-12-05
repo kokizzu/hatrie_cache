@@ -53,6 +53,16 @@ test-command-wire-package:
 	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-wirepackage.' \
 	python3 scripts/test_c015_isolated.py
 
+test-command-request-pool-release:
+	GO_TEST_PACKAGE=./hat/hatCache \
+	GO_TEST_RUN='^TestReleaseCommandRequestProtoClearsPooledData$$' \
+	GO_TEST_MODE=test \
+	GO_TEST_TARGET='make test-command-request-pool-release' \
+	GO_TEST_LABEL='command request pool release test' \
+	GO_TEST_EVIDENCE_DIR='recovery-artifacts/wire-buffer-pool-20261204' \
+	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-request-release.' \
+	python3 scripts/test_c015_isolated.py
+
 race-command-wire-package:
 	GO_TEST_PACKAGE=./hat/hatCommand \
 	GO_TEST_RUN='.' \

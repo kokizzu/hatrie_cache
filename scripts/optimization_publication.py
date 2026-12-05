@@ -11,10 +11,12 @@ PATHS = [
     "BENCHMARK.md",
     "GOAL_PROGRESS.md",
     "TMP_TEST_CLEANUP_20261010.md",
+    "hat/hatCache/command_wire_test.go",
     "make/optimization-inspect.mk",
+    "make/wire-buffer-pool.mk",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "docs: reconcile implemented MZ-028 candidate"
+MESSAGE = "test: align pooled request cleanup assertion"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 
