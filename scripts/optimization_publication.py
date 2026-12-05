@@ -27,7 +27,7 @@ PATHS = [
     "scripts/optimization_failed_attempt_summary.py",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "chore(tooling): summarize failed optimization attempts"
+MESSAGE = "docs(progress): record failed-attempt helper publication"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 
