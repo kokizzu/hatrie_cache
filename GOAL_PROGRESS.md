@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 07:45 SGT
+## Current repository and optimization state — 2026-12-05 08:11 SGT
 
 - [x] Reconciled the saved MZ-038 page-snapshot result: focused parity passed on unchanged production; all four unchanged-source timing arms exceeded the 5% stability gate, so no implementation or candidate comparison occurred. Cleanup status was `total=0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Verified the primary publication state through the repository target: before this checkpoint publication, local `master` and `origin/master` both pointed to `16afb830c7196650364294dd5fa60ad5f1f44d59`. The publication set is limited to `BENCHMARK.md`, this checkpoint, `TMP_TEST_CLEANUP_20261010.md`, and the focused parity test; unrelated dirty files and recovery artifacts remain untouched.
@@ -11,7 +11,11 @@
 - [x] The paired unchanged-source calibration passed snapshot/checkpoint parity but remained unstable (342.11% and 41.57% paired-ratio spreads). No candidate comparison or production edit ran; cleanup returned `total=0`. Both methods are closed against unchanged retry in `BENCHMARK.md`.
 - [x] Removed this candidate's temporary calibration and direct-benchmark harnesses and the temporary Makefile include/module. Retained the focused parity test and durable evidence; no pre-existing dirty changes were removed.
 - [x] 2026-12-05 07:42 (0:10) Corrected the current publication status and moved the three sorted-arrangement cleanup receipts to chronological order at the end of the cleanup log.
-- [ ] Select and preregister a different untried optimization after reviewing its full failure history and production code path.
+- [x] 2026-12-05 08:01 (0:14) Screened `hat/hatCommand/wire.go` and its failure history; found no safe untried candidate there because loop fusion is closed at unstable A/A, `Values` reuse is adopted, and `Pairs` retention conflicts with its clear-on-release test. Reviewed MZ-025 registry locking/history and preregistered distinct-definition parallel acquisition sharding.
+- [x] 2026-12-05 08:08 (0:06) Added and ran the unchanged-source concurrent Acquire/Release parity test; it passed. The runner removed its private scratch and the immediate status target reported `"total": 0`; fixed only the cleanup parser's JSON-key match from saved evidence, without rerunning the test.
+- [x] 2026-12-05 08:11 (0:03) Closed the MZ-025 sharding candidate before implementation: all four unchanged-source worker settings exceeded the 5% stability gate (11.40%–19.69%); every arm kept 72 B/op and 2 allocs/op. Saved raw evidence, documented the one-worker parser mismatch, and verified test/benchmark cleanup (`"total": 0`).
+- [ ] Publish this test-first calibration and closure checkpoint to verified `master`; then remove temporary publication helper files while preserving the existing dirty Makefile work.
+- [ ] Select a distinct candidate from another production path; review its full failed-attempt and workload history before preregistration.
 - [ ] Continue the full five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
 - [ ] Finish the requested Makefile split and review the mixed worktree before changing or publishing user-owned files. Preserve the dirty `Makefile`, `make/maintenance.mk`, split script, and recovery artifacts.
 - [x] 2026-12-05 07:45 (0:03) Committed the reviewed four-path checkpoint as `9585c9b55` and pushed to verified `master`; local and remote tips match.

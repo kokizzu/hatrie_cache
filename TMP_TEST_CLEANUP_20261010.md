@@ -29018,3 +29018,22 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: test and full ordered-snapshot/checkpoint comparisons passed. The paired timing gate failed: order-preserving ratio spread was 342.11%, and order-change-control spread was 41.57%. Runner exit code was `0` because performance stability is reported for review rather than treated as a correctness failure. The isolated runner reported `scratch_removed=true`.
 - Durable output: `recovery-artifacts/sorted-arrangement-order-preserving-update-20261205/paired-aa-20261204T232241Z.log`.
 - An inventory poll during compilation saw the active owned scratch (`total=1`). After runner exit, immediately reran `make optimization-tmp-current-status`: exit `0`; owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`; total `0`.
+
+## MZ-025 registry concurrent acquire parity cleanup — 20261205T000635Z
+
+- Target: `make test-mz025-registry-concurrency`; command: `go test ./hat/hatSql -run ^TestMZ025ConcurrentAcquireReleasePreservesActiveDefinitions$ -count=1`.
+- Runner exit: `0`; temporary scratch removed: `True`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; "total": 0; cleanup verified: `False`.
+- Durable output: `recovery-artifacts/mz025-registry-sharding-20261205/test-20261205T000635Z.log`.
+
+## MZ-025 registry test cleanup verifier correction — 20261205T000818Z
+
+- The focused Go test exited `0`; its isolated scratch was removed, and the immediate `make optimization-tmp-current-status` exited `0` with `"total": 0` in `recovery-artifacts/mz025-registry-sharding-20261205/test-20261205T000635Z.log`.
+- The runner's initial cleanup parser expected an unquoted `total` key and incorrectly marked the receipt unverified. The parser now accepts the status target's JSON format. No test was rerun; cleanup itself had succeeded.
+
+## MZ-025 registry parallel Acquire baseline cleanup — 20261205T000845Z
+
+- Target: `make benchmark-mz025-registry-parallel-baseline`; command: `go test ./hat/hatSql -run ^$ -bench ^BenchmarkMZ025AggregateRegistryParallelAcquire$ -benchmem -benchtime=1s -count=7 -cpu=1,2,4,8`.
+- Runner exit: `0`; temporary scratch removed: `True`.
+- Immediate `make optimization-tmp-current-status`: exit `0`; "total": 0; cleanup verified: `True`.
+- Durable output: `recovery-artifacts/mz025-registry-sharding-20261205/baseline-20261205T000845Z.log`.
