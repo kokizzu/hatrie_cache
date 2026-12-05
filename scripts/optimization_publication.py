@@ -14,13 +14,14 @@ PATHS = [
     "hat/hatSql/mu013_cardinality_estimates.go",
     "hat/hatSql/mu013_cardinality_estimates_internal_test.go",
     "hat/hatCommand/wire_accept_test.go",
+    "hat/hatCommand/wire_response_test.go",
     "make/optimization-inspect.mk",
     "make/optimization-candidate-review.mk",
     "make/optimization-publication.mk",
     "make/resume-state.mk",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "chore: split optimization review make modules"
+MESSAGE = "test(command): cover response protobuf bytes"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 

@@ -53905,3 +53905,14 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Continue modularizing the 15,202-line root Makefile by cohesive workflow, preserving target behavior and validating each moved group.
 - [ ] Continue the wire.go candidate screen using `BENCHMARK.md` history; the possible `proto.Size` traversal change remains only a hypothesis, with no test, benchmark, or production edit run.
 - [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified.
+
+### CP2873 — baseline protobuf response-byte parity — 2026-12-05 15:29 SGT
+
+- [x] Inspected `writeCommandResponseWire`: the protobuf path calls `proto.Size`, acquires a size-aware buffer, then calls `MarshalAppend`; oversized buffers are allocated directly and not returned to the pool. The accepted oversized-buffer change is recorded in `BENCHMARK.md`.
+- [x] Reviewed current coverage: `wire_buffer_pool_test.go` covers acquisition and capacity, and `hatCache/command_wire_test.go` exercises handler-level protobuf responses. No dedicated full response-writer byte-parity test existed in the reviewed paths.
+- [x] Refined the reusable wire review target to show the response conversion, relevant buffer and handler tests, and the exact accepted oversized-buffer history entry; the target passed without the broad `proto.Size` history dump.
+- [x] Added `TestWriteCommandResponseWireMatchesProtobufBytes` for empty, small, near-capacity, and oversized values with a nested response, checking exact protobuf bytes, status, content type, and `Vary`.
+- [x] Ran `make wire-buffer-pool-release-package-test`; the complete `hat/hatCommand` package passed. The isolated runner removed scratch and the immediate `make optimization-tmp-current-status` returned total `0`; receipt and log are recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Before any production edit, build an isolated comparison of the explicit `proto.Size` pass and an append-only candidate across small, boundary, and large responses. Require stable unchanged-source controls within 5%; close without implementation if unstable or if large-response allocation/latency regresses.
+- [ ] Continue modularizing the 15,202-line root Makefile by cohesive workflow.
+- [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified.

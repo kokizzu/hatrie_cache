@@ -53,6 +53,31 @@ optimization-review-wire-candidate-screen:
 		--source-term writeCommandResponseWire \
 		--term __no_match__
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source hat/hatCommand/wire.go \
+		--history BENCHMARK.md \
+		--source-term cacheCommandResponseToPooledProto \
+		--term __no_match__
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source hat/hatCommand/wire.go \
+		--history BENCHMARK.md \
+		--source-term fillCacheCommandResponseProto \
+		--term __no_match__
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source hat/hatCommand/wire_buffer_pool_test.go \
+		--history BENCHMARK.md \
+		--tail 140 \
+		--term __no_match__
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source hat/hatCommand/wire_accept_test.go \
+		--history BENCHMARK.md \
+		--tail 100 \
+		--term __no_match__
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source hat/hatCache/command_wire_test.go \
+		--history BENCHMARK.md \
+		--tail 120 \
+		--term __no_match__
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
 		--source BENCHMARK.md \
 		--history BENCHMARK.md \
 		--source-term 'oversized command wire buffer' \
