@@ -1,20 +1,20 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 02:21 SGT
+## Current repository and optimization state — 2026-12-06 02:27 SGT
 
-51 finished not displayed
+52 finished not displayed
 
-- [x] 2026-12-06 01:42 (0:03) Published the M052aa closure as `4d7337786` and verified local `master` matched `origin/master`.
 - [x] 2026-12-06 01:58 (0:16) Screened protobuf inbound wire-buffer reuse against `wire.go` and the failed-attempt history; preregistered a distinct candidate that preserves decoded-value copies.
 - [x] 2026-12-06 02:11 (0:13) Passed test-only protobuf pooled-read parity across request/response limits and ownership cases; verified scratch cleanup total zero.
 - [x] 2026-12-06 02:13 (0:02) Closed inbound pooled-read reuse before candidate comparison because all nine unchanged-source controls were unstable; retired its harness with cleanup total zero.
 - [x] 2026-12-06 02:21 (0:03) Published the calibration findings, cleanup receipts, and durable logs as `cf3a63975`; verified `master` has zero ahead/behind commits.
+- [x] 2026-12-06 02:27 (0:05) Screened `NewTopKFromSnapshot` and preregistered sparse snapshot preallocation as a distinct test-first candidate; production remains unchanged.
 
 ### Full objective and unfinished work
 
 The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified.
 
-- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, and M052aa join-frame reuse are closed at unstable calibration. The protobuf `BinaryValue` transfer candidate remains closed to unchanged retries; its November 30 1 MiB baseline spread was 15.88%, and later A/A logs are unavailable. The last catalog count was 847 open or unverified rows. Screen a fresh, materially distinct candidate; preserve all retry restrictions.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, and M052aa join-frame reuse are closed at unstable calibration. The protobuf `BinaryValue` transfer candidate remains closed to unchanged retries; its November 30 1 MiB baseline spread was 15.88%, and later A/A logs are unavailable. The last catalog count was 847 open or unverified rows. `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001` is preregistered; test-first parity and calibration remain pending, with no production changes.
 - [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block is published and verified. Three large mixed sections remain (C226, CHU12, and the final MZ009 block); prior C226 and CHU12 cuts remain rejected unchanged.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
@@ -22,7 +22,7 @@ Historical Makefile split plans, command-hook regressions, and cleanup receipts 
 
 The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register.
 
-The earlier saved notes are superseded by the current checklist above. The inbound-read calibration closure is published as `cf3a63975`; its measurements, test receipts, and durable logs are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+The earlier saved notes are superseded by the current checklist above. The inbound-read calibration closure is published as `cf3a63975`, with its progress-pointer update at `1fde2a0e5`. Its measurements, test receipts, and durable logs are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
 
 ## Previous checkpoint — 2026-12-05 22:38 SGT
 
