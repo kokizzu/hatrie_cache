@@ -53872,6 +53872,7 @@ The candidate is not fully accepted until all remaining correctness and performa
 
 - [x] Rechecked the original Accept failure record. Its retry condition allows a materially different paired or pinned A/A method only if the two-entry tie, typical-quality, and long mixed controls all stabilize first.
 - [x] Preregistered an alternating in-process A/A and test-only candidate comparison in `BENCHMARK.md`. It uses the exact three prior workloads, fixed equal work per arm, a 5% stability gate, and a minimum 5% win on both common headers; production remains unchanged.
-- [ ] Add the frozen reference and direct-comparison test helper, run the parity matrix on unchanged production, and verify cleanup.
-- [ ] Run paired A/A; compare the test-only candidate only if every A/A control passes. Implement production only if candidate and correctness gates pass; otherwise record and close without an unchanged retry.
+- [x] 2026-12-05 13:32 (0:05) Added the frozen reference and direct-comparison helper; the unchanged-production parity matrix passed, and the isolated runner plus temp inventory reported zero leftovers.
+- [x] 2026-12-05 13:37 (0:05) Ran paired A/A. The typical-quality spread was 5.84% and long-mixed spread was 22.38%, so the gate failed; no candidate comparison or production edit occurred. The tie subtest passed, but its passing per-pair log was suppressed. Cleanup verified zero leftovers. Closed this measurement method; no unchanged retry.
+- [x] 2026-12-05 13:43 (0:06) Removed the failed A/A and candidate benchmark tests and targets so ordinary package tests cannot rerun this calibration; the retained `make test-wire-accept-preference` parity check passed and cleanup verified zero temporary files.
 - [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue Makefile splitting and retained-tip work without disturbing unrelated dirty files.

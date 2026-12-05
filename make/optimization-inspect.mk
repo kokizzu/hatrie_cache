@@ -203,6 +203,22 @@ optimization-review-columnar-null-predicate:
 		--source-term sqlColumnarNullPredicate \
 		--term sqlColumnarNullPredicate
 
+.PHONY: optimization-review-wire-accept-cleanup
+optimization-review-wire-accept-cleanup:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source TMP_TEST_CLEANUP_20261010.md \
+		--history BENCHMARK.md \
+		--source-term go-test-1796449409275897458 \
+		--term commandWireFormatFromAccept
+
+.PHONY: optimization-review-wire-accept-paired-aa-log
+optimization-review-wire-accept-paired-aa-log:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source recovery-artifacts/wire-accept-preference-20261205/go-test-1796448787823068451.log \
+		--history BENCHMARK.md \
+		--source-term TestCommandWireAcceptPreferencePairedAA \
+		--term 'paired A/A'
+
 .PHONY: optimization-review-publication-workflow
 optimization-review-publication-workflow:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \

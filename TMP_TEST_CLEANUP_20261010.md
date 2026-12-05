@@ -29214,3 +29214,24 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/wire-accept-preference-20261205/go-test-1796446289840390368.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire Accept preference parity cleanup — go-test-1796448643372489931
+
+- Test target: `make test-wire-accept-preference`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-accept-preference-20261205/go-test-1796448643372489931.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire Accept paired A/A calibration cleanup — go-test-1796448787823068451
+
+- Test target: `make test-wire-accept-preference-paired-aa`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-accept-preference-20261205/go-test-1796448787823068451.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire Accept preference parity cleanup — go-test-1796449409275897458
+
+- Test target: `make test-wire-accept-preference`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-accept-preference-20261205/go-test-1796449409275897458.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
