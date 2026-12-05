@@ -17,7 +17,7 @@ PATHS = [
     "make/optimization-inspect.mk",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "docs: preregister paired Accept calibration"
+MESSAGE = "docs: checkpoint duplicate calibration and publication helpers"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 

@@ -53876,3 +53876,21 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] 2026-12-05 13:37 (0:05) Ran paired A/A. The typical-quality spread was 5.84% and long-mixed spread was 22.38%, so the gate failed; no candidate comparison or production edit occurred. The tie subtest passed, but its passing per-pair log was suppressed. Cleanup verified zero leftovers. Closed this measurement method; no unchanged retry.
 - [x] 2026-12-05 13:43 (0:06) Removed the failed A/A and candidate benchmark tests and targets so ordinary package tests cannot rerun this calibration; the retained `make test-wire-accept-preference` parity check passed and cleanup verified zero temporary files.
 - [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue Makefile splitting and retained-tip work without disturbing unrelated dirty files.
+
+### CP2870 — close sorted-arrangement calibration and record accidental repeat — 2026-12-05 14:28 SGT
+
+- [x] Re-ran the focused legacy and dictionary-encoded bulk-update parity test on unchanged production; it passed. Evidence: `recovery-artifacts/sorted-arrangement-order-preserving-update-20261205/go-test-1796451427461048657.log`.
+- [x] Ran the eight-sample direct baseline for four arms. The order-preserving arm spread 7.07% and alternating order-change arm spread 20.64%, both above the 5% gate; the existing `Apply` control spread 9.62%, while `Rebuild` spread 3.57%. There was no candidate comparison or production edit.
+- [x] The failed-attempt register already contained this exact candidate closed at an unstable direct baseline. The saved handoff incorrectly described it as pending, so this run was an accidental repeat. Recorded the new measurements and a stricter no-retry condition in `BENCHMARK.md`; removed the temporary benchmark fixtures and targets after preserving both logs.
+- [x] Both isolated runs removed their owned scratch; immediate post-run `make optimization-tmp-current-status` returned total `0`. The first in-flight poll saw the active test scratch and was repeated after the runner exited. Receipts are in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Tried a source-report helper extension for directory scanning, then reverted it as unrelated to the selected optimization; `scripts/optimization_source_report.py` has no retained change.
+- [ ] Select a materially distinct, untried candidate only after reading its failed-attempt history. Do not retry the sorted-arrangement candidate or direct eight-sample method unchanged.
+- [ ] Continue the full original optimization objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; 846 catalog rows remain open or unverified. Continue Makefile splitting and retained-tip work without disturbing unrelated dirty files.
+
+### CP2871 — prepare primary-branch publication workflow — 2026-12-05 14:38 SGT
+
+- [x] Replaced the temporary publication-inspection target with reusable Make actions for the existing publisher's review, register, stage, verify, commit, and push operations. `make optimization-publication-review` confirmed the verified `master`/`origin` identity and printed the exact allowlisted changes; no paths were staged yet.
+- [x] Retained the existing packed-boolean source-review target in the inspection module; it supports the next catalog screen. The Make module now has no temporary publication diagnostic target.
+- [ ] Stage and inspect the exact allowlisted checkpoint diff, then commit and push it to verified `origin/master`.
+- [ ] Select a materially distinct untried candidate after reading its failed-attempt history; do not retry the closed sorted-arrangement calibration unchanged.
+- [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified, with Makefile splitting and retained-tip work still active.

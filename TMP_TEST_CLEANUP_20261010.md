@@ -29235,3 +29235,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/wire-accept-preference-20261205/go-test-1796449409275897458.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## sorted arrangement bulk update parity cleanup — go-test-1796451427461048657
+
+- Test target: `make test-sql-sorted-arrangement-order-preserving-update`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/sorted-arrangement-order-preserving-update-20261205/go-test-1796451427461048657.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## sorted arrangement bulk update baseline cleanup — go-test-1796451526221940895
+
+- Test target: `make benchmark-sql-sorted-arrangement-order-preserving-update`; isolated Go benchmark `./hat/hatSql` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/sorted-arrangement-order-preserving-update-20261205/go-test-1796451526221940895.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

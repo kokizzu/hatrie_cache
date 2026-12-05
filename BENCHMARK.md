@@ -39811,6 +39811,18 @@ implementation.
 - Baseline: `make benchmark-sorted-arrangement-order-preserving-update` ran eight one-worker 1 s samples per arm. The unchanged-order workload ranged 742,773–811,799 ns/op (9.29% spread); its 407,016–407,017 B/op and 278 allocs/op were stable. The alternating order-change control ranged 3,488,616–4,493,272 ns/op (28.80% spread); its 407,020–407,021 B/op and 278 allocs/op were stable. Both timing arms exceeded the registered 5% limit.
 - Decision: close this direct-sample method before implementation or candidate comparison. No rollback was needed. Evidence: `recovery-artifacts/sorted-arrangement-order-preserving-update-20261205/benchmark-20261204T230946Z.log`; isolated cleanup reported `scratch_removed=true` and immediate temporary status returned total `0`.
 - Retry restriction: do not repeat the direct eight-sample method unchanged. The unchanged-order and alternating order-change workloads must both be included in any materially different preregistered paired method.
+- Accidental repeat recorded 2026-12-05: the saved handoff summary called this baseline pending, but the preceding `DEFER` record had already closed this exact direct method. This run repeated the same eight one-worker 1 s samples and is not a new calibration or a reason to reopen the candidate. No production change or candidate timing occurred.
+- Repeated baseline results (Linux/amd64, AMD Ryzen 9 5950X, `GOMAXPROCS=1`, `-benchmem`):
+
+  | Arm | Raw ns/op samples | Median | Max/min spread | Allocation |
+  | --- | --- | ---: | ---: | --- |
+  | Existing 256-update `Apply` | 799156, 784257, 776121, 850766, 779507, 787956, 777891, 789470 | 786107 | 9.62% | 407,016–407,017 B/op; 278 allocs/op |
+  | Existing 256-row `Rebuild` | 132977, 132939, 135645, 131396, 130973, 131824, 134515, 132349 | 132644 | 3.57% | 120 B/op; 3 allocs/op |
+  | Order-preserving score updates | 792236, 777270, 756572, 810092, 807312, 757711, 781376, 793658 | 786806 | 7.07% | 407,016–407,017 B/op; 278 allocs/op |
+  | Alternating order-change updates | 3650660, 3625910, 3773767, 3585459, 3608343, 3490589, 3953383, 4211209 | 3638285 | 20.64% | 407,020–407,021 B/op; 278 allocs/op |
+
+- Decision: both registered arms exceeded the 5% stability gate (7.07% and 20.64%); the existing `Apply` control also spread 9.62%. The `Rebuild` control was stable at 3.57%. Close without implementation or candidate comparison; do not repeat this direct method again. Evidence: `recovery-artifacts/sorted-arrangement-order-preserving-update-20261205/go-test-1796451526221940895.log`. The unchanged-production parity test passed at `recovery-artifacts/sorted-arrangement-order-preserving-update-20261205/go-test-1796451427461048657.log`; both isolated runs reported `scratch_removed=true` and immediate temp status `0` (receipts in `TMP_TEST_CLEANUP_20261010.md`). The temporary benchmark fixture and targets used for this accidental repeat were removed; durable logs remain.
+- Reopen only after a materially changed measurement method, workload, compiler, or hardware is preregistered and the same unchanged-source controls pass stability first. Do not retry this candidate or direct eight-sample method unchanged.
 
 ### RETRY-SQL-SORTED-ARRANGEMENT-ORDER-PRESERVING-BULK-UPDATE-PAIRED-001 — preregistration — 2026-12-05
 
