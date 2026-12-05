@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-05 — MZ-028 small-batch current-source parity
+
+- [x] `make optimization-mz028-small-batch-test` passed against current unchanged production (`hat/hatSql`, 0.015s); the fixture syntax check passed before test execution. Durable log: `recovery-artifacts/mz028-small-batch-20261205/test-20261205T023335.776020Z.log`.
+- [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned `{"total":0,"categories":{}}`.
+
 ## 2026-12-05 — publication hash parser regression test
 
 - [x] The initial `make test-optimization-publication` run exposed the missing strict remote-hash parser before its implementation. The test failed as expected; no publication ran and no temporary files were created.

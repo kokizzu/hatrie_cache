@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 10:24 SGT
+## Current repository and optimization state — 2026-12-05 10:41 SGT
 
 - [x] 2026-12-05 09:12 (0:13) Reconciled local and published primary state: the verified upstream/default branch is `master`, GitHub lists only `master`, and local `master`/`origin/master` both point to `a05a83c2af3961b537998aa1981a7a27f98a660c`. Commit `f8b96e98` is already an ancestor of current `master`; there is no pending push for it. Existing dirty user files and recovery artifacts remain untouched.
 - [x] 2026-12-05 09:32 (0:20) Screened `FrontierReadHoldSet.SafeSince`, its tests, benchmark, documentation, and the failed-attempt register. The map scan measures 490.6–551.8 ns/op at 64 active holds; no prior SafeSince experiment was found. Preregistered a lazy minimum-cache candidate in `BENCHMARK.md`, preserving O(1) acquire/advance/release and all public behavior.
@@ -53823,11 +53823,18 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Select and preregister a different untried production-path optimization after reviewing its failed-attempt and workload history.
 - [x] 2026-12-05 10:21 (0:06) Published the exact-path SafeSince transition test, benchmark fixtures, target module, and calibration evidence as `30e6f0151d72b2d3522ff326a8c684c27f81a077` (`test: record SafeSince calibration outcome`). GitHub confirms the commit is present; the push command reported `master -> master`.
 
-### CP2868 — SafeSince checkpoint published; push verifier corrected — 2026-12-05 10:24 SGT
+### CP2868 — SafeSince checkpoint published; push verifier corrected — 2026-12-05 10:26 SGT
 
 - [x] 2026-12-05 10:21 (0:06) Published SafeSince tests and unstable calibration evidence to `master` as `30e6f0151d72b2d3522ff326a8c684c27f81a077`. GitHub confirms the commit; its push output reported the expected `master -> master` update.
 - [x] 2026-12-05 10:24 (0:03) Added a regression test and fixed the publication verifier to parse the exact `refs/heads/master` line from stdout while keeping SSH diagnostics separate on stderr. The test passed; the two earlier failing test runs and all three cleanup checks are recorded in `TMP_TEST_CLEANUP_20261010.md`, each with `total=0`.
-- [ ] Publish this verifier fix and the test/cleanup checkpoint from the verified primary branch with exact-path staging and staged-diff review.
-- [ ] Select and preregister a different untried optimization candidate after reviewing its implementation, workload, and failed-attempt history; do not retry closed SafeSince, wire, or MZ-025 calibrations unchanged.
+- [x] 2026-12-05 10:26 (0:02) Published the verifier fix, regression test, and cleanup checkpoint as `9a24dd0abf1fcbc2b9f2dd3354322848a898fb01`; corrected push verification confirmed local `master` equals `origin/master`.
+- [x] 2026-12-05 10:37 (0:06) Reconciled the next-candidate screen: MZ-028 small-batch insertion is already present in current source, while TT-024 posting-cursor and sparse-union candidates are closed at unstable A/A. No production change was repeated.
 - [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue Makefile splitting, diagnose four unverified `hatCache` failures, and reconcile retained-tip work without disturbing unrelated dirty files.
-- [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue the Makefile split, diagnose four unverified `hatCache` failures, and reconcile retained-tip work without disturbing unrelated dirty files.
+
+### CP2869 — MZ-028 candidate found already implemented — 2026-12-05 10:37 SGT
+
+- [x] 2026-12-05 10:37 (0:03) Read the current `compactOrderedGroups` path and the preregistered MZ-028 failure history. The proposed 2–4 group path already dispatches through `insertGroupOrderBatch`, reserves exact capacity, and calls `insertGroupOrder`; no production change was needed.
+- [x] 2026-12-05 10:37 (0:00) `make optimization-mz028-small-batch-test` passed on unchanged code (`hat/hatSql`, 0.015s). The runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`.
+- [x] 2026-12-05 10:41 (0:04) Corrected the MZ-028 benchmark note: the stable paired A/A result remains historical evidence, while the proposed path is already in current source and is closed to unchanged implementation retries.
+- [ ] Diagnose the four unverified `hatCache` package failures before choosing another production optimization.
+- [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue Makefile splitting and retained-tip work without disturbing unrelated dirty files.

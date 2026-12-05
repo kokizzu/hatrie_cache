@@ -8,13 +8,13 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 PATHS = [
+    "BENCHMARK.md",
     "GOAL_PROGRESS.md",
     "TMP_TEST_CLEANUP_20261010.md",
-    "make/resume-state.mk",
+    "make/optimization-inspect.mk",
     "scripts/optimization_publication.py",
-    "scripts/test_optimization_publication.py",
 ]
-MESSAGE = "fix: verify optimization publication refs"
+MESSAGE = "docs: reconcile implemented MZ-028 candidate"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 
@@ -109,8 +109,9 @@ def stage() -> None:
     existing = [path for path in PATHS if (ROOT / path).exists()]
     if existing != PATHS:
         raise SystemExit(f"allowlisted paths missing or reordered: {existing!r}")
-    if run_git("diff", "--cached", "--name-only", capture=True):
-        raise SystemExit("refusing to mix with pre-staged paths")
+    staged = run_git("diff", "--cached", "--name-only", capture=True).splitlines()
+    if staged and sorted(staged) != expected_staged_paths():
+        raise SystemExit(f"refusing to mix with pre-staged paths: {sorted(staged)!r}")
     run_git("add", "--", *PATHS)
     verify_staged()
     print("staged paths:")
