@@ -1,0 +1,8 @@
+--- FAIL: TestCH037ArrayJoinElementsPreserveReflectionSemantics (0.00s)
+    --- FAIL: TestCH037ArrayJoinElementsPreserveReflectionSemantics/typed_nil_slice (0.00s)
+        ch037_nested_array_join_test.go:138: elements = []interface {}{}, want []interface {}(nil)
+    --- FAIL: TestCH037ArrayJoinElementsPreserveReflectionSemantics/empty_slice (0.00s)
+        ch037_nested_array_join_test.go:138: elements = []interface {}{}, want []interface {}(nil)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	0.010s
+FAIL

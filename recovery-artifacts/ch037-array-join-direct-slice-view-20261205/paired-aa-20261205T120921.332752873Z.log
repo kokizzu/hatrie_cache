@@ -1,0 +1,25 @@
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/direct-empty
+    ch037_array_join_aa_test.go:49: paired A/A ratio spread 140.62% exceeds 5%
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/direct-one
+    ch037_array_join_aa_test.go:49: paired A/A ratio spread 73.34% exceeds 5%
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/direct-four
+    ch037_array_join_aa_test.go:49: paired A/A ratio spread 28.66% exceeds 5%
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/direct-large
+    ch037_array_join_aa_test.go:49: paired A/A ratio spread 45.42% exceeds 5%
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/row-inner
+    ch037_array_join_aa_test.go:57: paired A/A ratio spread 142.92% exceeds 5%
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/row-left
+    ch037_array_join_aa_test.go:57: paired A/A ratio spread 193.73% exceeds 5%
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/row-left-legacy
+    ch037_array_join_aa_test.go:57: paired A/A ratio spread 165.69% exceeds 5%
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/nested-row-control
+    ch037_array_join_aa_test.go:57: paired A/A ratio spread 165.76% exceeds 5%
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/nested-map-control
+    ch037_array_join_aa_test.go:57: paired A/A ratio spread 98.78% exceeds 5%
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/columnar-fast-path
+    ch037_array_join_aa_test.go:57: paired A/A ratio spread 1636.94% exceeds 5%
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA
+FAIL
+exit status 1
+FAIL	hatrie_cache/hat/hatSql	8.816s
+FAIL

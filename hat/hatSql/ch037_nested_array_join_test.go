@@ -98,6 +98,53 @@ func TestCH037ArrayJoinNestedMapFieldLookupPreservesPresence(t *testing.T) {
 	}
 }
 
+func TestCH037ArrayJoinElementsPreserveReflectionSemantics(t *testing.T) {
+	type namedElements []interface{}
+	tests := []struct {
+		name       string
+		value      interface{}
+		want       []interface{}
+		wantValid  bool
+		wantNil    bool
+		wantAccept bool
+	}{
+		{name: "nil interface", value: nil, wantValid: false, wantAccept: true},
+		{name: "typed nil slice", value: []interface{}(nil), want: []interface{}{}, wantValid: true, wantNil: true, wantAccept: true},
+		{name: "empty slice", value: []interface{}{}, want: []interface{}{}, wantValid: true, wantAccept: true},
+		{name: "interface slice", value: []interface{}{nil, "x", int64(3)}, want: []interface{}{nil, "x", int64(3)}, wantValid: true, wantAccept: true},
+		{name: "named slice", value: namedElements{"a", "b"}, want: []interface{}{"a", "b"}, wantValid: true, wantAccept: true},
+		{name: "array", value: [2]int{4, 5}, want: []interface{}{4, 5}, wantValid: true, wantAccept: true},
+		{name: "scalar", value: 7, wantAccept: false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			elements, accepted := sqlArrayJoinElements(test.value)
+			if accepted != test.wantAccept {
+				t.Fatalf("accepted = %t, want %t", accepted, test.wantAccept)
+			}
+			if elements.IsValid() != test.wantValid {
+				t.Fatalf("valid = %t, want %t", elements.IsValid(), test.wantValid)
+			}
+			if !test.wantValid || !accepted {
+				return
+			}
+			if elements.Kind() == reflect.Slice && elements.IsNil() != test.wantNil {
+				t.Fatalf("nil slice = %t, want %t", elements.IsNil(), test.wantNil)
+			}
+			if elements.Len() != len(test.want) {
+				t.Fatalf("length = %d, want %d", elements.Len(), len(test.want))
+			}
+			got := make([]interface{}, elements.Len())
+			for index := range got {
+				got[index] = elements.Index(index).Interface()
+			}
+			if !reflect.DeepEqual(got, test.want) {
+				t.Fatalf("elements = %#v, want %#v", got, test.want)
+			}
+		})
+	}
+}
+
 func BenchmarkCH037NestedArrayJoin(b *testing.B) {
 	rows := make([]Row, 1024)
 	for index := range rows {

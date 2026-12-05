@@ -110,6 +110,26 @@ CODEC_PATHS = [
 ]
 CODEC_EXPECTED = set(CODEC_PATHS)
 CODEC_MESSAGE = "build(make): extract codec targets into include"
+CH037_LOGS = [
+    "recovery-artifacts/ch037-nested-map-array-join-20261205/test-20261204T212354.396999116Z.log",
+    "recovery-artifacts/ch037-nested-map-array-join-20261205/benchmark-20261204T212614.357041373Z.log",
+    "recovery-artifacts/ch037-nested-map-array-join-20261205/pinned-aa-20261205T111246.913186Z.log",
+    "recovery-artifacts/ch037-nested-map-array-join-20261205/test-20261205T114856.324687469Z.log",
+    "recovery-artifacts/ch037-nested-map-array-join-20261205/test-20261205T115102.399899024Z.log",
+    "recovery-artifacts/ch037-array-join-direct-slice-20261205/paired-aa-20261205T120311.863936135Z.log",
+    "recovery-artifacts/ch037-array-join-direct-slice-view-20261205/paired-aa-20261205T120921.332752873Z.log",
+]
+CH037_PATHS = [
+    "BENCHMARK.md",
+    "GOAL_PROGRESS.md",
+    "TMP_TEST_CLEANUP_20261010.md",
+    "hat/hatSql/ch037_nested_array_join_test.go",
+    "make/modularization-maintenance.mk",
+    "scripts/publish_makefile_split.py",
+    *CH037_LOGS,
+]
+CH037_EXPECTED = set(CH037_PATHS)
+CH037_MESSAGE = "test(sql): record CH-037 calibration and cleanup evidence"
 WIRE_BUFFER_LOGS = [
     "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796385719924035679.log",
     "recovery-artifacts/wire-buffer-pool-20261204/go-test-1796385740314528920.log",
@@ -821,6 +841,80 @@ def codec_push() -> None:
     print(f"published={local} origin/master={local}")
 
 
+def ch037_check() -> None:
+    require_primary()
+    if staged_paths():
+        raise SystemExit("index is not clean; preserve staged work before CH-037 evidence publication")
+    for path in CH037_PATHS:
+        if not Path(path).exists():
+            raise SystemExit(f"reviewed CH-037 publication path is missing: {path}")
+    changed = set(git("diff", "--name-only").stdout.decode("utf-8", errors="replace").splitlines())
+    untracked = set(git("ls-files", "--others", "--exclude-standard", "--", *CH037_LOGS).stdout.decode("utf-8", errors="replace").splitlines())
+    selected = (changed | untracked) & CH037_EXPECTED
+    if selected != CH037_EXPECTED:
+        raise SystemExit(f"CH-037 publication paths differ from reviewed set: {sorted(CH037_EXPECTED ^ selected)}")
+    print(f"ready to stage {len(CH037_PATHS)} explicit CH-037 checkpoint and evidence paths on {BRANCH}")
+
+
+def ch037_stage() -> None:
+    ch037_check()
+    git("add", "--", *CH037_PATHS)
+    actual = staged_paths()
+    if actual != CH037_EXPECTED:
+        git("reset", "--", *CH037_PATHS, check=False)
+        raise SystemExit(f"staged CH-037 paths differ from allowlist: {sorted(actual ^ CH037_EXPECTED)}")
+    review_paths = [path for path in CH037_PATHS if path not in CH037_LOGS]
+    whitespace = git("diff", "--cached", "--check", "--", *review_paths, check=False)
+    if whitespace.returncode:
+        details = (whitespace.stdout + whitespace.stderr).decode("utf-8", errors="replace")
+        git("reset", "--", *CH037_PATHS, check=False)
+        raise SystemExit("staged CH-037 whitespace check failed:\n" + details)
+    print(f"staged exactly {len(actual)} CH-037 checkpoint and evidence paths")
+
+
+def ch037_review() -> None:
+    require_primary()
+    actual = staged_paths()
+    if actual != CH037_EXPECTED:
+        raise SystemExit(f"staged CH-037 paths differ from allowlist: {sorted(actual ^ CH037_EXPECTED)}")
+    review_paths = [path for path in CH037_PATHS if path not in CH037_LOGS]
+    whitespace = git("diff", "--cached", "--check", "--", *review_paths, check=False)
+    if whitespace.returncode:
+        details = (whitespace.stdout + whitespace.stderr).decode("utf-8", errors="replace")
+        raise SystemExit("staged CH-037 whitespace check failed:\n" + details)
+    print(git("diff", "--cached", "--stat").stdout.decode("utf-8", errors="replace"))
+    print(git("diff", "--cached", "--unified=2", "--", *review_paths).stdout.decode("utf-8", errors="replace"))
+    print("durable CH-037 log additions:")
+    print(git("diff", "--cached", "--numstat", "--", *CH037_LOGS).stdout.decode("utf-8", errors="replace"))
+    print("CH-037 staged paths, cleanup records, parity fixture, and evidence passed review")
+
+
+def ch037_commit() -> None:
+    ch037_review()
+    result = git("commit", "-m", CH037_MESSAGE)
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
+
+
+def ch037_push() -> None:
+    require_primary(allow_ahead=True)
+    if staged_paths():
+        raise SystemExit("staged changes remain after CH-037 evidence commit; review before pushing")
+    result = git("push")
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
+    local = git("rev-parse", "HEAD").stdout.decode().strip()
+    remote_rows = git("ls-remote", "origin", "refs/heads/master").stdout.decode().splitlines()
+    remote_hashes = [row.split()[0] for row in remote_rows if len(row.split()) == 2 and row.split()[1] == "refs/heads/master"]
+    if remote_hashes != [local]:
+        raise SystemExit(f"CH-037 evidence push verification failed: local={local}, remote={remote_hashes!r}")
+    print(f"published={local} origin/master={local}")
+
+
 def status() -> None:
     require_primary()
     commit = git("rev-parse", "HEAD").stdout.decode().strip()
@@ -1021,7 +1115,7 @@ def wire_buffer_push() -> None:
 
 
 def main() -> int:
-    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push", "tt048-progress-commit", "pgwire-check", "pgwire-stage", "pgwire-review", "pgwire-commit", "pgwire-push", "pgwire-progress-stage", "pgwire-progress-review", "pgwire-progress-commit", "pgwire-progress-push", "codec-check", "codec-stage", "codec-review", "codec-commit", "codec-push", "wire-buffer-check", "wire-buffer-stage", "wire-buffer-restage", "wire-buffer-review", "wire-buffer-commit", "wire-buffer-push", "request-release-check", "request-release-stage", "request-release-restage", "request-release-review", "request-release-commit", "request-release-push"}
+    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push", "tt048-progress-commit", "pgwire-check", "pgwire-stage", "pgwire-review", "pgwire-commit", "pgwire-push", "pgwire-progress-stage", "pgwire-progress-review", "pgwire-progress-commit", "pgwire-progress-push", "codec-check", "codec-stage", "codec-review", "codec-commit", "codec-push", "ch037-check", "ch037-stage", "ch037-review", "ch037-commit", "ch037-push", "wire-buffer-check", "wire-buffer-stage", "wire-buffer-restage", "wire-buffer-review", "wire-buffer-commit", "wire-buffer-push", "request-release-check", "request-release-stage", "request-release-restage", "request-release-review", "request-release-commit", "request-release-push"}
     if len(sys.argv) != 2 or sys.argv[1] not in actions:
         raise SystemExit(f"usage: publish_makefile_split.py {{{'|'.join(sorted(actions))}}}")
     action = sys.argv[1]
@@ -1083,6 +1177,16 @@ def main() -> int:
         codec_commit()
     elif action == "codec-push":
         codec_push()
+    elif action == "ch037-check":
+        ch037_check()
+    elif action == "ch037-stage":
+        ch037_stage()
+    elif action == "ch037-review":
+        ch037_review()
+    elif action == "ch037-commit":
+        ch037_commit()
+    elif action == "ch037-push":
+        ch037_push()
     elif action == "wire-buffer-check":
         wire_buffer_check()
     elif action == "wire-buffer-stage":

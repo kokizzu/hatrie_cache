@@ -29327,3 +29327,37 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/makefile-split-pgwire-20261205/after.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+## 2026-12-05 CH-037 pinned A/A receipt
+
+- Run: `make benchmark-ch037-array-join-pinned-aa` completed with exit 0. Its isolated runner reported `scratch_removed=true`.
+- Evidence retained in the repository: `recovery-artifacts/ch037-nested-map-array-join-20261205/pinned-aa-20261205T111246.913186Z.log`.
+- Immediate post-run verification: `make optimization-tmp-current-status` reported `remaining=[]`, `total=0` for owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`.
+- Retained `/tmp` test artifacts: none.
+
+## 2026-12-05 CH-037 slice-view parity fixture attempt 1
+
+- Run: `make test-ch037-nested-array-join` failed in the new assertion because a zero-length non-nil slice was compared with nil; unchanged production was not implicated.
+- Evidence: `recovery-artifacts/ch037-nested-map-array-join-20261205/test-20261205T114856.324687469Z.log`.
+- The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` reported `remaining=[]`, `total=0`.
+- Retained `/tmp` test artifacts: none.
+
+## 2026-12-05 CH-037 slice-view parity retry 2
+
+- Run: `make test-ch037-nested-array-join` passed unchanged-production helper and SQL parity tests (`hat/hatSql`, 0.008s).
+- Evidence: `recovery-artifacts/ch037-nested-map-array-join-20261205/test-20261205T115102.399899024Z.log`.
+- The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` reported `remaining=[]`, `total=0`.
+- Retained `/tmp` test artifacts: none.
+
+## 2026-12-05 CH-037 direct slice-view paired A/A attempt 1
+
+- Run: `make benchmark-ch037-array-join-aa` exited `2` because the paired calibration exceeded the stability gate and process-wide allocation counters differed between identical arms. No production code changed.
+- Evidence: `recovery-artifacts/ch037-array-join-direct-slice-20261205/paired-aa-20261205T120311.863936135Z.log`.
+- The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` reported `remaining=[]`, `total=0` for owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`.
+- Retained `/tmp` test artifacts: none.
+
+## 2026-12-05 CH-037 direct slice-view paired A/A attempt 2
+
+- Run: revised `make benchmark-ch037-array-join-aa` exited `2`; all ten paired timing controls exceeded the 5% spread limit. No candidate comparison or production edit ran.
+- Evidence: `recovery-artifacts/ch037-array-join-direct-slice-view-20261205/paired-aa-20261205T120921.332752873Z.log`.
+- The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` reported `remaining=[]`, `total=0` for owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`.
+- Retained `/tmp` test artifacts: none.

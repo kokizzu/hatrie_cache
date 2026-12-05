@@ -1,24 +1,21 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 18:23 SGT
+## Current repository and optimization state — 2026-12-05 20:35 SGT
 
-- [x] 2026-12-05 17:17 (0:04) Published the CH048 numeric `NOT BETWEEN` parity harness and closed unstable A/A record as `ca4517123`; verified `master` and `origin/master` match.
-- [x] 2026-12-05 17:31 (0:14) Reconciled SafeSince's stale open checklist: its direct and paired unchanged-source calibrations already failed the 5% stability gates. No production comparison or implementation ran; do not repeat either schedule unchanged. Evidence remains in `BENCHMARK.md`.
-- [x] 2026-12-05 17:36 (0:03) Ran `make optimization-publication-push`; the verified primary workflow found local `master` and `origin/master` equal at `0051c786d`. The earlier `f8b96e98` change is already in published history; no push was pending.
-- [x] 2026-12-05 17:38 (0:05) Published the read-only failed-attempt summary target and script as `001c1cc31`; exact four-path staging, staged diff verification, and `origin/master` hash verification passed.
-- [x] 2026-12-05 17:51 (0:13) Reviewed the current Makefile inventory and selected the cohesive PGWire target block for extraction. The pre-split isolated `./hat/hatPgWire` package test passed; the runner removed scratch and immediate temp status returned total `0`.
-- [x] 2026-12-05 17:53 (0:02) Rejected the first PGWire extraction plan before applying it because the next heading was not a valid planner boundary; it selected 550 mixed lines through EOF. Preserved the rejected plan at `recovery-artifacts/makefile-split-pgwire-20261205/plan.json`.
-- [x] 2026-12-05 17:53 (0:01) Confirmed the existing heading follows a recipe without a blank separator; the bounded re-plan must use a fresh plan path and add a separator before that heading.
-- [x] 2026-12-05 17:56 (0:03) Applied the bounded 143-line PGWire extraction (57 targets). The plan reconstructs the exact pre-split Makefile, modularization audit passed, and the isolated post-split `./hat/hatPgWire` test passed with immediate temp status `0`.
-- [x] 2026-12-05 18:05 (0:09) Published the PGWire Makefile split as `d56681139`; the verified remote `master` matches the commit, and only the reviewed ten paths were staged.
-- [x] 2026-12-05 18:23 (0:18) Screened `hat/hatCommand/wire.go` and its `BENCHMARK.md` history. Bounded `Values` reuse and oversized-buffer bypass are already accepted; request `Pairs` reuse, decode pooling, release-loop fusion, response-size prepass, and Accept preference changes are closed at unstable A/A. No closed candidate was retried, and no wire candidate was selected. This was a read-only review; no test ran.
+4 finished not displayed
+- [x] 2026-12-05 19:52 (0:02) Corrected the parity fixture; focused coverage passed on unchanged production and `/tmp` cleanup was verified at zero.
+- [x] 2026-12-05 20:05 (0:12) First paired A/A failed the 5% timing gate and showed noisy process-wide allocation counts between identical arms; no candidate comparison or production edit ran. Failure, cleanup, and the revised method are recorded in `BENCHMARK.md`.
+- [x] 2026-12-05 20:11 (0:06) Revised fixed-batch paired A/A still failed across all ten direct and SQL controls (28.66%–1636.94% ratio spreads). No candidate comparison or production edit ran; cleanup was verified at zero. The current slice-view calibration is closed for this environment and must not be rerun unchanged.
+- [x] 2026-12-05 20:14 (0:03) Retired only the failed CH-037 A/A benchmark source, script, and Make target after previewing those exact paths. The parity fixture and both logs remain; no test or production source was deleted.
+- [x] 2026-12-05 20:35 (0:21) Extracted 112 codec-target lines into `make/codec-feature-targets.mk`, verified exact reconstruction and the include audit, and published commit `a4fb44fd09738ccb7a497a9fee9a7fd0742bb2de` to verified `master`.
 
 ### Full objective and unfinished work
 
-The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, with correctness first and no contract or behavior changes. The catalog still has 847 rows open or unverified.
+The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, with correctness first and no contract or behavior changes. The catalog still has 847 rows open or unverified. No production optimization was adopted in this work session.
 
-- [ ] Select and verify the next fresh candidate; do not retry the closed wire candidates unchanged. The MZ-028 small-batch insertion optimization already passed its preregistered 2-second paired gates and is recorded for retention on primary.
-- [ ] Continue splitting the oversized root Makefile by cohesive workflow. The PGWire block is published; the previous C226 and CHU12 cuts remain rejected as mixed sections.
+- [ ] Publish the CH-037 parity fixture, failed calibration records, and their cleanup receipts; keep unrelated recovery artifacts unstaged.
+- [ ] Screen a different unclosed optimization candidate; do not retry the CH-037 slice-view calibration unchanged.
+- [ ] Continue splitting the oversized root Makefile by cohesive workflow. The codec and PGWire blocks are published; the root is 14,953 lines and four large mixed sections remain. Do not retry the rejected C226 or CHU12 cuts unchanged.
 - [ ] Complete the full optimization objective; the remaining catalog is not treated as complete by this checkpoint.
 
 - [x] 2026-12-05 09:12 (0:13) Reconciled local and published primary state: the verified upstream/default branch is `master`, GitHub lists only `master`, and local `master`/`origin/master` both point to `a05a83c2af3961b537998aa1981a7a27f98a660c`. Commit `f8b96e98` is already an ancestor of current `master`; there is no pending push for it. Existing dirty user files and recovery artifacts remain untouched.
@@ -54021,3 +54018,29 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
 - [ ] Continue modularizing the 15,202-line root Makefile.
 - Next step: inspect the catalog and failed-attempt register for the next unclosed candidate, then preregister it before changing production code.
+- [x] Current-session screen (2026-12-05 18:48 SGT): verified upstream identity/default branch is `master`; published tip is `170241b76b83eb9592c58e9e6335c511bb16d202`; no staged diff; preexisting dirty files were preserved.
+- [x] Re-read current benchmark tail: `CH048` numeric `NOT BETWEEN` closed at unstable unchanged-source A/A. Do not retry that implementation or calibration unchanged. Current temp inventory is empty (`optimization-tmp-current-status`: total 0).
+- [ ] Select the next fresh behavior-preserving optimization after reviewing the exact symbol and failed-attempt history; 847 catalog rows remain open or unverified.
+- [ ] Reconcile publication identity before pushing: wire history contains `f8b96e9` and `7350f11`, but the existing preflight selected `8f14a5c` whose parent is not an ancestor of `origin/master`; do not push an unverified ref.
+- [ ] Continue splitting the 15,063-line root Makefile; PGWire extraction is published, and the C226/CHU12 cuts remain rejected as mixed sections.
+- [ ] Complete the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, with correctness first and no contract or behavior changes.
+
+## Current-session publication note — 2026-12-05 18:48 SGT
+
+`make goal-progress-review` could not verify the checkpoint because the publisher reported a staged-path allowlist mismatch for `GOAL_PROGRESS.md`, `make/modularization-maintenance.mk`, and `scripts/publish_goal_progress.py`. The follow-up `make goal-progress-stage` was refused because the publisher says `make/modularization-maintenance.mk` and `scripts/publish_goal_progress.py` differ from its reviewed set; it stopped before staging. The separate publication-status target reported no staged diff and showed unrelated existing unstaged/untracked work. Preserve that work and diagnose the publisher mismatch before using its commit/push path. The wire commit preflight identified `8f14a5cae1a9eef91117655e4cda70ba0ecc229a`, not `f8b96e9`; its parent is not an ancestor of `origin/master`, so no push or replay was made. A separate catalog audit surfaced the CH-037 physical columnar `ARRAY JOIN` executor (`sqlColumnarArrayJoinPlanFor`, `executeSQLColumnarArrayJoin`) as a candidate lead; before selecting it, inspect its exact benchmark and failed-attempt history, including the distinct nested-map lookup calibration that closed at unstable A/A.
+## Latest checkpoint — 2026-12-05
+
+The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, with correctness first and no contract or behavior changes. The latest published checkpoint on GitHub `master` (2026-12-05 18:23 SGT) records 846 open or unverified catalog rows and a 15,202-line root Makefile. It closes the CH-048 `NOT BETWEEN` attempt at unstable A/A and says to screen a fresh candidate. Local `master` and `origin/master` both match `170241b76b83eb9592c58e9e6335c511bb16d202`; the dirty worktree remains preserved.
+
+- [x] Rechecked the CH-037 nested-map lookup history and preregistered a materially different pinned A/A calibration before running it.
+- [x] Ran the registered unchanged-source calibration. It completed, but all five timing controls exceeded the 5% stability gate (36.8%–68.9% spreads); no production change was made. The method is closed to unchanged retries in `BENCHMARK.md`.
+- [x] Verified immediate cleanup: the isolated runner removed scratch and `make optimization-tmp-current-status` reported zero owned temporary artifacts. Receipt: `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Screened `INSPIRATION.md`, `ENGINE_IDEAS.md`, the full failed-attempt register, and the ARRAY JOIN implementation. Selected and preregistered a distinct exact-`[]interface{}` element-view candidate in `BENCHMARK.md`; the closed nested-map lookup candidate remains closed and production is unchanged.
+- [x] Added test-first helper parity cases and ran them against unchanged production. The first run exposed a fixture assertion mismatch between nil and empty slices; no production edit or benchmark occurred. Cleanup was verified at zero and the failure/correction are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Corrected the nil/empty fixture assertion and reran focused parity on unchanged production; it passed. Immediate cleanup status was zero, and both fixture failure and retry receipts are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Add and run the paired A/A baseline; no production edit until every control is stable within the preregistered 5% gate.
+- [x] Verified on GitHub that commit `f8b96e98dabcb5e1b4f65b37075796d0d6cb3efb` is already on `master`; the remote has 77 commits after it, so no push for this commit is needed.
+- [x] Read the latest remote `GOAL_PROGRESS.md` and `BENCHMARK.md`: the current checkpoint records 846 open rows; CH-037, CH-048, response-size, packed-boolean, text-union, and several other calibrations are closed. No closed candidate was selected for another unchanged retry.
+- [x] Reconfirmed local `master` and `origin/master` match at `170241b76b83eb9592c58e9e6335c511bb16d202`; GitHub confirms `f8b96e9` is an ancestor of current `master`, so no push or pull is pending. Existing dirty files and recovery artifacts remain untouched.
+
+Production code remains unchanged by this calibration. Raw benchmark output is retained at `recovery-artifacts/ch037-nested-map-array-join-20261205/pinned-aa-20261205T111246.913186Z.log`.

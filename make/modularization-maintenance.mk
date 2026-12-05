@@ -43,6 +43,23 @@ makefile-split-codec-publish-commit:
 makefile-split-codec-publish-push:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py codec-push
 
+.PHONY: ch037-publication-check ch037-publication-stage ch037-publication-review
+.PHONY: ch037-publication-commit ch037-publication-push
+ch037-publication-check:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py ch037-check
+
+ch037-publication-stage:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py ch037-stage
+
+ch037-publication-review:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py ch037-review
+
+ch037-publication-commit:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py ch037-commit
+
+ch037-publication-push:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py ch037-push
+
 .PHONY: makefile-split-sql-features-verify
 makefile-split-sql-features-verify:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/audit_makefile_sections.py

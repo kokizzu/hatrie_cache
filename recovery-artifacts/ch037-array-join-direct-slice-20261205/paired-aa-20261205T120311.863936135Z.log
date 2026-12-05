@@ -1,0 +1,25 @@
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/direct-empty
+    ch037_array_join_aa_test.go:47: paired A/A ratio spread 49.16% exceeds 5%
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/direct-one
+    ch037_array_join_aa_test.go:47: paired A/A ratio spread 9.82% exceeds 5%
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/direct-four
+    ch037_array_join_aa_test.go:47: paired A/A ratio spread 5.45% exceeds 5%
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/direct-large
+    ch037_array_join_aa_test.go:47: pair 0 allocation mismatch: A=2 B=1 bytes A=48 B=24
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/row-inner
+    ch037_array_join_aa_test.go:55: pair 1 allocation mismatch: A=104479 B=104480 bytes A=17153368 B=17153392
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/row-left
+    ch037_array_join_aa_test.go:55: pair 0 allocation mismatch: A=95263 B=95265 bytes A=15957352 B=15957400
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/row-left-legacy
+    ch037_array_join_aa_test.go:55: pair 1 allocation mismatch: A=95264 B=95263 bytes A=15957360 B=15957336
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/nested-row-control
+    ch037_array_join_aa_test.go:55: pair 0 allocation mismatch: A=78884 B=78885 bytes A=11861888 B=11861912
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/nested-map-control
+    ch037_array_join_aa_test.go:55: pair 0 allocation mismatch: A=91172 B=91173 bytes A=12058496 B=12058520
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA/columnar-fast-path
+    ch037_array_join_aa_test.go:55: pair 4 allocation mismatch: A=16401 B=16400 bytes A=2822984 B=2822960
+--- FAIL: BenchmarkCH037ArrayJoinPairedAA
+FAIL
+exit status 1
+FAIL	hatrie_cache/hat/hatSql	0.429s
+FAIL

@@ -1,0 +1,31 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkCH037ArrayJoinInner-32         	      40	  25001362 ns/op	17153929 B/op	  104484 allocs/op
+BenchmarkCH037ArrayJoinInner-32         	      51	  20787121 ns/op	17153485 B/op	  104483 allocs/op
+BenchmarkCH037ArrayJoinInner-32         	      48	  22676737 ns/op	17153488 B/op	  104483 allocs/op
+BenchmarkCH037ArrayJoinInner-32         	      40	  29823679 ns/op	17153551 B/op	  104485 allocs/op
+BenchmarkCH037ArrayJoinInner-32         	      72	  26307098 ns/op	17153503 B/op	  104484 allocs/op
+BenchmarkCH037LeftArrayJoin-32          	      40	  27840642 ns/op	15957529 B/op	   95268 allocs/op
+BenchmarkCH037LeftArrayJoin-32          	      40	  27566130 ns/op	15957668 B/op	   95269 allocs/op
+BenchmarkCH037LeftArrayJoin-32          	      45	  25745846 ns/op	15957508 B/op	   95268 allocs/op
+BenchmarkCH037LeftArrayJoin-32          	      70	  16993539 ns/op	15957445 B/op	   95266 allocs/op
+BenchmarkCH037LeftArrayJoin-32          	      67	  24287312 ns/op	15957491 B/op	   95268 allocs/op
+BenchmarkCH037LeftArrayJoinLegacy-32    	      54	  20288704 ns/op	15957442 B/op	   95267 allocs/op
+BenchmarkCH037LeftArrayJoinLegacy-32    	      58	  20621107 ns/op	15957468 B/op	   95267 allocs/op
+BenchmarkCH037LeftArrayJoinLegacy-32    	      62	  18023969 ns/op	15957435 B/op	   95266 allocs/op
+BenchmarkCH037LeftArrayJoinLegacy-32    	      55	  20561420 ns/op	15957477 B/op	   95267 allocs/op
+BenchmarkCH037LeftArrayJoinLegacy-32    	      58	  20272980 ns/op	15957548 B/op	   95267 allocs/op
+BenchmarkCH037NestedArrayJoin-32        	      87	  18754228 ns/op	11862031 B/op	   78888 allocs/op
+BenchmarkCH037NestedArrayJoin-32        	      57	  17893067 ns/op	11862009 B/op	   78887 allocs/op
+BenchmarkCH037NestedArrayJoin-32        	      79	  20982475 ns/op	11862047 B/op	   78888 allocs/op
+BenchmarkCH037NestedArrayJoin-32        	      84	  17909047 ns/op	11862022 B/op	   78888 allocs/op
+BenchmarkCH037NestedArrayJoin-32        	     100	  18027109 ns/op	11862020 B/op	   78888 allocs/op
+BenchmarkCH037NestedMapArrayJoin-32     	      57	  18512078 ns/op	12058628 B/op	   91176 allocs/op
+BenchmarkCH037NestedMapArrayJoin-32     	      64	  18765439 ns/op	12058636 B/op	   91176 allocs/op
+BenchmarkCH037NestedMapArrayJoin-32     	      99	  21799400 ns/op	12058700 B/op	   91176 allocs/op
+BenchmarkCH037NestedMapArrayJoin-32     	      43	  24846720 ns/op	12058646 B/op	   91177 allocs/op
+BenchmarkCH037NestedMapArrayJoin-32     	      63	  21908007 ns/op	12058636 B/op	   91176 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	41.378s
