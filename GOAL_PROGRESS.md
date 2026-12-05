@@ -54087,3 +54087,29 @@ The full objective remains hundreds of behavior-preserving optimizations inspire
 - [x] Reconfirmed local `master` and `origin/master` match at `170241b76b83eb9592c58e9e6335c511bb16d202`; GitHub confirms `f8b96e9` is an ancestor of current `master`, so no push or pull is pending. Existing dirty files and recovery artifacts remain untouched.
 
 Production code remains unchanged by this calibration. Raw benchmark output is retained at `recovery-artifacts/ch037-nested-map-array-join-20261205/pinned-aa-20261205T111246.913186Z.log`.
+
+## Latest checkpoint — 2026-12-06 00:55 SGT — exact Accept fast-path test-first gate
+
+The full optimization objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified. Work continues only on verified primary branch `master`; `origin` is the verified repository remote and `master` is its default branch.
+
+- [x] Published the exact canonical Accept fast-path preregistration as `ad9e2c7b3` on `master`. It is distinct from the closed fallback-preference comparator and is limited to exact `application/json` and `application/x-protobuf` inputs.
+- [x] Added test-only parity and paired timing fixtures in `hat/hatCommand/wire_accept_test.go`, plus focused Make targets in `make/wire-buffer-pool.mk`. The fixture syntax target passed. No production code has changed.
+- [x] Focused Accept parity passed against unchanged production. The exact helper matched the parser across canonical values, aliases, case and whitespace variants, parameters, wildcards, ties, malformed qualities, duplicate entries, and unknown fallback. Evidence: `recovery-artifacts/wire-accept-exact-fast-path-20261206/go-test-1796489685380341223.log`.
+- [x] The isolated runner removed its scratch and the immediate `make optimization-tmp-current-status` inventory was `total=0`; receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Run the registered one-process `GOMAXPROCS=1` unchanged-source A/A over the five workloads and eight alternating 500 ms pairs. Compare production with the test-only fast helper only if every arm and paired-ratio spread is at most 5%.
+- [ ] If stable, run candidate comparison and allocation benchmarks; implement only when both exact-header cases improve by at least 10%, the three controls regress by no more than 5%, allocation and byte counts remain 0, and correctness parity holds. Roll back any production regression.
+- [ ] Continue the full optimization objective; 847 catalog rows remain open or unverified.
+- [ ] Continue modularizing the 15,063-line root Makefile; earlier mixed-section cuts remain rejected.
+
+`make` emits duplicate-target override warnings from the existing dirty Makefile state before reaching the new targets; the new syntax and parity targets both completed successfully. These unrelated worktree edits remain untouched.
+
+## CP2883 — close exact Accept fast path at unstable unchanged-source A/A — 2026-12-06 01:00 SGT
+
+- [x] Ran the preregistered unchanged-source A/A for exact JSON, exact protobuf, two-entry tie, typical quality, and long mixed Accept headers. All five paired-ratio spreads exceeded 5%: 10.05%, 14.18%, 18.04%, 10.19%, and 11.87%. Arm A/B spreads also exceeded 5% in each workload. Full results: `recovery-artifacts/wire-accept-exact-fast-path-20261206/go-test-1796489835376247386.log`.
+- [x] Closed `CANDIDATE-WIRE-ACCEPT-EXACT-MEDIA-FAST-PATH-001` before candidate comparison. No production edit, candidate speed claim, or rollback occurred; production remains unchanged. Do not retry the same calibration unchanged. The test-only negotiation parity cases passed on unchanged production.
+- [x] Retired the A/A/comparison/allocation benchmark functions and Make targets after the stability failure; retained only the focused parity test and its fixture syntax/test targets.
+- [x] The isolated A/A runner removed its owned `/tmp` scratch and immediate `make optimization-tmp-current-status` returned total `0`; cleanup receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Reran fixture syntax and focused parity after retiring the timing harness. Both passed against unchanged production; the runner removed its scratch and the immediate inventory remained `total=0`. Evidence: `recovery-artifacts/wire-accept-exact-fast-path-20261206/go-test-1796490172179906968.log`.
+- [ ] Reopen only if recovered original evidence or a materially changed workload/compiler/hardware gives a concrete reason to expect stable measurement; preregister that reason and include the former controls.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first and no contract or behavior changes. 847 catalog rows remain open or unverified.
+- [ ] Continue modularizing the 15,063-line root Makefile; prior mixed-section cuts remain rejected.

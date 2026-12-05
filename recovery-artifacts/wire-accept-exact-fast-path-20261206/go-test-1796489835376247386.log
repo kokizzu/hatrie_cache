@@ -1,0 +1,96 @@
+command: go test -count=1 -run ^$ -bench ^BenchmarkCommandWireFormatFromAcceptExactFastPathAA$ -benchmem -benchtime 1x ./hat/hatCommand
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatCommand
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkCommandWireFormatFromAcceptExactFastPathAA/exact_json         	       1	       110.0 ns/op	        54.52 a00-ns/op	         1.015 a00-over-b-x	        54.68 a01-ns/op	         0.9874 a01-over-b-x	        53.74 a02-ns/op	         0.9860 a02-over-b-x	        53.34 a03-ns/op	         0.9745 a03-over-b-x	        54.36 a04-ns/op	         1.015 a04-over-b-x	        55.65 a05-ns/op	         1.018 a05-over-b-x	        54.60 a06-ns/op	         1.000 a06-over-b-x	        56.87 a07-ns/op	         0.9250 a07-over-b-x	        53.74 b00-ns/op	        55.38 b01-ns/op	        54.51 b02-ns/op	        54.73 b03-ns/op	        53.57 b04-ns/op	        54.65 b05-ns/op	        54.60 b06-ns/op	        61.48 b07-ns/op	       0 B/op	       0 allocs/op
+BenchmarkCommandWireFormatFromAcceptExactFastPathAA/exact_protobuf     	       1	       100.0 ns/op	        40.61 a00-ns/op	         1.011 a00-over-b-x	        40.95 a01-ns/op	         0.9850 a01-over-b-x	        39.94 a02-ns/op	         0.9328 a02-over-b-x	        39.18 a03-ns/op	         0.9720 a03-over-b-x	        40.11 a04-ns/op	         0.9613 a04-over-b-x	        39.12 a05-ns/op	         0.9231 a05-over-b-x	        40.60 a06-ns/op	         1.018 a06-over-b-x	        43.87 a07-ns/op	         1.054 a07-over-b-x	        40.18 b00-ns/op	        41.58 b01-ns/op	        42.82 b02-ns/op	        40.31 b03-ns/op	        41.72 b04-ns/op	        42.38 b05-ns/op	        39.88 b06-ns/op	        41.63 b07-ns/op	       0 B/op	       0 allocs/op
+BenchmarkCommandWireFormatFromAcceptExactFastPathAA/two_entry_tie      	       1	       110.0 ns/op	        88.60 a00-ns/op	         1.007 a00-over-b-x	        91.45 a01-ns/op	         1.001 a01-over-b-x	       104.2 a02-ns/op	         1.140 a02-over-b-x	        84.52 a03-ns/op	         0.9737 a03-over-b-x	        88.02 a04-ns/op	         0.9856 a04-over-b-x	        86.14 a05-ns/op	         0.9658 a05-over-b-x	        87.49 a06-ns/op	         1.022 a06-over-b-x	        86.95 a07-ns/op	         1.017 a07-over-b-x	        87.98 b00-ns/op	        91.37 b01-ns/op	        91.38 b02-ns/op	        86.80 b03-ns/op	        89.31 b04-ns/op	        89.18 b05-ns/op	        85.57 b06-ns/op	        85.52 b07-ns/op	       0 B/op	       0 allocs/op
+BenchmarkCommandWireFormatFromAcceptExactFastPathAA/typical_quality    	       1	       100.0 ns/op	       253.2 a00-ns/op	         1.033 a00-over-b-x	       241.1 a01-ns/op	         0.9375 a01-over-b-x	       250.7 a02-ns/op	         1.024 a02-over-b-x	       246.4 a03-ns/op	         1.004 a03-over-b-x	       248.3 a04-ns/op	         0.9634 a04-over-b-x	       243.2 a05-ns/op	         0.9699 a05-over-b-x	       251.2 a06-ns/op	         1.007 a06-over-b-x	       240.6 a07-ns/op	         0.9410 a07-over-b-x	       245.0 b00-ns/op	       257.2 b01-ns/op	       244.9 b02-ns/op	       245.5 b03-ns/op	       257.7 b04-ns/op	       250.7 b05-ns/op	       249.3 b06-ns/op	       255.7 b07-ns/op	       0 B/op	       0 allocs/op
+BenchmarkCommandWireFormatFromAcceptExactFastPathAA/long_mixed         	       1	       120.0 ns/op	       655.9 a00-ns/op	         0.9946 a00-over-b-x	       669.0 a01-ns/op	         0.9876 a01-over-b-x	       671.4 a02-ns/op	         0.9684 a02-over-b-x	       693.0 a03-ns/op	         0.9962 a03-over-b-x	       685.6 a04-ns/op	         1.026 a04-over-b-x	       667.9 a05-ns/op	         0.9834 a05-over-b-x	       673.8 a06-ns/op	         0.9837 a06-over-b-x	       695.6 a07-ns/op	         0.9171 a07-over-b-x	       659.5 b00-ns/op	       677.4 b01-ns/op	       693.3 b02-ns/op	       695.6 b03-ns/op	       668.1 b04-ns/op	       679.2 b05-ns/op	       685.0 b06-ns/op	       758.5 b07-ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatCommand	40.018s
+python3 scripts/optimization_tmp_status.py
+{
+  "owned_prefix": "hatrie-go-test-values.",
+  "owned_prefixes": [
+    "hatrie-go-test-values.",
+    "hatrie-sql-in-"
+  ],
+  "remaining": [],
+  "total": 0
+}
+Makefile:260: warning: overriding recipe for target 'format-chu02-c242'
+Makefile:221: warning: ignoring old recipe for target 'format-chu02-c242'
+Makefile:264: warning: overriding recipe for target 'test-chu02-c242'
+Makefile:225: warning: ignoring old recipe for target 'test-chu02-c242'
+Makefile:268: warning: overriding recipe for target 'benchmark-chu02-c242'
+Makefile:229: warning: ignoring old recipe for target 'benchmark-chu02-c242'
+Makefile:272: warning: overriding recipe for target 'test-chu02-package-c242'
+Makefile:233: warning: ignoring old recipe for target 'test-chu02-package-c242'
+Makefile:276: warning: overriding recipe for target 'race-chu02-c242'
+Makefile:237: warning: ignoring old recipe for target 'race-chu02-c242'
+Makefile:280: warning: overriding recipe for target 'vet-chu02-c242'
+Makefile:241: warning: ignoring old recipe for target 'vet-chu02-c242'
+Makefile:284: warning: overriding recipe for target 'memory-chu02-c242'
+Makefile:245: warning: ignoring old recipe for target 'memory-chu02-c242'
+Makefile:288: warning: overriding recipe for target 'stage-chu02-c242'
+Makefile:249: warning: ignoring old recipe for target 'stage-chu02-c242'
+Makefile:292: warning: overriding recipe for target 'commit-chu02-c242'
+Makefile:253: warning: ignoring old recipe for target 'commit-chu02-c242'
+Makefile:296: warning: overriding recipe for target 'push-chu02-c242'
+Makefile:257: warning: ignoring old recipe for target 'push-chu02-c242'
+Makefile:2927: warning: overriding recipe for target 'test-sql-result-cache'
+Makefile:2876: warning: ignoring old recipe for target 'test-sql-result-cache'
+Makefile:2933: warning: overriding recipe for target 'benchmark-sql-result-cache'
+Makefile:2879: warning: ignoring old recipe for target 'benchmark-sql-result-cache'
+Makefile:6460: warning: overriding recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6444: warning: ignoring old recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6464: warning: overriding recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6448: warning: ignoring old recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6468: warning: overriding recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6452: warning: ignoring old recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6472: warning: overriding recipe for target 'push-sql-row-binary-codec-accounting'
+Makefile:6456: warning: ignoring old recipe for target 'push-sql-row-binary-codec-accounting'
+make/safe-test-temporary-cleanup.mk:4: warning: overriding recipe for target 'cleanup-test-tmp-preview'
+Makefile:7593: warning: ignoring old recipe for target 'cleanup-test-tmp-preview'
+make/safe-test-temporary-cleanup.mk:8: warning: overriding recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/tt048-priority-visibility-queue.mk:4157: warning: ignoring old recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/safe-test-temporary-cleanup.mk:194: warning: overriding recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:188: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:197: warning: overriding recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:191: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:200: warning: overriding recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:194: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:203: warning: overriding recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:197: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:221: warning: overriding recipe for target 'test'
+make/safe-test-temporary-cleanup.mk:19: warning: ignoring old recipe for target 'test'
+make/safe-test-temporary-cleanup.mk:2137: warning: overriding recipe for target 'audit-hatrie-tmp'
+make/safe-test-temporary-cleanup.mk:1536: warning: ignoring old recipe for target 'audit-hatrie-tmp'
+make/safe-test-temporary-cleanup.mk:3818: warning: overriding recipe for target 'inspect-open-ideas'
+make/safe-test-temporary-cleanup.mk:2859: warning: ignoring old recipe for target 'inspect-open-ideas'
+make/safe-test-temporary-cleanup.mk:3835: warning: overriding recipe for target 'audit-next-engine-idea'
+make/c015-simd.mk:2125: warning: ignoring old recipe for target 'audit-next-engine-idea'
+make/safe-test-temporary-cleanup.mk:3845: warning: overriding recipe for target 'test-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2547: warning: ignoring old recipe for target 'test-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3848: warning: overriding recipe for target 'format-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2567: warning: ignoring old recipe for target 'format-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3854: warning: overriding recipe for target 'race-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2551: warning: ignoring old recipe for target 'race-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3863: warning: overriding recipe for target 'stage-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2575: warning: ignoring old recipe for target 'stage-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3866: warning: overriding recipe for target 'commit-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2579: warning: ignoring old recipe for target 'commit-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3869: warning: overriding recipe for target 'push-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2583: warning: ignoring old recipe for target 'push-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:5181: warning: overriding recipe for target 'stage-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2497: warning: ignoring old recipe for target 'stage-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:5183: warning: overriding recipe for target 'commit-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2501: warning: ignoring old recipe for target 'commit-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:5185: warning: overriding recipe for target 'push-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2505: warning: ignoring old recipe for target 'push-ledger-corrections'
+exit_code: 0
+scratch_removed: true
+tmp_status_exit: 0
+tmp_status_total: 0

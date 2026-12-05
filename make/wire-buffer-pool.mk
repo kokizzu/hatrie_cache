@@ -1,6 +1,7 @@
 .PHONY: optimization-wire-buffer-review optimization-wire-buffer-symbol-review
 .PHONY: optimization-wire-buffer-publisher-review
 .PHONY: format-wire-buffer-pool test-wire-buffer-pool test-command-wire-package
+.PHONY: optimization-wire-accept-exact-fast-path-fixture-syntax test-wire-accept-exact-fast-path
 .PHONY: race-command-wire-package benchmark-wire-buffer-pool-large benchmark-wire-buffer-pool-small
 .PHONY: report-wire-buffer-pool-benchmarks wire-buffer-pool-check wire-buffer-pool-stage wire-buffer-pool-review-staged
 .PHONY: wire-buffer-pool-restage wire-buffer-pool-commit wire-buffer-pool-push
@@ -52,6 +53,20 @@ test-command-wire-package:
 	GO_TEST_EVIDENCE_DIR='recovery-artifacts/wire-buffer-pool-20261204' \
 	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-wirepackage.' \
 	python3 scripts/test_c015_isolated.py
+
+optimization-wire-accept-exact-fast-path-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatCommand/wire_accept_test.go
+
+test-wire-accept-exact-fast-path: optimization-wire-accept-exact-fast-path-fixture-syntax
+	GO_TEST_PACKAGE=./hat/hatCommand \
+	GO_TEST_RUN='^TestCommandWireFormatFromAcceptPreference$$' \
+	GO_TEST_MODE=test \
+	GO_TEST_TARGET='make test-wire-accept-exact-fast-path' \
+	GO_TEST_LABEL='command wire exact Accept fast-path parity' \
+	GO_TEST_EVIDENCE_DIR='recovery-artifacts/wire-accept-exact-fast-path-20261206' \
+	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-wireaccept-exact.' \
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
 
 test-command-request-pool-release:
 	GO_TEST_PACKAGE=./hat/hatCache \

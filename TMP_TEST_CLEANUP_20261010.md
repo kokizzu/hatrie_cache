@@ -29401,3 +29401,24 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The installed hook is registered in `/home/kyz/.codex/hooks.json`; no hook source or installation change was needed because the reported command already passes the permanent suite.
 - Immediate `make optimization-tmp-current-status`: exit `0`, `remaining=[]`, `total=0` for the owned Go/SQL temporary prefixes.
 - The temporary Makefile runner `/tmp/codex-command-hook-test.mk` was removed after the run and verified absent. Retained `/tmp` test artifacts: none.
+
+## command wire exact Accept fast-path parity cleanup — go-test-1796489685380341223
+
+- Test target: `make test-wire-accept-exact-fast-path`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-accept-exact-fast-path-20261206/go-test-1796489685380341223.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire exact Accept unchanged-source A/A cleanup — go-test-1796489835376247386
+
+- Test target: `make benchmark-wire-accept-exact-fast-path-aa`; isolated Go benchmark `./hat/hatCommand` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-accept-exact-fast-path-20261206/go-test-1796489835376247386.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire exact Accept fast-path parity cleanup — go-test-1796490172179906968
+
+- Test target: `make test-wire-accept-exact-fast-path`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-accept-exact-fast-path-20261206/go-test-1796490172179906968.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
