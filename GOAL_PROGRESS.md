@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 23:28 SGT
+## Current repository and optimization state — 2026-12-05 23:33 SGT
 
-23 finished not displayed
+24 finished not displayed
 
-- [x] 2026-12-05 22:55 (0:03) Rechecked `wire.go` and its failed-attempt history; nearby candidates are adopted or closed.
 - [x] 2026-12-05 23:11 (0:16) Regenerated and reviewed the safe-test-cleanup split plan because the earlier plan had a stale source hash.
 - [x] 2026-12-05 23:12 (0:01) Applied the 5,994-line cleanup-target split to `make/safe-test-temporary-cleanup.mk`; exact reconstruction, Makefile audit, representative preview, and owned-temp inventory passed.
 - [x] 2026-12-05 23:24 (0:11) Added and verified a primary-branch publisher check that stages the exact `HEAD` extraction while preserving local Makefile edits.
 - [x] 2026-12-05 23:28 (0:04) Published the safe-cleanup Makefile split to verified `master` as `50f8843299c0c868060e49ce5ab75a3aeff95f5b`; fetched `master` and confirmed 0 ahead / 0 behind.
+- [x] 2026-12-05 23:32 (0:04) Published this checkpoint as `014ab909d`; fetched `master` and confirmed 0 ahead / 0 behind.
 
 ### Full objective and unfinished work
 
@@ -17,8 +17,9 @@ The full objective remains hundreds of behavior-preserving optimizations inspire
 - [ ] Continue the optimization goal. No fresh candidate was selected: bounded request `Values` reuse is already adopted; the wire response-size prepass, Accept selector, request-release loop fusion, and CH-048 numeric `NOT BETWEEN` are closed at unstable calibration. The CH-048 parity fixture passed on unchanged production after two documented fixture corrections, but all four A/A selectivity workloads exceeded the 5% gate; do not retry unchanged. 847 catalog rows remain open or unverified.
 - [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block is published and verified. Three large mixed sections remain (C226, CHU12, and the final MZ009 block); prior C226 and CHU12 cuts remain rejected unchanged.
 - [ ] Select and test a fresh behavior-preserving optimization after reviewing its code, workload, inspiration, and full failed-attempt history. Do not retry closed candidates unchanged; 847 catalog rows remain open or unverified.
+- [ ] Test the global command hook against permanent denied, authorized, and prohibited-command cases. Recover the actual rejected command from the session log first. This session observed `git commit -m 'docs(progress): record published Makefile split'` rejected with “Use a verified Makefile target”; `makefile-split-progress-commit` completed the commit instead.
 
-The stale `recovery-artifacts/makefile-split-safe-test-cleanup-20261204/plan.json` was retained. The local plan at `recovery-artifacts/makefile-split-safe-test-cleanup-20261205/plan.json` records the worktree source hash and exact 5,994-line selection. The published plan at `recovery-artifacts/makefile-split-safe-cleanup-primary-20261205/plan.json` records the separately verified `HEAD` extraction, since the local plan includes preexisting worktree differences. `makefile-split-bounded-verify` passed when given the explicit local plan; an initial invocation using the default codec plan failed because it selected the wrong plan. `makefile-modularization-verify` passed and reported three large root sections remaining. `make cleanup-test-tmp-preview` found zero candidate directories, and `make optimization-tmp-current-status` reported `total=0`; no test or benchmark ran in this session. Commit `50f8843` contains only the exact `HEAD` extraction and publisher workflow; local module and root Makefile edits remain unstaged.
+The stale `recovery-artifacts/makefile-split-safe-test-cleanup-20261204/plan.json` was retained. The local plan at `recovery-artifacts/makefile-split-safe-test-cleanup-20261205/plan.json` records the worktree source hash and exact 5,994-line selection. The published plan at `recovery-artifacts/makefile-split-safe-cleanup-primary-20261205/plan.json` records the separately verified `HEAD` extraction, since the local plan includes preexisting worktree differences. `makefile-split-bounded-verify` passed when given the explicit local plan; an initial invocation using the default codec plan failed because it selected the wrong plan. `makefile-modularization-verify` passed and reported three large root sections remaining. `make cleanup-test-tmp-preview` found zero candidate directories, and `make optimization-tmp-current-status` reported `total=0`; no test or benchmark ran in this session. Commit `50f8843` contains only the exact `HEAD` extraction and publisher workflow; local module and root Makefile edits remain unstaged. The follow-up checkpoint commit `014ab90` is also published. No new optimization candidate has been selected yet.
 
 The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register.
 
