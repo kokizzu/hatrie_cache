@@ -29152,6 +29152,20 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796444801534432079.log`.
 - Immediate explicit `make optimization-tmp-current-status`: exit `0`, total `0`.
 
+## Wire Accept preference parity cleanup — go-test-1796446239681836616
+
+- Test target: `make test-wire-accept-preference`; unchanged-source header-negotiation parity matrix.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-accept-preference-20261205/go-test-1796446239681836616.log`.
+- Immediate explicit `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## Wire Accept preference baseline benchmark cleanup — go-test-1796446289840390368
+
+- Benchmark target: `make benchmark-wire-accept-preference`; unchanged-source one-worker baseline, eight 1 s samples per case.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-accept-preference-20261205/go-test-1796446289840390368.log`.
+- Immediate explicit `make optimization-tmp-current-status`: exit `0`, total `0`.
+
 ## M-U013 indexed scan estimate source matching test cleanup — go-test-1796443641673824063
 
 - Test target: `make test-mu013-indexed-scan-match`; isolated Go package test `./hat/hatSql` with mode `test`.
@@ -29185,4 +29199,18 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Test target: `make test-mu013-indexed-scan-estimates`; isolated Go package test `./hat/hatCache` with mode `test`.
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/mu013-indexed-scan-estimates-20261205/go-test-1796444801534432079.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire Accept preference parity cleanup — go-test-1796446239681836616
+
+- Test target: `make test-wire-accept-preference`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-accept-preference-20261205/go-test-1796446239681836616.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire Accept parser benchmark cleanup — go-test-1796446289840390368
+
+- Test target: `make benchmark-wire-accept-preference`; isolated Go benchmark `./hat/hatCommand` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-accept-preference-20261205/go-test-1796446289840390368.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

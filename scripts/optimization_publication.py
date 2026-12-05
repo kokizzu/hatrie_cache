@@ -13,10 +13,11 @@ PATHS = [
     "TMP_TEST_CLEANUP_20261010.md",
     "hat/hatSql/mu013_cardinality_estimates.go",
     "hat/hatSql/mu013_cardinality_estimates_internal_test.go",
+    "hat/hatCommand/wire_accept_test.go",
     "make/optimization-inspect.mk",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "docs: record M-U013 publication checkpoint"
+MESSAGE = "test: record wire Accept preference calibration"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 

@@ -115,6 +115,86 @@ optimization-review-mu013-indexed-scan-unit-log:
 		--tail 91 \
 		--term sqlExplainCardinalityStepMatches
 
+.PHONY: format-wire-accept-preference test-wire-accept-preference benchmark-wire-accept-preference
+format-wire-accept-preference:
+	gofmt -w hat/hatCommand/wire_accept_test.go
+
+test-wire-accept-preference:
+	GO_TEST_PACKAGE=./hat/hatCommand \
+	GO_TEST_RUN='^TestCommandWireFormatFromAcceptPreference$$' \
+	GO_TEST_MODE=test \
+	GO_TEST_TARGET='make test-wire-accept-preference' \
+	GO_TEST_LABEL='command wire Accept preference parity' \
+	GO_TEST_EVIDENCE_DIR='recovery-artifacts/wire-accept-preference-20261205' \
+	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-wireaccept.' \
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
+
+benchmark-wire-accept-preference:
+	GOMAXPROCS=1 \
+	GO_TEST_PACKAGE=./hat/hatCommand \
+	GO_TEST_MODE=bench \
+	GO_TEST_COUNT=8 \
+	GO_TEST_BENCHTIME=1s \
+	GO_TEST_BENCH='^BenchmarkCommandWireFormatFromAccept$$' \
+	GO_TEST_TARGET='make benchmark-wire-accept-preference' \
+	GO_TEST_LABEL='command wire Accept parser benchmark' \
+	GO_TEST_EVIDENCE_DIR='recovery-artifacts/wire-accept-preference-20261205' \
+	GO_TEST_SCRATCH_PREFIX='hatrie-go-bench-wireaccept.' \
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
+
+.PHONY: optimization-review-wire-source
+optimization-review-wire-source:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source hat/hatCommand/wire.go \
+		--source hat/hatCommand/wire_test.go \
+		--source hat/hatCommand/wire_accept_test.go \
+		--source scripts/test_c015_isolated.py \
+		--source make/wire-buffer-pool.mk \
+		--history BENCHMARK.md \
+		--tail 795
+
+.PHONY: optimization-review-wire-accept-history
+optimization-review-wire-accept-history:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source hat/hatCommand/wire.go \
+		--history BENCHMARK.md \
+		--source-term commandWireFormatFromAccept \
+		--source-term parseCommandWireAccept \
+		--source-term commandWireAcceptPreference \
+		--term commandWireFormatFromAccept \
+		--term parseCommandWireAccept \
+		--term FormatFromAccept \
+		--term Accept
+
+.PHONY: optimization-review-wire-accept-baseline
+optimization-review-wire-accept-baseline:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source recovery-artifacts/wire-accept-preference-20261205/go-test-1796446289840390368.log \
+		--history BENCHMARK.md \
+		--source-term BenchmarkCommandWireFormatFromAccept \
+		--term commandWireFormatFromAccept
+
+.PHONY: optimization-report-wire-accept-benchmarks
+optimization-report-wire-accept-benchmarks:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_benchmark_report.py \
+		--root recovery-artifacts/wire-accept-preference-20261205
+
+.PHONY: optimization-review-mz028-state
+optimization-review-mz028-state:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source GOAL_PROGRESS.md \
+		--source hat/hatSql/typed_table_aggregate_dictionary.go \
+		--history BENCHMARK.md \
+		--source-term MZ028 \
+		--source-term compactOrderedGroups \
+		--source-term insertGroupOrderBatch \
+		--term MZ028 \
+		--term 'small-batch group-order' \
+		--term '2 s' \
+		--term 'Pending groups' \
+		--term 'candidate implementation' \
+		--term 'rollback'
+
 .PHONY: optimization-review-publication-workflow
 optimization-review-publication-workflow:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
