@@ -1,6 +1,29 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 22:38 SGT
+## Current repository and optimization state — 2026-12-05 23:24 SGT
+
+22 finished not displayed
+
+- [x] 2026-12-05 22:52 (0:00) Verified `f8b96e9` is already an ancestor of published `master`; local primary matched `origin/master`.
+- [x] 2026-12-05 22:55 (0:03) Rechecked `wire.go` and its failed-attempt history; nearby candidates are adopted or closed.
+- [x] 2026-12-05 23:11 (0:16) Regenerated and reviewed the safe-test-cleanup split plan because the earlier plan had a stale source hash.
+- [x] 2026-12-05 23:12 (0:01) Applied the 5,994-line cleanup-target split to `make/safe-test-temporary-cleanup.mk`; exact reconstruction, Makefile audit, representative preview, and owned-temp inventory passed.
+- [x] 2026-12-05 23:24 (0:11) Added and verified a primary-branch publisher check that stages the exact `HEAD` extraction while preserving local Makefile edits.
+
+### Full objective and unfinished work
+
+The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified.
+
+- [ ] Continue the optimization goal. No fresh candidate was selected: bounded request `Values` reuse is already adopted; the wire response-size prepass, Accept selector, request-release loop fusion, and CH-048 numeric `NOT BETWEEN` are closed at unstable calibration. The CH-048 parity fixture passed on unchanged production after two documented fixture corrections, but all four A/A selectivity workloads exceeded the 5% gate; do not retry unchanged. 847 catalog rows remain open or unverified.
+- [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block is separated locally and exact reconstruction passed. Three large mixed sections remain (C226, CHU12, and the final MZ009 block); prior C226 and CHU12 cuts remain rejected unchanged.
+- [ ] Publish the cleanup-target split and this checkpoint to verified `master`. The publisher check found three preexisting differences between the split worktree module and `HEAD` (two blank-line changes and the terminal MZ009 marker). It stages a separate exact `HEAD` module blob and plan, leaving the current module, 44 appended Makefile lines, and all unrelated dirty files intact in the worktree.
+- [ ] Screen a fresh candidate after reviewing its code, workload, and full failed-attempt history. Do not retry closed candidates unchanged.
+
+The stale `recovery-artifacts/makefile-split-safe-test-cleanup-20261204/plan.json` was retained. The local plan at `recovery-artifacts/makefile-split-safe-test-cleanup-20261205/plan.json` records the worktree source hash and exact 5,994-line selection. The publication plan at `recovery-artifacts/makefile-split-safe-cleanup-primary-20261205/plan.json` records the separately verified `HEAD` extraction, since the local plan includes preexisting worktree differences. `makefile-split-bounded-verify` passed when given the explicit local plan; an initial invocation using the default codec plan failed because it selected the wrong plan. `makefile-modularization-verify` passed and reported three large root sections remaining. `make cleanup-test-tmp-preview` found zero candidate directories, and `make optimization-tmp-current-status` reported `total=0`; no test or benchmark ran in this session. The staged publisher review confirms the exact `HEAD` Makefile transformation and excludes local module and root Makefile edits.
+
+The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register.
+
+## Previous checkpoint — 2026-12-05 22:38 SGT
 
 17 finished not displayed
 

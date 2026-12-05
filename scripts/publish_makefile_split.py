@@ -110,6 +110,19 @@ CODEC_PATHS = [
 ]
 CODEC_EXPECTED = set(CODEC_PATHS)
 CODEC_MESSAGE = "build(make): extract codec targets into include"
+SAFE_CLEANUP_PLAN = Path("recovery-artifacts/makefile-split-safe-test-cleanup-20261205/plan.json")
+SAFE_CLEANUP_PUBLISHED_PLAN = Path("recovery-artifacts/makefile-split-safe-cleanup-primary-20261205/plan.json")
+SAFE_CLEANUP_INCLUDE = "include make/safe-test-temporary-cleanup.mk"
+SAFE_CLEANUP_PATHS = [
+    "GOAL_PROGRESS.md",
+    "Makefile",
+    "make/modularization-maintenance.mk",
+    "make/safe-test-temporary-cleanup.mk",
+    str(SAFE_CLEANUP_PUBLISHED_PLAN),
+    "scripts/publish_makefile_split.py",
+]
+SAFE_CLEANUP_EXPECTED = set(SAFE_CLEANUP_PATHS)
+SAFE_CLEANUP_MESSAGE = "build(make): extract temporary cleanup targets"
 CH037_LOGS = [
     "recovery-artifacts/ch037-nested-map-array-join-20261205/test-20261204T212354.396999116Z.log",
     "recovery-artifacts/ch037-nested-map-array-join-20261205/benchmark-20261204T212614.357041373Z.log",
@@ -841,6 +854,152 @@ def codec_push() -> None:
     print(f"published={local} origin/master={local}")
 
 
+def safe_cleanup_components() -> tuple[bytes, bytes, bytes, bytes]:
+    plan = json.loads(SAFE_CLEANUP_PLAN.read_text(encoding="utf-8"))
+    if plan.get("status") not in {"applied", "applied-normalized"}:
+        raise SystemExit(f"safe-cleanup split plan is not applied: {plan.get('status')!r}")
+    if plan.get("destination") != "make/safe-test-temporary-cleanup.mk":
+        raise SystemExit("safe-cleanup split plan destination changed")
+    if plan.get("include_line") != SAFE_CLEANUP_INCLUDE:
+        raise SystemExit("safe-cleanup split plan include changed")
+
+    head = git("show", "HEAD:Makefile").stdout
+    lines = head.splitlines(keepends=True)
+    start = int(plan["start_line"]) - 1
+    end = start + int(plan["section_line_count"])
+    if start < 0 or end > len(lines):
+        raise SystemExit("safe-cleanup split span is outside verified HEAD Makefile")
+    section = b"".join(lines[start:end])
+    if not lines[start].startswith(b"# BEGIN safe test temporary cleanup"):
+        raise SystemExit("safe-cleanup split start no longer identifies the reviewed heading")
+
+    worktree_module = Path(str(plan["destination"])).read_bytes()
+    if hashlib.sha256(worktree_module).hexdigest() != plan.get("module_sha256"):
+        raise SystemExit("safe-cleanup module differs from the reviewed split plan")
+
+    module = section
+    separator = b""
+    while module.endswith(b"\n\n"):
+        module = module[:-1]
+        separator += b"\n"
+
+    include_line = (SAFE_CLEANUP_INCLUDE + "\n").encode("utf-8")
+    if include_line in head:
+        raise SystemExit("verified HEAD already includes the safe-cleanup module")
+    desired = b"".join(lines[:start]) + include_line + separator + b"".join(lines[end:])
+    current = Path("Makefile").read_bytes()
+    if current.count(include_line) != 1:
+        raise SystemExit("working Makefile does not contain exactly one safe-cleanup include")
+    published_plan = dict(plan)
+    published_plan.update(
+        {
+            "status": "applied",
+            "source_sha256": hashlib.sha256(head).hexdigest(),
+            "source_line_count": len(lines),
+            "start_line": start + 1,
+            "end_line": end,
+            "section_sha256": hashlib.sha256(section).hexdigest(),
+            "section_line_count": end - start,
+            "module_sha256": hashlib.sha256(module).hexdigest(),
+            "module_line_count": len(module.splitlines()),
+            "separator_newlines": len(separator),
+        }
+    )
+    plan_bytes = (json.dumps(published_plan, indent=2) + "\n").encode("utf-8")
+    return head, desired, module, plan_bytes
+
+
+def safe_cleanup_check() -> None:
+    require_primary()
+    if staged_paths():
+        raise SystemExit("index is not clean; preserve staged work before safe-cleanup publication")
+    for path in ("make/modularization-maintenance.mk", "make/safe-test-temporary-cleanup.mk", "scripts/publish_makefile_split.py", str(SAFE_CLEANUP_PLAN)):
+        if not Path(path).exists():
+            raise SystemExit(f"reviewed safe-cleanup path is missing: {path}")
+    head, desired, module, plan_bytes = safe_cleanup_components()
+    if head == desired:
+        raise SystemExit("safe-cleanup Makefile transformation would not change verified HEAD")
+    if SAFE_CLEANUP_PUBLISHED_PLAN.exists() and SAFE_CLEANUP_PUBLISHED_PLAN.read_bytes() != plan_bytes:
+        raise SystemExit("existing primary safe-cleanup plan differs from the reviewed HEAD extraction")
+    print(f"ready to stage {len(SAFE_CLEANUP_PATHS)} explicit safe-cleanup paths on {BRANCH}; unrelated worktree paths stay unstaged")
+
+
+def safe_cleanup_stage() -> None:
+    safe_cleanup_check()
+    head, desired, module, plan_bytes = safe_cleanup_components()
+    try:
+        if not SAFE_CLEANUP_PUBLISHED_PLAN.exists():
+            SAFE_CLEANUP_PUBLISHED_PLAN.parent.mkdir(parents=True, exist_ok=True)
+            SAFE_CLEANUP_PUBLISHED_PLAN.write_bytes(plan_bytes)
+        git("add", "--", *[path for path in SAFE_CLEANUP_PATHS if path not in {"Makefile", "make/safe-test-temporary-cleanup.mk"}])
+        module_hash = git("hash-object", "-w", "--stdin", input_data=module).stdout.decode().strip()
+        git("update-index", "--add", "--cacheinfo", f"100644,{module_hash},make/safe-test-temporary-cleanup.mk")
+        git("apply", "--cached", input_data=makefile_patch(head, desired))
+        if git("show", ":Makefile").stdout != desired:
+            raise SystemExit("staged Makefile does not match the exact safe-cleanup extraction")
+        if git("show", ":make/safe-test-temporary-cleanup.mk").stdout != module:
+            raise SystemExit("staged safe-cleanup module differs from verified HEAD extraction")
+        if git("show", f":{SAFE_CLEANUP_PUBLISHED_PLAN}").stdout != plan_bytes:
+            raise SystemExit("staged safe-cleanup plan differs from verified HEAD extraction")
+        actual = staged_paths()
+        if actual != SAFE_CLEANUP_EXPECTED:
+            raise SystemExit(f"staged paths differ from safe-cleanup allowlist: {sorted(actual ^ SAFE_CLEANUP_EXPECTED)}")
+    except BaseException:
+        git("reset", "--", *SAFE_CLEANUP_PATHS, check=False)
+        raise
+    print(f"staged {len(actual)} explicit safe-cleanup paths; unrelated worktree files remain unstaged")
+
+
+def safe_cleanup_review() -> None:
+    require_primary()
+    actual = staged_paths()
+    if actual != SAFE_CLEANUP_EXPECTED:
+        raise SystemExit(f"staged paths differ from safe-cleanup allowlist: {sorted(actual ^ SAFE_CLEANUP_EXPECTED)}")
+    whitespace = git("diff", "--cached", "--check", check=False)
+    if whitespace.returncode:
+        details = (whitespace.stdout + whitespace.stderr).decode("utf-8", errors="replace")
+        raise SystemExit("staged safe-cleanup diff check failed:\n" + details)
+    _, desired, module, plan_bytes = safe_cleanup_components()
+    if git("show", ":Makefile").stdout != desired:
+        raise SystemExit("staged Makefile contains changes outside the reviewed safe-cleanup extraction")
+    if git("show", ":make/safe-test-temporary-cleanup.mk").stdout != module:
+        raise SystemExit("staged safe-cleanup module differs from verified HEAD extraction")
+    if git("show", f":{SAFE_CLEANUP_PUBLISHED_PLAN}").stdout != plan_bytes:
+        raise SystemExit("staged safe-cleanup plan differs from verified HEAD extraction")
+    print(git("diff", "--cached", "--stat").stdout.decode("utf-8", errors="replace"))
+    diff = git("diff", "--cached", "--unified=2", "--", "Makefile").stdout.decode("utf-8", errors="replace").splitlines()
+    print("staged Makefile diff head:")
+    print("\n".join(diff[:12]))
+    print("staged Makefile diff tail:")
+    print("\n".join(diff[-8:]))
+    review_paths = [path for path in SAFE_CLEANUP_PATHS if path not in {"Makefile", "make/safe-test-temporary-cleanup.mk"}]
+    print(git("diff", "--cached", "--unified=2", "--", *review_paths).stdout.decode("utf-8", errors="replace"))
+    print("staged safe-cleanup module matches the verified HEAD extraction")
+    print("safe-cleanup staged paths and exact Makefile extraction passed review")
+
+
+def safe_cleanup_commit() -> None:
+    safe_cleanup_review()
+    git("commit", "-m", SAFE_CLEANUP_MESSAGE)
+
+
+def safe_cleanup_push() -> None:
+    require_primary(allow_ahead=True)
+    if staged_paths():
+        raise SystemExit("staged changes remain after safe-cleanup commit")
+    result = git("push")
+    if result.stdout:
+        print(result.stdout.decode("utf-8", errors="replace"), end="")
+    if result.stderr:
+        print(result.stderr.decode("utf-8", errors="replace"), end="", file=sys.stderr)
+    local = git("rev-parse", "HEAD").stdout.decode().strip()
+    remote_rows = git("ls-remote", "origin", "refs/heads/master").stdout.decode().splitlines()
+    remote_hashes = [row.split()[0] for row in remote_rows if len(row.split()) == 2 and row.split()[1] == "refs/heads/master"]
+    if remote_hashes != [local]:
+        raise SystemExit(f"safe-cleanup split push verification failed: local={local}, remote={remote_hashes!r}")
+    print(f"published={local} origin/master={local}")
+
+
 def ch037_check() -> None:
     require_primary()
     if staged_paths():
@@ -1115,7 +1274,7 @@ def wire_buffer_push() -> None:
 
 
 def main() -> int:
-    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push", "tt048-progress-commit", "pgwire-check", "pgwire-stage", "pgwire-review", "pgwire-commit", "pgwire-push", "pgwire-progress-stage", "pgwire-progress-review", "pgwire-progress-commit", "pgwire-progress-push", "codec-check", "codec-stage", "codec-review", "codec-commit", "codec-push", "ch037-check", "ch037-stage", "ch037-review", "ch037-commit", "ch037-push", "wire-buffer-check", "wire-buffer-stage", "wire-buffer-restage", "wire-buffer-review", "wire-buffer-commit", "wire-buffer-push", "request-release-check", "request-release-stage", "request-release-restage", "request-release-review", "request-release-commit", "request-release-push"}
+    actions = {"check", "stage", "review", "commit", "push", "status", "progress-stage", "progress-review", "progress-commit", "progress-push", "tt048-check", "tt048-stage", "tt048-review", "tt048-commit", "tt048-push", "tt048-progress-commit", "pgwire-check", "pgwire-stage", "pgwire-review", "pgwire-commit", "pgwire-push", "pgwire-progress-stage", "pgwire-progress-review", "pgwire-progress-commit", "pgwire-progress-push", "codec-check", "codec-stage", "codec-review", "codec-commit", "codec-push", "safe-cleanup-check", "safe-cleanup-stage", "safe-cleanup-review", "safe-cleanup-commit", "safe-cleanup-push", "ch037-check", "ch037-stage", "ch037-review", "ch037-commit", "ch037-push", "wire-buffer-check", "wire-buffer-stage", "wire-buffer-restage", "wire-buffer-review", "wire-buffer-commit", "wire-buffer-push", "request-release-check", "request-release-stage", "request-release-restage", "request-release-review", "request-release-commit", "request-release-push"}
     if len(sys.argv) != 2 or sys.argv[1] not in actions:
         raise SystemExit(f"usage: publish_makefile_split.py {{{'|'.join(sorted(actions))}}}")
     action = sys.argv[1]
@@ -1177,6 +1336,16 @@ def main() -> int:
         codec_commit()
     elif action == "codec-push":
         codec_push()
+    elif action == "safe-cleanup-check":
+        safe_cleanup_check()
+    elif action == "safe-cleanup-stage":
+        safe_cleanup_stage()
+    elif action == "safe-cleanup-review":
+        safe_cleanup_review()
+    elif action == "safe-cleanup-commit":
+        safe_cleanup_commit()
+    elif action == "safe-cleanup-push":
+        safe_cleanup_push()
     elif action == "ch037-check":
         ch037_check()
     elif action == "ch037-stage":

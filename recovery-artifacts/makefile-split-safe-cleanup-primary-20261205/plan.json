@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "3cd240a85bd6c044f2210236d15710883c23e274890edad88168f03ef51b3391",
+  "source_line_count": 14907,
+  "start_line": 8565,
+  "end_line": 14558,
+  "end_anchor": null,
+  "section_sha256": "1d381254e5306e86b82c762c20ba4a9720e07083d0fbd641346936a8378f2b0b",
+  "section_line_count": 5994,
+  "module_sha256": "b6e6667eb3e97608c619acba2e52300d142f53e8314cecd11d16c000996a8332",
+  "module_line_count": 5993,
+  "separator_newlines": 1,
+  "destination": "make/safe-test-temporary-cleanup.mk",
+  "include_line": "include make/safe-test-temporary-cleanup.mk"
+}

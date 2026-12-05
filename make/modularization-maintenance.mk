@@ -43,6 +43,26 @@ makefile-split-codec-publish-commit:
 makefile-split-codec-publish-push:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py codec-push
 
+.PHONY: makefile-split-safe-test-cleanup-publish-check
+.PHONY: makefile-split-safe-test-cleanup-publish-stage
+.PHONY: makefile-split-safe-test-cleanup-publish-review
+.PHONY: makefile-split-safe-test-cleanup-publish-commit
+.PHONY: makefile-split-safe-test-cleanup-publish-push
+makefile-split-safe-test-cleanup-publish-check:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py safe-cleanup-check
+
+makefile-split-safe-test-cleanup-publish-stage:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py safe-cleanup-stage
+
+makefile-split-safe-test-cleanup-publish-review:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py safe-cleanup-review
+
+makefile-split-safe-test-cleanup-publish-commit:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py safe-cleanup-commit
+
+makefile-split-safe-test-cleanup-publish-push:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_makefile_split.py safe-cleanup-push
+
 .PHONY: ch037-publication-check ch037-publication-stage ch037-publication-review
 .PHONY: ch037-publication-commit ch037-publication-push
 ch037-publication-check:
