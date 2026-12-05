@@ -11,6 +11,7 @@ PATHS = [
     "BENCHMARK.md",
     "GOAL_PROGRESS.md",
     "TMP_TEST_CLEANUP_20261010.md",
+    "hat/hatSql/ch048_between_predicate_test.go",
     "hat/hatSql/mu013_cardinality_estimates.go",
     "hat/hatSql/mu013_cardinality_estimates_internal_test.go",
     "hat/hatCommand/wire_accept_test.go",
@@ -24,7 +25,7 @@ PATHS = [
     "scripts/optimization_wire_response_aa_report.py",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "docs: preregister packed numeric not-between path"
+MESSAGE = "test(sql): add numeric not-between parity harness"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 

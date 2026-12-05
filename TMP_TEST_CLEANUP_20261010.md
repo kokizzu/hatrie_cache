@@ -29278,3 +29278,38 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/m065t-sparse-boolean-20261205/go-test-1796458617634517188.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## CH-048 numeric NOT BETWEEN test-first parity cleanup — go-test-1796460750651233456
+
+- Test target: `make test-ch048-numeric-not-between-parity`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/ch048-numeric-not-between-20261205/go-test-1796460750651233456.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## CH-048 numeric NOT BETWEEN test-first parity cleanup — go-test-1796461067063321466
+
+- Test target: `make test-ch048-numeric-not-between-parity`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/ch048-numeric-not-between-20261205/go-test-1796461067063321466.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## CH-048 numeric NOT BETWEEN test-first parity cleanup — go-test-1796461302313694747
+
+- Test target: `make test-ch048-numeric-not-between-parity`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/ch048-numeric-not-between-20261205/go-test-1796461302313694747.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## CH-048 numeric NOT BETWEEN unchanged-source A/A cleanup — go-test-1796461468546973762
+
+- Test target: `make benchmark-ch048-numeric-not-between-aa`; isolated Go benchmark `./hat/hatSql` with mode `bench`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/ch048-numeric-not-between-20261205/go-test-1796461468546973762.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## CH-048 numeric NOT BETWEEN test-first parity cleanup — go-test-1796461976402654139
+
+- Test target: `make test-ch048-numeric-not-between-parity`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/ch048-numeric-not-between-20261205/go-test-1796461976402654139.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

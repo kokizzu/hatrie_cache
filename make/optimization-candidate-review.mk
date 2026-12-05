@@ -17,6 +17,17 @@ test-m065t-sparse-boolean-parity:
 	GO_TEST_LABEL='M065t sparse boolean mask test-first parity' \
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
 
+.PHONY: test-ch048-numeric-not-between-parity
+test-ch048-numeric-not-between-parity:
+	GO_TEST_MODE=test \
+	GO_TEST_PACKAGE=./hat/hatSql \
+	GO_TEST_RUN='TestCH048NumericNotBetweenPackedParity' \
+	GO_TEST_EVIDENCE_DIR=recovery-artifacts/ch048-numeric-not-between-20261205 \
+	GO_TEST_TARGET='make test-ch048-numeric-not-between-parity' \
+	GO_TEST_LABEL='CH-048 numeric NOT BETWEEN test-first parity' \
+	GO_TEST_SCRATCH_PREFIX=hatrie-go-test-values. \
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
+
 .PHONY: optimization-review-ch037-nested-map-array-join
 optimization-review-ch037-nested-map-array-join:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \

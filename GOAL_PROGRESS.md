@@ -53961,3 +53961,44 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
 - [ ] Continue modularizing the 15,202-line root Makefile.
 - Next step: add parity coverage and a test-owned baseline harness for packed literal numeric `NOT BETWEEN`; no production implementation is authorized yet.
+
+### CP2879 — correct NOT BETWEEN parity fixture — 2026-12-05 16:55 SGT
+
+- [x] Added the first test-first parity fixture and owned-scratch A/A target; production remains unchanged.
+- [x] The first focused run found two concrete issues: negating `>=`/`<=` incorrectly admitted NaN, and the result-query checks used a dictionary resolver that rejects numeric row-source queries. The exact failure and evidence are in `BENCHMARK.md`.
+- [x] The isolated runner removed its scratch; `make optimization-tmp-current-status` returned total `0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Corrected the candidate formula to strict outside comparisons and switched to the numeric packed resolver, but attempt 2 showed this baseline `NOT BETWEEN` query intentionally falls back through row-source execution. Evidence and cleanup are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Kept packed-kernel parity separate from end-to-end SQL checks and reran against unchanged production; the fixture passed (details in CP2881).
+- [ ] Run the registered unchanged-source A/A only after parity passes; do not compare production unless all four workloads meet the 5% stability gate.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
+- [ ] Continue modularizing the 15,202-line root Makefile.
+- Next step: parity completion is recorded in CP2881; A/A closure is recorded in CP2882.
+
+### CP2880 — record row-source fallback in parity fixture — 2026-12-05 17:00 SGT
+
+- [x] Reran test-first parity after strict-comparison and numeric-resolver edits; the run exited `1` because unchanged `NOT BETWEEN` execution uses the row-source fallback, while the packed-only resolver rejects that path.
+- [x] Preserved the exact failure in `BENCHMARK.md`; immediate `make optimization-tmp-current-status` returned total `0`, and the run receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Use the packed numeric batch only for matcher parity and a row resolver for end-to-end result/order/limit/offset checks; rerun focused parity without production changes.
+- [ ] Run the registered unchanged-source A/A only after parity passes; do not compare production unless every workload meets the 5% stability gate.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
+- [ ] Continue modularizing the 15,202-line root Makefile.
+- Next step: run `make benchmark-ch048-numeric-not-between-aa`, then immediately verify `/tmp` cleanup and inspect repeat stability.
+
+### CP2881 — packed numeric NOT BETWEEN parity passes — 2026-12-05 17:03 SGT
+
+- [x] `make test-ch048-numeric-not-between-parity` passed against unchanged production (`hat/hatSql`, 0.022s); the packed strict-comparison matcher matched the current evaluator, and row-source query checks preserved the specified result IDs, order, `LIMIT`, and `OFFSET`.
+- [x] Durable log: `recovery-artifacts/ch048-numeric-not-between-20261205/go-test-1796461302313694747.log`. Runner cleanup succeeded; immediate `make optimization-tmp-current-status` returned total `0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Run the preregistered unchanged-source A/A across all four selectivities. Compare production only if every A/A arm and paired ratio stays within the 5% stability gate.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
+- [ ] Continue modularizing the 15,202-line root Makefile.
+- Next step: A/A calibration closed as unstable in CP2882. Select another not-yet-rejected catalog candidate; do not rerun this unchanged calibration.
+
+### CP2882 — close numeric NOT BETWEEN at unstable A/A — 2026-12-05 17:12 SGT
+
+- [x] The registered unchanged-source A/A completed, but every selectivity failed the 5% stability gate: paired A/B max/min spreads were 1.432x (zero), 1.609x (one), 1.614x (half), and 2.019x (all). Arm spreads also exceeded the gate. Full measurements are in `BENCHMARK.md` and `recovery-artifacts/ch048-numeric-not-between-20261205/go-test-1796461468546973762.log`.
+- [x] No production comparison or implementation was run. Retired the unchanged A/A benchmark function and Make target so it is not rerun accidentally; retained the parity test and raw benchmark evidence.
+- [x] The runner removed scratch; immediate `make optimization-tmp-current-status` returned total `0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Reran `make test-ch048-numeric-not-between-parity` after retiring the A/A harness; it passed against unchanged production. Log: `recovery-artifacts/ch048-numeric-not-between-20261205/go-test-1796461976402654139.log`; immediate temp status was total `0`.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
+- [ ] Continue modularizing the 15,202-line root Makefile.
+- Next step: inspect the catalog and failed-attempt register for the next unclosed candidate, then preregister it before changing production code.
