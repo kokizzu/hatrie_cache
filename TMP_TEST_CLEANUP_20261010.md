@@ -29450,3 +29450,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/m052aa-join-frame-reuse-20261206/go-test-1796492494316202026.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## wire inbound pooled-read parity cleanup — go-test-1796494258685274261
+
+- Test target: `make test-wire-inbound-read-buffer-parity`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-inbound-read-buffer-20261206/go-test-1796494258685274261.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## wire inbound pooled-read unchanged-source A/A cleanup — go-test-1796494289430710832
+
+- Test target: `make benchmark-wire-inbound-read-buffer-aa`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-inbound-read-buffer-20261206/go-test-1796494289430710832.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

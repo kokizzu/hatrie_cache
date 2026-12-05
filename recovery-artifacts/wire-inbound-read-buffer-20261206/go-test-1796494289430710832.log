@@ -1,0 +1,216 @@
+command: go test -v -count=1 -run ^TestWireInboundReadBufferAAPairs$ ./hat/hatCommand
+=== RUN   TestWireInboundReadBufferAAPairs
+    wire_inbound_buffer_test.go:294: workload=request_binary_128 pair=1 current_ns/op=698.30 other_ns/op=664.48 other/current=0.95156 current_B/op=1328.5 other_B/op=1327.7 current_allocs/op=8.00 other_allocs/op=8.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_128 pair=2 current_ns/op=558.60 other_ns/op=569.84 other/current=1.02012 current_B/op=1328.4 other_B/op=1329.0 current_allocs/op=8.00 other_allocs/op=8.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_128 pair=3 current_ns/op=615.18 other_ns/op=667.64 other/current=1.08528 current_B/op=1329.5 other_B/op=1327.8 current_allocs/op=8.00 other_allocs/op=8.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_128 pair=4 current_ns/op=523.76 other_ns/op=601.38 other/current=1.14819 current_B/op=1328.1 other_B/op=1329.9 current_allocs/op=8.00 other_allocs/op=8.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_128 pair=5 current_ns/op=553.80 other_ns/op=560.32 other/current=1.01177 current_B/op=1328.4 other_B/op=1328.9 current_allocs/op=8.00 other_allocs/op=8.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_128 pair=6 current_ns/op=550.46 other_ns/op=577.94 other/current=1.04993 current_B/op=1327.5 other_B/op=1328.1 current_allocs/op=8.00 other_allocs/op=8.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_128 pair=7 current_ns/op=534.13 other_ns/op=519.12 other/current=0.97188 current_B/op=1327.5 other_B/op=1327.8 current_allocs/op=8.00 other_allocs/op=8.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_128 pair=8 current_ns/op=538.90 other_ns/op=537.36 other/current=0.99716 current_B/op=1328.1 other_B/op=1329.8 current_allocs/op=8.00 other_allocs/op=8.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_128 pair=9 current_ns/op=531.35 other_ns/op=563.96 other/current=1.06138 current_B/op=1328.4 other_B/op=1328.4 current_allocs/op=8.00 other_allocs/op=8.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_128 pair=10 current_ns/op=575.85 other_ns/op=523.03 other/current=0.90828 current_B/op=1328.9 other_B/op=1328.4 current_allocs/op=8.00 other_allocs/op=8.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_128 pair=11 current_ns/op=556.97 other_ns/op=524.66 other/current=0.94199 current_B/op=1327.2 other_B/op=1327.8 current_allocs/op=8.00 other_allocs/op=8.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_128 pair=12 current_ns/op=545.74 other_ns/op=548.19 other/current=1.00449 current_B/op=1328.7 other_B/op=1328.1 current_allocs/op=8.00 other_allocs/op=8.00
+    wire_inbound_buffer_test.go:294: summary workload=request_binary_128 current_spread=33.32% other_spread=28.61% paired_ratio_spread=26.41% median_current_ns/op=552.13 median_other_ns/op=562.14
+    wire_inbound_buffer_test.go:294: request_binary_128 A/A stability failed: current 33.32%, other 28.61%, ratios 26.41%; maximum is 5%
+    wire_inbound_buffer_test.go:294: workload=request_binary_4096 pair=1 current_ns/op=3111.49 other_ns/op=4108.10 other/current=1.32030 current_B/op=19955.8 other_B/op=19980.0 current_allocs/op=16.02 other_allocs/op=16.03
+    wire_inbound_buffer_test.go:294: workload=request_binary_4096 pair=2 current_ns/op=4392.56 other_ns/op=2752.79 other/current=0.62669 current_B/op=19926.7 other_B/op=19963.8 current_allocs/op=16.01 other_allocs/op=16.02
+    wire_inbound_buffer_test.go:294: workload=request_binary_4096 pair=3 current_ns/op=3649.85 other_ns/op=3254.05 other/current=0.89156 current_B/op=19963.9 other_B/op=19939.5 current_allocs/op=16.02 other_allocs/op=16.02
+    wire_inbound_buffer_test.go:294: workload=request_binary_4096 pair=4 current_ns/op=3542.50 other_ns/op=4636.96 other/current=1.30895 current_B/op=19955.8 other_B/op=19971.9 current_allocs/op=16.02 other_allocs/op=16.03
+    wire_inbound_buffer_test.go:294: workload=request_binary_4096 pair=5 current_ns/op=3467.41 other_ns/op=3654.91 other/current=1.05407 current_B/op=19959.0 other_B/op=19963.8 current_allocs/op=16.02 other_allocs/op=16.02
+    wire_inbound_buffer_test.go:294: workload=request_binary_4096 pair=6 current_ns/op=4431.83 other_ns/op=4626.47 other/current=1.04392 current_B/op=19964.0 other_B/op=19963.8 current_allocs/op=16.03 other_allocs/op=16.02
+    wire_inbound_buffer_test.go:294: workload=request_binary_4096 pair=7 current_ns/op=3966.91 other_ns/op=3470.96 other/current=0.87498 current_B/op=19955.7 other_B/op=19934.8 current_allocs/op=16.02 other_allocs/op=16.02
+    wire_inbound_buffer_test.go:294: workload=request_binary_4096 pair=8 current_ns/op=3234.58 other_ns/op=3333.67 other/current=1.03063 current_B/op=19972.0 other_B/op=19971.9 current_allocs/op=16.03 other_allocs/op=16.03
+    wire_inbound_buffer_test.go:294: workload=request_binary_4096 pair=9 current_ns/op=3341.51 other_ns/op=3634.62 other/current=1.08772 current_B/op=19971.8 other_B/op=19971.9 current_allocs/op=16.03 other_allocs/op=16.03
+    wire_inbound_buffer_test.go:294: workload=request_binary_4096 pair=10 current_ns/op=3911.47 other_ns/op=3986.16 other/current=1.01909 current_B/op=19971.9 other_B/op=19931.5 current_allocs/op=16.03 other_allocs/op=16.02
+    wire_inbound_buffer_test.go:294: workload=request_binary_4096 pair=11 current_ns/op=3524.41 other_ns/op=4019.80 other/current=1.14056 current_B/op=19951.0 other_B/op=19979.9 current_allocs/op=16.02 other_allocs/op=16.03
+    wire_inbound_buffer_test.go:294: workload=request_binary_4096 pair=12 current_ns/op=2956.49 other_ns/op=3612.52 other/current=1.22189 current_B/op=19980.0 other_B/op=19971.9 current_allocs/op=16.03 other_allocs/op=16.03
+    wire_inbound_buffer_test.go:294: summary workload=request_binary_4096 current_spread=49.90% other_spread=68.45% paired_ratio_spread=110.68% median_current_ns/op=3533.46 median_other_ns/op=3644.76
+    wire_inbound_buffer_test.go:294: request_binary_4096 A/A stability failed: current 49.90%, other 68.45%, ratios 110.68%; maximum is 5%
+    wire_inbound_buffer_test.go:294: workload=request_binary_65536 pair=1 current_ns/op=27350.43 other_ns/op=42254.00 other/current=1.54491 current_B/op=278634.4 other_B/op=279023.9 current_allocs/op=23.24 other_allocs/op=23.32
+    wire_inbound_buffer_test.go:294: workload=request_binary_65536 pair=2 current_ns/op=36530.35 other_ns/op=24924.65 other/current=0.68230 current_B/op=278632.6 other_B/op=278636.2 current_allocs/op=23.22 other_allocs/op=23.25
+    wire_inbound_buffer_test.go:294: workload=request_binary_65536 pair=3 current_ns/op=28577.44 other_ns/op=36999.10 other/current=1.29470 current_B/op=279025.9 other_B/op=278893.7 current_allocs/op=23.33 other_allocs/op=23.29
+    wire_inbound_buffer_test.go:294: workload=request_binary_65536 pair=4 current_ns/op=27673.29 other_ns/op=30636.70 other/current=1.10709 current_B/op=278555.3 other_B/op=278893.5 current_allocs/op=23.19 other_allocs/op=23.29
+    wire_inbound_buffer_test.go:294: workload=request_binary_65536 pair=5 current_ns/op=29070.63 other_ns/op=25980.56 other/current=0.89370 current_B/op=278763.3 other_B/op=278765.1 current_allocs/op=23.25 other_allocs/op=23.27
+    wire_inbound_buffer_test.go:294: workload=request_binary_65536 pair=6 current_ns/op=33658.21 other_ns/op=30854.97 other/current=0.91671 current_B/op=279286.0 other_B/op=278895.2 current_allocs/op=23.38 other_allocs/op=23.30
+    wire_inbound_buffer_test.go:294: workload=request_binary_65536 pair=7 current_ns/op=33647.73 other_ns/op=29355.24 other/current=0.87243 current_B/op=279415.6 other_B/op=279154.5 current_allocs/op=23.41 other_allocs/op=23.35
+    wire_inbound_buffer_test.go:294: workload=request_binary_65536 pair=8 current_ns/op=25107.83 other_ns/op=29660.49 other/current=1.18132 current_B/op=278893.7 other_B/op=279026.4 current_allocs/op=23.29 other_allocs/op=23.33
+    wire_inbound_buffer_test.go:294: workload=request_binary_65536 pair=9 current_ns/op=33783.94 other_ns/op=33691.22 other/current=0.99726 current_B/op=278818.2 other_B/op=278765.6 current_allocs/op=23.27 other_allocs/op=23.29
+    wire_inbound_buffer_test.go:294: workload=request_binary_65536 pair=10 current_ns/op=31093.70 other_ns/op=29023.79 other/current=0.93343 current_B/op=278763.0 other_B/op=278763.3 current_allocs/op=23.25 other_allocs/op=23.25
+    wire_inbound_buffer_test.go:294: workload=request_binary_65536 pair=11 current_ns/op=27804.25 other_ns/op=26850.57 other/current=0.96570 current_B/op=278632.4 other_B/op=278763.3 current_allocs/op=23.22 other_allocs/op=23.25
+    wire_inbound_buffer_test.go:294: workload=request_binary_65536 pair=12 current_ns/op=35491.27 other_ns/op=36394.48 other/current=1.02545 current_B/op=278894.2 other_B/op=278632.9 current_allocs/op=23.29 other_allocs/op=23.22
+    wire_inbound_buffer_test.go:294: summary workload=request_binary_65536 current_spread=45.49% other_spread=69.53% paired_ratio_spread=126.43% median_current_ns/op=30082.17 median_other_ns/op=30148.60
+    wire_inbound_buffer_test.go:294: request_binary_65536 A/A stability failed: current 45.49%, other 69.53%, ratios 126.43%; maximum is 5%
+    wire_inbound_buffer_test.go:294: workload=request_binary_262144 pair=1 current_ns/op=166549.80 other_ns/op=148919.33 other/current=0.89414 current_B/op=1165288.0 other_B/op=1166160.5 current_allocs/op=27.80 other_allocs/op=28.07
+    wire_inbound_buffer_test.go:294: workload=request_binary_262144 pair=2 current_ns/op=111640.40 other_ns/op=115785.13 other/current=1.03713 current_B/op=1166384.5 other_B/op=1166160.5 current_allocs/op=28.07 other_allocs/op=28.07
+    wire_inbound_buffer_test.go:294: workload=request_binary_262144 pair=3 current_ns/op=106572.20 other_ns/op=89151.73 other/current=0.83654 current_B/op=1165837.9 other_B/op=1165289.1 current_allocs/op=27.93 other_allocs/op=27.80
+    wire_inbound_buffer_test.go:294: workload=request_binary_262144 pair=4 current_ns/op=112991.73 other_ns/op=106753.53 other/current=0.94479 current_B/op=1166392.0 other_B/op=1166392.0 current_allocs/op=28.13 other_allocs/op=28.13
+    wire_inbound_buffer_test.go:294: workload=request_binary_262144 pair=5 current_ns/op=133096.27 other_ns/op=98400.00 other/current=0.73931 current_B/op=1165289.1 other_B/op=1166933.3 current_allocs/op=27.80 other_allocs/op=28.20
+    wire_inbound_buffer_test.go:294: workload=request_binary_262144 pair=6 current_ns/op=143736.60 other_ns/op=136138.33 other/current=0.94714 current_B/op=1166159.5 other_B/op=1164746.7 current_allocs/op=28.07 other_allocs/op=27.73
+    wire_inbound_buffer_test.go:294: workload=request_binary_262144 pair=7 current_ns/op=179646.87 other_ns/op=122624.67 other/current=0.68259 current_B/op=1166710.4 other_B/op=1166934.4 current_allocs/op=28.20 other_allocs/op=28.20
+    wire_inbound_buffer_test.go:294: workload=request_binary_262144 pair=8 current_ns/op=191235.20 other_ns/op=134526.33 other/current=0.70346 current_B/op=1166386.7 other_B/op=1166162.7 current_allocs/op=28.07 other_allocs/op=28.07
+    wire_inbound_buffer_test.go:294: workload=request_binary_262144 pair=9 current_ns/op=115125.13 other_ns/op=134929.67 other/current=1.17203 current_B/op=1165843.2 other_B/op=1165286.9 current_allocs/op=28.00 other_allocs/op=27.80
+    wire_inbound_buffer_test.go:294: workload=request_binary_262144 pair=10 current_ns/op=181410.93 other_ns/op=185015.00 other/current=1.01987 current_B/op=1166708.3 other_B/op=1166168.0 current_allocs/op=28.20 other_allocs/op=28.13
+    wire_inbound_buffer_test.go:294: workload=request_binary_262144 pair=11 current_ns/op=181372.93 other_ns/op=128549.47 other/current=0.70876 current_B/op=1165843.2 other_B/op=1165295.5 current_allocs/op=28.00 other_allocs/op=27.87
+    wire_inbound_buffer_test.go:294: workload=request_binary_262144 pair=12 current_ns/op=163885.80 other_ns/op=99674.73 other/current=0.60820 current_B/op=1165835.7 other_B/op=1165835.7 current_allocs/op=27.93 other_allocs/op=27.93
+    wire_inbound_buffer_test.go:294: summary workload=request_binary_262144 current_spread=79.44% other_spread=107.53% paired_ratio_spread=92.71% median_current_ns/op=153811.20 median_other_ns/op=125587.07
+    wire_inbound_buffer_test.go:294: request_binary_262144 A/A stability failed: current 79.44%, other 107.53%, ratios 92.71%; maximum is 5%
+    wire_inbound_buffer_test.go:294: workload=request_binary_1048576 pair=1 current_ns/op=1242421.00 other_ns/op=779298.50 other/current=0.62724 current_B/op=4343724.0 other_B/op=4340424.0 current_allocs/op=34.25 other_allocs/op=33.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_1048576 pair=2 current_ns/op=655085.25 other_ns/op=648617.50 other/current=0.99013 current_B/op=4340452.0 other_B/op=4342506.0 current_allocs/op=33.25 other_allocs/op=33.75
+    wire_inbound_buffer_test.go:294: workload=request_binary_1048576 pair=3 current_ns/op=508791.25 other_ns/op=451362.25 other/current=0.88713 current_B/op=4342474.0 other_B/op=4338366.0 current_allocs/op=33.50 other_allocs/op=32.50
+    wire_inbound_buffer_test.go:294: workload=request_binary_1048576 pair=4 current_ns/op=1245518.75 other_ns/op=655247.75 other/current=0.52608 current_B/op=4339612.0 other_B/op=4340424.0 current_allocs/op=33.25 other_allocs/op=33.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_1048576 pair=5 current_ns/op=592021.00 other_ns/op=442392.00 other/current=0.74726 current_B/op=4342474.0 other_B/op=4342474.0 current_allocs/op=33.50 other_allocs/op=33.50
+    wire_inbound_buffer_test.go:294: workload=request_binary_1048576 pair=6 current_ns/op=769430.75 other_ns/op=628289.50 other/current=0.81656 current_B/op=4340416.0 other_B/op=4340420.0 current_allocs/op=33.00 other_allocs/op=33.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_1048576 pair=7 current_ns/op=806056.75 other_ns/op=867443.50 other/current=1.07616 current_B/op=4341672.0 other_B/op=4343692.0 current_allocs/op=33.75 other_allocs/op=34.00
+    wire_inbound_buffer_test.go:294: workload=request_binary_1048576 pair=8 current_ns/op=1104600.00 other_ns/op=792993.75 other/current=0.71790 current_B/op=4338370.0 other_B/op=4338366.0 current_allocs/op=32.50 other_allocs/op=32.50
+    wire_inbound_buffer_test.go:294: workload=request_binary_1048576 pair=9 current_ns/op=1088724.50 other_ns/op=685131.00 other/current=0.62930 current_B/op=4340424.0 other_B/op=4342478.0 current_allocs/op=33.00 other_allocs/op=33.50
+    wire_inbound_buffer_test.go:294: workload=request_binary_1048576 pair=10 current_ns/op=919999.75 other_ns/op=811527.00 other/current=0.88209 current_B/op=4340802.0 other_B/op=4340452.0 current_allocs/op=33.50 other_allocs/op=33.25
+    wire_inbound_buffer_test.go:294: workload=request_binary_1048576 pair=11 current_ns/op=759535.50 other_ns/op=631957.25 other/current=0.83203 current_B/op=4340420.0 other_B/op=4338366.0 current_allocs/op=33.00 other_allocs/op=32.50
+    wire_inbound_buffer_test.go:294: workload=request_binary_1048576 pair=12 current_ns/op=764218.25 other_ns/op=430326.75 other/current=0.56309 current_B/op=4343696.0 other_B/op=4343698.0 current_allocs/op=34.00 other_allocs/op=34.00
+    wire_inbound_buffer_test.go:294: summary workload=request_binary_1048576 current_spread=144.80% other_spread=101.58% paired_ratio_spread=104.56% median_current_ns/op=787743.75 median_other_ns/op=651932.62
+    wire_inbound_buffer_test.go:294: request_binary_1048576 A/A stability failed: current 144.80%, other 101.58%, ratios 104.56%; maximum is 5%
+    wire_inbound_buffer_test.go:294: workload=response_value_4096 pair=1 current_ns/op=3411.68 other_ns/op=3699.91 other/current=1.08448 current_B/op=15489.7 other_B/op=15539.4 current_allocs/op=13.01 other_allocs/op=13.02
+    wire_inbound_buffer_test.go:294: workload=response_value_4096 pair=2 current_ns/op=2534.79 other_ns/op=2722.49 other/current=1.07405 current_B/op=15510.7 other_B/op=15502.4 current_allocs/op=13.02 other_allocs/op=13.01
+    wire_inbound_buffer_test.go:294: workload=response_value_4096 pair=3 current_ns/op=3565.53 other_ns/op=2920.91 other/current=0.81921 current_B/op=15526.5 other_B/op=15518.5 current_allocs/op=13.02 other_allocs/op=13.02
+    wire_inbound_buffer_test.go:294: workload=response_value_4096 pair=4 current_ns/op=2452.22 other_ns/op=2369.37 other/current=0.96621 current_B/op=15502.4 other_B/op=15502.4 current_allocs/op=13.01 other_allocs/op=13.01
+    wire_inbound_buffer_test.go:294: workload=response_value_4096 pair=5 current_ns/op=3206.51 other_ns/op=3386.77 other/current=1.05622 current_B/op=15502.4 other_B/op=15502.6 current_allocs/op=13.01 other_allocs/op=13.01
+    wire_inbound_buffer_test.go:294: workload=response_value_4096 pair=6 current_ns/op=3460.83 other_ns/op=3222.86 other/current=0.93124 current_B/op=15526.6 other_B/op=15518.5 current_allocs/op=13.02 other_allocs/op=13.02
+    wire_inbound_buffer_test.go:294: workload=response_value_4096 pair=7 current_ns/op=3379.52 other_ns/op=3506.40 other/current=1.03754 current_B/op=15518.5 other_B/op=15526.5 current_allocs/op=13.02 other_allocs/op=13.02
+    wire_inbound_buffer_test.go:294: workload=response_value_4096 pair=8 current_ns/op=3424.91 other_ns/op=2510.11 other/current=0.73290 current_B/op=15502.4 other_B/op=15494.4 current_allocs/op=13.01 other_allocs/op=13.01
+    wire_inbound_buffer_test.go:294: workload=response_value_4096 pair=9 current_ns/op=3603.82 other_ns/op=3255.07 other/current=0.90323 current_B/op=15518.5 other_B/op=15523.3 current_allocs/op=13.02 other_allocs/op=13.02
+    wire_inbound_buffer_test.go:294: workload=response_value_4096 pair=10 current_ns/op=3126.25 other_ns/op=3661.06 other/current=1.17107 current_B/op=15526.5 other_B/op=15510.5 current_allocs/op=13.02 other_allocs/op=13.01
+    wire_inbound_buffer_test.go:294: workload=response_value_4096 pair=11 current_ns/op=3318.25 other_ns/op=3470.59 other/current=1.04591 current_B/op=15502.4 other_B/op=15502.4 current_allocs/op=13.01 other_allocs/op=13.01
+    wire_inbound_buffer_test.go:294: workload=response_value_4096 pair=12 current_ns/op=2711.19 other_ns/op=3507.57 other/current=1.29374 current_B/op=15518.5 other_B/op=15518.5 current_allocs/op=13.02 other_allocs/op=13.02
+    wire_inbound_buffer_test.go:294: summary workload=response_value_4096 current_spread=46.96% other_spread=56.16% paired_ratio_spread=76.52% median_current_ns/op=3348.89 median_other_ns/op=3320.92
+    wire_inbound_buffer_test.go:294: response_value_4096 A/A stability failed: current 46.96%, other 56.16%, ratios 76.52%; maximum is 5%
+    wire_inbound_buffer_test.go:294: workload=response_value_65536 pair=1 current_ns/op=29353.49 other_ns/op=22901.10 other/current=0.78018 current_B/op=212748.3 other_B/op=212697.0 current_allocs/op=20.19 other_allocs/op=20.21
+    wire_inbound_buffer_test.go:294: workload=response_value_65536 pair=2 current_ns/op=23637.78 other_ns/op=22383.46 other/current=0.94694 current_B/op=212748.3 other_B/op=212748.3 current_allocs/op=20.19 other_allocs/op=20.19
+    wire_inbound_buffer_test.go:294: workload=response_value_65536 pair=3 current_ns/op=25209.57 other_ns/op=19806.10 other/current=0.78566 current_B/op=212697.0 other_B/op=212748.3 current_allocs/op=20.21 other_allocs/op=20.19
+    wire_inbound_buffer_test.go:294: workload=response_value_65536 pair=4 current_ns/op=22259.33 other_ns/op=19303.06 other/current=0.86719 current_B/op=212695.2 other_B/op=212487.5 current_allocs/op=20.19 other_allocs/op=20.13
+    wire_inbound_buffer_test.go:294: workload=response_value_65536 pair=5 current_ns/op=20838.49 other_ns/op=17261.43 other/current=0.82834 current_B/op=212489.3 other_B/op=212617.9 current_allocs/op=20.14 other_allocs/op=20.16
+    wire_inbound_buffer_test.go:294: workload=response_value_65536 pair=6 current_ns/op=17513.81 other_ns/op=20784.52 other/current=1.18675 current_B/op=212880.5 other_B/op=212487.5 current_allocs/op=20.24 other_allocs/op=20.13
+    wire_inbound_buffer_test.go:294: workload=response_value_65536 pair=7 current_ns/op=17405.71 other_ns/op=17146.49 other/current=0.98511 current_B/op=212825.7 other_B/op=212878.7 current_allocs/op=20.22 other_allocs/op=20.22
+    wire_inbound_buffer_test.go:294: workload=response_value_65536 pair=8 current_ns/op=18669.56 other_ns/op=16843.79 other/current=0.90221 current_B/op=212617.9 other_B/op=212617.9 current_allocs/op=20.16 other_allocs/op=20.16
+    wire_inbound_buffer_test.go:294: workload=response_value_65536 pair=9 current_ns/op=15056.60 other_ns/op=15554.71 other/current=1.03308 current_B/op=212360.6 other_B/op=212620.7 current_allocs/op=20.13 other_allocs/op=20.19
+    wire_inbound_buffer_test.go:294: workload=response_value_65536 pair=10 current_ns/op=22265.52 other_ns/op=27986.79 other/current=1.25696 current_B/op=212357.1 other_B/op=212695.2 current_allocs/op=20.10 other_allocs/op=20.19
+    wire_inbound_buffer_test.go:294: workload=response_value_65536 pair=11 current_ns/op=24489.71 other_ns/op=28971.90 other/current=1.18302 current_B/op=212827.4 other_B/op=212617.9 current_allocs/op=20.24 other_allocs/op=20.16
+    wire_inbound_buffer_test.go:294: workload=response_value_65536 pair=12 current_ns/op=31960.86 other_ns/op=35813.35 other/current=1.12054 current_B/op=212750.1 other_B/op=212956.1 current_allocs/op=20.21 other_allocs/op=20.25
+    wire_inbound_buffer_test.go:294: summary workload=response_value_65536 current_spread=112.27% other_spread=130.24% paired_ratio_spread=61.11% median_current_ns/op=22262.43 median_other_ns/op=20295.31
+    wire_inbound_buffer_test.go:294: response_value_65536 A/A stability failed: current 112.27%, other 130.24%, ratios 61.11%; maximum is 5%
+    wire_inbound_buffer_test.go:294: workload=response_value_262144 pair=1 current_ns/op=106060.87 other_ns/op=116175.80 other/current=1.09537 current_B/op=903365.3 other_B/op=901397.3 current_allocs/op=24.93 other_allocs/op=24.40
+    wire_inbound_buffer_test.go:294: workload=response_value_262144 pair=2 current_ns/op=103763.53 other_ns/op=89203.13 other/current=0.85968 current_B/op=903040.5 other_B/op=903040.5 current_allocs/op=24.80 other_allocs/op=24.80
+    wire_inbound_buffer_test.go:294: workload=response_value_262144 pair=3 current_ns/op=78162.80 other_ns/op=79272.20 other/current=1.01419 current_B/op=903365.3 other_B/op=901952.5 current_allocs/op=24.93 other_allocs/op=24.60
+    wire_inbound_buffer_test.go:294: workload=response_value_262144 pair=4 current_ns/op=74218.00 other_ns/op=84353.60 other/current=1.13657 current_B/op=903588.3 other_B/op=902500.3 current_allocs/op=24.93 other_allocs/op=24.73
+    wire_inbound_buffer_test.go:294: workload=response_value_262144 pair=5 current_ns/op=94444.53 other_ns/op=93714.53 other/current=0.99227 current_B/op=902492.8 other_B/op=901945.1 current_allocs/op=24.67 other_allocs/op=24.53
+    wire_inbound_buffer_test.go:294: workload=response_value_262144 pair=6 current_ns/op=99170.73 other_ns/op=201318.80 other/current=2.03002 current_B/op=902492.8 other_B/op=902825.1 current_allocs/op=24.67 other_allocs/op=24.87
+    wire_inbound_buffer_test.go:294: workload=response_value_262144 pair=7 current_ns/op=115127.73 other_ns/op=117295.20 other/current=1.01883 current_B/op=903040.5 other_B/op=903920.5 current_allocs/op=24.80 other_allocs/op=25.13
+    wire_inbound_buffer_test.go:294: workload=response_value_262144 pair=8 current_ns/op=125876.73 other_ns/op=137222.40 other/current=1.09013 current_B/op=902492.8 other_B/op=903040.5 current_allocs/op=24.67 other_allocs/op=24.80
+    wire_inbound_buffer_test.go:294: workload=response_value_262144 pair=9 current_ns/op=153095.47 other_ns/op=130664.20 other/current=0.85348 current_B/op=902492.8 other_B/op=902825.1 current_allocs/op=24.67 other_allocs/op=24.87
+    wire_inbound_buffer_test.go:294: workload=response_value_262144 pair=10 current_ns/op=115373.13 other_ns/op=116492.47 other/current=1.00970 current_B/op=903040.5 other_B/op=902492.8 current_allocs/op=24.80 other_allocs/op=24.67
+    wire_inbound_buffer_test.go:294: workload=response_value_262144 pair=11 current_ns/op=145349.27 other_ns/op=138585.73 other/current=0.95347 current_B/op=902825.1 other_B/op=903040.5 current_allocs/op=24.87 other_allocs/op=24.80
+    wire_inbound_buffer_test.go:294: workload=response_value_262144 pair=12 current_ns/op=156680.87 other_ns/op=111238.33 other/current=0.70997 current_B/op=901952.5 other_B/op=903365.3 current_allocs/op=24.60 other_allocs/op=24.93
+    wire_inbound_buffer_test.go:294: summary workload=response_value_262144 current_spread=111.11% other_spread=153.96% paired_ratio_spread=185.93% median_current_ns/op=110594.30 median_other_ns/op=116334.13
+    wire_inbound_buffer_test.go:294: response_value_262144 A/A stability failed: current 111.11%, other 153.96%, ratios 185.93%; maximum is 5%
+    wire_inbound_buffer_test.go:294: workload=response_value_1048576 pair=1 current_ns/op=891386.50 other_ns/op=693388.75 other/current=0.77788 current_B/op=3293566.0 other_B/op=3290294.0 current_allocs/op=30.50 other_allocs/op=29.50
+    wire_inbound_buffer_test.go:294: workload=response_value_1048576 pair=2 current_ns/op=505221.25 other_ns/op=429161.75 other/current=0.84945 current_B/op=3291512.0 other_B/op=3291514.0 current_allocs/op=30.00 other_allocs/op=30.00
+    wire_inbound_buffer_test.go:294: workload=response_value_1048576 pair=3 current_ns/op=577538.25 other_ns/op=448027.00 other/current=0.77575 current_B/op=3288240.0 other_B/op=3295620.0 current_allocs/op=29.00 other_allocs/op=31.00
+    wire_inbound_buffer_test.go:294: workload=response_value_1048576 pair=4 current_ns/op=493758.50 other_ns/op=658252.75 other/current=1.33315 current_B/op=3291512.0 other_B/op=3293570.0 current_allocs/op=30.00 other_allocs/op=30.75
+    wire_inbound_buffer_test.go:294: workload=response_value_1048576 pair=5 current_ns/op=474982.75 other_ns/op=467065.00 other/current=0.98333 current_B/op=3291512.0 other_B/op=3290294.0 current_allocs/op=30.00 other_allocs/op=29.50
+    wire_inbound_buffer_test.go:294: workload=response_value_1048576 pair=6 current_ns/op=478730.25 other_ns/op=639357.50 other/current=1.33553 current_B/op=3288240.0 other_B/op=3291512.0 current_allocs/op=29.00 other_allocs/op=30.00
+    wire_inbound_buffer_test.go:294: workload=response_value_1048576 pair=7 current_ns/op=560120.25 other_ns/op=707981.75 other/current=1.26398 current_B/op=3291512.0 other_B/op=3291512.0 current_allocs/op=30.00 other_allocs/op=30.00
+    wire_inbound_buffer_test.go:294: workload=response_value_1048576 pair=8 current_ns/op=446454.75 other_ns/op=532711.75 other/current=1.19320 current_B/op=3290294.0 other_B/op=3289486.0 current_allocs/op=29.50 other_allocs/op=29.75
+    wire_inbound_buffer_test.go:294: workload=response_value_1048576 pair=9 current_ns/op=577068.00 other_ns/op=454007.25 other/current=0.78675 current_B/op=3293566.0 other_B/op=3293566.0 current_allocs/op=30.50 other_allocs/op=30.50
+    wire_inbound_buffer_test.go:294: workload=response_value_1048576 pair=10 current_ns/op=443264.50 other_ns/op=604868.75 other/current=1.36458 current_B/op=3290294.0 other_B/op=3293566.0 current_allocs/op=29.50 other_allocs/op=30.50
+    wire_inbound_buffer_test.go:294: workload=response_value_1048576 pair=11 current_ns/op=441099.50 other_ns/op=739077.50 other/current=1.67553 current_B/op=3295620.0 other_B/op=3293566.0 current_allocs/op=31.00 other_allocs/op=30.50
+    wire_inbound_buffer_test.go:294: workload=response_value_1048576 pair=12 current_ns/op=502266.00 other_ns/op=598313.50 other/current=1.19123 current_B/op=3289458.0 other_B/op=3288240.0 current_allocs/op=29.50 other_allocs/op=29.00
+    wire_inbound_buffer_test.go:294: summary workload=response_value_1048576 current_spread=102.08% other_spread=72.21% paired_ratio_spread=115.99% median_current_ns/op=498012.25 median_other_ns/op=601591.12
+    wire_inbound_buffer_test.go:294: response_value_1048576 A/A stability failed: current 102.08%, other 72.21%, ratios 115.99%; maximum is 5%
+--- FAIL: TestWireInboundReadBufferAAPairs (0.86s)
+FAIL
+FAIL	hatrie_cache/hat/hatCommand	0.871s
+FAIL
+python3 scripts/optimization_tmp_status.py
+{
+  "owned_prefix": "hatrie-go-test-values.",
+  "owned_prefixes": [
+    "hatrie-go-test-values.",
+    "hatrie-sql-in-"
+  ],
+  "remaining": [],
+  "total": 0
+}
+Makefile:260: warning: overriding recipe for target 'format-chu02-c242'
+Makefile:221: warning: ignoring old recipe for target 'format-chu02-c242'
+Makefile:264: warning: overriding recipe for target 'test-chu02-c242'
+Makefile:225: warning: ignoring old recipe for target 'test-chu02-c242'
+Makefile:268: warning: overriding recipe for target 'benchmark-chu02-c242'
+Makefile:229: warning: ignoring old recipe for target 'benchmark-chu02-c242'
+Makefile:272: warning: overriding recipe for target 'test-chu02-package-c242'
+Makefile:233: warning: ignoring old recipe for target 'test-chu02-package-c242'
+Makefile:276: warning: overriding recipe for target 'race-chu02-c242'
+Makefile:237: warning: ignoring old recipe for target 'race-chu02-c242'
+Makefile:280: warning: overriding recipe for target 'vet-chu02-c242'
+Makefile:241: warning: ignoring old recipe for target 'vet-chu02-c242'
+Makefile:284: warning: overriding recipe for target 'memory-chu02-c242'
+Makefile:245: warning: ignoring old recipe for target 'memory-chu02-c242'
+Makefile:288: warning: overriding recipe for target 'stage-chu02-c242'
+Makefile:249: warning: ignoring old recipe for target 'stage-chu02-c242'
+Makefile:292: warning: overriding recipe for target 'commit-chu02-c242'
+Makefile:253: warning: ignoring old recipe for target 'commit-chu02-c242'
+Makefile:296: warning: overriding recipe for target 'push-chu02-c242'
+Makefile:257: warning: ignoring old recipe for target 'push-chu02-c242'
+Makefile:2927: warning: overriding recipe for target 'test-sql-result-cache'
+Makefile:2876: warning: ignoring old recipe for target 'test-sql-result-cache'
+Makefile:2933: warning: overriding recipe for target 'benchmark-sql-result-cache'
+Makefile:2879: warning: ignoring old recipe for target 'benchmark-sql-result-cache'
+Makefile:6460: warning: overriding recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6444: warning: ignoring old recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6464: warning: overriding recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6448: warning: ignoring old recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6468: warning: overriding recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6452: warning: ignoring old recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6472: warning: overriding recipe for target 'push-sql-row-binary-codec-accounting'
+Makefile:6456: warning: ignoring old recipe for target 'push-sql-row-binary-codec-accounting'
+make/safe-test-temporary-cleanup.mk:4: warning: overriding recipe for target 'cleanup-test-tmp-preview'
+Makefile:7593: warning: ignoring old recipe for target 'cleanup-test-tmp-preview'
+make/safe-test-temporary-cleanup.mk:8: warning: overriding recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/tt048-priority-visibility-queue.mk:4157: warning: ignoring old recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/safe-test-temporary-cleanup.mk:194: warning: overriding recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:188: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:197: warning: overriding recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:191: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:200: warning: overriding recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:194: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:203: warning: overriding recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:197: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:221: warning: overriding recipe for target 'test'
+make/safe-test-temporary-cleanup.mk:19: warning: ignoring old recipe for target 'test'
+make/safe-test-temporary-cleanup.mk:2137: warning: overriding recipe for target 'audit-hatrie-tmp'
+make/safe-test-temporary-cleanup.mk:1536: warning: ignoring old recipe for target 'audit-hatrie-tmp'
+make/safe-test-temporary-cleanup.mk:3818: warning: overriding recipe for target 'inspect-open-ideas'
+make/safe-test-temporary-cleanup.mk:2859: warning: ignoring old recipe for target 'inspect-open-ideas'
+make/safe-test-temporary-cleanup.mk:3835: warning: overriding recipe for target 'audit-next-engine-idea'
+make/c015-simd.mk:2125: warning: ignoring old recipe for target 'audit-next-engine-idea'
+make/safe-test-temporary-cleanup.mk:3845: warning: overriding recipe for target 'test-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2547: warning: ignoring old recipe for target 'test-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3848: warning: overriding recipe for target 'format-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2567: warning: ignoring old recipe for target 'format-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3854: warning: overriding recipe for target 'race-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2551: warning: ignoring old recipe for target 'race-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3863: warning: overriding recipe for target 'stage-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2575: warning: ignoring old recipe for target 'stage-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3866: warning: overriding recipe for target 'commit-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2579: warning: ignoring old recipe for target 'commit-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3869: warning: overriding recipe for target 'push-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2583: warning: ignoring old recipe for target 'push-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:5181: warning: overriding recipe for target 'stage-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2497: warning: ignoring old recipe for target 'stage-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:5183: warning: overriding recipe for target 'commit-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2501: warning: ignoring old recipe for target 'commit-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:5185: warning: overriding recipe for target 'push-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2505: warning: ignoring old recipe for target 'push-ledger-corrections'
+exit_code: 1
+scratch_removed: true
+tmp_status_exit: 0
+tmp_status_total: 0
