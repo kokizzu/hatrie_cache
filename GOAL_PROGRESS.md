@@ -1,11 +1,12 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 08:42 SGT
+## Current repository and optimization state — 2026-12-05 08:59 SGT
 
 - [x] 2026-12-05 08:37 (0:02) The first `make test-ch048-null` attempt stopped before Go ran because the isolated runner requires `GO_TEST_LOG`; no assertion ran, and immediate temp inventory was total `0`. The harness issue was corrected before retry.
 - [x] 2026-12-05 08:40 (0:03) Added a durable log path to the isolated CH048 test wrapper; unchanged-source `make test-ch048-null` passed (`hat/hatSql`, 4.952s). The runner reported `scratch_removed=true`; after it exited, immediate temp inventory was total `0`.
 - [x] 2026-12-05 08:42 (0:02) Extracted the 214-line SQL feature target group into `make/sql-feature-targets.mk` at its original include position. Exact reconstruction verification passed; `make test-ch048-null` passed before (4.952s) and after (4.502s) the split, and post-run temp inventory was total `0`. The root lost 213 lines. The test wrapper now uses `scripts/go-test-isolated.sh` with durable logs. C226 and CHU12 cuts were rejected because they grouped unrelated targets.
-- [ ] Review the current-vs-HEAD diff for the extracted section and publish only validated task-owned changes to verified `master`, preserving all unrelated dirty work.
+- [x] 2026-12-05 08:59 (0:17) Reviewed the staged allowlist and diff, committed the SQL feature target split as `c48de0528436e17a2b2458b9abdcc6ce0c8777d3`, pushed to verified `master`, and confirmed local/upstream equality. The extracted 214-line section matched `HEAD`; unrelated dirty paths remained unstaged.
+- [ ] Continue splitting the root Makefile into cohesive modules; it is 15,201 lines after this extraction, with four large mixed sections still to review.
 - [ ] Select and preregister a distinct optimization candidate after reviewing its symbol, workload, and failed-attempt history; do not retry closed candidates unchanged.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
 
