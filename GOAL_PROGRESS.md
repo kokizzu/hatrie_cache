@@ -53913,6 +53913,7 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Refined the reusable wire review target to show the response conversion, relevant buffer and handler tests, and the exact accepted oversized-buffer history entry; the target passed without the broad `proto.Size` history dump.
 - [x] Added `TestWriteCommandResponseWireMatchesProtobufBytes` for empty, small, near-capacity, and oversized values with a nested response, checking exact protobuf bytes, status, content type, and `Vary`.
 - [x] Ran `make wire-buffer-pool-release-package-test`; the complete `hat/hatCommand` package passed. The isolated runner removed scratch and the immediate `make optimization-tmp-current-status` returned total `0`; receipt and log are recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Removed the redundant manual cleanup entry and retained the isolated runner's own receipt as the single record for this run.
 - [ ] Before any production edit, build an isolated comparison of the explicit `proto.Size` pass and an append-only candidate across small, boundary, and large responses. Require stable unchanged-source controls within 5%; close without implementation if unstable or if large-response allocation/latency regresses.
 - [ ] Continue modularizing the 15,202-line root Makefile by cohesive workflow.
 - [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified.

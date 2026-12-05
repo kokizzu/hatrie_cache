@@ -29250,13 +29250,6 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Durable output: `recovery-artifacts/sorted-arrangement-order-preserving-update-20261205/go-test-1796451526221940895.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
 
-## command response protobuf byte parity cleanup — go-test-1796455689019658799
-
-- Test target: `make wire-buffer-pool-release-package-test`; isolated Go package test `./hat/hatCommand` with mode `test`.
-- Result: exit code `0`; runner scratch removed: `true`.
-- Durable output: `recovery-artifacts/wire-request-release-20261205/go-test-1796455689019658799.log`.
-- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
-
 ## Command request proto release package test cleanup — go-test-1796455689019658799
 
 - Test target: `make wire-buffer-pool-release-package-test`; isolated Go package test `./hat/hatCommand` with mode `test`.
