@@ -17,7 +17,7 @@ PATHS = [
     "make/optimization-inspect.mk",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "test: record wire Accept preference calibration"
+MESSAGE = "docs: reconcile MZ028 primary implementation status"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 

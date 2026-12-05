@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 12:54 SGT
+## Current repository and optimization state — 2026-12-05 13:10 SGT
 
 - [x] 2026-12-05 09:12 (0:13) Reconciled local and published primary state: the verified upstream/default branch is `master`, GitHub lists only `master`, and local `master`/`origin/master` both point to `a05a83c2af3961b537998aa1981a7a27f98a660c`. Commit `f8b96e98` is already an ancestor of current `master`; there is no pending push for it. Existing dirty user files and recovery artifacts remain untouched.
 - [x] 2026-12-05 09:32 (0:20) Screened `FrontierReadHoldSet.SafeSince`, its tests, benchmark, documentation, and the failed-attempt register. The map scan measures 490.6–551.8 ns/op at 64 active holds; no prior SafeSince experiment was found. Preregistered a lazy minimum-cache candidate in `BENCHMARK.md`, preserving O(1) acquire/advance/release and all public behavior.
@@ -53851,4 +53851,12 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] 2026-12-05 12:50 (0:04) Added the Accept negotiation parity matrix and benchmark; `make test-wire-accept-preference` passed on unchanged production. The isolated runner removed scratch and the explicit temp inventory was total `0`; evidence and cleanup are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
 - [x] 2026-12-05 12:54 (0:04) Ran the unchanged-source Accept benchmark. The two-entry tie spread was `18.64%` and the long mixed header spread `8.44%`, above the `5%` gate; typical quality spread was `2.69%`. All samples had `0 B/op` and `0 allocs/op`. Closed the candidate without production changes or comparison; cleanup was verified at total `0` and the failure is recorded in `BENCHMARK.md`.
 - [ ] Select another untried, materially distinct candidate from the full optimization catalog and failed-attempt register; do not repeat the Accept benchmark unchanged.
+- [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue Makefile splitting and retained-tip work without disturbing unrelated dirty files.
+
+### CP2867 — publish Accept calibration and reconcile MZ028 status — 2026-12-05 13:10 SGT
+
+- [x] Published the test-first Accept negotiation parity matrix, benchmark, isolated-run targets, cleanup receipts, and failed-attempt record to verified `master` as `9b45a9a121590523040f28f1e62389db4514d356`; post-push verification matched `origin/master`.
+- [x] Rechecked the MZ028 small-batch ordered-group implementation and its preregistered 2-second comparison. The implementation is already present on current `master`; stability, performance, allocation, parity, capacity-slack, and `hat/hatSql` package gates passed. Corrected the stale benchmark note that claimed the implementation was not published. No production code changed in this checkpoint.
+- [x] Reviewed the open-idea inventory and candidate history. `make inspect-open-ideas` and `make audit-next-engine-idea` confirm the full objective remains open; no next production candidate was selected or tested in this checkpoint.
+- [ ] Select and preregister a new untried behavior-preserving optimization after reviewing its source, workload, and failed-attempt history; do not retry closed or unstable candidates unchanged.
 - [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue Makefile splitting and retained-tip work without disturbing unrelated dirty files.
