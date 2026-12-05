@@ -22476,6 +22476,16 @@ Raw final samples from `make benchmark-m065t-boolean-predicate-kernel`:
 360801 740024 4127
 ```
 
+### CANDIDATE-M065T-SPARSE-BOOLEAN-BIT-SCAN-001 — preregistered — 2026-12-05
+
+- Affected code: `hat/hatSql/columnar_bool_predicate.go:sqlColumnarBooleanPredicateKernel.matches` and the boolean-filter branch of `hat/hatSql/query.go:executeSQLColumnarScan`. The proposed path derives a byte-level match mask from the packed value and validity bitmaps, then visits matching row indexes in ascending order so sparse predicates can skip nonmatching rows before materialization. No production code has changed.
+- History review: the accepted M065t kernel already avoids materializing boolean interface values and improved its 4,096-row 50%-selective query from 1,125,634 to 360,801 ns/op, with lower bytes and allocations. The failed-attempt register has no entry for this new mask-iteration/materialization candidate. Preserve the current per-row path as the baseline and fallback.
+- Test first: add parity coverage before implementation for empty, one-row, 7/8/9-row, 4,096/4,097-row, zero-hit, one-hit, sparse, half-hit, all-hit, and nullable columns; check `=`, `!=`, `<>`, reversed literal operands, ascending result order, `OFFSET`, and `LIMIT`. Compare with the current per-row `kernel.matches` behavior and the expected SQL rows. Run the focused test on unchanged production with an isolated scratch/cache runner and verify temporary status immediately.
+- A/A calibration: on unchanged production, add identical baseline-A and baseline-B end-to-end query arms using the current row-by-row materializer, one worker (`GOMAXPROCS=1`), eight 200 ms samples per arm, and 4,096-row packed boolean workloads with zero hits, one hit, 1/64 hits, 50% hits, and 100% hits. Require every arm and paired ratio to stay within 5% max/min spread for every workload. If any control fails, close before candidate comparison and do not rerun this exact schedule unchanged.
+- Candidate gate if stable: compare the mask-iteration path with the same row-by-row baseline on the five workloads. Require exact row/value/order parity, at least a 10% median latency improvement on a sparse workload, no more than 5% latency regression on any workload, no material allocation increase, and unchanged `LIMIT`/`OFFSET` behavior. Preserve the row-by-row path for inputs that do not qualify. Roll back production if any correctness or performance gate fails.
+- Retry condition: do not retry this candidate or the specified calibration unchanged after a failed stability or performance gate. Reopen only after a materially different workload, compiler/hardware, or measurement method is recorded here first; include the same sparse and dense controls.
+- Current status: preregistered; no new parity test, benchmark, candidate comparison, or production change has run.
+
 ## CH-047: Parallel RowBinary Decode
 
 Seven `250ms` local benchmark samples on an AMD Ryzen 9 5950X, Go `amd64`,

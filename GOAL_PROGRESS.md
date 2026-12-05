@@ -53933,3 +53933,11 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
 - [ ] Continue modularizing the 15,202-line root Makefile by cohesive workflow.
 - Next step: select a different unclosed source candidate only after reviewing its implementation, workload, and complete failed-attempt history. Do not retry the response-marshal calibration unchanged.
+
+### CP2876 — preregister sparse packed-boolean scan — 2026-12-05 16:01 SGT
+
+- [x] 2026-12-05 15:59 (0:06) Reviewed the accepted M065t implementation, its 4,096-row benchmark, and the failed-attempt register. Selected a distinct candidate to enumerate matches from packed boolean/value-validity masks and skip nonmatching rows for sparse predicates; no implementation or test has been added.
+- [x] Preregistered correctness cases, unchanged-source A/A workload, 5% stability gate, candidate acceptance gates, and the no-unchanged-retry condition in `BENCHMARK.md`.
+- [ ] Add the focused parity fixture and run it on unchanged production with an isolated runner; immediately verify cleanup.
+- [ ] Run the preregistered unchanged-source A/A controls. Do not compare a candidate unless every workload is stable within 5%.
+- [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified. Continue modularizing the 15,202-line root Makefile.

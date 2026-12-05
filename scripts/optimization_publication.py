@@ -22,7 +22,7 @@ PATHS = [
     "scripts/optimization_wire_response_aa_report.py",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "docs: close unstable response marshal calibration"
+MESSAGE = "docs: preregister sparse boolean scan"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 
