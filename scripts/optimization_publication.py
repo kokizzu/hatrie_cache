@@ -16,7 +16,7 @@ PATHS = [
     "make/optimization-inspect.mk",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "fix: preserve estimates on indexed scans"
+MESSAGE = "fix: stage only changed allowlisted optimization files"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 
@@ -43,12 +43,17 @@ def verify_primary() -> None:
 
 
 def expected_staged_paths() -> list[str]:
-    return sorted(PATHS)
+    tracked = run_git("diff", "HEAD", "--name-only", "--", *PATHS, capture=True).splitlines()
+    untracked = run_git("ls-files", "--others", "--exclude-standard", "--", *PATHS, capture=True).splitlines()
+    return sorted(set(tracked + untracked))
 
 
 def verify_staged() -> None:
     staged = run_git("diff", "--cached", "--name-only", capture=True).splitlines()
     expected = expected_staged_paths()
+    unstaged = run_git("diff", "--name-only", "--", *PATHS, capture=True).splitlines()
+    if unstaged:
+        raise SystemExit(f"allowlisted paths have unstaged changes: {unstaged!r}")
     if sorted(staged) != expected:
         raise SystemExit(f"staged paths differ; expected={expected!r}, got={sorted(staged)!r}")
     run_git("diff", "--cached", "--check")

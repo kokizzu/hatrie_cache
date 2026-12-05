@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 12:27 SGT
+## Current repository and optimization state — 2026-12-05 12:31 SGT
 
 - [x] 2026-12-05 09:12 (0:13) Reconciled local and published primary state: the verified upstream/default branch is `master`, GitHub lists only `master`, and local `master`/`origin/master` both point to `a05a83c2af3961b537998aa1981a7a27f98a660c`. Commit `f8b96e98` is already an ancestor of current `master`; there is no pending push for it. Existing dirty user files and recovery artifacts remain untouched.
 - [x] 2026-12-05 09:32 (0:20) Screened `FrontierReadHoldSet.SafeSince`, its tests, benchmark, documentation, and the failed-attempt register. The map scan measures 490.6–551.8 ns/op at 64 active holds; no prior SafeSince experiment was found. Preregistered a lazy minimum-cache candidate in `BENCHMARK.md`, preserving O(1) acquire/advance/release and all public behavior.
@@ -53846,5 +53846,5 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] 2026-12-05 12:20 (0:04) Moved the alias matcher test to `package hatSql`; on unchanged production, the focused unit target failed only on the intended same-alias case (`got false, want true`), while different and unqualified alias cases passed. The runner removed scratch and the explicit temp inventory returned total `0`; durable log and cleanup receipt are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
 - [x] 2026-12-05 12:25 (0:05) Implemented alias-gated `FILTER` to `INDEX SCAN` estimate matching; the focused unit cases passed for same, parenthesized, spaced, and quoted aliases and rejected different, unqualified, and string-literal lookalikes. The isolated runner removed scratch and the explicit temp inventory returned total `0`; evidence and cleanup are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
 - [x] 2026-12-05 12:27 (0:02) Both focused `hatCache` EXPLAIN integration tests passed with exact posting/skew estimate assertions; runner cleanup and the explicit temp inventory returned total `0`. Durable evidence and cleanup receipt are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
-- [ ] Review, stage, commit, and push the validated M-U013 correction on verified `master` using the primary publication workflow.
+- [x] 2026-12-05 12:31 (0:04) Published the validated M-U013 correction to verified `master` as `52730498fa035f6315647bc9529938c66046a7da`; the push confirmed `origin/master` at the same hash. Removed two stale clean-file entries from the publication allowlist after its first stage check rejected the mismatch, then staged and verified only the seven changed files.
 - [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue Makefile splitting and retained-tip work without disturbing unrelated dirty files.

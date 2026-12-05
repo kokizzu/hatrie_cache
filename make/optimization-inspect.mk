@@ -114,3 +114,10 @@ optimization-review-mu013-indexed-scan-unit-log:
 		--history BENCHMARK.md \
 		--tail 91 \
 		--term sqlExplainCardinalityStepMatches
+
+.PHONY: optimization-review-publication-workflow
+optimization-review-publication-workflow:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
+		--source scripts/optimization_publication.py \
+		--history GOAL_PROGRESS.md \
+		--source-term expected_staged_paths \
