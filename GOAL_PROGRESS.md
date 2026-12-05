@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 21:15 SGT
+## Current repository and optimization state — 2026-12-05 21:25 SGT
 
-8 finished not displayed
-- [x] 2026-12-05 20:35 (0:21) Extracted 112 codec-target lines into `make/codec-feature-targets.mk`, verified exact reconstruction and the include audit, and published commit `a4fb44fd09738ccb7a497a9fee9a7fd0742bb2de` to verified `master`.
+9 finished not displayed
 - [x] 2026-12-05 20:39 (0:04) Published the CH-037 parity fixture, failed-calibration register, cleanup receipts, and seven referenced raw logs as `395a18ca402d679c3aba293587fc58ab2b784417`; primary-branch equality and Makefile include audit passed.
 - [x] 2026-12-05 20:57 (0:18) Screened CH-045 nested map-scan validation and preregistered validate-once-per-map-field; the exact symbol has no prior rejection, and production remains unchanged.
 
 - [x] 2026-12-05 21:08 (0:11) Added four-path CH-045 parity coverage and converted the focused test runner to owned-scratch cleanup. Unchanged-production tests passed; the isolated runner removed scratch and immediate temp inventory returned total `0`.
 - [x] 2026-12-05 21:15 (0:07) Closed the CH-045 validation-deduplication candidate before implementation: unchanged-source one-path and four-path A/A controls exceeded the 5% stability gate. Raw samples, cleanup, and retry restrictions are recorded; no production code changed.
+- [x] 2026-12-05 21:25 (0:10) Published the CH-045 test-first parity fixture, cleanup-owning runners, closed calibration result, cleanup receipts, and raw logs to verified `master` as `113d28c6e`; unrelated dirty paths were excluded.
 
 ### Full objective and unfinished work
 

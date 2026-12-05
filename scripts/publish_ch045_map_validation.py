@@ -30,7 +30,7 @@ PATHS = sorted(
 RAW_LOGS = {
     path for path in PATHS if path.startswith("recovery-artifacts/") and path.endswith(".log")
 }
-MESSAGE = "test(sql): record CH-045 map validation calibration"
+MESSAGE = "docs(progress): record CH-045 publication"
 
 
 def git(*args: str, input_data: bytes | None = None, check: bool = True) -> subprocess.CompletedProcess[bytes]:
