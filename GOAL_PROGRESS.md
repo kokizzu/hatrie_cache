@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 13:16 SGT
+## Current repository and optimization state — 2026-12-05 13:25 SGT
 
 - [x] 2026-12-05 09:12 (0:13) Reconciled local and published primary state: the verified upstream/default branch is `master`, GitHub lists only `master`, and local `master`/`origin/master` both point to `a05a83c2af3961b537998aa1981a7a27f98a660c`. Commit `f8b96e98` is already an ancestor of current `master`; there is no pending push for it. Existing dirty user files and recovery artifacts remain untouched.
 - [x] 2026-12-05 09:32 (0:20) Screened `FrontierReadHoldSet.SafeSince`, its tests, benchmark, documentation, and the failed-attempt register. The map scan measures 490.6–551.8 ns/op at 64 active holds; no prior SafeSince experiment was found. Preregistered a lazy minimum-cache candidate in `BENCHMARK.md`, preserving O(1) acquire/advance/release and all public behavior.
@@ -53866,4 +53866,12 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] Reviewed `sqlColumnarNullPredicateKernelForBatch` and searched `BENCHMARK.md` for the affected symbol. The current path already uses validated packed validity bitmaps and retains the plain-column fallback; existing CH-048 parity cases cover numeric and boolean null/non-null inputs, malformed metadata, and compound fallback.
 - [x] No separate untried optimization was selected from this path; the nearby M065t boolean kernel is already implemented and benchmarked. No tests or benchmarks ran, and no production code changed.
 - [ ] Continue catalog screening for a distinct, existing hot path with an untried behavior-preserving candidate and a measurable workload; read its failed-attempt history before test-first work.
+- [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue Makefile splitting and retained-tip work without disturbing unrelated dirty files.
+
+### CP2869 — preregister materially changed Accept paired calibration — 2026-12-05 13:25 SGT
+
+- [x] Rechecked the original Accept failure record. Its retry condition allows a materially different paired or pinned A/A method only if the two-entry tie, typical-quality, and long mixed controls all stabilize first.
+- [x] Preregistered an alternating in-process A/A and test-only candidate comparison in `BENCHMARK.md`. It uses the exact three prior workloads, fixed equal work per arm, a 5% stability gate, and a minimum 5% win on both common headers; production remains unchanged.
+- [ ] Add the frozen reference and direct-comparison test helper, run the parity matrix on unchanged production, and verify cleanup.
+- [ ] Run paired A/A; compare the test-only candidate only if every A/A control passes. Implement production only if candidate and correctness gates pass; otherwise record and close without an unchanged retry.
 - [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue Makefile splitting and retained-tip work without disturbing unrelated dirty files.

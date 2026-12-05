@@ -17,7 +17,7 @@ PATHS = [
     "make/optimization-inspect.mk",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "docs: checkpoint columnar predicate screening"
+MESSAGE = "docs: preregister paired Accept calibration"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 
