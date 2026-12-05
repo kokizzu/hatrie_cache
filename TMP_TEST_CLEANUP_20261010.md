@@ -29393,3 +29393,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Evidence: `recovery-artifacts/ch037-array-join-direct-slice-view-20261205/paired-aa-20261205T120921.332752873Z.log`.
 - The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` reported `remaining=[]`, `total=0` for owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-`.
 - Retained `/tmp` test artifacts: none.
+
+## 2026-12-05 global command-hook policy suite
+
+- Test target: `make -f /tmp/codex-command-hook-test.mk test-installed-command-hook`.
+- Result: exit code `0`; all 8 policy test methods passed, including the exact read-only preflight command recovered from the session log and authorized/prohibited command variants.
+- The installed hook is registered in `/home/kyz/.codex/hooks.json`; no hook source or installation change was needed because the reported command already passes the permanent suite.
+- Immediate `make optimization-tmp-current-status`: exit `0`, `remaining=[]`, `total=0` for the owned Go/SQL temporary prefixes.
+- The temporary Makefile runner `/tmp/codex-command-hook-test.mk` was removed after the run and verified absent. Retained `/tmp` test artifacts: none.
