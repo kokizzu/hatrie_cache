@@ -53917,3 +53917,11 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [ ] Before any production edit, build an isolated comparison of the explicit `proto.Size` pass and an append-only candidate across small, boundary, and large responses. Require stable unchanged-source controls within 5%; close without implementation if unstable or if large-response allocation/latency regresses.
 - [ ] Continue modularizing the 15,202-line root Makefile by cohesive workflow.
 - [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified.
+
+### CP2874 — preregister response marshal A/A — 2026-12-05 15:40 SGT
+
+- [x] Added a benchmark-only A/A harness for 64-byte, below-cap, above-cap, and 16x-cap response values with nested responses. It compares two identical size-aware arms and uses the existing isolated test runner; no production code changed.
+- [x] Preregistered the workload, 5% stability gate, candidate comparison gate, and retry restriction in `BENCHMARK.md` before running any benchmark.
+- [ ] Run the A/A target and immediately verify temporary cleanup. Do not compare a candidate unless every workload is stable within 5%.
+- [ ] Continue modularizing the 15,202-line root Makefile by cohesive workflow.
+- [ ] Continue the full five-source optimization objective; 846 catalog rows remain open or unverified.

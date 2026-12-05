@@ -82,3 +82,21 @@ optimization-review-wire-candidate-screen:
 		--history BENCHMARK.md \
 		--source-term 'oversized command wire buffer' \
 		--term 'oversized command wire buffer'
+
+.PHONY: benchmark-command-response-size-aa
+benchmark-command-response-size-aa:
+	GOMAXPROCS=1 \
+	GO_TEST_MODE=bench \
+	GO_TEST_COUNT=8 \
+	GO_TEST_PACKAGE=./hat/hatCommand \
+	GO_TEST_BENCH=BenchmarkCommandResponseMarshalSizeAABaseline \
+	GO_TEST_BENCHTIME=200ms \
+	GO_TEST_EVIDENCE_DIR=recovery-artifacts/wire-response-marshal-aa-20261205 \
+	GO_TEST_SCRATCH_PREFIX=hatrie-go-response-marshal. \
+	GO_TEST_TARGET='make benchmark-command-response-size-aa' \
+	GO_TEST_LABEL='Command response marshal size-pass A/A calibration' \
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
+
+.PHONY: optimization-review-command-response-size-aa
+optimization-review-command-response-size-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_wire_response_aa_report.py

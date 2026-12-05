@@ -19,9 +19,10 @@ PATHS = [
     "make/optimization-candidate-review.mk",
     "make/optimization-publication.mk",
     "make/resume-state.mk",
+    "scripts/optimization_wire_response_aa_report.py",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "test(command): cover response protobuf bytes"
+MESSAGE = "test(command): add response marshal A/A calibration"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 
