@@ -16,7 +16,7 @@ PATHS = [
     "make/optimization-inspect.mk",
     "scripts/optimization_publication.py",
 ]
-MESSAGE = "fix: stage only changed allowlisted optimization files"
+MESSAGE = "docs: record M-U013 publication checkpoint"
 REMOTE_URL = "git@github.com:kokizzu/hatrie_cache.git"
 
 
