@@ -1,13 +1,22 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 08:59 SGT
+## Current repository and optimization state — 2026-12-05 10:15 SGT
+
+- [x] 2026-12-05 09:12 (0:13) Reconciled local and published primary state: the verified upstream/default branch is `master`, GitHub lists only `master`, and local `master`/`origin/master` both point to `a05a83c2af3961b537998aa1981a7a27f98a660c`. Commit `f8b96e98` is already an ancestor of current `master`; there is no pending push for it. Existing dirty user files and recovery artifacts remain untouched.
+- [x] 2026-12-05 09:32 (0:20) Screened `FrontierReadHoldSet.SafeSince`, its tests, benchmark, documentation, and the failed-attempt register. The map scan measures 490.6–551.8 ns/op at 64 active holds; no prior SafeSince experiment was found. Preregistered a lazy minimum-cache candidate in `BENCHMARK.md`, preserving O(1) acquire/advance/release and all public behavior.
+- [x] 2026-12-05 09:41 (0:09) Added a cleanup-owning focused test target and minimum-transition parity coverage, verified the Makefile include audit, then ran the test against unchanged production. The test exposed a fixture mistake: a hold at since `9` remained active while the assertion expected `10`. No production edit or benchmark ran; the runner removed scratch and immediate temp status returned total `0`. Recorded the harness failure in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- [x] 2026-12-05 09:43 (0:02) Corrected the sole-hold fixture, reran `make test-frontier-read-hold-safe-since-baseline` with a fresh log, and passed unchanged-production parity. The isolated runner removed scratch and immediate temp status returned total `0`; both the failure and retry receipts are recorded.
+- [ ] Run the preregistered eight-sample unchanged-source benchmark for 0/1/8/64 holds, read-heavy updates, and minimum-advance control. Proceed to production only if each timing arm is within the 5% stability gate; verify and record cleanup immediately afterward.
+- [ ] Review and publish the previously validated failed-attempt summary helper (`make/modularization-maintenance.mk` and `scripts/optimization_failed_attempt_summary.py`) at a safe primary-branch checkpoint; it is still uncommitted. Keep the pre-existing dirty Makefiles, split script, and recovery artifacts out of staging.
+- [ ] Continue splitting the root Makefile into cohesive modules; it is 15,201 lines after the SQL feature extraction, with four large mixed sections still to review.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
 
 - [x] 2026-12-05 08:37 (0:02) The first `make test-ch048-null` attempt stopped before Go ran because the isolated runner requires `GO_TEST_LOG`; no assertion ran, and immediate temp inventory was total `0`. The harness issue was corrected before retry.
 - [x] 2026-12-05 08:40 (0:03) Added a durable log path to the isolated CH048 test wrapper; unchanged-source `make test-ch048-null` passed (`hat/hatSql`, 4.952s). The runner reported `scratch_removed=true`; after it exited, immediate temp inventory was total `0`.
 - [x] 2026-12-05 08:42 (0:02) Extracted the 214-line SQL feature target group into `make/sql-feature-targets.mk` at its original include position. Exact reconstruction verification passed; `make test-ch048-null` passed before (4.952s) and after (4.502s) the split, and post-run temp inventory was total `0`. The root lost 213 lines. The test wrapper now uses `scripts/go-test-isolated.sh` with durable logs. C226 and CHU12 cuts were rejected because they grouped unrelated targets.
 - [x] 2026-12-05 08:59 (0:17) Reviewed the staged allowlist and diff, committed the SQL feature target split as `c48de0528436e17a2b2458b9abdcc6ce0c8777d3`, pushed to verified `master`, and confirmed local/upstream equality. The extracted 214-line section matched `HEAD`; unrelated dirty paths remained unstaged.
 - [ ] Continue splitting the root Makefile into cohesive modules; it is 15,201 lines after this extraction, with four large mixed sections still to review.
-- [ ] Select and preregister a distinct optimization candidate after reviewing its symbol, workload, and failed-attempt history; do not retry closed candidates unchanged.
+- [x] The SafeSince lazy minimum-cache candidate is preregistered; do not implement until the unchanged-source parity and benchmark stability gates pass.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
 
 ## Previous checkpoint — 2026-12-05 08:30 SGT
@@ -53783,3 +53792,34 @@ The candidate is not fully accepted until all remaining correctness and performa
 - [x] 2026-12-05 06:45 (0:05) Published the validated test, cleanup-runner changes, and candidate closure as `3520c6a8` to verified `origin/master`. Staging contained six explicit paths; raw logs, the dirty root Makefile, and unrelated recovery artifacts were excluded. Remote master matches local master.
 - [ ] Select another untried optimization after reviewing its failure history, algorithm, symbols, workload, and test cleanup path. Do not repeat the closed MZ-038 page-copy, TT-020 suffix-search, or C220 reverse-seek candidates unchanged.
 - [ ] Continue the full five-source objective with 846 catalog rows open or unverified; diagnose four unverified `hatCache` failures and continue Makefile/retained-tip work without disturbing unrelated dirty files.
+
+### CP2865 — SafeSince direct calibration closed and paired retry authorized — 2026-12-05 09:56 SGT
+
+- [x] Verified the intended upstream remains `git@github.com:kokizzu/hatrie_cache.git`, default `master`; local `master` and `origin/master` both point to `a05a83c2af3961b537998aa1981a7a27f98a660c`. No branch switch or push is pending; the previously cited `f8b96e9` change is already in published history.
+- [x] Reviewed the SafeSince implementation, transition test, benchmark controls, and failed-attempt history. The test-first parity run passed on unchanged production after correcting the fixture; its earlier assertion failure remains documented.
+- [x] Closed the direct unchanged-source timing schedule before candidate comparison: four of six timing arms exceeded the 5% spread gate. No production implementation ran. Raw samples and the no-retry condition are in `BENCHMARK.md`.
+- [x] The baseline runner reported `scratch_removed=true`, and immediate `make optimization-tmp-current-status` returned total `0`; the receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Added and ran the preregistered paired in-process A/A calibration. Every workload exceeded the 5% spread gate; the candidate was closed before production comparison in CP2866.
+- [ ] Compare the cached minimum hold-ID candidate only if a materially different, preregistered measurement method addresses the observed timing noise; the direct and paired methods are closed to unchanged retries.
+- [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue the Makefile split, diagnose four unverified `hatCache` package failures, and reconcile retained-tip work without disturbing unrelated dirty files.
+- [ ] Publish validated SafeSince test and evidence changes from `master` using exact-path staging and staged-diff review; leave unrelated worktree changes unstaged.
+
+### CP2866 — SafeSince paired A/A calibration closed as unstable — 2026-12-05 10:00 SGT
+
+- [x] Ran the preregistered alternating production/reference calibration in one isolated process. Read values and updated hold maps matched across all eight pairs in each workload.
+- [x] All five paired timing arms missed the 5% max/min ratio-spread gate: 37.07% (0 holds), 11.77% (1), 6.78% (8), 19.29% (64), and 19.79% (64-hold read-heavy). Exact per-pair ratios and the retry condition are recorded in `BENCHMARK.md`.
+- [x] Closed the cached-minimum candidate before comparison; production was not edited. Removed the timing-gate test harness and target so ordinary package tests cannot inherit an unstable calibration assertion. The focused transition test and benchmark controls remain.
+- [x] The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned total `0`. Cleanup receipt and durable raw log are recorded in `TMP_TEST_CLEANUP_20261010.md` and `BENCHMARK.md`.
+- [ ] Select and preregister a different untried behavior-preserving candidate after reviewing its algorithm, symbols, workload, and failed-attempt history. Do not retry the direct or paired SafeSince timing methods unchanged.
+- [ ] Publish validated SafeSince transition tests and failure evidence from `master` with exact-path staging and staged-diff review; preserve unrelated working-tree changes.
+- [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue Makefile splitting, diagnose four unverified `hatCache` failures, and reconcile retained-tip work without disturbing unrelated dirty files.
+
+### CP2867 — SafeSince runner targets modularized and parity reverified — 2026-12-05 10:10 SGT
+
+- [x] Moved the SafeSince test and benchmark Make targets into the included `make/resume-state.mk` module; removed temporary source-screen tooling and left the unrelated root Makefile edits unstaged.
+- [x] `make makefile-modularization-verify` passed; the extracted SQL module still matches its committed source exactly. The root Makefile remains oversized with four large sections to split.
+- [x] `make test-frontier-read-hold-safe-since-baseline` passed through the new module target (`hat/hatDataStructure`, 0.012s). The isolated runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`; receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Rechecked the saved wire and MZ-025 candidate history. Wire value reuse and oversized-buffer bypass are adopted, release-loop fusion is closed, and MZ-025 sharding is closed at unstable A/A; neither is reopened.
+- [ ] Select and preregister a different untried production-path optimization after reviewing its failed-attempt and workload history.
+- [ ] Publish the validated SafeSince transition test, benchmark fixtures, target module, and evidence with exact-path staging and staged-diff review; leave unrelated changes unstaged.
+- [ ] Continue the full original five-source optimization objective; 846 catalog rows remain open or unverified. Continue the Makefile split, diagnose four unverified `hatCache` failures, and reconcile retained-tip work without disturbing unrelated dirty files.

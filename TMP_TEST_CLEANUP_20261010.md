@@ -1,5 +1,30 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-05 — SafeSince parity after Makefile target move
+
+- [x] `make test-frontier-read-hold-safe-since-baseline` passed (`hat/hatDataStructure`, 0.012s) through the included `make/resume-state.mk` target. Durable log: `recovery-artifacts/frontier-read-hold-safe-since-20261205/test-20261205T020929.232364145Z.log`.
+- [x] The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned `{"total":0,"categories":{}}`.
+
+## 2026-12-05 — Frontier SafeSince paired calibration closed unstable
+
+- [x] `make test-frontier-read-hold-safe-since-paired` completed the paired production/reference A/A run. Parity held; all five timing arms exceeded the 5% ratio-spread gate, so the candidate closed before comparison. Durable log: `recovery-artifacts/frontier-read-hold-safe-since-20261205/paired-calibration-20261205T020000.775346121Z.log`.
+- [x] The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned `{"total":0,"categories":{}}`. No test-owned temporary files remain.
+
+## 2026-12-05 — Frontier SafeSince unchanged-source baseline
+
+- [x] `make benchmark-frontier-read-hold-safe-since-baseline` completed eight one-second samples for active counts 0/1/8/64, a 16-read-per-minimum-update workload, and the 64-hold minimum-advance control. Durable log: `recovery-artifacts/frontier-read-hold-safe-since-20261205/baseline-20261205T014427.583890661Z.log`.
+- [x] The runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned `{"total":0,"categories":{}}`. The direct unchanged-source timing method failed its 5% stability gate for 0/1/64 holds and the read-heavy workload; no production code changed.
+
+## 2026-12-05 — Frontier SafeSince corrected baseline parity
+
+- [x] `make test-frontier-read-hold-safe-since-baseline` passed on unchanged production (`hat/hatDataStructure`, 0.003s), including tied minima, minimum advance/release, lower acquire, empty-set fallback, and sole-hold advancement. Durable log: `recovery-artifacts/frontier-read-hold-safe-since-20261205/test-20261205T014311.482660580Z.log`.
+- [x] The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned `{"total":0,"categories":{}}`.
+
+## 2026-12-05 — Frontier SafeSince baseline fixture assertion
+
+- [x] `make test-frontier-read-hold-safe-since-baseline` ran the focused unchanged-production test. `TestFrontierReadHoldSafeSinceMinimumTransitions` failed because the fixture advanced the third hold while the first hold remained active at since `9`; the expected value `10` incorrectly assumed the third hold was alone. No production code changed. Durable log: `recovery-artifacts/frontier-read-hold-safe-since-20261205/test-20261205T014106.662052405Z.log`.
+- [x] The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned `{"total":0,"categories":{}}`. The fixture will release the first hold before asserting sole-hold advancement; retry with a new durable log path.
+
 ## 2026-12-05 — Makefile split CH048 baseline runner setup
 
 - [x] First `make test-ch048-null` attempt failed before Go started: the converted wrapper omitted the required `GO_TEST_LOG` setting. No test assertion ran.
