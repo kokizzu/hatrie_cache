@@ -10,6 +10,19 @@ makefile-split-sql-features-verify:
 optimization-failed-attempt-summary:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_failed_attempt_summary.py
 
+goal-progress-stage:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_goal_progress.py stage
+
+goal-progress-review:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_goal_progress.py review
+
+goal-progress-commit:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_goal_progress.py commit
+
+goal-progress-push:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/publish_goal_progress.py push
+
+
 .PHONY: makefile-split-pgwire-publish-check makefile-split-pgwire-publish-stage
 .PHONY: makefile-split-pgwire-publish-review makefile-split-pgwire-publish-commit
 .PHONY: makefile-split-pgwire-publish-push makefile-split-pgwire-progress-stage
