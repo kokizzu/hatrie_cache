@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-05 17:56 SGT
+## Current repository and optimization state — 2026-12-05 18:05 SGT
 
 - [x] 2026-12-05 17:17 (0:04) Published the CH048 numeric `NOT BETWEEN` parity harness and closed unstable A/A record as `ca4517123`; verified `master` and `origin/master` match.
 - [x] 2026-12-05 17:31 (0:14) Reconciled SafeSince's stale open checklist: its direct and paired unchanged-source calibrations already failed the 5% stability gates. No production comparison or implementation ran; do not repeat either schedule unchanged. Evidence remains in `BENCHMARK.md`.
@@ -10,12 +10,13 @@
 - [x] 2026-12-05 17:53 (0:02) Rejected the first PGWire extraction plan before applying it because the next heading was not a valid planner boundary; it selected 550 mixed lines through EOF. Preserved the rejected plan at `recovery-artifacts/makefile-split-pgwire-20261205/plan.json`.
 - [x] 2026-12-05 17:53 (0:01) Confirmed the existing heading follows a recipe without a blank separator; the bounded re-plan must use a fresh plan path and add a separator before that heading.
 - [x] 2026-12-05 17:56 (0:03) Applied the bounded 143-line PGWire extraction (57 targets). The plan reconstructs the exact pre-split Makefile, modularization audit passed, and the isolated post-split `./hat/hatPgWire` test passed with immediate temp status `0`.
+- [x] 2026-12-05 18:05 (0:09) Published the PGWire Makefile split as `d56681139`; the verified remote `master` matches the commit, and only the reviewed ten paths were staged.
 - [x] 2026-12-05 09:12 (0:13) Reconciled local and published primary state: the verified upstream/default branch is `master`, GitHub lists only `master`, and local `master`/`origin/master` both point to `a05a83c2af3961b537998aa1981a7a27f98a660c`. Commit `f8b96e98` is already an ancestor of current `master`; there is no pending push for it. Existing dirty user files and recovery artifacts remain untouched.
 - [x] 2026-12-05 09:32 (0:20) Screened `FrontierReadHoldSet.SafeSince`, its tests, benchmark, documentation, and the failed-attempt register. The map scan measures 490.6–551.8 ns/op at 64 active holds; no prior SafeSince experiment was found. Preregistered a lazy minimum-cache candidate in `BENCHMARK.md`, preserving O(1) acquire/advance/release and all public behavior.
 - [x] 2026-12-05 09:41 (0:09) Added a cleanup-owning focused test target and minimum-transition parity coverage, verified the Makefile include audit, then ran the test against unchanged production. The test exposed a fixture mistake: a hold at since `9` remained active while the assertion expected `10`. No production edit or benchmark ran; the runner removed scratch and immediate temp status returned total `0`. Recorded the harness failure in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
 - [x] 2026-12-05 09:43 (0:02) Corrected the sole-hold fixture, reran `make test-frontier-read-hold-safe-since-baseline` with a fresh log, and passed unchanged-production parity. The isolated runner removed scratch and immediate temp status returned total `0`; both the failure and retry receipts are recorded.
 - [x] The direct eight-sample baseline and changed paired A/A for SafeSince both completed earlier on 2026-12-05 and failed their 5% stability gates; no production comparison or change occurred. Keep both methods closed against unchanged retry, as detailed in `BENCHMARK.md`.
-- [ ] Publish the locally verified PGWire extraction on `master`; stage only the module, test and publication tooling, checkpoint and cleanup receipts, logs, plan evidence, and exact include-line transformation. Preserve pre-existing dirty files and recovery artifacts.
+- [ ] Continue splitting the oversized root Makefile into cohesive modules. The PGWire section is published; C226 and CHU12 remain rejected as mixed, and other boundaries still need review. Preserve pre-existing dirty files and recovery artifacts.
 - [ ] Select a fresh, unclosed behavior-preserving optimization after reviewing its implementation and failure history.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness first; no contract or behavior changes. 846 catalog rows remain open or unverified.
 
