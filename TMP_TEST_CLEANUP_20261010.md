@@ -1,5 +1,17 @@
 # Temporary test cleanup — 2026-10-10
 
+## T234 post-push checkpoint — 2026-12-07 01:42 SGT
+
+- Commit `d2b59e253` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` at zero ahead/behind.
+- `make verify-benchmark-md-update` passed after recording the publication receipt; immediate `make optimization-tmp-current-status` returned exit `0`, total `0`. Existing duplicate-target warnings remain.
+- The T234 split plan and staging patch were removed together after previewing the exact `recovery-artifacts/makefile-split-t234-20261207/` directory. No test-owned temporary directories, caches, or binaries remain.
+
+## T234 target split verification — 2026-12-07 01:42 SGT
+
+- Baseline `make -s makefile-modularization-verify`, dry-runs for all six T234 targets, and the default-goal dry-run passed. Immediate `make -s optimization-tmp-current-status` returned total `0`.
+- The first apply target rejected the plan because the whole-file Makefile hash had changed after planning; it made no edit. Reinspection found the planned T234 extraction already present and the plan marked `applied`, so the unchanged plan was not retried. `make -s makefile-split-verify` then reconstructed the exact pre-split Makefile.
+- The post-split audit passed with an 8,226-line root and 104-line tail; all six T234 target dry-runs and the default-goal dry-run passed. Immediate temporary status returned total `0`. The plan and patch were previewed and removed from the exact task directory. No Go test or benchmark ran.
+
 ## T248 post-push checkpoint — 2026-12-07 01:28 SGT
 
 - Code commit `67b9dc712` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` at zero ahead/behind.
