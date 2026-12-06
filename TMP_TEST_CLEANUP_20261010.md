@@ -30028,3 +30028,16 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Validation target: `make verify-benchmark-md-update`; result `verify-benchmark-md-update: ok`, exit `0`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
 - No Go test or benchmark ran for this documentation validation; the passing parity run has its own cleanup receipt above.
+
+## Candidate-screen progress Markdown validation cleanup — 2026-12-07 02:27 SGT
+
+- Validation target: `make verify-benchmark-md-update`; result `verify-benchmark-md-update: ok`, exit `0`.
+- Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`; no test-owned paths remained.
+- No Go test or benchmark ran for the read-only candidate screen or documentation update.
+
+## CHU11/CHU15/CHU18 Makefile split verification cleanup — 2026-12-07 02:37 SGT
+
+- Baseline and post-split `make makefile-modularization-verify`, exact `make makefile-split-verify`, and `make -n` for the default goal, `test-chu11-c251`, `benchmark-chu15-c255`, and `test-chu18-c259` all passed. The exact reconstruction check confirmed the 127-line extracted block reproduces the pre-split Makefile.
+- The verification commands emitted the repository's existing duplicate-target override warnings; no Go test or benchmark ran because this change only relocates Make targets.
+- Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`; no test-owned temporary paths remained.
+- The task-owned split plan and selective-staging patch were reviewed and removed after `git clean -nd -- recovery-artifacts/makefile-split-sql-workflows-20261207` previewed only that exact directory.
