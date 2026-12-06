@@ -8142,11 +8142,7 @@ include make/sql-upsert-envelope-targets.mk
 
 include make/logical-compaction-targets.mk
 
-benchmark-t203:
-	bash ./scripts/benchmark-t203.sh
-
-benchmark-t201:
-	bash ./scripts/benchmark-t201.sh
+include make/replication-safety-benchmark-targets.mk
 
 include make/sql-differential-consolidation-targets.mk
 
