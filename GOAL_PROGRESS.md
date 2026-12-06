@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 13:01 SGT
+## Current repository and optimization state — 2026-12-06 13:05 SGT
 
 75 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 12:32 (0:01) Published the ordered-index rekey preregistration as `2e07d4316` to `master`; post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-06 12:39 (0:05) Added test-only single-shift parity coverage; fixture syntax and focused parity passed against unchanged production, and immediate temp inventory returned total `0`.
 - [x] 2026-12-06 12:45 (0:06) Published the test-first rekey parity fixture and cleanup-owning targets as `f30c9f1c7`; the post-push fetch confirmed zero ahead/behind.
-- [x] 2026-12-06 13:01 (0:16) Closed rekey at unstable unchanged-source A/A (64-entry arm spreads 5.85%/7.36%, paired ratio 10.53%); retired timing code, retained parity, reran parity successfully, and verified `/tmp` inventory at zero.
+- [x] 2026-12-06 13:05 (0:20) Closed rekey at unstable unchanged-source A/A (64-entry arm spreads 5.85%/7.36%, paired ratio 10.53%); retired timing code, retained parity, reran parity successfully, verified `/tmp` inventory at zero, and published the closure as `9acc8c115` (post-push fetch: 0 ahead / 0 behind).
 
 ### Full objective and unfinished work
 
@@ -23,7 +23,7 @@ Historical Makefile split plans, command-hook regressions, and cleanup receipts 
 
 The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register.
 
-## CP2895 — resume wire screen; preregister and close ordered-index rekey candidate — 2026-12-06 13:01 SGT
+## CP2895 — resume wire screen; preregister and close ordered-index rekey candidate — 2026-12-06 13:05 SGT
 
 - [x] Rechecked the relevant command-wire functions and their `BENCHMARK.md` histories. The reviewed candidates remain closed or held at their recorded gates; no rate-limiter, RBAC, Accept, protobuf-pool, or wire-buffer calibration was repeated.
 - [x] Screened Tarantool-style `OrderedIndex.Upsert`, its ordering/iterator tests, and exact benchmark history. C221 same-key replacement and C222 monotonic append are distinct; no failed attempt was found for moving an existing ID with one in-place shift.
