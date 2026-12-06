@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## M246 target split verification — 2026-12-07 01:13 SGT
+
+- Baseline modularization audit, dry-runs for all seven M246 targets, and the default-goal dry-run passed. The baseline temporary inventory returned total `0`.
+- After extraction, `makefile-split-verify` reconstructed the exact pre-split Makefile. The modularization audit passed at 8,272 root lines with a 150-line tail; all seven M246 target dry-runs and the default-goal dry-run passed. Immediate temporary status checks returned total `0`.
+- `make verify-benchmark-md-update` passed; the immediate `make optimization-tmp-current-status` returned exit `0`, total `0`. Existing duplicate-target warnings were emitted.
+- The generated plan and `/tmp/hatrie-m246-split-reviewed.patch` were removed and verified absent. The M246 test and benchmark targets were not run; no test-owned scratch, cache, or binary remains.
+
 ## M206 upsert-envelope post-push checkpoint — 2026-12-07 01:09 SGT
 
 - Commit `24f7d2b1b` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` with zero ahead/behind.
