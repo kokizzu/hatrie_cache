@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## MZ-025 paired A/A preregistration documentation check — 2026-12-07 05:22 SGT
+
+- After the final `GOAL_PROGRESS.md` update, `git diff --check -- BENCHMARK.md GOAL_PROGRESS.md` and `make verify-benchmark-md-update` passed. Make printed only existing duplicate-target warnings from preserved Makefile edits.
+- The immediate `make -s optimization-tmp-current-status` returned exit `0`, `total: 0`, and `remaining: []`.
+- No Go test or benchmark ran, and no task-owned temporary paths were created. A worktree-wide `git diff --check` also reported pre-existing blank lines at EOF in the unrelated, already-dirty `Makefile` and `make/optimization.mk`; those files were not edited.
+
 ## M065m retired parity test selector correction and cleanup — 2026-12-07 04:47 SGT
 
 - The first `make test-m065m-inline-distinct-parity` after retiring benchmark-only functions exited `0` but selected no tests because its `--run` expression still matched the old test names. Evidence: `recovery-artifacts/m065m-inline-distinct-20261207/test-20261206T203954.932810Z.log`. The runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned total `0`.
