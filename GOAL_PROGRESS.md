@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 19:20 SGT
+## Current repository and optimization state — 2026-12-06 19:23 SGT
 
 105 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 17:44 (0:29) Closed the sparse-bitset append candidate at unstable unchanged-source A/A, retired timing code and targets, retained parity, and verified post-retirement syntax/parity plus cleanup. Published the checkpoint as `86f7502a8`; post-push fetch confirmed 0 ahead / 0 behind. No production code changed.
 - [x] 2026-12-06 19:04 (1:16) Split the hash-key fast path, rate-limiter, and HTTP stream reuse target workflows into `make/low-level-optimization-targets.mk`; exact reconstruction, modularization audit, representative dry-runs, and default-target dry-run passed. Root Makefile is 8,478 lines; no Go test or benchmark ran.
 - [x] 2026-12-06 19:17 (0:13) Screened the CH-U13 phrase index and failed-attempt history; selected a two-token posting fast path for test-first validation. No test, benchmark, fixture, or production change has run or been made.
-- [x] 2026-12-06 19:20 (0:03) Preregistered the CH-U13 two-token posting candidate with parity, stability, performance, rollback, and cleanup gates; Markdown verification passed and temp inventory was zero.
+- [x] 2026-12-06 19:23 (0:06) Preregistered the CH-U13 two-token posting candidate, verified Markdown and cleanup, and pushed `fc6e621de` to verified `master`; post-push fetch confirmed zero ahead/behind.
 
 ### Full objective and unfinished work
 
@@ -75,6 +75,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Added `CANDIDATE-CHU13-TWO-TOKEN-POSTING-FASTPATH-001` to `BENCHMARK.md` before adding or running a fixture. The entry records the invariant, exact public behaviors to characterize, dense and sparse two-token cases, three-token control, 5% stability and regression gates, minimum two-token improvement, rollback rule, and unchanged-method retry restriction.
 - [x] `make verify-benchmark-md-update` passed. Existing duplicate-target warnings from unrelated Makefile sections were printed.
 - [x] Immediate `make optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No Go test or benchmark ran; no test-owned temporary paths were created.
+- [x] Committed as `fc6e621de` and pushed normally to verified `origin/master`; post-push fetch confirmed `HEAD == origin/master` at zero ahead/behind.
 - [ ] Add fixture-syntax and cleanup-owning test/benchmark targets, then run candidate parity against unchanged production.
 - [ ] Run unchanged-source A/A and test-only candidate comparisons. If the stability gate fails, record it and stop before production edits.
 - [ ] Implement only if parity and performance gates pass; rerun focused tests and comparative benchmarks, roll back regressions, and publish to verified `master`.
