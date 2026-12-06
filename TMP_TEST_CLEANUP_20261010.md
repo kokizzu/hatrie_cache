@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — bounded wire Pairs map candidate preregistration check
+
+- [x] `make verify-benchmark-md-update` passed (`verify-benchmark-md-update: ok`) after registering `CANDIDATE-WIRE-BOUNDED-PAIRS-MAP-REUSE-001`. Make printed existing duplicate-target warnings from the root Makefile. No Go test or benchmark ran.
+- [x] Immediate `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`; no test-owned temporary paths remain.
+
 ## 2026-12-06 — TT050 durable stats Makefile split verification
 
 - [x] The pre-change modularization baseline passed. After extracting TT050, `make makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-tt050-20261206/plan.json` reconstructed the exact source Makefile, the post-change modularization verifier passed, and `make -n test-tt050-durable-stats-c292` resolved to the original script. Existing duplicate-target override warnings from other Makefile regions were unchanged.
