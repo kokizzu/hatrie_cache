@@ -5,7 +5,8 @@
 - Baseline `make -s makefile-split-inventory`, `make -s makefile-modularization-verify`, `make -n test-chu07-c247`, `make -n benchmark-chu10-c250`, and default `make -n` passed. The split plan selected the 240-line CHU07-CHU10 workflow block; its reviewed plan is `recovery-artifacts/makefile-split-sql-chu07-10-20261207/plan.json`.
 - After extraction to `make/sql-chu07-10-workflow-targets.mk`, `make -s makefile-split-verify` reconstructed the exact pre-split Makefile. The modularization audit, both representative target dry-runs, and default dry-run passed. Only existing duplicate-target warnings were emitted.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, `total: 0`, and `remaining: []`. No feature test or benchmark workload ran; the plan and module are retained as repository artifacts.
-- The 2026-12-07 progress update passed `make verify-benchmark-md-update`; its immediate `make -s optimization-tmp-current-status` returned exit `0`, `total: 0`, and `remaining: []`. Only pre-existing duplicate-target warnings were emitted; no test or benchmark workload ran.
+- The 2026-12-07 progress and publication receipt updates passed `make verify-benchmark-md-update`; its immediate `make -s optimization-tmp-current-status` returned exit `0`, `total: 0`, and `remaining: []`. Only pre-existing duplicate-target warnings were emitted; no test or benchmark workload ran.
+- Commit `3ffc9c33f` was pushed normally to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. No feature test or benchmark ran during publication.
 
 ## Candidate-screen progress Markdown validation — 2026-12-07 05:57 SGT
 

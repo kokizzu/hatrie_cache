@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 06:06 SGT
+## Current repository and optimization state — 2026-12-07 06:15 SGT
 
-176 finished not displayed
+177 finished not displayed
 
 - [x] 2026-12-07 04:53 (0:04) Published the M065m closure and retained parity fixture as `8e4a4e3ed` to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated working-tree changes remain unstaged.
 - [x] 2026-12-07 05:10 (0:04) Resumed from the saved checkpoint, verified GitHub's default branch is `master` and local `master` equals `origin/master` at `1a4e12e83`, and preserved the existing dirty and untracked worktree paths.
@@ -16,6 +16,7 @@
 - [x] 2026-12-07 05:44 (0:04) Published the MZ-025 closure, cleanup receipt, and raw test logs as `6cce56bbd` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. Existing unrelated worktree changes remain preserved.
 - [x] 2026-12-07 05:54 (0:08) Screened remaining typed-hash/Bloom ideas against source and failure history. Dual-FNV fusion is closed after all 20 unchanged-source A/A cells exceeded the 5% gate; UUID storage has a measured regression, and Go fiber-local pools do not apply. No test, benchmark, or production edit ran.
 - [x] 2026-12-07 06:06 (0:12) Moved 240 SQL CHU07-CHU10 workflow targets into `make/sql-chu07-10-workflow-targets.mk`; exact reconstruction, modularization, target dry-runs, and default-goal checks passed. No feature test or benchmark ran, and the immediate temp audit returned zero.
+- [x] 2026-12-07 06:15 (0:09) Published the CHU07-CHU10 Makefile split as `3ffc9c33f` to verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind. Existing dirty and untracked paths remain untouched.
 
 ### Full objective and unfinished work
 
@@ -266,6 +267,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Baseline inventory and modularization audit passed. `make -n test-chu07-c247`, `make -n benchmark-chu10-c250`, and the default `make -n` showed the existing recipes; only existing duplicate-target warnings were emitted.
 - [x] Planned and applied the reviewed 240-line section into `make/sql-chu07-10-workflow-targets.mk`, retaining the plan at `recovery-artifacts/makefile-split-sql-chu07-10-20261207/plan.json`. The split verifier reconstructed the exact pre-split Makefile, and the post-split modularization audit, both representative target dry-runs, and default-goal dry-run passed.
 - [x] Immediate `make -s optimization-tmp-current-status` returned exit `0`, `total: 0`, and `remaining: []`. No feature test or benchmark ran; unrelated dirty Makefile and recovery paths remain untouched.
+- [x] Published the split as `3ffc9c33f` to verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind. The staged paths were limited to the split, plan, and task progress records.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Screen a different production hot path against its exact workloads and full failed-attempt history before preregistering work.
 - [ ] Continue the root Makefile split; the 752-line C226 region remains, and the 71-line tail includes preserved branch-review edits.
