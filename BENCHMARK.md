@@ -20653,6 +20653,18 @@ parity failure or missed performance/resource gate rolls production back;
 record all outcomes and preserve the exact evidence under
 `recovery-artifacts/m065m-inline-distinct-20261207/`.
 
+Test-first result on 2026-12-07: the fixture syntax target passed, then
+`make test-m065m-inline-distinct-parity` exited nonzero on unchanged
+production only at the preregistered singleton-inline representation checks.
+All checked differential outputs matched the reference recomputation. The
+durable log is
+`recovery-artifacts/m065m-inline-distinct-20261207/test-20261206T200920.115573Z.log`.
+The first temp audit ran before the Go compile/test process exited and found
+its owned scratch; no deletion was attempted. The runner later reported
+`scratch_removed=True`, and the post-exit temp audit returned total zero. See
+`TMP_TEST_CLEANUP_20261010.md` for the cleanup receipt. No A/A benchmark or
+production edit has run.
+
 ## M065l Mutable Bounded Frame Windows
 
 Command: `make benchmark-m065l-mutable-frame`.

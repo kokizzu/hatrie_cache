@@ -1,5 +1,16 @@
 # Temporary test cleanup — 2026-10-10
 
+## M065m test-first progress Markdown validation — 2026-12-07 04:16 SGT
+
+- `make verify-benchmark-md-update` passed after recording the expected-red result. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran during this documentation validation; no additional temporary files were created.
+
+## M065m test-first expected red and cleanup — 2026-12-07 04:15 SGT
+
+- `make optimization-m065m-inline-distinct-fixture-syntax` passed. The focused `make test-m065m-inline-distinct-parity` exited `2` only on the expected internal-state assertions that singleton partitions retain a nil `distinctCounts` map. Test outputs matched the reference recomputation. Durable log: `recovery-artifacts/m065m-inline-distinct-20261207/test-20261206T200920.115573Z.log`.
+- The first immediate temp audit ran before the Go process finished compiling in `/tmp/hatrie-sql-in-r17df12k`, returned exit `2`, and performed no deletion. The runner then reported `scratch_removed=True`; after the process exited, the repeated `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No production source changed and no benchmark ran. All owned scratch, cache, and temporary files were removed and verified.
+
 ## M065m preregistration post-push checkpoint — 2026-12-07 04:04 SGT
 
 - Commit `0e10bc555` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` with zero ahead/behind.
