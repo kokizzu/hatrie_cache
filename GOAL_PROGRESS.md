@@ -1,14 +1,15 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 04:49 SGT
+## Current repository and optimization state — 2026-12-07 04:53 SGT
 
-163 finished not displayed
+164 finished not displayed
 
 - [x] 2026-12-07 03:41 (0:08) Published the HashIndex calibration, retained parity test, and cleanup evidence as `c544e8e0c` on verified `master`. A fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Production stayed unchanged; unrelated dirty paths remain preserved.
 - [x] 2026-12-07 04:04 (0:23) Screened the M065j distinct-window rejection and preregistered M065m's one-value scalar state as a materially different retry. Published the test-first parity, stable A/A, gain, regression, rollback, and cleanup gates as `0e10bc555` on verified `master`; a fresh fetch confirmed zero ahead/behind. No code or workload ran.
 - [x] 2026-12-07 04:15 (0:11) Added the isolated M065m fixture and runner target to the worktree, pending a final passing or rejected outcome; syntax passed and unchanged production failed only the expected singleton-inline representation assertions. All tested outputs matched recomputation. The runner removed scratch and a post-exit temp audit returned zero; the earlier in-run audit was resolved without deleting the live directory.
 - [x] 2026-12-07 04:34 (0:15) Ran M065m unchanged-source A/A across five preregistered workloads. Exact outputs and resource counts were stable, but every workload exceeded the 5% arm or paired-ratio spread gate (paired spreads 14.46%–47.32%). Candidate timing was skipped; no production source changed. The isolated runner removed scratch and immediate temp inventory was zero.
 - [x] 2026-12-07 04:49 (0:15) Retired M065m's timing harness and internal-state assertions, corrected a stale test selector after one invocation selected no tests, then passed both behavior-only parity tests on unchanged production. Markdown validation passed; the runner reported `scratch_removed=True` and immediate temporary inventories were zero.
+- [x] 2026-12-07 04:53 (0:04) Published the M065m closure and retained parity fixture as `8e4a4e3ed` to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated working-tree changes remain unstaged.
 
 ### Full objective and unfinished work
 
@@ -32,6 +33,7 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [x] Published only the task-owned HashIndex investigation paths and candidate target hunk as `c544e8e0c`; pushed normally to verified `origin/master` and confirmed zero ahead/behind. Unrelated dirty work remains unstaged.
 - [x] Ran the M065m baseline A/A on unchanged production: exact output checks passed, but all five workloads failed the 5% stability gate; candidate timing and production edits were skipped. Do not repeat the eight-pair one-second schedule unchanged.
 - [x] Retired the M065m timing-only benchmark and inline-state assertions, retained behavior-only parity coverage, and verified the focused test plus temporary cleanup; details are in CP2958.
+- [x] Published the closure checkpoint, focused parity fixture, and evidence as `8e4a4e3ed` on verified `origin/master`; fresh fetch confirmed zero ahead/behind. Unrelated changes remain unstaged.
 - [ ] Screen and preregister the next distinct optimization after reviewing its failed-attempt history; continue the full objective without repeating closed candidates or schedules unchanged.
 - [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block and `audit-hatrie-tmp-names`, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, low-level optimization workflows, C222/C223 ordered-collection targets, C224-C226 selective-restore targets, T247/T249 queue targets, C231/C233 workload resource targets, M212 logical-compaction targets, M213 differential-consolidation targets, T250 durable-sequence targets, M206 upsert-envelope targets, M246 targets, T248 targets, T234 targets, M242-M245/M250/T204/T206 benchmark-verification targets, and T201/T203 replication-safety benchmarks are separated. M213 is published as `953134a64`, T250 as `4256204ad`, M206 as `24f7d2b1b`, M246 as `8314b04d7`, T248 as `67b9dc712`, T234 as `d2b59e253`, the benchmark-verification group as `94155f129`, T201/T203 as `de4c1e5e5`, the temporary-name audit as `af351b8f5`, and the SQL workflow targets as `2121e9503`. The root is now 8,068 lines with a 71-line tail after the cross-include MZ009 end marker; this tail includes preserved branch-review edits, and no other repository-owned recipe was found in the tail screen. M246 and T248 proposals remain deferred; these target-only splits did not run their feature tests or benchmarks. Keep the prior broad C226 and CHU12 cut proposals closed.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
@@ -218,6 +220,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - [x] `make verify-benchmark-md-update` passed; the immediate temp inventory returned exit `0`, total `0`, and `remaining: []`. Existing duplicate-target warnings came from preserved Makefile edits.
 - [x] No production source changed; candidate timing was skipped and M065m's unchanged-source A/A schedule remains closed.
+- [x] Published commit `8e4a4e3ed` to verified `origin/master`; a fresh fetch confirmed local `master` matched upstream at zero ahead/behind. Existing unrelated dirty and untracked paths were preserved.
 - [ ] Screen and preregister the next distinct optimization after reviewing its affected source and failed-attempt history.
 
 ## CP2956 — M065m test-first singleton-inline representation — 2026-12-07 04:15 SGT
