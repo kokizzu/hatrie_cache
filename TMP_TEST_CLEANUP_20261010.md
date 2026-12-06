@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## WAND publication checkpoint Markdown validation — 2026-12-07 00:18 SGT
+
+- `make verify-benchmark-md-update` passed while validating the WAND publication receipt in `GOAL_PROGRESS.md`.
+- Immediate `make optimization-tmp-current-status` returned exit `0`, total `0`, with no owned scratch, caches, or binaries remaining.
+- Make emitted the repository's existing duplicate-target override warnings; the validator itself passed.
+
 ## CH-U48 WAND A/A closure and post-retirement parity — 2026-12-07 00:00 SGT
 
 - `make benchmark-chu48-wand-original-aa` completed all six cells in 45.177s. The runner reported `scratch_removed=True`; evidence: `recovery-artifacts/chu48-bm25-wand-20261206/benchmark-20261206T160034.602814Z.log`.

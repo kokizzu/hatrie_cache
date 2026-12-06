@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 00:13 SGT
+## Current repository and optimization state — 2026-12-07 00:19 SGT
 
 135 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 23:24 (0:17) Added the preregistered WAND A/A control harness: six 100,000-document workload cells with eight alternating live/frozen pairs, setup outside timed sub-benchmarks, exact baseline-oracle checks, and an isolated Make target. Fixture syntax and focused parity passed (`hat/hatDataStructure`, 0.369s), and `make -n benchmark-chu48-wand-original-aa` resolved correctly. Published as `490e30fb3`; a post-push fetch confirmed zero ahead/behind. Load was `49.96/46.24/41.54` with 48 runnable processes, so no timing run occurred.
 - [x] 2026-12-06 23:41 (0:13) Extracted the 54-line C224-C226 selective-restore target group into `make/selective-restore-targets.mk`. Exact split reconstruction, the post-split modularization audit, and dry runs for all 14 targets passed. Published as `2c98def0b` on `master`; a post-push fetch confirmed zero ahead/behind. Existing duplicate-target warnings remain; no Go test or benchmark ran.
 - [x] 2026-12-06 23:51 (0:10) Extracted the eight T247/T249 queue targets into `make/data-structure-queue-targets.mk`. Exact reconstruction, modularization audit, all eight target dry-runs, and the default-goal dry-run passed. Published as `bd50c1fa5` on verified `master`; a post-push fetch confirmed zero ahead/behind. Markdown validation passed, temporary status returned total `0`, and the staging patch was removed. No Go test or benchmark ran.
-- [x] 2026-12-07 00:08 (0:16) Ran the preregistered WAND same-source A/A; all six workloads failed the 5% stability gate, so candidate comparison and production edits were skipped and the unchanged schedule was closed. Retired its timing function/target, kept the parity fixture, and reran syntax/parity successfully (`0.160s`). Runner cleanup and the immediate temp inventory both returned zero. Raw evidence: `recovery-artifacts/chu48-bm25-wand-20261206/benchmark-20261206T160034.602814Z.log`.
+- [x] 2026-12-07 00:17 (0:25) Ran the preregistered WAND same-source A/A; all six workloads failed the 5% stability gate, so candidate comparison and production edits were skipped and the unchanged schedule was closed. Retired its timing function/target, kept the parity fixture, and reran syntax/parity successfully (`0.160s`). Runner cleanup and the immediate temp inventory both returned zero. Published as `8195fb802` on verified `master`; a post-push fetch confirmed zero ahead/behind. `make verify-benchmark-md-update` also passed, and the immediate temporary-path audit returned total `0`. Raw evidence: `recovery-artifacts/chu48-bm25-wand-20261206/benchmark-20261206T160034.602814Z.log`.
 
 ### Full objective and unfinished work
 
@@ -201,7 +201,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 
 - [x] The preregistered 100,000-document one-CPU A/A completed all six query/limit cells. The live and frozen production arms matched correctness oracles, but all six failed the 5% stability requirement: arm spreads ranged from 7.69% to 220.29% and paired-ratio spreads ranged from 6.85% to 57.00%. Full measurements are in `BENCHMARK.md`; raw log: `recovery-artifacts/chu48-bm25-wand-20261206/benchmark-20261206T160034.602814Z.log`.
 - [x] Closed WAND before test-only candidate comparison. No candidate timing, production edit, behavior change, or rollback occurred. Do not retry the unchanged eight-pair 300 ms schedule.
-- [x] Retired the A/A benchmark function and target while retaining the test-only WAND prototype and parity tests. The first fixture check caught a trailing blank line before running any workload; after `gofmt`, syntax passed and `make test-chu48-wand-parity` passed (`hat/hatDataStructure`, 0.160s). Evidence: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T160658.986772Z.log`.
+- [x] Retired the A/A benchmark function and target while retaining the test-only WAND prototype and parity tests. The first fixture check caught a trailing blank line before running any workload; after `gofmt`, syntax passed and `make test-chu48-wand-parity` passed (`hat/hatDataStructure`, 0.160s). Evidence: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T160658.986772Z.log`. Published as `8195fb802`; fresh fetch confirmed zero ahead/behind.
 - [x] Both benchmark and post-retirement parity runners reported `scratch_removed=True`; their immediate temp audits returned total `0`. No test-owned `/tmp` paths remain.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Run the preregistered MZ-025 long-window A/A only while host load and runnable-process pressure are suitable; the latest check at 00:13 SGT was `13.77/15.27/15.80` with 9 runnable tasks, below the 16-core capacity. Recheck immediately before execution.
