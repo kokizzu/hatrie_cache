@@ -244,3 +244,39 @@ test-tt024-prefix-single-posting-parity: optimization-tt024-prefix-single-postin
 		--run '^TestTT024PrefixSinglePostingCandidateParity$$' \
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/tt024-prefix-single-posting-20261206
+
+.PHONY: optimization-sb-monotonic-append-fixture-syntax test-sb-monotonic-append-parity
+optimization-sb-monotonic-append-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/sparse_bitset_monotonic_append_candidate_test.go
+
+test-sb-monotonic-append-parity: optimization-sb-monotonic-append-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestSparseBitsetMonotonicContainerAppendParity$$' \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/sb-monotonic-container-append-20261206
+
+.PHONY: benchmark-sb-monotonic-append-original-aa benchmark-sb-monotonic-append-candidate
+benchmark-sb-monotonic-append-original-aa: optimization-sb-monotonic-append-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode benchmark \
+		--package ./hat/hatDataStructure \
+		--bench '^BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA$$' \
+		--benchtime 200ms \
+		--count 8 \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/sb-monotonic-container-append-20261206
+
+benchmark-sb-monotonic-append-candidate: optimization-sb-monotonic-append-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode benchmark \
+		--package ./hat/hatDataStructure \
+		--bench '^BenchmarkSparseBitsetMonotonicContainerAppendCandidate$$' \
+		--benchtime 200ms \
+		--count 8 \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/sb-monotonic-container-append-20261206

@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — sparse-bitset monotonic append test-first parity
+
+- [x] `make optimization-sb-monotonic-append-fixture-syntax` passed, then `make test-sb-monotonic-append-parity` passed on unchanged production (`hat/hatDataStructure`, 0.002s). Evidence: `recovery-artifacts/sb-monotonic-container-append-20261206/test-20261206T091117.884594Z.log`.
+- [x] The isolated runner reported `scratch_removed=True`. The first `make optimization-tmp-current-status` check ran while the command session was still active and found `/tmp/hatrie-sql-in-y6hegiha`; it exited 2 and no deletion was attempted. After the test completed, the immediate repeat reported `total=0`, `remaining=[]`.
+- [x] `make verify-benchmark-md-update` passed after recording the result; the subsequent immediate temp audit reported `total=0`, `remaining=[]`. No production code changed.
+
 ## 2026-12-06 — sparse-bitset monotonic append preregistration verification
 
 - [x] Documentation-only preregistration; `make verify-benchmark-md-update` passed. No Go test, benchmark, fixture, or temporary test scratch ran in this step.
