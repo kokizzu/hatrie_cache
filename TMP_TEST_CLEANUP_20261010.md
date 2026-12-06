@@ -5,6 +5,7 @@
 - The baseline and post-split `makefile-modularization-verify`, exact `makefile-split-verify`, and representative/default `make -n` checks passed. No Go test or benchmark ran for this target relocation; existing duplicate-target warnings were unchanged.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining test-owned paths. No test-owned temporary directories, caches, or binaries were created.
 - `make -s verify-benchmark-md-update` passed for the checkpoint and cleanup receipt; its immediate temp inventory returned total `0` and `remaining: []`.
+- Publication receipt: commit `69479b72a` was pushed normally to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. No Go test or benchmark ran during publication.
 - The plan is retained in `recovery-artifacts/makefile-split-sql-query-20261207/plan.json`; the preserved dirty branch-review Makefile tail was not part of the extraction.
 
 ## CH-U48 WAND host eligibility defer — 2026-12-07 07:35 SGT

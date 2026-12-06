@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 07:48 SGT
+## Current repository and optimization state — 2026-12-07 07:56 SGT
 
 198 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-07 07:25 (0:06) Added the test-only expanded WAND A/A harness and cleanup-owning target; fixture syntax, focused exact parity, target dry-run, and cleanup checks passed. Production is unchanged.
 - [x] 2026-12-07 07:33 (0:08) Published the expanded WAND A/A harness as `3eb225c6f` and its progress receipt as `10f001022`; a fresh fetch confirmed zero ahead/behind. The pre-existing search-history Make hunk remains unstaged.
 - [x] 2026-12-07 07:35 (0:02) Rechecked WAND timing eligibility: load `17.23/16.65/13.19`, 21 runnable on 16 cores; thresholds failed, so no benchmark started.
-- [x] 2026-12-07 07:48 (0:13) Validated extraction of 367 SQL query Make targets into `make/sql-query-targets.mk`; exact reconstruction, modularization checks, representative/default dry-runs, and temp cleanup passed. Publication is pending.
+- [x] 2026-12-07 07:56 (0:21) Published the validated 367-line SQL query target split as `69479b72a`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked work remains unstaged.
 
 ### Full objective and unfinished work
 
@@ -303,13 +303,13 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified, and the MZ-025 calibration remains deferred.
 - [ ] Continue splitting the 7,576-line root Makefile without disturbing the preserved user edits; the old mixed C226 split remains rejected and unapplied.
 
-## CP2965 — split SQL query target workflows — 2026-12-07 07:48 SGT
+## CP2965 — split SQL query target workflows — 2026-12-07 07:56 SGT
 
 - [x] The pre-split modularization audit and dry-runs for the SQL projection frontier, SQL columnar query rows, SQL columnar group aggregate, and default goal passed. Existing duplicate-target warnings were unchanged.
 - [x] Extracted the contiguous 367-line block of SQL projection, query-row, condition-cache, columnar aggregate, borrowed-source, segment-skip, and string-bloom targets into `make/sql-query-targets.mk` at its original parse position, after `make/sql-index-targets.mk`. The plan is `recovery-artifacts/makefile-split-sql-query-20261207/plan.json`.
 - [x] `makefile-split-verify` reconstructed the exact pre-split Makefile. The post-split modularization audit and representative/default dry-runs passed; root Makefile is 7,210 lines in the current worktree.
 - [x] No Go test or benchmark ran; this was a target-file relocation with exact reconstruction and dry-run checks. Immediate `optimization-tmp-current-status` returned total `0` and no test-owned temporary paths remained.
-- [ ] Publish the module, exact Makefile include hunk, split plan, and checkpoint to verified `origin/master`; keep the pre-existing branch-review tail and unrelated dirty/untracked paths out of the commit.
+- [x] Published the module, exact Makefile include hunk, split plan, and checkpoint as `69479b72a` on verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. The pre-existing branch-review tail and unrelated dirty/untracked paths were excluded.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified. Recheck host eligibility before the registered WAND A/A, and do not repeat either closed calibration unchanged.
 - [ ] Continue splitting the root Makefile from another cohesive SQL block after this checkpoint is published.
 
