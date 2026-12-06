@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U48 WAND preregistration documentation check — 2026-12-06
+
+- `make verify-benchmark-md-update` passed after recording the CH-U48 exact WAND candidate and checkpoint. `make` emitted the repository's existing duplicate-target override warnings. Global `git diff --check` also reported pre-existing trailing blank lines at EOF in preserved edits to `Makefile` and `make/optimization.mk`; scoped `git diff --check -- BENCHMARK.md GOAL_PROGRESS.md` passed. No Go test, benchmark, or production edit ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths. No test-owned `/tmp` scratch, cache, or binary remains.
+
 ## CH-U13 timing harness retirement and parity cleanup — 2026-12-06
 
 - The first `make optimization-chu13-two-token-fixture-syntax` after removing timing helpers exited nonzero because gofmt reported one trailing blank line at EOF; no workload ran. Immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`.
