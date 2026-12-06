@@ -1,10 +1,9 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 15:50 SGT
+## Current repository and optimization state — 2026-12-06 15:53 SGT
 
 90 finished not displayed
 
-- [x] 2026-12-06 15:24 (0:10) Extracted the 29-line backup-catalog target group to `make/backup-catalog-targets.mk`; exact reconstruction, modularization audit, target preview, and default-goal preview passed. No Go test or benchmark ran; the plan file was removed after verification.
 - [x] 2026-12-06 15:37 (0:13) Screened the TT-024 text-prefix resolver and failed-attempt history, then preregistered a single-matching-token posting fast path in `BENCHMARK.md`. No test, benchmark, fixture, or production edit has run for it.
 - [x] 2026-12-06 15:40 (0:03) `make verify-benchmark-md-update` passed; its private temp directory was removed and the immediate temp inventory was zero. Receipt recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] 2026-12-06 15:42 (0:02) Published the TT-024 preregistration and cleanup/progress records as `69c5f9f62` to verified `master`; post-push fetch confirmed 0 ahead / 0 behind.
