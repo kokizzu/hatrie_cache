@@ -1,18 +1,18 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 06:52 SGT
+## Current repository and optimization state — 2026-12-07 07:10 SGT
 
-190 finished not displayed
+191 finished not displayed
 
-- [x] 2026-12-07 06:15 (0:09) Published the CHU07-CHU10 split as `3ffc9c33f` to verified `origin/master`; fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-07 06:24 (0:08) Re-screened `hat/hatCommand/wire.go` and failed-attempt history; all relevant candidates were adopted or closed, with no eligible wire change.
 - [x] 2026-12-07 06:26 (0:02) Published the wire-screen checkpoint as `1db1c82db` to verified `origin/master`; fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-07 06:42 (0:18) Split 256 SQL index/materialized-order workflow lines into `make/sql-index-targets.mk`; exact reconstruction, audit, representative target dry-runs, default dry-run, and cleanup checks passed.
 - [x] 2026-12-07 06:51 (0:09) Published the SQL-index target split as `c592c86ec` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind.
+- [x] 2026-12-07 07:10 (0:09) Preregistered a materially changed CH-U48 WAND A/A control: twelve 1-second alternating pairs under a much lower documented host load; the prior eight-pair 300 ms schedule remains closed.
 
 ### Full objective and unfinished work
 
-The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified. M065m's one-value inline distinct state closed at unstable unchanged-source calibration; no candidate comparison or production change was made, and the eight-pair one-second schedule must not be repeated unchanged. Its timing harness and representation assertions are retired; behavior-only parity coverage passed on unchanged production, and the failure is in the explicit failed-attempt register. The MZ-025 active-count counter remains unimplemented and unverified after three unstable calibration schedules; the paired method failed controls at counts 0, 64, and 255. No candidate comparison or production edit occurred. Do not repeat any of those schedules unchanged; the timing-only paired fixture and Make target are retired, while the focused active-count parity test and raw A/A evidence remain.
+The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified. M065m's one-value inline distinct state closed at unstable unchanged-source calibration; no candidate comparison or production change was made, and the eight-pair one-second schedule must not be repeated unchanged. Its timing harness and representation assertions are retired; behavior-only parity coverage passed on unchanged production, and the failure is in the explicit failed-attempt register. The MZ-025 active-count counter remains unimplemented and unverified after three unstable calibration schedules; the paired method failed controls at counts 0, 64, and 255. No candidate comparison or production edit occurred. Do not repeat any of those schedules unchanged; the timing-only paired fixture and Make target are retired, while the focused active-count parity test and raw A/A evidence remain. CH-U48 WAND's closed eight-pair, 300 ms calibration is not being repeated; a separate twelve-pair, 1 s control has been preregistered with a lower-load rationale, but its harness and run remain pending.
 
 The bounded private Pairs-map candidate closed to the unchanged schedule after unstable source A/A results; candidate timing and production edits were skipped. Its controls and rejection history are in `BENCHMARK.md`, with detailed recovery in `OPTIMIZATION_RECOVERY.md`. TT-024's single-token text-prefix posting candidate passed test-only characterization, but all six workloads in the amended A/A failed the 5% timing-stability gate. Candidate comparison and production edits were skipped. The timing functions and targets are retired; focused parity remains and passed after retirement. Do not retry this schedule without a materially changed measurement condition.
 
@@ -282,6 +282,18 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Corrected the active C226 status: current C224-C226 wrappers are already in `make/selective-restore-targets.mk`; the old 793-line mixed C226 plan remains rejected and unapplied.
 - [x] The retained plan's source hash records the pre-split shared Makefile including the pre-existing branch-review tail; that tail remained unstaged and was excluded from the published commit.
 - [x] Published the validated split as `c592c86ec` with an ordinary push to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind.
+
+## CP2964 — preregister a changed CH-U48 WAND calibration — 2026-12-07 07:08 SGT
+
+- [x] Resumed from the read-only `wire.go` screen, then reviewed the CH-U48 `MatchRankedInto` implementation and searched the benchmark and recovery histories for WAND, BM25 scoring bounds, affected symbols, and all three query workloads. The original eight-pair, 300 ms A/A closure remains recorded and will not be repeated unchanged.
+- [x] Preregistered the only proposed retry in `BENCHMARK.md`: twelve alternating AB/BA pairs at 1 second per arm across the same six 100,000-document workload/limit cells. The recorded 07:01 SGT host snapshot was `3.44/3.69/5.72`, 4 runnable processes on a 16-core host; timing remains gated on a fresh host check and all six stability controls.
+- [x] `make -s verify-benchmark-md-update` passed and the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Existing duplicate-target warnings came from preserved Makefile work; no Go test or benchmark ran.
+- [x] No new harness, A/A workload, candidate comparison, or production edit has run. Production remains unchanged.
+- [ ] Publish the validated retry preregistration to verified `origin/master` before adding or running its harness.
+- [ ] Add the cleanup-owning A/A fixture and target; run fixture syntax and retained exact parity before timing.
+- [ ] Recheck host load immediately before the calibration; run only if the preregistered host and control gates pass, then close on any unstable cell without candidate timing.
+- [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified, and the MZ-025 calibration remains deferred.
+- [ ] Continue splitting the 7,576-line root Makefile without disturbing the preserved user edits; the old mixed C226 split remains rejected and unapplied.
 
 ## CP2956 — M065m test-first singleton-inline representation — 2026-12-07 04:15 SGT
 
