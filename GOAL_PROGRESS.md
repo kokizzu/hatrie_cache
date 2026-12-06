@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 12:39 SGT
+## Current repository and optimization state — 2026-12-06 12:45 SGT
 
-73 finished not displayed
+74 finished not displayed
 
-- [x] 2026-12-06 12:17 (0:03) Published the TT-024 calibration closure and retained parity as `daf0cf359` on `master`; post-push fetch verified zero ahead/behind.
 - [x] 2026-12-06 12:27 (0:10) Rechecked the saved `wire.go` screen and exact failure histories without retrying closed candidates; screened ordered-index mutation semantics and preregistered a distinct single-shift rekey candidate. No tests or production edits yet.
 - [x] 2026-12-06 12:31 (0:04) `make verify-benchmark-md-update` passed after preregistration; its scratch was removed, and immediate `make optimization-tmp-current-status` returned total `0`.
 - [x] 2026-12-06 12:32 (0:01) Published the ordered-index rekey preregistration as `2e07d4316` to `master`; post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-06 12:39 (0:05) Added test-only single-shift parity coverage; fixture syntax and focused parity passed against unchanged production, and immediate temp inventory returned total `0`.
+- [x] 2026-12-06 12:45 (0:06) Published the test-first rekey parity fixture and cleanup-owning targets as `f30c9f1c7`; the post-push fetch confirmed zero ahead/behind.
 
 ### Full objective and unfinished work
 
@@ -23,7 +23,7 @@ Historical Makefile split plans, command-hook regressions, and cleanup receipts 
 
 The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register.
 
-## CP2895 — resume wire screen; preregister ordered-index rekey candidate — 2026-12-06 12:32 SGT
+## CP2895 — resume wire screen; preregister ordered-index rekey candidate — 2026-12-06 12:45 SGT
 
 - [x] Rechecked the relevant command-wire functions and their `BENCHMARK.md` histories. The reviewed candidates remain closed or held at their recorded gates; no rate-limiter, RBAC, Accept, protobuf-pool, or wire-buffer calibration was repeated.
 - [x] Screened Tarantool-style `OrderedIndex.Upsert`, its ordering/iterator tests, and exact benchmark history. C221 same-key replacement and C222 monotonic append are distinct; no failed attempt was found for moving an existing ID with one in-place shift.
@@ -31,7 +31,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] `make verify-benchmark-md-update` passed; the verification script removed its scratch and immediate temporary inventory returned total `0`. Receipt recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Published the preregistration, progress, and cleanup receipts as `2e07d4316`; a post-push fetch confirmed `HEAD == origin/master` (zero ahead / zero behind).
 - [x] Added the isolated fixture-syntax and focused parity targets. Syntax passed; parity matched unchanged public `Upsert` over both move directions, ties, threshold sizes, insert/delete, and iterator copy-on-write. The runner removed scratch and immediate inventory was zero; evidence and cleanup are recorded in `TMP_TEST_CLEANUP_20261010.md`.
-- [ ] Publish the test-first parity fixture and target to `master`, staging only the new target hunk and preserving the pre-existing `optimization-search-history` edit.
+- [x] Published the parity fixture, isolated target hunk, benchmark result, progress, and cleanup receipt as `f30c9f1c7`. The pre-existing `optimization-search-history` hunk remains unstaged; a post-push fetch confirmed zero ahead/behind.
 - [ ] Add the cleanup-owning A/A benchmark harness and target, then run the preregistered original-source calibration; if any control is unstable, close and retire the timing harness before candidate comparison.
 - [ ] If the original-source A/A is stable, compare the test-only single-shift helper under the same paired workloads and gates; implement production code only if every gate passes.
 - [ ] Continue the full optimization objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first and no contract or behavior changes. 847 catalog rows remain open or unverified.
