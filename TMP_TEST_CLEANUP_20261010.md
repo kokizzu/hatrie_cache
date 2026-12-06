@@ -1,5 +1,25 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U13 visitor benchmark preregistration validation cleanup — 2026-12-06
+
+- Documentation target: `make verify-benchmark-md-update` passed (`verify-benchmark-md-update: ok`). Existing duplicate-target warnings were emitted by unrelated Makefile sections.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`, remaining `[]`.
+- No Go test or benchmark ran in this validation step; no test-owned paths remained.
+
+## CH-U13 two-token test-first parity cleanup — 2026-12-06
+
+- Test target: `make test-chu13-two-token-phrase-parity`; fixture syntax passed first, then unchanged-production parity passed (`hat/hatDataStructure`, 0.003s).
+- Durable output: `recovery-artifacts/chu13-two-token-fastpath-20261206/test-20261206T112810.748167Z.log`.
+- Runner cleanup: `scratch_removed=True`. Immediate `make optimization-tmp-current-status`: exit `0`, total `0`, remaining `[]`.
+- Production source was unchanged; no test-owned `/tmp` scratch, cache, or binary remains.
+
+## CH-U13 visitor-path parity retest cleanup — 2026-12-06
+
+- Retest target: `make test-chu13-two-token-phrase-parity` after adding visitor benchmarks and the three-token visitor control; fixture syntax passed first, then unchanged-production parity passed (`hat/hatDataStructure`, 0.002s).
+- Durable output: `recovery-artifacts/chu13-two-token-fastpath-20261206/test-20261206T113417.452391Z.log`.
+- Runner cleanup: `scratch_removed=True`. Immediate `make optimization-tmp-current-status`: exit `0`, total `0`, remaining `[]`.
+- Production source was unchanged; no test-owned `/tmp` scratch, cache, or binary remains.
+
 ## CH-U13 two-token candidate preregistration validation cleanup — 2026-12-06
 
 - Documentation target: `make verify-benchmark-md-update` passed (`verify-benchmark-md-update: ok`). Existing duplicate-target override warnings were emitted by unrelated Makefile sections.

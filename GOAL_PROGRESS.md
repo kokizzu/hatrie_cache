@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 19:23 SGT
+## Current repository and optimization state — 2026-12-06 19:35 SGT
 
-105 finished not displayed
+107 finished not displayed
 
-- [x] 2026-12-06 17:15 (0:09) Added the test-only reference/prototype parity fixture and cleanup-owning targets; syntax and focused parity passed against unchanged production. The first in-flight temp audit saw the runner's live scratch; after completion, the runner and immediate audit confirmed cleanup.
-- [x] 2026-12-06 17:44 (0:29) Closed the sparse-bitset append candidate at unstable unchanged-source A/A, retired timing code and targets, retained parity, and verified post-retirement syntax/parity plus cleanup. Published the checkpoint as `86f7502a8`; post-push fetch confirmed 0 ahead / 0 behind. No production code changed.
 - [x] 2026-12-06 19:04 (1:16) Split the hash-key fast path, rate-limiter, and HTTP stream reuse target workflows into `make/low-level-optimization-targets.mk`; exact reconstruction, modularization audit, representative dry-runs, and default-target dry-run passed. Root Makefile is 8,478 lines; no Go test or benchmark ran.
 - [x] 2026-12-06 19:17 (0:13) Screened the CH-U13 phrase index and failed-attempt history; selected a two-token posting fast path for test-first validation. No test, benchmark, fixture, or production change has run or been made.
 - [x] 2026-12-06 19:23 (0:06) Preregistered the CH-U13 two-token posting candidate, verified Markdown and cleanup, and pushed `fc6e621de` to verified `master`; post-push fetch confirmed zero ahead/behind.
+- [x] 2026-12-06 19:29 (0:06) Added direct-pair test-only parity coverage and isolated targets; fixture syntax and parity passed on unchanged production, and immediate temp inventory returned zero.
+- [x] 2026-12-06 19:35 (0:06) Expanded the CH-U13 calibration to cover `VisitPhrase`; fixture syntax and unchanged-production parity passed again, benchmark dry-runs and Markdown verification passed, and temp inventory remained zero.
 
 ### Full objective and unfinished work
 
@@ -20,6 +20,8 @@ The sparse-bitset monotonic container append candidate also passed test-first pa
 
 - [x] Screened a materially distinct candidate after reviewing the CH-U13 implementation, representative workload, and searching the failed-attempt register for the affected index, phrase-query symbols, and posting-workload history. The selected two-token fast path is not an unchanged retry of a closed candidate.
 - [x] Preregistered CH-U13 two-token phrase posting bypass with parity, A/A stability, improvement, rollback, and cleanup gates before adding or running its fixture.
+- [x] Added test-only direct-pair parity coverage and a cleanup-owning runner target; syntax and focused parity passed without production changes, and the immediate temporary inventory was zero.
+- [x] Expanded the registered benchmark to cover `VisitPhrase` as well as result slices because both production methods are planned for change.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, M052aa join-frame reuse, `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001`, the thresholded MZ-038 large-page variant, and `CANDIDATE-ORDERED-INDEX-REKEY-SINGLE-SHIFT-001` are closed at unstable calibration; do not retry their unchanged schedules. The protobuf `BinaryValue` transfer candidate also remains closed to unchanged retries. The bounded Pairs candidate is now closed to its unchanged A/A schedule. The last catalog count was 847 open or unverified rows. The sparse-restore closure is published as `8c53d104f`; the MZ-038 closure is published as `3d4f83869`. MZ-038 parity remains as regression coverage; no page-snapshot production change was made. Ordered-index rekey closed at the first 64-entry A/A control (5.85% / 7.36% arm spreads, 10.53% paired-ratio spread); candidate timing and production edits were skipped, and the harness was retired after parity passed. The current wire screen selected no fresh candidate: reviewed wire proposals remain closed or calibration-gated, while MZ-045's versioned arrangement cache already has implementation and benchmark coverage. The TT-024 cross-field phrase/proximity idea remains open in the catalog, but this pass does not attempt it because preserving source order requires a new multi-field resolver API. The single-token prefix posting candidate passed parity, then closed before candidate comparison because all six amended A/A workloads exceeded the 5% stability limits; keep parity coverage and do not rerun the schedule unchanged.
 - [x] Retired the unstable TT-024 timing harness and retained parity coverage; post-retirement syntax and focused parity passed on unchanged production, with temp inventory zero. The same calibration remains closed to unchanged retries.
 - [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, and low-level optimization workflows are separated. The root is now 8,478 lines. The latest audit reports a 752-line mixed C226 region and a 304-line root tail after the cross-include MZ009 end marker; the MZ009 targets themselves are in `make/sql-feature-targets.mk`. Choose another cohesive extraction. Keep the prior broad C226 and CHU12 cut proposals closed.
@@ -65,7 +67,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Inspected `TokenPostingsIndex.MatchPhraseInto`, `VisitPhrase`, pair-posting construction/removal in `Upsert`/`Delete`, the existing CH-U13 benchmark fixture, and searched the failed-attempt register for the affected index, phrase-query symbols, and posting-intersection workloads. The CH-U13 history has no rejection for bypassing sequence verification on two-token queries.
 - [x] Selected a narrow behavior-preserving candidate: a two-token query's exact adjacent-pair posting already represents the matching row set, so returning/visiting that sorted posting can skip query phrase encoding, row sequence lookup, and byte search. Longer phrases retain sequence verification. This is a hypothesis pending parity and performance gates, not an adopted optimization.
 - [x] Preregistered the candidate and its parity, workload, stability, improvement, rollback, and cleanup gates in `BENCHMARK.md`; verification and cleanup are recorded in CP2913.
-- [ ] Add a cleanup-owning Make target and run test-first parity on unchanged production; immediately verify test-owned `/tmp` cleanup.
+- [x] Added a cleanup-owning Make target and ran test-first parity on unchanged production; immediately verified test-owned `/tmp` cleanup.
 - [ ] Run unchanged-source A/A and the test-only candidate comparison. If the stability gate fails, record the failure and do not implement; if performance regresses or gains are below threshold, retain unchanged production and record the result.
 - [ ] Implement only after parity and measurement gates pass; rerun focused tests and comparative benchmarks, roll back any correctness or performance regression, and publish the validated checkpoint to verified `master`.
 - [ ] Continue the full five-source objective; the catalog remains at 847 open or unverified rows. Continue Makefile modularization separately without disturbing unrelated edits.
@@ -76,10 +78,35 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] `make verify-benchmark-md-update` passed. Existing duplicate-target warnings from unrelated Makefile sections were printed.
 - [x] Immediate `make optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No Go test or benchmark ran; no test-owned temporary paths were created.
 - [x] Committed as `fc6e621de` and pushed normally to verified `origin/master`; post-push fetch confirmed `HEAD == origin/master` at zero ahead/behind.
-- [ ] Add fixture-syntax and cleanup-owning test/benchmark targets, then run candidate parity against unchanged production.
+- [x] Added fixture-syntax and cleanup-owning parity/benchmark targets; focused test-only direct-pair parity passed against unchanged production. Log: `recovery-artifacts/chu13-two-token-fastpath-20261206/test-20261206T112810.748167Z.log`; immediate temp inventory was zero.
 - [ ] Run unchanged-source A/A and test-only candidate comparisons. If the stability gate fails, record it and stop before production edits.
 - [ ] Implement only if parity and performance gates pass; rerun focused tests and comparative benchmarks, roll back regressions, and publish to verified `master`.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified. Continue the Makefile split separately.
+
+## CP2914 — CH-U13 two-token test-first parity — 2026-12-06 19:29 SGT
+
+- [x] Added `hat/hatDataStructure/ch_u13_two_token_phrase_candidate_test.go` with a test-only direct-pair implementation and parity coverage for normalization/punctuation, repeated and reversed pairs, sorted row IDs across Roaring containers, high term IDs, `MatchPhraseInto` destinations, visitor early-stop behavior, returned-slice ownership, update/delete/term reuse, and `Clear`.
+- [x] Added `optimization-chu13-two-token-fixture-syntax`, `test-chu13-two-token-phrase-parity`, and registered baseline/candidate benchmark targets in `make/optimization-candidate-review.mk`; `make -n` resolved both benchmark recipes to the intended isolated runner.
+- [x] Fixture syntax passed. `make test-chu13-two-token-phrase-parity` passed against unchanged production (`hat/hatDataStructure`, 0.003s). Evidence: `recovery-artifacts/chu13-two-token-fastpath-20261206/test-20261206T112810.748167Z.log`.
+- [x] The runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned total `0`, remaining `[]`. No production code changed.
+- [x] `make -n benchmark-chu13-two-token-original-aa benchmark-chu13-two-token-direct-pair-candidate` resolved both updated benchmark selections to the isolated runner.
+- [ ] Run the preregistered unchanged-source A/A for both two-token queries and the three-token control. Stop before candidate timing if any control exceeds the 5% spread or allocations vary.
+- [ ] Run the test-only direct-pair candidate comparison only after stable A/A. Keep production unchanged if stability, parity, gain, allocation, or control gates fail.
+- [ ] Implement only if all gates pass; rerun focused/package tests and comparative benchmarks, roll back regressions, and publish the validated result to verified `master`.
+- [ ] Continue the full five-source objective; 847 catalog rows remain open or unverified. Continue Makefile modularization separately.
+
+## CP2915 — extend CH-U13 calibration to visitor paths — 2026-12-06 19:35 SGT
+
+- [x] Updated `CANDIDATE-CHU13-TWO-TOKEN-POSTING-FASTPATH-001` to benchmark both slice-returning and visitor APIs, since the candidate changes separate production functions. No production code changed.
+- [x] Added dense/sparse two-token `VisitPhrase` candidate/current benchmarks and a three-token visitor control; existing result-slice benchmarks remain.
+- [x] `make optimization-chu13-two-token-fixture-syntax` passed. `make test-chu13-two-token-phrase-parity` passed again on unchanged production (`hat/hatDataStructure`, 0.002s). Evidence: `recovery-artifacts/chu13-two-token-fastpath-20261206/test-20261206T113417.452391Z.log`.
+- [x] Updated baseline/candidate benchmark targets; `make -n benchmark-chu13-two-token-original-aa benchmark-chu13-two-token-direct-pair-candidate` resolved their regexes and isolated runner as intended.
+- [x] The isolated runner reported `scratch_removed=True`; immediate temp inventory returned total `0`, remaining `[]`.
+- [x] `make verify-benchmark-md-update` passed after the visitor workload amendment; its immediate temp inventory returned total `0`, remaining `[]`.
+- [ ] Run the preregistered unchanged-source A/A for both two-token queries and three-token controls across result and visitor APIs. Stop before candidate timing if any control exceeds the 5% spread or allocation counts vary.
+- [ ] Run the direct-pair candidate comparison only after stable A/A. Keep production unchanged if any stability, parity, gain, allocation, or three-token control gate fails.
+- [ ] Implement only if all gates pass; rerun focused/package tests and comparative benchmarks, roll back regressions, and publish the validated result to verified `master`.
+- [ ] Continue the five-source optimization objective; 847 catalog rows remain open or unverified. Continue Makefile modularization separately.
 
 ## CP2905 — maintenance diagnostics Makefile extraction and candidate screen — 2026-12-06 14:56 SGT
 
