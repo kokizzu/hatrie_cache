@@ -1,5 +1,9 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U48 WAND host eligibility defer — 2026-12-07 07:35 SGT
+
+- `/proc/loadavg` was `17.23/16.65/13.19` with 21 runnable processes on a 16-core host, exceeding the registered 1-minute, 5-minute, and runnable-count limits. No Go test or benchmark started and no test-owned temporary path was created. `make -s verify-benchmark-md-update` passed, and the immediate `make -s optimization-tmp-current-status` returned total `0` and `remaining: []`. The unchanged A/A schedule remains pending; this is a host deferral, not a candidate result.
+
 ## CH-U48 WAND harness progress receipt publication — 2026-12-07 07:33 SGT
 
 - Commit `10f001022` was pushed normally to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. `make -s verify-benchmark-md-update` passed for this receipt and the immediate temp status returned total `0` and `remaining: []`. No Go test or benchmark ran during this documentation-only publication.

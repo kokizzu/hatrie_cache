@@ -40541,6 +40541,7 @@ implementation.
 - Candidate gate: only after all six controls pass, compare the existing test-only WAND prototype against the frozen exhaustive path using the same six cells and measurement method. Require bit-exact output, at least 25% lower median latency for dense `common needle` limit 10, no more than 5% median slowdown in any other cell, no allocation increase, and no more than 5% additional bytes. Production remains unchanged unless every gate passes.
 - Correctness and cleanup: the retained test-only parity fixture previously passed exact scores, ordering, errors, lifecycle cases, and destination-prefix preservation. Run its syntax and focused parity after adding the new harness; route all runs through the isolated optimization runner and verify `optimization-tmp-current-status` is zero after each run.
 - At preregistration, no new harness, A/A workload, candidate timing, or production edit has run.
+- Host eligibility check — 2026-12-07 07:35 SGT: `/proc/loadavg` was `17.23/16.65/13.19` with 21 runnable processes on the 16-core host. The 1-minute and 5-minute loads and runnable count exceed the preregistered limits; no A/A workload started. Keep this method pending and retry it only after a fresh host sample meets every registered limit.
 
 ### DEFER-MZ025-ACTIVE-DEFINITION-COUNT-LONG-AA-001 — closed at unstable unchanged-source A/A — 2026-12-07
 
