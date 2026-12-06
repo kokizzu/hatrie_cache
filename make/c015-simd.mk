@@ -865,6 +865,21 @@ commit-m065i-incremental-distinct-frame-window:
 .PHONY: push-m065i-incremental-distinct-frame-window
 push-m065i-incremental-distinct-frame-window:
 	bash ./scripts/push-m065i-incremental-distinct-frame-window.sh
+.PHONY: optimization-m065m-inline-distinct-fixture-syntax test-m065m-inline-distinct-parity
+optimization-m065m-inline-distinct-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatSql/m065m_inline_distinct_frame_window_test.go
+
+test-m065m-inline-distinct-parity: optimization-m065m-inline-distinct-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestM065mDistinctWindow' \
+		--verbose \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/m065m-inline-distinct-20261207
+
 .PHONY: review-m065j-rejected-small-distinct
 review-m065j-rejected-small-distinct:
 	bash ./scripts/review-m065j-rejected-small-distinct.sh

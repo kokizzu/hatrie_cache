@@ -20598,7 +20598,7 @@ commit; a post-rollback run returned to `1,290 B/op` and `8 allocs/op`, so the
 map representation remains the current default. This is an explicit rejected
 tradeoff, not an adopted implementation.
 
-## M065m One-Value Inline Distinct Frame State — Preregistered Retry
+## M065m One-Value Inline Distinct Frame State — A/A Closed at Unstable Controls
 
 This is a materially different retry of M065j, not a retry of its eight-entry
 slice. Keep the earlier M065j measurements and rejection intact. The proposed
@@ -20662,8 +20662,42 @@ durable log is
 The first temp audit ran before the Go compile/test process exited and found
 its owned scratch; no deletion was attempted. The runner later reported
 `scratch_removed=True`, and the post-exit temp audit returned total zero. See
-`TMP_TEST_CLEANUP_20261010.md` for the cleanup receipt. No A/A benchmark or
-production edit has run.
+`TMP_TEST_CLEANUP_20261010.md` for the cleanup receipt.
+
+Unchanged-source A/A closure on 2026-12-07: `make
+benchmark-m065m-inline-distinct-aa` passed its exact output checks and the
+package benchmark, but every workload failed the preregistered 5% max/min
+spread gate for at least one arm or the paired A/B ratios. Each arm's resource
+counts were stable. No candidate comparison or production edit ran.
+
+| Workload | A median / spread | B median / spread | A/B median / spread | Resources per arm |
+| --- | ---: | ---: | ---: | ---: |
+| Singleton fresh seed | 8,238 ns / 24.08% | 7,823.5 ns / 22.40% | 1.0497 / 47.32% | 5,656 B/op, 29 allocs/op |
+| Singleton steady append | 1,144 ns / 13.96% | 1,089.5 ns / 12.88% | 1.0381 / 16.46% | 604 B/op, 4 allocs/op |
+| Two-value fresh seed | 8,247 ns / 38.79% | 8,346.5 ns / 32.48% | 1.0090 / 24.35% | 5,656 B/op, 29 allocs/op |
+| Two-value steady append | 1,197 ns / 20.35% | 1,165.5 ns / 11.71% | 1.0054 / 19.62% | 604 B/op, 4 allocs/op |
+| M065i 128-value seed and tail | 1,203 ns / 18.95% | 1,212.5 ns / 5.29% | 0.9905 / 14.46% | 605 B/op, 4 allocs/op |
+
+The raw eight-pair samples are in
+`recovery-artifacts/m065m-inline-distinct-20261207/benchmark-20261206T202534.965413Z.log`;
+the package reported `PASS` in 123.222 seconds and the isolated runner removed
+its scratch. The immediate post-run temporary inventory was zero. Host load
+was 23.00/23.65/23.11 before the run and 15.30/19.46/21.57 afterward on the
+16-core host. This eight-pair one-second schedule is closed; do not repeat it
+unchanged. Reopen only after preregistering a materially different controlled
+measurement method or environment, with the same controls. The test-only
+timing harness and inline-representation assertions are retired; retain only
+behavioral parity coverage on unchanged production.
+
+Retirement verification: removed the test-only benchmark functions and the
+internal-state assertions, retaining exact-output parity checks for singleton
+and multi-value windows. The first focused runner invocation exited `0` but
+selected no tests because its Make target still had the old test-name prefix;
+that result is not a passing test. The selector was corrected before accepting
+the rerun. `make test-m065m-inline-distinct-parity` then passed both retained
+parity tests on unchanged production. The runner removed its isolated scratch,
+and the immediate temporary inventory was zero. Logs and cleanup details are
+recorded in `GOAL_PROGRESS.md` and `TMP_TEST_CLEANUP_20261010.md`.
 
 ## M065l Mutable Bounded Frame Windows
 

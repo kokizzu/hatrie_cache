@@ -1,5 +1,23 @@
 # Temporary test cleanup — 2026-10-10
 
+## M065m retired parity test selector correction and cleanup — 2026-12-07 04:47 SGT
+
+- The first `make test-m065m-inline-distinct-parity` after retiring benchmark-only functions exited `0` but selected no tests because its `--run` expression still matched the old test names. Evidence: `recovery-artifacts/m065m-inline-distinct-20261207/test-20261206T203954.932810Z.log`. The runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned total `0`.
+- Corrected the selector to `^TestM065mDistinctWindow`. The fixture syntax target passed and confirmed there were no benchmark functions; immediate temp inventory was zero.
+- The corrected focused test passed both retained parity tests (`hat/hatSql`, 0.008s). Evidence: `recovery-artifacts/m065m-inline-distinct-20261207/test-20261206T204338.860754Z.log`. The runner reported `scratch_removed=True`; the immediate temp audit returned exit `0`, total `0`, and `remaining: []`.
+- `make verify-benchmark-md-update` passed after recording this result. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; only existing duplicate Make target warnings were emitted.
+- No test-owned temporary directories, build caches, or binaries remain. No unrelated `/tmp` paths were inspected for deletion or removed.
+
+## M065m unchanged-source A/A closure cleanup — 2026-12-07 04:34 SGT
+
+- `make benchmark-m065m-inline-distinct-aa` completed with exit `0`; the package benchmark reported `PASS` in 123.222 seconds. All five workloads failed the preregistered timing-spread gate, so candidate timing and production edits were skipped. Evidence: `recovery-artifacts/m065m-inline-distinct-20261207/benchmark-20261206T202534.965413Z.log`.
+- The runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No test-owned temporary directories, build caches, or binaries remain.
+
+## M065m A/A fixture formatting correction — 2026-12-07 04:20 SGT
+
+- The first `make optimization-m065m-inline-distinct-fixture-syntax` parsed the draft but exited `2` because `gofmt -d` found field alignment and indentation changes. No workload ran; immediate temp status returned total `0`.
+- Ran `gofmt -w` on the fixture, then the syntax target passed and listed `BenchmarkM065mInlineDistinctAA`; immediate temp status again returned total `0`.
+
 ## M065m test-first progress Markdown validation — 2026-12-07 04:16 SGT
 
 - `make verify-benchmark-md-update` passed after recording the expected-red result. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.

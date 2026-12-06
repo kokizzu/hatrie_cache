@@ -1,0 +1,9 @@
+=== RUN   TestM065mInlineDistinctSingletonUsesScalarState
+    m065m_inline_distinct_frame_window_test.go:21: single-value partition allocated distinct map: map[int64]int{0:2}
+--- FAIL: TestM065mInlineDistinctSingletonUsesScalarState (0.00s)
+=== RUN   TestM065mInlineDistinctPromotesOnceAndIsPartitionLocal
+    m065m_inline_distinct_frame_window_test.go:62: independent singleton partition allocated distinct map: map[int64]int{-9223372036854775808:1}
+--- FAIL: TestM065mInlineDistinctPromotesOnceAndIsPartitionLocal (0.00s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	0.011s
+FAIL

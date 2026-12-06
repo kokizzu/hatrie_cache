@@ -1,18 +1,18 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 04:15 SGT
+## Current repository and optimization state — 2026-12-07 04:49 SGT
 
-161 finished not displayed
+163 finished not displayed
 
-- [x] 2026-12-07 03:27 (0:09) HashIndex test-first parity passed on unchanged production, then five of six unchanged-source A/A controls exceeded the 5% spread gate (fresh 1: 11.24% ratio spread; fresh 16/256/1,024: 13.94%/28.90%/14.75%; reused 1,024: 9.11%). Candidate timing did not run. Closed this schedule, kept production unchanged, and recorded evidence; timing-harness retirement syntax passed after `gofmt`, with temp inventory zero.
-- [x] 2026-12-07 03:32 (0:02) After retiring the timing harness, `make test-hash-index-lookup-capacity-parity` passed (`hat/hatDataStructure`, 0.005s). The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`.
 - [x] 2026-12-07 03:41 (0:08) Published the HashIndex calibration, retained parity test, and cleanup evidence as `c544e8e0c` on verified `master`. A fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Production stayed unchanged; unrelated dirty paths remain preserved.
 - [x] 2026-12-07 04:04 (0:23) Screened the M065j distinct-window rejection and preregistered M065m's one-value scalar state as a materially different retry. Published the test-first parity, stable A/A, gain, regression, rollback, and cleanup gates as `0e10bc555` on verified `master`; a fresh fetch confirmed zero ahead/behind. No code or workload ran.
 - [x] 2026-12-07 04:15 (0:11) Added the isolated M065m fixture and runner target to the worktree, pending a final passing or rejected outcome; syntax passed and unchanged production failed only the expected singleton-inline representation assertions. All tested outputs matched recomputation. The runner removed scratch and a post-exit temp audit returned zero; the earlier in-run audit was resolved without deleting the live directory.
+- [x] 2026-12-07 04:34 (0:15) Ran M065m unchanged-source A/A across five preregistered workloads. Exact outputs and resource counts were stable, but every workload exceeded the 5% arm or paired-ratio spread gate (paired spreads 14.46%–47.32%). Candidate timing was skipped; no production source changed. The isolated runner removed scratch and immediate temp inventory was zero.
+- [x] 2026-12-07 04:49 (0:15) Retired M065m's timing harness and internal-state assertions, corrected a stale test selector after one invocation selected no tests, then passed both behavior-only parity tests on unchanged production. Markdown validation passed; the runner reported `scratch_removed=True` and immediate temporary inventories were zero.
 
 ### Full objective and unfinished work
 
-The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified.
+The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified. M065m's one-value inline distinct state closed at unstable unchanged-source calibration; no candidate comparison or production change was made, and the eight-pair one-second schedule must not be repeated unchanged. Its timing harness and representation assertions are retired; behavior-only parity coverage passed on unchanged production.
 
 The bounded private Pairs-map candidate closed to the unchanged schedule after unstable source A/A results; candidate timing and production edits were skipped. Its controls and rejection history are in `BENCHMARK.md`, with detailed recovery in `OPTIMIZATION_RECOVERY.md`. TT-024's single-token text-prefix posting candidate passed test-only characterization, but all six workloads in the amended A/A failed the 5% timing-stability gate. Candidate comparison and production edits were skipped. The timing functions and targets are retired; focused parity remains and passed after retirement. Do not retry this schedule without a materially changed measurement condition.
 
@@ -30,10 +30,9 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [ ] Compare the MZ-025 counter candidate only after a materially different, preregistered measurement method or workload demonstrates all five controls within the 5% limit. Do not retry the closed 1-second schedule unchanged; keep the 0, 16, and 64-definition controls. Implement only if parity and the existing gain, regression, and allocation gates pass.
 - [x] Screened and test-first checked `HashIndex.LookupInto` exact capacity for fresh non-unique value results. Parity passed both before and after timing-harness retirement, but five of six preregistered same-source controls were unstable, so candidate timing was skipped and that schedule is closed. The timing harness is retired; the candidate helper and parity test remain. No production change or performance claim is made. Any new timing attempt needs a materially different preregistered method or controlled runtime with a concrete stability rationale.
 - [x] Published only the task-owned HashIndex investigation paths and candidate target hunk as `c544e8e0c`; pushed normally to verified `origin/master` and confirmed zero ahead/behind. Unrelated dirty work remains unstaged.
-- [ ] Add the preregistered M065m baseline A/A harness for fresh/steady singleton, fresh/steady two-value, and the existing M065i control; compare all outputs with exact reference results.
-- [ ] Run M065m unchanged-source A/A only when host controls are suitable; close the schedule if any workload exceeds the 5% stability gate.
-- [ ] Implement M065m only if every unchanged-source workload passes its preregistered 5% stability gate; otherwise close the schedule and keep production unchanged.
-- [ ] After any implementation, rerun focused parity and compare the preregistered singleton, two-value, and M065i workloads; roll back if correctness or any performance/resource gate fails.
+- [x] Ran the M065m baseline A/A on unchanged production: exact output checks passed, but all five workloads failed the 5% stability gate; candidate timing and production edits were skipped. Do not repeat the eight-pair one-second schedule unchanged.
+- [x] Retired the M065m timing-only benchmark and inline-state assertions, retained behavior-only parity coverage, and verified the focused test plus temporary cleanup; details are in CP2958.
+- [ ] Screen and preregister the next distinct optimization after reviewing its failed-attempt history; continue the full objective without repeating closed candidates or schedules unchanged.
 - [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block and `audit-hatrie-tmp-names`, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, low-level optimization workflows, C222/C223 ordered-collection targets, C224-C226 selective-restore targets, T247/T249 queue targets, C231/C233 workload resource targets, M212 logical-compaction targets, M213 differential-consolidation targets, T250 durable-sequence targets, M206 upsert-envelope targets, M246 targets, T248 targets, T234 targets, M242-M245/M250/T204/T206 benchmark-verification targets, and T201/T203 replication-safety benchmarks are separated. M213 is published as `953134a64`, T250 as `4256204ad`, M206 as `24f7d2b1b`, M246 as `8314b04d7`, T248 as `67b9dc712`, T234 as `d2b59e253`, the benchmark-verification group as `94155f129`, T201/T203 as `de4c1e5e5`, the temporary-name audit as `af351b8f5`, and the SQL workflow targets as `2121e9503`. The root is now 8,068 lines with a 71-line tail after the cross-include MZ009 end marker; this tail includes preserved branch-review edits, and no other repository-owned recipe was found in the tail screen. M246 and T248 proposals remain deferred; these target-only splits did not run their feature tests or benchmarks. Keep the prior broad C226 and CHU12 cut proposals closed.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
@@ -202,6 +201,24 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Run the registered WAND and MZ-025 unchanged-source timing only when host load and resource controls are suitable.
 - [x] Completed the tail screen in CP2951; the remaining 71 lines are includes and preserved branch-review targets, with no other repository-owned recipe to move. Keep rejected broad C226/CHU12 cuts closed.
+
+## CP2957 — close M065m at unstable unchanged-source A/A — 2026-12-07 04:34 SGT
+
+- [x] `make benchmark-m065m-inline-distinct-aa` passed exact output validation and the package benchmark (123.222s). All five workloads failed the 5% timing-spread gate; per-arm medians, spreads, resource counts, and raw samples are recorded in `BENCHMARK.md` and `recovery-artifacts/m065m-inline-distinct-20261207/benchmark-20261206T202534.965413Z.log`.
+- [x] Runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No production edit or candidate timing ran.
+- [x] The preregistered eight-pair one-second schedule is closed; do not repeat unchanged. Reopen only with a materially different, preregistered controlled method or environment.
+- [x] Retired timing-only benchmarks and representation assertions. After correcting the selector, the retained behavior-only parity tests passed and the immediate temp audit returned zero; see CP2958.
+- [ ] Screen and preregister the next distinct optimization after reviewing the failed-attempt history.
+
+## CP2958 — retire M065m timing harness and verify retained parity — 2026-12-07 04:47 SGT
+
+- [x] Removed M065m timing-only benchmark functions and inline-representation assertions; retained two exact-output parity cases on unchanged production. The fixture syntax target passed and reported no benchmark functions.
+- [x] The first post-retirement runner invocation exited `0` but selected no tests because the Make target still used the old test-name prefix. Its log is `recovery-artifacts/m065m-inline-distinct-20261207/test-20261206T203954.932810Z.log`; runner cleanup completed and the immediate temp audit returned zero. Corrected the selector before accepting any test result.
+- [x] With the corrected `^TestM065mDistinctWindow` selector, both singleton and promotion parity tests passed (`hat/hatSql`, 0.008s). Evidence: `recovery-artifacts/m065m-inline-distinct-20261207/test-20261206T204338.860754Z.log`.
+- [x] Runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- [x] `make verify-benchmark-md-update` passed; the immediate temp inventory returned exit `0`, total `0`, and `remaining: []`. Existing duplicate-target warnings came from preserved Makefile edits.
+- [x] No production source changed; candidate timing was skipped and M065m's unchanged-source A/A schedule remains closed.
+- [ ] Screen and preregister the next distinct optimization after reviewing its affected source and failed-attempt history.
 
 ## CP2956 — M065m test-first singleton-inline representation — 2026-12-07 04:15 SGT
 

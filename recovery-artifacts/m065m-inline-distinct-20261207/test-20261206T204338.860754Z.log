@@ -1,0 +1,6 @@
+=== RUN   TestM065mDistinctWindowSingletonParity
+--- PASS: TestM065mDistinctWindowSingletonParity (0.00s)
+=== RUN   TestM065mDistinctWindowPromotionParity
+--- PASS: TestM065mDistinctWindowPromotionParity (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.008s
