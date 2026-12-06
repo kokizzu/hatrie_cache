@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 00:54 SGT
+## Current repository and optimization state — 2026-12-07 01:01 SGT
 
 140 finished not displayed
 
@@ -28,7 +28,8 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [x] Retired the unstable TT-024 timing harness and retained parity coverage; post-retirement syntax and focused parity passed on unchanged production, with temp inventory zero. The same calibration remains closed to unchanged retries.
 - [ ] Run `make benchmark-mz025-active-count-long-aa` only while host load and runnable-process pressure remain suitable. The latest check at 00:44 SGT was `16.64/15.40/14.70` with 11 runnable tasks; the one-minute load exceeded the 16-core threshold, so no run started. Recheck before execution. Require all five cardinalities at or below 5% spread and 0 B/op/0 allocs/op; otherwise close this retry without candidate timing.
 - [ ] Compare the MZ-025 counter candidate only after stable unchanged-source controls; retain the registered gain and regression limits, then implement only if parity and all gates pass.
-- [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, low-level optimization workflows, C222/C223 ordered-collection targets, C224-C226 selective-restore targets, T247/T249 queue targets, C231/C233 workload resource targets, M212 logical-compaction targets, and M213 differential-consolidation targets are separated. The root is now 8,323 lines with a 201-line root tail after the cross-include MZ009 end marker; MZ009 targets are in `make/sql-feature-targets.mk`. M213 is published as `953134a64`. Keep the prior broad C226 and CHU12 cut proposals closed.
+- [ ] Publish the validated T250 durable-sequence Makefile split to verified `master` after checkpoint validation.
+- [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, low-level optimization workflows, C222/C223 ordered-collection targets, C224-C226 selective-restore targets, T247/T249 queue targets, C231/C233 workload resource targets, M212 logical-compaction targets, and M213 differential-consolidation targets are separated. M213 is published as `953134a64`. The validated T250 targets are now in `make/data-structure-durable-sequence-targets.mk`; the root is 8,309 lines with a 187-line tail after the cross-include MZ009 end marker. Keep the prior broad C226 and CHU12 cut proposals closed.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
 Historical Makefile split plans, command-hook regressions, and cleanup receipts are recorded in `TMP_TEST_CLEANUP_20261010.md` and the linked recovery evidence. The exact canonical `Accept` fast path and M052aa join-frame reuse have both closed at unstable A/A, as detailed in `BENCHMARK.md`; inbound pooled-read reuse also closed before candidate comparison. Unrelated pre-existing hunks in `Makefile` and `make/maintenance.mk`, other dirty files, and the untracked recovery artifacts and branch-review scripts remain preserved and unstaged.
@@ -196,6 +197,18 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Run the registered WAND and MZ-025 unchanged-source timing only when host load and resource controls are suitable.
 - [ ] Continue Makefile modularization from the remaining 260-line root tail; preserve existing unrelated edits and keep rejected broad C226/CHU12 cuts closed.
+
+## CP2943 — split T250 durable-sequence Make targets — 2026-12-07 01:01 SGT
+
+- [x] Confirmed the verified checkout is `master` tracking `origin/master` at zero ahead/behind before plan generation; unrelated dirty tracked edits and untracked recovery artifacts remain preserved.
+- [x] Baseline modularization audit reported 8,323 root lines and a 201-line tail. Dry-runs for all five T250 targets and the default goal passed; baseline temporary inventory returned total `0`.
+- [x] Extracted the contiguous T250 target section from `Makefile:8139-8154` into `make/data-structure-durable-sequence-targets.mk` at the same parse position.
+- [x] `makefile-split-verify` reconstructed the exact pre-split Makefile. The post-split modularization audit passed at 8,309 root lines and a 187-line remaining tail; all five target dry-runs and the default-goal dry-run passed. Existing duplicate-target warnings are unchanged.
+- [x] Temporary status checks after split verification, audit, and target/default dry-runs returned total `0`. The reviewed plan and staging patch were removed and verified absent. No Go tests or benchmarks ran; this was a static Makefile extraction.
+- [ ] Publish the split and checkpoint to verified `master` after Markdown validation; the exact include hunk and new module are staged.
+- [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+- [ ] Recheck MZ-025 timing eligibility when both load and runnable-process pressure are suitable.
+- [ ] Continue splitting the remaining 187-line root tail.
 
 ## CP2942 — split M213 differential-consolidation Make targets — 2026-12-07 00:54 SGT
 
