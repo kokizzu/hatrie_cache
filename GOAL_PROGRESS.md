@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 17:42 SGT
+## Current repository and optimization state — 2026-12-06 17:44 SGT
 
 102 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 16:49 (0:03) Published the TT-024 calibration closure, raw traces, cleanup receipts, and isolated-runner logging options as `14b9f1adc` to verified `master`; post-push fetch confirmed 0 ahead / 0 behind.
 - [x] 2026-12-06 17:06 (0:17) Screened sparse-bitset history and preregistered the distinct monotonic container-key append candidate with correctness, A/A, candidate, rollback, and cleanup gates. No fixture, test, benchmark, or production code has been added or run yet.
 - [x] 2026-12-06 17:15 (0:09) Added the test-only reference/prototype parity fixture and cleanup-owning targets; syntax and focused parity passed against unchanged production. The first in-flight temp audit saw the runner's live scratch; after completion, the runner and immediate audit confirmed cleanup.
-- [x] 2026-12-06 17:42 (0:27) Closed the sparse-bitset append candidate at unstable unchanged-source A/A, retired timing code and targets, retained parity, and verified the post-retirement syntax/parity rerun plus temp cleanup. No production code changed.
+- [x] 2026-12-06 17:44 (0:29) Closed the sparse-bitset append candidate at unstable unchanged-source A/A, retired timing code and targets, retained parity, and verified post-retirement syntax/parity plus cleanup. Published the checkpoint as `86f7502a8`; post-push fetch confirmed 0 ahead / 0 behind. No production code changed.
 
 ### Full objective and unfinished work
 
@@ -37,12 +37,12 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] The isolated runner reported `scratch_removed=True`. The first temp audit saw the live owned directory `/tmp/hatrie-sql-in-y6hegiha` and exited 2 without deleting it; after the run ended, `make optimization-tmp-current-status` returned total `0`. Markdown verification passed and its immediate temp audit also returned `0`.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first and no contract or behavior changes. 847 catalog rows remain open or unverified.
 
-## CP2910 — close sparse-bitset monotonic append at unstable A/A — 2026-12-06 17:42 SGT
+## CP2910 — close sparse-bitset monotonic append at unstable A/A — 2026-12-06 17:44 SGT
 
 - [x] The test-first parity fixture passed on unchanged production. The registered same-source A/A then failed its 5% arm-stability gate in all four workloads. Candidate comparison stopped; no performance verdict or production edit was made. Full measurements and no-retry condition: `BENCHMARK.md`; detailed recovery: `OPTIMIZATION_RECOVERY.md`.
 - [x] Removed the A/A and candidate timing functions and Make targets, retaining the test-only parity fixture and syntax/parity targets. Post-retirement fixture syntax and focused parity passed. Evidence: `recovery-artifacts/sb-monotonic-container-append-20261206/test-20261206T092927.521029Z.log`; runner scratch and immediate temp inventory were zero.
 - [x] Benchmark Markdown validation passed and its immediate temp inventory was zero. Cleanup receipts for A/A, post-retirement parity, and documentation validation are in `TMP_TEST_CLEANUP_20261010.md`.
-- [x] `master` was synchronized with freshly fetched `origin/master` before work; unrelated staged/unstaged files and untracked recovery artifacts remain preserved.
+- [x] Commit `86f7502a8` was pushed normally to verified `origin/master`; post-push standalone fetch confirmed 0 ahead / 0 behind. Unrelated staged/unstaged files and untracked recovery artifacts remain preserved.
 - [ ] Screen the next materially distinct optimization candidate after reviewing its implementation, workload, and the failed-attempt register; keep the full five-source goal and no-contract-change requirement.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first and no contract or behavior changes. 847 catalog rows remain open or unverified.
 - [ ] Continue splitting the root Makefile from the MZ009 marker boundary, preserving unrelated edits.
