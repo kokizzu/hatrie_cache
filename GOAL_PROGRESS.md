@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 07:19 SGT
+## Current repository and optimization state — 2026-12-07 07:25 SGT
 
-193 finished not displayed
+194 finished not displayed
 
-- [x] 2026-12-07 06:42 (0:18) Split 256 SQL index/materialized-order workflow lines into `make/sql-index-targets.mk`; exact reconstruction, audit, representative target dry-runs, default dry-run, and cleanup checks passed.
 - [x] 2026-12-07 06:51 (0:09) Published the SQL-index target split as `c592c86ec` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-07 07:13 (0:12) Published the changed CH-U48 WAND A/A preregistration as `7cbc5bcad`; a fresh fetch confirmed zero ahead/behind on `origin/master`. The prior eight-pair 300 ms schedule remains closed.
 - [x] 2026-12-07 07:16 (0:02) Re-ran retained CH-U48 WAND exact-parity tests on unchanged production; syntax and both focused tests passed, and the post-run temp inventory was zero.
 - [x] 2026-12-07 07:19 (0:03) Published the CH-U48 WAND baseline parity log and progress checkpoint as `fd24043f1`; a fresh fetch confirmed zero ahead/behind.
+- [x] 2026-12-07 07:25 (0:06) Added the test-only expanded WAND A/A harness and cleanup-owning target; fixture syntax, focused exact parity, target dry-run, and cleanup checks passed. Production is unchanged.
 
 ### Full objective and unfinished work
 
@@ -289,8 +289,12 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Preregistered the only proposed retry in `BENCHMARK.md`: twelve alternating AB/BA pairs at 1 second per arm across the same six 100,000-document workload/limit cells. The recorded 07:01 SGT host snapshot was `3.44/3.69/5.72`, 4 runnable processes on a 16-core host; timing remains gated on a fresh host check and all six stability controls.
 - [x] Baseline `make -s test-chu48-wand-parity` passed fixture syntax and both focused exact-parity tests on unchanged production (`hat/hatDataStructure`, 0.101s). Evidence: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T231559.631756Z.log`; the runner removed its scratch and the immediate temp audit returned total `0`.
 - [x] Published the baseline evidence and progress checkpoint as `fd24043f1` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind.
+- [x] Added `BenchmarkCHU48WANDAAExpandedControl` with the preregistered twelve-pair alternating order across all six workload cells, exact production/reference checks before timing, and setup outside timed sub-benchmarks. Added `benchmark-chu48-wand-expanded-aa` through the isolated runner; production remains unchanged.
+- [x] Fixture syntax passed; the focused parity rerun passed both tests on unchanged production (`hat/hatDataStructure`, 0.113s). Evidence: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T232447.975989Z.log`; runner cleanup and immediate temp inventory were verified.
+- [x] `make -n benchmark-chu48-wand-expanded-aa` printed the preregistered 1-second, one-CPU isolated benchmark command without running it. The pre-existing `optimization-search-history` hunk in `make/optimization-candidate-review.mk` remains unstaged.
+- [ ] Publish the tested harness, target, and evidence to `origin/master` before running the A/A calibration.
 - [x] `make -s verify-benchmark-md-update` passed and the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Existing duplicate-target warnings came from preserved Makefile work; no Go test or benchmark ran.
-- [x] No new harness, A/A workload, candidate comparison, or production edit has run. Production remains unchanged.
+- [x] No WAND A/A workload or candidate comparison has run. No production edit occurred; the original behavior is unchanged.
 - [x] Published the validated retry preregistration as `7cbc5bcad` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. No Go test or benchmark ran during publication.
 - [ ] Add the cleanup-owning A/A fixture and target; run fixture syntax and retained exact parity before timing.
 - [ ] Recheck host load immediately before the calibration; run only if the preregistered host and control gates pass, then close on any unstable cell without candidate timing.

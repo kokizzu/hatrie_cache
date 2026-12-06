@@ -2,6 +2,7 @@ package hatDataStructure
 
 import (
 	"container/heap"
+	"fmt"
 	"math"
 	"math/bits"
 	"math/rand"
@@ -550,4 +551,79 @@ func (cursor *chu48WANDCursor) advanceTo(target uint32) bool {
 		}
 	}
 	return cursor.advance()
+}
+
+var chu48WANDAAExpandedBenchmarkSink []TokenPostingsRankedRow
+
+type chu48WANDAAExpandedMatch func(*TokenPostingsIndex, string, TokenPostingsRankOptions) ([]TokenPostingsRankedRow, error)
+
+type chu48WANDAAExpandedArm struct {
+	name string
+	run  chu48WANDAAExpandedMatch
+}
+
+type chu48WANDAAExpandedWorkload struct {
+	name  string
+	query string
+	limit int
+}
+
+// BenchmarkCHU48WANDAAExpandedControl compares unchanged production with the
+// frozen exhaustive reference using the preregistered alternating schedule.
+func BenchmarkCHU48WANDAAExpandedControl(b *testing.B) {
+	b.StopTimer()
+	documents := ch025BenchmarkDocuments()
+	index := buildCHU48RankedTokenPostingsIndex(documents)
+	workloads := []chu48WANDAAExpandedWorkload{
+		{name: "common_needle_limit_10", query: "common needle", limit: 10},
+		{name: "common_needle_limit_100", query: "common needle", limit: 100},
+		{name: "needle_rare_limit_10", query: "needle rare", limit: 10},
+		{name: "needle_rare_limit_100", query: "needle rare", limit: 100},
+		{name: "three_terms_limit_10", query: "common needle rare", limit: 10},
+		{name: "three_terms_limit_100", query: "common needle rare", limit: 100},
+	}
+	arms := [2]chu48WANDAAExpandedArm{
+		{
+			name: "A_live",
+			run: func(index *TokenPostingsIndex, query string, options TokenPostingsRankOptions) ([]TokenPostingsRankedRow, error) {
+				return index.MatchRanked(query, options)
+			},
+		},
+		{
+			name: "B_frozen",
+			run: func(index *TokenPostingsIndex, query string, options TokenPostingsRankOptions) ([]TokenPostingsRankedRow, error) {
+				return chu48RankedExhaustiveReference(index, nil, query, options)
+			},
+		},
+	}
+	for _, workload := range workloads {
+		workload := workload
+		options := TokenPostingsRankOptions{Limit: workload.limit}
+		production, productionErr := index.MatchRanked(workload.query, options)
+		reference, referenceErr := chu48RankedExhaustiveReference(index, nil, workload.query, options)
+		if !errorsSame(productionErr, referenceErr) || !sameCHU48RankedRows(production, reference) {
+			b.Fatalf("production/frozen baseline mismatch for %s: errors %v/%v, rows equal=%t", workload.name, productionErr, referenceErr, sameCHU48RankedRows(production, reference))
+		}
+		for pair := 0; pair < 12; pair++ {
+			pairArms := arms
+			if pair%2 == 1 {
+				pairArms[0], pairArms[1] = arms[1], arms[0]
+			}
+			for _, arm := range pairArms {
+				arm := arm
+				benchmarkName := fmt.Sprintf("%s/pair_%02d/%s", workload.name, pair+1, arm.name)
+				b.Run(benchmarkName, func(b *testing.B) {
+					b.ReportAllocs()
+					b.ResetTimer()
+					for iteration := 0; iteration < b.N; iteration++ {
+						rows, err := arm.run(index, workload.query, options)
+						if err != nil {
+							b.Fatal(err)
+						}
+						chu48WANDAAExpandedBenchmarkSink = rows
+					}
+				})
+			}
+		}
+	}
 }

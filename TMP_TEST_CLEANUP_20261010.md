@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U48 WAND expanded A/A harness test-first check — 2026-12-07 07:25 SGT
+
+- `make -s optimization-chu48-wand-fixture-syntax` passed and the immediate temp status returned total `0`. The isolated `make -s test-chu48-wand-parity` rerun passed both focused tests on unchanged production (`hat/hatDataStructure`, 0.113s); evidence: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T232447.975989Z.log`. Runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- `make -n benchmark-chu48-wand-expanded-aa` printed the preregistered isolated 1-second/one-CPU command; it did not execute a benchmark. Production remains unchanged, and the separate Makefile search-history hunk was left unstaged.
+- The progress Markdown passed `make -s verify-benchmark-md-update`; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. Existing duplicate-target warnings came from preserved Makefile work.
+
 ## CH-U48 WAND parity baseline publication receipt — 2026-12-07 07:19 SGT
 
 - Commit `fd24043f1` was pushed normally to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. `make -s verify-benchmark-md-update` passed for this receipt, and the immediate `make -s optimization-tmp-current-status` returned total `0` and `remaining: []`. No Go test or benchmark ran during publication; the baseline parity run and its verified cleanup are recorded below.
