@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 01:58 SGT
+## Current repository and optimization state — 2026-12-07 02:10 SGT
 
-147 finished not displayed
+148 finished not displayed
 
-- [x] 2026-12-07 01:15 (0:04) Split the seven M246 targets into `make/m246-targets.mk`; this was a Makefile-only extraction and did not run the deferred M246 test or benchmark. Exact reconstruction, the modularization audit, all seven target dry-runs, and default-goal resolution passed. The root Makefile is 8,272 lines with a 150-line tail. Published as `8314b04d7` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`.
 - [x] 2026-12-07 01:28 (0:08) Split seven T248 Make targets into `make/t248-targets.mk`. Exact reconstruction, the modularization audit, seven target dry-runs, and default-goal resolution passed; the root Makefile is 8,246 lines with a 124-line tail. Published as `67b9dc712` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; the plan and staging patch were removed. No Go test or benchmark ran.
 - [x] 2026-12-07 01:42 (0:11) Split six T234 targets into `make/t234-targets.mk`. Exact reconstruction, the modularization audit, six target dry-runs, and default-goal resolution passed; the root Makefile is 8,226 lines with a 104-line tail. Published as `d2b59e253` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; the plan and patch were removed. No Go test or benchmark ran.
 - [x] 2026-12-07 01:48 (0:06) Moved 11 M242-M245/M250/T204/T206 benchmark and verification targets into `make/benchmark-verification-targets.mk`. Exact reconstruction, the modularization audit, all 11 target dry-runs, and default-goal resolution passed; the root Makefile is 8,202 lines with an 80-line tail. Published as `94155f129` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; no feature tests or benchmarks ran.
 - [x] 2026-12-07 01:58 (0:10) Moved the T201/T203 replication-safety benchmark targets into `make/replication-safety-benchmark-targets.mk`. Exact reconstruction, the modularization audit, both target dry-runs, and default-goal resolution passed; the root Makefile is 8,198 lines with a 75-line tail. Published as `de4c1e5e5` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; the plan and patch were removed. No feature tests or benchmarks ran.
+- [x] 2026-12-07 02:10 (0:12) Moved `audit-hatrie-tmp-names` into the existing `make/safe-test-temporary-cleanup.mk` module. The modularization audit, target dry-run, and default-goal dry-run passed before and after; the root Makefile is 8,194 lines with a 71-line tail. Published as `af351b8f5` on verified `master`; post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; the reviewed staging patch was removed. No tests or benchmarks ran.
 
 ### Full objective and unfinished work
 
@@ -28,7 +28,7 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [x] Retired the unstable TT-024 timing harness and retained parity coverage; post-retirement syntax and focused parity passed on unchanged production, with temp inventory zero. The same calibration remains closed to unchanged retries.
 - [ ] Run `make benchmark-mz025-active-count-long-aa` only while host load and runnable-process pressure remain suitable. The latest check at 00:44 SGT was `16.64/15.40/14.70` with 11 runnable tasks; the one-minute load exceeded the 16-core threshold, so no run started. Recheck before execution. Require all five cardinalities at or below 5% spread and 0 B/op/0 allocs/op; otherwise close this retry without candidate timing.
 - [ ] Compare the MZ-025 counter candidate only after stable unchanged-source controls; retain the registered gain and regression limits, then implement only if parity and all gates pass.
-- [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, low-level optimization workflows, C222/C223 ordered-collection targets, C224-C226 selective-restore targets, T247/T249 queue targets, C231/C233 workload resource targets, M212 logical-compaction targets, M213 differential-consolidation targets, T250 durable-sequence targets, M206 upsert-envelope targets, M246 targets, T248 targets, T234 targets, and M242-M245/M250/T204/T206 benchmark-verification targets are separated. M213 is published as `953134a64`, T250 as `4256204ad`, M206 as `24f7d2b1b`, M246 as `8314b04d7`, T248 as `67b9dc712`, T234 as `d2b59e253`, and the benchmark-verification group as `94155f129`. The root is 8,202 lines with an 80-line tail after the cross-include MZ009 end marker; this tail includes preserved branch-review edits. M246 and T248 proposals remain deferred; these target-only splits did not run their tests or benchmarks. Keep the prior broad C226 and CHU12 cut proposals closed.
+- [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block and `audit-hatrie-tmp-names`, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, low-level optimization workflows, C222/C223 ordered-collection targets, C224-C226 selective-restore targets, T247/T249 queue targets, C231/C233 workload resource targets, M212 logical-compaction targets, M213 differential-consolidation targets, T250 durable-sequence targets, M206 upsert-envelope targets, M246 targets, T248 targets, T234 targets, M242-M245/M250/T204/T206 benchmark-verification targets, and T201/T203 replication-safety benchmarks are separated. M213 is published as `953134a64`, T250 as `4256204ad`, M206 as `24f7d2b1b`, M246 as `8314b04d7`, T248 as `67b9dc712`, T234 as `d2b59e253`, the benchmark-verification group as `94155f129`, T201/T203 as `de4c1e5e5`, and the temporary-name audit as `af351b8f5`. The root is 8,194 lines with a 71-line tail after the cross-include MZ009 end marker; this tail includes preserved branch-review edits, and no other repository-owned recipe was found in the tail screen. M246 and T248 proposals remain deferred; these target-only splits did not run their feature tests or benchmarks. Keep the prior broad C226 and CHU12 cut proposals closed.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
 Historical Makefile split plans, command-hook regressions, and cleanup receipts are recorded in `TMP_TEST_CLEANUP_20261010.md` and the linked recovery evidence. The exact canonical `Accept` fast path and M052aa join-frame reuse have both closed at unstable A/A, as detailed in `BENCHMARK.md`; inbound pooled-read reuse also closed before candidate comparison. Unrelated pre-existing hunks in `Makefile` and `make/maintenance.mk`, other dirty files, and the untracked recovery artifacts and branch-review scripts remain preserved and unstaged.
@@ -197,6 +197,18 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Run the registered WAND and MZ-025 unchanged-source timing only when host load and resource controls are suitable.
 - [ ] Continue Makefile modularization from the remaining 75-line root tail; preserve existing unrelated edits and keep rejected broad C226/CHU12 cuts closed.
 
+## CP2950 — move temp-name audit into cleanup module — 2026-12-07 02:10 SGT
+
+- [x] Confirmed `master` tracked verified `origin/master` at zero ahead/behind before edits; unrelated dirty work and recovery artifacts remained preserved.
+- [x] Reviewed the tail and target placement. The recipe fit the existing temp cleanup workflow; no other repository-owned recipe was found in the tail after excluding preserved branch-review edits.
+- [x] Baseline modularization audit, `audit-hatrie-tmp-names` dry-run, and default-goal dry-run passed. After moving the unchanged target into `make/safe-test-temporary-cleanup.mk`, the modularization audit and both dry-runs passed; the root is 8,194 lines with a 71-line tail. Existing duplicate-target warnings remain.
+- [x] Temporary status after baseline and post-change verification returned total `0`; the selected staging patch was removed and verified absent. No test or benchmark workload ran.
+- [x] The command hook denied `mkdir -p recovery-artifacts/makefile-split-tmp-name-audit-20261207` at stage 1/1 because `mkdir` was outside the direct-command allowlist. It made no change; the reviewed patch used the existing `recovery-artifacts/` directory instead. Whole mixed-diff whitespace checking still reports the preserved branch-review blank line at Makefile EOF; the staged change passed `git diff --cached --check`.
+- [x] Published as `af351b8f5` on verified `master`; a fresh fetch confirmed zero ahead/behind. Unrelated dirty tracked edits and untracked recovery/branch-review artifacts remain preserved.
+- [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+- [ ] Recheck MZ-025 timing eligibility when both load and runnable-process pressure are suitable.
+- [ ] Continue reviewing the 71-line Makefile tail; preserve the branch-review edits and avoid moving user-owned targets.
+
 ## CP2949 — split T201/T203 replication-safety benchmark targets — 2026-12-07 01:58 SGT
 
 - [x] Confirmed the verified checkout is `master` tracking `origin/master` at zero ahead/behind before publication; unrelated dirty edits and untracked recovery artifacts were preserved.
@@ -206,7 +218,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Published as `de4c1e5e5` on verified `master`; a fresh fetch confirmed `HEAD == origin/master` at zero ahead/behind. Unrelated dirty tracked edits and untracked recovery artifacts remain preserved.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Recheck MZ-025 timing eligibility when both load and runnable-process pressure are suitable.
-- [ ] Continue splitting the remaining 75-line root Makefile tail; preserve the branch-review edits.
+- [x] Continued the tail review in CP2950, moving `audit-hatrie-tmp-names` into the existing temporary-cleanup module; the tail is now 71 lines and branch-review edits were preserved.
 
 ## CP2948 — group benchmark and verification targets — 2026-12-07 01:48 SGT
 
@@ -218,7 +230,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Published as `94155f129` on verified `master`; a fresh fetch confirmed `HEAD == origin/master` at zero ahead/behind. The then-remaining 80-line tail included preserved branch-review edits; T201/T203 have since been split in CP2949.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Recheck MZ-025 timing eligibility when both load and runnable-process pressure are suitable.
-- [ ] Inspect the remaining 75-line tail for the next cohesive group, preserving the branch-review edits.
+- [x] Tail inspection continued in CP2950: `audit-hatrie-tmp-names` moved into the cleanup module; branch-review edits were preserved.
 
 ## CP2947 — split T234 Make targets — 2026-12-07 01:42 SGT
 

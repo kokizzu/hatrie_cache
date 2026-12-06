@@ -1,5 +1,18 @@
 # Temporary test cleanup — 2026-10-10
 
+## Hatrie temp-name audit target post-push — 2026-12-07 02:10 SGT
+
+- Code commit `af351b8f5` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` at zero ahead/behind.
+- `make verify-benchmark-md-update` passed after recording CP2950; immediate `make optimization-tmp-current-status` returned exit `0`, total `0`. Existing duplicate-target warnings remain.
+- The reviewed staging patch `recovery-artifacts/makefile-split-tmp-name-audit-20261207.patch` was removed after previewing that exact path. No test-owned temporary directories, caches, or binaries remain.
+- Attempted scratch-directory creation was blocked by the command hook at stage 1/1 (`mkdir` outside the direct-command allowlist); no change occurred. Used the existing `recovery-artifacts/` directory for the patch instead.
+
+## Hatrie temp-name audit target split verification — 2026-12-07 02:10 SGT
+
+- Baseline `make -s makefile-modularization-verify`, `make -n audit-hatrie-tmp-names`, and `make -n` passed. Immediate `make -s optimization-tmp-current-status` returned total `0`.
+- After moving the unchanged target into `make/safe-test-temporary-cleanup.mk`, the modularization audit, target dry-run, and default-goal dry-run passed. Immediate temporary status again returned total `0`; the root Makefile is 8,194 lines with a 71-line tail. No test or benchmark workload ran.
+- Staged `git diff --check` passed. A whole mixed-worktree check reports the pre-existing trailing blank line in the preserved branch-review Makefile tail; that user edit was left untouched.
+
 ## T201/T203 replication-safety target group post-push — 2026-12-07 01:58 SGT
 
 - Code commit `de4c1e5e5` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` at zero ahead/behind.
