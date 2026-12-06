@@ -1,14 +1,15 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 21:49 SGT
+## Current repository and optimization state — 2026-12-06 22:01 SGT
 
-123 finished not displayed
+125 finished not displayed
 
-- [x] 2026-12-06 21:09 (0:02) `make verify-benchmark-md-update` passed for the WAND attempt history and progress checkpoint; immediate `make optimization-tmp-current-status` returned total `0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] 2026-12-06 21:19 (0:11) Published the test-only WAND parity fixture, attempt history, cleanup receipts, and evidence as `60738d8d8`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Production remains unchanged.
 - [x] 2026-12-06 21:22 (0:03) Updated the canonical checkpoint after publication; `make verify-benchmark-md-update` passed and immediate temporary inventory was zero, recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] 2026-12-06 21:26 (0:04) Rechecked timing and screened the open-idea inventory plus numeric-`IN` history. Host load was `42.69/46.13/42.79` with 51 runnable processes; the numeric-`IN` small-set candidate had already failed two stability calibrations. No Go test, benchmark, or production edit ran; no closed candidate was retried.
 - [x] 2026-12-06 21:49 (0:09) Preregistered a changed 1 s MZ-025 active-count A/A schedule from the repository's successful longer-window MZ-028 calibration and retired the old 200 ms target. No benchmark ran because the fresh host snapshot was `53.44/49.98/46.81` with 60 runnable processes; production remains unchanged.
+- [x] 2026-12-06 22:00 (0:20) Published the MZ-025 long-window preregistration and retired short target as `7a624da74`; a post-push fetch confirmed `HEAD == origin/master` with zero ahead and behind. No production code changed.
+- [x] 2026-12-06 22:01 (0:01) Validated the post-publication progress update with `make verify-benchmark-md-update`; immediate `make optimization-tmp-current-status` returned total `0`. No test or benchmark ran.
 
 ### Full objective and unfinished work
 
@@ -110,6 +111,22 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Compare and implement the counter only if stable A/A, exact parity, and all registered performance/resource gates pass; otherwise keep production unchanged and record the result.
 - [ ] Continue the full five-source objective; the last catalog count was 847 open or unverified rows.
 - [ ] Continue splitting the oversized root Makefile while preserving unrelated edits and recovery artifacts.
+
+## CP2929 — publish MZ-025 long-window preregistration — 2026-12-06 22:00 SGT
+
+- [x] Committed the preregistered 1 s retry, retired the unchanged 200 ms target, and updated benchmark/cleanup history as `7a624da74` on verified `master`.
+- [x] Pushed normally to `origin/master`; a fresh fetch confirmed matching `HEAD` and `origin/master` with zero ahead/behind.
+- [x] The staged change contained only `BENCHMARK.md`, `GOAL_PROGRESS.md`, `TMP_TEST_CLEANUP_20261010.md`, and the MZ-025 target hunk. The unrelated working-tree edits and untracked recovery/branch-review artifacts remain unstaged and preserved.
+- [ ] Run the changed 1 s A/A only when host timing controls are suitable; retain all five cardinalities and the 5%/zero-allocation gates.
+- [ ] Compare and implement the counter only if stable controls, exact parity, and the registered gain/resource gates pass; otherwise keep production unchanged and record the rejection.
+- [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified, and root Makefile modularization is unfinished.
+
+## CP2930 — validate MZ-025 publication receipt — 2026-12-06 22:01 SGT
+
+- [x] `make verify-benchmark-md-update` passed after recording publication `7a624da74` in the canonical progress page. Existing duplicate-target override warnings were emitted.
+- [x] Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths. No Go test or benchmark ran; no test-owned scratch, cache, or binary remains.
+- [ ] Run the changed 1 s MZ-025 A/A only after timing controls are suitable; retain the five workloads and all stability/allocation gates.
+- [ ] Continue the full five-source optimization goal and Makefile modularization.
 
 ## CP2909 — sparse-bitset monotonic container append preregistration — 2026-12-06 17:15 SGT
 

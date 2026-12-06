@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## MZ-025 publication checkpoint Markdown validation — 2026-12-06 22:01 SGT
+
+- `make verify-benchmark-md-update` passed after recording publication `7a624da74` in `GOAL_PROGRESS.md`. Existing duplicate-target override warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths.
+- No Go test or benchmark ran; no test-owned `/tmp` scratch, cache, or binary was created.
+
 ## MZ-025 long-window A/A preregistration validation — 2026-12-06 21:50 SGT
 
 - `make -n benchmark-mz025-active-count-long-aa` resolved to the isolated benchmark runner with eight 1 s samples, one CPU, `GOMAXPROCS=1`, and the new evidence directory. It did not run the benchmark.
