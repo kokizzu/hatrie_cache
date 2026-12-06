@@ -30073,3 +30073,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make verify-benchmark-md-update` passed after recording the post-retirement parity result and recovery history.
 - Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`; `remaining` was empty.
 - This documentation validation created no Go test scratch, cache, or binary.
+
+## HashIndex publication progress Markdown validation cleanup — 2026-12-07 03:42 SGT
+
+- `make verify-benchmark-md-update` passed after recording publication `c544e8e0c` on `master`.
+- Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`; `remaining` was empty.
+- No test-owned scratch, cache, or binary was created.
