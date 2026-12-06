@@ -29625,3 +29625,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Validation target: `make verify-benchmark-md-update`; result `verify-benchmark-md-update: ok` (exit `0`). The script's trap removed its private `/tmp/hatrie-benchmark-md-test.*` directory.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`; no test-owned paths remained.
 - Durable output: command output was reviewed in-session; no separate log was generated.
+
+## TT-024 prefix single-posting parity cleanup — 2026-12-06T075647.742541Z
+
+- Test target: `make test-tt024-prefix-single-posting-parity`; isolated Go package test `./hat/hatCache`, mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261206T075647.742541Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## TT-024 inline reference parity rerun cleanup — 2026-12-06T080505.986003Z
+
+- Test target: `make test-tt024-prefix-single-posting-parity`; isolated Go package test `./hat/hatCache`, mode `test`, after inlining the exact current row-materialization loop into the frozen reference helper.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261206T080505.986003Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

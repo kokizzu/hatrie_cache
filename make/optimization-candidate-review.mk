@@ -231,3 +231,16 @@ test-tt024-single-token-posting-parity: optimization-tt024-single-token-fixture-
 		--run '^TestTT024SingleTokenPosting(EmitParity|PublicLookupParityAndOwnership)$$' \
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/tt024-single-token-fast-path-20261206
+
+.PHONY: optimization-tt024-prefix-single-posting-fixture-syntax test-tt024-prefix-single-posting-parity
+optimization-tt024-prefix-single-posting-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatCache/tt024_prefix_single_posting_candidate_test.go
+
+test-tt024-prefix-single-posting-parity: optimization-tt024-prefix-single-posting-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatCache \
+		--run '^TestTT024PrefixSinglePostingCandidateParity$$' \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/tt024-prefix-single-posting-20261206
