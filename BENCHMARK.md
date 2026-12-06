@@ -40421,3 +40421,20 @@ implementation.
 - Decision: all six cells failed the stability gate. Close before test-only candidate comparison; no WAND timing, production implementation, or rollback occurred. Do not rerun this eight-pair 300 ms schedule unchanged. Reopen only with a materially different measurement method or controlled runtime condition preregistered with a concrete stability rationale, retaining all six workloads.
 - Evidence: `recovery-artifacts/chu48-bm25-wand-20261206/benchmark-20261206T160034.602814Z.log` contains every arm. The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned total `0`, and a post-run `/tmp` inventory found no `hatrie-sql-in-*` directories.
 - Retirement and cleanup: removed `BenchmarkCHU48WANDAAControl` and `benchmark-chu48-wand-original-aa`; retained the test-only parity prototype and focused test. The first post-retirement syntax check caught a trailing blank line and ran no workload; immediate temp status was `0`. After `gofmt`, fixture syntax and parity passed. Evidence: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T160658.986772Z.log`; the runner and immediate temp status both reported zero owned scratch.
+
+### DEFER-MZ025-ACTIVE-DEFINITION-COUNT-LONG-AA-001 — closed at unstable unchanged-source A/A — 2026-12-07
+
+- Affected code: `hat/hatSql/typed_table_arrangements.go:TypedTableAggregateArrangements.Active`. The proposed integer counter was not implemented; production remains unchanged.
+- Correctness: the preregistered focused active-count parity test had already passed on unchanged production. This run measured unchanged source only; no candidate comparison or production correctness delta was attempted.
+- Method: `make benchmark-mz025-active-count-long-aa`; one CPU, `GOMAXPROCS=1`, eight 1-second samples for each active-definition count (0, 1, 16, 64, 255), with allocation reporting. The host was eligible immediately before the run: load averages `7.50/8.89/11.89` on the 16-core host, with 3 runnable tasks. The benchmark ran on Linux/amd64, AMD Ryzen 9 5950X 16-Core Processor.
+
+| Active definitions | Unchanged-source ns/op samples | Max/min spread | B/op | allocs/op |
+| ---: | --- | ---: | ---: | ---: |
+| 0 | 9.118, 8.630, 8.919, 8.671, 8.870, 8.601, 8.843, 8.573 | 6.36% | 0 | 0 |
+| 1 | 39.54, 39.08, 38.13, 38.11, 38.25, 39.17, 38.43, 38.00 | 4.05% | 0 | 0 |
+| 16 | 162.4, 165.4, 155.6, 165.1, 166.2, 168.5, 156.8, 169.3 | 8.80% | 0 | 0 |
+| 64 | 547.4, 474.6, 484.5, 480.1, 493.8, 474.1, 469.3, 481.3 | 16.65% | 0 | 0 |
+| 255 | 1884, 1900, 1970, 1917, 1950, 1916, 1969, 1958 | 4.57% | 0 | 0 |
+
+- Decision: counts 0, 16, and 64 exceeded the preregistered 5% stability gate. Close this 1-second calibration before candidate timing; counts 1 and 255 passing does not permit comparison. No candidate measurements, production edit, or rollback occurred. Do not retry this exact schedule unchanged. Reopen only with a materially different preregistered workload, measurement method, compiler, or hardware that has a concrete basis for stabilizing all five controls, retaining 0, 16, and 64.
+- Evidence and cleanup: `recovery-artifacts/mz025-active-count-long-window-20261206/benchmark-20261206T184301.727765Z.log`; runner reported `scratch_removed=True`, and immediate `make optimization-tmp-current-status` returned total `0`. No candidate comparison ran and no performance gain is claimed.

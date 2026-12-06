@@ -1,0 +1,46 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_0         	136657590	         9.118 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_0         	124077006	         8.630 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_0         	134963724	         8.919 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_0         	140947762	         8.671 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_0         	132512736	         8.870 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_0         	139628598	         8.601 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_0         	136622199	         8.843 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_0         	139220877	         8.573 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_1         	32285283	        39.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_1         	31545823	        39.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_1         	32366575	        38.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_1         	30441694	        38.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_1         	31945371	        38.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_1         	32380400	        39.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_1         	30805497	        38.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_1         	31184007	        38.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_16        	 8059220	       162.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_16        	 7280526	       165.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_16        	 7605990	       155.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_16        	 7654386	       165.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_16        	 6996454	       166.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_16        	 7464225	       168.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_16        	 7746250	       156.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_16        	 7346319	       169.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_64        	 2346403	       547.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_64        	 2307364	       474.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_64        	 2562390	       484.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_64        	 2322487	       480.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_64        	 2588265	       493.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_64        	 2547825	       474.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_64        	 2491330	       469.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_64        	 2451314	       481.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_255       	  653313	      1884 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_255       	  660055	      1900 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_255       	  630998	      1970 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_255       	  626307	      1917 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_255       	  643686	      1950 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_255       	  616130	      1916 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_255       	  657848	      1969 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTypedTableAggregateArrangementsActiveCount/definitions_255       	  647264	      1958 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	61.565s

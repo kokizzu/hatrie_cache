@@ -30041,3 +30041,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The verification commands emitted the repository's existing duplicate-target override warnings; no Go test or benchmark ran because this change only relocates Make targets.
 - Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`; no test-owned temporary paths remained.
 - The task-owned split plan and selective-staging patch were reviewed and removed after `git clean -nd -- recovery-artifacts/makefile-split-sql-workflows-20261207` previewed only that exact directory.
+
+## MZ-025 active-count long-window A/A cleanup — 2026-12-07 02:47 SGT
+
+- Benchmark target: `make benchmark-mz025-active-count-long-aa`; isolated `./hat/hatSql` benchmark with `GOMAXPROCS=1`, `-cpu=1`, eight 1-second samples for each of five active-definition counts.
+- Result: Go benchmark exited `0`; the unchanged-source 5% stability gate failed at 0, 16, and 64 definitions. Candidate comparison did not run. Every sample reported 0 B/op and 0 allocs/op.
+- Durable evidence: `recovery-artifacts/mz025-active-count-long-window-20261206/benchmark-20261206T184301.727765Z.log`. Runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`; no test-owned paths remained.
