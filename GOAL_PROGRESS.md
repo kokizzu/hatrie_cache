@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 04:02 SGT
+## Current repository and optimization state — 2026-12-07 04:04 SGT
 
 160 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-07 03:27 (0:09) HashIndex test-first parity passed on unchanged production, then five of six unchanged-source A/A controls exceeded the 5% spread gate (fresh 1: 11.24% ratio spread; fresh 16/256/1,024: 13.94%/28.90%/14.75%; reused 1,024: 9.11%). Candidate timing did not run. Closed this schedule, kept production unchanged, and recorded evidence; timing-harness retirement syntax passed after `gofmt`, with temp inventory zero.
 - [x] 2026-12-07 03:32 (0:02) After retiring the timing harness, `make test-hash-index-lookup-capacity-parity` passed (`hat/hatDataStructure`, 0.005s). The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`.
 - [x] 2026-12-07 03:41 (0:08) Published the HashIndex calibration, retained parity test, and cleanup evidence as `c544e8e0c` on verified `master`. A fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Production stayed unchanged; unrelated dirty paths remain preserved.
-- [x] 2026-12-07 04:02 (0:21) Screened the M065j distinct-window rejection and preregistered M065m's one-value scalar state as a materially different retry. The test-first parity, stable A/A, gain, regression, rollback, and cleanup gates are recorded in `BENCHMARK.md`; `make verify-benchmark-md-update` passed and immediate temp inventory was zero. No code or workload ran.
+- [x] 2026-12-07 04:04 (0:23) Screened the M065j distinct-window rejection and preregistered M065m's one-value scalar state as a materially different retry. Published the test-first parity, stable A/A, gain, regression, rollback, and cleanup gates as `0e10bc555` on verified `master`; a fresh fetch confirmed zero ahead/behind. No code or workload ran.
 
 ### Full objective and unfinished work
 
@@ -208,6 +208,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Preregistered test-first parity, expected-red classification, exact unchanged-source workloads, 5% A/A stability, candidate gain/regression gates, rollback, and evidence location in `BENCHMARK.md`. No production edits or tests ran.
 - [x] Verified `origin` is `kokizzu/hatrie_cache`, its default branch is `master`, and the local `master` is synchronized at zero ahead/behind. Existing unrelated dirty paths and untracked recovery artifacts remain untouched.
 - [x] `make verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned total `0`. Receipt: `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Published this preregistration checkpoint as `0e10bc555` to `origin/master`; fresh post-push fetch confirmed `HEAD == origin/master`, zero ahead/behind. Production remains unchanged.
 - [ ] Add an isolated fixture-syntax and focused runner target, then run the representation/parity fixture against unchanged production; accept only the assertion-specific first-value-map failure.
 - [ ] Run preregistered unchanged-source A/A only after the expected-red fixture passes syntax and host controls are suitable. Close the schedule if any workload exceeds the 5% spread limit.
 - [ ] Implement the scalar-inline candidate only after stable A/A; verify focused parity and all preregistered performance/resource gates, rolling back on any failure.
