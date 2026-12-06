@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — sparse-bitset monotonic append preregistration verification
+
+- [x] Documentation-only preregistration; `make verify-benchmark-md-update` passed. No Go test, benchmark, fixture, or temporary test scratch ran in this step.
+- [x] Immediate `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`.
+
 ## 2026-12-06 — backup-catalog Makefile extraction
 
 - [x] Static Makefile checks only: the 29-line backup-catalog target block was extracted to `make/backup-catalog-targets.mk`; the exact reconstruction, modularization audit, target dry run, and default-goal dry run passed. The final plan excludes the adjacent C225 `.PHONY` declaration. Existing unrelated duplicate-target warnings remain. No Go test or benchmark ran, so `optimization-tmp-current-status` was not required for this item.
