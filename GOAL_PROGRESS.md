@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 12:01 SGT
+## Current repository and optimization state — 2026-12-06 12:03 SGT
 
-65 finished not displayed
+66 finished not displayed
 
-- [x] 2026-12-06 10:47 (0:11) Closed the MZ-038 large-page candidate before implementation: the 1,024-row baseline spread was 8.71% and seven controls were unstable. Retired its timing harness, reran retained parity, and verified cleanup total zero.
 - [x] 2026-12-06 10:55 (0:08) Published the MZ-038 closure, raw measurements, retained parity test, and cleanup records as `3d4f83869`; fetched `origin/master` and verified zero ahead/behind commits.
 - [x] 2026-12-06 11:26 (0:21) Extracted and published the bounded CHU12 target workflow as `d400b6a69`; exact reconstruction, default-goal preview, all 11 target dry-runs, and scratch cleanup passed.
 - [x] 2026-12-06 11:46 (0:20) Screened and preregistered the live TT-024 one-token posting-emission candidate against exact symbol and workload history; recorded related FT023 regressions as controls and published preregistration `95ec4248e` to `master`.
 - [x] 2026-12-06 11:56 (0:04) Added isolated TT-024 direct/public parity and baseline benchmark fixtures; fixture syntax and focused parity passed against unchanged production, and immediate temporary inventory was zero.
+- [x] 2026-12-06 12:03 (0:04) Published the TT-024 test-first parity checkpoint as `1e9b7a7d3`; fetched upstream and verified zero ahead/behind.
 
 ### Full objective and unfinished work
 
@@ -40,6 +40,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Added `optimization-tt024-single-token-fixture-syntax`, `test-tt024-single-token-posting-parity`, and `benchmark-tt024-single-token-posting-aa` in `make/optimization-candidate-review.mk`.
 - [x] Fixture syntax passed. Focused parity passed against unchanged production; evidence is `recovery-artifacts/tt024-single-token-fast-path-20261206/test-20261206T035456.205354Z.log`.
 - [x] The isolated runner removed its scratch (`scratch_removed=True`); immediate `make optimization-tmp-current-status` returned `total: 0`. Cleanup receipt is in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Committed the test-first fixture, targets, evidence, and progress update as `1e9b7a7d3`, pushed to verified `origin/master`, and confirmed zero ahead/behind after fetching.
 - [ ] Run the preregistered four-workload, eight-sample baseline calibration. Close without production changes if any timing spread exceeds 5% or allocation counts vary.
 - [ ] Implement the one-token direct-emission path only if baseline stability and candidate comparison meet every preregistered gate; roll back any regression.
 - [ ] Continue the full hundreds-per-source behavior-preserving optimization objective; 847 catalog rows remain open or unverified.
