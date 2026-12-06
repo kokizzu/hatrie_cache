@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "7c19e6aeaf7cd4605a5528e6d651735e5a7161be25ba5cce59189252d003b2e0",
+  "source_line_count": 8724,
+  "start_line": 8181,
+  "end_line": 8192,
+  "end_anchor": ".PHONY: benchmark-before-ch022-c290 benchmark-ch022-c290 format-ch022-c290 verify-ch022-c290",
+  "section_sha256": "ae9a07261404dff64df07a53f9e93245e06d867cb58a788e0b4a45e94afb02ac",
+  "section_line_count": 12,
+  "module_sha256": "abd7a394cd4e0dbff20ce890c39adaa98558ca6d17715c63d43c743c2d012dbb",
+  "module_line_count": 11,
+  "separator_newlines": 1,
+  "destination": "make/sql-ch007-scheduler-targets.mk",
+  "include_line": "include make/sql-ch007-scheduler-targets.mk"
+}

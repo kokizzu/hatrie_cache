@@ -8178,17 +8178,7 @@ include make/sql-chu21-targets.mk
 
 include make/sql-chu12-targets.mk
 
-.PHONY: review-ch007-scheduler-c282 stage-ch007-scheduler-c282 inspect-staged-ch007-scheduler-c282 commit-ch007-scheduler-c282 push-ch007-scheduler-c282
-review-ch007-scheduler-c282:
-	@bash scripts/deliver-ch007-scheduler-c282.sh review
-stage-ch007-scheduler-c282:
-	@bash scripts/deliver-ch007-scheduler-c282.sh stage
-inspect-staged-ch007-scheduler-c282:
-	@bash scripts/deliver-ch007-scheduler-c282.sh inspect
-commit-ch007-scheduler-c282:
-	@bash scripts/deliver-ch007-scheduler-c282.sh commit
-push-ch007-scheduler-c282:
-	@bash scripts/deliver-ch007-scheduler-c282.sh push
+include make/sql-ch007-scheduler-targets.mk
 
 .PHONY: benchmark-before-ch022-c290 benchmark-ch022-c290 format-ch022-c290 verify-ch022-c290
 benchmark-before-ch022-c290:

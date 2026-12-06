@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — CH007 scheduler Makefile split verification
+
+- [x] The pre-change `make makefile-modularization-verify` baseline passed. After extracting CH007, `make makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-ch007-20261206/plan.json` reconstructed the exact source Makefile, the post-change modularization verifier passed, and `make -n review-ch007-scheduler-c282` resolved to the original script.
+- [x] Immediate `make optimization-tmp-current-status` after the baseline, split verification, modularization verification, and target dry-run returned `total=0`, `remaining=[]`. No Go test or benchmark ran; no test-owned temporary paths were created.
+
 ## 2026-12-06 — CHU21 Makefile split verification
 
 - [x] The pre-change `make makefile-modularization-verify` baseline passed. After extracting CHU21 targets, `make makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-chu21-20261206/plan.json` reconstructed the exact source Makefile, and the post-change modularization verifier passed. `make -n test-chu21-c267` resolved to the original script without executing it.
