@@ -1,0 +1,54 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatDataStructure
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkCHU13PhraseMatchPhrase                    	     334	    967357 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchPhrase                    	     358	   1075900 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchPhrase                    	     268	    905388 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchPhrase                    	     308	   1308431 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchPhrase                    	     374	    705836 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchPhrase                    	     393	    687871 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchPhrase                    	     348	    802796 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchPhrase                    	     369	    899466 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentQuickBrown 	     438	    650139 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentQuickBrown 	     369	    710253 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentQuickBrown 	     403	    689631 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentQuickBrown 	     430	    768930 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentQuickBrown 	     324	    742333 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentQuickBrown 	     456	    628335 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentQuickBrown 	     364	    624689 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentQuickBrown 	     333	    753905 ns/op	   49280 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentBrownQuick 	    1046	    307583 ns/op	   16512 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentBrownQuick 	     951	    266388 ns/op	   16512 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentBrownQuick 	    1110	    213477 ns/op	   16512 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentBrownQuick 	    1189	    384439 ns/op	   16512 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentBrownQuick 	     922	    240166 ns/op	   16512 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentBrownQuick 	    1177	    284355 ns/op	   16512 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentBrownQuick 	    1080	    316570 ns/op	   16512 B/op	       2 allocs/op
+BenchmarkCHU13PhraseMatchTwoTokenCurrentBrownQuick 	    1039	    204380 ns/op	   16512 B/op	       2 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentQuickBrown 	     478	    670330 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentQuickBrown 	     337	    764875 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentQuickBrown 	     328	    626887 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentQuickBrown 	     428	    753469 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentQuickBrown 	     405	    574205 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentQuickBrown 	     381	    673694 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentQuickBrown 	     321	    791233 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentQuickBrown 	     386	    555550 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentBrownQuick 	    1119	    204401 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentBrownQuick 	     973	    243779 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentBrownQuick 	     936	    287482 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentBrownQuick 	    1137	    226271 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentBrownQuick 	    1388	    303168 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentBrownQuick 	    1432	    220868 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentBrownQuick 	    1244	    199112 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitTwoTokenCurrentBrownQuick 	    1352	    229519 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitThreeTokenControl         	     394	    630703 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitThreeTokenControl         	     426	    641029 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitThreeTokenControl         	     271	   1194111 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitThreeTokenControl         	     385	    583760 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitThreeTokenControl         	     264	   1089317 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitThreeTokenControl         	     410	    635752 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitThreeTokenControl         	     267	    899584 ns/op	     128 B/op	       1 allocs/op
+BenchmarkCHU13PhraseVisitThreeTokenControl         	     328	    678763 ns/op	     128 B/op	       1 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	31.877s

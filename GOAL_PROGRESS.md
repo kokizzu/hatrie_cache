@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 19:41 SGT
+## Current repository and optimization state — 2026-12-06 19:49 SGT
 
-108 finished not displayed
+109 finished not displayed
 
-- [x] 2026-12-06 19:17 (0:13) Screened the CH-U13 phrase index and failed-attempt history; selected a two-token posting fast path for test-first validation. No test, benchmark, fixture, or production change has run or been made.
 - [x] 2026-12-06 19:23 (0:06) Preregistered the CH-U13 two-token posting candidate, verified Markdown and cleanup, and pushed `fc6e621de` to verified `master`; post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-06 19:29 (0:06) Added direct-pair test-only parity coverage and isolated targets; fixture syntax and parity passed on unchanged production, and immediate temp inventory returned zero.
 - [x] 2026-12-06 19:35 (0:06) Expanded the CH-U13 calibration to cover `VisitPhrase`; fixture syntax and unchanged-production parity passed again, benchmark dry-runs and Markdown verification passed, and temp inventory remained zero.
 - [x] 2026-12-06 19:41 (0:06) Published test-first checkpoint `fe9b430e1` to verified `origin/master`; fresh fetch confirmed matching HEAD and upstream with zero ahead/behind. Existing unrelated work remains untouched.
+- [x] 2026-12-06 19:49 (0:08) Closed the CH-U13 two-token candidate before comparison: all six unchanged-source A/A workloads exceeded the preregistered 5% spread gate. Allocations were stable, production remained unchanged, Markdown verification passed, and immediate temp audits found no owned scratch.
 
 ### Full objective and unfinished work
 
@@ -17,6 +17,8 @@ The full objective remains hundreds of behavior-preserving optimizations inspire
 The bounded private Pairs-map candidate closed to the unchanged schedule after unstable source A/A results; candidate timing and production edits were skipped. Its controls and rejection history are in `BENCHMARK.md`, with detailed recovery in `OPTIMIZATION_RECOVERY.md`. TT-024's single-token text-prefix posting candidate passed test-only characterization, but all six workloads in the amended A/A failed the 5% timing-stability gate. Candidate comparison and production edits were skipped. The timing functions and targets are retired; focused parity remains and passed after retirement. Do not retry this schedule without a materially changed measurement condition.
 
 The sparse-bitset monotonic container append candidate also passed test-first parity, then closed before candidate comparison because both same-source arms exceeded the 5% limit in all four workloads. Its timing harness is retired, parity remains, and production is unchanged. Do not retry this calibration unchanged.
+
+The CH-U13 two-token phrase posting candidate passed test-first parity, then closed before candidate comparison because all six unchanged-source A/A workloads exceeded the 5% timing-spread limit. Timing-only functions and targets remain to be retired; keep the parity fixture and production unchanged. Do not retry the same measurement schedule.
 
 - [x] Screened a materially distinct candidate after reviewing the CH-U13 implementation, representative workload, and searching the failed-attempt register for the affected index, phrase-query symbols, and posting-workload history. The selected two-token fast path is not an unchanged retry of a closed candidate.
 - [x] Preregistered CH-U13 two-token phrase posting bypass with parity, A/A stability, improvement, rollback, and cleanup gates before adding or running its fixture.
@@ -113,6 +115,15 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Published `fe9b430e1` (`test: add CH-U13 two-token phrase candidate harness`) normally to verified `origin/master`; the commit contains only the preregistration, test-only fixture and targets, progress/cleanup records, and two focused test logs.
 - [x] A fresh standalone fetch confirmed `HEAD == origin/master` at `fe9b430e1923ebf0ca3d8ad121ad0afae8c565dc`, zero ahead/behind. The remaining unstaged Makefile/script edits and untracked recovery artifacts were left untouched.
 - [ ] Run the registered unchanged-source A/A for the two-token result and visitor APIs plus three-token controls. Stop before candidate timing if a timing-stability or allocation gate fails; clean and verify owned temporary files immediately.
+- [ ] Continue the full five-source objective; 847 catalog rows remain open or unverified. Continue Makefile modularization separately.
+
+## CP2917 — close CH-U13 two-token candidate at unstable A/A — 2026-12-06 19:49 SGT
+
+- [x] Ran the preregistered unchanged-source A/A across two-token `MatchPhrase` and `VisitPhrase` dense/sparse cases plus three-token controls. All six max/min spreads exceeded 5% (23.09%–104.56%); allocations were stable. Full measurements, gate decision, and retry restriction are recorded in `BENCHMARK.md`.
+- [x] Closed the calibration before candidate comparison. No candidate timing or production edit ran; prior test-first parity remains valid and production is unchanged.
+- [x] The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Raw evidence: `recovery-artifacts/chu13-two-token-fastpath-20261206/benchmark-20261206T114350.964592Z.log`.
+- [x] `make verify-benchmark-md-update` passed after recording the failure; its immediate `make -s optimization-tmp-current-status` audit returned total `0`, remaining `[]`.
+- [ ] Retire the timing-only benchmark functions and targets while retaining parity coverage; rerun fixture syntax and focused parity, then verify test-owned temporary cleanup.
 - [ ] Continue the full five-source objective; 847 catalog rows remain open or unverified. Continue Makefile modularization separately.
 
 ## CP2905 — maintenance diagnostics Makefile extraction and candidate screen — 2026-12-06 14:56 SGT

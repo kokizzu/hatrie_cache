@@ -1,5 +1,18 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U13 two-token unchanged-source A/A cleanup — 2026-12-06
+
+- Benchmark target: `make benchmark-chu13-two-token-original-aa`; eight 200 ms samples per workload completed and the benchmark package passed. All six workloads failed the preregistered 5% timing-spread gate, so candidate timing and production edits were skipped.
+- Durable output: `recovery-artifacts/chu13-two-token-fastpath-20261206/benchmark-20261206T114350.964592Z.log`.
+- Runner cleanup: `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`, remaining `[]`.
+- No test-owned `/tmp` scratch, Go cache, or binary remains.
+
+## CH-U13 A/A failure documentation validation cleanup — 2026-12-06
+
+- Documentation target: `make verify-benchmark-md-update` passed (`verify-benchmark-md-update: ok`) after recording the unstable A/A and retry restriction.
+- Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`, remaining `[]`.
+- No Go test or benchmark ran in this validation step; no test-owned paths remain.
+
 ## CH-U13 visitor benchmark preregistration validation cleanup — 2026-12-06
 
 - Documentation target: `make verify-benchmark-md-update` passed (`verify-benchmark-md-update: ok`). Existing duplicate-target warnings were emitted by unrelated Makefile sections.
