@@ -1,5 +1,22 @@
 # Temporary test cleanup — 2026-10-10
 
+## Sparse-bitset monotonic append unchanged-source A/A cleanup — 2026-12-06T092011Z
+
+- Test/benchmark target: `make benchmark-sb-monotonic-append-original-aa`; runner completed successfully (`command_exit=0`, package `PASS`) while the preregistered timing-stability gate failed. This is a closed calibration, not a candidate comparison.
+- Durable output: `recovery-artifacts/sb-monotonic-container-append-20261206/benchmark-20261206T092011.368453Z.log`.
+- Runner cleanup: `scratch_removed=True`. Immediate `make optimization-tmp-current-status`: exit `0`, total `0`, remaining `[]`.
+
+## Sparse-bitset post-retirement parity cleanup — 2026-12-06T092927Z
+
+- Test target: `make test-sb-monotonic-append-parity`; fixture syntax passed and confirmed no benchmark functions remain. Focused parity passed on unchanged production (`hat/hatDataStructure`, 0.002s).
+- Durable output: `recovery-artifacts/sb-monotonic-container-append-20261206/test-20261206T092927.521029Z.log`.
+- Runner cleanup: `scratch_removed=True`. Immediate `make optimization-tmp-current-status`: exit `0`, total `0`, remaining `[]`.
+
+## Sparse-bitset closure Markdown validation cleanup — 2026-12-06
+
+- Validation target: `make verify-benchmark-md-update`; result `verify-benchmark-md-update: ok` (exit `0`).
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`, remaining `[]`; no test-owned paths remained.
+
 ## 2026-12-06 — sparse-bitset monotonic append test-first parity
 
 - [x] `make optimization-sb-monotonic-append-fixture-syntax` passed, then `make test-sb-monotonic-append-parity` passed on unchanged production (`hat/hatDataStructure`, 0.002s). Evidence: `recovery-artifacts/sb-monotonic-container-append-20261206/test-20261206T091117.884594Z.log`.
@@ -29663,6 +29680,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Validation target: `make verify-benchmark-md-update`; result `verify-benchmark-md-update: ok` (exit `0`).
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`; no test-owned paths remained.
 - Durable output: validation output was reviewed in-session; no separate log was generated.
+
+
+
 
 ## TT-024 paired A/A harness correction parity cleanup — 2026-12-06T082656.123038Z
 

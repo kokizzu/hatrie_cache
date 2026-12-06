@@ -3,10 +3,7 @@ package hatDataStructure
 import (
 	"reflect"
 	"testing"
-	"time"
 )
-
-var benchmarkSparseBitsetAppendBuildSink SparseBitset
 
 type sparseBitsetAppendStep struct {
 	add   bool
@@ -140,95 +137,5 @@ func assertSparseBitsetAppendState(t *testing.T, step int, name string, want, go
 		if gotContains, wantContains := got.Contains(value), want.Contains(value); gotContains != wantContains {
 			t.Fatalf("step %d %s Contains(%d) = %t, want %t", step, name, value, gotContains, wantContains)
 		}
-	}
-}
-
-type sparseBitsetAppendWorkload struct {
-	name   string
-	values []uint64
-}
-
-func sparseBitsetMonotonicAppendWorkloads() []sparseBitsetAppendWorkload {
-	ascending := func(count int) []uint64 {
-		values := make([]uint64, count)
-		for index := range values {
-			values[index] = uint64(index) << sparseBitsetContainerBits
-		}
-		return values
-	}
-	descending := func(count int) []uint64 {
-		values := make([]uint64, count)
-		for index := range values {
-			values[index] = uint64(count-index) << sparseBitsetContainerBits
-		}
-		return values
-	}
-	sameContainer := make([]uint64, SparseBitsetArrayMaxSize)
-	for index := range sameContainer {
-		sameContainer[index] = uint64(index)
-	}
-	return []sparseBitsetAppendWorkload{
-		{name: "ascending_16384", values: ascending(1 << 14)},
-		{name: "ascending_256", values: ascending(256)},
-		{name: "descending_256", values: descending(256)},
-		{name: "single_container_4096", values: sameContainer},
-	}
-}
-
-func sparseBitsetBuildMonotonicAppendReference(values []uint64) SparseBitset {
-	var bitset SparseBitset
-	for _, value := range values {
-		sparseBitsetAddMonotonicAppendReference(&bitset, value)
-	}
-	return bitset
-}
-
-func sparseBitsetBuildMonotonicAppendCandidate(values []uint64) SparseBitset {
-	var bitset SparseBitset
-	for _, value := range values {
-		sparseBitsetAddMonotonicAppendCandidate(&bitset, value)
-	}
-	return bitset
-}
-
-func benchmarkSparseBitsetMonotonicAppendPair(b *testing.B, values []uint64, armA, armB func([]uint64) SparseBitset) {
-	b.ReportAllocs()
-	var elapsedA, elapsedB time.Duration
-	for iteration := 0; iteration < b.N; iteration++ {
-		if iteration&1 == 0 {
-			started := time.Now()
-			benchmarkSparseBitsetAppendBuildSink = armA(values)
-			elapsedA += time.Since(started)
-			started = time.Now()
-			benchmarkSparseBitsetAppendBuildSink = armB(values)
-			elapsedB += time.Since(started)
-		} else {
-			started := time.Now()
-			benchmarkSparseBitsetAppendBuildSink = armB(values)
-			elapsedB += time.Since(started)
-			started = time.Now()
-			benchmarkSparseBitsetAppendBuildSink = armA(values)
-			elapsedA += time.Since(started)
-		}
-	}
-	pairs := float64(b.N)
-	b.ReportMetric(float64(elapsedA.Nanoseconds())/pairs, "a-ns/build")
-	b.ReportMetric(float64(elapsedB.Nanoseconds())/pairs, "b-ns/build")
-	b.ReportMetric(float64(elapsedB)/float64(elapsedA), "b/a")
-}
-
-func BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA(b *testing.B) {
-	for _, workload := range sparseBitsetMonotonicAppendWorkloads() {
-		b.Run(workload.name, func(b *testing.B) {
-			benchmarkSparseBitsetMonotonicAppendPair(b, workload.values, sparseBitsetBuildMonotonicAppendReference, sparseBitsetBuildMonotonicAppendReference)
-		})
-	}
-}
-
-func BenchmarkSparseBitsetMonotonicContainerAppendCandidate(b *testing.B) {
-	for _, workload := range sparseBitsetMonotonicAppendWorkloads() {
-		b.Run(workload.name, func(b *testing.B) {
-			benchmarkSparseBitsetMonotonicAppendPair(b, workload.values, sparseBitsetBuildMonotonicAppendReference, sparseBitsetBuildMonotonicAppendCandidate)
-		})
 	}
 }

@@ -3134,6 +3134,7 @@ tree.
 | Structured shared-column descriptor copy | Consolidated six private shared key/subkey/value arguments and still removed the subkey-header allocation | The unchanged shared-value-only control slowed from 558.0 to 565.0 ns/command (1.013x) with identical heap and allocations | Replaced before commit by scalar parameters; the control returned to 562.8 versus 562.4 ns/command while retaining [cursor-borrowed shared subkeys](#cursor-borrowed-shared-structured-subkeys) |
 | Hoisted shared-field direct-path validation | Checked one immutable shared key and subkey before the operation loop instead of once per command | In a warm 16-pair complete-stream confirmation, shared columns moved only from 577.5 to 575.8 ns/command (1.003x), while the positional control moved by a similar 0.2%; heap and allocations were identical | Reverted before commit; the sub-0.5% movement was indistinguishable from complete-path variation, so the simpler established validation loop remains |
 
+| SparseBitset monotonic container append | Intended to avoid binary search and general insertion for ascending new container keys | Every unchanged-source arm exceeded the 5% stability limit (9.70%–18.61% spreads); candidate comparison did not run | Closed at calibration; no production change or candidate result. Timing harness retired and parity retained; do not repeat unchanged. See [the A/A closure](#sparse-bitset-monotonic-container-append-aa-closure) |
 <a id="delta-only-startup-persistence"></a>
 ### Delta-Only Startup Persistence
 
@@ -40326,3 +40327,20 @@ implementation.
 - Adoption and rollback: implement only the monotonic new-container path after parity, stable A/A, and candidate gates pass. Rerun focused parity, all `hat/hatDataStructure` tests, race, vet, and the same candidate comparison through cleanup-owning targets. Revert the production edit if correctness, compatibility, timing, or resource gates fail.
 - Cleanup: place fixture syntax, parity, and benchmark targets beside the existing candidate-review targets in `make/optimization-candidate-review.mk`; route Go runs through `scripts/optimization_go_test_runner.py`. Keep durable evidence under `recovery-artifacts/sb-monotonic-container-append-20261206/`; run `make optimization-tmp-current-status` immediately after every run and record it in `TMP_TEST_CLEANUP_20261010.md`. At preregistration, no fixture, test, benchmark, or production edit has been added or run.
 - Test-first parity: added `hat/hatDataStructure/sparse_bitset_monotonic_append_candidate_test.go` with a frozen current-path reference, test-only append prototype, and per-operation comparison against both helpers and production. Coverage includes ascending and out-of-order keys, duplicates, last-container values, middle inserts, remove-to-empty, membership, count, ordered values, snapshots, and restore. `make optimization-sb-monotonic-append-fixture-syntax` and `make test-sb-monotonic-append-parity` passed on unchanged production. Evidence: `recovery-artifacts/sb-monotonic-container-append-20261206/test-20261206T091117.884594Z.log`. The runner reported `scratch_removed=True`; the first temp audit ran while the test process was still active and found its owned directory, which was left untouched. After the runner completed, the immediate audit returned total `0`. No production code changed.
+
+### Sparse-bitset monotonic container append A/A closure — 2026-12-06
+
+- Candidate: `CANDIDATE-SB-MONOTONIC-CONTAINER-APPEND-001`; affected path: `SparseBitset.add` for new keys greater than the final sorted container key.
+- Command: `make benchmark-sb-monotonic-append-original-aa`; one isolated process, Linux/amd64, AMD Ryzen 9 5950X, `GOMAXPROCS=1`, `-cpu=1`, eight 200 ms samples, alternating same-source arms. Values were prepared outside timed regions.
+- Gate: both unchanged-source arm spreads and the paired B/A spread must be at most 5%, with stable allocation and byte counts. Every workload failed because both same-source arm spreads exceeded 5%. Paired-ratio spread was below 5% for two controls, but that does not satisfy the arm-stability requirement.
+
+| Workload | A median / spread | B median / spread | Paired B/A median / spread | Stable resources |
+| --- | ---: | ---: | ---: | ---: |
+| Ascending 16,384 containers | 1,478,013 ns / 11.81% | 1,463,728 ns / 14.31% | 1.0138 / 11.01% | 7,961,248 B/op, 42 allocs/op |
+| Ascending 256 containers | 10,209 ns / 16.17% | 10,204 ns / 9.70% | 0.9737 / 17.68% | 64,160 B/op, 18 allocs/op |
+| Descending 256 containers | 91,554 ns / 15.51% | 92,433 ns / 15.32% | 1.0147 / 3.35% | 64,160 B/op, 18 allocs/op |
+| 4,096 values in one container | 56,904 ns / 18.61% | 56,565 ns / 17.62% | 0.9941 / 0.93% | 50,000 B/op, 28 allocs/op |
+
+- Disposition: close before candidate comparison. This is an unstable control, not evidence that the append candidate regresses or improves. No candidate timing, production implementation, behavior change, or rollback occurred; production remains unchanged. Do not repeat this schedule unchanged. Reopen only after a materially different measurement method or controlled runtime condition is preregistered with a concrete reason to expect stable controls, retaining all four workloads.
+- Evidence: `recovery-artifacts/sb-monotonic-container-append-20261206/benchmark-20261206T092011.368453Z.log` contains all eight samples per arm, build time, bytes, and allocations.
+- Cleanup: the isolated runner reported `scratch_removed=True`; the immediate `make optimization-tmp-current-status` returned total `0`. The A/A and candidate timing functions and targets were retired after recording this closure. The test-only parity reference and focused test remain.

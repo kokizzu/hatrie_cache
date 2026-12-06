@@ -1,0 +1,38 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatDataStructure
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_16384         	      72	   2934300 ns/op	   1468301 a-ns/build	   1465858 b-ns/build	         0.9983 b/a	 7961248 B/op	      42 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_16384         	      72	   2859294 ns/op	   1397553 a-ns/build	   1461598 b-ns/build	         1.046 b/a	 7961248 B/op	      42 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_16384         	      70	   2889037 ns/op	   1493577 a-ns/build	   1395307 b-ns/build	         0.9342 b/a	 7961248 B/op	      42 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_16384         	      76	   2875317 ns/op	   1433970 a-ns/build	   1441209 b-ns/build	         1.005 b/a	 7961248 B/op	      42 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_16384         	      79	   2896839 ns/op	   1443363 a-ns/build	   1453324 b-ns/build	         1.007 b/a	 7961248 B/op	      42 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_16384         	      70	   3176918 ns/op	   1572037 a-ns/build	   1604723 b-ns/build	         1.021 b/a	 7961248 B/op	      42 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_16384         	      70	   3009518 ns/op	   1487725 a-ns/build	   1521637 b-ns/build	         1.023 b/a	 7961248 B/op	      42 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_16384         	      74	   3024162 ns/op	   1493461 a-ns/build	   1530524 b-ns/build	         1.025 b/a	 7961248 B/op	      42 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_256           	   11080	     21718 ns/op	     10929 a-ns/build	     10699 b-ns/build	         0.9789 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_256           	   10623	     21685 ns/op	     11272 a-ns/build	     10324 b-ns/build	         0.9159 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_256           	   11020	     21795 ns/op	     11164 a-ns/build	     10543 b-ns/build	         0.9444 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_256           	   11754	     20084 ns/op	     10166 a-ns/build	      9835 b-ns/build	         0.9674 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_256           	   11911	     20264 ns/op	     10097 a-ns/build	     10084 b-ns/build	         0.9987 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_256           	   11955	     20172 ns/op	      9621 a-ns/build	     10468 b-ns/build	         1.088 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_256           	   11308	     20263 ns/op	     10252 a-ns/build	      9929 b-ns/build	         0.9685 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/ascending_256           	   11924	     19611 ns/op	      9819 a-ns/build	      9709 b-ns/build	         0.9888 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/descending_256          	    1156	    191627 ns/op	     96178 a-ns/build	     95365 b-ns/build	         0.9915 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/descending_256          	    1426	    180087 ns/op	     89170 a-ns/build	     90694 b-ns/build	         1.017 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/descending_256          	    1377	    183302 ns/op	     91636 a-ns/build	     91581 b-ns/build	         0.9994 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/descending_256          	    1436	    181977 ns/op	     90270 a-ns/build	     91623 b-ns/build	         1.015 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/descending_256          	    1360	    180755 ns/op	     89470 a-ns/build	     91201 b-ns/build	         1.019 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/descending_256          	    1374	    184798 ns/op	     91472 a-ns/build	     93242 b-ns/build	         1.019 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/descending_256          	    1324	    208310 ns/op	    103366 a-ns/build	    104858 b-ns/build	         1.014 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/descending_256          	    1395	    195577 ns/op	     98469 a-ns/build	     97023 b-ns/build	         0.9853 b/a	   64160 B/op	      18 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/single_container_4096   	    1984	    111831 ns/op	     55912 a-ns/build	     55831 b-ns/build	         0.9985 b/a	   50000 B/op	      28 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/single_container_4096   	    1956	    111130 ns/op	     55554 a-ns/build	     55493 b-ns/build	         0.9989 b/a	   50000 B/op	      28 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/single_container_4096   	    1987	    111683 ns/op	     56034 a-ns/build	     55559 b-ns/build	         0.9915 b/a	   50000 B/op	      28 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/single_container_4096   	    1914	    114898 ns/op	     57534 a-ns/build	     57083 b-ns/build	         0.9922 b/a	   50000 B/op	      28 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/single_container_4096   	    1875	    115217 ns/op	     57841 a-ns/build	     57291 b-ns/build	         0.9905 b/a	   50000 B/op	      28 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/single_container_4096   	    1914	    112402 ns/op	     56273 a-ns/build	     56046 b-ns/build	         0.9960 b/a	   50000 B/op	      28 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/single_container_4096   	    1936	    117573 ns/op	     58780 a-ns/build	     58704 b-ns/build	         0.9987 b/a	   50000 B/op	      28 allocs/op
+BenchmarkSparseBitsetMonotonicContainerAppendOriginalAA/single_container_4096   	    1782	    131699 ns/op	     66141 a-ns/build	     65459 b-ns/build	         0.9897 b/a	   50000 B/op	      28 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	10.518s

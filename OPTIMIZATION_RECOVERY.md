@@ -1,5 +1,24 @@
 # Optimization recovery history
 
+## 2026-12-06 — sparse-bitset monotonic container append calibration closed
+
+Candidate: `CANDIDATE-SB-MONOTONIC-CONTAINER-APPEND-001` in `BENCHMARK.md`.
+
+Test-first parity passed on unchanged production before calibration. The candidate would append a new sparse-bitset container only when its key is greater than the current last key; duplicate, existing, and out-of-order keys keep the current binary-search/insertion path. No production edit was made.
+
+The unchanged-source A/A ran with one process/CPU, eight alternating 200 ms samples, and workload inputs prepared outside the timer. Both A and B used the frozen current implementation. The preregistered gate required each arm spread and paired B/A ratio spread to be at most 5%. All four workloads failed the arm-spread gate:
+
+| Workload | A median / spread | B median / spread | B/A median / spread | Bytes/op; allocs/op |
+| --- | ---: | ---: | ---: | ---: |
+| Ascending 16,384 containers | 1,478,013 ns / 11.81% | 1,463,728 ns / 14.31% | 1.0138 / 11.01% | 7,961,248; 42 |
+| Ascending 256 containers | 10,209 ns / 16.17% | 10,204 ns / 9.70% | 0.9737 / 17.68% | 64,160; 18 |
+| Descending 256 containers | 91,554 ns / 15.51% | 92,433 ns / 15.32% | 1.0147 / 3.35% | 64,160; 18 |
+| 4,096 values in one container | 56,904 ns / 18.61% | 56,565 ns / 17.62% | 0.9941 / 0.93% | 50,000; 28 |
+
+This is an unstable measurement control, not evidence of a candidate performance regression or gain. Candidate comparison stopped before it ran. The timing functions and targets were removed; fixture syntax and focused parity were rerun successfully, and the parity reference remains. Do not repeat the schedule unchanged. Reopen only with a preregistered, materially different measurement method or controlled runtime condition and the same four workloads.
+
+Raw evidence: `recovery-artifacts/sb-monotonic-container-append-20261206/benchmark-20261206T092011.368453Z.log`. Cleanup: the runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned total `0`. The post-retirement parity run and cleanup receipt are recorded in `TMP_TEST_CLEANUP_20261010.md`.
+
 ## 2026-12-06 — bounded command `Pairs` map reuse calibration closed
 
 Candidate: `CANDIDATE-WIRE-BOUNDED-PAIRS-MAP-REUSE-001` in `BENCHMARK.md`.
