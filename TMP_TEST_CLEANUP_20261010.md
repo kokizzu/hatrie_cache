@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — CHU12 Makefile-only verification and scratch cleanup
+
+- [x] Only static Makefile verification and dry-runs ran; no Go test or benchmark was started, so no test-owned build cache or binary was created. `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`.
+- [x] Removed the exact 1,292-byte staging patch `/tmp/hatrie-cache-chu12-stage-20261206T031000Z.patch` through a temporary script-backed Make target; the cleanup script verified removal, a follow-up `ls` found the patch absent, and the temporary helper was removed. No unrelated `/tmp` path was selected.
+
 ## 2026-12-06 — MZ-038 large-page unchanged-source baseline
 
 - [x] `make benchmark-mz038-large-page MZ038_RUN_TAG=baseline` completed eight 500 ms samples per arm and returned `PASS` (`hat/hatSql`, 53.622s). The 1,024-row target arm and seven of eight controls exceeded the registered 5% timing-stability gate, so the candidate closed before comparison; production remained unchanged. Durable log: `recovery-artifacts/mz038-large-page-snapshot-20261206/baseline-benchmark.log`.

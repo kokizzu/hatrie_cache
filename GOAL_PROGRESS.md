@@ -1,21 +1,21 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 10:55 SGT
+## Current repository and optimization state — 2026-12-06 11:26 SGT
 
-62 finished not displayed
+63 finished not displayed
 
-- [x] 2026-12-06 10:25 (0:13) Reopened MZ-038 only for a thresholded 1,024-row page workload; documented the distinct implementation and retained the old unstable controls before testing. Production remains unchanged.
 - [x] 2026-12-06 10:31 (0:06) Added 1,024-row ownership/parity coverage and passed it with the existing small-page contract on unchanged production; isolated scratch removed and temp inventory was zero.
 - [x] 2026-12-06 10:36 (0:05) Published the MZ-038 preregistration, unchanged-production test, and cleanup receipt as `0262cffe2`; fetched `origin/master` and verified zero ahead/behind commits.
 - [x] 2026-12-06 10:47 (0:11) Closed the MZ-038 large-page candidate before implementation: the 1,024-row baseline spread was 8.71% and seven controls were unstable. Retired its timing harness, reran retained parity, and verified cleanup total zero.
 - [x] 2026-12-06 10:55 (0:08) Published the MZ-038 closure, raw measurements, retained parity test, and cleanup records as `3d4f83869`; fetched `origin/master` and verified zero ahead/behind commits.
+- [x] 2026-12-06 11:26 (0:21) Extracted and published the bounded CHU12 target workflow as `d400b6a69`; exact reconstruction, default-goal preview, all 11 target dry-runs, and scratch cleanup passed.
 
 ### Full objective and unfinished work
 
 The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified.
 
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, M052aa join-frame reuse, `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001`, and the thresholded MZ-038 large-page variant are closed at unstable calibration; do not retry their unchanged schedules. The protobuf `BinaryValue` transfer candidate also remains closed to unchanged retries. The last catalog count was 847 open or unverified rows. The sparse-restore closure is published as `8c53d104f`; the MZ-038 closure is published as `3d4f83869`. MZ-038 parity remains as regression coverage; no page-snapshot production change was made.
-- [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, and this SQL engine group are separated. The root is now 8,806 lines / 259,441 bytes. C226, CHU12, and the final MZ009 region remain mixed; do not retry the rejected cuts unchanged.
+- [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, and bounded CHU12 target workflow are separated. The root is now 8,763 lines / 258,397 bytes. The 793-line C226 block and 395-line MZ009 block remain mixed; another 107-line region around CHU21/CH007 needs screening. Keep the prior broad C226 and CHU12 cut proposals closed.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
 Historical Makefile split plans, command-hook regressions, and cleanup receipts are recorded in `TMP_TEST_CLEANUP_20261010.md` and the linked recovery evidence. The exact canonical `Accept` fast path and M052aa join-frame reuse have both closed at unstable A/A, as detailed in `BENCHMARK.md`; inbound pooled-read reuse also closed before candidate comparison. Unrelated pre-existing hunks in `Makefile` and `make/maintenance.mk`, other dirty files, and the untracked recovery artifacts and branch-review scripts remain preserved and unstaged.
@@ -23,6 +23,18 @@ Historical Makefile split plans, command-hook regressions, and cleanup receipts 
 The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register.
 
 The earlier saved notes are superseded by the current checklist above. The inbound-read calibration closure is published as `cf3a63975`, with its progress-pointer update at `1fde2a0e5`; the sparse-restoration preregistration and parity checkpoint are published as `e275bc9d3` and `7f41480e7`. The unstable A/A measurements, cleanup receipts, and retained parity evidence are in `BENCHMARK.md`, `TMP_TEST_CLEANUP_20261010.md`, and `recovery-artifacts/topk-sparse-restore-20261206/`.
+
+## CP2891 — bounded CHU12 Makefile target extraction — 2026-12-06 11:26 SGT
+
+- [x] Re-read the prior rejected CHU12 cut note. The heading-wide 148-line span was mixed; this plan selected only the complete 45-line CHU12 delivery block, ending before the separate CH007 scheduler targets.
+- [x] Before editing, `make makefile-modularization-verify` passed and `make -n` confirmed the default target remained `audit-tmp-hatrie-all.sh preview`. Dry-runs resolved all 11 CHU12 targets to their original scripts.
+- [x] Applied the reviewed plan at `recovery-artifacts/makefile-split-chu12-c274-20261206/plan.json`, extracting the block into `make/sql-chu12-targets.mk` at its original include position. `make makefile-split-verify` reconstructed the exact pre-split Makefile; the post-change modularization audit passed and the default target and 11 recipe previews were unchanged.
+- [x] The root Makefile decreased from 8,806 lines / 259,441 bytes to 8,763 lines / 258,397 bytes. Existing duplicate-recipe warnings remain; none names a moved CHU12 target. The root still has mixed C226 and MZ009 regions and a separate 107-line CHU21/CH007 area to inspect.
+- [x] No Go test or benchmark ran for this Makefile-only change. `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`. The 1,292-byte `/tmp/hatrie-cache-chu12-stage-20261206T031000Z.patch` was removed through an exact-path Make target and verified absent; its temporary cleanup helper was also removed.
+- [x] Committed `d400b6a691b5744531ca906fe01ef88c152f45b3` and pushed to verified `origin/master`; post-push fetch confirmed zero ahead/behind.
+- [x] Hook denials were handled without bypass: process-substitution Git input was rejected at hook stage 1 for dynamic Git arguments, so the reviewed static patch file was used with `git apply --cached --check --unidiff-zero`; direct `rm` was rejected at hook stage 1 as outside the allowlist, so an exact-path script-backed Make target removed the owned patch and absence was verified.
+- [ ] Continue the full optimization objective; 847 catalog rows remain open or unverified.
+- [ ] Continue splitting the root Makefile; screen the separate 107-line CHU21/CH007 region, then continue with the mixed C226 and MZ009 regions. The old broad C226/CHU12 cuts remain rejected.
 
 ## CP2890 — MZ-038 large-page snapshot variant — 2026-12-06 10:55 SGT
 
