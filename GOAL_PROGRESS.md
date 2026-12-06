@@ -1,15 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 07:35 SGT
+## Current repository and optimization state — 2026-12-07 07:48 SGT
 
-197 finished not displayed
+198 finished not displayed
 
-- [x] 2026-12-07 07:13 (0:12) Published the changed CH-U48 WAND A/A preregistration as `7cbc5bcad`; a fresh fetch confirmed zero ahead/behind on `origin/master`. The prior eight-pair 300 ms schedule remains closed.
-- [x] 2026-12-07 07:16 (0:02) Re-ran retained CH-U48 WAND exact-parity tests on unchanged production; syntax and both focused tests passed, and the post-run temp inventory was zero.
 - [x] 2026-12-07 07:19 (0:03) Published the CH-U48 WAND baseline parity log and progress checkpoint as `fd24043f1`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-07 07:25 (0:06) Added the test-only expanded WAND A/A harness and cleanup-owning target; fixture syntax, focused exact parity, target dry-run, and cleanup checks passed. Production is unchanged.
 - [x] 2026-12-07 07:33 (0:08) Published the expanded WAND A/A harness as `3eb225c6f` and its progress receipt as `10f001022`; a fresh fetch confirmed zero ahead/behind. The pre-existing search-history Make hunk remains unstaged.
 - [x] 2026-12-07 07:35 (0:02) Rechecked WAND timing eligibility: load `17.23/16.65/13.19`, 21 runnable on 16 cores; thresholds failed, so no benchmark started.
+- [x] 2026-12-07 07:48 (0:13) Validated extraction of 367 SQL query Make targets into `make/sql-query-targets.mk`; exact reconstruction, modularization checks, representative/default dry-runs, and temp cleanup passed. Publication is pending.
 
 ### Full objective and unfinished work
 
@@ -41,7 +40,7 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [x] Published the closure checkpoint, focused parity fixture, and evidence as `8e4a4e3ed` on verified `origin/master`; fresh fetch confirmed zero ahead/behind. Unrelated changes remain unstaged.
 - [x] After the MZ-025 calibration closed, screened typed-hash/Bloom and the remaining open inspiration backlog against source and failed-attempt history; no fresh candidate met the correctness and retry gates. See CP2960.
 - [ ] Select another production hot path and review its exact symbols, representative workloads, and full failed-attempt history before preregistering a test or benchmark.
-- [ ] Continue splitting the oversized root Makefile; it now has 7,576 lines after moving the 256-line SQL index/materialized-order group to `make/sql-index-targets.mk`. C224-C226 wrappers are already in `make/selective-restore-targets.mk`; the old 793-line C226 plan is rejected and unapplied because it mixed those wrappers with unrelated cleanup targets. Preserve the 71-line branch-review tail and all dirty/untracked work; choose another cohesive block next.
+- [ ] Continue splitting the oversized root Makefile; it now has 7,210 lines after moving the 367-line SQL query target group to `make/sql-query-targets.mk`. The 256-line SQL index/materialized-order group is in `make/sql-index-targets.mk`, and C224-C226 wrappers are in `make/selective-restore-targets.mk`. The old 793-line C226 plan remains rejected and unapplied because it mixed those wrappers with unrelated cleanup targets. Preserve the branch-review tail and all dirty/untracked work; choose another cohesive block after publishing this split.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
 Historical Makefile split plans, command-hook regressions, and cleanup receipts are recorded in `TMP_TEST_CLEANUP_20261010.md` and the linked recovery evidence. The exact canonical `Accept` fast path and M052aa join-frame reuse have both closed at unstable A/A, as detailed in `BENCHMARK.md`; inbound pooled-read reuse also closed before candidate comparison. Unrelated pre-existing hunks in `Makefile` and `make/maintenance.mk`, other dirty files, and the untracked recovery artifacts and branch-review scripts remain preserved and unstaged.
@@ -303,6 +302,16 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Run the registered CH-U48 WAND A/A only after a fresh host sample has all three loads below 16 and at most 16 runnable processes; the 07:35 sample was over the gate, and no timing ran.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified, and the MZ-025 calibration remains deferred.
 - [ ] Continue splitting the 7,576-line root Makefile without disturbing the preserved user edits; the old mixed C226 split remains rejected and unapplied.
+
+## CP2965 — split SQL query target workflows — 2026-12-07 07:48 SGT
+
+- [x] The pre-split modularization audit and dry-runs for the SQL projection frontier, SQL columnar query rows, SQL columnar group aggregate, and default goal passed. Existing duplicate-target warnings were unchanged.
+- [x] Extracted the contiguous 367-line block of SQL projection, query-row, condition-cache, columnar aggregate, borrowed-source, segment-skip, and string-bloom targets into `make/sql-query-targets.mk` at its original parse position, after `make/sql-index-targets.mk`. The plan is `recovery-artifacts/makefile-split-sql-query-20261207/plan.json`.
+- [x] `makefile-split-verify` reconstructed the exact pre-split Makefile. The post-split modularization audit and representative/default dry-runs passed; root Makefile is 7,210 lines in the current worktree.
+- [x] No Go test or benchmark ran; this was a target-file relocation with exact reconstruction and dry-run checks. Immediate `optimization-tmp-current-status` returned total `0` and no test-owned temporary paths remained.
+- [ ] Publish the module, exact Makefile include hunk, split plan, and checkpoint to verified `origin/master`; keep the pre-existing branch-review tail and unrelated dirty/untracked paths out of the commit.
+- [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified. Recheck host eligibility before the registered WAND A/A, and do not repeat either closed calibration unchanged.
+- [ ] Continue splitting the root Makefile from another cohesive SQL block after this checkpoint is published.
 
 ## CP2956 — M065m test-first singleton-inline representation — 2026-12-07 04:15 SGT
 

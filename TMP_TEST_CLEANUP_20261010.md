@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL query Makefile split static-verification cleanup — 2026-12-07 07:48 SGT
+
+- The baseline and post-split `makefile-modularization-verify`, exact `makefile-split-verify`, and representative/default `make -n` checks passed. No Go test or benchmark ran for this target relocation; existing duplicate-target warnings were unchanged.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining test-owned paths. No test-owned temporary directories, caches, or binaries were created.
+- `make -s verify-benchmark-md-update` passed for the checkpoint and cleanup receipt; its immediate temp inventory returned total `0` and `remaining: []`.
+- The plan is retained in `recovery-artifacts/makefile-split-sql-query-20261207/plan.json`; the preserved dirty branch-review Makefile tail was not part of the extraction.
+
 ## CH-U48 WAND host eligibility defer — 2026-12-07 07:35 SGT
 
 - `/proc/loadavg` was `17.23/16.65/13.19` with 21 runnable processes on a 16-core host, exceeding the registered 1-minute, 5-minute, and runnable-count limits. No Go test or benchmark started and no test-owned temporary path was created. `make -s verify-benchmark-md-update` passed, and the immediate `make -s optimization-tmp-current-status` returned total `0` and `remaining: []`. The unchanged A/A schedule remains pending; this is a host deferral, not a candidate result.

@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "9f13831c1da14e2672ce22f1bdaf1b04ee24f6701e56b5a6660b84e2e002f2d0",
+  "source_line_count": 7576,
+  "start_line": 3262,
+  "end_line": 3628,
+  "end_anchor": ".PHONY: test-sql-incremental-projection",
+  "section_sha256": "1d473aa6bd36c5eb73e3538a62be58b309918af0560e53d5d0a74092c7df953a",
+  "section_line_count": 367,
+  "module_sha256": "1d473aa6bd36c5eb73e3538a62be58b309918af0560e53d5d0a74092c7df953a",
+  "module_line_count": 367,
+  "separator_newlines": 0,
+  "destination": "make/sql-query-targets.mk",
+  "include_line": "include make/sql-query-targets.mk"
+}
