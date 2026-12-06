@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## Candidate-screen progress Markdown validation — 2026-12-07 05:57 SGT
+
+- `make verify-benchmark-md-update` passed after recording CP2960. Immediate `make -s optimization-tmp-current-status` returned exit `0`, `total: 0`, and `remaining: []`; only existing duplicate-target warnings were emitted.
+- No Go test or benchmark ran and no test-owned temporary path was created.
+
 ## MZ-025 closure post-push publication receipt — 2026-12-07 05:46 SGT
 
 - Commit `6cce56bbd` was published normally to verified `origin/master`; a fresh fetch confirmed `master == origin/master` with zero ahead/behind.

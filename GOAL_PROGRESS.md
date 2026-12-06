@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 05:44 SGT
+## Current repository and optimization state — 2026-12-07 05:54 SGT
 
-174 finished not displayed
+175 finished not displayed
 
 - [x] 2026-12-07 04:53 (0:04) Published the M065m closure and retained parity fixture as `8e4a4e3ed` to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated working-tree changes remain unstaged.
 - [x] 2026-12-07 05:10 (0:04) Resumed from the saved checkpoint, verified GitHub's default branch is `master` and local `master` equals `origin/master` at `1a4e12e83`, and preserved the existing dirty and untracked worktree paths.
@@ -14,6 +14,7 @@
 - [x] 2026-12-07 05:36 (0:05) Ran the preregistered paired MZ-025 A/A across all five counts. Counts 0, 64, and 255 failed one or more stability gates, so candidate comparison was skipped; production stayed unchanged, runner scratch was removed, and temp inventory was zero.
 - [x] 2026-12-07 05:40 (0:04) Retired the timing-only paired fixture and Make target after preserving the raw result; the existing active-count parity test remains. The unrelated pre-existing Makefile hunk was preserved.
 - [x] 2026-12-07 05:44 (0:04) Published the MZ-025 closure, cleanup receipt, and raw test logs as `6cce56bbd` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. Existing unrelated worktree changes remain preserved.
+- [x] 2026-12-07 05:54 (0:08) Screened remaining typed-hash/Bloom ideas against source and failure history. Dual-FNV fusion is closed after all 20 unchanged-source A/A cells exceeded the 5% gate; UUID storage has a measured regression, and Go fiber-local pools do not apply. No test, benchmark, or production edit ran.
 
 ### Full objective and unfinished work
 
@@ -43,7 +44,8 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [x] Ran the M065m baseline A/A on unchanged production: exact output checks passed, but all five workloads failed the 5% stability gate; candidate timing and production edits were skipped. Do not repeat the eight-pair one-second schedule unchanged.
 - [x] Retired the M065m timing-only benchmark and inline-state assertions, retained behavior-only parity coverage, and verified the focused test plus temporary cleanup; details are in CP2958.
 - [x] Published the closure checkpoint, focused parity fixture, and evidence as `8e4a4e3ed` on verified `origin/master`; fresh fetch confirmed zero ahead/behind. Unrelated changes remain unstaged.
-- [ ] After the MZ-025 calibration is completed or closed, screen the next distinct optimization against its affected source and full failed-attempt history; do not repeat closed candidates or schedules unchanged.
+- [x] After the MZ-025 calibration closed, screened typed-hash/Bloom and the remaining open inspiration backlog against source and failed-attempt history; no fresh candidate met the correctness and retry gates. See CP2960.
+- [ ] Select another production hot path and review its exact symbols, representative workloads, and full failed-attempt history before preregistering a test or benchmark.
 - [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block and `audit-hatrie-tmp-names`, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, low-level optimization workflows, C222/C223 ordered-collection targets, C224-C226 selective-restore targets, T247/T249 queue targets, C231/C233 workload resource targets, M212 logical-compaction targets, M213 differential-consolidation targets, T250 durable-sequence targets, M206 upsert-envelope targets, M246 targets, T248 targets, T234 targets, M242-M245/M250/T204/T206 benchmark-verification targets, and T201/T203 replication-safety benchmarks are separated. M213 is published as `953134a64`, T250 as `4256204ad`, M206 as `24f7d2b1b`, M246 as `8314b04d7`, T248 as `67b9dc712`, T234 as `d2b59e253`, the benchmark-verification group as `94155f129`, T201/T203 as `de4c1e5e5`, the temporary-name audit as `af351b8f5`, and the SQL workflow targets as `2121e9503`. The root is now 8,068 lines with a 71-line tail after the cross-include MZ009 end marker; this tail includes preserved branch-review edits, and no other repository-owned recipe was found in the tail screen. M246 and T248 proposals remain deferred; these target-only splits did not run their feature tests or benchmarks. Keep the prior broad C226 and CHU12 cut proposals closed.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
@@ -247,8 +249,16 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Retired the timing-only paired fixture and Make target after preserving the raw evidence; the existing focused parity test remains. Confirmed no paired-harness references remain and the unrelated existing Makefile hunk is intact.
 - [x] Published the calibration closure and cleanup receipt as `6cce56bbd` to verified `master`; a fresh fetch confirmed zero ahead/behind.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
-- [ ] Continue the oversized root Makefile split; the 752-line C226 region and 304-line tail remain.
-- [ ] Screen the next optimization candidate against its affected source and failed-attempt history; do not retry any closed schedule unchanged.
+- [ ] Continue the oversized root Makefile split; the root is 8,068 lines, the 752-line C226 region remains, and the 71-line tail contains preserved branch-review edits.
+- [ ] Select a distinct high-impact production hot path after reviewing its source and full failed-attempt history; do not retry any closed schedule unchanged.
+
+## CP2960 — screen next production optimization — 2026-12-07 05:54 SGT
+
+- [x] Reviewed the typed numeric hash helpers and Bloom `AddBytes`/`ContainsBytes` loops against `BENCHMARK.md` and its failed-attempt register. The fused dual-FNV Bloom candidate already has exact parity coverage but closed before candidate comparison because all 20 unchanged-source A/A cells exceeded the 5% timing gate; do not retry its schedule unchanged.
+- [x] Checked the remaining unadopted rows in `INSPIRATION_BACKLOG.md`: CH-33 UUID storage was measured slower with higher allocations, and TR-39 fiber-local allocation pools are deferred because Go has no user-space fiber-local runtime and measured paths already use bounded `sync.Pool`. No eligible high-impact candidate emerged; no tests, benchmarks, production edits, or temporary files were created.
+- [ ] Select a different production hot path and review its exact symbols, representative workloads, and full failed-attempt history before preregistering any test or benchmark.
+- [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
+- [ ] Continue the oversized root Makefile split; preserve dirty user edits and untracked recovery artifacts.
 
 ## CP2956 — M065m test-first singleton-inline representation — 2026-12-07 04:15 SGT
 
