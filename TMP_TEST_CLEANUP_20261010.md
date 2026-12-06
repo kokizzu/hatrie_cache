@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U13 two-token candidate preregistration validation cleanup — 2026-12-06
+
+- Documentation target: `make verify-benchmark-md-update` passed (`verify-benchmark-md-update: ok`). Existing duplicate-target override warnings were emitted by unrelated Makefile sections.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`, remaining `[]`.
+- No Go test or benchmark ran; no test-owned temporary paths, caches, or binaries were created.
+
 ## Sparse-bitset monotonic append unchanged-source A/A cleanup — 2026-12-06T092011Z
 
 - Test/benchmark target: `make benchmark-sb-monotonic-append-original-aa`; runner completed successfully (`command_exit=0`, package `PASS`) while the preregistered timing-stability gate failed. This is a closed calibration, not a candidate comparison.

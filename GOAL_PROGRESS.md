@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 19:04 SGT
+## Current repository and optimization state — 2026-12-06 19:20 SGT
 
-103 finished not displayed
+105 finished not displayed
 
-- [x] 2026-12-06 16:49 (0:03) Published the TT-024 calibration closure, raw traces, cleanup receipts, and isolated-runner logging options as `14b9f1adc` to verified `master`; post-push fetch confirmed 0 ahead / 0 behind.
-- [x] 2026-12-06 17:06 (0:17) Screened sparse-bitset history and preregistered the distinct monotonic container-key append candidate with correctness, A/A, candidate, rollback, and cleanup gates. No fixture, test, benchmark, or production code has been added or run yet.
 - [x] 2026-12-06 17:15 (0:09) Added the test-only reference/prototype parity fixture and cleanup-owning targets; syntax and focused parity passed against unchanged production. The first in-flight temp audit saw the runner's live scratch; after completion, the runner and immediate audit confirmed cleanup.
 - [x] 2026-12-06 17:44 (0:29) Closed the sparse-bitset append candidate at unstable unchanged-source A/A, retired timing code and targets, retained parity, and verified post-retirement syntax/parity plus cleanup. Published the checkpoint as `86f7502a8`; post-push fetch confirmed 0 ahead / 0 behind. No production code changed.
 - [x] 2026-12-06 19:04 (1:16) Split the hash-key fast path, rate-limiter, and HTTP stream reuse target workflows into `make/low-level-optimization-targets.mk`; exact reconstruction, modularization audit, representative dry-runs, and default-target dry-run passed. Root Makefile is 8,478 lines; no Go test or benchmark ran.
+- [x] 2026-12-06 19:17 (0:13) Screened the CH-U13 phrase index and failed-attempt history; selected a two-token posting fast path for test-first validation. No test, benchmark, fixture, or production change has run or been made.
+- [x] 2026-12-06 19:20 (0:03) Preregistered the CH-U13 two-token posting candidate with parity, stability, performance, rollback, and cleanup gates; Markdown verification passed and temp inventory was zero.
 
 ### Full objective and unfinished work
 
@@ -18,7 +18,8 @@ The bounded private Pairs-map candidate closed to the unchanged schedule after u
 
 The sparse-bitset monotonic container append candidate also passed test-first parity, then closed before candidate comparison because both same-source arms exceeded the 5% limit in all four workloads. Its timing harness is retired, parity remains, and production is unchanged. Do not retry this calibration unchanged.
 
-- [ ] Screen a materially distinct candidate after reviewing the affected implementation, representative workload, and full failed-attempt register. Do not retry the closed sparse-bitset schedule unchanged.
+- [x] Screened a materially distinct candidate after reviewing the CH-U13 implementation, representative workload, and searching the failed-attempt register for the affected index, phrase-query symbols, and posting-workload history. The selected two-token fast path is not an unchanged retry of a closed candidate.
+- [x] Preregistered CH-U13 two-token phrase posting bypass with parity, A/A stability, improvement, rollback, and cleanup gates before adding or running its fixture.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, M052aa join-frame reuse, `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001`, the thresholded MZ-038 large-page variant, and `CANDIDATE-ORDERED-INDEX-REKEY-SINGLE-SHIFT-001` are closed at unstable calibration; do not retry their unchanged schedules. The protobuf `BinaryValue` transfer candidate also remains closed to unchanged retries. The bounded Pairs candidate is now closed to its unchanged A/A schedule. The last catalog count was 847 open or unverified rows. The sparse-restore closure is published as `8c53d104f`; the MZ-038 closure is published as `3d4f83869`. MZ-038 parity remains as regression coverage; no page-snapshot production change was made. Ordered-index rekey closed at the first 64-entry A/A control (5.85% / 7.36% arm spreads, 10.53% paired-ratio spread); candidate timing and production edits were skipped, and the harness was retired after parity passed. The current wire screen selected no fresh candidate: reviewed wire proposals remain closed or calibration-gated, while MZ-045's versioned arrangement cache already has implementation and benchmark coverage. The TT-024 cross-field phrase/proximity idea remains open in the catalog, but this pass does not attempt it because preserving source order requires a new multi-field resolver API. The single-token prefix posting candidate passed parity, then closed before candidate comparison because all six amended A/A workloads exceeded the 5% stability limits; keep parity coverage and do not rerun the schedule unchanged.
 - [x] Retired the unstable TT-024 timing harness and retained parity coverage; post-retirement syntax and focused parity passed on unchanged production, with temp inventory zero. The same calibration remains closed to unchanged retries.
 - [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, and low-level optimization workflows are separated. The root is now 8,478 lines. The latest audit reports a 752-line mixed C226 region and a 304-line root tail after the cross-include MZ009 end marker; the MZ009 targets themselves are in `make/sql-feature-targets.mk`. Choose another cohesive extraction. Keep the prior broad C226 and CHU12 cut proposals closed.
@@ -57,6 +58,27 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Screen the next materially distinct behavior-preserving optimization after reviewing its exact implementation, workload, and the full failed-attempt register; do not retry closed candidates unchanged.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes. 847 catalog rows remain open or unverified.
 - [ ] Continue modularizing the 8,478-line root Makefile; the 752-line C226 region and 304-line tail remain, and previously rejected broad cuts stay closed.
+
+## CP2912 — CH-U13 two-token phrase candidate screen — 2026-12-06 19:17 SGT
+
+- [x] Verified `master` against freshly fetched `origin/master` at zero ahead/behind; confirmed the unstaged user edits and recovery artifacts remain untouched.
+- [x] Inspected `TokenPostingsIndex.MatchPhraseInto`, `VisitPhrase`, pair-posting construction/removal in `Upsert`/`Delete`, the existing CH-U13 benchmark fixture, and searched the failed-attempt register for the affected index, phrase-query symbols, and posting-intersection workloads. The CH-U13 history has no rejection for bypassing sequence verification on two-token queries.
+- [x] Selected a narrow behavior-preserving candidate: a two-token query's exact adjacent-pair posting already represents the matching row set, so returning/visiting that sorted posting can skip query phrase encoding, row sequence lookup, and byte search. Longer phrases retain sequence verification. This is a hypothesis pending parity and performance gates, not an adopted optimization.
+- [x] Preregistered the candidate and its parity, workload, stability, improvement, rollback, and cleanup gates in `BENCHMARK.md`; verification and cleanup are recorded in CP2913.
+- [ ] Add a cleanup-owning Make target and run test-first parity on unchanged production; immediately verify test-owned `/tmp` cleanup.
+- [ ] Run unchanged-source A/A and the test-only candidate comparison. If the stability gate fails, record the failure and do not implement; if performance regresses or gains are below threshold, retain unchanged production and record the result.
+- [ ] Implement only after parity and measurement gates pass; rerun focused tests and comparative benchmarks, roll back any correctness or performance regression, and publish the validated checkpoint to verified `master`.
+- [ ] Continue the full five-source objective; the catalog remains at 847 open or unverified rows. Continue Makefile modularization separately without disturbing unrelated edits.
+
+## CP2913 — CH-U13 two-token candidate preregistration — 2026-12-06 19:20 SGT
+
+- [x] Added `CANDIDATE-CHU13-TWO-TOKEN-POSTING-FASTPATH-001` to `BENCHMARK.md` before adding or running a fixture. The entry records the invariant, exact public behaviors to characterize, dense and sparse two-token cases, three-token control, 5% stability and regression gates, minimum two-token improvement, rollback rule, and unchanged-method retry restriction.
+- [x] `make verify-benchmark-md-update` passed. Existing duplicate-target warnings from unrelated Makefile sections were printed.
+- [x] Immediate `make optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No Go test or benchmark ran; no test-owned temporary paths were created.
+- [ ] Add fixture-syntax and cleanup-owning test/benchmark targets, then run candidate parity against unchanged production.
+- [ ] Run unchanged-source A/A and test-only candidate comparisons. If the stability gate fails, record it and stop before production edits.
+- [ ] Implement only if parity and performance gates pass; rerun focused tests and comparative benchmarks, roll back regressions, and publish to verified `master`.
+- [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified. Continue the Makefile split separately.
 
 ## CP2905 — maintenance diagnostics Makefile extraction and candidate screen — 2026-12-06 14:56 SGT
 
