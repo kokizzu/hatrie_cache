@@ -1,5 +1,9 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U48 WAND harness publication receipt — 2026-12-07 07:31 SGT
+
+- Commit `3eb225c6f` was pushed normally to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. `make -s verify-benchmark-md-update` passed for this receipt, and the immediate temp status returned total `0` and `remaining: []`. No Go test or benchmark ran during publication; the harness syntax/parity check and cleanup are recorded below. The pre-existing `optimization-search-history` hunk remains unstaged.
+
 ## CH-U48 WAND expanded A/A harness test-first check — 2026-12-07 07:25 SGT
 
 - `make -s optimization-chu48-wand-fixture-syntax` passed and the immediate temp status returned total `0`. The isolated `make -s test-chu48-wand-parity` rerun passed both focused tests on unchanged production (`hat/hatDataStructure`, 0.113s); evidence: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T232447.975989Z.log`. Runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
