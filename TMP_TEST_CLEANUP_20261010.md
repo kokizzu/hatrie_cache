@@ -29722,3 +29722,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Validation target: `make verify-benchmark-md-update`; result `verify-benchmark-md-update: ok` (exit `0`).
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`; no test-owned paths remained.
 - Durable output: validation output was reviewed in-session; no separate log was generated.
+
+## Low-level Makefile split static-verification cleanup — 2026-12-06 19:04 SGT
+
+- Checks: pre-split and post-split `make makefile-modularization-verify`, exact `makefile-split-bounded-verify`, and representative/default `make -n` target resolution. No Go test or benchmark ran.
+- Immediate `make optimization-tmp-current-status` after the baseline audit, exact split verification, and post-split audit returned exit `0`, total `0` each time.
+- No test-owned temporary directories, caches, or binaries were created. The reviewed split plan is retained at `recovery-artifacts/makefile-split-low-level-optimization-20261206/plan.json`.
+- The private selective-staging patch `/tmp/hatrie-cache-low-level-split-staging.patch` was removed after staging and verified absent.

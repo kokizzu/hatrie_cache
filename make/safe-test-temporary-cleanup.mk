@@ -5989,5 +5989,3 @@ push-ch048-between:
 	bash scripts/push-ch048-between.sh
 
 include make/sql-feature-targets.mk
-
-# MZ009_VALIDITY_PARTITION_PRUNING_FEATURE_TARGETS_END

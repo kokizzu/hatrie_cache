@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "14d83c3166f561596bf4d137399e0e2171382892741b5adeda3b50d6dacaf52b",
+  "source_line_count": 8569,
+  "start_line": 8177,
+  "end_line": 8269,
+  "end_anchor": "include make/pgwire-feature-targets.mk",
+  "section_sha256": "2e6673af4e3cebc3f0a41a8bb96eca927235c7b54efcdab61441ad1f36006e9c",
+  "section_line_count": 93,
+  "module_sha256": "3b801520ce206107cd864badbcc8c50c7f1260a31955b4899a0d09b6fff4fa71",
+  "module_line_count": 92,
+  "separator_newlines": 1,
+  "destination": "make/low-level-optimization-targets.mk",
+  "include_line": "include make/low-level-optimization-targets.mk"
+}
