@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 16:08 SGT
+## Current repository and optimization state — 2026-12-06 16:10 SGT
 
-92 finished not displayed
+93 finished not displayed
 
-- [x] 2026-12-06 15:42 (0:02) Published the TT-024 preregistration and cleanup/progress records as `69c5f9f62` to verified `master`; post-push fetch confirmed 0 ahead / 0 behind.
 - [x] 2026-12-06 15:48 (0:06) Found the related exact-token TT-024 calibration that closed at unstable A/A, amended the prefix-resolver preregistration to retain applicable sparse/dense/missing controls and alternate paired samples, and verified the Markdown update with cleanup inventory zero.
 - [x] 2026-12-06 15:50 (0:02) Published the amended related-history controls and progress record as `cc8d871af` to verified `master`; post-push fetch confirmed 0 ahead / 0 behind.
 - [x] 2026-12-06 16:00 (0:10) Added the test-only current-path reference and direct-posting prototype; fixture syntax and focused resolver/SQL parity passed on unchanged production. The isolated runner and immediate temporary audit both confirmed cleanup.
 - [x] 2026-12-06 16:08 (0:08) Inlined the frozen current materialization loop to match production exactly; fixture syntax and parity passed again, and the isolated runner plus immediate temp audit confirmed cleanup.
+- [x] 2026-12-06 16:10 (0:02) Published the test-first parity fixture, Make targets, evidence, and cleanup receipts as `fd73cd8e5` to `master`; post-push fetch confirmed 0 ahead / 0 behind.
 
 ### Full objective and unfinished work
 
@@ -61,6 +61,7 @@ The TT-024 catalog still lists cross-field phrase/proximity planning as open. Th
 - [x] `make test-tt024-prefix-single-posting-parity` passed against unchanged production. Durable log: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261206T075647.742541Z.log`.
 - [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned total `0`, recorded in `TMP_TEST_CLEANUP_20261010.md`. No production edit was made.
 - [x] Inlined the current row-materialization loop and multi-key fallback in the reference helpers, then reran fixture syntax and parity successfully on unchanged production. Durable log: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261206T080505.986003Z.log`; the runner and immediate temp audit again confirmed cleanup.
+- [x] Published the characterization and cleanup checkpoint as `fd73cd8e53c5c6a7bc58f2e7cde196a0fda56142` to verified `master`; post-push fetch confirmed zero ahead / zero behind.
 - [ ] Run the amended paired A/A calibration from `BENCHMARK.md`; if any unchanged arm or paired ratio exceeds 5% spread, close before candidate comparison and do not repeat this schedule unchanged.
 - [ ] Continue the full optimization objective; 847 catalog rows remain open or unverified.
 
