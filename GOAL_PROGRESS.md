@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 07:31 SGT
+## Current repository and optimization state — 2026-12-07 07:33 SGT
 
-195 finished not displayed
+196 finished not displayed
 
 - [x] 2026-12-07 07:13 (0:12) Published the changed CH-U48 WAND A/A preregistration as `7cbc5bcad`; a fresh fetch confirmed zero ahead/behind on `origin/master`. The prior eight-pair 300 ms schedule remains closed.
 - [x] 2026-12-07 07:16 (0:02) Re-ran retained CH-U48 WAND exact-parity tests on unchanged production; syntax and both focused tests passed, and the post-run temp inventory was zero.
 - [x] 2026-12-07 07:19 (0:03) Published the CH-U48 WAND baseline parity log and progress checkpoint as `fd24043f1`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-07 07:25 (0:06) Added the test-only expanded WAND A/A harness and cleanup-owning target; fixture syntax, focused exact parity, target dry-run, and cleanup checks passed. Production is unchanged.
-- [x] 2026-12-07 07:31 (0:06) Published the expanded WAND A/A harness and verification as `3eb225c6f`; fresh fetch confirmed zero ahead/behind. The pre-existing search-history Make hunk remains unstaged.
+- [x] 2026-12-07 07:33 (0:08) Published the expanded WAND A/A harness as `3eb225c6f` and its progress receipt as `10f001022`; a fresh fetch confirmed zero ahead/behind. The pre-existing search-history Make hunk remains unstaged.
 
 ### Full objective and unfinished work
 
@@ -293,6 +293,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Fixture syntax passed; the focused parity rerun passed both tests on unchanged production (`hat/hatDataStructure`, 0.113s). Evidence: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T232447.975989Z.log`; runner cleanup and immediate temp inventory were verified.
 - [x] `make -n benchmark-chu48-wand-expanded-aa` printed the preregistered 1-second, one-CPU isolated benchmark command without running it. The pre-existing `optimization-search-history` hunk in `make/optimization-candidate-review.mk` remains unstaged.
 - [x] Published the tested harness, target, and evidence as `3eb225c6f` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind.
+- [x] Published the harness progress receipt as `10f001022`; a fresh fetch confirmed zero ahead/behind. No Go test or benchmark ran during that documentation-only publication.
 - [x] `make -s verify-benchmark-md-update` passed and the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Existing duplicate-target warnings came from preserved Makefile work; no Go test or benchmark ran.
 - [x] No WAND A/A workload or candidate comparison has run. No production edit occurred; the original behavior is unchanged.
 - [x] Published the validated retry preregistration as `7cbc5bcad` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. No Go test or benchmark ran during publication.
