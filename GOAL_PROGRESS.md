@@ -1,20 +1,20 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 12:45 SGT
+## Current repository and optimization state — 2026-12-06 13:01 SGT
 
-74 finished not displayed
+75 finished not displayed
 
-- [x] 2026-12-06 12:27 (0:10) Rechecked the saved `wire.go` screen and exact failure histories without retrying closed candidates; screened ordered-index mutation semantics and preregistered a distinct single-shift rekey candidate. No tests or production edits yet.
 - [x] 2026-12-06 12:31 (0:04) `make verify-benchmark-md-update` passed after preregistration; its scratch was removed, and immediate `make optimization-tmp-current-status` returned total `0`.
 - [x] 2026-12-06 12:32 (0:01) Published the ordered-index rekey preregistration as `2e07d4316` to `master`; post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-06 12:39 (0:05) Added test-only single-shift parity coverage; fixture syntax and focused parity passed against unchanged production, and immediate temp inventory returned total `0`.
 - [x] 2026-12-06 12:45 (0:06) Published the test-first rekey parity fixture and cleanup-owning targets as `f30c9f1c7`; the post-push fetch confirmed zero ahead/behind.
+- [x] 2026-12-06 13:01 (0:16) Closed rekey at unstable unchanged-source A/A (64-entry arm spreads 5.85%/7.36%, paired ratio 10.53%); retired timing code, retained parity, reran parity successfully, and verified `/tmp` inventory at zero.
 
 ### Full objective and unfinished work
 
 The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified.
 
-- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, M052aa join-frame reuse, `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001`, and the thresholded MZ-038 large-page variant are closed at unstable calibration; do not retry their unchanged schedules. The protobuf `BinaryValue` transfer candidate also remains closed to unchanged retries. The last catalog count was 847 open or unverified rows. The sparse-restore closure is published as `8c53d104f`; the MZ-038 closure is published as `3d4f83869`. MZ-038 parity remains as regression coverage; no page-snapshot production change was made.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, M052aa join-frame reuse, `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001`, the thresholded MZ-038 large-page variant, and `CANDIDATE-ORDERED-INDEX-REKEY-SINGLE-SHIFT-001` are closed at unstable calibration; do not retry their unchanged schedules. The protobuf `BinaryValue` transfer candidate also remains closed to unchanged retries. The last catalog count was 847 open or unverified rows. The sparse-restore closure is published as `8c53d104f`; the MZ-038 closure is published as `3d4f83869`. MZ-038 parity remains as regression coverage; no page-snapshot production change was made. Ordered-index rekey closed at the first 64-entry A/A control (5.85% / 7.36% arm spreads, 10.53% paired-ratio spread); candidate timing and production edits were skipped, and the harness was retired after parity passed.
 - [x] Retired the unstable TT-024 timing harness and retained parity coverage; post-retirement syntax and focused parity passed on unchanged production, with temp inventory zero. The same calibration remains closed to unchanged retries.
 - [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, and bounded CHU12 target workflow are separated. The root is now 8,763 lines / 258,397 bytes. The 793-line C226 block and 395-line MZ009 block remain mixed; another 107-line region around CHU21/CH007 needs screening. Keep the prior broad C226 and CHU12 cut proposals closed.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
@@ -23,7 +23,7 @@ Historical Makefile split plans, command-hook regressions, and cleanup receipts 
 
 The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register.
 
-## CP2895 — resume wire screen; preregister ordered-index rekey candidate — 2026-12-06 12:45 SGT
+## CP2895 — resume wire screen; preregister and close ordered-index rekey candidate — 2026-12-06 13:01 SGT
 
 - [x] Rechecked the relevant command-wire functions and their `BENCHMARK.md` histories. The reviewed candidates remain closed or held at their recorded gates; no rate-limiter, RBAC, Accept, protobuf-pool, or wire-buffer calibration was repeated.
 - [x] Screened Tarantool-style `OrderedIndex.Upsert`, its ordering/iterator tests, and exact benchmark history. C221 same-key replacement and C222 monotonic append are distinct; no failed attempt was found for moving an existing ID with one in-place shift.
@@ -32,8 +32,8 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Published the preregistration, progress, and cleanup receipts as `2e07d4316`; a post-push fetch confirmed `HEAD == origin/master` (zero ahead / zero behind).
 - [x] Added the isolated fixture-syntax and focused parity targets. Syntax passed; parity matched unchanged public `Upsert` over both move directions, ties, threshold sizes, insert/delete, and iterator copy-on-write. The runner removed scratch and immediate inventory was zero; evidence and cleanup are recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Published the parity fixture, isolated target hunk, benchmark result, progress, and cleanup receipt as `f30c9f1c7`. The pre-existing `optimization-search-history` hunk remains unstaged; a post-push fetch confirmed zero ahead/behind.
-- [ ] Add the cleanup-owning A/A benchmark harness and target, then run the preregistered original-source calibration; if any control is unstable, close and retire the timing harness before candidate comparison.
-- [ ] If the original-source A/A is stable, compare the test-only single-shift helper under the same paired workloads and gates; implement production code only if every gate passes.
+- [x] Ran the preregistered unchanged-source A/A using 12 alternating one-second pairs. The first case (64 entries) had arm medians 835.80 / 865.68 ns/op, spreads 5.85% / 7.36%, and paired-ratio spread 10.53%; resource counts matched at 0 B/op and 0 allocs/op. The gate failed, so the 1,024-entry, 10,000-entry, and same-key cases and candidate comparison were not run. No correctness failure or production edit occurred; raw evidence and the unchanged-schedule retry restriction are in `BENCHMARK.md`.
+- [x] Retired the A/A and candidate-timing functions and targets, kept the parity fixture, reran fixture syntax and `make test-ordered-index-rekey-parity` successfully, and immediately verified runner and `/tmp` cleanup at zero. Logs and receipts are in `recovery-artifacts/ordered-index-rekey-single-shift-20261206/` and `TMP_TEST_CLEANUP_20261010.md`.
 - [ ] Continue the full optimization objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first and no contract or behavior changes. 847 catalog rows remain open or unverified.
 - [ ] Continue the requested Makefile split, preserving unrelated working-tree edits and prior mixed-section rejection notes.
 

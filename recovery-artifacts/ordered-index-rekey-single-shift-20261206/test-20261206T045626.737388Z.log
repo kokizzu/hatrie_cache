@@ -1,0 +1,19 @@
+=== RUN   TestOrderedIndexRekeyOriginalAA
+    ordered_index_rekey_candidate_test.go:387: rekey-64 A/A pair=01 A=828.86 ns/op 0 B/op 0 allocs/op (1207296 ops) B=834.66 ns/op 0 B/op 0 allocs/op (1199104 ops) ratio=0.993054
+    ordered_index_rekey_candidate_test.go:387: rekey-64 A/A pair=02 A=856.16 ns/op 0 B/op 0 allocs/op (1168384 ops) B=889.61 ns/op 0 B/op 0 allocs/op (1128448 ops) ratio=0.962398
+    ordered_index_rekey_candidate_test.go:387: rekey-64 A/A pair=03 A=819.74 ns/op 0 B/op 0 allocs/op (1220608 ops) B=870.00 ns/op 0 B/op 0 allocs/op (1149952 ops) ratio=0.942229
+    ordered_index_rekey_candidate_test.go:387: rekey-64 A/A pair=04 A=837.24 ns/op 0 B/op 0 allocs/op (1195008 ops) B=884.63 ns/op 0 B/op 0 allocs/op (1130496 ops) ratio=0.946425
+    ordered_index_rekey_candidate_test.go:387: rekey-64 A/A pair=05 A=833.14 ns/op 0 B/op 0 allocs/op (1201152 ops) B=889.10 ns/op 0 B/op 0 allocs/op (1125376 ops) ratio=0.937064
+    ordered_index_rekey_candidate_test.go:387: rekey-64 A/A pair=06 A=862.73 ns/op 0 B/op 0 allocs/op (1159168 ops) B=892.67 ns/op 0 B/op 0 allocs/op (1120256 ops) ratio=0.966461
+    ordered_index_rekey_candidate_test.go:387: rekey-64 A/A pair=07 A=843.53 ns/op 0 B/op 0 allocs/op (1185792 ops) B=858.11 ns/op 0 B/op 0 allocs/op (1166336 ops) ratio=0.983007
+    ordered_index_rekey_candidate_test.go:387: rekey-64 A/A pair=08 A=861.18 ns/op 0 B/op 0 allocs/op (1161216 ops) B=831.48 ns/op 0 B/op 0 allocs/op (1203200 ops) ratio=1.035715
+    ordered_index_rekey_candidate_test.go:387: rekey-64 A/A pair=09 A=867.73 ns/op 0 B/op 0 allocs/op (1153024 ops) B=887.57 ns/op 0 B/op 0 allocs/op (1127424 ops) ratio=0.977643
+    ordered_index_rekey_candidate_test.go:387: rekey-64 A/A pair=10 A=834.36 ns/op 0 B/op 0 allocs/op (1199104 ops) B=861.37 ns/op 0 B/op 0 allocs/op (1161216 ops) ratio=0.968643
+    ordered_index_rekey_candidate_test.go:387: rekey-64 A/A pair=11 A=828.50 ns/op 0 B/op 0 allocs/op (1207296 ops) B=844.09 ns/op 0 B/op 0 allocs/op (1185792 ops) ratio=0.981535
+    ordered_index_rekey_candidate_test.go:387: rekey-64 A/A pair=12 A=822.79 ns/op 0 B/op 0 allocs/op (1215488 ops) B=843.62 ns/op 0 B/op 0 allocs/op (1185792 ops) ratio=0.975303
+    ordered_index_rekey_candidate_test.go:387: rekey-64 A/A summary: A median=835.80 ns/op spread=5.85%; B median=865.68 ns/op spread=7.36%; paired ratio median=0.971973 spread=10.53%; resources stable=true
+    ordered_index_rekey_candidate_test.go:388: rekey-64 unchanged-source A/A exceeded the 5% stability or resource gate; close before candidate comparison
+--- FAIL: TestOrderedIndexRekeyOriginalAA (24.02s)
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	24.019s
+FAIL

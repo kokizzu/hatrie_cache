@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — ordered-index rekey A/A calibration closure
+
+- [x] The fixture syntax target passed before the run. `make benchmark-ordered-index-rekey-aa-original` stopped at the 64-entry unchanged-source control because the registered A and B spreads were 5.85% and 7.36%, with a 10.53% paired-ratio spread. No candidate comparison or production change ran. Durable per-arm log: `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261206T045626.737388Z.log`.
+- [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`.
+- [x] After retiring the timing functions and targets, fixture syntax and `make test-ordered-index-rekey-parity` passed on unchanged production. Durable log: `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261206T045911.716775Z.log`. The runner reported `scratch_removed=True`; immediate temp inventory again returned `total=0`, `remaining=[]`.
+
 ## 2026-12-06 — ordered-index rekey test-first parity
 
 - [x] `make test-ordered-index-rekey-parity` passed against unchanged production for sizes 31, 32, 33, 64, and 1,024. The test-only one-shift helper matched the public `Upsert` path after every rekey, insert, delete, and live-iterator update. Durable log: `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261206T043811.937875Z.log`.
