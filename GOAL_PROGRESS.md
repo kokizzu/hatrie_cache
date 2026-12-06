@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 05:40 SGT
+## Current repository and optimization state — 2026-12-07 05:44 SGT
 
-173 finished not displayed
+174 finished not displayed
 
 - [x] 2026-12-07 04:53 (0:04) Published the M065m closure and retained parity fixture as `8e4a4e3ed` to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated working-tree changes remain unstaged.
 - [x] 2026-12-07 05:10 (0:04) Resumed from the saved checkpoint, verified GitHub's default branch is `master` and local `master` equals `origin/master` at `1a4e12e83`, and preserved the existing dirty and untracked worktree paths.
@@ -13,6 +13,7 @@
 - [x] 2026-12-07 05:31 (0:01) Reran focused active-count parity on unchanged production; it passed (`hat/hatSql`, 0.006s), and the immediate temp audit returned zero.
 - [x] 2026-12-07 05:36 (0:05) Ran the preregistered paired MZ-025 A/A across all five counts. Counts 0, 64, and 255 failed one or more stability gates, so candidate comparison was skipped; production stayed unchanged, runner scratch was removed, and temp inventory was zero.
 - [x] 2026-12-07 05:40 (0:04) Retired the timing-only paired fixture and Make target after preserving the raw result; the existing active-count parity test remains. The unrelated pre-existing Makefile hunk was preserved.
+- [x] 2026-12-07 05:44 (0:04) Published the MZ-025 closure, cleanup receipt, and raw test logs as `6cce56bbd` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. Existing unrelated worktree changes remain preserved.
 
 ### Full objective and unfinished work
 
@@ -244,9 +245,10 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Ran the paired unchanged-source A/A: counts 0, 64, and 255 failed one or more stability gates; 1 and 16 passed. All arm allocations were zero and checksums were exact, but the 5% gate failed. Candidate comparison and production edits were skipped. Evidence: `recovery-artifacts/mz025-active-count-paired-aa-20261207/test-20261206T213218.860347Z.log`.
 - [x] The test runner reported `scratch_removed=True`; the immediate temp audit returned total `0`. No candidate comparison or rollback occurred; the counter remains unverified.
 - [x] Retired the timing-only paired fixture and Make target after preserving the raw evidence; the existing focused parity test remains. Confirmed no paired-harness references remain and the unrelated existing Makefile hunk is intact.
-- [ ] Publish the calibration closure and cleanup receipt to verified `master`.
+- [x] Published the calibration closure and cleanup receipt as `6cce56bbd` to verified `master`; a fresh fetch confirmed zero ahead/behind.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Continue the oversized root Makefile split; the 752-line C226 region and 304-line tail remain.
+- [ ] Screen the next optimization candidate against its affected source and failed-attempt history; do not retry any closed schedule unchanged.
 
 ## CP2956 — M065m test-first singleton-inline representation — 2026-12-07 04:15 SGT
 

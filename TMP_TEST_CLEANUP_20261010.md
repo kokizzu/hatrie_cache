@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## MZ-025 closure post-push publication receipt — 2026-12-07 05:46 SGT
+
+- Commit `6cce56bbd` was published normally to verified `origin/master`; a fresh fetch confirmed `master == origin/master` with zero ahead/behind.
+- `make verify-benchmark-md-update` passed for the closure progress and this receipt; immediate `make -s optimization-tmp-current-status` returned exit `0`, `total: 0`, and `remaining: []`. Existing duplicate-target warnings were emitted.
+- No Go test or benchmark ran in this publication step. The preceding MZ-025 closure validation and cleanup are recorded below.
+
 ## MZ-025 paired active-count A/A closure and harness retirement cleanup — 2026-12-07 05:41 SGT
 
 - `make benchmark-mz025-active-count-paired-aa` completed the five-count, 12-pair calibration and all exact-result and zero-allocation checks. Counts 0, 64, and 255 failed a stability gate; candidate comparison was skipped. Evidence: `recovery-artifacts/mz025-active-count-paired-aa-20261207/test-20261206T213218.860347Z.log`.
