@@ -6,6 +6,11 @@
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths. No Go test or benchmark ran in this documentation-only check.
 - Repeated the Markdown verification after final timestamp edits; it passed again. The immediate temporary inventory again returned total `0` with no remaining owned paths.
 
+## CP2927 progress checkpoint Markdown validation — 2026-12-06 21:26 SGT
+
+- `make verify-benchmark-md-update` passed after recording the fresh high-load snapshot and the numeric-`IN` retry restriction in `GOAL_PROGRESS.md`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths. No Go test or benchmark ran; candidate screening was read-only.
+
 ## CH-U48 WAND preregistration documentation check — 2026-12-06
 
 - `make verify-benchmark-md-update` passed after recording the CH-U48 exact WAND candidate and checkpoint. `make` emitted the repository's existing duplicate-target override warnings. Global `git diff --check` also reported pre-existing trailing blank lines at EOF in preserved edits to `Makefile` and `make/optimization.mk`; scoped `git diff --check -- BENCHMARK.md GOAL_PROGRESS.md` passed. No Go test, benchmark, or production edit ran.
