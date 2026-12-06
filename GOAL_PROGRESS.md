@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 06:15 SGT
+## Current repository and optimization state — 2026-12-07 06:24 SGT
 
-177 finished not displayed
+178 finished not displayed
 
 - [x] 2026-12-07 04:53 (0:04) Published the M065m closure and retained parity fixture as `8e4a4e3ed` to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated working-tree changes remain unstaged.
 - [x] 2026-12-07 05:10 (0:04) Resumed from the saved checkpoint, verified GitHub's default branch is `master` and local `master` equals `origin/master` at `1a4e12e83`, and preserved the existing dirty and untracked worktree paths.
@@ -17,6 +17,7 @@
 - [x] 2026-12-07 05:54 (0:08) Screened remaining typed-hash/Bloom ideas against source and failure history. Dual-FNV fusion is closed after all 20 unchanged-source A/A cells exceeded the 5% gate; UUID storage has a measured regression, and Go fiber-local pools do not apply. No test, benchmark, or production edit ran.
 - [x] 2026-12-07 06:06 (0:12) Moved 240 SQL CHU07-CHU10 workflow targets into `make/sql-chu07-10-workflow-targets.mk`; exact reconstruction, modularization, target dry-runs, and default-goal checks passed. No feature test or benchmark ran, and the immediate temp audit returned zero.
 - [x] 2026-12-07 06:15 (0:09) Published the CHU07-CHU10 Makefile split as `3ffc9c33f` to verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind. Existing dirty and untracked paths remain untouched.
+- [x] 2026-12-07 06:24 (0:08) Re-screened `hat/hatCommand/wire.go` and its failed-attempt history. Existing response-size, Accept, request-release, inbound-buffer, binary-ownership, and bounded Pairs-map candidates are adopted or closed; no fresh high-impact wire candidate was selected. No test, benchmark, or production edit ran.
 
 ### Full objective and unfinished work
 
@@ -271,6 +272,15 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Screen a different production hot path against its exact workloads and full failed-attempt history before preregistering work.
 - [ ] Continue the root Makefile split; the 752-line C226 region remains, and the 71-line tail includes preserved branch-review edits.
+
+## CP2962 — resume the command-wire candidate screen — 2026-12-07 06:24 SGT
+
+- [x] Inspected the relevant format selection, protobuf conversion and pooling, bounded reads, request/response encoding, and response writer in `hat/hatCommand/wire.go`.
+- [x] Searched the failed-attempt register by the affected functions and workloads. The response-size prepass, Accept preference and exact-media fast paths, release-loop fusion, inbound read-buffer reuse, protobuf binary transfer, and bounded Pairs-map reuse are accepted or closed to unchanged retries; the oversized-buffer bypass and bounded request `Values` reuse are already adopted.
+- [x] No new test, benchmark, or production code ran. The wire screen produced no fresh high-impact candidate eligible for test-first work.
+- [ ] Select a distinct production hot path outside the screened wire candidates; inspect its exact symbols, workload, and failed-attempt history before preregistering work.
+- [ ] Continue the full original correctness-first optimization objective; 847 catalog rows remain open or unverified.
+- [ ] Continue the root Makefile split while preserving existing dirty and untracked branch-review work.
 
 ## CP2956 — M065m test-first singleton-inline representation — 2026-12-07 04:15 SGT
 
