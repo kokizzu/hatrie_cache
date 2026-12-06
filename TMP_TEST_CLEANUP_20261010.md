@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## M212 logical-compaction publication receipt validation — 2026-12-07 00:42 SGT
+
+- `make verify-benchmark-md-update` passed after recording commit `ca86123f5` and its post-push fetch result in `GOAL_PROGRESS.md`.
+- Immediate `make optimization-tmp-current-status` returned exit `0`, total `0`, with no owned scratch, caches, or binaries remaining.
+- Make emitted existing duplicate-target override warnings; the Markdown validator passed. No Go test or benchmark ran.
+
 ## M212 logical-compaction target split verification — 2026-12-07 00:40 SGT
 
 - Before editing, `make -s makefile-modularization-verify`, dry-runs for all five M212 targets, and the default-goal dry-run passed. Immediate `make -s optimization-tmp-current-status` returned total `0`.
