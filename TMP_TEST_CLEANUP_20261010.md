@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL index workflow split publication — 2026-12-07 06:52 SGT
+
+- Commit `c592c86ec` was pushed normally to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Only the split, its plan, and the related progress/cleanup notes were published; unrelated dirty and untracked work remains preserved.
+- No feature test or benchmark ran during publication. The preceding verification and Markdown-validation temp audits returned total `0`; no test-owned temporary directories, caches, or binaries remain.
+
 ## SQL index workflow Makefile split verification — 2026-12-07 06:42 SGT
 
 - Baseline `make -s makefile-modularization-verify`, dry-runs for `test-sql-index-value-key`, `test-sql-typed-index`, `benchmark-sql-materialized-topn`, and default `make -n` passed before extraction. Baseline `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths.

@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 06:42 SGT
+## Current repository and optimization state — 2026-12-07 06:52 SGT
 
-189 finished not displayed
+190 finished not displayed
 
-- [x] 2026-12-07 06:06 (0:12) Moved 240 SQL CHU07-CHU10 workflow targets into `make/sql-chu07-10-workflow-targets.mk`; exact reconstruction, modularization, target dry-runs, and default-goal checks passed. No feature test or benchmark ran; temp inventory was zero.
 - [x] 2026-12-07 06:15 (0:09) Published the CHU07-CHU10 split as `3ffc9c33f` to verified `origin/master`; fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-07 06:24 (0:08) Re-screened `hat/hatCommand/wire.go` and failed-attempt history; all relevant candidates were adopted or closed, with no eligible wire change.
 - [x] 2026-12-07 06:26 (0:02) Published the wire-screen checkpoint as `1db1c82db` to verified `origin/master`; fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-07 06:42 (0:18) Split 256 SQL index/materialized-order workflow lines into `make/sql-index-targets.mk`; exact reconstruction, audit, representative target dry-runs, default dry-run, and cleanup checks passed.
+- [x] 2026-12-07 06:51 (0:09) Published the SQL-index target split as `c592c86ec` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind.
 
 ### Full objective and unfinished work
 
@@ -280,7 +280,8 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] `makefile-split-verify` reconstructed the exact pre-split Makefile. The post-split modularization audit, three target dry-runs, the following projection target dry-run, and default-goal dry-run passed. The root is 7,576 lines; further cohesive sections remain.
 - [x] Immediate post-run `optimization-tmp-current-status` returned total `0`; no Go test or benchmark workload ran. Existing duplicate-target warnings were unchanged, and the pre-existing dirty branch-review tail remains untouched.
 - [x] Corrected the active C226 status: current C224-C226 wrappers are already in `make/selective-restore-targets.mk`; the old 793-line mixed C226 plan remains rejected and unapplied.
-- [ ] Publish this validated split to verified `origin/master`, then continue with the next cohesive root Makefile section.
+- [x] The retained plan's source hash records the pre-split shared Makefile including the pre-existing branch-review tail; that tail remained unstaged and was excluded from the published commit.
+- [x] Published the validated split as `c592c86ec` with an ordinary push to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind.
 
 ## CP2956 — M065m test-first singleton-inline representation — 2026-12-07 04:15 SGT
 
