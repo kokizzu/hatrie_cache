@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 01:48 SGT
+## Current repository and optimization state — 2026-12-07 01:58 SGT
 
-146 finished not displayed
+147 finished not displayed
 
-- [x] 2026-12-07 01:09 (0:04) Split the four M206 upsert-envelope targets into `make/sql-upsert-envelope-targets.mk`. Exact reconstruction, the modularization audit, all four target dry-runs, and default-goal resolution passed; the root Makefile is 8,298 lines with a 176-line tail. Published as `24f7d2b1b` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; no Go test or benchmark ran.
 - [x] 2026-12-07 01:15 (0:04) Split the seven M246 targets into `make/m246-targets.mk`; this was a Makefile-only extraction and did not run the deferred M246 test or benchmark. Exact reconstruction, the modularization audit, all seven target dry-runs, and default-goal resolution passed. The root Makefile is 8,272 lines with a 150-line tail. Published as `8314b04d7` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`.
 - [x] 2026-12-07 01:28 (0:08) Split seven T248 Make targets into `make/t248-targets.mk`. Exact reconstruction, the modularization audit, seven target dry-runs, and default-goal resolution passed; the root Makefile is 8,246 lines with a 124-line tail. Published as `67b9dc712` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; the plan and staging patch were removed. No Go test or benchmark ran.
 - [x] 2026-12-07 01:42 (0:11) Split six T234 targets into `make/t234-targets.mk`. Exact reconstruction, the modularization audit, six target dry-runs, and default-goal resolution passed; the root Makefile is 8,226 lines with a 104-line tail. Published as `d2b59e253` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; the plan and patch were removed. No Go test or benchmark ran.
 - [x] 2026-12-07 01:48 (0:06) Moved 11 M242-M245/M250/T204/T206 benchmark and verification targets into `make/benchmark-verification-targets.mk`. Exact reconstruction, the modularization audit, all 11 target dry-runs, and default-goal resolution passed; the root Makefile is 8,202 lines with an 80-line tail. Published as `94155f129` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; no feature tests or benchmarks ran.
+- [x] 2026-12-07 01:58 (0:10) Moved the T201/T203 replication-safety benchmark targets into `make/replication-safety-benchmark-targets.mk`. Exact reconstruction, the modularization audit, both target dry-runs, and default-goal resolution passed; the root Makefile is 8,198 lines with a 75-line tail. Published as `de4c1e5e5` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; the plan and patch were removed. No feature tests or benchmarks ran.
 
 ### Full objective and unfinished work
 
@@ -195,7 +195,18 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Removed the temporary split plan after exact reconstruction because its whole-file hash captured unrelated unstaged Makefile edits. No Go test or benchmark ran; this was a static Makefile extraction. WAND/MZ-025 timing remains deferred at load `25.15/26.22/33.27` with 17 runnable tasks on 16 cores.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Run the registered WAND and MZ-025 unchanged-source timing only when host load and resource controls are suitable.
-- [ ] Continue Makefile modularization from the remaining 260-line root tail; preserve existing unrelated edits and keep rejected broad C226/CHU12 cuts closed.
+- [ ] Continue Makefile modularization from the remaining 75-line root tail; preserve existing unrelated edits and keep rejected broad C226/CHU12 cuts closed.
+
+## CP2949 — split T201/T203 replication-safety benchmark targets — 2026-12-07 01:58 SGT
+
+- [x] Confirmed the verified checkout is `master` tracking `origin/master` at zero ahead/behind before publication; unrelated dirty edits and untracked recovery artifacts were preserved.
+- [x] Reviewed the T201/T203 benchmark history; this was a Makefile-only extraction, with no feature tests or benchmarks. Baseline modularization audit reported an 8,202-line root and an 80-line tail; both target dry-runs and the default-goal dry-run passed.
+- [x] Extracted the two replication-safety benchmark targets into `make/replication-safety-benchmark-targets.mk` at their original parse position. Exact reconstruction, post-split modularization audit, both target dry-runs, and default-goal resolution passed; the root is 8,198 lines with a 75-line tail. Existing duplicate-target warnings remain.
+- [x] Temporary status after the baseline and post-split verification returned total `0`. The plan and staging patch were removed after previewing the exact task directory; no test-owned temporary paths remain.
+- [x] Published as `de4c1e5e5` on verified `master`; a fresh fetch confirmed `HEAD == origin/master` at zero ahead/behind. Unrelated dirty tracked edits and untracked recovery artifacts remain preserved.
+- [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+- [ ] Recheck MZ-025 timing eligibility when both load and runnable-process pressure are suitable.
+- [ ] Continue splitting the remaining 75-line root Makefile tail; preserve the branch-review edits.
 
 ## CP2948 — group benchmark and verification targets — 2026-12-07 01:48 SGT
 
@@ -204,10 +215,10 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Extracted the contiguous 25-line benchmark/verification target workflow from `Makefile:8157-8181` into `make/benchmark-verification-targets.mk` at the same parse position.
 - [x] `makefile-split-verify` reconstructed the exact pre-split Makefile. The post-split modularization audit passed with an 8,202-line root and an 80-line tail; all 11 target dry-runs and the default-goal dry-run passed. Existing duplicate-target warnings are unchanged.
 - [x] Temporary status after baseline and post-split verification returned total `0`. The reviewed plan and staging patch were removed after previewing the exact task directory. No feature tests or benchmarks ran.
-- [x] Published as `94155f129` on verified `master`; a fresh fetch confirmed `HEAD == origin/master` at zero ahead/behind. The remaining 80-line tail includes preserved branch-review edits.
+- [x] Published as `94155f129` on verified `master`; a fresh fetch confirmed `HEAD == origin/master` at zero ahead/behind. The then-remaining 80-line tail included preserved branch-review edits; T201/T203 have since been split in CP2949.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Recheck MZ-025 timing eligibility when both load and runnable-process pressure are suitable.
-- [ ] Inspect the remaining 80-line tail, starting with the T201/T203 benchmark pair, while preserving the branch-review edits.
+- [ ] Inspect the remaining 75-line tail for the next cohesive group, preserving the branch-review edits.
 
 ## CP2947 — split T234 Make targets — 2026-12-07 01:42 SGT
 

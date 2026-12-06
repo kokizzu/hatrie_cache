@@ -1,5 +1,17 @@
 # Temporary test cleanup — 2026-10-10
 
+## T201/T203 replication-safety target group post-push — 2026-12-07 01:58 SGT
+
+- Code commit `de4c1e5e5` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` at zero ahead/behind.
+- `make verify-benchmark-md-update` passed after recording CP2949; immediate `make optimization-tmp-current-status` returned exit `0`, total `0`. Existing duplicate-target warnings remain.
+- The split plan and staging patch were removed after previewing the exact `recovery-artifacts/makefile-split-replication-safety-20261207/` directory. No test-owned temporary directories, caches, or binaries remain.
+
+## T201/T203 replication-safety target split verification — 2026-12-07 01:58 SGT
+
+- Baseline modularization audit, dry-runs for both targets, and the default-goal dry-run passed. Immediate `make -s optimization-tmp-current-status` returned total `0`.
+- After extraction, `make -s makefile-split-verify` reconstructed the exact pre-split Makefile. The modularization audit passed with an 8,198-line root and a 75-line tail; both target dry-runs and the default-goal dry-run passed. Immediate temporary status returned total `0`.
+- No feature tests or benchmarks ran because this was a Makefile-only extraction. No test-owned scratch, cache, or binary remains.
+
 ## Benchmark/verification target group post-push — 2026-12-07 01:48 SGT
 
 - Code commit `94155f129` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` at zero ahead/behind.
