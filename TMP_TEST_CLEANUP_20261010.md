@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## M213 differential-consolidation target split verification — 2026-12-07 00:49 SGT
+
+- Baseline modularization audit, dry-runs for all five M213 targets, and the default-goal dry-run passed. The baseline temporary inventory returned total `0`.
+- After extraction, `makefile-split-verify` reconstructed the exact pre-split Makefile. The modularization audit passed at 8,323 root lines with a 201-line tail; all five M213 target dry-runs and the default-goal dry-run passed. Immediate `make optimization-tmp-current-status` returned exit `0`, total `0`.
+- `make verify-benchmark-md-update` passed; the immediate `make optimization-tmp-current-status` returned exit `0`, total `0`. Existing duplicate-target warnings were emitted.
+- The generated plan was already absent at resume; both reviewed `/tmp` staging patches were removed and verified absent. No Go test or benchmark ran; no test-owned scratch, cache, or binary remains.
+
 ## M212 logical-compaction publication receipt validation — 2026-12-07 00:42 SGT
 
 - `make verify-benchmark-md-update` passed after recording commit `ca86123f5` and its post-push fetch result in `GOAL_PROGRESS.md`.
