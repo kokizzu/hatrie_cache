@@ -29613,3 +29613,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `1`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/wire-pairs-map-reuse-20261206/go-test-1796538339744138814.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## TT-024 preregistration Markdown validation cleanup — 2026-12-06 15:40 SGT
+
+- Validation target: `make verify-benchmark-md-update`; result `verify-benchmark-md-update: ok` (exit `0`). The script's trap removed its private `/tmp/hatrie-benchmark-md-test.*` directory.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`; no test-owned paths remained.
+- Durable output: command output was reviewed in-session; no separate log was generated.
