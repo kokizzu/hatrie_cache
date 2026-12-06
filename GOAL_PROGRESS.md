@@ -1,20 +1,20 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 10:47 SGT
+## Current repository and optimization state — 2026-12-06 10:55 SGT
 
-61 finished not displayed
+62 finished not displayed
 
-- [x] 2026-12-06 10:12 (0:13) Published the SQL engine Makefile split as `8cab7904d`; fetched `origin/master` and verified zero ahead/behind commits.
 - [x] 2026-12-06 10:25 (0:13) Reopened MZ-038 only for a thresholded 1,024-row page workload; documented the distinct implementation and retained the old unstable controls before testing. Production remains unchanged.
 - [x] 2026-12-06 10:31 (0:06) Added 1,024-row ownership/parity coverage and passed it with the existing small-page contract on unchanged production; isolated scratch removed and temp inventory was zero.
 - [x] 2026-12-06 10:36 (0:05) Published the MZ-038 preregistration, unchanged-production test, and cleanup receipt as `0262cffe2`; fetched `origin/master` and verified zero ahead/behind commits.
-- [x] 2026-12-06 10:47 (0:05) Closed the MZ-038 large-page candidate before implementation: the 1,024-row baseline spread was 8.71% and seven controls were unstable. Retired its timing harness, reran retained parity, and verified cleanup total zero.
+- [x] 2026-12-06 10:47 (0:11) Closed the MZ-038 large-page candidate before implementation: the 1,024-row baseline spread was 8.71% and seven controls were unstable. Retired its timing harness, reran retained parity, and verified cleanup total zero.
+- [x] 2026-12-06 10:55 (0:08) Published the MZ-038 closure, raw measurements, retained parity test, and cleanup records as `3d4f83869`; fetched `origin/master` and verified zero ahead/behind commits.
 
 ### Full objective and unfinished work
 
 The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified.
 
-- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, M052aa join-frame reuse, `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001`, and the thresholded MZ-038 large-page variant are closed at unstable calibration; do not retry their unchanged schedules. The protobuf `BinaryValue` transfer candidate also remains closed to unchanged retries. The last catalog count was 847 open or unverified rows. The sparse-restore closure is published as `8c53d104f`. MZ-038 parity remains as regression coverage; no page-snapshot production change was made.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, M052aa join-frame reuse, `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001`, and the thresholded MZ-038 large-page variant are closed at unstable calibration; do not retry their unchanged schedules. The protobuf `BinaryValue` transfer candidate also remains closed to unchanged retries. The last catalog count was 847 open or unverified rows. The sparse-restore closure is published as `8c53d104f`; the MZ-038 closure is published as `3d4f83869`. MZ-038 parity remains as regression coverage; no page-snapshot production change was made.
 - [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, and this SQL engine group are separated. The root is now 8,806 lines / 259,441 bytes. C226, CHU12, and the final MZ009 region remain mixed; do not retry the rejected cuts unchanged.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
@@ -24,13 +24,14 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 
 The earlier saved notes are superseded by the current checklist above. The inbound-read calibration closure is published as `cf3a63975`, with its progress-pointer update at `1fde2a0e5`; the sparse-restoration preregistration and parity checkpoint are published as `e275bc9d3` and `7f41480e7`. The unstable A/A measurements, cleanup receipts, and retained parity evidence are in `BENCHMARK.md`, `TMP_TEST_CLEANUP_20261010.md`, and `recovery-artifacts/topk-sparse-restore-20261206/`.
 
-## CP2890 — MZ-038 large-page snapshot variant — 2026-12-06 10:47 SGT
+## CP2890 — MZ-038 large-page snapshot variant — 2026-12-06 10:55 SGT
 
 - [x] Screened the prior page-copy failure and documented a changed implementation and workload before any test: pack only pages of at least 64 rows; add a 1,024-row page while retaining the old 10-row, 32-row, full-snapshot, and cursor controls. The expected allocation count changes from 1,025 to 2 for the new page workload.
 - [x] Added the 1,024-row ownership/parity case and ran it with the existing small-page contract on unchanged production. Both passed (`hat/hatSql`, 0.012s); isolated scratch was removed and immediate temp status was `total=0`.
 - [x] Published the preregistration, parity test, cleanup receipt, and isolated Make targets as `0262cffe257bdebb8d0fd77b85b430f1815ea607`; post-push fetch confirmed zero ahead/behind.
 - [x] Ran the preregistered unchanged-source baseline: eight one-worker 500 ms samples per arm. The 1,024-row page spread was 8.71%; seven of eight retained controls also exceeded 5%. Closed before candidate comparison and production edits; retired the timing target and benchmark fixture. Exact measurements and retry restriction are in `BENCHMARK.md`.
 - [x] Reran retained large-page and small-page parity after retiring the benchmark harness; the syntax check and focused `hat/hatSql` test passed. Runner cleanup and immediate temp inventory are recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Published the candidate closure, raw measurements, retained parity test, and cleanup records as `3d4f83869` to verified `master`; post-push fetch confirmed zero ahead/behind commits.
 - [ ] Implement the packed large-page path — closed before implementation because the baseline timing gate failed; no production change or unchanged-schedule retry.
 - [ ] Continue the full optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Continue splitting the root Makefile by cohesive subsystem; C226, CHU12, and the final MZ009 region remain mixed and their old cut proposals stay closed.
