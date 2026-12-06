@@ -1,5 +1,18 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U13 timing harness retirement and parity cleanup — 2026-12-06
+
+- The first `make optimization-chu13-two-token-fixture-syntax` after removing timing helpers exited nonzero because gofmt reported one trailing blank line at EOF; no workload ran. Immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`.
+- Ran `gofmt -w` on the edited fixture. The follow-up fixture syntax target passed and reported no benchmark functions; immediate temp inventory returned total `0`, remaining `[]`.
+- `make test-chu13-two-token-phrase-parity` passed after timing-harness retirement (`hat/hatDataStructure`, 0.002s). Durable output: `recovery-artifacts/chu13-two-token-fastpath-20261206/test-20261206T115422.295899Z.log`.
+- The test runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`. No test-owned `/tmp` scratch, cache, or binary remains.
+
+## CH-U13 retirement documentation validation cleanup — 2026-12-06
+
+- `make verify-benchmark-md-update` passed (`verify-benchmark-md-update: ok`) after recording the retired timing functions/targets and retained parity fixture.
+- Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`, remaining `[]`.
+- No Go test or benchmark ran during this documentation validation; no test-owned paths remain.
+
 ## CH-U13 two-token unchanged-source A/A cleanup — 2026-12-06
 
 - Benchmark target: `make benchmark-chu13-two-token-original-aa`; eight 200 ms samples per workload completed and the benchmark package passed. All six workloads failed the preregistered 5% timing-spread gate, so candidate timing and production edits were skipped.

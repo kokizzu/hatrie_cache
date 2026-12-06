@@ -258,7 +258,7 @@ test-sb-monotonic-append-parity: optimization-sb-monotonic-append-fixture-syntax
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/sb-monotonic-container-append-20261206
 
-.PHONY: optimization-chu13-two-token-fixture-syntax test-chu13-two-token-phrase-parity benchmark-chu13-two-token-original-aa benchmark-chu13-two-token-direct-pair-candidate
+.PHONY: optimization-chu13-two-token-fixture-syntax test-chu13-two-token-phrase-parity
 optimization-chu13-two-token-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
 		--fixture hat/hatDataStructure/ch_u13_two_token_phrase_candidate_test.go
@@ -268,27 +268,5 @@ test-chu13-two-token-phrase-parity: optimization-chu13-two-token-fixture-syntax
 		--mode test \
 		--package ./hat/hatDataStructure \
 		--run '^TestCHU13TwoTokenPhrasePostingCandidateParity$$' \
-		--gomaxprocs 1 \
-		--evidence recovery-artifacts/chu13-two-token-fastpath-20261206
-
-benchmark-chu13-two-token-original-aa: optimization-chu13-two-token-fixture-syntax
-	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
-		--mode benchmark \
-		--package ./hat/hatDataStructure \
-		--bench '^BenchmarkCHU13Phrase(MatchTwoTokenCurrent|VisitTwoTokenCurrent)(QuickBrown|BrownQuick)$$|^BenchmarkCHU13Phrase(MatchPhrase|VisitThreeTokenControl)$$' \
-		--benchtime 200ms \
-		--count 8 \
-		--cpu 1 \
-		--gomaxprocs 1 \
-		--evidence recovery-artifacts/chu13-two-token-fastpath-20261206
-
-benchmark-chu13-two-token-direct-pair-candidate: optimization-chu13-two-token-fixture-syntax
-	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
-		--mode benchmark \
-		--package ./hat/hatDataStructure \
-		--bench '^BenchmarkCHU13Phrase(MatchTwoToken(Current|DirectPairCandidate)|VisitTwoToken(Current|DirectPairCandidate))(QuickBrown|BrownQuick)$$|^BenchmarkCHU13Phrase(MatchPhrase|VisitThreeTokenControl)$$' \
-		--benchtime 200ms \
-		--count 8 \
-		--cpu 1 \
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/chu13-two-token-fastpath-20261206

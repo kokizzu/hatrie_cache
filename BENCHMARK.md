@@ -39475,7 +39475,7 @@ commands.
 
 ## CH-U13 two-token exact phrase posting fast path preregistration — 2026-12-06
 
-- Status: closed before candidate comparison because all six unchanged-source A/A workloads exceeded the 5% timing-spread gate. Test-first parity passed; timing-only fixtures and targets are pending retirement; production remains unchanged.
+- Status: closed before candidate comparison because all six unchanged-source A/A workloads exceeded the 5% timing-spread gate. Test-first parity passed; timing-only benchmark functions and targets have been retired, with parity coverage retained; production remains unchanged.
 - Candidate: `hat/hatDataStructure/ch_u13_phrase_postings_index.go:appendPhraseMatchesLocked` and `visitPhraseMatchesLocked`. When the normalized query contains exactly two tokens, read the existing posting keyed by that exact adjacent term-ID pair and append or visit its rows directly. Do not encode query phrase bytes or look up and scan each candidate row's stored sequence. Keep current sequence verification for queries with three or more tokens and preserve the existing zero-, one-, missing-term, and base-index behavior.
 - Correctness rationale: `addPhraseSequenceLocked` inserts a row into a pair posting only when the pair occurs contiguously in that row; `Upsert` removes old pairs and adds new pairs under the write lock, and `Delete` removes them under the same lock. A pair posting is a sorted, row-deduplicated bitmap, matching the current two-token result set and order. The row sequence remains the source for longer phrases.
 - Failed-attempt search: searched `BENCHMARK.md` for `TokenPostingsIndex`, `MatchPhrase`, phrase postings, pair postings, and bitmap intersection history. No prior rejection covers bypassing sequence verification for exactly two-token `TokenPostingsIndex` queries. Closed TT-024 cursor/union and unrelated bitmap-intersection candidates are not retries of this mechanism.
@@ -39515,6 +39515,7 @@ commands.
 - Production and rollback: production source remained unchanged; no implementation, rollback, or production performance claim.
 - Evidence and cleanup: raw A/A output is `recovery-artifacts/chu13-two-token-fastpath-20261206/benchmark-20261206T114350.964592Z.log`. The isolated runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`. Receipt: `TMP_TEST_CLEANUP_20261010.md`.
 - Retry condition: do not repeat the same schedule unchanged. Reopen only with a materially different, controlled measurement design that first brings all six existing workloads within 5% max/min spread while retaining stable allocation checks.
+- Retirement: removed the benchmark-only functions and timing targets after the failed gate. The direct-pair parity helper and test remain; fixture syntax and focused parity passed after retirement. No production code changed.
 
 ### DEFER-TR026-INTERSECT-SEED-MEMBERSHIP-001 — closed at unstable unchanged-source A/A — 2026-12-05
 
