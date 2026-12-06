@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U48 WAND baseline-oracle parity and cleanup — 2026-12-06 23:02 SGT
+
+- `make optimization-chu48-wand-fixture-syntax` passed, then `make test-chu48-wand-parity` passed (`hat/hatDataStructure`, 0.327s). Durable log: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T150052.830970Z.log`.
+- An early `make -s optimization-tmp-current-status` ran before the command session finished, found its live owned scratch `/tmp/hatrie-sql-in-qk25gs8d`, and exited `2`. No deletion was attempted. After the test completed, the runner reported `scratch_removed=True`; the immediate repeat returned exit `0`, total `0`, and no remaining paths.
+- `make verify-benchmark-md-update` passed after recording the result; its immediate `make -s optimization-tmp-current-status` also returned total `0`. Existing root Makefile duplicate-target warnings were emitted.
+- No benchmark or production edit ran. All test-owned scratch, caches, and binaries were removed and verified.
+
 ## CP2934 candidate-screen progress validation — 2026-12-06 22:50 SGT
 
 - `make verify-benchmark-md-update` passed after recording the latest candidate screen; existing duplicate-target override warnings were emitted by the root Makefile.

@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 22:52 SGT
+## Current repository and optimization state — 2026-12-06 23:02 SGT
 
-130 finished not displayed
+131 finished not displayed
 
-- [x] 2026-12-06 22:01 (0:01) Validated the post-publication progress update with `make verify-benchmark-md-update`; immediate `make optimization-tmp-current-status` returned total `0`. No test or benchmark ran.
 - [x] 2026-12-06 22:06 (0:05) Rechecked timing eligibility: `/proc/loadavg` was `22.13/35.73/40.59` with 15 runnable tasks on the 16-core host. The 1 s calibration remains deferred because the 1/5/15-minute averages still exceed capacity; no Go test or benchmark ran.
 - [x] 2026-12-06 22:23 (0:17) Extracted the eight C222 top-K and C223 ordered-merge Make targets into `make/ordered-collection-targets.mk`. Exact split reconstruction, the modularization audit, and dry-run resolution of all eight targets passed. No Go test or benchmark ran.
 - [x] 2026-12-06 22:35 (0:12) Published the ordered-collection Makefile split as `e307e3c05` on `master`; a fresh post-push fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty files remained unstaged.
 - [x] 2026-12-06 22:52 (0:10) Screened the recorded wire, Top-K, boolean-mask, ordered-range, and tuple-offset paths plus the next-engine-idea audit. Top-K sort remains a recorded regression, TT-020 and M065T remain closed at unstable A/A, and the wire/offset routes are already adopted or gated; no new candidate or production edit was selected. Load was `25.12/28.77/31.45` with 20 runnable processes on the 16-core host, so WAND and MZ-025 timing remain deferred. Published checkpoint `faab41db2`; fresh fetch confirmed `HEAD == origin/master` at zero ahead/behind. No test or benchmark ran.
+- [x] 2026-12-06 23:02 (0:08) Added a characterization check that compares unchanged-production `MatchRankedInto` with the frozen exhaustive WAND reference across the existing parity cases; fixture syntax and focused parity passed (`hat/hatDataStructure`, 0.327s). The runner removed scratch; the first temp audit had observed its still-live directory and did not delete it, and the post-exit audit returned zero. WAND timing remains deferred under load above 40.
 
 ### Full objective and unfinished work
 
@@ -164,6 +164,16 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified. Select the next high-impact production hot path only after reviewing its source and full failed-attempt history.
 - [ ] Run WAND and MZ-025 unchanged-source timing only when host load and resource controls are suitable.
 - [ ] Continue splitting the oversized root Makefile; the 752-line C226 region and 282-line tail remain.
+
+## CP2935 — verify WAND unchanged-production baseline oracle — 2026-12-06 23:02 SGT
+
+- [x] Extended `assertCHU48WANDParityWithPrefix` to compare the live `MatchRankedInto` result and error with `chu48RankedExhaustiveReference`, including exact floating-point score bits, order, prefix preservation, custom-option fallbacks, and invalid options. This is test-only characterization; production remains unchanged.
+- [x] `make optimization-chu48-wand-fixture-syntax` passed. `make test-chu48-wand-parity` passed on unchanged production (`hat/hatDataStructure`, 0.327s); evidence: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T150052.830970Z.log`.
+- [x] The first immediate temp audit ran while the test command session was still active and found `/tmp/hatrie-sql-in-qk25gs8d`; it exited `2` and no deletion was attempted. The runner later reported `scratch_removed=True`; the post-exit `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths.
+- [x] A post-test load snapshot was `43.59/41.53/37.35` with 46 runnable processes on the 16-core host. No benchmark ran; the WAND unchanged-source A/A remains deferred until suitable timing controls return.
+- [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified. CH-U48 WAND remains the selected high-impact candidate, with production unchanged pending a stable A/A and candidate comparison.
+- [ ] Run the preregistered WAND unchanged-source A/A only after host load and resource controls are suitable.
+- [ ] Continue splitting the oversized root Makefile while preserving existing dirty edits.
 
 ## CP2909 — sparse-bitset monotonic container append preregistration — 2026-12-06 17:15 SGT
 

@@ -173,13 +173,21 @@ func assertCHU48WANDParityWithPrefix(t *testing.T, index *TokenPostingsIndex, qu
 	t.Helper()
 	candidatePrefix := append([]TokenPostingsRankedRow(nil), prefix...)
 	referencePrefix := append([]TokenPostingsRankedRow(nil), prefix...)
+	productionPrefix := append([]TokenPostingsRankedRow(nil), prefix...)
 	candidate, usedWAND, _, candidateErr := chu48RankedWANDCandidate(index, candidatePrefix, query, options)
 	reference, referenceErr := chu48RankedExhaustiveReference(index, referencePrefix, query, options)
+	production, productionErr := index.MatchRankedInto(productionPrefix, query, options)
+	if !errorsSame(productionErr, referenceErr) {
+		t.Fatalf("production/reference errors = %v/%v, want same error", productionErr, referenceErr)
+	}
 	if candidateErr != nil || referenceErr != nil {
 		if !errorsSame(candidateErr, referenceErr) {
 			t.Fatalf("candidate/reference errors = %v/%v, want same error", candidateErr, referenceErr)
 		}
 		return
+	}
+	if !sameCHU48RankedRows(production, reference) {
+		t.Fatalf("production result for %q with %+v differs from frozen exhaustive reference\n got: %v\nwant: %v", query, options, production, reference)
 	}
 	if usedWAND != wantWAND {
 		t.Fatalf("WAND eligibility for %q with %+v = %t, want %t", query, options, usedWAND, wantWAND)
