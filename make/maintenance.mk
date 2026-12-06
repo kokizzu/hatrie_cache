@@ -12,16 +12,22 @@ makefile-split-inventory:
 	python3 scripts/makefile_section_inventory.py
 
 makefile-split-plan:
-	python3 scripts/split_makefile_section.py plan
+	python3 scripts/split_makefile_section.py plan \
+		$(if $(SPLIT_PLAN),--plan '$(SPLIT_PLAN)') \
+		$(if $(SPLIT_HEADING),--heading '$(SPLIT_HEADING)') \
+		$(if $(SPLIT_END_ANCHOR),--end-anchor '$(SPLIT_END_ANCHOR)') \
+		$(if $(SPLIT_DESTINATION),--destination '$(SPLIT_DESTINATION)') \
+		$(if $(SPLIT_INCLUDE_LINE),--include-line '$(SPLIT_INCLUDE_LINE)') \
+		$(if $(SPLIT_PREVIEW_TARGET),--preview-target '$(SPLIT_PREVIEW_TARGET)')
 
 makefile-split-apply:
-	python3 scripts/split_makefile_section.py apply
+	python3 scripts/split_makefile_section.py apply $(if $(SPLIT_PLAN),--plan '$(SPLIT_PLAN)')
 
 makefile-split-normalize:
-	python3 scripts/split_makefile_section.py normalize
+	python3 scripts/split_makefile_section.py normalize $(if $(SPLIT_PLAN),--plan '$(SPLIT_PLAN)')
 
 makefile-split-verify:
-	python3 scripts/split_makefile_section.py verify
+	python3 scripts/split_makefile_section.py verify $(if $(SPLIT_PLAN),--plan '$(SPLIT_PLAN)')
 
 makefile-split-c015-runner-review:
 	python3 scripts/optimization_source_report.py \

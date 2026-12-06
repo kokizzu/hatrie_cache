@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "Makefile",
+  "source_sha256": "b0594ccd4226095de72f9d08c6740d50ff8e29f4c2627697dc34480b3b211d44",
+  "source_line_count": 8961,
+  "start_line": 7378,
+  "end_line": 7534,
+  "end_anchor": "include make/c015-simd.mk",
+  "section_sha256": "6e17a5d3415b3d1d40c8cc240a0abc95d33e1d6246f5e1f920fd222718c86783",
+  "section_line_count": 157,
+  "module_sha256": "4fcc97a956afa8464d53acfaaf29bebcd1d4d49441b76908edf5a2bcd3dafacc",
+  "module_line_count": 156,
+  "separator_newlines": 1,
+  "destination": "make/sql-engine-targets.mk",
+  "include_line": "include make/sql-engine-targets.mk"
+}
