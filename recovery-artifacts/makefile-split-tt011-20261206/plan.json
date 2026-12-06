@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "3e038716e6518430fbf264704449303cf6d851613e6e6876bdf892fec2c8a7ab",
+  "source_line_count": 8714,
+  "start_line": 8192,
+  "end_line": 8231,
+  "end_anchor": ".PHONY: test-tt050-durable-stats-c292",
+  "section_sha256": "e19ecb65f0636a212b18a6ee7d2d6f57e7e8e862e3db32f1169a3a502debf0b5",
+  "section_line_count": 40,
+  "module_sha256": "f18c43834a11e3909bcc72c65a7285a9933c8d00d3ff083d93cc8962ac1f9039",
+  "module_line_count": 39,
+  "separator_newlines": 1,
+  "destination": "make/tt011-point-in-time-restore-targets.mk",
+  "include_line": "include make/tt011-point-in-time-restore-targets.mk"
+}
