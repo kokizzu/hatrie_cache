@@ -30048,3 +30048,28 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: Go benchmark exited `0`; the unchanged-source 5% stability gate failed at 0, 16, and 64 definitions. Candidate comparison did not run. Every sample reported 0 B/op and 0 allocs/op.
 - Durable evidence: `recovery-artifacts/mz025-active-count-long-window-20261206/benchmark-20261206T184301.727765Z.log`. Runner reported `scratch_removed=True`.
 - Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`; no test-owned paths remained.
+
+## HashIndex lookup candidate compile failure cleanup — 2026-12-07 03:18 SGT
+
+- Target: `make benchmark-hash-index-lookup-capacity-candidate`; the runner reached Go compilation and stopped before parity or timing because the harness used `uint64` for counters returned as `int64`.
+- Durable evidence: `recovery-artifacts/hash-index-lookup-into-20261207/test-20261206T191658.021715Z.log`.
+- Runner result: exit `1`, `scratch_removed=True`; no test workload, benchmark, or production change ran.
+- Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`; no test-owned temporary paths remained.
+- The fixture types are corrected. Retry only after `make optimization-hash-index-lookup-fixture-syntax` passes.
+
+## HashIndex lookup A/A and timing-harness retirement cleanup — 2026-12-07 03:27 SGT
+
+- Target: `make benchmark-hash-index-lookup-capacity-candidate`; test-first parity passed on unchanged production. The unchanged-source gate closed before candidate timing because five of six workloads exceeded 5% spread. Evidence: `recovery-artifacts/hash-index-lookup-into-20261207/test-20261206T191948.504422Z.log`.
+- Runner result: exit `0` with the expected skipped timing test; `scratch_removed=True`. No production change or candidate comparison ran.
+- Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`; no test-owned paths remained.
+- Post-retirement syntax attempt 1 failed because of a trailing blank line; no workload ran. Immediate temp status was total `0`.
+- Ran `gofmt`, then `make optimization-hash-index-lookup-fixture-syntax` passed and reported no benchmark functions. Immediate temp status was exit `0`, total `0`.
+- `make verify-benchmark-md-update` passed after recording the A/A closure and harness retirement. Immediate temp status was exit `0`, total `0`; no test-owned paths remain.
+- Post-retirement parity target: `make test-hash-index-lookup-capacity-parity`; package `hat/hatDataStructure` passed in `0.005s`. Durable output: `recovery-artifacts/hash-index-lookup-into-20261207/test-20261206T193035.858348Z.log`.
+- Runner result: exit `0`, `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`; `remaining` was empty.
+
+## HashIndex recovery/progress Markdown validation cleanup — 2026-12-07 03:32 SGT
+
+- `make verify-benchmark-md-update` passed after recording the post-retirement parity result and recovery history.
+- Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`; `remaining` was empty.
+- This documentation validation created no Go test scratch, cache, or binary.

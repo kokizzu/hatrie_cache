@@ -1,0 +1,133 @@
+=== RUN   TestHashIndexLookupCapacityExperiment
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_-1
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_0
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_2
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_8
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_-1#01
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_0#01
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_2#01
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_8#01
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_-1#02
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_0#02
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_2#02
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_8#02
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_-1#03
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_0#03
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_2#03
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_8#03
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_-1#04
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_0#04
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_2#04
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_8#04
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_-1#05
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_0#05
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_2#05
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_8#05
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_-1#06
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_0#06
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_2#06
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_8#06
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_-1#07
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_0#07
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_2#07
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_8#07
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_-1#08
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_0#08
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_2#08
+=== RUN   TestHashIndexLookupCapacityExperiment/capacity_8#08
+=== NAME  TestHashIndexLookupCapacityExperiment
+    hash_index_lookup_capacity_candidate_test.go:239: test-first parity passed on unchanged production
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1 pair=1 current=29 ns/op, 8 B/op, 1 allocs/op reference=29 ns/op, 8 B/op, 1 allocs/op ratio=1.0000
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1 pair=2 current=28 ns/op, 8 B/op, 1 allocs/op reference=28 ns/op, 8 B/op, 1 allocs/op ratio=1.0000
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1 pair=3 current=27 ns/op, 8 B/op, 1 allocs/op reference=27 ns/op, 8 B/op, 1 allocs/op ratio=1.0000
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1 pair=4 current=28 ns/op, 8 B/op, 1 allocs/op reference=28 ns/op, 8 B/op, 1 allocs/op ratio=1.0000
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1 pair=5 current=27 ns/op, 8 B/op, 1 allocs/op reference=27 ns/op, 8 B/op, 1 allocs/op ratio=1.0000
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1 pair=6 current=27 ns/op, 8 B/op, 1 allocs/op reference=29 ns/op, 8 B/op, 1 allocs/op ratio=0.9310
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1 pair=7 current=29 ns/op, 8 B/op, 1 allocs/op reference=29 ns/op, 8 B/op, 1 allocs/op ratio=1.0000
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1 pair=8 current=29 ns/op, 8 B/op, 1 allocs/op reference=28 ns/op, 8 B/op, 1 allocs/op ratio=1.0357
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_2 pair=1 current=51 ns/op, 24 B/op, 2 allocs/op reference=52 ns/op, 24 B/op, 2 allocs/op ratio=0.9808
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_2 pair=2 current=51 ns/op, 24 B/op, 2 allocs/op reference=52 ns/op, 24 B/op, 2 allocs/op ratio=0.9808
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_2 pair=3 current=51 ns/op, 24 B/op, 2 allocs/op reference=52 ns/op, 24 B/op, 2 allocs/op ratio=0.9808
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_2 pair=4 current=51 ns/op, 24 B/op, 2 allocs/op reference=52 ns/op, 24 B/op, 2 allocs/op ratio=0.9808
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_2 pair=5 current=51 ns/op, 24 B/op, 2 allocs/op reference=52 ns/op, 24 B/op, 2 allocs/op ratio=0.9808
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_2 pair=6 current=52 ns/op, 24 B/op, 2 allocs/op reference=51 ns/op, 24 B/op, 2 allocs/op ratio=1.0196
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_2 pair=7 current=52 ns/op, 24 B/op, 2 allocs/op reference=51 ns/op, 24 B/op, 2 allocs/op ratio=1.0196
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_2 pair=8 current=51 ns/op, 24 B/op, 2 allocs/op reference=50 ns/op, 24 B/op, 2 allocs/op ratio=1.0200
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_16 pair=1 current=259 ns/op, 248 B/op, 5 allocs/op reference=250 ns/op, 248 B/op, 5 allocs/op ratio=1.0360
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_16 pair=2 current=239 ns/op, 248 B/op, 5 allocs/op reference=242 ns/op, 248 B/op, 5 allocs/op ratio=0.9876
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_16 pair=3 current=260 ns/op, 248 B/op, 5 allocs/op reference=278 ns/op, 248 B/op, 5 allocs/op ratio=0.9353
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_16 pair=4 current=276 ns/op, 248 B/op, 5 allocs/op reference=259 ns/op, 248 B/op, 5 allocs/op ratio=1.0656
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_16 pair=5 current=262 ns/op, 248 B/op, 5 allocs/op reference=261 ns/op, 248 B/op, 5 allocs/op ratio=1.0038
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_16 pair=6 current=265 ns/op, 248 B/op, 5 allocs/op reference=254 ns/op, 248 B/op, 5 allocs/op ratio=1.0433
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_16 pair=7 current=265 ns/op, 248 B/op, 5 allocs/op reference=272 ns/op, 248 B/op, 5 allocs/op ratio=0.9743
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_16 pair=8 current=284 ns/op, 248 B/op, 5 allocs/op reference=284 ns/op, 248 B/op, 5 allocs/op ratio=1.0000
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_256 pair=1 current=2980 ns/op, 4088 B/op, 9 allocs/op reference=2972 ns/op, 4088 B/op, 9 allocs/op ratio=1.0027
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_256 pair=2 current=3038 ns/op, 4088 B/op, 9 allocs/op reference=3175 ns/op, 4088 B/op, 9 allocs/op ratio=0.9569
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_256 pair=3 current=2866 ns/op, 4088 B/op, 9 allocs/op reference=2719 ns/op, 4088 B/op, 9 allocs/op ratio=1.0541
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_256 pair=4 current=2812 ns/op, 4088 B/op, 9 allocs/op reference=3019 ns/op, 4088 B/op, 9 allocs/op ratio=0.9314
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_256 pair=5 current=2767 ns/op, 4088 B/op, 9 allocs/op reference=2589 ns/op, 4088 B/op, 9 allocs/op ratio=1.0688
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_256 pair=6 current=2885 ns/op, 4088 B/op, 9 allocs/op reference=2683 ns/op, 4088 B/op, 9 allocs/op ratio=1.0753
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_256 pair=7 current=3155 ns/op, 4088 B/op, 9 allocs/op reference=3782 ns/op, 4088 B/op, 9 allocs/op ratio=0.8342
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_256 pair=8 current=3311 ns/op, 4088 B/op, 9 allocs/op reference=3139 ns/op, 4088 B/op, 9 allocs/op ratio=1.0548
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1024 pair=1 current=12854 ns/op, 25208 B/op, 12 allocs/op reference=12148 ns/op, 25208 B/op, 12 allocs/op ratio=1.0581
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1024 pair=2 current=11873 ns/op, 25208 B/op, 12 allocs/op reference=11886 ns/op, 25208 B/op, 12 allocs/op ratio=0.9989
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1024 pair=3 current=11964 ns/op, 25208 B/op, 12 allocs/op reference=12915 ns/op, 25208 B/op, 12 allocs/op ratio=0.9264
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1024 pair=4 current=11861 ns/op, 25208 B/op, 12 allocs/op reference=11554 ns/op, 25208 B/op, 12 allocs/op ratio=1.0266
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1024 pair=5 current=12386 ns/op, 25208 B/op, 12 allocs/op reference=13019 ns/op, 25208 B/op, 12 allocs/op ratio=0.9514
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1024 pair=6 current=12665 ns/op, 25208 B/op, 12 allocs/op reference=12134 ns/op, 25208 B/op, 12 allocs/op ratio=1.0438
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1024 pair=7 current=12613 ns/op, 25208 B/op, 12 allocs/op reference=13251 ns/op, 25208 B/op, 12 allocs/op ratio=0.9519
+    hash_index_lookup_capacity_candidate_test.go:273: A/A fresh_1024 pair=8 current=12530 ns/op, 25208 B/op, 12 allocs/op reference=13588 ns/op, 25208 B/op, 12 allocs/op ratio=0.9221
+    hash_index_lookup_capacity_candidate_test.go:273: A/A reused_1024 pair=1 current=8998 ns/op, 0 B/op, 0 allocs/op reference=9140 ns/op, 0 B/op, 0 allocs/op ratio=0.9845
+    hash_index_lookup_capacity_candidate_test.go:273: A/A reused_1024 pair=2 current=9344 ns/op, 0 B/op, 0 allocs/op reference=9057 ns/op, 0 B/op, 0 allocs/op ratio=1.0317
+    hash_index_lookup_capacity_candidate_test.go:273: A/A reused_1024 pair=3 current=9002 ns/op, 0 B/op, 0 allocs/op reference=9116 ns/op, 0 B/op, 0 allocs/op ratio=0.9875
+    hash_index_lookup_capacity_candidate_test.go:273: A/A reused_1024 pair=4 current=9251 ns/op, 0 B/op, 0 allocs/op reference=8847 ns/op, 0 B/op, 0 allocs/op ratio=1.0457
+    hash_index_lookup_capacity_candidate_test.go:273: A/A reused_1024 pair=5 current=8997 ns/op, 0 B/op, 0 allocs/op reference=9052 ns/op, 0 B/op, 0 allocs/op ratio=0.9939
+    hash_index_lookup_capacity_candidate_test.go:273: A/A reused_1024 pair=6 current=8855 ns/op, 0 B/op, 0 allocs/op reference=8871 ns/op, 0 B/op, 0 allocs/op ratio=0.9982
+    hash_index_lookup_capacity_candidate_test.go:273: A/A reused_1024 pair=7 current=9336 ns/op, 0 B/op, 0 allocs/op reference=9312 ns/op, 0 B/op, 0 allocs/op ratio=1.0026
+    hash_index_lookup_capacity_candidate_test.go:273: A/A reused_1024 pair=8 current=8903 ns/op, 0 B/op, 0 allocs/op reference=9290 ns/op, 0 B/op, 0 allocs/op ratio=0.9583
+    hash_index_lookup_capacity_candidate_test.go:281: A/A summary fresh_1: A spread=7.41% B spread=7.41% paired-ratio spread=11.24% resources-stable=true
+    hash_index_lookup_capacity_candidate_test.go:281: A/A summary fresh_2: A spread=1.96% B spread=4.00% paired-ratio spread=4.00% resources-stable=true
+    hash_index_lookup_capacity_candidate_test.go:281: A/A summary fresh_16: A spread=18.83% B spread=17.36% paired-ratio spread=13.94% resources-stable=true
+    hash_index_lookup_capacity_candidate_test.go:281: A/A summary fresh_256: A spread=19.66% B spread=46.08% paired-ratio spread=28.90% resources-stable=true
+    hash_index_lookup_capacity_candidate_test.go:281: A/A summary fresh_1024: A spread=8.37% B spread=17.60% paired-ratio spread=14.75% resources-stable=true
+    hash_index_lookup_capacity_candidate_test.go:281: A/A summary reused_1024: A spread=5.52% B spread=5.26% paired-ratio spread=9.11% resources-stable=true
+    hash_index_lookup_capacity_candidate_test.go:287: same-source A/A exceeded the 5% stability gate for [fresh_1 fresh_16 fresh_256 fresh_1024 reused_1024]; candidate timing was skipped
+--- SKIP: TestHashIndexLookupCapacityExperiment (125.63s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_-1 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_0 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_2 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_8 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_-1#01 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_0#01 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_2#01 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_8#01 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_-1#02 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_0#02 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_2#02 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_8#02 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_-1#03 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_0#03 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_2#03 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_8#03 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_-1#04 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_0#04 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_2#04 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_8#04 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_-1#05 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_0#05 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_2#05 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_8#05 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_-1#06 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_0#06 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_2#06 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_8#06 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_-1#07 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_0#07 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_2#07 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_8#07 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_-1#08 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_0#08 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_2#08 (0.00s)
+    --- PASS: TestHashIndexLookupCapacityExperiment/capacity_8#08 (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	125.636s

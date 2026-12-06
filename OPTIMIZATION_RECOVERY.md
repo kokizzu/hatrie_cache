@@ -1,5 +1,13 @@
 # Optimization recovery history
 
+## 2026-12-07 — HashIndex exact-capacity candidate closed at unstable A/A
+
+Candidate: `CANDIDATE-HASH-INDEX-LOOKUP-INTO-EXACT-CAPACITY-001` in `BENCHMARK.md`.
+
+Test-first parity passed against unchanged production. The registered eight-pair, one-second A/A used one CPU and six workloads; five controls exceeded the 5% stability limit (fresh 1: 11.24% paired-ratio spread; fresh 16, 256, and 1,024: 13.94%, 28.90%, and 14.75%; reused 1,024: 9.11%). Fresh 2 values was stable at 4.00%. Allocation counts and bytes were stable at 0 for both arms. Full results and raw evidence are in `BENCHMARK.md` and `recovery-artifacts/hash-index-lookup-into-20261207/test-20261206T191948.504422Z.log`.
+
+Candidate timing stopped before it ran. No candidate performance result, production edit, or rollback exists. The timing-only functions and Make target were removed; the test-only candidate helper and parity test remain. Fixture syntax passed after removing a trailing blank line, and focused parity passed after retirement. The runner removed scratch and immediate `make optimization-tmp-current-status` reported total `0`. Do not retry the same schedule unchanged; require a materially different preregistered method or controlled runtime with a concrete stability rationale.
+
 ## 2026-12-07 — CH-U48 WAND closed at unstable unchanged-source A/A
 
 Candidate: `CANDIDATE-CHU48-BM25-WAND-EXACT-TOPK-001` in `BENCHMARK.md`.

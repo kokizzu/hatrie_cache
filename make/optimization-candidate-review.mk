@@ -284,3 +284,16 @@ test-chu48-wand-parity: optimization-chu48-wand-fixture-syntax
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/chu48-bm25-wand-20261206
 
+.PHONY: optimization-hash-index-lookup-fixture-syntax test-hash-index-lookup-capacity-parity
+optimization-hash-index-lookup-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/hash_index_lookup_capacity_candidate_test.go
+
+test-hash-index-lookup-capacity-parity: optimization-hash-index-lookup-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestHashIndexLookupCapacityCandidateParity$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/hash-index-lookup-into-20261207

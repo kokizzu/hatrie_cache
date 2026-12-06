@@ -1,0 +1,11 @@
+# hatrie_cache/hat/hatDataStructure [hatrie_cache/hat/hatDataStructure.test]
+hat/hatDataStructure/hash_index_lookup_capacity_candidate_test.go:402:31: cannot use pair.a.AllocedBytesPerOp() (value of type int64) as uint64 value in assignment
+hat/hatDataStructure/hash_index_lookup_capacity_candidate_test.go:402:59: cannot use pair.b.AllocedBytesPerOp() (value of type int64) as uint64 value in assignment
+hat/hatDataStructure/hash_index_lookup_capacity_candidate_test.go:403:33: cannot use pair.a.AllocsPerOp() (value of type int64) as uint64 value in assignment
+hat/hatDataStructure/hash_index_lookup_capacity_candidate_test.go:403:55: cannot use pair.b.AllocsPerOp() (value of type int64) as uint64 value in assignment
+hat/hatDataStructure/hash_index_lookup_capacity_candidate_test.go:406:28: invalid operation: pair.a.AllocsPerOp() != firstAAllocs (mismatched types int64 and uint64)
+hat/hatDataStructure/hash_index_lookup_capacity_candidate_test.go:406:74: invalid operation: pair.a.AllocedBytesPerOp() != firstABytes (mismatched types int64 and uint64)
+hat/hatDataStructure/hash_index_lookup_capacity_candidate_test.go:407:28: invalid operation: pair.b.AllocsPerOp() != firstBAllocs (mismatched types int64 and uint64)
+hat/hatDataStructure/hash_index_lookup_capacity_candidate_test.go:407:74: invalid operation: pair.b.AllocedBytesPerOp() != firstBBytes (mismatched types int64 and uint64)
+FAIL	hatrie_cache/hat/hatDataStructure [build failed]
+FAIL

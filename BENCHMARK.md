@@ -40449,3 +40449,23 @@ implementation.
 - Candidate comparison: only after stable controls, compare the live method with the test-only exact-capacity variant using the same corpus and schedule. Require exact output parity, at least 20% lower median latency and at least two fewer allocations for fresh results with 256 and 1,024 values, no more than 5% latency regression for 1, 2, or 16 values or the fully preallocated control, and no increase in retained index memory. If any gate fails, keep production unchanged and record the result.
 - Adoption and rollback: implement only the zero-capacity fresh-result reservation after parity, stable A/A, and all candidate gates pass. Then rerun focused parity, the full `hat/hatDataStructure` package, race, vet, and the same benchmark. Revert on any correctness, timing, allocation, or compatibility regression.
 - Cleanup: put fixture syntax, parity, A/A, and candidate targets beside existing candidate-review targets and run Go work through `scripts/optimization_go_test_runner.py`. Keep durable evidence in `recovery-artifacts/hash-index-lookup-into-20261207/`; after each run, verify `make -s optimization-tmp-current-status` reports total `0` and record the receipt in `TMP_TEST_CLEANUP_20261010.md`. No fixture, benchmark, or production edit has run for this candidate at preregistration.
+- Harness compile failure — 2026-12-07: the first `make benchmark-hash-index-lookup-capacity-candidate` invocation failed before tests or timing because the helper declared `testing.BenchmarkResult` byte/allocation counters as `uint64`, while this Go toolchain returns `int64`. Evidence: `recovery-artifacts/hash-index-lookup-into-20261207/test-20261206T191658.021715Z.log`. The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`. This is a harness failure, not a candidate result. The types are corrected; rerun only after fixture syntax passes.
+
+### CANDIDATE-HASH-INDEX-LOOKUP-INTO-EXACT-CAPACITY-001 — unchanged-source A/A closed — 2026-12-07
+
+The registered control ran with `GOMAXPROCS=1`, eight alternating one-second samples per workload, and a fully preallocated 1,024-value control. Test-first parity passed against unchanged production before timing. A and B were both the live implementation and a frozen copy of the same current implementation. Allocation resources were stable in every workload (0 B/op, 0 allocs/op).
+
+| Workload | A spread | B spread | Paired-ratio spread | Gate |
+| --- | ---: | ---: | ---: | --- |
+| Fresh 1 value | 7.41% | 7.41% | 11.24% | unstable |
+| Fresh 2 values | 1.96% | 4.00% | 4.00% | stable |
+| Fresh 16 values | 18.83% | 17.36% | 13.94% | unstable |
+| Fresh 256 values | 19.66% | 46.08% | 28.90% | unstable |
+| Fresh 1,024 values | 8.37% | 17.60% | 14.75% | unstable |
+| Reused 1,024-value destination | 5.52% | 5.26% | 9.11% | unstable |
+
+The five unstable controls closed this calibration before candidate timing. No candidate comparison ran, no candidate performance result exists, and production was not changed. The run took 125.63 seconds; raw evidence is `recovery-artifacts/hash-index-lookup-into-20261207/test-20261206T191948.504422Z.log`. The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`.
+
+Retired the timing-only test functions and `benchmark-hash-index-lookup-capacity-candidate` target. Kept `hashIndexLookupIntoExactCapacityCandidate`, the focused parity test, its syntax target, and its parity target. Do not retry the same eight-pair one-second schedule unchanged. The candidate remains unverified; a retry requires a materially different preregistered method or controlled runtime with a concrete stability rationale, retaining all six workloads. This closes a measurement schedule, not the optimization question.
+
+The first post-retirement fixture syntax check failed only because of a trailing blank line; it ran no workload. After `gofmt`, the same syntax target passed and reported no benchmark functions. The immediate temp inventory was `0` after both checks. The post-retirement `make test-hash-index-lookup-capacity-parity` then passed (`hat/hatDataStructure`, 0.005s); its runner reported `scratch_removed=True`, and immediate temp status returned total `0`. Evidence: `recovery-artifacts/hash-index-lookup-into-20261207/test-20261206T193035.858348Z.log`.
