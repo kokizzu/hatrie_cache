@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 19:58 SGT
+## Current repository and optimization state — 2026-12-06 20:03 SGT
 
-111 finished not displayed
+112 finished not displayed
 
-- [x] 2026-12-06 19:35 (0:06) Expanded the CH-U13 calibration to cover `VisitPhrase`; fixture syntax and unchanged-production parity passed again, benchmark dry-runs and Markdown verification passed, and temp inventory remained zero.
 - [x] 2026-12-06 19:41 (0:06) Published test-first checkpoint `fe9b430e1` to verified `origin/master`; fresh fetch confirmed matching HEAD and upstream with zero ahead/behind. Existing unrelated work remains untouched.
 - [x] 2026-12-06 19:49 (0:08) Closed the CH-U13 two-token candidate before comparison: all six unchanged-source A/A workloads exceeded the preregistered 5% spread gate. Allocations were stable, production remained unchanged, Markdown verification passed, and immediate temp audits found no owned scratch.
 - [x] 2026-12-06 19:51 (0:02) Published the CH-U13 unstable-A/A closure and raw benchmark evidence as `fa6412639`; fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-06 19:58 (0:07) Retired the failed calibration's timing functions and targets; post-retirement fixture syntax and parity passed, documentation verification passed, and all immediate temp audits returned zero.
+- [x] 2026-12-06 20:03 (0:05) Published the timing-harness retirement and passing parity checkpoint as `33076ab79`; fresh fetch confirmed zero ahead/behind.
 
 ### Full objective and unfinished work
 
@@ -141,6 +141,13 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] `make verify-benchmark-md-update` passed after recording retirement; its immediate temp inventory was zero. Duplicate-target warnings from unrelated Makefile sections remain.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Continue root Makefile modularization separately.
+
+## CP2920 — publish CH-U13 timing harness retirement — 2026-12-06 20:03 SGT
+
+- [x] Published the retired timing functions/targets, retained parity fixture, cleanup receipts, and post-retirement test log as `33076ab79` (`test: retire unstable CH-U13 timing harness`).
+- [x] A fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind.
+- [ ] Screen a new materially distinct optimization against its exact failed-attempt history before starting another test-first candidate.
+- [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified. Continue Makefile modularization separately.
 
 ## CP2905 — maintenance diagnostics Makefile extraction and candidate screen — 2026-12-06 14:56 SGT
 
