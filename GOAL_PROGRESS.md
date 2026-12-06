@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 20:23 SGT
+## Current repository and optimization state — 2026-12-06 20:26 SGT
 
 113 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 19:51 (0:02) Published the CH-U13 unstable-A/A closure and raw benchmark evidence as `fa6412639`; fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-06 19:58 (0:07) Retired the failed calibration's timing functions and targets; post-retirement fixture syntax and parity passed, documentation verification passed, and all immediate temp audits returned zero.
 - [x] 2026-12-06 20:03 (0:05) Published the timing-harness retirement and passing parity checkpoint as `33076ab79`; fresh fetch confirmed zero ahead/behind.
-- [x] 2026-12-06 20:23 (0:20) Screened ranked BM25 against source and failure history, then preregistered an exact WAND-style top-K candidate with parity, fallback, timing, rollback, and cleanup gates. Markdown verification passed; no test or production edit ran.
+- [x] 2026-12-06 20:26 (0:23) Screened ranked BM25 against source and failure history, preregistered the exact WAND-style top-K candidate, and published the checkpoint as `7d77e66e8`; fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Markdown verification passed; no test or production edit ran.
 
 ### Full objective and unfinished work
 
