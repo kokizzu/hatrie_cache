@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 07:13 SGT
+## Current repository and optimization state — 2026-12-07 07:16 SGT
 
-191 finished not displayed
+192 finished not displayed
 
-- [x] 2026-12-07 06:24 (0:08) Re-screened `hat/hatCommand/wire.go` and failed-attempt history; all relevant candidates were adopted or closed, with no eligible wire change.
 - [x] 2026-12-07 06:26 (0:02) Published the wire-screen checkpoint as `1db1c82db` to verified `origin/master`; fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-07 06:42 (0:18) Split 256 SQL index/materialized-order workflow lines into `make/sql-index-targets.mk`; exact reconstruction, audit, representative target dry-runs, default dry-run, and cleanup checks passed.
 - [x] 2026-12-07 06:51 (0:09) Published the SQL-index target split as `c592c86ec` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-07 07:13 (0:12) Published the changed CH-U48 WAND A/A preregistration as `7cbc5bcad`; a fresh fetch confirmed zero ahead/behind on `origin/master`. The prior eight-pair 300 ms schedule remains closed.
+- [x] 2026-12-07 07:16 (0:02) Re-ran retained CH-U48 WAND exact-parity tests on unchanged production; syntax and both focused tests passed, and the post-run temp inventory was zero.
 
 ### Full objective and unfinished work
 
@@ -287,6 +287,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 
 - [x] Resumed from the read-only `wire.go` screen, then reviewed the CH-U48 `MatchRankedInto` implementation and searched the benchmark and recovery histories for WAND, BM25 scoring bounds, affected symbols, and all three query workloads. The original eight-pair, 300 ms A/A closure remains recorded and will not be repeated unchanged.
 - [x] Preregistered the only proposed retry in `BENCHMARK.md`: twelve alternating AB/BA pairs at 1 second per arm across the same six 100,000-document workload/limit cells. The recorded 07:01 SGT host snapshot was `3.44/3.69/5.72`, 4 runnable processes on a 16-core host; timing remains gated on a fresh host check and all six stability controls.
+- [x] Baseline `make -s test-chu48-wand-parity` passed fixture syntax and both focused exact-parity tests on unchanged production (`hat/hatDataStructure`, 0.101s). Evidence: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T231559.631756Z.log`; the runner removed its scratch and the immediate temp audit returned total `0`.
 - [x] `make -s verify-benchmark-md-update` passed and the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Existing duplicate-target warnings came from preserved Makefile work; no Go test or benchmark ran.
 - [x] No new harness, A/A workload, candidate comparison, or production edit has run. Production remains unchanged.
 - [x] Published the validated retry preregistration as `7cbc5bcad` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. No Go test or benchmark ran during publication.
