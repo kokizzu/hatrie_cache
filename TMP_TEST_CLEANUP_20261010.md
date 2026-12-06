@@ -1,5 +1,15 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — MZ-038 large-page unchanged-source baseline
+
+- [x] `make benchmark-mz038-large-page MZ038_RUN_TAG=baseline` completed eight 500 ms samples per arm and returned `PASS` (`hat/hatSql`, 53.622s). The 1,024-row target arm and seven of eight controls exceeded the registered 5% timing-stability gate, so the candidate closed before comparison; production remained unchanged. Durable log: `recovery-artifacts/mz038-large-page-snapshot-20261206/baseline-benchmark.log`.
+- [x] The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`. No test-owned scratch, cache, or binary remains.
+
+## 2026-12-06 — MZ-038 parity after timing-harness retirement
+
+- [x] `make test-mz038-large-page-parity MZ038_RUN_TAG=post-close` passed after removing the closed benchmark function and target (`hat/hatSql`, 0.010s). The fixture syntax check passed and reported no remaining benchmark functions. Durable log: `recovery-artifacts/mz038-large-page-snapshot-20261206/post-close-parity.log`.
+- [x] The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`. No test-owned scratch, cache, or binary remains.
+
 ## 2026-12-06 — MZ-038 1,024-row page parity on unchanged production
 
 - [x] `make test-mz038-large-page-parity MZ038_RUN_TAG=baseline` passed the 1,024-row snapshot ownership checks and existing small-page contract (`hat/hatSql`, 0.012s). Fixture syntax validation passed first; no production code changed. Durable log: `recovery-artifacts/mz038-large-page-snapshot-20261206/baseline-parity.log`.

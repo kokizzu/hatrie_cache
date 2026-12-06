@@ -39878,6 +39878,28 @@ implementation.
 - Candidate gate: after a stable baseline, compare the same fixtures and settings. Require at least 75% fewer allocations for the 1,024-row page, no more than 5% median timing regression in any case, and unchanged bytes or lower bytes for full snapshots. Keep exact row order and copy ownership. If any gate fails, leave `typed_table_sorted_arrangement.go` unchanged, record the result, and retire the timing harness.
 - Rollback and cleanup: run focused parity, the full `hat/hatSql` package, race, and vet after an implementation; revert the production hunk on any correctness or performance regression. Every test/benchmark uses a private scratch/cache, durable logs under `recovery-artifacts/mz038-large-page-snapshot-20261206/`, and immediate `make optimization-tmp-current-status`; no production edit is authorized by this preregistration.
 
+### DEFER-MZ038-PACKED-PAGE-SNAPSHOT-LARGE-001 — closed at unstable unchanged-source baseline — 2026-12-06
+
+- Affected code: `hat/hatSql/typed_table_sorted_arrangement.go:rowsPageLocked`. The thresholded page-local packed-value copy was not implemented. No production edit or rollback occurred.
+- Correctness: `make test-mz038-large-page-parity MZ038_RUN_TAG=baseline` passed on unchanged production for a 1,024-row page, checking ordering, values, cross-row mutation isolation, append isolation, a fresh snapshot, and the existing small-page contract. Evidence: `recovery-artifacts/mz038-large-page-snapshot-20261206/baseline-parity.log`.
+- Unchanged-source baseline: `make benchmark-mz038-large-page MZ038_RUN_TAG=baseline` ran eight one-worker 500 ms samples per arm with `-benchmem` on Linux/amd64, AMD Ryzen 9 5950X. The target 1,024-row page ranged from 120,003 to 130,461 ns/op (8.71% spread), with 139,264 B/op and 1,025 allocs/op. Controls were:
+
+  | Arm | ns/op min–max | Max/min spread | B/op | allocs/op |
+  | --- | ---: | ---: | ---: | ---: |
+  | Candidate fixture page 10 | 1,090–1,311 | 20.28% | 1,376 | 11 |
+  | Candidate fixture page 32 | 3,420–3,547 | 3.71% | 4,480 | 33 |
+  | Candidate fixture page 64 | 6,925–7,288 | 5.24% | 8,832 | 65 |
+  | Candidate fixture page 1,024 | 120,003–130,461 | 8.71% | 139,264 | 1,025 |
+  | Full snapshot | 1,223,468–1,286,965 | 5.19% | 1,361,409 | 10,001 |
+  | Offset page | 3,392–4,482 | 32.13% | 4,480 | 33 |
+  | `RowsRange` | 4,313–4,989 | 15.67% | 4,480 | 33 |
+  | Range cursor | 128,443–138,561 | 7.88% | 139,840 | 1,031 |
+  | Existing ten-row `RowsPage` | 1,007–1,121 | 11.32% | 1,376 | 11 |
+
+- Decision: the target page and seven of eight retained controls exceeded the preregistered 5% stability limit. Close before candidate comparison. These are calibration spreads, not evidence of a candidate speedup or regression. The production implementation stayed unchanged; no candidate timing or rollback was needed.
+- Evidence and cleanup: raw samples are in `recovery-artifacts/mz038-large-page-snapshot-20261206/baseline-benchmark.log`. The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`, recorded in `TMP_TEST_CLEANUP_20261010.md`. The timing target and benchmark fixture were retired; the parity test remains as coverage.
+- Retry condition: do not repeat this workload and eight-sample schedule unchanged. Reopen only with a materially different, preregistered measurement design or changed compiler/hardware that first stabilizes the target and all retained controls within 5%; retain the same correctness and allocation checks.
+
 ### CANDIDATE-SQL-SORTED-ARRANGEMENT-ORDER-PRESERVING-BULK-UPDATE-001 — preregistration — 2026-12-05
 
 - History review: scanned the failed-attempt register and the prior `TypedTableSortedArrangement.Apply`, append-batch, tail-insert, dictionary, MZ-028, and MZ-038 records. No rejection was found for skipping `applyBulk`'s `rebuildOrder` when every change is an UPDATE to an existing key and its ordered values compare equal to the current row. Existing append/tail work and MZ-028 aggregate group-order compaction use different paths. MZ-038's closed page-snapshot calibration is a different workload; do not reopen it.

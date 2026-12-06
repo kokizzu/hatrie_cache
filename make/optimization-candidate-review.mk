@@ -193,7 +193,7 @@ test-topk-sparse-restore-parity: optimization-topk-sparse-restore-fixture-syntax
 
 MZ038_RUN_TAG ?= baseline
 
-.PHONY: optimization-mz038-large-page-fixture-syntax test-mz038-large-page-parity benchmark-mz038-large-page
+.PHONY: optimization-mz038-large-page-fixture-syntax test-mz038-large-page-parity
 optimization-mz038-large-page-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
 		--fixture hat/hatSql/mz038_large_page_snapshot_candidate_test.go
@@ -204,16 +204,4 @@ test-mz038-large-page-parity: optimization-mz038-large-page-fixture-syntax
 	GO_TEST_RUN='^(TestMZ038LargePageSnapshotIsolation|TestTypedTableSortedArrangementRowsPageReturnsBoundedIndependentSnapshot)$$' \
 	GO_TEST_SCRATCH_PREFIX=hatrie-go-test-values \
 	GO_TEST_MODE=test \
-	bash ./scripts/go-test-isolated.sh
-
-benchmark-mz038-large-page:
-	GO_TEST_LOG=recovery-artifacts/mz038-large-page-snapshot-20261206/$(MZ038_RUN_TAG)-benchmark.log \
-	GO_TEST_PACKAGE=./hat/hatSql \
-	GO_TEST_BENCH='^(BenchmarkMZ038LargePageSnapshotCandidate|BenchmarkMZ038SortedArrangementOffsetPageBaseline|BenchmarkMZ038SortedArrangementRowsRange|BenchmarkMZ038SortedArrangementRangePaginationCursor|BenchmarkTypedTableSortedArrangementRowsPage)$$' \
-	GO_TEST_BENCHTIME=500ms \
-	GO_TEST_COUNT=8 \
-	GO_TEST_CPU=1 \
-	GO_TEST_BENCHMEM=1 \
-	GO_TEST_SCRATCH_PREFIX=hatrie-go-test-values \
-	GO_TEST_MODE=benchmark \
 	bash ./scripts/go-test-isolated.sh

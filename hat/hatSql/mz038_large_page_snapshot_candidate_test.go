@@ -60,34 +60,3 @@ func TestMZ038LargePageSnapshotIsolation(t *testing.T) {
 		t.Fatalf("appending to returned row changed arrangement score to %d", got)
 	}
 }
-
-var mz038LargePageSnapshotBenchmarkSink int
-
-func BenchmarkMZ038LargePageSnapshotCandidate(b *testing.B) {
-	arrangement := mz038RangeBenchmarkArrangement(b)
-	for _, pageSize := range []int{10, 32, 64, 1024} {
-		pageSize := pageSize
-		b.Run(fmt.Sprintf("page_%d", pageSize), func(b *testing.B) {
-			b.ReportAllocs()
-			b.ResetTimer()
-			for iteration := 0; iteration < b.N; iteration++ {
-				rows := arrangement.RowsPage(0, pageSize)
-				if len(rows) != pageSize {
-					b.Fatalf("page rows = %d, want %d", len(rows), pageSize)
-				}
-				mz038LargePageSnapshotBenchmarkSink += len(rows)
-			}
-		})
-	}
-	b.Run("full_snapshot", func(b *testing.B) {
-		b.ReportAllocs()
-		b.ResetTimer()
-		for iteration := 0; iteration < b.N; iteration++ {
-			rows := arrangement.Rows()
-			if len(rows) != 10_000 {
-				b.Fatalf("full snapshot rows = %d, want 10000", len(rows))
-			}
-			mz038LargePageSnapshotBenchmarkSink += len(rows)
-		}
-	})
-}
