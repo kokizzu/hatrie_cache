@@ -1,20 +1,20 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 09:59 SGT
+## Current repository and optimization state — 2026-12-06 10:12 SGT
 
-55 finished not displayed
+56 finished not displayed
 
-- [x] 2026-12-06 02:21 (0:03) Published the calibration findings, cleanup receipts, and durable logs as `cf3a63975`; verified `master` has zero ahead/behind commits.
 - [x] 2026-12-06 02:27 (0:05) Screened `NewTopKFromSnapshot` and preregistered sparse snapshot preallocation as a distinct test-first candidate; production remains unchanged.
 - [x] 2026-12-06 02:35 (0:08) Added sparse-restore parity coverage and isolated targets; syntax and focused unchanged-production parity passed, with cleanup inventory zero.
 - [x] 2026-12-06 09:41 (7:06) Closed sparse restore before candidate comparison after all six same-source A/A controls exceeded 5%; retired the timing harness, reran parity, and verified cleanup total zero.
 - [x] 2026-12-06 09:59 (0:18) Extracted 157 lines of SQL engine targets into `make/sql-engine-targets.mk`; exact reconstruction, target dry-runs, and default-goal preservation passed.
+- [x] 2026-12-06 10:12 (0:13) Published the SQL engine Makefile split as `8cab7904d`; fetched `origin/master` and verified zero ahead/behind commits.
 
 ### Full objective and unfinished work
 
 The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified.
 
-- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, M052aa join-frame reuse, and `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001` are closed at unstable calibration; do not retry their unchanged schedules. The protobuf `BinaryValue` transfer candidate also remains closed to unchanged retries. The last catalog count was 847 open or unverified rows. Screen a fresh candidate after publishing this closure; production is unchanged.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, M052aa join-frame reuse, and `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001` are closed at unstable calibration; do not retry their unchanged schedules. The protobuf `BinaryValue` transfer candidate also remains closed to unchanged retries. The last catalog count was 847 open or unverified rows. The sparse-restore closure is published as `8c53d104f`; screen a fresh candidate next. Production is unchanged.
 - [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, and this SQL engine group are separated. The root is now 8,806 lines / 259,441 bytes. C226, CHU12, and the final MZ009 region remain mixed; do not retry the rejected cuts unchanged.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
@@ -32,6 +32,7 @@ The earlier saved notes are superseded by the current checklist above. The inbou
 - [x] Extracted the seven related pipeline, columnar, rollup, aggregate, array-join, and WITH FILL target groups into `make/sql-engine-targets.mk`, included at the original position. The splitter verified exact byte reconstruction of the pre-split Makefile.
 - [x] Before/after dry-runs confirmed the default target still previews `audit-tmp-hatrie-all.sh`, and all seven moved test targets resolve to their original scripts. No duplicate-recipe warning names any moved target; unrelated existing override warnings remain.
 - [x] No Go test was run: inspected `test-with-fill-query` and `test-array-join` scripts invoke bare `go test` without owned cache/scratch cleanup. `make optimization-tmp-current-status` reported `total=0`; the verification used Makefile dry-runs and exact split reconstruction.
+- [x] Published as `8cab7904d11493c2177c550d942862ef371fa6bd` to verified `origin/master`; post-push fetch confirmed identical `master` and upstream hashes (zero ahead / zero behind).
 - [ ] Continue splitting the root Makefile by cohesive subsystem. C226, CHU12, and the final MZ009 region remain mixed; preserve the previously rejected C226/CHU12 cut notes and select a different coherent boundary.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified; screen a fresh candidate after publishing the current checkpoint.
 
