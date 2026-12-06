@@ -174,3 +174,19 @@ benchmark-mz025-active-count-aa:
 		--cpu 1 \
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/mz025-active-count-20261205
+
+.PHONY: optimization-topk-sparse-restore-fixture-syntax test-topk-sparse-restore-parity
+optimization-topk-sparse-restore-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/top_k_restore_candidate_test.go
+
+test-topk-sparse-restore-parity: optimization-topk-sparse-restore-fixture-syntax
+	GOMAXPROCS=1 \
+	GO_TEST_MODE=test \
+	GO_TEST_PACKAGE=./hat/hatDataStructure \
+	GO_TEST_RUN='^TestTopKSparseSnapshotRestoreParity$$' \
+	GO_TEST_EVIDENCE_DIR=recovery-artifacts/topk-sparse-restore-20261206 \
+	GO_TEST_SCRATCH_PREFIX=hatrie-go-topk-restore. \
+	GO_TEST_TARGET='make test-topk-sparse-restore-parity' \
+	GO_TEST_LABEL='Top-K sparse restore test-first parity' \
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
