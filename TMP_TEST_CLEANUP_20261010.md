@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## M212 logical-compaction target split verification — 2026-12-07 00:40 SGT
+
+- Before editing, `make -s makefile-modularization-verify`, dry-runs for all five M212 targets, and the default-goal dry-run passed. Immediate `make -s optimization-tmp-current-status` returned total `0`.
+- After the split, `make makefile-split-verify` reconstructed the exact pre-split Makefile. The post-split modularization audit passed at 8,337 root lines with a 215-line tail; all five target dry-runs and the default-goal dry-run passed. Temporary status returned total `0` after the verifications.
+- `make verify-benchmark-md-update` passed after recording CP2941; its immediate temporary status was total `0`. Existing duplicate-target override warnings were emitted by Make.
+- No Go tests or benchmarks ran. The plan under `recovery-artifacts/makefile-split-logical-compaction-20261207/plan.json` and patch `/tmp/hatrie-logical-compaction-split.patch` were removed and verified absent.
+
 ## Workload resource split publication receipt validation — 2026-12-07 00:34 SGT
 
 - `make verify-benchmark-md-update` passed after recording commit `af22ec44f` and its post-push fetch result in `GOAL_PROGRESS.md`.
