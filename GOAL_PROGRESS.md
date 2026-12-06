@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 15:40 SGT
+## Current repository and optimization state — 2026-12-06 15:42 SGT
 
-87 finished not displayed
+88 finished not displayed
 
-- [x] 2026-12-06 14:30 (0:07) Closed bounded Pairs-map reuse before candidate timing: unchanged A/A spreads exceeded the 5% gate at 1/4/16/17 pairs. No candidate measurement or production edit occurred; logs and cleanup receipts were retained. Published as `eb0795f1d` to verified `master`; post-push fetch confirmed 0 ahead / 0 behind.
 - [x] 2026-12-06 14:56 (0:03) Extracted the MU048 connector-health and T044 heap-diagnostics target groups into `make/maintenance-diagnostic-targets.mk`; exact reconstruction, modularization audit, target previews, and default-goal preview passed. No Go test or benchmark ran; temp inventory was zero.
 - [x] 2026-12-06 15:24 (0:10) Extracted the 29-line backup-catalog target group to `make/backup-catalog-targets.mk`; exact reconstruction, modularization audit, target preview, and default-goal preview passed. No Go test or benchmark ran; the plan file was removed after verification.
 - [x] 2026-12-06 15:37 (0:13) Screened the TT-024 text-prefix resolver and failed-attempt history, then preregistered a single-matching-token posting fast path in `BENCHMARK.md`. No test, benchmark, fixture, or production edit has run for it.
 - [x] 2026-12-06 15:40 (0:03) `make verify-benchmark-md-update` passed; its private temp directory was removed and the immediate temp inventory was zero. Receipt recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] 2026-12-06 15:42 (0:02) Published the TT-024 preregistration and cleanup/progress records as `69c5f9f62` to verified `master`; post-push fetch confirmed 0 ahead / 0 behind.
 
 ### Full objective and unfinished work
 
@@ -47,7 +47,7 @@ The TT-024 catalog still lists cross-field phrase/proximity planning as open. Th
 - [x] Added `CANDIDATE-TT024-PREFIX-SINGLE-POSTING-EMIT-001` to `BENCHMARK.md`, with test-first parity cases, unchanged-source A/A stability gates, candidate allocation/latency gates, adoption/rollback criteria, and owned-temp cleanup requirements. No test, benchmark, fixture, or production edit has run for this candidate.
 - [x] `make verify-benchmark-md-update` passed. The script removed its private temp directory; immediate `make optimization-tmp-current-status` reported total `0`. Cleanup receipt is in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, confirmed its default branch is `master`, and fetched it. Local `master` matches `origin/master` at `d3d56d378c4ca99996d817ce00d3f26f12d78a1e` (0 ahead / 0 behind). Existing unrelated dirty files and recovery artifacts remain untouched.
-- [ ] Publish this preregistration and progress checkpoint to verified `master` before starting the test fixture.
+- [x] Published the preregistration and progress checkpoint as `69c5f9f626bcefa49c72f31125bd45e8195ffcbc` to verified `master`; post-push fetch confirmed zero ahead / zero behind.
 - [ ] Add only test-only characterization and cleanup-owning fixture targets. Run fixture syntax and parity against unchanged production; immediately verify `make optimization-tmp-current-status` and record each receipt. Do not start timing or edit production unless parity passes and the registered stable A/A gate passes.
 - [ ] Continue the full optimization objective; 847 catalog rows remain open or unverified. Continue the root Makefile split from the MZ009 marker boundary after reviewing a cohesive extraction.
 
