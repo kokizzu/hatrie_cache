@@ -1,18 +1,22 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 05:24 SGT
+## Current repository and optimization state — 2026-12-07 05:40 SGT
 
-169 finished not displayed
+173 finished not displayed
 
 - [x] 2026-12-07 04:53 (0:04) Published the M065m closure and retained parity fixture as `8e4a4e3ed` to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated working-tree changes remain unstaged.
 - [x] 2026-12-07 05:10 (0:04) Resumed from the saved checkpoint, verified GitHub's default branch is `master` and local `master` equals `origin/master` at `1a4e12e83`, and preserved the existing dirty and untracked worktree paths.
 - [x] 2026-12-07 05:12 (0:02) Rechecked the MZ-025 active-count counter semantics and both rejected timing schedules; selected a materially different paired method without changing production or rerunning a closed schedule.
 - [x] 2026-12-07 05:22 (0:10) Preregistered a 12-pair alternating MZ-025 A/A method with all five controls and stability, correctness, candidate, rollback, and cleanup gates. Added M065m's unstable calibration to the explicit failed-attempt register; the Markdown validator passed and temp inventory was zero. No test or benchmark ran.
 - [x] 2026-12-07 05:24 (0:02) Published the paired MZ-025 preregistration and M065m failure-register update as `2d290b590` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. No test or benchmark ran; unrelated worktree changes remain unstaged.
+- [x] 2026-12-07 05:30 (0:06) Added the paired MZ-025 test-only fixture and cleanup-owning syntax target. Fixture syntax passed, no workload ran, and the immediate temporary inventory was zero.
+- [x] 2026-12-07 05:31 (0:01) Reran focused active-count parity on unchanged production; it passed (`hat/hatSql`, 0.006s), and the immediate temp audit returned zero.
+- [x] 2026-12-07 05:36 (0:05) Ran the preregistered paired MZ-025 A/A across all five counts. Counts 0, 64, and 255 failed one or more stability gates, so candidate comparison was skipped; production stayed unchanged, runner scratch was removed, and temp inventory was zero.
+- [x] 2026-12-07 05:40 (0:04) Retired the timing-only paired fixture and Make target after preserving the raw result; the existing active-count parity test remains. The unrelated pre-existing Makefile hunk was preserved.
 
 ### Full objective and unfinished work
 
-The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified. M065m's one-value inline distinct state closed at unstable unchanged-source calibration; no candidate comparison or production change was made, and the eight-pair one-second schedule must not be repeated unchanged. Its timing harness and representation assertions are retired; behavior-only parity coverage passed on unchanged production, and the failure is now in the explicit failed-attempt register. The MZ-025 active-count counter remains unimplemented after two unstable controls; a materially different paired A/A is preregistered, with fixture, unchanged-source parity, and calibration still pending.
+The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified. M065m's one-value inline distinct state closed at unstable unchanged-source calibration; no candidate comparison or production change was made, and the eight-pair one-second schedule must not be repeated unchanged. Its timing harness and representation assertions are retired; behavior-only parity coverage passed on unchanged production, and the failure is in the explicit failed-attempt register. The MZ-025 active-count counter remains unimplemented and unverified after three unstable calibration schedules; the paired method failed controls at counts 0, 64, and 255. No candidate comparison or production edit occurred. Do not repeat any of those schedules unchanged; the timing-only paired fixture and Make target are retired, while the focused active-count parity test and raw A/A evidence remain.
 
 The bounded private Pairs-map candidate closed to the unchanged schedule after unstable source A/A results; candidate timing and production edits were skipped. Its controls and rejection history are in `BENCHMARK.md`, with detailed recovery in `OPTIMIZATION_RECOVERY.md`. TT-024's single-token text-prefix posting candidate passed test-only characterization, but all six workloads in the amended A/A failed the 5% timing-stability gate. Candidate comparison and production edits were skipped. The timing functions and targets are retired; focused parity remains and passed after retirement. Do not retry this schedule without a materially changed measurement condition.
 
@@ -28,8 +32,11 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [x] Retired the unstable TT-024 timing harness and retained parity coverage; post-retirement syntax and focused parity passed on unchanged production, with temp inventory zero. The same calibration remains closed to unchanged retries.
 - [x] Ran `make benchmark-mz025-active-count-long-aa` with suitable host load. The 1-second A/A schedule closed at unstable controls before candidate timing; see `DEFER-MZ025-ACTIVE-DEFINITION-COUNT-LONG-AA-001` in `BENCHMARK.md`.
 - [x] Screened and preregistered the MZ-025 counter candidate's materially different 12-pair, alternating AB/BA A/A method. It retains all five counts, including the previously unstable 0, 16, and 64 controls; do not repeat the closed 200 ms or 1 s schedules.
-- [ ] Add the paired calibration fixture and cleanup-owning target; run fixture syntax and focused active-count parity on unchanged production, verifying temporary cleanup after each run.
-- [ ] Run the preregistered paired A/A only after syntax and parity pass. Compare the candidate only if all five unchanged-source arm and paired-ratio spreads are within 5% and allocations remain zero.
+- [x] Added the paired calibration fixture and cleanup-owning syntax target; its syntax check passed and immediate temporary inventory was zero.
+- [x] Focused active-count parity passed on unchanged production (`hat/hatSql`, 0.006s), with runner scratch removed and immediate temp inventory zero.
+- [x] Ran the preregistered paired A/A after syntax and focused parity passed. Counts 0, 64, and 255 failed at least one 5% arm or paired-ratio spread; the candidate comparison was skipped and production remains unchanged. See `DEFER-MZ025-ACTIVE-DEFINITION-COUNT-PAIRED-AA-001` in `BENCHMARK.md`.
+- [x] Kept the counter candidate unverified rather than claiming a gain or regression; do not repeat the 12-pair schedule or either earlier schedule unchanged.
+- [x] Retired the timing-only paired fixture and target after preserving the raw A/A log; the focused active-count parity test remains.
 - [x] Screened and test-first checked `HashIndex.LookupInto` exact capacity for fresh non-unique value results. Parity passed both before and after timing-harness retirement, but five of six preregistered same-source controls were unstable, so candidate timing was skipped and that schedule is closed. The timing harness is retired; the candidate helper and parity test remain. No production change or performance claim is made. Any new timing attempt needs a materially different preregistered method or controlled runtime with a concrete stability rationale.
 - [x] Published only the task-owned HashIndex investigation paths and candidate target hunk as `c544e8e0c`; pushed normally to verified `origin/master` and confirmed zero ahead/behind. Unrelated dirty work remains unstaged.
 - [x] Ran the M065m baseline A/A on unchanged production: exact output checks passed, but all five workloads failed the 5% stability gate; candidate timing and production edits were skipped. Do not repeat the eight-pair one-second schedule unchanged.
@@ -232,8 +239,12 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Added the M065m unchanged-source instability outcome to the failed-attempt register with mechanism, measurements, parity, rollback status, evidence, and retry restriction.
 - [x] Documentation whitespace checks passed for the changed Markdown files, and `make verify-benchmark-md-update` passed. The immediate temp audit returned total `0`; no Go workload ran.
 - [x] Published the preregistration and M065m failure-register update as `2d290b590` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. No test workload ran.
-- [ ] Add the paired MZ-025 fixture and target, run fixture syntax and focused unchanged-source parity, and verify cleanup after each run.
-- [ ] Run the paired unchanged-source A/A if the harness and parity checks pass; keep production unchanged unless all controls are stable and the test-only counter clears every preregistered gate.
+- [x] Added the paired MZ-025 fixture and syntax target; syntax passed and immediate temp inventory was zero.
+- [x] The existing focused active-count parity test passed on unchanged production (`hat/hatSql`, 0.006s); runner cleanup and immediate temp audit were verified.
+- [x] Ran the paired unchanged-source A/A: counts 0, 64, and 255 failed one or more stability gates; 1 and 16 passed. All arm allocations were zero and checksums were exact, but the 5% gate failed. Candidate comparison and production edits were skipped. Evidence: `recovery-artifacts/mz025-active-count-paired-aa-20261207/test-20261206T213218.860347Z.log`.
+- [x] The test runner reported `scratch_removed=True`; the immediate temp audit returned total `0`. No candidate comparison or rollback occurred; the counter remains unverified.
+- [x] Retired the timing-only paired fixture and Make target after preserving the raw evidence; the existing focused parity test remains. Confirmed no paired-harness references remain and the unrelated existing Makefile hunk is intact.
+- [ ] Publish the calibration closure and cleanup receipt to verified `master`.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Continue the oversized root Makefile split; the 752-line C226 region and 304-line tail remain.
 

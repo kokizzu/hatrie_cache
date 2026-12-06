@@ -1,5 +1,21 @@
 # Temporary test cleanup — 2026-10-10
 
+## MZ-025 paired active-count A/A closure and harness retirement cleanup — 2026-12-07 05:41 SGT
+
+- `make benchmark-mz025-active-count-paired-aa` completed the five-count, 12-pair calibration and all exact-result and zero-allocation checks. Counts 0, 64, and 255 failed a stability gate; candidate comparison was skipped. Evidence: `recovery-artifacts/mz025-active-count-paired-aa-20261207/test-20261206T213218.860347Z.log`.
+- The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, `total: 0`, and `remaining: []`. The raw log is retained in the repository; no test-owned temporary directory, cache, or binary remains.
+- After recording the closure and retiring the timing-only fixture and Make target, `git diff --check` on the updated Markdown files and `make verify-benchmark-md-update` passed. The immediate temp audit again returned total `0`; only existing Make duplicate-target warnings were emitted. No additional Go workload ran.
+
+## MZ-025 active-count parity on unchanged production — 2026-12-07 05:31 SGT
+
+- `make test-mz025-active-count` passed (`hat/hatSql`, 0.006s). Evidence: `recovery-artifacts/mz025-active-count-20261205/test-20261206T213046.702188Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, `total: 0`, and `remaining: []`. Production source did not change.
+
+## MZ-025 paired A/A fixture syntax check — 2026-12-07 05:30 SGT
+
+- `make optimization-mz025-active-count-paired-fixture-syntax` passed for `hat/hatSql/typed_table_arrangements_active_count_paired_test.go`; the fixture has no benchmark functions and no workload ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, `total: 0`, and `remaining: []`. No test-owned scratch, cache, or binary was created.
+
 ## MZ-025 preregistration publication receipt — 2026-12-07 05:24 SGT
 
 - Commit `2d290b590` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` with zero ahead/behind.

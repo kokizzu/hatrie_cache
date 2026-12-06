@@ -40587,3 +40587,22 @@ The first post-retirement fixture syntax check failed only because of a trailing
 - Unchanged-source measurements: eight alternating one-second A/A pairs, five workloads, exact outputs and per-arm resources stable, but every workload exceeded the preregistered 5% arm or paired-ratio spread gate. Median A/B ns/op and max/min spread were: singleton fresh 8,238 / 7,823.5 (24.08% / 22.40%; ratio spread 47.32%); singleton steady 1,144 / 1,089.5 (13.96% / 12.88%; ratio 16.46%); two-value fresh 8,247 / 8,346.5 (38.79% / 32.48%; ratio 24.35%); two-value steady 1,197 / 1,165.5 (20.35% / 11.71%; ratio 19.62%); M065i control 1,203 / 1,212.5 (18.95% / 5.29%; ratio 14.46%). No candidate measurements were taken because the baseline gate failed.
 - Decision and retry condition: closed before candidate timing. The eight-pair one-second schedule is rejected; do not repeat it unchanged. Reopen only with a materially different, preregistered controlled method or runtime condition that retains all five workloads and demonstrates stable controls first.
 - Evidence and cleanup: full raw results are in `recovery-artifacts/m065m-inline-distinct-20261207/benchmark-20261206T202534.965413Z.log`; test-first, retirement, and cleanup details are in the M065m section above and `TMP_TEST_CLEANUP_20261010.md`. The benchmark runner removed scratch, and the immediate temp inventory was zero.
+
+### DEFER-MZ025-ACTIVE-DEFINITION-COUNT-PAIRED-AA-001 — closed at unstable unchanged-source A/A — 2026-12-07
+
+- Affected code: `hat/hatSql/typed_table_arrangements.go:TypedTableAggregateArrangements.Active`. The proposed counter was not implemented; production remained unchanged. The intended counter would update only under the existing mutex when `Acquire` inserts a new definition and when final `Release` removes it.
+- Correctness and resources: `make test-mz025-active-count` passed on unchanged production (`hat/hatSql`, 0.006s). The paired harness verified every one of the 300,000 calls per arm returned the expected count at each registry size. Both `Active` and the frozen copy measured 0 allocations per call for all five sizes. No rollback was needed.
+- Method and timing condition: `make benchmark-mz025-active-count-paired-aa` used 12 fixed-work pairs per registry size in one process, alternating AB/BA order, at `GOMAXPROCS=1` and `-cpu=1`. Registry setup was outside the timed loops. The `/proc/loadavg` snapshot before the run was `3.48/8.94/15.29`, with 7 runnable tasks on a 32-logical-CPU host.
+
+| Active definitions | Live median ns/op / spread | Frozen median ns/op / spread | Paired-ratio spread | Allocs/op (live/frozen) | Gate |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 0 | 9.59 / 9.38% | 8.89 / 9.68% | 19.91% | 0 / 0 | unstable |
+| 1 | 38.96 / 2.70% | 37.93 / 2.25% | 1.75% | 0 / 0 | stable |
+| 16 | 150.33 / 2.82% | 150.30 / 1.84% | 2.36% | 0 / 0 | stable |
+| 64 | 489.97 / 8.26% | 490.00 / 7.66% | 3.38% | 0 / 0 | unstable |
+| 255 | 1,733.28 / 16.36% | 1,747.16 / 21.76% | 20.08% | 0 / 0 | unstable |
+
+- Decision: counts 0, 64, and 255 exceeded at least one 5% stability gate. Count 64's paired-ratio spread passed, but both arm spreads failed. The test process exited successfully after completing all output/resource checks; this does not make the A/A stable. Close before candidate comparison. No candidate measurements, production edit, or rollback occurred, and no performance gain or regression is claimed.
+- Evidence and cleanup: raw arm timings are in `recovery-artifacts/mz025-active-count-paired-aa-20261207/test-20261206T213218.860347Z.log`. The isolated runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned total `0` and no remaining owned paths. See `TMP_TEST_CLEANUP_20261010.md`.
+- Retry restriction: do not repeat this 12-pair fixed-work schedule or either prior MZ-025 schedule unchanged. The counter candidate remains unverified, not rejected for measured performance. Retry only with a materially different preregistered method or controlled environment that has a concrete basis for stabilizing all five counts and retains the previously unstable 0, 16, and 64 controls.
+- Retirement: removed the timing-only paired calibration fixture and Make target after preserving this result. The existing focused active-count parity test remains, along with the raw evidence log. No production source changed; any future MZ-025 timing requires a materially different method registered before the run.
