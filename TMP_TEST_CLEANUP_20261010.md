@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## C231/C233 workload resource target split verification — 2026-12-07 00:32 SGT
+
+- Before editing, `make -s makefile-modularization-verify`, dry-runs for all nine C231/C233 targets, and the default-goal dry-run passed. Immediate `make -s optimization-tmp-current-status` returned total `0`.
+- After the split, `make makefile-split-verify` reconstructed the exact pre-split Makefile. The post-split modularization audit passed at 8,355 root lines with a 233-line tail; all nine target dry-runs and the default-goal dry-run passed. Temporary status returned total `0` after the verifications.
+- `make verify-benchmark-md-update` passed after recording CP2940; its immediate temporary status was total `0`. Existing duplicate-target override warnings were emitted by Make.
+- No Go tests or benchmarks ran. The split plan under `recovery-artifacts/makefile-split-workload-resource-20261207/plan.json` and staging patch `/tmp/hatrie-workload-resource-split.patch` were removed and verified absent.
+
 ## WAND publication checkpoint Markdown validation — 2026-12-07 00:18 SGT
 
 - `make verify-benchmark-md-update` passed while validating the WAND publication receipt in `GOAL_PROGRESS.md`.
