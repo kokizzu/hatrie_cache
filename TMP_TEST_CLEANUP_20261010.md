@@ -1,5 +1,9 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U48 WAND parity baseline publication receipt — 2026-12-07 07:19 SGT
+
+- Commit `fd24043f1` was pushed normally to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. `make -s verify-benchmark-md-update` passed for this receipt, and the immediate `make -s optimization-tmp-current-status` returned total `0` and `remaining: []`. No Go test or benchmark ran during publication; the baseline parity run and its verified cleanup are recorded below.
+
 ## CH-U48 WAND retained parity baseline — 2026-12-07 07:16 SGT
 
 - `make -s test-chu48-wand-parity` passed fixture syntax and both focused exact-parity tests on unchanged production (`hat/hatDataStructure`, 0.101s). Durable log: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T231559.631756Z.log`. The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. The progress update passed `make -s verify-benchmark-md-update`, with another immediate temp status of `0`. No production source changed.
