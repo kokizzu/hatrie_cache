@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 13:17 SGT
+## Current repository and optimization state — 2026-12-06 13:23 SGT
 
 76 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 12:39 (0:05) Added test-only single-shift parity coverage; fixture syntax and focused parity passed against unchanged production, and immediate temp inventory returned total `0`.
 - [x] 2026-12-06 12:45 (0:06) Published the test-first rekey parity fixture and cleanup-owning targets as `f30c9f1c7`; the post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-06 13:05 (0:20) Closed rekey at unstable unchanged-source A/A (64-entry arm spreads 5.85%/7.36%, paired ratio 10.53%); retired timing code, retained parity, reran parity successfully, verified `/tmp` inventory at zero, and published the closure as `9acc8c115` (post-push fetch: 0 ahead / 0 behind).
-- [x] 2026-12-06 13:17 (0:09) Split the CHU21 target group into `make/sql-chu21-targets.mk`; exact reconstruction and post-split modularization checks passed, the target dry-run resolved correctly, and immediate temp audits returned zero.
+- [x] 2026-12-06 13:17 (0:09) Split the CHU21 target group into `make/sql-chu21-targets.mk`; exact reconstruction and post-split modularization checks passed, the target dry-run resolved correctly, immediate temp audits returned zero, and commit `eb65a0ff4` is pushed to `master` (post-push fetch: 0 ahead / 0 behind).
 
 ### Full objective and unfinished work
 
@@ -31,6 +31,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Post-change `make makefile-modularization-verify` passed and `make -n test-chu21-c267` resolved to `scripts/test-chu21-c267.sh`. The root remains oversized with two large mixed regions reported by the verifier.
 - [x] Immediate `make optimization-tmp-current-status` audits after both verification targets and the dry-run returned `total=0`; no Go test or benchmark ran. `git diff --check` reported only pre-existing extra blank lines at the end of the dirty `Makefile` and `make/optimization.mk`, which remain preserved.
 - [x] One standalone destination-existence probe was denied by the command hook at stage 1/2 because `test` is outside the direct-command allowlist; the approved Makefile apply target checked the reviewed plan and safely refused any existing destination before writing.
+- [x] Committed the reviewed CHU21 extraction and checkpoint as `eb65a0ff4`, pushed it to verified `master`, and fetched again to confirm zero ahead / zero behind.
 - [ ] Continue the full optimization objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
 - [ ] Continue the requested Makefile split; screen the remaining mixed target groups without disturbing the existing user edits or repeating rejected broad cuts.
 
