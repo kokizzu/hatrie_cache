@@ -29513,3 +29513,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Durable output: `recovery-artifacts/tt024-single-token-fast-path-20261206/test-20261206T035456.205354Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
 - The command hook denied direct `rm` of the temporary staging patch as outside the direct-command allowlist. The reviewed exact file was removed with `apply_patch`; `ls` confirmed it was absent.
+
+## TT-024 unchanged-source baseline calibration cleanup — 2026-12-06T040525.237937Z
+
+- Test target: `make benchmark-tt024-single-token-posting-aa`; isolated Go package benchmark `./hat/hatSchema`, mode `benchmark`, eight one-second samples per workload.
+- Result: benchmark process exit code `0`; timing gate failed for all four workloads, so the candidate was closed before comparison. Runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/tt024-single-token-fast-path-20261206/benchmark-20261206T040525.237937Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## TT-024 post-retirement parity cleanup — 2026-12-06T041101.157826Z
+
+- Test target: `make test-tt024-single-token-posting-parity`; isolated Go package test `./hat/hatSchema` with mode `test`, after removal of the unstable baseline timing harness.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/tt024-single-token-fast-path-20261206/test-20261206T041101.157826Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

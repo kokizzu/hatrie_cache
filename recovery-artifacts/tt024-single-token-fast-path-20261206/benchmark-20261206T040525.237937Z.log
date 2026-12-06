@@ -1,0 +1,38 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSchema
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkTT024SingleTokenPostingEmitBaseline/sparse_40         	  973536	      1034 ns/op	     360 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/sparse_40         	 1000000	      1001 ns/op	     360 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/sparse_40         	 1000000	      1093 ns/op	     360 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/sparse_40         	 1230615	      1093 ns/op	     360 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/sparse_40         	 1203136	      1011 ns/op	     360 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/sparse_40         	 1000000	      1103 ns/op	     360 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/sparse_40         	 1000000	      1050 ns/op	     360 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/sparse_40         	 1219629	      1060 ns/op	     360 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/dense_18000       	    1566	    759066 ns/op	  147496 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/dense_18000       	    1532	    762357 ns/op	  147496 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/dense_18000       	    1543	    762832 ns/op	  147496 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/dense_18000       	    1584	    802381 ns/op	  147496 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/dense_18000       	    1250	    805587 ns/op	  147496 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/dense_18000       	    1540	    767630 ns/op	  147496 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/dense_18000       	    1504	    820953 ns/op	  147496 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/dense_18000       	    1538	    970970 ns/op	  147496 B/op	       3 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/missing           	 9630766	       120.6 ns/op	      40 B/op	       2 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/missing           	 8824948	       126.1 ns/op	      40 B/op	       2 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/missing           	11205342	       109.9 ns/op	      40 B/op	       2 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/missing           	13368831	        87.32 ns/op	      40 B/op	       2 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/missing           	14089383	        88.04 ns/op	      40 B/op	       2 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/missing           	13693762	        85.92 ns/op	      40 B/op	       2 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/missing           	14193846	        85.06 ns/op	      40 B/op	       2 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/missing           	14208115	        85.78 ns/op	      40 B/op	       2 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/phrase_40         	  681495	      1780 ns/op	     448 B/op	       4 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/phrase_40         	  672330	      1779 ns/op	     448 B/op	       4 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/phrase_40         	  660087	      1783 ns/op	     448 B/op	       4 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/phrase_40         	  712700	      1779 ns/op	     448 B/op	       4 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/phrase_40         	  670424	      1794 ns/op	     448 B/op	       4 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/phrase_40         	  659528	      1810 ns/op	     448 B/op	       4 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/phrase_40         	  679617	      1882 ns/op	     448 B/op	       4 allocs/op
+BenchmarkTT024SingleTokenPostingEmitBaseline/phrase_40         	  686084	      2006 ns/op	     448 B/op	       4 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSchema	45.720s
