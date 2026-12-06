@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## MZ-025 timing-deferral checkpoint Markdown validation — 2026-12-06 22:06 SGT
+
+- `make verify-benchmark-md-update` passed after recording the current high-load deferral in `GOAL_PROGRESS.md`. Existing duplicate-target override warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths.
+- No Go test or benchmark ran; no test-owned `/tmp` scratch, cache, or binary was created.
+
 ## MZ-025 publication checkpoint Markdown validation — 2026-12-06 22:01 SGT
 
 - `make verify-benchmark-md-update` passed after recording publication `7a624da74` in `GOAL_PROGRESS.md`. Existing duplicate-target override warnings were emitted.

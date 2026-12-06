@@ -1,15 +1,15 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 22:01 SGT
+## Current repository and optimization state — 2026-12-06 22:06 SGT
 
-125 finished not displayed
+126 finished not displayed
 
-- [x] 2026-12-06 21:19 (0:11) Published the test-only WAND parity fixture, attempt history, cleanup receipts, and evidence as `60738d8d8`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Production remains unchanged.
 - [x] 2026-12-06 21:22 (0:03) Updated the canonical checkpoint after publication; `make verify-benchmark-md-update` passed and immediate temporary inventory was zero, recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] 2026-12-06 21:26 (0:04) Rechecked timing and screened the open-idea inventory plus numeric-`IN` history. Host load was `42.69/46.13/42.79` with 51 runnable processes; the numeric-`IN` small-set candidate had already failed two stability calibrations. No Go test, benchmark, or production edit ran; no closed candidate was retried.
 - [x] 2026-12-06 21:49 (0:09) Preregistered a changed 1 s MZ-025 active-count A/A schedule from the repository's successful longer-window MZ-028 calibration and retired the old 200 ms target. No benchmark ran because the fresh host snapshot was `53.44/49.98/46.81` with 60 runnable processes; production remains unchanged.
 - [x] 2026-12-06 22:00 (0:20) Published the MZ-025 long-window preregistration and retired short target as `7a624da74`; a post-push fetch confirmed `HEAD == origin/master` with zero ahead and behind. No production code changed.
 - [x] 2026-12-06 22:01 (0:01) Validated the post-publication progress update with `make verify-benchmark-md-update`; immediate `make optimization-tmp-current-status` returned total `0`. No test or benchmark ran.
+- [x] 2026-12-06 22:06 (0:05) Rechecked timing eligibility: `/proc/loadavg` was `22.13/35.73/40.59` with 15 runnable tasks on the 16-core host. The 1 s calibration remains deferred because the 1/5/15-minute averages still exceed capacity; no Go test or benchmark ran.
 
 ### Full objective and unfinished work
 
@@ -28,7 +28,7 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, M052aa join-frame reuse, `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001`, the thresholded MZ-038 large-page variant, and `CANDIDATE-ORDERED-INDEX-REKEY-SINGLE-SHIFT-001` are closed at unstable calibration; do not retry their unchanged schedules. The protobuf `BinaryValue` transfer candidate also remains closed to unchanged retries. The bounded Pairs candidate is now closed to its unchanged A/A schedule. The last catalog count was 847 open or unverified rows. The sparse-restore closure is published as `8c53d104f`; the MZ-038 closure is published as `3d4f83869`. MZ-038 parity remains as regression coverage; no page-snapshot production change was made. Ordered-index rekey closed at the first 64-entry A/A control (5.85% / 7.36% arm spreads, 10.53% paired-ratio spread); candidate timing and production edits were skipped, and the harness was retired after parity passed. The current wire screen selected no fresh candidate: reviewed wire proposals remain closed or calibration-gated, while MZ-045's versioned arrangement cache already has implementation and benchmark coverage. The TT-024 cross-field phrase/proximity idea remains open in the catalog, but this pass does not attempt it because preserving source order requires a new multi-field resolver API. The single-token prefix posting candidate passed parity, then closed before candidate comparison because all six amended A/A workloads exceeded the 5% stability limits; keep parity coverage and do not rerun the schedule unchanged. CH-U48 now has a published test-only WAND prototype and exact parity coverage in `60738d8d8`; production is unchanged and A/A remains pending suitable timing controls.
 - [x] Retired the unstable TT-024 timing harness and retained parity coverage; post-retirement syntax and focused parity passed on unchanged production, with temp inventory zero. The same calibration remains closed to unchanged retries.
 - [ ] Run CH-U48 unchanged-source A/A only when timing controls are suitable. Published parity passes on a 10,000-row deterministic prefix. The latest host snapshot showed load averages `42.69/46.13/42.79` with 51 runnable processes; timing remains deferred. An earlier snapshot had active `ffmpeg` at 653% CPU and ClickHouse. These are runtime conditions, not candidate results. Recheck before running the 100,000-row schedule. Logs for earlier harness failures: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T123701.017196Z.log`, `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T124009.035836Z.log`, `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T125304.746819Z.log`.
-- [ ] Run `make benchmark-mz025-active-count-long-aa` only after host load and runnable-process pressure return to suitable levels. Require all five cardinalities at or below 5% spread and 0 B/op/0 allocs/op; otherwise close this retry without candidate timing.
+- [ ] Run `make benchmark-mz025-active-count-long-aa` only after host load returns below the 16-core capacity and runnable-process pressure is suitable. The 22:05 snapshot was `22.13/35.73/40.59` with 15 runnable tasks. Require all five cardinalities at or below 5% spread and 0 B/op/0 allocs/op; otherwise close this retry without candidate timing.
 - [ ] Compare the MZ-025 counter candidate only after stable unchanged-source controls; retain the registered gain and regression limits, then implement only if parity and all gates pass.
 - [ ] Adopt WAND only if parity, stable A/A, and all registered improvement/resource gates pass; otherwise record the failure and leave production unchanged.
 - [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, and low-level optimization workflows are separated. The root is now 8,478 lines. The latest audit reports a 752-line mixed C226 region and a 304-line root tail after the cross-include MZ009 end marker; the MZ009 targets themselves are in `make/sql-feature-targets.mk`. Choose another cohesive extraction. Keep the prior broad C226 and CHU12 cut proposals closed.
@@ -127,6 +127,13 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths. No Go test or benchmark ran; no test-owned scratch, cache, or binary remains.
 - [ ] Run the changed 1 s MZ-025 A/A only after timing controls are suitable; retain the five workloads and all stability/allocation gates.
 - [ ] Continue the full five-source optimization goal and Makefile modularization.
+
+## CP2931 — recheck MZ-025 timing eligibility — 2026-12-06 22:06 SGT
+
+- [x] Fresh `/proc/loadavg` reported `22.13 35.73 40.59` and `15/5713` runnable/total tasks on the 16-core host. The 1/5/15-minute load remains too high for a useful benchmark.
+- [x] `make verify-benchmark-md-update` passed and immediate `make -s optimization-tmp-current-status` returned total `0`. No Go test or benchmark ran; production remains unchanged.
+- [ ] Rerun the MZ-025 unchanged-source A/A only after load returns below capacity and timing controls are suitable.
+- [ ] Continue the full five-source optimization objective and Makefile modularization.
 
 ## CP2909 — sparse-bitset monotonic container append preregistration — 2026-12-06 17:15 SGT
 
