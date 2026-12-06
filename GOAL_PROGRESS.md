@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 12:12 SGT
+## Current repository and optimization state — 2026-12-06 12:17 SGT
 
-68 finished not displayed
+69 finished not displayed
 
-- [x] 2026-12-06 11:46 (0:20) Screened and preregistered the live TT-024 one-token posting-emission candidate against exact symbol and workload history; recorded related FT023 regressions as controls and published preregistration `95ec4248e` to `master`.
 - [x] 2026-12-06 11:56 (0:04) Added isolated TT-024 direct/public parity and baseline benchmark fixtures; fixture syntax and focused parity passed against unchanged production, and immediate temporary inventory was zero.
 - [x] 2026-12-06 12:03 (0:04) Published the TT-024 test-first parity checkpoint as `1e9b7a7d3`; fetched upstream and verified zero ahead/behind.
 - [x] 2026-12-06 12:08 (0:05) Closed TT-024 before candidate comparison: all four unchanged-source timing controls exceeded 5%, allocations were steady, and cleanup inventory was zero; production stayed unchanged.
 - [x] 2026-12-06 12:12 (0:04) Retired the unstable TT-024 timing harness, kept parity/syntax targets, reran them successfully on unchanged production, and verified zero owned temporary files.
+- [x] 2026-12-06 12:17 (0:03) Published the TT-024 calibration closure and retained parity as `daf0cf359` on `master`; post-push fetch verified zero ahead/behind.
 
 ### Full objective and unfinished work
 
@@ -54,6 +54,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Closed the candidate before test-only comparison. The timing variation is a calibration failure, not a measured regression; no candidate measurements, production edits, or rollback occurred. Retry only after documenting a materially different method or controlled runtime that first stabilizes every control within 5%.
 - [x] Raw samples are in `recovery-artifacts/tt024-single-token-fast-path-20261206/benchmark-20261206T040525.237937Z.log`; the runner removed scratch and the immediate `make optimization-tmp-current-status` returned total `0`.
 - [x] Removed the baseline harness/target, keeping only focused parity and syntax targets. After correcting one trailing blank line found by syntax validation, both checks passed on unchanged production; runner and immediate cleanup inventory were zero.
+- [x] Committed and pushed the closure, retry restriction, raw benchmark log, retained parity, and cleanup receipts as `daf0cf359`; fetched upstream and confirmed zero ahead/behind.
 - [ ] Continue the full behavior-preserving optimization objective across ClickHouse, leading FTS, Tarantool, Materialize I/O, and Redpanda; 847 catalog rows remain open or unverified.
 - [ ] Continue the Makefile split and preserve unrelated working-tree edits.
 
