@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — CHU21 Makefile split verification
+
+- [x] The pre-change `make makefile-modularization-verify` baseline passed. After extracting CHU21 targets, `make makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-chu21-20261206/plan.json` reconstructed the exact source Makefile, and the post-change modularization verifier passed. `make -n test-chu21-c267` resolved to the original script without executing it.
+- [x] Immediate `make optimization-tmp-current-status` after split verification, modularization verification, and the target dry-run returned `total=0`, `remaining=[]`. No Go test or benchmark ran, and no test-owned temporary paths were created.
+
 ## 2026-12-06 — ordered-index rekey A/A calibration closure
 
 - [x] The fixture syntax target passed before the run. `make benchmark-ordered-index-rekey-aa-original` stopped at the 64-entry unchanged-source control because the registered A and B spreads were 5.85% and 7.36%, with a 10.53% paired-ratio spread. No candidate comparison or production change ran. Durable per-arm log: `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261206T045626.737388Z.log`.

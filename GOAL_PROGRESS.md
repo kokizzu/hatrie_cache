@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 13:05 SGT
+## Current repository and optimization state — 2026-12-06 13:17 SGT
 
-75 finished not displayed
+76 finished not displayed
 
-- [x] 2026-12-06 12:31 (0:04) `make verify-benchmark-md-update` passed after preregistration; its scratch was removed, and immediate `make optimization-tmp-current-status` returned total `0`.
 - [x] 2026-12-06 12:32 (0:01) Published the ordered-index rekey preregistration as `2e07d4316` to `master`; post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-06 12:39 (0:05) Added test-only single-shift parity coverage; fixture syntax and focused parity passed against unchanged production, and immediate temp inventory returned total `0`.
 - [x] 2026-12-06 12:45 (0:06) Published the test-first rekey parity fixture and cleanup-owning targets as `f30c9f1c7`; the post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-06 13:05 (0:20) Closed rekey at unstable unchanged-source A/A (64-entry arm spreads 5.85%/7.36%, paired ratio 10.53%); retired timing code, retained parity, reran parity successfully, verified `/tmp` inventory at zero, and published the closure as `9acc8c115` (post-push fetch: 0 ahead / 0 behind).
+- [x] 2026-12-06 13:17 (0:09) Split the CHU21 target group into `make/sql-chu21-targets.mk`; exact reconstruction and post-split modularization checks passed, the target dry-run resolved correctly, and immediate temp audits returned zero.
 
 ### Full objective and unfinished work
 
@@ -16,12 +16,23 @@ The full objective remains hundreds of behavior-preserving optimizations inspire
 
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, M052aa join-frame reuse, `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001`, the thresholded MZ-038 large-page variant, and `CANDIDATE-ORDERED-INDEX-REKEY-SINGLE-SHIFT-001` are closed at unstable calibration; do not retry their unchanged schedules. The protobuf `BinaryValue` transfer candidate also remains closed to unchanged retries. The last catalog count was 847 open or unverified rows. The sparse-restore closure is published as `8c53d104f`; the MZ-038 closure is published as `3d4f83869`. MZ-038 parity remains as regression coverage; no page-snapshot production change was made. Ordered-index rekey closed at the first 64-entry A/A control (5.85% / 7.36% arm spreads, 10.53% paired-ratio spread); candidate timing and production edits were skipped, and the harness was retired after parity passed.
 - [x] Retired the unstable TT-024 timing harness and retained parity coverage; post-retirement syntax and focused parity passed on unchanged production, with temp inventory zero. The same calibration remains closed to unchanged retries.
-- [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, and bounded CHU12 target workflow are separated. The root is now 8,763 lines / 258,397 bytes. The 793-line C226 block and 395-line MZ009 block remain mixed; another 107-line region around CHU21/CH007 needs screening. Keep the prior broad C226 and CHU12 cut proposals closed.
+- [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, and CHU21 workflow are separated. The root is now 8,724 lines / 257,104 bytes. The modularization audit still reports an 861-line C226 region and a 395-line MZ009 region; the remaining CH007/CH022/TT011/TT050/MU048/T044 group is mixed and needs its own review. Keep the prior broad C226 and CHU12 cut proposals closed.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
 Historical Makefile split plans, command-hook regressions, and cleanup receipts are recorded in `TMP_TEST_CLEANUP_20261010.md` and the linked recovery evidence. The exact canonical `Accept` fast path and M052aa join-frame reuse have both closed at unstable A/A, as detailed in `BENCHMARK.md`; inbound pooled-read reuse also closed before candidate comparison. Unrelated pre-existing hunks in `Makefile` and `make/maintenance.mk`, other dirty files, and the untracked recovery artifacts and branch-review scripts remain preserved and unstaged.
 
 The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register.
+
+## CP2896 — split the CHU21 Makefile workflow — 2026-12-06 13:17 SGT
+
+- [x] Read the active checkpoint, split script, maintenance targets, and existing SQL modules; rejected extracting the surrounding mixed CHU21/CH007 region as one group.
+- [x] Passed the pre-change `make makefile-modularization-verify` baseline and reviewed the exact 41-line CHU21 span, destination module, include position, and source hash in `recovery-artifacts/makefile-split-chu21-20261206/plan.json`.
+- [x] Extracted the 40-line target group into `make/sql-chu21-targets.mk`, preserving its position before `make/sql-chu12-targets.mk`; `make makefile-split-verify` reconstructed the exact pre-split Makefile.
+- [x] Post-change `make makefile-modularization-verify` passed and `make -n test-chu21-c267` resolved to `scripts/test-chu21-c267.sh`. The root remains oversized with two large mixed regions reported by the verifier.
+- [x] Immediate `make optimization-tmp-current-status` audits after both verification targets and the dry-run returned `total=0`; no Go test or benchmark ran. `git diff --check` reported only pre-existing extra blank lines at the end of the dirty `Makefile` and `make/optimization.mk`, which remain preserved.
+- [x] One standalone destination-existence probe was denied by the command hook at stage 1/2 because `test` is outside the direct-command allowlist; the approved Makefile apply target checked the reviewed plan and safely refused any existing destination before writing.
+- [ ] Continue the full optimization objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
+- [ ] Continue the requested Makefile split; screen the remaining mixed target groups without disturbing the existing user edits or repeating rejected broad cuts.
 
 ## CP2895 — resume wire screen; preregister and close ordered-index rekey candidate — 2026-12-06 13:05 SGT
 

@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "564986acf76c93b5fdff89659f41ccfabab5ec38e616afd050b5d0201bd81879",
+  "source_line_count": 8763,
+  "start_line": 8177,
+  "end_line": 8217,
+  "end_anchor": "include make/sql-chu12-targets.mk",
+  "section_sha256": "c1bc31b7928f5c0880922d9d18b4ab399ede1234af48801451b43ea111450680",
+  "section_line_count": 41,
+  "module_sha256": "a15ba5dd9960e81df04c66f341b176fe39caa97e77b42fe5646f2bf25e5eb77e",
+  "module_line_count": 40,
+  "separator_newlines": 1,
+  "destination": "make/sql-chu21-targets.mk",
+  "include_line": "include make/sql-chu21-targets.mk"
+}
