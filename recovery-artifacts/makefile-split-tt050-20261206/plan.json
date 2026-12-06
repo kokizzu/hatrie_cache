@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "a560a48397019997fa67828630b73814fc1e4300c5bfb1fd96a7354934758ccf",
+  "source_line_count": 8676,
+  "start_line": 8194,
+  "end_line": 8233,
+  "end_anchor": "include make/tt048-priority-visibility-queue.mk",
+  "section_sha256": "e1299c9d429c39a970467bf7c222074174f9a17cd3a7eee261471a918997fcbc",
+  "section_line_count": 40,
+  "module_sha256": "733fd03f649081ce401ee67f381542dd86e42a7218ca40cec92aff9e3bc81d91",
+  "module_line_count": 39,
+  "separator_newlines": 1,
+  "destination": "make/tt050-durable-stats-targets.mk",
+  "include_line": "include make/tt050-durable-stats-targets.mk"
+}

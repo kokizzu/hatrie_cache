@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — TT050 durable stats Makefile split verification
+
+- [x] The pre-change modularization baseline passed. After extracting TT050, `make makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-tt050-20261206/plan.json` reconstructed the exact source Makefile, the post-change modularization verifier passed, and `make -n test-tt050-durable-stats-c292` resolved to the original script. Existing duplicate-target override warnings from other Makefile regions were unchanged.
+- [x] Immediate `make optimization-tmp-current-status` after split verification, modularization verification, and target dry-run returned `total=0`, `remaining=[]`. No Go test or benchmark ran; no test-owned temporary paths were created.
+
 ## 2026-12-06 — TT011 restore Makefile split verification
 
 - [x] The pre-change `make makefile-modularization-verify` baseline passed. After extracting TT011, `make makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-tt011-20261206/plan.json` reconstructed the exact source Makefile, the post-change modularization verifier passed, and `make -n test-tt011-point-in-time-restore-c291` resolved to the original script.
