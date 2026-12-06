@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 02:14 SGT
+## Current repository and optimization state — 2026-12-07 02:19 SGT
 
-149 finished not displayed
+150 finished not displayed
 
-- [x] 2026-12-07 01:42 (0:11) Split six T234 targets into `make/t234-targets.mk`. Exact reconstruction, the modularization audit, six target dry-runs, and default-goal resolution passed; the root Makefile is 8,226 lines with a 104-line tail. Published as `d2b59e253` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; the plan and patch were removed. No Go test or benchmark ran.
 - [x] 2026-12-07 01:48 (0:06) Moved 11 M242-M245/M250/T204/T206 benchmark and verification targets into `make/benchmark-verification-targets.mk`. Exact reconstruction, the modularization audit, all 11 target dry-runs, and default-goal resolution passed; the root Makefile is 8,202 lines with an 80-line tail. Published as `94155f129` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; no feature tests or benchmarks ran.
 - [x] 2026-12-07 01:58 (0:10) Moved the T201/T203 replication-safety benchmark targets into `make/replication-safety-benchmark-targets.mk`. Exact reconstruction, the modularization audit, both target dry-runs, and default-goal resolution passed; the root Makefile is 8,198 lines with a 75-line tail. Published as `de4c1e5e5` on verified `master`; a post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; the plan and patch were removed. No feature tests or benchmarks ran.
 - [x] 2026-12-07 02:10 (0:12) Moved `audit-hatrie-tmp-names` into the existing `make/safe-test-temporary-cleanup.mk` module. The modularization audit, target dry-run, and default-goal dry-run passed before and after; the root Makefile is 8,194 lines with a 71-line tail. Published as `af351b8f5` on verified `master`; post-push fetch confirmed zero ahead/behind. Temporary status returned total `0`; the reviewed staging patch was removed. No tests or benchmarks ran.
 - [x] 2026-12-07 02:14 (0:04) Screened the remaining 71-line root Makefile tail. It contains include lines and preserved branch-review targets; no other repository-owned recipe was eligible to move. Left those user edits untouched.
+- [x] 2026-12-07 02:19 (0:05) Completed the read-only `hat/hatCommand/wire.go` screen and matched its parsing, response-size, buffer, decoder, pool, conversion, release, and scalar paths against the failed-attempt register. No fresh candidate was selected; no tests, benchmarks, or production edits ran.
 
 ### Full objective and unfinished work
 
@@ -197,11 +197,19 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Run the registered WAND and MZ-025 unchanged-source timing only when host load and resource controls are suitable.
 - [x] Completed the tail screen in CP2951; the remaining 71 lines are includes and preserved branch-review targets, with no other repository-owned recipe to move. Keep rejected broad C226/CHU12 cuts closed.
 
+## CP2952 — complete read-only command-wire screen — 2026-12-07 02:19 SGT
+
+- [x] Inspected current command-wire parsing, response marshal, bounded reads, protobuf conversions, pool acquisition/release, and scalar formatting in `hat/hatCommand/wire.go`.
+- [x] Matched those paths against the failed-attempt register: Accept preference/direct fast paths, response `proto.Size` prepass, request-release fusion, inbound read-buffer pooling, and bounded Pairs-map reuse are closed at unstable A/A; response retention regressed; BinaryValue transfer lacks verifiable prior calibration evidence; bounded Values reuse and oversized-buffer bypass are already adopted. No untried wire candidate met the correctness-first screen.
+- [x] No test, benchmark, production edit, or rollback was run. No failed candidate was retried.
+- [ ] Recheck MZ-025 timing only when its saved host-load and runnable-process gate is met.
+- [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+
 ## CP2951 — complete root Makefile tail screen — 2026-12-07 02:14 SGT
 
 - [x] Reviewed the remaining 71 lines after the MZ009 marker. CP2950 had moved the only remaining repository-owned recipe into the cleanup module; the rest is the include index plus preserved branch-review targets.
 - [x] No further Makefile change was appropriate; the branch-review targets and other dirty user work were left untouched.
-- [ ] Resume optimization screening at `hat/hatCommand/wire.go`; inspect its relevant functions and `BENCHMARK.md` failure history before choosing a candidate.
+- [x] Completed the read-only wire screen in CP2952; all related paths were already adopted, closed, or gated, so no candidate was retried or selected.
 - [ ] Recheck MZ-025 timing only when host load and runnable-process pressure meet the saved gate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 
