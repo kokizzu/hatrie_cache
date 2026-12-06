@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 22:23 SGT
+## Current repository and optimization state — 2026-12-06 22:35 SGT
 
-128 finished not displayed
+129 finished not displayed
 
-- [x] 2026-12-06 21:49 (0:09) Preregistered a changed 1 s MZ-025 active-count A/A schedule from the repository's successful longer-window MZ-028 calibration and retired the old 200 ms target. No benchmark ran because the fresh host snapshot was `53.44/49.98/46.81` with 60 runnable processes; production remains unchanged.
 - [x] 2026-12-06 22:00 (0:20) Published the MZ-025 long-window preregistration and retired short target as `7a624da74`; a post-push fetch confirmed `HEAD == origin/master` with zero ahead and behind. No production code changed.
 - [x] 2026-12-06 22:01 (0:01) Validated the post-publication progress update with `make verify-benchmark-md-update`; immediate `make optimization-tmp-current-status` returned total `0`. No test or benchmark ran.
 - [x] 2026-12-06 22:06 (0:05) Rechecked timing eligibility: `/proc/loadavg` was `22.13/35.73/40.59` with 15 runnable tasks on the 16-core host. The 1 s calibration remains deferred because the 1/5/15-minute averages still exceed capacity; no Go test or benchmark ran.
 - [x] 2026-12-06 22:23 (0:17) Extracted the eight C222 top-K and C223 ordered-merge Make targets into `make/ordered-collection-targets.mk`. Exact split reconstruction, the modularization audit, and dry-run resolution of all eight targets passed. No Go test or benchmark ran.
+- [x] 2026-12-06 22:35 (0:12) Published the ordered-collection Makefile split as `e307e3c05` on `master`; a fresh post-push fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty files remained unstaged.
 
 ### Full objective and unfinished work
 
@@ -145,6 +145,15 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Continue the full correctness-first optimization objective. 847 catalog rows remain open or unverified; do not retry closed wire or rate-limiter calibrations unchanged.
 - [ ] Run WAND and MZ-025 timing only after suitable host load; both remain deferred.
 - [ ] Continue modularizing the 8,456-line root Makefile; 752-line C226 and 282-line tail sections remain.
+
+## CP2933 — publish ordered-collection Makefile split — 2026-12-06 22:35 SGT
+
+- [x] Committed the validated split, exact reconstruction plan, and progress update as `e307e3c05` (`build(make): split ordered collection targets`) on verified `master`.
+- [x] Pushed with ordinary `git push`; a fresh standalone `git fetch origin master` confirmed `HEAD == origin/master` and zero ahead/behind.
+- [x] Only the intended four paths were committed. Existing dirty `Makefile` tail edits, other tracked changes, and untracked recovery artifacts and scripts remain preserved and unstaged.
+- [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
+- [ ] Run WAND and MZ-025 timing only when the host load is suitable.
+- [ ] Continue splitting the oversized root Makefile; 752-line C226 and 282-line tail sections remain.
 
 ## CP2909 — sparse-bitset monotonic container append preregistration — 2026-12-06 17:15 SGT
 
