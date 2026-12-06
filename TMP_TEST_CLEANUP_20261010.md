@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — ordered-index rekey preregistration document check
+
+- [x] `make verify-benchmark-md-update` passed (`verify-benchmark-md-update: ok`) after the benchmark preregistration edit. Make printed existing duplicate-target override warnings from the root Makefile.
+- [x] The verification script's `hatrie-benchmark-md-test.*` scratch was removed by its exit trap; immediate `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`. No test-owned temporary files remain.
+
 ## 2026-12-06 — CHU12 Makefile-only verification and scratch cleanup
 
 - [x] Only static Makefile verification and dry-runs ran; no Go test or benchmark was started, so no test-owned build cache or binary was created. `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`.
