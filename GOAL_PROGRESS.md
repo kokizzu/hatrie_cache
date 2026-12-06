@@ -1,23 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 06:24 SGT
+## Current repository and optimization state — 2026-12-07 06:42 SGT
 
-178 finished not displayed
+189 finished not displayed
 
-- [x] 2026-12-07 04:53 (0:04) Published the M065m closure and retained parity fixture as `8e4a4e3ed` to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated working-tree changes remain unstaged.
-- [x] 2026-12-07 05:10 (0:04) Resumed from the saved checkpoint, verified GitHub's default branch is `master` and local `master` equals `origin/master` at `1a4e12e83`, and preserved the existing dirty and untracked worktree paths.
-- [x] 2026-12-07 05:12 (0:02) Rechecked the MZ-025 active-count counter semantics and both rejected timing schedules; selected a materially different paired method without changing production or rerunning a closed schedule.
-- [x] 2026-12-07 05:22 (0:10) Preregistered a 12-pair alternating MZ-025 A/A method with all five controls and stability, correctness, candidate, rollback, and cleanup gates. Added M065m's unstable calibration to the explicit failed-attempt register; the Markdown validator passed and temp inventory was zero. No test or benchmark ran.
-- [x] 2026-12-07 05:24 (0:02) Published the paired MZ-025 preregistration and M065m failure-register update as `2d290b590` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. No test or benchmark ran; unrelated worktree changes remain unstaged.
-- [x] 2026-12-07 05:30 (0:06) Added the paired MZ-025 test-only fixture and cleanup-owning syntax target. Fixture syntax passed, no workload ran, and the immediate temporary inventory was zero.
-- [x] 2026-12-07 05:31 (0:01) Reran focused active-count parity on unchanged production; it passed (`hat/hatSql`, 0.006s), and the immediate temp audit returned zero.
-- [x] 2026-12-07 05:36 (0:05) Ran the preregistered paired MZ-025 A/A across all five counts. Counts 0, 64, and 255 failed one or more stability gates, so candidate comparison was skipped; production stayed unchanged, runner scratch was removed, and temp inventory was zero.
-- [x] 2026-12-07 05:40 (0:04) Retired the timing-only paired fixture and Make target after preserving the raw result; the existing active-count parity test remains. The unrelated pre-existing Makefile hunk was preserved.
-- [x] 2026-12-07 05:44 (0:04) Published the MZ-025 closure, cleanup receipt, and raw test logs as `6cce56bbd` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. Existing unrelated worktree changes remain preserved.
-- [x] 2026-12-07 05:54 (0:08) Screened remaining typed-hash/Bloom ideas against source and failure history. Dual-FNV fusion is closed after all 20 unchanged-source A/A cells exceeded the 5% gate; UUID storage has a measured regression, and Go fiber-local pools do not apply. No test, benchmark, or production edit ran.
-- [x] 2026-12-07 06:06 (0:12) Moved 240 SQL CHU07-CHU10 workflow targets into `make/sql-chu07-10-workflow-targets.mk`; exact reconstruction, modularization, target dry-runs, and default-goal checks passed. No feature test or benchmark ran, and the immediate temp audit returned zero.
-- [x] 2026-12-07 06:15 (0:09) Published the CHU07-CHU10 Makefile split as `3ffc9c33f` to verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind. Existing dirty and untracked paths remain untouched.
-- [x] 2026-12-07 06:24 (0:08) Re-screened `hat/hatCommand/wire.go` and its failed-attempt history. Existing response-size, Accept, request-release, inbound-buffer, binary-ownership, and bounded Pairs-map candidates are adopted or closed; no fresh high-impact wire candidate was selected. No test, benchmark, or production edit ran.
+- [x] 2026-12-07 06:06 (0:12) Moved 240 SQL CHU07-CHU10 workflow targets into `make/sql-chu07-10-workflow-targets.mk`; exact reconstruction, modularization, target dry-runs, and default-goal checks passed. No feature test or benchmark ran; temp inventory was zero.
+- [x] 2026-12-07 06:15 (0:09) Published the CHU07-CHU10 split as `3ffc9c33f` to verified `origin/master`; fresh fetch confirmed zero ahead/behind.
+- [x] 2026-12-07 06:24 (0:08) Re-screened `hat/hatCommand/wire.go` and failed-attempt history; all relevant candidates were adopted or closed, with no eligible wire change.
+- [x] 2026-12-07 06:26 (0:02) Published the wire-screen checkpoint as `1db1c82db` to verified `origin/master`; fresh fetch confirmed zero ahead/behind.
+- [x] 2026-12-07 06:42 (0:18) Split 256 SQL index/materialized-order workflow lines into `make/sql-index-targets.mk`; exact reconstruction, audit, representative target dry-runs, default dry-run, and cleanup checks passed.
 
 ### Full objective and unfinished work
 
@@ -49,7 +40,7 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [x] Published the closure checkpoint, focused parity fixture, and evidence as `8e4a4e3ed` on verified `origin/master`; fresh fetch confirmed zero ahead/behind. Unrelated changes remain unstaged.
 - [x] After the MZ-025 calibration closed, screened typed-hash/Bloom and the remaining open inspiration backlog against source and failed-attempt history; no fresh candidate met the correctness and retry gates. See CP2960.
 - [ ] Select another production hot path and review its exact symbols, representative workloads, and full failed-attempt history before preregistering a test or benchmark.
-- [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block and `audit-hatrie-tmp-names`, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, low-level optimization workflows, C222/C223 ordered-collection targets, C224-C226 selective-restore targets, T247/T249 queue targets, C231/C233 workload resource targets, M212 logical-compaction targets, M213 differential-consolidation targets, T250 durable-sequence targets, M206 upsert-envelope targets, M246 targets, T248 targets, T234 targets, M242-M245/M250/T204/T206 benchmark-verification targets, T201/T203 replication-safety benchmarks, and the CHU07-CHU10 workflow group are separated. M213 is published as `953134a64`, T250 as `4256204ad`, M206 as `24f7d2b1b`, M246 as `8314b04d7`, T248 as `67b9dc712`, T234 as `d2b59e253`, the benchmark-verification group as `94155f129`, T201/T203 as `de4c1e5e5`, the temporary-name audit as `af351b8f5`, and the SQL workflow targets as `2121e9503`. The root is now 7,830 lines after moving 240 CHU07-CHU10 targets into `make/sql-chu07-10-workflow-targets.mk`. The 71-line tail after the cross-include MZ009 marker still contains preserved branch-review edits; the 752-line C226 region remains and prior broad cut proposals stay closed. M246 and T248 proposals remain deferred; these target-only splits did not run their feature tests or benchmarks.
+- [ ] Continue splitting the oversized root Makefile; it now has 7,576 lines after moving the 256-line SQL index/materialized-order group to `make/sql-index-targets.mk`. C224-C226 wrappers are already in `make/selective-restore-targets.mk`; the old 793-line C226 plan is rejected and unapplied because it mixed those wrappers with unrelated cleanup targets. Preserve the 71-line branch-review tail and all dirty/untracked work; choose another cohesive block next.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
 Historical Makefile split plans, command-hook regressions, and cleanup receipts are recorded in `TMP_TEST_CLEANUP_20261010.md` and the linked recovery evidence. The exact canonical `Accept` fast path and M052aa join-frame reuse have both closed at unstable A/A, as detailed in `BENCHMARK.md`; inbound pooled-read reuse also closed before candidate comparison. Unrelated pre-existing hunks in `Makefile` and `make/maintenance.mk`, other dirty files, and the untracked recovery artifacts and branch-review scripts remain preserved and unstaged.
@@ -281,6 +272,15 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Select a distinct production hot path outside the screened wire candidates; inspect its exact symbols, workload, and failed-attempt history before preregistering work.
 - [ ] Continue the full original correctness-first optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Continue the root Makefile split while preserving existing dirty and untracked branch-review work.
+
+## CP2963 — split SQL index workflow targets — 2026-12-07 06:42 SGT
+
+- [x] Pre-split `makefile-modularization-verify`, dry-runs for `test-sql-index-value-key`, `test-sql-typed-index`, `benchmark-sql-materialized-topn`, and the default goal passed. The baseline temp audit returned total `0`.
+- [x] Extracted the reviewed 256-line block at `Makefile:3260-3515` into `make/sql-index-targets.mk`; plan: `recovery-artifacts/makefile-split-sql-index-20261207/plan.json`.
+- [x] `makefile-split-verify` reconstructed the exact pre-split Makefile. The post-split modularization audit, three target dry-runs, the following projection target dry-run, and default-goal dry-run passed. The root is 7,576 lines; further cohesive sections remain.
+- [x] Immediate post-run `optimization-tmp-current-status` returned total `0`; no Go test or benchmark workload ran. Existing duplicate-target warnings were unchanged, and the pre-existing dirty branch-review tail remains untouched.
+- [x] Corrected the active C226 status: current C224-C226 wrappers are already in `make/selective-restore-targets.mk`; the old 793-line mixed C226 plan remains rejected and unapplied.
+- [ ] Publish this validated split to verified `origin/master`, then continue with the next cohesive root Makefile section.
 
 ## CP2956 — M065m test-first singleton-inline representation — 2026-12-07 04:15 SGT
 

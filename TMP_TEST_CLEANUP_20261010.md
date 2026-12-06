@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL index workflow Makefile split verification — 2026-12-07 06:42 SGT
+
+- Baseline `make -s makefile-modularization-verify`, dry-runs for `test-sql-index-value-key`, `test-sql-typed-index`, `benchmark-sql-materialized-topn`, and default `make -n` passed before extraction. Baseline `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths.
+- After extracting the 256-line section to `make/sql-index-targets.mk`, `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-sql-index-20261207/plan.json` reconstructed the exact pre-split Makefile. The modularization audit, the same target dry-runs, `test-sql-projection-frontier` dry-run, and default-goal dry-run passed. Existing duplicate-target warnings remained; the audit reports that the root is still oversized.
+- Immediate post-verification `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. Inventory reports 7,576 root lines and a 255-line module. No Go test or benchmark workload ran; no task-owned temporary files, caches, or binaries remain. The plan is retained as repository evidence.
+- `git diff --check -- GOAL_PROGRESS.md TMP_TEST_CLEANUP_20261010.md` and `make -s verify-benchmark-md-update` passed for the updated checkpoints; the following immediate temp audit again returned total `0`. Only existing duplicate-target warnings were emitted.
+
 ## SQL CHU07-CHU10 Makefile split verification — 2026-12-07 06:06 SGT
 
 - Baseline `make -s makefile-split-inventory`, `make -s makefile-modularization-verify`, `make -n test-chu07-c247`, `make -n benchmark-chu10-c250`, and default `make -n` passed. The split plan selected the 240-line CHU07-CHU10 workflow block; its reviewed plan is `recovery-artifacts/makefile-split-sql-chu07-10-20261207/plan.json`.
