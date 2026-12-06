@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## M213 differential-consolidation post-push checkpoint — 2026-12-07 00:54 SGT
+
+- Commit `953134a64` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` with zero ahead/behind.
+- `make verify-benchmark-md-update` passed after recording the publication receipt; immediate `make optimization-tmp-current-status` returned exit `0`, total `0`. Existing duplicate-target warnings remain.
+- The split plan and both task-owned staging patches were already removed and absent; no test-owned temporary paths remain.
+
 ## M213 differential-consolidation target split verification — 2026-12-07 00:49 SGT
 
 - Baseline modularization audit, dry-runs for all five M213 targets, and the default-goal dry-run passed. The baseline temporary inventory returned total `0`.
