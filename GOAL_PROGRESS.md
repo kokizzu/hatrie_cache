@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 13:58 SGT
+## Current repository and optimization state — 2026-12-06 14:00 SGT
 
 80 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 13:30 (0:05) Split CH007 scheduler delivery targets into `make/sql-ch007-scheduler-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed; published as `b3e508f29` (post-push fetch: 0 ahead / 0 behind).
 - [x] 2026-12-06 13:37 (0:02) Split the TT011 point-in-time restore workflow into `make/tt011-point-in-time-restore-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed; published as `75152ba6d` (post-push fetch: 0 ahead / 0 behind).
 - [x] 2026-12-06 13:47 (0:07) Split TT050 durable stats targets into `make/tt050-durable-stats-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed; published as `dc5069597` (post-push fetch: 0 ahead / 0 behind).
-- [x] 2026-12-06 13:58 (0:11) Reviewed the command-wire source and failed-attempt history, preregistered the bounded private `Pairs` map reuse candidate, validated the benchmark record, and verified cleanup at zero. No candidate test or production edit has run.
+- [x] 2026-12-06 14:00 (0:13) Reviewed the command-wire source and failed-attempt history, preregistered the bounded private `Pairs` map reuse candidate, validated the benchmark record, verified cleanup at zero, and published `969c37f1d` to `master` (post-push fetch: 0 ahead / 0 behind). No candidate test or production edit has run.
 
 ### Full objective and unfinished work
 
@@ -24,11 +24,11 @@ Historical Makefile split plans, command-hook regressions, and cleanup receipts 
 
 The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register. Nearby bitmap and TT-024 candidates are already closed at unstable calibration and were not repeated.
 
-## CP2900 — preregister bounded private command `Pairs` map reuse — 2026-12-06 13:58 SGT
+## CP2900 — preregister bounded private command `Pairs` map reuse — 2026-12-06 14:00 SGT
 
 - [x] Read the user-supplied project instructions (`AGENTS.md` is absent from this checkout), the current goal checkpoint, cleanup ledger, command-wire code, focused tests, and relevant `BENCHMARK.md` history. Primary `master` is synchronized; unrelated dirty files remain untouched.
 - [x] Confirmed the prior Accept preference, exact-media fast path, inbound read-buffer, and protobuf `BinaryValue` candidates are closed to unchanged retries. The prior `Pairs` map reuse thought was unselected because caller mutation made its retained backing bound unknown.
-- [x] Preregistered `CANDIDATE-WIRE-BOUNDED-PAIRS-MAP-REUSE-001` with an internal-only pool path, a 16-entry bound, a separate caller-facing release path, parity/retention requirements, unchanged-source stability gate, candidate thresholds, rollback, and cleanup plan. `make verify-benchmark-md-update` passed; immediate temp status was `total=0`. Production is unchanged; no candidate test or benchmark has run.
+- [x] Preregistered `CANDIDATE-WIRE-BOUNDED-PAIRS-MAP-REUSE-001` with an internal-only pool path, a 16-entry bound, a separate caller-facing release path, parity/retention requirements, unchanged-source stability gate, candidate thresholds, rollback, and cleanup plan. `make verify-benchmark-md-update` passed; immediate temp status was `total=0`. Published the preregistration as `969c37f1d`; the post-push fetch confirmed zero ahead / zero behind. Production is unchanged; no candidate test or benchmark has run.
 - [ ] Add and run the test-first retention/parity matrix on unchanged production; keep the expected-red assertion specific to missing internal map reuse, and verify `/tmp` cleanup immediately after the run.
 - [ ] Build the test-only bounded-pool candidate, run stable unchanged-source A/A and candidate comparison across 1/4/16/17 pairs; close without production edits if any gate fails.
 - [ ] Implement only if the test-only candidate passes all parity, performance, allocation, and retention bounds; then run focused, full-package, race, and vet checks and roll back on any regression.
