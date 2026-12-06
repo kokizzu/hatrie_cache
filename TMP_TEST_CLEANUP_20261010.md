@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — MZ-038 1,024-row page parity on unchanged production
+
+- [x] `make test-mz038-large-page-parity MZ038_RUN_TAG=baseline` passed the 1,024-row snapshot ownership checks and existing small-page contract (`hat/hatSql`, 0.012s). Fixture syntax validation passed first; no production code changed. Durable log: `recovery-artifacts/mz038-large-page-snapshot-20261206/baseline-parity.log`.
+- [x] The isolated runner reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`. No test-owned `/tmp` scratch, cache, or binary remains.
+
 ## 2026-12-05 — MZ025 active-definition count unchanged-source A/A
 
 - [x] `make benchmark-mz025-active-count-aa` completed eight 200 ms samples each at 0, 1, 16, 64, and 255 definitions. Four unchanged-source cases exceeded the 5% A/A stability gate, so the candidate closed before comparison or production edits. Durable log: `recovery-artifacts/mz025-active-count-20261205/benchmark-20261205T142122.633545Z.log`.
