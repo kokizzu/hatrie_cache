@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 23:34 SGT
+## Current repository and optimization state — 2026-12-06 23:41 SGT
 
 133 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 22:52 (0:10) Screened the recorded wire, Top-K, boolean-mask, ordered-range, and tuple-offset paths plus the next-engine-idea audit. Top-K sort remains a recorded regression, TT-020 and M065T remain closed at unstable A/A, and the wire/offset routes are already adopted or gated; no new candidate or production edit was selected. Load was `25.12/28.77/31.45` with 20 runnable processes on the 16-core host, so WAND and MZ-025 timing remain deferred. Published checkpoint `faab41db2`; fresh fetch confirmed `HEAD == origin/master` at zero ahead/behind. No test or benchmark ran.
 - [x] 2026-12-06 23:06 (0:11) Added a characterization check that compares unchanged-production `MatchRankedInto` with the frozen exhaustive WAND reference across the existing parity cases; fixture syntax and focused parity passed (`hat/hatDataStructure`, 0.327s). The runner removed scratch; the first temp audit had observed its still-live directory and did not delete it, and the post-exit audit returned zero. Published as `6e0aa79fc`; fresh fetch confirmed `HEAD == origin/master` at zero ahead/behind. WAND timing remains deferred under load above 40.
 - [x] 2026-12-06 23:24 (0:17) Added the preregistered WAND A/A control harness: six 100,000-document workload cells with eight alternating live/frozen pairs, setup outside timed sub-benchmarks, exact baseline-oracle checks, and an isolated Make target. Fixture syntax and focused parity passed (`hat/hatDataStructure`, 0.369s), and `make -n benchmark-chu48-wand-original-aa` resolved correctly. Published as `490e30fb3`; a post-push fetch confirmed zero ahead/behind. Load was `49.96/46.24/41.54` with 48 runnable processes, so no timing run occurred.
-- [x] 2026-12-06 23:34 (0:06) Extracted the 54-line C224-C226 selective-restore target group into `make/selective-restore-targets.mk`. Exact split reconstruction, the post-split modularization audit, and dry runs for all 14 targets passed. Existing duplicate-target warnings remain; no Go test or benchmark ran.
+- [x] 2026-12-06 23:41 (0:13) Extracted the 54-line C224-C226 selective-restore target group into `make/selective-restore-targets.mk`. Exact split reconstruction, the post-split modularization audit, and dry runs for all 14 targets passed. Published as `2c98def0b` on `master`; a post-push fetch confirmed zero ahead/behind. Existing duplicate-target warnings remain; no Go test or benchmark ran.
 
 ### Full objective and unfinished work
 
@@ -187,11 +187,12 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Run `make benchmark-chu48-wand-original-aa` only after host load and resource controls are suitable.
 - [ ] Continue splitting the oversized root Makefile while preserving existing dirty edits.
 
-## CP2937 — extract selective-restore Makefile targets — 2026-12-06 23:34 SGT
+## CP2937 — extract selective-restore Makefile targets — 2026-12-06 23:41 SGT
 
 - [x] Reviewed the dirty root `Makefile`, existing include modules, and the C224-C226 target block. Kept the extraction to the contiguous 54-line selective-restore group; no branch-review tail edits were included.
 - [x] The first plan invocation with shell-prefixed variable assignments was denied by the PreToolUse hook under its shell-variable-assignment rule. Retried through the Make target with command-line variables. That first CLI attempt preserved `\#` literally and failed to find the heading before creating a plan or changing the Makefile; corrected quoting produced the reviewed 54-line plan.
 - [x] Applied the plan to `make/selective-restore-targets.mk` at the original include position. `makefile-split-verify` reconstructed the exact pre-split Makefile, `makefile-modularization-verify` passed before and after, and dry runs for all 14 existing targets passed. Existing duplicate-target warnings are unchanged.
+- [x] Committed the split, progress checkpoint, and module as `2c98def0b` on verified `master`, pushed normally, and confirmed zero ahead/behind with a fresh fetch. Unrelated dirty tracked paths and untracked recovery/branch-review work remained untouched.
 - [x] `make verify-benchmark-md-update` passed; immediate `make optimization-tmp-current-status` returned total `0`. Scoped progress diff validation passed. The broader `git diff --check -- Makefile` still reports the pre-existing trailing blank line in the preserved branch-review tail; that unrelated edit was left untouched.
 - [x] Removed the temporary split plan after exact reconstruction because its whole-file hash captured unrelated unstaged Makefile edits. No Go test or benchmark ran; this was a static Makefile extraction. WAND/MZ-025 timing remains deferred at load `25.15/26.22/33.27` with 17 runnable tasks on 16 cores.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
