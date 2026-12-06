@@ -175,6 +175,19 @@ benchmark-mz025-active-count-aa:
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/mz025-active-count-20261205
 
+.PHONY: optimization-ordered-index-rekey-fixture-syntax test-ordered-index-rekey-parity
+optimization-ordered-index-rekey-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/ordered_index_rekey_candidate_test.go
+
+test-ordered-index-rekey-parity: optimization-ordered-index-rekey-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestOrderedIndexRekeySingleShiftCandidateParity$$' \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/ordered-index-rekey-single-shift-20261206
+
 .PHONY: optimization-topk-sparse-restore-fixture-syntax test-topk-sparse-restore-parity
 optimization-topk-sparse-restore-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \

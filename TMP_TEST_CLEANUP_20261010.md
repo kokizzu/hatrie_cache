@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — ordered-index rekey test-first parity
+
+- [x] `make test-ordered-index-rekey-parity` passed against unchanged production for sizes 31, 32, 33, 64, and 1,024. The test-only one-shift helper matched the public `Upsert` path after every rekey, insert, delete, and live-iterator update. Durable log: `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261206T043811.937875Z.log`.
+- [x] The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`. No test-owned scratch, build cache, or binary remains.
+
 ## 2026-12-06 — ordered-index rekey preregistration document check
 
 - [x] `make verify-benchmark-md-update` passed (`verify-benchmark-md-update: ok`) after the benchmark preregistration edit. Make printed existing duplicate-target override warnings from the root Makefile.

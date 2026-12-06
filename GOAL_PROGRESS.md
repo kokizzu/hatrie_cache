@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 12:32 SGT
+## Current repository and optimization state — 2026-12-06 12:39 SGT
 
-72 finished not displayed
+73 finished not displayed
 
-- [x] 2026-12-06 12:12 (0:04) Retired the unstable TT-024 timing harness, kept parity/syntax targets, reran them successfully on unchanged production, and verified zero owned temporary files.
 - [x] 2026-12-06 12:17 (0:03) Published the TT-024 calibration closure and retained parity as `daf0cf359` on `master`; post-push fetch verified zero ahead/behind.
 - [x] 2026-12-06 12:27 (0:10) Rechecked the saved `wire.go` screen and exact failure histories without retrying closed candidates; screened ordered-index mutation semantics and preregistered a distinct single-shift rekey candidate. No tests or production edits yet.
 - [x] 2026-12-06 12:31 (0:04) `make verify-benchmark-md-update` passed after preregistration; its scratch was removed, and immediate `make optimization-tmp-current-status` returned total `0`.
 - [x] 2026-12-06 12:32 (0:01) Published the ordered-index rekey preregistration as `2e07d4316` to `master`; post-push fetch confirmed zero ahead/behind.
+- [x] 2026-12-06 12:39 (0:05) Added test-only single-shift parity coverage; fixture syntax and focused parity passed against unchanged production, and immediate temp inventory returned total `0`.
 
 ### Full objective and unfinished work
 
@@ -30,8 +30,10 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Preregistered `CANDIDATE-ORDERED-INDEX-REKEY-SINGLE-SHIFT-001` in `BENCHMARK.md`, including parity cases, original-source A/A limits, candidate improvement gates, rollback, and per-run cleanup. Existing production and tests remain unchanged.
 - [x] `make verify-benchmark-md-update` passed; the verification script removed its scratch and immediate temporary inventory returned total `0`. Receipt recorded in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Published the preregistration, progress, and cleanup receipts as `2e07d4316`; a post-push fetch confirmed `HEAD == origin/master` (zero ahead / zero behind).
-- [ ] Add the test-only helper/parity fixture and cleanup-owning syntax/test/benchmark targets; run syntax and focused parity against unchanged production, recording any fixture failure before retry.
-- [ ] Run the registered same-source A/A. If any baseline control is unstable, close and retire its timing harness before candidate comparison; otherwise compare the test-only candidate under the same workloads and gates.
+- [x] Added the isolated fixture-syntax and focused parity targets. Syntax passed; parity matched unchanged public `Upsert` over both move directions, ties, threshold sizes, insert/delete, and iterator copy-on-write. The runner removed scratch and immediate inventory was zero; evidence and cleanup are recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Publish the test-first parity fixture and target to `master`, staging only the new target hunk and preserving the pre-existing `optimization-search-history` edit.
+- [ ] Add the cleanup-owning A/A benchmark harness and target, then run the preregistered original-source calibration; if any control is unstable, close and retire the timing harness before candidate comparison.
+- [ ] If the original-source A/A is stable, compare the test-only single-shift helper under the same paired workloads and gates; implement production code only if every gate passes.
 - [ ] Continue the full optimization objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first and no contract or behavior changes. 847 catalog rows remain open or unverified.
 - [ ] Continue the requested Makefile split, preserving unrelated working-tree edits and prior mixed-section rejection notes.
 
