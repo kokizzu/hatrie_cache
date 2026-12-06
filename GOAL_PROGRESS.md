@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 14:30 SGT
+## Current repository and optimization state — 2026-12-06 14:38 SGT
 
 83 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 14:00 (0:13) Reviewed the command-wire source and failed-attempt history, preregistered the bounded private `Pairs` map reuse candidate, validated the benchmark record, verified cleanup at zero, and published `969c37f1d` to `master` (post-push fetch: 0 ahead / 0 behind). No candidate test or production edit has run.
 - [x] 2026-12-06 14:05 (0:05) Added test-first Pairs-map lifecycle and behavior cases. Fixture syntax passed; the unchanged implementation failed only the expected private-map-retention assertion, and both cleanup checks reported zero. Production is unchanged.
 - [x] 2026-12-06 14:23 (0:12) Added and syntax-checked the test-only bounded-map prototype; its parity test passed for conversions, nested batches, empty maps, error recovery, deterministic wire output, and oversized-map discard. Cleanup inventory was zero.
-- [x] 2026-12-06 14:30 (0:07) Closed bounded Pairs-map reuse before candidate timing: unchanged A/A spreads exceeded the 5% gate at 1/4/16/17 pairs. No candidate measurement or production edit occurred; logs and cleanup receipts were retained.
+- [x] 2026-12-06 14:30 (0:07) Closed bounded Pairs-map reuse before candidate timing: unchanged A/A spreads exceeded the 5% gate at 1/4/16/17 pairs. No candidate measurement or production edit occurred; logs and cleanup receipts were retained. Published as `eb0795f1d` to verified `master`; post-push fetch confirmed 0 ahead / 0 behind.
 
 ### Full objective and unfinished work
 
@@ -30,6 +30,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Ran the registered unchanged-source A/A schedule at `GOMAXPROCS=1` with 12 alternating 500 ms pairs for 1, 4, 16, and 17 entries. Arm spreads were 20.784–49.845%; paired-ratio spreads were 13.995–51.429%, all above the 5% gate. Byte/allocation spreads stayed below 0.1%. Detailed medians and spreads are in `BENCHMARK.md` and `recovery-artifacts/wire-pairs-map-reuse-20261206/go-test-1796538339744138814.log`.
 - [x] Closed the candidate before candidate timing or production edits; removed the test-only fixture and its Make targets after the gate failed. Candidate parity had passed, and the earlier compile-only harness failure is preserved in the history.
 - [x] The A/A runner removed scratch and reported `tmp_status_total=0`; the explicit immediate temp audit also returned zero. Cleanup receipts are in `TMP_TEST_CLEANUP_20261010.md`. Five durable experiment logs are retained under `recovery-artifacts/wire-pairs-map-reuse-20261206/`.
+- [x] Published the closure record, measurements, and cleanup receipts as `eb0795f1d` to verified `master`; post-push fetch confirmed zero ahead / zero behind.
 - [ ] Continue the full hundreds-per-source optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Continue splitting the root Makefile; the 813-line C226 and 395-line MZ009 regions and CH022/MU048/T044 group remain to review.
 
