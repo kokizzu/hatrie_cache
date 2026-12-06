@@ -205,3 +205,27 @@ test-mz038-large-page-parity: optimization-mz038-large-page-fixture-syntax
 	GO_TEST_SCRATCH_PREFIX=hatrie-go-test-values \
 	GO_TEST_MODE=test \
 	bash ./scripts/go-test-isolated.sh
+
+.PHONY: optimization-tt024-single-token-fixture-syntax test-tt024-single-token-posting-parity benchmark-tt024-single-token-posting-aa
+optimization-tt024-single-token-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatSchema/tt024_single_token_posting_candidate_test.go
+
+test-tt024-single-token-posting-parity: optimization-tt024-single-token-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSchema \
+		--run '^TestTT024SingleTokenPosting(EmitParity|PublicLookupParityAndOwnership)$$' \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/tt024-single-token-fast-path-20261206
+
+benchmark-tt024-single-token-posting-aa: optimization-tt024-single-token-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode benchmark \
+		--package ./hat/hatSchema \
+		--bench '^BenchmarkTT024SingleTokenPostingEmitBaseline$$' \
+		--benchtime 1s \
+		--count 8 \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/tt024-single-token-fast-path-20261206
