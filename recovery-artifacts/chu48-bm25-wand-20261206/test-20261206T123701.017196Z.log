@@ -1,0 +1,9 @@
+# hatrie_cache/hat/hatDataStructure [hatrie_cache/hat/hatDataStructure.test]
+hat/hatDataStructure/chu48_wand_candidate_test.go:85:35: cannot use TokenPostingsRankOptions{…} (value of struct type TokenPostingsRankOptions) as []TokenPostingsRankOptions value in assignment
+hat/hatDataStructure/chu48_wand_candidate_test.go:86:41: cannot use options (variable of type []TokenPostingsRankOptions) as TokenPostingsRankOptions value in argument to assertCHU48WANDParity
+hat/hatDataStructure/chu48_wand_candidate_test.go:86:87: cannot use options (variable of type []TokenPostingsRankOptions) as TokenPostingsRankOptions value in argument to wantCHU48WANDCandidate
+hat/hatDataStructure/chu48_wand_candidate_test.go:91:34: cannot use TokenPostingsRankOptions{…} (value of struct type TokenPostingsRankOptions) as []TokenPostingsRankOptions value in assignment
+hat/hatDataStructure/chu48_wand_candidate_test.go:92:41: cannot use options (variable of type []TokenPostingsRankOptions) as TokenPostingsRankOptions value in argument to assertCHU48WANDParity
+hat/hatDataStructure/chu48_wand_candidate_test.go:92:87: cannot use options (variable of type []TokenPostingsRankOptions) as TokenPostingsRankOptions value in argument to wantCHU48WANDCandidate
+FAIL	hatrie_cache/hat/hatDataStructure [build failed]
+FAIL

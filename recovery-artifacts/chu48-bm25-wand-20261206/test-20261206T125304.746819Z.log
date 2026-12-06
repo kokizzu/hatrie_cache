@@ -1,0 +1,166 @@
+SIGQUIT: quit
+PC=0x627df2 m=0 sigcode=0
+
+goroutine 11 gp=0x17b6c9079860 m=0 mp=0xbc3560 [running]:
+hatrie_cache/hat/hatDataStructure.tokenPostingsBM25Score({0x17b6c9d69260, 0x6, 0x6}, {0x6, {0x17b6c9d69248, 0x6, 0x6}}, {0x17b6c95f9e30, 0x2, 0x2}, ...)
+	/home/kyz/go/src/hatrie_cache/hat/hatDataStructure/chu48_ranked_token_postings_index.go:249 +0x12 fp=0x17b6c90e6918 sp=0x17b6c90e68c0 pc=0x627df2
+hatrie_cache/hat/hatDataStructure.chu48RankedWANDCandidate(0x17b6c90ea1e0, {0x0, 0x0, 0x0}, {0x87d8b0, 0xb}, {0xa?, 0x0?, 0x0?})
+	/home/kyz/go/src/hatrie_cache/hat/hatDataStructure/chu48_wand_candidate_test.go:420 +0xee7 fp=0x17b6c90e6cf0 sp=0x17b6c90e6918 pc=0x683807
+hatrie_cache/hat/hatDataStructure.assertCHU48WANDParityWithPrefix(0x17b6c912c908, 0x17b6c90ea1e0, {0x87d8b0, 0xb}, {0xa, 0x0, 0x0}, {0x0, 0x0, 0x0}, ...)
+	/home/kyz/go/src/hatrie_cache/hat/hatDataStructure/chu48_wand_candidate_test.go:176 +0x185 fp=0x17b6c90e6e48 sp=0x17b6c90e6cf0 pc=0x681225
+hatrie_cache/hat/hatDataStructure.assertCHU48WANDParity(0x17b6c912c908, 0x17b6c90ea1e0, {0x87d8b0, 0xb}, {0x17b6c90b3750?, 0x17b6c90b3760?, 0x508d93?}, 0x1, 0x0)
+	/home/kyz/go/src/hatrie_cache/hat/hatDataStructure/chu48_wand_candidate_test.go:156 +0xb6 fp=0x17b6c90e6f20 sp=0x17b6c90e6e48 pc=0x680dd6
+hatrie_cache/hat/hatDataStructure.TestCHU48WANDCandidateParity.func1(0x17b6c912c908?)
+	/home/kyz/go/src/hatrie_cache/hat/hatDataStructure/chu48_wand_candidate_test.go:38 +0x37 fp=0x17b6c90e6f70 sp=0x17b6c90e6f20 pc=0x67ff77
+testing.tRunner(0x17b6c912c908, 0x17b6c984b450)
+	/usr/local/go/src/testing/testing.go:2036 +0xea fp=0x17b6c90e6fc0 sp=0x17b6c90e6f70 pc=0x50918a
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:2101 +0x1b fp=0x17b6c90e6fe0 sp=0x17b6c90e6fc0 pc=0x50a31b
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1771 +0x1 fp=0x17b6c90e6fe8 sp=0x17b6c90e6fe0 pc=0x48e101
+created by testing.(*T).Run in goroutine 7
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 1 gp=0x17b6c90781e0 m=nil [chan receive, 6 minutes]:
+runtime.gopark(0x300445fc29108?, 0x300445fc32420?, 0x20?, 0x24?, 0x73445fc29108?)
+	/usr/local/go/src/runtime/proc.go:462 +0xce fp=0x17b6c911b990 sp=0x17b6c911b970 pc=0x486f8e
+runtime.chanrecv(0x17b6c90c4380, 0x17b6c911ba77, 0x1)
+	/usr/local/go/src/runtime/chan.go:667 +0x4ae fp=0x17b6c911ba08 sp=0x17b6c911b990 pc=0x41898e
+runtime.chanrecv1(0xbc19e0?, 0x8c2d00?)
+	/usr/local/go/src/runtime/chan.go:509 +0x12 fp=0x17b6c911ba30 sp=0x17b6c911ba08 pc=0x4184b2
+testing.(*T).Run(0x17b6c912c008, {0x888c93?, 0x0?}, 0x8aac18)
+	/usr/local/go/src/testing/testing.go:2109 +0x4e5 fp=0x17b6c911bb08 sp=0x17b6c911ba30 pc=0x50a1a5
+testing.runTests.func1(0x17b6c912c008)
+	/usr/local/go/src/testing/testing.go:2585 +0x3e fp=0x17b6c911bb50 sp=0x17b6c911bb08 pc=0x50c5be
+testing.tRunner(0x17b6c912c008, 0x17b6c911bc58)
+	/usr/local/go/src/testing/testing.go:2036 +0xea fp=0x17b6c911bba0 sp=0x17b6c911bb50 pc=0x50918a
+testing.runTests({0x87deca, 0xc}, {0x88e98d, 0x21}, 0x17b6c9084060, {0xbbe860, 0x158, 0x158}, {0xc2bd753632735aa0, 0x8bb2cfc998, ...})
+	/usr/local/go/src/testing/testing.go:2583 +0x505 fp=0x17b6c911bc88 sp=0x17b6c911bba0 pc=0x50c485
+testing.(*M).Run(0x17b6c90ea140)
+	/usr/local/go/src/testing/testing.go:2443 +0x6ac fp=0x17b6c911bec8 sp=0x17b6c911bc88 pc=0x50ae0c
+main.main()
+	_testmain.go:1304 +0x9b fp=0x17b6c911bf48 sp=0x17b6c911bec8 pc=0x7a8a1b
+runtime.main()
+	/usr/local/go/src/runtime/proc.go:290 +0x2d5 fp=0x17b6c911bfe0 sp=0x17b6c911bf48 pc=0x450fb5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1771 +0x1 fp=0x17b6c911bfe8 sp=0x17b6c911bfe0 pc=0x48e101
+
+goroutine 2 gp=0x17b6c9078780 m=nil [force gc (idle), 6 minutes]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:462 +0xce fp=0x17b6c90b6fa8 sp=0x17b6c90b6f88 pc=0x486f8e
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:468
+runtime.forcegchelper()
+	/usr/local/go/src/runtime/proc.go:375 +0xb3 fp=0x17b6c90b6fe0 sp=0x17b6c90b6fa8 pc=0x4512d3
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1771 +0x1 fp=0x17b6c90b6fe8 sp=0x17b6c90b6fe0 pc=0x48e101
+created by runtime.init.7 in goroutine 1
+	/usr/local/go/src/runtime/proc.go:363 +0x1a
+
+goroutine 3 gp=0x17b6c9078960 m=nil [GC sweep wait]:
+runtime.gopark(0x1?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:462 +0xce fp=0x17b6c90b7788 sp=0x17b6c90b7768 pc=0x486f8e
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:468
+runtime.bgsweep(0x17b6c90c4000)
+	/usr/local/go/src/runtime/mgcsweep.go:324 +0x151 fp=0x17b6c90b77c8 sp=0x17b6c90b7788 pc=0x4392f1
+runtime.gcenable.gowrap1()
+	/usr/local/go/src/runtime/mgc.go:214 +0x17 fp=0x17b6c90b77e0 sp=0x17b6c90b77c8 pc=0x42a657
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1771 +0x1 fp=0x17b6c90b77e8 sp=0x17b6c90b77e0 pc=0x48e101
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:214 +0x66
+
+goroutine 4 gp=0x17b6c9078b40 m=nil [runnable]:
+runtime.gopark(0x2613c43?, 0x3b9aca00?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:462 +0xce fp=0x17b6c90b3f78 sp=0x17b6c90b3f58 pc=0x486f8e
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:468
+runtime.(*scavengerState).park(0xbc2140)
+	/usr/local/go/src/runtime/mgcscavenge.go:425 +0x49 fp=0x17b6c90b3fa8 sp=0x17b6c90b3f78 pc=0x436d69
+runtime.bgscavenge(0x17b6c90c4000)
+	/usr/local/go/src/runtime/mgcscavenge.go:658 +0x59 fp=0x17b6c90b3fc8 sp=0x17b6c90b3fa8 pc=0x4372f9
+runtime.gcenable.gowrap2()
+	/usr/local/go/src/runtime/mgc.go:215 +0x17 fp=0x17b6c90b3fe0 sp=0x17b6c90b3fc8 pc=0x42a617
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1771 +0x1 fp=0x17b6c90b3fe8 sp=0x17b6c90b3fe0 pc=0x48e101
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:215 +0xa5
+
+goroutine 5 gp=0x17b6c90790e0 m=nil [GOMAXPROCS updater (idle), 6 minutes]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:462 +0xce fp=0x17b6c90b8788 sp=0x17b6c90b8768 pc=0x486f8e
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:468
+runtime.updateMaxProcsGoroutine()
+	/usr/local/go/src/runtime/proc.go:7095 +0xe7 fp=0x17b6c90b87e0 sp=0x17b6c90b8788 pc=0x45f7c7
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1771 +0x1 fp=0x17b6c90b87e8 sp=0x17b6c90b87e0 pc=0x48e101
+created by runtime.defaultGOMAXPROCSUpdateEnable in goroutine 1
+	/usr/local/go/src/runtime/proc.go:7083 +0x37
+
+goroutine 6 gp=0x17b6c90792c0 m=nil [finalizer wait, 6 minutes]:
+runtime.gopark(0x460815?, 0xbe4b20?, 0x13?, 0x0?, 0x17b6c90b6670?)
+	/usr/local/go/src/runtime/proc.go:462 +0xce fp=0x17b6c90b6620 sp=0x17b6c90b6600 pc=0x486f8e
+runtime.runFinalizers()
+	/usr/local/go/src/runtime/mfinal.go:210 +0x107 fp=0x17b6c90b67e0 sp=0x17b6c90b6620 pc=0x429667
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1771 +0x1 fp=0x17b6c90b67e8 sp=0x17b6c90b67e0 pc=0x48e101
+created by runtime.createfing in goroutine 1
+	/usr/local/go/src/runtime/mfinal.go:172 +0x3d
+
+goroutine 7 gp=0x17b6c90794a0 m=nil [chan receive, 6 minutes]:
+runtime.gopark(0x300445fc29108?, 0x3004418f89c60?, 0x60?, 0x9c?, 0x73445fc29108?)
+	/usr/local/go/src/runtime/proc.go:462 +0xce fp=0x17b6c91199f0 sp=0x17b6c91199d0 pc=0x486f8e
+runtime.chanrecv(0x17b6c90c4880, 0x17b6c9119ad7, 0x1)
+	/usr/local/go/src/runtime/chan.go:667 +0x4ae fp=0x17b6c9119a68 sp=0x17b6c91199f0 pc=0x41898e
+runtime.chanrecv1(0xbc19e0?, 0x8c2d00?)
+	/usr/local/go/src/runtime/chan.go:509 +0x12 fp=0x17b6c9119a90 sp=0x17b6c9119a68 pc=0x4184b2
+testing.(*T).Run(0x17b6c912c248, {0x87df72?, 0x0?}, 0x17b6c984b450)
+	/usr/local/go/src/testing/testing.go:2109 +0x4e5 fp=0x17b6c9119b68 sp=0x17b6c9119a90 pc=0x50a1a5
+hatrie_cache/hat/hatDataStructure.TestCHU48WANDCandidateParity(0x17b6c912c248)
+	/home/kyz/go/src/hatrie_cache/hat/hatDataStructure/chu48_wand_candidate_test.go:37 +0xf9 fp=0x17b6c9119f70 sp=0x17b6c9119b68 pc=0x67f9f9
+testing.tRunner(0x17b6c912c248, 0x8aac18)
+	/usr/local/go/src/testing/testing.go:2036 +0xea fp=0x17b6c9119fc0 sp=0x17b6c9119f70 pc=0x50918a
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:2101 +0x1b fp=0x17b6c9119fe0 sp=0x17b6c9119fc0 pc=0x50a31b
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1771 +0x1 fp=0x17b6c9119fe8 sp=0x17b6c9119fe0 pc=0x48e101
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 8 gp=0x17b6c9079680 m=nil [GC worker (idle)]:
+runtime.gopark(0xb8c7ce769a8f?, 0x17b6c90b8f60?, 0x93?, 0x8d?, 0x4b0133?)
+	/usr/local/go/src/runtime/proc.go:462 +0xce fp=0x17b6c90b8f40 sp=0x17b6c90b8f20 pc=0x486f8e
+runtime.gcBgMarkWorker(0x17b6c90e0230)
+	/usr/local/go/src/runtime/mgc.go:1791 +0xeb fp=0x17b6c90b8fc8 sp=0x17b6c90b8f40 pc=0x42d12b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/usr/local/go/src/runtime/mgc.go:1695 +0x17 fp=0x17b6c90b8fe0 sp=0x17b6c90b8fc8 pc=0x42d017
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1771 +0x1 fp=0x17b6c90b8fe8 sp=0x17b6c90b8fe0 pc=0x48e101
+created by runtime.gcBgMarkStartWorkers in goroutine 7
+	/usr/local/go/src/runtime/mgc.go:1695 +0x105
+
+rax    0x17b6c9d69260
+rbx    0x6
+rcx    0x6
+rdx    0x17b6c9d69260
+rdi    0x6
+rsi    0x17b6c9d69248
+rbp    0x17b6c90e6908
+rsp    0x17b6c90e68c0
+r8     0x6
+r9     0x6
+r10    0x17b6c90e6c68
+r11    0x17b6c9c825f0
+r12    0x2707
+r13    0x17b6c958b758
+r14    0x17b6c9079860
+r15    0xffffffffffffffff
+rip    0x627df2
+rflags 0x206
+cs     0x33
+fs     0x0
+gs     0x0
+FAIL	hatrie_cache/hat/hatDataStructure	399.264s
+FAIL

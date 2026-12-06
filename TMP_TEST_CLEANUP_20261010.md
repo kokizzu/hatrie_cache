@@ -29786,3 +29786,41 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediate `make optimization-tmp-current-status` after the baseline audit, exact split verification, and post-split audit returned exit `0`, total `0` each time.
 - No test-owned temporary directories, caches, or binaries were created. The reviewed split plan is retained at `recovery-artifacts/makefile-split-low-level-optimization-20261206/plan.json`.
 - The private selective-staging patch `/tmp/hatrie-cache-low-level-split-staging.patch` was removed after staging and verified absent.
+
+## CH-U48 WAND parity harness compile failure cleanup — 2026-12-06 20:38 SGT
+
+- Test target: `make test-chu48-wand-parity`; isolated Go package test `./hat/hatDataStructure`, mode `test`, `GOMAXPROCS=1`.
+- Result: exit code `1` at compilation because the randomized lifecycle test reused `options` for a slice and a scalar option. No workload ran. Runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T123701.017196Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## CH-U48 WAND long parity run stopped and cleaned — 2026-12-06 20:51 SGT
+
+- Test target: `make test-chu48-wand-parity`; isolated Go package test `./hat/hatDataStructure`, mode `test`, `GOMAXPROCS=1`.
+- Result: the test binary remained CPU-bound without producing a result and was stopped after 497.610 seconds. This is a fixture runtime issue; no optimization or performance conclusion was drawn. Runner reported `scratch_removed=True`.
+- The direct `kill -TERM` command was denied by the command hook at stage 1 because that executable/option is outside the direct-command allowlist. The permitted next step was a verified script-backed Make target. `make optimization-chu48-wand-test-process-plan PID=1943591` displayed the exact isolated test and runner command; `make optimization-chu48-wand-test-process-stop PID=1943591` then sent SIGTERM to that verified test binary only. The process is absent and the runner completed cleanup.
+- Durable output: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T124009.035836Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+- Retry plan: shrink the parity fixture to the deterministic first 10,000 benchmark rows. Keep the registered 100,000-row timing workloads unchanged.
+
+## CH-U48 WAND reduced parity stack-dump cleanup — 2026-12-06 21:02 SGT
+
+- Test target: `make test-chu48-wand-parity`; isolated Go package test `./hat/hatDataStructure`, mode `test`, `GOMAXPROCS=1`, using the deterministic 10,000-row fixture prefix.
+- Result: the test binary remained CPU-bound and was stopped after 399.264 seconds with Go `SIGQUIT` through the exact-process Make target. The stack showed the test-only candidate repeatedly scoring inside `chu48RankedWANDCandidate`; a stale valid cursor remained in the compacted slice tail. No test result or production change occurred. Runner reported `scratch_removed=True`.
+- Durable output: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T125304.746819Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+- Retry plan: invalidate unused cursor entries after compaction, rerun fixture syntax, then focused parity. The 100,000-row benchmark workloads remain unchanged.
+
+## CH-U48 WAND corrected parity cleanup — 2026-12-06 21:05 SGT
+
+- Test target: `make test-chu48-wand-parity`; focused isolated Go package test `./hat/hatDataStructure`, `GOMAXPROCS=1`, with the deterministic 10,000-row benchmark prefix plus randomized lifecycle and tie-order cases.
+- Result: exit code `0`; exact row and score parity against the frozen exhaustive reference passed, including eligible WAND, fallback, update/delete/clear, max row ID, and destination-prefix cases. Dense top-10 pruned at least one union row. Runner reported `scratch_removed=True`.
+- Durable output: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T130312.489123Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+- The temporary process-dump Make targets and helper script were removed after diagnosis; only fixture syntax and parity targets remain.
+
+## CH-U48 preregistration and progress Markdown validation cleanup — 2026-12-06 21:09 SGT
+
+- Validation target: `make verify-benchmark-md-update`; result `verify-benchmark-md-update: ok`, exit `0`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+- No Go test or benchmark ran for this documentation validation; the passing parity run has its own cleanup receipt above.

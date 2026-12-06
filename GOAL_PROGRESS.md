@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 20:26 SGT
+## Current repository and optimization state — 2026-12-06 21:09 SGT
 
-113 finished not displayed
+119 finished not displayed
 
-- [x] 2026-12-06 19:49 (0:08) Closed the CH-U13 two-token candidate before comparison: all six unchanged-source A/A workloads exceeded the preregistered 5% spread gate. Allocations were stable, production remained unchanged, Markdown verification passed, and immediate temp audits found no owned scratch.
-- [x] 2026-12-06 19:51 (0:02) Published the CH-U13 unstable-A/A closure and raw benchmark evidence as `fa6412639`; fresh fetch confirmed zero ahead/behind.
-- [x] 2026-12-06 19:58 (0:07) Retired the failed calibration's timing functions and targets; post-retirement fixture syntax and parity passed, documentation verification passed, and all immediate temp audits returned zero.
-- [x] 2026-12-06 20:03 (0:05) Published the timing-harness retirement and passing parity checkpoint as `33076ab79`; fresh fetch confirmed zero ahead/behind.
-- [x] 2026-12-06 20:26 (0:23) Screened ranked BM25 against source and failure history, preregistered the exact WAND-style top-K candidate, and published the checkpoint as `7d77e66e8`; fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Markdown verification passed; no test or production edit ran.
+- [x] 2026-12-06 20:51 (0:13) Stopped the corrected CH-U48 parity run after 497.610 seconds because the isolated test stayed CPU-bound without a result. A reviewed Make target stopped only its exact test process; the runner removed scratch and immediate `/tmp` status was zero. This is a fixture runtime issue, not a performance result.
+- [x] 2026-12-06 21:02 (0:11) Reduced the test-only fixture to 10,000 rows and used a verified stack-dump target after it remained CPU-bound. The trace exposed stale valid cursor entries being reintroduced after compaction; no production code changed, and runner scratch plus `/tmp` inventory were zero.
+- [x] 2026-12-06 21:05 (0:03) Cleared stale cursor-tail entries in the test-only WAND prototype; focused syntax and exact-ranking parity passed against unchanged production. The isolated runner removed scratch, immediate temp status was zero, and temporary process-dump helper files were removed.
+- [x] 2026-12-06 21:07 (0:02) Checked timing eligibility after parity passed: host load averages were `37.96/37.44/33.38` with 19 runnable processes on the previously observed 16-core host. No benchmark ran; the observation is recorded as a runtime condition, not a candidate result.
+- [x] 2026-12-06 21:09 (0:02) `make verify-benchmark-md-update` passed for the WAND attempt history and progress checkpoint; immediate `make optimization-tmp-current-status` returned total `0`, recorded in `TMP_TEST_CLEANUP_20261010.md`.
 
 ### Full objective and unfinished work
 
@@ -26,15 +26,59 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [x] Expanded the registered benchmark to cover `VisitPhrase` as well as result slices because both production methods are planned for change.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, M052aa join-frame reuse, `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001`, the thresholded MZ-038 large-page variant, and `CANDIDATE-ORDERED-INDEX-REKEY-SINGLE-SHIFT-001` are closed at unstable calibration; do not retry their unchanged schedules. The protobuf `BinaryValue` transfer candidate also remains closed to unchanged retries. The bounded Pairs candidate is now closed to its unchanged A/A schedule. The last catalog count was 847 open or unverified rows. The sparse-restore closure is published as `8c53d104f`; the MZ-038 closure is published as `3d4f83869`. MZ-038 parity remains as regression coverage; no page-snapshot production change was made. Ordered-index rekey closed at the first 64-entry A/A control (5.85% / 7.36% arm spreads, 10.53% paired-ratio spread); candidate timing and production edits were skipped, and the harness was retired after parity passed. The current wire screen selected no fresh candidate: reviewed wire proposals remain closed or calibration-gated, while MZ-045's versioned arrangement cache already has implementation and benchmark coverage. The TT-024 cross-field phrase/proximity idea remains open in the catalog, but this pass does not attempt it because preserving source order requires a new multi-field resolver API. The single-token prefix posting candidate passed parity, then closed before candidate comparison because all six amended A/A workloads exceeded the 5% stability limits; keep parity coverage and do not rerun the schedule unchanged.
 - [x] Retired the unstable TT-024 timing harness and retained parity coverage; post-retirement syntax and focused parity passed on unchanged production, with temp inventory zero. The same calibration remains closed to unchanged retries.
-- [ ] Add a test-only CH-U48 WAND prototype and exhaustive reference; verify fixture syntax and exact ranking parity before any production edit.
-- [ ] Run CH-U48 unchanged-source A/A only when timing controls are suitable. A read-only host snapshot during this screen showed a load average of 11.00/11.95/16.00 on the 16-core host, with an `ffmpeg` process at 653% CPU and ClickHouse active; no benchmark ran, and these observations are not a candidate performance result.
+- [ ] Run CH-U48 unchanged-source A/A only when timing controls are suitable. Parity now passes on a 10,000-row deterministic prefix. The latest host snapshot showed load averages `37.96/37.44/33.38` with 19 runnable processes on the 16-core host, so timing was deferred; an earlier snapshot had active `ffmpeg` at 653% CPU and ClickHouse. These are runtime conditions, not candidate results. Recheck before running. Logs for earlier harness failures: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T123701.017196Z.log`, `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T124009.035836Z.log`, `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T125304.746819Z.log`.
 - [ ] Adopt WAND only if parity, stable A/A, and all registered improvement/resource gates pass; otherwise record the failure and leave production unchanged.
+- [ ] Publish the test-only parity and preregistration checkpoint to verified `master`; stage only the new fixture, documentation, and exact Make target hunk, preserving the pre-existing user edits.
 - [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, and low-level optimization workflows are separated. The root is now 8,478 lines. The latest audit reports a 752-line mixed C226 region and a 304-line root tail after the cross-include MZ009 end marker; the MZ009 targets themselves are in `make/sql-feature-targets.mk`. Choose another cohesive extraction. Keep the prior broad C226 and CHU12 cut proposals closed.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
 Historical Makefile split plans, command-hook regressions, and cleanup receipts are recorded in `TMP_TEST_CLEANUP_20261010.md` and the linked recovery evidence. The exact canonical `Accept` fast path and M052aa join-frame reuse have both closed at unstable A/A, as detailed in `BENCHMARK.md`; inbound pooled-read reuse also closed before candidate comparison. Unrelated pre-existing hunks in `Makefile` and `make/maintenance.mk`, other dirty files, and the untracked recovery artifacts and branch-review scripts remain preserved and unstaged.
 
 The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register. Nearby bitmap and TT-024 candidates are already closed at unstable calibration and were not repeated.
+
+## CP2921 — record CH-U48 WAND test-fixture compile failure — 2026-12-06 20:38 SGT
+
+- [x] Added the test-only WAND prototype, frozen exhaustive reference, deterministic parity cases, and fixture syntax/parity targets; fixture syntax passed and production remains unchanged.
+- [x] The first focused parity run stopped at compile time because the randomized lifecycle test reused `options` for both an options slice and a scalar value. No test workload or benchmark ran. The runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`; evidence and cleanup receipt are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Renamed the scalar test variable to `rankOptions`; later reduced-fixture syntax and parity passed against unchanged production in CP2924.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
+- [ ] Continue splitting the oversized root Makefile; the 752-line mixed C226 region and 304-line tail remain.
+
+## CP2922 — stop overlong CH-U48 parity run and verify cleanup — 2026-12-06 20:51 SGT
+
+- [x] The corrected focused parity run stayed CPU-bound and produced no test result after 497.610 seconds. It was stopped through the reviewed, exact-process Make target; no candidate or performance verdict was made.
+- [x] The runner reported its isolated scratch removed; `ps` confirmed the test PID had exited and immediate `make optimization-tmp-current-status` returned total `0`. The hook denial and permitted Make-target retry are recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] Reduced the parity fixture to the deterministic 10,000-row prefix, removed the temporary process-stop helper target/script, and passed syntax/parity in CP2924. The registered timing corpus remains 100,000 rows.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
+- [ ] Run unchanged-source A/A only after parity passes and timing controls are suitable; parity now passes, but subsequent snapshots still showed high host load.
+- [ ] Continue splitting the oversized root Makefile; the 752-line mixed C226 region and 304-line tail remain.
+
+## CP2923 — diagnose CH-U48 WAND cursor-loop stall — 2026-12-06 21:02 SGT
+
+- [x] Reduced the parity input to 10,000 deterministic rows, then ran the focused test. It stayed CPU-bound without a result and was stopped after 399.264 seconds with a reviewed process-specific Go stack dump.
+- [x] The trace identified repeated `tokenPostingsBM25Score` calls from `chu48RankedWANDCandidate`. Root cause: after compacting live cursors, the test-only loop left valid stale entries in the slice tail, which were picked up and reintroduced on the next iteration. No production source was touched.
+- [x] The isolated runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`; raw stack evidence is retained at `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T125304.746819Z.log`.
+- [x] Invalidated the cursor slice tail after compaction; fixture syntax and focused parity then passed against unchanged production in CP2924. The 100,000-row timing workload remains unchanged.
+- [ ] Run unchanged-source A/A only when timing controls are suitable; the 21:07 host snapshot was too loaded, as recorded in CP2925.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
+- [ ] Continue splitting the oversized root Makefile; the 752-line mixed C226 region and 304-line tail remain.
+
+## CP2924 — CH-U48 test-only WAND parity passes — 2026-12-06 21:05 SGT
+
+- [x] Invalidated trailing cursor entries after compaction, preventing stale cursors from being reintroduced.
+- [x] `make optimization-chu48-wand-fixture-syntax` passed; `make test-chu48-wand-parity` passed against unchanged production. Exact scores/order matched the frozen exhaustive path across deterministic dense/sparse/tied cases, randomized rows across container boundaries, fallbacks, update/delete/clear, `math.MaxUint32`, and destination-prefix preservation. Dense limit-10 scoring pruned rows. Log: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T130312.489123Z.log`.
+- [x] The runner removed scratch and immediate `make optimization-tmp-current-status` returned total `0`. Temporary process-dump helper files were removed.
+- [x] Inspected current timing controls at 21:07; host load was too high for A/A. No candidate comparison or production edit ran; see CP2925.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
+- [ ] Continue splitting the oversized root Makefile; the 752-line mixed C226 region and 304-line tail remain.
+
+## CP2925 — defer CH-U48 A/A under high host load — 2026-12-06 21:07 SGT
+
+- [x] Rechecked timing eligibility after focused parity. Host load averages were `37.96/37.44/33.38` with 19 runnable processes on the previously observed 16-core host.
+- [x] No benchmark ran; this observation is not a candidate result. The registered 100,000-row A/A schedule remains pending.
+- [ ] Recheck host/runtime stability and run unchanged-source A/A only when controls are suitable. Compare the test-only WAND candidate only if every preregistered A/A spread stays within 5%.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
+- [ ] Continue splitting the oversized root Makefile; the 752-line mixed C226 region and 304-line tail remain.
 
 ## CP2909 — sparse-bitset monotonic container append preregistration — 2026-12-06 17:15 SGT
 

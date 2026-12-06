@@ -270,3 +270,16 @@ test-chu13-two-token-phrase-parity: optimization-chu13-two-token-fixture-syntax
 		--run '^TestCHU13TwoTokenPhrasePostingCandidateParity$$' \
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/chu13-two-token-fastpath-20261206
+
+.PHONY: optimization-chu48-wand-fixture-syntax test-chu48-wand-parity
+optimization-chu48-wand-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/chu48_wand_candidate_test.go
+
+test-chu48-wand-parity: optimization-chu48-wand-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestCHU48WANDCandidate(Parity|RandomizedLifecycleParity)$$' \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/chu48-bm25-wand-20261206
