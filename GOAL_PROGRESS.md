@@ -1,21 +1,22 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 14:00 SGT
+## Current repository and optimization state — 2026-12-06 14:30 SGT
 
-80 finished not displayed
+83 finished not displayed
 
-- [x] 2026-12-06 13:17 (0:09) Split the CHU21 target group into `make/sql-chu21-targets.mk`; exact reconstruction and post-split modularization checks passed, the target dry-run resolved correctly, immediate temp audits returned zero, and commit `eb65a0ff4` is pushed to `master` (post-push fetch: 0 ahead / 0 behind).
-- [x] 2026-12-06 13:30 (0:05) Split CH007 scheduler delivery targets into `make/sql-ch007-scheduler-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed; published as `b3e508f29` (post-push fetch: 0 ahead / 0 behind).
-- [x] 2026-12-06 13:37 (0:02) Split the TT011 point-in-time restore workflow into `make/tt011-point-in-time-restore-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed; published as `75152ba6d` (post-push fetch: 0 ahead / 0 behind).
 - [x] 2026-12-06 13:47 (0:07) Split TT050 durable stats targets into `make/tt050-durable-stats-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed; published as `dc5069597` (post-push fetch: 0 ahead / 0 behind).
 - [x] 2026-12-06 14:00 (0:13) Reviewed the command-wire source and failed-attempt history, preregistered the bounded private `Pairs` map reuse candidate, validated the benchmark record, verified cleanup at zero, and published `969c37f1d` to `master` (post-push fetch: 0 ahead / 0 behind). No candidate test or production edit has run.
+- [x] 2026-12-06 14:05 (0:05) Added test-first Pairs-map lifecycle and behavior cases. Fixture syntax passed; the unchanged implementation failed only the expected private-map-retention assertion, and both cleanup checks reported zero. Production is unchanged.
+- [x] 2026-12-06 14:23 (0:12) Added and syntax-checked the test-only bounded-map prototype; its parity test passed for conversions, nested batches, empty maps, error recovery, deterministic wire output, and oversized-map discard. Cleanup inventory was zero.
+- [x] 2026-12-06 14:30 (0:07) Closed bounded Pairs-map reuse before candidate timing: unchanged A/A spreads exceeded the 5% gate at 1/4/16/17 pairs. No candidate measurement or production edit occurred; logs and cleanup receipts were retained.
 
 ### Full objective and unfinished work
 
 The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified.
 
+The bounded private Pairs-map candidate closed to the unchanged schedule after unstable source A/A results; candidate timing and production edits were skipped. Its controls and rejection history are in `BENCHMARK.md`, with detailed recovery in `OPTIMIZATION_RECOVERY.md`.
+
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Bounded request `Values` reuse is adopted. The response-size prepass, Accept preference and exact-media paths, request-release fusion, inbound wire-buffer reuse, CH-048 numeric `NOT BETWEEN`, both CH-037 ARRAY JOIN paths, M052aa join-frame reuse, `CANDIDATE-TOPK-SPARSE-RESTORE-ALLOCATION-001`, the thresholded MZ-038 large-page variant, and `CANDIDATE-ORDERED-INDEX-REKEY-SINGLE-SHIFT-001` are closed at unstable calibration; do not retry their unchanged schedules. The protobuf `BinaryValue` transfer candidate also remains closed to unchanged retries. The last catalog count was 847 open or unverified rows. The sparse-restore closure is published as `8c53d104f`; the MZ-038 closure is published as `3d4f83869`. MZ-038 parity remains as regression coverage; no page-snapshot production change was made. Ordered-index rekey closed at the first 64-entry A/A control (5.85% / 7.36% arm spreads, 10.53% paired-ratio spread); candidate timing and production edits were skipped, and the harness was retired after parity passed.
-- [ ] Test `CANDIDATE-WIRE-BOUNDED-PAIRS-MAP-REUSE-001` first: map-retention red assertion, external-release guard, wire parity, and bounded-size cases remain pending. Production is unchanged. The candidate is distinct from the earlier unbounded map-reuse idea because only private internally created maps of at most 16 entries may be retained.
 - [x] Retired the unstable TT-024 timing harness and retained parity coverage; post-retirement syntax and focused parity passed on unchanged production, with temp inventory zero. The same calibration remains closed to unchanged retries.
 - [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, and TT050 durable stats workflow are separated. The root is now 8,638 lines / 253,859 bytes. The modularization audit still reports an 813-line C226 region and a 395-line MZ009 region; the remaining CH022/MU048/T044 group needs its own review. Keep the prior broad C226 and CHU12 cut proposals closed.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
@@ -24,12 +25,45 @@ Historical Makefile split plans, command-hook regressions, and cleanup receipts 
 
 The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register. Nearby bitmap and TT-024 candidates are already closed at unstable calibration and were not repeated.
 
+## CP2904 — close bounded Pairs reuse at unstable A/A — 2026-12-06 14:30 SGT
+
+- [x] Ran the registered unchanged-source A/A schedule at `GOMAXPROCS=1` with 12 alternating 500 ms pairs for 1, 4, 16, and 17 entries. Arm spreads were 20.784–49.845%; paired-ratio spreads were 13.995–51.429%, all above the 5% gate. Byte/allocation spreads stayed below 0.1%. Detailed medians and spreads are in `BENCHMARK.md` and `recovery-artifacts/wire-pairs-map-reuse-20261206/go-test-1796538339744138814.log`.
+- [x] Closed the candidate before candidate timing or production edits; removed the test-only fixture and its Make targets after the gate failed. Candidate parity had passed, and the earlier compile-only harness failure is preserved in the history.
+- [x] The A/A runner removed scratch and reported `tmp_status_total=0`; the explicit immediate temp audit also returned zero. Cleanup receipts are in `TMP_TEST_CLEANUP_20261010.md`. Five durable experiment logs are retained under `recovery-artifacts/wire-pairs-map-reuse-20261206/`.
+- [ ] Continue the full hundreds-per-source optimization objective; 847 catalog rows remain open or unverified.
+- [ ] Continue splitting the root Makefile; the 813-line C226 and 395-line MZ009 regions and CH022/MU048/T044 group remain to review.
+
+## CP2903 — test-only bounded Pairs candidate parity passes — 2026-12-06 14:23 SGT
+
+- [x] Corrected the unused `bAllocs` local found during the first candidate parity compile. The fixture syntax target passed, then `make test-wire-pairs-map-candidate-parity` passed. It covered scalar conversions, nested batches, empty maps, unsupported-value recovery, deterministic wire parity, and oversized-map discard. Evidence: `recovery-artifacts/wire-pairs-map-reuse-20261206/go-test-1796538206752689478.log`.
+- [x] The first attempt's compile failure is retained in `BENCHMARK.md` and its log; it executed no workload. The passing runner reported `scratch_removed=true` and `tmp_status_total=0`; the explicit post-run temp audit also returned zero. Cleanup receipts are in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Run the registered unchanged-source A/A control before candidate timing; do not proceed if either arm or paired-ratio spread exceeds 5% or resource counts are unstable.
+- [ ] Compare the test-only candidate under the registered schedule; retain no production change if any candidate gate fails.
+- [ ] Implement only after the test-only comparison passes; preserve the public release ownership contract and rerun focused, full package, race, vet, and performance checks.
+- [ ] Continue the full hundreds-per-source optimization objective; 847 catalog rows remain open or unverified.
+
+## CP2902 — test-only bounded Pairs candidate harness compile failure — 2026-12-06 14:22 SGT
+
+- [ ] Test-only bounded-map pool prototype, candidate parity checks, and A/A/candidate calibration targets are drafted in `make/wire-buffer-pool.mk`; no production source changed. Fixture syntax passed, but the first Go compilation stopped on an unused local, so the prototype is not yet verified.
+- [ ] The first `make test-wire-pairs-map-candidate-parity` attempt stopped at compilation on an unused `bAllocs` local at `wire_pairs_map_reuse_test.go:503`; no workload ran. Log: `recovery-artifacts/wire-pairs-map-reuse-20261206/go-test-1796538094782842052.log`.
+- [x] The isolated runner removed its scratch (`scratch_removed=true`); its immediate and explicit `make optimization-tmp-current-status` checks reported zero remaining paths. The runner appended a cleanup receipt to `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] The unused local has been removed; rerun the fixture syntax target, then candidate parity. A/A and candidate timing remain unrun; production edits remain gated on the registered comparison.
+- [ ] Continue the full hundreds-per-source optimization objective; 847 catalog rows remain open or unverified.
+
+## CP2901 — test-first bounded command `Pairs` map reuse — 2026-12-06 14:05 SGT
+
+- [x] The fixture-specific syntax target passed. The focused unchanged-production target ran twice; both runs reported only the expected red assertion that `releaseCommandRequestProto()` discards a small private `Pairs` map. Conversion/wire parity, nested-batch, unsupported-value recovery, oversized-map, and caller-release assertions had no reported failures. Production code is unchanged. Logs: `recovery-artifacts/wire-pairs-map-reuse-20261206/go-test-1796537076629113005.log` and `.../go-test-1796537224440631639.log`.
+- [x] Both isolated runs reported `scratch_removed=true` and `tmp_status_total=0`; the immediate `make optimization-tmp-current-status` audits returned `total=0`. Cleanup receipts are in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Build a test-only bounded-map candidate and first run the registered unchanged-source A/A control across 1, 4, 16, and 17 pairs. No benchmark or production edit has run.
+- [ ] Implement only if the test-only candidate passes all parity, allocation, performance, and retention bounds; otherwise record the result and close the candidate.
+- [ ] Continue the full hundreds-per-source optimization objective; 847 catalog rows remain open or unverified.
+
 ## CP2900 — preregister bounded private command `Pairs` map reuse — 2026-12-06 14:00 SGT
 
 - [x] Read the user-supplied project instructions (`AGENTS.md` is absent from this checkout), the current goal checkpoint, cleanup ledger, command-wire code, focused tests, and relevant `BENCHMARK.md` history. Primary `master` is synchronized; unrelated dirty files remain untouched.
 - [x] Confirmed the prior Accept preference, exact-media fast path, inbound read-buffer, and protobuf `BinaryValue` candidates are closed to unchanged retries. The prior `Pairs` map reuse thought was unselected because caller mutation made its retained backing bound unknown.
 - [x] Preregistered `CANDIDATE-WIRE-BOUNDED-PAIRS-MAP-REUSE-001` with an internal-only pool path, a 16-entry bound, a separate caller-facing release path, parity/retention requirements, unchanged-source stability gate, candidate thresholds, rollback, and cleanup plan. `make verify-benchmark-md-update` passed; immediate temp status was `total=0`. Published the preregistration as `969c37f1d`; the post-push fetch confirmed zero ahead / zero behind. Production is unchanged; no candidate test or benchmark has run.
-- [ ] Add and run the test-first retention/parity matrix on unchanged production; keep the expected-red assertion specific to missing internal map reuse, and verify `/tmp` cleanup immediately after the run.
+- [x] Added and ran the test-first retention/parity matrix on unchanged production; see CP2901 for the expected-red assertion and cleanup evidence.
 - [ ] Build the test-only bounded-pool candidate, run stable unchanged-source A/A and candidate comparison across 1/4/16/17 pairs; close without production edits if any gate fails.
 - [ ] Implement only if the test-only candidate passes all parity, performance, allocation, and retention bounds; then run focused, full-package, race, and vet checks and roll back on any regression.
 - [ ] Continue the full hundreds-per-source objective; 847 catalog rows remain open or unverified.

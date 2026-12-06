@@ -1,0 +1,190 @@
+command: go test -count=1 -run ^TestWirePairsMapReuseCalibration$ ./hat/hatCommand
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=1 arm=A ns_per_op=1140.957 bytes_per_op=496.370 allocs_per_op=9.001593 gc_delta=77
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=1 arm=B ns_per_op=1150.621 bytes_per_op=496.025 allocs_per_op=9.000366 gc_delta=78
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=2 arm=B ns_per_op=1090.427 bytes_per_op=496.024 allocs_per_op=9.000358 gc_delta=83
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=2 arm=A ns_per_op=1137.522 bytes_per_op=496.025 allocs_per_op=9.000362 gc_delta=78
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=3 arm=A ns_per_op=1182.351 bytes_per_op=496.024 allocs_per_op=9.000359 gc_delta=76
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=3 arm=B ns_per_op=1255.481 bytes_per_op=496.026 allocs_per_op=9.000369 gc_delta=71
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=4 arm=B ns_per_op=1284.352 bytes_per_op=496.023 allocs_per_op=9.000339 gc_delta=67
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=4 arm=A ns_per_op=1410.897 bytes_per_op=496.026 allocs_per_op=9.000370 gc_delta=64
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=5 arm=A ns_per_op=1203.654 bytes_per_op=496.024 allocs_per_op=9.000356 gc_delta=74
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=5 arm=B ns_per_op=1185.707 bytes_per_op=496.026 allocs_per_op=9.000368 gc_delta=75
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=6 arm=B ns_per_op=1260.577 bytes_per_op=496.024 allocs_per_op=9.000358 gc_delta=71
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=6 arm=A ns_per_op=1421.452 bytes_per_op=496.025 allocs_per_op=9.000361 gc_delta=63
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=7 arm=A ns_per_op=1347.340 bytes_per_op=496.024 allocs_per_op=9.000356 gc_delta=66
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=7 arm=B ns_per_op=1277.277 bytes_per_op=496.025 allocs_per_op=9.000365 gc_delta=70
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=8 arm=B ns_per_op=1446.686 bytes_per_op=496.024 allocs_per_op=9.000353 gc_delta=60
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=8 arm=A ns_per_op=1380.591 bytes_per_op=496.026 allocs_per_op=9.000367 gc_delta=65
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=9 arm=A ns_per_op=1406.354 bytes_per_op=496.024 allocs_per_op=9.000354 gc_delta=64
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=9 arm=B ns_per_op=1375.046 bytes_per_op=496.026 allocs_per_op=9.000371 gc_delta=65
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=10 arm=B ns_per_op=1353.418 bytes_per_op=496.024 allocs_per_op=9.000352 gc_delta=65
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=10 arm=A ns_per_op=1403.842 bytes_per_op=496.025 allocs_per_op=9.000357 gc_delta=63
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=11 arm=A ns_per_op=1432.230 bytes_per_op=496.024 allocs_per_op=9.000355 gc_delta=62
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=11 arm=B ns_per_op=1319.920 bytes_per_op=496.026 allocs_per_op=9.000367 gc_delta=68
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=12 arm=B ns_per_op=1404.095 bytes_per_op=496.024 allocs_per_op=9.000354 gc_delta=63
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=1 pair=12 arm=A ns_per_op=1328.975 bytes_per_op=496.025 allocs_per_op=9.000364 gc_delta=67
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=1 arm=A ns_per_op=2724.150 bytes_per_op=880.044 allocs_per_op=23.000643 gc_delta=58
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=1 arm=B ns_per_op=2515.206 bytes_per_op=880.042 allocs_per_op=23.000599 gc_delta=59
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=2 arm=B ns_per_op=2457.558 bytes_per_op=880.043 allocs_per_op=23.000639 gc_delta=65
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=2 arm=A ns_per_op=2658.800 bytes_per_op=880.042 allocs_per_op=23.000601 gc_delta=55
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=3 arm=A ns_per_op=2887.071 bytes_per_op=880.043 allocs_per_op=23.000635 gc_delta=55
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=3 arm=B ns_per_op=2929.498 bytes_per_op=880.046 allocs_per_op=23.000650 gc_delta=54
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=4 arm=B ns_per_op=2728.007 bytes_per_op=880.044 allocs_per_op=23.000644 gc_delta=59
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=4 arm=A ns_per_op=2909.954 bytes_per_op=880.046 allocs_per_op=23.000658 gc_delta=54
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=5 arm=A ns_per_op=3899.869 bytes_per_op=880.042 allocs_per_op=23.000624 gc_delta=41
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=5 arm=B ns_per_op=2734.514 bytes_per_op=880.046 allocs_per_op=23.000651 gc_delta=58
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=6 arm=B ns_per_op=2655.369 bytes_per_op=880.043 allocs_per_op=23.000637 gc_delta=60
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=6 arm=A ns_per_op=3107.926 bytes_per_op=880.043 allocs_per_op=23.000603 gc_delta=47
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=7 arm=A ns_per_op=2612.993 bytes_per_op=880.043 allocs_per_op=23.000638 gc_delta=61
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=7 arm=B ns_per_op=2533.241 bytes_per_op=880.046 allocs_per_op=23.000654 gc_delta=62
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=8 arm=B ns_per_op=2464.697 bytes_per_op=880.043 allocs_per_op=23.000631 gc_delta=65
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=8 arm=A ns_per_op=2559.643 bytes_per_op=880.045 allocs_per_op=23.000650 gc_delta=62
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=9 arm=A ns_per_op=2684.656 bytes_per_op=880.044 allocs_per_op=23.000644 gc_delta=60
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=9 arm=B ns_per_op=2481.518 bytes_per_op=880.045 allocs_per_op=23.000650 gc_delta=64
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=10 arm=B ns_per_op=2732.444 bytes_per_op=880.043 allocs_per_op=23.000634 gc_delta=58
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=10 arm=A ns_per_op=2654.581 bytes_per_op=880.042 allocs_per_op=23.000600 gc_delta=55
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=11 arm=A ns_per_op=2692.924 bytes_per_op=880.044 allocs_per_op=23.000646 gc_delta=59
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=11 arm=B ns_per_op=2532.870 bytes_per_op=880.045 allocs_per_op=23.000643 gc_delta=63
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=12 arm=B ns_per_op=2996.751 bytes_per_op=880.043 allocs_per_op=23.000635 gc_delta=53
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=4 pair=12 arm=A ns_per_op=2632.564 bytes_per_op=880.046 allocs_per_op=23.000658 gc_delta=61
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=1 arm=A ns_per_op=9437.916 bytes_per_op=3096.146 allocs_per_op=73.002152 gc_delta=57
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=1 arm=B ns_per_op=10076.577 bytes_per_op=3096.163 allocs_per_op=73.002318 gc_delta=55
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=2 arm=B ns_per_op=10002.680 bytes_per_op=3096.152 allocs_per_op=73.002241 gc_delta=56
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=2 arm=A ns_per_op=9621.880 bytes_per_op=3096.158 allocs_per_op=73.002251 gc_delta=58
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=3 arm=A ns_per_op=11046.006 bytes_per_op=3096.150 allocs_per_op=73.002209 gc_delta=49
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=3 arm=B ns_per_op=10283.022 bytes_per_op=3096.160 allocs_per_op=73.002283 gc_delta=54
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=4 arm=B ns_per_op=10725.470 bytes_per_op=3096.152 allocs_per_op=73.002231 gc_delta=52
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=4 arm=A ns_per_op=10003.535 bytes_per_op=3096.156 allocs_per_op=73.002221 gc_delta=54
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=5 arm=A ns_per_op=10459.804 bytes_per_op=3096.151 allocs_per_op=73.002217 gc_delta=54
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=5 arm=B ns_per_op=9897.639 bytes_per_op=3096.157 allocs_per_op=73.002237 gc_delta=54
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=6 arm=B ns_per_op=9617.145 bytes_per_op=3096.152 allocs_per_op=73.002231 gc_delta=58
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=6 arm=A ns_per_op=9789.267 bytes_per_op=3096.161 allocs_per_op=73.002291 gc_delta=57
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=7 arm=A ns_per_op=10192.663 bytes_per_op=3096.144 allocs_per_op=73.002120 gc_delta=53
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=7 arm=B ns_per_op=10420.403 bytes_per_op=3096.162 allocs_per_op=73.002313 gc_delta=54
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=8 arm=B ns_per_op=9070.145 bytes_per_op=3096.148 allocs_per_op=73.002177 gc_delta=59
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=8 arm=A ns_per_op=9110.034 bytes_per_op=3096.154 allocs_per_op=73.002205 gc_delta=60
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=9 arm=A ns_per_op=8295.388 bytes_per_op=3096.142 allocs_per_op=73.002090 gc_delta=63
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=9 arm=B ns_per_op=8034.437 bytes_per_op=3096.160 allocs_per_op=73.002298 gc_delta=69
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=10 arm=B ns_per_op=8292.889 bytes_per_op=3096.147 allocs_per_op=73.002156 gc_delta=66
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=10 arm=A ns_per_op=8261.354 bytes_per_op=3096.156 allocs_per_op=73.002231 gc_delta=65
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=11 arm=A ns_per_op=8293.486 bytes_per_op=3096.147 allocs_per_op=73.002156 gc_delta=66
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=11 arm=B ns_per_op=8008.293 bytes_per_op=3096.160 allocs_per_op=73.002290 gc_delta=69
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=12 arm=B ns_per_op=8364.933 bytes_per_op=3096.141 allocs_per_op=73.002074 gc_delta=63
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=16 pair=12 arm=A ns_per_op=8622.928 bytes_per_op=3096.160 allocs_per_op=73.002294 gc_delta=65
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=1 arm=A ns_per_op=10335.768 bytes_per_op=3192.157 allocs_per_op=77.002315 gc_delta=55
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=1 arm=B ns_per_op=9751.249 bytes_per_op=3192.165 allocs_per_op=77.002360 gc_delta=59
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=2 arm=B ns_per_op=10414.006 bytes_per_op=3192.150 allocs_per_op=77.002208 gc_delta=54
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=2 arm=A ns_per_op=9760.723 bytes_per_op=3192.160 allocs_per_op=77.002284 gc_delta=57
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=3 arm=A ns_per_op=8959.547 bytes_per_op=3192.151 allocs_per_op=77.002222 gc_delta=62
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=3 arm=B ns_per_op=8962.561 bytes_per_op=3192.159 allocs_per_op=77.002276 gc_delta=62
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=4 arm=B ns_per_op=8628.281 bytes_per_op=3192.157 allocs_per_op=77.002312 gc_delta=67
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=4 arm=A ns_per_op=8662.744 bytes_per_op=3192.159 allocs_per_op=77.002270 gc_delta=64
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=5 arm=A ns_per_op=8839.143 bytes_per_op=3192.156 allocs_per_op=77.002298 gc_delta=65
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=5 arm=B ns_per_op=8574.373 bytes_per_op=3192.159 allocs_per_op=77.002281 gc_delta=65
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=6 arm=B ns_per_op=8474.589 bytes_per_op=3192.157 allocs_per_op=77.002305 gc_delta=68
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=6 arm=A ns_per_op=8930.733 bytes_per_op=3192.159 allocs_per_op=77.002268 gc_delta=62
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=7 arm=A ns_per_op=8544.157 bytes_per_op=3192.158 allocs_per_op=77.002324 gc_delta=67
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=7 arm=B ns_per_op=8847.589 bytes_per_op=3192.160 allocs_per_op=77.002283 gc_delta=63
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=8 arm=B ns_per_op=8416.607 bytes_per_op=3192.156 allocs_per_op=77.002289 gc_delta=68
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=8 arm=A ns_per_op=8516.089 bytes_per_op=3192.163 allocs_per_op=77.002333 gc_delta=68
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=9 arm=A ns_per_op=8571.985 bytes_per_op=3192.156 allocs_per_op=77.002297 gc_delta=67
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=9 arm=B ns_per_op=9302.254 bytes_per_op=3192.160 allocs_per_op=77.002288 gc_delta=59
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=10 arm=B ns_per_op=9976.584 bytes_per_op=3192.155 allocs_per_op=77.002275 gc_delta=58
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=10 arm=A ns_per_op=11001.481 bytes_per_op=3192.162 allocs_per_op=77.002310 gc_delta=50
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=11 arm=A ns_per_op=9735.112 bytes_per_op=3192.156 allocs_per_op=77.002297 gc_delta=59
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=11 arm=B ns_per_op=9068.408 bytes_per_op=3192.164 allocs_per_op=77.002340 gc_delta=64
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=12 arm=B ns_per_op=8706.107 bytes_per_op=3192.152 allocs_per_op=77.002229 gc_delta=64
+WIRE_PAIRS_MAP_SAMPLE mode=aa size=17 pair=12 arm=A ns_per_op=8511.945 bytes_per_op=3192.163 allocs_per_op=77.002332 gc_delta=67
+WIRE_PAIRS_MAP_SUMMARY mode=aa size=1 a_ns_median=1363.965 a_ns_spread=0.21607 b_ns_median=1280.815 b_ns_spread=0.27815 pair_ratio_spread=0.18045 a_bytes_spread=0.00070 b_bytes_spread=0.00001 a_allocs_spread=0.00014 b_allocs_spread=0.00000 stable=false
+WIRE_PAIRS_MAP_SUMMARY mode=aa size=4 a_ns_median=2688.790 a_ns_spread=0.49845 b_ns_median=2594.305 b_ns_spread=0.20784 pair_ratio_spread=0.51429 a_bytes_spread=0.00000 b_bytes_spread=0.00000 a_allocs_spread=0.00000 b_allocs_spread=0.00000 stable=false
+WIRE_PAIRS_MAP_SUMMARY mode=aa size=16 a_ns_median=9529.898 a_ns_spread=0.29220 b_ns_median=9757.392 b_ns_spread=0.27847 pair_ratio_spread=0.13995 a_bytes_spread=0.00001 b_bytes_spread=0.00001 a_allocs_spread=0.00000 b_allocs_spread=0.00000 stable=false
+WIRE_PAIRS_MAP_SUMMARY mode=aa size=17 a_ns_median=8884.938 a_ns_spread=0.28020 b_ns_median=8905.075 b_ns_spread=0.22430 pair_ratio_spread=0.17981 a_bytes_spread=0.00000 b_bytes_spread=0.00000 a_allocs_spread=0.00000 b_allocs_spread=0.00000 stable=false
+--- FAIL: TestWirePairsMapReuseCalibration (48.00s)
+    wire_pairs_map_reuse_test.go:524: unchanged-source A/A control was unstable; candidate comparison and production edits are not authorized
+FAIL
+FAIL	hatrie_cache/hat/hatCommand	48.010s
+FAIL
+python3 scripts/optimization_tmp_status.py
+{
+  "owned_prefix": "hatrie-go-test-values.",
+  "owned_prefixes": [
+    "hatrie-go-test-values.",
+    "hatrie-sql-in-"
+  ],
+  "remaining": [],
+  "total": 0
+}
+Makefile:260: warning: overriding recipe for target 'format-chu02-c242'
+Makefile:221: warning: ignoring old recipe for target 'format-chu02-c242'
+Makefile:264: warning: overriding recipe for target 'test-chu02-c242'
+Makefile:225: warning: ignoring old recipe for target 'test-chu02-c242'
+Makefile:268: warning: overriding recipe for target 'benchmark-chu02-c242'
+Makefile:229: warning: ignoring old recipe for target 'benchmark-chu02-c242'
+Makefile:272: warning: overriding recipe for target 'test-chu02-package-c242'
+Makefile:233: warning: ignoring old recipe for target 'test-chu02-package-c242'
+Makefile:276: warning: overriding recipe for target 'race-chu02-c242'
+Makefile:237: warning: ignoring old recipe for target 'race-chu02-c242'
+Makefile:280: warning: overriding recipe for target 'vet-chu02-c242'
+Makefile:241: warning: ignoring old recipe for target 'vet-chu02-c242'
+Makefile:284: warning: overriding recipe for target 'memory-chu02-c242'
+Makefile:245: warning: ignoring old recipe for target 'memory-chu02-c242'
+Makefile:288: warning: overriding recipe for target 'stage-chu02-c242'
+Makefile:249: warning: ignoring old recipe for target 'stage-chu02-c242'
+Makefile:292: warning: overriding recipe for target 'commit-chu02-c242'
+Makefile:253: warning: ignoring old recipe for target 'commit-chu02-c242'
+Makefile:296: warning: overriding recipe for target 'push-chu02-c242'
+Makefile:257: warning: ignoring old recipe for target 'push-chu02-c242'
+Makefile:2927: warning: overriding recipe for target 'test-sql-result-cache'
+Makefile:2876: warning: ignoring old recipe for target 'test-sql-result-cache'
+Makefile:2933: warning: overriding recipe for target 'benchmark-sql-result-cache'
+Makefile:2879: warning: ignoring old recipe for target 'benchmark-sql-result-cache'
+Makefile:6460: warning: overriding recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6444: warning: ignoring old recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6464: warning: overriding recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6448: warning: ignoring old recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6468: warning: overriding recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6452: warning: ignoring old recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6472: warning: overriding recipe for target 'push-sql-row-binary-codec-accounting'
+Makefile:6456: warning: ignoring old recipe for target 'push-sql-row-binary-codec-accounting'
+make/safe-test-temporary-cleanup.mk:4: warning: overriding recipe for target 'cleanup-test-tmp-preview'
+Makefile:7438: warning: ignoring old recipe for target 'cleanup-test-tmp-preview'
+make/safe-test-temporary-cleanup.mk:8: warning: overriding recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/tt048-priority-visibility-queue.mk:4157: warning: ignoring old recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/safe-test-temporary-cleanup.mk:194: warning: overriding recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:188: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:197: warning: overriding recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:191: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:200: warning: overriding recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:194: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:203: warning: overriding recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:197: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:221: warning: overriding recipe for target 'test'
+make/safe-test-temporary-cleanup.mk:19: warning: ignoring old recipe for target 'test'
+make/safe-test-temporary-cleanup.mk:2137: warning: overriding recipe for target 'audit-hatrie-tmp'
+make/safe-test-temporary-cleanup.mk:1536: warning: ignoring old recipe for target 'audit-hatrie-tmp'
+make/safe-test-temporary-cleanup.mk:3818: warning: overriding recipe for target 'inspect-open-ideas'
+make/safe-test-temporary-cleanup.mk:2859: warning: ignoring old recipe for target 'inspect-open-ideas'
+make/safe-test-temporary-cleanup.mk:3835: warning: overriding recipe for target 'audit-next-engine-idea'
+make/c015-simd.mk:2125: warning: ignoring old recipe for target 'audit-next-engine-idea'
+make/safe-test-temporary-cleanup.mk:3845: warning: overriding recipe for target 'test-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2547: warning: ignoring old recipe for target 'test-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3848: warning: overriding recipe for target 'format-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2567: warning: ignoring old recipe for target 'format-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3854: warning: overriding recipe for target 'race-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2551: warning: ignoring old recipe for target 'race-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3863: warning: overriding recipe for target 'stage-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2575: warning: ignoring old recipe for target 'stage-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3866: warning: overriding recipe for target 'commit-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2579: warning: ignoring old recipe for target 'commit-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3869: warning: overriding recipe for target 'push-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2583: warning: ignoring old recipe for target 'push-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:5181: warning: overriding recipe for target 'stage-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2497: warning: ignoring old recipe for target 'stage-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:5183: warning: overriding recipe for target 'commit-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2501: warning: ignoring old recipe for target 'commit-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:5185: warning: overriding recipe for target 'push-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2505: warning: ignoring old recipe for target 'push-ledger-corrections'
+exit_code: 1
+scratch_removed: true
+tmp_status_exit: 0
+tmp_status_total: 0

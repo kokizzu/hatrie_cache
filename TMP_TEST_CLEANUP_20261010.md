@@ -29568,3 +29568,38 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/tt024-single-token-fast-path-20261206/test-20261206T041101.157826Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire Pairs map reuse lifecycle test cleanup — go-test-1796537076629113005
+
+- Test target: `make test-wire-pairs-map-reuse`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-pairs-map-reuse-20261206/go-test-1796537076629113005.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire Pairs map reuse lifecycle test cleanup — go-test-1796537224440631639
+
+- Test target: `make test-wire-pairs-map-reuse`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-pairs-map-reuse-20261206/go-test-1796537224440631639.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire bounded Pairs candidate parity cleanup — go-test-1796538094782842052
+
+- Test target: `make test-wire-pairs-map-candidate-parity`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-pairs-map-reuse-20261206/go-test-1796538094782842052.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire bounded Pairs candidate parity cleanup — go-test-1796538206752689478
+
+- Test target: `make test-wire-pairs-map-candidate-parity`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-pairs-map-reuse-20261206/go-test-1796538206752689478.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire Pairs unchanged-source A/A calibration cleanup — go-test-1796538339744138814
+
+- Test target: `make benchmark-wire-pairs-map-aa`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-pairs-map-reuse-20261206/go-test-1796538339744138814.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
