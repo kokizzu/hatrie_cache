@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## M206 upsert-envelope post-push checkpoint — 2026-12-07 01:09 SGT
+
+- Commit `24f7d2b1b` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` with zero ahead/behind.
+- `make verify-benchmark-md-update` passed after recording the publication receipt; immediate `make optimization-tmp-current-status` returned exit `0`, total `0`. Existing duplicate-target warnings remain.
+- The split plan and `/tmp/hatrie-m206-upsert-split-reviewed.patch` were removed and verified absent. No test-owned temporary paths remain.
+
 ## M206 upsert-envelope target split verification — 2026-12-07 01:07 SGT
 
 - Baseline modularization audit, dry-runs for all four M206 targets, and the default-goal dry-run passed. The baseline temporary inventory returned total `0`.
