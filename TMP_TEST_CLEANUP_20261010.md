@@ -1,5 +1,17 @@
 # Temporary test cleanup — 2026-10-10
 
+## Benchmark/verification target group post-push — 2026-12-07 01:48 SGT
+
+- Code commit `94155f129` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` at zero ahead/behind.
+- `make verify-benchmark-md-update` passed after recording the receipt; immediate `make optimization-tmp-current-status` returned exit `0`, total `0`. Existing duplicate-target warnings remain.
+- The split plan and staging patch were removed together after previewing the exact `recovery-artifacts/makefile-split-benchmark-workflow-20261207/` directory. No test-owned temporary directories, caches, or binaries remain.
+
+## Benchmark/verification target group split verification — 2026-12-07 01:48 SGT
+
+- Baseline `make -s makefile-modularization-verify`, dry-runs for all 11 selected targets, and the default-goal dry-run passed. Immediate `make -s optimization-tmp-current-status` returned total `0`.
+- After extraction, `make -s makefile-split-verify` reconstructed the exact pre-split Makefile. The modularization audit passed with an 8,202-line root and an 80-line remaining tail; all 11 benchmark/verification target dry-runs and the default-goal dry-run passed. Immediate temporary status returned total `0`.
+- The plan and staging patch were previewed and removed from the exact task directory. No feature tests or benchmarks ran; no test-owned scratch, cache, or binary remains.
+
 ## T234 post-push checkpoint — 2026-12-07 01:42 SGT
 
 - Commit `d2b59e253` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` at zero ahead/behind.
