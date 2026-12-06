@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 13:44 SGT
+## Current repository and optimization state — 2026-12-06 13:47 SGT
 
 79 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 13:17 (0:09) Split the CHU21 target group into `make/sql-chu21-targets.mk`; exact reconstruction and post-split modularization checks passed, the target dry-run resolved correctly, immediate temp audits returned zero, and commit `eb65a0ff4` is pushed to `master` (post-push fetch: 0 ahead / 0 behind).
 - [x] 2026-12-06 13:30 (0:05) Split CH007 scheduler delivery targets into `make/sql-ch007-scheduler-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed; published as `b3e508f29` (post-push fetch: 0 ahead / 0 behind).
 - [x] 2026-12-06 13:37 (0:02) Split the TT011 point-in-time restore workflow into `make/tt011-point-in-time-restore-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed; published as `75152ba6d` (post-push fetch: 0 ahead / 0 behind).
-- [x] 2026-12-06 13:44 (0:04) Split TT050 durable stats targets into `make/tt050-durable-stats-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed; publication is recorded below.
+- [x] 2026-12-06 13:47 (0:07) Split TT050 durable stats targets into `make/tt050-durable-stats-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed; published as `dc5069597` (post-push fetch: 0 ahead / 0 behind).
 
 ### Full objective and unfinished work
 
@@ -23,13 +23,13 @@ Historical Makefile split plans, command-hook regressions, and cleanup receipts 
 
 The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register. Nearby bitmap and TT-024 candidates are already closed at unstable calibration and were not repeated.
 
-## CP2899 — split TT050 durable stats targets — 2026-12-06 13:44 SGT
+## CP2899 — split TT050 durable stats targets — 2026-12-06 13:47 SGT
 
 - [x] Rechecked the dirty `master` worktree, confirmed no staged changes, fetched `origin/master`, and verified zero ahead / zero behind. Existing user edits and unrelated recovery artifacts remain untouched.
 - [x] The pre-change modularization baseline passed. Reviewed the exact 40-line TT050 section and applied `recovery-artifacts/makefile-split-tt050-20261206/plan.json`, extracting 39 target lines to `make/tt050-durable-stats-targets.mk` at the original include position.
 - [x] `make makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-tt050-20261206/plan.json` reconstructed the exact source Makefile; `make makefile-modularization-verify` passed; `make -n test-tt050-durable-stats-c292` resolved to the original test script. Existing duplicate-target override warnings remain in other Makefile modules.
 - [x] Immediate `make optimization-tmp-current-status` audits after split verification, modularization verification, and target dry-run each returned `total=0`, `remaining=[]`. This Makefile-only change did not run a Go test or benchmark. Root size is 8,638 lines / 253,859 bytes.
-- [x] Published the reviewed split and checkpoint to verified `master`; post-push fetch confirmed zero ahead / zero behind. Other working-tree changes remain unstaged.
+- [x] Published the reviewed split and checkpoint as `dc5069597` to verified `master`; post-push fetch confirmed zero ahead / zero behind. Other working-tree changes remain unstaged.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
 - [ ] Continue splitting the root Makefile; review the remaining CH022/MU048/T044 group separately.
 
