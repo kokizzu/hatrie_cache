@@ -8153,27 +8153,7 @@ include make/sql-differential-consolidation-targets.mk
 include make/workload-resource-targets.mk
 include make/m246-targets.mk
 include make/t248-targets.mk
-.PHONY: format-t234
-format-t234:
-	@bash scripts/format-t234.sh
-
-.PHONY: test-t234
-test-t234:
-	@bash scripts/test-t234.sh
-
-.PHONY: race-t234
-race-t234:
-	@bash scripts/race-t234.sh
-
-.PHONY: benchmark-t234
-benchmark-t234:
-	@bash scripts/benchmark-t234.sh
-
-.PHONY: vet-t234
-vet-t234:
-	@bash scripts/vet-t234.sh
-status-t234:
-	@bash ./scripts/status-t234.sh
+include make/t234-targets.mk
 benchmark-m244:
 	@bash scripts/benchmark-m244.sh
 benchmark-m242:
