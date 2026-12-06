@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "7d01efe5489a1162002c1ce016b92495dc8407920420f358c44b43e9140b657e",
+  "source_line_count": 8069,
+  "start_line": 7732,
+  "end_line": 7971,
+  "end_anchor": "include make/sql-change-workflow-targets.mk",
+  "section_sha256": "95aaf6d7e1a8e729b056df080e6b07c0a2e1989c8db204f12b0f2d8ed91dcf98",
+  "section_line_count": 240,
+  "module_sha256": "95aaf6d7e1a8e729b056df080e6b07c0a2e1989c8db204f12b0f2d8ed91dcf98",
+  "module_line_count": 240,
+  "separator_newlines": 0,
+  "destination": "make/sql-chu07-10-workflow-targets.mk",
+  "include_line": "include make/sql-chu07-10-workflow-targets.mk"
+}
