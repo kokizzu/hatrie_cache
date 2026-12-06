@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 19:35 SGT
+## Current repository and optimization state — 2026-12-06 19:41 SGT
 
-107 finished not displayed
+108 finished not displayed
 
-- [x] 2026-12-06 19:04 (1:16) Split the hash-key fast path, rate-limiter, and HTTP stream reuse target workflows into `make/low-level-optimization-targets.mk`; exact reconstruction, modularization audit, representative dry-runs, and default-target dry-run passed. Root Makefile is 8,478 lines; no Go test or benchmark ran.
 - [x] 2026-12-06 19:17 (0:13) Screened the CH-U13 phrase index and failed-attempt history; selected a two-token posting fast path for test-first validation. No test, benchmark, fixture, or production change has run or been made.
 - [x] 2026-12-06 19:23 (0:06) Preregistered the CH-U13 two-token posting candidate, verified Markdown and cleanup, and pushed `fc6e621de` to verified `master`; post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-06 19:29 (0:06) Added direct-pair test-only parity coverage and isolated targets; fixture syntax and parity passed on unchanged production, and immediate temp inventory returned zero.
 - [x] 2026-12-06 19:35 (0:06) Expanded the CH-U13 calibration to cover `VisitPhrase`; fixture syntax and unchanged-production parity passed again, benchmark dry-runs and Markdown verification passed, and temp inventory remained zero.
+- [x] 2026-12-06 19:41 (0:06) Published test-first checkpoint `fe9b430e1` to verified `origin/master`; fresh fetch confirmed matching HEAD and upstream with zero ahead/behind. Existing unrelated work remains untouched.
 
 ### Full objective and unfinished work
 
@@ -107,6 +107,13 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Run the direct-pair candidate comparison only after stable A/A. Keep production unchanged if any stability, parity, gain, allocation, or three-token control gate fails.
 - [ ] Implement only if all gates pass; rerun focused/package tests and comparative benchmarks, roll back regressions, and publish the validated result to verified `master`.
 - [ ] Continue the five-source optimization objective; 847 catalog rows remain open or unverified. Continue Makefile modularization separately.
+
+## CP2916 — publish CH-U13 test-first checkpoint — 2026-12-06 19:41 SGT
+
+- [x] Published `fe9b430e1` (`test: add CH-U13 two-token phrase candidate harness`) normally to verified `origin/master`; the commit contains only the preregistration, test-only fixture and targets, progress/cleanup records, and two focused test logs.
+- [x] A fresh standalone fetch confirmed `HEAD == origin/master` at `fe9b430e1923ebf0ca3d8ad121ad0afae8c565dc`, zero ahead/behind. The remaining unstaged Makefile/script edits and untracked recovery artifacts were left untouched.
+- [ ] Run the registered unchanged-source A/A for the two-token result and visitor APIs plus three-token controls. Stop before candidate timing if a timing-stability or allocation gate fails; clean and verify owned temporary files immediately.
+- [ ] Continue the full five-source objective; 847 catalog rows remain open or unverified. Continue Makefile modularization separately.
 
 ## CP2905 — maintenance diagnostics Makefile extraction and candidate screen — 2026-12-06 14:56 SGT
 
