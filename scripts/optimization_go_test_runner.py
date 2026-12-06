@@ -21,6 +21,7 @@ def main() -> int:
     parser.add_argument("--count", type=int, default=1)
     parser.add_argument("--cpu")
     parser.add_argument("--gomaxprocs", type=int)
+    parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--evidence", required=True)
     args = parser.parse_args()
 
@@ -33,6 +34,10 @@ def main() -> int:
     command = ["go", "test"]
     if args.mode == "test":
         command.extend(("-count=1", "-run", args.run))
+        if args.cpu:
+            command.append(f"-cpu={args.cpu}")
+        if args.verbose:
+            command.append("-v")
     else:
         command.extend(
             (

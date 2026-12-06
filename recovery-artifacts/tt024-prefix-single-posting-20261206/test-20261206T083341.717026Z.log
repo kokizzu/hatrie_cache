@@ -1,0 +1,126 @@
+=== RUN   TestTT024PrefixSinglePostingAABaseline
+=== RUN   TestTT024PrefixSinglePostingAABaseline/one_key_with_repeated_occurrences_and_source_order
+=== RUN   TestTT024PrefixSinglePostingAABaseline/multiple_matching_token_keys
+=== RUN   TestTT024PrefixSinglePostingAABaseline/missing_prefix
+=== RUN   TestTT024PrefixSinglePostingAABaseline/multiple_normalized_tokens
+=== RUN   TestTT024PrefixSinglePostingAABaseline/punctuation_normalizes_to_no_tokens
+=== RUN   TestTT024PrefixSinglePostingAABaseline/empty_prefix
+=== NAME  TestTT024PrefixSinglePostingAABaseline
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=1 arm=A calls=477143 elapsed=300.00034ms ns/op=628.74 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=1 arm=B calls=478434 elapsed=300.01465ms ns/op=627.08 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=2 arm=A calls=484859 elapsed=300.00081ms ns/op=618.74 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=2 arm=B calls=491115 elapsed=300.00206ms ns/op=610.86 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=3 arm=A calls=496029 elapsed=300.123403ms ns/op=605.05 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=3 arm=B calls=466828 elapsed=300.796191ms ns/op=644.34 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=4 arm=A calls=485902 elapsed=300.308948ms ns/op=618.04 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=4 arm=B calls=474834 elapsed=300.00771ms ns/op=631.82 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=5 arm=A calls=484330 elapsed=300.00024ms ns/op=619.41 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=5 arm=B calls=510397 elapsed=300.00007ms ns/op=587.78 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=6 arm=A calls=458409 elapsed=300.001519ms ns/op=654.44 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=6 arm=B calls=519585 elapsed=300.00055ms ns/op=577.38 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=7 arm=A calls=503514 elapsed=300.00114ms ns/op=595.81 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=7 arm=B calls=518711 elapsed=300.00116ms ns/op=578.36 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=8 arm=A calls=489246 elapsed=300.001379ms ns/op=613.19 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=sparse-40 pair=8 arm=B calls=476266 elapsed=300.00024ms ns/op=629.90 B/op=672.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:410: summary workload=sparse-40 A-spread=9.84% B-spread=11.60% paired-ratio-spread=20.71% bytes-spread=0.00% allocs-spread=0.00% median-A=618.39 ns/op median-B=618.97 ns/op
+    tt024_prefix_single_posting_candidate_test.go:413: A/A stability gate failed for sparse-40: A 9.84% B 11.60% paired 20.71% bytes 0.00% allocations 0.00%; gate is 5%
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=1 arm=A calls=243068 elapsed=300.00844ms ns/op=1234.26 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=1 arm=B calls=219161 elapsed=300.00356ms ns/op=1368.87 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=2 arm=A calls=224107 elapsed=300.00025ms ns/op=1338.65 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=2 arm=B calls=212715 elapsed=300.0013ms ns/op=1410.34 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=3 arm=A calls=219952 elapsed=300.068382ms ns/op=1364.24 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=3 arm=B calls=221632 elapsed=300.00046ms ns/op=1353.60 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=4 arm=A calls=231661 elapsed=300.00022ms ns/op=1295.00 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=4 arm=B calls=230279 elapsed=300.02852ms ns/op=1302.89 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=5 arm=A calls=222334 elapsed=300.252767ms ns/op=1350.46 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=5 arm=B calls=209557 elapsed=300.000419ms ns/op=1431.59 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=6 arm=A calls=230989 elapsed=300.00053ms ns/op=1298.77 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=6 arm=B calls=229849 elapsed=300.00323ms ns/op=1305.22 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=7 arm=A calls=236980 elapsed=300.00103ms ns/op=1265.93 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=7 arm=B calls=233095 elapsed=300.00008ms ns/op=1287.03 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=8 arm=A calls=231502 elapsed=300.00143ms ns/op=1295.89 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=repeated-100 pair=8 arm=B calls=232142 elapsed=300.00005ms ns/op=1292.31 B/op=1824.00 allocs/op=4.000
+    tt024_prefix_single_posting_candidate_test.go:410: summary workload=repeated-100 A-spread=10.53% B-spread=11.23% paired-ratio-spread=11.78% bytes-spread=0.00% allocs-spread=0.00% median-A=1297.33 ns/op median-B=1329.41 ns/op
+    tt024_prefix_single_posting_candidate_test.go:413: A/A stability gate failed for repeated-100: A 10.53% B 11.23% paired 11.78% bytes 0.00% allocations 0.00%; gate is 5%
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=1 arm=A calls=7800 elapsed=300.046331ms ns/op=38467.48 B/op=65568.05 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=1 arm=B calls=7678 elapsed=300.009631ms ns/op=39073.93 B/op=65568.05 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=2 arm=A calls=8370 elapsed=300.068082ms ns/op=35850.43 B/op=65568.04 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=2 arm=B calls=7898 elapsed=300.01074ms ns/op=37985.66 B/op=65568.06 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=3 arm=A calls=7587 elapsed=300.01136ms ns/op=39542.82 B/op=65568.06 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=3 arm=B calls=7570 elapsed=300.03264ms ns/op=39634.43 B/op=65568.05 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=4 arm=A calls=7624 elapsed=300.00403ms ns/op=39349.95 B/op=65568.04 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=4 arm=B calls=8259 elapsed=300.065342ms ns/op=36331.92 B/op=65568.06 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=5 arm=A calls=7850 elapsed=300.00699ms ns/op=38217.45 B/op=65568.06 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=5 arm=B calls=6970 elapsed=300.710799ms ns/op=43143.59 B/op=65568.05 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=6 arm=A calls=7479 elapsed=300.00084ms ns/op=40112.43 B/op=65568.05 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=6 arm=B calls=7129 elapsed=300.02482ms ns/op=42085.12 B/op=65568.07 allocs/op=4.003
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=7 arm=A calls=7664 elapsed=300.001329ms ns/op=39144.22 B/op=65568.05 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=7 arm=B calls=7618 elapsed=300.01266ms ns/op=39382.08 B/op=65568.05 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=8 arm=A calls=8192 elapsed=300.00715ms ns/op=36621.97 B/op=65568.05 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:395: workload=single-key-4096 pair=8 arm=B calls=8117 elapsed=300.124283ms ns/op=36974.78 B/op=65568.04 allocs/op=4.002
+    tt024_prefix_single_posting_candidate_test.go:410: summary workload=single-key-4096 A-spread=11.89% B-spread=18.75% paired-ratio-spread=22.27% bytes-spread=0.00% allocs-spread=0.03% median-A=38805.85 ns/op median-B=39228.00 ns/op
+    tt024_prefix_single_posting_candidate_test.go:413: A/A stability gate failed for single-key-4096: A 11.89% B 18.75% paired 22.27% bytes 0.00% allocations 0.03%; gate is 5%
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=1 arm=A calls=1809 elapsed=300.106832ms ns/op=165896.54 B/op=294944.19 allocs/op=4.008
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=1 arm=B calls=1664 elapsed=300.236237ms ns/op=180430.43 B/op=294944.25 allocs/op=4.010
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=2 arm=A calls=1901 elapsed=300.280627ms ns/op=157959.30 B/op=294944.23 allocs/op=4.009
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=2 arm=B calls=1901 elapsed=300.183665ms ns/op=157908.29 B/op=294944.18 allocs/op=4.007
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=3 arm=A calls=1842 elapsed=300.046931ms ns/op=162891.93 B/op=294944.20 allocs/op=4.008
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=3 arm=B calls=1926 elapsed=300.01336ms ns/op=155770.18 B/op=294944.24 allocs/op=4.010
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=4 arm=A calls=1829 elapsed=300.063152ms ns/op=164058.59 B/op=294944.20 allocs/op=4.008
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=4 arm=B calls=1906 elapsed=300.055432ms ns/op=157426.77 B/op=294944.19 allocs/op=4.008
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=5 arm=A calls=1918 elapsed=300.052271ms ns/op=156440.18 B/op=294944.23 allocs/op=4.009
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=5 arm=B calls=1887 elapsed=300.135434ms ns/op=159054.28 B/op=294944.19 allocs/op=4.008
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=6 arm=A calls=1797 elapsed=300.167355ms ns/op=167038.04 B/op=294944.19 allocs/op=4.008
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=6 arm=B calls=1617 elapsed=300.01624ms ns/op=185538.80 B/op=294944.24 allocs/op=4.010
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=7 arm=A calls=1762 elapsed=300.532735ms ns/op=170563.41 B/op=294944.25 allocs/op=4.010
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=7 arm=B calls=1713 elapsed=300.028251ms ns/op=175147.84 B/op=294944.21 allocs/op=4.009
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=8 arm=A calls=1660 elapsed=300.133663ms ns/op=180803.41 B/op=294944.22 allocs/op=4.009
+    tt024_prefix_single_posting_candidate_test.go:395: workload=dense-18000 pair=8 arm=B calls=1645 elapsed=300.0231ms ns/op=182384.86 B/op=294944.28 allocs/op=4.012
+    tt024_prefix_single_posting_candidate_test.go:410: summary workload=dense-18000 A-spread=15.57% B-spread=19.11% paired-ratio-spread=16.15% bytes-spread=0.00% allocs-spread=0.10% median-A=164977.56 ns/op median-B=167101.06 ns/op
+    tt024_prefix_single_posting_candidate_test.go:413: A/A stability gate failed for dense-18000: A 15.57% B 19.11% paired 16.15% bytes 0.00% allocations 0.10%; gate is 5%
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=1 arm=A calls=148785 elapsed=300.000519ms ns/op=2016.34 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=1 arm=B calls=147503 elapsed=300.03353ms ns/op=2034.08 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=2 arm=A calls=131196 elapsed=300.000259ms ns/op=2286.66 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=2 arm=B calls=139618 elapsed=300.00068ms ns/op=2148.72 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=3 arm=A calls=127495 elapsed=300.00108ms ns/op=2353.04 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=3 arm=B calls=109683 elapsed=300.00165ms ns/op=2735.17 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=4 arm=A calls=144271 elapsed=300.00039ms ns/op=2079.42 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=4 arm=B calls=130208 elapsed=300.00125ms ns/op=2304.02 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=5 arm=A calls=134691 elapsed=300.00062ms ns/op=2227.32 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=5 arm=B calls=139358 elapsed=300.00885ms ns/op=2152.79 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=6 arm=A calls=147466 elapsed=300.00012ms ns/op=2034.37 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=6 arm=B calls=134136 elapsed=300.00077ms ns/op=2236.54 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=7 arm=A calls=135530 elapsed=300.0001ms ns/op=2213.53 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=7 arm=B calls=113107 elapsed=300.01443ms ns/op=2652.48 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=8 arm=A calls=133849 elapsed=300.00027ms ns/op=2241.33 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=multi-key-100 pair=8 arm=B calls=143300 elapsed=300.00403ms ns/op=2093.54 B/op=2240.00 allocs/op=5.000
+    tt024_prefix_single_posting_candidate_test.go:410: summary workload=multi-key-100 A-spread=16.70% B-spread=34.47% paired-ratio-spread=28.29% bytes-spread=0.00% allocs-spread=0.00% median-A=2220.43 ns/op median-B=2194.67 ns/op
+    tt024_prefix_single_posting_candidate_test.go:413: A/A stability gate failed for multi-key-100: A 16.70% B 34.47% paired 28.29% bytes 0.00% allocations 0.00%; gate is 5%
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=1 arm=A calls=1712867 elapsed=300.00013ms ns/op=175.15 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=1 arm=B calls=1680804 elapsed=300.000079ms ns/op=178.49 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=2 arm=A calls=1795576 elapsed=300.000119ms ns/op=167.08 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=2 arm=B calls=1829619 elapsed=300.00004ms ns/op=163.97 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=3 arm=A calls=1849970 elapsed=300.00012ms ns/op=162.16 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=3 arm=B calls=1942498 elapsed=300.00003ms ns/op=154.44 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=4 arm=A calls=1699959 elapsed=300.00008ms ns/op=176.47 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=4 arm=B calls=1901061 elapsed=300.00003ms ns/op=157.81 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=5 arm=A calls=1492851 elapsed=300.00012ms ns/op=200.96 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=5 arm=B calls=1912522 elapsed=300.000049ms ns/op=156.86 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=6 arm=A calls=1858731 elapsed=300.000129ms ns/op=161.40 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=6 arm=B calls=1753494 elapsed=300.00148ms ns/op=171.09 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=7 arm=A calls=1885456 elapsed=300.00005ms ns/op=159.11 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=7 arm=B calls=1777166 elapsed=300.007441ms ns/op=168.81 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=8 arm=A calls=1963773 elapsed=300.00007ms ns/op=152.77 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:395: workload=missing-prefix pair=8 arm=B calls=1934814 elapsed=300.00011ms ns/op=155.05 B/op=32.00 allocs/op=2.000
+    tt024_prefix_single_posting_candidate_test.go:410: summary workload=missing-prefix A-spread=31.55% B-spread=15.57% paired-ratio-spread=35.92% bytes-spread=0.00% allocs-spread=0.00% median-A=164.62 ns/op median-B=160.89 ns/op
+    tt024_prefix_single_posting_candidate_test.go:413: A/A stability gate failed for missing-prefix: A 31.55% B 15.57% paired 35.92% bytes 0.00% allocations 0.00%; gate is 5%
+--- FAIL: TestTT024PrefixSinglePostingAABaseline (29.34s)
+    --- PASS: TestTT024PrefixSinglePostingAABaseline/one_key_with_repeated_occurrences_and_source_order (0.00s)
+    --- PASS: TestTT024PrefixSinglePostingAABaseline/multiple_matching_token_keys (0.00s)
+    --- PASS: TestTT024PrefixSinglePostingAABaseline/missing_prefix (0.00s)
+    --- PASS: TestTT024PrefixSinglePostingAABaseline/multiple_normalized_tokens (0.00s)
+    --- PASS: TestTT024PrefixSinglePostingAABaseline/punctuation_normalizes_to_no_tokens (0.00s)
+    --- PASS: TestTT024PrefixSinglePostingAABaseline/empty_prefix (0.00s)
+FAIL
+FAIL	hatrie_cache/hat/hatCache	29.351s
+FAIL

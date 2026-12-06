@@ -1,0 +1,5 @@
+# hatrie_cache/hat/hatCache [hatrie_cache/hat/hatCache.test]
+hat/hatCache/tt024_prefix_single_posting_candidate_test.go:406:37: cannot use timesA (variable of type []float64) as []tt024PrefixAASample value in argument to tt024PrefixPairedRatios
+hat/hatCache/tt024_prefix_single_posting_candidate_test.go:406:45: cannot use timesB (variable of type []float64) as []tt024PrefixAASample value in argument to tt024PrefixPairedRatios
+FAIL	hatrie_cache/hat/hatCache [build failed]
+FAIL

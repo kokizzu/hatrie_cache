@@ -29639,3 +29639,55 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261206T080505.986003Z.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## TT-024 paired A/A harness compile failure cleanup — 2026-12-06T082110.616359Z
+
+- Test target: `make benchmark-tt024-prefix-single-posting-aa`; isolated Go package test `./hat/hatCache`, mode `test`, `-cpu=1`, `GOMAXPROCS=1`.
+- Result: exit code `1` at compile time (`tt024PrefixPairedRatios` received `[]float64` instead of `[]tt024PrefixAASample`); parity and measurement workloads did not run. Runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261206T082110.616359Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## TT-024 failed-harness history Markdown validation cleanup — 2026-12-06 16:24 SGT
+
+- Validation target: `make verify-benchmark-md-update`; result `verify-benchmark-md-update: ok` (exit `0`).
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`; no test-owned paths remained.
+- Durable output: validation output was reviewed in-session; no separate log was generated.
+
+## TT-024 paired A/A harness correction parity cleanup — 2026-12-06T082656.123038Z
+
+- Test target: `make test-tt024-prefix-single-posting-parity`; isolated Go package test `./hat/hatCache`, mode `test`, `GOMAXPROCS=1`, after correcting the paired-ratio helper input type.
+- Result: exit code `0`; focused resolver and SQL entry-point parity passed, and the A/A/candidate functions compiled. Runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261206T082656.123038Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## TT-024 corrected harness Markdown validation cleanup — 2026-12-06 16:32 SGT
+
+- Validation target: `make verify-benchmark-md-update`; result `verify-benchmark-md-update: ok` (exit `0`).
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`; no test-owned paths remained.
+- Durable output: validation output was reviewed in-session; no separate log was generated.
+
+## TT-024 amended A/A unstable-control cleanup — 2026-12-06T083341.717026Z
+
+- Test target: `make benchmark-tt024-prefix-single-posting-aa`; isolated Go package test `./hat/hatCache`, mode `test`, eight alternating 300 ms pairs across six workloads with `-cpu=1`, `GOMAXPROCS=1`.
+- Result: exit code `1` at the intended stability assertions; all six workloads exceeded the 5% gate, so candidate comparison did not run. The parity checks passed. Runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261206T083341.717026Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## TT-024 unstable A/A history Markdown validation cleanup — 2026-12-06 16:40 SGT
+
+- Validation target: `make verify-benchmark-md-update`; result `verify-benchmark-md-update: ok` (exit `0`).
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`; no test-owned paths remained.
+- Durable output: validation output was reviewed in-session; no separate log was generated.
+
+## TT-024 post-closure parity cleanup — 2026-12-06T084134.286698Z
+
+- Test target: `make test-tt024-prefix-single-posting-parity`; isolated Go package test `./hat/hatCache`, mode `test`, after retiring the unstable A/A and candidate-comparison functions and targets.
+- Result: exit code `0`; fixture syntax and focused resolver/SQL entry-point parity passed on unchanged production. Runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261206T084134.286698Z.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## TT-024 post-closure Markdown validation cleanup — 2026-12-06 16:46 SGT
+
+- Validation target: `make verify-benchmark-md-update`; result `verify-benchmark-md-update: ok` (exit `0`).
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`; no test-owned paths remained.
+- Durable output: validation output was reviewed in-session; no separate log was generated.
