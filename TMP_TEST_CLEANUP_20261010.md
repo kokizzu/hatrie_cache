@@ -1,5 +1,9 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U48 WAND preregistration publication receipt — 2026-12-07 07:13 SGT
+
+- Commit `7cbc5bcad` was pushed normally to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. `make -s verify-benchmark-md-update` passed for this receipt, and the immediate `make -s optimization-tmp-current-status` returned total `0` and `remaining: []`. No Go test or benchmark ran during publication.
+
 ## CH-U48 WAND changed-control preregistration — 2026-12-07 07:08 SGT
 
 - Reviewed the prior WAND A/A closure and recorded a materially changed twelve-pair, one-second method in `BENCHMARK.md`; the earlier eight-pair, 300 ms schedule remains closed. `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No Go test or benchmark ran and no test-owned temporary paths were created; existing Make duplicate-target warnings came from preserved Makefile work.
