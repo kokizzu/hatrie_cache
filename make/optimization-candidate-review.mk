@@ -131,7 +131,7 @@ test-mz025-active-count:
 		--run '^TestTypedTableAggregateArrangementsActiveCountTracksLeases$$' \
 		--evidence recovery-artifacts/mz025-active-count-20261205
 
-.PHONY: benchmark-mz025-active-count-aa
+.PHONY: benchmark-mz025-active-count-long-aa
 .PHONY: optimization-checkpoint-view
 optimization-checkpoint-view:
 	python3 scripts/optimization_checkpoint_view.py
@@ -164,16 +164,16 @@ commit-mz025-progress:
 push-mz025-progress:
 	python3 scripts/optimization_stage_mz025_active_count.py push-progress
 
-benchmark-mz025-active-count-aa:
+benchmark-mz025-active-count-long-aa:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
 		--mode benchmark \
 		--package ./hat/hatSql \
 		--bench '^BenchmarkTypedTableAggregateArrangementsActiveCount$$' \
-		--benchtime 200ms \
+		--benchtime 1s \
 		--count 8 \
 		--cpu 1 \
 		--gomaxprocs 1 \
-		--evidence recovery-artifacts/mz025-active-count-20261205
+		--evidence recovery-artifacts/mz025-active-count-long-window-20261206
 
 .PHONY: optimization-ordered-index-rekey-fixture-syntax test-ordered-index-rekey-parity
 optimization-ordered-index-rekey-fixture-syntax:
