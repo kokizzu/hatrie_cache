@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 13:30 SGT
+## Current repository and optimization state — 2026-12-06 13:35 SGT
 
 77 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 12:45 (0:06) Published the test-first rekey parity fixture and cleanup-owning targets as `f30c9f1c7`; the post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-06 13:05 (0:20) Closed rekey at unstable unchanged-source A/A (64-entry arm spreads 5.85%/7.36%, paired ratio 10.53%); retired timing code, retained parity, reran parity successfully, verified `/tmp` inventory at zero, and published the closure as `9acc8c115` (post-push fetch: 0 ahead / 0 behind).
 - [x] 2026-12-06 13:17 (0:09) Split the CHU21 target group into `make/sql-chu21-targets.mk`; exact reconstruction and post-split modularization checks passed, the target dry-run resolved correctly, immediate temp audits returned zero, and commit `eb65a0ff4` is pushed to `master` (post-push fetch: 0 ahead / 0 behind).
-- [x] 2026-12-06 13:30 (0:05) Split CH007 scheduler delivery targets into `make/sql-ch007-scheduler-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed.
+- [x] 2026-12-06 13:30 (0:05) Split CH007 scheduler delivery targets into `make/sql-ch007-scheduler-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed; published as `b3e508f29` (post-push fetch: 0 ahead / 0 behind).
 
 ### Full objective and unfinished work
 
@@ -30,7 +30,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Planned and reviewed the exact 12-line section in `recovery-artifacts/makefile-split-ch007-20261206/plan.json`; extracted its 11 target lines to `make/sql-ch007-scheduler-targets.mk` at the original include position.
 - [x] `make makefile-split-verify` reconstructed the exact pre-split Makefile, `make makefile-modularization-verify` passed, and `make -n review-ch007-scheduler-c282` resolved to the original delivery script. Immediate temp audits after each check returned `total=0`.
 - [x] No Go test or benchmark ran because this is a Makefile-only extraction. `git diff --check` reported only pre-existing extra EOF blank lines in the dirty `Makefile` and `make/optimization.mk`; those user changes remain preserved.
-- [ ] Publish this split and its checkpoint to the verified primary branch, then continue with another separately reviewed Makefile region or a fresh optimization candidate.
+- [x] Published the split and its checkpoint as `b3e508f29` to verified `master`; post-push fetch confirmed zero ahead / zero behind, while unrelated dirty files remained untouched.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, correctness first, no contract or behavior changes. 847 catalog rows remain open or unverified.
 
 ## CP2896 — split the CHU21 Makefile workflow — 2026-12-06 13:17 SGT
