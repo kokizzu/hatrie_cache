@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 00:32 SGT
+## Current repository and optimization state — 2026-12-07 00:34 SGT
 
 136 finished not displayed
 
@@ -9,7 +9,7 @@
 - [x] 2026-12-06 23:41 (0:13) Extracted the 54-line C224-C226 selective-restore target group into `make/selective-restore-targets.mk`. Exact split reconstruction, the post-split modularization audit, and dry runs for all 14 targets passed. Published as `2c98def0b` on `master`; a post-push fetch confirmed zero ahead/behind. Existing duplicate-target warnings remain; no Go test or benchmark ran.
 - [x] 2026-12-06 23:51 (0:10) Extracted the eight T247/T249 queue targets into `make/data-structure-queue-targets.mk`. Exact reconstruction, modularization audit, all eight target dry-runs, and the default-goal dry-run passed. Published as `bd50c1fa5` on verified `master`; a post-push fetch confirmed zero ahead/behind. Markdown validation passed, temporary status returned total `0`, and the staging patch was removed. No Go test or benchmark ran.
 - [x] 2026-12-07 00:17 (0:25) Ran the preregistered WAND same-source A/A; all six workloads failed the 5% stability gate, so candidate comparison and production edits were skipped and the unchanged schedule was closed. Retired its timing function/target, kept the parity fixture, and reran syntax/parity successfully (`0.160s`). Runner cleanup and the immediate temp inventory both returned zero. Published as `8195fb802` on verified `master`; a post-push fetch confirmed zero ahead/behind. `make verify-benchmark-md-update` also passed, and the immediate temporary-path audit returned total `0`. Raw evidence: `recovery-artifacts/chu48-bm25-wand-20261206/benchmark-20261206T160034.602814Z.log`.
-- [x] 2026-12-07 00:32 (0:13) Extracted the 28-line C231/C233 workload resource target group into `make/workload-resource-targets.mk`. Exact pre-split reconstruction, the modularization audit, dry-runs for all nine targets, and default-goal resolution passed. The root Makefile is 8,355 lines with a 233-line remaining tail; existing duplicate-target warnings remain. Immediate temporary-path audits returned total `0`; `make verify-benchmark-md-update` also passed. No Go test or benchmark ran.
+- [x] 2026-12-07 00:34 (0:15) Extracted the 28-line C231/C233 workload resource target group into `make/workload-resource-targets.mk`. Exact pre-split reconstruction, the modularization audit, dry-runs for all nine targets, and default-goal resolution passed. The root Makefile is 8,355 lines with a 233-line remaining tail; existing duplicate-target warnings remain. Immediate temporary-path audits returned total `0`; `make verify-benchmark-md-update` also passed. Published as `af22ec44f` on verified `master`; a post-push fetch confirmed zero ahead/behind. No Go test or benchmark ran.
 
 ### Full objective and unfinished work
 
@@ -198,14 +198,14 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Run the registered WAND and MZ-025 unchanged-source timing only when host load and resource controls are suitable.
 - [ ] Continue Makefile modularization from the remaining 260-line root tail; preserve existing unrelated edits and keep rejected broad C226/CHU12 cuts closed.
 
-## CP2940 — split workload resource-control Make targets — 2026-12-07 00:32 SGT
+## CP2940 — split workload resource-control Make targets — 2026-12-07 00:34 SGT
 
 - [x] Rechecked the preregistered MZ-025 A/A eligibility gate. Host load at 00:21 SGT was `18.15/16.66/16.08` with 15 runnable tasks, above the recorded 16-core threshold; no timing ran and the candidate remains pending.
 - [x] Baseline modularization audit and dry-runs for all nine C231/C233 targets passed. The default-goal dry-run still resolved to the unchanged temporary-path preview.
 - [x] Extracted the contiguous 28-line C231 memory-admission and C233 CPU-time-budget target group into `make/workload-resource-targets.mk` at its original parse position.
 - [x] `makefile-split-verify` reconstructed the exact pre-split Makefile. The post-split modularization audit passed at 8,355 root lines and a 233-line remaining tail; all nine target dry-runs and the default-goal dry-run passed. Existing duplicate-target warnings are unchanged.
 - [x] Immediate `make optimization-tmp-current-status` checks after baseline and post-split validations returned total `0`. No Go tests or benchmarks ran; this was a static Makefile extraction. The reviewed temporary split plan and Git patch were removed and verified absent.
-- [ ] Publish the workload resource target split and this checkpoint on verified `master`, preserving the existing unrelated tracked edits and untracked recovery artifacts.
+- [x] Published the split and checkpoint as `af22ec44f` on verified `master`; a post-push fetch confirmed zero ahead/behind. Unrelated dirty tracked edits and untracked recovery artifacts remain preserved.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Recheck MZ-025 timing eligibility after host load drops below the registered threshold.
 - [ ] Continue splitting the remaining 233-line root tail.
