@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 13:37 SGT
+## Current repository and optimization state — 2026-12-06 13:40 SGT
 
 78 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 13:05 (0:20) Closed rekey at unstable unchanged-source A/A (64-entry arm spreads 5.85%/7.36%, paired ratio 10.53%); retired timing code, retained parity, reran parity successfully, verified `/tmp` inventory at zero, and published the closure as `9acc8c115` (post-push fetch: 0 ahead / 0 behind).
 - [x] 2026-12-06 13:17 (0:09) Split the CHU21 target group into `make/sql-chu21-targets.mk`; exact reconstruction and post-split modularization checks passed, the target dry-run resolved correctly, immediate temp audits returned zero, and commit `eb65a0ff4` is pushed to `master` (post-push fetch: 0 ahead / 0 behind).
 - [x] 2026-12-06 13:30 (0:05) Split CH007 scheduler delivery targets into `make/sql-ch007-scheduler-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed; published as `b3e508f29` (post-push fetch: 0 ahead / 0 behind).
-- [x] 2026-12-06 13:37 (0:02) Split the TT011 point-in-time restore workflow into `make/tt011-point-in-time-restore-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed.
+- [x] 2026-12-06 13:37 (0:02) Split the TT011 point-in-time restore workflow into `make/tt011-point-in-time-restore-targets.mk`; exact reconstruction, modularization verification, target dry-run, and immediate temp audits passed; published as `75152ba6d` (post-push fetch: 0 ahead / 0 behind).
 
 ### Full objective and unfinished work
 
@@ -30,7 +30,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Reviewed and applied the exact 40-line TT011 workflow plan at `recovery-artifacts/makefile-split-tt011-20261206/plan.json`; extracted its 39 target lines to `make/tt011-point-in-time-restore-targets.mk` at the same include position.
 - [x] `make makefile-split-verify` reconstructed the exact pre-split Makefile; post-change modularization verification passed and `make -n test-tt011-point-in-time-restore-c291` resolved to the original script. Immediate temp audits after each check returned `total=0`.
 - [x] This was a Makefile-only change; no Go test or benchmark ran. Existing trailing blank-line warnings in the dirty root Makefile and `make/optimization.mk` remain untouched.
-- [ ] Publish this split and checkpoint to verified `master`, then continue to the next bounded group.
+- [x] Published the split and checkpoint as `75152ba6d` to verified `master`; post-push fetch confirmed zero ahead / zero behind, and unrelated dirty paths remained untouched.
 - [ ] Continue the full five-source objective, with correctness first and no contract or behavior changes; 847 catalog rows remain open or unverified.
 
 ## CP2897 — split CH007 scheduler delivery targets — 2026-12-06 13:30 SGT
