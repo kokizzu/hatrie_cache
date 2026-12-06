@@ -8132,10 +8132,6 @@ include make/ordered-collection-targets.mk
 
 include make/data-structure-queue-targets.mk
 
-.PHONY: audit-hatrie-tmp-names
-audit-hatrie-tmp-names:
-	@bash scripts/audit-hatrie-tmp-names.sh
-
 include make/data-structure-durable-sequence-targets.mk
 
 include make/sql-upsert-envelope-targets.mk

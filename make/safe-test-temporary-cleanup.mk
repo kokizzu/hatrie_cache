@@ -311,6 +311,10 @@ tmp-go-test-clean:
 verify-tmp-cleanup:
 	bash scripts/test-tmp-cleanup.sh
 
+.PHONY: audit-hatrie-tmp-names
+audit-hatrie-tmp-names:
+	@bash scripts/audit-hatrie-tmp-names.sh
+
 
 
 
