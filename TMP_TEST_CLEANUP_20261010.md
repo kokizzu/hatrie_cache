@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## M065m preregistration Markdown validation — 2026-12-07 04:02 SGT
+
+- `make verify-benchmark-md-update` passed after recording the M065m retry gates. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; no test-owned scratch, cache, or binary was created. Existing Make duplicate-target override warnings were emitted.
+
 ## Hatrie temp-name audit target post-push — 2026-12-07 02:10 SGT
 
 - Code commit `af351b8f5` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` at zero ahead/behind.

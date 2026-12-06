@@ -20598,6 +20598,61 @@ commit; a post-rollback run returned to `1,290 B/op` and `8 allocs/op`, so the
 map representation remains the current default. This is an explicit rejected
 tradeoff, not an adopted implementation.
 
+## M065m One-Value Inline Distinct Frame State — Preregistered Retry
+
+This is a materially different retry of M065j, not a retry of its eight-entry
+slice. Keep the earlier M065j measurements and rejection intact. The proposed
+state uses the existing `sum` and `validSumCount` fields, which are otherwise
+unused for `COUNT(DISTINCT)`, to hold one value and its multiplicity while
+`distinctCounts` is nil. On the second distinct value, allocate the existing
+map, insert both values with their multiplicities, clear the inline fields,
+and remain map-backed for the rest of that partition's lifetime. Do not demote
+after eviction; that avoids repeated map allocations in alternating two-value
+windows. No fields or slice are added. The target is singleton-cardinality
+partitions; no benefit is assumed for broader low-cardinality workloads.
+
+The retry is justified because M065j's slice added transient bytes without
+reducing allocations, while this design uses existing scalar storage and
+avoids a map allocation entirely for singleton partitions. Its extra branch
+and promotion path could still regress other cardinalities, so the candidate
+must pass all controls below. Do not retry this schedule unchanged if baseline
+calibration is unstable.
+
+Before production edits, add a focused test-first fixture that checks exact
+window outputs against recomputation through nulls, zero and signed boundary
+values, sliding eviction, partition isolation, first-value inline state,
+promotion on the second distinct value, and persistence of map mode after an
+eviction leaves one distinct value. On unchanged production the representation
+assertion is expected to fail specifically because the first valid value
+currently allocates `distinctCounts`; a compile, setup, or unrelated assertion
+failure is a harness failure, not the expected red result. Retain behavioral
+parity coverage if production is rolled back; remove implementation-specific
+assertions if the candidate is rejected.
+
+The unchanged-source A/A control uses `GOMAXPROCS=1`, `-cpu=1`, and eight
+alternating one-second samples per arm. It must pass exact output parity and
+show no more than 5% paired spread in every workload before candidate timing:
+
+1. Fresh singleton seed: create a window and append eight same-value rows to
+   one partition with `ROWS BETWEEN 7 PRECEDING AND CURRENT ROW`.
+2. Steady singleton: seed that same frame outside the timer, then append
+   one-row updates while the value remains constant.
+3. Fresh and steady two-value frames, alternating two values, to cover map
+   promotion and its steady path.
+4. The existing M065i 1,025-row, 16-partition seed and 128-value tail workload
+   as the eight-distinct sliding-frame control.
+
+If any unchanged-source workload exceeds the 5% paired-spread limit, close
+the schedule before candidate comparison and do not repeat it unchanged. For a
+stable candidate comparison, singleton seeding must save at least one
+allocation and 32 B/op without more than a 3% latency regression, and steady
+singleton updates must improve median latency by at least 5% without adding
+allocations or bytes. Fresh/steady two-value and the existing M065i control
+must not regress latency by more than 3% or increase allocations/bytes. Any
+parity failure or missed performance/resource gate rolls production back;
+record all outcomes and preserve the exact evidence under
+`recovery-artifacts/m065m-inline-distinct-20261207/`.
+
 ## M065l Mutable Bounded Frame Windows
 
 Command: `make benchmark-m065l-mutable-frame`.
