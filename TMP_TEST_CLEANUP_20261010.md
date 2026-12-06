@@ -29471,3 +29471,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/topk-sparse-restore-20261206/go-test-1796495701234709740.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## Top-K sparse restore unchanged-source A/A cleanup — go-test-1796520879931537592
+
+- Test target: `make test-topk-sparse-restore-aa`; isolated Go package test `./hat/hatDataStructure` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/topk-sparse-restore-20261206/go-test-1796520879931537592.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## Top-K sparse restore test-first parity cleanup — go-test-1796521237947133318
+
+- Test target: `make test-topk-sparse-restore-parity`; isolated Go package test `./hat/hatDataStructure` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/topk-sparse-restore-20261206/go-test-1796521237947133318.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

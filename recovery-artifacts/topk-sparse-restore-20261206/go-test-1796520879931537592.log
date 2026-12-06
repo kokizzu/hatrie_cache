@@ -1,0 +1,102 @@
+command: go test -count=1 -run ^TestTopKRestoreAABaseline$ ./hat/hatDataStructure
+--- FAIL: TestTopKRestoreAABaseline (11.35s)
+    top_k_restore_candidate_test.go:92: workload=capacity64_entries4 production_ns=[4116.662898534819 1506.2159697955576 1392.6129936684183 1252.4281205644152 1242.315775525078 1189.1620237510108 1215.3174857809538 1148.5903000045942 1142.4015353449195 1076.9306913633427 1067.583665452061 1173.3119739682738] reference_ns=[2207.4108367425024 1703.1605622289335 1321.6638119405088 1293.5195060536028 1246.5939432218602 1223.0560801004517 1174.5435426030035 1151.9734594827057 1126.7580095228082 1103.481359423275 1058.6068188222034 1091.8692386082398] ratio=[1.8649282815924824 0.88436522263313 1.0536817162480523 0.9682328830010819 0.9965681144850381 0.9722874061942792 1.0347147140135715 0.9970631619589302 1.013883660635114 0.9759391784616925 1.00847986851232 1.0745901912795397]
+    top_k_restore_candidate_test.go:93: workload=capacity64_entries4 production_B=[6232 6232 6232 6232 6232 6232 6232 6232 6232 6232 6232 6232] reference_B=[6232 6232 6232 6232 6232 6232 6232 6232 6232 6232 6232 6232] production_allocs=[5 5 5 5 5 5 5 5 5 5 5 5] reference_allocs=[5 5 5 5 5 5 5 5 5 5 5 5] spreads_pct=285.61/108.52/110.88
+    top_k_restore_candidate_test.go:92: workload=capacity1024_entries4 production_ns=[13498.89850638834 11671.983815748521 10910.68189090909 10267.537840426989 10335.03210693124 9993.008256758556 10500.628307433852 9703.120051746442 9731.365983393876 9422.488129631956 9722.842623800881 9593.271680736761] reference_ns=[13135.8341796533 11901.645089639855 10783.893776052897 10442.833797327394 10089.57409145769 10096.713958810069 9823.795731308106 9852.370190413658 9549.527573062262 9470.315490468376 9614.488464496282 9773.729215532969] ratio=[1.027639228827767 0.9807034009028509 1.0117571739382063 0.9832137559303809 1.0243278867124197 0.9897287669558051 1.068897256685489 0.9848513468553551 1.019041613204464 0.9949497605560705 1.0112698829172995 0.981536470796693]
+    top_k_restore_candidate_test.go:93: workload=capacity1024_entries4 production_B=[95616.00575850278 95616 95616 95616 95616 95616 95616 95616 95616 95616 95616 95616] reference_B=[95616 95616 95616 95616 95616 95616 95616 95616 95616 95616 95616 95616] production_allocs=[7.0001799532121645 7 7 7 7 7 7 7 7 7 7 7] reference_allocs=[7 7 7 7 7 7 7 7 7 7 7 7] spreads_pct=43.26/38.71/8.99
+    top_k_restore_candidate_test.go:92: workload=capacity16384_empty production_ns=[147674.72244094487 142070.3768939394 142177.37358490567 138027.15073529413 138097.7224264706 169339.6689189189 144663.795761079 139047.3148148148 138746.6611418048 138467.35977859778 140122.85634328358 140891.72795497187] reference_ns=[147483.55859375 145668.0115830116 139614.62894248607 138930.4842883549 138606.23800738007 137217.3169398907 139363.8237476809 141235.9417293233 138065.83882783883 139051.92592592593 137380.09506398538 137422.67216117217] ratio=[1.00129617056313 0.9753025070502728 1.0183558461017386 0.993497945697894 0.996331221536491 1.2340983827361942 1.0380297545724186 0.984503753876595 1.0049311424154306 0.9957960586059085 1.0199647647500953 1.0252436933385425]
+    top_k_restore_candidate_test.go:93: workload=capacity16384_empty production_B=[1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06] reference_B=[1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06] production_allocs=[67 67 67 67 67 67 67 67 67 67 67 67] reference_allocs=[67 67 67 67 67 67 67 67 67 67 67 67] spreads_pct=22.69/7.48/26.53
+    top_k_restore_candidate_test.go:92: workload=capacity16384_entries4 production_ns=[136266.37023593465 136233.0489130435 146429.28070175438 137091.4799270073 151032.75653923542 140626.98501872658 139849.57355679703 139933.8215613383 140371.14205607478 147696.0807086614 141194.21240601502 138372.823853211] reference_ns=[136276.34782608695 137677.35596330275 136144.29710144928 142603.1711026616 180898.36144578314 141798.31379962192 140245.76865671642 156676.69937369518 144210.40690978887 141023.56766917295 140713.11048689138 138773.42066420664] ratio=[0.9999267841389099 0.9895094800437318 1.0755447258480548 0.9613494487321999 0.8349039501084773 0.9917394731325891 0.9971749942710274 0.8931374104810387 0.9733773384599369 1.0473148789934283 1.0034190269652838 0.9971133030440681]
+    top_k_restore_candidate_test.go:93: workload=capacity16384_entries4 production_B=[1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06] reference_B=[1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06] production_allocs=[67 67 67 67 67 67 67 67 67 67 67 67] reference_allocs=[67 67 67 67 67 67 67 67 67 67 67 67] spreads_pct=10.86/32.87/28.82
+    top_k_restore_candidate_test.go:92: workload=capacity16384_full production_ns=[640623 629454.4333333333 658832.0175438597 808898.2150537635 628556.8333333334 627271.7083333334 646636.1896551724 700040.1296296297 631981.2941176471 641039.3846153846 649476.3534482758 643975.3675213675] reference_ns=[629039.425 627585.1333333333 631145.974789916 776495.1134020619 633134.680672269 717100.4380952381 707911.0833333334 936983.2345679012 623000.9752066116 628277.9916666667 656901.3304347827 638651.6779661017] ratio=[1.018414704292978 1.0029785600402474 1.0438663064644582 1.0417299492198138 0.9927695520736998 0.8747334055456615 0.9134426693962234 0.7471212971622271 1.0144146145325974 1.020311698194083 0.9886969676532814 1.0083358264589863]
+    top_k_restore_candidate_test.go:93: workload=capacity16384_full production_B=[1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06] reference_B=[1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06 1.529136e+06] production_allocs=[67 67 67 67 67 67 67 67 67 67 67 67] reference_allocs=[67 67 67 67 67 67 67 67 67 67 67 67] spreads_pct=28.95/50.40/39.72
+    top_k_restore_candidate_test.go:92: workload=capacity1024_sparse_then_fill production_ns=[41724.29254727475 46817.33957553059 48008.73896353167 52353.98186889819 49516.16369636964 46110.945912722804 48234.93118971061 40965.68978700164 39782.25291622482 39304.0330015715 46274.42813078347 38588.80668380463] reference_ns=[42519.18820861678 43801.47051955634 47699.14113159568 61339.393295175796 39504.04318062138 45899.89473684211 42608.45996592845 47063.51191969887 39733.7638962414 39438.09043112513 40989.977595628414 39486.1252631579] ratio=[0.9813050132226904 1.0688531462574467 1.0064906374536566 0.8535132001870601 1.2534454630370513 1.0045980753788373 1.1320505652699329 0.8704341881009324 1.0012203480171182 0.996600813373869 1.1289205519282508 0.977275091608178]
+    top_k_restore_candidate_test.go:93: workload=capacity1024_sparse_then_fill production_B=[95616 95616 95616 95616 95616 95616 95616 95616 95616 95616 95616 95616] reference_B=[95616 95616 95616 95616 95616 95616 95616 95616 95616 95616 95616 95616] production_allocs=[7 7 7 7 7 7 7 7 7 7 7 7] reference_allocs=[7 7 7 7 7 7 7 7 7 7 7 7] spreads_pct=35.67/55.53/46.86
+    top_k_restore_candidate_test.go:99: unchanged-source A/A exceeded the preregistered 5% spread gate
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	11.374s
+FAIL
+python3 scripts/optimization_tmp_status.py
+{
+  "owned_prefix": "hatrie-go-test-values.",
+  "owned_prefixes": [
+    "hatrie-go-test-values.",
+    "hatrie-sql-in-"
+  ],
+  "remaining": [],
+  "total": 0
+}
+Makefile:260: warning: overriding recipe for target 'format-chu02-c242'
+Makefile:221: warning: ignoring old recipe for target 'format-chu02-c242'
+Makefile:264: warning: overriding recipe for target 'test-chu02-c242'
+Makefile:225: warning: ignoring old recipe for target 'test-chu02-c242'
+Makefile:268: warning: overriding recipe for target 'benchmark-chu02-c242'
+Makefile:229: warning: ignoring old recipe for target 'benchmark-chu02-c242'
+Makefile:272: warning: overriding recipe for target 'test-chu02-package-c242'
+Makefile:233: warning: ignoring old recipe for target 'test-chu02-package-c242'
+Makefile:276: warning: overriding recipe for target 'race-chu02-c242'
+Makefile:237: warning: ignoring old recipe for target 'race-chu02-c242'
+Makefile:280: warning: overriding recipe for target 'vet-chu02-c242'
+Makefile:241: warning: ignoring old recipe for target 'vet-chu02-c242'
+Makefile:284: warning: overriding recipe for target 'memory-chu02-c242'
+Makefile:245: warning: ignoring old recipe for target 'memory-chu02-c242'
+Makefile:288: warning: overriding recipe for target 'stage-chu02-c242'
+Makefile:249: warning: ignoring old recipe for target 'stage-chu02-c242'
+Makefile:292: warning: overriding recipe for target 'commit-chu02-c242'
+Makefile:253: warning: ignoring old recipe for target 'commit-chu02-c242'
+Makefile:296: warning: overriding recipe for target 'push-chu02-c242'
+Makefile:257: warning: ignoring old recipe for target 'push-chu02-c242'
+Makefile:2927: warning: overriding recipe for target 'test-sql-result-cache'
+Makefile:2876: warning: ignoring old recipe for target 'test-sql-result-cache'
+Makefile:2933: warning: overriding recipe for target 'benchmark-sql-result-cache'
+Makefile:2879: warning: ignoring old recipe for target 'benchmark-sql-result-cache'
+Makefile:6460: warning: overriding recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6444: warning: ignoring old recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6464: warning: overriding recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6448: warning: ignoring old recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6468: warning: overriding recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6452: warning: ignoring old recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6472: warning: overriding recipe for target 'push-sql-row-binary-codec-accounting'
+Makefile:6456: warning: ignoring old recipe for target 'push-sql-row-binary-codec-accounting'
+make/safe-test-temporary-cleanup.mk:4: warning: overriding recipe for target 'cleanup-test-tmp-preview'
+Makefile:7593: warning: ignoring old recipe for target 'cleanup-test-tmp-preview'
+make/safe-test-temporary-cleanup.mk:8: warning: overriding recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/tt048-priority-visibility-queue.mk:4157: warning: ignoring old recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/safe-test-temporary-cleanup.mk:194: warning: overriding recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:188: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:197: warning: overriding recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:191: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:200: warning: overriding recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:194: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:203: warning: overriding recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:197: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:221: warning: overriding recipe for target 'test'
+make/safe-test-temporary-cleanup.mk:19: warning: ignoring old recipe for target 'test'
+make/safe-test-temporary-cleanup.mk:2137: warning: overriding recipe for target 'audit-hatrie-tmp'
+make/safe-test-temporary-cleanup.mk:1536: warning: ignoring old recipe for target 'audit-hatrie-tmp'
+make/safe-test-temporary-cleanup.mk:3818: warning: overriding recipe for target 'inspect-open-ideas'
+make/safe-test-temporary-cleanup.mk:2859: warning: ignoring old recipe for target 'inspect-open-ideas'
+make/safe-test-temporary-cleanup.mk:3835: warning: overriding recipe for target 'audit-next-engine-idea'
+make/c015-simd.mk:2125: warning: ignoring old recipe for target 'audit-next-engine-idea'
+make/safe-test-temporary-cleanup.mk:3845: warning: overriding recipe for target 'test-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2547: warning: ignoring old recipe for target 'test-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3848: warning: overriding recipe for target 'format-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2567: warning: ignoring old recipe for target 'format-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3854: warning: overriding recipe for target 'race-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2551: warning: ignoring old recipe for target 'race-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3863: warning: overriding recipe for target 'stage-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2575: warning: ignoring old recipe for target 'stage-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3866: warning: overriding recipe for target 'commit-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2579: warning: ignoring old recipe for target 'commit-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3869: warning: overriding recipe for target 'push-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2583: warning: ignoring old recipe for target 'push-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:5181: warning: overriding recipe for target 'stage-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2497: warning: ignoring old recipe for target 'stage-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:5183: warning: overriding recipe for target 'commit-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2501: warning: ignoring old recipe for target 'commit-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:5185: warning: overriding recipe for target 'push-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2505: warning: ignoring old recipe for target 'push-ledger-corrections'
+exit_code: 1
+scratch_removed: true
+tmp_status_exit: 0
+tmp_status_total: 0
