@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — MU048/T044 Makefile extraction verification
+
+- [x] Static Makefile checks only: the 44-line MU048/T044 diagnostics block was extracted to `make/maintenance-diagnostic-targets.mk`; exact split reconstruction and the post-split modularization audit passed. `make -n test-mu048`, `make -n test-t044`, and the default-goal preview resolved as before. No Go test or benchmark ran, so no test-owned scratch, cache, or binary was created.
+- [x] `make optimization-tmp-current-status` returned `total=0`, `remaining=[]`. The exact split plan was retired after verification; no `/tmp` paths were created by this work.
+
 ## 2026-12-06 — bounded wire Pairs map candidate preregistration check
 
 - [x] `make verify-benchmark-md-update` passed (`verify-benchmark-md-update: ok`) after registering `CANDIDATE-WIRE-BOUNDED-PAIRS-MAP-REUSE-001`. Make printed existing duplicate-target warnings from the root Makefile. No Go test or benchmark ran.
