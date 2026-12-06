@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 16:46 SGT
+## Current repository and optimization state — 2026-12-06 16:49 SGT
 
-98 finished not displayed
+99 finished not displayed
 
-- [x] 2026-12-06 16:23 (0:05) First amended A/A invocation stopped at a harness compile error (paired-ratio helper received `[]float64` instead of samples), before parity or workloads ran. No production change; failure and cleanup are recorded, the benchmark Markdown validator passed, and temp inventory was zero. Evidence: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261206T082110.616359Z.log`.
 - [x] 2026-12-06 16:27 (0:06) Corrected the paired-ratio helper signature; fixture syntax and focused TT-024 resolver/SQL parity passed with the new A/A functions compiling. The isolated runner and immediate temp audit confirmed cleanup. Evidence: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261206T082656.123038Z.log`.
 - [x] 2026-12-06 16:32 (0:01) Recorded the compile failure, correction, parity result, and cleanup receipts; `make verify-benchmark-md-update` passed and the immediate temp inventory remained zero.
 - [x] 2026-12-06 16:40 (0:08) Ran all six amended TT-024 A/A workloads; every arm and paired-ratio spread exceeded 5%. Candidate comparison and production edits were skipped; `BENCHMARK.md` validation passed, and runner plus immediate temp audit confirmed cleanup.
 - [x] 2026-12-06 16:46 (0:06) Retired the unstable TT-024 timing functions and targets, retained parity coverage, and reran syntax plus focused parity successfully on unchanged production. Benchmark Markdown validation passed; runner scratch and immediate temp inventory were zero. Evidence: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261206T084134.286698Z.log`.
+- [x] 2026-12-06 16:49 (0:03) Published the TT-024 calibration closure, raw traces, cleanup receipts, and isolated-runner logging options as `14b9f1adc` to verified `master`; post-push fetch confirmed 0 ahead / 0 behind.
 
 ### Full objective and unfinished work
 
