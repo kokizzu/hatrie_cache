@@ -284,14 +284,3 @@ test-chu48-wand-parity: optimization-chu48-wand-fixture-syntax
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/chu48-bm25-wand-20261206
 
-.PHONY: benchmark-chu48-wand-original-aa
-benchmark-chu48-wand-original-aa: optimization-chu48-wand-fixture-syntax
-	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
-		--mode benchmark \
-		--package ./hat/hatDataStructure \
-		--bench '^BenchmarkCHU48WANDAAControl$$' \
-		--benchtime 300ms \
-		--count 1 \
-		--cpu 1 \
-		--gomaxprocs 1 \
-		--evidence recovery-artifacts/chu48-bm25-wand-20261206

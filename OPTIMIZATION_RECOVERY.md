@@ -1,5 +1,13 @@
 # Optimization recovery history
 
+## 2026-12-07 — CH-U48 WAND closed at unstable unchanged-source A/A
+
+Candidate: `CANDIDATE-CHU48-BM25-WAND-EXACT-TOPK-001` in `BENCHMARK.md`.
+
+The exact-parity test for the test-only WAND prototype passed on unchanged production before timing. At the registered one-CPU A/A run, load averages were `4.87/8.78/16.37` with 7 runnable processes. The live production implementation and a frozen copy of that same exhaustive implementation were alternated for eight 300 ms pairs across six 100,000-document query/limit cells. All six cells exceeded the 5% stability gate; paired-ratio spreads ranged from 6.85% to 57.00%, and same-source arm spreads ranged from 7.69% to 220.29%. Full medians, resource counts, and raw evidence are recorded in `BENCHMARK.md` and `recovery-artifacts/chu48-bm25-wand-20261206/benchmark-20261206T160034.602814Z.log`.
+
+The calibration closed before test-only candidate comparison. No production WAND implementation or rollback occurred. The timing benchmark function and Make target were retired; the test-only prototype and exact parity test remain. The first post-retirement syntax check found a trailing blank line and ran no workload. After formatting, fixture syntax and focused parity passed again (`0.160s`), with runner scratch removed and immediate `make optimization-tmp-current-status` at total `0`. Do not repeat the same eight-pair 300 ms schedule unchanged; a retry requires a materially different, preregistered measurement method or controlled runtime with a concrete stability rationale.
+
 ## 2026-12-06 — sparse-bitset monotonic container append calibration closed
 
 Candidate: `CANDIDATE-SB-MONOTONIC-CONTAINER-APPEND-001` in `BENCHMARK.md`.

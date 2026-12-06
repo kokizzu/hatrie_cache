@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U48 WAND A/A closure and post-retirement parity — 2026-12-07 00:00 SGT
+
+- `make benchmark-chu48-wand-original-aa` completed all six cells in 45.177s. The runner reported `scratch_removed=True`; evidence: `recovery-artifacts/chu48-bm25-wand-20261206/benchmark-20261206T160034.602814Z.log`.
+- Immediate `make optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths. A post-run inventory found no `/tmp/hatrie-sql-in-*` directories.
+- The first post-retirement `make test-chu48-wand-parity` stopped at fixture formatting before any workload. Immediate temp status returned total `0`; `gofmt` removed the trailing blank line.
+- After formatting, fixture syntax and `make test-chu48-wand-parity` passed (`hat/hatDataStructure`, 0.160s). Durable log: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T160658.986772Z.log`. The runner reported `scratch_removed=True`; immediate temp status returned total `0`.
+- No production source changed. The A/A timing function and target were retired; exact parity coverage remains. No test-owned scratch, cache, or binary remains.
+
 ## CH-U48 WAND A/A harness fixture/parity check — 2026-12-06 23:15 SGT
 
 - `make optimization-chu48-wand-fixture-syntax` passed and reported `BenchmarkCHU48WANDAAControl`; `make -n benchmark-chu48-wand-original-aa` resolved the expected isolated 300 ms, one-CPU runner. The benchmark was not executed under high host load.
