@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U48 WAND A/A harness fixture/parity check — 2026-12-06 23:15 SGT
+
+- `make optimization-chu48-wand-fixture-syntax` passed and reported `BenchmarkCHU48WANDAAControl`; `make -n benchmark-chu48-wand-original-aa` resolved the expected isolated 300 ms, one-CPU runner. The benchmark was not executed under high host load.
+- `make test-chu48-wand-parity` passed (`hat/hatDataStructure`, 0.369s). Durable log: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T151244.947856Z.log`.
+- The runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths.
+- No production source changed; no A/A or candidate benchmark ran.
+
 ## CH-U48 WAND baseline-oracle parity and cleanup — 2026-12-06 23:02 SGT
 
 - `make optimization-chu48-wand-fixture-syntax` passed, then `make test-chu48-wand-parity` passed (`hat/hatDataStructure`, 0.327s). Durable log: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T150052.830970Z.log`.
