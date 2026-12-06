@@ -1,15 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 22:06 SGT
+## Current repository and optimization state — 2026-12-06 22:23 SGT
 
-126 finished not displayed
+128 finished not displayed
 
-- [x] 2026-12-06 21:22 (0:03) Updated the canonical checkpoint after publication; `make verify-benchmark-md-update` passed and immediate temporary inventory was zero, recorded in `TMP_TEST_CLEANUP_20261010.md`.
-- [x] 2026-12-06 21:26 (0:04) Rechecked timing and screened the open-idea inventory plus numeric-`IN` history. Host load was `42.69/46.13/42.79` with 51 runnable processes; the numeric-`IN` small-set candidate had already failed two stability calibrations. No Go test, benchmark, or production edit ran; no closed candidate was retried.
 - [x] 2026-12-06 21:49 (0:09) Preregistered a changed 1 s MZ-025 active-count A/A schedule from the repository's successful longer-window MZ-028 calibration and retired the old 200 ms target. No benchmark ran because the fresh host snapshot was `53.44/49.98/46.81` with 60 runnable processes; production remains unchanged.
 - [x] 2026-12-06 22:00 (0:20) Published the MZ-025 long-window preregistration and retired short target as `7a624da74`; a post-push fetch confirmed `HEAD == origin/master` with zero ahead and behind. No production code changed.
 - [x] 2026-12-06 22:01 (0:01) Validated the post-publication progress update with `make verify-benchmark-md-update`; immediate `make optimization-tmp-current-status` returned total `0`. No test or benchmark ran.
 - [x] 2026-12-06 22:06 (0:05) Rechecked timing eligibility: `/proc/loadavg` was `22.13/35.73/40.59` with 15 runnable tasks on the 16-core host. The 1 s calibration remains deferred because the 1/5/15-minute averages still exceed capacity; no Go test or benchmark ran.
+- [x] 2026-12-06 22:23 (0:17) Extracted the eight C222 top-K and C223 ordered-merge Make targets into `make/ordered-collection-targets.mk`. Exact split reconstruction, the modularization audit, and dry-run resolution of all eight targets passed. No Go test or benchmark ran.
 
 ### Full objective and unfinished work
 
@@ -31,7 +30,7 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [ ] Run `make benchmark-mz025-active-count-long-aa` only after host load returns below the 16-core capacity and runnable-process pressure is suitable. The 22:05 snapshot was `22.13/35.73/40.59` with 15 runnable tasks. Require all five cardinalities at or below 5% spread and 0 B/op/0 allocs/op; otherwise close this retry without candidate timing.
 - [ ] Compare the MZ-025 counter candidate only after stable unchanged-source controls; retain the registered gain and regression limits, then implement only if parity and all gates pass.
 - [ ] Adopt WAND only if parity, stable A/A, and all registered improvement/resource gates pass; otherwise record the failure and leave production unchanged.
-- [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, and low-level optimization workflows are separated. The root is now 8,478 lines. The latest audit reports a 752-line mixed C226 region and a 304-line root tail after the cross-include MZ009 end marker; the MZ009 targets themselves are in `make/sql-feature-targets.mk`. Choose another cohesive extraction. Keep the prior broad C226 and CHU12 cut proposals closed.
+- [ ] Continue splitting the oversized root Makefile. The safe test-temporary-cleanup block, SQL feature targets, codec, PGWire, SQL engine group, bounded CHU12 workflow, CHU21 workflow, CH007 scheduler delivery targets, TT011 restore workflow, TT050 durable stats workflow, MU048/T044 diagnostics, backup-catalog targets, low-level optimization workflows, and C222/C223 ordered-collection targets are separated. The root is now 8,456 lines. The latest audit reports a 752-line mixed C226 region and a 282-line root tail after the cross-include MZ009 end marker; the MZ009 targets themselves are in `make/sql-feature-targets.mk`. Choose another cohesive extraction. Keep the prior broad C226 and CHU12 cut proposals closed.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
 Historical Makefile split plans, command-hook regressions, and cleanup receipts are recorded in `TMP_TEST_CLEANUP_20261010.md` and the linked recovery evidence. The exact canonical `Accept` fast path and M052aa join-frame reuse have both closed at unstable A/A, as detailed in `BENCHMARK.md`; inbound pooled-read reuse also closed before candidate comparison. Unrelated pre-existing hunks in `Makefile` and `make/maintenance.mk`, other dirty files, and the untracked recovery artifacts and branch-review scripts remain preserved and unstaged.
@@ -134,6 +133,18 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] `make verify-benchmark-md-update` passed and immediate `make -s optimization-tmp-current-status` returned total `0`. No Go test or benchmark ran; production remains unchanged.
 - [ ] Rerun the MZ-025 unchanged-source A/A only after load returns below capacity and timing controls are suitable.
 - [ ] Continue the full five-source optimization objective and Makefile modularization.
+
+## CP2932 — ordered-collection Makefile split and wire screen — 2026-12-06 22:23 SGT
+
+- [x] Rechecked `hat/hatCommand/wire.go` and matching `BENCHMARK.md` history before candidate selection. The previously reviewed conversion, Accept, size-prepass, buffer-pool, release, and protobuf ownership paths are closed, adopted, or held at their registered gates; scalar formatting has no ownership-safe allocation removal. No wire candidate was selected or retried.
+- [x] Baseline `makefile-modularization-verify` and dry runs for the eight C222/C223 test, benchmark, format, and race targets passed before the split.
+- [x] Extracted the exact 25-line target section into `make/ordered-collection-targets.mk`, with its include at the original location. `makefile-split-verify` proved byte-exact reconstruction; post-split modularization audit and all eight target dry runs passed.
+- [x] The first split-plan invocation omitted the leading `#` in the heading and exited before creating a plan or changing files. The corrected exact heading generated the reviewed plan. `git diff --check` still reports blank lines at EOF in the pre-existing dirty `Makefile` and `make/optimization.mk` edits; neither was removed or normalized.
+- [x] No Go test or benchmark ran for this Makefile-only change; it created no `/tmp` test artifacts. The reviewed split plan is retained at `recovery-artifacts/makefile-split-ordered-collection-20261206/plan.json`.
+- [x] Rechecked timing eligibility after the screen: `/proc/loadavg` was `31.20/34.10/37.54` with 45 runnable processes on the 16-core host, so both WAND and MZ-025 timing remain deferred. No benchmark ran.
+- [ ] Continue the full correctness-first optimization objective. 847 catalog rows remain open or unverified; do not retry closed wire or rate-limiter calibrations unchanged.
+- [ ] Run WAND and MZ-025 timing only after suitable host load; both remain deferred.
+- [ ] Continue modularizing the 8,456-line root Makefile; 752-line C226 and 282-line tail sections remain.
 
 ## CP2909 — sparse-bitset monotonic container append preregistration — 2026-12-06 17:15 SGT
 

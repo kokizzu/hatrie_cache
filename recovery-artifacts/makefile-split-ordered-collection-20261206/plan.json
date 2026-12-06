@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "eac34abe658ef0219bdadb283e9835445f208979d0cfeeae9de83eaf36c6b408",
+  "source_line_count": 8479,
+  "start_line": 8183,
+  "end_line": 8207,
+  "end_anchor": "test-t247-dedup:",
+  "section_sha256": "8c9bd907a68dd3b3f277c821c4843cef084c3813b47f6c3d7f88edb4366b9126",
+  "section_line_count": 25,
+  "module_sha256": "8cb3ee7f8a2521ecf4b7fa3410d5bd9326a6b51bf8576478cfd14446a35b4f3d",
+  "module_line_count": 24,
+  "separator_newlines": 1,
+  "destination": "make/ordered-collection-targets.mk",
+  "include_line": "include make/ordered-collection-targets.mk"
+}
