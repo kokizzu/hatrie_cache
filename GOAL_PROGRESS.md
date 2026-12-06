@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 22:50 SGT
+## Current repository and optimization state — 2026-12-06 22:52 SGT
 
 130 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 22:06 (0:05) Rechecked timing eligibility: `/proc/loadavg` was `22.13/35.73/40.59` with 15 runnable tasks on the 16-core host. The 1 s calibration remains deferred because the 1/5/15-minute averages still exceed capacity; no Go test or benchmark ran.
 - [x] 2026-12-06 22:23 (0:17) Extracted the eight C222 top-K and C223 ordered-merge Make targets into `make/ordered-collection-targets.mk`. Exact split reconstruction, the modularization audit, and dry-run resolution of all eight targets passed. No Go test or benchmark ran.
 - [x] 2026-12-06 22:35 (0:12) Published the ordered-collection Makefile split as `e307e3c05` on `master`; a fresh post-push fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty files remained unstaged.
-- [x] 2026-12-06 22:50 (0:08) Screened the recorded wire, Top-K, boolean-mask, ordered-range, and tuple-offset paths plus the next-engine-idea audit. Top-K sort remains a recorded regression, TT-020 and M065T remain closed at unstable A/A, and the wire/offset routes are already adopted or gated; no new candidate or production edit was selected. Load was `25.12/28.77/31.45` with 20 runnable processes on the 16-core host, so WAND and MZ-025 timing remain deferred. No test or benchmark ran.
+- [x] 2026-12-06 22:52 (0:10) Screened the recorded wire, Top-K, boolean-mask, ordered-range, and tuple-offset paths plus the next-engine-idea audit. Top-K sort remains a recorded regression, TT-020 and M065T remain closed at unstable A/A, and the wire/offset routes are already adopted or gated; no new candidate or production edit was selected. Load was `25.12/28.77/31.45` with 20 runnable processes on the 16-core host, so WAND and MZ-025 timing remain deferred. Published checkpoint `faab41db2`; fresh fetch confirmed `HEAD == origin/master` at zero ahead/behind. No test or benchmark ran.
 
 ### Full objective and unfinished work
 
@@ -155,11 +155,12 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Run WAND and MZ-025 timing only when the host load is suitable.
 - [ ] Continue splitting the oversized root Makefile; 752-line C226 and 282-line tail sections remain.
 
-## CP2934 — screen next performance candidate — 2026-12-06 22:50 SGT
+## CP2934 — screen next performance candidate — 2026-12-06 22:52 SGT
 
 - [x] Rechecked the current `hat/hatCommand/wire.go` and Top-K/ordered-index/tuple-offset paths against their recorded benchmark histories. The Top-K `slices.SortFunc` path remains rejected at 7–12% slower; TT-020 range upper-bound suffix and M065T sparse boolean bit-scan remain closed at unstable A/A; reviewed wire and tuple-offset paths remain adopted, gated, or without a clear repeated hot-path gain. No closed calibration was repeated.
 - [x] `make -s audit-next-engine-idea` exited `0`; its current output yielded no new safe, high-impact hot-path candidate. A preceding shell attempt using `set -o pipefail` was denied at hook stage 1 because `set` is outside the direct-command allowlist; the permitted standalone Make target retry succeeded. `git` and `sed` inspections ran directly.
 - [x] Latest `/proc/loadavg` was `25.12/28.77/31.45` with 20 runnable processes on the 16-core host. No benchmark or Go test ran, no production source changed, and the CH-U48 WAND and MZ-025 calibrations remain deferred until suitable controls return.
+- [x] Staged only `GOAL_PROGRESS.md` and `TMP_TEST_CLEANUP_20261010.md`, committed them as `faab41db2`, and pushed normally to the verified `origin/master`. A post-push fetch confirmed zero ahead/behind. Existing unrelated tracked edits and untracked recovery artifacts remain unstaged and preserved.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified. Select the next high-impact production hot path only after reviewing its source and full failed-attempt history.
 - [ ] Run WAND and MZ-025 unchanged-source timing only when host load and resource controls are suitable.
 - [ ] Continue splitting the oversized root Makefile; the 752-line C226 region and 282-line tail remain.
