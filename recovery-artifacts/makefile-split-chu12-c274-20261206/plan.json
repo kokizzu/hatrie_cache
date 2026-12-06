@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "9175fe8f9e485fd7a978189833fc8d0e9c4cd98b7f5380b926fdf2629e32d3aa",
+  "source_line_count": 8806,
+  "start_line": 8218,
+  "end_line": 8262,
+  "end_anchor": ".PHONY: review-ch007-scheduler-c282 stage-ch007-scheduler-c282 inspect-staged-ch007-scheduler-c282 commit-ch007-scheduler-c282 push-ch007-scheduler-c282",
+  "section_sha256": "7790b835ac9683c8debe25b37b1f60c3bfe05bf95433ccc09946441797223550",
+  "section_line_count": 45,
+  "module_sha256": "cdedc3aaef6a41a9e6f40d6d8d2bbf34acc0535ba26740abdb34ad20785aa57e",
+  "module_line_count": 44,
+  "separator_newlines": 1,
+  "destination": "make/sql-chu12-targets.mk",
+  "include_line": "include make/sql-chu12-targets.mk"
+}
