@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-06 23:15 SGT
+## Current repository and optimization state — 2026-12-06 23:24 SGT
 
 132 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-06 22:35 (0:12) Published the ordered-collection Makefile split as `e307e3c05` on `master`; a fresh post-push fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty files remained unstaged.
 - [x] 2026-12-06 22:52 (0:10) Screened the recorded wire, Top-K, boolean-mask, ordered-range, and tuple-offset paths plus the next-engine-idea audit. Top-K sort remains a recorded regression, TT-020 and M065T remain closed at unstable A/A, and the wire/offset routes are already adopted or gated; no new candidate or production edit was selected. Load was `25.12/28.77/31.45` with 20 runnable processes on the 16-core host, so WAND and MZ-025 timing remain deferred. Published checkpoint `faab41db2`; fresh fetch confirmed `HEAD == origin/master` at zero ahead/behind. No test or benchmark ran.
 - [x] 2026-12-06 23:06 (0:11) Added a characterization check that compares unchanged-production `MatchRankedInto` with the frozen exhaustive WAND reference across the existing parity cases; fixture syntax and focused parity passed (`hat/hatDataStructure`, 0.327s). The runner removed scratch; the first temp audit had observed its still-live directory and did not delete it, and the post-exit audit returned zero. Published as `6e0aa79fc`; fresh fetch confirmed `HEAD == origin/master` at zero ahead/behind. WAND timing remains deferred under load above 40.
-- [x] 2026-12-06 23:15 (0:08) Added the preregistered WAND A/A control harness: six 100,000-document workload cells with eight alternating live/frozen pairs, setup outside timed sub-benchmarks, exact baseline-oracle checks, and an isolated Make target. Fixture syntax and focused parity passed (`hat/hatDataStructure`, 0.369s), and `make -n benchmark-chu48-wand-original-aa` resolved correctly. Load was `49.96/46.24/41.54` with 48 runnable processes, so no timing run occurred.
+- [x] 2026-12-06 23:24 (0:17) Added the preregistered WAND A/A control harness: six 100,000-document workload cells with eight alternating live/frozen pairs, setup outside timed sub-benchmarks, exact baseline-oracle checks, and an isolated Make target. Fixture syntax and focused parity passed (`hat/hatDataStructure`, 0.369s), and `make -n benchmark-chu48-wand-original-aa` resolved correctly. Published as `490e30fb3`; a post-push fetch confirmed zero ahead/behind. Load was `49.96/46.24/41.54` with 48 runnable processes, so no timing run occurred.
 
 ### Full objective and unfinished work
 
@@ -176,12 +176,13 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Run the preregistered WAND unchanged-source A/A only after host load and resource controls are suitable.
 - [ ] Continue splitting the oversized root Makefile while preserving existing dirty edits.
 
-## CP2936 — prepare alternating WAND baseline A/A harness — 2026-12-06 23:15 SGT
+## CP2936 — prepare alternating WAND baseline A/A harness — 2026-12-06 23:24 SGT
 
 - [x] Added `BenchmarkCHU48WANDAAControl` with the six preregistered query/limit cells. It checks live-production versus frozen-reference equality on the full 100,000-document corpus before measurement, then registers eight alternating `A_live`/`B_frozen` 300 ms sub-benchmark pairs per cell with setup outside timed windows.
 - [x] Added `benchmark-chu48-wand-original-aa` through the isolated test runner (`-count=1`, `-cpu=1`, `GOMAXPROCS=1`). The fixture syntax target passed, the Make dry run resolved to the expected runner arguments, and focused WAND parity passed (`hat/hatDataStructure`, 0.369s). Evidence: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261206T151244.947856Z.log`.
 - [x] The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths. Markdown validation and its immediate temp check also passed after recording this update.
 - [x] Latest `/proc/loadavg` was `49.96/46.24/41.54` with 48 runnable processes on the 16-core host. The A/A benchmark was not run; there is no new performance result and production remains unchanged.
+- [x] Committed the test-only control harness, Make target, benchmark registration, cleanup receipt, checkpoint, and focused parity log as `490e30fb3` on `master`; pushed normally and verified `HEAD == origin/master` at zero ahead/behind. Existing unrelated tracked edits and untracked recovery artifacts remain preserved.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified. Keep WAND production changes gated on exact parity, stable unchanged-source controls, and the preregistered improvement/resource thresholds.
 - [ ] Run `make benchmark-chu48-wand-original-aa` only after host load and resource controls are suitable.
 - [ ] Continue splitting the oversized root Makefile while preserving existing dirty edits.
