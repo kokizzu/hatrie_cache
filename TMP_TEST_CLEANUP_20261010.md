@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## 2026-12-06 — backup-catalog Makefile extraction
+
+- [x] Static Makefile checks only: the 29-line backup-catalog target block was extracted to `make/backup-catalog-targets.mk`; the exact reconstruction, modularization audit, target dry run, and default-goal dry run passed. The final plan excludes the adjacent C225 `.PHONY` declaration. Existing unrelated duplicate-target warnings remain. No Go test or benchmark ran, so `optimization-tmp-current-status` was not required for this item.
+- [x] The exact split plan was removed after verification. The workflow created no `/tmp` test scratch, build cache, or binary.
+
 ## 2026-12-06 — MU048/T044 Makefile extraction verification
 
 - [x] Static Makefile checks only: the 44-line MU048/T044 diagnostics block was extracted to `make/maintenance-diagnostic-targets.mk`; exact split reconstruction and the post-split modularization audit passed. `make -n test-mu048`, `make -n test-t044`, and the default-goal preview resolved as before. No Go test or benchmark ran, so no test-owned scratch, cache, or binary was created.
