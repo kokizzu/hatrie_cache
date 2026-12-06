@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 05:22 SGT
+## Current repository and optimization state — 2026-12-07 05:24 SGT
 
-168 finished not displayed
+169 finished not displayed
 
-- [x] 2026-12-07 04:49 (0:15) Retired M065m's timing harness and internal-state assertions, corrected a stale test selector after one invocation selected no tests, then passed both behavior-only parity tests on unchanged production. Markdown validation passed; the runner reported `scratch_removed=True` and immediate temporary inventories were zero.
 - [x] 2026-12-07 04:53 (0:04) Published the M065m closure and retained parity fixture as `8e4a4e3ed` to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated working-tree changes remain unstaged.
 - [x] 2026-12-07 05:10 (0:04) Resumed from the saved checkpoint, verified GitHub's default branch is `master` and local `master` equals `origin/master` at `1a4e12e83`, and preserved the existing dirty and untracked worktree paths.
 - [x] 2026-12-07 05:12 (0:02) Rechecked the MZ-025 active-count counter semantics and both rejected timing schedules; selected a materially different paired method without changing production or rerunning a closed schedule.
 - [x] 2026-12-07 05:22 (0:10) Preregistered a 12-pair alternating MZ-025 A/A method with all five controls and stability, correctness, candidate, rollback, and cleanup gates. Added M065m's unstable calibration to the explicit failed-attempt register; the Markdown validator passed and temp inventory was zero. No test or benchmark ran.
+- [x] 2026-12-07 05:24 (0:02) Published the paired MZ-025 preregistration and M065m failure-register update as `2d290b590` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. No test or benchmark ran; unrelated worktree changes remain unstaged.
 
 ### Full objective and unfinished work
 
@@ -231,6 +231,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Preregistered `RETRY-MZ025-ACTIVE-DEFINITION-COUNT-PAIRED-AA-001`: 12 AB/BA pairs of 300,000 calls per arm in one process at each count 0, 1, 16, 64, and 255. Stability requires at most 5% max/min spread for both arms and paired ratios; candidate gates retain the 64/255 gain and 0/1/16 regression controls.
 - [x] Added the M065m unchanged-source instability outcome to the failed-attempt register with mechanism, measurements, parity, rollback status, evidence, and retry restriction.
 - [x] Documentation whitespace checks passed for the changed Markdown files, and `make verify-benchmark-md-update` passed. The immediate temp audit returned total `0`; no Go workload ran.
+- [x] Published the preregistration and M065m failure-register update as `2d290b590` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. No test workload ran.
 - [ ] Add the paired MZ-025 fixture and target, run fixture syntax and focused unchanged-source parity, and verify cleanup after each run.
 - [ ] Run the paired unchanged-source A/A if the harness and parity checks pass; keep production unchanged unless all controls are stable and the test-only counter clears every preregistered gate.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.

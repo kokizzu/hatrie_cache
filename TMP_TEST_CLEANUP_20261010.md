@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## MZ-025 preregistration publication receipt — 2026-12-07 05:24 SGT
+
+- Commit `2d290b590` was pushed normally to verified `origin/master`; the post-push fetch confirmed `HEAD == origin/master` with zero ahead/behind.
+- No Go test or benchmark ran. The preceding documentation validation's immediate temp audit returned total `0`; publication created no test-owned scratch or binaries.
+
 ## MZ-025 paired A/A preregistration documentation check — 2026-12-07 05:22 SGT
 
 - After the final `GOAL_PROGRESS.md` update, `git diff --check -- BENCHMARK.md GOAL_PROGRESS.md` and `make verify-benchmark-md-update` passed. Make printed only existing duplicate-target warnings from preserved Makefile edits.
