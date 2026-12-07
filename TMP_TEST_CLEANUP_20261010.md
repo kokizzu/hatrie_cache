@@ -1,10 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
-## Candidate priority and host-gate deferral — 2026-12-08 06:18 SGT
+## Candidate priority and host-gate deferral — 2026-12-08 06:26 SGT
 
 - Re-synced verified `master`; local `HEAD`, `FETCH_HEAD`, and `origin/master` matched at `acfd5943e` with zero ahead/behind. Reviewed `MatchAnyInto` and its failed-attempt history, then selected the already-preregistered pairwise-union candidate as next.
 - Fresh host samples (`32.02/68`, then `45.78/48` on 32 CPUs) failed the `32/32` and `16/16` gates. No Go test, benchmark, or production edit ran; no test-owned temporary path was created.
 - `make -s verify-benchmark-md-update` passed. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. Existing duplicate-target Makefile warnings remain.
+- Published this progress, benchmark, and cleanup update as `1790f3204`; a fresh post-push fetch confirmed local `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 
 ## Host-gate and candidate-screen checkpoint — 2026-12-08 06:08 SGT
 
