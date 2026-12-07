@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 08:12 SGT
+## Current repository and optimization state — 2026-12-07 08:15 SGT
 
 201 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-07 07:56 (0:21) Published the validated 367-line SQL query target split as `69479b72a`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked work remains unstaged.
 - [x] 2026-12-07 07:57 (0:01) Rechecked WAND timing eligibility: load `21.68/17.66/13.38`, 10 runnable on 16 cores; the 1-minute and 5-minute loads failed the gate, so no benchmark started.
 - [x] 2026-12-07 08:08 (0:11) Published the validated 50-line SQL projection and journal target split as `466647f5f`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked work remains unstaged.
-- [x] 2026-12-07 08:12 (0:04) Validated a 54-line SQL analytics target section in `make/sql-analytics-targets.mk`; exact reconstruction, dry-runs, modularization, and temp cleanup passed. Publication is pending.
+- [x] 2026-12-07 08:15 (0:07) Published the validated SQL analytics target split as `138035028`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked work remains unstaged.
 
 ### Full objective and unfinished work
 
@@ -331,12 +331,12 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Continue the full correctness-first objective; 847 catalog rows remain open or unverified. Run WAND A/A only after a fresh sample meets the registered host gate.
 - [ ] Continue splitting the root Makefile from another cohesive block after this split is published.
 
-## CP2968 — split SQL analytics target workflows — 2026-12-07 08:12 SGT
+## CP2968 — split SQL analytics target workflows — 2026-12-07 08:15 SGT
 
 - [x] Baseline and post-split modularization audits passed. Baseline and post-split dry-runs passed for the SQL analytics primitive, columnar ngram, projection advisor, and default goal; existing duplicate-target warnings were unchanged.
 - [x] Extracted the contiguous 54-line SQL analytics, columnar ngram, and projection advisor target section into `make/sql-analytics-targets.mk` at its original parse position. The module contains 53 lines; the split plan is `recovery-artifacts/makefile-split-sql-analytics-20261207/plan.json`.
 - [x] Exact reconstruction passed; the root Makefile is now 7,110 lines. No Go test or benchmark ran. Immediate temp inventory returned total `0` with no test-owned paths remaining.
-- [ ] Publish the module, exact Makefile include hunk, split plan, and checkpoint to verified `origin/master`; exclude the preserved branch-review tail and unrelated dirty/untracked paths.
+- [x] Published the module, exact Makefile include hunk, split plan, and checkpoint as `138035028` on verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. The preserved branch-review tail and unrelated dirty/untracked paths were excluded.
 - [ ] Continue the full correctness-first objective; 847 catalog rows remain open or unverified. Run WAND A/A only after a fresh sample meets the registered host gate.
 - [ ] Continue splitting the root Makefile from another cohesive block after this split is published.
 
