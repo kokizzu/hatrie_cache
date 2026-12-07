@@ -40639,7 +40639,7 @@ The first post-retirement fixture syntax check failed only because of a trailing
 - Retry restriction: do not repeat this 12-pair fixed-work schedule or either prior MZ-025 schedule unchanged. The counter candidate remains unverified, not rejected for measured performance. Retry only with a materially different preregistered method or controlled environment that has a concrete basis for stabilizing all five counts and retains the previously unstable 0, 16, and 64 controls.
 - Retirement: removed the timing-only paired calibration fixture and Make target after preserving this result. The existing focused active-count parity test remains, along with the raw evidence log. No production source changed; any future MZ-025 timing requires a materially different method registered before the run.
 
-### CANDIDATE-CH048-COLUMNAR-CROSS-FIELD-NUMERIC-OR-001 — preregistered — 2026-12-07
+### CANDIDATE-CH048-COLUMNAR-CROSS-FIELD-NUMERIC-OR-001 — A/A closed at unstable unchanged-source calibration — 2026-12-07
 
 - Affected code: `hat/hatSql/query.go:sqlColumnarNumericPredicate`, `sqlColumnarNumericConjunction`, and `executeSQLColumnarScan`, plus the validated packed kernels in `hat/hatSql/columnar_numeric_predicate.go`. The direct projection scan handles same-field dictionary equality OR today; direct numeric OR currently falls through to per-row SQL row construction and `evalSQLExprBatch`.
 - Failed-history review: searched the full failed-attempt register and `OPTIMIZATION_RECOVERY.md` for packed numeric OR/disjunction, the affected predicate and scan symbols, and the relevant query workload. No rejected cross-field numeric OR attempt was found. Existing numeric conjunction and dictionary-string OR paths are separate implementations. The closed `CANDIDATE-CH048-NUMERIC-NOT-BETWEEN-DIRECT-PREDICATE-001` remains closed after its parity harness failures and unstable A/A. This candidate requires every OR leaf to use a different numeric field, so it cannot retry that same-field range/complement case or its measurement schedule.
@@ -40667,7 +40667,25 @@ The first post-retirement fixture syntax check failed only because of a trailing
 - Harness setup failure (2026-12-07 13:08 SGT): `test-ch048-cross-field-numeric-or-aa` passed its internal host gate (load1 20.64, runnable 25, 32 logical CPUs) but panicked in `ch048NumericORAAQuery` before timing because `newCH048NumericORAAData` calls `PackNumericColumns`, moving fields from `ColumnarBatch.Columns` into `NumericColumns`, while the A/A helper read only `Columns` and indexed `values[0]`. No sample was taken, no candidate result or production regression exists, and production is unchanged. Evidence: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T050821.779916Z.log`; runner reported `scratch_removed=True`, and immediate temp status returned total `0`. Do not rerun this fixture unchanged; first read the validated `ColumnarNumericColumn` values and pass a setup-only check for all nine workloads.
 - Fixture correction check (2026-12-07 13:17 SGT): `test-ch048-cross-field-numeric-or-aa-setup` passed all nine field-count/selectivity workloads, verified target selectivity, and matched the general evaluator against the columnar matcher. The helper now reads `NumericColumns` through `ColumnarNumericColumn.Value` and rejects malformed or empty data before indexing. Evidence: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T051704.329881Z.log`; runner reported `scratch_removed=True`, and the immediate temporary inventory returned total `0`. This validates harness setup only; no timing samples or production edits occurred.
 - Host eligibility recheck (2026-12-07 13:25 SGT): `/proc/loadavg` was `29.72 29.81 28.66 44/5874 1671257` on 32 logical CPUs. Load1 was below the limit, but runnable count 44 exceeded it, so the CH-048 and Bloom unchanged-source A/A runs were deferred. No benchmark workload or scratch was started; recheck immediately before timing.
-- Next gate: recheck host eligibility and run only the registered unchanged-source A/A when eligible. Do not compare the candidate or change production until that A/A and exact parity/resource gates pass.
+- Unchanged-source A/A result (2026-12-07 13:36 SGT): the host gate passed inside the runner (load1 30.18, runnable count 13/14, 32 logical CPUs). All nine scheduled cells completed 12 AB/BA pairs with one-second arms, but every cell exceeded the 5% stability limit for A, B, and the paired ratio. The same current evaluator ran in both arms; these are baseline control medians, not candidate measurements.
+
+| Fields | Selectivity | Same-source A median (ns/scan) | Same-source B median (ns/scan) | A/B/paired-ratio max/min spread |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 2% | 6,389,923.15 | 6,577,542.06 | 27.47% / 26.27% / 21.36% |
+| 2 | 20% | 6,321,114.06 | 6,370,200.04 | 107.19% / 87.55% / 76.60% |
+| 2 | 75% | 8,770,446.39 | 9,451,480.06 | 35.32% / 51.13% / 45.51% |
+| 4 | 2% | 24,041,461.54 | 24,582,974.22 | 44.81% / 28.54% / 21.14% |
+| 4 | 20% | 21,601,060.71 | 22,153,374.51 | 57.33% / 49.65% / 30.87% |
+| 4 | 75% | 9,180,794.62 | 10,579,351.89 | 114.91% / 105.03% / 50.17% |
+| 8 | 2% | 26,030,348.22 | 27,363,038.81 | 30.84% / 27.22% / 39.48% |
+| 8 | 20% | 24,526,994.91 | 24,886,057.07 | 9.54% / 17.67% / 9.33% |
+| 8 | 75% | 16,815,165.85 | 17,180,030.90 | 14.87% / 7.94% / 12.40% |
+
+- Correctness and resources: the setup-only check had already passed all nine actual-selectivity and general-evaluator/columnar-matcher parity cases. This A/A log records no result mismatch; bytes/scan and allocations/scan remained stable between same-source arms. The only failing gate was timing stability.
+- Candidate comparison and production change: skipped. No candidate measurements exist, no production code changed, and no rollback was needed.
+- Evidence and cleanup: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T053632.864895Z.log`; runner reported `scratch_removed=True`, and immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Retry restriction: do not repeat this 12-pair, one-second schedule unchanged. The host passed its eligibility gate while all nine cells remained unstable. Reconsider only with a materially different, preregistered measurement method and concrete evidence that addresses the observed variability, while retaining all nine workloads and the 5% arm/paired-ratio gates. Until then this candidate remains unverified; no candidate comparison or production edit is authorized.
+- Next gate: continue with an independent candidate or the pending Bloom unchanged-source A/A after a fresh eligible host sample. Do not compare this CH-048 candidate or change production based on these unstable controls.
 
 ### CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001 — preregistration — 2026-12-07
 

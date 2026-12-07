@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-048 numeric OR unchanged-source A/A — 2026-12-07 13:48 SGT
+
+- `make -s test-ch048-cross-field-numeric-or-aa` ran all nine workloads and stopped at the 5% timing-stability gate; no candidate comparison or production edit occurred. Durable output: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T053632.864895Z.log`.
+- The isolated runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ## CH-048 numeric OR A/A setup check — 2026-12-07 13:24 SGT
 
 - `make -s test-ch048-cross-field-numeric-or-aa-setup` passed all nine field-count/selectivity setup cases, selectivity bounds, and general-evaluator/columnar-matcher parity checks. Durable log: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T051704.329881Z.log`.
