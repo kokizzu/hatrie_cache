@@ -1,20 +1,20 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 18:46 SGT
+## Current repository and optimization state — 2026-12-07 18:54 SGT
 
-Published checkpoints: TR-026 preregistration `879304e0a`, gate clarification `9a1be20f2`, independent test-only parity `19dedcf9b`, and host-gated A/A setup/deferral `3eaf89d95` are on verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind. Production remains unchanged.
+Published checkpoints: TR-026 preregistration `879304e0a`, gate clarification `9a1be20f2`, independent test-only parity `19dedcf9b`, host-gated A/A setup/deferral `3eaf89d95`, and priority-visibility queue candidate screen `5036bf142` are on verified `origin/master`; a fresh fetch confirmed zero ahead/behind. The AckToken candidate is now preregistered in `BENCHMARK.md`; no fixture, test, benchmark, or production change exists yet.
 
-Current gate: CH-048 exceeded the 5% spread gate in all nine cells and fused Bloom FNV in five of six; do not repeat those schedules unchanged. The dense TR-026 container-AND candidate remains test-only: exact parity against a frozen row-wise reference passed in 0.117s, and no production code changed. Its A/A setup checks pass, but timing was skipped at the preregistered host gate (`load1=53.48`, 51 runnable, limit 32); scratch cleanup was verified. Recheck that schedule only when both host measures are at most 32. A separate priority-visibility queue screen selected fusing `AckToken` epoch validation with lease lookup/removal; it is not yet preregistered and has no fixture or production change. TT-024 streaming-prefix parity passed but its A/A failed stability and its timing harness is retired. CH-007 and C203 Makefile target splits are published on `master`. Only local `master` exists, and unrelated dirty user work remains untouched. The `go doc testing.Benchmark` command was blocked at hook stage 1/1 because `go doc` is not allowlisted; no test was blocked, and the Go standard-library source was inspected with permitted `sed`. The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes, and 847 catalog rows remain open or unverified.
+Current gate: CH-048 exceeded the 5% spread gate in all nine cells and fused Bloom FNV in five of six; do not repeat those schedules unchanged. The dense TR-026 container-AND candidate remains test-only: exact parity against a frozen row-wise reference passed in 0.117s, and no production code changed. Its A/A setup checks pass, but timing was skipped at the preregistered host gate (`load1=53.48`, 51 runnable, limit 32); scratch cleanup was verified. Recheck that schedule only when both host measures are at most 32. The priority-visibility AckToken candidate is preregistered with exact-parity, unchanged-source A/A, candidate, adoption, rollback, and cleanup gates; no fixture or production change exists. TT-024 streaming-prefix parity passed but its A/A failed stability and its timing harness is retired. CH-007 and C203 Makefile target splits are published on `master`. Only local `master` exists, and unrelated dirty user work remains untouched. The `go doc testing.Benchmark` command was blocked at hook stage 1/1 because `go doc` is not allowlisted; no test was blocked, and the Go standard-library source was inspected with permitted `sed`. The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes, and 847 catalog rows remain open or unverified.
 
-255 finished not displayed
+256 finished not displayed
 
-- [x] 2026-12-07 18:17 (0:04) Published the independent test-only parity checkpoint as `19dedcf9b` on verified `origin/master`; a fresh fetch confirmed zero ahead/behind. No production code changed.
 - [x] 2026-12-07 18:29 (0:12) Added the five-workload current-source A/A fixture and cleanup-owning Make targets. The first fixture syntax check caught a gofmt alignment difference; after formatting, syntax passed and immediate temp inventories were zero after both checks. No Go workload or production change occurred.
 - [x] 2026-12-07 18:35 (0:06) Ran the five-workload A/A setup checks; all exact outputs matched. The timed portion was skipped because load1 was 53.48 and 51 tasks were runnable on 32 CPUs. Runner scratch and immediate temp inventory were both clear; production is unchanged.
 - [x] 2026-12-07 18:39 (0:04) Published the test-only A/A harness and host-gate deferral as `3eaf89d95` on verified `origin/master`; a fresh fetch confirmed zero ahead/behind. Production remains unchanged, and unrelated user files remain unstaged.
 - [x] 2026-12-07 18:46 (0:07) Screened the priority visibility queue's `LeaseWithToken`/`AckToken` path, its 128.2 ns/op zero-allocation cycle benchmark, and the full failed-attempt/recovery history. Selected a distinct fused token-ack lookup candidate; no fixture, test, or production edit ran.
+- [x] 2026-12-07 18:54 (0:08) Preregistered the AckToken fusion candidate's exact parity, A/A stability, candidate comparison, adoption, rollback, and cleanup gates in `BENCHMARK.md`; `make -s verify-benchmark-md-update` passed and the immediate temp inventory was zero. No fixture, test, benchmark, or production edit ran.
 - [ ] Rerun the preregistered paired unchanged-source A/A only when load1 and runnable count are both at most 32; stop before candidate comparison if any arm or paired ratio exceeds 5% spread.
-- [ ] Preregister the priority visibility token-ack candidate and its parity/A/A gates before adding a fixture.
+- [ ] Add a test-only AckToken fusion helper and exact-parity fixture; validate its syntax before running focused parity.
 - [ ] Compare either test-only candidate with production only after its full exact-parity and stable A/A gates pass.
 - [ ] Continue splitting the oversized root Makefile at another reviewed cohesive boundary.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
@@ -211,6 +211,16 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Preregister exact parity, current-source A/A, candidate, allocation, and rollback gates for the token-ack path before adding a fixture.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Continue splitting the oversized root Makefile at another reviewed cohesive boundary.
+
+## CP2995 — preregister priority visibility token acknowledgement — 2026-12-07 18:54 SGT
+
+- [x] Added the full AckToken fusion candidate protocol to `BENCHMARK.md`: failed-history review, current measured baseline, exact behavior-preserving mechanism, test-first parity cases, three unchanged-source A/A workloads, host and spread gates, candidate acceptance thresholds, adoption/rollback conditions, and per-run cleanup requirements.
+- [x] `make -s verify-benchmark-md-update` passed. The validator's exit trap removed its private `/tmp` directory; the immediate `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`. Receipt: `TMP_TEST_CLEANUP_20261010.md`.
+- [x] The repository is on verified `master`; `git fetch origin master` confirmed the current checkpoint starts at zero ahead/behind. This checkpoint stages only `BENCHMARK.md`, `GOAL_PROGRESS.md`, and `TMP_TEST_CLEANUP_20261010.md`; unrelated user edits and recovery files remain untouched.
+- [x] No test fixture, benchmark, or production edit has run for this candidate. No code behavior changed.
+- [ ] Add the test-only AckToken fusion helper and exact-parity fixture; run the fixture-specific syntax target before focused parity.
+- [ ] Keep the candidate A/A and production comparison behind the preregistered host, correctness, resource, and stability gates.
+- [ ] Continue the full five-source optimization objective and one-branch publication policy; 847 catalog rows remain open or unverified.
 
 ## CP2990 — independent dense TR-026 parity passes on unchanged production — 2026-12-07 18:13 SGT
 

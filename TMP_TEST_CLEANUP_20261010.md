@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## Priority visibility AckToken candidate preregistration docs — 2026-12-07 18:53 SGT
+
+- `make -s verify-benchmark-md-update` passed. Make emitted existing duplicate-target warnings from the current Makefile tree, then printed `verify-benchmark-md-update: ok`; no Go test or benchmark ran.
+- The validator's exit trap removed its private `/tmp/hatrie-benchmark-md-test.*` directory. The immediate `make -s optimization-tmp-current-status` exited `0` and reported total `0`, `remaining: []`.
+- No test-owned temporary paths or binaries remain from this validation.
+
 ## TR-026 dense intersection fixture syntax and parity — 2026-12-07 18:13 SGT
 
 - The first `make -s optimization-tr026-dense-intersection-fixture-syntax` exited `2` because one test-only struct field needed `gofmt`; the Go source parsed, but the syntax target correctly stopped before tests. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
