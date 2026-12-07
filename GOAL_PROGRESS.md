@@ -1,16 +1,16 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 12:07 SGT
+## Current repository and optimization state — 2026-12-07 12:12 SGT
 
-Current gate: the CH-048 unchanged-source A/A remains deferred. At 11:45 SGT, load1 was 38.93 and runnable count was 33 on 32 logical CPUs, so no timing workload started. `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` is preregistered and published as `74b17882c`. Its test-only fused-hash/Bloom parity fixture and syntax target are in place; `make -s optimization-bloom-fused-fnv-fixture-syntax` passed with no benchmark functions or workload run. Production is unchanged. Focused parity is the next gate.
+Current gate: the CH-048 unchanged-source A/A remains deferred. At 11:45 SGT, load1 was 38.93 and runnable count was 33 on 32 logical CPUs, so no timing workload started. `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` is preregistered and published as `74b17882c`. Its test-only fused-hash/Bloom parity fixture passed syntax and focused parity against unchanged production. The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0` and `remaining: []`. No benchmark or production edit ran. Recheck host eligibility before the registered unchanged-source A/A.
 
-224 finished not displayed
+225 finished not displayed
 
-- [x] 2026-12-07 11:45 (0:01) Rechecked CH-048 A/A host eligibility: `/proc/loadavg` was `38.93 33.71 32.95 33/5772 1098925` on 32 logical CPUs. Load1 and runnable count exceeded the gate, so no timing workload started; no test scratch or production change.
 - [x] 2026-12-07 11:45 (0:15) Screened the open Engine Ideas inventory and `hat/hatCodec.EstimateByteEntropy` against the no-behavior-change goal and production callers. The open inventory entries reviewed were feature/integration work; the codec selector has no in-repository production caller. No fresh candidate was preregistered or tested; continue screening a distinct live production path.
 - [x] 2026-12-07 11:46 (0:01) `make -s verify-benchmark-md-update` passed for the host-deferral and candidate-screen checkpoint; its immediate `make -s optimization-tmp-current-status` returned total 0 and `remaining: []`. Published as `e59b30eda` on verified `origin/master`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-07 11:56 (0:10) Screened the live Bloom byte add/contains path and full hash/Bloom failure history; preregistered `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` in `74b17882c`. The candidate computes the exact current FNV-1a and FNV-1 outputs in one byte pass; no production change has run.
 - [x] 2026-12-07 12:07 (0:11) Added the test-only fused FNV/Bloom parity fixture and cleanup-owning syntax/parity targets. `make -s optimization-bloom-fused-fnv-fixture-syntax` passed parsing/formatting; no workload or production change ran.
+- [x] 2026-12-07 12:12 (0:05) Focused fused FNV/Bloom parity passed against unchanged production; the runner removed its scratch and immediate temporary inventory was zero. Evidence: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T041011.372603Z.log`. No benchmark or production edit ran.
 
 ### Full objective and unfinished work
 
@@ -59,8 +59,7 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [ ] Recheck host eligibility and run the preregistered unchanged-source A/A only when load and runnable counts are both at most the logical CPU count; close if any cell exceeds the 5% stability limit.
 - [ ] Implement the packed cross-field OR path only if every parity, performance, resource, and compatibility gate passes; otherwise leave production unchanged and record the result.
 - [ ] Continue screening distinct production hot paths while the A/A waits for an eligible host; the catalog has 847 open or unverified rows.
-- [x] Added the test-only fused FNV prototype, exact hash/Bloom parity cases, and fixture-specific syntax target; fixture syntax passed. Focused parity is still pending against unchanged production.
-- [ ] Run focused fused-hash/Bloom parity against unchanged production and verify test-owned temporary inventory is zero.
+- [x] Added the test-only fused FNV prototype, exact hash/Bloom parity cases, and fixture-specific syntax target; fixture syntax and focused parity passed against unchanged production. Evidence and cleanup are recorded in CP2940, `BENCHMARK.md`, and `TMP_TEST_CLEANUP_20261010.md`.
 - [ ] Run the registered fused-hash unchanged-source A/A and candidate comparison only after host and stability gates pass; close the schedule if any control fails.
 - [ ] Integrate fused `AddBytes`/`ContainsBytes` only if all correctness, performance, resource, and compatibility gates pass; run the affected package checks and roll back regressions.
 - [ ] Reopen CH-U48 WAND timing only with a materially different preregistered method or controlled runtime with a concrete stability rationale; do not repeat either closed schedule unchanged.
@@ -70,6 +69,13 @@ The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rej
 Historical Makefile split plans, command-hook regressions, and cleanup receipts are recorded in `TMP_TEST_CLEANUP_20261010.md` and the linked recovery evidence. The exact canonical `Accept` fast path and M052aa join-frame reuse have both closed at unstable A/A, as detailed in `BENCHMARK.md`; inbound pooled-read reuse also closed before candidate comparison. Unrelated pre-existing hunks in `Makefile` and `make/maintenance.mk`, other dirty files, and the untracked recovery artifacts and branch-review scripts remain preserved and unstaged.
 
 The existing `make list-next-benchmarks` target could not run because `scripts/list-next-benchmarks.sh` is missing (exit 127). It produced no benchmark or temporary files; candidate screening continued from the saved register. Nearby bitmap and TT-024 candidates are already closed at unstable calibration and were not repeated.
+
+## CP2940 — fused FNV/Bloom test-only parity passes — 2026-12-07 12:12 SGT
+
+- [x] `make -s test-bloom-fused-fnv-parity` passed against unchanged production. The fused pair matched both reference FNV functions for empty, byte-value, patterned, boundary-length, and deterministic random inputs. Test-only Bloom add/contains behavior matched the current implementation for return values, bit words, insertion counts, snapshots, and lookups across small, medium, and default shapes.
+- [x] Durable output: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T041011.372603Z.log`. The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0` and `remaining: []`.
+- [ ] Recheck host eligibility before the preregistered unchanged-source A/A. Run it only when both load1 and runnable count are at most the logical CPU count; no candidate timing or production edit before every stability and parity gate passes.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
 
 ## CP2921 — record CH-U48 WAND test-fixture compile failure — 2026-12-06 20:38 SGT
 

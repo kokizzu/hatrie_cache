@@ -30363,3 +30363,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The unchanged-source A/A target was not started. No test, benchmark, scratch directory, cache, or binary was created; no production file changed.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, with `remaining: []`.
 - After recording this deferral, `make -s verify-benchmark-md-update` passed; the following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, with `remaining: []`.
+
+## Bloom fused FNV focused parity cleanup — 2026-12-07 12:12 SGT
+
+- `make -s test-bloom-fused-fnv-parity` passed against unchanged production. Durable log: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T041011.372603Z.log`.
+- The isolated Go runner reported exit `0` and `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no test-owned temporary directories or binaries remain.
+- No benchmark ran and no production source changed. The registered A/A still requires an eligible host sample.
+- `make -s verify-benchmark-md-update` passed after the parity receipt was recorded. Its immediate `make -s optimization-tmp-current-status` check returned exit `0`, total `0`, and `remaining: []`; the documentation validation created no test-owned scratch or binary.

@@ -338,3 +338,17 @@ test-hash-index-lookup-capacity-parity: optimization-hash-index-lookup-fixture-s
 		--cpu 1 \
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/hash-index-lookup-into-20261207
+
+.PHONY: optimization-bloom-fused-fnv-fixture-syntax test-bloom-fused-fnv-parity
+optimization-bloom-fused-fnv-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/bloom_fused_fnv_candidate_test.go
+
+test-bloom-fused-fnv-parity: optimization-bloom-fused-fnv-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestBloomFusedFNVPairCandidate(MatchesReferenceHashes|PreservesByteBloomBehavior)$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/bloom-fused-fnv-dual-hash-20261207
