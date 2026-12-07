@@ -30350,3 +30350,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `makefile-split-verify` reconstructed the exact pre-split Makefile from `recovery-artifacts/makefile-split-mz045-20261207/plan.json`; `makefile-modularization-verify` passed. Existing duplicate-target override warnings were unchanged.
 - No Go test or benchmark ran. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, with no test-owned temporary paths.
 - After appending this receipt, `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, with `remaining: []`.
+
+## CH-048 numeric OR host gate deferral — 2026-12-07 11:30 SGT
+
+- Host sample: `/proc/loadavg` was `38.39 35.67 34.18 12/5764 2` on 32 logical CPUs. Load1 exceeded the preregistered limit; runnable count was below it.
+- The unchanged-source A/A target was not started. No test, benchmark, scratch directory, cache, or binary was created; no production file changed.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, with `remaining: []`.
+- After recording this deferral, `make -s verify-benchmark-md-update` passed; the following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, with `remaining: []`.
