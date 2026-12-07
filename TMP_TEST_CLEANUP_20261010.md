@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## MatchAny unchanged-source A/A host-gate deferral — 2026-12-08 05:37 SGT
+
+- Fresh `/proc/loadavg` was `46.83 44.45 40.26 46/5743 2402206`; the runnable count `46` and load1 `46.83` both exceeded the registered `32/32` limit on 32 CPUs. No A/A workload ran and no test-owned scratch was created.
+- After recording the deferral, `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ## MatchAny pairwise parity after normalized-lookup repair — 2026-12-08 05:27 SGT
 
 - `make -s optimization-chu13-matchany-pairwise-union-fixture-syntax` passed after replacing mixed-case direct `termIDs` lookups with normalized lowercase keys.
