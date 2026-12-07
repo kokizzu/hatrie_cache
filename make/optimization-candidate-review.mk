@@ -42,10 +42,20 @@ test-ch048-cross-field-numeric-or-parity: optimization-ch048-cross-field-numeric
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/ch048-cross-field-numeric-or-20261207
 
-.PHONY: optimization-ch048-cross-field-numeric-or-aa-fixture-syntax test-ch048-cross-field-numeric-or-aa
+.PHONY: optimization-ch048-cross-field-numeric-or-aa-fixture-syntax test-ch048-cross-field-numeric-or-aa-setup test-ch048-cross-field-numeric-or-aa
 optimization-ch048-cross-field-numeric-or-aa-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
 		--fixture hat/hatSql/ch048_cross_field_numeric_or_aa_test.go
+
+test-ch048-cross-field-numeric-or-aa-setup: optimization-ch048-cross-field-numeric-or-aa-fixture-syntax
+	HATRIE_CH048_NUMERIC_OR_AA_SETUP=1 PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestCH048CrossFieldNumericORAASetup$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/ch048-cross-field-numeric-or-20261207
 
 test-ch048-cross-field-numeric-or-aa: optimization-ch048-cross-field-numeric-or-aa-fixture-syntax
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \

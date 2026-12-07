@@ -1,5 +1,15 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-048 numeric OR A/A setup check — 2026-12-07 13:24 SGT
+
+- `make -s test-ch048-cross-field-numeric-or-aa-setup` passed all nine field-count/selectivity setup cases, selectivity bounds, and general-evaluator/columnar-matcher parity checks. Durable log: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T051704.329881Z.log`.
+- The isolated runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
+## CH-048 numeric OR A/A fixture setup failure — 2026-12-07 13:14 SGT
+
+- `make -s test-ch048-cross-field-numeric-or-aa` passed its in-test host gate, then stopped before timing when the A/A query builder indexed an empty legacy column slice after the fixture packed numeric columns. Durable log: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T050821.779916Z.log`.
+- The isolated runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No A/A samples or production changes occurred.
+
 ## Fused FNV/Bloom A/A harness parity repair — 2026-12-07 12:48 SGT
 
 - The first `make -s test-bloom-fused-fnv-parity` run stopped at compile time on the test-only `BloomFilterSnapshot` return-type mismatch. The isolated runner reported `scratch_removed=True`; evidence: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T044209.479109Z.log`. The immediate owned-temp inventory returned total `0` and `remaining: []`.

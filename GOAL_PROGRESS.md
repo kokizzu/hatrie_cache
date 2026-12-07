@@ -1,16 +1,16 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 12:48 SGT
+## Current repository and optimization state — 2026-12-07 13:25 SGT
 
-Current gate: both the CH-048 numeric OR and fused Bloom FNV unchanged-source A/A schedules remain deferred. At 12:48 SGT, load1 was 21.87 but runnable count was 47 on 32 logical CPUs, so neither timing workload started. `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` is preregistered and published as `74b17882c`; its test-only fused-hash/Bloom parity and the new A/A harness compile passed against unchanged production. The harness checkpoint was published as `6a689bf9e`, and a fresh fetch confirmed zero ahead/behind. The first harness compile exposed a snapshot return-type mismatch, corrected before the passing rerun. No benchmark or production edit ran. Recheck host eligibility before either registered A/A; keep screening independent hot paths.
+Current gate: the CH-048 numeric OR A/A setup helper is repaired and its setup-only check passed all nine field-count/selectivity workloads, selectivity bounds, and general-evaluator/columnar-matcher parity. The setup runner removed scratch; immediate temporary inventory was zero. At 13:25 SGT, load1 was 29.72 but runnable count was 44 on 32 CPUs, so both CH-048 and Bloom unchanged-source A/A runs were deferred without starting a workload. Recheck host eligibility immediately before timing. No timing samples or production edits occurred. The Bloom test-only harness is published as `6a689bf9e` on verified `origin/master`; the fresh fetch confirmed zero ahead/behind. The full objective remains hundreds of behavior-preserving optimizations across the five named systems, with correctness first and no contract or behavior changes; 847 catalog rows remain open or unverified.
 
-228 finished not displayed
+231 finished not displayed
 
-- [x] 2026-12-07 12:07 (0:11) Added the test-only fused FNV/Bloom parity fixture and cleanup-owning syntax/parity targets. `make -s optimization-bloom-fused-fnv-fixture-syntax` passed parsing/formatting; no workload or production change ran.
-- [x] 2026-12-07 12:12 (0:05) Focused fused FNV/Bloom parity passed against unchanged production; the runner removed its scratch and immediate temporary inventory was zero. Evidence: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T041011.372603Z.log`. No benchmark or production edit ran.
-- [x] 2026-12-07 12:24 (0:00) Rechecked timing eligibility: load1 was 36.58 and runnable count was 45 on 32 logical CPUs. Both pending A/A schedules were deferred; no workload, scratch, or production change.
 - [x] 2026-12-07 12:31 (0:07) Rescreened `ENGINE_IDEAS.md` and the existing storage benchmark inventory while A/A timing was deferred. The open idea rows were feature/integration work; `ReusableIndexes` and remote-part cache did not yield a selected candidate without further exact history review. No tests or source changes ran.
 - [x] 2026-12-07 12:48 (0:04) Added the 12-pair unchanged-source Bloom A/A harness and cleanup-owning target; fixture syntax and focused parity passed after correcting a harness compile mismatch. At 12:48, runnable count 47 exceeded the 32-CPU gate, so timing did not run. Published as `6a689bf9e`; no production edit.
+- [x] 2026-12-07 13:14 (0:06) Started the preregistered CH-048 A/A on an eligible host, but the fixture panicked before timing because packed numeric columns are absent from the legacy map. The runner removed scratch and temp inventory returned zero; no samples or production edits occurred.
+- [x] 2026-12-07 13:24 (0:10) Repaired the test-only CH-048 setup helper to read packed columns and passed all nine setup/parity workloads; the isolated runner removed scratch and immediate temp inventory returned zero. No timing or production changes.
+- [x] 2026-12-07 13:25 (0:01) Rechecked timing eligibility: load1 29.72, runnable count 44, 32 logical CPUs. Deferred both pending A/A runs without starting workload or scratch; retry only after another eligible sample.
 
 ### Full objective and unfinished work
 
@@ -98,6 +98,15 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] At 12:48 SGT, `/proc/loadavg` was `21.87 25.92 28.69 47/5577 1318954` on 32 logical CPUs. Runnable count exceeded the gate, so no A/A timing ran. Production remains unchanged.
 - [x] Published the harness and checkpoint as `6a689bf9e` to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD` and zero ahead/behind.
 - [ ] Run the Bloom unchanged-source A/A only when both load1 and runnable count are at most 32; if any cell exceeds the stability/resource gates, close the schedule before candidate timing.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
+
+## CP2981 — diagnose CH-048 A/A fixture setup panic — 2026-12-07 13:14 SGT
+
+- [x] The preregistered `test-ch048-cross-field-numeric-or-aa` passed its in-test host gate (load1 20.64, runnable 25, 32 logical CPUs) but panicked in `ch048NumericORAAQuery` before the first timing arm. `newCH048NumericORAAData` packs numeric fields, moving them from `ColumnarBatch.Columns` into `NumericColumns`, while the test helper read only `Columns` and indexed an empty slice.
+- [x] This is a test-harness setup failure, not a candidate timing result or production regression. Evidence: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T050821.779916Z.log`; runner reported `scratch_removed=True`, and the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- [x] Fix the test helper to read validated packed numeric values, add a setup-only check covering all nine field/selectivity workloads, and pass that check before rescheduling A/A. Evidence: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T051704.329881Z.log`; production remains unchanged.
+- [x] Rechecked current host load; runnable count 44 exceeded the 32-CPU limit, so the CH-048 A/A was deferred without starting a workload. Recheck before timing.
+- [ ] Run the preregistered CH-048 unchanged-source A/A only when load1 and runnable count are at most 32; reject/close the schedule if its stability or resource gate fails.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
 
 ## CP2921 — record CH-U48 WAND test-fixture compile failure — 2026-12-06 20:38 SGT

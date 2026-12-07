@@ -1,0 +1,22 @@
+=== RUN   TestCH048CrossFieldNumericORAASetup
+=== RUN   TestCH048CrossFieldNumericORAASetup/2_fields_2_percent
+=== RUN   TestCH048CrossFieldNumericORAASetup/2_fields_20_percent
+=== RUN   TestCH048CrossFieldNumericORAASetup/2_fields_75_percent
+=== RUN   TestCH048CrossFieldNumericORAASetup/4_fields_2_percent
+=== RUN   TestCH048CrossFieldNumericORAASetup/4_fields_20_percent
+=== RUN   TestCH048CrossFieldNumericORAASetup/4_fields_75_percent
+=== RUN   TestCH048CrossFieldNumericORAASetup/8_fields_2_percent
+=== RUN   TestCH048CrossFieldNumericORAASetup/8_fields_20_percent
+=== RUN   TestCH048CrossFieldNumericORAASetup/8_fields_75_percent
+--- PASS: TestCH048CrossFieldNumericORAASetup (3.15s)
+    --- PASS: TestCH048CrossFieldNumericORAASetup/2_fields_2_percent (0.12s)
+    --- PASS: TestCH048CrossFieldNumericORAASetup/2_fields_20_percent (0.11s)
+    --- PASS: TestCH048CrossFieldNumericORAASetup/2_fields_75_percent (0.08s)
+    --- PASS: TestCH048CrossFieldNumericORAASetup/4_fields_2_percent (0.32s)
+    --- PASS: TestCH048CrossFieldNumericORAASetup/4_fields_20_percent (0.30s)
+    --- PASS: TestCH048CrossFieldNumericORAASetup/4_fields_75_percent (0.22s)
+    --- PASS: TestCH048CrossFieldNumericORAASetup/8_fields_2_percent (1.05s)
+    --- PASS: TestCH048CrossFieldNumericORAASetup/8_fields_20_percent (0.48s)
+    --- PASS: TestCH048CrossFieldNumericORAASetup/8_fields_75_percent (0.47s)
+PASS
+ok  	hatrie_cache/hat/hatSql	3.163s

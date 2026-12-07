@@ -16,6 +16,56 @@ import (
 const ch048NumericORAAIterations = 12
 const ch048NumericORAAArmDuration = time.Second
 
+func TestCH048CrossFieldNumericORAASetup(t *testing.T) {
+	if os.Getenv("HATRIE_CH048_NUMERIC_OR_AA_SETUP") != "1" {
+		t.Skip("run only through the focused CH-048 A/A setup target")
+	}
+
+	batch := newCH048NumericORAAData(20_000)
+	for _, fields := range []int{2, 4, 8} {
+		for _, target := range []float64{0.02, 0.20, 0.75} {
+			name := fmt.Sprintf("%d_fields_%.0f_percent", fields, target*100)
+			t.Run(name, func(t *testing.T) {
+				query, actual, err := ch048NumericORAAQuery(batch, fields, target)
+				if err != nil {
+					t.Fatalf("build workload: %v", err)
+				}
+				if query == nil {
+					t.Fatal("query is nil")
+				}
+				tolerance := 0.02
+				if target < 0.05 {
+					tolerance = 0.005
+				} else if target < 0.5 {
+					tolerance = 0.01
+				}
+				if math.Abs(actual-target) > tolerance {
+					t.Fatalf("actual selectivity %.4f is outside %.3f tolerance for target %.3f", actual, tolerance, target)
+				}
+
+				columnarMatcher := sqlColumnarQueryRowsMatcher(query, batch, nil)
+				want := make([]int, 0)
+				for row := 0; row < batch.Rows; row++ {
+					keep, err := columnarMatcher(row)
+					if err != nil {
+						t.Fatalf("columnar matcher row %d: %v", row, err)
+					}
+					if keep {
+						want = append(want, row)
+					}
+				}
+				got, err := ch048NumericORGeneralScan(query, batch)
+				if err != nil {
+					t.Fatalf("general evaluator: %v", err)
+				}
+				if !reflect.DeepEqual(got, want) {
+					t.Fatalf("general evaluator and columnar matcher differ: got %d rows, want %d", len(got), len(want))
+				}
+			})
+		}
+	}
+}
+
 type ch048NumericORAAWorkload struct {
 	fields int
 	target float64
@@ -209,12 +259,24 @@ func ch048NumericORAAMix(value uint64) uint64 {
 func ch048NumericORAAQuery(batch ColumnarBatch, fieldCount int, targetSelectivity float64) (*sqlQuery, float64, error) {
 	fieldValues := make([][]float64, fieldCount)
 	for field := 0; field < fieldCount; field++ {
+		fieldName := fmt.Sprintf("n%d", field)
+		column, ok := batch.NumericColumns[fieldName]
+		if !ok || column.RowCount() != batch.Rows {
+			return nil, 0, fmt.Errorf("packed numeric column %s is missing or malformed", fieldName)
+		}
 		values := make([]float64, 0, batch.Rows)
-		for _, value := range batch.Columns[fmt.Sprintf("n%d", field)] {
+		for row := 0; row < batch.Rows; row++ {
+			value, valid := column.Value(row)
+			if !valid {
+				return nil, 0, fmt.Errorf("packed numeric column %s row %d is malformed", fieldName, row)
+			}
 			number, ok := sqlNumber(value)
 			if ok && !math.IsNaN(number) && !math.IsInf(number, 0) {
 				values = append(values, number)
 			}
+		}
+		if len(values) == 0 {
+			return nil, 0, fmt.Errorf("packed numeric column %s has no finite values", fieldName)
 		}
 		sort.Float64s(values)
 		fieldValues[field] = values

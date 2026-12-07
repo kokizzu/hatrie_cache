@@ -1,0 +1,24 @@
+=== RUN   TestCH048CrossFieldNumericORUnchangedSourceAA
+    ch048_cross_field_numeric_or_aa_test.go:36: host_gate load1=20.64 runnable=25 logical_cpus=32 eligible=true
+--- FAIL: TestCH048CrossFieldNumericORUnchangedSourceAA (0.02s)
+panic: runtime error: index out of range [0] with length 0 [recovered, repanicked]
+
+goroutine 11 [running]:
+testing.tRunner.func1.2({0x2058860, 0x13d923c463d8})
+	/usr/local/go/src/testing/testing.go:1974 +0x232
+testing.tRunner.func1()
+	/usr/local/go/src/testing/testing.go:1977 +0x349
+panic({0x2058860?, 0x13d923c463d8?})
+	/usr/local/go/src/runtime/panic.go:860 +0x13a
+hatrie_cache/hat/hatSql.ch048NumericORAAQuery.func1(...)
+	/home/kyz/go/src/hatrie_cache/hat/hatSql/ch048_cross_field_numeric_or_aa_test.go:230
+hatrie_cache/hat/hatSql.ch048NumericORAAQuery({0x13d923e04450, 0x0, 0x0, 0x0, 0x13d923e04210, 0x0, 0x0, 0x0, 0x0, 0x4e20, ...}, ...)
+	/home/kyz/go/src/hatrie_cache/hat/hatSql/ch048_cross_field_numeric_or_aa_test.go:263 +0x9df
+hatrie_cache/hat/hatSql.TestCH048CrossFieldNumericORUnchangedSourceAA(0x13d923d52fc8)
+	/home/kyz/go/src/hatrie_cache/hat/hatSql/ch048_cross_field_numeric_or_aa_test.go:44 +0x245
+testing.tRunner(0x13d923d52fc8, 0x2257880)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+FAIL	hatrie_cache/hat/hatSql	0.033s
+FAIL
