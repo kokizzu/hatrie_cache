@@ -2,7 +2,7 @@
 
 ## Current repository and optimization state — 2026-12-07 12:48 SGT
 
-Current gate: both the CH-048 numeric OR and fused Bloom FNV unchanged-source A/A schedules remain deferred. At 12:48 SGT, load1 was 21.87 but runnable count was 47 on 32 logical CPUs, so neither timing workload started. `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` is preregistered and published as `74b17882c`; its test-only fused-hash/Bloom parity and the new A/A harness compile passed against unchanged production. The first harness compile exposed a snapshot return-type mismatch, corrected before the passing rerun. No benchmark or production edit ran. Recheck host eligibility before either registered A/A; keep screening independent hot paths.
+Current gate: both the CH-048 numeric OR and fused Bloom FNV unchanged-source A/A schedules remain deferred. At 12:48 SGT, load1 was 21.87 but runnable count was 47 on 32 logical CPUs, so neither timing workload started. `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` is preregistered and published as `74b17882c`; its test-only fused-hash/Bloom parity and the new A/A harness compile passed against unchanged production. The harness checkpoint was published as `6a689bf9e`, and a fresh fetch confirmed zero ahead/behind. The first harness compile exposed a snapshot return-type mismatch, corrected before the passing rerun. No benchmark or production edit ran. Recheck host eligibility before either registered A/A; keep screening independent hot paths.
 
 228 finished not displayed
 
@@ -10,7 +10,7 @@ Current gate: both the CH-048 numeric OR and fused Bloom FNV unchanged-source A/
 - [x] 2026-12-07 12:12 (0:05) Focused fused FNV/Bloom parity passed against unchanged production; the runner removed its scratch and immediate temporary inventory was zero. Evidence: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T041011.372603Z.log`. No benchmark or production edit ran.
 - [x] 2026-12-07 12:24 (0:00) Rechecked timing eligibility: load1 was 36.58 and runnable count was 45 on 32 logical CPUs. Both pending A/A schedules were deferred; no workload, scratch, or production change.
 - [x] 2026-12-07 12:31 (0:07) Rescreened `ENGINE_IDEAS.md` and the existing storage benchmark inventory while A/A timing was deferred. The open idea rows were feature/integration work; `ReusableIndexes` and remote-part cache did not yield a selected candidate without further exact history review. No tests or source changes ran.
-- [x] 2026-12-07 12:48 (0:04) Added the 12-pair unchanged-source Bloom A/A harness and cleanup-owning target; fixture syntax and focused parity passed after correcting a harness compile mismatch. At 12:48, runnable count 47 exceeded the 32-CPU gate, so timing did not run. No production edit.
+- [x] 2026-12-07 12:48 (0:04) Added the 12-pair unchanged-source Bloom A/A harness and cleanup-owning target; fixture syntax and focused parity passed after correcting a harness compile mismatch. At 12:48, runnable count 47 exceeded the 32-CPU gate, so timing did not run. Published as `6a689bf9e`; no production edit.
 
 ### Full objective and unfinished work
 
@@ -96,6 +96,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] The first focused parity compile failed because the new snapshot helper declared a `string` return while `Snapshot()` returns `BloomFilterSnapshot`. Corrected the signature; the focused parity target then passed against unchanged production. Both logs and cleanup are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
 - [x] The runner reported `scratch_removed=True`; after the test exited, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths. An earlier inventory caught the still-running test scratch; it was left untouched until the runner removed it.
 - [x] At 12:48 SGT, `/proc/loadavg` was `21.87 25.92 28.69 47/5577 1318954` on 32 logical CPUs. Runnable count exceeded the gate, so no A/A timing ran. Production remains unchanged.
+- [x] Published the harness and checkpoint as `6a689bf9e` to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD` and zero ahead/behind.
 - [ ] Run the Bloom unchanged-source A/A only when both load1 and runnable count are at most 32; if any cell exceeds the stability/resource gates, close the schedule before candidate timing.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
 
