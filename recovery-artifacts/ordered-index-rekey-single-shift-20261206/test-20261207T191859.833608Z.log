@@ -1,0 +1,4 @@
+=== RUN   TestOrderedIndexRekeyCalibrationTimerSmoke
+--- PASS: TestOrderedIndexRekeyCalibrationTimerSmoke (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.007s

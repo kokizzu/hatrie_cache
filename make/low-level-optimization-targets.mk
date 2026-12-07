@@ -130,3 +130,48 @@ test-hll-snapshot-restore-pinned-calibration: optimization-hll-snapshot-restore-
 		--pin-one-cpu \
 		--verbose \
 		--evidence recovery-artifacts/hll-snapshot-restore-20261207
+
+# OrderedIndex rekey calibration uses the retained parity helper and a pinned, longer-window A/A.
+.PHONY: optimization-ordered-index-rekey-calibration-fixture-syntax test-ordered-index-rekey-calibration-timer-smoke test-ordered-index-rekey-pinned-calibration
+optimization-ordered-index-rekey-calibration-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/ordered_index_rekey_calibration_test.go
+
+test-ordered-index-rekey-calibration-timer-smoke: optimization-ordered-index-rekey-calibration-fixture-syntax
+	@PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestOrderedIndexRekeyCalibrationTimerSmoke$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/ordered-index-rekey-single-shift-20261206; \
+		status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit=$$?; \
+		if [ $$status -ne 0 ]; then exit $$status; fi; \
+		exit $$audit
+
+test-ordered-index-rekey-pinned-calibration: test-ordered-index-rekey-calibration-timer-smoke
+	@$(MAKE) -s test-ordered-index-rekey-parity; \
+		status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit=$$?; \
+		if [ $$status -ne 0 ]; then exit $$status; fi; \
+		exit $$audit
+	@PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestOrderedIndexRekeyPinnedCalibration$$' \
+		--benchtime 2s \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/ordered-index-rekey-single-shift-20261206; \
+		status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit=$$?; \
+		if [ $$status -ne 0 ]; then exit $$status; fi; \
+		exit $$audit

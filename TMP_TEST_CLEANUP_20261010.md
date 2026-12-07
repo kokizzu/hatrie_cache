@@ -30852,3 +30852,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran; Markdown validation left no task-owned temporary files.
 - The final validation after refreshing the current progress summary also passed; its immediate temporary inventory again returned total `0`, `remaining: []`.
+
+## Ordered-index timer smoke cleanup — 2026-12-08 03:19 SGT
+
+- `make -s optimization-ordered-index-rekey-calibration-fixture-syntax` passed; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- `make -s test-ordered-index-rekey-calibration-timer-smoke` passed (`hat/hatDataStructure`, 0.007s) with CPU 0 pinned. Evidence: `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261207T191859.833608Z.log`; runner reported `scratch_removed=True` and the target's immediate temp inventory was total `0`, `remaining: []`.
+- No task-owned `/tmp` scratch, private Go cache, or test binary remains.
+
+## Ordered-index timer correction parity cleanup — 2026-12-08 03:21 SGT
+
+- `make -s test-ordered-index-rekey-parity` passed (`hat/hatDataStructure`, 0.030s). Evidence: `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261207T192037.613780Z.log`; runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No test-owned `/tmp` scratch, Go cache, or binary remains; no A/A benchmark ran.
