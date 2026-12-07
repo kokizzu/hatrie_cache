@@ -1,0 +1,19 @@
+--- FAIL: TestCH048CrossFieldNumericORCandidateParity (0.00s)
+    --- FAIL: TestCH048CrossFieldNumericORCandidateParity/NaN_thresholds (0.00s)
+        --- FAIL: TestCH048CrossFieldNumericORCandidateParity/NaN_thresholds/= (0.00s)
+            ch048_cross_field_numeric_or_candidate_test.go:151: parseSQLQueryParameters() error = unexpected character '?'
+        --- FAIL: TestCH048CrossFieldNumericORCandidateParity/NaN_thresholds/!= (0.00s)
+            ch048_cross_field_numeric_or_candidate_test.go:151: parseSQLQueryParameters() error = unexpected character '?'
+        --- FAIL: TestCH048CrossFieldNumericORCandidateParity/NaN_thresholds/<> (0.00s)
+            ch048_cross_field_numeric_or_candidate_test.go:151: parseSQLQueryParameters() error = unexpected character '?'
+        --- FAIL: TestCH048CrossFieldNumericORCandidateParity/NaN_thresholds/< (0.00s)
+            ch048_cross_field_numeric_or_candidate_test.go:151: parseSQLQueryParameters() error = unexpected character '?'
+        --- FAIL: TestCH048CrossFieldNumericORCandidateParity/NaN_thresholds/<= (0.00s)
+            ch048_cross_field_numeric_or_candidate_test.go:151: parseSQLQueryParameters() error = unexpected character '?'
+        --- FAIL: TestCH048CrossFieldNumericORCandidateParity/NaN_thresholds/> (0.00s)
+            ch048_cross_field_numeric_or_candidate_test.go:151: parseSQLQueryParameters() error = unexpected character '?'
+        --- FAIL: TestCH048CrossFieldNumericORCandidateParity/NaN_thresholds/>= (0.00s)
+            ch048_cross_field_numeric_or_candidate_test.go:151: parseSQLQueryParameters() error = unexpected character '?'
+FAIL
+FAIL	hatrie_cache/hat/hatSql	0.012s
+FAIL

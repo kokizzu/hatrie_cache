@@ -1,20 +1,21 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 10:05 SGT
+## Current repository and optimization state — 2026-12-07 10:16 SGT
 
-211 finished not displayed
+212 finished not displayed
 
 - [x] 2026-12-07 09:13 (0:06) Re-screened MZ-028 group-order insertion: `insertGroupOrderBatch` is already on primary and its two-second paired confirmation passed the registered timing, memory, parity, and fallback gates. No repeat or production edit was needed.
 - [x] 2026-12-07 09:22 (0:09) Published the SQL language-server and parser target split as `88a906042`; exact reconstruction, modularization audit, representative dry-runs, default-goal preview, and temp inventory passed. No Go test or benchmark ran. A fresh fetch confirmed zero ahead/behind; unrelated dirty and untracked work remains preserved.
 - [x] 2026-12-07 09:46 (0:24) Screened and preregistered a packed numeric OR candidate for direct comparisons on distinct fields. Full failure history was checked; the closed same-field `NOT BETWEEN` candidate and its schedule remain excluded. Markdown validation passed; commit `0f429cb73` is on verified `origin/master` at zero ahead/behind. No fixture, Go test, benchmark, or production edit ran.
 - [x] 2026-12-07 09:59 (0:13) Ran the first test-only numeric OR parity attempt; it exposed a NaN `!=` mismatch with the current SQL evaluator. No benchmark or production edit ran. After the runner exited, the immediate temp inventory returned zero; the failure is recorded without an unchanged retry.
 - [x] 2026-12-07 10:05 (0:06) Published the NaN parity failure record and raw log as `943b88579` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. Production is unchanged and unrelated work remains preserved.
+- [x] 2026-12-07 10:16 (0:11) Added SQL-aware NaN handling to the test prototype; the original row-41 case reported no mismatch. The added NaN-threshold matrix did not reach the matcher because `?` is unsupported SQL syntax. No benchmark or production edit ran; runner and immediate temp audits both returned zero residue.
 
 ### Full objective and unfinished work
 
 The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified. M065m's one-value inline distinct state closed at unstable unchanged-source calibration; no candidate comparison or production change was made, and the eight-pair one-second schedule must not be repeated unchanged. Its timing harness and representation assertions are retired; behavior-only parity coverage passed on unchanged production, and the failure is in the explicit failed-attempt register. The MZ-025 active-count counter remains unimplemented and unverified after three unstable calibration schedules; the paired method failed controls at counts 0, 64, and 255. No candidate comparison or production edit occurred. Do not repeat any of those schedules unchanged; the timing-only paired fixture and Make target are retired, while the focused active-count parity test and raw A/A evidence remain. CH-U48 WAND's expanded twelve-pair, one-second A/A ran after the host gate passed, but all six cells exceeded the 5% stability limit. Candidate timing did not run; production stayed unchanged. Do not repeat this schedule or the earlier eight-pair, 300 ms schedule unchanged. WAND remains unverified pending a materially different preregistered method or controlled runtime with a concrete stability rationale; details and measurements are in `BENCHMARK.md`.
 
-The latest source screen selected `CANDIDATE-CH048-COLUMNAR-CROSS-FIELD-NUMERIC-OR-001`: a packed direct projection path for pure numeric OR predicates on distinct fields. Its test-first parity, A/A, candidate, rollback, and cleanup gates are registered in `BENCHMARK.md`. The first test-only parity run found that packed `!=` matches NaN under IEEE semantics while the current SQL evaluator treats the comparison as equal; production is unchanged, no benchmark ran, and this failed attempt is recorded in the register. Correct the test-only comparator to match `sqlCompare` before another run. The candidate excludes repeated-field disjunctions so it does not retry the closed numeric `NOT BETWEEN` work. CH-045 map-column validation remains closed at unstable unchanged-source timing; do not repeat its schedule.
+The latest source screen selected `CANDIDATE-CH048-COLUMNAR-CROSS-FIELD-NUMERIC-OR-001`: a packed direct projection path for pure numeric OR predicates on distinct fields. Its test-first parity, A/A, candidate, rollback, and cleanup gates are registered in `BENCHMARK.md`. The first test-only parity run found an IEEE-versus-`sqlCompare` NaN mismatch. The corrected test prototype now routes NaN operands through `sqlBinaryValue`; the row-41 case reported no mismatch, but seven added threshold cases did not reach the matcher because their fixture used unsupported `?` placeholders. No benchmark or production edit ran; both failures and cleanup are recorded. Use the dialect's `$1` parameter syntax in the next fixture revision, then rerun all focused parity. The candidate excludes repeated-field disjunctions so it does not retry the closed numeric `NOT BETWEEN` work. CH-045 map-column validation remains closed at unstable unchanged-source timing; do not repeat its schedule.
 
 MZ-028 small-batch group-order insertion is already accepted and present in current production. Its longer paired confirmation passed; do not duplicate the implementation or rerun its closed benchmark unchanged.
 
@@ -49,7 +50,8 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [x] Screened and preregistered `CANDIDATE-CH048-COLUMNAR-CROSS-FIELD-NUMERIC-OR-001` after reviewing the current executor, packed kernels, related workloads, and full failed-attempt history. Only distinct-field pure OR trees are eligible; no production edit has run.
 - [x] Added fixture-syntax and test-only parity coverage. Syntax passed; the first parity run found a NaN comparison mismatch against unchanged SQL evaluation. No benchmark or production edit ran; failure history and cleanup are recorded.
 - [x] Published the failed-attempt record and raw test log in commit `943b88579`; fresh fetch confirmed `HEAD == origin/master` and zero ahead/behind.
-- [ ] Correct the test-only comparator to follow `sqlCompare`'s NaN equality semantics; rerun focused parity with the row-41 case. Keep production unchanged until parity and stable A/A pass.
+- [x] Added a test-only NaN comparator fallback through `sqlBinaryValue`; row-41 no longer failed. The seven new threshold subcases stopped at parsing because the fixture used unsupported `?`; no benchmark or production edit ran.
+- [ ] Replace `?` with the dialect's `$1` NaN parameter, then rerun fixture syntax and focused parity for all seven operators plus row 41; keep production unchanged until parity passes.
 - [ ] Run the preregistered unchanged-source A/A only when the host gate is suitable; close it if any workload exceeds the 5% stability limit.
 - [ ] Implement the packed cross-field OR path only if every parity, performance, resource, and compatibility gate passes; otherwise leave production unchanged and record the result.
 - [ ] Reopen CH-U48 WAND timing only with a materially different preregistered method or controlled runtime with a concrete stability rationale; do not repeat either closed schedule unchanged.
@@ -437,6 +439,20 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Run unchanged-source A/A only after parity and host eligibility pass; close on any stability failure.
 - [ ] Implement the packed OR path only if all correctness, timing, resource, and compatibility gates pass; otherwise document the result without production changes.
 - [ ] Continue the full optimization objective; 847 catalog rows remain open or unverified.
+
+## CP2978 — record NaN-threshold fixture parser failure — 2026-12-07 10:16 SGT
+
+- [x] Updated the test-only matcher so NaN values and NaN thresholds use `sqlBinaryValue`, preserving the current SQL evaluator's behavior; production code is unchanged.
+- [x] Fixture syntax and formatting passed with `make -s optimization-ch048-cross-field-numeric-or-fixture-syntax`; the immediate temporary inventory returned total `0`.
+- [x] `make -s test-ch048-cross-field-numeric-or-parity` ran the original 2/4/8-field cases, and none reported a mismatch, including the row-41 NaN column case.
+- [x] Seven new NaN-threshold cases failed before matcher execution because the fixture used unsupported `?` syntax (`unexpected character '?'`). This is a harness failure, not a candidate performance result. Evidence: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T021054.810395Z.log`.
+- [x] Runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- [x] Added the syntax failure, exact evidence path, cleanup result, and retry restriction to the original candidate entry. Do not retry `?`; the next attempt uses the existing dialect form `$1`.
+- [ ] Replace the fixture placeholder with `$1`, rerun syntax and focused parity, and confirm all seven NaN operators plus row-41 and end-to-end row/columnar results.
+- [ ] Run unchanged-source A/A only after all parity passes and the host gate is suitable; close it on any stability failure.
+- [ ] Compare and implement only if all registered correctness, timing, resource, and compatibility gates pass; otherwise keep production unchanged and record the outcome.
+- [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
+- [ ] Continue Makefile splitting by cohesive subsystem while preserving all existing user work.
 
 ## CP2975 — preregister cross-field numeric OR candidate — 2026-12-07 09:44 SGT
 

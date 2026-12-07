@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## Cross-field numeric OR NaN-threshold parser failure cleanup — 2026-12-07 10:16 SGT
+
+- `make -s optimization-ch048-cross-field-numeric-or-fixture-syntax` passed; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- `make -s test-ch048-cross-field-numeric-or-parity` exited `2` at the Make target. The Go runner exited `1` because all seven NaN-threshold subcases used unsupported `?` syntax and stopped at `unexpected character '?'`; the 2/4/8-field row/column cases reported no mismatches. Durable log: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T021054.810395Z.log`.
+- The isolated runner reported `scratch_removed=True`; the immediate post-run temp-status target returned exit `0`, total `0`, and `remaining: []`. No test-owned temporary directories, caches, or binaries remain; no benchmark or production code ran.
+
 ## Cross-field numeric OR NaN failure publication — 2026-12-07 10:05 SGT
 
 - Published commit `943b88579` normally to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind.
