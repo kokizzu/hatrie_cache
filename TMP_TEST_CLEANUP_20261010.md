@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## Command-wire candidate-screen checkpoint validation — 2026-12-07 14:15 SGT
+
+- `make -s verify-benchmark-md-update` passed for the read-only wire-screen checkpoint. Existing duplicate-target warnings were emitted from preserved Makefile work.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; no production edit or test-owned temporary path was created.
+
 ## Fused FNV/Bloom unchanged-source A/A — 2026-12-07 13:56 SGT
 
 - `make -s benchmark-bloom-fused-fnv-aa` completed all six cells and failed the registered timing-stability gate in five; the test produced no candidate comparison or production change. Durable output: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T055243.065782Z.log`.
