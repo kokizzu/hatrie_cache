@@ -1,0 +1,6 @@
+# hatrie_cache/hat/hatDataStructure [hatrie_cache/hat/hatDataStructure.test]
+hat/hatDataStructure/ch_u13_matchall_stack_scratch_candidate_test.go:235:29: cannot use index.MatchAllInto (value of type func(dst []uint32, query string) []uint32) as func(*TokenPostingsIndex, []uint32, string) []uint32 value in argument to chu13MeasureMatchAll
+hat/hatDataStructure/ch_u13_matchall_stack_scratch_candidate_test.go:239:29: cannot use index.MatchAllInto (value of type func(dst []uint32, query string) []uint32) as func(*TokenPostingsIndex, []uint32, string) []uint32 value in argument to chu13MeasureMatchAll
+hat/hatDataStructure/ch_u13_matchall_stack_scratch_candidate_test.go:283:12: cannot use result.AllocedBytesPerOp() (value of type int64) as uint64 value in struct literal
+FAIL	hatrie_cache/hat/hatDataStructure [build failed]
+FAIL

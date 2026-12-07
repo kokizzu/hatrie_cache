@@ -1,5 +1,36 @@
 # Temporary test cleanup — 2026-10-10
 
+## MatchAll host-gate checkpoint Markdown validation cleanup — 2026-12-08 04:45 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the failed `32/32` A/A host gate (`load1=45.97`, runnable `49` on 32 CPUs); no calibration or test workload ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
+## CH-U13 MatchAll test-first parity cleanup — 2026-12-08 04:44 SGT
+
+- `make -s test-chu13-matchall-stack-scratch-parity` passed against unchanged production (`hat/hatDataStructure`, `0.013s`) after the syntax gate. It compared the frozen current path and stack-scratch prototype for tokenless/missing terms, normalized duplicates, two through five terms, prefilled destination rows, and update/delete/clear states.
+- Evidence: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261207T204107.008963Z.log`; runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No task-owned temporary files remain. Candidate A/A and production edits are still pending.
+- `make -s verify-benchmark-md-update` passed after recording parity; its immediate temporary inventory also returned exit `0`, total `0`, and `remaining: []`.
+
+## CH-U13 MatchAll parity fixture compile failure cleanup — 2026-12-08 04:37 SGT
+
+- `make -s test-chu13-matchall-stack-scratch-parity` passed fixture syntax, then Go package compilation stopped before test assertions: two bound method values did not match the benchmark helper signature, and `testing.Benchmark` returned `int64` allocation bytes for a `uint64` field. This is a fixture compile failure, not a candidate result; production was unchanged.
+- Durable log: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261207T203432.143321Z.log`. The isolated runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No task-owned `/tmp` scratch, cache, or binary remains. Fix the fixture and syntax-check it before retrying parity.
+- `make -s verify-benchmark-md-update` passed after recording the failed compile; its immediate `make -s optimization-tmp-current-status` also returned exit `0`, total `0`, and `remaining: []`.
+
+## CH-U13 MatchAll parity harness repair checks — 2026-12-08 04:40 SGT
+
+- Replaced the mismatched bound method argument with a typed forwarding helper and converted `AllocedBytesPerOp()` to the fixture's unsigned field. `make -s optimization-chu13-matchall-stack-scratch-fixture-syntax` passed syntax and formatting validation; no workload ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- `make -s verify-benchmark-md-update` passed; its immediate temporary inventory also returned exit `0`, total `0`, and `remaining: []`.
+
+## CH-U13 MatchAll stack-scratch fixture syntax check — 2026-12-08 04:33 SGT
+
+- `make -s optimization-chu13-matchall-stack-scratch-fixture-syntax` passed Go fixture syntax and formatting validation. No workload executed.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No task-owned scratch, cache, or binary remains.
+- The test-only parity workload is still pending; production remains unchanged.
+
 ## Ordered-index checkpoint documentation correction — 2026-12-08 04:03 SGT
 
 - `make -s verify-benchmark-md-update` passed after correcting the stale A/A sentence and trimming the current checklist to five visible completions. Existing duplicate-target warnings were emitted.

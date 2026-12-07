@@ -1,5 +1,11 @@
 # Optimization recovery history
 
+## 2026-12-08 — CH-U13 MatchAll parity fixture stopped at compile
+
+The first focused parity run for `CANDIDATE-CHU13-MATCHALL-STACK-SCRATCH-001` passed its syntax gate, then stopped at Go package compilation. Two `index.MatchAllInto` bound method values were passed where the benchmark helper expected an explicit index argument, and `testing.Benchmark`'s `AllocedBytesPerOp()` (`int64`) was assigned to a `uint64` field. No assertions, workload timing, or production changes ran; this is a fixture harness failure, not evidence about the candidate.
+
+Evidence: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261207T203432.143321Z.log`. The isolated runner reported `scratch_removed=True`; the immediate temp audit returned `total: 0`, `remaining: []`. The helper call shape and byte type are now corrected, fixture syntax and formatting passed, and focused parity subsequently passed against unchanged production (`0.013s`); its evidence is recorded in `BENCHMARK.md`. Candidate timing remains pending. Preserve this failed compile record.
+
 ## 2026-12-08 — OrderedIndex pinned long-window calibration closed at unstable control
 
 The corrected test-only calibration ran after the external host preflight passed (`load1=10.11`, 9 runnable tasks, 32 logical CPUs). Its timer smoke passed in `0.008s`, exact rekey parity passed in `0.035s`, and the measurement process verified one-CPU affinity on CPU 0. All 12 in-test host gates passed.

@@ -391,3 +391,28 @@ benchmark-bloom-fused-fnv-aa: optimization-bloom-fused-fnv-fixture-syntax
 		--gomaxprocs 1 \
 		--verbose \
 		--evidence recovery-artifacts/bloom-fused-fnv-dual-hash-20261207
+
+.PHONY: optimization-chu13-matchall-stack-scratch-fixture-syntax test-chu13-matchall-stack-scratch-parity benchmark-chu13-matchall-stack-scratch-aa
+optimization-chu13-matchall-stack-scratch-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/ch_u13_matchall_stack_scratch_candidate_test.go
+
+test-chu13-matchall-stack-scratch-parity: optimization-chu13-matchall-stack-scratch-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestCHU13MatchAllStackScratchCandidateParity$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/chu13-matchall-stack-scratch-20261208
+
+benchmark-chu13-matchall-stack-scratch-aa: optimization-chu13-matchall-stack-scratch-fixture-syntax
+	HATRIE_CHU13_MATCHALL_AA=1 PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestCHU13MatchAllStackScratchCalibration$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/chu13-matchall-stack-scratch-20261208
