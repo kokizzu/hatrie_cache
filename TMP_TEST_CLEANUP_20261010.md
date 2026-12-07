@@ -30815,3 +30815,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after recording publication of `ae5ec7d34`; existing duplicate-target warnings were emitted.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran; validation left no task-owned temporary files.
+
+## Ordered-index rekey retry preregistration Markdown validation cleanup — 2026-12-08 02:30 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the materially changed pinned, longer-window calibration; existing duplicate-target warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; validation left no task-owned temporary files.
+
+## Saved-handoff Markdown validation cleanup — 2026-12-08 02:32 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording that the saved `f8b96e9` commit is already contained in upstream `master`; existing duplicate-target warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; validation left no task-owned temporary files.
