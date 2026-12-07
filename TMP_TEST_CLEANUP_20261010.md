@@ -1,6 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
-## Published inventory-repair checkpoint receipt — 2026-12-08 05:49 SGT
+## Host-gate and candidate-screen checkpoint — 2026-12-08 06:08 SGT
+
+- Two fresh host samples were `load1/runnable=32.84/39` and `34.06/54` on 32 logical CPUs. The registered `32/32` and `16/16` A/A gates failed; no test workload or benchmark started and no test scratch was created.
+- `make -s verify-benchmark-md-update` passed after updating `BENCHMARK.md` and `GOAL_PROGRESS.md`. Existing duplicate-target Makefile warnings remained. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
+## Published inventory-repair checkpoint receipt — 2026-12-08 05:51 SGT
 
 - The repair checkpoint was published to verified upstream `master` as `85dfa2607`; a fresh post-push fetch confirmed local `HEAD`, `FETCH_HEAD`, and `origin/master` matched with zero ahead/behind.
 - After recording the publication receipt, `make -s verify-benchmark-md-update` passed. Existing duplicate-target warnings were emitted during Makefile parsing. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
