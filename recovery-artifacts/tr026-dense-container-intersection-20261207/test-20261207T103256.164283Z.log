@@ -1,0 +1,11 @@
+=== RUN   TestTR026BitmapIndexDenseIntersectionCurrentSourceAA
+tr026_dense_intersection_aa_setup workload=single_key count=1000 exact_current=true exact_prototype=true
+tr026_dense_intersection_aa_setup workload=two_keys count=1000 exact_current=true exact_prototype=true
+tr026_dense_intersection_aa_setup workload=four_dense_first count=1000 exact_current=true exact_prototype=true
+tr026_dense_intersection_aa_setup workload=four_rare_first count=1000 exact_current=true exact_prototype=true
+tr026_dense_intersection_aa_setup workload=four_dense_overlap count=12500 exact_current=true exact_prototype=true
+    tr026_dense_intersection_aa_test.go:38: host_gate load1=53.48 runnable=51 logical_cpus=32 limit=32 eligible=false
+    tr026_dense_intersection_aa_test.go:38: host gate ineligible: load1 53.48 or runnable 51 exceeds limit 32; no timing started
+--- SKIP: TestTR026BitmapIndexDenseIntersectionCurrentSourceAA (0.05s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.064s

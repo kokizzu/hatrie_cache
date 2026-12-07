@@ -30472,3 +30472,16 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s optimization-tt024-streaming-prefix-fixture-syntax` passed; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - `make -s test-tt024-streaming-prefix-parity` passed all 14 cases in `hat/hatSql` against the frozen current matcher and unchanged production. Durable evidence: `recovery-artifacts/tt024-streaming-prefix-20261207/test-20261207T083448.682868Z.log`.
 - The isolated runner reported `scratch_removed=True`; immediate temporary status returned exit `0`, total `0`, and `remaining: []`.
+
+## TR-026 paired A/A fixture syntax cleanup — 2026-12-07 18:29 SGT
+
+- The first `make -s optimization-tr026-dense-intersection-aa-fixture-syntax` exited `2` because the test-only constants needed gofmt alignment. The fixture was parsed but no Go test or timing workload ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []` after the failed syntax check.
+- After `gofmt -w hat/hatDataStructure/tr026_dense_intersection_aa_test.go`, the fixture syntax target passed and reported no benchmark functions. Its immediate temp inventory also returned exit `0`, total `0`, and `remaining: []`.
+- The A/A target has not run, so no benchmark scratch or executable was created. Production remains unchanged.
+
+## TR-026 A/A host-gate deferral cleanup — 2026-12-07 18:35 SGT
+
+- `make -s benchmark-tr026-dense-intersection-aa` passed all five setup parity checks, then skipped timing at `load1=53.48`, runnable `51`, and 32 logical CPUs. No timing sample or candidate measurement ran.
+- The isolated runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Durable log: `recovery-artifacts/tr026-dense-container-intersection-20261207/test-20261207T103256.164283Z.log`. Production remains unchanged; the same registered schedule may run after both host measures are within the limit.
