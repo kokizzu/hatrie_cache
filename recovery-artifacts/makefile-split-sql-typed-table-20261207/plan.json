@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "12d912b2f075ccb2c4cd4413c610fcb6dfec4593fe84c08fcdd62d0e0c8e5b50",
+  "source_line_count": 7110,
+  "start_line": 3275,
+  "end_line": 3345,
+  "end_anchor": "format-sql-journal-projection-runner:",
+  "section_sha256": "603a69e33c0d2bda8d4362e74e0c6ab88e9d275ff21a268a5ab0e21a2bd005d2",
+  "section_line_count": 71,
+  "module_sha256": "1fd34170b4a0d56d2962fd8570573b8e9facd66ec35d8c957757e41e6da11149",
+  "module_line_count": 70,
+  "separator_newlines": 1,
+  "destination": "make/sql-typed-table-targets.mk",
+  "include_line": "include make/sql-typed-table-targets.mk"
+}

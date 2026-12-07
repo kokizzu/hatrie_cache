@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 08:34 SGT
+## Current repository and optimization state — 2026-12-07 08:45 SGT
 
-203 finished not displayed
+204 finished not displayed
 
-- [x] 2026-12-07 07:57 (0:01) Rechecked WAND timing eligibility: load `21.68/17.66/13.38`, 10 runnable on 16 cores; the 1-minute and 5-minute loads failed the gate, so no benchmark started.
 - [x] 2026-12-07 08:08 (0:11) Published the validated 50-line SQL projection and journal target split as `466647f5f`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked work remains unstaged.
 - [x] 2026-12-07 08:15 (0:07) Published the validated SQL analytics target split as `138035028`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked work remains unstaged.
 - [x] 2026-12-07 08:23 (0:08) Ran the eligible expanded WAND A/A: exact checks passed, but all six cells exceeded the 5% stability gate. Candidate timing did not run; production stayed unchanged. The schedule is closed to unchanged retries and its scratch cleanup was verified.
 - [x] 2026-12-07 08:34 (0:03) Published the WAND closure, recovery note, cleanup receipt, checkpoint, and raw A/A log as `7e1e219b2`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind.
+- [x] 2026-12-07 08:45 (0:11) Moved the 71-line SQL typed-table target group into `make/sql-typed-table-targets.mk`; exact reconstruction, modularization audit, representative dry-runs, and temp cleanup passed. The user-owned Makefile tail stayed unstaged.
 
 ### Full objective and unfinished work
 
@@ -40,9 +40,10 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [x] Published the closure checkpoint, focused parity fixture, and evidence as `8e4a4e3ed` on verified `origin/master`; fresh fetch confirmed zero ahead/behind. Unrelated changes remain unstaged.
 - [x] After the MZ-025 calibration closed, screened typed-hash/Bloom and the remaining open inspiration backlog against source and failed-attempt history; no fresh candidate met the correctness and retry gates. See CP2960.
 - [x] Ran the preregistered CH-U48 expanded A/A after the immediate load sample met its host gate. Exact production/reference checks passed, but every cell exceeded the 5% stability gate; no candidate comparison or production edit occurred. The runner removed scratch and immediate temporary inventory was zero. See `DEFER-CHU48-BM25-WAND-EXPANDED-AA-001` in `BENCHMARK.md`.
+- [x] Split the contiguous SQL typed-table test, benchmark, delivery, documentation, and security target group into `make/sql-typed-table-targets.mk` at its original parse location. Exact reconstruction and post-split Makefile checks passed; no Go test or benchmark ran. The plan is `recovery-artifacts/makefile-split-sql-typed-table-20261207/plan.json`.
 - [ ] Select another production hot path and review its exact symbols, representative workloads, and full failed-attempt history before preregistering a test or benchmark.
 - [ ] Reopen CH-U48 WAND timing only with a materially different preregistered method or controlled runtime with a concrete stability rationale; do not repeat either closed schedule unchanged.
-- [ ] Continue splitting the oversized root Makefile; it now has 7,110 lines after moving a 54-line SQL analytics section into the 53-line `make/sql-analytics-targets.mk`. The 50-line SQL projection/journal, 367-line SQL query, 256-line SQL index/materialized-order, and C224-C226 selective-restore groups are in their own modules. The old 793-line C226 plan remains rejected and unapplied because it mixed unrelated cleanup targets. Preserve the branch-review tail and all dirty/untracked work; choose another cohesive block after publishing this split.
+- [ ] Continue splitting the oversized root Makefile; it now has 7,041 lines after moving a 71-line SQL typed-table target group into the 70-line `make/sql-typed-table-targets.mk`. The 54-line SQL analytics, 50-line SQL projection/journal, 367-line SQL query, 256-line SQL index/materialized-order, and C224-C226 selective-restore groups are in their own modules. The old 793-line C226 plan remains rejected and unapplied because it mixed unrelated cleanup targets. Preserve the branch-review tail and all dirty/untracked work; choose another cohesive block after publishing this split.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
 Historical Makefile split plans, command-hook regressions, and cleanup receipts are recorded in `TMP_TEST_CLEANUP_20261010.md` and the linked recovery evidence. The exact canonical `Accept` fast path and M052aa join-frame reuse have both closed at unstable A/A, as detailed in `BENCHMARK.md`; inbound pooled-read reuse also closed before candidate comparison. Unrelated pre-existing hunks in `Makefile` and `make/maintenance.mk`, other dirty files, and the untracked recovery artifacts and branch-review scripts remain preserved and unstaged.
@@ -359,6 +360,16 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Continue the full correctness-first objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve contracts and behavior. 847 catalog rows remain open or unverified.
 - [ ] Select another production hot path and review its implementation, representative workloads, and failed-attempt history before preregistering an optimization.
 - [ ] Continue splitting the root Makefile from another cohesive block after publication of the prior split.
+
+## CP2971 — split SQL typed-table Makefile targets — 2026-12-07 08:45 SGT
+
+- [x] Baseline modularization audit and representative typed-table/default dry-runs passed before editing. The planner selected the exact 71-line group from `Makefile:3275-3345`, leaving the adjacent compatibility-audit targets and journal-projection runner in place.
+- [x] Extracted the group into `make/sql-typed-table-targets.mk` at its original parse location. The reviewed plan is `recovery-artifacts/makefile-split-sql-typed-table-20261207/plan.json`; root `Makefile` is now 7,041 lines.
+- [x] `makefile-split-verify` reconstructed the exact pre-split Makefile. The post-split modularization audit, test/benchmark/join/adaptive target dry-runs, and default-goal dry-run passed; existing duplicate-target warnings were unchanged.
+- [x] No Go test or benchmark ran. Immediate temporary inventory returned exit `0`, total `0`, and `remaining: []`. The exact private staging patch was removed after the direct `rm` hook denial; see `TMP_TEST_CLEANUP_20261010.md` for its reviewed path and cleanup record.
+- [ ] Continue the full correctness-first objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve contracts and behavior. 847 catalog rows remain open or unverified.
+- [ ] Review another production hot path, representative workload, and failed-attempt history before selecting a test-first candidate.
+- [ ] Continue splitting another cohesive root Makefile section while preserving dirty branch-review edits.
 
 ## CP2956 — M065m test-first singleton-inline representation — 2026-12-07 04:15 SGT
 

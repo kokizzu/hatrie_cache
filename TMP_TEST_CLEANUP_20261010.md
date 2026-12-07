@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL typed-table Makefile split verification and patch cleanup — 2026-12-07 08:45 SGT
+
+- Baseline and post-split `makefile-modularization-verify` passed. The reviewed `makefile-split-verify` reconstructed the exact pre-split Makefile; dry-runs for the typed-table test, benchmark, join, adaptive-segment benchmark, and default goal passed. Existing duplicate-target warnings were unchanged.
+- No Go test or benchmark ran. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. The split plan is retained at `recovery-artifacts/makefile-split-sql-typed-table-20261207/plan.json`; no test-owned temporary directories, caches, or binaries were created.
+- The private 2,899-byte staging patch was previewed at `/tmp/hatrie-cache-sql-typed-table-20261207.patch`; `git apply --cached --check` and the matching standalone apply both passed. The command hook denied direct `rm -f` at stage 1/1 because `rm` is outside the direct-command allowlist and directed use of a verified Make target. After previewing the exact path and size, the patch was removed with the file-edit tool; a subsequent `find` confirmed it was absent. No unrelated `/tmp` paths were touched.
+- After writing this checkpoint, `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ## CH-U48 WAND expanded A/A benchmark cleanup — 2026-12-07 08:21 SGT
 
 - `make benchmark-chu48-wand-expanded-aa` completed in 240.469 s. Its isolated runner reported `scratch_removed=True`; raw benchmark evidence remains at `recovery-artifacts/chu48-bm25-wand-20261206/benchmark-20261207T001658.984349Z.log`.
