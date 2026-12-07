@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "46cab7b0d52bc8aadd047c0529b685cd4986178a1367aa1344a0eced0f7bb057",
+  "source_line_count": 6470,
+  "start_line": 6073,
+  "end_line": 6098,
+  "end_anchor": "include make/backup-catalog-targets.mk",
+  "section_sha256": "85d40dd998ec45d20a47f1b0f526eff150498f3587135b0bab0d7a8d8da26e77",
+  "section_line_count": 26,
+  "module_sha256": "6d377aa93cbfffc01acf5a78c56c39a5536c4b1e01a952092d10f9313e55e576",
+  "module_line_count": 25,
+  "separator_newlines": 1,
+  "destination": "make/frontier-read-hold-c203-targets.mk",
+  "include_line": "include make/frontier-read-hold-c203-targets.mk"
+}
