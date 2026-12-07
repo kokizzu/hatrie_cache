@@ -1,18 +1,18 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 18:13 SGT
+## Current repository and optimization state — 2026-12-07 18:17 SGT
 
-Published setup: TR-026 preregistration `879304e0a` and clarified parity/A/A gates `9a1be20f2` are on verified `origin/master`; the last post-push fetch confirmed zero ahead/behind. Test-only parity now passes against an independent frozen row-wise reference; production remains unchanged.
+Published checkpoints: TR-026 preregistration `879304e0a`, gate clarification `9a1be20f2`, and independent test-only parity `19dedcf9b` are on verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind. Production remains unchanged.
 
 Current gate: CH-048 exceeded the 5% spread gate in all nine cells and fused Bloom FNV in five of six; do not repeat those schedules unchanged. The dense TR-026 container-AND candidate remains test-only: exact parity against a frozen row-wise reference passed in 0.117s, and no production code changed. The preregistered five-workload paired A/A remains pending; its four prior unstable/stable controls and no-retry boundary are preserved. TT-024 streaming-prefix parity passed but its A/A failed stability and its timing harness is retired. CH-007 and C203 Makefile target splits are published on `master`; the root Makefile remains 6,446 lines. Only local `master` exists, and unrelated dirty user work remains untouched. The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes, and 847 catalog rows remain open or unverified.
 
-250 finished not displayed
+251 finished not displayed
 
-- [x] 2026-12-07 17:23 (0:21) Split the 26-line C203 frontier-read-hold target family into `make/frontier-read-hold-c203-targets.mk` at its original include position; exact reconstruction, modularization audit, and all eight pre/post target dry-runs passed. Root Makefile is 6,446 lines. No Go test or benchmark ran. A corrected plan included the push target; the earlier incomplete preview was caught before apply. Unrelated user edits remain untouched.
 - [x] 2026-12-07 17:31 (0:08) Published the C203 target split and plan as `a62a9e7ec` on verified `origin/master`; fresh fetch confirmed `HEAD == FETCH_HEAD`, zero ahead/behind. Unrelated user changes remain unstaged.
 - [x] 2026-12-07 17:45 (0:14) Screened `BitmapIndex.Intersect`, the Roaring container implementation, and the full failed-attempt/recovery history. Selected and preregistered a distinct dense-container word-wise intersection fast path, retaining the old four unstable/stable control workloads and adding a dense-overlap workload. The older seed-membership candidate remains closed; no test or production code ran.
 - [x] 2026-12-07 17:51 (0:06) Published the TR-026 dense-intersection preregistration as `879304e0a` on verified `origin/master`; a fresh fetch confirmed zero ahead/behind. Markdown verification passed, immediate temp inventory was empty, and unrelated user edits remained unstaged.
 - [x] 2026-12-07 18:13 (0:17) Added the test-only dense-container prototype, froze an independent row-wise oracle after rejecting the provisional live-method oracle, and passed focused exact parity in 0.117s. Fixture syntax passed; the isolated runner removed its scratch and immediate temp inventory returned zero. Production remains unchanged.
+- [x] 2026-12-07 18:17 (0:04) Published the independent test-only parity checkpoint as `19dedcf9b` on verified `origin/master`; a fresh fetch confirmed zero ahead/behind. No production code changed.
 - [ ] Run the preregistered paired unchanged-source A/A for all five workloads; stop before candidate comparison if any arm or paired ratio exceeds 5% spread.
 - [ ] Continue splitting the oversized root Makefile at another reviewed cohesive boundary.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
@@ -171,6 +171,14 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Published this split and plan as standalone commit `a62a9e7ec` on verified `origin/master`; a fresh fetch confirmed zero ahead/behind. The user's unrelated Makefile tail and other dirty work remain unstaged.
 - [ ] Continue splitting the oversized root Makefile by cohesive workflow; its current 6,446-line size remains above the project threshold.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
+
+## CP2991 — publish independent TR-026 parity checkpoint — 2026-12-07 18:17 SGT
+
+- [x] Published `19dedcf9bd23f7bf11d9783b78198d71daf1dd4d` normally to verified upstream `master`; a fresh post-push fetch reported zero ahead and zero behind.
+- [x] The commit includes the test-only candidate prototype, independent row-wise oracle, syntax/parity Make targets, two durable logs, and updated benchmark/cleanup/progress records. Production code remains unchanged.
+- [x] Markdown verification and immediate temp inventory passed before publication; the test runner's `/tmp` scratch had already been removed and verified.
+- [ ] Run the preregistered unchanged-source A/A for all five workloads; stop before candidate comparison if any 5% arm or paired-ratio spread gate fails.
+- [ ] Continue splitting the oversized root Makefile and the full five-source optimization objective; 847 catalog rows remain open or unverified.
 
 ## CP2990 — independent dense TR-026 parity passes on unchanged production — 2026-12-07 18:13 SGT
 
