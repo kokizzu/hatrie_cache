@@ -30438,10 +30438,16 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s optimization-tt024-streaming-prefix-fixture-syntax` passed; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - `make -s test-tt024-streaming-prefix-parity` passed all 14 cases in `hat/hatSql` against both the frozen current matcher and unchanged production. Durable evidence: `recovery-artifacts/tt024-streaming-prefix-20261207/test-20261207T075059.549020Z.log`.
 - The isolated runner reported `scratch_removed=True`; immediate temporary status returned exit `0`, total `0`, and `remaining: []`.
-- No production source changed; the SQL entry-point parity and A/A calibration remain pending.
+- No production source changed; the normal SQL entry-point parity passed in the subsequent receipt below, and the A/A calibration remains pending.
 
 ## TT-024 no-index SQL entry-point parity cleanup — 2026-12-07 16:04 SGT
 
 - `make -s test-tt024-streaming-prefix-sql-parity` passed the existing no-index SQL `CONTAINS_PREFIX` acceptance test (`hat/hatCache`, 0.006s) against unchanged production. Durable evidence: `recovery-artifacts/tt024-streaming-prefix-20261207/test-20261207T075825.798698Z.log`.
 - The isolated runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No production source changed. The registered unchanged-source A/A timing remains pending.
+
+## TT-024 calibration fixture syntax and parity recheck cleanup — 2026-12-07 16:18 SGT
+
+- `make -s optimization-tt024-streaming-prefix-fixture-syntax` passed; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- The updated fixture compiled and `make -s test-tt024-streaming-prefix-parity` passed all 14 cases in `hat/hatSql` against the frozen matcher and unchanged production. Durable evidence: `recovery-artifacts/tt024-streaming-prefix-20261207/test-20261207T081553.210689Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate temporary status returned exit `0`, total `0`, and `remaining: []`. The timing target was not run and production remains unchanged.
