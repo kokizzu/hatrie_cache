@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "0c6321206a21b7921647be0f648b434ba185707a0369666a14f4d08c8a1814c4",
+  "source_line_count": 6882,
+  "start_line": 496,
+  "end_line": 630,
+  "end_anchor": "verify-race:",
+  "section_sha256": "ac95a0e692a387291b3a19af7347fc6225665a453437d282de80fcf6975271be",
+  "section_line_count": 135,
+  "module_sha256": "dee1893bb39ea792abc317bcdf822d6e20de681e281dcc774ccf4dac08220def",
+  "module_line_count": 134,
+  "separator_newlines": 1,
+  "destination": "make/sql-language-targets.mk",
+  "include_line": "include make/sql-language-targets.mk"
+}
