@@ -1,16 +1,16 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 11:56 SGT
+## Current repository and optimization state — 2026-12-07 12:07 SGT
 
-Current gate: the CH-048 unchanged-source A/A remains deferred. At 11:45 SGT, load1 was 38.93 and runnable count was 33 on 32 logical CPUs, so no timing workload started. The fresh screen selected `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001`: fuse the two existing byte-slice FNV passes in the live Bloom add/contains path while preserving exact hash outputs. Its test-first, A/A, candidate, rollback, and cleanup gates are registered in `BENCHMARK.md`; no fixture, benchmark, or production change exists yet. The Markdown verifier passed and its immediate temporary-status check reported total 0. No Go test or benchmark ran.
+Current gate: the CH-048 unchanged-source A/A remains deferred. At 11:45 SGT, load1 was 38.93 and runnable count was 33 on 32 logical CPUs, so no timing workload started. `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` is preregistered and published as `74b17882c`. Its test-only fused-hash/Bloom parity fixture and syntax target are in place; `make -s optimization-bloom-fused-fnv-fixture-syntax` passed with no benchmark functions or workload run. Production is unchanged. Focused parity is the next gate.
 
-223 finished not displayed
+224 finished not displayed
 
-- [x] 2026-12-07 11:30 (0:03) Rechecked CH-048 A/A host eligibility: `/proc/loadavg` was `38.39 35.67 34.18 12/5764 2` on 32 logical CPUs. Load1 exceeded the gate while runnable count passed, so A/A did not start; no candidate result, scratch, or production change.
 - [x] 2026-12-07 11:45 (0:01) Rechecked CH-048 A/A host eligibility: `/proc/loadavg` was `38.93 33.71 32.95 33/5772 1098925` on 32 logical CPUs. Load1 and runnable count exceeded the gate, so no timing workload started; no test scratch or production change.
 - [x] 2026-12-07 11:45 (0:15) Screened the open Engine Ideas inventory and `hat/hatCodec.EstimateByteEntropy` against the no-behavior-change goal and production callers. The open inventory entries reviewed were feature/integration work; the codec selector has no in-repository production caller. No fresh candidate was preregistered or tested; continue screening a distinct live production path.
 - [x] 2026-12-07 11:46 (0:01) `make -s verify-benchmark-md-update` passed for the host-deferral and candidate-screen checkpoint; its immediate `make -s optimization-tmp-current-status` returned total 0 and `remaining: []`. Published as `e59b30eda` on verified `origin/master`; a fresh fetch confirmed zero ahead/behind.
-- [x] 2026-12-07 11:56 (0:10) Screened the live Bloom byte add/contains path and full hash/Bloom failure history; preregistered `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001`. The candidate computes the exact current FNV-1a and FNV-1 outputs in one byte pass; no test or production change has run.
+- [x] 2026-12-07 11:56 (0:10) Screened the live Bloom byte add/contains path and full hash/Bloom failure history; preregistered `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` in `74b17882c`. The candidate computes the exact current FNV-1a and FNV-1 outputs in one byte pass; no production change has run.
+- [x] 2026-12-07 12:07 (0:11) Added the test-only fused FNV/Bloom parity fixture and cleanup-owning syntax/parity targets. `make -s optimization-bloom-fused-fnv-fixture-syntax` passed parsing/formatting; no workload or production change ran.
 
 ### Full objective and unfinished work
 
@@ -59,7 +59,8 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [ ] Recheck host eligibility and run the preregistered unchanged-source A/A only when load and runnable counts are both at most the logical CPU count; close if any cell exceeds the 5% stability limit.
 - [ ] Implement the packed cross-field OR path only if every parity, performance, resource, and compatibility gate passes; otherwise leave production unchanged and record the result.
 - [ ] Continue screening distinct production hot paths while the A/A waits for an eligible host; the catalog has 847 open or unverified rows.
-- [ ] Add a test-only fused FNV prototype and exact hash/Bloom parity coverage; run fixture syntax and focused parity against unchanged production before any source edit.
+- [x] Added the test-only fused FNV prototype, exact hash/Bloom parity cases, and fixture-specific syntax target; fixture syntax passed. Focused parity is still pending against unchanged production.
+- [ ] Run focused fused-hash/Bloom parity against unchanged production and verify test-owned temporary inventory is zero.
 - [ ] Run the registered fused-hash unchanged-source A/A and candidate comparison only after host and stability gates pass; close the schedule if any control fails.
 - [ ] Integrate fused `AddBytes`/`ContainsBytes` only if all correctness, performance, resource, and compatibility gates pass; run the affected package checks and roll back regressions.
 - [ ] Reopen CH-U48 WAND timing only with a materially different preregistered method or controlled runtime with a concrete stability rationale; do not repeat either closed schedule unchanged.
