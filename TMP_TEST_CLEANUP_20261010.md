@@ -12,6 +12,13 @@
 - The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; the documentation validator left no test-owned temporary paths.
 - Final recheck at 08:31 SGT: `make -s verify-benchmark-md-update` passed again, and the immediate temp-status target returned exit `0`, total `0`, and `remaining: []`.
 
+## CH-U48 WAND calibration publication cleanup — 2026-12-07 08:34 SGT
+
+- Published commit `7e1e219b2` normally to verified `origin/master`. A fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind; no test or benchmark ran during publication.
+- The failed-attempt evidence, raw A/A log, recovery note, cleanup receipt, and goal progress were included. Unrelated tracked edits and untracked artifacts were excluded and remain preserved.
+- The Markdown validator and immediate zero-temp-status result before commit are recorded above. No publication-owned temporary files were created.
+- Post-receipt verification at 08:34 SGT: `make -s verify-benchmark-md-update` passed; the immediate temp-status target returned exit `0`, total `0`, and `remaining: []`.
+
 ## SQL analytics Makefile split static-verification cleanup — 2026-12-07 08:12 SGT
 
 - Baseline and post-split `makefile-modularization-verify`, exact `makefile-split-verify`, representative target dry-runs, and the default-goal dry-run passed. Existing duplicate-target warnings were unchanged; no Go test or benchmark ran.

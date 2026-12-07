@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 08:23 SGT
+## Current repository and optimization state — 2026-12-07 08:34 SGT
 
-202 finished not displayed
+203 finished not displayed
 
-- [x] 2026-12-07 07:56 (0:21) Published the validated 367-line SQL query target split as `69479b72a`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked work remains unstaged.
 - [x] 2026-12-07 07:57 (0:01) Rechecked WAND timing eligibility: load `21.68/17.66/13.38`, 10 runnable on 16 cores; the 1-minute and 5-minute loads failed the gate, so no benchmark started.
 - [x] 2026-12-07 08:08 (0:11) Published the validated 50-line SQL projection and journal target split as `466647f5f`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked work remains unstaged.
 - [x] 2026-12-07 08:15 (0:07) Published the validated SQL analytics target split as `138035028`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked work remains unstaged.
 - [x] 2026-12-07 08:23 (0:08) Ran the eligible expanded WAND A/A: exact checks passed, but all six cells exceeded the 5% stability gate. Candidate timing did not run; production stayed unchanged. The schedule is closed to unchanged retries and its scratch cleanup was verified.
+- [x] 2026-12-07 08:34 (0:03) Published the WAND closure, recovery note, cleanup receipt, checkpoint, and raw A/A log as `7e1e219b2`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind.
 
 ### Full objective and unfinished work
 
@@ -350,6 +350,15 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Continue the full correctness-first objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve contracts and behavior. 847 catalog rows remain open or unverified.
 - [ ] Reopen WAND timing only with a materially different preregistered method or controlled runtime with a concrete stability rationale. Do not repeat either closed schedule unchanged.
 - [ ] Screen another production hot path against its source, representative workloads, and failed-attempt history; continue the next cohesive root Makefile split after its current checkpoint is published.
+
+## CP2970 — publish CH-U48 WAND closure checkpoint — 2026-12-07 08:34 SGT
+
+- [x] Committed the failed-attempt record, recovery history, cleanup receipt, goal checkpoint, and raw A/A log as `7e1e219b2` on the verified primary branch `master`.
+- [x] Pushed with ordinary `git push origin master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. The earlier dirty Makefile edits and unrelated untracked recovery artifacts were preserved and excluded.
+- [x] `make -s verify-benchmark-md-update` passed before publication; the immediate `make -s optimization-tmp-current-status` returned total `0` and `remaining: []`. No test or benchmark ran during publication.
+- [ ] Continue the full correctness-first objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve contracts and behavior. 847 catalog rows remain open or unverified.
+- [ ] Select another production hot path and review its implementation, representative workloads, and failed-attempt history before preregistering an optimization.
+- [ ] Continue splitting the root Makefile from another cohesive block after publication of the prior split.
 
 ## CP2956 — M065m test-first singleton-inline representation — 2026-12-07 04:15 SGT
 
