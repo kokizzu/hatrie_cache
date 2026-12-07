@@ -40542,6 +40542,7 @@ implementation.
 - Correctness and cleanup: the retained test-only parity fixture previously passed exact scores, ordering, errors, lifecycle cases, and destination-prefix preservation. Run its syntax and focused parity after adding the new harness; route all runs through the isolated optimization runner and verify `optimization-tmp-current-status` is zero after each run.
 - At preregistration, no new harness, A/A workload, candidate timing, or production edit has run.
 - Host eligibility check — 2026-12-07 07:35 SGT: `/proc/loadavg` was `17.23/16.65/13.19` with 21 runnable processes on the 16-core host. The 1-minute and 5-minute loads and runnable count exceed the preregistered limits; no A/A workload started. Keep this method pending and retry it only after a fresh host sample meets every registered limit.
+- Host eligibility recheck — 2026-12-07 07:57 SGT: `/proc/loadavg` was `21.68/17.66/13.38` with 10 runnable processes on the 16-core host. The 1-minute and 5-minute loads still exceed the preregistered limit; no A/A workload started, and no candidate timing or production edit occurred. Keep the changed control pending; do not rerun either closed calibration unchanged.
 
 ### DEFER-MZ025-ACTIVE-DEFINITION-COUNT-LONG-AA-001 — closed at unstable unchanged-source A/A — 2026-12-07
 

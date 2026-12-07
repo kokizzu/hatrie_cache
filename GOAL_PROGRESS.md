@@ -1,18 +1,18 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 07:56 SGT
+## Current repository and optimization state — 2026-12-07 07:59 SGT
 
-198 finished not displayed
+199 finished not displayed
 
-- [x] 2026-12-07 07:19 (0:03) Published the CH-U48 WAND baseline parity log and progress checkpoint as `fd24043f1`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-07 07:25 (0:06) Added the test-only expanded WAND A/A harness and cleanup-owning target; fixture syntax, focused exact parity, target dry-run, and cleanup checks passed. Production is unchanged.
 - [x] 2026-12-07 07:33 (0:08) Published the expanded WAND A/A harness as `3eb225c6f` and its progress receipt as `10f001022`; a fresh fetch confirmed zero ahead/behind. The pre-existing search-history Make hunk remains unstaged.
 - [x] 2026-12-07 07:35 (0:02) Rechecked WAND timing eligibility: load `17.23/16.65/13.19`, 21 runnable on 16 cores; thresholds failed, so no benchmark started.
 - [x] 2026-12-07 07:56 (0:21) Published the validated 367-line SQL query target split as `69479b72a`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked work remains unstaged.
+- [x] 2026-12-07 07:57 (0:01) Rechecked WAND timing eligibility: load `21.68/17.66/13.38`, 10 runnable on 16 cores; the 1-minute and 5-minute loads failed the gate, so no benchmark started.
 
 ### Full objective and unfinished work
 
-The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified. M065m's one-value inline distinct state closed at unstable unchanged-source calibration; no candidate comparison or production change was made, and the eight-pair one-second schedule must not be repeated unchanged. Its timing harness and representation assertions are retired; behavior-only parity coverage passed on unchanged production, and the failure is in the explicit failed-attempt register. The MZ-025 active-count counter remains unimplemented and unverified after three unstable calibration schedules; the paired method failed controls at counts 0, 64, and 255. No candidate comparison or production edit occurred. Do not repeat any of those schedules unchanged; the timing-only paired fixture and Make target are retired, while the focused active-count parity test and raw A/A evidence remain. CH-U48 WAND's closed eight-pair, 300 ms calibration is not being repeated; its materially changed twelve-pair, one-second control and test-only harness are published. The 07:35 host sample exceeded the run gate, so timing remains pending.
+The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified. M065m's one-value inline distinct state closed at unstable unchanged-source calibration; no candidate comparison or production change was made, and the eight-pair one-second schedule must not be repeated unchanged. Its timing harness and representation assertions are retired; behavior-only parity coverage passed on unchanged production, and the failure is in the explicit failed-attempt register. The MZ-025 active-count counter remains unimplemented and unverified after three unstable calibration schedules; the paired method failed controls at counts 0, 64, and 255. No candidate comparison or production edit occurred. Do not repeat any of those schedules unchanged; the timing-only paired fixture and Make target are retired, while the focused active-count parity test and raw A/A evidence remain. CH-U48 WAND's closed eight-pair, 300 ms calibration is not being repeated; its materially changed twelve-pair, one-second control and test-only harness are published. The latest 07:57 host sample had 1-minute and 5-minute loads above 16, so timing remains pending and no benchmark ran.
 
 The bounded private Pairs-map candidate closed to the unchanged schedule after unstable source A/A results; candidate timing and production edits were skipped. Its controls and rejection history are in `BENCHMARK.md`, with detailed recovery in `OPTIMIZATION_RECOVERY.md`. TT-024's single-token text-prefix posting candidate passed test-only characterization, but all six workloads in the amended A/A failed the 5% timing-stability gate. Candidate comparison and production edits were skipped. The timing functions and targets are retired; focused parity remains and passed after retirement. Do not retry this schedule without a materially changed measurement condition.
 
@@ -312,6 +312,15 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Published the module, exact Makefile include hunk, split plan, and checkpoint as `69479b72a` on verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. The pre-existing branch-review tail and unrelated dirty/untracked paths were excluded.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified. Recheck host eligibility before the registered WAND A/A, and do not repeat either closed calibration unchanged.
 - [ ] Continue splitting the root Makefile from another cohesive SQL block after this checkpoint is published.
+
+## CP2966 — defer WAND A/A under host load — 2026-12-07 07:57 SGT
+
+- [x] Rechecked the preregistered host gate: load averages were `21.68/17.66/13.38` with 10 runnable processes on the 16-core host. The first two loads exceeded the threshold of 16, so no A/A workload started.
+- [x] No test, benchmark, candidate comparison, production edit, or test-owned temporary artifact was created; the WAND calibration remains pending.
+- [x] Recorded the host deferral in `BENCHMARK.md` and the cleanup checkpoint.
+- [ ] Run the changed twelve-pair WAND A/A only after a fresh sample puts all three load averages below 16 and runnable processes at 16 or fewer. The original eight-pair calibration remains closed; do not retry it unchanged.
+- [ ] Continue the full correctness-first objective; 847 catalog rows remain open or unverified.
+- [ ] Continue splitting the 7,210-line root Makefile after the SQL query split; preserve unrelated dirty and untracked paths.
 
 ## CP2956 — M065m test-first singleton-inline representation — 2026-12-07 04:15 SGT
 

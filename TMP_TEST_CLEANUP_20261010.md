@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U48 WAND host eligibility recheck — 2026-12-07 07:57 SGT
+
+- `/proc/loadavg` was `21.68/17.66/13.38` with 10 runnable processes on the 16-core host. The 1-minute and 5-minute loads exceeded the registered threshold, so no test or benchmark ran and no test-owned temporary path was created. This is a host deferral, not a candidate result.
+- `make -s verify-benchmark-md-update` passed after recording the deferral; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ## SQL query Makefile split static-verification cleanup — 2026-12-07 07:48 SGT
 
 - The baseline and post-split `makefile-modularization-verify`, exact `makefile-split-verify`, and representative/default `make -n` checks passed. No Go test or benchmark ran for this target relocation; existing duplicate-target warnings were unchanged.
