@@ -30833,3 +30833,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after recording publication of `01611ae3b`; existing duplicate-target warnings were emitted.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran; validation left no task-owned temporary files.
+
+## Ordered-index pinned calibration timer harness timeout cleanup — 2026-12-08 02:56 SGT
+
+- Target: `make -s test-ordered-index-rekey-pinned-calibration`. The exact-parity prerequisite passed (`hat/hatDataStructure`, 0.021s). The pinned calibration confirmed CPU 0 and passed its first host gate (`load1=20.28`, runnable `25`, limits `32/32`), then timed out after 10 minutes before its first sample because `b.ResetTimer()` was not followed by `b.StartTimer()`; the benchmark calibrator expanded the untimed loop to `1,000,000,000` operations.
+- Durable evidence: `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261207T184644.235096Z.log`. The isolated runner reported `scratch_removed=True`.
+- The target's immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No task-owned `/tmp` scratch, Go cache, or binary remains. No calibration sample or candidate comparison ran; production stayed unchanged.
+
+## Ordered-index failure checkpoint Markdown validation cleanup — 2026-12-08 03:06 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the timer setup failure, no-sample disposition, and corrected-harness retry gate. Existing duplicate-target override warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No test or benchmark ran during this Markdown validation; no task-owned temporary files remain.

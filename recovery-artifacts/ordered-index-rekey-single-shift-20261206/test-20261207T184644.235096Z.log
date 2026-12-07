@@ -1,0 +1,62 @@
+=== RUN   TestOrderedIndexRekeyPinnedCalibration
+    ordered_index_rekey_calibration_test.go:29: ORDERED_REKEY_PINNED_PROCESS cpu=0
+    ordered_index_rekey_calibration_test.go:44: ORDERED_REKEY_HOST_GATE workload=rekey-64 phase=A/A pair=01 load1=20.28 runnable=25 limits=32/32
+panic: test timed out after 10m0s
+	running tests:
+		TestOrderedIndexRekeyPinnedCalibration (10m0s)
+
+goroutine 11 [running]:
+testing.(*M).startAlarm.func1()
+	/usr/local/go/src/testing/testing.go:2802 +0x354
+created by time.goFunc
+	/usr/local/go/src/time/sleep.go:215 +0x2d
+
+goroutine 1 [chan receive, 10 minutes]:
+testing.(*T).Run(0x240a41b14008, {0x8b5b79?, 0x0?}, 0x8cdc10)
+	/usr/local/go/src/testing/testing.go:2109 +0x4e5
+testing.runTests.func1(0x240a41b14008)
+	/usr/local/go/src/testing/testing.go:2585 +0x3e
+testing.tRunner(0x240a41b14008, 0x240a41b05c58)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+testing.runTests({0x89ede5, 0xc}, {0x8afdef, 0x21}, 0x240a41a6c060, {0xbf28c0, 0x163, 0x163}, {0xc2bdde4d1ce2007e, 0x8bb2cf4036, ...})
+	/usr/local/go/src/testing/testing.go:2583 +0x505
+testing.(*M).Run(0x240a41ad2140)
+	/usr/local/go/src/testing/testing.go:2443 +0x6ac
+main.main()
+	_testmain.go:1328 +0x9b
+
+goroutine 7 [chan receive, 10 minutes]:
+testing.(*B).doBench(0x240a41b44008)
+	/usr/local/go/src/testing/benchmark.go:297 +0x79
+testing.(*B).run(0x240a41b44008?)
+	/usr/local/go/src/testing/benchmark.go:291 +0x65
+testing.Benchmark(0x240a41afa230)
+	/usr/local/go/src/testing/benchmark.go:1019 +0x125
+hatrie_cache/hat/hatDataStructure.orderedIndexRekeyCalibrationMeasure(0x240a41b14248, {{0x89d54d?, 0x4?}, 0x240a41ace9a0?, 0x2?}, 0x8ce970)
+	/home/kyz/go/src/hatrie_cache/hat/hatDataStructure/ordered_index_rekey_calibration_test.go:155 +0x159
+hatrie_cache/hat/hatDataStructure.orderedIndexRekeyCalibrationPairs(0x240a41b14248, {{0x89d54d?, 0x240a41aa0e00?}, 0x46e4ce?, 0xde?}, {0x89c494, 0x3}, 0x8ce970, 0x8ce970)
+	/home/kyz/go/src/hatrie_cache/hat/hatDataStructure/ordered_index_rekey_calibration_test.go:123 +0x4b3
+hatrie_cache/hat/hatDataStructure.TestOrderedIndexRekeyPinnedCalibration(0x240a41b14248)
+	/home/kyz/go/src/hatrie_cache/hat/hatDataStructure/ordered_index_rekey_calibration_test.go:44 +0x1fb
+testing.tRunner(0x240a41b14248, 0x8cdc10)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 10 [runnable]:
+hatrie_cache/hat/hatDataStructure.(*OrderedIndex[...]).syncPositionsFromLocked(...)
+	/home/kyz/go/src/hatrie_cache/hat/hatDataStructure/ordered_index.go:347
+hatrie_cache/hat/hatDataStructure.(*OrderedIndex[...]).Upsert(0x8e3b20, 0x20, {0x0, 0x246?})
+	/home/kyz/go/src/hatrie_cache/hat/hatDataStructure/ordered_index.go:120 +0x769
+hatrie_cache/hat/hatDataStructure.TestOrderedIndexRekeyPinnedCalibration.func1(0x240a41ac4240?, 0x20?, {0xffffffffffffff9c?, 0x17ca54c9?})
+	/home/kyz/go/src/hatrie_cache/hat/hatDataStructure/ordered_index_rekey_calibration_test.go:40 +0x25
+hatrie_cache/hat/hatDataStructure.orderedIndexRekeyCalibrationMeasure.func1(0x240a41b44008)
+	/home/kyz/go/src/hatrie_cache/hat/hatDataStructure/ordered_index_rekey_calibration_test.go:161 +0x124
+testing.(*B).runN(0x240a41b44008, 0x3b9aca00)
+	/usr/local/go/src/testing/benchmark.go:219 +0x190
+testing.(*B).launch(0x240a41b44008)
+	/usr/local/go/src/testing/benchmark.go:357 +0x1be
+created by testing.(*B).doBench in goroutine 7
+	/usr/local/go/src/testing/benchmark.go:296 +0x66
+FAIL	hatrie_cache/hat/hatDataStructure	600.021s
+FAIL
