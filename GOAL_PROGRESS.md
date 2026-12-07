@@ -1,6 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 03:27 SGT
+## Current repository and optimization state — 2026-12-08 03:31 SGT
+
+Latest update: a fresh read-only host preflight found `load1=31.13`, runnable `35`, and 32 logical CPUs. The ordered-index gate allows at most 32 runnable tasks, so calibration was deferred before starting a test. No sample, candidate comparison, production edit, or test-owned temporary path was created.
 
 Resume update: verified upstream repository `kokizzu/hatrie_cache` and default branch `master`. The timer-failure checkpoint `732926891` and its progress receipt `0116d29ec` are published to `master`; the post-push fetch for the receipt confirmed zero ahead/behind. The saved handoff named `f8b96e9` as the next push; it is already an ancestor of `master`. Unrelated dirty Makefile, branch-review, and recovery paths remain untouched. The HLL single-decode candidate remains test-only; its pinned/warm-up calibration is still pending the `16/16` host gate, last observed at `load1=18.72`, runnable `23`. The ordered-index single-shift candidate's materially changed, pinned, 2-second calibration is preregistered and published as `01611ae3b`. Its first calibration attempt timed out before any timing sample because the harness reset but did not restart the timer; that failure, retry restriction, cleanup receipt, and raw log are published as `732926891`. The timer now resets and starts through a shared helper. A focused timer smoke passed with the process pinned to CPU 0, and the exact rekey parity target passed after the correction; runner scratch and immediate temp inventories were zero. The A/A and candidate timing have not been retried, and production remains unchanged. The timer correction, smoke target, cleanup records, and logs are published as `da930e4aa`; a fresh post-push fetch confirmed zero ahead/behind. The full five-source objective remains open; 847 catalog rows remain open or unverified.
 
@@ -28,14 +30,14 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-314 finished not displayed
+315 finished not displayed
 
-- [x] 2026-12-08 02:34 (0:04) Published the ordered-index calibration preregistration as `01611ae3b`; post-push fetch confirmed zero ahead/behind on `master`.
 - [x] 2026-12-08 03:07 (0:20) Recorded and validated the ordered-index calibration harness timeout before its first sample; the timer was stopped through calibration, production stayed unchanged, and the runner plus immediate `/tmp` inventory confirmed zero leftovers. The broken harness remains unpublished pending correction.
 - [x] 2026-12-08 03:10 (0:03) Published the calibration harness failure, retry restriction, cleanup record, and raw log as `732926891`; post-push fetch confirmed zero ahead/behind on `master`.
 - [x] 2026-12-08 03:22 (0:10) Fixed timer start ordering and added a timer smoke regression; fixture syntax, the smoke test (`0.007s`), and exact rekey parity (`0.030s`) passed. Runner scratch and immediate temp inventories were zero; production stayed unchanged.
 - [x] 2026-12-08 03:27 (0:05) Published the corrected test-only harness, smoke target, checkpoint, and passing logs as `da930e4aa`; post-push fetch confirmed zero ahead/behind on `master`.
-- [ ] Resume the registered ordered-index calibration only after the smoke check passes; if the A/A controls are unstable, preserve production and close that method without an unchanged retry.
+- [x] 2026-12-08 03:31 (0:04) Rechecked the ordered-index host gate (`load1=31.13`, runnable `35`, 32 CPUs); deferred before any test or timing run because runnable tasks exceeded the limit. No temp paths were created.
+- [ ] Resume the ordered-index calibration only after a fresh gate shows both load1 and runnable tasks at most 32; latest preflight was `31.13/35`, so no timing run started.
 - [ ] Run HLL precision-10 and precision-14 pinned A/A only when both load1 and runnable tasks are at most 16; latest observed preflight was `18.72/23`.
 - [ ] Implement ordered-index single-shift rekey only if exact parity, all stable unchanged-source controls, and candidate latency/resource gates pass; otherwise preserve production and record the outcome.
 - [ ] Implement HLL single-decode only if exact correctness, stable timing, and allocation gates pass; do not repeat its closed calibration schedules unchanged.
@@ -60,7 +62,8 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] `make -s test-ordered-index-rekey-calibration-timer-smoke` passed (`0.007s`) with `Cpus_allowed_list=0`. Evidence: `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261207T191859.833608Z.log`; runner scratch was removed and the target's immediate inventory was total `0`, `remaining: []`.
 - [x] `make -s test-ordered-index-rekey-parity` passed (`0.030s`). Evidence: `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261207T192037.613780Z.log`; runner scratch and the immediate inventory were both zero.
 - [x] Published the corrected harness, smoke target, progress, cleanup receipts, and both passing logs as `da930e4aa`; the fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Unrelated dirty/untracked paths were untouched.
-- [ ] Resume the registered calibration only after a fresh preflight; if controls fail, record the measurements and close the method without retrying it unchanged.
+- [x] A fresh read-only preflight found `load1=31.13`, runnable `35`, and 32 logical CPUs. The runnable count exceeded the limit; no calibration test or benchmark started.
+- [ ] Resume the registered calibration only after a fresh preflight passes both limits; if controls fail, record the measurements and close the method without retrying it unchanged.
 
 ## CP3012 — verify MZ-003/MZ-006 Make target split — 2026-12-07 22:29 SGT
 

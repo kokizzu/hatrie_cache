@@ -30870,3 +30870,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after recording publication of `da930e4aa` to verified `master`; existing duplicate-target override warnings were emitted.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran; Markdown validation left no task-owned temporary files.
+
+## Ordered-index host gate deferral Markdown validation cleanup — 2026-12-08 03:31 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the fresh host-gate deferral (`load1=31.13`, runnable `35`, 32 logical CPUs); existing duplicate-target override warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran for this deferral; the Markdown validator left no task-owned temporary files.
