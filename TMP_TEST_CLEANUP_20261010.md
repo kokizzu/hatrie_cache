@@ -1,5 +1,16 @@
 # Temporary test cleanup — 2026-10-10
 
+## MatchAny parity repair cleanup and A/A gate recheck — 2026-12-08 07:04 SGT
+
+- After correcting the measurement helper identifier, fixture syntax passed and `make -s test-chu13-matchany-pairwise-union-parity` passed in `0.031s`. Evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261207T230138.075232Z.log`; runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. The fresh host sample was `load1/runnable=37.30/49` on 32 CPUs, so the `32/32` A/A gate failed and no calibration workload started.
+
+## MatchAny calibration compile failure cleanup — 2026-12-08 06:59 SGT
+
+- The 06:51 host sample (`load1/runnable=49.42/66` on 32 CPUs) failed the registered `32/32` A/A gate. The follow-up `make -s test-chu13-matchany-pairwise-union-parity` passed fixture syntax, then stopped at Go package compilation because the new calibration used a mismatched helper identifier. No assertions, host-gated timing, or candidate workload ran; production is unchanged.
+- Evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261207T225722.143087Z.log`; the isolated runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Fix the helper name, rerun fixture syntax and focused parity, and do not retry the unchanged compile-failing harness.
+
 ## MatchAny host-gate recheck — 2026-12-08 06:34 SGT
 
 - The fresh host sample was `load1/runnable=56.77/54` on 32 CPUs, above the registered `32/32` gate. No test, benchmark, or workload ran and no test-owned temporary path was created.
