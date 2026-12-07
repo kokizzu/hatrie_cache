@@ -8,6 +8,14 @@ Test-first parity passed against unchanged production. The registered eight-pair
 
 Candidate timing stopped before it ran. No candidate performance result, production edit, or rollback exists. The timing-only functions and Make target were removed; the test-only candidate helper and parity test remain. Fixture syntax passed after removing a trailing blank line, and focused parity passed after retirement. The runner removed scratch and immediate `make optimization-tmp-current-status` reported total `0`. Do not retry the same schedule unchanged; require a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
+## 2026-12-07 — CH-U48 expanded WAND control closed at unstable A/A
+
+Candidate: `CANDIDATE-CHU48-BM25-WAND-EXACT-TOPK-001` in `BENCHMARK.md`.
+
+The preregistered host gate passed at load averages `5.70/9.85/11.47`, with 5 runnable tasks on the 16-core host. The twelve-pair, one-second alternating A/A then compared live exhaustive `MatchRankedInto` with a frozen exact copy across six 100,000-document query/limit cells. Exact production/reference checks passed before timing in every cell, but all six cells exceeded the 5% arm and/or paired-ratio spread gate. Per-cell medians, spreads, stable resource counts, and the raw log are recorded under `DEFER-CHU48-BM25-WAND-EXPANDED-AA-001` in `BENCHMARK.md`.
+
+Candidate WAND timing stopped before it ran. The result is an unstable control, not evidence of a WAND gain or regression. No production edit, rollback, or performance claim occurred. Do not repeat either the expanded twelve-pair, one-second schedule or the earlier eight-pair, 300 ms schedule unchanged; reopen only with a materially different preregistered method or a controlled runtime with a concrete stability rationale. The runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned total `0` and `remaining: []`.
+
 ## 2026-12-07 — CH-U48 WAND closed at unstable unchanged-source A/A
 
 Candidate: `CANDIDATE-CHU48-BM25-WAND-EXACT-TOPK-001` in `BENCHMARK.md`.

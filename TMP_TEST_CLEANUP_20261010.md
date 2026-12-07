@@ -1,5 +1,17 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U48 WAND expanded A/A benchmark cleanup — 2026-12-07 08:21 SGT
+
+- `make benchmark-chu48-wand-expanded-aa` completed in 240.469 s. Its isolated runner reported `scratch_removed=True`; raw benchmark evidence remains at `recovery-artifacts/chu48-bm25-wand-20261206/benchmark-20261207T001658.984349Z.log`.
+- The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No test-owned scratch directories, caches, or binaries remain.
+- All six unchanged-source controls failed the registered stability gate, so candidate timing did not run. Production remained unchanged; see the failed-attempt register in `BENCHMARK.md`.
+
+## CH-U48 WAND closure Markdown verification cleanup — 2026-12-07 08:30 SGT
+
+- `make -s verify-benchmark-md-update` passed for the failed-attempt record, recovery note, and goal checkpoint. Existing Make duplicate-target override warnings were unchanged.
+- The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; the documentation validator left no test-owned temporary paths.
+- Final recheck at 08:31 SGT: `make -s verify-benchmark-md-update` passed again, and the immediate temp-status target returned exit `0`, total `0`, and `remaining: []`.
+
 ## SQL analytics Makefile split static-verification cleanup — 2026-12-07 08:12 SGT
 
 - Baseline and post-split `makefile-modularization-verify`, exact `makefile-split-verify`, representative target dry-runs, and the default-goal dry-run passed. Existing duplicate-target warnings were unchanged; no Go test or benchmark ran.

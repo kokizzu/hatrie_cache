@@ -39600,6 +39600,25 @@ commands.
 
 ## Failed optimization attempt register
 
+### DEFER-CHU48-BM25-WAND-EXPANDED-AA-001 — closed at unstable unchanged-source A/A — 2026-12-07
+
+- Affected code and candidate: `hat/hatDataStructure/chu48_ranked_token_postings_index.go:TokenPostingsIndex.MatchRankedInto`; the test-only candidate is the exact top-K WAND prototype. Production code was not changed.
+- Correctness: before timing each of the six cells, the runner checked that live exhaustive `MatchRankedInto` and its frozen exhaustive reference returned exact matching results. All checks passed. The separate focused WAND parity suite had also passed exact score-bit, ordering, error, lifecycle, and destination-prefix checks on unchanged production.
+- Unchanged-source A/A: `make benchmark-chu48-wand-expanded-aa` ran one isolated process with `GOMAXPROCS=1`, one CPU, twelve alternating AB/BA pairs, and 1 s per arm. The six 100,000-document cells covered `common needle`, `needle rare`, and `common needle rare` at limits 10 and 100. Host load immediately before the run was `5.70/9.85/11.47`, with 5 runnable tasks on 16 cores, meeting the preregistered eligibility gate.
+
+| Workload | A median ns/op / spread | B median ns/op / spread | Paired A/B median / spread | B/op | allocs/op |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `common_needle_limit_10` | 12,953,023.5 / 45.37% | 11,588,269 / 61.30% | 0.9966 / 95.86% | 89,464 | 56 |
+| `common_needle_limit_100` | 15,339,622 / 37.39% | 15,253,902 / 40.47% | 0.9930 / 32.05% | 97,752 | 149 |
+| `needle_rare_limit_10` | 227,438.5 / 15.27% | 229,332 / 12.48% | 0.9938 / 22.17% | 15,864 | 46 |
+| `needle_rare_limit_100` | 241,328.5 / 16.27% | 260,370 / 28.53% | 0.9610 / 21.13% | 24,152 | 139 |
+| `three_terms_limit_10` | 9,584,778 / 45.52% | 10,085,968 / 99.59% | 0.9549 / 147.71% | 89,504 | 56 |
+| `three_terms_limit_100` | 9,823,389 / 32.38% | 9,785,189 / 30.84% | 0.9909 / 34.88% | 97,792 | 149 |
+
+- Decision: every cell failed the preregistered 5% arm and/or paired-ratio spread gate. Close this 12-pair, 1 s calibration before candidate timing. These A/A medians do not measure WAND performance. No candidate comparison, production edit, performance claim, or rollback occurred.
+- Retry condition: do not repeat this 12-pair, 1 s schedule or the earlier eight-pair, 300 ms schedule unchanged. Reopen only with a materially different preregistered measurement method or a controlled runtime condition with a concrete stability rationale, retaining all six workloads and the 5% stability gate.
+- Evidence and cleanup: raw output is `recovery-artifacts/chu48-bm25-wand-20261206/benchmark-20261207T001658.984349Z.log` (144 timed rows; 240.469 s). The isolated runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ### CANDIDATE-CHU13-TWO-TOKEN-POSTING-FASTPATH-001 — closed before candidate timing at unstable unchanged-source A/A — 2026-12-06
 
 - Affected code and mechanism: `hat/hatDataStructure/ch_u13_phrase_postings_index.go:appendPhraseMatchesLocked` and `visitPhraseMatchesLocked`. The proposed two-token branch would emit the exact adjacent-pair posting directly, skipping phrase encoding and per-row sequence lookup/scan. No production code was changed.
@@ -40543,6 +40562,7 @@ implementation.
 - At preregistration, no new harness, A/A workload, candidate timing, or production edit has run.
 - Host eligibility check — 2026-12-07 07:35 SGT: `/proc/loadavg` was `17.23/16.65/13.19` with 21 runnable processes on the 16-core host. The 1-minute and 5-minute loads and runnable count exceed the preregistered limits; no A/A workload started. Keep this method pending and retry it only after a fresh host sample meets every registered limit.
 - Host eligibility recheck — 2026-12-07 07:57 SGT: `/proc/loadavg` was `21.68/17.66/13.38` with 10 runnable processes on the 16-core host. The 1-minute and 5-minute loads still exceed the preregistered limit; no A/A workload started, and no candidate timing or production edit occurred. Keep the changed control pending; do not rerun either closed calibration unchanged.
+- Host eligibility and result — 2026-12-07 08:21 SGT: `/proc/loadavg` was `5.70/9.85/11.47` with 5 runnable tasks on 16 cores, so `make benchmark-chu48-wand-expanded-aa` ran. The expanded A/A then closed at unstable controls in all six cells before candidate timing; full measurements and the no-retry condition are in `DEFER-CHU48-BM25-WAND-EXPANDED-AA-001` above. The runner removed its scratch and the immediate temp inventory returned zero.
 
 ### DEFER-MZ025-ACTIVE-DEFINITION-COUNT-LONG-AA-001 — closed at unstable unchanged-source A/A — 2026-12-07
 
