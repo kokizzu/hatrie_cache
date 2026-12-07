@@ -1,0 +1,59 @@
+=== RUN   TestTT024StreamingTextPrefixCalibration
+    tt024_streaming_text_prefix_candidate_test.go:153: host_gate load1=17.87 runnable=15 logical_cpus=32 eligible=true
+    tt024_streaming_text_prefix_candidate_test.go:156: schedule pairs=8 arm_duration=300ms gomaxprocs=1 cpu=1 workloads=3 rows_per_scan=10000
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=01 order=AB arm=A ns/scan=11341028 B/scan=8083213 allocs/scan=70000 N=33
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=01 order=AB arm=B ns/scan=11116293 B/scan=8083214 allocs/scan=70000 N=37
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=02 order=BA arm=B ns/scan=11614404 B/scan=8083213 allocs/scan=70000 N=32
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=02 order=BA arm=A ns/scan=12650856 B/scan=8083215 allocs/scan=70000 N=28
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=03 order=AB arm=A ns/scan=11630581 B/scan=8083214 allocs/scan=70000 N=34
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=03 order=AB arm=B ns/scan=11363543 B/scan=8083213 allocs/scan=70000 N=33
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=04 order=BA arm=B ns/scan=11096677 B/scan=8083213 allocs/scan=70000 N=33
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=04 order=BA arm=A ns/scan=12031629 B/scan=8083214 allocs/scan=70000 N=37
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=05 order=AB arm=A ns/scan=10988718 B/scan=8083213 allocs/scan=70000 N=36
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=05 order=AB arm=B ns/scan=12359744 B/scan=8083215 allocs/scan=70000 N=32
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=06 order=BA arm=B ns/scan=10955171 B/scan=8083212 allocs/scan=70000 N=28
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=06 order=BA arm=A ns/scan=11367997 B/scan=8083213 allocs/scan=70000 N=37
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=07 order=AB arm=A ns/scan=10682698 B/scan=8083212 allocs/scan=70000 N=32
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=07 order=AB arm=B ns/scan=11331813 B/scan=8083213 allocs/scan=70000 N=38
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=08 order=BA arm=B ns/scan=11281880 B/scan=8083212 allocs/scan=70000 N=28
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=mixed_1pct_early_match pair=08 order=BA arm=A ns/scan=11300621 B/scan=8083214 allocs/scan=70000 N=34
+    tt024_streaming_text_prefix_candidate_test.go:202: aa_summary workload=mixed_1pct_early_match arm_a_spread=0.1842 arm_b_spread=0.1282 ratio_spread=0.2251 exact_resources=false stable=false
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=01 order=AB arm=A ns/scan=11623053 B/scan=8400013 allocs/scan=70000 N=31
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=01 order=AB arm=B ns/scan=11589329 B/scan=8400014 allocs/scan=70000 N=30
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=02 order=BA arm=B ns/scan=12169656 B/scan=8400016 allocs/scan=70000 N=33
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=02 order=BA arm=A ns/scan=11824189 B/scan=8400012 allocs/scan=70000 N=28
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=03 order=AB arm=A ns/scan=11623634 B/scan=8400015 allocs/scan=70000 N=32
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=03 order=AB arm=B ns/scan=12243279 B/scan=8400014 allocs/scan=70000 N=30
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=04 order=BA arm=B ns/scan=12571165 B/scan=8400016 allocs/scan=70000 N=26
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=04 order=BA arm=A ns/scan=12721741 B/scan=8400015 allocs/scan=70000 N=24
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=05 order=AB arm=A ns/scan=13240097 B/scan=8400017 allocs/scan=70000 N=25
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=05 order=AB arm=B ns/scan=13156824 B/scan=8400016 allocs/scan=70000 N=24
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=06 order=BA arm=B ns/scan=12347831 B/scan=8400014 allocs/scan=70000 N=25
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=06 order=BA arm=A ns/scan=12300273 B/scan=8400015 allocs/scan=70000 N=33
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=07 order=AB arm=A ns/scan=12142233 B/scan=8400015 allocs/scan=70000 N=27
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=07 order=AB arm=B ns/scan=11754753 B/scan=8400013 allocs/scan=70000 N=28
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=08 order=BA arm=B ns/scan=11998432 B/scan=8400014 allocs/scan=70000 N=31
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=no_match pair=08 order=BA arm=A ns/scan=12753330 B/scan=8400014 allocs/scan=70000 N=32
+    tt024_streaming_text_prefix_candidate_test.go:202: aa_summary workload=no_match arm_a_spread=0.1391 arm_b_spread=0.1353 ratio_spread=0.1196 exact_resources=false stable=false
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=01 order=AB arm=A ns/scan=9715778 B/scan=3198412 allocs/scan=50000 N=42
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=01 order=AB arm=B ns/scan=9973008 B/scan=3198412 allocs/scan=50000 N=44
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=02 order=BA arm=B ns/scan=9880159 B/scan=3198411 allocs/scan=50000 N=38
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=02 order=BA arm=A ns/scan=10089554 B/scan=3198412 allocs/scan=50000 N=40
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=03 order=AB arm=A ns/scan=10028893 B/scan=3198412 allocs/scan=50000 N=40
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=03 order=AB arm=B ns/scan=10528184 B/scan=3198412 allocs/scan=50000 N=43
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=04 order=BA arm=B ns/scan=10388216 B/scan=3198413 allocs/scan=50000 N=40
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=04 order=BA arm=A ns/scan=10279959 B/scan=3198411 allocs/scan=50000 N=37
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=05 order=AB arm=A ns/scan=10143118 B/scan=3198412 allocs/scan=50000 N=34
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=05 order=AB arm=B ns/scan=9830310 B/scan=3198412 allocs/scan=50000 N=33
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=06 order=BA arm=B ns/scan=9692479 B/scan=3198411 allocs/scan=50000 N=42
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=06 order=BA arm=A ns/scan=9913050 B/scan=3198412 allocs/scan=50000 N=32
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=07 order=AB arm=A ns/scan=10021436 B/scan=3198412 allocs/scan=50000 N=39
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=07 order=AB arm=B ns/scan=9777646 B/scan=3198411 allocs/scan=50000 N=42
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=08 order=BA arm=B ns/scan=10005018 B/scan=3198412 allocs/scan=50000 N=39
+    tt024_streaming_text_prefix_candidate_test.go:182: aa workload=unicode_mixed_tokens pair=08 order=BA arm=A ns/scan=10767254 B/scan=3198413 allocs/scan=50000 N=38
+    tt024_streaming_text_prefix_candidate_test.go:202: aa_summary workload=unicode_mixed_tokens arm_a_spread=0.1082 arm_b_spread=0.0862 ratio_spread=0.1298 exact_resources=false stable=false
+    tt024_streaming_text_prefix_candidate_test.go:207: unchanged-source A/A stability gate failed; candidate comparison skipped
+--- FAIL: TestTT024StreamingTextPrefixCalibration (18.99s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	18.997s
+FAIL

@@ -1,5 +1,13 @@
 # Optimization recovery history
 
+## 2026-12-07 — TT-024 streaming text-prefix scan closed at unstable A/A
+
+Candidate: `CANDIDATE-TT024-STREAMING-PREFIX-SCAN-001` in `BENCHMARK.md`; affected production function `hat/hatSql/text.go:textContainsPrefix`. The test-only proposal streamed Unicode letter/number token prefixes instead of lowercasing and tokenizing the full scanned value. Test-first parity passed for 14 edge cases and the existing no-index SQL acceptance path passed. Production was not changed.
+
+The unchanged-source control ran with the registered 32-CPU host gate satisfied (`load1=17.87`, 15 runnable tasks), `GOMAXPROCS=1`, `-cpu=1`, eight alternating 300 ms AB/BA pairs, and three prepared 10,000-row scans. All production/frozen outputs and per-scan match counts passed. The 1%-match, no-match, and Unicode controls had arm spreads of 18.42%/12.82%/22.51%, 13.91%/13.53%/11.96%, and 10.82%/8.62%/12.98% (A/B/paired ratio). Allocation counts were consistent within each workload, but B/op varied by a few bytes, failing the registered exact-resource gate as well. Candidate timing was skipped. This is an inconclusive measurement closure, not evidence of a candidate gain or regression; no rollback was needed.
+
+Raw evidence: `recovery-artifacts/tt024-streaming-prefix-20261207/test-20261207T082555.785802Z.log`. The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0` and no remaining owned paths. The timing-only calibration test and Make target were removed; the test-only matcher and parity coverage remain. Post-retirement fixture syntax and focused parity passed, with evidence in `recovery-artifacts/tt024-streaming-prefix-20261207/test-20261207T083448.682868Z.log`; the runner removed scratch and immediate temporary status was total `0`. Do not repeat the same eight-pair, 300 ms schedule. Reopen only with a materially different preregistered method or controlled runtime with concrete stability evidence, retaining all three workloads and the 5% gate.
+
 ## 2026-12-07 — HashIndex exact-capacity candidate closed at unstable A/A
 
 Candidate: `CANDIDATE-HASH-INDEX-LOOKUP-INTO-EXACT-CAPACITY-001` in `BENCHMARK.md`.
