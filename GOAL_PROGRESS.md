@@ -1,16 +1,16 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 14:15 SGT
+## Current repository and optimization state — 2026-12-07 14:28 SGT
 
-Current gate: both measured unchanged-source schedules have closed at poor timing stability. CH-048 exceeded the 5% spread gate in all nine cells; fused Bloom FNV exceeded it in five of six cells. Candidate comparisons and production edits were skipped. Both isolated runners removed scratch, and each immediate temporary inventory reported total `0`. The full CH-048 table and Bloom cell spreads are recorded in `BENCHMARK.md`; do not repeat either schedule unchanged. The CH-048 test-only correction and failure evidence are published as `4c7998cdf`; receipt `4add6548d`, CH-048 A/A closure `da00dcc1f`, and Bloom A/A closure `3fc29ec0a` are also on verified `origin/master`. A fresh fetch at this checkpoint confirmed local `master` and `origin/master` are synchronized (zero ahead/behind). The command-wire source/history screen found no fresh candidate: screened proposals are adopted, closed at unstable calibration, or held to their preregistered gates. No test, benchmark, or production edit ran for this read-only screen. One 4.0 KiB task-owned patch file remains at `/tmp/hatrie-cache-ch048-aa-setup.patch`: direct `rm -f` was blocked by the command hook (stage 1/1, executable outside the allowlist); no existing Make target cleans an individual path. Remove it after an exact-path script-backed cleanup target is available. The full objective remains hundreds of behavior-preserving optimizations across the five named systems, with correctness first and no contract or behavior changes; 847 catalog rows remain open or unverified.
+Current gate: both measured unchanged-source schedules have closed at poor timing stability. CH-048 exceeded the 5% spread gate in all nine cells; fused Bloom FNV exceeded it in five of six cells. Candidate comparisons and production edits were skipped. Both isolated runners removed scratch, and each immediate temporary inventory reported total `0`. The full CH-048 table and Bloom cell spreads are recorded in `BENCHMARK.md`; do not repeat either schedule unchanged. The CH-048 test-only correction and failure evidence are published as `4c7998cdf`; receipt `4add6548d`, CH-048 A/A closure `da00dcc1f`, and Bloom A/A closure `3fc29ec0a` are also on verified `origin/master`. The latest fetch confirmed local `master` and `origin/master` synchronized at `46789728ce90` (zero ahead/behind). The command-wire source/history screen found no fresh candidate: screened proposals are adopted, closed at unstable calibration, or held to their preregistered gates. No test, benchmark, or production edit ran for that read-only screen. The 6,674-line root Makefile now has its 178-line benchmark-runner section extracted to `make/benchmark-runner-targets.mk`; exact reconstruction, modularization, and representative target dry-runs passed. The selective staged diff excludes the user's appended Makefile additions and other dirty files. No Go tests or benchmarks ran for the Makefile-only change. One unrelated 4.0 KiB task-owned patch file remains at `/tmp/hatrie-cache-ch048-aa-setup.patch`: direct `rm -f` was blocked by the command hook (stage 1/1, executable outside the allowlist); no existing Make target cleans an individual path. Remove it after an exact-path script-backed cleanup target is available. The full objective remains hundreds of behavior-preserving optimizations across the five named systems, with correctness first and no contract or behavior changes; 847 catalog rows remain open or unverified.
 
-236 finished not displayed
+237 finished not displayed
 
-- [x] 2026-12-07 13:34 (0:09) Published test-only CH-048 fixture correction and setup evidence as `4c7998cdf`; a fresh fetch verified `origin/master` at the same commit, zero ahead/behind. No production change.
 - [x] 2026-12-07 13:48 (0:14) Ran the CH-048 12-pair unchanged-source A/A on an eligible host; every cell exceeded the 5% stability gate. Candidate comparison and production edits were skipped; runner scratch cleanup and immediate temp inventory were verified.
 - [x] 2026-12-07 13:56 (0:08) Ran the six-cell fused Bloom FNV unchanged-source A/A on an eligible host; five cells exceeded the 5% stability gate. Candidate comparison and production edits were skipped; runner cleanup and immediate temp inventory were verified.
 - [x] 2026-12-07 14:02 (0:06) Published the Bloom A/A closure as `3fc29ec0a`; a fresh fetch confirmed `master` at the same SHA, zero ahead/behind.
 - [x] 2026-12-07 14:15 (0:13) Re-read the saved checkpoint, then inspected the command-wire hot-path functions and matching benchmark/failure history. All screened proposals were already adopted, closed at unstable calibration, or held to registered gates; no wire candidate was selected or retried. No Go test or benchmark ran and no production edit or task-owned scratch was created.
+- [x] 2026-12-07 14:28 (0:13) Extracted the benchmark-runner target block into `make/benchmark-runner-targets.mk`; exact reconstruction, modularization, and representative target dry-runs passed. Staged only task paths, with the Makefile limited to the extraction hunk; the user's Makefile tail and other work remain unstaged.
 
 ### Full objective and unfinished work
 
@@ -123,7 +123,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 
 ## CP2983 — complete read-only command-wire screen — 2026-12-07 14:15 SGT
 
-- [x] Re-fetched the verified upstream primary `master`; local `HEAD` and `origin/master` were synchronized at `1c5dd37ed6dc` with zero ahead/behind. Existing dirty user edits and untracked recovery/branch-review artifacts remain untouched.
+- [x] Re-fetched the verified upstream primary `master`; local `HEAD` and `origin/master` were synchronized at `46789728ce90` with zero ahead/behind. Existing dirty user edits and untracked recovery/branch-review artifacts remain untouched.
 - [x] Inspected the current `hat/hatCommand/wire.go` format negotiation, request/response conversion, response serialization, pooled protobuf release, and wire-buffer paths against the corresponding `BENCHMARK.md` history.
 - [x] Found no fresh eligible wire candidate. Bounded request `Values` reuse and capped wire-buffer pooling are already adopted; response-size prepass, Accept preference/exact-media, request-release fusion, inbound buffer reuse, protobuf ownership transfer, and bounded Pairs-map reuse are closed, calibration-gated, or unverified under their recorded conditions. No closed calibration was retried.
 - [x] No test, benchmark, production edit, or task-owned temporary file was created by this read-only screen.
@@ -131,6 +131,18 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Select a distinct live production hot path only after reviewing its exact source, representative workload, and complete failed-attempt history; retain the no-contract-change and test-first gates.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
 - [ ] Remove retained `/tmp/hatrie-cache-ch048-aa-setup.patch` (4.0 KiB) through a reviewed exact-path script-backed Make target; direct `rm -f` was denied by the command hook, and no existing individual-path target was found.
+
+## CP2984 — validate benchmark-runner Makefile extraction — 2026-12-07 14:28 SGT
+
+- [x] Re-fetched the verified upstream `master`; GitHub reports `master` as the default branch, and local `HEAD` matched the fetched tip `46789728ce90` (zero ahead/behind).
+- [x] Extracted the contiguous 178-line benchmark-runner section from the 6,674-line root `Makefile` into the 177-line `make/benchmark-runner-targets.mk`, replacing it with an include at the original parse position. The root is now 6,498 lines. The applied split plan is `recovery-artifacts/makefile-split-benchmark-runner-20261207/plan.json`.
+- [x] Exact split reconstruction and `makefile-modularization-verify` passed. Pre/post dry-runs for `bench-sql`, `bench-topk-scalar`, `bench-redis-command-features`, and `benchmark-md` produced matching recipes. Existing duplicate-target warnings remain unchanged.
+- [x] Staged only task paths: the Makefile extraction hunk, new module, split plan, progress checkpoint, and cleanup receipt. `git diff --cached --check` passed. The user's appended Makefile targets and unrelated modified/untracked paths remain unstaged and untouched. Whole-worktree `git diff --check` reports the pre-existing trailing blank line in the user's Makefile tail; it is outside the staged patch.
+- [x] The first `git apply --cached --check` omitted `--unidiff-zero` and was rejected; the same reviewed patch passed check and apply with the required flag. No user changes were lost.
+- [x] No Go test or benchmark ran because this change only relocates Make targets. The temporary staging patch was removed after use; the split plan remains as durable evidence.
+- [x] `make -s verify-benchmark-md-update` passed for this checkpoint. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- [ ] Publish the reviewed split and checkpoint on verified `master`; preserve the user's remaining dirty and untracked work.
+- [ ] Continue screening distinct production hot paths against their workloads and the full failed-attempt register; the full objective remains 847 catalog rows open or unverified.
 
 ## CP2921 — record CH-U48 WAND test-fixture compile failure — 2026-12-06 20:38 SGT
 

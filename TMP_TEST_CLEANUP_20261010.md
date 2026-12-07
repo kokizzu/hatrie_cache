@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## Benchmark-runner Makefile split verification — 2026-12-07 14:28 SGT
+
+- Exact `makefile-split-verify` reconstruction, `makefile-modularization-verify`, and representative Make target dry-runs passed. Existing duplicate-target warnings were emitted from preserved shared Makefile work.
+- No Go test or benchmark ran, so no Go test scratch, cache, or binary was created.
+- The reviewed temporary selection patch `recovery-artifacts/makefile-split-benchmark-runner-20261207/stage.patch` was removed after staging. `find` confirmed only the durable `plan.json` remains in that task directory.
+- `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Existing Make duplicate-target warnings remain from preserved shared changes. No test-owned temporary paths, caches, or binaries remain.
+
 ## Command-wire candidate-screen checkpoint validation — 2026-12-07 14:15 SGT
 
 - `make -s verify-benchmark-md-update` passed for the read-only wire-screen checkpoint. Existing duplicate-target warnings were emitted from preserved Makefile work.

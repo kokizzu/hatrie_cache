@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "6d6a4e520daf58e2bfac1c01650eff958ff1b84120e7043c68c9dcb3d2827062",
+  "source_line_count": 6674,
+  "start_line": 481,
+  "end_line": 658,
+  "end_anchor": "benchmark-md:",
+  "section_sha256": "003d763229b318002e257bbf641727c9e299448725ed97842c38b888750b6b2f",
+  "section_line_count": 178,
+  "module_sha256": "9cd4df27c6d9ce2d90d9b58f8ebdf0ebd4439997efc57f095726beb2c3e1f649",
+  "module_line_count": 177,
+  "separator_newlines": 1,
+  "destination": "make/benchmark-runner-targets.mk",
+  "include_line": "include make/benchmark-runner-targets.mk"
+}
