@@ -30426,3 +30426,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no test-owned temporary directories or binaries remain.
 - No benchmark ran and no production source changed. The registered A/A still requires an eligible host sample.
 - `make -s verify-benchmark-md-update` passed after the parity receipt was recorded. Its immediate `make -s optimization-tmp-current-status` check returned exit `0`, total `0`, and `remaining: []`; the documentation validation created no test-owned scratch or binary.
+
+## TT-024 streaming prefix scan preregistration Markdown validation — 2026-12-07 15:42 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording `CANDIDATE-TT024-STREAMING-PREFIX-SCAN-001` and its progress checkpoint.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; no test-owned temporary directory or binary was created.
