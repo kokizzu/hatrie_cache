@@ -1,7 +1,10 @@
 package hatDataStructure
 
 import (
+	"fmt"
+	"math"
 	"math/rand"
+	"os"
 	"testing"
 
 	"hatrie_cache/hat/hatHash"
@@ -158,4 +161,167 @@ func bloomFusedFNVWordsEqual(left, right []uint64) bool {
 		}
 	}
 	return true
+}
+
+const bloomFusedFNVCurrentAAItems = 1 << 14
+
+var bloomFusedFNVCurrentAASink bool
+
+func TestBloomFusedFNVCurrentSourceAA(t *testing.T) {
+	if os.Getenv("HATRIE_BLOOM_FNV_AA") != "1" {
+		t.Skip("run only through the host-gated Bloom A/A target")
+	}
+
+	bitCount, hashCount, err := BloomFilterShape(10000, 0.01)
+	if err != nil {
+		t.Fatalf("BloomFilterShape() error = %v", err)
+	}
+
+	for _, workload := range []struct {
+		operation string
+		bytes     int
+	}{
+		{operation: "add", bytes: 16},
+		{operation: "contains", bytes: 16},
+		{operation: "add", bytes: 64},
+		{operation: "contains", bytes: 64},
+		{operation: "add", bytes: 256},
+		{operation: "contains", bytes: 256},
+	} {
+		payloads := bloomFusedFNVCurrentAAPayloads(workload.bytes)
+		outputA, snapshotA := bloomFusedFNVCurrentSourceOutput(workload.operation, payloads, bitCount, hashCount)
+		outputB, snapshotB := bloomFusedFNVCurrentSourceOutput(workload.operation, payloads, bitCount, hashCount)
+		if snapshotA != snapshotB || !bloomFusedFNVBoolSlicesEqual(outputA, outputB) {
+			t.Fatalf("%s %d-byte A/A setup produced different outputs", workload.operation, workload.bytes)
+		}
+
+		var armNs [2][]float64
+		pairedRatios := make([]float64, 0, 12)
+		resourceMismatch := false
+		for pair := 0; pair < 12; pair++ {
+			order := [2]int{0, 1}
+			if pair%2 == 1 {
+				order = [2]int{1, 0}
+			}
+			var results [2]testing.BenchmarkResult
+			for _, arm := range order {
+				results[arm] = bloomFusedFNVCurrentSourceSample(workload.operation, payloads, bitCount, hashCount)
+				result := results[arm]
+				armNs[arm] = append(armNs[arm], float64(result.NsPerOp()))
+				fmt.Printf("bloom_fused_fnv_aa operation=%s bytes=%d pair=%02d order=%s arm=%c ns/op=%d B/op=%d allocs/op=%d N=%d\n",
+					workload.operation, workload.bytes, pair+1, map[bool]string{true: "BA", false: "AB"}[pair%2 == 1], 'A'+rune(arm), result.NsPerOp(), result.AllocedBytesPerOp(), result.AllocsPerOp(), result.N)
+			}
+			if results[0].AllocedBytesPerOp() != results[1].AllocedBytesPerOp() || results[0].AllocsPerOp() != results[1].AllocsPerOp() {
+				resourceMismatch = true
+			}
+			pairedRatios = append(pairedRatios, float64(results[0].NsPerOp())/float64(results[1].NsPerOp()))
+		}
+
+		armASpread := bloomFusedFNVMaxMinSpread(armNs[0])
+		armBSpread := bloomFusedFNVMaxMinSpread(armNs[1])
+		pairedSpread := bloomFusedFNVMaxMinSpread(pairedRatios)
+		fmt.Printf("bloom_fused_fnv_aa_summary operation=%s bytes=%d arm_a_spread=%.4f arm_b_spread=%.4f ratio_spread=%.4f exact_resources=%t\n",
+			workload.operation, workload.bytes, armASpread, armBSpread, pairedSpread, !resourceMismatch)
+		if resourceMismatch {
+			t.Errorf("%s %d-byte A/A arms reported different allocation resources", workload.operation, workload.bytes)
+		}
+		if armASpread > 0.05 || armBSpread > 0.05 || pairedSpread > 0.05 {
+			t.Errorf("%s %d-byte A/A exceeded the 5%% stability gate: arm A %.4f, arm B %.4f, ratio %.4f",
+				workload.operation, workload.bytes, armASpread, armBSpread, pairedSpread)
+		}
+	}
+}
+
+func bloomFusedFNVCurrentAAPayloads(size int) [][]byte {
+	payloads := make([][]byte, bloomFusedFNVCurrentAAItems)
+	random := rand.New(rand.NewSource(0x424c4f4f4d + int64(size)))
+	for index := range payloads {
+		payloads[index] = make([]byte, size)
+		_, _ = random.Read(payloads[index])
+	}
+	return payloads
+}
+
+func bloomFusedFNVCurrentSourceOutput(operation string, payloads [][]byte, bitCount uint64, hashCount uint8) ([]bool, BloomFilterSnapshot) {
+	filter, err := NewBloomFilterWithShape(bitCount, hashCount)
+	if err != nil {
+		panic(err)
+	}
+	output := make([]bool, 0, len(payloads))
+	if operation == "add" {
+		for _, payload := range payloads {
+			output = append(output, filter.AddBytes(payload))
+		}
+	} else {
+		for _, payload := range payloads {
+			filter.AddBytes(payload)
+		}
+		for _, payload := range payloads {
+			output = append(output, filter.ContainsBytes(payload))
+		}
+	}
+	return output, filter.Snapshot()
+}
+
+func bloomFusedFNVBoolSlicesEqual(left, right []bool) bool {
+	if len(left) != len(right) {
+		return false
+	}
+	for index := range left {
+		if left[index] != right[index] {
+			return false
+		}
+	}
+	return true
+}
+
+func bloomFusedFNVCurrentSourceSample(operation string, payloads [][]byte, bitCount uint64, hashCount uint8) testing.BenchmarkResult {
+	return testing.Benchmark(func(b *testing.B) {
+		newFilter := func() BloomFilter {
+			filter, err := NewBloomFilterWithShape(bitCount, hashCount)
+			if err != nil {
+				panic(err)
+			}
+			return filter
+		}
+		filter := newFilter()
+		if operation == "contains" {
+			for _, payload := range payloads {
+				filter.AddBytes(payload)
+			}
+		}
+
+		mask := len(payloads) - 1
+		b.ReportAllocs()
+		b.ResetTimer()
+		for index := 0; index < b.N; index++ {
+			if operation == "add" {
+				if index > 0 && index&mask == 0 {
+					filter = newFilter()
+				}
+				bloomFusedFNVCurrentAASink = filter.AddBytes(payloads[index&mask])
+			} else {
+				bloomFusedFNVCurrentAASink = filter.ContainsBytes(payloads[index&mask])
+			}
+		}
+	})
+}
+
+func bloomFusedFNVMaxMinSpread(values []float64) float64 {
+	if len(values) == 0 {
+		return 0
+	}
+	minimum, maximum := math.Inf(1), 0.0
+	for _, value := range values {
+		if value <= 0 {
+			return math.Inf(1)
+		}
+		if value < minimum {
+			minimum = value
+		}
+		if value > maximum {
+			maximum = value
+		}
+	}
+	return maximum/minimum - 1
 }

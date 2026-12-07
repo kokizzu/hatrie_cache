@@ -1,5 +1,14 @@
 # Temporary test cleanup — 2026-10-10
 
+## Fused FNV/Bloom A/A harness parity repair — 2026-12-07 12:48 SGT
+
+- The first `make -s test-bloom-fused-fnv-parity` run stopped at compile time on the test-only `BloomFilterSnapshot` return-type mismatch. The isolated runner reported `scratch_removed=True`; evidence: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T044209.479109Z.log`. The immediate owned-temp inventory returned total `0` and `remaining: []`.
+- After correcting the helper signature, `make -s optimization-bloom-fused-fnv-fixture-syntax` passed and `make -s test-bloom-fused-fnv-parity` passed against unchanged production. Evidence: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T044526.533078Z.log`; runner reported `scratch_removed=True`.
+- The first post-run temp inventory ran while Go was still active and found `/tmp/hatrie-sql-in-g1vdzdyl`; it was not touched. After the runner exited, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- The host gate was checked at 12:48 SGT; runnable count was 47 on 32 CPUs, so no A/A timing workload or test scratch was created. Production code remains unchanged.
+- `make -s verify-benchmark-md-update` passed for this checkpoint; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. Existing Make duplicate-target warnings came from preserved Makefile work.
+- The private patch-selection directory was previewed as the sole stale cleanup candidate and removed by `make cleanup-test-tmp` using that exact reviewed plan. `find` confirmed both the directory and plan were gone; the owned-temp inventory remained total `0`.
+
 ## Goal checkpoint documentation validation — 2026-12-07 11:46 SGT
 
 - `make -s verify-benchmark-md-update` passed for the CH-048 host-deferral and candidate-screen checkpoint. Its verifier uses an EXIT trap to remove its owned temporary directory.

@@ -1,16 +1,16 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 12:31 SGT
+## Current repository and optimization state — 2026-12-07 12:48 SGT
 
-Current gate: both the CH-048 numeric OR and fused Bloom FNV unchanged-source A/A schedules are deferred. At 12:24 SGT, load1 was 36.58 and runnable count was 45 on 32 logical CPUs, so neither timing workload started. `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` is preregistered and published as `74b17882c`; its test-only fused-hash/Bloom parity passed against unchanged production and was published as `ed96454bb`. A fresh open-ideas screen found only feature/integration gaps, and no new behavior-preserving candidate was selected. No benchmark or production edit ran. Recheck host eligibility before either registered A/A; keep screening independent hot paths.
+Current gate: both the CH-048 numeric OR and fused Bloom FNV unchanged-source A/A schedules remain deferred. At 12:48 SGT, load1 was 21.87 but runnable count was 47 on 32 logical CPUs, so neither timing workload started. `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` is preregistered and published as `74b17882c`; its test-only fused-hash/Bloom parity and the new A/A harness compile passed against unchanged production. The first harness compile exposed a snapshot return-type mismatch, corrected before the passing rerun. No benchmark or production edit ran. Recheck host eligibility before either registered A/A; keep screening independent hot paths.
 
-227 finished not displayed
+228 finished not displayed
 
-- [x] 2026-12-07 11:56 (0:10) Screened the live Bloom byte add/contains path and full hash/Bloom failure history; preregistered `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` in `74b17882c`. The candidate computes the exact current FNV-1a and FNV-1 outputs in one byte pass; no production change has run.
 - [x] 2026-12-07 12:07 (0:11) Added the test-only fused FNV/Bloom parity fixture and cleanup-owning syntax/parity targets. `make -s optimization-bloom-fused-fnv-fixture-syntax` passed parsing/formatting; no workload or production change ran.
 - [x] 2026-12-07 12:12 (0:05) Focused fused FNV/Bloom parity passed against unchanged production; the runner removed its scratch and immediate temporary inventory was zero. Evidence: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T041011.372603Z.log`. No benchmark or production edit ran.
 - [x] 2026-12-07 12:24 (0:00) Rechecked timing eligibility: load1 was 36.58 and runnable count was 45 on 32 logical CPUs. Both pending A/A schedules were deferred; no workload, scratch, or production change.
 - [x] 2026-12-07 12:31 (0:07) Rescreened `ENGINE_IDEAS.md` and the existing storage benchmark inventory while A/A timing was deferred. The open idea rows were feature/integration work; `ReusableIndexes` and remote-part cache did not yield a selected candidate without further exact history review. No tests or source changes ran.
+- [x] 2026-12-07 12:48 (0:04) Added the 12-pair unchanged-source Bloom A/A harness and cleanup-owning target; fixture syntax and focused parity passed after correcting a harness compile mismatch. At 12:48, runnable count 47 exceeded the 32-CPU gate, so timing did not run. No production edit.
 
 ### Full objective and unfinished work
 
@@ -56,11 +56,11 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [x] Added the test-only unchanged-source A/A fixture and dedicated syntax/runner targets; fixture syntax and formatting passed with no workload execution, and immediate temporary inventory was zero.
 - [x] Rechecked host eligibility; load1 was 48.50 and runnable count 49 on 32 CPUs, so no A/A ran. This is a host deferral with no candidate result or production change.
 - [x] Rechecked host eligibility at 11:30 SGT; load1 was 38.39 and runnable count 12 on 32 CPUs. Load1 still exceeded the threshold, so no A/A ran and the candidate remains unmeasured.
-- [ ] Run the CH-048 cross-field numeric OR A/A only when host load and runnable counts are at most 32; latest 12:24 sample was 36.58 load1 and 45 runnable, so the schedule did not start.
+- [ ] Run the CH-048 cross-field numeric OR A/A only when host load and runnable counts are at most 32; latest 12:48 sample was 21.87 load1 and 47 runnable, so the schedule did not start.
 - [ ] Implement the packed cross-field OR path only if every parity, performance, resource, and compatibility gate passes; otherwise leave production unchanged and record the result.
 - [ ] Continue screening distinct production hot paths while the A/A waits for an eligible host; the catalog has 847 open or unverified rows.
 - [x] Added the test-only fused FNV prototype, exact hash/Bloom parity cases, and fixture-specific syntax target; fixture syntax and focused parity passed against unchanged production. Evidence and cleanup are recorded in CP2940, `BENCHMARK.md`, and `TMP_TEST_CLEANUP_20261010.md`.
-- [ ] Run the registered fused-hash unchanged-source A/A and candidate comparison only after host and stability gates pass; latest 12:24 sample was ineligible, so no timing workload started.
+- [ ] Run the registered fused-hash unchanged-source A/A and candidate comparison only after host and stability gates pass; latest 12:48 sample was ineligible because runnable count was 47 on 32 CPUs, so no timing workload started.
 - [ ] Integrate fused `AddBytes`/`ContainsBytes` only if all correctness, performance, resource, and compatibility gates pass; run the affected package checks and roll back regressions.
 - [ ] Reopen CH-U48 WAND timing only with a materially different preregistered method or controlled runtime with a concrete stability rationale; do not repeat either closed schedule unchanged.
 - [ ] Continue splitting the oversized root Makefile; it now has 6,674 lines after the TT-020 and MZ-045 target families moved into `make/tt020-targets.mk` and `make/mz045-targets.mk`. The SQL language-server/parser, CHU-02/04/05, typed-table, analytics, projection/journal, query, index/materialized-order, and C224-C226 selective-restore groups are also in modules. The old 793-line C226 plan remains rejected and unapplied because it mixed unrelated cleanup targets. The historical root-split commit `78d5d9b785409b086bef1d2a4695619f64403523` is not an ancestor of `origin/master` and carries 16,007 non-Makefile paths, so it was left unmerged. The first TT-020 plan invocation omitted the required `#` heading prefix and created no plan; the corrected plans are `recovery-artifacts/makefile-split-tt020-20261207/plan.json` and `recovery-artifacts/makefile-split-mz045-20261207/plan.json`. Preserve the branch-review tail and all dirty/untracked work; choose another cohesive block.
@@ -89,6 +89,15 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] `make -s inspect-open-ideas` showed the remaining open Engine Ideas rows are predominantly feature and integration gaps, outside the current no-contract-change optimization scope. `ReusableIndexes` and remote-part cache were inspected as storage leads, but no candidate was selected before reviewing an exact candidate mechanism and its complete failed-attempt history.
 - [x] No test, benchmark, or production edit ran. The latest registered A/A host gate remains deferred by CP2941.
 - [ ] Continue screening measured live hot paths from the 847 open or unverified rows; prefer candidates with existing representative workloads and no conflicting rejection history.
+
+## CP2980 — add Bloom unchanged-source A/A harness — 2026-12-07 12:48 SGT
+
+- [x] Added the test-only current-source A/A harness for AddBytes and ContainsBytes at 16, 64, and 256 bytes, with twelve alternating AB/BA pairs per workload, exact output/resource checks, and the registered 5% spread gate. Added the `benchmark-bloom-fused-fnv-aa` target and passed fixture syntax.
+- [x] The first focused parity compile failed because the new snapshot helper declared a `string` return while `Snapshot()` returns `BloomFilterSnapshot`. Corrected the signature; the focused parity target then passed against unchanged production. Both logs and cleanup are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- [x] The runner reported `scratch_removed=True`; after the test exited, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths. An earlier inventory caught the still-running test scratch; it was left untouched until the runner removed it.
+- [x] At 12:48 SGT, `/proc/loadavg` was `21.87 25.92 28.69 47/5577 1318954` on 32 logical CPUs. Runnable count exceeded the gate, so no A/A timing ran. Production remains unchanged.
+- [ ] Run the Bloom unchanged-source A/A only when both load1 and runnable count are at most 32; if any cell exceeds the stability/resource gates, close the schedule before candidate timing.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
 
 ## CP2921 — record CH-U48 WAND test-fixture compile failure — 2026-12-06 20:38 SGT
 

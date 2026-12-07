@@ -33,7 +33,7 @@ def main() -> int:
 
     command = ["go", "test"]
     if args.mode == "test":
-        command.extend(("-count=1", "-run", args.run))
+        command.extend(("-count=1", "-run", args.run, f"-benchtime={args.benchtime}"))
         if args.cpu:
             command.append(f"-cpu={args.cpu}")
         if args.verbose:
