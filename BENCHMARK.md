@@ -40687,7 +40687,7 @@ The first post-retirement fixture syntax check failed only because of a trailing
 - Retry restriction: do not repeat this 12-pair, one-second schedule unchanged. The host passed its eligibility gate while all nine cells remained unstable. Reconsider only with a materially different, preregistered measurement method and concrete evidence that addresses the observed variability, while retaining all nine workloads and the 5% arm/paired-ratio gates. Until then this candidate remains unverified; no candidate comparison or production edit is authorized.
 - Next gate: continue with an independent candidate or the pending Bloom unchanged-source A/A after a fresh eligible host sample. Do not compare this CH-048 candidate or change production based on these unstable controls.
 
-### CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001 — preregistration — 2026-12-07
+### CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001 — A/A closed at unstable unchanged-source controls — 2026-12-07
 
 - Source and history reviewed: `hat/hatDataStructure/bloom_filter.go` computes `hatHash.FNV1a64` and `hatHash.FNV1_64` in separate full passes for `BloomFilter.AddBytes` and `ContainsBytes`. These methods are on the live cache path through `hatCache.bloomFilterData.addKey` and `containsKey`. The existing `BenchmarkBloomFilterAddKey` and `BenchmarkBloomFilterContainsKey` workloads use 16-byte payloads. A search of the failed-attempt register and full benchmark history for both hash symbols, Bloom hash paths, dual/fused hashing, and the representative workloads found compact-header, scalar/batch-dispatch, and canonical-string work, but no fused FNV pair attempt. Those prior entries remain binding for their own mechanisms and are not retries.
 - Candidate mechanism: add an unexported byte-slice helper in `hatDataStructure` that updates the exact FNV-1a and FNV-1 states in one loop, then use it only in `AddBytes` and `ContainsBytes`. Leave `AddJSONString`, `ContainsJSONString`, all exported hash functions, bit indexing, persistence, snapshots, and public signatures unchanged. Exact hash equality makes every set/test bit position identical.
@@ -40704,3 +40704,17 @@ The first post-retirement fixture syntax check failed only because of a trailing
 - Added `TestBloomFusedFNVCurrentSourceAA` and `benchmark-bloom-fused-fnv-aa`. Each of the six add/contains payload-size cells runs twelve alternating AB/BA pairs through the exact same current-source method, checking deterministic output, exact allocation metrics, and at most 5% spread. The test runner now forwards `--benchtime` in test mode so the registered 500 ms sample duration applies to nested `testing.Benchmark` calls. No candidate comparison or production edit has run.
 - At 12:48 SGT, the host sample was `/proc/loadavg` `21.87 25.92 28.69 47/5577 1318954` on 32 logical CPUs. Load1 was eligible but runnable count (47) exceeded 32, so the A/A runner did not start. Recheck both gates immediately before timing.
 - The test-only harness, target, failure repair, and current host deferral were published to verified `origin/master` as `6a689bf9e`; a fresh fetch confirmed zero ahead/behind. Production remains unchanged.
+- Unchanged-source A/A result (2026-12-07): immediately before the run, `/proc/loadavg` was `26.36 23.44 26.46 32/5609 1750660` on 32 logical CPUs; both host gates passed. `make -s benchmark-bloom-fused-fnv-aa` ran all six operation/payload cells with twelve alternating AB/BA pairs. Five cells exceeded the 5% timing-stability gate; only 64-byte Add passed. The identical current implementation ran in both arms, so these are control results and no candidate comparison occurred.
+
+| Operation | Payload | A/B/paired-ratio max/min spread | Exact resource counters |
+| --- | ---: | ---: | --- |
+| Add | 16 bytes | 39.06% / 45.45% / 51.75% | equal |
+| Contains | 16 bytes | 14.29% / 111.11% / 124.63% | equal |
+| Add | 64 bytes | 2.21% / 2.21% / 2.94% | equal; stability passed |
+| Contains | 64 bytes | 10.58% / 5.71% / 11.60% | equal |
+| Add | 256 bytes | 25.74% / 24.05% / 32.19% | equal |
+| Contains | 256 bytes | 46.50% / 98.87% / 125.11% | equal |
+
+- Result and rollback: five of six unchanged-source cells were unstable, including the representative 16-byte Add and Contains cells. No candidate timing or production edit ran; no rollback was needed. Exact outputs and resource counters passed in the harness; the failing gate was timing stability.
+- Evidence and cleanup: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T055243.065782Z.log`; runner reported `scratch_removed=True`, and immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Retry restriction: do not repeat this six-cell, twelve-pair schedule unchanged. Reconsider only with a materially different, preregistered measurement method supported by concrete evidence that addresses the observed variability, retaining all six cells and the 5% arm/paired-ratio gates. Until then the fused-hash candidate remains unverified; no candidate comparison or production edit is authorized.

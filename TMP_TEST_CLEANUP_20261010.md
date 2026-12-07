@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## Fused FNV/Bloom unchanged-source A/A — 2026-12-07 13:56 SGT
+
+- `make -s benchmark-bloom-fused-fnv-aa` completed all six cells and failed the registered timing-stability gate in five; the test produced no candidate comparison or production change. Durable output: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T055243.065782Z.log`.
+- The isolated runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ## CH-048 numeric OR unchanged-source A/A — 2026-12-07 13:48 SGT
 
 - `make -s test-ch048-cross-field-numeric-or-aa` ran all nine workloads and stopped at the 5% timing-stability gate; no candidate comparison or production edit occurred. Durable output: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T053632.864895Z.log`.

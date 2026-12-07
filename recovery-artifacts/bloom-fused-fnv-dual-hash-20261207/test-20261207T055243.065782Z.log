@@ -1,0 +1,160 @@
+=== RUN   TestBloomFusedFNVCurrentSourceAA
+bloom_fused_fnv_aa operation=add bytes=16 pair=01 order=AB arm=A ns/op=82 B/op=0 allocs/op=0 N=8432020
+bloom_fused_fnv_aa operation=add bytes=16 pair=01 order=AB arm=B ns/op=82 B/op=0 allocs/op=0 N=9252576
+bloom_fused_fnv_aa operation=add bytes=16 pair=02 order=BA arm=B ns/op=67 B/op=0 allocs/op=0 N=9791302
+bloom_fused_fnv_aa operation=add bytes=16 pair=02 order=BA arm=A ns/op=72 B/op=0 allocs/op=0 N=8440704
+bloom_fused_fnv_aa operation=add bytes=16 pair=03 order=AB arm=A ns/op=89 B/op=0 allocs/op=0 N=9264870
+bloom_fused_fnv_aa operation=add bytes=16 pair=03 order=AB arm=B ns/op=68 B/op=0 allocs/op=0 N=9319354
+bloom_fused_fnv_aa operation=add bytes=16 pair=04 order=BA arm=B ns/op=96 B/op=0 allocs/op=0 N=9004324
+bloom_fused_fnv_aa operation=add bytes=16 pair=04 order=BA arm=A ns/op=87 B/op=0 allocs/op=0 N=7475370
+bloom_fused_fnv_aa operation=add bytes=16 pair=05 order=AB arm=A ns/op=78 B/op=0 allocs/op=0 N=9098794
+bloom_fused_fnv_aa operation=add bytes=16 pair=05 order=AB arm=B ns/op=67 B/op=0 allocs/op=0 N=8488712
+bloom_fused_fnv_aa operation=add bytes=16 pair=06 order=BA arm=B ns/op=67 B/op=0 allocs/op=0 N=9564465
+bloom_fused_fnv_aa operation=add bytes=16 pair=06 order=BA arm=A ns/op=65 B/op=0 allocs/op=0 N=7667505
+bloom_fused_fnv_aa operation=add bytes=16 pair=07 order=AB arm=A ns/op=64 B/op=0 allocs/op=0 N=9322210
+bloom_fused_fnv_aa operation=add bytes=16 pair=07 order=AB arm=B ns/op=67 B/op=0 allocs/op=0 N=9460678
+bloom_fused_fnv_aa operation=add bytes=16 pair=08 order=BA arm=B ns/op=77 B/op=0 allocs/op=0 N=9505651
+bloom_fused_fnv_aa operation=add bytes=16 pair=08 order=BA arm=A ns/op=69 B/op=0 allocs/op=0 N=9395350
+bloom_fused_fnv_aa operation=add bytes=16 pair=09 order=AB arm=A ns/op=66 B/op=0 allocs/op=0 N=9221234
+bloom_fused_fnv_aa operation=add bytes=16 pair=09 order=AB arm=B ns/op=66 B/op=0 allocs/op=0 N=9332102
+bloom_fused_fnv_aa operation=add bytes=16 pair=10 order=BA arm=B ns/op=70 B/op=0 allocs/op=0 N=8842642
+bloom_fused_fnv_aa operation=add bytes=16 pair=10 order=BA arm=A ns/op=64 B/op=0 allocs/op=0 N=9262262
+bloom_fused_fnv_aa operation=add bytes=16 pair=11 order=AB arm=A ns/op=75 B/op=0 allocs/op=0 N=8937583
+bloom_fused_fnv_aa operation=add bytes=16 pair=11 order=AB arm=B ns/op=75 B/op=0 allocs/op=0 N=7418842
+bloom_fused_fnv_aa operation=add bytes=16 pair=12 order=BA arm=B ns/op=80 B/op=0 allocs/op=0 N=9122451
+bloom_fused_fnv_aa operation=add bytes=16 pair=12 order=BA arm=A ns/op=69 B/op=0 allocs/op=0 N=8142578
+bloom_fused_fnv_aa_summary operation=add bytes=16 arm_a_spread=0.3906 arm_b_spread=0.4545 ratio_spread=0.5175 exact_resources=true
+    bloom_fused_fnv_candidate_test.go:229: add 16-byte A/A exceeded the 5% stability gate: arm A 0.3906, arm B 0.4545, ratio 0.5175
+bloom_fused_fnv_aa operation=contains bytes=16 pair=01 order=AB arm=A ns/op=32 B/op=0 allocs/op=0 N=18057891
+bloom_fused_fnv_aa operation=contains bytes=16 pair=01 order=AB arm=B ns/op=32 B/op=0 allocs/op=0 N=18642780
+bloom_fused_fnv_aa operation=contains bytes=16 pair=02 order=BA arm=B ns/op=57 B/op=0 allocs/op=0 N=19527351
+bloom_fused_fnv_aa operation=contains bytes=16 pair=02 order=BA arm=A ns/op=29 B/op=0 allocs/op=0 N=20601156
+bloom_fused_fnv_aa operation=contains bytes=16 pair=03 order=AB arm=A ns/op=28 B/op=0 allocs/op=0 N=20947280
+bloom_fused_fnv_aa operation=contains bytes=16 pair=03 order=AB arm=B ns/op=28 B/op=0 allocs/op=0 N=21390908
+bloom_fused_fnv_aa operation=contains bytes=16 pair=04 order=BA arm=B ns/op=28 B/op=0 allocs/op=0 N=20966174
+bloom_fused_fnv_aa operation=contains bytes=16 pair=04 order=BA arm=A ns/op=28 B/op=0 allocs/op=0 N=21271765
+bloom_fused_fnv_aa operation=contains bytes=16 pair=05 order=AB arm=A ns/op=28 B/op=0 allocs/op=0 N=21154591
+bloom_fused_fnv_aa operation=contains bytes=16 pair=05 order=AB arm=B ns/op=28 B/op=0 allocs/op=0 N=21181364
+bloom_fused_fnv_aa operation=contains bytes=16 pair=06 order=BA arm=B ns/op=28 B/op=0 allocs/op=0 N=21646534
+bloom_fused_fnv_aa operation=contains bytes=16 pair=06 order=BA arm=A ns/op=30 B/op=0 allocs/op=0 N=21904044
+bloom_fused_fnv_aa operation=contains bytes=16 pair=07 order=AB arm=A ns/op=28 B/op=0 allocs/op=0 N=21462476
+bloom_fused_fnv_aa operation=contains bytes=16 pair=07 order=AB arm=B ns/op=28 B/op=0 allocs/op=0 N=21461946
+bloom_fused_fnv_aa operation=contains bytes=16 pair=08 order=BA arm=B ns/op=29 B/op=0 allocs/op=0 N=21535900
+bloom_fused_fnv_aa operation=contains bytes=16 pair=08 order=BA arm=A ns/op=29 B/op=0 allocs/op=0 N=21358696
+bloom_fused_fnv_aa operation=contains bytes=16 pair=09 order=AB arm=A ns/op=30 B/op=0 allocs/op=0 N=17092410
+bloom_fused_fnv_aa operation=contains bytes=16 pair=09 order=AB arm=B ns/op=28 B/op=0 allocs/op=0 N=20900914
+bloom_fused_fnv_aa operation=contains bytes=16 pair=10 order=BA arm=B ns/op=27 B/op=0 allocs/op=0 N=21374805
+bloom_fused_fnv_aa operation=contains bytes=16 pair=10 order=BA arm=A ns/op=28 B/op=0 allocs/op=0 N=21332421
+bloom_fused_fnv_aa operation=contains bytes=16 pair=11 order=AB arm=A ns/op=32 B/op=0 allocs/op=0 N=18963261
+bloom_fused_fnv_aa operation=contains bytes=16 pair=11 order=AB arm=B ns/op=28 B/op=0 allocs/op=0 N=21779266
+bloom_fused_fnv_aa operation=contains bytes=16 pair=12 order=BA arm=B ns/op=28 B/op=0 allocs/op=0 N=20527851
+bloom_fused_fnv_aa operation=contains bytes=16 pair=12 order=BA arm=A ns/op=28 B/op=0 allocs/op=0 N=21362872
+bloom_fused_fnv_aa_summary operation=contains bytes=16 arm_a_spread=0.1429 arm_b_spread=1.1111 ratio_spread=1.2463 exact_resources=true
+    bloom_fused_fnv_candidate_test.go:229: contains 16-byte A/A exceeded the 5% stability gate: arm A 0.1429, arm B 1.1111, ratio 1.2463
+bloom_fused_fnv_aa operation=add bytes=64 pair=01 order=AB arm=A ns/op=137 B/op=0 allocs/op=0 N=4380132
+bloom_fused_fnv_aa operation=add bytes=64 pair=01 order=AB arm=B ns/op=138 B/op=0 allocs/op=0 N=4373962
+bloom_fused_fnv_aa operation=add bytes=64 pair=02 order=BA arm=B ns/op=136 B/op=0 allocs/op=0 N=4397042
+bloom_fused_fnv_aa operation=add bytes=64 pair=02 order=BA arm=A ns/op=137 B/op=0 allocs/op=0 N=4376191
+bloom_fused_fnv_aa operation=add bytes=64 pair=03 order=AB arm=A ns/op=136 B/op=0 allocs/op=0 N=4321444
+bloom_fused_fnv_aa operation=add bytes=64 pair=03 order=AB arm=B ns/op=137 B/op=0 allocs/op=0 N=4364193
+bloom_fused_fnv_aa operation=add bytes=64 pair=04 order=BA arm=B ns/op=137 B/op=0 allocs/op=0 N=4366776
+bloom_fused_fnv_aa operation=add bytes=64 pair=04 order=BA arm=A ns/op=139 B/op=0 allocs/op=0 N=4345386
+bloom_fused_fnv_aa operation=add bytes=64 pair=05 order=AB arm=A ns/op=137 B/op=0 allocs/op=0 N=4348550
+bloom_fused_fnv_aa operation=add bytes=64 pair=05 order=AB arm=B ns/op=139 B/op=0 allocs/op=0 N=4272676
+bloom_fused_fnv_aa operation=add bytes=64 pair=06 order=BA arm=B ns/op=139 B/op=0 allocs/op=0 N=4039886
+bloom_fused_fnv_aa operation=add bytes=64 pair=06 order=BA arm=A ns/op=138 B/op=0 allocs/op=0 N=4212130
+bloom_fused_fnv_aa operation=add bytes=64 pair=07 order=AB arm=A ns/op=137 B/op=0 allocs/op=0 N=4345640
+bloom_fused_fnv_aa operation=add bytes=64 pair=07 order=AB arm=B ns/op=137 B/op=0 allocs/op=0 N=4367738
+bloom_fused_fnv_aa operation=add bytes=64 pair=08 order=BA arm=B ns/op=138 B/op=0 allocs/op=0 N=4374904
+bloom_fused_fnv_aa operation=add bytes=64 pair=08 order=BA arm=A ns/op=138 B/op=0 allocs/op=0 N=4406386
+bloom_fused_fnv_aa operation=add bytes=64 pair=09 order=AB arm=A ns/op=137 B/op=0 allocs/op=0 N=4401709
+bloom_fused_fnv_aa operation=add bytes=64 pair=09 order=AB arm=B ns/op=136 B/op=0 allocs/op=0 N=4392314
+bloom_fused_fnv_aa operation=add bytes=64 pair=10 order=BA arm=B ns/op=137 B/op=0 allocs/op=0 N=4415845
+bloom_fused_fnv_aa operation=add bytes=64 pair=10 order=BA arm=A ns/op=137 B/op=0 allocs/op=0 N=4390124
+bloom_fused_fnv_aa operation=add bytes=64 pair=11 order=AB arm=A ns/op=136 B/op=0 allocs/op=0 N=4387578
+bloom_fused_fnv_aa operation=add bytes=64 pair=11 order=AB arm=B ns/op=137 B/op=0 allocs/op=0 N=4394031
+bloom_fused_fnv_aa operation=add bytes=64 pair=12 order=BA arm=B ns/op=137 B/op=0 allocs/op=0 N=4390330
+bloom_fused_fnv_aa operation=add bytes=64 pair=12 order=BA arm=A ns/op=137 B/op=0 allocs/op=0 N=4340877
+bloom_fused_fnv_aa_summary operation=add bytes=64 arm_a_spread=0.0221 arm_b_spread=0.0221 ratio_spread=0.0294 exact_resources=true
+bloom_fused_fnv_aa operation=contains bytes=64 pair=01 order=AB arm=A ns/op=105 B/op=0 allocs/op=0 N=5705404
+bloom_fused_fnv_aa operation=contains bytes=64 pair=01 order=AB arm=B ns/op=106 B/op=0 allocs/op=0 N=5730364
+bloom_fused_fnv_aa operation=contains bytes=64 pair=02 order=BA arm=B ns/op=106 B/op=0 allocs/op=0 N=5512896
+bloom_fused_fnv_aa operation=contains bytes=64 pair=02 order=BA arm=A ns/op=107 B/op=0 allocs/op=0 N=5550034
+bloom_fused_fnv_aa operation=contains bytes=64 pair=03 order=AB arm=A ns/op=106 B/op=0 allocs/op=0 N=5509287
+bloom_fused_fnv_aa operation=contains bytes=64 pair=03 order=AB arm=B ns/op=106 B/op=0 allocs/op=0 N=5535495
+bloom_fused_fnv_aa operation=contains bytes=64 pair=04 order=BA arm=B ns/op=105 B/op=0 allocs/op=0 N=4998988
+bloom_fused_fnv_aa operation=contains bytes=64 pair=04 order=BA arm=A ns/op=106 B/op=0 allocs/op=0 N=5720558
+bloom_fused_fnv_aa operation=contains bytes=64 pair=05 order=AB arm=A ns/op=105 B/op=0 allocs/op=0 N=5653622
+bloom_fused_fnv_aa operation=contains bytes=64 pair=05 order=AB arm=B ns/op=107 B/op=0 allocs/op=0 N=5660839
+bloom_fused_fnv_aa operation=contains bytes=64 pair=06 order=BA arm=B ns/op=107 B/op=0 allocs/op=0 N=5616187
+bloom_fused_fnv_aa operation=contains bytes=64 pair=06 order=BA arm=A ns/op=107 B/op=0 allocs/op=0 N=4634892
+bloom_fused_fnv_aa operation=contains bytes=64 pair=07 order=AB arm=A ns/op=115 B/op=0 allocs/op=0 N=5581663
+bloom_fused_fnv_aa operation=contains bytes=64 pair=07 order=AB arm=B ns/op=108 B/op=0 allocs/op=0 N=5501167
+bloom_fused_fnv_aa operation=contains bytes=64 pair=08 order=BA arm=B ns/op=110 B/op=0 allocs/op=0 N=5464440
+bloom_fused_fnv_aa operation=contains bytes=64 pair=08 order=BA arm=A ns/op=110 B/op=0 allocs/op=0 N=5613746
+bloom_fused_fnv_aa operation=contains bytes=64 pair=09 order=AB arm=A ns/op=108 B/op=0 allocs/op=0 N=5264426
+bloom_fused_fnv_aa operation=contains bytes=64 pair=09 order=AB arm=B ns/op=111 B/op=0 allocs/op=0 N=5491581
+bloom_fused_fnv_aa operation=contains bytes=64 pair=10 order=BA arm=B ns/op=111 B/op=0 allocs/op=0 N=5391312
+bloom_fused_fnv_aa operation=contains bytes=64 pair=10 order=BA arm=A ns/op=109 B/op=0 allocs/op=0 N=5521298
+bloom_fused_fnv_aa operation=contains bytes=64 pair=11 order=AB arm=A ns/op=107 B/op=0 allocs/op=0 N=5524336
+bloom_fused_fnv_aa operation=contains bytes=64 pair=11 order=AB arm=B ns/op=105 B/op=0 allocs/op=0 N=5654365
+bloom_fused_fnv_aa operation=contains bytes=64 pair=12 order=BA arm=B ns/op=109 B/op=0 allocs/op=0 N=5634688
+bloom_fused_fnv_aa operation=contains bytes=64 pair=12 order=BA arm=A ns/op=104 B/op=0 allocs/op=0 N=5770548
+bloom_fused_fnv_aa_summary operation=contains bytes=64 arm_a_spread=0.1058 arm_b_spread=0.0571 ratio_spread=0.1160 exact_resources=true
+    bloom_fused_fnv_candidate_test.go:229: contains 64-byte A/A exceeded the 5% stability gate: arm A 0.1058, arm B 0.0571, ratio 0.1160
+bloom_fused_fnv_aa operation=add bytes=256 pair=01 order=AB arm=A ns/op=474 B/op=0 allocs/op=0 N=1259484
+bloom_fused_fnv_aa operation=add bytes=256 pair=01 order=AB arm=B ns/op=533 B/op=0 allocs/op=0 N=1000000
+bloom_fused_fnv_aa operation=add bytes=256 pair=02 order=BA arm=B ns/op=588 B/op=0 allocs/op=0 N=1000000
+bloom_fused_fnv_aa operation=add bytes=256 pair=02 order=BA arm=A ns/op=530 B/op=0 allocs/op=0 N=1000000
+bloom_fused_fnv_aa operation=add bytes=256 pair=03 order=AB arm=A ns/op=478 B/op=0 allocs/op=0 N=1246476
+bloom_fused_fnv_aa operation=add bytes=256 pair=03 order=AB arm=B ns/op=528 B/op=0 allocs/op=0 N=1000000
+bloom_fused_fnv_aa operation=add bytes=256 pair=04 order=BA arm=B ns/op=507 B/op=0 allocs/op=0 N=1000000
+bloom_fused_fnv_aa operation=add bytes=256 pair=04 order=BA arm=A ns/op=578 B/op=0 allocs/op=0 N=1205552
+bloom_fused_fnv_aa operation=add bytes=256 pair=05 order=AB arm=A ns/op=596 B/op=0 allocs/op=0 N=951938
+bloom_fused_fnv_aa operation=add bytes=256 pair=05 order=AB arm=B ns/op=507 B/op=0 allocs/op=0 N=1000000
+bloom_fused_fnv_aa operation=add bytes=256 pair=06 order=BA arm=B ns/op=477 B/op=0 allocs/op=0 N=1259038
+bloom_fused_fnv_aa operation=add bytes=256 pair=06 order=BA arm=A ns/op=474 B/op=0 allocs/op=0 N=1260022
+bloom_fused_fnv_aa operation=add bytes=256 pair=07 order=AB arm=A ns/op=555 B/op=0 allocs/op=0 N=1254270
+bloom_fused_fnv_aa operation=add bytes=256 pair=07 order=AB arm=B ns/op=547 B/op=0 allocs/op=0 N=999920
+bloom_fused_fnv_aa operation=add bytes=256 pair=08 order=BA arm=B ns/op=559 B/op=0 allocs/op=0 N=1258950
+bloom_fused_fnv_aa operation=add bytes=256 pair=08 order=BA arm=A ns/op=573 B/op=0 allocs/op=0 N=1000000
+bloom_fused_fnv_aa operation=add bytes=256 pair=09 order=AB arm=A ns/op=576 B/op=0 allocs/op=0 N=995481
+bloom_fused_fnv_aa operation=add bytes=256 pair=09 order=AB arm=B ns/op=511 B/op=0 allocs/op=0 N=1000000
+bloom_fused_fnv_aa operation=add bytes=256 pair=10 order=BA arm=B ns/op=478 B/op=0 allocs/op=0 N=1252910
+bloom_fused_fnv_aa operation=add bytes=256 pair=10 order=BA arm=A ns/op=489 B/op=0 allocs/op=0 N=1214168
+bloom_fused_fnv_aa operation=add bytes=256 pair=11 order=AB arm=A ns/op=528 B/op=0 allocs/op=0 N=1000000
+bloom_fused_fnv_aa operation=add bytes=256 pair=11 order=AB arm=B ns/op=474 B/op=0 allocs/op=0 N=1249344
+bloom_fused_fnv_aa operation=add bytes=256 pair=12 order=BA arm=B ns/op=485 B/op=0 allocs/op=0 N=1241516
+bloom_fused_fnv_aa operation=add bytes=256 pair=12 order=BA arm=A ns/op=489 B/op=0 allocs/op=0 N=1232796
+bloom_fused_fnv_aa_summary operation=add bytes=256 arm_a_spread=0.2574 arm_b_spread=0.2405 ratio_spread=0.3219 exact_resources=true
+    bloom_fused_fnv_candidate_test.go:229: add 256-byte A/A exceeded the 5% stability gate: arm A 0.2574, arm B 0.2405, ratio 0.3219
+bloom_fused_fnv_aa operation=contains bytes=256 pair=01 order=AB arm=A ns/op=454 B/op=0 allocs/op=0 N=1330477
+bloom_fused_fnv_aa operation=contains bytes=256 pair=01 order=AB arm=B ns/op=460 B/op=0 allocs/op=0 N=1310467
+bloom_fused_fnv_aa operation=contains bytes=256 pair=02 order=BA arm=B ns/op=477 B/op=0 allocs/op=0 N=1331004
+bloom_fused_fnv_aa operation=contains bytes=256 pair=02 order=BA arm=A ns/op=448 B/op=0 allocs/op=0 N=1334643
+bloom_fused_fnv_aa operation=contains bytes=256 pair=03 order=AB arm=A ns/op=449 B/op=0 allocs/op=0 N=1318449
+bloom_fused_fnv_aa operation=contains bytes=256 pair=03 order=AB arm=B ns/op=446 B/op=0 allocs/op=0 N=1340042
+bloom_fused_fnv_aa operation=contains bytes=256 pair=04 order=BA arm=B ns/op=461 B/op=0 allocs/op=0 N=1346572
+bloom_fused_fnv_aa operation=contains bytes=256 pair=04 order=BA arm=A ns/op=443 B/op=0 allocs/op=0 N=1349650
+bloom_fused_fnv_aa operation=contains bytes=256 pair=05 order=AB arm=A ns/op=480 B/op=0 allocs/op=0 N=1361216
+bloom_fused_fnv_aa operation=contains bytes=256 pair=05 order=AB arm=B ns/op=450 B/op=0 allocs/op=0 N=1309164
+bloom_fused_fnv_aa operation=contains bytes=256 pair=06 order=BA arm=B ns/op=443 B/op=0 allocs/op=0 N=1341718
+bloom_fused_fnv_aa operation=contains bytes=256 pair=06 order=BA arm=A ns/op=481 B/op=0 allocs/op=0 N=1333892
+bloom_fused_fnv_aa operation=contains bytes=256 pair=07 order=AB arm=A ns/op=451 B/op=0 allocs/op=0 N=1333521
+bloom_fused_fnv_aa operation=contains bytes=256 pair=07 order=AB arm=B ns/op=456 B/op=0 allocs/op=0 N=1310144
+bloom_fused_fnv_aa operation=contains bytes=256 pair=08 order=BA arm=B ns/op=457 B/op=0 allocs/op=0 N=1324509
+bloom_fused_fnv_aa operation=contains bytes=256 pair=08 order=BA arm=A ns/op=455 B/op=0 allocs/op=0 N=1268840
+bloom_fused_fnv_aa operation=contains bytes=256 pair=09 order=AB arm=A ns/op=478 B/op=0 allocs/op=0 N=1314115
+bloom_fused_fnv_aa operation=contains bytes=256 pair=09 order=AB arm=B ns/op=469 B/op=0 allocs/op=0 N=1310877
+bloom_fused_fnv_aa operation=contains bytes=256 pair=10 order=BA arm=B ns/op=461 B/op=0 allocs/op=0 N=1290792
+bloom_fused_fnv_aa operation=contains bytes=256 pair=10 order=BA arm=A ns/op=465 B/op=0 allocs/op=0 N=1303879
+bloom_fused_fnv_aa operation=contains bytes=256 pair=11 order=AB arm=A ns/op=500 B/op=0 allocs/op=0 N=1256721
+bloom_fused_fnv_aa operation=contains bytes=256 pair=11 order=AB arm=B ns/op=881 B/op=0 allocs/op=0 N=787670
+bloom_fused_fnv_aa operation=contains bytes=256 pair=12 order=BA arm=B ns/op=508 B/op=0 allocs/op=0 N=1099018
+bloom_fused_fnv_aa operation=contains bytes=256 pair=12 order=BA arm=A ns/op=649 B/op=0 allocs/op=0 N=1000000
+bloom_fused_fnv_aa_summary operation=contains bytes=256 arm_a_spread=0.4650 arm_b_spread=0.9887 ratio_spread=1.2511 exact_resources=true
+    bloom_fused_fnv_candidate_test.go:229: contains 256-byte A/A exceeded the 5% stability gate: arm A 0.4650, arm B 0.9887, ratio 1.2511
+--- FAIL: TestBloomFusedFNVCurrentSourceAA (116.21s)
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	116.210s
+FAIL

@@ -1,16 +1,16 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 13:48 SGT
+## Current repository and optimization state — 2026-12-07 13:56 SGT
 
-Current gate: the CH-048 numeric OR setup/parity check passed all nine cases. Its 12-pair unchanged-source A/A has now run, but all nine cells exceeded the 5% stability limit for both arms and the paired ratio; candidate comparison and production edits were skipped. The runner removed scratch and immediate test-temp inventory returned zero. The measured schedule is closed and must not be repeated unchanged; details and same-source medians are in `BENCHMARK.md`. The test-only correction and A/A evidence are published as `4c7998cdf` on verified `origin/master`; publication receipt `4add6548d` is also pushed, with a fresh fetch confirming zero ahead/behind. The fused Bloom FNV A/A remains pending a fresh eligible-host sample. One 4.0 KiB task-owned patch file remains at `/tmp/hatrie-cache-ch048-aa-setup.patch`: direct `rm -f` was blocked by the command hook (stage 1/1, executable outside the allowlist); no existing Make target cleans an individual path. Remove it after an exact-path script-backed cleanup target is available. The full objective remains hundreds of behavior-preserving optimizations across the five named systems, with correctness first and no contract or behavior changes; 847 catalog rows remain open or unverified.
+Current gate: both measured unchanged-source schedules have closed at poor timing stability. CH-048 exceeded the 5% spread gate in all nine cells; fused Bloom FNV exceeded it in five of six cells. Candidate comparisons and production edits were skipped. Both isolated runners removed scratch, and each immediate temporary inventory reported total `0`. The full CH-048 table and Bloom cell spreads are recorded in `BENCHMARK.md`; do not repeat either schedule unchanged. The CH-048 test-only correction and failure evidence are published as `4c7998cdf`; receipt `4add6548d` and the unstable A/A result `da00dcc1f` are also on verified `origin/master`, last fetched at zero ahead/behind. One 4.0 KiB task-owned patch file remains at `/tmp/hatrie-cache-ch048-aa-setup.patch`: direct `rm -f` was blocked by the command hook (stage 1/1, executable outside the allowlist); no existing Make target cleans an individual path. Remove it after an exact-path script-backed cleanup target is available. The full objective remains hundreds of behavior-preserving optimizations across the five named systems, with correctness first and no contract or behavior changes; 847 catalog rows remain open or unverified.
 
-233 finished not displayed
+234 finished not displayed
 
-- [x] 2026-12-07 13:14 (0:06) Started the preregistered CH-048 A/A on an eligible host, but the fixture panicked before timing because packed numeric columns are absent from the legacy map. The runner removed scratch and temp inventory returned zero; no samples or production edits occurred.
 - [x] 2026-12-07 13:24 (0:10) Repaired the test-only CH-048 setup helper to read packed columns and passed all nine setup/parity workloads; the isolated runner removed scratch and immediate temp inventory returned zero. No timing or production changes.
 - [x] 2026-12-07 13:25 (0:01) Rechecked timing eligibility: load1 29.72, runnable count 44, 32 logical CPUs. Deferred both pending A/A runs without starting workload or scratch; retry only after another eligible sample.
 - [x] 2026-12-07 13:34 (0:09) Published test-only CH-048 fixture correction and setup evidence as `4c7998cdf`; a fresh fetch verified `origin/master` at the same commit, zero ahead/behind. No production change.
 - [x] 2026-12-07 13:48 (0:14) Ran the CH-048 12-pair unchanged-source A/A on an eligible host; every cell exceeded the 5% stability gate. Candidate comparison and production edits were skipped; runner scratch cleanup and immediate temp inventory were verified.
+- [x] 2026-12-07 13:56 (0:08) Ran the six-cell fused Bloom FNV unchanged-source A/A on an eligible host; five cells exceeded the 5% stability gate. Candidate comparison and production edits were skipped; runner cleanup and immediate temp inventory were verified.
 
 ### Full objective and unfinished work
 
@@ -97,7 +97,8 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] The runner reported `scratch_removed=True`; after the test exited, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining owned paths. An earlier inventory caught the still-running test scratch; it was left untouched until the runner removed it.
 - [x] At 12:48 SGT, `/proc/loadavg` was `21.87 25.92 28.69 47/5577 1318954` on 32 logical CPUs. Runnable count exceeded the gate, so no A/A timing ran. Production remains unchanged.
 - [x] Published the harness and checkpoint as `6a689bf9e` to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD` and zero ahead/behind.
-- [ ] Run the Bloom unchanged-source A/A only when both load1 and runnable count are at most 32; if any cell exceeds the stability/resource gates, close the schedule before candidate timing.
+- [x] Ran the fused Bloom unchanged-source A/A while eligible; five of six cells failed the 5% spread gate, so candidate comparison and production changes were skipped. See the registered spread results and no-retry condition in `BENCHMARK.md`.
+- [ ] Reconsider the fused Bloom candidate only with a materially different, preregistered method supported by concrete evidence addressing variability; do not rerun the same six-cell schedule unchanged.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
 
 ## CP2981 — diagnose CH-048 A/A fixture setup panic — 2026-12-07 13:14 SGT
@@ -110,6 +111,14 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Ran the preregistered CH-048 unchanged-source A/A while eligible; every one of the nine cells exceeded the 5% arm and paired-ratio spread limit. Candidate comparison and production edits were skipped; evidence and no-repeat restriction are in `BENCHMARK.md`.
 - [ ] Reconsider CH-048 timing only with a materially different, preregistered method supported by concrete evidence addressing variability; do not repeat this exact schedule unchanged.
 - [ ] Remove retained `/tmp/hatrie-cache-ch048-aa-setup.patch` (4.0 KiB) after an exact-path script-backed Make cleanup target is available; direct `rm -f` was denied by the hook and no existing target handles an individual file.
+- [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
+
+## CP2982 — close fused Bloom FNV A/A at unstable controls — 2026-12-07 13:56 SGT
+
+- [x] The fresh host sample before timing was `/proc/loadavg` `26.36 23.44 26.46 32/5609 1750660` on 32 logical CPUs; both load1 and runnable count were at or below 32.
+- [x] `make -s benchmark-bloom-fused-fnv-aa` completed all six Add/Contains cells with twelve AB/BA pairs. Five cells exceeded the 5% spread limit; 64-byte Add passed. All cells reported exact resource counters, and no result mismatch was recorded. Evidence: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T055243.065782Z.log`.
+- [x] The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No candidate timing, production change, or rollback occurred.
+- [ ] Reconsider this candidate only after a materially different, preregistered measurement method has a concrete basis for addressing the instability; do not repeat the current schedule unchanged.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
 
 ## CP2921 — record CH-U48 WAND test-fixture compile failure — 2026-12-06 20:38 SGT
