@@ -30606,3 +30606,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed for the parity and progress updates. GNU Make emitted the existing duplicate-target override warnings; the validator reported `verify-benchmark-md-update: ok`.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran. The Markdown validator removed its private temporary directory; no test-owned scratch, caches, or binaries remain.
+
+## CH-037 publication receipt Markdown validation cleanup — 2026-12-07 21:06 SGT
+
+- The `GOAL_PROGRESS.md` publication receipt for `1ae986a07` records a successful post-push fetch and zero ahead/behind. `make -s verify-benchmark-md-update` passed; GNU Make emitted the existing duplicate-target override warnings, followed by `verify-benchmark-md-update: ok`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran for this publication note.
