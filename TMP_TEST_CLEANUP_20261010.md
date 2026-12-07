@@ -30520,3 +30520,22 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-tr026-dense-intersection-aa` passed all five setup parity checks, then skipped timing at `load1=53.48`, runnable `51`, and 32 logical CPUs. No timing sample or candidate measurement ran.
 - The isolated runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - Durable log: `recovery-artifacts/tr026-dense-container-intersection-20261207/test-20261207T103256.164283Z.log`. Production remains unchanged; the same registered schedule may run after both host measures are within the limit.
+
+## TR-026 dense intersection current-source A/A cleanup — 2026-12-07 19:30 SGT
+
+- `make -s benchmark-tr026-dense-intersection-aa` passed all five exact setup/reference checks and the in-test host gate (`load1=21.74`, runnable `16`, 32 logical CPUs, limit `32`). It then ran the ten alternating AB/BA pairs across all five registered workloads; every workload exceeded at least one 5% timing-spread gate. Candidate timing did not run.
+- Durable evidence: `recovery-artifacts/tr026-dense-container-intersection-20261207/test-20261207T112209.300960Z.log`. The isolated runner reported `command_exit=1` and `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No test-owned temporary paths remain; production is unchanged.
+- The unstable schedule and its timing-only fixture/targets were retired. The unchanged-source result and retry restriction are recorded in `BENCHMARK.md`; exact spreads and recovery details are in `OPTIMIZATION_RECOVERY.md`.
+
+## TR-026 timing-harness retirement parity cleanup — 2026-12-07 19:30 SGT
+
+- `make -s optimization-tr026-dense-intersection-fixture-syntax` passed after removing the A/A-only fixture and targets. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- `make -s test-tr026-dense-intersection-parity` passed the retained independent prototype parity suite in `0.092s`. Durable evidence: `recovery-artifacts/tr026-dense-container-intersection-20261207/test-20261207T112809.131249Z.log`; the isolated runner reported `scratch_removed=True`.
+- Immediate temp inventory returned exit `0`, total `0`, and `remaining: []`. The parity fixture and production implementation are unchanged; only the closed timing harness was retired.
+
+## TR-026 closure Markdown validation cleanup — 2026-12-07 19:30 SGT
+
+- `make -s verify-benchmark-md-update` passed three times; the final pass included the reconciled timeline, A/A result, failed-attempt register, cleanup receipts, and goal checkpoint.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran for this documentation validation; no test-owned temporary files were created.

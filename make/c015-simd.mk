@@ -6507,22 +6507,6 @@ test-tr026-dense-intersection-parity: optimization-tr026-dense-intersection-fixt
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/tr026-dense-container-intersection-20261207
 
-.PHONY: optimization-tr026-dense-intersection-aa-fixture-syntax benchmark-tr026-dense-intersection-aa
-optimization-tr026-dense-intersection-aa-fixture-syntax:
-	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
-		--fixture hat/hatDataStructure/tr026_dense_intersection_aa_test.go
-
-benchmark-tr026-dense-intersection-aa: optimization-tr026-dense-intersection-aa-fixture-syntax
-	HATRIE_TR026_DENSE_INTERSECTION_AA=1 PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
-		--mode test \
-		--package ./hat/hatDataStructure \
-		--run '^TestTR026BitmapIndexDenseIntersectionCurrentSourceAA$$' \
-		--benchtime 200ms \
-		--cpu 1 \
-		--gomaxprocs 1 \
-		--verbose \
-		--evidence recovery-artifacts/tr026-dense-container-intersection-20261207
-
 .PHONY: format-tr026-bitmap-index
 format-tr026-bitmap-index:
 	bash ./scripts/format-tr026-bitmap-index.sh

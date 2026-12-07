@@ -1,5 +1,23 @@
 # Optimization recovery history
 
+## 2026-12-07 — TR-026 dense-container intersection control closed at unstable A/A
+
+Candidate: `CANDIDATE-TR026-DENSE-CONTAINER-INTERSECTION-001` in `BENCHMARK.md`. The test-only container-wise AND prototype passed exact parity against the independent frozen row-wise reference; production was unchanged.
+
+The registered ten-pair, 200 ms alternating AB/BA current-source control passed exact setup checks for all five workloads and the host gate (`load1=21.74`, 16 runnable, 32 logical CPUs). With `GOMAXPROCS=1` and `-cpu=1`, both arms called the same `BitmapIndex.Intersect` implementation. All five workloads exceeded at least one 5% spread limit:
+
+| Workload | A median ns/op | B median ns/op | A/B median | A/B spreads (A, B, ratio) |
+| --- | ---: | ---: | ---: | ---: |
+| `single_key` | 59,175 | 57,918 | 1.0141 | 24.12%, 17.51%, 25.89% |
+| `two_keys` | 90,152 | 89,429.5 | 1.0100 | 8.42%, 6.20%, 13.99% |
+| `four_dense_first` | 145,002.5 | 145,000.5 | 0.9939 | 6.10%, 9.58%, 6.09% |
+| `four_rare_first` | 135,841.5 | 134,238 | 1.0119 | 17.84%, 19.46%, 7.62% |
+| `four_dense_overlap` | 1,397,703 | 1,394,550.5 | 1.0003 | 4.09%, 6.45%, 8.29% |
+
+Bytes/op and allocations/op matched within each workload (`6,016/19` for the first four, `88,192/32` for dense overlap). The calibration is unstable, not a candidate gain or regression. Candidate timing stopped before it ran; there was no production edit or rollback. Raw log: `recovery-artifacts/tr026-dense-container-intersection-20261207/test-20261207T112209.300960Z.log`.
+
+The timing-only A/A test and Make targets were retired; the independent parity fixture remains. Post-retirement fixture syntax passed, and `make -s test-tr026-dense-intersection-parity` passed in `0.092s`; evidence: `recovery-artifacts/tr026-dense-container-intersection-20261207/test-20261207T112809.131249Z.log`. The runner reported `scratch_removed=True`, and both immediate temp inventories returned total `0`, `remaining: []`. Do not repeat the ten-pair, 200 ms schedule unchanged. Reopen only with a materially different preregistered method or controlled runtime supported by concrete stability evidence, retaining all five workloads and the 5% gate.
+
 ## 2026-12-07 — TT-024 streaming text-prefix scan closed at unstable A/A
 
 Candidate: `CANDIDATE-TT024-STREAMING-PREFIX-SCAN-001` in `BENCHMARK.md`; affected production function `hat/hatSql/text.go:textContainsPrefix`. The test-only proposal streamed Unicode letter/number token prefixes instead of lowercasing and tokenizing the full scanned value. Test-first parity passed for 14 edge cases and the existing no-index SQL acceptance path passed. Production was not changed.

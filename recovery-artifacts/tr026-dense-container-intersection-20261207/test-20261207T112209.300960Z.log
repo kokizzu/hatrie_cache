@@ -1,0 +1,121 @@
+=== RUN   TestTR026BitmapIndexDenseIntersectionCurrentSourceAA
+tr026_dense_intersection_aa_setup workload=single_key count=1000 exact_current=true exact_prototype=true
+tr026_dense_intersection_aa_setup workload=two_keys count=1000 exact_current=true exact_prototype=true
+tr026_dense_intersection_aa_setup workload=four_dense_first count=1000 exact_current=true exact_prototype=true
+tr026_dense_intersection_aa_setup workload=four_rare_first count=1000 exact_current=true exact_prototype=true
+tr026_dense_intersection_aa_setup workload=four_dense_overlap count=12500 exact_current=true exact_prototype=true
+    tr026_dense_intersection_aa_test.go:38: host_gate load1=21.74 runnable=16 logical_cpus=32 limit=32 eligible=true
+tr026_dense_intersection_aa workload=single_key pair=01 order=AB arm=A ns/op=59985 B/op=6016 allocs/op=19 N=4386
+tr026_dense_intersection_aa workload=single_key pair=01 order=AB arm=B ns/op=57336 B/op=6016 allocs/op=19 N=3889
+tr026_dense_intersection_aa workload=single_key pair=02 order=BA arm=B ns/op=59174 B/op=6016 allocs/op=19 N=4658
+tr026_dense_intersection_aa workload=single_key pair=02 order=BA arm=A ns/op=53066 B/op=6016 allocs/op=19 N=4568
+tr026_dense_intersection_aa workload=single_key pair=03 order=AB arm=A ns/op=61526 B/op=6016 allocs/op=19 N=4368
+tr026_dense_intersection_aa workload=single_key pair=03 order=AB arm=B ns/op=61960 B/op=6016 allocs/op=19 N=4201
+tr026_dense_intersection_aa workload=single_key pair=04 order=BA arm=B ns/op=59661 B/op=6016 allocs/op=19 N=4425
+tr026_dense_intersection_aa workload=single_key pair=04 order=BA arm=A ns/op=65868 B/op=6016 allocs/op=19 N=4222
+tr026_dense_intersection_aa workload=single_key pair=05 order=AB arm=A ns/op=64853 B/op=6016 allocs/op=19 N=4467
+tr026_dense_intersection_aa workload=single_key pair=05 order=AB arm=B ns/op=57446 B/op=6016 allocs/op=19 N=3852
+tr026_dense_intersection_aa workload=single_key pair=06 order=BA arm=B ns/op=58390 B/op=6016 allocs/op=19 N=4347
+tr026_dense_intersection_aa workload=single_key pair=06 order=BA arm=A ns/op=58365 B/op=6016 allocs/op=19 N=4089
+tr026_dense_intersection_aa workload=single_key pair=07 order=AB arm=A ns/op=60078 B/op=6016 allocs/op=19 N=4414
+tr026_dense_intersection_aa workload=single_key pair=07 order=AB arm=B ns/op=59789 B/op=6016 allocs/op=19 N=4356
+tr026_dense_intersection_aa workload=single_key pair=08 order=BA arm=B ns/op=53801 B/op=6016 allocs/op=19 N=4364
+tr026_dense_intersection_aa workload=single_key pair=08 order=BA arm=A ns/op=55062 B/op=6016 allocs/op=19 N=4732
+tr026_dense_intersection_aa workload=single_key pair=09 order=AB arm=A ns/op=56537 B/op=6016 allocs/op=19 N=4293
+tr026_dense_intersection_aa workload=single_key pair=09 order=AB arm=B ns/op=52728 B/op=6016 allocs/op=19 N=4372
+tr026_dense_intersection_aa workload=single_key pair=10 order=BA arm=B ns/op=55901 B/op=6016 allocs/op=19 N=4174
+tr026_dense_intersection_aa workload=single_key pair=10 order=BA arm=A ns/op=56014 B/op=6016 allocs/op=19 N=4468
+tr026_dense_intersection_aa_summary workload=single_key arm_a_spread=0.2412 arm_b_spread=0.1751 ratio_spread=0.2589 exact_resources=true B/op=6016 allocs/op=19
+    tr026_dense_intersection_aa_test.go:82: single_key A/A exceeded the 5% stability gate: arm A 0.2412, arm B 0.1751, paired ratio 0.2589
+tr026_dense_intersection_aa workload=two_keys pair=01 order=AB arm=A ns/op=90693 B/op=6016 allocs/op=19 N=2550
+tr026_dense_intersection_aa workload=two_keys pair=01 order=AB arm=B ns/op=88108 B/op=6016 allocs/op=19 N=2884
+tr026_dense_intersection_aa workload=two_keys pair=02 order=BA arm=B ns/op=88930 B/op=6016 allocs/op=19 N=2797
+tr026_dense_intersection_aa workload=two_keys pair=02 order=BA arm=A ns/op=87992 B/op=6016 allocs/op=19 N=2700
+tr026_dense_intersection_aa workload=two_keys pair=03 order=AB arm=A ns/op=91661 B/op=6016 allocs/op=19 N=2946
+tr026_dense_intersection_aa workload=two_keys pair=03 order=AB arm=B ns/op=90410 B/op=6016 allocs/op=19 N=2907
+tr026_dense_intersection_aa workload=two_keys pair=04 order=BA arm=B ns/op=89929 B/op=6016 allocs/op=19 N=2770
+tr026_dense_intersection_aa workload=two_keys pair=04 order=BA arm=A ns/op=90479 B/op=6016 allocs/op=19 N=2728
+tr026_dense_intersection_aa workload=two_keys pair=05 order=AB arm=A ns/op=86724 B/op=6016 allocs/op=19 N=2797
+tr026_dense_intersection_aa workload=two_keys pair=05 order=AB arm=B ns/op=92258 B/op=6016 allocs/op=19 N=2714
+tr026_dense_intersection_aa workload=two_keys pair=06 order=BA arm=B ns/op=88252 B/op=6016 allocs/op=19 N=2817
+tr026_dense_intersection_aa workload=two_keys pair=06 order=BA arm=A ns/op=93470 B/op=6016 allocs/op=19 N=2661
+tr026_dense_intersection_aa workload=two_keys pair=07 order=AB arm=A ns/op=89825 B/op=6016 allocs/op=19 N=2856
+tr026_dense_intersection_aa workload=two_keys pair=07 order=AB arm=B ns/op=88453 B/op=6016 allocs/op=19 N=2920
+tr026_dense_intersection_aa workload=two_keys pair=08 order=BA arm=B ns/op=92786 B/op=6016 allocs/op=19 N=2673
+tr026_dense_intersection_aa workload=two_keys pair=08 order=BA arm=A ns/op=86212 B/op=6016 allocs/op=19 N=2935
+tr026_dense_intersection_aa workload=two_keys pair=09 order=AB arm=A ns/op=89467 B/op=6016 allocs/op=19 N=2622
+tr026_dense_intersection_aa workload=two_keys pair=09 order=AB arm=B ns/op=87368 B/op=6016 allocs/op=19 N=2746
+tr026_dense_intersection_aa workload=two_keys pair=10 order=BA arm=B ns/op=90389 B/op=6016 allocs/op=19 N=2668
+tr026_dense_intersection_aa workload=two_keys pair=10 order=BA arm=A ns/op=90864 B/op=6016 allocs/op=19 N=2866
+tr026_dense_intersection_aa_summary workload=two_keys arm_a_spread=0.0842 arm_b_spread=0.0620 ratio_spread=0.1399 exact_resources=true B/op=6016 allocs/op=19
+    tr026_dense_intersection_aa_test.go:82: two_keys A/A exceeded the 5% stability gate: arm A 0.0842, arm B 0.0620, paired ratio 0.1399
+tr026_dense_intersection_aa workload=four_dense_first pair=01 order=AB arm=A ns/op=144741 B/op=6016 allocs/op=19 N=1539
+tr026_dense_intersection_aa workload=four_dense_first pair=01 order=AB arm=B ns/op=142829 B/op=6016 allocs/op=19 N=1663
+tr026_dense_intersection_aa workload=four_dense_first pair=02 order=BA arm=B ns/op=148299 B/op=6016 allocs/op=19 N=1536
+tr026_dense_intersection_aa workload=four_dense_first pair=02 order=BA arm=A ns/op=147496 B/op=6016 allocs/op=19 N=1630
+tr026_dense_intersection_aa workload=four_dense_first pair=03 order=AB arm=A ns/op=147077 B/op=6016 allocs/op=19 N=1701
+tr026_dense_intersection_aa workload=four_dense_first pair=03 order=AB arm=B ns/op=143518 B/op=6016 allocs/op=19 N=1713
+tr026_dense_intersection_aa workload=four_dense_first pair=04 order=BA arm=B ns/op=144359 B/op=6016 allocs/op=19 N=1731
+tr026_dense_intersection_aa workload=four_dense_first pair=04 order=BA arm=A ns/op=147088 B/op=6016 allocs/op=19 N=1478
+tr026_dense_intersection_aa workload=four_dense_first pair=05 order=AB arm=A ns/op=148016 B/op=6016 allocs/op=19 N=1708
+tr026_dense_intersection_aa workload=four_dense_first pair=05 order=AB arm=B ns/op=150305 B/op=6016 allocs/op=19 N=1542
+tr026_dense_intersection_aa workload=four_dense_first pair=06 order=BA arm=B ns/op=145746 B/op=6016 allocs/op=19 N=1639
+tr026_dense_intersection_aa workload=four_dense_first pair=06 order=BA arm=A ns/op=142741 B/op=6016 allocs/op=19 N=1705
+tr026_dense_intersection_aa workload=four_dense_first pair=07 order=AB arm=A ns/op=141237 B/op=6016 allocs/op=19 N=1725
+tr026_dense_intersection_aa workload=four_dense_first pair=07 order=AB arm=B ns/op=142188 B/op=6016 allocs/op=19 N=1610
+tr026_dense_intersection_aa workload=four_dense_first pair=08 order=BA arm=B ns/op=137166 B/op=6016 allocs/op=19 N=1600
+tr026_dense_intersection_aa workload=four_dense_first pair=08 order=BA arm=A ns/op=139507 B/op=6016 allocs/op=19 N=1777
+tr026_dense_intersection_aa workload=four_dense_first pair=09 order=AB arm=A ns/op=140685 B/op=6016 allocs/op=19 N=1740
+tr026_dense_intersection_aa workload=four_dense_first pair=09 order=AB arm=B ns/op=145642 B/op=6016 allocs/op=19 N=1658
+tr026_dense_intersection_aa workload=four_dense_first pair=10 order=BA arm=B ns/op=147605 B/op=6016 allocs/op=19 N=1546
+tr026_dense_intersection_aa workload=four_dense_first pair=10 order=BA arm=A ns/op=145264 B/op=6016 allocs/op=19 N=1766
+tr026_dense_intersection_aa_summary workload=four_dense_first arm_a_spread=0.0610 arm_b_spread=0.0958 ratio_spread=0.0609 exact_resources=true B/op=6016 allocs/op=19
+    tr026_dense_intersection_aa_test.go:82: four_dense_first A/A exceeded the 5% stability gate: arm A 0.0610, arm B 0.0958, paired ratio 0.0609
+tr026_dense_intersection_aa workload=four_rare_first pair=01 order=AB arm=A ns/op=152362 B/op=6016 allocs/op=19 N=1425
+tr026_dense_intersection_aa workload=four_rare_first pair=01 order=AB arm=B ns/op=154631 B/op=6016 allocs/op=19 N=1750
+tr026_dense_intersection_aa workload=four_rare_first pair=02 order=BA arm=B ns/op=137475 B/op=6016 allocs/op=19 N=1808
+tr026_dense_intersection_aa workload=four_rare_first pair=02 order=BA arm=A ns/op=145747 B/op=6016 allocs/op=19 N=1836
+tr026_dense_intersection_aa workload=four_rare_first pair=03 order=AB arm=A ns/op=136573 B/op=6016 allocs/op=19 N=1710
+tr026_dense_intersection_aa workload=four_rare_first pair=03 order=AB arm=B ns/op=133132 B/op=6016 allocs/op=19 N=1834
+tr026_dense_intersection_aa workload=four_rare_first pair=04 order=BA arm=B ns/op=134480 B/op=6016 allocs/op=19 N=1822
+tr026_dense_intersection_aa workload=four_rare_first pair=04 order=BA arm=A ns/op=136121 B/op=6016 allocs/op=19 N=1857
+tr026_dense_intersection_aa workload=four_rare_first pair=05 order=AB arm=A ns/op=138723 B/op=6016 allocs/op=19 N=1818
+tr026_dense_intersection_aa workload=four_rare_first pair=05 order=AB arm=B ns/op=136314 B/op=6016 allocs/op=19 N=1834
+tr026_dense_intersection_aa workload=four_rare_first pair=06 order=BA arm=B ns/op=136699 B/op=6016 allocs/op=19 N=1754
+tr026_dense_intersection_aa workload=four_rare_first pair=06 order=BA arm=A ns/op=134665 B/op=6016 allocs/op=19 N=1795
+tr026_dense_intersection_aa workload=four_rare_first pair=07 order=AB arm=A ns/op=134359 B/op=6016 allocs/op=19 N=1694
+tr026_dense_intersection_aa workload=four_rare_first pair=07 order=AB arm=B ns/op=132647 B/op=6016 allocs/op=19 N=1801
+tr026_dense_intersection_aa workload=four_rare_first pair=08 order=BA arm=B ns/op=130006 B/op=6016 allocs/op=19 N=1801
+tr026_dense_intersection_aa workload=four_rare_first pair=08 order=BA arm=A ns/op=129293 B/op=6016 allocs/op=19 N=1784
+tr026_dense_intersection_aa workload=four_rare_first pair=09 order=AB arm=A ns/op=135562 B/op=6016 allocs/op=19 N=1923
+tr026_dense_intersection_aa workload=four_rare_first pair=09 order=AB arm=B ns/op=133996 B/op=6016 allocs/op=19 N=1884
+tr026_dense_intersection_aa workload=four_rare_first pair=10 order=BA arm=B ns/op=129445 B/op=6016 allocs/op=19 N=1803
+tr026_dense_intersection_aa workload=four_rare_first pair=10 order=BA arm=A ns/op=129573 B/op=6016 allocs/op=19 N=1842
+tr026_dense_intersection_aa_summary workload=four_rare_first arm_a_spread=0.1784 arm_b_spread=0.1946 ratio_spread=0.0762 exact_resources=true B/op=6016 allocs/op=19
+    tr026_dense_intersection_aa_test.go:82: four_rare_first A/A exceeded the 5% stability gate: arm A 0.1784, arm B 0.1946, paired ratio 0.0762
+tr026_dense_intersection_aa workload=four_dense_overlap pair=01 order=AB arm=A ns/op=1381970 B/op=88192 allocs/op=32 N=172
+tr026_dense_intersection_aa workload=four_dense_overlap pair=01 order=AB arm=B ns/op=1385749 B/op=88192 allocs/op=32 N=170
+tr026_dense_intersection_aa workload=four_dense_overlap pair=02 order=BA arm=B ns/op=1358585 B/op=88192 allocs/op=32 N=172
+tr026_dense_intersection_aa workload=four_dense_overlap pair=02 order=BA arm=A ns/op=1393695 B/op=88192 allocs/op=32 N=171
+tr026_dense_intersection_aa workload=four_dense_overlap pair=03 order=AB arm=A ns/op=1406164 B/op=88192 allocs/op=32 N=170
+tr026_dense_intersection_aa workload=four_dense_overlap pair=03 order=AB arm=B ns/op=1401508 B/op=88192 allocs/op=32 N=164
+tr026_dense_intersection_aa workload=four_dense_overlap pair=04 order=BA arm=B ns/op=1387593 B/op=88192 allocs/op=32 N=159
+tr026_dense_intersection_aa workload=four_dense_overlap pair=04 order=BA arm=A ns/op=1373329 B/op=88192 allocs/op=32 N=159
+tr026_dense_intersection_aa workload=four_dense_overlap pair=05 order=AB arm=A ns/op=1375955 B/op=88192 allocs/op=32 N=175
+tr026_dense_intersection_aa workload=four_dense_overlap pair=05 order=AB arm=B ns/op=1445545 B/op=88192 allocs/op=32 N=169
+tr026_dense_intersection_aa workload=four_dense_overlap pair=06 order=BA arm=B ns/op=1446153 B/op=88192 allocs/op=32 N=170
+tr026_dense_intersection_aa workload=four_dense_overlap pair=06 order=BA arm=A ns/op=1419563 B/op=88192 allocs/op=32 N=177
+tr026_dense_intersection_aa workload=four_dense_overlap pair=07 order=AB arm=A ns/op=1390640 B/op=88192 allocs/op=32 N=171
+tr026_dense_intersection_aa workload=four_dense_overlap pair=07 order=AB arm=B ns/op=1370875 B/op=88192 allocs/op=32 N=172
+tr026_dense_intersection_aa workload=four_dense_overlap pair=08 order=BA arm=B ns/op=1428026 B/op=88192 allocs/op=32 N=164
+tr026_dense_intersection_aa workload=four_dense_overlap pair=08 order=BA arm=A ns/op=1401711 B/op=88192 allocs/op=32 N=169
+tr026_dense_intersection_aa workload=four_dense_overlap pair=09 order=AB arm=A ns/op=1404726 B/op=88192 allocs/op=32 N=176
+tr026_dense_intersection_aa workload=four_dense_overlap pair=09 order=AB arm=B ns/op=1362788 B/op=88192 allocs/op=32 N=172
+tr026_dense_intersection_aa workload=four_dense_overlap pair=10 order=BA arm=B ns/op=1416184 B/op=88192 allocs/op=32 N=168
+tr026_dense_intersection_aa workload=four_dense_overlap pair=10 order=BA arm=A ns/op=1429476 B/op=88192 allocs/op=32 N=169
+tr026_dense_intersection_aa_summary workload=four_dense_overlap arm_a_spread=0.0409 arm_b_spread=0.0645 ratio_spread=0.0829 exact_resources=true B/op=88192 allocs/op=32
+    tr026_dense_intersection_aa_test.go:82: four_dense_overlap A/A exceeded the 5% stability gate: arm A 0.0409, arm B 0.0645, paired ratio 0.0829
+--- FAIL: TestTR026BitmapIndexDenseIntersectionCurrentSourceAA (28.70s)
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	28.702s
+FAIL
