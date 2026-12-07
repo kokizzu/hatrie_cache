@@ -1,5 +1,17 @@
 # Temporary test cleanup — 2026-10-10
 
+## MatchAny pairwise parity after normalized-lookup repair — 2026-12-08 05:27 SGT
+
+- `make -s optimization-chu13-matchany-pairwise-union-fixture-syntax` passed after replacing mixed-case direct `termIDs` lookups with normalized lowercase keys.
+- `make -s test-chu13-matchany-pairwise-union-parity` passed in `0.022s`; evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261207T212534.065388Z.log`. The runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No test-owned scratch, cache, or binary remains. A/A timing and production edits have not run.
+
+## MatchAny pairwise parity fixture setup failure cleanup — 2026-12-08 05:24 SGT
+
+- Fixture syntax passed. The focused parity target stopped before comparisons because the fixture used mixed-case `smallA` to read the normalized lowercase term map. Evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261207T212056.520539Z.log`; runner reported `scratch_removed=True`.
+- An inventory call while the runner was active found its owned `/tmp/hatrie-sql-in-0gnjqqy2` directory and exited `2`; it was left untouched. After runner exit, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No test-owned scratch, cache, or binary remains. Normalize the fixture lookups, then rerun syntax before parity.
+
 ## MatchAny preregistration Markdown validation cleanup — 2026-12-08 05:12 SGT
 
 - `make -s verify-benchmark-md-update` passed after the MatchAny pairwise-union preregistration and 05:08 progress checkpoint were saved. Existing duplicate-target warnings were emitted.

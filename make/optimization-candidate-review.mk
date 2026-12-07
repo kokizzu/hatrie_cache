@@ -416,3 +416,17 @@ benchmark-chu13-matchall-stack-scratch-aa: optimization-chu13-matchall-stack-scr
 		--pin-one-cpu \
 		--verbose \
 		--evidence recovery-artifacts/chu13-matchall-stack-scratch-20261208
+
+.PHONY: optimization-chu13-matchany-pairwise-union-fixture-syntax test-chu13-matchany-pairwise-union-parity
+optimization-chu13-matchany-pairwise-union-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/ch_u13_matchany_pairwise_union_candidate_test.go
+
+test-chu13-matchany-pairwise-union-parity: optimization-chu13-matchany-pairwise-union-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestCHU13MatchAnyPairwiseUnionCandidateParity$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/chu13-matchany-pairwise-union-20261208

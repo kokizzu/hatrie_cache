@@ -1,0 +1,5 @@
+--- FAIL: TestCHU13MatchAnyPairwiseUnionCandidateParity (0.01s)
+    ch_u13_matchany_pairwise_union_candidate_test.go:53: fixture term "smallA" is missing
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	0.021s
+FAIL
