@@ -30432,3 +30432,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after recording `CANDIDATE-TT024-STREAMING-PREFIX-SCAN-001` and its progress checkpoint.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran; no test-owned temporary directory or binary was created.
+
+## TT-024 streaming prefix scan test-first parity cleanup — 2026-12-07 15:54 SGT
+
+- `make -s optimization-tt024-streaming-prefix-fixture-syntax` passed; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- `make -s test-tt024-streaming-prefix-parity` passed all 14 cases in `hat/hatSql` against both the frozen current matcher and unchanged production. Durable evidence: `recovery-artifacts/tt024-streaming-prefix-20261207/test-20261207T075059.549020Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate temporary status returned exit `0`, total `0`, and `remaining: []`.
+- No production source changed; the SQL entry-point parity and A/A calibration remain pending.

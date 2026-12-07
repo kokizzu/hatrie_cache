@@ -6,6 +6,7 @@ resume-state-checkpoint:
 include make/optimization.mk
 include make/optimization-inspect.mk
 include make/optimization-candidate-review.mk
+include make/tt024-text-prefix-optimization.mk
 include make/optimization-publication.mk
 include make/maintenance.mk
 include make/modularization-maintenance.mk
