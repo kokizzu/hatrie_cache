@@ -1,5 +1,17 @@
 # Temporary test cleanup — 2026-10-10
 
+## Cross-field numeric OR A/A host deferral — 2026-12-07 10:50 SGT
+
+- The pre-run host check read `/proc/loadavg` as `48.50 38.30 30.88 49/6288 926668` on a 32-logical-CPU host. Load1 and runnable count exceeded the registered gate, so the A/A runner was not started.
+- No test or benchmark scratch was created; no cleanup action was required. Production code remains unchanged.
+- `make -s verify-benchmark-md-update` passed for the deferral checkpoint; immediate `make -s optimization-tmp-current-status` returned total `0` and `remaining: []`.
+
+## Cross-field numeric OR unchanged-source A/A fixture syntax cleanup — 2026-12-07 10:46 SGT
+
+- `make -s optimization-ch048-cross-field-numeric-or-aa-fixture-syntax` passed parsing and formatting for `hat/hatSql/ch048_cross_field_numeric_or_aa_test.go`. The runner did not execute a workload; no test-owned temporary paths were created. Existing duplicate-target warnings came from preserved Makefile edits.
+- The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No benchmark or production code ran.
+
 ## Cross-field numeric OR NaN-aware parity cleanup — 2026-12-07 10:26 SGT
 
 - `make -s optimization-ch048-cross-field-numeric-or-fixture-syntax` and `make -s test-ch048-cross-field-numeric-or-parity` passed. The parity log is `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T021952.341350Z.log`; runner reported `scratch_removed=True`.
