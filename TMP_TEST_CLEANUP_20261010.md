@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## TT-020 Makefile target split static verification — 2026-12-07 11:07 SGT
+
+- Baseline `make -n` and dry-runs for all nine TT-020 targets matched the original recipes. The reviewed plan is `recovery-artifacts/makefile-split-tt020-20261207/plan.json`; it moved the 41-line TT-020 block into `make/tt020-targets.mk` at the same parse position.
+- `makefile-split-verify` reconstructed the exact planned pre-split Makefile, `makefile-modularization-verify` passed, and post-split dry-runs preserved the default goal and all nine target recipes. Existing duplicate-target warnings were unchanged; the TT-020 targets had no duplicate definitions.
+- The first planner call omitted the required literal `#` in `SPLIT_HEADING` and failed before writing a plan. The corrected invocation created the reviewed plan. A historical split suggestion at `78d5d9b785409b086bef1d2a4695619f64403523` was left unmerged because it is not an ancestor of `origin/master` and includes 16,007 non-Makefile paths.
+- Immediate `make -s optimization-tmp-current-status` returned total `0` and `remaining: []`. No Go test or benchmark ran; no test-owned temporary paths were created.
+- `make -s verify-benchmark-md-update` passed for this checkpoint; its immediate temporary inventory returned total `0` and `remaining: []`.
+
 ## Cross-field numeric OR A/A host deferral — 2026-12-07 10:50 SGT
 
 - The pre-run host check read `/proc/loadavg` as `48.50 38.30 30.88 49/6288 926668` on a 32-logical-CPU host. Load1 and runnable count exceeded the registered gate, so the A/A runner was not started.

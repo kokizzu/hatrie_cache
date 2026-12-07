@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "Makefile",
+  "source_sha256": "9e09c5950489bd942076d42b14050d2c159ef0307b452ed9a59196e85a7a5222",
+  "source_line_count": 6751,
+  "start_line": 59,
+  "end_line": 99,
+  "end_anchor": ".PHONY: test-mz045",
+  "section_sha256": "64bdeeddab1b68e046f273a6458952fcf32ff6b51e0c410a5f3e84bd27a4f01f",
+  "section_line_count": 41,
+  "module_sha256": "c0564bf6e4a563269e9819cd14d67ef310e30af5c096c04c5c443acf22d3c116",
+  "module_line_count": 40,
+  "separator_newlines": 1,
+  "destination": "make/tt020-targets.mk",
+  "include_line": "include make/tt020-targets.mk"
+}
