@@ -30343,3 +30343,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - No Go test or benchmark ran; this was a Makefile-only extraction. Existing duplicate-target override warnings were unchanged.
 - `make -s verify-benchmark-md-update` passed after updating the checkpoint. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - The temporary selective-staging patch `/tmp/hatrie-cache-sql-language-20261207.patch` was removed with the patch tool; `find /tmp -maxdepth 1 -name hatrie-cache-sql-language-20261207.patch -print` returned no paths.
+
+## MZ-045 Makefile target split static verification — 2026-12-07 11:16 SGT
+
+- Baseline and post-split default-goal dry-runs matched. All ten MZ-045 target dry-runs (`test-mz045`, `test-mz045-package`, `benchmark-mz045`, `benchmark-mz045-explain-workload`, `race-mz045`, `vet-mz045`, `format-mz045`, `stage-mz045`, `commit-mz045`, and `push-mz045`) matched their existing recipes.
+- `makefile-split-verify` reconstructed the exact pre-split Makefile from `recovery-artifacts/makefile-split-mz045-20261207/plan.json`; `makefile-modularization-verify` passed. Existing duplicate-target override warnings were unchanged.
+- No Go test or benchmark ran. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, with no test-owned temporary paths.
+- After appending this receipt, `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, with `remaining: []`.

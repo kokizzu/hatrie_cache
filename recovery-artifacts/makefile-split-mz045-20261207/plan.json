@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "Makefile",
+  "source_sha256": "de0ba7fdda29df9401ae99d6aa2f825baba9ddb1cb39c49046c930ff0eaf64a8",
+  "source_line_count": 6713,
+  "start_line": 61,
+  "end_line": 100,
+  "end_anchor": "include make/sql-chu02-05-targets.mk",
+  "section_sha256": "dbefae7d51b7aa6b4742aef6b6e73413fea2b2edd39f90548a3f23bb32da2a49",
+  "section_line_count": 40,
+  "module_sha256": "dbefae7d51b7aa6b4742aef6b6e73413fea2b2edd39f90548a3f23bb32da2a49",
+  "module_line_count": 40,
+  "separator_newlines": 0,
+  "destination": "make/mz045-targets.mk",
+  "include_line": "include make/mz045-targets.mk"
+}
