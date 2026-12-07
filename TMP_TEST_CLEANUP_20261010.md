@@ -30845,3 +30845,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after recording the timer setup failure, no-sample disposition, and corrected-harness retry gate. Existing duplicate-target override warnings were emitted.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No test or benchmark ran during this Markdown validation; no task-owned temporary files remain.
+
+## Ordered-index failure publication receipt Markdown validation cleanup — 2026-12-08 03:10 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording publication of `732926891` to verified `master`; existing duplicate-target override warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; Markdown validation left no task-owned temporary files.
+- The final validation after refreshing the current progress summary also passed; its immediate temporary inventory again returned total `0`, `remaining: []`.
