@@ -21,9 +21,23 @@ def main() -> int:
     parser.add_argument("--count", type=int, default=1)
     parser.add_argument("--cpu")
     parser.add_argument("--gomaxprocs", type=int)
+    parser.add_argument("--pin-one-cpu", action="store_true")
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--evidence", required=True)
     args = parser.parse_args()
+
+    pinned_cpu = None
+    if args.pin_one_cpu:
+        if not hasattr(os, "sched_getaffinity") or not hasattr(os, "sched_setaffinity"):
+            parser.error("--pin-one-cpu requires OS CPU-affinity support")
+        allowed_cpus = sorted(os.sched_getaffinity(0))
+        if not allowed_cpus:
+            parser.error("--pin-one-cpu found no allowed CPUs")
+        pinned_cpu = allowed_cpus[0]
+        try:
+            os.sched_setaffinity(0, {pinned_cpu})
+        except OSError as error:
+            parser.error(f"--pin-one-cpu could not pin the runner: {error}")
 
     repo = Path(__file__).resolve().parents[1]
     evidence_dir = repo / args.evidence
@@ -83,6 +97,7 @@ def main() -> int:
                 log_path.write_text(output, encoding="utf-8")
 
     print(f"command_exit={result_code}")
+    print(f"pinned_cpu={pinned_cpu if pinned_cpu is not None else 'none'}")
     print(f"evidence={log_path.relative_to(repo)}")
     print(f"scratch_removed={not scratch_path.exists()}")
     print("--- output ---")

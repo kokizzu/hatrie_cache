@@ -1,0 +1,6 @@
+=== RUN   TestHyperLogLogSnapshotRestorePinnedCalibration
+    hyperloglog_snapshot_restore_calibration_test.go:31: HLL_PINNED_HOST_GATE precision=10 phase=A/A preflight load1=41.99 runnable=43 limits=16/16
+    hyperloglog_snapshot_restore_calibration_test.go:31: HLL calibration deferred: host gate load1=41.99 runnable=43 exceeds 16/16
+--- SKIP: TestHyperLogLogSnapshotRestorePinnedCalibration (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.006s

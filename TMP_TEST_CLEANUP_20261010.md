@@ -30755,3 +30755,57 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after adding the `53e4959ae` post-push receipt to `GOAL_PROGRESS.md`; existing duplicate-target override warnings were emitted.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran; Markdown validation scratch was removed.
+
+## HLL pinned-calibration fixture syntax cleanup — 2026-12-08 01:57 SGT
+
+- `make -s optimization-hll-snapshot-restore-calibration-fixture-syntax` passed; it only ran `gofmt -d` and no workload.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No test or benchmark scratch remained; the fixture is still test-only.
+
+## HLL pinned-calibration parity cleanup — 2026-12-08 01:58 SGT
+
+- `make -s test-hll-snapshot-restore-parity` passed all 11 retained parity cases against unchanged production. Evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261207T175724.325962Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- This was parity only; no calibration timing or production edit occurred.
+
+## HLL pinned-calibration host-gate-order syntax cleanup — 2026-12-08 02:01 SGT
+
+- `make -s optimization-hll-snapshot-restore-calibration-fixture-syntax` passed after moving the host preflight before warm-up; no workload ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No test or benchmark scratch was created.
+
+## HLL pinned-calibration host preflight cleanup — 2026-12-08 02:03 SGT
+
+- `make -s test-hll-snapshot-restore-pinned-calibration` stopped at its initial host preflight (`load1=41.99`, runnable `43`, limit `16/16`) before warm-up or timing. The test was skipped; no A/A or candidate measurement ran.
+- The runner reported `pinned_cpu=0` and `scratch_removed=True`; evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261207T180124.797272Z.log`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
+## HLL checkpoint Markdown validation cleanup — 2026-12-08 02:05 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the host preflight deferral and test cleanup receipts; existing duplicate-target warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; validation left no task-owned temporary files.
+
+## HLL process-affinity assertion syntax cleanup — 2026-12-08 02:07 SGT
+
+- `make -s optimization-hll-snapshot-restore-calibration-fixture-syntax` passed after adding an assertion for the Go test process CPU mask; no workload ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- The test remains timing-deferred until the registered host gate passes.
+
+## HLL pinned process-affinity verification cleanup — 2026-12-08 02:09 SGT
+
+- `make -s test-hll-snapshot-restore-pinned-calibration` verified `/proc/self/status` reported `Cpus_allowed_list=0`, then skipped at the initial host gate (`load1=18.72`, runnable `23`, limit `16/16`) before warm-up or timing.
+- The isolated runner reported `pinned_cpu=0` and `scratch_removed=True`; evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261207T180746.257279Z.log`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
+## HLL process-affinity checkpoint Markdown validation cleanup — 2026-12-08 02:10 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the second host deferral and Go-process affinity verification; existing duplicate-target warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; validation left no task-owned temporary files.
+
+## HLL final checkpoint Markdown validation cleanup — 2026-12-08 02:13 SGT
+
+- `make -s verify-benchmark-md-update` passed after synchronizing the current progress checkpoint; existing duplicate-target warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; validation left no task-owned temporary files.
