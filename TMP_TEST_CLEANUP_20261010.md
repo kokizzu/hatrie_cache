@@ -30564,3 +30564,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after recording publication commit `b09c63b86` and refreshing the current checklist. Existing duplicate-target warnings were emitted; the target ended with `verify-benchmark-md-update: ok`.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - This documentation validation ran no Go test or benchmark; its private temporary directory was removed, with no test-owned temporary paths, caches, or binaries remaining.
+
+## CH-037 nested columnar ARRAY JOIN preregistration Markdown validation cleanup — 2026-12-07 20:25 SGT
+
+- `make -s verify-benchmark-md-update` passed after registering the candidate and finalizing the `GOAL_PROGRESS.md` checkpoint; existing duplicate Make target warnings were emitted, and the target ended with `verify-benchmark-md-update: ok`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran for this documentation validation. Its private temporary directory was removed; no test-owned temporary paths, caches, or binaries remain.
