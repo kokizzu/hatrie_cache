@@ -1,0 +1,32 @@
+=== RUN   TestOrderedIndexRekeyPinnedCalibration
+    ordered_index_rekey_calibration_test.go:40: ORDERED_REKEY_PINNED_PROCESS cpu=0
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_HOST_GATE workload=rekey-64 phase=A/A pair=01 load1=21.10 runnable=17 limits=32/32
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_PAIR workload=rekey-64 phase=A/A pair=01 order=AB A_ns=840 B_ns=866 B_A=1.03095 A_B=0/0 B_B=0/0 A_N=2787289 B_N=2984272
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_HOST_GATE workload=rekey-64 phase=A/A pair=02 load1=20.61 runnable=14 limits=32/32
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_PAIR workload=rekey-64 phase=A/A pair=02 order=BA A_ns=813 B_ns=881 B_A=1.08364 A_B=0/0 B_B=0/0 A_N=2838700 B_N=2882743
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_HOST_GATE workload=rekey-64 phase=A/A pair=03 load1=20.32 runnable=26 limits=32/32
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_PAIR workload=rekey-64 phase=A/A pair=03 order=AB A_ns=811 B_ns=845 B_A=1.04192 A_B=0/0 B_B=0/0 A_N=2993721 B_N=2738445
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_HOST_GATE workload=rekey-64 phase=A/A pair=04 load1=19.67 runnable=18 limits=32/32
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_PAIR workload=rekey-64 phase=A/A pair=04 order=BA A_ns=835 B_ns=842 B_A=1.00838 A_B=0/0 B_B=0/0 A_N=2743440 B_N=2762038
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_HOST_GATE workload=rekey-64 phase=A/A pair=05 load1=19.22 runnable=14 limits=32/32
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_PAIR workload=rekey-64 phase=A/A pair=05 order=AB A_ns=827 B_ns=855 B_A=1.03386 A_B=0/0 B_B=0/0 A_N=2830044 B_N=2828528
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_HOST_GATE workload=rekey-64 phase=A/A pair=06 load1=19.52 runnable=17 limits=32/32
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_PAIR workload=rekey-64 phase=A/A pair=06 order=BA A_ns=809 B_ns=841 B_A=1.03956 A_B=0/0 B_B=0/0 A_N=2906080 B_N=2688890
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_HOST_GATE workload=rekey-64 phase=A/A pair=07 load1=19.24 runnable=19 limits=32/32
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_PAIR workload=rekey-64 phase=A/A pair=07 order=AB A_ns=861 B_ns=848 B_A=0.98490 A_B=0/0 B_B=0/0 A_N=2868656 B_N=2820237
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_HOST_GATE workload=rekey-64 phase=A/A pair=08 load1=18.52 runnable=11 limits=32/32
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_PAIR workload=rekey-64 phase=A/A pair=08 order=BA A_ns=881 B_ns=862 B_A=0.97843 A_B=0/0 B_B=0/0 A_N=2813779 B_N=2850354
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_HOST_GATE workload=rekey-64 phase=A/A pair=09 load1=18.00 runnable=13 limits=32/32
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_PAIR workload=rekey-64 phase=A/A pair=09 order=AB A_ns=841 B_ns=849 B_A=1.00951 A_B=0/0 B_B=0/0 A_N=2812794 B_N=2835909
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_HOST_GATE workload=rekey-64 phase=A/A pair=10 load1=18.08 runnable=13 limits=32/32
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_PAIR workload=rekey-64 phase=A/A pair=10 order=BA A_ns=868 B_ns=881 B_A=1.01498 A_B=0/0 B_B=0/0 A_N=2697477 B_N=2811495
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_HOST_GATE workload=rekey-64 phase=A/A pair=11 load1=17.51 runnable=13 limits=32/32
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_PAIR workload=rekey-64 phase=A/A pair=11 order=AB A_ns=851 B_ns=899 B_A=1.05640 A_B=0/0 B_B=0/0 A_N=2824113 B_N=2839450
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_HOST_GATE workload=rekey-64 phase=A/A pair=12 load1=17.71 runnable=13 limits=32/32
+    ordered_index_rekey_calibration_test.go:55: ORDERED_REKEY_PAIR workload=rekey-64 phase=A/A pair=12 order=BA A_ns=839 B_ns=899 B_A=1.07151 A_B=0/0 B_B=0/0 A_N=2876047 B_N=2846197
+    ordered_index_rekey_calibration_test.go:59: ORDERED_REKEY_RESULT workload=rekey-64 phase=A/A A_spread=8.90% B_spread=6.90% ratio_spread=10.75%
+    ordered_index_rekey_calibration_test.go:59: rekey-64 A/A stability failed: A 8.90% B 6.90% ratio 10.75%; max 5%
+--- FAIL: TestOrderedIndexRekeyPinnedCalibration (78.49s)
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	78.495s
+FAIL

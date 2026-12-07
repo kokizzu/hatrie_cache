@@ -1,5 +1,13 @@
 # Optimization recovery history
 
+## 2026-12-08 — OrderedIndex pinned long-window calibration closed at unstable control
+
+The corrected test-only calibration ran after the external host preflight passed (`load1=10.11`, 9 runnable tasks, 32 logical CPUs). Its timer smoke passed in `0.008s`, exact rekey parity passed in `0.035s`, and the measurement process verified one-CPU affinity on CPU 0. All 12 in-test host gates passed.
+
+The 64-entry unchanged-source rekey control completed 12 alternating two-second pairs, then failed the registered 5% stability gate: A median `839.5 ns/op` and spread `8.90%`; B median `858.5 ns/op` and spread `6.90%`; paired B/A median `1.032405` and spread `10.75%`. Both arms reported zero bytes and zero allocations. The larger-index and same-key controls and all candidate timing were skipped. This gives no performance result for the single-shift prototype; production is unchanged and rollback was not needed.
+
+Raw evidence: `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261207T194701.526481Z.log`. The runner reported scratch removal and the target's immediate temp audit returned zero. Do not repeat this pinned two-second schedule unchanged; any reopening needs a materially different preregistered method or controlled runtime that concretely addresses the 64-entry timing spread and retains that control.
+
 ## 2026-12-07 — HyperLogLog snapshot restore sequential calibration closed at unstable controls
 
 Candidate `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001` passed all 11

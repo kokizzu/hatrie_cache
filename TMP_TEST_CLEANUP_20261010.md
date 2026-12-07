@@ -1,5 +1,17 @@
 # Temporary test cleanup — 2026-10-10
 
+## Ordered-index checkpoint documentation correction — 2026-12-08 04:03 SGT
+
+- `make -s verify-benchmark-md-update` passed after correcting the stale A/A sentence and trimming the current checklist to five visible completions. Existing duplicate-target warnings were emitted.
+- Immediately afterward, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. This documentation-only correction created no test scratch, cache, or binary.
+
+## Ordered-index pinned calibration cleanup — 2026-12-08 03:50 SGT
+
+- `make -s test-ordered-index-rekey-pinned-calibration` ran the timer smoke (`0.008s`) and exact parity (`0.035s`); both isolated runners removed scratch. The target's immediate temporary inventories after both runs returned total `0`, `remaining: []`.
+- The pinned A/A reached 12 alternating two-second pairs for the 64-entry control, then exited at the intended 5% stability assertion. Evidence: `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261207T194701.526481Z.log`. The runner reported `scratch_removed=True`.
+- Immediately after the A/A failure, the target ran `make -s optimization-tmp-current-status`; it returned exit `0`, total `0`, and `remaining: []`. No task-owned temporary directory, Go cache, or binary remains. No larger workload or candidate timing ran.
+- `make -s verify-benchmark-md-update` passed after the failure and retry restriction were recorded; existing duplicate-target warnings were emitted. Its immediate `make -s optimization-tmp-current-status` also returned total `0`, `remaining: []`.
+
 ## TT-024 long-window parity and host-gate deferral cleanup — 2026-12-08 00:16 SGT
 
 - Target: `make -s test-tt024-prefix-single-posting-long-aa`. Both fixture syntax checks passed; all six test-first parity cases passed. The host gate then stopped before A/A timing (`load1=20.38`, runnable `18`, 32 CPUs, limit `16`).
