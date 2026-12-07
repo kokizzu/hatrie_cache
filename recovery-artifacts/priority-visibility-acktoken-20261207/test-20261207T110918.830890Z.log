@@ -1,0 +1,54 @@
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/nil_queue
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/nil_queue/nil_queue_rejects_token
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/zero_id
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/zero_id/reject_invalid_token
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/zero_epoch
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/zero_epoch/reject_invalid_token
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/wrong_epoch
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/wrong_epoch/reject_invalid_token
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/absent_id
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/absent_id/reject_invalid_token
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/successful_then_repeated_acknowledgement
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/successful_then_repeated_acknowledgement/ack_token
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/successful_then_repeated_acknowledgement/repeated_ack_returns_false
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/old_token_after_nack
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/old_token_after_nack/nack_token
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/old_token_after_nack/stale_token_after_lease_removal
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/zero_value_queue_initializes_default_epoch
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries/first
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries/first/remove_target_expiry_entry
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries/middle
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries/middle/remove_target_expiry_entry
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries/last
+=== RUN   TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries/last/remove_target_expiry_entry
+--- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity (0.00s)
+    --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/nil_queue (0.00s)
+        --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/nil_queue/nil_queue_rejects_token (0.00s)
+    --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens (0.00s)
+        --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/zero_id (0.00s)
+            --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/zero_id/reject_invalid_token (0.00s)
+        --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/zero_epoch (0.00s)
+            --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/zero_epoch/reject_invalid_token (0.00s)
+        --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/wrong_epoch (0.00s)
+            --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/wrong_epoch/reject_invalid_token (0.00s)
+        --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/absent_id (0.00s)
+            --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/invalid_tokens/absent_id/reject_invalid_token (0.00s)
+    --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/successful_then_repeated_acknowledgement (0.00s)
+        --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/successful_then_repeated_acknowledgement/ack_token (0.00s)
+        --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/successful_then_repeated_acknowledgement/repeated_ack_returns_false (0.00s)
+    --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/old_token_after_nack (0.00s)
+        --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/old_token_after_nack/nack_token (0.00s)
+        --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/old_token_after_nack/stale_token_after_lease_removal (0.00s)
+    --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/zero_value_queue_initializes_default_epoch (0.00s)
+    --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries (0.00s)
+        --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries/first (0.00s)
+            --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries/first/remove_target_expiry_entry (0.00s)
+        --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries/middle (0.00s)
+            --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries/middle/remove_target_expiry_entry (0.00s)
+        --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries/last (0.00s)
+            --- PASS: TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity/remove_first_middle_and_last_expiry_entries/last/remove_target_expiry_entry (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.004s

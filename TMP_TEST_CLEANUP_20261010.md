@@ -1,5 +1,34 @@
 # Temporary test cleanup — 2026-10-10
 
+## Priority visibility AckToken candidate fixture syntax — first attempt — 2026-12-07 19:06 SGT
+
+- `make -s optimization-priority-visibility-acktoken-fixture-syntax` exited `2`: the fixture parsed, but gofmt identified four inline invalid-token mutators that need formatting. No Go test, benchmark, or production code ran.
+- The syntax checker created no Go temp directory, cache, or binary. The immediate `make -s optimization-tmp-current-status` exited `0`, total `0`, `remaining: []`.
+- Durable failure summary: `recovery-artifacts/priority-visibility-acktoken-20261207/syntax-first-failure.md`. At this first-attempt receipt the format repair was pending; the following formatted-rerun receipt records its completion.
+
+## Priority visibility AckToken candidate fixture syntax — formatted rerun — 2026-12-07 19:08 SGT
+
+- Applied gofmt to the four closures, then `make -s optimization-priority-visibility-acktoken-fixture-syntax` passed. No Go test or workload ran.
+- The immediate `make -s optimization-tmp-current-status` exited `0` and reported total `0`, `remaining: []`; the syntax target created no temp directory, cache, or binary.
+- The first formatting failure remains documented in `BENCHMARK.md` and `recovery-artifacts/priority-visibility-acktoken-20261207/syntax-first-failure.md`.
+
+## Priority visibility AckToken candidate parity — 2026-12-07 19:10 SGT
+
+- `make -s test-priority-visibility-acktoken-parity` passed in `0.004s`; durable output: `recovery-artifacts/priority-visibility-acktoken-20261207/test-20261207T110918.830890Z.log`.
+- The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` exited `0`, total `0`, `remaining: []`.
+- No test-owned `/tmp` scratch, Go build cache, or binary remains. Production source was unchanged.
+
+## Priority visibility AckToken benchmark-history validation — 2026-12-07 19:12 SGT
+
+- `make -s verify-benchmark-md-update` passed after the candidate parity result was added to `BENCHMARK.md`; Make emitted existing duplicate-target warnings but finished with `verify-benchmark-md-update: ok`.
+- The validator removed its private `/tmp/hatrie-benchmark-md-test.*` directory via its exit trap. Immediate `make -s optimization-tmp-current-status` exited `0` and reported total `0`, `remaining: []`.
+- No test-owned temporary paths, caches, or binaries remain from this validation.
+
+## Priority visibility AckToken failure-history wording validation — 2026-12-07 19:15 SGT
+
+- `make -s verify-benchmark-md-update` passed after the failure-history entry was updated to record the resolved formatting issue and passing parity. Make emitted existing duplicate-target warnings but finished with `verify-benchmark-md-update: ok`.
+- Its exit trap removed the private `/tmp/hatrie-benchmark-md-test.*` directory. Immediate `make -s optimization-tmp-current-status` exited `0` and reported total `0`, `remaining: []`.
+
 ## Priority visibility AckToken candidate preregistration docs — 2026-12-07 18:53 SGT
 
 - `make -s verify-benchmark-md-update` passed. Make emitted existing duplicate-target warnings from the current Makefile tree, then printed `verify-benchmark-md-update: ok`; no Go test or benchmark ran.

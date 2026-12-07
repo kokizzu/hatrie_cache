@@ -27,6 +27,21 @@ commit-tt048-c300:
 push-tt048-c300:
 	@bash scripts/push-tt048-c300.sh
 
+.PHONY: optimization-priority-visibility-acktoken-fixture-syntax test-priority-visibility-acktoken-parity
+optimization-priority-visibility-acktoken-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/priority_visibility_queue_acktoken_candidate_test.go
+
+test-priority-visibility-acktoken-parity: optimization-priority-visibility-acktoken-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestPriorityVisibilityQueueAckTokenFusedLookupCandidateParity$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/priority-visibility-acktoken-20261207
+
 .PHONY: test-ch014-c302
 test-ch014-c302:
 	@bash scripts/test-ch014-c302.sh
