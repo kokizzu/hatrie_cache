@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "c3fd4268e3c001d327fe11257ab754158e4fd7733d8abd32098933efb0cb0073",
+  "source_line_count": 6446,
+  "start_line": 6105,
+  "end_line": 6192,
+  "end_anchor": ".PHONY: test-ch036-c231",
+  "section_sha256": "261c4c6902be6ef2513e245a47d51682e403fa8cdc6beb5f758b58d180c47688",
+  "section_line_count": 88,
+  "module_sha256": "864d676da4963f27b4d615dc813055893b2cbcd5b0ee7257041bbf25f25f1c94",
+  "module_line_count": 87,
+  "separator_newlines": 1,
+  "destination": "make/mz003-mz006-targets.mk",
+  "include_line": "include make/mz003-mz006-targets.mk"
+}
