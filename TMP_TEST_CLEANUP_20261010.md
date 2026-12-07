@@ -30279,3 +30279,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make verify-benchmark-md-update` passed after recording publication `c544e8e0c` on `master`.
 - Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`; `remaining` was empty.
 - No test-owned scratch, cache, or binary was created.
+
+## SQL language Makefile split verification cleanup — 2026-12-07 09:24 SGT
+
+- `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-sql-language-20261207/plan.json` passed and reconstructed the exact pre-split Makefile. `make -s makefile-modularization-verify`, representative SQL target dry-runs, and the default-goal preview also passed.
+- No Go test or benchmark ran; this was a Makefile-only extraction. Existing duplicate-target override warnings were unchanged.
+- `make -s verify-benchmark-md-update` passed after updating the checkpoint. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- The temporary selective-staging patch `/tmp/hatrie-cache-sql-language-20261207.patch` was removed with the patch tool; `find /tmp -maxdepth 1 -name hatrie-cache-sql-language-20261207.patch -print` returned no paths.

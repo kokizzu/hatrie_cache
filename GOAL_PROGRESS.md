@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 09:13 SGT
+## Current repository and optimization state — 2026-12-07 09:22 SGT
 
-207 finished not displayed
+208 finished not displayed
 
-- [x] 2026-12-07 08:34 (0:03) Published the WAND closure, recovery note, cleanup receipt, checkpoint, and raw A/A log as `7e1e219b2`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind.
 - [x] 2026-12-07 08:50 (0:16) Published the 71-line SQL typed-table target split as `09bf0381a`; exact reconstruction, modularization audit, representative dry-runs, and temp cleanup passed. A fresh fetch confirmed zero ahead/behind; the user-owned Makefile tail stayed unstaged.
 - [x] 2026-12-07 09:01 (0:11) Re-screened CH-045 map-column validation against `executeSQLColumnarMapScan` and its full benchmark history. Its same-source A/A is already closed as unstable; no unchanged retry or production edit was made.
 - [x] 2026-12-07 09:07 (0:06) Published the 160-line SQL CHU-02/04/05 target split as `63d175949`; exact reconstruction, modularization audit, target dry-runs, and default-goal preview passed. A fresh fetch confirmed zero ahead/behind; unrelated dirty and untracked work remains preserved.
 - [x] 2026-12-07 09:13 (0:06) Re-screened MZ-028 group-order insertion: `insertGroupOrderBatch` is already on primary and its two-second paired confirmation passed the registered timing, memory, parity, and fallback gates. No repeat or production edit was needed.
+- [x] 2026-12-07 09:22 (0:09) Published the SQL language-server and parser target split as `88a906042`; exact reconstruction, modularization audit, representative dry-runs, default-goal preview, and temp inventory passed. No Go test or benchmark ran. A fresh fetch confirmed zero ahead/behind; unrelated dirty and untracked work remains preserved.
 
 ### Full objective and unfinished work
 
@@ -47,7 +47,7 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [x] Split the contiguous SQL typed-table test, benchmark, delivery, documentation, and security target group into `make/sql-typed-table-targets.mk` at its original parse location. Exact reconstruction and post-split Makefile checks passed; no Go test or benchmark ran. The plan is `recovery-artifacts/makefile-split-sql-typed-table-20261207/plan.json`.
 - [ ] Select another production hot path and review its exact symbols, representative workloads, and full failed-attempt history before preregistering a test or benchmark.
 - [ ] Reopen CH-U48 WAND timing only with a materially different preregistered method or controlled runtime with a concrete stability rationale; do not repeat either closed schedule unchanged.
-- [ ] Continue splitting the oversized root Makefile; it now has 6,882 lines after moving the 160-line SQL CHU-02/04/05 target group into `make/sql-chu02-05-targets.mk`. The 70-line SQL typed-table, 54-line SQL analytics, 50-line SQL projection/journal, 367-line SQL query, 256-line SQL index/materialized-order, and C224-C226 selective-restore groups are also in modules. The old 793-line C226 plan remains rejected and unapplied because it mixed unrelated cleanup targets. Preserve the branch-review tail and all dirty/untracked work; choose another cohesive block.
+- [ ] Continue splitting the oversized root Makefile; it now has 6,749 lines after moving the SQL language-server/parser targets into `make/sql-language-targets.mk`. The SQL CHU-02/04/05, typed-table, analytics, projection/journal, query, index/materialized-order, and C224-C226 selective-restore groups are also in modules. The old 793-line C226 plan remains rejected and unapplied because it mixed unrelated cleanup targets. Preserve the branch-review tail and all dirty/untracked work; choose another cohesive block.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
 
 Historical Makefile split plans, command-hook regressions, and cleanup receipts are recorded in `TMP_TEST_CLEANUP_20261010.md` and the linked recovery evidence. The exact canonical `Accept` fast path and M052aa join-frame reuse have both closed at unstable A/A, as detailed in `BENCHMARK.md`; inbound pooled-read reuse also closed before candidate comparison. Unrelated pre-existing hunks in `Makefile` and `make/maintenance.mk`, other dirty files, and the untracked recovery artifacts and branch-review scripts remain preserved and unstaged.
@@ -392,6 +392,17 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 
 - [x] Confirmed `insertGroupOrderBatch` is already present in `hat/hatSql/typed_table_aggregate_dictionary.go`; the registered two-second paired comparison in `BENCHMARK.md` passed all four timing stability gates, kept the 2/4-group resource gains, and held the 8/128-group controls within the no-regression limit.
 - [x] The candidate is already accepted and published on primary. No test, benchmark, production edit, rollback, or temporary artifact was created during this screen.
+- [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
+- [ ] Select another production hot path after reviewing its exact source, representative workload, and full failed-attempt history; do not retry closed candidates unchanged.
+- [ ] Reopen CH-U48 WAND only with a materially different preregistered method or controlled runtime with a concrete stability rationale.
+- [ ] Continue splitting the oversized root Makefile by cohesive subsystem, preserving target order and unrelated work.
+
+## CP2974 — split SQL language-server and parser Makefile targets — 2026-12-07 09:22 SGT
+
+- [x] Extracted the 135-line contiguous SQL language-server, parser, formatting, review, and release target block into `make/sql-language-targets.mk` at its original include position. The exact plan is `recovery-artifacts/makefile-split-sql-language-20261207/plan.json`.
+- [x] Exact reconstruction passed with `make -s makefile-split-verify`; `make -s makefile-modularization-verify` passed; dry-runs resolved representative test and server targets; `make -n` retained the original `audit-tmp-hatrie-all.sh preview` default. The root Makefile now has 6,749 lines. Existing duplicate-target warnings remain.
+- [x] No Go test or benchmark ran for this Makefile-only extraction. `make -s optimization-tmp-current-status` returned total 0; the temporary selective-staging patch was removed and verified absent.
+- [x] Committed as `88a906042` and pushed normally to verified `origin/master`; fresh fetch confirmed `HEAD == FETCH_HEAD` and zero ahead/behind. Existing user edits and untracked artifacts remain preserved and unstaged.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Select another production hot path after reviewing its exact source, representative workload, and full failed-attempt history; do not retry closed candidates unchanged.
 - [ ] Reopen CH-U48 WAND only with a materially different preregistered method or controlled runtime with a concrete stability rationale.
