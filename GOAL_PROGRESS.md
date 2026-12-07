@@ -1,16 +1,16 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 12:24 SGT
+## Current repository and optimization state — 2026-12-07 12:31 SGT
 
-Current gate: both the CH-048 numeric OR and fused Bloom FNV unchanged-source A/A schedules are deferred. At 12:24 SGT, load1 was 36.58 and runnable count was 45 on 32 logical CPUs, so neither timing workload started. `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` is preregistered and published as `74b17882c`; its test-only fused-hash/Bloom parity passed against unchanged production and was published as `ed96454bb`. The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0` and `remaining: []`. No benchmark or production edit ran. Recheck host eligibility before either registered A/A.
+Current gate: both the CH-048 numeric OR and fused Bloom FNV unchanged-source A/A schedules are deferred. At 12:24 SGT, load1 was 36.58 and runnable count was 45 on 32 logical CPUs, so neither timing workload started. `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` is preregistered and published as `74b17882c`; its test-only fused-hash/Bloom parity passed against unchanged production and was published as `ed96454bb`. A fresh open-ideas screen found only feature/integration gaps, and no new behavior-preserving candidate was selected. No benchmark or production edit ran. Recheck host eligibility before either registered A/A; keep screening independent hot paths.
 
-226 finished not displayed
+227 finished not displayed
 
-- [x] 2026-12-07 11:46 (0:01) `make -s verify-benchmark-md-update` passed for the host-deferral and candidate-screen checkpoint; its immediate `make -s optimization-tmp-current-status` returned total 0 and `remaining: []`. Published as `e59b30eda` on verified `origin/master`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-07 11:56 (0:10) Screened the live Bloom byte add/contains path and full hash/Bloom failure history; preregistered `CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001` in `74b17882c`. The candidate computes the exact current FNV-1a and FNV-1 outputs in one byte pass; no production change has run.
 - [x] 2026-12-07 12:07 (0:11) Added the test-only fused FNV/Bloom parity fixture and cleanup-owning syntax/parity targets. `make -s optimization-bloom-fused-fnv-fixture-syntax` passed parsing/formatting; no workload or production change ran.
 - [x] 2026-12-07 12:12 (0:05) Focused fused FNV/Bloom parity passed against unchanged production; the runner removed its scratch and immediate temporary inventory was zero. Evidence: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T041011.372603Z.log`. No benchmark or production edit ran.
 - [x] 2026-12-07 12:24 (0:00) Rechecked timing eligibility: load1 was 36.58 and runnable count was 45 on 32 logical CPUs. Both pending A/A schedules were deferred; no workload, scratch, or production change.
+- [x] 2026-12-07 12:31 (0:07) Rescreened `ENGINE_IDEAS.md` and the existing storage benchmark inventory while A/A timing was deferred. The open idea rows were feature/integration work; `ReusableIndexes` and remote-part cache did not yield a selected candidate without further exact history review. No tests or source changes ran.
 
 ### Full objective and unfinished work
 
@@ -83,6 +83,12 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Did not start the CH-048 numeric OR or fused Bloom FNV A/A workloads. No timing result, test scratch, or production change was created.
 - [ ] Recheck immediately before timing; start only when load1 and runnable count are both at most 32. Close a schedule if any unchanged-source control exceeds its registered 5% stability limit.
 - [ ] Continue screening distinct production hot paths from the 847 open or unverified catalog rows.
+
+## CP2942 — screen open ideas while timing is deferred — 2026-12-07 12:31 SGT
+
+- [x] `make -s inspect-open-ideas` showed the remaining open Engine Ideas rows are predominantly feature and integration gaps, outside the current no-contract-change optimization scope. `ReusableIndexes` and remote-part cache were inspected as storage leads, but no candidate was selected before reviewing an exact candidate mechanism and its complete failed-attempt history.
+- [x] No test, benchmark, or production edit ran. The latest registered A/A host gate remains deferred by CP2941.
+- [ ] Continue screening measured live hot paths from the 847 open or unverified rows; prefer candidates with existing representative workloads and no conflicting rejection history.
 
 ## CP2921 — record CH-U48 WAND test-fixture compile failure — 2026-12-06 20:38 SGT
 
