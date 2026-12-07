@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## Cross-field numeric OR NaN-aware parity cleanup — 2026-12-07 10:26 SGT
+
+- `make -s optimization-ch048-cross-field-numeric-or-fixture-syntax` and `make -s test-ch048-cross-field-numeric-or-parity` passed. The parity log is `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T021952.341350Z.log`; runner reported `scratch_removed=True`.
+- The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No test-owned temporary directories, caches, or binaries remain.
+- This was test-only parity; no benchmark or production code ran.
+
 ## Cross-field numeric OR NaN-threshold parser failure cleanup — 2026-12-07 10:16 SGT
 
 - `make -s optimization-ch048-cross-field-numeric-or-fixture-syntax` passed; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.

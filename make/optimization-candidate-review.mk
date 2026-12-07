@@ -28,6 +28,20 @@ test-ch048-numeric-not-between-parity:
 	GO_TEST_SCRATCH_PREFIX=hatrie-go-test-values. \
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
 
+.PHONY: optimization-ch048-cross-field-numeric-or-fixture-syntax test-ch048-cross-field-numeric-or-parity
+optimization-ch048-cross-field-numeric-or-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatSql/ch048_cross_field_numeric_or_candidate_test.go
+
+test-ch048-cross-field-numeric-or-parity: optimization-ch048-cross-field-numeric-or-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestCH048CrossFieldNumericORCandidateParity$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/ch048-cross-field-numeric-or-20261207
+
 .PHONY: optimization-review-ch037-nested-map-array-join
 optimization-review-ch037-nested-map-array-join:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_source_report.py \
