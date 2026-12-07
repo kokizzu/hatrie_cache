@@ -1,20 +1,22 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 09:07 SGT
+## Current repository and optimization state — 2026-12-07 09:13 SGT
 
-206 finished not displayed
+207 finished not displayed
 
-- [x] 2026-12-07 08:23 (0:08) Ran the eligible expanded WAND A/A: exact checks passed, but all six cells exceeded the 5% stability gate. Candidate timing did not run; production stayed unchanged. The schedule is closed to unchanged retries and its scratch cleanup was verified.
 - [x] 2026-12-07 08:34 (0:03) Published the WAND closure, recovery note, cleanup receipt, checkpoint, and raw A/A log as `7e1e219b2`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind.
 - [x] 2026-12-07 08:50 (0:16) Published the 71-line SQL typed-table target split as `09bf0381a`; exact reconstruction, modularization audit, representative dry-runs, and temp cleanup passed. A fresh fetch confirmed zero ahead/behind; the user-owned Makefile tail stayed unstaged.
 - [x] 2026-12-07 09:01 (0:11) Re-screened CH-045 map-column validation against `executeSQLColumnarMapScan` and its full benchmark history. Its same-source A/A is already closed as unstable; no unchanged retry or production edit was made.
 - [x] 2026-12-07 09:07 (0:06) Published the 160-line SQL CHU-02/04/05 target split as `63d175949`; exact reconstruction, modularization audit, target dry-runs, and default-goal preview passed. A fresh fetch confirmed zero ahead/behind; unrelated dirty and untracked work remains preserved.
+- [x] 2026-12-07 09:13 (0:06) Re-screened MZ-028 group-order insertion: `insertGroupOrderBatch` is already on primary and its two-second paired confirmation passed the registered timing, memory, parity, and fallback gates. No repeat or production edit was needed.
 
 ### Full objective and unfinished work
 
 The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified. M065m's one-value inline distinct state closed at unstable unchanged-source calibration; no candidate comparison or production change was made, and the eight-pair one-second schedule must not be repeated unchanged. Its timing harness and representation assertions are retired; behavior-only parity coverage passed on unchanged production, and the failure is in the explicit failed-attempt register. The MZ-025 active-count counter remains unimplemented and unverified after three unstable calibration schedules; the paired method failed controls at counts 0, 64, and 255. No candidate comparison or production edit occurred. Do not repeat any of those schedules unchanged; the timing-only paired fixture and Make target are retired, while the focused active-count parity test and raw A/A evidence remain. CH-U48 WAND's expanded twelve-pair, one-second A/A ran after the host gate passed, but all six cells exceeded the 5% stability limit. Candidate timing did not run; production stayed unchanged. Do not repeat this schedule or the earlier eight-pair, 300 ms schedule unchanged. WAND remains unverified pending a materially different preregistered method or controlled runtime with a concrete stability rationale; details and measurements are in `BENCHMARK.md`.
 
 The latest source screen also confirmed that CH-045 map-column validation deduplication had already closed at unstable unchanged-source timing. Do not repeat its registered schedule unchanged; keep screening for a distinct eligible production optimization.
+
+MZ-028 small-batch group-order insertion is already accepted and present in current production. Its longer paired confirmation passed; do not duplicate the implementation or rerun its closed benchmark unchanged.
 
 The bounded private Pairs-map candidate closed to the unchanged schedule after unstable source A/A results; candidate timing and production edits were skipped. Its controls and rejection history are in `BENCHMARK.md`, with detailed recovery in `OPTIMIZATION_RECOVERY.md`. TT-024's single-token text-prefix posting candidate passed test-only characterization, but all six workloads in the amended A/A failed the 5% timing-stability gate. Candidate comparison and production edits were skipped. The timing functions and targets are retired; focused parity remains and passed after retirement. Do not retry this schedule without a materially changed measurement condition.
 
@@ -383,6 +385,15 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Committed as `63d175949` and pushed normally to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. Existing dirty Makefile tail edits and other tracked/untracked work remain preserved and unstaged.
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Select another production hot path after reviewing its exact source, representative workload, and full failed-attempt history. Do not retry closed candidates unchanged.
+- [ ] Reopen CH-U48 WAND only with a materially different preregistered method or controlled runtime with a concrete stability rationale.
+- [ ] Continue splitting the oversized root Makefile by cohesive subsystem, preserving target order and unrelated work.
+
+## CP2973 — reconcile MZ-028 small-batch candidate status — 2026-12-07 09:13 SGT
+
+- [x] Confirmed `insertGroupOrderBatch` is already present in `hat/hatSql/typed_table_aggregate_dictionary.go`; the registered two-second paired comparison in `BENCHMARK.md` passed all four timing stability gates, kept the 2/4-group resource gains, and held the 8/128-group controls within the no-regression limit.
+- [x] The candidate is already accepted and published on primary. No test, benchmark, production edit, rollback, or temporary artifact was created during this screen.
+- [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
+- [ ] Select another production hot path after reviewing its exact source, representative workload, and full failed-attempt history; do not retry closed candidates unchanged.
 - [ ] Reopen CH-U48 WAND only with a materially different preregistered method or controlled runtime with a concrete stability rationale.
 - [ ] Continue splitting the oversized root Makefile by cohesive subsystem, preserving target order and unrelated work.
 
