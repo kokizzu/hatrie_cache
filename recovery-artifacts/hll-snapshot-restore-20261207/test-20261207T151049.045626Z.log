@@ -1,0 +1,20 @@
+=== RUN   TestHyperLogLogSnapshotRestorePairedComparison
+    hyperloglog_snapshot_restore_candidate_test.go:89: host gate passed: load1=19.85 runnable=4 logical_cpus=32
+    hyperloglog_snapshot_restore_candidate_test.go:99: HLL_SNAPSHOT_PAIR pair=01 order=AB first_ns=3712.9 second_ns=3192.0 A_ns=3712.9 B_ns=3192.0 B_A=0.85970
+    hyperloglog_snapshot_restore_candidate_test.go:99: HLL_SNAPSHOT_PAIR pair=02 order=BA first_ns=3149.0 second_ns=3233.8 A_ns=3233.8 B_ns=3149.0 B_A=0.97375
+    hyperloglog_snapshot_restore_candidate_test.go:99: HLL_SNAPSHOT_PAIR pair=03 order=AB first_ns=3163.6 second_ns=3159.1 A_ns=3163.6 B_ns=3159.1 B_A=0.99858
+    hyperloglog_snapshot_restore_candidate_test.go:99: HLL_SNAPSHOT_PAIR pair=04 order=BA first_ns=3158.0 second_ns=3148.2 A_ns=3148.2 B_ns=3158.0 B_A=1.00309
+    hyperloglog_snapshot_restore_candidate_test.go:99: HLL_SNAPSHOT_PAIR pair=05 order=AB first_ns=3137.0 second_ns=3258.5 A_ns=3137.0 B_ns=3258.5 B_A=1.03871
+    hyperloglog_snapshot_restore_candidate_test.go:99: HLL_SNAPSHOT_PAIR pair=06 order=BA first_ns=3237.1 second_ns=3235.0 A_ns=3235.0 B_ns=3237.1 B_A=1.00064
+    hyperloglog_snapshot_restore_candidate_test.go:99: HLL_SNAPSHOT_PAIR pair=07 order=AB first_ns=3219.2 second_ns=3196.2 A_ns=3219.2 B_ns=3196.2 B_A=0.99285
+    hyperloglog_snapshot_restore_candidate_test.go:99: HLL_SNAPSHOT_PAIR pair=08 order=BA first_ns=3146.1 second_ns=3177.5 A_ns=3177.5 B_ns=3146.1 B_A=0.99009
+    hyperloglog_snapshot_restore_candidate_test.go:99: HLL_SNAPSHOT_PAIR pair=09 order=AB first_ns=3204.0 second_ns=3151.2 A_ns=3204.0 B_ns=3151.2 B_A=0.98351
+    hyperloglog_snapshot_restore_candidate_test.go:99: HLL_SNAPSHOT_PAIR pair=10 order=BA first_ns=3164.4 second_ns=3203.4 A_ns=3203.4 B_ns=3164.4 B_A=0.98780
+    hyperloglog_snapshot_restore_candidate_test.go:99: HLL_SNAPSHOT_PAIR pair=11 order=AB first_ns=3172.3 second_ns=3130.5 A_ns=3172.3 B_ns=3130.5 B_A=0.98683
+    hyperloglog_snapshot_restore_candidate_test.go:99: HLL_SNAPSHOT_PAIR pair=12 order=BA first_ns=3125.2 second_ns=3194.0 A_ns=3194.0 B_ns=3125.2 B_A=0.97847
+    hyperloglog_snapshot_restore_candidate_test.go:101: HLL_SNAPSHOT_AA_RESULT precision=10 A_spread=18.36% B_spread=4.26% ratio_spread=20.82%
+    hyperloglog_snapshot_restore_candidate_test.go:103: HLL_SNAPSHOT_AA_GATE_FAIL precision=10 A_spread=18.36% B_spread=4.26% ratio_spread=20.82% limit=5%
+--- FAIL: TestHyperLogLogSnapshotRestorePairedComparison (0.38s)
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	0.388s
+FAIL

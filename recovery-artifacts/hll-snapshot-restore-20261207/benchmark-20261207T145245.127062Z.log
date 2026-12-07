@@ -1,0 +1,48 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatDataStructure
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Reference         	   57642	      3886 ns/op	 351.99 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Reference         	   53847	      4347 ns/op	 314.68 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Reference         	   57078	      4349 ns/op	 314.57 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Reference         	   51900	      4295 ns/op	 318.53 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Reference         	   54578	      4427 ns/op	 309.00 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Reference         	   61206	      4200 ns/op	 325.68 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Reference         	   55676	      3782 ns/op	 361.75 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Production        	   62996	      3844 ns/op	 355.85 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Production        	   56048	      4475 ns/op	 305.72 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Production        	   52544	      4445 ns/op	 307.78 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Production        	   56588	      3870 ns/op	 353.47 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Production        	   59613	      3687 ns/op	 371.07 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Production        	   62432	      4134 ns/op	 330.89 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Production        	   55056	      3801 ns/op	 359.86 MB/s	    3328 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Candidate         	   82245	      2514 ns/op	 544.10 MB/s	    1152 B/op	       1 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Candidate         	   96496	      2409 ns/op	 567.95 MB/s	    1152 B/op	       1 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Candidate         	   93668	      2484 ns/op	 550.62 MB/s	    1152 B/op	       1 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Candidate         	   88312	      2750 ns/op	 497.53 MB/s	    1152 B/op	       1 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Candidate         	   89864	      2483 ns/op	 550.92 MB/s	    1152 B/op	       1 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Candidate         	   89620	      2465 ns/op	 554.91 MB/s	    1152 B/op	       1 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision10/Candidate         	   93943	      2446 ns/op	 559.37 MB/s	    1152 B/op	       1 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Reference         	    4003	     59742 ns/op	 365.71 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Reference         	    3415	     60412 ns/op	 361.65 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Reference         	    3844	     66097 ns/op	 330.54 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Reference         	    3454	     64403 ns/op	 339.24 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Reference         	    4082	     57980 ns/op	 376.82 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Reference         	    3537	     57368 ns/op	 380.84 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Reference         	    3751	     56757 ns/op	 384.94 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Production        	    4292	     59580 ns/op	 366.70 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Production        	    3586	     57748 ns/op	 378.34 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Production        	    4464	     54250 ns/op	 402.72 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Production        	    4359	     56983 ns/op	 383.42 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Production        	    3914	     56109 ns/op	 389.38 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Production        	    3619	     56127 ns/op	 389.26 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Production        	    4321	     58224 ns/op	 375.24 MB/s	   53248 B/op	       3 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Candidate         	    5812	     37654 ns/op	 580.24 MB/s	   18432 B/op	       1 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Candidate         	    6003	     38948 ns/op	 560.95 MB/s	   18432 B/op	       1 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Candidate         	    5378	     37855 ns/op	 577.15 MB/s	   18432 B/op	       1 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Candidate         	    6271	     36796 ns/op	 593.75 MB/s	   18432 B/op	       1 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Candidate         	    6007	     37521 ns/op	 582.29 MB/s	   18432 B/op	       1 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Candidate         	    6098	     38772 ns/op	 563.50 MB/s	   18432 B/op	       1 allocs/op
+BenchmarkHyperLogLogSnapshotRestorePaths/Precision14/Candidate         	    5608	     36148 ns/op	 604.41 MB/s	   18432 B/op	       1 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	11.690s

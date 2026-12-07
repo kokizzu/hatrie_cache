@@ -1,0 +1,26 @@
+=== RUN   TestHyperLogLogSnapshotRestoreCandidateParity
+=== RUN   TestHyperLogLogSnapshotRestoreCandidateParity/empty
+=== RUN   TestHyperLogLogSnapshotRestoreCandidateParity/zero-registers
+=== RUN   TestHyperLogLogSnapshotRestoreCandidateParity/valid-sparse
+=== RUN   TestHyperLogLogSnapshotRestoreCandidateParity/saturated-observations
+=== RUN   TestHyperLogLogSnapshotRestoreCandidateParity/precision-error-precedence
+=== RUN   TestHyperLogLogSnapshotRestoreCandidateParity/invalid-base64-size
+=== RUN   TestHyperLogLogSnapshotRestoreCandidateParity/invalid-base64-data
+=== RUN   TestHyperLogLogSnapshotRestoreCandidateParity/register-length
+=== RUN   TestHyperLogLogSnapshotRestoreCandidateParity/register-rank
+=== RUN   TestHyperLogLogSnapshotRestoreCandidateParity/nonzero-exceeds-observations
+=== RUN   TestHyperLogLogSnapshotRestoreCandidateParity/observations-with-zero-registers
+--- PASS: TestHyperLogLogSnapshotRestoreCandidateParity (0.00s)
+    --- PASS: TestHyperLogLogSnapshotRestoreCandidateParity/empty (0.00s)
+    --- PASS: TestHyperLogLogSnapshotRestoreCandidateParity/zero-registers (0.00s)
+    --- PASS: TestHyperLogLogSnapshotRestoreCandidateParity/valid-sparse (0.00s)
+    --- PASS: TestHyperLogLogSnapshotRestoreCandidateParity/saturated-observations (0.00s)
+    --- PASS: TestHyperLogLogSnapshotRestoreCandidateParity/precision-error-precedence (0.00s)
+    --- PASS: TestHyperLogLogSnapshotRestoreCandidateParity/invalid-base64-size (0.00s)
+    --- PASS: TestHyperLogLogSnapshotRestoreCandidateParity/invalid-base64-data (0.00s)
+    --- PASS: TestHyperLogLogSnapshotRestoreCandidateParity/register-length (0.00s)
+    --- PASS: TestHyperLogLogSnapshotRestoreCandidateParity/register-rank (0.00s)
+    --- PASS: TestHyperLogLogSnapshotRestoreCandidateParity/nonzero-exceeds-observations (0.00s)
+    --- PASS: TestHyperLogLogSnapshotRestoreCandidateParity/observations-with-zero-registers (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.004s

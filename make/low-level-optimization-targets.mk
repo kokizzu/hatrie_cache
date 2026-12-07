@@ -90,3 +90,28 @@ commit-http-stream-reuse:
 
 push-http-stream-reuse:
 	bash scripts/deliver-http-stream-reuse.sh push
+
+# HyperLogLog snapshot restore parity coverage.
+.PHONY: optimization-hll-snapshot-restore-fixture-syntax test-hll-snapshot-restore-parity test-hll-snapshot-restore-package
+optimization-hll-snapshot-restore-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/hyperloglog_snapshot_restore_candidate_test.go
+
+test-hll-snapshot-restore-parity: optimization-hll-snapshot-restore-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestHyperLogLogSnapshotRestoreCandidateParity$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/hll-snapshot-restore-20261207
+
+test-hll-snapshot-restore-package: optimization-hll-snapshot-restore-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '.' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/hll-snapshot-restore-20261207

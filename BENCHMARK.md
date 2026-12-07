@@ -11941,6 +11941,47 @@ profile at 22,049.5/21,901.5 ns, with identical heap and allocations. No cache
 header, register, estimate, wire, snapshot, persistent format, or configuration
 changed.
 
+<a id="hll-snapshot-restore-single-decode"></a>
+### HyperLogLog Snapshot Restore Single Decode — Candidate Preregistration — 2026-12-07
+
+`NewHyperLogLogFromSnapshot` currently validates a snapshot by base64-decoding
+the register bytes, then decodes them again and copies the second result into
+the HLL's register backing. The test-only candidate decodes once, validates
+those decoded registers, and retains that decoder-owned byte slice as the final
+register backing. `ValidateHyperLogLogSnapshot` keeps its public error result
+and uses the shared validation routine while discarding its one decoded slice.
+No exported API, snapshot encoding, register order, summary, or ownership
+contract changes.
+
+The failed-attempt register and full benchmark history were searched for
+`NewHyperLogLogFromSnapshot`, `ValidateHyperLogLogSnapshot`, HLL snapshot
+restore, base64 decode/copy, and related decode workloads. The existing
+[canonical base64 direct-decode rollback](#canonical-base64-direct-decode-rollback)
+pre-scanned encoded input and decoded a second time into separate fixed storage;
+that two-pass candidate regressed CPU and is not being retried. This proposal
+decodes once, checks the decoded byte slice, and adopts that exact allocation
+as owned HLL state. Earlier accepted one-decode storage work uses another API
+and is context, not evidence for this restore path.
+
+Test first on unchanged production: compare a frozen copy of the current
+constructor and the test-only one-decode candidate with `NewHyperLogLogFromSnapshot`.
+Cover empty and all-zero snapshots, populated and saturated-observation
+snapshots, precision-error precedence, invalid base64 length and data, wrong
+register length/rank, and observation/register consistency. Compare error type
+and text, full HLL state including the derived summary, and estimate results.
+
+The initial performance plan used prebuilt precision-10 and default precision-14
+snapshots, `GOMAXPROCS=1`, `-cpu=1`, and seven 200 ms samples. That sequential
+same-source calibration failed its 5% spread gate at both precisions; the
+candidate samples are exploratory only. A materially different fixed-work
+AB/BA retry then failed its precision-10 same-source gate before candidate
+timing. Both schedules and their outcomes are preserved in the failed-attempt
+register below; do not repeat either unchanged. The timing-only harness and
+target are retired. Production remains unchanged. A future timing attempt needs
+a materially different preregistered method or controlled runtime with a
+concrete rationale addressing the measured instability before applying the
+original improvement, allocation, and rollback gates.
+
 <a id="compact-bloom-filter-headers"></a>
 ### Compact Bloom-Filter Headers
 
@@ -39600,6 +39641,30 @@ commands.
 - Related-candidate boundary (2026-12-07): do not retry the closed seed-membership probe or its unchanged four-case eight-sample schedule. A separate dense-only algorithm is preregistered below: intersect matching Roaring bitmap containers word by word and retain the existing row-wise path for all sparse, mixed, small, and unsupported cases. This changes the core operation from per-row membership probes to container-wise bitwise intersection and adds a dense-overlap workload; the earlier four workloads stay in the control matrix.
 
 ## Failed optimization attempt register
+
+### DEFER-HLL-SNAPSHOT-RESTORE-UNPAIRED-BASELINE-001 — closed at unstable sequential controls — 2026-12-07
+
+- Affected code: `hat/hatDataStructure/hyperloglog.go:ValidateHyperLogLogSnapshot` and `NewHyperLogLogFromSnapshot`. The test-only candidate decodes once, validates the decoded register bytes, and retains that decoder-owned slice. Production was not changed.
+- Correctness: fixture syntax and all 11 frozen-reference/test-only candidate parity cases passed against unchanged production. Coverage includes empty and zero-register states, populated and saturated observations, precision-error precedence, malformed base64, wrong register length/rank, and observation/register consistency. Evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261207T145059.845869Z.log`.
+- The preregistered seven-sample, 200 ms Go benchmark ran the frozen reference, current production, and test-only candidate separately at precision 10 and default precision 14. Same-source control spreads exceeded 5% at both sizes: precision 10 reference/current `17.1%/21.4%`, precision 14 `16.5%/9.8%`. The sequential method is unstable and closed; do not repeat it unchanged.
+- Candidate samples are exploratory and not an accepted comparison. Precision 10 medians were 4,295 ns reference, 3,870 ns production, and 2,483 ns candidate; precision 14 medians were 59,742 ns, 56,983 ns, and 37,654 ns. The candidate consistently reported 1,152 B/1 alloc at precision 10 and 18,432 B/1 alloc at precision 14 versus the reference's 3,328 B/3 alloc and 53,248 B/3 alloc. Timing spreads also exceeded 5%, so these observations do not justify a production change or performance claim.
+- No production edit or rollback occurred. Raw evidence: `recovery-artifacts/hll-snapshot-restore-20261207/benchmark-20261207T145245.127062Z.log`. The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- Do not repeat the sequential adaptive-iteration benchmark unchanged. A materially different, preregistered fixed-work AB/BA method is recorded below. It retains both precision sizes, must first pass its same-source A/A stability gate, and cannot authorize production work by itself.
+
+### RETRY-HLL-SNAPSHOT-RESTORE-PAIRED-AA-001 — fixed-work paired calibration preregistration — 2026-12-07
+
+- Concrete rationale: the failed `-count=7 -benchtime=200ms` subbenchmarks ran in separate sequential windows and showed 9.8%–21.4% same-source sample spreads. The retry uses fixed 5,000-restore batches, alternates AB/BA order inside one isolated process, and compares adjacent arms to reduce time-drift bias. It keeps the exact previously unstable precision-10 and precision-14 workloads; no precision or workload is dropped.
+- A/A control: one process with `GOMAXPROCS=1`, `-cpu=1`, 12 alternating pairs per precision, and 5,000 current-production restores per arm. Both arms call the same `NewHyperLogLogFromSnapshot` implementation on the same prepared snapshot. Compare final state after each pair. Require every arm's max/min spread and paired-ratio max/min spread to be at most 5% for both precisions. Recheck host load/runnable count immediately before timing and run only when both are at most the logical CPU count. The single `test-hll-snapshot-restore-paired` target runs all A/A cells before entering candidate timing, so either failed control exits the test before any candidate samples. Do not repeat this schedule unchanged after a failed control.
+- Candidate comparison: only after the paired A/A passes, run the same fixed-work AB/BA pairs with the frozen original constructor and test-only single-decode candidate. Require exact state parity after every pair, at most 5% arm and paired-ratio spread, at least 10% lower median candidate time at precision 14, no more than 5% regression at precision 10, and lower B/op and allocs/op at both sizes. The earlier unpaired allocation samples are exploratory only; candidate resource counts must be confirmed on the paired run or a stable repeated benchmark before production.
+- If any gate fails, production remains unchanged; preserve raw timing and cleanup records, and do not repeat the failed schedule unchanged. Any production edit requires the full `hat/hatDataStructure` package test and a fresh post-change measurement with these same two precision sizes.
+- Use cleanup-owning Make targets backed by `scripts/optimization_go_test_runner.py`; save logs under `recovery-artifacts/hll-snapshot-restore-20261207/` and immediately verify `make -s optimization-tmp-current-status` after each run. This preregistration does not authorize a production edit.
+
+### DEFER-HLL-SNAPSHOT-RESTORE-PAIRED-AA-001 — closed at unstable precision-10 controls — 2026-12-07
+
+- The fixed-work AB/BA A/A ran in one cleanup-owning test process after its in-test host gate passed (`load1=19.85`, runnable `4`, 32 logical CPUs). At precision 10 it completed 12 pairs of 5,000 current-production restores per arm. Same-source A spread was `18.36%`, B spread `4.26%`, and paired-ratio spread `20.82%`; the registered maximum was `5%`.
+- The test stopped at that first failed control. Precision-14 A/A and every candidate timing/allocation measurement did not run. Exact state checks passed for completed arms. This is an unstable calibration, not evidence for or against the candidate. No production edit or rollback occurred.
+- Raw evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261207T151049.045626Z.log`. The test runner exited at the expected A/A assertion, reported `scratch_removed=True`, and immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- The fixed-work timing test and target were retired after preserving this result; test-first parity coverage remains. Post-retirement fixture syntax and all 11 parity cases passed against unchanged production, with an explicit `Count()` equality check for successful states; latest evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261207T152106.890014Z.log`, with `scratch_removed=True` and immediate temp inventory zero. Do not repeat the paired schedule or the earlier sequential schedule unchanged. Reopen only with a materially different preregistered method or controlled runtime that concretely addresses the precision-10 A-arm and paired-ratio variability, while retaining precision 10 and all correctness/resource gates.
 
 ### CANDIDATE-TR026-DENSE-CONTAINER-INTERSECTION-001 — parity passed; unchanged-source A/A unstable; candidate unmeasured — 2026-12-07
 

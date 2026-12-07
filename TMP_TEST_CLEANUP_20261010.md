@@ -1,5 +1,46 @@
 # Temporary test cleanup — 2026-10-10
 
+## HLL count parity assertion verification — 2026-12-07 23:21 SGT
+
+- Added an explicit `Count()` comparison for each successful frozen-reference, test-only candidate, and production result. `make -s optimization-hll-snapshot-restore-fixture-syntax` passed and `make -s test-hll-snapshot-restore-parity` passed all 11 cases. Evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261207T152106.890014Z.log`.
+- Runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No test-owned scratch, cache, or binary remains.
+
+## HLL timing-harness retirement and parity verification — 2026-12-07 23:16 SGT
+
+- Removed the paired timing-only test and Make target after the A/A stability failure; retained the test-first parity cases. Fixture syntax passed and `make -s test-hll-snapshot-restore-parity` passed all 11 cases against unchanged production. Evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261207T151511.128663Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No test-owned scratch, cache, or binary remains.
+
+## HLL fixed-work paired A/A calibration — 2026-12-07 23:12 SGT
+
+- `make -s test-hll-snapshot-restore-paired` passed its in-test host gate, then stopped at the expected precision-10 A/A stability assertion. Candidate timing did not run. Raw output: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261207T151049.045626Z.log`.
+- Runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No test-owned scratch, cache, or binary remains.
+
+## HLL snapshot restore sequential baseline benchmark — 2026-12-07 22:57 SGT
+
+- `make -s benchmark-hll-snapshot-restore` completed seven 200 ms samples for reference, production, and test-only candidate at precision 10 and precision 14. Full raw output: `recovery-artifacts/hll-snapshot-restore-20261207/benchmark-20261207T145245.127062Z.log`.
+- The same-source reference/production sample spreads exceeded 5% at both sizes, so the timing result was classified unstable and the test-only candidate's timings were exploratory only. No production change or rollback occurred. The differently ordered paired retry and its unchanged-workload gate are preregistered in `BENCHMARK.md`; do not repeat this sequential schedule unchanged.
+- Runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No test-owned scratch, cache, or binary remains.
+
+## HLL snapshot restore fixture syntax — 2026-12-07 22:50 SGT
+
+- `make -s optimization-hll-snapshot-restore-fixture-syntax` passed formatting and syntax checks; no Go test or benchmark workload ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. The syntax checker created no test-owned temporary directories, caches, or binaries.
+
+## HLL snapshot restore paired-runner fixture syntax — 2026-12-07 23:02 SGT
+
+- `make -s optimization-hll-snapshot-restore-fixture-syntax` passed after replacing the closed sequential benchmark with separate fixed-work paired A/A and candidate targets. No workload executed.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No test-owned temporary directories, caches, or binaries were created.
+
+## HLL snapshot restore paired-gate sequencing syntax — 2026-12-07 23:08 SGT
+
+- Combined the same-source A/A controls and candidate comparison into one test and one Make target; candidate timing is unreachable unless both precision controls pass. `make -s optimization-hll-snapshot-restore-fixture-syntax` passed, and no workload ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No test-owned temporary directories, caches, or binaries were created.
+
+## HLL snapshot restore test-first parity — 2026-12-07 22:52 SGT
+
+- `make -s test-hll-snapshot-restore-parity` passed all 11 cases against unchanged production (`hat/hatDataStructure`, 0.004s). Evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261207T145059.845869Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No Go cache, scratch directory, or compiled test binary remains. No production source changed.
+
 ## MZ-003/MZ-006 Make target split validation — 2026-12-07 22:34 SGT
 
 - Baseline modularization audit, split inventory, 22 target dry-runs, and the default-goal dry-run passed before editing. Post-split `makefile-split-verify`, modularization audit, the same 22 target dry-runs, and the default-goal dry-run passed. Existing duplicate-target warnings were unchanged.

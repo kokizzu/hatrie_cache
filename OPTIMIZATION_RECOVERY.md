@@ -1,5 +1,46 @@
 # Optimization recovery history
 
+## 2026-12-07 — HyperLogLog snapshot restore sequential calibration closed at unstable controls
+
+Candidate `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001` passed all 11
+test-first parity cases against unchanged production. The candidate decodes a
+snapshot's register bytes once, validates the decoded slice, then retains that
+decoder-owned allocation. It is distinct from the rejected encoded-input
+pre-scan followed by a second decode into fixed storage.
+
+The seven-sample sequential benchmark was unstable at precision 10 and default
+precision 14. Reference/current sample spreads were 17.1%/21.4% and
+16.5%/9.8%, respectively, above the 5% gate. Candidate samples are exploratory
+only; no production change or performance conclusion was made. The runner
+removed its scratch, and the immediate temporary inventory was zero. Exact
+medians, allocation results, and the raw log are recorded in
+`BENCHMARK.md` under `DEFER-HLL-SNAPSHOT-RESTORE-UNPAIRED-BASELINE-001`.
+
+Do not repeat the sequential method unchanged. A fixed-work, within-process
+AB/BA retry is preregistered in `BENCHMARK.md`; it retains both sizes and must
+pass a same-source 5% stability gate before any candidate timing. No production
+edit is authorized by parity or by the exploratory samples.
+
+## 2026-12-07 — HyperLogLog fixed-work paired A/A closed at unstable precision-10 controls
+
+The materially different fixed-work AB/BA retry passed its in-test host gate
+(`load1=19.85`, 4 runnable tasks, 32 logical CPUs) and ran the precision-10
+same-source controls. Across 12 pairs of 5,000 restores per arm, A spread was
+18.36%, B spread was 4.26%, and paired-ratio spread was 20.82%, exceeding the
+5% limit. The test stopped before precision 14 and before candidate timing or
+allocation measurements. This is calibration instability, not a performance
+result. Production remained unchanged.
+
+Raw evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261207T151049.045626Z.log`.
+The runner removed its scratch and immediate temporary inventory was zero.
+The timing-only test and Make target were retired; exact test-first parity
+remains. Do not repeat either the sequential or paired schedule unchanged.
+Reopen only after preregistering a materially different method or controlled
+runtime that addresses the measured precision-10 variability.
+After retirement, fixture syntax and all 11 exact parity cases passed against
+unchanged production. The parity runner removed its scratch and immediate
+temporary inventory was zero; its durable log is recorded in `BENCHMARK.md`.
+
 ## 2026-12-07 — PriorityVisibilityQueue AckToken calibration closed at unstable A/A
 
 Candidate: `CANDIDATE-PRIORITY-VISIBILITY-ACKTOKEN-FUSED-LOOKUP-001` in `BENCHMARK.md`. The test-only fused helper and exact state-parity fixture passed before timing; production `PriorityVisibilityQueue.AckToken` remained unchanged.
