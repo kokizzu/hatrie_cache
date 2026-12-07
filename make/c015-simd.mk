@@ -6493,6 +6493,20 @@ push-tr018-zero-copy-row-binary:
 test-tr026-bitmap-index:
 	bash ./scripts/test-tr026-bitmap-index.sh
 
+.PHONY: optimization-tr026-dense-intersection-fixture-syntax test-tr026-dense-intersection-parity
+optimization-tr026-dense-intersection-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/tr026_dense_intersection_candidate_test.go
+
+test-tr026-dense-intersection-parity: optimization-tr026-dense-intersection-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestTR026BitmapIndexDenseIntersectionPrototype' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/tr026-dense-container-intersection-20261207
+
 .PHONY: format-tr026-bitmap-index
 format-tr026-bitmap-index:
 	bash ./scripts/format-tr026-bitmap-index.sh

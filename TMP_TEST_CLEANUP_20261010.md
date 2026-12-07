@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## TR-026 dense intersection fixture syntax and parity — 2026-12-07 18:13 SGT
+
+- The first `make -s optimization-tr026-dense-intersection-fixture-syntax` exited `2` because one test-only struct field needed `gofmt`; the Go source parsed, but the syntax target correctly stopped before tests. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- After `gofmt -w hat/hatDataStructure/tr026_dense_intersection_candidate_test.go`, the syntax target passed. Its immediate temporary inventory again returned total `0`, `remaining: []`.
+- `make -s test-tr026-dense-intersection-parity` passed in `0.051s`; evidence: `recovery-artifacts/tr026-dense-container-intersection-20261207/test-20261207T100407.473067Z.log`. The first temp-status call ran while Go compilation was active and found `/tmp/hatrie-sql-in-pemw225i`; it was left untouched. The runner later reported `scratch_removed=True`, and the immediate post-exit temp-status check returned total `0`, `remaining: []`.
+- The first parity log is provisional because its expected-value path used live `BitmapIndex.Intersect`. The fixture was changed to use the independent `tr026RowWiseIntersectionReference`; the focused rerun passed in `0.117s`, evidence: `recovery-artifacts/tr026-dense-container-intersection-20261207/test-20261207T101107.211559Z.log`. The isolated runner reported `scratch_removed=True`; its immediate post-exit temp inventory returned total `0`, `remaining: []`.
+- No production code changed. The paired A/A has not run.
+
 ## Global command-hook regression suite and stale patch cleanup — 2026-12-07 15:12 SGT
 
 - The recovered command was `rm -f /tmp/hatrie-cache-ch048-aa-setup.patch`. Before installation, the proposed nine-case regression passed and the existing installed suite passed its 29 cases. Direct `patch -p1` was then denied by the hook at stage 1/1 because `patch` is outside the direct-command allowlist; `git apply --check` and the approved external write route were used instead.
