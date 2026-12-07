@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 09:59 SGT
+## Current repository and optimization state — 2026-12-07 10:05 SGT
 
-210 finished not displayed
+211 finished not displayed
 
-- [x] 2026-12-07 09:07 (0:06) Published the 160-line SQL CHU-02/04/05 target split as `63d175949`; exact reconstruction, modularization audit, target dry-runs, and default-goal preview passed. A fresh fetch confirmed zero ahead/behind; unrelated dirty and untracked work remains preserved.
 - [x] 2026-12-07 09:13 (0:06) Re-screened MZ-028 group-order insertion: `insertGroupOrderBatch` is already on primary and its two-second paired confirmation passed the registered timing, memory, parity, and fallback gates. No repeat or production edit was needed.
 - [x] 2026-12-07 09:22 (0:09) Published the SQL language-server and parser target split as `88a906042`; exact reconstruction, modularization audit, representative dry-runs, default-goal preview, and temp inventory passed. No Go test or benchmark ran. A fresh fetch confirmed zero ahead/behind; unrelated dirty and untracked work remains preserved.
 - [x] 2026-12-07 09:46 (0:24) Screened and preregistered a packed numeric OR candidate for direct comparisons on distinct fields. Full failure history was checked; the closed same-field `NOT BETWEEN` candidate and its schedule remain excluded. Markdown validation passed; commit `0f429cb73` is on verified `origin/master` at zero ahead/behind. No fixture, Go test, benchmark, or production edit ran.
 - [x] 2026-12-07 09:59 (0:13) Ran the first test-only numeric OR parity attempt; it exposed a NaN `!=` mismatch with the current SQL evaluator. No benchmark or production edit ran. After the runner exited, the immediate temp inventory returned zero; the failure is recorded without an unchanged retry.
+- [x] 2026-12-07 10:05 (0:06) Published the NaN parity failure record and raw log as `943b88579` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. Production is unchanged and unrelated work remains preserved.
 
 ### Full objective and unfinished work
 
@@ -48,6 +48,7 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [ ] Continue screening later distinct production hot paths after this candidate reaches a documented outcome; retain the 847-row open/unverified catalog as the source queue.
 - [x] Screened and preregistered `CANDIDATE-CH048-COLUMNAR-CROSS-FIELD-NUMERIC-OR-001` after reviewing the current executor, packed kernels, related workloads, and full failed-attempt history. Only distinct-field pure OR trees are eligible; no production edit has run.
 - [x] Added fixture-syntax and test-only parity coverage. Syntax passed; the first parity run found a NaN comparison mismatch against unchanged SQL evaluation. No benchmark or production edit ran; failure history and cleanup are recorded.
+- [x] Published the failed-attempt record and raw test log in commit `943b88579`; fresh fetch confirmed `HEAD == origin/master` and zero ahead/behind.
 - [ ] Correct the test-only comparator to follow `sqlCompare`'s NaN equality semantics; rerun focused parity with the row-41 case. Keep production unchanged until parity and stable A/A pass.
 - [ ] Run the preregistered unchanged-source A/A only when the host gate is suitable; close it if any workload exceeds the 5% stability limit.
 - [ ] Implement the packed cross-field OR path only if every parity, performance, resource, and compatibility gate passes; otherwise leave production unchanged and record the result.
@@ -425,6 +426,17 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Implement the packed path only if exact parity and every timing, resource, and compatibility gate passes; otherwise leave production unchanged and record the result.
 - [ ] Continue the full correctness-first objective; 847 catalog rows remain open or unverified.
 - [ ] Continue splitting the oversized root Makefile by cohesive subsystem, preserving target order and unrelated work.
+
+## CP2977 — publish numeric OR NaN failure record — 2026-12-07 10:05 SGT
+
+- [x] Committed the failure register, progress checkpoint, cleanup receipt, and raw 290-byte parity log as `943b88579` (`docs: record numeric OR NaN parity failure`).
+- [x] Pushed normally to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD` and zero ahead/behind.
+- [x] Confirmed the commit contains only the three task-owned Markdown files and the exact test log. Existing unrelated Makefile changes, recovery artifacts, and branch-review scripts remain unstaged and untouched.
+- [ ] Correct the test-only matcher to preserve SQL comparator behavior for NaN on every supported numeric operator.
+- [ ] Rerun fixture syntax and focused parity with the row-41 NaN case; no timing or production edit until parity passes.
+- [ ] Run unchanged-source A/A only after parity and host eligibility pass; close on any stability failure.
+- [ ] Implement the packed OR path only if all correctness, timing, resource, and compatibility gates pass; otherwise document the result without production changes.
+- [ ] Continue the full optimization objective; 847 catalog rows remain open or unverified.
 
 ## CP2975 — preregister cross-field numeric OR candidate — 2026-12-07 09:44 SGT
 

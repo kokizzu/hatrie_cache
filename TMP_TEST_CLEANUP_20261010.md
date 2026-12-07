@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## Cross-field numeric OR NaN failure publication — 2026-12-07 10:05 SGT
+
+- Published commit `943b88579` normally to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind.
+- The publication included the failed-attempt register, progress, cleanup history, and exact 290-byte test log. No Go test or benchmark ran during publication; the immediate temp inventory remained total `0` with no remaining owned paths.
+- Unrelated Makefile edits, branch-review scripts, and recovery artifacts remained unstaged and untouched.
+
 ## Cross-field numeric OR first parity attempt cleanup — 2026-12-07 09:59 SGT
 
 - `make -s test-ch048-cross-field-numeric-or-parity` exited `1` on the NaN `!=` mismatch recorded in `BENCHMARK.md`. The runner reported `scratch_removed=True`; durable log: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T015417.017194Z.log`.
