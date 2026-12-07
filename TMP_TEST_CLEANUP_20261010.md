@@ -30864,3 +30864,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-ordered-index-rekey-parity` passed (`hat/hatDataStructure`, 0.030s). Evidence: `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261207T192037.613780Z.log`; runner reported `scratch_removed=True`.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No test-owned `/tmp` scratch, Go cache, or binary remains; no A/A benchmark ran.
+
+## Ordered-index timer correction publication receipt Markdown validation cleanup — 2026-12-08 03:27 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording publication of `da930e4aa` to verified `master`; existing duplicate-target override warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; Markdown validation left no task-owned temporary files.
