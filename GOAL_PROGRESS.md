@@ -1,6 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 23:23 SGT
+## Current repository and optimization state — 2026-12-07 23:27 SGT
+
+The HLL snapshot restore parity fixture, closed timing-calibration history, cleanup receipt, and raw evidence were published as `e80b1c285` to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 
 Published checkpoints: TR-026 preregistration `879304e0a`, gate clarification `9a1be20f2`, independent test-only parity `19dedcf9b`, host-gated A/A setup/deferral `3eaf89d95`, priority-visibility queue candidate screen `5036bf142`, AckToken candidate preregistration `468a28a04`, test-first AckToken parity `0e1e59cff`, unstable TR-026 calibration closure `f33127bc9`, publication receipt `3af2cc480`, AckToken A/A closure `b09c63b86`, CH-037 nested-columnar preregistration `1caedb48c`, CH-037 first test-harness failure record `efab16ac9`, and CH-037 test-only parity `1ae986a07` are on verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The AckToken test-only helper and parity fixture passed syntax and exact state checks. Its eligible same-source A/A failed the 5% stability gate in both valid-token cycle controls; candidate timing was skipped, and the timing harness was retired. Wrong-epoch measurements rounded to 2 ns/op, too coarse to assess the preregistered 3% candidate limit. Post-retirement parity passed; production remains unchanged.
 
@@ -18,14 +20,13 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-285 finished not displayed
+286 finished not displayed
 
-- [x] 2026-12-07 23:12 (0:04) Closed the fixed-work HLL A/A at precision-10 instability (18.36% A spread; 20.82% paired-ratio spread); candidate timing did not run. Recorded the failure and verified temp inventory zero.
 - [x] 2026-12-07 23:16 (0:04) Retired the HLL timing-only fixture and target; post-retirement syntax and all 11 parity cases passed. Runner scratch and immediate temp inventory were zero.
 - [x] 2026-12-07 23:19 (0:03) `make -s verify-benchmark-md-update` passed after adding the paired-calibration failure and cleanup receipts.
 - [x] 2026-12-07 23:21 (0:02) Added explicit `Count()` parity to each successful HLL case; syntax and all 11 parity cases passed, with runner scratch and immediate temp inventory zero.
 - [x] 2026-12-07 23:23 (0:02) Updated the HLL candidate section to show both timing schedules closed and the no-unchanged-retry rule; benchmark Markdown verification passed.
-- [ ] Publish the validated HLL parity fixture, failure history, cleanup receipt, and evidence to verified `master`; keep unrelated work unstaged.
+- [x] 2026-12-07 23:27 (0:04) Published the reviewed HLL parity, failure history, cleanup receipts, and evidence as `e80b1c285`; fresh fetch confirmed zero ahead/behind. Unrelated dirty files were not staged.
 - [ ] Reopen HLL snapshot timing only with a materially different preregistered method or controlled runtime that addresses the measured precision-10 instability; do not repeat either closed schedule unchanged.
 - [ ] Revisit TR-026 only with a materially different preregistered measurement method or controlled runtime that addresses the instability; do not repeat the closed ten-pair, 200 ms schedule unchanged.
 - [ ] Reopen the AckToken candidate only with a materially different preregistered measurement method or controlled runtime that addresses both valid-cycle spread and the wrong-epoch resolution limit; do not repeat the closed ten-pair, 200 ms schedule unchanged.
@@ -59,7 +60,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] `make -s verify-benchmark-md-update` passed after updating the failure register and checkpoint.
 - [x] Added a direct `Count()` equality assertion to successful reference/candidate/production parity cases; all 11 cases passed afterward. Evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261207T152106.890014Z.log`; runner scratch and immediate inventory were zero.
 - [x] Updated the candidate preregistration to record both timing schedules as closed; `make -s verify-benchmark-md-update` passed.
-- [ ] Publish only the reviewed HLL paths and evidence to verified `master`; keep unrelated dirty user paths untouched.
+- [x] Published only the reviewed HLL paths and evidence to verified `master` as `e80b1c285`; post-push fetch confirmed zero ahead/behind.
 - [ ] Reopen the candidate only after preregistering a materially different method or controlled runtime with a concrete rationale for the failed spread; include precision 10 and preserve exact state/resource gates.
 
 ## CP3003 — CH-037 first parity harness attempt failed at compile — 2026-12-07 20:43 SGT
