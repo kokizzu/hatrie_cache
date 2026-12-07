@@ -1,10 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
-## MZ-003/MZ-006 Make target split validation — 2026-12-07 22:29 SGT
+## MZ-003/MZ-006 Make target split validation — 2026-12-07 22:34 SGT
 
 - Baseline modularization audit, split inventory, 22 target dry-runs, and the default-goal dry-run passed before editing. Post-split `makefile-split-verify`, modularization audit, the same 22 target dry-runs, and the default-goal dry-run passed. Existing duplicate-target warnings were unchanged.
 - No Go test, benchmark, test cache, or compiled test binary was created. The immediate baseline and post-split `make -s optimization-tmp-current-status` checks both reported total `0` and no remaining owned temporary paths.
 - The reviewed split plan is intentionally retained at `recovery-artifacts/makefile-split-mz003-mz006-20261207/plan.json` as reconstruction evidence; it is not test scratch.
+- Publication receipt: commit `88e1a7650` was pushed normally to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 
 ## Priority visibility AckToken candidate fixture syntax — first attempt — 2026-12-07 19:06 SGT
 

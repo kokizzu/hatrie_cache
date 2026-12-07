@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 22:29 SGT
+## Current repository and optimization state — 2026-12-07 22:34 SGT
 
 Published checkpoints: TR-026 preregistration `879304e0a`, gate clarification `9a1be20f2`, independent test-only parity `19dedcf9b`, host-gated A/A setup/deferral `3eaf89d95`, priority-visibility queue candidate screen `5036bf142`, AckToken candidate preregistration `468a28a04`, test-first AckToken parity `0e1e59cff`, unstable TR-026 calibration closure `f33127bc9`, publication receipt `3af2cc480`, AckToken A/A closure `b09c63b86`, CH-037 nested-columnar preregistration `1caedb48c`, CH-037 first test-harness failure record `efab16ac9`, and CH-037 test-only parity `1ae986a07` are on verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The AckToken test-only helper and parity fixture passed syntax and exact state checks. Its eligible same-source A/A failed the 5% stability gate in both valid-token cycle controls; candidate timing was skipped, and the timing harness was retired. Wrong-epoch measurements rounded to 2 ns/op, too coarse to assess the preregistered 3% candidate limit. Post-retirement parity passed; production remains unchanged.
 
@@ -14,20 +14,19 @@ The CH-037 preregistration and checkpoint were published as `1caedb48c` to verif
 
 The resumed wire review confirmed that Accept preference, exact-media fast path, inbound read-buffer reuse, and bounded Pairs-map reuse are all closed at their recorded unstable A/A gates. No wire code or tests were changed, and none of those schedules will be repeated unchanged. The next preregistered HashIndex exact-capacity candidate is also already closed at an unstable A/A gate.
 
-The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.mk` at its original parse position. Baseline and post-split audits passed; the split verifier reconstructed the exact pre-split Makefile; dry-runs for all 22 moved targets and the default goal passed. The root Makefile is now 6,360 lines. Existing duplicate-target warnings are unchanged, the immediate temp inventory was zero, and the reviewed plan remains at `recovery-artifacts/makefile-split-mz003-mz006-20261207/plan.json`. This checkpoint is validated and pending a path-limited commit and push; unrelated dirty and untracked work remains untouched.
+The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.mk` at its original parse position. Baseline and post-split audits passed; the split verifier reconstructed the exact pre-split Makefile; dry-runs for all 22 moved targets and the default goal passed. The root Makefile is now 6,360 lines. Existing duplicate-target warnings are unchanged, the immediate temp inventory was zero, and the reviewed plan remains at `recovery-artifacts/makefile-split-mz003-mz006-20261207/plan.json`. Commit `88e1a7650` is published to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Unrelated dirty and untracked work remains untouched.
 
-276 finished not displayed
+277 finished not displayed
 
-- [x] 2026-12-07 21:36 (0:06) Diagnosed and recorded the CH-037 A/A setup panic: parity passed, but the internal executor received nil control/metrics and panicked before the host gate or timing. Runner cleanup and immediate temporary inventory both verified zero remaining; no candidate result or production edit exists.
 - [x] 2026-12-07 21:49 (0:05) Replaced the A/A harness's nil-control calls with a helper that creates valid execution control and metrics for each run. Fixture syntax and focused parity passed (`hat/hatSql`, 0.008s); runner cleanup and immediate temporary inventory were both zero. Production is unchanged; the A/A timing target has not run again.
 - [x] 2026-12-07 21:56 (0:05) Repaired A/A controls passed the host gate but both unchanged-source workloads failed stability: Row spreads were 31.96%/80.63%/74.61%, map spreads 63.08%/54.27%/87.67%, with resource counts varying in every pair. Candidate timing stayed closed; runner cleanup and immediate temp inventory verified zero.
 - [x] 2026-12-07 22:04 (0:03) Retired the unstable timing-only A/A test and Make target, keeping exact-parity coverage. Post-retirement fixture syntax and focused parity passed (`hat/hatSql`, 0.008s); runner and immediate temp inventory both verified zero. Production remains unchanged.
 - [x] 2026-12-07 22:12 (0:03) Published the CH-037 unstable A/A closure and timing-harness retirement as `53e4959ae` to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD` and zero ahead/behind. Unrelated working-tree files remain untouched.
+- [x] 2026-12-07 22:34 (0:05) Published the validated MZ-003/MZ-006 target split as `88e1a7650` on verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD` and zero ahead/behind. Unrelated staged/unstaged work remains preserved.
 - [ ] Revisit TR-026 only with a materially different preregistered measurement method or controlled runtime that addresses the instability; do not repeat the closed ten-pair, 200 ms schedule unchanged.
 - [ ] Reopen the AckToken candidate only with a materially different preregistered measurement method or controlled runtime that addresses both valid-cycle spread and the wrong-epoch resolution limit; do not repeat the closed ten-pair, 200 ms schedule unchanged.
 - [ ] Reopen CH-037 timing only with a materially different preregistered method or controlled runtime and a concrete reason addressing the measured instability; never repeat the eight-pair, 250 ms schedule unchanged.
 - [ ] Compare a test-only candidate with production only after its exact-parity and stable unchanged-source A/A gates pass.
-- [ ] Publish the validated MZ-003/MZ-006 Make target split using only its reviewed paths and Makefile hunk.
 - [ ] Continue splitting the oversized root Makefile at another reviewed cohesive boundary; current root size is 6,360 lines.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
 
@@ -38,7 +37,7 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 - [x] Extracted the contiguous 88-line MZ-003/MZ-006 target family from `Makefile:6105-6192` into `make/mz003-mz006-targets.mk`; the include remains at that parse position. Root size changed from 6,446 to 6,360 lines.
 - [x] `makefile-split-verify` reconstructed the exact pre-split Makefile, including the preserved dirty branch-review tail. Post-split modularization verification, all 22 target dry-runs, and the default-goal dry-run passed. Existing duplicate-target warnings are unchanged.
 - [x] No Go tests or benchmarks ran. Baseline and post-split `optimization-tmp-current-status` inventories both returned total `0`; the small reviewed plan is retained as split evidence.
-- [ ] Publish only `Makefile`'s reviewed split hunk, `make/mz003-mz006-targets.mk`, this checkpoint, the cleanup receipt, and the plan; do not stage unrelated dirty work.
+- [x] Published the reviewed split hunk, module, checkpoint, cleanup receipt, and plan as `88e1a7650`; a post-push fetch verified zero ahead/behind. Unrelated dirty work was not staged.
 
 ## CP3003 — CH-037 first parity harness attempt failed at compile — 2026-12-07 20:43 SGT
 
