@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## MatchAny host-gate and SQL prefix-index Makefile split — 2026-12-08 07:46 SGT
+
+- The fresh MatchAny host sample at 07:42 was `load1/runnable=56.25/44` on 32 CPUs, above the registered `32/32` A/A gate. No test, benchmark, or workload ran and no test-owned temporary path was created.
+- The SQL prefix-index Makefile split passed byte-exact reconstruction, the modularization/include audit, 11 representative target dry-runs with unchanged recipes, and the default-goal dry-run. Existing duplicate-target warnings remain unchanged. No Go test or benchmark ran.
+- The reviewed 1,354-byte staging patch `/tmp/hatrie-cache-makefile-prefix-index-20261208-0746.patch` was removed after staging; an exact-path listing confirmed it is absent. No other `/tmp` path was touched.
+- `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No test-owned temporary files remain.
+
 ## Memory API Makefile split verification — 2026-12-08 07:34 SGT
 
 - `makefile-split-verify` reconstructed the exact pre-split Makefile; `makefile-modularization-verify` passed and found all include files. Four representative memory API/report target dry-runs preserved their recipes, and the default dry-run remained `audit-tmp-hatrie-all`. Existing duplicate-target warnings remain.
