@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL prefix-index Makefile split publication receipt — 2026-12-08 07:52 SGT
+
+- Published the validated split as `7a2a5550f` to verified `origin/master`. A fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
+- `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran for this Makefile-only split; no test-owned temporary files remain.
+
 ## MatchAny host-gate and SQL prefix-index Makefile split — 2026-12-08 07:46 SGT
 
 - The fresh MatchAny host sample at 07:42 was `load1/runnable=56.25/44` on 32 CPUs, above the registered `32/32` A/A gate. No test, benchmark, or workload ran and no test-owned temporary path was created.
