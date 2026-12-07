@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## Inspiration backlog counter audit and repair — 2026-12-08 05:44 SGT
+
+- Baseline `make -s audit-inspiration-inventory` reproduced the stale-counter failure: the file had 51 ClickHouse, 50 Materialize, and 58 Tarantool rows while the script expected 50/50/50. Immediate temp status returned total `0`, `remaining: []`.
+- Updated the backlog headings and audit to compare row totals with those headings and reject duplicate candidate IDs. The audit then passed at 51/50/58 with zero duplicate IDs. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Neither audit run created test scratch, caches, or binaries.
+
 ## MatchAny unchanged-source A/A host-gate deferral — 2026-12-08 05:37 SGT
 
 - Fresh `/proc/loadavg` was `46.83 44.45 40.26 46/5743 2402206`; the runnable count `46` and load1 `46.83` both exceeded the registered `32/32` limit on 32 CPUs. No A/A workload ran and no test-owned scratch was created.

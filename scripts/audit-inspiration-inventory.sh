@@ -20,13 +20,51 @@ rg -n '^[-*] \[[ x-]\] (C|M|T)[0-9][0-9][0-9]' INSPIRATION.md
 
 printf '%s\n' '== new backlog counts =='
 awk '
-/^## ClickHouse/ { section = "clickhouse"; next }
-/^## Materialize/ { section = "materialize"; next }
-/^## Tarantool/ { section = "tarantool"; next }
-/^\| CH-[0-9][0-9] \|/ { if (section == "clickhouse") clickhouse++ }
-/^\| MZ-[0-9][0-9] \|/ { if (section == "materialize") materialize++ }
-/^\| TR-[0-9][0-9] \|/ { if (section == "tarantool") tarantool++ }
+BEGIN { FS = "|" }
+/^## ClickHouse \([0-9]+ candidates\)$/ {
+  section = "clickhouse"
+  heading = $0
+  sub(/^.*\(/, "", heading)
+  sub(/ candidates\)$/, "", heading)
+  clickhouse_expected = heading + 0
+  next
+}
+/^## Materialize \([0-9]+ candidates\)$/ {
+  section = "materialize"
+  heading = $0
+  sub(/^.*\(/, "", heading)
+  sub(/ candidates\)$/, "", heading)
+  materialize_expected = heading + 0
+  next
+}
+/^## Tarantool \([0-9]+ candidates\)$/ {
+  section = "tarantool"
+  heading = $0
+  sub(/^.*\(/, "", heading)
+  sub(/ candidates\)$/, "", heading)
+  tarantool_expected = heading + 0
+  next
+}
+/^\| CH-[0-9][0-9] \|/ && section == "clickhouse" {
+  clickhouse++
+  id = $2
+  gsub(/[[:space:]]/, "", id)
+  if (++seen[id] > 1) duplicate_ids++
+}
+/^\| MZ-[0-9][0-9] \|/ && section == "materialize" {
+  materialize++
+  id = $2
+  gsub(/[[:space:]]/, "", id)
+  if (++seen[id] > 1) duplicate_ids++
+}
+/^\| TR-[0-9][0-9] \|/ && section == "tarantool" {
+  tarantool++
+  id = $2
+  gsub(/[[:space:]]/, "", id)
+  if (++seen[id] > 1) duplicate_ids++
+}
 END {
-  printf "ClickHouse candidates: %d\nMaterialize candidates: %d\nTarantool candidates: %d\n", clickhouse, materialize, tarantool
-  if (clickhouse != 50 || materialize != 50 || tarantool != 50) exit 1
+  printf "ClickHouse candidate rows: %d (heading: %d)\nMaterialize candidate rows: %d (heading: %d)\nTarantool candidate rows: %d (heading: %d)\n", clickhouse, clickhouse_expected, materialize, materialize_expected, tarantool, tarantool_expected
+  printf "Duplicate candidate IDs: %d\n", duplicate_ids
+  if (clickhouse != clickhouse_expected || materialize != materialize_expected || tarantool != tarantool_expected || duplicate_ids != 0) exit 1
 }' INSPIRATION_BACKLOG.md

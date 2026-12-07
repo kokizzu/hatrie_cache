@@ -119,7 +119,7 @@ security guidance before exposing it on a network.
 - Flat native `[]int64` and `[]string` array columns for lower retained storage: [NATIVE_ARRAY_COLUMNS.md](NATIVE_ARRAY_COLUMNS.md)
 - ClickHouse/Materialize/Tarantool adoption and deferral matrix: [ADOPTED_QUERY_ENGINE_IDEAS.md](ADOPTED_QUERY_ENGINE_IDEAS.md)
 - ClickHouse-style typed-table decompressed column-block cache: [TYPED_TABLE_DECOMPRESSED_BLOCK_CACHE.md](TYPED_TABLE_DECOMPRESSED_BLOCK_CACHE.md)
-- 50-item adoption backlog for each inspiration source: [INSPIRATION_BACKLOG.md](INSPIRATION_BACKLOG.md)
+- Candidate-gap backlog (51 ClickHouse, 50 Materialize, and 58 Tarantool rows): [INSPIRATION_BACKLOG.md](INSPIRATION_BACKLOG.md)
 - Opt-in cross-source snapshot cutover coordination: [MZ010_SNAPSHOT_CUTOVER.md](MZ010_SNAPSHOT_CUTOVER.md), with measurements in [BENCHMARK.md](BENCHMARK.md#mz-010-cross-source-snapshot-cutover)
 - Kafka-style partition offset and watermark frontiers: [MZ011_PARTITION_OFFSET_FRONTIERS.md](MZ011_PARTITION_OFFSET_FRONTIERS.md), with measurements in [BENCHMARK.md](BENCHMARK.md#mz-011-kafka-style-partition-offset-frontiers)
 - Kafka-style consumer-group rebalance fencing: [MZ012_CONSUMER_GROUP_FENCING.md](MZ012_CONSUMER_GROUP_FENCING.md), with measurements in [BENCHMARK.md](BENCHMARK.md#mz-012-kafka-style-consumer-group-fencing)

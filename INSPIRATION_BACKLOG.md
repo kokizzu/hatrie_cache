@@ -1,10 +1,10 @@
 # New Product Inspiration Backlog
 
-This file contains 50 additional, currently-unadopted candidates for each
-reference product. It is separate from INSPIRATION.md, whose large checklist
-records capabilities already implemented in this repository. An entry is a
-gap candidate only when the specific behavior is not already present; an
-adjacent primitive does not count as completion.
+This file tracks 159 candidate gaps across three reference products: 51
+ClickHouse, 50 Materialize, and 58 Tarantool rows. It is separate from
+INSPIRATION.md, whose large checklist records capabilities already implemented
+in this repository. The state column records candidates that remain open, were
+adopted, or were rejected; an adjacent primitive does not count as completion.
 
 Status values:
 
@@ -16,7 +16,7 @@ Every accepted item must start with a focused failing test, preserve the
 default-off or backward-compatible behavior where appropriate, and include a
 before/after measurement when its motivation is performance.
 
-## ClickHouse (50 candidates)
+## ClickHouse (51 candidates)
 
 | ID | Candidate gap | Intended value | Main cost or risk | State |
 | --- | --- | --- | --- | --- |
@@ -141,7 +141,7 @@ before/after measurement when its motivation is performance.
 | MZ-49 | Connector schema-drift quarantine stream | Keep bad records from stopping a source | Quarantine storage and policy | [x] Bounded callback quarantine for decoded rows and `UseNumber` JSONEachRow input with deterministic drift diagnostics and explicit limits; see [MZ049_SCHEMA_DRIFT_QUARANTINE.md](MZ049_SCHEMA_DRIFT_QUARANTINE.md) and [BENCHMARK.md](BENCHMARK.md#mz-049-schema-drift-quarantine) |
 | MZ-50 | Query-plan snapshots annotated with timestamp and frontier requirements | Make temporal readiness explainable | Explain output size | [x] Implemented as opt-in `SQLPlanSnapshot` metadata on materialized SQL results; see [MZ050_PLAN_SNAPSHOTS.md](MZ050_PLAN_SNAPSHOTS.md) and [BENCHMARK.md#mz-050-sql-plan-snapshots](BENCHMARK.md#mz-050-sql-plan-snapshots). |
 
-## Tarantool (50 candidates)
+## Tarantool (58 candidates)
 
 | ID | Candidate gap | Intended value | Main cost or risk | State |
 | --- | --- | --- | --- | --- |
