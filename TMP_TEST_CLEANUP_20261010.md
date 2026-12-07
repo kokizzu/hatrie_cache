@@ -6,6 +6,11 @@
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran and no test-owned temporary directories, caches, or binaries were created.
 
+## Cross-field numeric OR preregistration publication — 2026-12-07 09:46 SGT
+
+- Commit `0f429cb73` was pushed normally to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` and zero ahead/behind.
+- No Go test or benchmark ran during publication. The preceding Markdown validation passed and immediate temp inventory returned total `0` with no remaining owned paths.
+
 ## SQL typed-table Makefile split verification and patch cleanup — 2026-12-07 08:45 SGT
 
 - Baseline and post-split `makefile-modularization-verify` passed. The reviewed `makefile-split-verify` reconstructed the exact pre-split Makefile; dry-runs for the typed-table test, benchmark, join, adaptive-segment benchmark, and default goal passed. Existing duplicate-target warnings were unchanged.

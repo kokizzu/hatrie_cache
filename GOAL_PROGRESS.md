@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 09:44 SGT
+## Current repository and optimization state — 2026-12-07 09:46 SGT
 
 209 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-07 09:07 (0:06) Published the 160-line SQL CHU-02/04/05 target split as `63d175949`; exact reconstruction, modularization audit, target dry-runs, and default-goal preview passed. A fresh fetch confirmed zero ahead/behind; unrelated dirty and untracked work remains preserved.
 - [x] 2026-12-07 09:13 (0:06) Re-screened MZ-028 group-order insertion: `insertGroupOrderBatch` is already on primary and its two-second paired confirmation passed the registered timing, memory, parity, and fallback gates. No repeat or production edit was needed.
 - [x] 2026-12-07 09:22 (0:09) Published the SQL language-server and parser target split as `88a906042`; exact reconstruction, modularization audit, representative dry-runs, default-goal preview, and temp inventory passed. No Go test or benchmark ran. A fresh fetch confirmed zero ahead/behind; unrelated dirty and untracked work remains preserved.
-- [x] 2026-12-07 09:44 (0:22) Screened and preregistered a packed numeric OR candidate for direct comparisons on distinct fields. Full failure history was checked; the closed same-field `NOT BETWEEN` candidate and its schedule remain excluded. Markdown validation passed and the immediate temp inventory was zero; no fixture, Go test, benchmark, or production edit ran.
+- [x] 2026-12-07 09:46 (0:24) Screened and preregistered a packed numeric OR candidate for direct comparisons on distinct fields. Full failure history was checked; the closed same-field `NOT BETWEEN` candidate and its schedule remain excluded. Markdown validation passed; commit `0f429cb73` is on verified `origin/master` at zero ahead/behind. No fixture, Go test, benchmark, or production edit ran.
 
 ### Full objective and unfinished work
 
@@ -419,6 +419,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Preregistered test-first parity, unchanged-source A/A stability, candidate gain/resource gates, fallback scope, rollback, and per-run temporary cleanup in `BENCHMARK.md`.
 - [x] No fixture, Go test, benchmark, or production edit ran during screening/preregistration.
 - [x] `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` returned exit 0, total 0, and no remaining owned paths.
+- [x] Published as `0f429cb73` to verified `origin/master`; a fresh fetch confirmed zero ahead/behind. Unrelated user edits and recovery artifacts remain preserved and unstaged.
 - [ ] Add fixture syntax and test-only parity coverage; keep production unchanged until focused parity and stable A/A pass.
 - [ ] Run the preregistered A/A only under suitable host load; otherwise defer without starting the benchmark.
 - [ ] Implement only if exact parity and every performance/resource gate pass; rollback if any registered gate regresses.
