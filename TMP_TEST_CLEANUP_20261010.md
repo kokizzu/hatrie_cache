@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## Memory API Makefile split verification — 2026-12-08 07:34 SGT
+
+- `makefile-split-verify` reconstructed the exact pre-split Makefile; `makefile-modularization-verify` passed and found all include files. Four representative memory API/report target dry-runs preserved their recipes, and the default dry-run remained `audit-tmp-hatrie-all`. Existing duplicate-target warnings remain.
+- No Go test or benchmark ran. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ## MatchAny host-gate recheck — 2026-12-08 07:13 SGT
 
 - The fresh host sample was `load1/runnable=42.52/33` on 32 CPUs, above the registered `32/32` A/A gate. No test, benchmark, or workload ran and no new test-owned temporary path was created.
