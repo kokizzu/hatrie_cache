@@ -1,19 +1,18 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 18:35 SGT
+## Current repository and optimization state — 2026-12-07 18:39 SGT
 
-Published checkpoints: TR-026 preregistration `879304e0a`, gate clarification `9a1be20f2`, and independent test-only parity `19dedcf9b` are on verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind. Production remains unchanged.
+Published checkpoints: TR-026 preregistration `879304e0a`, gate clarification `9a1be20f2`, independent test-only parity `19dedcf9b`, and host-gated A/A setup/deferral `3eaf89d95` are on verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind. Production remains unchanged.
 
 Current gate: CH-048 exceeded the 5% spread gate in all nine cells and fused Bloom FNV in five of six; do not repeat those schedules unchanged. The dense TR-026 container-AND candidate remains test-only: exact parity against a frozen row-wise reference passed in 0.117s, and no production code changed. Its A/A harness and all five setup-parity checks pass. Timing was skipped by the preregistered host gate (`load1=53.48`, 51 runnable, limit 32); the runner removed its scratch and immediate temp inventory returned zero. Recheck this schedule only when load1 and runnable count are both at most 32. The earlier control history and no-retry boundary are preserved. TT-024 streaming-prefix parity passed but its A/A failed stability and its timing harness is retired. CH-007 and C203 Makefile target splits are published on `master`. Only local `master` exists, and unrelated dirty user work remains untouched. The `go doc testing.Benchmark` command was blocked at hook stage 1/1 because `go doc` is not allowlisted; no test was blocked, and the Go standard-library source was inspected with permitted `sed`. The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes, and 847 catalog rows remain open or unverified.
 
-253 finished not displayed
+254 finished not displayed
 
-- [x] 2026-12-07 17:45 (0:14) Screened `BitmapIndex.Intersect`, the Roaring container implementation, and the full failed-attempt/recovery history. Selected and preregistered a distinct dense-container word-wise intersection fast path, retaining the old four unstable/stable control workloads and adding a dense-overlap workload. The older seed-membership candidate remains closed; no test or production code ran.
-- [x] 2026-12-07 17:51 (0:06) Published the TR-026 dense-intersection preregistration as `879304e0a` on verified `origin/master`; a fresh fetch confirmed zero ahead/behind. Markdown verification passed, immediate temp inventory was empty, and unrelated user edits remained unstaged.
 - [x] 2026-12-07 18:13 (0:17) Added the test-only dense-container prototype, froze an independent row-wise oracle after rejecting the provisional live-method oracle, and passed focused exact parity in 0.117s. Fixture syntax passed; the isolated runner removed its scratch and immediate temp inventory returned zero. Production remains unchanged.
 - [x] 2026-12-07 18:17 (0:04) Published the independent test-only parity checkpoint as `19dedcf9b` on verified `origin/master`; a fresh fetch confirmed zero ahead/behind. No production code changed.
 - [x] 2026-12-07 18:29 (0:12) Added the five-workload current-source A/A fixture and cleanup-owning Make targets. The first fixture syntax check caught a gofmt alignment difference; after formatting, syntax passed and immediate temp inventories were zero after both checks. No Go workload or production change occurred.
 - [x] 2026-12-07 18:35 (0:06) Ran the five-workload A/A setup checks; all exact outputs matched. The timed portion was skipped because load1 was 53.48 and 51 tasks were runnable on 32 CPUs. Runner scratch and immediate temp inventory were both clear; production is unchanged.
+- [x] 2026-12-07 18:39 (0:04) Published the test-only A/A harness and host-gate deferral as `3eaf89d95` on verified `origin/master`; a fresh fetch confirmed zero ahead/behind. Production remains unchanged, and unrelated user files remain unstaged.
 - [ ] Rerun the preregistered paired unchanged-source A/A only when load1 and runnable count are both at most 32; stop before candidate comparison if any arm or paired ratio exceeds 5% spread.
 - [ ] Compare the test-only dense-container prototype with production only if every A/A control passes; retain exact parity and performance gates.
 - [ ] Continue splitting the oversized root Makefile at another reviewed cohesive boundary.
@@ -199,6 +198,7 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] The in-test host gate measured `load1=53.48`, runnable `51`, 32 logical CPUs, and limit `32`. It skipped before any timing sample; this is a host deferral, not an A/A stability result or candidate comparison.
 - [x] The isolated runner reported exit `0` and `scratch_removed=True`; evidence: `recovery-artifacts/tr026-dense-container-intersection-20261207/test-20261207T103256.164283Z.log`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - [x] Production remains unchanged. Keep the registered A/A open and recheck only when both load1 and runnable count are at most `32`; do not compare the test-only candidate until every old and new control passes the 5% gate.
+- [x] Published the test-only A/A fixture, target, host deferral, and evidence as `3eaf89d95` on verified upstream `master`. A fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind; unrelated dirty and untracked user work remains untouched.
 - [ ] Run the same preregistered A/A schedule when the host gate is eligible; if any control fails timing stability, close before candidate comparison and production edits.
 - [ ] Continue the full optimization objective and split another cohesive root Makefile section; 847 catalog rows remain open or unverified.
 
