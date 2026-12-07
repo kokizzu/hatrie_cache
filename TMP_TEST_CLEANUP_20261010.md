@@ -30594,3 +30594,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after recording publication commit `efab16ac9` and refreshing the visible five-item progress list; existing duplicate Make target warnings were emitted.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran. The Markdown validator removed its private temporary directory; no test-owned paths, caches, or binaries remain.
+
+## CH-037 test-first parity attempt 2 cleanup — 2026-12-07 21:00 SGT
+
+- `make -s test-ch037-columnar-nested-array-join-candidate-parity` passed the fixture-specific syntax/format check and the focused candidate parity suite (`hat/hatSql`, 0.012s). Evidence: `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T125001.281790Z.log`.
+- The isolated runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- This test changed only the test-only candidate fixture and Make target; production source remained unchanged. No temp paths, caches, or test binaries remain.
+
+## CH-037 parity checkpoint Markdown validation cleanup — 2026-12-07 21:02 SGT
+
+- `make -s verify-benchmark-md-update` passed for the parity and progress updates. GNU Make emitted the existing duplicate-target override warnings; the validator reported `verify-benchmark-md-update: ok`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran. The Markdown validator removed its private temporary directory; no test-owned scratch, caches, or binaries remain.

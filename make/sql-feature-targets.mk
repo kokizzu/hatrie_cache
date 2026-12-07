@@ -162,6 +162,20 @@ commit-ch037-columnar-array-join:
 push-ch037-columnar-array-join:
 	bash scripts/push-ch037-columnar-array-join.sh
 
+.PHONY: optimization-ch037-columnar-nested-array-join-fixture-syntax test-ch037-columnar-nested-array-join-candidate-parity
+optimization-ch037-columnar-nested-array-join-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatSql/ch037_columnar_nested_array_join_candidate_test.go
+
+test-ch037-columnar-nested-array-join-candidate-parity: optimization-ch037-columnar-nested-array-join-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestCH037ColumnarNestedArrayJoinCandidate' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/ch037-columnar-nested-array-join-20261207
+
 # CH037_COLUMNAR_ARRAY_JOIN_FEATURE_TARGETS_END
 # MZ009_VALIDITY_PARTITION_PRUNING_FEATURE_TARGETS_BEGIN
 .PHONY: test-mz009-validity-partition-pruning
