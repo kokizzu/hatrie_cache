@@ -4,6 +4,7 @@
 
 - `makefile-split-verify` reconstructed the exact pre-split Makefile; `makefile-modularization-verify` passed and found all include files. Four representative memory API/report target dry-runs preserved their recipes, and the default dry-run remained `audit-tmp-hatrie-all`. Existing duplicate-target warnings remain.
 - No Go test or benchmark ran. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- The reviewed staging patch under `/tmp` (2,810 bytes) was removed after exact-path preview; an exact-path listing confirmed it was absent.
 
 ## MatchAny host-gate recheck — 2026-12-08 07:13 SGT
 
