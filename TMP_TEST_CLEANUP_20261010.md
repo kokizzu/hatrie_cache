@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## Published inventory-repair checkpoint receipt — 2026-12-08 05:49 SGT
+
+- The repair checkpoint was published to verified upstream `master` as `85dfa2607`; a fresh post-push fetch confirmed local `HEAD`, `FETCH_HEAD`, and `origin/master` matched with zero ahead/behind.
+- After recording the publication receipt, `make -s verify-benchmark-md-update` passed. Existing duplicate-target warnings were emitted during Makefile parsing. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No test workload, scratch directory, cache, or binary was created by the Markdown validation.
+
 ## Inspiration backlog counter audit and repair — 2026-12-08 05:44 SGT
 
 - Baseline `make -s audit-inspiration-inventory` reproduced the stale-counter failure: the file had 51 ClickHouse, 50 Materialize, and 58 Tarantool rows while the script expected 50/50/50. Immediate temp status returned total `0`, `remaining: []`.
