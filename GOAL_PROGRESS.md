@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 08:05 SGT
+## Current repository and optimization state — 2026-12-07 08:08 SGT
 
 200 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-07 07:35 (0:02) Rechecked WAND timing eligibility: load `17.23/16.65/13.19`, 21 runnable on 16 cores; thresholds failed, so no benchmark started.
 - [x] 2026-12-07 07:56 (0:21) Published the validated 367-line SQL query target split as `69479b72a`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked work remains unstaged.
 - [x] 2026-12-07 07:57 (0:01) Rechecked WAND timing eligibility: load `21.68/17.66/13.38`, 10 runnable on 16 cores; the 1-minute and 5-minute loads failed the gate, so no benchmark started.
-- [x] 2026-12-07 08:05 (0:08) Validated the 50-line SQL projection and journal target split into `make/sql-projection-targets.mk`; exact reconstruction, target dry-runs, modularization, and temp cleanup passed. Publication is pending.
+- [x] 2026-12-07 08:08 (0:11) Published the validated 50-line SQL projection and journal target split as `466647f5f`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked work remains unstaged.
 
 ### Full objective and unfinished work
 
@@ -322,12 +322,12 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Continue the full correctness-first objective; 847 catalog rows remain open or unverified.
 - [ ] Continue splitting the 7,210-line root Makefile after the SQL query split; preserve unrelated dirty and untracked paths.
 
-## CP2967 — split SQL projection and journal target workflows — 2026-12-07 08:05 SGT
+## CP2967 — split SQL projection and journal target workflows — 2026-12-07 08:08 SGT
 
 - [x] Baseline and post-split modularization audits passed. Baseline and post-split dry-runs passed for incremental projection, stream-journal inspection, projection retention, and the default goal; existing duplicate-target warnings were unchanged.
 - [x] Extracted the contiguous 50-line incremental-projection, stream-journal, and projection-retention block into `make/sql-projection-targets.mk` at its original parse position. The module contains 49 lines, with its separator newline preserved by the split plan at `recovery-artifacts/makefile-split-sql-projection-20261207/plan.json`.
 - [x] Exact reconstruction passed; the root Makefile is 7,162 lines in the current worktree. No Go test or benchmark ran. Immediate temp inventory returned total `0` with no test-owned paths remaining.
-- [ ] Publish the module, exact Makefile include hunk, split plan, and checkpoint to verified `origin/master`; exclude the preserved branch-review tail and unrelated dirty/untracked paths.
+- [x] Published the module, exact Makefile include hunk, split plan, and checkpoint as `466647f5f` on verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. The preserved branch-review tail and unrelated dirty/untracked paths were excluded.
 - [ ] Continue the full correctness-first objective; 847 catalog rows remain open or unverified. Run WAND A/A only after a fresh sample meets the registered host gate.
 - [ ] Continue splitting the root Makefile from another cohesive block after this split is published.
 
