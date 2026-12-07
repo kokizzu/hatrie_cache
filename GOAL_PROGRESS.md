@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 08:45 SGT
+## Current repository and optimization state — 2026-12-07 08:50 SGT
 
 204 finished not displayed
 
@@ -8,7 +8,7 @@
 - [x] 2026-12-07 08:15 (0:07) Published the validated SQL analytics target split as `138035028`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked work remains unstaged.
 - [x] 2026-12-07 08:23 (0:08) Ran the eligible expanded WAND A/A: exact checks passed, but all six cells exceeded the 5% stability gate. Candidate timing did not run; production stayed unchanged. The schedule is closed to unchanged retries and its scratch cleanup was verified.
 - [x] 2026-12-07 08:34 (0:03) Published the WAND closure, recovery note, cleanup receipt, checkpoint, and raw A/A log as `7e1e219b2`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind.
-- [x] 2026-12-07 08:45 (0:11) Moved the 71-line SQL typed-table target group into `make/sql-typed-table-targets.mk`; exact reconstruction, modularization audit, representative dry-runs, and temp cleanup passed. The user-owned Makefile tail stayed unstaged.
+- [x] 2026-12-07 08:50 (0:16) Published the 71-line SQL typed-table target split as `09bf0381a`; exact reconstruction, modularization audit, representative dry-runs, and temp cleanup passed. A fresh fetch confirmed zero ahead/behind; the user-owned Makefile tail stayed unstaged.
 
 ### Full objective and unfinished work
 
@@ -361,12 +361,13 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Select another production hot path and review its implementation, representative workloads, and failed-attempt history before preregistering an optimization.
 - [ ] Continue splitting the root Makefile from another cohesive block after publication of the prior split.
 
-## CP2971 — split SQL typed-table Makefile targets — 2026-12-07 08:45 SGT
+## CP2971 — split SQL typed-table Makefile targets — 2026-12-07 08:50 SGT
 
 - [x] Baseline modularization audit and representative typed-table/default dry-runs passed before editing. The planner selected the exact 71-line group from `Makefile:3275-3345`, leaving the adjacent compatibility-audit targets and journal-projection runner in place.
 - [x] Extracted the group into `make/sql-typed-table-targets.mk` at its original parse location. The reviewed plan is `recovery-artifacts/makefile-split-sql-typed-table-20261207/plan.json`; root `Makefile` is now 7,041 lines.
 - [x] `makefile-split-verify` reconstructed the exact pre-split Makefile. The post-split modularization audit, test/benchmark/join/adaptive target dry-runs, and default-goal dry-run passed; existing duplicate-target warnings were unchanged.
 - [x] No Go test or benchmark ran. Immediate temporary inventory returned exit `0`, total `0`, and `remaining: []`. The exact private staging patch was removed after the direct `rm` hook denial; see `TMP_TEST_CLEANUP_20261010.md` for its reviewed path and cleanup record.
+- [x] Published the split as `09bf0381a` on verified `master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind. The shared branch-review tail and unrelated dirty/untracked paths were excluded.
 - [ ] Continue the full correctness-first objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve contracts and behavior. 847 catalog rows remain open or unverified.
 - [ ] Review another production hot path, representative workload, and failed-attempt history before selecting a test-first candidate.
 - [ ] Continue splitting another cohesive root Makefile section while preserving dirty branch-review edits.

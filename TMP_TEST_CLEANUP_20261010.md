@@ -7,6 +7,13 @@
 - The private 2,899-byte staging patch was previewed at `/tmp/hatrie-cache-sql-typed-table-20261207.patch`; `git apply --cached --check` and the matching standalone apply both passed. The command hook denied direct `rm -f` at stage 1/1 because `rm` is outside the direct-command allowlist and directed use of a verified Make target. After previewing the exact path and size, the patch was removed with the file-edit tool; a subsequent `find` confirmed it was absent. No unrelated `/tmp` paths were touched.
 - After writing this checkpoint, `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 
+## SQL typed-table Makefile split publication cleanup — 2026-12-07 08:50 SGT
+
+- Published commit `09bf0381a` normally to verified `origin/master`; a fresh fetch confirmed `HEAD == origin/master` with zero ahead/behind.
+- The split module, exact reviewed plan, progress, and cleanup receipt were included. User-owned Makefile additions and unrelated untracked recovery artifacts remained untouched. No Go test, benchmark, or publication-owned temporary path was created.
+- `make -s verify-benchmark-md-update` and the immediate temp-status target passed before publication; total was `0` and `remaining: []`.
+- Post-receipt validation at 08:51 SGT: `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ## CH-U48 WAND expanded A/A benchmark cleanup — 2026-12-07 08:21 SGT
 
 - `make benchmark-chu48-wand-expanded-aa` completed in 240.469 s. Its isolated runner reported `scratch_removed=True`; raw benchmark evidence remains at `recovery-artifacts/chu48-bm25-wand-20261206/benchmark-20261207T001658.984349Z.log`.
