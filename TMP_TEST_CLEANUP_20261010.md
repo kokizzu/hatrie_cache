@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## MatchAny host-gate recheck — 2026-12-08 06:34 SGT
+
+- The fresh host sample was `load1/runnable=56.77/54` on 32 CPUs, above the registered `32/32` gate. No test, benchmark, or workload ran and no test-owned temporary path was created.
+- Markdown validation passed after recording this deferral. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ## Candidate priority and host-gate deferral — 2026-12-08 06:26 SGT
 
 - Re-synced verified `master`; local `HEAD`, `FETCH_HEAD`, and `origin/master` matched at `acfd5943e` with zero ahead/behind. Reviewed `MatchAnyInto` and its failed-attempt history, then selected the already-preregistered pairwise-union candidate as next.
