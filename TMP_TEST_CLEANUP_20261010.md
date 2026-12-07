@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## MatchAny host-gate recheck — 2026-12-08 07:55 SGT
+
+- The fresh sample was `load1/runnable=58.37/70` on 32 CPUs, above the registered `32/32` A/A limit. No test, benchmark, or workload ran; no test-owned temporary path was created.
+- Markdown validation passed; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ## SQL prefix-index Makefile split publication receipt — 2026-12-08 07:52 SGT
 
 - Published the validated split as `7a2a5550f` to verified `origin/master`. A fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
