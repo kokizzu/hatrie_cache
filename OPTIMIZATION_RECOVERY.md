@@ -117,3 +117,11 @@ All arm and paired-ratio spreads exceeded the preregistered 5% limit. Bytes/op a
 ### Disposition
 
 Closed before candidate timing. No candidate performance result exists, and no production edit was made. The temporary fixture and Make targets were removed after recording the logs. Do not repeat the same 12-pair schedule unchanged. Retry only after a materially different measurement method or a controlled runtime condition yields a stable unchanged-source control; preregister that method and retain all four cases.
+
+## 2026-12-07 — CH-037 nested columnar ARRAY JOIN test harness compile failure
+
+Candidate: `CANDIDATE-CH037-COLUMNAR-NESTED-ARRAY-JOIN-001` in `BENCHMARK.md`. The test-only nested executor and exact-parity fixture are being built against the unchanged production fallback; no production code changed.
+
+`make -s test-ch037-columnar-nested-array-join-candidate-parity` passed fixture syntax/format validation but failed before test execution during Go package compilation: the candidate helper invoked `maxSQLQueryRows`, an integer constant, as a function at `hat/hatSql/ch037_columnar_nested_array_join_candidate_test.go:118`. No parity cases or workloads ran. This is a harness error, not a candidate correctness or performance result. No rollback was needed.
+
+The log is `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T124007.835770Z.log`. The runner reported `scratch_removed=True`. An initial inventory attempted before the test process exited found its active owned directory `/tmp/hatrie-sql-in-teqryi0s`; it was left untouched. After process exit, the immediate follow-up `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The fixture may be retried only after correcting the constant reference and rerunning syntax validation; do not rerun the unchanged compile-failing harness.

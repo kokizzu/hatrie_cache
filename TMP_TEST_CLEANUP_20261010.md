@@ -30576,3 +30576,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after recording commit `1caedb48c` and updating the current checklist; existing duplicate Make target warnings were emitted, and the target ended with `verify-benchmark-md-update: ok`.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran. The documentation validator removed its private temporary directory; no test-owned temporary paths, caches, or binaries remain.
+
+## CH-037 test-first parity attempt 1 cleanup — 2026-12-07 20:43 SGT
+
+- `make -s test-ch037-columnar-nested-array-join-candidate-parity` passed fixture syntax/format validation and then failed package compilation because the test helper called integer constant `maxSQLQueryRows` as a function. No test body or workload ran. Durable compiler output: `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T124007.835770Z.log`; the isolated runner reported `scratch_removed=True`.
+- The first temp inventory ran while the Go process was still active and reported its owned path `/tmp/hatrie-sql-in-teqryi0s` (total `1`); it was not deleted. After process exit, the immediate follow-up `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No test workload, candidate comparison, or production edit ran. The retry requires a corrected helper and fresh fixture syntax validation.
+
+## CH-037 failed test attempt documentation validation cleanup — 2026-12-07 20:44 SGT
+
+- `make -s verify-benchmark-md-update` passed after adding the compile failure, retry restriction, and temporary cleanup timeline to the benchmark, recovery, and progress notes; existing duplicate Make target warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran for this Markdown verification. The validator removed its private temporary directory; no test-owned paths, caches, or binaries remain.

@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 20:26 SGT
+## Current repository and optimization state — 2026-12-07 20:43 SGT
 
 Published checkpoints: TR-026 preregistration `879304e0a`, gate clarification `9a1be20f2`, independent test-only parity `19dedcf9b`, host-gated A/A setup/deferral `3eaf89d95`, priority-visibility queue candidate screen `5036bf142`, AckToken candidate preregistration `468a28a04`, test-first AckToken parity `0e1e59cff`, unstable TR-026 calibration closure `f33127bc9`, publication receipt `3af2cc480`, AckToken A/A closure `b09c63b86`, and CH-037 nested-columnar preregistration `1caedb48c` are on verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The AckToken test-only helper and parity fixture passed syntax and exact state checks. Its eligible same-source A/A failed the 5% stability gate in both valid-token cycle controls; candidate timing was skipped, and the timing harness was retired. Wrong-epoch measurements rounded to 2 ns/op, too coarse to assess the preregistered 3% candidate limit. Post-retirement parity passed; production remains unchanged.
 
@@ -8,22 +8,30 @@ Current gate: CH-048 exceeded the 5% spread gate in all nine cells and fused Blo
 
 Read-only source and queue screening found no fresh wire candidate: the inspected paths remain closed at their recorded gates. The selected next candidate is the distinct two-stage nested columnar ARRAY JOIN shape: the current columnar executor admits one join and the generic path merges row maps at each expansion. The CH-037 nested map-field lookup and direct slice-view attempts remain closed and are not being retried. No tests or production edits have run for this candidate; its test-first protocol and exact adoption gates are registered in `BENCHMARK.md`.
 
-The CH-037 preregistration and checkpoint were published as `1caedb48c` to verified `origin/master`; a post-push fetch confirmed zero ahead/behind. No candidate fixture, test, or benchmark has run. Next is test-only parity against unchanged production.
+The CH-037 preregistration and checkpoint were published as `1caedb48c` to verified `origin/master`; a post-push fetch confirmed zero ahead/behind. The first focused test-first attempt passed syntax validation but failed package compilation because the new test-only helper called integer constant `maxSQLQueryRows` as a function. No test body, candidate timing, or production edit ran. Its evidence, retry condition, and final cleanup inventory (`0`) are recorded in `BENCHMARK.md`, `OPTIMIZATION_RECOVERY.md`, and `TMP_TEST_CLEANUP_20261010.md`. Fix the harness before another run.
 
-266 finished not displayed
+267 finished not displayed
 
 - [x] 2026-12-07 19:17 (0:06) Published the test-first parity checkpoint as `0e1e59cff` on verified upstream `master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD` and zero ahead/behind. Production remains unchanged.
 - [x] 2026-12-07 19:30 (0:13) The eligible TR-026 A/A passed all five parity setup checks but failed at least one registered 5% spread limit in every workload; candidate comparison and production edits were skipped. Retired the timing-only fixture/targets, reran fixture syntax and independent parity successfully, and verified immediate temp inventory `0`.
-- [x] 2026-12-07 19:38 (0:08) Published the TR-026 unstable-calibration closure, durable samples, cleanup receipts, and timing-harness retirement as `f33127bc9`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [x] 2026-12-07 19:59 (0:21) Closed the AckToken candidate before comparison after both valid-token source controls exceeded the 5% spread gate; wrong-epoch samples were too coarsely quantized to assess the 3% limit. Retired the timing harness, reran retained parity, and verified temp inventory `0`. Published the full result and raw logs as `b09c63b86`; fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-07 20:13 (0:14) Screened `hat/hatCommand/wire.go` and the open CH-037 queue against the saved source and failed-attempt history. Wire candidates remain closed at their recorded gates; selected the distinct two-stage nested columnar ARRAY JOIN executor shape for preregistration. No test or production edit ran.
 - [x] 2026-12-07 20:26 (0:13) Published the CH-037 nested columnar ARRAY JOIN preregistration and cleanup receipt as `1caedb48c` on verified `master`; fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. No candidate test or production change has run.
+- [x] 2026-12-07 20:43 (0:17) Diagnosed and recorded the first CH-037 focused test attempt: the test-only helper called integer constant `maxSQLQueryRows` as a function, so compilation stopped before any workload. The active scratch path was preserved until exit, then runner cleanup and immediate temp inventory both verified zero remaining.
 - [ ] Revisit TR-026 only with a materially different preregistered measurement method or controlled runtime that addresses the instability; do not repeat the closed ten-pair, 200 ms schedule unchanged.
 - [ ] Reopen the AckToken candidate only with a materially different preregistered measurement method or controlled runtime that addresses both valid-cycle spread and the wrong-epoch resolution limit; do not repeat the closed ten-pair, 200 ms schedule unchanged.
 - [ ] Compare any test-only candidate with production only after its exact-parity and stable unchanged-source A/A gates pass.
-- [ ] Add the CH-037 test-only nested columnar executor and exact-parity fixture; verify it against unchanged production before candidate timing or any production edit.
+- [ ] Fix the test-only helper compile error, rerun fixture syntax, then pass exact CH-037 parity against unchanged production before candidate timing or any production edit.
 - [ ] Continue splitting the oversized root Makefile at another reviewed cohesive boundary.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
+
+## CP3003 — CH-037 first parity harness attempt failed at compile — 2026-12-07 20:43 SGT
+
+- [x] `make -s test-ch037-columnar-nested-array-join-candidate-parity` ran the fixture-specific syntax/format check successfully, then failed during package compilation because test helper `ch037ExecuteColumnarNestedArrayJoinCandidate` called integer constant `maxSQLQueryRows` as a function at line 118. The isolated log is `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T124007.835770Z.log`.
+- [x] No test body, workload, candidate comparison, or production edit ran; there is no parity or performance conclusion and no rollback was needed.
+- [x] The runner reported `scratch_removed=True`. A temp inventory while the process was active reported `/tmp/hatrie-sql-in-teqryi0s`; it was left untouched. After exit, immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- [x] Recorded the compile failure, evidence, and corrected-harness retry condition in `BENCHMARK.md` and `OPTIMIZATION_RECOVERY.md` before retrying.
+- [ ] Correct the test-only row-limit helper reference, rerun syntax validation, and pass the focused parity suite on unchanged production.
 
 ## CP3002 — select nested CH-037 columnar ARRAY JOIN candidate — 2026-12-07 20:13 SGT
 

@@ -1,0 +1,4 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch037_columnar_nested_array_join_candidate_test.go:118:13: invalid operation: cannot call maxSQLQueryRows (untyped int constant 100000): untyped int is not a function
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL
