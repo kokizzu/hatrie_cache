@@ -30588,3 +30588,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after adding the compile failure, retry restriction, and temporary cleanup timeline to the benchmark, recovery, and progress notes; existing duplicate Make target warnings were emitted.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran for this Markdown verification. The validator removed its private temporary directory; no test-owned paths, caches, or binaries remain.
+
+## CH-037 failed-attempt publication receipt Markdown validation cleanup — 2026-12-07 20:47 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording publication commit `efab16ac9` and refreshing the visible five-item progress list; existing duplicate Make target warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran. The Markdown validator removed its private temporary directory; no test-owned paths, caches, or binaries remain.
