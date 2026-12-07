@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL projection/journal Makefile split static-verification cleanup — 2026-12-07 08:05 SGT
+
+- Baseline and post-split `makefile-modularization-verify`, exact `makefile-split-verify`, representative target dry-runs, and the default-goal dry-run passed. Existing duplicate-target warnings were unchanged; no Go test or benchmark ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and no remaining test-owned paths. No test-owned directories, caches, or binaries were created.
+- `make -s verify-benchmark-md-update` passed for this checkpoint; the immediate temp inventory again returned total `0` and `remaining: []`.
+- The 49-line SQL projection/journal module and its reviewed plan are retained in `make/sql-projection-targets.mk` and `recovery-artifacts/makefile-split-sql-projection-20261207/plan.json`; unrelated dirty Makefile changes were excluded.
+
 ## CH-U48 WAND host eligibility recheck — 2026-12-07 07:57 SGT
 
 - `/proc/loadavg` was `21.68/17.66/13.38` with 10 runnable processes on the 16-core host. The 1-minute and 5-minute loads exceeded the registered threshold, so no test or benchmark ran and no test-owned temporary path was created. This is a host deferral, not a candidate result.

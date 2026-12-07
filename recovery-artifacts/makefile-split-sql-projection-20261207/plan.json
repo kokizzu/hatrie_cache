@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "0968c5b457a50b0393cff2a54ad78fb2a40bb1ee4b24321493edbb5c6d6dad4d",
+  "source_line_count": 7210,
+  "start_line": 3263,
+  "end_line": 3312,
+  "end_anchor": ".PHONY: inspect-sql-analytics-primitives test-sql-typed-table format-sql-typed-table benchmark-sql-typed-table test-race-sql-typed-table inspect-readme-sql-docs verify-sql-typed-table-docs audit-sql-typed-table-security inspect-sql-typed-table-delivery deliver-sql-typed-table",
+  "section_sha256": "38af31179bcee39e4c221e392ce084d95153d2e52a55a792d4b8f332c316e600",
+  "section_line_count": 50,
+  "module_sha256": "2c89493ae19571d8f9fc0bc1dae605567482ee0dc690bc22f32cb50475afb2cc",
+  "module_line_count": 49,
+  "separator_newlines": 1,
+  "destination": "make/sql-projection-targets.mk",
+  "include_line": "include make/sql-projection-targets.mk"
+}
