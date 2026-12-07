@@ -30612,3 +30612,75 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The `GOAL_PROGRESS.md` publication receipt for `1ae986a07` records a successful post-push fetch and zero ahead/behind. `make -s verify-benchmark-md-update` passed; GNU Make emitted the existing duplicate-target override warnings, followed by `verify-benchmark-md-update: ok`.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran for this publication note.
+
+## CH-037 A/A fixture syntax cleanup — 2026-12-07 21:28 SGT
+
+- `make -s optimization-ch037-columnar-nested-array-join-fixture-syntax` passed the Go fixture syntax/format check; no workload ran. Existing duplicate-target Make warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No test-owned scratch, caches, or binaries remain. The A/A runner has not started.
+
+## CH-037 A/A preregistration Markdown validation cleanup — 2026-12-07 21:29 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the A/A harness method and syntax result; existing duplicate-target warnings remained.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran. Markdown validation scratch was removed.
+
+## CH-037 A/A harness attempt 1 cleanup — 2026-12-07 21:37 SGT
+
+- `make -s test-ch037-columnar-nested-array-join-aa` passed the focused exact-parity tests, then the A/A setup panicked before the host gate or any timed arm because the internal executor received nil execution control. Evidence: `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T133059.450528Z.log`.
+- The isolated runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No A/A measurement, candidate comparison, or production edit ran. No test-owned scratch, cache, or binary remains; the retained log is durable repository evidence.
+
+## CH-037 failure checkpoint Markdown validation cleanup — 2026-12-07 21:44 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the A/A setup panic, retry condition, CP3007 checkpoint, and updated visible progress list. GNU Make emitted the repository's existing duplicate-target override warnings.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran. Markdown validation scratch was removed; no test-owned paths, caches, or binaries remain.
+
+## CH-037 A/A control fix fixture syntax cleanup — 2026-12-07 21:45 SGT
+
+- `make -s optimization-ch037-columnar-nested-array-join-fixture-syntax` passed Go fixture syntax and formatting validation after replacing nil-control calls with the controlled helper; no workload ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No test-owned scratch, caches, or binaries remain.
+
+## CH-037 A/A controlled helper parity retry cleanup — 2026-12-07 21:49 SGT
+
+- `make -s test-ch037-columnar-nested-array-join-candidate-parity` passed the fixture syntax/format check and focused parity suite (`hat/hatSql`, 0.008s). Evidence: `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T134557.135206Z.log`.
+- The isolated runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Production remains unchanged. The A/A timing target has not yet been retried; no test-owned scratch, caches, or binaries remain.
+
+## CH-037 controlled-helper checkpoint Markdown validation cleanup — 2026-12-07 21:50 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the corrected control/metrics helper, syntax result, focused parity result, cleanup, and current open A/A gate. Existing duplicate-target override warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran for the Markdown validation; its private temporary directory was removed.
+
+## CH-037 A/A attempt 2 cleanup — 2026-12-07 21:56 SGT
+
+- `make -s test-ch037-columnar-nested-array-join-aa` passed focused parity, passed the in-test host gate, then closed at the expected A/A stability assertion. Both nested workloads exceeded the 5% timing-spread limit and per-op resource counts varied across and between arms. Evidence: `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T135125.875318Z.log`.
+- The isolated runner reported `command_exit=1` and `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Candidate comparison and production changes did not run. The failure log is preserved in the repository; no test-owned scratch, caches, or binaries remain. The timing harness is queued for retirement; exact results and the no-unchanged-retry condition are in `BENCHMARK.md` and `OPTIMIZATION_RECOVERY.md`.
+
+## CH-037 unstable A/A closure Markdown validation cleanup — 2026-12-07 22:00 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording exact Row/map spreads, resource variability, the calibration closure, and the retirement/retry condition. Existing duplicate-target override warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; Markdown validation scratch was removed.
+
+## CH-037 post-A/A timing-harness retirement cleanup — 2026-12-07 22:04 SGT
+
+- `make -s optimization-ch037-columnar-nested-array-join-fixture-syntax` passed after removing the timing-only A/A test and target; no workload ran. Immediate temp status returned total `0`, `remaining: []`.
+- `make -s test-ch037-columnar-nested-array-join-candidate-parity` passed the retained focused parity suite (`hat/hatSql`, 0.008s). Evidence: `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T140139.985298Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. Only durable repository evidence remains; production is unchanged.
+
+## CH-037 retirement checkpoint Markdown validation cleanup — 2026-12-07 22:05 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the unstable A/A data and verified retirement; existing duplicate-target override warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran for the Markdown validation; its private scratch was removed.
+
+## CH-037 A/A sample-count rationale Markdown validation cleanup — 2026-12-07 22:09 SGT
+
+- `make -s verify-benchmark-md-update` passed after documenting the observed 3–4 queries per 250 ms window and tightening the future retry rationale. Existing duplicate-target override warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; Markdown validation scratch was removed.

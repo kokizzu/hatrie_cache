@@ -127,3 +127,28 @@ Candidate: `CANDIDATE-CH037-COLUMNAR-NESTED-ARRAY-JOIN-001` in `BENCHMARK.md`. T
 The log is `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T124007.835770Z.log`. The runner reported `scratch_removed=True`. An initial inventory attempted before the test process exited found its active owned directory `/tmp/hatrie-sql-in-teqryi0s`; it was left untouched. After process exit, the immediate follow-up `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The fixture may be retried only after correcting the constant reference and rerunning syntax validation; do not rerun the unchanged compile-failing harness.
 
 The constant reference was corrected in the test-only fixture, then `make -s test-ch037-columnar-nested-array-join-candidate-parity` passed its fixture syntax check and focused parity suite (`hat/hatSql`, 0.012s). Exact columns, ordered rows, errors, budget controls, cancellation, fallback cases, and input immutability matched the current production fallback across Row, plain string-key map, and named string-key map values. Evidence: `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T125001.281790Z.log`; the isolated runner reported scratch removed and immediate temporary inventory was total `0`. Production remains unchanged; the A/A calibration and candidate comparison have not run.
+
+## 2026-12-07 — CH-037 A/A harness panicked during setup before calibration
+
+The focused parity suite passed in the A/A target. Its calibration test then panicked during workload setup because `executeSQLQuery` forwards nil metrics and nil execution control to the internal executor; the executor dereferenced `control.options.Workers` at `hat/hatSql/query.go:12026`. The failure preceded the host gate and every timed arm. No A/A result, candidate comparison, production edit, or rollback exists.
+
+Evidence: `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T133059.450528Z.log`. Runner scratch cleanup and the immediate temporary inventory both verified zero remaining paths.
+
+Do not retry the unchanged harness. Fix setup and arm execution to create a valid `sqlExecutionControl` with `newSQLExecutionControl` and nonnil `sqlExecutionMetrics`, pass that control to both production fallback and the test-only candidate, then rerun fixture syntax and focused parity before the gated A/A target. Because no timing started, this is a harness correction, not a rejection of the preregistered A/A schedule.
+
+## 2026-12-07 — CH-037 unchanged-source A/A closed at unstable controls
+
+After the control/metrics fix, fixture syntax and focused parity passed (`hat/hatSql`, 0.008s). The A/A host gate passed (`load1=29.12`, 24 runnable tasks, 32 logical CPUs), but both registered nested workloads failed the 5% stability and resource checks during eight alternating 250 ms pairs at one CPU. Each 250 ms window recorded only 3–4 queries because measured calls took about 66–119 ms/op, limiting the schedule's averaging power:
+
+| Workload | A median / spread | B median / spread | Paired A/B spread |
+| --- | ---: | ---: | ---: |
+| Row elements | 75,949,421 ns/op / 31.96% | 73,825,025 ns/op / 80.63% | 74.61% |
+| Map elements | 79,886,404.5 ns/op / 63.08% | 87,210,009 ns/op / 54.27% | 87.67% |
+
+Each workload had per-operation bytes and allocation counts vary across the eight samples, and A/B resource counts differed in all eight pairs. Full ranges and raw samples are recorded in `BENCHMARK.md`. The result is an unstable control, not evidence of candidate improvement or regression. Candidate timing did not run; production stayed unchanged and no rollback was needed.
+
+Raw evidence: `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T135125.875318Z.log`. The runner reported `command_exit=1` at the expected stability assertion and `scratch_removed=True`; immediate temporary status returned total `0`, `remaining: []`.
+
+Retire the timing-only A/A test and Make target while retaining exact candidate parity. Do not repeat the same eight-pair, 250 ms method or helper unchanged. Reopen only with a materially different preregistered method or controlled runtime supported by a concrete reason that addresses the observed low operation count per window, timing spread, and resource-count variability. Candidate timing remains closed until unchanged-source controls are stable.
+
+Retirement completed: removed the timing-only test and Make target, leaving the exact-parity fixture and test-only candidate helper. Post-retirement fixture syntax passed, and focused parity passed (`hat/hatSql`, 0.008s). Evidence: `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T140139.985298Z.log`; runner scratch removal and immediate temporary inventory both verified zero. Production is unchanged.

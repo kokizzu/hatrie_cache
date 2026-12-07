@@ -1,0 +1,58 @@
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateParity
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateParity/Row_elements
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateParity/string-key_map_elements
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateParity/named_string-key_map_elements
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateParity/missing_and_nil_nested_fields
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateParity/invalid_outer_scalar
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateParity/invalid_nested_scalar
+--- PASS: TestCH037ColumnarNestedArrayJoinCandidateParity (0.00s)
+    --- PASS: TestCH037ColumnarNestedArrayJoinCandidateParity/Row_elements (0.00s)
+    --- PASS: TestCH037ColumnarNestedArrayJoinCandidateParity/string-key_map_elements (0.00s)
+    --- PASS: TestCH037ColumnarNestedArrayJoinCandidateParity/named_string-key_map_elements (0.00s)
+    --- PASS: TestCH037ColumnarNestedArrayJoinCandidateParity/missing_and_nil_nested_fields (0.00s)
+    --- PASS: TestCH037ColumnarNestedArrayJoinCandidateParity/invalid_outer_scalar (0.00s)
+    --- PASS: TestCH037ColumnarNestedArrayJoinCandidateParity/invalid_nested_scalar (0.00s)
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateRejectsUnsupportedShapes
+--- PASS: TestCH037ColumnarNestedArrayJoinCandidateRejectsUnsupportedShapes (0.00s)
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateBudgets
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateBudgets/source_rows
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateBudgets/first_join_intermediate_rows
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateBudgets/second_join_output_rows
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateBudgets/join_work
+=== RUN   TestCH037ColumnarNestedArrayJoinCandidateBudgets/execution_steps
+--- PASS: TestCH037ColumnarNestedArrayJoinCandidateBudgets (0.00s)
+    --- PASS: TestCH037ColumnarNestedArrayJoinCandidateBudgets/source_rows (0.00s)
+    --- PASS: TestCH037ColumnarNestedArrayJoinCandidateBudgets/first_join_intermediate_rows (0.00s)
+    --- PASS: TestCH037ColumnarNestedArrayJoinCandidateBudgets/second_join_output_rows (0.00s)
+    --- PASS: TestCH037ColumnarNestedArrayJoinCandidateBudgets/join_work (0.00s)
+    --- PASS: TestCH037ColumnarNestedArrayJoinCandidateBudgets/execution_steps (0.00s)
+=== RUN   TestCH037ColumnarNestedArrayJoinUnchangedSourceAA
+--- FAIL: TestCH037ColumnarNestedArrayJoinUnchangedSourceAA (0.01s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+[signal SIGSEGV: segmentation violation code=0x1 addr=0x58 pc=0x101b77c]
+
+goroutine 26 [running]:
+testing.tRunner.func1.2({0x1ec6400, 0x34b6b10})
+	/usr/local/go/src/testing/testing.go:1974 +0x232
+testing.tRunner.func1()
+	/usr/local/go/src/testing/testing.go:1977 +0x349
+panic({0x1ec6400?, 0x34b6b10?})
+	/usr/local/go/src/runtime/panic.go:860 +0x13a
+hatrie_cache/hat/hatSql.executeSQLQueryWithMetricsOuter(0x3f07785f4008, {0x228c5e0, 0x3f0778625560}, 0x0, 0x0, 0x0, 0x0)
+	/home/kyz/go/src/hatrie_cache/hat/hatSql/query.go:12026 +0x331c
+hatrie_cache/hat/hatSql.executeSQLQueryWithMetrics(0x427377?, {0x228c5e0?, 0x3f0778625560?}, 0x3f07787a1348?, 0x431f96?, 0x0?)
+	/home/kyz/go/src/hatrie_cache/hat/hatSql/query.go:8943 +0x188
+hatrie_cache/hat/hatSql.executeSQLQuery(...)
+	/home/kyz/go/src/hatrie_cache/hat/hatSql/query.go:8361
+hatrie_cache/hat/hatSql.ch037PrepareColumnarNestedArrayJoinAAWorkload(0x3f07787bb448, {0x3f077887ad00, 0xa}, 0x1, {0x224d63a, 0x9a}, {0x3f077873d230, 0x0, 0x0, 0x0, ...}, ...)
+	/home/kyz/go/src/hatrie_cache/hat/hatSql/ch037_columnar_nested_array_join_candidate_test.go:649 +0x1ac
+hatrie_cache/hat/hatSql.ch037ColumnarNestedArrayJoinAAWorkloads(0x3f07787bb448)
+	/home/kyz/go/src/hatrie_cache/hat/hatSql/ch037_columnar_nested_array_join_candidate_test.go:636 +0xd66
+hatrie_cache/hat/hatSql.TestCH037ColumnarNestedArrayJoinUnchangedSourceAA(0x3f07787bb448)
+	/home/kyz/go/src/hatrie_cache/hat/hatSql/ch037_columnar_nested_array_join_candidate_test.go:516 +0x1d6
+testing.tRunner(0x3f07787bb448, 0x22682f8)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+FAIL	hatrie_cache/hat/hatSql	0.019s
+FAIL
