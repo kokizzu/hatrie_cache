@@ -28,7 +28,6 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 
 304 finished not displayed
 
-- [x] 2026-12-08 00:30 (0:03) Applied and verified the SQL-columnar split; exact reconstruction, include audit, and eight representative dry-runs passed.
 - [x] 2026-12-08 00:40 (0:10) Published `fd5240ba4` on `master`; post-push fetch confirmed zero ahead/behind. TT-024 timing remains deferred before A/A.
 - [x] 2026-12-08 00:55 (0:02) Rechecked TT-024’s host gate: `19.63` load and `17` runnable; deferred timing.
 - [x] 2026-12-08 01:06 (0:07) Applied and verified the SQL-columnar execution target split; reconstruction, 18 dry-runs, include audit, and default goal passed.
