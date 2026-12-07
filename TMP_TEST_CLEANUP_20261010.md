@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## Goal checkpoint documentation validation — 2026-12-07 11:46 SGT
+
+- `make -s verify-benchmark-md-update` passed for the CH-048 host-deferral and candidate-screen checkpoint. Its verifier uses an EXIT trap to remove its owned temporary directory.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; no production code changed.
+
 ## TT-020 Makefile target split static verification — 2026-12-07 11:07 SGT
 
 - Baseline `make -n` and dry-runs for all nine TT-020 targets matched the original recipes. The reviewed plan is `recovery-artifacts/makefile-split-tt020-20261207/plan.json`; it moved the 41-line TT-020 block into `make/tt020-targets.mk` at the same parse position.
