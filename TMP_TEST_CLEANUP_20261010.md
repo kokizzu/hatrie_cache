@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## Cross-field numeric OR preregistration Markdown validation — 2026-12-07 09:44 SGT
+
+- `make -s verify-benchmark-md-update` passed. Existing duplicate-target warnings came from preserved Makefile work.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran and no test-owned temporary directories, caches, or binaries were created.
+
 ## SQL typed-table Makefile split verification and patch cleanup — 2026-12-07 08:45 SGT
 
 - Baseline and post-split `makefile-modularization-verify` passed. The reviewed `makefile-split-verify` reconstructed the exact pre-split Makefile; dry-runs for the typed-table test, benchmark, join, adaptive-segment benchmark, and default goal passed. Existing duplicate-target warnings were unchanged.

@@ -1,20 +1,20 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 09:22 SGT
+## Current repository and optimization state — 2026-12-07 09:44 SGT
 
-208 finished not displayed
+209 finished not displayed
 
-- [x] 2026-12-07 08:50 (0:16) Published the 71-line SQL typed-table target split as `09bf0381a`; exact reconstruction, modularization audit, representative dry-runs, and temp cleanup passed. A fresh fetch confirmed zero ahead/behind; the user-owned Makefile tail stayed unstaged.
 - [x] 2026-12-07 09:01 (0:11) Re-screened CH-045 map-column validation against `executeSQLColumnarMapScan` and its full benchmark history. Its same-source A/A is already closed as unstable; no unchanged retry or production edit was made.
 - [x] 2026-12-07 09:07 (0:06) Published the 160-line SQL CHU-02/04/05 target split as `63d175949`; exact reconstruction, modularization audit, target dry-runs, and default-goal preview passed. A fresh fetch confirmed zero ahead/behind; unrelated dirty and untracked work remains preserved.
 - [x] 2026-12-07 09:13 (0:06) Re-screened MZ-028 group-order insertion: `insertGroupOrderBatch` is already on primary and its two-second paired confirmation passed the registered timing, memory, parity, and fallback gates. No repeat or production edit was needed.
 - [x] 2026-12-07 09:22 (0:09) Published the SQL language-server and parser target split as `88a906042`; exact reconstruction, modularization audit, representative dry-runs, default-goal preview, and temp inventory passed. No Go test or benchmark ran. A fresh fetch confirmed zero ahead/behind; unrelated dirty and untracked work remains preserved.
+- [x] 2026-12-07 09:44 (0:22) Screened and preregistered a packed numeric OR candidate for direct comparisons on distinct fields. Full failure history was checked; the closed same-field `NOT BETWEEN` candidate and its schedule remain excluded. Markdown validation passed and the immediate temp inventory was zero; no fixture, Go test, benchmark, or production edit ran.
 
 ### Full objective and unfinished work
 
 The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda. Correctness has priority; no contract or behavior changes are allowed. The catalog still has 847 rows open or unverified. M065m's one-value inline distinct state closed at unstable unchanged-source calibration; no candidate comparison or production change was made, and the eight-pair one-second schedule must not be repeated unchanged. Its timing harness and representation assertions are retired; behavior-only parity coverage passed on unchanged production, and the failure is in the explicit failed-attempt register. The MZ-025 active-count counter remains unimplemented and unverified after three unstable calibration schedules; the paired method failed controls at counts 0, 64, and 255. No candidate comparison or production edit occurred. Do not repeat any of those schedules unchanged; the timing-only paired fixture and Make target are retired, while the focused active-count parity test and raw A/A evidence remain. CH-U48 WAND's expanded twelve-pair, one-second A/A ran after the host gate passed, but all six cells exceeded the 5% stability limit. Candidate timing did not run; production stayed unchanged. Do not repeat this schedule or the earlier eight-pair, 300 ms schedule unchanged. WAND remains unverified pending a materially different preregistered method or controlled runtime with a concrete stability rationale; details and measurements are in `BENCHMARK.md`.
 
-The latest source screen also confirmed that CH-045 map-column validation deduplication had already closed at unstable unchanged-source timing. Do not repeat its registered schedule unchanged; keep screening for a distinct eligible production optimization.
+The latest source screen selected `CANDIDATE-CH048-COLUMNAR-CROSS-FIELD-NUMERIC-OR-001`: a packed direct projection path for pure numeric OR predicates on distinct fields. Its test-first parity, A/A, candidate, rollback, and cleanup gates are registered in `BENCHMARK.md`. No fixture or implementation exists yet. It explicitly excludes repeated-field disjunctions so it does not retry the closed numeric `NOT BETWEEN` candidate. CH-045 map-column validation remains closed at unstable unchanged-source timing; do not repeat its schedule.
 
 MZ-028 small-batch group-order insertion is already accepted and present in current production. Its longer paired confirmation passed; do not duplicate the implementation or rerun its closed benchmark unchanged.
 
@@ -45,7 +45,11 @@ The CH-U13 two-token phrase posting candidate passed test-first parity, then clo
 - [x] After the MZ-025 calibration closed, screened typed-hash/Bloom and the remaining open inspiration backlog against source and failed-attempt history; no fresh candidate met the correctness and retry gates. See CP2960.
 - [x] Ran the preregistered CH-U48 expanded A/A after the immediate load sample met its host gate. Exact production/reference checks passed, but every cell exceeded the 5% stability gate; no candidate comparison or production edit occurred. The runner removed scratch and immediate temporary inventory was zero. See `DEFER-CHU48-BM25-WAND-EXPANDED-AA-001` in `BENCHMARK.md`.
 - [x] Split the contiguous SQL typed-table test, benchmark, delivery, documentation, and security target group into `make/sql-typed-table-targets.mk` at its original parse location. Exact reconstruction and post-split Makefile checks passed; no Go test or benchmark ran. The plan is `recovery-artifacts/makefile-split-sql-typed-table-20261207/plan.json`.
-- [ ] Select another production hot path and review its exact symbols, representative workloads, and full failed-attempt history before preregistering a test or benchmark.
+- [ ] Continue screening later distinct production hot paths after this candidate reaches a documented outcome; retain the 847-row open/unverified catalog as the source queue.
+- [x] Screened and preregistered `CANDIDATE-CH048-COLUMNAR-CROSS-FIELD-NUMERIC-OR-001` after reviewing the current executor, packed kernels, related workloads, and full failed-attempt history. Only distinct-field pure OR trees are eligible; no harness or production edit has run.
+- [ ] Add fixture-syntax and test-only parity coverage, then compare the candidate against unchanged SQL execution; do not edit production before parity and stable A/A gates pass.
+- [ ] Run the preregistered unchanged-source A/A only when the host gate is suitable; close it if any workload exceeds the 5% stability limit.
+- [ ] Implement the packed cross-field OR path only if every parity, performance, resource, and compatibility gate passes; otherwise leave production unchanged and record the result.
 - [ ] Reopen CH-U48 WAND timing only with a materially different preregistered method or controlled runtime with a concrete stability rationale; do not repeat either closed schedule unchanged.
 - [ ] Continue splitting the oversized root Makefile; it now has 6,749 lines after moving the SQL language-server/parser targets into `make/sql-language-targets.mk`. The SQL CHU-02/04/05, typed-table, analytics, projection/journal, query, index/materialized-order, and C224-C226 selective-restore groups are also in modules. The old 793-line C226 plan remains rejected and unapplied because it mixed unrelated cleanup targets. Preserve the branch-review tail and all dirty/untracked work; choose another cohesive block.
 The global hook is registered for Bash in `/home/kyz/.codex/hooks.json`. The rejected command recovered from the 2026-12-05 session log was `git status --short --branch && git remote -v && git branch --show-current && git status --porcelain=v2 --branch && make git-sync-preflight`; the installed hook now permits this exact read-only preflight shape, and the permanent suite covers it plus authorized and prohibited variants. All 8 policy test methods passed. No hook installation change was needed.
@@ -406,6 +410,19 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [ ] Continue the full correctness-first optimization objective; 847 catalog rows remain open or unverified.
 - [ ] Select another production hot path after reviewing its exact source, representative workload, and full failed-attempt history; do not retry closed candidates unchanged.
 - [ ] Reopen CH-U48 WAND only with a materially different preregistered method or controlled runtime with a concrete stability rationale.
+- [ ] Continue splitting the oversized root Makefile by cohesive subsystem, preserving target order and unrelated work.
+
+## CP2975 — preregister cross-field numeric OR candidate — 2026-12-07 09:44 SGT
+
+- [x] Inspected the direct projection scan, numeric predicate parser, packed numeric kernels, and the existing dictionary OR fast path. The fallback for direct numeric OR constructs source rows and evaluates the SQL expression per batch.
+- [x] Searched the full failed-attempt history for numeric OR/disjunction and the affected symbols/workload. No matching rejection was found. Excluded repeated-field OR trees to keep this distinct from closed CH-048 `NOT BETWEEN` work.
+- [x] Preregistered test-first parity, unchanged-source A/A stability, candidate gain/resource gates, fallback scope, rollback, and per-run temporary cleanup in `BENCHMARK.md`.
+- [x] No fixture, Go test, benchmark, or production edit ran during screening/preregistration.
+- [x] `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` returned exit 0, total 0, and no remaining owned paths.
+- [ ] Add fixture syntax and test-only parity coverage; keep production unchanged until focused parity and stable A/A pass.
+- [ ] Run the preregistered A/A only under suitable host load; otherwise defer without starting the benchmark.
+- [ ] Implement only if exact parity and every performance/resource gate pass; rollback if any registered gate regresses.
+- [ ] Continue the full correctness-first objective; 847 catalog rows remain open or unverified.
 - [ ] Continue splitting the oversized root Makefile by cohesive subsystem, preserving target order and unrelated work.
 
 ## CP2956 — M065m test-first singleton-inline representation — 2026-12-07 04:15 SGT
