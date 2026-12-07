@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "aed8111755c389a51b0c8bcd0775b1634ea2b94c14b3d710f2d1c16999965966",
+  "source_line_count": 7041,
+  "start_line": 137,
+  "end_line": 296,
+  "end_anchor": "verify-ch029-dictionary-join-c203:",
+  "section_sha256": "256a624f46515825bbf8d35a99f73db32821ad8dc2be4b7593e3ce85468407a0",
+  "section_line_count": 160,
+  "module_sha256": "256a624f46515825bbf8d35a99f73db32821ad8dc2be4b7593e3ce85468407a0",
+  "module_line_count": 160,
+  "separator_newlines": 0,
+  "destination": "make/sql-chu02-05-targets.mk",
+  "include_line": "include make/sql-chu02-05-targets.mk"
+}
