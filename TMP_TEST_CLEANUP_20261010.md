@@ -30536,6 +30536,6 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 ## TR-026 closure Markdown validation cleanup — 2026-12-07 19:30 SGT
 
-- `make -s verify-benchmark-md-update` passed three times; the final pass included the reconciled timeline, A/A result, failed-attempt register, cleanup receipts, and goal checkpoint.
+- `make -s verify-benchmark-md-update` passed four times; the final pass included the reconciled timeline, A/A result, failed-attempt register, cleanup receipts, and `f33127bc9` publication receipt in `GOAL_PROGRESS.md`.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran for this documentation validation; no test-owned temporary files were created.
