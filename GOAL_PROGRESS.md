@@ -1,18 +1,18 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 19:15 SGT
+## Current repository and optimization state — 2026-12-07 19:17 SGT
 
-Published checkpoints: TR-026 preregistration `879304e0a`, gate clarification `9a1be20f2`, independent test-only parity `19dedcf9b`, host-gated A/A setup/deferral `3eaf89d95`, priority-visibility queue candidate screen `5036bf142`, and AckToken candidate preregistration `468a28a04` are on verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind. The AckToken candidate is preregistered; its test-only helper, parity fixture, and cleanup-owning targets are local, and syntax plus exact parity pass. No A/A or candidate comparison has run, and production remains unchanged.
+Published checkpoints: TR-026 preregistration `879304e0a`, gate clarification `9a1be20f2`, independent test-only parity `19dedcf9b`, host-gated A/A setup/deferral `3eaf89d95`, priority-visibility queue candidate screen `5036bf142`, AckToken candidate preregistration `468a28a04`, and test-first AckToken parity `0e1e59cff` are on verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind. The AckToken test-only helper and parity fixture pass syntax and exact state checks. No A/A or candidate comparison has run, and production remains unchanged.
 
 Current gate: CH-048 exceeded the 5% spread gate in all nine cells and fused Bloom FNV in five of six; do not repeat those schedules unchanged. The dense TR-026 container-AND candidate remains test-only: exact parity against a frozen row-wise reference passed in 0.117s, and no production code changed. Its A/A setup checks pass, but timing was skipped at the preregistered host gate (`load1=53.48`, 51 runnable, limit 32); scratch cleanup was verified. Recheck that schedule only when both host measures are at most 32. The priority-visibility AckToken candidate is preregistered; its test-only fixture passes exact parity across invalid/success/repeated/stale/zero-value and expiry-heap cases. Syntax passes after a documented formatting-only failure; runner scratch and temp inventories are clear. No benchmark comparison or production change exists yet. TT-024 streaming-prefix parity passed but its A/A failed stability and its timing harness is retired. CH-007 and C203 Makefile target splits are published on `master`. Only local `master` exists, and unrelated dirty user work remains untouched. The `go doc testing.Benchmark` command was blocked at hook stage 1/1 because `go doc` is not allowlisted; no test was blocked, and the Go standard-library source was inspected with permitted `sed`. The full objective remains hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes, and 847 catalog rows remain open or unverified.
 
-260 finished not displayed
+261 finished not displayed
 
-- [x] 2026-12-07 18:54 (0:08) Preregistered the AckToken fusion candidate's exact parity, A/A stability, candidate comparison, adoption, rollback, and cleanup gates in `BENCHMARK.md`; `make -s verify-benchmark-md-update` passed and the immediate temp inventory was zero. No fixture, test, benchmark, or production edit ran.
 - [x] 2026-12-07 18:57 (0:02) Published the preregistration checkpoint as `468a28a04` on verified upstream `master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD` and zero ahead/behind. No production code changed.
 - [x] 2026-12-07 19:06 (0:09) Added the test-only fused lookup helper, exact-state parity matrix, and cleanup-owning syntax/parity targets. The first syntax pass flagged formatting in four closures; no Go test, benchmark, or production code ran, and cleanup was verified.
 - [x] 2026-12-07 19:08 (0:02) Formatted the four closures, reran the fixture-specific syntax target successfully, and verified immediate temp inventory total `0`. No Go test or production code ran.
 - [x] 2026-12-07 19:10 (0:02) Ran `make -s test-priority-visibility-acktoken-parity`; exact state/snapshot parity passed for nil, invalid, successful/repeated, Nack-stale, zero-value epoch, and first/middle/last expiry removal cases. Evidence: `recovery-artifacts/priority-visibility-acktoken-20261207/test-20261207T110918.830890Z.log`; runner reported `scratch_removed=True`, and immediate temp inventory was total `0`. Production remains unchanged.
+- [x] 2026-12-07 19:17 (0:06) Published the test-first parity checkpoint as `0e1e59cff` on verified upstream `master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD` and zero ahead/behind. Production remains unchanged.
 - [ ] Rerun the preregistered paired unchanged-source A/A only when load1 and runnable count are both at most 32; stop before candidate comparison if any arm or paired ratio exceeds 5% spread.
 - [ ] Add unchanged-source A/A controls for one-item acknowledgement, 256 resident leases, and wrong-epoch tokens; run timing only after the preregistered host gate passes.
 - [ ] Compare either test-only candidate with production only after its full exact-parity and stable A/A gates pass.
@@ -239,9 +239,19 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] Runner evidence: `recovery-artifacts/priority-visibility-acktoken-20261207/test-20261207T110918.830890Z.log`; `scratch_removed=True`; immediate temp inventory returned total `0`, `remaining: []`.
 - [x] `make -s verify-benchmark-md-update` passed after recording the result; the immediate temp inventory returned total `0`, `remaining: []`. Cleanup receipt is in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] Reran `make -s verify-benchmark-md-update` after updating the failure-recovery wording; it passed, and the immediate temp inventory again returned total `0`, `remaining: []`.
+- [x] Published as `0e1e59cff` and pushed with ordinary `git push`; a fresh `git fetch origin master` confirmed `HEAD == FETCH_HEAD`, zero ahead/behind.
 - [x] No production code changed. The earlier formatting-only syntax failure remains documented; corrected syntax passed before parity.
 - [ ] Add the preregistered unchanged-source A/A controls; do not time unless the host eligibility gate passes.
 - [ ] Compare the test-only candidate only after stable A/A; 847 catalog rows remain open or unverified.
+
+## CP2999 — publish AckToken test-first parity checkpoint — 2026-12-07 19:17 SGT
+
+- [x] Committed only the candidate parity fixture, its Make targets, `BENCHMARK.md`, `GOAL_PROGRESS.md`, cleanup receipts, and durable fixture evidence as `0e1e59cff` on `master`.
+- [x] The commit diff passed `git show --check`; a fresh pre-push fetch showed one unpublished commit and no remote divergence.
+- [x] Pushed with ordinary `git push` to verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD` and zero ahead/behind.
+- [x] Test-first exact parity and cleanup passed as detailed in CP2998. No production code changed.
+- [ ] Add unchanged-source A/A controls for the three preregistered workloads; time only if the host gate passes.
+- [ ] Compare the test-only fused candidate only after stable controls and exact resource parity; 847 catalog rows remain open or unverified.
 
 ## CP2996 — publish AckToken preregistration checkpoint — 2026-12-07 18:57 SGT
 
