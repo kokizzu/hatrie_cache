@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "909b82a2b010718483a84fd9f497ffcf66a76139bdd49d67c9573a3aa7a2419e",
+  "source_line_count": 6498,
+  "start_line": 6101,
+  "end_line": 6130,
+  "end_anchor": ".PHONY: inspect-mz002-c226 test-mz002-c226 test-mz002-all-c226 benchmark-mz002-c226 benchmark-mz002-before-c226 race-mz002-c226 vet-mz002-c226 locate-mz002-c226 format-mz002-c226 stage-mz002-c226 commit-mz002-c226 push-mz002-c226",
+  "section_sha256": "d280223887b9b15acc1625ed55792b25ecdda44718dab5271e34dd1b79daaa4a",
+  "section_line_count": 30,
+  "module_sha256": "b845553555293fe5e9c191c6dcc7d514ad58492b10ffa26522dc368d3db605b7",
+  "module_line_count": 29,
+  "separator_newlines": 1,
+  "destination": "make/ch007-ttl-c225-targets.mk",
+  "include_line": "include make/ch007-ttl-c225-targets.mk"
+}
