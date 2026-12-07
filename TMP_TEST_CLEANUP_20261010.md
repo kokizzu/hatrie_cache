@@ -1,5 +1,16 @@
 # Temporary test cleanup — 2026-10-10
 
+## Global command-hook regression suite and stale patch cleanup — 2026-12-07 15:12 SGT
+
+- The recovered command was `rm -f /tmp/hatrie-cache-ch048-aa-setup.patch`. Before installation, the proposed nine-case regression passed and the existing installed suite passed its 29 cases. Direct `patch -p1` was then denied by the hook at stage 1/1 because `patch` is outside the direct-command allowlist; `git apply --check` and the approved external write route were used instead.
+- The first installed-suite run exited `0` but reported only 29 tests: the new method had been placed below `unittest.main()` and was never discovered. Its wrapper's exit trap removed `/tmp/hatrie-command-hook-run-20261207`; `find` found no wrapper directory, and the immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- The first relocation attempt produced `IndentationError: expected an indented block after 'if' statement on line 673`; no tests ran. The wrapper's exit trap removed its scratch directory, and the immediate owned-temp status was total `0`, `remaining: []`.
+- After restoring `unittest.main()` and keeping the new method in the test class, the installed suite ran 30 tests in 53.647s and passed. The wrapper trap removed its scratch directory; `find` found no path, and immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- Replayed the exact reported command after installation; the hook denied stage 1/1 as expected and did not remove the file.
+- Reviewed `/tmp/hatrie-cache-ch048-aa-setup.patch` as a 1,495-byte task-owned staging patch whose source changes are already present in the working tree; no consumer remained. The script-backed temporary Makefile preview listed only that exact path and its SHA-256 (`04078a9d22dc9f0c3a4c778df90d03d356e1a0f1ed97eaf7f94fb030c142c9fb`). Apply rechecked path, size, and hash, removed it, and verified both the patch and cleanup wrapper were absent. A final `find` returned no paths and immediate owned-temp status was total `0`, `remaining: []`.
+- No Go test or benchmark ran, so no Go scratch, build cache, or test binary was created. The test and cleanup wrappers used private `/tmp` paths and both were removed.
+- After this receipt was added, `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ## Benchmark-runner Makefile split verification — 2026-12-07 14:28 SGT
 
 - Exact `makefile-split-verify` reconstruction, `makefile-modularization-verify`, and representative Make target dry-runs passed. Existing duplicate-target warnings were emitted from preserved shared Makefile work.

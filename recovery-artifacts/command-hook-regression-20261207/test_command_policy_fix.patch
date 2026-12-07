@@ -1,0 +1,21 @@
+diff --git a/test_command_policy.py b/test_command_policy.py
+--- a/test_command_policy.py
++++ b/test_command_policy.py
+@@ -653,1 +653,17 @@
+                 self.check(cmd, False)
++    def test_reported_command_denial_and_authorized_readers(self):
++        self.check("rm -f /tmp/hatrie-cache-ch048-aa-setup.patch", False,
++                   ("stage 1/1", "'rm'", "outside the direct-command allowlist", "verified Makefile target"))
++        for cmd in (
++            "git status --short --branch",
++            "git fetch origin master",
++            "git diff --cached --check",
++            "sed -n '1,80p' GOAL_PROGRESS.md",
++            "/usr/bin/sed -n '1,80p' GOAL_PROGRESS.md",
++        ):
++            with self.subTest(command=cmd):
++                self.check(cmd, True)
++        self.check("rm -rf /tmp/hatrie-cache-example", False, ("stage 1/1", "'rm'"))
++        self.check("find /tmp -delete", False, ("find -delete removes files",))
++        self.check("git push --force origin master", False, ("Force pushes are prohibited",))
++

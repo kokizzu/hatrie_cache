@@ -1,0 +1,6 @@
+diff --git a/test_command_policy.py b/test_command_policy.py
+--- a/test_command_policy.py
++++ b/test_command_policy.py
+@@ -673,1 +673,2 @@
+ if __name__ == "__main__":
++    unittest.main()
