@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## MatchAny host-gate recheck — 2026-12-08 07:09 SGT
+
+- The fresh host sample was `load1/runnable=33.65/60` on 32 CPUs, above the registered `32/32` A/A gate. No test, benchmark, or workload ran and no new test-owned temporary path was created.
+- Markdown validation passed after recording this deferral. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ## MatchAny parity repair cleanup and A/A gate recheck — 2026-12-08 07:04 SGT
 
 - After correcting the measurement helper identifier, fixture syntax passed and `make -s test-chu13-matchany-pairwise-union-parity` passed in `0.031s`. Evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261207T230138.075232Z.log`; runner reported `scratch_removed=True`.
