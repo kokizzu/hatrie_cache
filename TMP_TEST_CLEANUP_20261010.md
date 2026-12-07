@@ -30439,3 +30439,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-tt024-streaming-prefix-parity` passed all 14 cases in `hat/hatSql` against both the frozen current matcher and unchanged production. Durable evidence: `recovery-artifacts/tt024-streaming-prefix-20261207/test-20261207T075059.549020Z.log`.
 - The isolated runner reported `scratch_removed=True`; immediate temporary status returned exit `0`, total `0`, and `remaining: []`.
 - No production source changed; the SQL entry-point parity and A/A calibration remain pending.
+
+## TT-024 no-index SQL entry-point parity cleanup — 2026-12-07 16:04 SGT
+
+- `make -s test-tt024-streaming-prefix-sql-parity` passed the existing no-index SQL `CONTAINS_PREFIX` acceptance test (`hat/hatCache`, 0.006s) against unchanged production. Durable evidence: `recovery-artifacts/tt024-streaming-prefix-20261207/test-20261207T075825.798698Z.log`.
+- The isolated runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No production source changed. The registered unchanged-source A/A timing remains pending.
