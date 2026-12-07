@@ -1,16 +1,16 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 13:25 SGT
+## Current repository and optimization state — 2026-12-07 13:34 SGT
 
-Current gate: the CH-048 numeric OR A/A setup helper is repaired and its setup-only check passed all nine field-count/selectivity workloads, selectivity bounds, and general-evaluator/columnar-matcher parity. The setup runner removed scratch; immediate temporary inventory was zero. At 13:25 SGT, load1 was 29.72 but runnable count was 44 on 32 CPUs, so both CH-048 and Bloom unchanged-source A/A runs were deferred without starting a workload. Recheck host eligibility immediately before timing. No timing samples or production edits occurred. The Bloom test-only harness is published as `6a689bf9e` on verified `origin/master`; the fresh fetch confirmed zero ahead/behind. The full objective remains hundreds of behavior-preserving optimizations across the five named systems, with correctness first and no contract or behavior changes; 847 catalog rows remain open or unverified.
+Current gate: the CH-048 numeric OR A/A setup helper is repaired and its setup-only check passed all nine field-count/selectivity workloads, selectivity bounds, and general-evaluator/columnar-matcher parity. The setup runner removed scratch; immediate temporary inventory was zero. The test-only correction and failure evidence are published as `4c7998cdf` on verified `origin/master`; a fresh fetch confirmed zero ahead/behind. At 13:25 SGT, load1 was 29.72 but runnable count was 44 on 32 CPUs, so both CH-048 and Bloom unchanged-source A/A runs were deferred without starting a workload. Recheck host eligibility immediately before timing. No timing samples or production edits occurred. One 4.0 KiB task-owned patch file remains at `/tmp/hatrie-cache-ch048-aa-setup.patch`: the direct `rm -f` was blocked by the command hook (stage 1/1, executable outside the allowlist); it requires a verified Makefile target, and the existing temp-status target only reports inventory. Remove it when an exact-path script-backed cleanup target is available. The full objective remains hundreds of behavior-preserving optimizations across the five named systems, with correctness first and no contract or behavior changes; 847 catalog rows remain open or unverified.
 
-231 finished not displayed
+232 finished not displayed
 
-- [x] 2026-12-07 12:31 (0:07) Rescreened `ENGINE_IDEAS.md` and the existing storage benchmark inventory while A/A timing was deferred. The open idea rows were feature/integration work; `ReusableIndexes` and remote-part cache did not yield a selected candidate without further exact history review. No tests or source changes ran.
 - [x] 2026-12-07 12:48 (0:04) Added the 12-pair unchanged-source Bloom A/A harness and cleanup-owning target; fixture syntax and focused parity passed after correcting a harness compile mismatch. At 12:48, runnable count 47 exceeded the 32-CPU gate, so timing did not run. Published as `6a689bf9e`; no production edit.
 - [x] 2026-12-07 13:14 (0:06) Started the preregistered CH-048 A/A on an eligible host, but the fixture panicked before timing because packed numeric columns are absent from the legacy map. The runner removed scratch and temp inventory returned zero; no samples or production edits occurred.
 - [x] 2026-12-07 13:24 (0:10) Repaired the test-only CH-048 setup helper to read packed columns and passed all nine setup/parity workloads; the isolated runner removed scratch and immediate temp inventory returned zero. No timing or production changes.
 - [x] 2026-12-07 13:25 (0:01) Rechecked timing eligibility: load1 29.72, runnable count 44, 32 logical CPUs. Deferred both pending A/A runs without starting workload or scratch; retry only after another eligible sample.
+- [x] 2026-12-07 13:34 (0:09) Published test-only CH-048 fixture correction and setup evidence as `4c7998cdf`; a fresh fetch verified `origin/master` at the same commit, zero ahead/behind. No production change.
 
 ### Full objective and unfinished work
 
@@ -106,7 +106,9 @@ The existing `make list-next-benchmarks` target could not run because `scripts/l
 - [x] This is a test-harness setup failure, not a candidate timing result or production regression. Evidence: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T050821.779916Z.log`; runner reported `scratch_removed=True`, and the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - [x] Fix the test helper to read validated packed numeric values, add a setup-only check covering all nine field/selectivity workloads, and pass that check before rescheduling A/A. Evidence: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T051704.329881Z.log`; production remains unchanged.
 - [x] Rechecked current host load; runnable count 44 exceeded the 32-CPU limit, so the CH-048 A/A was deferred without starting a workload. Recheck before timing.
+- [x] Published the fixture correction, failure and setup logs, and progress/cleanup notes as `4c7998cdf`; fresh fetch verified the upstream primary branch at the same SHA.
 - [ ] Run the preregistered CH-048 unchanged-source A/A only when load1 and runnable count are at most 32; reject/close the schedule if its stability or resource gate fails.
+- [ ] Remove retained `/tmp/hatrie-cache-ch048-aa-setup.patch` (4.0 KiB) after an exact-path script-backed Make cleanup target is available; direct `rm -f` was denied by the hook and no existing target handles an individual file.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
 
 ## CP2921 — record CH-U48 WAND test-fixture compile failure — 2026-12-06 20:38 SGT
