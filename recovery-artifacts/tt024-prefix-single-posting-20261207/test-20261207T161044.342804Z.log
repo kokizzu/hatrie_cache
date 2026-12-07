@@ -1,0 +1,22 @@
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/one_key_with_repeated_occurrences_and_source_order
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/multiple_matching_token_keys
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/missing_prefix
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/multiple_normalized_tokens
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/punctuation_normalizes_to_no_tokens
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/empty_prefix
+=== NAME  TestTT024PrefixSinglePostingLongWindowAA
+    tt024_prefix_single_posting_long_aa_test.go:272: host gate: load1=20.38 runnable=18 logical_cpus=32 limit=16
+    tt024_prefix_single_posting_long_aa_test.go:274: host gate failed before timing: load1 20.38 and runnable 18 must each be <= 16
+--- FAIL: TestTT024PrefixSinglePostingLongWindowAA (0.00s)
+    --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity (0.00s)
+        --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/one_key_with_repeated_occurrences_and_source_order (0.00s)
+        --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/multiple_matching_token_keys (0.00s)
+        --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/missing_prefix (0.00s)
+        --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/multiple_normalized_tokens (0.00s)
+        --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/punctuation_normalizes_to_no_tokens (0.00s)
+        --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/empty_prefix (0.00s)
+FAIL
+FAIL	hatrie_cache/hat/hatCache	0.013s
+FAIL

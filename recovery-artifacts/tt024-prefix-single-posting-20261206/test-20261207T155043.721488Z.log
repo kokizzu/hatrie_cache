@@ -1,0 +1,4 @@
+# hatrie_cache/hat/hatCache [hatrie_cache/hat/hatCache.test]
+hat/hatCache/tt024_prefix_single_posting_long_aa_test.go:74:12: trie.UpsertString("articles", string(data)) (no value) used as value
+FAIL	hatrie_cache/hat/hatCache [build failed]
+FAIL

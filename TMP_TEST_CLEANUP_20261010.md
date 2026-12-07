@@ -1,5 +1,22 @@
 # Temporary test cleanup — 2026-10-10
 
+## TT-024 long-window parity and host-gate deferral cleanup — 2026-12-08 00:16 SGT
+
+- Target: `make -s test-tt024-prefix-single-posting-long-aa`. Both fixture syntax checks passed; all six test-first parity cases passed. The host gate then stopped before A/A timing (`load1=20.38`, runnable `18`, 32 CPUs, limit `16`).
+- Durable evidence: `recovery-artifacts/tt024-prefix-single-posting-20261207/test-20261207T161044.342804Z.log`; isolated runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. No test-owned temporary directory, private Go cache, or binary remains. The A/A and candidate timing did not run.
+
+## TT-024 deferral Markdown validation cleanup — 2026-12-08 00:20 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the parity pass, host-gate deferral, retry condition, and cleanup evidence. Existing duplicate-target override warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. No test or Markdown-validation scratch remains.
+
+## TT-024 long-window parity harness compile failure cleanup — 2026-12-07 23:57 SGT
+
+- Target: `make -s test-tt024-prefix-single-posting-parity`. The fixture syntax step passed, then Go package compilation failed before test execution because `tt024_prefix_single_posting_long_aa_test.go:74` treated `trie.UpsertString` as returning a value. No parity body, benchmark, or A/A workload ran; production was unchanged.
+- Durable log: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261207T155043.721488Z.log`. The isolated runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. No test-owned `/tmp` scratch, build cache, or binary remains.
+
 ## HLL count parity assertion verification — 2026-12-07 23:21 SGT
 
 - Added an explicit `Count()` comparison for each successful frozen-reference, test-only candidate, and production result. `make -s optimization-hll-snapshot-restore-fixture-syntax` passed and `make -s test-hll-snapshot-restore-parity` passed all 11 cases. Evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261207T152106.890014Z.log`.

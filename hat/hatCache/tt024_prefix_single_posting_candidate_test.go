@@ -102,6 +102,11 @@ func tt024SinglePostingPrefixRows(index *sqlJSONTextIndex, prefix string) []SQLR
 }
 
 func TestTT024PrefixSinglePostingCandidateParity(t *testing.T) {
+	tt024AssertPrefixSinglePostingCandidateParity(t)
+}
+
+func tt024AssertPrefixSinglePostingCandidateParity(t *testing.T) {
+	t.Helper()
 	trie := newTestTrie(t)
 	trie.UpsertString("articles", `[
   {"id":9,"body":"caching caching report"},

@@ -1,6 +1,12 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-07 23:27 SGT
+## Current repository and optimization state — 2026-12-08 00:30 SGT
+
+Resumed on verified `master`; standalone `git fetch origin master` succeeded, GitHub reports `kokizzu/hatrie_cache` defaults to `master`, and local `HEAD`, `FETCH_HEAD`, and `origin/master` are all `4ab41fe82c95626aeb85f252ba0a78053948bfe2` (zero ahead/behind). The existing dirty Makefile, checkpoint-viewer, recovery-artifact, and branch-review paths were inspected and preserved. Screened the MZ-026 adaptive dictionary, MZ-025 active-count, TT-024 prefix, CH-037 nested ARRAY JOIN, and other latest closed candidates against the failed-attempt register; do not repeat their unchanged unstable schedules. Selected one bounded re-opening of `CANDIDATE-TT024-PREFIX-SINGLE-POSTING-EMIT-001` because its prior candidate comparison never ran and its concrete limitation was 300 ms sampling windows with 9.84%–35.92% unchanged-source spreads. The preregistered amendment uses 2 s windows, the same six controls, and a stricter half-core host gate. The first focused parity attempt stopped at package compilation because the fixture treated `UpsertString` as returning a value; that failure and cleanup are recorded. The corrected fixture uses `UpsertStringChecked`; the long-window test runs exact parity first, and both fixtures pass syntax validation. All six parity cases passed in the corrected run. Its host gate deferred A/A (`load1=20.38`, 18 runnable tasks; limit 16 on 32 CPUs), so no timing or candidate comparison occurred. Runner scratch and the immediate temp inventory were both zero. The follow-up Markdown verifier passed with a second zero temp inventory. The latest preflight read was `load1=17.14`, runnable `11`; load remains above the threshold, so the calibration is still not eligible. Production remains unchanged. The full five-source objective remains open; 847 catalog rows remain open or unverified.
+
+The independent Makefile audit passed include validation: all 43 direct includes exist. The pre-split 6,360-line root had no clean standalone target sections; its only prior root hunk was 44 lines of existing branch-review targets at EOF, preserved untouched. Before planning, standalone `git fetch origin master` succeeded; `origin` is `kokizzu/hatrie_cache`, default branch is `master`, and local `HEAD`, `FETCH_HEAD`, `origin/master` matched at `4ab41fe82c95626aeb85f252ba0a78053948bfe2` (zero ahead/behind). Existing dirty/untracked branch-review and recovery artifacts remain untouched. Existing duplicate-target warnings remain.
+
+Applied extraction plan `recovery-artifacts/makefile-split-sql-columnar-optimization-20261208/plan.json`: moved exactly the planned 261 source lines and 90 target definitions into the 260-line `make/sql-columnar-optimization-targets.mk`, with the include before `audit-persisted-compression:` at the original parse position. `makefile-split-verify` reconstructed the exact pre-split Makefile; `makefile-modularization-verify` passed with all 43 include paths present. Eight representative test, benchmark, format, deliver, and commit target dry-runs resolved to their same scripts. Root is now 6,101 lines. Existing duplicate-target warnings remain; no Go test/workload ran.
 
 The HLL snapshot restore parity fixture, closed timing-calibration history, cleanup receipt, and raw evidence were published as `e80b1c285` to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 
@@ -20,19 +26,21 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-286 finished not displayed
+298 finished not displayed
 
-- [x] 2026-12-07 23:16 (0:04) Retired the HLL timing-only fixture and target; post-retirement syntax and all 11 parity cases passed. Runner scratch and immediate temp inventory were zero.
-- [x] 2026-12-07 23:19 (0:03) `make -s verify-benchmark-md-update` passed after adding the paired-calibration failure and cleanup receipts.
-- [x] 2026-12-07 23:21 (0:02) Added explicit `Count()` parity to each successful HLL case; syntax and all 11 parity cases passed, with runner scratch and immediate temp inventory zero.
-- [x] 2026-12-07 23:23 (0:02) Updated the HLL candidate section to show both timing schedules closed and the no-unchanged-retry rule; benchmark Markdown verification passed.
-- [x] 2026-12-07 23:27 (0:04) Published the reviewed HLL parity, failure history, cleanup receipts, and evidence as `e80b1c285`; fresh fetch confirmed zero ahead/behind. Unrelated dirty files were not staged.
+- [x] 2026-12-08 00:20 (0:02) Markdown verification passed after recording the deferral; immediate temp inventory remained zero.
+- [x] 2026-12-08 00:24 (0:04) Reviewed the 6,360-line root Makefile; found the next cohesive SQL-columnar target span and preserved the unrelated root diff.
+- [x] 2026-12-08 00:26 (0:02) Re-fetched the verified upstream primary before Makefile planning; `master` remains synchronized at zero ahead/behind.
+- [x] 2026-12-08 00:27 (0:01) Planned the exact 261-line SQL-columnar target extraction into a 260-line included module; the plan preserves original order.
+- [x] 2026-12-08 00:30 (0:03) Applied and verified the SQL-columnar split; exact reconstruction, include audit, and eight representative dry-runs passed.
 - [ ] Reopen HLL snapshot timing only with a materially different preregistered method or controlled runtime that addresses the measured precision-10 instability; do not repeat either closed schedule unchanged.
 - [ ] Revisit TR-026 only with a materially different preregistered measurement method or controlled runtime that addresses the instability; do not repeat the closed ten-pair, 200 ms schedule unchanged.
 - [ ] Reopen the AckToken candidate only with a materially different preregistered measurement method or controlled runtime that addresses both valid-cycle spread and the wrong-epoch resolution limit; do not repeat the closed ten-pair, 200 ms schedule unchanged.
 - [ ] Reopen CH-037 timing only with a materially different preregistered method or controlled runtime and a concrete reason addressing the measured instability; never repeat the eight-pair, 250 ms schedule unchanged.
+- [ ] Resume amended TT-024 A/A only after preflight confirms both one-minute load and runnable tasks are at most 16; latest preflight was `17.14/11`, so load still fails. The in-test host gate must pass again before timing.
+- [ ] Implement the TT-024 single-posting path only if exact parity, all amended A/A controls, allocation, memory, and latency gates pass; otherwise leave production unchanged and record the outcome.
 - [ ] Compare a test-only candidate with production only after its exact-parity and stable unchanged-source A/A gates pass.
-- [ ] Continue splitting the oversized root Makefile at another reviewed cohesive boundary; current root size is 6,360 lines.
+- [ ] Publish the validated SQL-columnar split to verified `master`; stage only the reviewed extraction hunk and in-scope module/plan, preserving unrelated dirty work.
 - [ ] Continue the full objective: hundreds of implementable, behavior-preserving optimization ideas from each of ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. 847 catalog rows remain open or unverified.
 
 ## CP3012 — verify MZ-003/MZ-006 Make target split — 2026-12-07 22:29 SGT
@@ -62,6 +70,20 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] Updated the candidate preregistration to record both timing schedules as closed; `make -s verify-benchmark-md-update` passed.
 - [x] Published only the reviewed HLL paths and evidence to verified `master` as `e80b1c285`; post-push fetch confirmed zero ahead/behind.
 - [ ] Reopen the candidate only after preregistering a materially different method or controlled runtime with a concrete rationale for the failed spread; include precision 10 and preserve exact state/resource gates.
+
+## CP3014 — TT-024 direct-posting calibration method amendment — 2026-12-07 23:59 SGT
+
+- [x] Re-read the full failed-attempt entry for `CANDIDATE-TT024-PREFIX-SINGLE-POSTING-EMIT-001`, its affected resolver, and the retained test-only parity fixture. The original 300 ms schedule remains closed; its candidate comparison never ran.
+- [x] Recorded a changed method before any new workload: eight AB/BA pairs, 2 s per arm, same six controls, `GOMAXPROCS=1`, and a half-core load/runnable gate. The longer windows directly address the prior 9.84%–35.92% spreads; if controls remain unstable, this amended method also closes.
+- [x] Verified repository identity/default branch, fetched exact upstream `master`, and confirmed zero ahead/behind. Existing unrelated worktree paths remain untouched.
+- [x] `git diff --check` and `make -s verify-benchmark-md-update` passed; the Make run showed only the existing duplicate-target warnings. No test workload ran.
+- [x] Added `hat/hatCache/tt024_prefix_single_posting_long_aa_test.go` and the adjacent fixture-syntax/A-A Make targets. `make -s optimization-tt024-prefix-single-posting-long-aa-fixture-syntax` passed; no timing workload ran.
+- [x] Focused parity target reran its syntax check, then package compilation failed because `UpsertString` returns no value. No test body or timing ran; runner scratch was removed and the immediate temporary inventory was total `0`.
+- [x] Recorded the compile failure, raw log, cleanup result, and exact retry condition before changing the fixture.
+- [x] `git diff --check` and `make -s verify-benchmark-md-update` passed after documenting the harness failure.
+- [x] Replaced `UpsertString` with `UpsertStringChecked`; the fixture-specific syntax target passed and no workload ran.
+- [ ] Run corrected focused parity, then immediately verify temporary cleanup.
+- [ ] Run the amended unchanged-source A/A and candidate comparison only if all stability, resource, and candidate gates pass; record failures, rollback status, raw evidence, and cleanup.
 
 ## CP3003 — CH-037 first parity harness attempt failed at compile — 2026-12-07 20:43 SGT
 

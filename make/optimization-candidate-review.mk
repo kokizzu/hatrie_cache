@@ -284,6 +284,24 @@ test-tt024-prefix-single-posting-parity: optimization-tt024-prefix-single-postin
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/tt024-prefix-single-posting-20261206
 
+.PHONY: optimization-tt024-prefix-single-posting-long-aa-fixture-syntax test-tt024-prefix-single-posting-long-aa
+optimization-tt024-prefix-single-posting-long-aa-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatCache/tt024_prefix_single_posting_long_aa_test.go
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatCache/tt024_prefix_single_posting_candidate_test.go
+
+test-tt024-prefix-single-posting-long-aa: optimization-tt024-prefix-single-posting-long-aa-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatCache \
+		--run '^TestTT024PrefixSinglePostingLongWindowAA$$' \
+		--benchtime 2s \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/tt024-prefix-single-posting-20261207
+
 .PHONY: optimization-sb-monotonic-append-fixture-syntax test-sb-monotonic-append-parity
 optimization-sb-monotonic-append-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
