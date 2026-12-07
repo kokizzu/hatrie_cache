@@ -1,5 +1,23 @@
 # Optimization recovery history
 
+## 2026-12-07 — PriorityVisibilityQueue AckToken calibration closed at unstable A/A
+
+Candidate: `CANDIDATE-PRIORITY-VISIBILITY-ACKTOKEN-FUSED-LOOKUP-001` in `BENCHMARK.md`. The test-only fused helper and exact state-parity fixture passed before timing; production `PriorityVisibilityQueue.AckToken` remained unchanged.
+
+The preregistered ten-pair, 200 ms alternating AB/BA same-source controls ran with `GOMAXPROCS=1` and `-cpu=1` after the host gate passed (`load1=11.76`, 8 runnable tasks, 32 logical CPUs). Both arms invoked the same production method. All three workloads reported 0 B/op and 0 allocs/op:
+
+| Workload | A median ns/op / spread | B median ns/op / spread | A/B median / spread |
+| --- | ---: | ---: | ---: |
+| One-item enqueue/lease/ack cycle | 126 / 4.03% | 127 / 9.68% | 0.9961 / 7.95% |
+| Cycle with 256 resident leases | 609.5 / 11.70% | 604 / 8.22% | 0.9957 / 10.60% |
+| Wrong-epoch token | 2 / 0.00% | 2 / 0.00% | 1.0000 / 0.00% |
+
+The first two controls failed the 5% stability limit, so the fused candidate was not timed and no production edit or rollback occurred. The wrong-epoch values were quantized to 2 ns/op in every sample; zero spread at that resolution cannot demonstrate the candidate's 3% regression ceiling. This is an unstable/insufficient calibration, not evidence for or against candidate performance.
+
+Raw samples: `recovery-artifacts/priority-visibility-acktoken-20261207/test-20261207T114720.483215Z.log`. The runner exited at its expected stability assertion (`command_exit=1`) and removed its scratch (`scratch_removed=True`); immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The timing-only fixture and Make target were retired. Retained fixture syntax and exact parity passed afterward; evidence: `recovery-artifacts/priority-visibility-acktoken-20261207/test-20261207T114947.078995Z.log`, with runner scratch removed and immediate temp inventory zero.
+
+Do not repeat the ten-pair, 200 ms schedule unchanged. Reopen only after preregistering a materially different measurement method or controlled runtime that addresses the two cycle workloads' spread and obtains enough resolution on wrong-epoch tokens to assess the existing 3% gate. Preserve the same semantic/resource checks and candidate thresholds.
+
 ## 2026-12-07 — TR-026 dense-container intersection control closed at unstable A/A
 
 Candidate: `CANDIDATE-TR026-DENSE-CONTAINER-INTERSECTION-001` in `BENCHMARK.md`. The test-only container-wise AND prototype passed exact parity against the independent frozen row-wise reference; production was unchanged.

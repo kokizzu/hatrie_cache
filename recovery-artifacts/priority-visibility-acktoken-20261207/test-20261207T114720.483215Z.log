@@ -1,0 +1,71 @@
+=== RUN   TestPriorityVisibilityQueueAckTokenCurrentSourceAA
+    priority_visibility_queue_acktoken_aa_test.go:40: host_gate load1=11.76 runnable=8 logical_cpus=32 limit=32 eligible=true
+priority_visibility_acktoken_aa workload=one_item_cycle pair=01 order=AB arm=A ns/op=125 B/op=0 allocs/op=0 N=1883038
+priority_visibility_acktoken_aa workload=one_item_cycle pair=01 order=AB arm=B ns/op=124 B/op=0 allocs/op=0 N=1886834
+priority_visibility_acktoken_aa workload=one_item_cycle pair=02 order=BA arm=B ns/op=128 B/op=0 allocs/op=0 N=1929570
+priority_visibility_acktoken_aa workload=one_item_cycle pair=02 order=BA arm=A ns/op=124 B/op=0 allocs/op=0 N=1907572
+priority_visibility_acktoken_aa workload=one_item_cycle pair=03 order=AB arm=A ns/op=126 B/op=0 allocs/op=0 N=1824144
+priority_visibility_acktoken_aa workload=one_item_cycle pair=03 order=AB arm=B ns/op=127 B/op=0 allocs/op=0 N=1897099
+priority_visibility_acktoken_aa workload=one_item_cycle pair=04 order=BA arm=B ns/op=129 B/op=0 allocs/op=0 N=1854280
+priority_visibility_acktoken_aa workload=one_item_cycle pair=04 order=BA arm=A ns/op=127 B/op=0 allocs/op=0 N=1841108
+priority_visibility_acktoken_aa workload=one_item_cycle pair=05 order=AB arm=A ns/op=126 B/op=0 allocs/op=0 N=1806566
+priority_visibility_acktoken_aa workload=one_item_cycle pair=05 order=AB arm=B ns/op=125 B/op=0 allocs/op=0 N=1883198
+priority_visibility_acktoken_aa workload=one_item_cycle pair=06 order=BA arm=B ns/op=127 B/op=0 allocs/op=0 N=1938784
+priority_visibility_acktoken_aa workload=one_item_cycle pair=06 order=BA arm=A ns/op=125 B/op=0 allocs/op=0 N=1910994
+priority_visibility_acktoken_aa workload=one_item_cycle pair=07 order=AB arm=A ns/op=127 B/op=0 allocs/op=0 N=1926253
+priority_visibility_acktoken_aa workload=one_item_cycle pair=07 order=AB arm=B ns/op=127 B/op=0 allocs/op=0 N=1898307
+priority_visibility_acktoken_aa workload=one_item_cycle pair=08 order=BA arm=B ns/op=128 B/op=0 allocs/op=0 N=1816705
+priority_visibility_acktoken_aa workload=one_item_cycle pair=08 order=BA arm=A ns/op=129 B/op=0 allocs/op=0 N=1742132
+priority_visibility_acktoken_aa workload=one_item_cycle pair=09 order=AB arm=A ns/op=126 B/op=0 allocs/op=0 N=1890913
+priority_visibility_acktoken_aa workload=one_item_cycle pair=09 order=AB arm=B ns/op=125 B/op=0 allocs/op=0 N=1884908
+priority_visibility_acktoken_aa workload=one_item_cycle pair=10 order=BA arm=B ns/op=136 B/op=0 allocs/op=0 N=1798845
+priority_visibility_acktoken_aa workload=one_item_cycle pair=10 order=BA arm=A ns/op=127 B/op=0 allocs/op=0 N=1770274
+priority_visibility_acktoken_aa_summary workload=one_item_cycle arm_a_spread=0.0403 arm_b_spread=0.0968 ratio_spread=0.0795 exact_resources=true B/op=0 allocs/op=0
+    priority_visibility_queue_acktoken_aa_test.go:92: one_item_cycle A/A exceeded the 5% stability gate: arm A 0.0403, arm B 0.0968, paired ratio 0.0795
+priority_visibility_acktoken_aa workload=256_resident_leases pair=01 order=AB arm=A ns/op=632 B/op=0 allocs/op=0 N=355647
+priority_visibility_acktoken_aa workload=256_resident_leases pair=01 order=AB arm=B ns/op=605 B/op=0 allocs/op=0 N=388550
+priority_visibility_acktoken_aa workload=256_resident_leases pair=02 order=BA arm=B ns/op=632 B/op=0 allocs/op=0 N=385266
+priority_visibility_acktoken_aa workload=256_resident_leases pair=02 order=BA arm=A ns/op=615 B/op=0 allocs/op=0 N=388066
+priority_visibility_acktoken_aa workload=256_resident_leases pair=03 order=AB arm=A ns/op=596 B/op=0 allocs/op=0 N=402412
+priority_visibility_acktoken_aa workload=256_resident_leases pair=03 order=AB arm=B ns/op=596 B/op=0 allocs/op=0 N=385062
+priority_visibility_acktoken_aa workload=256_resident_leases pair=04 order=BA arm=B ns/op=591 B/op=0 allocs/op=0 N=423685
+priority_visibility_acktoken_aa workload=256_resident_leases pair=04 order=BA arm=A ns/op=589 B/op=0 allocs/op=0 N=419481
+priority_visibility_acktoken_aa workload=256_resident_leases pair=05 order=AB arm=A ns/op=581 B/op=0 allocs/op=0 N=412585
+priority_visibility_acktoken_aa workload=256_resident_leases pair=05 order=AB arm=B ns/op=584 B/op=0 allocs/op=0 N=412182
+priority_visibility_acktoken_aa workload=256_resident_leases pair=06 order=BA arm=B ns/op=626 B/op=0 allocs/op=0 N=421840
+priority_visibility_acktoken_aa workload=256_resident_leases pair=06 order=BA arm=A ns/op=613 B/op=0 allocs/op=0 N=402410
+priority_visibility_acktoken_aa workload=256_resident_leases pair=07 order=AB arm=A ns/op=649 B/op=0 allocs/op=0 N=389013
+priority_visibility_acktoken_aa workload=256_resident_leases pair=07 order=AB arm=B ns/op=603 B/op=0 allocs/op=0 N=364375
+priority_visibility_acktoken_aa workload=256_resident_leases pair=08 order=BA arm=B ns/op=611 B/op=0 allocs/op=0 N=403204
+priority_visibility_acktoken_aa workload=256_resident_leases pair=08 order=BA arm=A ns/op=606 B/op=0 allocs/op=0 N=399466
+priority_visibility_acktoken_aa workload=256_resident_leases pair=09 order=AB arm=A ns/op=592 B/op=0 allocs/op=0 N=409390
+priority_visibility_acktoken_aa workload=256_resident_leases pair=09 order=AB arm=B ns/op=601 B/op=0 allocs/op=0 N=394352
+priority_visibility_acktoken_aa workload=256_resident_leases pair=10 order=BA arm=B ns/op=606 B/op=0 allocs/op=0 N=387675
+priority_visibility_acktoken_aa workload=256_resident_leases pair=10 order=BA arm=A ns/op=617 B/op=0 allocs/op=0 N=421156
+priority_visibility_acktoken_aa_summary workload=256_resident_leases arm_a_spread=0.1170 arm_b_spread=0.0822 ratio_spread=0.1060 exact_resources=true B/op=0 allocs/op=0
+    priority_visibility_queue_acktoken_aa_test.go:92: 256_resident_leases A/A exceeded the 5% stability gate: arm A 0.1170, arm B 0.0822, paired ratio 0.1060
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=01 order=AB arm=A ns/op=2 B/op=0 allocs/op=0 N=111760591
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=01 order=AB arm=B ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=02 order=BA arm=B ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=02 order=BA arm=A ns/op=2 B/op=0 allocs/op=0 N=99300550
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=03 order=AB arm=A ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=03 order=AB arm=B ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=04 order=BA arm=B ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=04 order=BA arm=A ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=05 order=AB arm=A ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=05 order=AB arm=B ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=06 order=BA arm=B ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=06 order=BA arm=A ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=07 order=AB arm=A ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=07 order=AB arm=B ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=08 order=BA arm=B ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=08 order=BA arm=A ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=09 order=AB arm=A ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=09 order=AB arm=B ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=10 order=BA arm=B ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa workload=wrong_epoch_token pair=10 order=BA arm=A ns/op=2 B/op=0 allocs/op=0 N=100000000
+priority_visibility_acktoken_aa_summary workload=wrong_epoch_token arm_a_spread=0.0000 arm_b_spread=0.0000 ratio_spread=0.0000 exact_resources=true B/op=0 allocs/op=0
+--- FAIL: TestPriorityVisibilityQueueAckTokenCurrentSourceAA (16.95s)
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	16.955s
+FAIL

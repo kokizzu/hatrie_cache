@@ -30539,3 +30539,22 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed four times; the final pass included the reconciled timeline, A/A result, failed-attempt register, cleanup receipts, and `f33127bc9` publication receipt in `GOAL_PROGRESS.md`.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran for this documentation validation; no test-owned temporary files were created.
+
+## Priority visibility AckToken unchanged-source A/A cleanup — 2026-12-07 19:47 SGT
+
+- `make -s benchmark-priority-visibility-acktoken-aa` passed the in-test host gate (`load1=11.76`, runnable `8`, 32 logical CPUs, limit `32`) and ran the registered ten alternating AB/BA pairs across all three controls. The one-item and 256-resident-lease workloads exceeded the 5% spread limit; candidate timing did not run. The wrong-epoch samples all rounded to `2 ns/op`, so the resolution was insufficient to evaluate the candidate's 3% threshold.
+- Durable evidence: `recovery-artifacts/priority-visibility-acktoken-20261207/test-20261207T114720.483215Z.log`. The runner exited `1` at the registered stability assertion and reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. Production source was unchanged; no rollback was needed.
+- The timing-only fixture and target were retired after recording the result. Do not repeat this schedule unchanged; retry requires a materially different preregistered method or controlled runtime addressing both spread and wrong-epoch resolution.
+
+## Priority visibility AckToken post-retirement parity cleanup — 2026-12-07 19:49 SGT
+
+- The retained fixture syntax target passed after retiring the timing harness; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- `make -s test-priority-visibility-acktoken-parity` passed the exact state/snapshot/expiry parity cases in `0.003s` against unchanged production. Durable evidence: `recovery-artifacts/priority-visibility-acktoken-20261207/test-20261207T114947.078995Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate temporary status returned exit `0`, total `0`, and `remaining: []`. No test-owned temporary directories, caches, or binaries remain.
+
+## Priority visibility AckToken closure Markdown validation cleanup — 2026-12-07 19:53 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the A/A disposition, measured controls, retry conditions, and recovery/cleanup history. Existing duplicate-target warnings were emitted; the target ended with `verify-benchmark-md-update: ok`.
+- The immediately following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- This documentation validation ran no Go test or benchmark. Its private temporary directory was removed; no test-owned temporary paths, caches, or binaries remain.
