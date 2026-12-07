@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## Cross-field numeric OR first parity attempt cleanup — 2026-12-07 09:59 SGT
+
+- `make -s test-ch048-cross-field-numeric-or-parity` exited `1` on the NaN `!=` mismatch recorded in `BENCHMARK.md`. The runner reported `scratch_removed=True`; durable log: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T015417.017194Z.log`.
+- An initial `make -s optimization-tmp-current-status` ran before the isolated runner had exited and found its owned `/tmp/hatrie-sql-in-vycneusc`. The live scratch was not removed. After the runner completed, the immediate temp-status check returned exit `0`, total `0`, and `remaining: []`.
+- The checkpoint passed `make -s verify-benchmark-md-update`; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. Existing duplicate-target warnings came from preserved Makefile work.
+- No test-owned temporary directories, caches, or binaries remain. No production code or benchmark was run.
+
 ## Cross-field numeric OR preregistration Markdown validation — 2026-12-07 09:44 SGT
 
 - `make -s verify-benchmark-md-update` passed. Existing duplicate-target warnings came from preserved Makefile work.

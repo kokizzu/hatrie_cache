@@ -1,0 +1,6 @@
+--- FAIL: TestCH048CrossFieldNumericORCandidateParity (0.00s)
+    --- FAIL: TestCH048CrossFieldNumericORCandidateParity/2_fields (0.00s)
+        ch048_cross_field_numeric_or_candidate_test.go:87: row 41 candidate match = true, baseline = false
+FAIL
+FAIL	hatrie_cache/hat/hatSql	0.009s
+FAIL
