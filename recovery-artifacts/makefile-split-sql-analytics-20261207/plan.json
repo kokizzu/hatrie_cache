@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "c09a9a2c6a477275fdff067686942348977d20301b257bca0dad511e5c574fe3",
+  "source_line_count": 7162,
+  "start_line": 3265,
+  "end_line": 3318,
+  "end_anchor": ".PHONY: audit-two-week-compatibility",
+  "section_sha256": "325a705a2bf8c2c274ae58136f53345f3cb67de7e8b6d9b087a4ff5b1821c0b4",
+  "section_line_count": 54,
+  "module_sha256": "f20d4856c1d68e79a745a7d728ebfeff28d25ad642617747252546e2469dcb7a",
+  "module_line_count": 53,
+  "separator_newlines": 1,
+  "destination": "make/sql-analytics-targets.mk",
+  "include_line": "include make/sql-analytics-targets.mk"
+}
