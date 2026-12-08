@@ -1,8 +1,12 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 13:56 SGT
+## Current repository and optimization state — 2026-12-08 14:01 SGT
 
-Current update (13:56 SGT): the CHU17/C240 target split is published as 29103d561 to verified origin/master; a fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master and zero ahead/behind. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, the default-goal dry-run, and Markdown verification passed. Root Makefile is 4,197 lines, down 34 from 4,231. Existing duplicate-target warnings remain. The task plan and private staging patch were removed; immediate temporary inventories returned total 0, remaining []. The branch-review tail and other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran.
+Current update (14:01 SGT): the exact 54-line CH036/CH037 SQL target block is locally split into make/sql-ch036-ch037-targets.mk at its original parse position. Exact reconstruction, modularization/include verification, all 15 moved-target dry-runs, the default-goal dry-run, and Markdown verification passed. Root Makefile is 4,145 lines, down 52 from 4,197. Existing duplicate-target warnings remain. The task plan was removed; immediate temporary inventories returned total 0, remaining []. Publication to verified origin/master is pending; the branch-review tail and other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran.
+
+Previous update (14:00 SGT): the exact 54-line CH036/CH037 SQL target block was locally split into make/sql-ch036-ch037-targets.mk at its original parse position. Exact reconstruction, modularization/include verification, all 15 moved-target dry-runs, and the default-goal dry-run passed. Root Makefile was 4,145 lines, down 52 from 4,197. Existing duplicate-target warnings remained. The task plan was removed; immediate optimization-tmp-current-status returned total 0, remaining []. Publication was pending; the branch-review tail and other dirty/untracked work remained untouched. No Go test, benchmark, or production workload ran.
+
+Previous update (13:56 SGT): the CHU17/C240 target split is published as 29103d561 to verified origin/master; a fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master and zero ahead/behind. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, the default-goal dry-run, and Markdown verification passed. Root Makefile was 4,197 lines, down 34 from 4,231. Existing duplicate-target warnings remained. The task plan and private staging patch were removed; immediate temporary inventories returned total 0, remaining []. The branch-review tail and other dirty/untracked work remained untouched. No Go test, benchmark, or production workload ran.
 
 Previous update (13:55 SGT): the exact nine-target CHU17/C240 workflow block was locally split into make/sql-chu17-c240-targets.mk at its original parse position. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, default-goal and Markdown verification passed. Root Makefile was 4,197 lines, down 34 from 4,231. Existing duplicate-target warnings remained. The task plan was removed; immediate optimization-tmp-current-status returned total 0, remaining []. Publication was pending; the branch-review tail and other dirty/untracked work remained untouched. No Go test, benchmark, or production workload ran.
 
@@ -87,7 +91,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] 2026-12-08 13:39 (0:12) Published the TT014/TT015 target split as `b66f23bf9`; exact reconstruction and all ten moved-target dry-runs passed, root size fell by 38 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 13:48 (0:07) Published the 65-line C242 SQL workflow split as `04d34b16b`; exact reconstruction and all 21 moved-target dry-runs passed, root size fell by 63 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 13:56 (0:05) Published the nine-target CHU17/C240 split as `29103d561`; exact reconstruction and all nine moved-target dry-runs passed, root size fell by 34 lines, and post-push fetch confirmed zero ahead/behind.
-- [ ] Continue splitting the oversized root Makefile in independently verified chunks; it is 4,197 lines, and preserve the existing branch-review tail.
+- [ ] Publish the locally verified CH036/CH037 split, then continue splitting the oversized root Makefile; it is 4,145 lines, and preserve the existing branch-review tail.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -97,6 +101,16 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+
+## CP3036 — split CH036/CH037 Make targets — 2026-12-08 14:00 SGT
+
+- [x] Rechecked the synchronized verified primary branch and preserved all unrelated dirty/untracked work, including the branch-review tail.
+- [x] Baseline split inventory, modularization audit, dry-runs for all 15 selected targets, and the default-goal dry-run passed before extraction.
+- [x] Extracted the exact 54-line CH036/CH037 SQL target block into make/sql-ch036-ch037-targets.mk at its original parse position.
+- [x] The split verifier reconstructed the exact pre-split Makefile; modularization/include verification, all 15 target dry-runs, and the default-goal dry-run passed afterward. Root Makefile inventory is 4,145 lines; existing duplicate-target warnings remain.
+- [x] No Go test, benchmark, or production workload ran. The task plan was removed; optimization-tmp-current-status returned total 0, remaining [].
+- [x] Markdown verification passed; its immediate following optimization-tmp-current-status inventory returned total 0, remaining [].
+- [ ] Publish the reviewed split to verified origin/master after fresh fetch and staged-diff review.
 
 ## CP3035 — split CHU17/C240 Make targets — 2026-12-08 13:54 SGT
 

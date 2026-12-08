@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH036/CH037 SQL Make target split validation — 2026-12-08 14:00 SGT
+
+- Baseline split inventory, modularization verification, dry-runs for all 15 selected targets, and the default-goal dry-run passed at 4,197 root Makefile lines.
+- Extracted the exact 54-line CH036/CH037 target block into make/sql-ch036-ch037-targets.mk at its original parse position. Exact reconstruction, post-split modularization/include verification, the same 15 target dry-runs, and the default-goal dry-run passed. The root Makefile is 4,145 lines, down 52 from 4,197; existing duplicate-target warnings remain.
+- No Go test, benchmark, or production workload ran. The task-owned plan was removed after verification; publication is pending.
+- Immediate make -s optimization-tmp-current-status returned exit 0, total 0, and remaining []. No test-owned temporary directory, cache, or binary remains.
+- make -s verify-benchmark-md-update passed; the immediate following make -s optimization-tmp-current-status returned total 0, remaining [].
+
 ## CHU17/C240 Make target split validation — 2026-12-08 13:54 SGT
 
 - Baseline modularization verification, split inventory, dry-runs for all nine selected targets, and the default-goal dry-run passed at 4,231 root Makefile lines.
