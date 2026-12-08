@@ -4,8 +4,8 @@
 > **Recovery status (2026-12-09):** Restored from historical commit
 > `50eccc0977189ce5136cd3b1f3564729f87e8c0b` (2026-11-19). The recovered table
 > had 38 `[x]` and 62 `[ ]` rows at that source revision; those counts are
-> historical. Rows 13, 14, 15, 20, 49, 50, and 51 have since been reconciled against
-> verified `master`; 93 rows still need row-by-row review. Marker totals are not global
+> historical. Rows 13, 14, 15, 20, 33, 49, 50, and 51 have since been reconciled
+> against verified `master`; 92 rows still need row-by-row review. Marker totals are not global
 > optimization completion counts. The named generator is absent from this
 > checkout.
 
@@ -49,7 +49,7 @@ Ordinal locators are source addresses, not invented historical IDs or100 newly u
 | 30 | [ ] | P1 | 48 | Bit-pack low-cardinality integers and booleans. |
 | 31 | [ ] | P1 | 49 | Add a per-query arena for transient `sqlExecRow` and key buffers. Partially present: `sqlExecutionArena` reuses only the columnar `[]sqlExecRow` envelope buffer and clears the dropped tail; the candidate's broader transient row/key-buffer scope has no verified implementation or paired whole-query cost evidence. The existing microbenchmark is synthetic. No direct rejected arena attempt was found; any extension must keep escaped/output values owned and prove a whole-query gain before adoption. |
 | 32 | [ ] | P1 | 50 | Reuse projection row maps only on streaming APIs with clear ownership. |
-| 33 | [ ] | P1 | 51 | Pre-size generic row maps from source schema width. Partial: whole-row JSON array decode now allocates to `len(selected)`, with contract coverage and a paired benchmark showing ~2.7% adjusted runtime improvement (allocations unchanged). Sparse `SumSQLRows` initialization still lacks full schema width and needs separate evidence; candidate remains unfinished. |
+| 33 | [ ] | P1 | 51 | Pre-size generic row maps from source schema width. Partial: whole-row JSON array decode now allocates to `len(selected)`, with contract coverage and a paired benchmark showing ~2.7% adjusted runtime improvement (allocations unchanged). Sparse `SumSQLRows` initialization still lacks capacity for summed columns absent from the first row; `CANDIDATE-SQL-SUMMING-MERGE-MAP-CAPACITY-001` is preregistered, and test-first sparse/nil-row characterization passes. No production change or timing result yet; require the registered stable sparse and dense benchmark gates before implementation. |
 | 34 | [ ] | P1 | 52 | Intern repeated field names and aliases in parsed plans. |
 | 35 | [ ] | P1 | 53 | Cache canonical field lookup maps by source schema generation. |
 | 36 | [ ] | P2 | 54 | Pool large scan buffers behind size caps and clear-reference tests. |

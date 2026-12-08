@@ -1,5 +1,16 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL row 33 baseline benchmark host-gate skip — 2026-12-09 06:13 SGT
+
+- `make -s benchmark-sql-summing-merge` read load1 `15.88` and runnable count `19`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.
+- The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+
+## SQL row 33 test-first sparse map characterization — 2026-12-09 06:10 SGT
+
+- `make -s test-sql-summing-merge` passed against unchanged production (`0.007s`). New cases cover summed fields missing from the first row, first-seen nonsummed values, nil first rows, and input immutability. Evidence: `recovery-artifacts/sql-summing-merge-map-capacity-20261209/test-20261208T220944Z-3184363.log`.
+- The converted wrapper used `scripts/go-test-isolated.sh` and reported `scratch_removed=true`. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- No production change or benchmark ran; the benchmark runner will enforce the registered `16/16` host gate before creating scratch.
+
 ## SQL ordinal 20 SIMD feasibility screen — 2026-12-09 05:55 SGT
 
 - This was a read-only source and benchmark-history review; no Go test or benchmark ran, so no test-owned `/tmp` path, build cache, or binary was created.

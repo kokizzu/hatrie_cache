@@ -144,3 +144,104 @@ func BenchmarkSQLSummingMerge(b *testing.B) {
 		}
 	}
 }
+
+func TestSQLSummingMergeAddsColumnsMissingFromFirstRow(t *testing.T) {
+	rows := []SQLRow{
+		{"id": "a", "label": "first"},
+		{"id": "b", "label": "first-b"},
+		{"id": "a", "count": int64(2), "amount": float64(1.5), "label": "later"},
+		{"id": "b", "count": int64(3), "amount": float64(2.5)},
+	}
+	key := func(row SQLRow) string { return row["id"].(string) }
+
+	merged, err := SumSQLRows(rows, key, []string{"count", "amount"})
+	if err != nil {
+		t.Fatalf("SumSQLRows() error = %v", err)
+	}
+	want := []SQLRow{
+		{"id": "a", "label": "first", "count": int64(2), "amount": float64(1.5)},
+		{"id": "b", "label": "first-b", "count": int64(3), "amount": float64(2.5)},
+	}
+	if !reflect.DeepEqual(merged, want) {
+		t.Fatalf("merged = %#v, want %#v", merged, want)
+	}
+	if _, exists := rows[0]["count"]; exists {
+		t.Fatal("merge added a sum column to the first input row")
+	}
+	if rows[2]["label"] != "later" {
+		t.Fatal("merge changed a later input row")
+	}
+}
+
+func TestSQLSummingMergeNilFirstRowReceivesLaterSum(t *testing.T) {
+	rows := []SQLRow{nil, {"id": "empty", "count": int64(2)}}
+	key := func(row SQLRow) string {
+		if row == nil {
+			return "empty"
+		}
+		return row["id"].(string)
+	}
+
+	merged, err := SumSQLRows(rows, key, []string{"count"})
+	if err != nil {
+		t.Fatalf("SumSQLRows() error = %v", err)
+	}
+	want := []SQLRow{{"count": int64(2)}}
+	if !reflect.DeepEqual(merged, want) {
+		t.Fatalf("merged = %#v, want %#v", merged, want)
+	}
+}
+
+var summingMergeColumnCapacityBenchmarkSink []SQLRow
+
+func BenchmarkSQLSummingMergeColumnCapacity(b *testing.B) {
+	sumColumns := []string{"count", "amount", "events", "score"}
+	key := func(row SQLRow) string { return string(rune(row["id"].(int))) }
+	for _, test := range []struct {
+		name            string
+		allRowsHaveSums bool
+	}{
+		{name: "sparse", allRowsHaveSums: false},
+		{name: "dense", allRowsHaveSums: true},
+	} {
+		b.Run(test.name, func(b *testing.B) {
+			rows := newSQLSummingMergeColumnCapacityRows(test.allRowsHaveSums)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for range b.N {
+				merged, err := SumSQLRows(rows, key, sumColumns)
+				if err != nil {
+					b.Fatal(err)
+				}
+				summingMergeColumnCapacityBenchmarkSink = merged
+			}
+		})
+	}
+}
+
+func newSQLSummingMergeColumnCapacityRows(allRowsHaveSums bool) []SQLRow {
+	rows := make([]SQLRow, 0, 1024)
+	for group := 0; group < 256; group++ {
+		for offset := 0; offset < 4; offset++ {
+			row := SQLRow{
+				"id":     group,
+				"field0": "alpha",
+				"field1": "bravo",
+				"field2": "charlie",
+				"field3": "delta",
+				"field4": "echo",
+				"field5": "foxtrot",
+				"field6": "golf",
+				"field7": "hotel",
+			}
+			if offset > 0 || allRowsHaveSums {
+				row["count"] = int64(1)
+				row["amount"] = float64(0.5)
+				row["events"] = uint64(2)
+				row["score"] = float32(0.25)
+			}
+			rows = append(rows, row)
+		}
+	}
+	return rows
+}
