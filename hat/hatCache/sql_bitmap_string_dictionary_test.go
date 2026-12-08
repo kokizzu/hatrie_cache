@@ -149,6 +149,34 @@ func TestSQLJSONBitmapStringDictionaryRetainedHeap(t *testing.T) {
 	}
 }
 
+func TestSQLJSONBitmapStringDictionaryPairedMetricSpreads(t *testing.T) {
+	baseline := []sqlBitmapStringDictionaryPairSample{
+		{nanosecondsPerOp: 100},
+		{nanosecondsPerOp: 200},
+	}
+	current := []sqlBitmapStringDictionaryPairSample{
+		{nanosecondsPerOp: 110},
+		{nanosecondsPerOp: 240},
+	}
+	if got := sqlBitmapStringDictionaryLatencySpread(baseline); got != 100 {
+		t.Fatalf("baseline latency spread = %.2f, want 100", got)
+	}
+	if got := sqlBitmapStringDictionaryLatencySpread(current); got < 118.18 || got > 118.19 {
+		t.Fatalf("current latency spread = %.2f, want 118.18", got)
+	}
+	if got := sqlBitmapStringDictionaryPairedLatencyRatioSpread(baseline, current); got < 9.09 || got > 9.10 {
+		t.Fatalf("paired latency-ratio spread = %.2f, want 9.09", got)
+	}
+	formatted := sqlBitmapStringDictionaryFormatSample(sqlBitmapStringDictionaryPairSample{
+		nanosecondsPerOp: 123.45,
+		bytesPerOp:       678.91,
+		allocationsPerOp: 2.34,
+	})
+	if formatted != "123.5/678.9/2.3" {
+		t.Fatalf("formatted sample = %q, want %q", formatted, "123.5/678.9/2.3")
+	}
+}
+
 func BenchmarkSQLJSONBitmapStringDictionaryBuild(b *testing.B) {
 	for _, distinct := range []int{2, 8, 64, 1024} {
 		b.Run("distinct_"+strconv.Itoa(distinct), func(b *testing.B) {
@@ -243,6 +271,7 @@ func BenchmarkSQLJSONBitmapStringDictionaryPaired(b *testing.B) {
 		b.Fatalf("paired comparison requires -benchtime=1x, got N=%d", b.N)
 	}
 	const sampleDuration = 200 * time.Millisecond
+	var pairedReports []string
 	for _, distinct := range []int{2, 8, 64, 1024} {
 		rows := sqlBitmapStringDictionaryRows(16384, distinct)
 		source := sqlJSONSource{raw: "sql-bitmap-string-dictionary-paired-build", generation: 1}
@@ -256,7 +285,7 @@ func BenchmarkSQLJSONBitmapStringDictionaryPaired(b *testing.B) {
 			}
 			sqlBitmapStringDictionaryBuildSink = index
 		}
-		sqlBitmapStringDictionaryRunPairs(b, "build/distinct_"+strconv.Itoa(distinct), sampleDuration, nil, baselineBuild, nil, candidateBuild)
+		sqlBitmapStringDictionaryRunPairs(b, &pairedReports, "build/distinct_"+strconv.Itoa(distinct), sampleDuration, nil, baselineBuild, nil, candidateBuild)
 	}
 
 	for _, distinct := range []int{8, 1024} {
@@ -287,7 +316,7 @@ func BenchmarkSQLJSONBitmapStringDictionaryPaired(b *testing.B) {
 		lookup()
 		candidateSetup()
 		lookup()
-		sqlBitmapStringDictionaryRunPairs(b, "lookup/distinct_"+strconv.Itoa(distinct), sampleDuration, baselineSetup, lookup, candidateSetup, lookup)
+		sqlBitmapStringDictionaryRunPairs(b, &pairedReports, "lookup/distinct_"+strconv.Itoa(distinct), sampleDuration, baselineSetup, lookup, candidateSetup, lookup)
 
 		query := "FROM CACHE('events') AS event WHERE event.state = 'state-0' SELECT event.id"
 		publicQuery := func() {
@@ -297,7 +326,7 @@ func BenchmarkSQLJSONBitmapStringDictionaryPaired(b *testing.B) {
 			}
 			sqlBitmapStringDictionaryLookupSink = result.Rows
 		}
-		sqlBitmapStringDictionaryRunPairs(b, "public_query/distinct_"+strconv.Itoa(distinct), sampleDuration, baselineSetup, publicQuery, candidateSetup, publicQuery)
+		sqlBitmapStringDictionaryRunPairs(b, &pairedReports, "public_query/distinct_"+strconv.Itoa(distinct), sampleDuration, baselineSetup, publicQuery, candidateSetup, publicQuery)
 	}
 
 	trie := CreateHatTrie()
@@ -346,8 +375,9 @@ func BenchmarkSQLJSONBitmapStringDictionaryPaired(b *testing.B) {
 		query()
 		candidateSetup()
 		query()
-		sqlBitmapStringDictionaryRunPairs(b, "CH060_"+operation, sampleDuration, baselineSetup, query, candidateSetup, query)
+		sqlBitmapStringDictionaryRunPairs(b, &pairedReports, "CH060_"+operation, sampleDuration, baselineSetup, query, candidateSetup, query)
 	}
+	b.Logf("paired-results %s", strings.Join(pairedReports, " | "))
 }
 
 func sqlBitmapStringDictionaryLegacyIndex(t testing.TB, field string, source sqlJSONSource, rows []SQLRow) *sqlJSONBitmapIndex {
@@ -384,10 +414,11 @@ func sqlBitmapStringDictionaryInstallIndex(trie *HatTrie, field string, index *s
 	trie.sqlIndexMu.Unlock()
 }
 
-func sqlBitmapStringDictionaryRunPairs(b *testing.B, name string, duration time.Duration, baselineSetup, baseline, candidateSetup, candidate func()) {
+func sqlBitmapStringDictionaryRunPairs(b *testing.B, reports *[]string, name string, duration time.Duration, baselineSetup, baseline, candidateSetup, candidate func()) {
 	b.Helper()
 	baselineSamples := make([]sqlBitmapStringDictionaryPairSample, 0, 10)
 	candidateSamples := make([]sqlBitmapStringDictionaryPairSample, 0, 10)
+	blocks := make([]string, 0, 10)
 	for block := 0; block < 10; block++ {
 		order := "baseline-candidate"
 		firstSetup, first, secondSetup, second := baselineSetup, baseline, candidateSetup, candidate
@@ -410,11 +441,57 @@ func sqlBitmapStringDictionaryRunPairs(b *testing.B, name string, duration time.
 			candidateSamples = append(candidateSamples, firstSample)
 			baselineSamples = append(baselineSamples, secondSample)
 		}
-		b.Logf("paired name=%s block=%d order=%s baseline_ns=%.1f baseline_B=%.1f baseline_allocs=%.1f candidate_ns=%.1f candidate_B=%.1f candidate_allocs=%.1f", name, block+1, order, baselineSamples[len(baselineSamples)-1].nanosecondsPerOp, baselineSamples[len(baselineSamples)-1].bytesPerOp, baselineSamples[len(baselineSamples)-1].allocationsPerOp, candidateSamples[len(candidateSamples)-1].nanosecondsPerOp, candidateSamples[len(candidateSamples)-1].bytesPerOp, candidateSamples[len(candidateSamples)-1].allocationsPerOp)
+		blocks = append(blocks, strconv.Itoa(block+1)+":"+order+":b="+sqlBitmapStringDictionaryFormatSample(baselineSamples[len(baselineSamples)-1])+":c="+sqlBitmapStringDictionaryFormatSample(candidateSamples[len(candidateSamples)-1]))
 	}
 	baselineMedian := sqlBitmapStringDictionaryMedian(baselineSamples)
 	candidateMedian := sqlBitmapStringDictionaryMedian(candidateSamples)
-	b.Logf("paired-summary name=%s blocks=10 baseline_ns=%.1f baseline_B=%.1f baseline_allocs=%.1f candidate_ns=%.1f candidate_B=%.1f candidate_allocs=%.1f latency_delta_pct=%.2f bytes_delta_pct=%.2f", name, baselineMedian.nanosecondsPerOp, baselineMedian.bytesPerOp, baselineMedian.allocationsPerOp, candidateMedian.nanosecondsPerOp, candidateMedian.bytesPerOp, candidateMedian.allocationsPerOp, (candidateMedian.nanosecondsPerOp/baselineMedian.nanosecondsPerOp-1)*100, (candidateMedian.bytesPerOp/baselineMedian.bytesPerOp-1)*100)
+	*reports = append(*reports, "name="+name+
+		" baseline="+sqlBitmapStringDictionaryFormatSample(baselineMedian)+
+		" current="+sqlBitmapStringDictionaryFormatSample(candidateMedian)+
+		" latency_delta_pct="+sqlBitmapStringDictionaryFormatFloat((candidateMedian.nanosecondsPerOp/baselineMedian.nanosecondsPerOp-1)*100)+
+		" bytes_delta_pct="+sqlBitmapStringDictionaryFormatFloat((candidateMedian.bytesPerOp/baselineMedian.bytesPerOp-1)*100)+
+		" baseline_latency_spread_pct="+sqlBitmapStringDictionaryFormatFloat(sqlBitmapStringDictionaryLatencySpread(baselineSamples))+
+		" current_latency_spread_pct="+sqlBitmapStringDictionaryFormatFloat(sqlBitmapStringDictionaryLatencySpread(candidateSamples))+
+		" paired_latency_ratio_spread_pct="+sqlBitmapStringDictionaryFormatFloat(sqlBitmapStringDictionaryPairedLatencyRatioSpread(baselineSamples, candidateSamples))+
+		" samples="+strings.Join(blocks, ","))
+}
+
+func sqlBitmapStringDictionaryFormatFloat(value float64) string {
+	return strconv.FormatFloat(value, 'f', 1, 64)
+}
+
+func sqlBitmapStringDictionaryFormatSample(sample sqlBitmapStringDictionaryPairSample) string {
+	return sqlBitmapStringDictionaryFormatFloat(sample.nanosecondsPerOp) + "/" +
+		sqlBitmapStringDictionaryFormatFloat(sample.bytesPerOp) + "/" +
+		sqlBitmapStringDictionaryFormatFloat(sample.allocationsPerOp)
+}
+
+func sqlBitmapStringDictionaryLatencySpread(samples []sqlBitmapStringDictionaryPairSample) float64 {
+	minimum, maximum := samples[0].nanosecondsPerOp, samples[0].nanosecondsPerOp
+	for _, sample := range samples[1:] {
+		if sample.nanosecondsPerOp < minimum {
+			minimum = sample.nanosecondsPerOp
+		}
+		if sample.nanosecondsPerOp > maximum {
+			maximum = sample.nanosecondsPerOp
+		}
+	}
+	return (maximum/minimum - 1) * 100
+}
+
+func sqlBitmapStringDictionaryPairedLatencyRatioSpread(baseline, current []sqlBitmapStringDictionaryPairSample) float64 {
+	minimum := current[0].nanosecondsPerOp / baseline[0].nanosecondsPerOp
+	maximum := minimum
+	for index := 1; index < len(baseline); index++ {
+		ratio := current[index].nanosecondsPerOp / baseline[index].nanosecondsPerOp
+		if ratio < minimum {
+			minimum = ratio
+		}
+		if ratio > maximum {
+			maximum = ratio
+		}
+	}
+	return (maximum/minimum - 1) * 100
 }
 
 func sqlBitmapStringDictionaryMeasure(run func(), duration time.Duration) sqlBitmapStringDictionaryPairSample {

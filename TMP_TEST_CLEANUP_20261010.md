@@ -31635,3 +31635,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Go's benchmark logger truncated output at ten newlines, preserving only the ten `build/distinct_2` blocks and dropping logs for the other workloads. First-control medians were 1,446,506.9/1,442,992.4 ns, 350,854.45/350,854.70 B, and 16,419.3/16,419.3 allocs for legacy helper/current builder; paired latency-ratio spread was 4.02%. This is incomplete baseline evidence, not a candidate result. Production remains unchanged.
 - Repair and syntax-check the benchmark output harness before any retry. Do not rerun this logging method unchanged; keep the full registered workload set and capture all paired samples before judging stability or performance.
 - `make -s verify-benchmark-md-update` passed after recording this attempt. Its immediate temp inventory again returned exit `0`, total `0`, and `remaining: []`.
+
+## SQL ordinal 52 paired-output harness repair — 2026-12-09 01:59 SGT
+
+- `make -s optimization-sql-bitmap-string-dictionary-syntax` passed after the logger change; the immediate temp inventory returned total `0`, `remaining: []`.
+- The first `make -s test-sql-bitmap-string-dictionary-original-contracts` invocation stopped before Go tests because its fixed durable log path already existed (`refusing to overwrite durable log: .../baseline-contracts.log`). No test ran and no scratch was created; immediate temp inventory returned total `0`, `remaining: []`.
+- Added a separate timestamped `test-sql-bitmap-string-dictionary-paired-metric-spreads` target. `TestSQLJSONBitmapStringDictionaryPairedMetricSpreads` passed (`0.028s`) with evidence `recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/test-20261208T175808.511896Z.log`; the runner reported `scratch_removed=True`, and the immediate temp inventory returned exit `0`, total `0`, `remaining: []`.
+- The test-only logger now emits all workload and block samples on one line. No production source changed. The full paired baseline rerun remains pending output verification.
+- `make -s verify-benchmark-md-update` passed after recording this repair; its immediate temp inventory returned exit `0`, total `0`, and `remaining: []`.

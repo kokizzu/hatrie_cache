@@ -1,0 +1,4 @@
+=== RUN   TestSQLJSONBitmapStringDictionaryPairedMetricSpreads
+--- PASS: TestSQLJSONBitmapStringDictionaryPairedMetricSpreads (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatCache	0.028s

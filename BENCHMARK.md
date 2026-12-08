@@ -41233,6 +41233,19 @@ bounded number of output lines (or another durable structured report), verify
 the complete evidence appears, then rerun the paired control and its registered
 candidate gates. Production remains unchanged.
 
+Paired-output harness repair (2026-12-09 01:59 SGT; full rerun pending): the
+benchmark now accumulates all ten workloads and their ten AB/BA blocks, then
+emits one compact `paired-results` line with medians, per-arm latency spreads,
+paired-ratio spread, and every block's latency/bytes/allocations. This stays
+below Go's ten-newline trim while retaining the measurements needed for review.
+Added `TestSQLJSONBitmapStringDictionaryPairedMetricSpreads` for the spread and
+format helpers. `make -s optimization-sql-bitmap-string-dictionary-syntax`
+passed; `make -s test-sql-bitmap-string-dictionary-paired-metric-spreads`
+passed in `0.028s`, with `scratch_removed=True` and immediate temp inventory
+zero. No production source changed. The complete paired benchmark still must
+prove all ten workload summaries and ten sample blocks survive before any
+candidate comparison is accepted.
+
 For current-primary performance comparison, retain the recovered method:
 10 alternating 200 ms AB/BA blocks with `GOMAXPROCS=2`, `GOGC=100`, and a
 single allowed CPU when available. Compare predecoded 16,384-row builds at
