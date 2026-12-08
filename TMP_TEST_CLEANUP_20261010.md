@@ -31541,3 +31541,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []` after the calibration run.
 - After removing the timing-only fixture and target, `make -s optimization-tt024-prefix-single-posting-fixture-syntax` passed; immediate temp status returned total `0`, `remaining: []`.
 - Post-retirement `make -s test-tt024-prefix-single-posting-parity` passed on unchanged production (`hat/hatCache`, `0.011s`). Evidence: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261208T111321.603463Z.log`; the runner reported `scratch_removed=True`, and immediate temp status returned total `0`, `remaining: []`.
+
+## TupleMultikeyIndex small-scratch test-first cleanup — 2026-12-08 19:49 SGT
+
+- Initial `make -s optimization-tuple-multikey-set-scratch-fixture-syntax` stopped on a formatting-only `gofmt` difference. No Go test, benchmark, or workload ran; the following `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- After formatting the draft fixture, the same syntax target passed without running a workload; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- `make -s test-tuple-multikey-set-scratch-parity` passed on unchanged production (`hat/hatDataStructure`, `0.002s`). Evidence: `recovery-artifacts/tuple-multikey-set-small-scratch-20261208/test-20261208T114819.456254Z.log`; the runner reported `scratch_removed=True`, and immediate temp status returned total `0`, `remaining: []`.
+- Parity coverage was then expanded to exercise exactly eight keys at the inline boundary, and both calibration tests were guarded so a normal package test cannot replay their timing schedule. Fixture syntax passed; `make -s test-tuple-multikey-set-scratch-parity` passed again (`0.002s`). Evidence: `recovery-artifacts/tuple-multikey-set-small-scratch-20261208/test-20261208T115212.280369Z.log`; runner scratch and immediate temp inventory were zero.

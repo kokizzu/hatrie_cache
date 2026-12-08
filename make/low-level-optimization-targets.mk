@@ -160,3 +160,49 @@ test-ordered-index-rekey-pinned-calibration: test-ordered-index-rekey-calibratio
 		audit=$$?; \
 		if [ $$status -ne 0 ]; then exit $$status; fi; \
 		exit $$audit
+
+# TupleMultikeyIndex.Set small-key scratch experiment: exact parity first, then gated A/A.
+.PHONY: optimization-tuple-multikey-set-scratch-fixture-syntax test-tuple-multikey-set-scratch-parity test-tuple-multikey-set-scratch-package benchmark-tuple-multikey-set-scratch-candidate-aa benchmark-tuple-multikey-set-scratch-production-aa
+optimization-tuple-multikey-set-scratch-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/tuple_multikey_set_scratch_candidate_test.go
+
+test-tuple-multikey-set-scratch-parity: optimization-tuple-multikey-set-scratch-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestTupleMultikeyIndexSmallScratchCandidateParity$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/tuple-multikey-set-small-scratch-20261208
+
+test-tuple-multikey-set-scratch-package: optimization-tuple-multikey-set-scratch-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '.' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/tuple-multikey-set-small-scratch-20261208
+
+benchmark-tuple-multikey-set-scratch-candidate-aa: optimization-tuple-multikey-set-scratch-fixture-syntax
+	HATRIE_TUPLE_MULTIKEY_SCRATCH_CANDIDATE_AA=1 PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestTupleMultikeySetSmallScratchCandidateAA$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/tuple-multikey-set-small-scratch-20261208
+
+benchmark-tuple-multikey-set-scratch-production-aa: optimization-tuple-multikey-set-scratch-fixture-syntax
+	HATRIE_TUPLE_MULTIKEY_SCRATCH_PRODUCTION_AA=1 PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestTupleMultikeySetSmallScratchProductionAA$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/tuple-multikey-set-small-scratch-20261208

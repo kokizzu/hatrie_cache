@@ -1,0 +1,4 @@
+=== RUN   TestTupleMultikeyIndexSmallScratchCandidateParity
+--- PASS: TestTupleMultikeyIndexSmallScratchCandidateParity (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.002s
