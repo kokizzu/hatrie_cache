@@ -1,0 +1,32 @@
+=== RUN   TestRoaringBitmapSnapshotRestoreCharacterization
+=== RUN   TestRoaringBitmapSnapshotRestoreCharacterization/empty
+=== RUN   TestRoaringBitmapSnapshotRestoreCharacterization/sparse_array
+=== RUN   TestRoaringBitmapSnapshotRestoreCharacterization/dense_bitmap
+=== RUN   TestRoaringBitmapSnapshotRestoreCharacterization/mixed
+--- PASS: TestRoaringBitmapSnapshotRestoreCharacterization (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreCharacterization/empty (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreCharacterization/sparse_array (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreCharacterization/dense_bitmap (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreCharacterization/mixed (0.00s)
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/invalid_base64
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/odd_array_payload
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/array_cardinality_mismatch
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/unsorted_array_values
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/invalid_bitset_size
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/bitset_cardinality_mismatch
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/unsupported_container_kind
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/container_order_error_precedes_later_payload_error
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/total_cardinality_mismatch
+--- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/invalid_base64 (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/odd_array_payload (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/array_cardinality_mismatch (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/unsorted_array_values (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/invalid_bitset_size (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/bitset_cardinality_mismatch (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/unsupported_container_kind (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/container_order_error_precedes_later_payload_error (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/total_cardinality_mismatch (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.004s

@@ -31572,3 +31572,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After handling optional iowait, the same target passed all five runner tests with evidence in `recovery-artifacts/optimization-go-test-runner-20261208/test-pass-short-stats.log`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - After recording the edge-case fix, `make -s verify-benchmark-md-update` passed. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - After publishing the runner checkpoint as `85f8c328e`, `make -s verify-benchmark-md-update` passed again. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no test-owned temporary paths remain.
+
+## Roaring snapshot restore test-first cleanup — 2026-12-08 21:20 SGT
+
+- The initial `make -s test-roaring-snapshot-single-decode-characterization` run passed the then-current empty, sparse, dense, mixed, and invalid restore characterization against unchanged production. Durable log: `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261208T131444.946854Z.log`.
+- Immediately afterward, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Added `VisitContainers` output assertions and a test-only single-decode restore parity fixture. `make -s optimization-roaring-snapshot-single-decode-fixture-syntax` passed for both Go files with no workload executed; the immediate temp status returned exit `0`, total `0`, and `remaining: []`.
+- Expanded characterization/parity has not run yet. No production source changed and no task-owned temporary paths remain.
+- `make -s verify-benchmark-md-update` passed after recording this checkpoint; the immediate temp audit returned exit `0`, total `0`, and `remaining: []`.
+- Expanded `make -s test-roaring-snapshot-single-decode-characterization` passed all valid restore, visitor-output, exact-error, and test-only single-decode parity cases. Evidence: `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261208T132441.861371Z.log`; the runner reported `scratch_removed=True`.
+- The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. Production source remains unchanged.
+- After recording the expanded test result, `make -s verify-benchmark-md-update` passed and its immediate temp audit returned exit `0`, total `0`, and `remaining: []`.
+- After recording the complete parity checkpoint, `make -s verify-benchmark-md-update` passed again; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
