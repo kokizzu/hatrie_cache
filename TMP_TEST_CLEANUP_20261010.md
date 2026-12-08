@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## Roaring snapshot candidate preregistration validation — 2026-12-08 21:08 SGT
+
+- `make -s verify-benchmark-md-update` passed after adding `CANDIDATE-ROARING-SNAPSHOT-SINGLE-DECODE-001` to `BENCHMARK.md`.
+- The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No Go test or benchmark ran; no test-owned temporary paths remain.
+
 ## TupleMultikeyIndex small-scratch A/A and retirement parity — 2026-12-08 20:09 SGT
 
 - `make -s benchmark-tuple-multikey-set-scratch-candidate-aa` reached the registered unchanged-source controls and stopped at the expected stability assertion. Evidence: `recovery-artifacts/tuple-multikey-set-small-scratch-20261208/test-20261208T120114.465496Z.log`; the runner reported `scratch_removed=True` and `command_exit=1`.
