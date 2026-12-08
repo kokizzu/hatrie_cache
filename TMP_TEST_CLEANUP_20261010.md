@@ -31346,3 +31346,12 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after documenting the SparseBitset and MatchAll post-pin CPU-limit defects and the fresh external host sample.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran. The Markdown validator's `/tmp` scratch was removed by its trap, and no task-owned temporary files remain.
+
+## Part-checksum Makefile split validation cleanup — 2026-12-08 15:30 SGT
+
+- Baseline and post-split modularization checks, all eight moved-target dry-runs, the default-goal dry-run, and split inventory completed; no Go test or benchmark ran.
+- The exact split plan and private staging patch were removed. Exact-path checks found neither file.
+- Baseline and post-split `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Existing duplicate-target override warnings remain unchanged; the branch-review tail and unrelated dirty/untracked files were preserved.
+- `make -s verify-benchmark-md-update` passed after recording the local split; the immediate following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Publication and its post-push fetch receipt are pending.

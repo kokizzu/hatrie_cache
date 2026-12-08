@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 15:22 SGT
+## Current repository and optimization state — 2026-12-08 15:30 SGT
 
-Current update (15:22 SGT): published the exact 28-line source-frontier target split as 737737f17 and its completion/cleanup receipt as 37c919203 to verified origin/master. A fresh fetch confirmed HEAD == FETCH_HEAD == origin/master at 37c919203 with zero ahead/behind. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, the default-goal dry-run, the split inventory, and post-publication Markdown verification passed; its immediate temporary inventory returned total 0, remaining []. The inventory reports 3,893 root Makefile lines, down 26 from 3,919; the large inline preamble remains for future cohesive splits. Existing duplicate-target warnings remain. The task plan and private staging patch were removed. The branch-review tail and other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran.
+Current update (15:30 SGT): the source-frontier target split and its receipt are published as 737737f17 and 37c919203 on verified origin/master; a fresh fetch confirmed zero ahead/behind. The distinct part-checksum target split is locally validated and publication is pending: exact reconstruction, modularization/include verification, all eight target dry-runs, the default-goal dry-run, and split inventory passed. Root Makefile is 3,863 lines after the 30-line reduction from 3,893. Existing duplicate-target warnings remain unchanged. Its plan and private staging patch were removed; `optimization-tmp-current-status` reports total 0, remaining []. The appended branch-review targets and all other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran.
 
 Previous update (15:08 SGT): published the exact operator-metrics target split as e8bf33a36 to verified origin/master. A new standalone fetch and comparison confirmed HEAD == FETCH_HEAD == origin/master and zero ahead/behind. Exact reconstruction, modularization/include verification, all 14 moved-target dry-runs, the default-goal dry-run, the split inventory, and post-publication Markdown verification passed. Its immediate temporary inventory returned total 0, remaining []. Root Makefile was 3,919 lines, down 54 from 3,973. Existing duplicate-target warnings remained. The task plan and private staging patch were removed. The branch-review tail and other dirty/untracked work remained untouched. No Go test, benchmark, or production workload ran.
 
@@ -123,7 +123,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] 2026-12-08 14:57 (0:06) Published the 56-line replication-policy split as `c542256d4`; exact reconstruction and all 14 moved-target dry-runs passed, root size fell by 54 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 15:05 (0:03) Published the 56-line operator-metrics split as `e8bf33a36`; exact reconstruction and all 14 moved-target dry-runs passed, root size fell by 54 lines, and a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 15:18 (0:08) Published the 28-line source-frontier split as `737737f17`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and a fresh fetch confirmed zero ahead/behind.
-- [ ] Continue splitting the oversized root Makefile; it is 3,893 lines after the published source-frontier split. Preserve the existing branch-review tail.
+- [ ] Publish the locally validated part-checksum Makefile split; root Makefile is 3,863 lines after a 30-line reduction. Preserve the existing branch-review tail.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -133,6 +133,15 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+
+## CP3045 — split part-checksum Make targets — 2026-12-08 15:30 SGT
+
+- [x] Fresh preflight confirmed local `master`, `FETCH_HEAD`, and verified `origin/master` at `33fbd2289` with zero ahead/behind. Existing branch-review and unrelated dirty/untracked work was preserved.
+- [x] Baseline modularization verification, dry-runs for all eight part-checksum targets, the default-goal dry-run, and split inventory passed; root Makefile had 3,893 lines.
+- [x] Extracted the exact 32-line part-checksum target block into `make/part-checksum-targets.mk` at its original parse position; root Makefile is now 3,863 lines.
+- [x] The split verifier reconstructed the exact pre-split Makefile; post-split modularization/include verification, the same eight target dry-runs, the default-goal dry-run, and inventory passed. Existing duplicate-target warnings are unchanged.
+- [x] No Go test, benchmark, or production workload ran. The plan and staging patch were removed; baseline and post-split `optimization-tmp-current-status` returned total 0, remaining [].
+- [ ] Publish the implementation and checkpoint to verified `origin/master`; then record the resulting commit and fresh fetch in a receipt.
 
 ## CP3044 — split source-frontier Make targets — 2026-12-08 15:10 SGT
 
