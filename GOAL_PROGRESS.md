@@ -1,8 +1,10 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 13:25 SGT
+## Current repository and optimization state — 2026-12-08 13:27 SGT
 
-Current update (13:25 SGT): the 26-line CH-029 dictionary-join workflow block is verified locally in `make/sql-ch029-dictionary-join-targets.mk`; publication is pending. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, and the default-goal dry-run passed. Root Makefile inventory is 4,332 lines, down from 4,357. The task-owned plan was removed, and immediate temp inventory returned total `0`, `remaining: []`. The existing branch-review tail and other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran. The full objective remains hundreds of behavior-preserving ideas from ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, correctness first with no contract or behavior changes; 847 catalog rows remain open or unverified.
+Current update (13:27 SGT): the 26-line CH-029 dictionary-join workflow block is published in `make/sql-ch029-dictionary-join-targets.mk` as `eae82915c` on verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, and the default-goal dry-run passed. Root Makefile inventory is 4,332 lines, down from 4,357. The task-owned plan and staging patch were removed; immediate temp inventories returned total `0`, `remaining: []`. The existing branch-review tail and other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran. The full objective remains hundreds of behavior-preserving ideas from ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, correctness first with no contract or behavior changes; 847 catalog rows remain open or unverified.
+
+Previous update (13:25 SGT): the 26-line CH-029 dictionary-join workflow block was verified locally in `make/sql-ch029-dictionary-join-targets.mk`; publication was pending. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, and the default-goal dry-run passed. Root Makefile inventory was 4,332 lines, down from 4,357. The task-owned plan was removed, and immediate temp inventory returned total `0`, `remaining: []`. The existing branch-review tail and other dirty/untracked work remained untouched. No Go test, benchmark, or production workload ran.
 
 Previous update (13:20 SGT): the 51-line SQL query audit target block is published in `make/sql-query-performance-audit-targets.mk` as `543deafd2` on verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Exact reconstruction, modularization/include verification, all 17 moved-target dry-runs, and the default-goal dry-run passed. Root Makefile inventory was 4,357 lines, down from 4,406. The task-owned plan and staging patch were removed; immediate temp inventories returned total `0`, `remaining: []`. The existing branch-review tail and other dirty/untracked work remained untouched. No Go test, benchmark, or production workload ran.
 
@@ -64,14 +66,14 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-395 finished not displayed
+396 finished not displayed
 
-- [x] 2026-12-08 12:44 (0:11) Published the 169-line codec-format workflow split as `e3609ebb4`; exact reconstruction and all 42 moved-target dry-runs passed, root size fell by 166 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 12:52 (0:08) Published the 109-line SQL type-encoding split as `ea16297f2`; exact reconstruction and all 27 moved-target dry-runs passed, root size fell by 106 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 12:59 (0:07) Published the SQL index workflow split as `4968b0b3f`; exact reconstruction and all 17 moved-target dry-runs passed, root size fell by 43 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 13:09 (0:10) Published the 74-line SQL decimal workflow split as `914c6a9aa`; exact reconstruction and all 22 moved-target dry-runs passed, root size fell by 71 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 13:20 (0:10) Published the 51-line SQL query audit split as `543deafd2`; exact reconstruction and all 17 moved-target dry-runs passed, root size fell by 49 lines, and post-push fetch confirmed zero ahead/behind.
-- [ ] Publish the verified 26-line CH-029 dictionary-join split, then continue splitting the oversized root Makefile; it is 4,332 lines and the pre-existing branch-review tail remains preserved.
+- [x] 2026-12-08 13:27 (0:06) Published the 26-line CH-029 dictionary-join split as `eae82915c`; exact reconstruction and all nine moved-target dry-runs passed, root size fell by 25 lines, and post-push fetch confirmed zero ahead/behind.
+- [ ] Continue splitting the oversized root Makefile in independently verified chunks; it is 4,332 lines and the pre-existing branch-review tail remains preserved.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -82,14 +84,14 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 
-## CP3032 — split CH-029 dictionary-join Make targets — 2026-12-08 13:25 SGT
+## CP3032 — split CH-029 dictionary-join Make targets — 2026-12-08 13:27 SGT
 
 - [x] Reverified the `kokizzu/hatrie_cache` remote/default branch (`master`), local/upstream synchronization, and existing staged, unstaged, and untracked work; preserved all unrelated paths.
 - [x] Baseline Makefile include verification, inventory, dry-runs for all nine selected targets, and the default-goal dry-run passed before extraction.
 - [x] Extracted the exact 26-line CH-029 workflow target block into `make/sql-ch029-dictionary-join-targets.mk` at its original parse position; left the preceding `.PHONY` declaration before the existing target-family includes.
 - [x] Exact reconstruction, modularization/include verification, the same nine target dry-runs, and the default-goal dry-run passed afterward; root inventory is 4,332 lines. Existing duplicate-target warnings are unchanged.
 - [x] No Go test, benchmark, or production workload ran. The task-owned plan was removed after verification; `optimization-tmp-current-status` returned total `0`, `remaining: []`.
-- [ ] Publish the split with only its reviewed Makefile hunk, module, and checkpoint; preserve the existing branch-review tail and all other dirty/untracked paths.
+- [x] Published as `eae82915c` to verified `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The reviewed branch-review tail and unrelated dirty/untracked paths remain untouched.
 
 ## CP3031 — split SQL query performance audit Make targets — 2026-12-08 13:20 SGT
 
