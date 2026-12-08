@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 13:05 SGT
+## Current repository and optimization state — 2026-12-08 13:09 SGT
 
-Current update (13:05 SGT): the SQL decimal workflow split is verified locally but publication is pending. The exact 74-line block is extracted to `make/sql-decimal-workflow-targets.mk`; reconstruction, modularization verification, all 22 moved-target dry-runs, default-goal dry-run, and post-split inventory passed. Root Makefile is 4,406 lines. The task-owned plan was removed, and `optimization-tmp-current-status` returned total `0`, `remaining: []`. The reviewed Makefile hunk is isolated from the existing branch-review tail; other dirty and untracked work remains untouched. No Go test, benchmark, or production workload ran. The full objective remains hundreds of behavior-preserving ideas from ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, correctness first with no contract or behavior changes; 847 catalog rows remain open or unverified.
+Current update (13:09 SGT): the exact 74-line SQL decimal workflow split is published in `make/sql-decimal-workflow-targets.mk` as `914c6a9aa` on verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Exact reconstruction, modularization/include verification, all 22 moved-target dry-runs, and the default-goal dry-run passed. Root Makefile inventory is 4,406 lines, down from 4,477. The task-owned plan and staging patch were removed; immediate temp inventories returned total `0`, `remaining: []`. The existing branch-review tail and other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran. The full objective remains hundreds of behavior-preserving ideas from ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, correctness first with no contract or behavior changes; 847 catalog rows remain open or unverified.
 
 Previous update (12:59 SGT): the 46-line SQL expression-index and `IN`-list index workflow block is published in `make/sql-index-workflow-targets.mk` as `4968b0b3f` on verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind. Exact reconstruction, include validation, all 17 moved-target dry-runs, and the default-goal dry-run passed. Root Makefile fell from 4,520 to 4,477 lines and remains oversized. The prior SQL type-encoding split is on `master` as `ea16297f2` with receipt `dbc16ce90`; the codec-format split is on `master` as `e3609ebb4` with receipt `ae80db9ce`. Existing duplicate-target warnings are unchanged. Markdown validation passed and the exact plan and staging patch were removed; immediate temporary inventories returned total `0`, `remaining: []`. Local and remote branch inventories contain only `master`. No Go test, benchmark, or production workload ran. The existing branch-review tail and unrelated dirty/untracked paths remain untouched. The full objective remains hundreds of behavior-preserving ideas from ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, correctness first with no contract or behavior changes; 847 catalog rows remain open or unverified.
 
@@ -58,7 +58,7 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-392 finished not displayed
+393 finished not displayed
 
 - [x] 2026-12-08 12:25 (0:05) Extracted 78 command concurrency/protocol target lines into a module; exact reconstruction and all 23 moved-target dry-runs passed, and root size fell by 76 lines.
 - [x] 2026-12-08 12:27 (0:02) Published the command protocol split as `f2aa25ee2`; post-push fetch confirmed zero ahead/behind and the task-owned plan and staging patches were removed.
@@ -66,7 +66,8 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] 2026-12-08 12:44 (0:11) Published the 169-line codec-format workflow split as `e3609ebb4`; exact reconstruction and all 42 moved-target dry-runs passed, root size fell by 166 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 12:52 (0:08) Published the 109-line SQL type-encoding split as `ea16297f2`; exact reconstruction and all 27 moved-target dry-runs passed, root size fell by 106 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 12:59 (0:07) Published the SQL index workflow split as `4968b0b3f`; exact reconstruction and all 17 moved-target dry-runs passed, root size fell by 43 lines, and post-push fetch confirmed zero ahead/behind.
-- [ ] Publish the verified SQL decimal workflow split, then continue splitting the oversized root Makefile in independently verified chunks; it is 4,406 lines and the pre-existing branch-review tail remains preserved.
+- [x] 2026-12-08 13:09 (0:10) Published the 74-line SQL decimal workflow split as `914c6a9aa`; exact reconstruction and all 22 moved-target dry-runs passed, root size fell by 71 lines, and post-push fetch confirmed zero ahead/behind.
+- [ ] Continue splitting the oversized root Makefile in independently verified chunks; it is 4,406 lines and the pre-existing branch-review tail remains preserved.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -77,13 +78,13 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 
-## CP3030 — split SQL decimal workflow Make targets — 2026-12-08 13:05 SGT
+## CP3030 — split SQL decimal workflow Make targets — 2026-12-08 13:09 SGT
 
 - [x] Verified `origin` is `kokizzu/hatrie_cache`, its default branch is `master`, and local `master` matched a fresh `origin/master` fetch before continuing; there are zero ahead and zero behind commits.
 - [x] Extracted the exact 74-line SQL decimal workflow block into `make/sql-decimal-workflow-targets.mk` at its original parse position.
 - [x] Exact reconstruction, modularization/include validation, all 22 moved-target dry-runs, and the default-goal dry-run passed; the root Makefile inventory is 4,406 lines. Existing duplicate-target warnings are unchanged.
 - [x] No Go test, benchmark, or production workload ran. The single task-owned plan was removed after verification; `optimization-tmp-current-status` returned total `0`, `remaining: []`.
-- [ ] Publish the split with only its reviewed Makefile hunk, module, and checkpoint; preserve the existing branch-review tail and all other dirty/untracked paths.
+- [x] Published as `914c6a9aa` to verified `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The reviewed branch-review tail and unrelated dirty/untracked paths remain untouched.
 
 ## CP3019 — split runtime operations Makefile targets — 2026-12-08 08:56 SGT
 
