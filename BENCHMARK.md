@@ -41194,6 +41194,19 @@ reported `scratch_removed=true`; immediate
 `remaining: []`. Evidence: `recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/baseline-allocation-red.log`.
 This is the required unchanged-source baseline, not a candidate failure.
 
+Current-primary contract and retained-heap baseline (2026-12-09 01:24 SGT):
+`make -s test-sql-bitmap-string-dictionary-original-contracts` passed the
+exact indexed row order, clone ownership, empty-string, mixed numeric/string,
+NULL/missing, AND/OR, estimate/health, and refresh checks. A verbose isolated
+rerun of `TestSQLJSONBitmapStringDictionaryRetainedHeap` passed and measured
+8,887/9,785/19,000/188,643 retained bytes per index at 2/8/64/1,024 distinct
+strings. Evidence: `recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/baseline-contracts.log`
+and `recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/test-20261208T172421.877058Z.log`.
+Both runners removed their scratch; the immediate inventory after the verbose
+run returned total `0`, `remaining: []`. The older primary baseline reported
+8,880/9,784/19,000/188,640 bytes, so the current rerun is within 7 bytes at
+each cardinality and does not indicate a material shift.
+
 For current-primary performance comparison, retain the recovered method:
 10 alternating 200 ms AB/BA blocks with `GOMAXPROCS=2`, `GOGC=100`, and a
 single allowed CPU when available. Compare predecoded 16,384-row builds at

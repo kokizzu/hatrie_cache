@@ -57,6 +57,10 @@ test-sql-bitmap-string-dictionary-original-red:
 test-sql-bitmap-string-dictionary-original-contracts:
 	python3 -B scripts/optimization_test_run.py --expect pass --package ./hat/hatCache --run '^TestSQLJSONBitmapStringDictionary(Contracts|RetainedHeap)$$' --log recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/baseline-contracts.log
 
+.PHONY: test-sql-bitmap-string-dictionary-original-retained
+test-sql-bitmap-string-dictionary-original-retained:
+	python3 -B scripts/optimization_go_test_runner.py --mode test --package ./hat/hatCache --run '^TestSQLJSONBitmapStringDictionaryRetainedHeap$$' --verbose --evidence recovery-artifacts/sql-bitmap-string-dictionary-current-20261209
+
 .PHONY: benchmark-sql-bitmap-string-dictionary-paired
 benchmark-sql-bitmap-string-dictionary-paired:
 	python3 -B scripts/optimization_go_test_runner.py --mode benchmark --package ./hat/hatCache --bench '^BenchmarkSQLJSONBitmapStringDictionaryPaired$$' --benchtime 1x --count 1 --gomaxprocs 2 --pin-one-cpu --evidence recovery-artifacts/sql-bitmap-string-dictionary-current-20261209

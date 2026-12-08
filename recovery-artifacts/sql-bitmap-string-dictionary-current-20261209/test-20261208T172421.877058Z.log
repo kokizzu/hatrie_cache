@@ -1,0 +1,8 @@
+=== RUN   TestSQLJSONBitmapStringDictionaryRetainedHeap
+    sql_bitmap_string_dictionary_test.go:148: distinct=2 retained_heap_bytes_per_index=8887 samples=[284152 284232 284392 290128 295680]
+    sql_bitmap_string_dictionary_test.go:148: distinct=8 retained_heap_bytes_per_index=9785 samples=[307832 313120 313128 313128 313480]
+    sql_bitmap_string_dictionary_test.go:148: distinct=64 retained_heap_bytes_per_index=19000 samples=[602784 608016 608016 608168 608464]
+    sql_bitmap_string_dictionary_test.go:148: distinct=1024 retained_heap_bytes_per_index=188643 samples=[6031272 6036528 6036584 6036664 6036768]
+--- PASS: TestSQLJSONBitmapStringDictionaryRetainedHeap (0.62s)
+PASS
+ok  	hatrie_cache/hat/hatCache	0.635s

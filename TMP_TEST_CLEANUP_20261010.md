@@ -31620,3 +31620,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Durable log: `recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/baseline-allocation-red.log`. No production source changed. Next run unchanged-source contracts and retained-heap characterization.
 - `make -s verify-benchmark-md-update` passed after recording the baseline result. Its immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - The fixture, targets, baseline log, and checkpoint were published as `2c4953d52` on verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind.
+
+## SQL ordinal 52 unchanged-source contracts and heap baseline — 2026-12-09 01:24 SGT
+
+- `make -s test-sql-bitmap-string-dictionary-original-contracts` passed equality/order, clone ownership, empty strings, mixed numeric/string values, NULL/missing values, bitmap AND/OR, exact estimates/health, and source refresh (`hat/hatCache`, `0.711s`). Runner scratch was removed; immediate temp status returned total `0`, `remaining: []`.
+- The contract target suppressed `t.Log` heap values. Added a focused verbose target and ran `make -s test-sql-bitmap-string-dictionary-original-retained`; it passed all four cardinalities (`0.635s`), reported `scratch_removed=True`, and the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Current-primary retained heap per 4,096-row index: 8,887 B (2 values), 9,785 B (8), 19,000 B (64), 188,643 B (1,024). Durable verbose log: `recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/test-20261208T172421.877058Z.log`. No production code changed.
+- `make -s verify-benchmark-md-update` passed after recording the contract and heap results. The immediate temp inventory returned total `0`, `remaining: []`.
