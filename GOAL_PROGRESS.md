@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 16:16 SGT
+## Current repository and optimization state — 2026-12-08 16:22 SGT
 
-Current update (16:16 SGT): the exact 28-line SQL string-dictionary target block is locally split into `make/sql-string-dictionary-targets.mk`. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, default-goal dry-run, and inventory passed; root Makefile is 3,523 lines, down 26 from 3,549. The immediate temporary inventory returned total 0, remaining []. The split plan and private staging patch were removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and other dirty/untracked work remain untouched. `git diff --cached --check` passes for the isolated split; whole-worktree `git diff --check` still reports pre-existing trailing blank lines at the Makefile and `make/optimization.mk` EOF, which were preserved. Published commit 000f16f72 to verified origin master; a fresh fetch confirmed equality and zero ahead and behind. No Go test, benchmark, or production workload ran.
+Current update (16:22 SGT): the exact 28-line SQL subscription-status target block is locally split into `make/sql-subscription-status-targets.mk`. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, default-goal dry-run, and inventory passed; root Makefile is 3,497 lines, down 26 from 3,523. The immediate temporary inventory returned total 0, remaining []. The split plan and private staging patch were removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and all other dirty/untracked work remain untouched. `git diff --cached --check` passes for the isolated split; whole-worktree `git diff --check` still reports pre-existing trailing blank lines at the Makefile and `make/optimization.mk` EOF, which were preserved. Publication is pending. No Go test, benchmark, or production workload ran.
 
 Post-checkpoint `make -s verify-benchmark-md-update` passed; its immediate following `make -s optimization-tmp-current-status` returned total 0, remaining [].
 
@@ -125,7 +125,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] 2026-12-08 15:52 (0:09) Published the 208-line SQL semantics workflow split as `55297b7a5`; exact reconstruction and all 52 moved-target dry-runs passed, root size fell by 206 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 15:59 (0:06) Published the 28-line SQL differential-row split as `5a63f9f9d`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 16:16 (0:15) Published the 28-line SQL string-dictionary split as `000f16f72`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
-- [ ] Continue splitting the root Makefile; it is 3,523 lines after the SQL string-dictionary split. Preserve the existing branch-review tail.
+- [ ] Publish the locally validated 28-line SQL subscription-status split; preserve the existing branch-review tail.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -135,6 +135,16 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+
+## CP3050 — split SQL subscription-status Make targets — 2026-12-08 16:22 SGT
+
+- [x] Fresh preflight confirmed local `master`, `FETCH_HEAD`, and verified `origin/master` at `5b35fffa7` with zero ahead/behind. Existing branch-review and unrelated dirty/untracked work was preserved.
+- [x] Baseline modularization/include audit and inventory passed; dry-runs for all seven SQL subscription-status targets and the default goal passed; root Makefile had 3,523 lines.
+- [x] Extracted the exact 28-line SQL subscription-status target block into `make/sql-subscription-status-targets.mk` at its original parse position; root Makefile is now 3,497 lines.
+- [x] The split verifier reconstructed the exact pre-split Makefile; post-split modularization/include verification, the same seven target dry-runs, default-goal dry-run, and inventory passed. Existing duplicate-target warnings are unchanged.
+- [x] The plan and private staging patch were removed. Baseline and post-split `optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no Go test, benchmark, or production workload ran.
+- [x] The isolated staged split passes `git diff --cached --check`. Whole-worktree `git diff --check` reports only existing EOF blank-line warnings in the dirty Makefile and `make/optimization.mk`; those unrelated changes were preserved.
+- [ ] Publish the implementation and checkpoint to verified `origin/master`, then record the resulting commit and fresh fetch in a receipt.
 
 ## CP3049 — split SQL string-dictionary Make targets — 2026-12-08 16:16 SGT
 

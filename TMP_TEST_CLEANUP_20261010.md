@@ -31397,3 +31397,12 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after recording the local split; the immediate following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - Split `5a63f9f9d` was pushed and a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - Post-publication `make -s verify-benchmark-md-update` passed; its immediate following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
+## SQL subscription-status Make target split validation cleanup — 2026-12-08 16:22 SGT
+
+- Baseline and post-split modularization/include audits, all seven moved-target dry-runs, the default-goal dry-run, and split inventory completed; no Go test or benchmark ran.
+- The exact split plan and private staging patch were removed; exact-path checks found neither file.
+- Baseline and post-split `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Existing duplicate-target override warnings remain unchanged; the branch-review tail and unrelated dirty/untracked files were preserved.
+- The isolated staged split passes `git diff --cached --check`. Whole-worktree `git diff --check` reports pre-existing trailing blank lines at the dirty Makefile and `make/optimization.mk` EOF; neither unrelated change was modified.
+- Publication is pending.
