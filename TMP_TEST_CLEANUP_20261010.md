@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## SparseBitset calibration preregistration publication receipt — 2026-12-08 08:12 SGT
+
+- Published the changed-method preregistration and retry restriction as `d55799885` to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
+- `make -s verify-benchmark-md-update` passed and immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- No Go test or benchmark ran for this documentation checkpoint; no test-owned temporary files remain.
+
 ## SparseBitset pinned-long calibration preregistration validation — 2026-12-08 08:08 SGT
 
 - `make -s verify-benchmark-md-update` passed after preregistering the changed 2 s, pinned A/A method and preserving the prior four-workload instability record.
