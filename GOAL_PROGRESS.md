@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 17:23 SGT
+## Current repository and optimization state — 2026-12-08 17:27 SGT
 
 Previous update (16:52 SGT): the MZ002/C226 split `8d9c82925` and its cleanup/publication receipt `5d55de9cc` are on verified `origin/master`. The isolated 36-line runtime-introspection target block is now locally split into `make/runtime-introspection-targets.mk`. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, default-goal dry-run, inventory, and Markdown validation passed; root Makefile is 3,387 lines, down 34 from 3,421. Baseline, post-split, and post-Markdown-validation temporary inventories returned total 0, remaining []. The new split plan was removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain untouched. Publication is pending. No Go test, benchmark, or production workload ran.
 
@@ -10,7 +10,9 @@ Previous update (17:00 SGT): the isolated 32-line geospatial-index target block 
 
 Previous update (17:03 SGT): geospatial-index split `3baa62836` is on verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The root Makefile is 3,357 lines, and the branch-review tail plus unrelated dirty/untracked work remain preserved.
 
-Current update (17:23 SGT): query-quota split `f987c5de3` is published to verified `origin/master`; fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Root Makefile is 3,305 lines. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, default-goal dry-run, inventory, and post-publication Markdown verification passed; all recorded temporary inventories returned total 0, remaining []. The plan file and private staging patch were removed after exact-path review. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain preserved. No Go test, benchmark, or production workload ran.
+Current update (17:27 SGT): the isolated 24-line rowbinary-fixed-width target block is locally split into `make/rowbinary-fixed-width-targets.mk`. Exact reconstruction, modularization/include verification, all six moved-target dry-runs, default-goal dry-run, and inventory passed; root Makefile is 3,283 lines, down 22 from 3,305. Baseline and post-split temporary inventories returned total 0, remaining []. The plan file and private staging patch were removed after exact-path review. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain untouched. Publication is pending. No Go test, benchmark, or production workload ran.
+
+Previous update (17:23 SGT): query-quota split `f987c5de3` is published to verified `origin/master`; fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Root Makefile was 3,305 lines. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, default-goal dry-run, inventory, and post-publication Markdown verification passed; all recorded temporary inventories returned total 0, remaining []. The plan file and private staging patch were removed after exact-path review. Existing duplicate-target warnings remained unchanged. The branch-review tail and unrelated dirty/untracked work remained preserved. No Go test, benchmark, or production workload ran.
 
 Previous update (17:20 SGT): the isolated 28-line query-quota target block was locally split into `make/query-quota-targets.mk`. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, default-goal dry-run, and inventory passed; root Makefile was 3,305 lines, down 26 from 3,331. Baseline and post-split temporary inventories returned total 0, remaining []. The plan file and private staging patch were removed after exact-path review. Existing duplicate-target warnings remained unchanged. The branch-review tail and unrelated dirty/untracked work remained untouched. Publication was pending. No Go test, benchmark, or production workload ran.
 
@@ -148,6 +150,17 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+
+## CP3058 — split rowbinary fixed-width Make targets — 2026-12-08 17:27 SGT
+
+- [x] Fresh preflight confirmed local `master`, `FETCH_HEAD`, and verified `origin/master` at `aa27705b5` with zero ahead/behind. Existing branch-review and unrelated dirty/untracked work was preserved.
+- [x] Baseline modularization/include audit and inventory passed; dry-runs for all six rowbinary fixed-width targets and the default goal passed; root Makefile had 3,305 lines.
+- [x] Extracted the exact 24-line rowbinary fixed-width target block into `make/rowbinary-fixed-width-targets.mk` at its original parse position; root Makefile is now 3,283 lines.
+- [x] The split verifier reconstructed the exact pre-split Makefile; post-split modularization/include verification, the same six target dry-runs, default-goal dry-run, and inventory passed. Existing duplicate-target warnings are unchanged.
+- [x] The plan file and private staging patch were removed after exact-path preview. Baseline and post-split `optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no Go test, benchmark, or production workload ran.
+- [x] The isolated staged split passes `git diff --cached --check`; the unrelated branch-review tail remains unstaged and preserved.
+- [x] `make -s verify-benchmark-md-update` passed; the immediate following `optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- [ ] Publish the implementation and checkpoint to verified `origin/master`, then record the resulting commit and fresh fetch in a receipt.
 
 ## CP3057 — split query-quota Make targets — 2026-12-08 17:20 SGT
 
