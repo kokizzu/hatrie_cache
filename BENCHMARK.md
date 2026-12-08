@@ -41152,7 +41152,8 @@ The first post-retirement fixture syntax check failed only because of a trailing
 
 The 2026-11-19 experiment recorded a dense `map[string]uint32` dictionary and
 slice-backed Roaring postings for private SQL JSON bitmap indexes. Its source
-change is **not present** in current `master` (`6caf22050`). The historical
+change is **not present** in current `master` (`2c4953d52`; production source
+is unchanged from `6caf22050`). The historical
 candidate is commit `da0774fdfc249e94ad0b8e712c3a6484cdf0b926`, reachable from
 `codex-recovery/master-before-upstream-replay-20261204`; it is not an ancestor
 of current `master`. The current source still has only

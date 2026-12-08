@@ -31619,3 +31619,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-sql-bitmap-string-dictionary-original-red` produced only the intended allocation assertion: 4,143 allocations for 4,096 rows/four strings, over the 512 budget. The runner reported `scratch_removed=true`, and its immediate temp audit returned total `0`, `remaining: []`.
 - Durable log: `recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/baseline-allocation-red.log`. No production source changed. Next run unchanged-source contracts and retained-heap characterization.
 - `make -s verify-benchmark-md-update` passed after recording the baseline result. Its immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- The fixture, targets, baseline log, and checkpoint were published as `2c4953d52` on verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind.
