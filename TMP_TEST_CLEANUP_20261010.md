@@ -24,12 +24,13 @@
 - The isolated runner reported `scratch_removed=true`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No production code changed.
 - Published the test, raw log, and progress/evidence checkpoint as `8b6809029` to verified `origin/master`; fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 
-## SQL C99 whole-query benchmark harness host-gate skip — 2026-12-09 03:46 SGT
+## SQL C99 whole-query benchmark harness host-gate skip — 2026-12-09 03:52 SGT
 
 - Added test-only whole-query A/A and candidate/fallback benchmark targets with bounded workload eligibility. Dry-runs for both targets selected the cleanup-owning isolated runner.
 - `make -s test-sql-correlated-subqueries` passed in `0.014s`, compiling the benchmark code alongside the focused characterization suite. Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/test-20261208T193733.558394701.log`; runner reported `scratch_removed=true`, and the immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - `make -s benchmark-sql-correlated-subqueries-aa` passed through the runner but skipped before timing: host gate `load1=49.98`, `runnable=40`, `logical_cpus=32`, `gomaxprocs=1`, `eligible=false`. No timing samples or stability conclusion exist, and production code remains unchanged. Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/benchmark-20261208T193916.452266001.log`; runner reported `scratch_removed=true`, and the immediate temp inventory returned total `0`, `remaining: []`.
 - `make -s verify-benchmark-md-update` passed after recording this checkpoint; its immediate temp inventory returned total `0`, `remaining: []`. Reattempt the registered A/A only after a fresh host sample satisfies its `16/16` gate; this skip is not a performance failure.
+- Published the harness, logs, candidate ledger, and progress/cleanup record as `0f561002a` to verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. This publication step ran no test and created no temporary files.
 
 ## Product Idea Gaps row-count audit — 2026-12-08 23:48 SGT
 
