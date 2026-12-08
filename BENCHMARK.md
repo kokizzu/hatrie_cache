@@ -39654,6 +39654,14 @@ commands.
 
 ## Failed optimization attempt register
 
+### SQL-COLUMNAR-NULL-FASTPATH-REJ-001 — recovered failure summary; source and evidence unavailable — 2026-12-09
+
+- Provenance: the recovered SQL candidate ledger row 3 names an earlier direct vector/dictionary/nullable-bitmap/interface fast path for `IS NULL` and `IS NOT NULL`. The original candidate diff, source revision, raw benchmark logs, and rollback record are absent from current `BENCHMARK.md`, `OPTIMIZATION_RECOVERY.md`, and the inspected recovery artifacts. Treat this as an unverified historical summary, not a replayable result.
+- Reported result: correctness passed, but the full-query cost gate failed. The recovered ledger reports the native path added `9,496 B/op` and `1,225 allocs/op`, and reports a `42%` fallback latency regression. Exact baseline/candidate ns/op, matched workload, machine settings, and attribution of that latency figure were not preserved.
+- Current-primary distinction: `sqlColumnarNullPredicateKernelForBatch` is installed on `master` and reads validity bitmaps for packed nullable, boolean, and numeric columns; ordinary slices use a direct nil check. `CH048_NULL_PREDICATE.md` and the “CH-048 `IS NULL` Predicate Kernels” benchmark show 24.6–29.6x matcher-only improvement with zero allocations, but they do not establish full-query costs. The missing failure source prevents determining whether it was this implementation or a different candidate.
+- Disposition: no test, benchmark, or production edit ran during this recovery audit. Leave SQL ledger row 3 open. Do not retry the recovered path unchanged, and do not mark the currently installed kernel as the failed implementation without source provenance.
+- Retry condition: recover the exact source and raw evidence, or preregister a materially different implementation. Test semantic parity first, then compare the complete public query against the same current fallback with identical fixtures, exact result/error checks, stable timing controls, bytes, and allocations. Roll back if any correctness or cost gate fails.
+
 ### SQL-C99-CORRELATED-LOOKUP-001 — current-primary adoption/provenance hold — 2026-12-09
 
 - Affected goal: SQL candidate row 75, de-correlating eligible scalar correlated subqueries into joins. Current primary `f210bf094` has no correlated scalar lookup plan: `evalSQLScalarSubquery` in `hat/hatSql/subquery.go` calls `executeSQLExpressionSubquery` for each evaluation. Existing public tests cover correlated `EXISTS`, `NOT EXISTS`, and a scalar predicate, not the proposed scalar projection lookup path.
