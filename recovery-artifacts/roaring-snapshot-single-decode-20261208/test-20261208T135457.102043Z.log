@@ -1,0 +1,65 @@
+=== RUN   TestRoaringSnapshotRestoreCalibrationWorkloadShapes
+    roaring_snapshot_single_decode_calibration_test.go:86: ROARING_RESTORE_WORKLOAD name=sparse-array containers=128 arrays=128 bitmaps=0 cardinality=16384 decoded_bytes=32768 restores_per_batch=512 batch_bytes=16777216 parity=exact
+    roaring_snapshot_single_decode_calibration_test.go:86: ROARING_RESTORE_WORKLOAD name=dense-bitmap containers=64 arrays=0 bitmaps=64 cardinality=262208 decoded_bytes=524288 restores_per_batch=32 batch_bytes=16777216 parity=exact
+    roaring_snapshot_single_decode_calibration_test.go:86: ROARING_RESTORE_WORKLOAD name=mixed containers=64 arrays=32 bitmaps=32 cardinality=135200 decoded_bytes=270336 restores_per_batch=63 batch_bytes=17031168 parity=exact
+--- PASS: TestRoaringSnapshotRestoreCalibrationWorkloadShapes (0.03s)
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity/empty
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity/sparse_array
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity/dense_bitmap
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity/mixed
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity/invalid_base64
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity/odd_array_payload
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity/array_cardinality_mismatch
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity/unsorted_array_values
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity/invalid_bitset_size
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity/bitset_cardinality_mismatch
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity/unsupported_container_kind
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity/container_order_precedes_payload
+=== RUN   TestRoaringBitmapSnapshotRestoreSingleDecodeParity/total_cardinality_mismatch
+--- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity/empty (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity/sparse_array (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity/dense_bitmap (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity/mixed (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity/invalid_base64 (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity/odd_array_payload (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity/array_cardinality_mismatch (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity/unsorted_array_values (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity/invalid_bitset_size (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity/bitset_cardinality_mismatch (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity/unsupported_container_kind (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity/container_order_precedes_payload (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreSingleDecodeParity/total_cardinality_mismatch (0.00s)
+=== RUN   TestRoaringBitmapSnapshotRestoreCharacterization
+=== RUN   TestRoaringBitmapSnapshotRestoreCharacterization/empty
+=== RUN   TestRoaringBitmapSnapshotRestoreCharacterization/sparse_array
+=== RUN   TestRoaringBitmapSnapshotRestoreCharacterization/dense_bitmap
+=== RUN   TestRoaringBitmapSnapshotRestoreCharacterization/mixed
+--- PASS: TestRoaringBitmapSnapshotRestoreCharacterization (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreCharacterization/empty (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreCharacterization/sparse_array (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreCharacterization/dense_bitmap (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestoreCharacterization/mixed (0.00s)
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/invalid_base64
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/odd_array_payload
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/array_cardinality_mismatch
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/unsorted_array_values
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/invalid_bitset_size
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/bitset_cardinality_mismatch
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/unsupported_container_kind
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/container_order_error_precedes_later_payload_error
+=== RUN   TestRoaringBitmapSnapshotRestorePreservesValidationErrors/total_cardinality_mismatch
+--- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/invalid_base64 (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/odd_array_payload (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/array_cardinality_mismatch (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/unsorted_array_values (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/invalid_bitset_size (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/bitset_cardinality_mismatch (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/unsupported_container_kind (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/container_order_error_precedes_later_payload_error (0.00s)
+    --- PASS: TestRoaringBitmapSnapshotRestorePreservesValidationErrors/total_cardinality_mismatch (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.035s

@@ -1,0 +1,5 @@
+# hatrie_cache/hat/hatDataStructure [hatrie_cache/hat/hatDataStructure.test]
+hat/hatDataStructure/roaring_snapshot_single_decode_calibration_test.go:106:34: declared and not used: ratios
+hat/hatDataStructure/roaring_snapshot_single_decode_calibration_test.go:118:37: declared and not used: ratios
+FAIL	hatrie_cache/hat/hatDataStructure [build failed]
+FAIL

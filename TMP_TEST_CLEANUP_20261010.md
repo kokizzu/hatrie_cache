@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## Roaring snapshot calibration harness syntax and characterization — 2026-12-08 21:55 SGT
+
+- The first `make -s optimization-roaring-snapshot-single-decode-fixture-syntax` stopped on gofmt alignment differences only; no test or benchmark body ran. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- After formatting, the fixture syntax target passed and its immediate temp audit returned total `0`, `remaining: []`.
+- The first `make -s test-roaring-snapshot-single-decode-characterization` stopped at package compilation because the draft calibration had unused ratio bindings. No Go test body or benchmark workload ran. Evidence: `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261208T135211.793136Z.log`; runner reported `scratch_removed=True`. The immediate temp audit returned exit `0`, total `0`, `remaining: []`.
+- After fixing the bindings, characterization plus the workload-shape test passed (`0.03s` shape test; `0.035s` package test). Evidence: `test-20261208T135244.126373Z.log`. After adding resource-count stability assertions, fixture syntax passed again, followed by a zero audit; the final characterization and shape run passed (`0.03s` shape test; `0.035s` package test). Evidence: `test-20261208T135457.102043Z.log`. Each runner reported `scratch_removed=True`, and each immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- No task-owned temporary directory, Go build cache, or binary remains. No A/A or candidate timing workload has run.
+
 ## Roaring snapshot candidate preregistration validation — 2026-12-08 21:08 SGT
 
 - `make -s verify-benchmark-md-update` passed after adding `CANDIDATE-ROARING-SNAPSHOT-SINGLE-DECODE-001` to `BENCHMARK.md`.
