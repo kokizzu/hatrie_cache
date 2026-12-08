@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL decimal workflow Makefile split validation — 2026-12-08 13:05 SGT
+
+- Baseline modularization verification passed; the split plan identified one contiguous 74-line block at the original parse position. Exact reconstruction passed after extraction to `make/sql-decimal-workflow-targets.mk`.
+- Post-split modularization/include verification, dry-runs for all 22 moved targets, the unchanged default-goal dry-run, and inventory passed. Root Makefile inventory is 4,406 lines. Existing duplicate-target override warnings are unchanged.
+- No Go test, benchmark, or production workload ran. The plan path `recovery-artifacts/makefile-split-sql-decimal-workflow-20261208/plan.json` was removed after verification.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no test-owned temporary directory, cache, or binary remains. Publication of the reviewed split is pending.
+- `make -s verify-benchmark-md-update` passed; its immediate following temp inventory also returned total `0`, `remaining: []`.
+
 ## SQL index workflow Makefile split validation — 2026-12-08 12:56 SGT
 
 - Baseline `makefile-split-inventory` reported 4,520 root lines; baseline `makefile-modularization-verify` passed. Existing duplicate-target override warnings were present before and after the split.
