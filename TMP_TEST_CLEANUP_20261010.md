@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL ordinal 14 source and benchmark reconciliation — 2026-12-09 05:37 SGT
+
+- This was a read-only source, catalog, and benchmark-history review; no Go test or benchmark ran, so no test-owned `/tmp` path, build cache, or binary was created.
+- `make -s verify-benchmark-md-update` passed. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- The existing fixed-width numeric benchmark remains in `BENCHMARK.md`; row 14 stays open because packed reads were 1.16x slower and the representation does not cover date/timestamp kinds.
+
 ## SQL ordinal 13 source and benchmark reconciliation — 2026-12-09 05:28 SGT
 
 - This was a read-only source, catalog, and benchmark-history review; no Go test or benchmark ran, so no test-owned `/tmp` path, build cache, or binary was created.
