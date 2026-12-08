@@ -1,5 +1,14 @@
 # Temporary test cleanup — 2026-10-10
 
+## Source-frontier Make target split validation — 2026-12-08 15:18 SGT
+
+- Baseline modularization verification, dry-runs for all seven selected targets, the default-goal dry-run, and split inventory passed at 3,919 root Makefile lines.
+- Extracted the exact 28-line source-frontier target block into make/source-frontier-targets.mk at its original parse position. Exact reconstruction, post-split modularization/include verification, the same seven target dry-runs, the default-goal dry-run, and inventory passed. The root Makefile is 3,893 lines, down 26 from 3,919; existing duplicate-target warnings remain unchanged.
+- No Go test, benchmark, or production workload ran. The task-owned plan and private staging patch were removed; the split was published as `737737f17`.
+- Immediate baseline and post-split `make -s optimization-tmp-current-status` returned exit 0, total 0, and remaining []. No test-owned temporary directory, cache, or binary remains.
+- A fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master at `737737f17`, with zero ahead/behind. Unrelated dirty and untracked work remained untouched.
+- Post-publication `make -s verify-benchmark-md-update` passed; the immediate following `make -s optimization-tmp-current-status` returned exit 0, total 0, and remaining [].
+
 ## Operator-metrics Make target split validation — 2026-12-08 15:05 SGT
 
 - Baseline modularization verification, dry-runs for all 14 selected targets, and the default-goal dry-run passed at 3,973 root Makefile lines.
