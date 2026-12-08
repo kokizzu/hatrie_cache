@@ -745,6 +745,13 @@ explicit regional partitioning and simple backups over automatic sharding.
   rejected results in [BENCHMARK.md](BENCHMARK.md#rejected-recovery-time-parallel-replay).
   A later 16,384-entry all-counter lane was also rejected at 1.69x slower and
   4.27x more heap; see [BENCHMARK.md](BENCHMARK.md#rejected-t042-counter-parallel-replay).
+  CP2420's separate branch helper reported lower latency on independent-key
+  input, but adds `ReplayJournalRecordsParallel` and a caller concurrency/order
+  contract without accelerating the existing replay API. It is excluded by
+  the no-contract-change objective; do not retry the recorded worker/fan-out
+  variants unchanged. A future candidate must optimize existing replay while
+  preserving its semantics and pass matched time/memory gates; see
+  [GOAL_PROGRESS.md](GOAL_PROGRESS.md).
 - [x] T042a Recovery replay mutation fast path - scalar durable mutations avoid constructing public command responses; unsupported commands keep the existing dispatcher (see [JOURNAL_REPLAY.md](JOURNAL_REPLAY.md)).
 - [x] T042b Single-pass ordinary journal replay metadata. The journal caches its validated tail and compaction boundary during open, checkpoint, and compaction, so default replay avoids rescanning the same metadata; progress-enabled replay keeps its counting scan.
 - [x] T043 Recovery replay progress and ETA metrics.
