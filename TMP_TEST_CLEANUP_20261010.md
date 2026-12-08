@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
+
+- `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.
+- The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+
 ## SQL row 33 baseline benchmark host-gate skip — 2026-12-09 06:13 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `15.88` and runnable count `19`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.
