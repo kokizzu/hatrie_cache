@@ -31433,4 +31433,6 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline and post-split `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - Existing duplicate-target override warnings remain unchanged; the branch-review tail and unrelated dirty/untracked files were preserved.
 - `make -s verify-benchmark-md-update` passed; the immediate following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
-- Exact reconstruction passed. Publication is pending.
+- Exact reconstruction passed.
+- Split `8d9c82925` was pushed to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
+- Post-publication `make -s verify-benchmark-md-update` passed; its immediate following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
