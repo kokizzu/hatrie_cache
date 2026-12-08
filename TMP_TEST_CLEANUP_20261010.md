@@ -31511,3 +31511,18 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed; the immediate following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - Split `b187bb18a` was pushed to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - Post-publication `make -s verify-benchmark-md-update` passed; the immediate following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
+## CHU13 timing-harness retirement compile failure — 2026-12-08 18:20 SGT
+
+- `make -s test-chu13-matchall-pinned-host-gate` passed fixture syntax but failed package compilation after MatchAll's timing-only helpers were removed: the still-present, already-closed MatchAny calibration referenced those shared helpers. No assertions or workload ran.
+- Durable compiler log: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261208T102008.451222Z.log`. The isolated runner reported `command_exit=1`, `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No cleanup paths remain from this failed run. Next, retire the dependent MatchAny timing-only harness and target while retaining parity and pinned-host-limit regression coverage, then rerun syntax and focused correctness tests with an immediate inventory after each.
+
+## CHU13 timing-harness retirement verification — 2026-12-08 18:30 SGT
+
+- Fixture syntax passed for both MatchAll and MatchAny after removing their closed timing-only harnesses and A/A targets.
+- `make -s test-chu13-matchall-pinned-host-gate` passed with `pre_pin=32`, `runtime_num_cpu=1`; immediate temp status returned total `0`, `remaining: []`. Evidence: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261208T102607.915887Z.log`.
+- `make -s test-chu13-matchall-stack-scratch-parity` passed (`0.004s`); immediate temp status returned total `0`, `remaining: []`. Evidence: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261208T102650.830338Z.log`.
+- `make -s test-chu13-matchany-pinned-host-gate` passed with `pre_pin=32`, `runtime_num_cpu=1`; immediate temp status returned total `0`, `remaining: []`. Evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261208T102735.304752Z.log`.
+- `make -s test-chu13-matchany-pairwise-union-parity` passed (`0.015s`); immediate temp status returned total `0`, `remaining: []`. Evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261208T102817.018906Z.log`.
+- Both candidates remain test-only; production is unchanged. The earlier retirement compile failure is preserved above, with no owned temp paths left behind.

@@ -1,0 +1,6 @@
+=== RUN   TestCHU13MatchAnyPinnedHostGateCPULimit
+    ch_u13_matchany_pairwise_union_candidate_test.go:275: CHU13_MATCHANY_PROCESS cpu=0
+    ch_u13_matchany_pairwise_union_candidate_test.go:288: CHU13_MATCHANY_HOST_CPU_LIMIT pre_pin=32 runtime_num_cpu=1
+--- PASS: TestCHU13MatchAnyPinnedHostGateCPULimit (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.002s

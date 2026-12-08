@@ -1,0 +1,14 @@
+# hatrie_cache/hat/hatDataStructure [hatrie_cache/hat/hatDataStructure.test]
+hat/hatDataStructure/ch_u13_matchany_pairwise_union_candidate_test.go:325:7: undefined: chu13MatchAllStable
+hat/hatDataStructure/ch_u13_matchany_pairwise_union_candidate_test.go:336:7: undefined: chu13MatchAllStable
+hat/hatDataStructure/ch_u13_matchany_pairwise_union_candidate_test.go:339:19: undefined: chu13MatchAllMedianInt
+hat/hatDataStructure/ch_u13_matchany_pairwise_union_candidate_test.go:339:62: undefined: chu13MatchAllMeasurement
+hat/hatDataStructure/ch_u13_matchany_pairwise_union_candidate_test.go:340:22: undefined: chu13MatchAllMedianInt
+hat/hatDataStructure/ch_u13_matchany_pairwise_union_candidate_test.go:340:68: undefined: chu13MatchAllMeasurement
+hat/hatDataStructure/ch_u13_matchany_pairwise_union_candidate_test.go:344:18: undefined: chu13MatchAllMedianUint
+hat/hatDataStructure/ch_u13_matchany_pairwise_union_candidate_test.go:357:104: undefined: chu13MatchAllMeasurement
+hat/hatDataStructure/ch_u13_matchany_pairwise_union_candidate_test.go:379:115: undefined: chu13MatchAllMeasurement
+hat/hatDataStructure/ch_u13_matchany_pairwise_union_candidate_test.go:401:128: undefined: chu13MatchAllMeasurement
+hat/hatDataStructure/ch_u13_matchany_pairwise_union_candidate_test.go:344:18: too many errors
+FAIL	hatrie_cache/hat/hatDataStructure [build failed]
+FAIL

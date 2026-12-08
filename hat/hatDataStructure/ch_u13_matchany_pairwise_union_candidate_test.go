@@ -271,13 +271,6 @@ func chu13RequireMatchAnyContainer(t *testing.T, index *TokenPostingsIndex, toke
 	}
 }
 
-var chu13MatchAnyPairwiseUnionSink uint64
-
-type chu13MatchAnyWorkload struct {
-	name  string
-	query string
-}
-
 func TestCHU13MatchAnyPinnedHostGateCPULimit(t *testing.T) {
 	chu13MatchAnyVerifySingleCPU(t)
 
@@ -293,130 +286,6 @@ func TestCHU13MatchAnyPinnedHostGateCPULimit(t *testing.T) {
 		t.Fatalf("host gate CPU limit = %d, want pre-pin limit %d (runtime.NumCPU=%d)", got, want, runtime.NumCPU())
 	}
 	t.Logf("CHU13_MATCHANY_HOST_CPU_LIMIT pre_pin=%d runtime_num_cpu=%d", want, runtime.NumCPU())
-}
-
-func TestCHU13MatchAnyPairwiseUnionCalibration(t *testing.T) {
-	if os.Getenv("HATRIE_CHU13_MATCHANY_AA") != "1" {
-		t.Skip("set HATRIE_CHU13_MATCHANY_AA=1 through the cleanup-owning Make target")
-	}
-	chu13MatchAnyVerifySingleCPU(t)
-	if !chu13MatchAnyHostEligible(t, "before A/A") {
-		t.Skip("host gate failed before A/A; no corpus setup or timing ran")
-	}
-
-	index := buildCH025TokenPostingsIndex(ch025BenchmarkDocuments())
-	workloads := []chu13MatchAnyWorkload{
-		{name: "needle-rare-sparse-overlap", query: "needle rare"},
-		{name: "common-needle-dense-overlap", query: "common needle"},
-	}
-	for _, workload := range workloads {
-		want := chu13MatchAnyReference(index, nil, workload.query)
-		if got := index.MatchAnyInto(nil, workload.query); !reflect.DeepEqual(got, want) {
-			t.Fatalf("production parity before timing for %s: got %d rows, want %d", workload.name, len(got), len(want))
-		}
-		if got := chu13MatchAnyPairwiseCandidate(index, nil, workload.query); !reflect.DeepEqual(got, want) {
-			t.Fatalf("candidate parity before timing for %s: got %d rows, want %d", workload.name, len(got), len(want))
-		}
-	}
-
-	t.Log("CHU13_MATCHANY_PHASE=A/A pairs=8 arm=production-or-exact-frozen-copy")
-	for _, workload := range workloads {
-		current, frozen, ratios := chu13MatchAnySourceAA(t, index, workload)
-		if !chu13MatchAllStable(current, frozen, ratios) {
-			t.Fatalf("A/A stability failed for %s; candidate timing must not run", workload.name)
-		}
-	}
-	if !chu13MatchAnyHostEligible(t, "before candidate timing") {
-		t.Fatalf("host gate failed after A/A; candidate timing did not run")
-	}
-
-	t.Log("CHU13_MATCHANY_PHASE=candidate pairs=8 arm=frozen-reference-or-pairwise-union")
-	for _, workload := range workloads {
-		frozen, candidate, ratios := chu13MatchAnyCandidateComparison(t, index, workload)
-		if !chu13MatchAllStable(frozen, candidate, ratios) {
-			t.Fatalf("candidate comparison stability failed for %s", workload.name)
-		}
-		frozenAllocs := chu13MatchAllMedianInt(frozen, func(sample chu13MatchAllMeasurement) int64 { return sample.allocs })
-		candidateAllocs := chu13MatchAllMedianInt(candidate, func(sample chu13MatchAllMeasurement) int64 { return sample.allocs })
-		if candidateAllocs > frozenAllocs-1 {
-			t.Fatalf("candidate did not remove at least one allocation/op for %s", workload.name)
-		}
-		frozenBytes := chu13MatchAllMedianUint(frozen, func(sample chu13MatchAllMeasurement) uint64 { return sample.bytes })
-		candidateBytes := chu13MatchAllMedianUint(candidate, func(sample chu13MatchAllMeasurement) uint64 { return sample.bytes })
-		if candidateBytes > frozenBytes {
-			t.Fatalf("candidate increased bytes/op for %s", workload.name)
-		}
-		frozenNS := chu13MatchAllMedianInt(frozen, func(sample chu13MatchAllMeasurement) int64 { return sample.nsPerOp })
-		candidateNS := chu13MatchAllMedianInt(candidate, func(sample chu13MatchAllMeasurement) int64 { return sample.nsPerOp })
-		if float64(candidateNS) > float64(frozenNS)*1.03 {
-			t.Fatalf("candidate exceeded the 3%% latency regression limit for %s", workload.name)
-		}
-	}
-}
-
-func chu13MatchAnySourceAA(t *testing.T, index *TokenPostingsIndex, workload chu13MatchAnyWorkload) ([]chu13MatchAllMeasurement, []chu13MatchAllMeasurement, []float64) {
-	t.Helper()
-	current := make([]chu13MatchAllMeasurement, 0, 8)
-	frozen := make([]chu13MatchAllMeasurement, 0, 8)
-	ratios := make([]float64, 0, 8)
-	for pair := 0; pair < 8; pair++ {
-		var a, b chu13MatchAllMeasurement
-		if pair%2 == 0 {
-			a = chu13MeasureMatchAny(chu13MatchAnyProduction, index, workload.query)
-			b = chu13MeasureMatchAny(chu13MatchAnyReference, index, workload.query)
-		} else {
-			b = chu13MeasureMatchAny(chu13MatchAnyReference, index, workload.query)
-			a = chu13MeasureMatchAny(chu13MatchAnyProduction, index, workload.query)
-		}
-		current = append(current, a)
-		frozen = append(frozen, b)
-		ratios = append(ratios, float64(b.nsPerOp)/float64(a.nsPerOp))
-		t.Logf("CHU13_MATCHANY_AA workload=%s pair=%02d current_ns=%d frozen_ns=%d ratio=%.5f current_B=%d frozen_B=%d current_allocs=%d frozen_allocs=%d", workload.name, pair+1, a.nsPerOp, b.nsPerOp, ratios[len(ratios)-1], a.bytes, b.bytes, a.allocs, b.allocs)
-	}
-	return current, frozen, ratios
-}
-
-func chu13MatchAnyCandidateComparison(t *testing.T, index *TokenPostingsIndex, workload chu13MatchAnyWorkload) ([]chu13MatchAllMeasurement, []chu13MatchAllMeasurement, []float64) {
-	t.Helper()
-	frozen := make([]chu13MatchAllMeasurement, 0, 8)
-	candidate := make([]chu13MatchAllMeasurement, 0, 8)
-	ratios := make([]float64, 0, 8)
-	for pair := 0; pair < 8; pair++ {
-		var a, b chu13MatchAllMeasurement
-		if pair%2 == 0 {
-			a = chu13MeasureMatchAny(chu13MatchAnyReference, index, workload.query)
-			b = chu13MeasureMatchAny(chu13MatchAnyPairwiseCandidate, index, workload.query)
-		} else {
-			b = chu13MeasureMatchAny(chu13MatchAnyPairwiseCandidate, index, workload.query)
-			a = chu13MeasureMatchAny(chu13MatchAnyReference, index, workload.query)
-		}
-		frozen = append(frozen, a)
-		candidate = append(candidate, b)
-		ratios = append(ratios, float64(b.nsPerOp)/float64(a.nsPerOp))
-		t.Logf("CHU13_MATCHANY_CANDIDATE workload=%s pair=%02d frozen_ns=%d candidate_ns=%d ratio=%.5f frozen_B=%d candidate_B=%d frozen_allocs=%d candidate_allocs=%d", workload.name, pair+1, a.nsPerOp, b.nsPerOp, ratios[len(ratios)-1], a.bytes, b.bytes, a.allocs, b.allocs)
-	}
-	return frozen, candidate, ratios
-}
-
-func chu13MeasureMatchAny(match func(*TokenPostingsIndex, []uint32, string) []uint32, index *TokenPostingsIndex, query string) chu13MatchAllMeasurement {
-	result := testing.Benchmark(func(b *testing.B) {
-		dst := make([]uint32, 0, index.Len())
-		b.ReportAllocs()
-		b.ResetTimer()
-		for iteration := 0; iteration < b.N; iteration++ {
-			dst = match(index, dst[:0], query)
-			chu13MatchAnyPairwiseUnionSink = uint64(len(dst))
-		}
-	})
-	return chu13MatchAllMeasurement{
-		nsPerOp: result.NsPerOp(),
-		bytes:   uint64(result.AllocedBytesPerOp()),
-		allocs:  result.AllocsPerOp(),
-	}
-}
-
-func chu13MatchAnyProduction(index *TokenPostingsIndex, dst []uint32, query string) []uint32 {
-	return index.MatchAnyInto(dst, query)
 }
 
 func chu13MatchAnyVerifySingleCPU(t *testing.T) {
@@ -437,30 +306,6 @@ func chu13MatchAnyVerifySingleCPU(t *testing.T) {
 		return
 	}
 	t.Fatal("Cpus_allowed_list missing from /proc/self/status")
-}
-
-func chu13MatchAnyHostEligible(t *testing.T, phase string) bool {
-	t.Helper()
-	loadavg, err := os.ReadFile("/proc/loadavg")
-	if err != nil {
-		t.Fatalf("read host load: %v", err)
-	}
-	fields := strings.Fields(string(loadavg))
-	if len(fields) < 4 {
-		t.Fatalf("unexpected /proc/loadavg: %q", loadavg)
-	}
-	load1, err := strconv.ParseFloat(fields[0], 64)
-	if err != nil {
-		t.Fatalf("parse load1: %v", err)
-	}
-	runnableText := strings.SplitN(fields[3], "/", 2)[0]
-	runnable, err := strconv.Atoi(runnableText)
-	if err != nil {
-		t.Fatalf("parse runnable task count: %v", err)
-	}
-	logicalCPUs := chu13MatchAnyHostCPULimit(t)
-	t.Logf("CHU13_MATCHANY_HOST_GATE phase=%s load1=%.2f runnable=%d limit=%d/%d", phase, load1, runnable, logicalCPUs, logicalCPUs)
-	return load1 <= float64(logicalCPUs) && runnable <= logicalCPUs
 }
 
 func chu13MatchAnyHostCPULimit(t *testing.T) int {
