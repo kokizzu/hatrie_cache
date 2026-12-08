@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL row 75 current-primary source audit — 2026-12-09 02:49 SGT
+
+- This was a read-only Git/source and Markdown reconciliation; no Go test or benchmark ran, so no test-owned `/tmp` directory, build cache, or binary was created or deleted.
+- `make -s verify-benchmark-md-update` passed (existing duplicate-recipe warnings remain). The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ## Product Idea Gaps row-count audit — 2026-12-08 23:48 SGT
 
 - The first `make -s audit-product-idea-gaps` exited with Make status `2`: its guard expected `50/50/50` rows, while the current file contains `50/50/53` (153 total) with no duplicate-ID diagnostic. This was a stale catalog-count assertion; no Go test or benchmark ran.

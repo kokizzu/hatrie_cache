@@ -39649,6 +39649,14 @@ commands.
 
 ## Failed optimization attempt register
 
+### SQL-C99-CORRELATED-LOOKUP-001 — current-primary adoption/provenance hold — 2026-12-09
+
+- Affected goal: SQL candidate row 75, de-correlating eligible scalar correlated subqueries into joins. Current primary `f210bf094` has no correlated scalar lookup plan: `evalSQLScalarSubquery` in `hat/hatSql/subquery.go` calls `executeSQLExpressionSubquery` for each evaluation. Existing public tests cover correlated `EXISTS`, `NOT EXISTS`, and a scalar predicate, not the proposed scalar projection lookup path.
+- Historical result recorded in `GOAL_PROGRESS.md` (2026-11-19): a narrow `VALUES`-to-`VALUES` candidate reportedly passed five semantic cases, focused race, and vet. Its paired 512×256 result was 314.100 µs/op, 522,297 B/op, and 2,852 allocs versus 42.412 ms/op, 70,487,702 B/op, and 274,207 allocs on an exact-source overlay; the 4×4 control was 18.486 versus 19.772 µs/op with identical 21,648 B/op and 158 allocs/op. The full package comparison reportedly reproduced the same pre-existing `SumSQLRows` allocation-cap and sorted-merge plan failures on baseline and candidate.
+- These numbers are not independently verifiable from the current checkout. Commit `7121dcded` is not reachable from any local or remote branch. Its committed tree references `sqlCorrelatedScalarLookupMinOuterRows`, `sqlCorrelatedScalarLookupMinPairs`, and `sqlPrepareCorrelatedScalarSubqueryPlans`, but contains no definitions for them; current `master` also lacks the candidate helpers. No corresponding C99 raw benchmark/test logs were found under the current `recovery-artifacts/`. This is a missing-source/provenance failure, not evidence of a performance regression.
+- Disposition: no candidate code was applied to current primary and no test or benchmark ran during this audit. Keep row 75 open; do not claim the historical result as current-primary adoption and do not replay the old schedule unchanged. Preserve the current behavior and rebuild from the verified primary source.
+- Retry condition: first add current-primary characterization for exact result/error/cardinality behavior, then preregister a materially fresh implementation and matched whole-query baseline. Cover misses, matches, repeated outer keys, NULL, duplicate inner matches/scalar cardinality, unsupported shapes, and resource/timeout/fallback behavior. Use cleanup-owning Make targets, require stable unchanged-source controls, and compare latency, bytes, allocations, and exact output. No production edit is justified by the historical summary alone.
+
 ### LEGACY-SQL-SECONDARY-AND-DIRECT-TRAVERSAL-001 — historical report with incomplete evidence — 2026-12-09
 
 - Affected current owner: `hat/hatCache/sql_query.go:sqlSecondaryBitmapOrdinals`. Current `AND` behavior chooses the smallest exact posting, scans its ordinals, and checks membership in the remaining postings; the SQL executor rechecks the original predicate.
