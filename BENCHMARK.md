@@ -39642,6 +39642,14 @@ commands.
 
 ## Failed optimization attempt register
 
+### LEGACY-SQL-SECONDARY-AND-DIRECT-TRAVERSAL-001 — historical report with incomplete evidence — 2026-12-09
+
+- Affected current owner: `hat/hatCache/sql_query.go:sqlSecondaryBitmapOrdinals`. Current `AND` behavior chooses the smallest exact posting, scans its ordinals, and checks membership in the remaining postings; the SQL executor rechecks the original predicate.
+- Historical disposition: the 2026-12-04 checkpoint in `GOAL_PROGRESS.md` says a direct-traversal alternative was measured slower and left the existing `AND` path unchanged. A review of the surviving benchmark, cleanup, recovery, and current-primary artifacts did not recover that candidate diff or its raw measurements. The workload, baseline/candidate values, candidate correctness result, and exact rollback action are therefore unverified; this entry does not assert a numeric regression.
+- Existing correctness evidence applies to the current implementation, not the missing candidate: `TestSQLBitmapSecondaryIndexIntersectionAndUnion` verifies exact result rows and the `INDEX INTERSECTION` plan, and the progress record says it passed in post-rollback normal/race/vet verification. The nearby CH-060 timing comparison changed only the `OR` path; its `AND` arm remained the control and is not evidence for an `AND` candidate.
+- Disposition now: no production change was made in this reconciliation. Retain the current membership path and keep independent `AND` performance qualification open. The historic failed-attempt summary is preserved, with its evidence gap explicit.
+- Retry condition: do not repeat the unspecified direct-traversal variant unchanged. Reopen only after recovering its candidate and raw evidence, or after preregistering a materially different algorithm with test-first parity, stable unchanged-source controls, all affected AND/OR workloads, and cleanup-owning test/benchmark runners.
+
 ### CANDIDATE-TUPLE-MULTIKEY-SET-SMALL-SCRATCH-001 — test-first and A/A preregistration — 2026-12-08
 
 - Affected code: `hat/hatDataStructure/tuple_multikey_index.go:TupleMultikeyIndex.Set`. The current method allocates an encoded `[]string` before calling `StringMultikeyIndex.Set`, which then sorts/deduplicates into its own normalized slice. Typed tuple index construction and replacement can exercise this path once per row.
