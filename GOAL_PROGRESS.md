@@ -2,7 +2,7 @@
 
 ## Current repository and optimization state — 2026-12-08 10:46 SGT
 
-Current update (11:07 SGT): the 314-line SQL feature workflow split is published as `673f28fc6` on verified `origin/master`; the post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Exact reconstruction, modularization verification, dry-runs for all 101 moved targets, and the unchanged default-goal dry-run passed. Root size fell from 5,323 lines / 147,275 bytes to 5,012 lines / 139,893 bytes. Existing duplicate-target warnings remain. The exact task-owned split plan and patch were removed and verified absent. No Go test, benchmark, or workload ran; `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. The existing branch-review tail and other dirty/untracked work remain preserved. Next resume the full objective of hundreds of behavior-preserving ideas from ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, with correctness first and no contract or behavior changes; 847 catalog rows remain open or unverified.
+Current update (11:17 SGT): the SQL feature workflow split and cleanup receipt are published as `673f28fc6` and `b6d62b1aa`; a fresh post-push fetch verified zero ahead/behind. The root is 5,012 lines / 139,893 bytes. The 11:14 host sample (`15.88/13`, 32 CPUs) passes both SparseBitset `16/16` and MatchAll `32/32`; code review found each pinned calibration reads `runtime.NumCPU()` after affinity is narrowed, despite the runner exporting the pre-pin CPU count. No workload or production edit started. The host-gate findings are in `BENCHMARK.md`; `make -s verify-benchmark-md-update` passed and immediate temporary inventory was zero. Next add and pass a pinned SparseBitset host-limit regression before using its changed 2 s schedule; keep MatchAll A/A behind the same harness correction. The full objective remains hundreds of behavior-preserving ideas from ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes; 847 catalog rows remain open or unverified.
 
 Previous update (10:27 SGT): extracted the exact 88-line SQL index/advisory/maintenance target family into `make/sql-index-maintenance-targets.mk` at its original parse position. Exact reconstruction, the include audit, all 35 target dry-runs, and the unchanged default-goal dry-run passed. Root Makefile fell from 5,409 lines / 149,762 bytes to 5,323 lines / 147,275 bytes. No Go test or workload ran; pre-existing duplicate-target warnings remain. The exact plan is retained at `recovery-artifacts/makefile-split-sql-index-maintenance-20261208/plan.json` (679 bytes) until publication verification; unrelated dirty and untracked work, including the branch-review tail, remains preserved. Publication is pending.
 
@@ -56,20 +56,21 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-374 finished not displayed
+376 finished not displayed
 
-- [x] 2026-12-08 10:46 (0:03) Screened the open CH-U21 ingestion path; rejected map reuse because callers may retain each row.
-- [x] 2026-12-08 10:54 (0:05) Preflighted the SQL feature workflow block; five representative target dry-runs passed before edits.
 - [x] 2026-12-08 10:59 (0:05) Extracted the 314-line SQL feature workflow block; exact reconstruction, modularization audit, 101 target dry-runs, and default-goal dry-run passed.
 - [x] 2026-12-08 11:06 (0:07) Published the SQL feature workflow split as `673f28fc6`; post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 11:07 (0:01) Removed and verified the exact task-owned split plan and patch; temporary inventory was zero.
-- [ ] Run SparseBitset A/A only after a fresh external `16/16` host gate; compare the candidate only if all unchanged-source controls pass.
+- [x] 2026-12-08 11:14 (0:07) Screened the pinned SparseBitset and MatchAll calibrations; found each uses post-pin `runtime.NumCPU()` for the host gate. The current `15.88/13` external sample passes `16/16`, but no workload started.
+- [x] 2026-12-08 11:17 (0:03) Recorded both host-gate defects; Markdown validation passed and the immediate temp inventory returned zero.
+- [ ] Add and pass a pinned SparseBitset host-limit regression, then repair the test-only gate to use the runner's pre-pin CPU count before its changed A/A schedule.
+- [ ] Run SparseBitset A/A only after the gate regression passes and a fresh external `16/16` host sample; compare the candidate only if all unchanged-source controls pass.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
 - [ ] Implement OrderedIndex single-shift rekey only if parity, stable controls, and latency/resource gates pass.
 - [ ] Implement HLL single-decode only if correctness, stability, and allocation gates pass.
-- [ ] Run MatchAll A/A only after a fresh `32/32` host gate; candidate comparison remains conditional.
+- [ ] Run MatchAll A/A only after its pinned host-limit regression passes and a fresh `32/32` host gate; candidate comparison remains conditional.
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue splitting the root Makefile at a separate cohesive boundary; it remains 5,012 lines / 139,893 bytes.

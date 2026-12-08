@@ -31113,3 +31113,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after recording the pinned-runner repair, parity result, unstable A/A controls, and no-retry condition; existing duplicate-target override warnings were emitted.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran during Markdown validation; no task-owned temporary files remain.
+
+## Pinned-calibration host-gate audit Markdown validation cleanup — 2026-12-08 11:17 SGT
+
+- `make -s verify-benchmark-md-update` passed after documenting the SparseBitset and MatchAll post-pin CPU-limit defects and the fresh external host sample.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran. The Markdown validator's `/tmp` scratch was removed by its trap, and no task-owned temporary files remain.
