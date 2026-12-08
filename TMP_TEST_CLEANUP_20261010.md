@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## SparseBitset timer smoke, parity, and host-gate deferral — 2026-12-08 08:30 SGT
+
+- Calibration fixture syntax passed for both the exact-parity fixture and the pinned A/A fixture; no workload or test scratch was created.
+- Timer smoke evidence: `recovery-artifacts/sb-monotonic-container-append-20261206/test-20261208T002432.306384Z.log`. Runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- Exact parity evidence: `recovery-artifacts/sb-monotonic-container-append-20261206/test-20261208T002632.572335Z.log`. Runner reported `scratch_removed=True`; its immediate temp inventory also returned total `0`, `remaining: []`.
+- Fresh A/A host gate was `load1/runnable=49.59/47` on 32 CPUs, above `16/16`; no timing workload ran and no test-owned temporary files were created. No production source changed.
+- `make -s verify-benchmark-md-update` passed after recording these results; its immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+
 ## SparseBitset calibration preregistration publication receipt — 2026-12-08 08:12 SGT
 
 - Published the changed-method preregistration and retry restriction as `d55799885` to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.

@@ -1,0 +1,4 @@
+=== RUN   TestSparseBitsetMonotonicAppendCalibrationTimerSmoke
+--- PASS: TestSparseBitsetMonotonicAppendCalibrationTimerSmoke (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.008s
