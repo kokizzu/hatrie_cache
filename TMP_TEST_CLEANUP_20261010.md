@@ -1,5 +1,15 @@
 # Temporary test cleanup — 2026-10-10
 
+## Replication-policy Make target split validation — 2026-12-08 14:55 SGT
+
+- Baseline modularization verification, dry-runs for all 14 selected targets, and the default-goal dry-run passed at 4,027 root Makefile lines.
+- The first plan invocation used an obsolete quorum `.PHONY` end anchor and failed before writing files; replanning used the current `include make/quorum-policy-targets.mk` boundary.
+- Extracted the exact 56-line read-replica-policy and replay-digest target block into make/replication-policy-targets.mk at its original parse position. Exact reconstruction, post-split modularization/include verification, the same 14 target dry-runs, the default-goal dry-run, and inventory passed. The root Makefile is 3,973 lines, down 54 from 4,027; the one remaining 72-line inventory region contains the existing branch-review tail and was preserved.
+- No Go test, benchmark, or production workload ran. The task-owned plan was removed after verification; the split was published as c542256d4. Existing duplicate-target warnings remain.
+- Immediate baseline and post-split make -s optimization-tmp-current-status returned exit 0, total 0, and remaining []. No test-owned temporary directory, cache, or binary remains.
+- A fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master at c542256d4, with zero ahead/behind. Unrelated dirty and untracked work remained untouched.
+- Post-publication make -s verify-benchmark-md-update passed; the immediate following make -s optimization-tmp-current-status returned total 0, remaining [].
+
 ## Quorum-policy Make target split validation — 2026-12-08 14:44 SGT
 
 - Baseline modularization verification, dry-runs for all seven selected targets, and the default-goal dry-run passed at 4,053 root Makefile lines.
