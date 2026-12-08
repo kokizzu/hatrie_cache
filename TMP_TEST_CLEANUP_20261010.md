@@ -31063,3 +31063,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after recording the fresh host-gate deferral (`load1=31.13`, runnable `35`, 32 logical CPUs); existing duplicate-target override warnings were emitted.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran for this deferral; the Markdown validator left no task-owned temporary files.
+
+## MatchAny pinned host-gate skip cleanup — 2026-12-08 10:00 SGT
+
+- `make -s benchmark-chu13-matchany-pairwise-union-aa` exited successfully, but its in-test host gate skipped before corpus setup or timing: the runner pinned CPU 0 before Go startup, causing `runtime.NumCPU()` to report 1 and the harness limit to become `1/1`. The external preflight had passed at `26.28/19` on 32 CPUs; the in-process sample was `29.88/23`.
+- Durable evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261208T015710.679238Z.log`. The runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No task-owned `/tmp` scratch, Go cache, or test binary remains. No A/A or candidate timing sample ran.
+
+## MatchAny failure checkpoint Markdown validation cleanup — 2026-12-08 10:00 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the pinned-runner host-gate defect, skip evidence, and retry restriction; existing duplicate-target override warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran during Markdown validation; no task-owned temporary files remain.

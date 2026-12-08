@@ -1,0 +1,7 @@
+=== RUN   TestCHU13MatchAnyPairwiseUnionCalibration
+    ch_u13_matchany_pairwise_union_candidate_test.go:285: CHU13_MATCHANY_PROCESS cpu=0
+    ch_u13_matchany_pairwise_union_candidate_test.go:286: CHU13_MATCHANY_HOST_GATE phase=before A/A load1=29.88 runnable=23 limit=1/1
+    ch_u13_matchany_pairwise_union_candidate_test.go:287: host gate failed before A/A; no corpus setup or timing ran
+--- SKIP: TestCHU13MatchAnyPairwiseUnionCalibration (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.008s
