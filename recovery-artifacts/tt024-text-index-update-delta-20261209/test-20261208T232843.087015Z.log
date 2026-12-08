@@ -1,0 +1,9 @@
+=== RUN   TestTT024TextIndexUpdateDeltaCalibration
+    tt024_text_index_update_delta_test.go:174: host gate load1=13.96 runnable=14 logical_cpus=32 eligible=true
+    tt024_text_index_update_delta_test.go:200: host gate load1=13.96 runnable=14 logical_cpus=32 eligible=true
+    tt024_text_index_update_delta_test.go:217: same-source A/A baseline=[9739.150634765625 9791.53955078125 9784.151611328125 9919.296875 9981.036865234375 9891.593505859375 11799.142822265625 9703.007080078125 9833.45947265625 9605.7509765625 9893.302490234375 13391.01953125] frozen=[9993.041748046875 10280.048828125 10232.757568359375 11075.0556640625 11305.328125 11255.116943359375 15197.923828125 11006.086669921875 10030.1591796875 9897.35546875 10072.3701171875 10368.41796875] ratio_spread=66.35%
+    tt024_text_index_update_delta_test.go:218: same-source A/A stability exceeded 5%: arm_a=39.41% arm_b=53.56% paired=66.35%
+--- FAIL: TestTT024TextIndexUpdateDeltaCalibration (1.22s)
+FAIL
+FAIL	hatrie_cache/hat/hatSchema	1.245s
+FAIL

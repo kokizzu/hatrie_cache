@@ -31755,3 +31755,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; test-owned scratch and isolated Go cache were removed.
 - `make -s verify-benchmark-md-update` passed after recording this calibration. Its immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - Published the calibration record and raw evidence as `d48aa2a7b` on verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## TT-024 Upsert token-delta calibration cleanup — 2026-12-09 07:33 SGT
+
+- `make -s benchmark-tt024-text-index-update-delta-calibration` passed fixture syntax, then exited `2` on the registered A/A stability assertion. The external host sample was load1 `8.41`, runnable `5`; the runner pinned CPU `8`. Both in-test host gates passed at `13.96/14` on 32 CPUs.
+- The unchanged-source A/A failed the registered 5% stability limit (arm spreads `39.41%` and `53.56%`, paired-ratio spread `66.35%`). Candidate timing did not run. This closes the exact schedule; it is not evidence that the candidate is slower.
+- Durable output: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261208T232843.087015Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No historical or unrelated `/tmp` files were removed.
