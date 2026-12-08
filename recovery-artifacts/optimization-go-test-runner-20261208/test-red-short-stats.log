@@ -1,0 +1,22 @@
+test_invalid_sample_falls_back_to_lowest_allowed_cpu (test_optimization_go_test_runner.CPUSelectionTests.test_invalid_sample_falls_back_to_lowest_allowed_cpu) ... ok
+test_parses_minimum_cpu_counters_without_iowait (test_optimization_go_test_runner.CPUSelectionTests.test_parses_minimum_cpu_counters_without_iowait) ... ERROR
+test_parses_per_cpu_counters_and_iowait (test_optimization_go_test_runner.CPUSelectionTests.test_parses_per_cpu_counters_and_iowait) ... ok
+test_selects_least_busy_allowed_cpu (test_optimization_go_test_runner.CPUSelectionTests.test_selects_least_busy_allowed_cpu) ... ok
+test_ties_choose_lowest_allowed_cpu (test_optimization_go_test_runner.CPUSelectionTests.test_ties_choose_lowest_allowed_cpu) ... ok
+
+======================================================================
+ERROR: test_parses_minimum_cpu_counters_without_iowait (test_optimization_go_test_runner.CPUSelectionTests.test_parses_minimum_cpu_counters_without_iowait)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kyz/go/src/hatrie_cache/scripts/test_optimization_go_test_runner.py", line 26, in test_parses_minimum_cpu_counters_without_iowait
+    self.assertEqual(runner.parse_proc_stat_cpu_times("cpu3 1 2 3 4\n"), {3: (10, 4)})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kyz/go/src/hatrie_cache/scripts/optimization_go_test_runner.py", line 30, in parse_proc_stat_cpu_times
+    idle = values[3] + values[4]
+                       ~~~~~~^^^
+IndexError: list index out of range
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+FAILED (errors=1)

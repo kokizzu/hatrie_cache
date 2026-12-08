@@ -1,0 +1,45 @@
+test_invalid_sample_falls_back_to_lowest_allowed_cpu (test_optimization_go_test_runner.CPUSelectionTests.test_invalid_sample_falls_back_to_lowest_allowed_cpu) ... ERROR
+test_parses_per_cpu_counters_and_iowait (test_optimization_go_test_runner.CPUSelectionTests.test_parses_per_cpu_counters_and_iowait) ... ERROR
+test_selects_least_busy_allowed_cpu (test_optimization_go_test_runner.CPUSelectionTests.test_selects_least_busy_allowed_cpu) ... ERROR
+test_ties_choose_lowest_allowed_cpu (test_optimization_go_test_runner.CPUSelectionTests.test_ties_choose_lowest_allowed_cpu) ... ERROR
+
+======================================================================
+ERROR: test_invalid_sample_falls_back_to_lowest_allowed_cpu (test_optimization_go_test_runner.CPUSelectionTests.test_invalid_sample_falls_back_to_lowest_allowed_cpu)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kyz/go/src/hatrie_cache/scripts/test_optimization_go_test_runner.py", line 43, in test_invalid_sample_falls_back_to_lowest_allowed_cpu
+    runner.select_least_busy_cpu([9, 4], {}, {}),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'optimization_go_test_runner' has no attribute 'select_least_busy_cpu'
+
+======================================================================
+ERROR: test_parses_per_cpu_counters_and_iowait (test_optimization_go_test_runner.CPUSelectionTests.test_parses_per_cpu_counters_and_iowait)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kyz/go/src/hatrie_cache/scripts/test_optimization_go_test_runner.py", line 17, in test_parses_per_cpu_counters_and_iowait
+    stats = runner.parse_proc_stat_cpu_times(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'optimization_go_test_runner' has no attribute 'parse_proc_stat_cpu_times'
+
+======================================================================
+ERROR: test_selects_least_busy_allowed_cpu (test_optimization_go_test_runner.CPUSelectionTests.test_selects_least_busy_allowed_cpu)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kyz/go/src/hatrie_cache/scripts/test_optimization_go_test_runner.py", line 29, in test_selects_least_busy_allowed_cpu
+    runner.select_least_busy_cpu([11, 2, 8], before, after),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'optimization_go_test_runner' has no attribute 'select_least_busy_cpu'
+
+======================================================================
+ERROR: test_ties_choose_lowest_allowed_cpu (test_optimization_go_test_runner.CPUSelectionTests.test_ties_choose_lowest_allowed_cpu)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kyz/go/src/hatrie_cache/scripts/test_optimization_go_test_runner.py", line 37, in test_ties_choose_lowest_allowed_cpu
+    runner.select_least_busy_cpu([9, 4], before, after),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'optimization_go_test_runner' has no attribute 'select_least_busy_cpu'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+FAILED (errors=4)

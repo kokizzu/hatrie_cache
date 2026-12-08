@@ -175,6 +175,12 @@ test-mz025-active-count:
 optimization-checkpoint-view:
 	python3 scripts/optimization_checkpoint_view.py
 
+.PHONY: test-optimization-go-test-runner
+OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG ?= recovery-artifacts/optimization-go-test-runner-20261208/test.log
+test-optimization-go-test-runner:
+	@mkdir -p $(dir $(OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG))
+	@python3 -B -m unittest discover -s scripts -p 'test_optimization_go_test_runner.py' -v > '$(OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG)' 2>&1; status=$$?; cat '$(OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG)'; exit $$status
+
 .PHONY: optimization-candidate-diff
 optimization-candidate-diff:
 	python3 scripts/optimization_candidate_diff.py

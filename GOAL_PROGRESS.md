@@ -1,5 +1,22 @@
 # Optimization goal progress
 
+## Active checkpoint — 2026-12-08 20:52 SGT
+
+The optimization goal remains hundreds of behavior-preserving changes inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. The verified checkout is `master` at `d02fce203`, equal to freshly fetched `origin/master` (zero ahead/behind). Existing dirty and untracked work is preserved.
+
+Candidate screening confirmed recent TT-024 streaming-prefix, CHU48 WAND, HashIndex exact-capacity, and nearby candidates are closed at unstable unchanged-source controls; none will be rerun unchanged. Review of `scripts/optimization_go_test_runner.py` found `--pin-one-cpu` always selected the first allowed CPU. The runner now samples `/proc/stat` over 250 ms, pins to the least-busy allowed CPU, uses a deterministic fallback when counters are unusable, and reports the selection method. All five unit cases pass, including the minimum four-counter row; the immediate temp inventory returned total `0`, `remaining: []`. The normal pinned Go runner smoke passed, preserving `pre_pin=32` and `runtime_num_cpu=1`; it selected CPU 0 using `least-busy-sample`. `make -s verify-benchmark-md-update` passed after the final parser repair and its immediate temp inventory returned total `0`, `remaining: []`. This is a measurement improvement, not proof that prior unstable controls were caused by CPU choice. No A/A calibration or production optimization ran.
+
+447 finished not displayed
+- [x] 2026-12-08 20:01 (0:02) Ran the registered TupleMultikey unchanged-source A/A; the controls failed stability, candidate timing was skipped, and temporary inventory was zero.
+- [x] 2026-12-08 20:09 (0:08) Retired unstable timing-only code and targets, kept parity, fixed a formatting-only EOF issue, and reran parity successfully with zero temp inventory.
+- [x] 2026-12-08 20:13 (0:04) Recorded the unstable A/A samples, no-retry condition, retirement, cleanup, and Markdown validation.
+- [x] 2026-12-08 20:17 (0:04) Published the TupleMultikey closure and progress receipt to verified `origin/master`; post-push fetch confirmed zero ahead/behind.
+- [x] 2026-12-08 20:46 (0:10) Made benchmark CPU pin selection adaptive and observable; five unit tests, a pinned Go runner smoke, final parser-edge regression, Markdown validation, and immediate temporary inventories passed.
+
+- [ ] Publish the validated runner checkpoint to `master` and verify the upstream state.
+- [ ] Re-screen and select a separate behavior-preserving production candidate; do not repeat any closed timing schedule unchanged.
+- [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+
 ## Current repository and optimization state — 2026-12-08 20:17 SGT
 
 Current update (20:17 SGT): the amended TT-024 prefix calibration closure is published as `f01708d13`, with checkpoint receipt `fa75bd628`; fresh fetches confirmed zero ahead/behind. The `TupleMultikeyIndex.Set` scratch candidate passed test-first parity, then its unchanged-source A/A failed stability (`15.81%/10.51%` arm spreads, `20.02%` paired spread; exact resource stability false), so candidate timing did not run. The timing-only tests and targets are retired; parity remains and passed after retirement. Production is unchanged. The A/A and parity runners reported scratch removed, and immediate temp inventories were zero. `BENCHMARK.md`, `OPTIMIZATION_RECOVERY.md`, and `TMP_TEST_CLEANUP_20261010.md` contain the measurements and no-retry condition; Markdown validation passed and temporary inventory was zero. The closure, evidence, and retirement were published as `4569a70c6` to verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Other dirty and untracked user work remains preserved. Do not repeat the closed TT-024, HLL, OrderedIndex, MatchAny, MatchAll, or TupleMultikey schedules unchanged. The full objective remains hundreds of behavior-preserving optimizations across five inspirations; 847 catalog rows remain open or unverified. Next: screen a separate eligible candidate.
