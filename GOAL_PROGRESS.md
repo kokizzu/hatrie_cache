@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 09:14 SGT
+## Current repository and optimization state — 2026-12-08 09:18 SGT
 
-Current update (09:14 SGT): extracted the 80-line SQL sparse-primary, predicate-order, explain-pipeline, short-circuit, and CSE target block into `make/sql-query-planning-targets.mk`. Exact reconstruction, include validation, 21 target dry-runs, and the default-goal dry-run passed. The root Makefile fell from 5,720 to 5,641 lines (157,581 bytes); it remains oversized, so another cohesive split is still open. No Go test or workload ran, and no production code changed.
+Current update (09:18 SGT): extracted the 80-line SQL sparse-primary, predicate-order, explain-pipeline, short-circuit, and CSE target block into `make/sql-query-planning-targets.mk`. Exact reconstruction, include validation, 21 target dry-runs, and the default-goal dry-run passed. The split is published as `81c6723ea`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The root Makefile fell from 5,720 to 5,641 lines (157,581 bytes); it remains oversized, so another cohesive split is still open. No Go test or workload ran, and no production code changed.
 
 Current update (09:03 SGT): the runtime operations Makefile split and checkpoint are on verified `master` as `986052d27`, with publication receipt `76573c2eb`; the post-push fetch confirmed zero ahead/behind. The read-only `wire.go` screen found no eligible retry: Accept parsing/fast path, response-size prepass, inbound read-buffer reuse, and bounded `Pairs` reuse are closed at unstable A/A; the earlier response-parent retention cap regressed latency and transient heap, and binary-slice transfer lacks its original evidence. A fresh HLL calibration host sample was `load1/runnable=56.23/58` on 32 CPUs, above `16/16`, so no process, warm-up, or timing started. Production remains unchanged, the immediate temp inventory is zero, and 847 catalog rows remain open or unverified.
 
@@ -38,13 +38,13 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-358 finished not displayed
+359 finished not displayed
 
-- [x] 2026-12-08 08:51 (0:10) Split and verified 13 runtime operations targets; target recipes and the default goal stayed unchanged.
 - [x] 2026-12-08 08:54 (0:03) Published the Makefile split as `986052d27`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 08:56 (0:02) Published its progress receipt as `76573c2eb`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 09:03 (0:07) Screened closed `wire.go` attempts and rechecked the HLL host gate (`56.23/58` vs `16/16`); no workload started.
 - [x] 2026-12-08 09:14 (0:10) Split and verified 21 SQL planning/execution targets; recipes and the default goal stayed unchanged.
+- [x] 2026-12-08 09:18 (0:04) Published the SQL planning/execution split as `81c6723ea`; a fresh fetch confirmed zero ahead/behind.
 - [ ] Run SparseBitset A/A only after a fresh external `16/16` host gate; compare the candidate only if all unchanged-source controls pass.
 - [ ] Run MatchAny A/A only after a fresh `32/32` gate; candidate timing remains conditional on stable controls.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
@@ -75,6 +75,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] Extracted the exact 80-line `test-sql-sparse-primary` through `commit-sql-cse` block into `make/sql-query-planning-targets.mk` at the original parse position. All 21 existing targets and their `.PHONY` declarations retain their recipes and variable behavior.
 - [x] `make -s makefile-split-verify SPLIT_PLAN='recovery-artifacts/makefile-split-sql-query-planning-20261208/plan.json'` reconstructed the exact pre-split Makefile; `make -s makefile-modularization-verify` passed include validation; all 21 representative dry-runs preserved their commands; the default-goal dry-run remained `bash ./scripts/audit-tmp-hatrie-all.sh preview`.
 - [x] Root size fell from 5,720 lines / 159,728 bytes to 5,641 lines / 157,581 bytes. Existing duplicate-target warnings remain; no Go test, benchmark, or production edit ran. The exact task-owned plan was removed after verification.
+- [x] 2026-12-08 09:18 (0:04) Published the split to verified `origin/master` as `81c6723ea`; post-push fetch confirmed zero ahead/behind.
 - [ ] Continue a reviewed split; the root Makefile remains oversized and other unrelated dirty changes remain preserved.
 
 ## CP3018 — add pinned SparseBitset calibration harness and verify parity — 2026-12-08 08:32 SGT
