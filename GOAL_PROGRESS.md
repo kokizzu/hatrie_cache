@@ -2,7 +2,7 @@
 
 ## Current repository and optimization state — 2026-12-08 10:46 SGT
 
-Current update (10:46 SGT): the SQL index-maintenance split remains published as `cd022a332` with receipt `940b62403`; the wire-screen checkpoint is published as `4c9552cb8`, and fresh fetches verified `master` synchronized with `origin/master` after each publication. The separate open-catalog screen checked the CH-U21 JSONEachRow map allocation: the callback may retain rows, and `ImportJSONEachRowReader` stores each row, so reusing a map would change ownership behavior. The existing 20,000-row benchmark already shows the reader path improves on the legacy whole-buffer import; no new test, benchmark, or production edit was justified. No eligible candidate was selected from this screen. The 679-byte SQL split plan remains as source-hash recovery evidence until the unrelated branch-review tail has its own reviewed checkpoint. Unrelated dirty and untracked work remains preserved; 847 catalog rows remain open or unverified. Next continue the requested root Makefile split, still 5,323 lines / 147,275 bytes.
+Current update (10:59 SGT): extracted 314 lines containing 101 real SQL audit, inspection, test, benchmark, and delivery targets into `make/sql-feature-workflow-targets.mk` at the original parse position. Exact split reconstruction passed; the modularization verifier passed; all 101 moved targets resolved in dry-run; default-goal dry-run remains `bash ./scripts/audit-tmp-hatrie-all.sh preview`. Root size fell from 5,323 lines / 147,275 bytes to 5,012 lines / 139,893 bytes. Existing duplicate-target warnings remain. No Go test, benchmark, workload, or test-owned temporary files were created. The existing branch-review tail and other dirty/untracked work remain preserved. Local publication is pending path/hunk review; the split plan remains until publication is verified. The full objective remains hundreds of behavior-preserving ideas from ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes; 847 catalog rows remain open or unverified.
 
 Previous update (10:27 SGT): extracted the exact 88-line SQL index/advisory/maintenance target family into `make/sql-index-maintenance-targets.mk` at its original parse position. Exact reconstruction, the include audit, all 35 target dry-runs, and the unchanged default-goal dry-run passed. Root Makefile fell from 5,409 lines / 149,762 bytes to 5,323 lines / 147,275 bytes. No Go test or workload ran; pre-existing duplicate-target warnings remain. The exact plan is retained at `recovery-artifacts/makefile-split-sql-index-maintenance-20261208/plan.json` (679 bytes) until publication verification; unrelated dirty and untracked work, including the branch-review tail, remains preserved. Publication is pending.
 
@@ -56,13 +56,13 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-370 finished not displayed
+372 finished not displayed
 
-- [x] 2026-12-08 10:00 (0:06) Recorded and published the pinned MatchAny host-gate skip as `0e81a59b1`; cleanup was verified.
-- [x] 2026-12-08 10:14 (0:14) Fixed the pinned MatchAny host limit; pinned regression and parity passed, then A/A closed at unstable controls.
 - [x] 2026-12-08 10:32 (0:14) Published the 35-target SQL index-maintenance split as `cd022a332`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 10:39 (0:03) Screened `hat/hatCommand/wire.go` and its failed-attempt history; no eligible fresh wire candidate remained.
 - [x] 2026-12-08 10:46 (0:03) Screened the open CH-U21 ingestion path; rejected map reuse because callers may retain each row.
+- [x] 2026-12-08 10:54 (0:05) Preflighted the SQL feature workflow block; five representative target dry-runs passed before edits.
+- [x] 2026-12-08 10:59 (0:05) Extracted the 314-line SQL feature workflow block; exact reconstruction, modularization audit, 101 target dry-runs, and default-goal dry-run passed.
 - [ ] Run SparseBitset A/A only after a fresh external `16/16` host gate; compare the candidate only if all unchanged-source controls pass.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
@@ -72,7 +72,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Run MatchAll A/A only after a fresh `32/32` host gate; candidate comparison remains conditional.
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
-- [ ] Continue splitting the root Makefile; it remains 5,323 lines and 147,275 bytes.
+- [ ] Publish the validated SQL feature Makefile split to verified `origin/master`; stage only the new module, exact root hunk, and this checkpoint.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 
 ## CP3019 — split runtime operations Makefile targets — 2026-12-08 08:56 SGT
