@@ -1,10 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
-## SQL execution-efficiency Makefile split validation — 2026-12-08 12:16 SGT
+## SQL execution-efficiency Makefile split publication — 2026-12-08 12:20 SGT
 
 - Baseline and post-split `make -s makefile-modularization-verify` passed; `make -s makefile-split-verify SPLIT_PLAN='recovery-artifacts/makefile-split-sql-execution-efficiency-20261208/plan.json'` reconstructed the exact pre-split Makefile.
 - Dry-runs for all 31 moved targets passed before and after extraction; the default-goal dry-run remained `bash ./scripts/audit-tmp-hatrie-all.sh preview`. Existing duplicate-target override warnings are unchanged.
-- No Go test or benchmark ran. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact plan is retained until publication verification.
+- No Go test or benchmark ran. Published `3e4348b70` to verified `origin/master`; post-push fetch confirmed zero ahead/behind. The exact plan and staging patches were removed; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 
 ## SQL partition-pruning Makefile split publication — 2026-12-08 12:09 SGT
 
