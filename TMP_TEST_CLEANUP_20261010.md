@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## Product Idea Gaps row-count audit — 2026-12-08 23:48 SGT
+
+- The first `make -s audit-product-idea-gaps` exited with Make status `2`: its guard expected `50/50/50` rows, while the current file contains `50/50/53` (153 total) with no duplicate-ID diagnostic. This was a stale catalog-count assertion; no Go test or benchmark ran.
+- Updated the catalog summary and guard to the current `50/50/53` inventory. The same Make target passed. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; the read-only audit created no scratch, cache, or binary.
+
 ## Roaring snapshot restore A/A calibration — 2026-12-08 23:14 SGT
 
 - `make -s benchmark-roaring-snapshot-single-decode-calibration` ran the gated unchanged-source control and exited `1` at the first sparse-array stability assertion. The runner reported `scratch_removed=True`; raw output is `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261208T151456.123183Z.log`.

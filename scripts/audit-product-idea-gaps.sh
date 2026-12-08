@@ -20,6 +20,6 @@ END {
 	printf "Materialize ideas: %d\n", materialize
 	printf "Tarantool ideas: %d\n", tarantool
 	printf "Total ideas: %d\n", total
-	if (clickhouse != 50 || materialize != 50 || tarantool != 50 || total != 150 || failed) exit 1
+	if (clickhouse != 50 || materialize != 50 || tarantool != 53 || total != 153 || failed) exit 1
 }
 ' PRODUCT_IDEA_GAPS.md
