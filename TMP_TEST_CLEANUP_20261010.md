@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL index-maintenance publication receipt Markdown validation — 2026-12-08 10:35 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording publication of `cd022a332` in `GOAL_PROGRESS.md`; existing duplicate-target override warnings remain.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; no task-owned temporary files remain.
+
 ## HLL pinned calibration host-gate recheck — 2026-12-08 09:03 SGT
 
 - Fresh `/proc/loadavg` sample was `load1/runnable=56.23/58` on 32 CPUs, above the registered `16/16` limit. No test or benchmark process started; no test-owned temporary files were created.

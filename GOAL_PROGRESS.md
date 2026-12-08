@@ -1,8 +1,10 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 10:27 SGT
+## Current repository and optimization state — 2026-12-08 10:32 SGT
 
-Current update (10:27 SGT): extracted the exact 88-line SQL index/advisory/maintenance target family into `make/sql-index-maintenance-targets.mk` at its original parse position. Exact reconstruction, the include audit, all 35 target dry-runs, and the unchanged default-goal dry-run passed. Root Makefile fell from 5,409 lines / 149,762 bytes to 5,323 lines / 147,275 bytes. No Go test or workload ran; pre-existing duplicate-target warnings remain. The exact plan is retained at `recovery-artifacts/makefile-split-sql-index-maintenance-20261208/plan.json` (679 bytes) until publication verification; unrelated dirty and untracked work, including the branch-review tail, remains preserved. Publication is pending.
+Current update (10:32 SGT): the SQL index/advisory/maintenance target split is published to verified `origin/master` as `cd022a332`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Exact reconstruction, the include audit, all 35 target dry-runs, and the unchanged default-goal dry-run passed. Root Makefile fell from 5,409 lines / 149,762 bytes to 5,323 lines / 147,275 bytes. No Go test or workload ran; pre-existing duplicate-target warnings remain. The 679-byte plan remains at `recovery-artifacts/makefile-split-sql-index-maintenance-20261208/plan.json` as recovery evidence of the pre-split Makefile hash; remove only after the unrelated branch-review tail has its own reviewed checkpoint. Unrelated dirty and untracked work remains preserved.
+
+Previous update (10:27 SGT): extracted the exact 88-line SQL index/advisory/maintenance target family into `make/sql-index-maintenance-targets.mk` at its original parse position. Exact reconstruction, the include audit, all 35 target dry-runs, and the unchanged default-goal dry-run passed. Root Makefile fell from 5,409 lines / 149,762 bytes to 5,323 lines / 147,275 bytes. No Go test or workload ran; pre-existing duplicate-target warnings remain. The exact plan is retained at `recovery-artifacts/makefile-split-sql-index-maintenance-20261208/plan.json` (679 bytes) until publication verification; unrelated dirty and untracked work, including the branch-review tail, remains preserved. Publication is pending.
 
 Previous update (10:14 SGT): fixed the pinned-runner host-limit bug by capturing the allowed CPU count before affinity is narrowed and passing it to Go. The new pinned gate regression passed (`pre_pin=32`, `runtime_num_cpu=1`), as did the existing MatchAny parity test; both runner scratch directories were removed and each immediate temp inventory was zero. The repaired calibration passed its `32/32` gate (`load1/runnable=16.22/8`) but closed at the first unchanged-source workload: current/frozen/paired-ratio spreads were `24.86%/16.84%/20.78%` against a `5%` limit. No candidate comparison or production edit ran; the second workload was not reached. Evidence is in `recovery-artifacts/chu13-matchany-pairwise-union-20261208/`; do not repeat this eight-pair schedule unchanged. The SQL RowBinary pruning/adaptive split is published as `f91136aea`, with receipt `1b4224dcf`; root Makefile remains 5,409 lines / 149,762 bytes. Unrelated user edits remain preserved.
 
@@ -60,7 +62,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] 2026-12-08 09:53 (0:04) Published the SQL RowBinary pruning/adaptive split as `f91136aea`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 10:00 (0:06) Recorded and published the pinned MatchAny host-gate skip as `0e81a59b1`; cleanup was verified.
 - [x] 2026-12-08 10:14 (0:14) Fixed the pinned MatchAny host limit; pinned regression and parity passed, then A/A closed at unstable controls.
-- [x] 2026-12-08 10:27 (0:10) Split and verified 35 SQL index-maintenance targets; exact reconstruction and the default goal passed.
+- [x] 2026-12-08 10:32 (0:14) Published the 35-target SQL index-maintenance split as `cd022a332`; a fresh fetch confirmed zero ahead/behind.
 - [ ] Run SparseBitset A/A only after a fresh external `16/16` host gate; compare the candidate only if all unchanged-source controls pass.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
@@ -69,7 +71,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Implement HLL single-decode only if correctness, stability, and allocation gates pass.
 - [ ] Run MatchAll A/A only after a fresh `32/32` host gate; candidate comparison remains conditional.
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
-- [ ] Continue splitting the root Makefile; it remains 5,409 lines and 149,762 bytes.
+- [ ] Continue splitting the root Makefile; it remains 5,323 lines and 147,275 bytes.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 
 ## CP3019 — split runtime operations Makefile targets — 2026-12-08 08:56 SGT
@@ -135,12 +137,12 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] Runner reported `scratch_removed=True` after both Go tests and the calibration; immediate `make -s optimization-tmp-current-status` after each returned total `0`, `remaining: []`.
 - [ ] Do not repeat the eight-pair calibration unchanged. Reopen only with a materially different preregistered method or controlled runtime that addresses the observed same-source variability; retain every workload and correctness/resource gate.
 
-## CP3027 — split SQL index-maintenance Make targets — 2026-12-08 10:27 SGT
+## CP3027 — split SQL index-maintenance Make targets — 2026-12-08 10:32 SGT
 
 - [x] Extracted the exact 88-line block from `verify-sql-improvement-goal` through `deliver-sql-maintenance-window` into `make/sql-index-maintenance-targets.mk`, replacing it with one include at the original parse position.
 - [x] Before the split, the include audit and all 35 moved-target dry-runs passed. Afterward, exact reconstruction, the modularization include audit, the same 35 target dry-runs, and the default-goal dry-run passed. Existing duplicate-target warnings are unchanged.
-- [x] Root size decreased from 5,409 lines / 149,762 bytes to 5,323 lines / 147,275 bytes; no Go test, benchmark, production change, or workload ran. The 679-byte exact plan remains at `recovery-artifacts/makefile-split-sql-index-maintenance-20261208/plan.json` through publication verification.
-- [ ] Fetch and compare verified `origin/master`, stage only this module, the Makefile include/extraction hunk, and the checkpoint; then commit and push normally. Preserve all unrelated user edits.
+- [x] Root size decreased from 5,409 lines / 149,762 bytes to 5,323 lines / 147,275 bytes; no Go test, benchmark, production change, or workload ran. The 679-byte exact plan remains at `recovery-artifacts/makefile-split-sql-index-maintenance-20261208/plan.json` as source-hash recovery evidence until the branch-review tail gets a separate reviewed checkpoint.
+- [x] Published as `cd022a332` to verified `origin/master`; the post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 
 ## CP3018 — add pinned SparseBitset calibration harness and verify parity — 2026-12-08 08:32 SGT
 
