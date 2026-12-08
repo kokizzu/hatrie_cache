@@ -1,5 +1,17 @@
 # Temporary test cleanup — 2026-10-10
 
+## TT-024 Upsert token-delta test-first parity — 2026-12-09 04:44 SGT
+
+- `make -s test-tt024-text-index-update-delta-parity` passed fixture syntax and both focused tests in `hat/hatSchema` (`0.010s`). It compared the test-only delta algorithm with existing remove-plus-add updates, and public Upsert results/index postings with a cold rebuild. Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261208T203936.533528Z.log`.
+- The isolated runner reported `scratch_removed=True`. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. No test-owned temp directory, build cache, or binary remains.
+- The 04:36 SGT pre-run host sample was load1 `19.40`, runnable `41`, 32 logical CPUs. The registered `16/16` A/A timing gate was ineligible, so no calibration or candidate timing ran. Production code is unchanged.
+
+## TT-024 Upsert token-delta extended test-first parity — 2026-12-09 04:52 SGT
+
+- Expanded `make -s test-tt024-text-index-update-delta-parity` to include an insert after index build and the existing insert/upsert regression. Fixture syntax and all three focused tests passed in `hat/hatSchema` (`0.016s`). Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261208T204755.153283Z.log`.
+- The isolated runner reported `scratch_removed=True`. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. No test-owned temp directory, build cache, or binary remains.
+- The earlier two-test pass remains as `test-20261208T203936.533528Z.log`; it is retained as the initial test-first checkpoint.
+
 ## SQL row 75 current-primary source audit — 2026-12-09 02:49 SGT
 
 - This was a read-only Git/source and Markdown reconciliation; no Go test or benchmark ran, so no test-owned `/tmp` directory, build cache, or binary was created or deleted.
