@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## TT-024 Upsert token-delta calibration harness compile and host-gate deferral — 2026-12-09 05:17 SGT
+
+- `make -s benchmark-tt024-text-index-update-delta-calibration` passed fixture syntax and compiled the focused calibration test. The test skipped before setup at load1 `45.20`, runnable `39`, on 32 logical CPUs; no A/A or candidate timing ran. Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261208T211208.697543Z.log`.
+- The isolated runner reported `scratch_removed=True`. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; no test-owned temporary directory, build cache, or binary remains.
+- The local production prototype remains unpublished pending an eligible host gate and passing registered timing/resource checks.
+
 ## TT-024 Upsert token-delta test-first parity — 2026-12-09 04:44 SGT
 
 - `make -s test-tt024-text-index-update-delta-parity` passed fixture syntax and both focused tests in `hat/hatSchema` (`0.010s`). It compared the test-only delta algorithm with existing remove-plus-add updates, and public Upsert results/index postings with a cold rebuild. Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261208T203936.533528Z.log`.
@@ -11,6 +17,12 @@
 - Expanded `make -s test-tt024-text-index-update-delta-parity` to include an insert after index build and the existing insert/upsert regression. Fixture syntax and all three focused tests passed in `hat/hatSchema` (`0.016s`). Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261208T204755.153283Z.log`.
 - The isolated runner reported `scratch_removed=True`. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. No test-owned temp directory, build cache, or binary remains.
 - The earlier two-test pass remains as `test-20261208T203936.533528Z.log`; it is retained as the initial test-first checkpoint.
+
+## TT-024 Upsert token-delta local implementation verification — 2026-12-09 05:03 SGT
+
+- After changing `replaceTextIndexesLocked` to use the local token-delta method, `make -s test-tt024-text-index-update-delta-parity` passed fixture syntax and all three focused tests in `hat/hatSchema` (`0.010s`). The production replacement matched the remove-plus-add reference, the maintained index matched cold rebuilds after Upsert, and the existing insert/upsert regression passed. Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261208T210042.881111Z.log`.
+- The isolated runner reported `scratch_removed=True`. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. No test-owned temporary directory, build cache, or binary remains.
+- A fresh host sample at 05:04 SGT was load1 `32.85`, runnable `47`, 32 logical CPUs; no timing was run because the preregistered gate is `16/16`. The local production prototype remains unpublished pending stable A/A and candidate timing/resource checks.
 
 ## SQL row 75 current-primary source audit — 2026-12-09 02:49 SGT
 
