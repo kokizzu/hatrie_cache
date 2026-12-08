@@ -1,21 +1,20 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-08 21:08 SGT
+## Active checkpoint — 2026-12-08 21:10 SGT
 
-The optimization goal remains hundreds of behavior-preserving changes inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. The verified checkout is `master` at `2c9c297e3`, equal to freshly fetched `origin/master` (zero ahead/behind). Existing dirty and untracked work is preserved.
+The optimization goal remains hundreds of behavior-preserving changes inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. The verified checkout is `master` at `4575dfdf9`, equal to freshly fetched `origin/master` (zero ahead/behind). Existing dirty and untracked work is preserved.
 
 Recent TT-024 streaming-prefix, CHU48 WAND, HashIndex exact-capacity, and nearby candidates remain closed at unstable unchanged-source controls; none will be rerun unchanged. The benchmark runner now selects the least-busy allowed CPU from a short `/proc/stat` sample. Its five unit tests and pinned Go smoke passed; the final temp inventory was zero. The runner checkpoint is published as `85f8c328e`, its receipt as `2c9c297e3`, and fresh fetches confirmed zero ahead/behind. This measurement change does not prove CPU choice caused earlier A/A instability.
 
 Screened `RoaringBitmap` snapshot restore after the wire and recent candidate histories. `NewRoaringBitmapFromSnapshot` validates every Base64 payload, then `newRoaringBitmapContainerFromSnapshot` decodes it again to materialize the container. The full benchmark and recovery-history search found no prior restore/decode-once attempt. Preregistered `CANDIDATE-ROARING-SNAPSHOT-SINGLE-DECODE-001` to reuse each decoded payload during validation and restore while preserving exact errors, container representation, snapshot output, and values. `make -s verify-benchmark-md-update` passed after preregistration and immediate temp status returned total `0`, remaining `[]`. This targets recovery/restore work only; no production change or Go test/benchmark has run yet.
 
-449 finished not displayed
-- [x] 2026-12-08 20:13 (0:04) Recorded the unstable A/A samples, no-retry condition, retirement, cleanup, and Markdown validation.
+450 finished not displayed
 - [x] 2026-12-08 20:17 (0:04) Published the TupleMultikey closure and progress receipt to verified `origin/master`; post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 20:46 (0:10) Made benchmark CPU pin selection adaptive and observable; five unit tests, a pinned Go runner smoke, final parser-edge regression, Markdown validation, and immediate temporary inventories passed.
 - [x] 2026-12-08 20:54 (0:02) Published the runner checkpoint as `85f8c328e` to verified `origin/master`; post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 21:08 (0:13) Selected and preregistered a distinct Roaring snapshot restore optimization after searching its exact symbols and the full failed-attempt history; Markdown validation and temp cleanup passed, production remains unchanged.
+- [x] 2026-12-08 21:10 (0:02) Published candidate preregistration `4575dfdf9` to verified `origin/master`; post-push fetch confirmed zero ahead/behind.
 
-- [ ] Publish the validated candidate preregistration and progress checkpoint to `master`, then verify upstream state.
 - [ ] Add characterization tests and test-only single-decode parity for sparse, dense, mixed, and invalid snapshots; run them against unchanged production.
 - [ ] Run the preregistered unchanged-source A/A. Compare the test-only candidate only if every arm and paired-ratio spread is at most 5%.
 - [ ] Implement only if exact error/result parity, allocation reduction, and the measured dense/mixed performance gates all pass; otherwise keep production unchanged and record the failed attempt and retry condition.
