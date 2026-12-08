@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## TupleMultikeyIndex small-scratch A/A and retirement parity — 2026-12-08 20:09 SGT
+
+- `make -s benchmark-tuple-multikey-set-scratch-candidate-aa` reached the registered unchanged-source controls and stopped at the expected stability assertion. Evidence: `recovery-artifacts/tuple-multikey-set-small-scratch-20261208/test-20261208T120114.465496Z.log`; the runner reported `scratch_removed=True` and `command_exit=1`.
+- The immediate post-run `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- The first parity run after retiring the timing-only helpers stopped at fixture formatting validation because of an extra EOF blank line; no Go test body ran. Its immediate temp audit returned total `0`, `remaining: []`. After `gofmt`, `make -s test-tuple-multikey-set-scratch-parity` passed in `0.003s`. Evidence: `recovery-artifacts/tuple-multikey-set-small-scratch-20261208/test-20261208T120855.283910Z.log`; the runner reported `scratch_removed=True`, and the immediate temp audit returned total `0`, `remaining: []`.
+- No test-owned temporary directories, build caches, or binaries remain.
+
 ## CHU13 MatchAll unchanged-source A/A — 2026-12-08 17:56 SGT
 
 - `make -s benchmark-chu13-matchall-stack-scratch-aa` reached the first A/A workload and stopped at the registered instability assertion. Evidence: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261208T095435.374313Z.log`; runner reported `scratch_removed=True` and `command_exit=1`.
