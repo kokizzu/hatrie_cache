@@ -58,10 +58,8 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-393 finished not displayed
+394 finished not displayed
 
-- [x] 2026-12-08 12:25 (0:05) Extracted 78 command concurrency/protocol target lines into a module; exact reconstruction and all 23 moved-target dry-runs passed, and root size fell by 76 lines.
-- [x] 2026-12-08 12:27 (0:02) Published the command protocol split as `f2aa25ee2`; post-push fetch confirmed zero ahead/behind and the task-owned plan and staging patches were removed.
 - [x] 2026-12-08 12:30 (0:03) Verified local and remote branch inventories contain only `master`; there are zero unmerged local branches.
 - [x] 2026-12-08 12:44 (0:11) Published the 169-line codec-format workflow split as `e3609ebb4`; exact reconstruction and all 42 moved-target dry-runs passed, root size fell by 166 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 12:52 (0:08) Published the 109-line SQL type-encoding split as `ea16297f2`; exact reconstruction and all 27 moved-target dry-runs passed, root size fell by 106 lines, and post-push fetch confirmed zero ahead/behind.
