@@ -1,5 +1,17 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-U21 checklist closure Markdown validation — 2026-12-08 10:48 SGT
+
+- `make -s verify-benchmark-md-update` passed after closing the screen item in `CP3028` and `CP3029`; existing duplicate-target override warnings remain.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; validation left no task-owned temporary files.
+
+## CH-U21 open-catalog screen Markdown validation — 2026-12-08 10:47 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the CH-U21 ownership screen in `GOAL_PROGRESS.md`; existing duplicate-target override warnings remain.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran; validation left no task-owned temporary files.
+
 ## Read-only wire-screen checkpoint Markdown validation — 2026-12-08 10:41 SGT
 
 - `make -s verify-benchmark-md-update` passed after recording the `hatCommand` wire screen in `GOAL_PROGRESS.md`; existing duplicate-target override warnings remain.

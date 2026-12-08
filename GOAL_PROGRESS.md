@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 10:39 SGT
+## Current repository and optimization state — 2026-12-08 10:46 SGT
 
-Current update (10:39 SGT): the SQL index-maintenance split remains published as `cd022a332`; its progress and cleanup receipt is now published as `940b62403`, and a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. The requested read-only screen of `hat/hatCommand/wire.go` inspected format negotiation, bounded reads, request/response conversion, pool release, response serialization, and scalar formatting against the exact failed-attempt register. Every previously proposed wire optimization is adopted, gated, or closed; no eligible fresh wire candidate was selected. No test, benchmark, production edit, or temporary artifact was created. Next screen a separate open catalog path before selecting a candidate; 847 catalog rows remain open or unverified. The 679-byte SQL split plan remains as source-hash recovery evidence until the unrelated branch-review tail has its own reviewed checkpoint. Unrelated dirty and untracked work remains preserved.
+Current update (10:46 SGT): the SQL index-maintenance split remains published as `cd022a332` with receipt `940b62403`; the wire-screen checkpoint is published as `4c9552cb8`, and fresh fetches verified `master` synchronized with `origin/master` after each publication. The separate open-catalog screen checked the CH-U21 JSONEachRow map allocation: the callback may retain rows, and `ImportJSONEachRowReader` stores each row, so reusing a map would change ownership behavior. The existing 20,000-row benchmark already shows the reader path improves on the legacy whole-buffer import; no new test, benchmark, or production edit was justified. No eligible candidate was selected from this screen. The 679-byte SQL split plan remains as source-hash recovery evidence until the unrelated branch-review tail has its own reviewed checkpoint. Unrelated dirty and untracked work remains preserved; 847 catalog rows remain open or unverified. Next continue the requested root Makefile split, still 5,323 lines / 147,275 bytes.
 
 Previous update (10:27 SGT): extracted the exact 88-line SQL index/advisory/maintenance target family into `make/sql-index-maintenance-targets.mk` at its original parse position. Exact reconstruction, the include audit, all 35 target dry-runs, and the unchanged default-goal dry-run passed. Root Makefile fell from 5,409 lines / 149,762 bytes to 5,323 lines / 147,275 bytes. No Go test or workload ran; pre-existing duplicate-target warnings remain. The exact plan is retained at `recovery-artifacts/makefile-split-sql-index-maintenance-20261208/plan.json` (679 bytes) until publication verification; unrelated dirty and untracked work, including the branch-review tail, remains preserved. Publication is pending.
 
@@ -56,13 +56,13 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-369 finished not displayed
+370 finished not displayed
 
-- [x] 2026-12-08 09:53 (0:04) Published the SQL RowBinary pruning/adaptive split as `f91136aea`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 10:00 (0:06) Recorded and published the pinned MatchAny host-gate skip as `0e81a59b1`; cleanup was verified.
 - [x] 2026-12-08 10:14 (0:14) Fixed the pinned MatchAny host limit; pinned regression and parity passed, then A/A closed at unstable controls.
 - [x] 2026-12-08 10:32 (0:14) Published the 35-target SQL index-maintenance split as `cd022a332`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 10:39 (0:03) Screened `hat/hatCommand/wire.go` and its failed-attempt history; no eligible fresh wire candidate remained.
+- [x] 2026-12-08 10:46 (0:03) Screened the open CH-U21 ingestion path; rejected map reuse because callers may retain each row.
 - [ ] Run SparseBitset A/A only after a fresh external `16/16` host gate; compare the candidate only if all unchanged-source controls pass.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
@@ -71,7 +71,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Implement HLL single-decode only if correctness, stability, and allocation gates pass.
 - [ ] Run MatchAll A/A only after a fresh `32/32` host gate; candidate comparison remains conditional.
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
-- [ ] Screen a different open catalog path before selecting a production candidate; no wire candidate was eligible.
+- [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue splitting the root Makefile; it remains 5,323 lines and 147,275 bytes.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 
@@ -152,7 +152,15 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] Confirmed there is no eligible wire retry: Accept direct-comparison and exact-media fast paths failed their unchanged-source A/A gates; response-size prepass and inbound buffer reuse also failed stability; request-release fusion was unstable; bounded `Pairs` reuse failed all four timing-control workloads. The bounded response-parent retention cap regressed 1.128x latency and grew transient heap 42.27x. Do not retry these schedules unchanged.
 - [x] Kept request/response ownership copies and the accepted oversized-buffer bypass intact. Bounded request `Values` reuse is already implemented; `Pairs` capacity pre-sizing is already present. Binary-slice transfer remains held because its earlier calibration evidence is missing and its 1 MiB control previously spread 15.88%; do not retry unchanged without recovered evidence or a materially changed, justified method.
 - [x] No test or benchmark ran and no source changed during this screen; 847 catalog rows remain open or unverified.
-- [ ] Screen a separate open catalog production path and its exact failed-attempt history before selecting or preregistering a new candidate.
+- [x] Screened the CH-U21 JSONEachRow ingestion path and exact benchmark history; map reuse is rejected because callers may retain rows. See CP3029.
+
+## CP3029 — screen open catalog candidate CH-U21 JSONEachRow — 2026-12-08 10:46 SGT
+
+- [x] Ran the read-only `select-next-inspiration` inventory. Remaining open entries are largely product/API or planner integrations; CH-U21's per-row JSON map allocation was the closest performance-shaped item in the current open-gap list.
+- [x] Reviewed `StreamJSONEachRow`, `ExternalTables.ImportJSONEachRowReader`, the retention behavior in `TestStreamJSONEachRowAndCSVCallbacksStopWithoutMaterializing`, and the CH-U21 benchmark history. The callback may retain each map and table import stores all maps, so map reuse would change observable ownership and is rejected.
+- [x] Existing 20,000-row measurements show JSONEachRow reader import at 28.61 ms / 12.76 MB / 280,016 allocations versus legacy whole-buffer import at 32.85 ms / 19.53 MB / 319,994 allocations; callback-only parsing is 20.70 ms / 12.00 MB / 279,993 allocations. These are historical baselines, not a new comparison.
+- [x] The candidate-history search found no prior map-reuse experiment. No test or benchmark ran, no production code changed, and `optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- [ ] Continue with the requested root Makefile split at a separate cohesive boundary; preserve all unrelated dirty and untracked work.
 
 ## CP3018 — add pinned SparseBitset calibration harness and verify parity — 2026-12-08 08:32 SGT
 
