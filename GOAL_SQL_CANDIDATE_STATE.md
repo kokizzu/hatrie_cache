@@ -4,9 +4,10 @@
 > **Recovery status (2026-12-09):** Restored from historical commit
 > `50eccc0977189ce5136cd3b1f3564729f87e8c0b` (2026-11-19). The recovered table
 > has 38 `[x]` and 62 `[ ]` rows at that source revision; those counts are
-> historical, not current. Reconcile each row against verified `master` before
-> treating its state as current. The named generator is absent from this
-> checkout.
+> historical, not current. Row 49 has since been reconciled against verified
+> `master`; all other markers still need row-by-row current-primary review, so
+> do not quote the current marker totals as completion counts. The named
+> generator is absent from this checkout.
 
 - [x] Preserve all100 ordinal candidates with priorities, sections and source line ranges.
 - [ ] Reconcile these candidates with original C/M/T and reconstructed RP/FT mechanisms.
@@ -64,7 +65,7 @@ Ordinal locators are source addresses, not invented historical IDs or100 newly u
 | 46 | [ ] | P0 | 67 | Reuse equality probe results across repeated join keys. V3 adjacent borrowed-positive slot was rejected after a paired 2.24% repeated-miss regression and rolled back; no unchanged retry. See `BENCHMARK.md` `JOIN-PROBE-REUSE-V3-ADJACENT-BORROWED-001`. |
 | 47 | [x] | P1 | 68 | Add selectivity statistics per secondary-index key. |
 | 48 | [ ] | P1 | 69 | Add lightweight histograms for numeric range predicates. |
-| 49 | [ ] | P1 | 70 | Add top-value statistics for skewed dictionary columns. |
+| 49 | [x] | P1 | 70 | Add top-value statistics for skewed dictionary columns. Implemented for caller-supplied equality values through exact current posting counts from `HatTrie.SQLJSONIndexValueEstimate`; indexed equality/join planning consumes the estimate without exposing indexed values. `TestHatTrieSQLJSONIndexValueEstimateUsesExactPostingCount` and the alias-gated EXPLAIN estimate tests pass via `make test-mu013-indexed-scan-estimates`; the isolated runner removed scratch and the immediate temp inventory was zero. No standalone speedup is claimed. See `BENCHMARK.md` M-U013 and `GOAL_PROGRESS.md` CP2597. |
 | 50 | [ ] | P1 | 71 | Intersect bitmap indexes for multi-predicate filters. |
 | 51 | [ ] | P1 | 72 | Union bitmap indexes for eligible `OR` predicates. |
 | 52 | [ ] | P1 | 73 | Build dictionary-id bitmap indexes for low-cardinality strings. |
