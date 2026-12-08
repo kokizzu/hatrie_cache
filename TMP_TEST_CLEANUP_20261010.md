@@ -7,6 +7,7 @@
 - Post-split inventory reported 4,477 root lines; more cohesive sections remain. No Go test, benchmark, or production code ran.
 - The exact task plan was removed after verification. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no test-owned temporary directory, cache, or binary remains.
 - `make -s verify-benchmark-md-update` passed after recording the checkpoint; its following immediate temporary inventory also returned exit `0`, total `0`, and `remaining: []`.
+- Published the split as `4968b0b3f` to verified `origin/master`; a fresh post-push fetch confirmed zero ahead/behind. The reviewed staging patch was removed and verified absent.
 
 ## SQL type-encoding Makefile split validation — 2026-12-08 12:49 SGT
 
