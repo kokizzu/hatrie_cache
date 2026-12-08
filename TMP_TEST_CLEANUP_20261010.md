@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL ordinal 15 source and benchmark reconciliation — 2026-12-09 05:43 SGT
+
+- This was a read-only source, catalog, and benchmark-history review; no Go test or benchmark ran, so no test-owned `/tmp` path, build cache, or binary was created.
+- `make -s verify-benchmark-md-update` passed. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- The existing nullable-packing benchmark remains in `BENCHMARK.md`; row 15 stays open because logical reads were 1.18x slower despite lower retained payload.
+
 ## SQL ordinal 14 source and benchmark reconciliation — 2026-12-09 05:37 SGT
 
 - This was a read-only source, catalog, and benchmark-history review; no Go test or benchmark ran, so no test-owned `/tmp` path, build cache, or binary was created.

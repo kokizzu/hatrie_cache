@@ -19687,6 +19687,11 @@ length, trailing bits, rank checkpoints, and dense-value count before a SQL
 scan. This is a memory-saving path for genuinely sparse nullable columns, not
 a default replacement for every column.
 
+Current-primary catalog reconciliation (2026-12-09): SQL candidate row 15 is
+already represented by this opt-in implementation. Keep the row open because
+the measured accessor is 1.18x slower despite lower retained payload; do not
+repeat `PackNullableColumns` with the same per-row lookup workload unchanged.
+
 ## Packed Dictionary Values
 
 Dictionary encoding already removes repeated string contents from each row,
