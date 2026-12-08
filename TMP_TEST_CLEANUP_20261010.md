@@ -31605,3 +31605,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Checkpoint `5d571ff99` containing expanded parity and evidence was pushed to `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - The command hook rejected direct `rm -f -- /tmp/hatrie-roaring-snapshot-stage.patch` at the executable allowlist stage and directed cleanup through a verified Make target. Added `scripts/optimization_stage_patch_cleanup.py` with exact-file plan/apply targets. The preview selected only `/tmp/hatrie-roaring-snapshot-stage.patch` (1,123 bytes) and recorded its hash; apply removed that file and its plan, and exact absence checks passed.
 - Smoked the same preview/apply workflow on `/tmp/hatrie-stage-patch-cleanup-smoke.patch`; it removed only the reviewed zero-byte fixture and the cleanup plan. Exact absence checks passed, followed immediately by `make -s optimization-tmp-current-status` exit `0`, total `0`, `remaining: []`. No unrelated `/tmp` path was selected or removed.
+
+## SQL ordinal 52 current-primary recovery preflight — 2026-12-09 01:02 SGT
+
+- No test or benchmark ran during this preflight. Current `master` is synchronized with verified `origin/master` at `6caf22050`; current `sqlJSONBitmapIndex` does not contain the historical string-ID representation.
+- The historical 2026-11-19 cleanup entries above refer to logs under `recovery-artifacts/sql-bitmap-dictionary-id-20261119/`, which are absent from the current checkout. The full historical commit remains reachable from `codex-recovery/master-before-upstream-replay-20261204`; no artifact files were copied or duplicated.
+- `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []` before the current-primary test-first run.
+- `make -s verify-benchmark-md-update` passed after documenting the current-primary revalidation. The immediate temporary inventory returned exit `0`, total `0`, and `remaining: []`.

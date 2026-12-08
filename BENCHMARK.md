@@ -41147,3 +41147,52 @@ The first post-retirement fixture syntax check failed only because of a trailing
 - Host gate recheck (2026-12-08 22:44 SGT): `/proc/loadavg` reported load1 `30.91` and `33` runnable tasks out of `5777` total, with 32 allowed CPUs. The registered `min(16, 32)` gate failed on both load1 and runnable tasks; no A/A process, warm-up, or timing started. No scratch was created and production remains unchanged. This is an environment sample, not a benchmark result.
 - Host gate recheck (2026-12-08 23:03 SGT): `/proc/loadavg` reported load1 `29.50` and `24` runnable tasks out of `5867` total, with 32 allowed CPUs. The registered `min(16, 32)` gate failed on both load1 and runnable tasks; no A/A process, warm-up, or timing started. No scratch was created and production remains unchanged. This is an environment sample, not a benchmark result.
 - Unchanged-source A/A closure (2026-12-08 23:14 SGT): `make -s benchmark-roaring-snapshot-single-decode-calibration` passed its pre-pin host gate throughout the run (32 allowed CPUs; sampled load1 at most `13.92`, runnable tasks at most `15`, within `16/16`). It stopped at the first sparse-array workload after 12 alternating pairs: current/frozen-reference/paired-ratio max/min spreads were `32.60%/41.33%/42.78%`, above the `5.00%` limit. All measured arms had identical bytes (`57,868,288` per batch) and allocations (`197,120` per batch); these are unstable same-source controls, not a candidate comparison. Dense and mixed controls and candidate timing did not run. Production is unchanged; no performance conclusion or rollback applies. Do not repeat this 12-pair schedule unchanged. Reopen only with a materially different preregistered measurement method or controlled runtime condition that first brings every same-source arm and paired ratio within `5%`, retaining the sparse control. Evidence: `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261208T151456.123183Z.log`.
+
+## SQL ordinal 52 — string-ID bitmap candidate current-primary reconciliation
+
+The 2026-11-19 experiment recorded a dense `map[string]uint32` dictionary and
+slice-backed Roaring postings for private SQL JSON bitmap indexes. Its source
+change is **not present** in current `master` (`6caf22050`). The historical
+candidate is commit `da0774fdfc249e94ad0b8e712c3a6484cdf0b926`, reachable from
+`codex-recovery/master-before-upstream-replay-20261204`; it is not an ancestor
+of current `master`. The current source still has only
+`postings map[string]hatDataStructure.RoaringBitmap`. Therefore the historical
+“accepted” status is not a current-primary implementation result.
+
+Historical evidence (from the recovered commit's checkpoint; raw logs can be
+read from that commit but are not checked out under
+`recovery-artifacts/sql-bitmap-dictionary-id-20261119/`): the 4,096-row,
+four-value baseline used 4,143 allocations against a 512 budget. In ten
+alternating 200 ms AB/BA blocks, the old candidate build medians at 16,384 rows
+improved 48.02–58.17% in latency, 43.68–76.81% in bytes, and reduced
+allocations for 2/8/64/1,024 distinct strings. Lookup, public SELECT, and the
+existing CH060 AND/OR controls stayed within the recorded 2% latency and 1%
+bytes limits; allocations did not increase. Reported retained heap per index
+fell 1.62%, 5.82%, 9.26%, and 14.50%. These historical measurements are not a
+fresh result for current source. The old checkpoint also records pre-existing
+full-package and full-repository failures; those exact broad commands are not
+to be repeated unchanged.
+
+Current-primary revalidation is now preregistered because the accepted source
+change is absent from `master` and the primary implementation has since
+diverged. First run the 4,096-row allocation assertion against unchanged
+current source and require the assertion-specific expected-red result, then
+run exact result/order, mixed-type, NULL/missing, refresh, estimate, health,
+AND/OR, and returned-row ownership controls. No production edit is allowed
+until that test-first baseline is recorded. Any candidate must preserve
+non-string postings and all public behavior, and must pass focused normal,
+race, and vet checks.
+
+For current-primary performance comparison, retain the recovered method:
+10 alternating 200 ms AB/BA blocks with `GOMAXPROCS=2`, `GOGC=100`, and a
+single allowed CPU when available. Compare predecoded 16,384-row builds at
+2/8/64/1,024 distinct strings; 8/1,024-value indexed lookup and public SELECT;
+and the existing 100,000-row CH060 AND/OR controls. Keep query materialization
+separate from build cost. Require at least 5% lower median latency, 25% fewer
+bytes, and 75% fewer allocations for 2/8-value builds. At 64/1,024 values and
+on every query/AND/OR control, allow at most 2% paired median latency and 1%
+bytes regression, with no allocation increase. Retained heap for 32 live
+indexes after GC may not regress more than 1% at any cardinality. If any
+correctness, stability, latency, byte, allocation, or retained-heap gate fails,
+leave or restore production unchanged, record the exact outcome, and do not
+retry that method unchanged on this primary revision.
