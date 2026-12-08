@@ -79,6 +79,33 @@ either earlier HLL timing schedule unchanged. Reopen only with a materially
 different preregistered method or controlled runtime that concretely
 addresses the precision-10 variability while retaining both precision gates.
 
+## 2026-12-08 — TT-024 prefix long-window calibration closed at unstable controls
+
+The amended TT-024 prefix calibration passed its initial host gate
+(`load1/runnable=12.00/2`, 32 logical CPUs, `16/16` limit). Its test-first
+parity subtest passed all six cases on unchanged production. The same-source
+controls then completed sparse-40, repeated-token-100, single-key-4,096, and
+dense-18,000, with eight alternating two-second pairs per workload. Their
+A/B/paired-ratio spreads were respectively `18.71%/15.69%/12.14%`,
+`17.30%/16.43%/24.07%`, `17.17%/14.41%/18.34%`, and
+`25.51%/25.17%/21.79%`; all failed the 5% gate despite stable resource counts.
+
+Before multi-key-100, the fresh host gate rose to `21.44/18`, above `16/16`.
+The multi-key and missing-prefix controls did not run. The run is therefore
+incomplete at the host gate, but four completed controls already establish
+that this amended method cannot pass its stability requirements. Candidate
+timing was skipped; no performance conclusion, production edit, or rollback
+occurred.
+
+Raw evidence: `recovery-artifacts/tt024-prefix-single-posting-20261207/test-20261208T110434.702218Z.log`.
+The runner reported scratch removal and the immediate temporary inventory was
+zero. The timing-only fixture and target were retired; focused syntax and
+parity passed afterward on unchanged production, with cleanup receipts in
+`TMP_TEST_CLEANUP_20261010.md`. Do not repeat this two-second schedule
+unchanged. Reopen only with a materially different preregistered method or
+controlled runtime that addresses the observed variability and retains all
+six controls and the existing candidate thresholds.
+
 ## 2026-12-07 — PriorityVisibilityQueue AckToken calibration closed at unstable A/A
 
 Candidate: `CANDIDATE-PRIORITY-VISIBILITY-ACKTOKEN-FUSED-LOOKUP-001` in `BENCHMARK.md`. The test-only fused helper and exact state-parity fixture passed before timing; production `PriorityVisibilityQueue.AckToken` remained unchanged.

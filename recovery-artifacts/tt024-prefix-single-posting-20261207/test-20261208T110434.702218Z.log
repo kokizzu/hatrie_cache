@@ -1,0 +1,38 @@
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/one_key_with_repeated_occurrences_and_source_order
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/multiple_matching_token_keys
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/missing_prefix
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/multiple_normalized_tokens
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/punctuation_normalizes_to_no_tokens
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/empty_prefix
+=== NAME  TestTT024PrefixSinglePostingLongWindowAA
+    tt024_prefix_single_posting_long_aa_test.go:272: host gate: load1=12.00 runnable=2 logical_cpus=32 limit=16
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/AA/sparse-40
+    tt024_prefix_single_posting_long_aa_test.go:312: A/A sparse-40: A=[{nsPerOp:535 bytes:672 allocs:4 count:4529721} {nsPerOp:560 bytes:672 allocs:4 count:4046662} {nsPerOp:608 bytes:672 allocs:4 count:3437002} {nsPerOp:621 bytes:672 allocs:4 count:3925947} {nsPerOp:635 bytes:672 allocs:4 count:4682034} {nsPerOp:566 bytes:672 allocs:4 count:4646888} {nsPerOp:650 bytes:672 allocs:4 count:3328462} {nsPerOp:631 bytes:672 allocs:4 count:3862778}] B=[{nsPerOp:552 bytes:672 allocs:4 count:4067492} {nsPerOp:570 bytes:672 allocs:4 count:4586425} {nsPerOp:596 bytes:672 allocs:4 count:3773688} {nsPerOp:607 bytes:672 allocs:4 count:3834081} {nsPerOp:638 bytes:672 allocs:4 count:3658597} {nsPerOp:622 bytes:672 allocs:4 count:3699216} {nsPerOp:648 bytes:672 allocs:4 count:3862362} {nsPerOp:617 bytes:672 allocs:4 count:3748647}] spreads=18.71%/15.69% ratio=12.14% resources_stable=true
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/AA/repeated-token-100
+    tt024_prefix_single_posting_long_aa_test.go:312: A/A repeated-token-100: A=[{nsPerOp:1377 bytes:1824 allocs:4 count:1912777} {nsPerOp:1373 bytes:1824 allocs:4 count:1779168} {nsPerOp:1386 bytes:1824 allocs:4 count:1805444} {nsPerOp:1186 bytes:1824 allocs:4 count:1896439} {nsPerOp:1315 bytes:1824 allocs:4 count:1948611} {nsPerOp:1367 bytes:1824 allocs:4 count:1589876} {nsPerOp:1423 bytes:1824 allocs:4 count:2026315} {nsPerOp:1281 bytes:1824 allocs:4 count:1831580}] B=[{nsPerOp:1388 bytes:1824 allocs:4 count:1795947} {nsPerOp:1344 bytes:1824 allocs:4 count:1883647} {nsPerOp:1370 bytes:1824 allocs:4 count:1604852} {nsPerOp:1303 bytes:1824 allocs:4 count:1778068} {nsPerOp:1491 bytes:1824 allocs:4 count:1515066} {nsPerOp:1380 bytes:1824 allocs:4 count:1696167} {nsPerOp:1268 bytes:1824 allocs:4 count:1794727} {nsPerOp:1336 bytes:1824 allocs:4 count:1940331}] spreads=17.30%/16.43% ratio=24.07% resources_stable=true
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/AA/single-key-4096
+    tt024_prefix_single_posting_long_aa_test.go:312: A/A single-key-4096: A=[{nsPerOp:44766 bytes:65568 allocs:4 count:61928} {nsPerOp:45605 bytes:65568 allocs:4 count:50726} {nsPerOp:42129 bytes:65568 allocs:4 count:50408} {nsPerOp:43500 bytes:65568 allocs:4 count:55070} {nsPerOp:43285 bytes:65568 allocs:4 count:54532} {nsPerOp:49705 bytes:65568 allocs:4 count:44787} {nsPerOp:42678 bytes:65568 allocs:4 count:52400} {nsPerOp:47591 bytes:65568 allocs:4 count:56079}] B=[{nsPerOp:48329 bytes:65568 allocs:4 count:48844} {nsPerOp:47183 bytes:65568 allocs:4 count:57151} {nsPerOp:41749 bytes:65568 allocs:4 count:50390} {nsPerOp:43397 bytes:65568 allocs:4 count:52513} {nsPerOp:44471 bytes:65568 allocs:4 count:53388} {nsPerOp:46829 bytes:65568 allocs:4 count:48850} {nsPerOp:47458 bytes:65568 allocs:4 count:52507} {nsPerOp:44085 bytes:65568 allocs:4 count:55674}] spreads=17.17%/14.41% ratio=18.34% resources_stable=true
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/AA/dense-18000
+    tt024_prefix_single_posting_long_aa_test.go:312: A/A dense-18000: A=[{nsPerOp:187661 bytes:294944 allocs:4 count:12897} {nsPerOp:210097 bytes:294944 allocs:4 count:12330} {nsPerOp:200713 bytes:294944 allocs:4 count:11713} {nsPerOp:215981 bytes:294944 allocs:4 count:11712} {nsPerOp:225340 bytes:294944 allocs:4 count:9973} {nsPerOp:230378 bytes:294944 allocs:4 count:10102} {nsPerOp:243958 bytes:294944 allocs:4 count:10663} {nsPerOp:233321 bytes:294944 allocs:4 count:9076}] B=[{nsPerOp:214294 bytes:294944 allocs:4 count:12931} {nsPerOp:191557 bytes:294944 allocs:4 count:12626} {nsPerOp:216721 bytes:294944 allocs:4 count:10926} {nsPerOp:209076 bytes:294944 allocs:4 count:11888} {nsPerOp:240449 bytes:294944 allocs:4 count:10501} {nsPerOp:247740 bytes:294944 allocs:4 count:9693} {nsPerOp:229704 bytes:294944 allocs:4 count:10082} {nsPerOp:243931 bytes:294944 allocs:4 count:10692}] spreads=25.51%/25.17% ratio=21.79% resources_stable=true
+=== RUN   TestTT024PrefixSinglePostingLongWindowAA/AA/multi-key-100
+    tt024_prefix_single_posting_long_aa_test.go:291: host gate failed before multi-key-100 timing: load1 21.44 and runnable 18 must each be <= 16
+=== NAME  TestTT024PrefixSinglePostingLongWindowAA
+    tt024_prefix_single_posting_long_aa_test.go:317: stopped before completing the six unchanged-source controls
+--- FAIL: TestTT024PrefixSinglePostingLongWindowAA (226.78s)
+    --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity (0.00s)
+        --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/one_key_with_repeated_occurrences_and_source_order (0.00s)
+        --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/multiple_matching_token_keys (0.00s)
+        --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/missing_prefix (0.00s)
+        --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/multiple_normalized_tokens (0.00s)
+        --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/punctuation_normalizes_to_no_tokens (0.00s)
+        --- PASS: TestTT024PrefixSinglePostingLongWindowAA/test_first_parity/empty_prefix (0.00s)
+    --- PASS: TestTT024PrefixSinglePostingLongWindowAA/AA/sparse-40 (48.61s)
+    --- PASS: TestTT024PrefixSinglePostingLongWindowAA/AA/repeated-token-100 (65.46s)
+    --- PASS: TestTT024PrefixSinglePostingLongWindowAA/AA/single-key-4096 (45.93s)
+    --- PASS: TestTT024PrefixSinglePostingLongWindowAA/AA/dense-18000 (66.78s)
+    --- FAIL: TestTT024PrefixSinglePostingLongWindowAA/AA/multi-key-100 (0.00s)
+FAIL
+FAIL	hatrie_cache/hat/hatCache	226.787s
+FAIL

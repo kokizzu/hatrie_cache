@@ -40670,6 +40670,23 @@ implementation.
 - Host-gate recheck (2026-12-08 06:01 SGT): direct samples were `load1/runnable=32.84/39` and `34.06/54` on 32 CPUs, both above the `16/16` limit. No TT-024 calibration process started; the registered schedule remains pending and still requires its in-test preflight before timing.
 - Host-gate recheck (2026-12-08 06:16 SGT): fresh samples were `load1/runnable=32.02/68` at 06:13 and `45.78/48` at 06:16 on 32 CPUs, both above the `16/16` limit. No TT-024 calibration process started; the registered schedule remains pending and still requires its in-test preflight before timing.
 
+### DEFER-TT024-PREFIX-SINGLE-POSTING-LONG-AA-001 — closed with four unstable controls; host gate stopped remaining cells — 2026-12-08
+
+- Affected candidate: a direct posting walk in `hat/hatCache/sql_text_prefix.go:ResolveSQLTextPrefixSource` when exactly one token key matches the prefix. The candidate remains test-only and preserves the existing multi-key, missing-prefix, and SQL recheck paths.
+- Test-first correctness: the long-window target's first subtest passed all six resolver and SQL-entry parity cases on unchanged production, including repeated one-key occurrences and source ordering, multiple matching keys, missing and multi-token prefixes, punctuation, and empty input.
+- The amended same-source A/A passed its initial host gate at `load1/runnable=12.00/2` on 32 logical CPUs (limit `16/16`). Four controls completed eight alternating two-second pairs each. A and B both called the unchanged current resolver; resource counts were identical within each workload. Every completed control exceeded at least one registered 5% spread limit:
+
+  | Workload | A median ns/op | B median ns/op | A/B/ratio spread | Resources |
+  | --- | ---: | ---: | ---: | --- |
+  | Sparse 40 | 614.5 | 612 | 18.71% / 15.69% / 12.14% | 672 B/op, 4 allocs/op |
+  | Repeated-token 100 | 1,370 | 1,357 | 17.30% / 16.43% / 24.07% | 1,824 B/op, 4 allocs/op |
+  | Single-key 4,096 | 44,133 | 45,650 | 17.17% / 14.41% / 18.34% | 65,568 B/op, 4 allocs/op |
+  | Dense 18,000 | 220,660.5 | 223,212.5 | 25.51% / 25.17% / 21.79% | 294,944 B/op, 4 allocs/op |
+
+- Before the fifth, multi-key workload, the fresh in-test gate rose to `load1/runnable=21.44/18`, above `16/16`; the multi-key and missing-prefix controls did not run. The schedule therefore ended incomplete at the host gate, but the four completed controls already failed the stability requirement. Candidate timing did not run. These are unstable same-source controls, not a candidate performance result or regression. No production edit or rollback occurred.
+- Evidence: `recovery-artifacts/tt024-prefix-single-posting-20261207/test-20261208T110434.702218Z.log`. The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- Harness disposition: removed the timing-only long-window fixture and target while retaining the focused parity fixture and target. Post-retirement syntax and all six parity cases passed on unchanged production; logs and cleanup receipts are in `TMP_TEST_CLEANUP_20261010.md`. Do not repeat the two-second amended schedule unchanged. Reopen only with a materially different preregistered method or controlled runtime that concretely addresses the observed instability while retaining all six controls and the registered candidate gates.
+
 ### CANDIDATE-SB-MONOTONIC-CONTAINER-APPEND-001 — preregistration — 2026-12-06
 
 - Affected code: `hat/hatDataStructure/sparse_bitset.go:SparseBitset.add`, when an inserted value belongs to a container key greater than the current last key.

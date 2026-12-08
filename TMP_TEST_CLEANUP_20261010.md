@@ -31534,3 +31534,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Before retirement, `make -s test-hll-snapshot-restore-parity` passed all 11 cases on unchanged production. Evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261208T105143.756476Z.log`; the runner reported `scratch_removed=True`, and immediate temp status returned total `0`, `remaining: []`.
 - After removing the timing-only calibration fixture and target, `make -s optimization-hll-snapshot-restore-fixture-syntax` passed; immediate temp status returned total `0`, `remaining: []`.
 - Post-retirement `make -s test-hll-snapshot-restore-parity` passed all 11 cases on unchanged production. Evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261208T105346.131055Z.log`; the runner reported `scratch_removed=True`, and immediate temp status returned total `0`, `remaining: []`.
+
+## TT-024 prefix long-window calibration and retirement cleanup — 2026-12-08 19:18 SGT
+
+- `make -s test-tt024-prefix-single-posting-long-aa` passed both fixture-syntax checks and all six test-first parity cases. The `16/16` host gate passed initially, then four unchanged-source controls completed and exceeded the 5% spread limit. Before multi-key-100, the host gate failed at `load1/runnable=21.44/18`; that workload, missing-prefix, and candidate comparison did not run. Evidence: `recovery-artifacts/tt024-prefix-single-posting-20261207/test-20261208T110434.702218Z.log`; the runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []` after the calibration run.
+- After removing the timing-only fixture and target, `make -s optimization-tt024-prefix-single-posting-fixture-syntax` passed; immediate temp status returned total `0`, `remaining: []`.
+- Post-retirement `make -s test-tt024-prefix-single-posting-parity` passed on unchanged production (`hat/hatCache`, `0.011s`). Evidence: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261208T111321.603463Z.log`; the runner reported `scratch_removed=True`, and immediate temp status returned total `0`, `remaining: []`.
