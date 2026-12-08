@@ -1,8 +1,10 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 18:31 SGT
+## Current repository and optimization state — 2026-12-08 18:35 SGT
 
-Current update (18:31 SGT): retired both unstable CHU13 timing-only harnesses and their A/A Make targets; retained both exact-parity tests and pinned host-limit regressions. Fixture syntax and all four tests passed. Each isolated runner removed scratch and each immediate `optimization-tmp-current-status` returned total `0`, `remaining: []`. The intermediate MatchAll compile failure and its evidence are preserved in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`; `make -s verify-benchmark-md-update` passed and its immediate temp audit was zero. Production source remains unchanged. The validated retirement checkpoint is ready for publication; existing unrelated dirty and untracked work remains preserved.
+Current update (18:35 SGT): published the CHU13 timing-harness retirement, focused correctness checks, failed compile log, and progress/cleanup notes as `80da34e62` on verified `origin/master`. Fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Both candidates remain test-only, production source is unchanged, and all runner scratch plus immediate temp inventories were zero. Existing unrelated dirty and untracked branch-review work remains preserved. Next: resume the saved read-only screen of `hat/hatCommand/wire.go`; inspect the relevant functions and exact `BENCHMARK.md` history before selecting a distinct candidate.
+
+Previous update (18:31 SGT): retired both unstable CHU13 timing-only harnesses and their A/A Make targets; retained both exact-parity tests and pinned host-limit regressions. Fixture syntax and all four tests passed. Each isolated runner removed scratch and each immediate `optimization-tmp-current-status` returned total `0`, `remaining: []`. The intermediate MatchAll compile failure and its evidence are preserved in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`; `make -s verify-benchmark-md-update` passed and its immediate temp audit was zero. Production source remains unchanged. The validated retirement checkpoint is ready for publication; existing unrelated dirty and untracked work remains preserved.
 
 Previous update (18:24 SGT): the CHU13 MatchAll timing-only harness and A/A target are being retired after unstable unchanged-source controls; its pinned host-gate regression and exact-parity coverage remain. The first post-removal pinned regression run failed at package compilation because the already-closed MatchAny calibration still depended on shared MatchAll timing helpers. No assertion or workload ran, production remains unchanged, the runner removed scratch, and the immediate temp inventory returned zero. The compiler failure is recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`. Next: retire MatchAny's timing-only harness and target while preserving its parity and pinned-host regression, then rerun syntax, both pinned regressions, both parity tests, and immediate cleanup audits. Existing unrelated dirty and untracked work remains preserved.
 
@@ -142,14 +144,14 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-431 finished not displayed
+432 finished not displayed
 
 - [x] 2026-12-08 17:47 (0:09) Reproduced the CHU13 pinned host-gate bug with the test-first regression: the pinned child used limit `1` instead of the runner's pre-pin `32`; temporary cleanup verified zero.
 - [x] 2026-12-08 17:51 (0:04) Fixed the CHU13 pinned host-limit helper; its regression passed with `32` pre-pin CPUs and `1` pinned runtime CPU, parity passed, and cleanup audits returned zero.
 - [x] 2026-12-08 17:56 (0:05) Closed CHU13 MatchAll's unchanged-source A/A at unstable first-workload controls (`26.98%`, `37.12%`, `34.42%` spreads); candidate timing was skipped and cleanup returned zero.
 - [x] 2026-12-08 18:06 (0:10) Published the CHU13 host-gate regression and A/A evidence as `3fef72b2d`; fresh post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 18:31 (0:25) Retired both unstable CHU13 timing harnesses and A/A targets; retained regressions and parity tests all pass, with per-run temporary inventories at zero.
-- [ ] Publish the validated CHU13 timing-harness retirement checkpoint on verified `origin/master`; preserve unrelated dirty and untracked work.
+- [x] 2026-12-08 18:35 (0:04) Published the CHU13 timing-harness retirement as `80da34e62`; fresh post-push fetch confirmed zero ahead/behind.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -157,7 +159,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Implement HLL single-decode only if correctness, stability, and allocation gates pass.
 - [ ] Keep the CHU13 MatchAll candidate unmeasured after unstable first-workload A/A controls; do not repeat the schedule unchanged. Reopen only with a materially different preregistered method or controlled runtime addressing the variance.
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
-- [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
+- [ ] Resume the saved read-only screen of `hat/hatCommand/wire.go`; inspect relevant functions and their exact failed-attempt history in `BENCHMARK.md` before selecting a distinct candidate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 
 ## CP3058 — split rowbinary fixed-width Make targets — 2026-12-08 17:27 SGT
