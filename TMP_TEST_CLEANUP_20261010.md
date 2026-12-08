@@ -1,5 +1,14 @@
 # Temporary test cleanup — 2026-10-10
 
+## Operator-metrics Make target split validation — 2026-12-08 15:05 SGT
+
+- Baseline modularization verification, dry-runs for all 14 selected targets, and the default-goal dry-run passed at 3,973 root Makefile lines.
+- Extracted the exact 56-line operator-memory and collection-metrics target block into make/operator-metrics-targets.mk at its original parse position. Exact reconstruction, post-split modularization/include verification, the same 14 target dry-runs, the default-goal dry-run, and inventory passed. The root Makefile is 3,919 lines, down 54 from 3,973; existing duplicate-target warnings remain.
+- No Go test, benchmark, or production workload ran. The task-owned plan was removed after verification; the split was published as `e8bf33a36`.
+- Immediate baseline and post-split make -s optimization-tmp-current-status returned exit 0, total 0, and remaining []. No test-owned temporary directory, cache, or binary remains.
+- A fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master at `e8bf33a36`, with zero ahead/behind. Unrelated dirty and untracked work remained untouched.
+- Post-publication `make -s verify-benchmark-md-update` passed; the immediate following `make -s optimization-tmp-current-status` returned exit 0, total 0, and remaining [].
+
 ## Replication-policy Make target split validation — 2026-12-08 14:55 SGT
 
 - Baseline modularization verification, dry-runs for all 14 selected targets, and the default-goal dry-run passed at 4,027 root Makefile lines.
