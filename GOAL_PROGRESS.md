@@ -2,7 +2,7 @@
 
 ## Current repository and optimization state — 2026-12-08 10:46 SGT
 
-Current update (11:51 SGT): the changed 2 s SparseBitset A/A closed at an unstable first workload (spreads `13.73%/19.21%/18.22%` against 5%); remaining workloads and candidate timing were skipped. Correctness and resource checks passed for measured arms; production is unchanged. The A/A/timer-smoke test entrypoints and Make targets were retired, preventing an unchanged rerun. The pinned host-limit regression still passes after retirement (`pre_pin=32`, `runtime.NumCPU()=1`), fixture syntax passes, and immediate temporary inventories are zero. The raw failure, measurements, and retry restriction are in `BENCHMARK.md`. Published the validated checkpoint as `fa2d6bba7`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Unrelated user changes remain preserved. The full objective remains hundreds of behavior-preserving ideas from ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes; 847 catalog rows remain open or unverified.
+Current update (11:59 SGT): extracted the SQL time/range partition-pruning workflow block (55 source lines, 15 target recipes) into `make/sql-partition-pruning-targets.mk` at its original parse position. Exact pre-split reconstruction, include validation, the unchanged default-goal dry-run, and all 15 moved-target dry-runs passed. Root Makefile fell from 5,012 lines / 139,893 bytes to 4,959 lines / 138,161 bytes. No Go test or workload ran. The existing branch-review Makefile tail, stale C226 plan, and other unrelated dirty/untracked paths remain untouched. The exact split plan is still at `recovery-artifacts/makefile-split-sql-partition-pruning-20261208/plan.json`; publication is pending. The checkout remains on verified `master` at `4f86f6b07`; the full objective remains hundreds of behavior-preserving ideas from ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, correctness first with no contract or behavior changes; 847 catalog rows remain open or unverified.
 
 Previous update (10:27 SGT): extracted the exact 88-line SQL index/advisory/maintenance target family into `make/sql-index-maintenance-targets.mk` at its original parse position. Exact reconstruction, the include audit, all 35 target dry-runs, and the unchanged default-goal dry-run passed. Root Makefile fell from 5,409 lines / 149,762 bytes to 5,323 lines / 147,275 bytes. No Go test or workload ran; pre-existing duplicate-target warnings remain. The exact plan is retained at `recovery-artifacts/makefile-split-sql-index-maintenance-20261208/plan.json` (679 bytes) until publication verification; unrelated dirty and untracked work, including the branch-review tail, remains preserved. Publication is pending.
 
@@ -56,13 +56,14 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-382 finished not displayed
+383 finished not displayed
 
-- [x] 2026-12-08 11:26 (0:06) SparseBitset candidate/calibration fixture syntax passed; the immediate temporary inventory returned total `0`, `remaining: []`.
 - [x] 2026-12-08 11:29 (0:03) Test-first pinned host-gate regression exposed the missing helper as expected; runner scratch and immediate temp inventory were zero.
 - [x] 2026-12-08 11:32 (0:03) Repaired the test-only pinned host CPU denominator; the regression passed with `pre_pin=32 runtime_num_cpu=1`, and cleanup inventories were zero.
 - [x] 2026-12-08 11:43 (0:11) Closed the changed SparseBitset A/A at unstable first-workload controls; timing-only tests and targets were retired, and the pinned regression passed afterward.
 - [x] 2026-12-08 11:51 (0:08) Published the SparseBitset host-gate repair, unstable A/A closure, and timing-harness retirement as `fa2d6bba7`; post-push fetch confirmed zero ahead/behind.
+- [x] 2026-12-08 11:59 (0:08) Extracted 55 SQL time/range partition-pruning target lines into a module; exact reconstruction and all 15 moved-target dry-runs passed, and root size dropped by 53 lines.
+- [ ] Publish the verified SQL partition-pruning Makefile split to `master`; preserve the existing branch-review hunk and unrelated paths.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -71,7 +72,6 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Run MatchAll A/A only after its pinned host-limit regression passes and a fresh `32/32` host gate; candidate comparison remains conditional.
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
-- [ ] Continue splitting the root Makefile at a separate cohesive boundary; it remains 5,012 lines / 139,893 bytes.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 
 ## CP3019 — split runtime operations Makefile targets — 2026-12-08 08:56 SGT
