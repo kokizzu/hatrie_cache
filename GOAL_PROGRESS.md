@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 17:07 SGT
+## Current repository and optimization state — 2026-12-08 17:12 SGT
 
 Previous update (16:52 SGT): the MZ002/C226 split `8d9c82925` and its cleanup/publication receipt `5d55de9cc` are on verified `origin/master`. The isolated 36-line runtime-introspection target block is now locally split into `make/runtime-introspection-targets.mk`. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, default-goal dry-run, inventory, and Markdown validation passed; root Makefile is 3,387 lines, down 34 from 3,421. Baseline, post-split, and post-Markdown-validation temporary inventories returned total 0, remaining []. The new split plan was removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain untouched. Publication is pending. No Go test, benchmark, or production workload ran.
 
@@ -10,7 +10,9 @@ Previous update (17:00 SGT): the isolated 32-line geospatial-index target block 
 
 Previous update (17:03 SGT): geospatial-index split `3baa62836` is on verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The root Makefile is 3,357 lines, and the branch-review tail plus unrelated dirty/untracked work remain preserved.
 
-Current update (17:07 SGT): the isolated 28-line query-governor target block is locally split into `make/query-governor-targets.mk`. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, default-goal dry-run, and inventory passed; root Makefile is 3,331 lines, down 26 from 3,357. Baseline and post-split temporary inventories returned total 0, remaining []. The new split plan was removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain untouched. Publication is pending. No Go test, benchmark, or production workload ran.
+Current update (17:12 SGT): query-governor split `ca09b1325` is published to verified `origin/master`; fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Root Makefile is 3,331 lines. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, default-goal dry-run, inventory, and post-publication Markdown verification passed; all recorded temporary inventories returned total 0, remaining []. The plan and private staging patch were removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain preserved. No Go test, benchmark, or production workload ran.
+
+Previous update (17:07 SGT): the isolated 28-line query-governor target block was locally split into `make/query-governor-targets.mk`. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, default-goal dry-run, and inventory passed; root Makefile was 3,331 lines, down 26 from 3,357. Baseline and post-split temporary inventories returned total 0, remaining []. The new split plan was removed. Existing duplicate-target warnings remained unchanged. The branch-review tail and unrelated dirty/untracked work remained untouched. Publication was pending. No Go test, benchmark, or production workload ran.
 
 Post-checkpoint `make -s verify-benchmark-md-update` passed; its immediate following `make -s optimization-tmp-current-status` returned total 0, remaining [].
 
@@ -153,7 +155,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] The plan and private staging patch were removed after exact-path preview. Baseline and post-split `optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no Go test, benchmark, or production workload ran.
 - [x] The isolated staged split passes `git diff --cached --check`; the unrelated branch-review tail remains unstaged and preserved.
 - [x] `make -s verify-benchmark-md-update` passed; the immediate following `optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
-- [ ] Publish the implementation and checkpoint to verified `origin/master`, then record the resulting commit and fresh fetch in a receipt.
+- [x] Published implementation and checkpoint as `ca09b1325`; fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 
 ## CP3055 — split geospatial-index Make targets — 2026-12-08 17:00 SGT
 
