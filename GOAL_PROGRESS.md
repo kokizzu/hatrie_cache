@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 17:27 SGT
+## Current repository and optimization state — 2026-12-08 17:30 SGT
 
 Previous update (16:52 SGT): the MZ002/C226 split `8d9c82925` and its cleanup/publication receipt `5d55de9cc` are on verified `origin/master`. The isolated 36-line runtime-introspection target block is now locally split into `make/runtime-introspection-targets.mk`. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, default-goal dry-run, inventory, and Markdown validation passed; root Makefile is 3,387 lines, down 34 from 3,421. Baseline, post-split, and post-Markdown-validation temporary inventories returned total 0, remaining []. The new split plan was removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain untouched. Publication is pending. No Go test, benchmark, or production workload ran.
 
@@ -10,7 +10,9 @@ Previous update (17:00 SGT): the isolated 32-line geospatial-index target block 
 
 Previous update (17:03 SGT): geospatial-index split `3baa62836` is on verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The root Makefile is 3,357 lines, and the branch-review tail plus unrelated dirty/untracked work remain preserved.
 
-Current update (17:27 SGT): the isolated 24-line rowbinary-fixed-width target block is locally split into `make/rowbinary-fixed-width-targets.mk`. Exact reconstruction, modularization/include verification, all six moved-target dry-runs, default-goal dry-run, and inventory passed; root Makefile is 3,283 lines, down 22 from 3,305. Baseline and post-split temporary inventories returned total 0, remaining []. The plan file and private staging patch were removed after exact-path review. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain untouched. Publication is pending. No Go test, benchmark, or production workload ran.
+Current update (17:30 SGT): rowbinary fixed-width split `b187bb18a` is published to verified `origin/master`; fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Root Makefile is 3,283 lines. Exact reconstruction, modularization/include verification, all six moved-target dry-runs, default-goal dry-run, inventory, and post-publication Markdown verification passed; all recorded temporary inventories returned total 0, remaining []. The plan file and private staging patch were removed after exact-path review. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain preserved. No Go test, benchmark, or production workload ran.
+
+Previous update (17:27 SGT): the isolated 24-line rowbinary-fixed-width target block was locally split into `make/rowbinary-fixed-width-targets.mk`. Exact reconstruction, modularization/include verification, all six moved-target dry-runs, default-goal dry-run, and inventory passed; root Makefile was 3,283 lines, down 22 from 3,305. Baseline and post-split temporary inventories returned total 0, remaining []. The plan file and private staging patch were removed after exact-path review. Existing duplicate-target warnings remained unchanged. The branch-review tail and unrelated dirty/untracked work remained untouched. Publication was pending. No Go test, benchmark, or production workload ran.
 
 Previous update (17:23 SGT): query-quota split `f987c5de3` is published to verified `origin/master`; fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Root Makefile was 3,305 lines. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, default-goal dry-run, inventory, and post-publication Markdown verification passed; all recorded temporary inventories returned total 0, remaining []. The plan file and private staging patch were removed after exact-path review. Existing duplicate-target warnings remained unchanged. The branch-review tail and unrelated dirty/untracked work remained preserved. No Go test, benchmark, or production workload ran.
 
@@ -134,13 +136,13 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-425 finished not displayed
+426 finished not displayed
 
-- [x] 2026-12-08 16:47 (0:10) Published the isolated 26-line MZ002/C226 target split as `8d9c82925`; exact reconstruction and all 12 moved-target dry-runs passed, root size fell by 24 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 16:54 (0:07) Published the 36-line runtime-introspection target split as `fa7796474`; exact reconstruction and all nine moved-target dry-runs passed, root size fell by 34 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 17:03 (0:06) Published the 32-line geospatial-index target split as `3baa62836`; exact reconstruction and all eight moved-target dry-runs passed, root size fell by 30 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 17:10 (0:03) Published the 28-line query-governor target split as `ca09b1325`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 17:23 (0:11) Published the 28-line query-quota target split as `f987c5de3`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
+- [x] 2026-12-08 17:30 (0:06) Published the 24-line rowbinary-fixed-width target split as `b187bb18a`; exact reconstruction and all six moved-target dry-runs passed, root size fell by 22 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -160,7 +162,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] The plan file and private staging patch were removed after exact-path preview. Baseline and post-split `optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no Go test, benchmark, or production workload ran.
 - [x] The isolated staged split passes `git diff --cached --check`; the unrelated branch-review tail remains unstaged and preserved.
 - [x] `make -s verify-benchmark-md-update` passed; the immediate following `optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
-- [ ] Publish the implementation and checkpoint to verified `origin/master`, then record the resulting commit and fresh fetch in a receipt.
+- [x] Published implementation and checkpoint as `b187bb18a`; fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 
 ## CP3057 — split query-quota Make targets — 2026-12-08 17:20 SGT
 
