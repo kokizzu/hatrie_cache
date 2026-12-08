@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-08 22:17 SGT
+## Active checkpoint — 2026-12-08 22:23 SGT
 
-The optimization goal remains hundreds of behavior-preserving changes inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. Pre-edit synchronization confirmed `master` at `496590e86` equal to freshly fetched `origin/master` (zero ahead/behind); this documentation checkpoint is being published on that primary branch. Existing unrelated dirty and untracked work is preserved.
+The optimization goal remains hundreds of behavior-preserving changes inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. The host-gate/history note is published to verified `origin/master` as `6100e647d`; the post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Existing unrelated dirty and untracked work is preserved.
 
 Recent TT-024 streaming-prefix, CHU48 WAND, HashIndex exact-capacity, and nearby candidates remain closed at unstable unchanged-source controls; none will be rerun unchanged. The benchmark runner now selects the least-busy allowed CPU from a short `/proc/stat` sample. Its five unit tests and pinned Go smoke passed; the final temp inventory was zero. The runner checkpoint is published as `85f8c328e`, its receipt as `2c9c297e3`, and fresh fetches confirmed zero ahead/behind. This measurement change does not prove CPU choice caused earlier A/A instability.
 
@@ -14,7 +14,7 @@ Cross-structure history review found the HLL single-decode restore candidate clo
 - [x] 2026-12-08 21:42 (0:04) Published cleanup workflow `d5f5e2979`; fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 21:55 (0:13) Added and verified the pinned Roaring restore calibration harness and exact workload-shape parity on unchanged production; cleanup audit was empty.
 - [x] 2026-12-08 22:06 (0:11) Published calibration harness checkpoint `194a2150e` to `origin/master`; fresh fetch confirmed zero ahead/behind.
-- [x] 2026-12-08 22:17 (0:11) Confirmed `git`/`sed` inspection needs no permission prompt, synchronized verified `master`, reviewed related restore failures, and recorded the Roaring host-gate deferral.
+- [x] 2026-12-08 22:23 (0:17) Confirmed `git`/`sed` inspection needs no permission prompt, reviewed related restore failures, recorded the Roaring host-gate deferral, validated the Markdown, and published checkpoint `6100e647d` to `origin/master`.
 
 - [ ] Run the preregistered unchanged-source A/A. Compare the test-only candidate only if every arm and paired-ratio spread is at most 5%.
 - [ ] Implement only if exact error/result parity, allocation reduction, and the measured dense/mixed performance gates all pass; otherwise keep production unchanged and record the failed attempt and retry condition.
