@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-08 22:26 SGT
+## Active checkpoint — 2026-12-08 22:28 SGT
 
-The optimization goal remains hundreds of behavior-preserving changes inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. The host-gate/history note is published as `6100e647d`, with receipt `344434c70` on verified `origin/master`; fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Existing unrelated dirty and untracked work is preserved.
+The optimization goal remains hundreds of behavior-preserving changes inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. The candidate-screen and host-gate update is published as `866304945` on verified `origin/master`; fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Existing unrelated dirty and untracked work is preserved.
 
 Recent TT-024 streaming-prefix, CHU48 WAND, HashIndex exact-capacity, and nearby candidates remain closed at unstable unchanged-source controls; none will be rerun unchanged. The benchmark runner now selects the least-busy allowed CPU from a short `/proc/stat` sample. Its five unit tests and pinned Go smoke passed; the final temp inventory was zero. The runner checkpoint is published as `85f8c328e`, its receipt as `2c9c297e3`, and fresh fetches confirmed zero ahead/behind. This measurement change does not prove CPU choice caused earlier A/A instability.
 
@@ -14,7 +14,7 @@ Cross-structure history review found the HLL single-decode restore candidate clo
 - [x] 2026-12-08 21:55 (0:13) Added and verified the pinned Roaring restore calibration harness and exact workload-shape parity on unchanged production; cleanup audit was empty.
 - [x] 2026-12-08 22:06 (0:11) Published calibration harness checkpoint `194a2150e` to `origin/master`; fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 22:23 (0:17) Confirmed `git`/`sed` inspection needs no permission prompt, reviewed related restore failures, recorded the Roaring host-gate deferral, validated the Markdown, and published checkpoint `6100e647d` to `origin/master`.
-- [x] 2026-12-08 22:26 (0:01) Screened the recent Bloom, CH-037, CH-045, and M065t candidates against `BENCHMARK.md`; all were closed at unstable controls, so none was retried or relabeled.
+- [x] 2026-12-08 22:28 (0:03) Screened the recent Bloom, CH-037, CH-045, and M065t candidates against `BENCHMARK.md`; all were closed at unstable controls, so none was retried or relabeled. Published the host-gate update as `866304945` and verified it on `origin/master`.
 
 - [ ] Run the preregistered unchanged-source A/A. Compare the test-only candidate only if every arm and paired-ratio spread is at most 5%.
 - [ ] Implement only if exact error/result parity, allocation reduction, and the measured dense/mixed performance gates all pass; otherwise keep production unchanged and record the failed attempt and retry condition.
