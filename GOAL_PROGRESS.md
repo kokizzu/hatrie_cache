@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 16:34 SGT
+## Current repository and optimization state — 2026-12-08 16:37 SGT
 
-Current update (16:34 SGT): the exact 28-line SQL row-binary delta target block is locally split into `make/sql-row-binary-delta-targets.mk`. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, default-goal dry-run, and inventory passed; root Makefile is 3,445 lines, down 26 from 3,471. The immediate temporary inventory returned total 0, remaining []. The split plan and private staging patch were removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and all other dirty/untracked work remain untouched. `git diff --cached --check` passes for the isolated split; whole-worktree `git diff --check` still reports pre-existing trailing blank lines at the Makefile and `make/optimization.mk` EOF, which were preserved. Publication is pending. No Go test, benchmark, or production workload ran.
+Current update (16:37 SGT): the exact 28-line SQL row-binary delta target block was split into `make/sql-row-binary-delta-targets.mk` and published as `7d330f837` to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, default-goal dry-run, inventory, and Markdown validation passed; root Makefile is 3,445 lines, down 26 from 3,471. The immediate temporary inventory returned total 0, remaining []. The split plan and private staging patch were removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and all other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran.
 
 Post-checkpoint `make -s verify-benchmark-md-update` passed; its immediate following `make -s optimization-tmp-current-status` returned total 0, remaining [].
 
@@ -118,14 +118,14 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-419 finished not displayed
+420 finished not displayed
 
-- [x] 2026-12-08 15:52 (0:09) Published the 208-line SQL semantics workflow split as `55297b7a5`; exact reconstruction and all 52 moved-target dry-runs passed, root size fell by 206 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 15:59 (0:06) Published the 28-line SQL differential-row split as `5a63f9f9d`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 16:16 (0:15) Published the 28-line SQL string-dictionary split as `000f16f72`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 16:25 (0:09) Published the 28-line SQL subscription-status split as `bbba69c11`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 16:30 (0:04) Published the 28-line SQL row-binary adaptive split as `146dc0023`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
-- [ ] Publish the locally validated 28-line SQL row-binary delta target split; preserve the existing branch-review tail.
+- [x] 2026-12-08 16:37 (0:05) Published the 28-line SQL row-binary delta split as `7d330f837`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
+- [ ] Continue splitting the root Makefile; it is 3,445 lines after the SQL row-binary delta split. Preserve the existing branch-review tail.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -144,7 +144,8 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] The split verifier reconstructed the exact pre-split Makefile; post-split modularization/include verification, the same seven target dry-runs, default-goal dry-run, and inventory passed. Existing duplicate-target warnings are unchanged.
 - [x] The plan and private staging patch were removed. Baseline and post-split `optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no Go test, benchmark, or production workload ran.
 - [x] The isolated staged split passes `git diff --cached --check`. Whole-worktree `git diff --check` reports only existing EOF blank-line warnings in the dirty Makefile and `make/optimization.mk`; those unrelated changes were preserved.
-- [ ] Publish the implementation and checkpoint to verified `origin/master`, then record the resulting commit and fresh fetch in a receipt.
+- [x] Published implementation and checkpoint as `7d330f837`; fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
+- [ ] Publish this cleanup/publication receipt separately, then continue the next Makefile split.
 
 ## CP3051 — split SQL row-binary adaptive Make targets — 2026-12-08 16:30 SGT
 
