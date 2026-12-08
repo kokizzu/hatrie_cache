@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL index workflow Makefile split validation — 2026-12-08 12:56 SGT
+
+- Baseline `makefile-split-inventory` reported 4,520 root lines; baseline `makefile-modularization-verify` passed. Existing duplicate-target override warnings were present before and after the split.
+- Extracted exactly 46 lines into `make/sql-index-workflow-targets.mk` at the original parse position. `makefile-split-verify` reconstructed the exact pre-split Makefile, `makefile-modularization-verify` passed, dry-runs for all 17 moved targets passed, and the default goal remained `bash ./scripts/audit-tmp-hatrie-all.sh preview`.
+- Post-split inventory reported 4,477 root lines; more cohesive sections remain. No Go test, benchmark, or production code ran.
+- The exact task plan was removed after verification. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no test-owned temporary directory, cache, or binary remains.
+- `make -s verify-benchmark-md-update` passed after recording the checkpoint; its following immediate temporary inventory also returned exit `0`, total `0`, and `remaining: []`.
+
 ## SQL type-encoding Makefile split validation — 2026-12-08 12:49 SGT
 
 - Baseline `makefile-split-inventory` reported 4,626 root lines; baseline `makefile-modularization-verify` passed. Existing duplicate-target override warnings were present before and after the split.
