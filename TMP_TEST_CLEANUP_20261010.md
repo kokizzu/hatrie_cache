@@ -4,9 +4,11 @@
 
 - Baseline dry-runs for all seven selected targets, the default-goal dry-run, and the Makefile section inventory passed at 4,131 root Makefile lines.
 - Extracted the exact 28-line late-data-policy target section into make/late-data-policy-targets.mk at its original parse position. Exact reconstruction, post-split modularization/include verification, the same seven target dry-runs, and the default-goal dry-run passed. The root Makefile is 4,105 lines, down 26 from 4,131; existing duplicate-target warnings remain.
-- No Go test, benchmark, or production workload ran. The task-owned plan was removed after verification; publication is pending.
+- No Go test, benchmark, or production workload ran. The task-owned plan was removed after verification; the split was published as d568cf6b5.
 - Immediate make -s optimization-tmp-current-status returned exit 0, total 0, and remaining []. No test-owned temporary directory, cache, or binary remains.
 - make -s verify-benchmark-md-update passed; the immediate following make -s optimization-tmp-current-status returned total 0, remaining [].
+- A fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master at d568cf6b5, with zero ahead/behind. Unrelated dirty and untracked work remained untouched.
+- Post-publication make -s verify-benchmark-md-update passed; the immediate following make -s optimization-tmp-current-status returned total 0, remaining [].
 
 ## Compression-negotiation Make target split validation — 2026-12-08 14:12 SGT
 
