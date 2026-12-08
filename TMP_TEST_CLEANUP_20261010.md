@@ -4,9 +4,11 @@
 
 - Baseline modularization verification, dry-runs for all seven selected targets, and the default-goal dry-run passed at 4,145 root Makefile lines.
 - Extracted the exact 16-line compression-negotiation target section into make/compression-negotiation-targets.mk at its original parse position. Exact reconstruction, post-split modularization/include verification, the same seven target dry-runs, and the default-goal dry-run passed. The root Makefile is 4,131 lines, down 15 from 4,145; existing duplicate-target warnings remain.
-- No Go test, benchmark, or production workload ran. The task-owned plan was removed after verification; publication is pending.
+- No Go test, benchmark, or production workload ran. The task-owned plan was removed after verification; the split was published as 443c3d1b7.
 - Immediate make -s optimization-tmp-current-status returned exit 0, total 0, and remaining []. No test-owned temporary directory, cache, or binary remains.
 - make -s verify-benchmark-md-update passed; the immediate following make -s optimization-tmp-current-status returned total 0, remaining [].
+- A fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master at 443c3d1b7, with zero ahead/behind. Unrelated dirty and untracked work remained untouched.
+- Post-publication make -s verify-benchmark-md-update passed; the immediate following make -s optimization-tmp-current-status returned total 0, remaining [].
 
 ## CH036/CH037 SQL Make target split validation — 2026-12-08 14:00 SGT
 
