@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL ordinal 13 source and benchmark reconciliation — 2026-12-09 05:28 SGT
+
+- This was a read-only source, catalog, and benchmark-history review; no Go test or benchmark ran, so no test-owned `/tmp` path, build cache, or binary was created.
+- `make -s verify-benchmark-md-update` passed. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- The existing boolean benchmark result remains in `BENCHMARK.md`; row 13 stays open because the installed bit-packed path is slower per read and the separate native-vector candidate failed its latency gate.
+
 ## TT-024 Upsert token-delta calibration harness compile and host-gate deferral — 2026-12-09 05:17 SGT
 
 - `make -s benchmark-tt024-text-index-update-delta-calibration` passed fixture syntax and compiled the focused calibration test. The test skipped before setup at load1 `45.20`, runnable `39`, on 32 logical CPUs; no A/A or candidate timing ran. Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261208T211208.697543Z.log`.

@@ -4,8 +4,8 @@
 > **Recovery status (2026-12-09):** Restored from historical commit
 > `50eccc0977189ce5136cd3b1f3564729f87e8c0b` (2026-11-19). The recovered table
 > had 38 `[x]` and 62 `[ ]` rows at that source revision; those counts are
-> historical. Rows 49, 50, and 51 have since been reconciled against verified
-> `master`; 97 rows still need row-by-row review. Marker totals are not global
+> historical. Rows 13, 49, 50, and 51 have since been reconciled against verified
+> `master`; 96 rows still need row-by-row review. Marker totals are not global
 > optimization completion counts. The named generator is absent from this
 > checkout.
 
@@ -29,7 +29,7 @@ Ordinal locators are source addresses, not invented historical IDs or100 newly u
 | 10 | [x] | P0 | 25 | Add direct dictionary prefix filtering when binary collation permits. Verified parity and 18.25x faster high-cardinality dictionary matching; evidence: recovery-artifacts/sql-dictionary-like-prefix-20261019/. |
 | 11 | [ ] | P1 | 26 | Evaluate simple arithmetic projection from numeric columns. C26's direct generic batch-evaluator branch passed semantic fixtures and helped isolated evaluator timings but failed public `SELECT` latency controls (+5.1% to +17.9%) and increased bytes on one arm; no unchanged generic branch retry. See `BENCHMARK.md` C26 rejected entry. |
 | 12 | [x] | P1 | 27 | Evaluate `CASE` on a direct numeric predicate in the column scan. Implemented a guarded searched-CASE projection for direct numeric field/literal comparisons with literal result branches; unsupported expressions retain the existing fallback. Exact-result, NULL, multi-WHEN, and fallback tests plus supported normal/race/vet passed. Five-sample whole-query comparator: 1.259 ms / 1.54 MB / 8,230 allocs versus materialized 2.018 ms / 3.51 MB / 16,412 allocs on 4,096 rows. Evidence and fake-resolver workload limits are in `BENCHMARK.md` (ordinal 12). |
-| 13 | [ ] | P1 | 28 | Add a columnar boolean representation instead of interface values. Held without experiment: the preregistered `BoolColumns` requires adding an exported `ColumnarBatch` field, which changes the public Go struct contract; no private path with the same resolver-level memory benefit was found. Do not implement unless the no-contract-change constraint is revised or a contract-preserving internal path is demonstrated. |
+| 13 | [ ] | P1 | 28 | Add a columnar boolean representation instead of interface values. Current `ColumnarBatch.BoolColumns` already provides opt-in bit-packed values; the 4,096-row measurement cuts retained payload from 65,536 to 512 bytes but makes reads 1.15x slower (72,228 to 82,737 ns/op). The separate TypedTable `[]bool` vector passed correctness but failed its resolver latency gate (+4.3% nonnullable and +4.6% nullable against a 2% limit), so it was not installed. Keep this row open; do not retry either measured method unchanged. See `BENCHMARK.md` “Bit-Packed Boolean Arrangement Columns” and current-primary C28 notes in `GOAL_PROGRESS.md`. |
 | 14 | [ ] | P1 | 29 | Add typed int64, float64, timestamp, and date column vectors. |
 | 15 | [ ] | P1 | 30 | Store nullable vectors as values plus a null bitmap. |
 | 16 | [x] | P1 | 31 | Add a selection-vector representation for generic vector predicates. Existing columnar grouped-aggregate execution evaluates generic WHERE predicates into a reusable block selection slice before aggregation; row-semantic parity tests pass and C014 paired filtered-query benchmarks show a 7.50x median improvement at 20,000 rows. Evidence: `columnar_vector_group_aggregate.go`, `TestSQLColumnarVectorGroupAggregateMatchesRowSemantics`, and `BENCHMARK.md` C014. |
