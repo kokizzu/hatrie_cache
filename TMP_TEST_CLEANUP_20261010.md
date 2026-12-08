@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## SparseBitset test-only checkpoint publication receipt — 2026-12-08 08:37 SGT
+
+- Published the calibration harness, focused tests, evidence logs, and gate deferral as `1cd89f7fb` to verified `origin/master`.
+- A fresh post-push fetch confirmed local `HEAD == FETCH_HEAD == origin/master`, with zero ahead and zero behind.
+- No test ran for this publication receipt; prior runner scratch and immediate temp inventories were already verified clean.
+
 ## SparseBitset timer smoke, parity, and host-gate deferral — 2026-12-08 08:30 SGT
 
 - Calibration fixture syntax passed for both the exact-parity fixture and the pinned A/A fixture; no workload or test scratch was created.
