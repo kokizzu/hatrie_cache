@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 16:37 SGT
+## Current repository and optimization state — 2026-12-08 16:44 SGT
 
-Current update (16:37 SGT): the exact 28-line SQL row-binary delta target block was split into `make/sql-row-binary-delta-targets.mk` and published as `7d330f837` to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, default-goal dry-run, inventory, and Markdown validation passed; root Makefile is 3,445 lines, down 26 from 3,471. The immediate temporary inventory returned total 0, remaining []. The split plan and private staging patch were removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and all other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran.
+Current update (16:44 SGT): the isolated 26-line MZ002/C226 Make target group is locally split into `make/mz002-c226-targets.mk`. Exact reconstruction, modularization/include verification, all 12 moved-target dry-runs, default-goal dry-run, inventory, and Markdown validation passed; root Makefile is 3,421 lines, down 24 from 3,445. Baseline, post-split, and post-Markdown-validation temporary inventories all returned total 0, remaining []. The new split plan and private staging patch were removed. The previously rejected 793-line mixed C226 plan was not applied; this split is limited to the standalone MZ002/C226 target group. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain untouched. Publication is pending. No Go test, benchmark, or production workload ran.
 
 Post-checkpoint `make -s verify-benchmark-md-update` passed; its immediate following `make -s optimization-tmp-current-status` returned total 0, remaining [].
 
@@ -125,7 +125,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] 2026-12-08 16:25 (0:09) Published the 28-line SQL subscription-status split as `bbba69c11`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 16:30 (0:04) Published the 28-line SQL row-binary adaptive split as `146dc0023`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 16:37 (0:05) Published the 28-line SQL row-binary delta split as `7d330f837`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
-- [ ] Continue splitting the root Makefile; it is 3,445 lines after the SQL row-binary delta split. Preserve the existing branch-review tail.
+- [ ] Publish the locally validated 26-line MZ002/C226 target split; preserve the existing branch-review tail.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -135,6 +135,17 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+
+## CP3053 — split MZ002/C226 Make targets — 2026-12-08 16:44 SGT
+
+- [x] Fresh preflight confirmed local `master`, `FETCH_HEAD`, and verified `origin/master` at `4fda3a1b7` with zero ahead/behind. Existing branch-review and unrelated dirty/untracked work was preserved.
+- [x] Baseline modularization/include audit and inventory passed; dry-runs for all 12 MZ002/C226 targets and the default goal passed; root Makefile had 3,445 lines.
+- [x] Extracted the exact 26-line MZ002/C226 target group into `make/mz002-c226-targets.mk` at its original parse position; root Makefile is now 3,421 lines.
+- [x] The split verifier reconstructed the exact pre-split Makefile; post-split modularization/include verification, the same 12 target dry-runs, default-goal dry-run, and inventory passed. Existing duplicate-target warnings are unchanged.
+- [x] The new plan was removed after exact-path preview. Baseline and post-split `optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no Go test, benchmark, or production workload ran.
+- [x] The older rejected 793-line mixed C226 plan was not applied; this cut contains only the 26-line MZ002/C226 target group.
+- [x] `make -s verify-benchmark-md-update` passed; the immediate following `optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- [ ] Publish the implementation and checkpoint to verified `origin/master`, then record the resulting commit and fresh fetch in a receipt.
 
 ## CP3052 — split SQL row-binary delta Make targets — 2026-12-08 16:34 SGT
 
