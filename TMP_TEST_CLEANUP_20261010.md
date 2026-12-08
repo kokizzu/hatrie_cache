@@ -1,8 +1,8 @@
 # Temporary test cleanup — 2026-10-10
 
-## SQL partition-pruning Makefile split publication — 2026-12-08 12:06 SGT
+## SQL partition-pruning Makefile split publication — 2026-12-08 12:09 SGT
 
-- Published `ee23e24a6` to verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, with zero ahead/behind.
+- Published `ee23e24a6` and receipt `5dde91cc6` to verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, with zero ahead/behind.
 - No Go test or benchmark ran. The exact split plan and both private staging patch files were removed after publication; the `/tmp` preview found no remaining matching patch files.
 - `make -s verify-benchmark-md-update` passed and immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 
