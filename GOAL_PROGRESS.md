@@ -1,8 +1,10 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 10:14 SGT
+## Current repository and optimization state — 2026-12-08 10:27 SGT
 
-Current update (10:14 SGT): fixed the pinned-runner host-limit bug by capturing the allowed CPU count before affinity is narrowed and passing it to Go. The new pinned gate regression passed (`pre_pin=32`, `runtime_num_cpu=1`), as did the existing MatchAny parity test; both runner scratch directories were removed and each immediate temp inventory was zero. The repaired calibration passed its `32/32` gate (`load1/runnable=16.22/8`) but closed at the first unchanged-source workload: current/frozen/paired-ratio spreads were `24.86%/16.84%/20.78%` against a `5%` limit. No candidate comparison or production edit ran; the second workload was not reached. Evidence is in `recovery-artifacts/chu13-matchany-pairwise-union-20261208/`; do not repeat this eight-pair schedule unchanged. The SQL RowBinary pruning/adaptive split is published as `f91136aea`, with receipt `1b4224dcf`; root Makefile remains 5,409 lines / 149,762 bytes. Unrelated user edits remain preserved.
+Current update (10:27 SGT): extracted the exact 88-line SQL index/advisory/maintenance target family into `make/sql-index-maintenance-targets.mk` at its original parse position. Exact reconstruction, the include audit, all 35 target dry-runs, and the unchanged default-goal dry-run passed. Root Makefile fell from 5,409 lines / 149,762 bytes to 5,323 lines / 147,275 bytes. No Go test or workload ran; pre-existing duplicate-target warnings remain. The exact plan is retained at `recovery-artifacts/makefile-split-sql-index-maintenance-20261208/plan.json` (679 bytes) until publication verification; unrelated dirty and untracked work, including the branch-review tail, remains preserved. Publication is pending.
+
+Previous update (10:14 SGT): fixed the pinned-runner host-limit bug by capturing the allowed CPU count before affinity is narrowed and passing it to Go. The new pinned gate regression passed (`pre_pin=32`, `runtime_num_cpu=1`), as did the existing MatchAny parity test; both runner scratch directories were removed and each immediate temp inventory was zero. The repaired calibration passed its `32/32` gate (`load1/runnable=16.22/8`) but closed at the first unchanged-source workload: current/frozen/paired-ratio spreads were `24.86%/16.84%/20.78%` against a `5%` limit. No candidate comparison or production edit ran; the second workload was not reached. Evidence is in `recovery-artifacts/chu13-matchany-pairwise-union-20261208/`; do not repeat this eight-pair schedule unchanged. The SQL RowBinary pruning/adaptive split is published as `f91136aea`, with receipt `1b4224dcf`; root Makefile remains 5,409 lines / 149,762 bytes. Unrelated user edits remain preserved.
 
 Previous update (10:00 SGT): a fresh external MatchAny preflight passed at `load1/runnable=26.28/19` on 32 CPUs, but the cleanup-owning target pinned the runner to CPU 0 before Go started. The in-test `runtime.NumCPU()` therefore returned 1 and the gate compared load against `1/1`; it skipped before corpus setup or timing despite the recorded in-process sample `29.88/23`. Evidence is `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261208T015710.679238Z.log`; runner scratch was removed and the immediate temp inventory was zero. No A/A or candidate measurement ran and production remains unchanged. Do not repeat this unchanged harness; repair its host CPU limit and test that gate first. The SQL RowBinary pruning/adaptive split is published as `f91136aea`, with publication receipt `1b4224dcf`; the post-push fetch confirmed zero ahead/behind. Root Makefile is 5,409 lines / 149,762 bytes, and unrelated user edits remain preserved.
 
@@ -52,15 +54,13 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-367 finished not displayed
+368 finished not displayed
 
-- [x] 2026-12-08 09:29 (0:05) Published the external integration/protocol split as `472175e50`; a fresh fetch confirmed zero ahead/behind.
-- [x] 2026-12-08 09:39 (0:10) Split and verified 14 SQL RowBinary read-stats/bitmap targets; exact reconstruction and the default goal passed.
-- [x] 2026-12-08 09:43 (0:04) Published the SQL RowBinary read-stats/bitmap split as `8b3a8b593`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 09:49 (0:06) Split and verified SQL RowBinary pruning/adaptive targets; exact reconstruction and the default goal passed.
 - [x] 2026-12-08 09:53 (0:04) Published the SQL RowBinary pruning/adaptive split as `f91136aea`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 10:00 (0:06) Recorded and published the pinned MatchAny host-gate skip as `0e81a59b1`; cleanup was verified.
 - [x] 2026-12-08 10:14 (0:14) Fixed the pinned MatchAny host limit; pinned regression and parity passed, then A/A closed at unstable controls.
+- [x] 2026-12-08 10:27 (0:10) Split and verified 35 SQL index-maintenance targets; exact reconstruction and the default goal passed.
 - [ ] Run SparseBitset A/A only after a fresh external `16/16` host gate; compare the candidate only if all unchanged-source controls pass.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
@@ -125,7 +125,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 
 - [x] A fresh external sample (`load1/runnable=26.28/19`, 32 CPUs) passed the registered `32/32` gate. The calibration runner then pinned the process to CPU 0 before launching Go, so `runtime.NumCPU()` inside the test returned 1; its `1/1` in-test gate skipped before corpus setup or timing. The later in-process sample was `29.88/23`, which would pass the intended host threshold.
 - [x] Evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261208T015710.679238Z.log`. The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No A/A sample, candidate comparison, or production edit occurred.
-- [ ] Fix the test-only host CPU limit so it reflects the available host CPU set before pinning, add a focused regression that runs under the pinned runner, then rerun parity. Retry A/A only after a fresh external `32/32` gate; do not repeat the unchanged calibration harness.
+- [x] Fixed in CP3026: the pinned regression preserves the pre-pin CPU limit and parity passed; the repaired A/A then closed at unstable controls before candidate timing.
 
 ## CP3026 — repair pinned MatchAny host gate and close unstable A/A — 2026-12-08 10:14 SGT
 
@@ -134,6 +134,13 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] Fresh external preflight passed at `load1/runnable=17.98/14` on 32 CPUs; the in-test gate later passed at `16.22/8`, limit `32/32`. The first `needle-rare-sparse-overlap` A/A cell failed: current samples `82874, 77588, 87957, 80998, 80306, 76169, 75232, 70443 ns/op` (24.86% spread); frozen samples `71984, 77497, 84107, 75909, 75773, 76858, 78924, 72440 ns/op` (16.84%); paired-ratio spread 20.78%. The registered maximum is 5%. Both arms reported 14,720 B/op and 23 allocs/op. The second workload and all candidate timing were skipped by design; no production edit or rollback occurred. Evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261208T021208.946434Z.log`.
 - [x] Runner reported `scratch_removed=True` after both Go tests and the calibration; immediate `make -s optimization-tmp-current-status` after each returned total `0`, `remaining: []`.
 - [ ] Do not repeat the eight-pair calibration unchanged. Reopen only with a materially different preregistered method or controlled runtime that addresses the observed same-source variability; retain every workload and correctness/resource gate.
+
+## CP3027 — split SQL index-maintenance Make targets — 2026-12-08 10:27 SGT
+
+- [x] Extracted the exact 88-line block from `verify-sql-improvement-goal` through `deliver-sql-maintenance-window` into `make/sql-index-maintenance-targets.mk`, replacing it with one include at the original parse position.
+- [x] Before the split, the include audit and all 35 moved-target dry-runs passed. Afterward, exact reconstruction, the modularization include audit, the same 35 target dry-runs, and the default-goal dry-run passed. Existing duplicate-target warnings are unchanged.
+- [x] Root size decreased from 5,409 lines / 149,762 bytes to 5,323 lines / 147,275 bytes; no Go test, benchmark, production change, or workload ran. The 679-byte exact plan remains at `recovery-artifacts/makefile-split-sql-index-maintenance-20261208/plan.json` through publication verification.
+- [ ] Fetch and compare verified `origin/master`, stage only this module, the Makefile include/extraction hunk, and the checkpoint; then commit and push normally. Preserve all unrelated user edits.
 
 ## CP3018 — add pinned SparseBitset calibration harness and verify parity — 2026-12-08 08:32 SGT
 
