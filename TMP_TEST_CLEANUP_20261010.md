@@ -31440,10 +31440,20 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 ## Runtime-introspection Make target split validation cleanup — 2026-12-08 16:52 SGT
 
 - Baseline and post-split modularization/include audits, all nine moved-target dry-runs, the default-goal dry-run, and split inventory completed; no Go test or benchmark ran.
-- The exact split plan was removed after previewing its sole path.
+- The exact split plan and private Makefile staging patch were removed after previewing their sole paths; exact-path checks found neither file.
 - Baseline and post-split `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - Existing duplicate-target override warnings remain unchanged; the branch-review tail and unrelated dirty/untracked files were preserved.
+- The isolated staged split passes `git diff --cached --check`; the unrelated branch-review tail remains unstaged and preserved.
 - `make -s verify-benchmark-md-update` passed; the immediate following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - Exact reconstruction passed.
 - Split `fa7796474` was pushed to verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - Post-publication `make -s verify-benchmark-md-update` passed; its immediate following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
+## Geospatial-index Make target split validation cleanup — 2026-12-08 17:00 SGT
+
+- Baseline and post-split modularization/include audits, all eight moved-target dry-runs, the default-goal dry-run, and split inventory completed; no Go test or benchmark ran.
+- The exact split plan was removed after previewing its sole path.
+- Baseline and post-split `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Existing duplicate-target override warnings remain unchanged; the branch-review tail and unrelated dirty/untracked files were preserved.
+- `make -s verify-benchmark-md-update` passed; the immediate following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Exact reconstruction passed. Publication is pending.
