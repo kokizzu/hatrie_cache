@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 19:53 SGT
+## Current repository and optimization state — 2026-12-08 19:55 SGT
 
-Current update (19:53 SGT): the amended TT-024 prefix calibration closure is published as `f01708d13`, with checkpoint receipt `fa75bd628`; a fresh fetch confirmed zero ahead/behind. The new `TupleMultikeyIndex.Set` scratch candidate passed fixture syntax and test-first parity against unchanged production and a frozen reference, including the exact eight-key inline boundary and >8-key fallback. Calibration tests are explicitly guarded from normal package runs. Runner scratch and immediate post-run inventories were zero. Production is unchanged; the registered A/A has not run. Next: take a fresh host sample and run A/A only if its gate passes. Do not repeat the closed TT-024, HLL, OrderedIndex, MatchAny, or MatchAll schedules unchanged. The full objective remains hundreds of behavior-preserving optimizations across five inspirations; 847 catalog rows remain open or unverified.
+Current update (19:55 SGT): the amended TT-024 prefix calibration closure is published as `f01708d13`, with checkpoint receipt `fa75bd628`; a fresh fetch confirmed zero ahead/behind. The new `TupleMultikeyIndex.Set` scratch candidate passed fixture syntax and test-first parity against unchanged production and a frozen reference, including the exact eight-key inline boundary and >8-key fallback. Calibration tests are explicitly guarded from normal package runs. This test-first checkpoint is published as `3ec64cbb2`; a fresh fetch confirmed zero ahead/behind. Runner scratch and immediate post-run inventories were zero. Production is unchanged; the registered A/A has not run. Next: take a fresh host sample and run A/A only if its gate passes. Do not repeat the closed TT-024, HLL, OrderedIndex, MatchAny, or MatchAll schedules unchanged. The full objective remains hundreds of behavior-preserving optimizations across five inspirations; 847 catalog rows remain open or unverified.
 
 Previous update (18:59 SGT): the materially changed pinned/warm HLL A/A passed its host gate and failed precision-10 stability. Candidate timing and precision 14 did not run. The timing harness was retired and parity retained; this checkpoint was published as `f8d278dd7`, with a fresh fetch confirming `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 
@@ -148,13 +148,14 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The latest test-only candidate is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results. The sequential, fixed-work paired, and materially changed pinned/warm calibrations all failed same-source stability at precision 10; the latest A/B/ratio spreads were `43.69%/39.53%/80.69%`. Candidate timing and precision-14 calibration did not run; there is no performance conclusion or production change. The timing-only harness is retired. Do not repeat any closed schedule unchanged; reopening requires a materially different preregistered method or controlled runtime that addresses the measured variance.
 
-440 finished not displayed
+441 finished not displayed
 
 - [x] 2026-12-08 18:59 (0:16) Closed the pinned/warm HLL calibration at unstable precision-10 controls, skipped candidate timing, retired the timing-only harness, retained parity, and verified cleanup inventories at zero.
 - [x] 2026-12-08 19:27 (0:23) Closed and published the amended TT-024 long-window schedule as `f01708d13` after four unstable controls and a later host-gate stop; skipped candidate timing, retired the timing harness, retained parity, and verified cleanup inventories at zero.
 - [x] 2026-12-08 19:43 (0:16) Screened `TupleMultikeyIndex.Set` and the full failed-attempt history; registered a bounded small-key scratch candidate with no production edits.
 - [x] 2026-12-08 19:49 (0:06) Passed test-first parity for the `TupleMultikeyIndex.Set` scratch candidate after a formatting-only fixture repair; temporary inventories returned zero and production remained unchanged.
 - [x] 2026-12-08 19:53 (0:04) Added exact eight-key boundary coverage and timing-test opt-in guards; fixture syntax and parity passed again with zero temporary inventory.
+- [x] 2026-12-08 19:55 (0:02) Published the TupleMultikeyIndex preregistration and parity checkpoint as `3ec64cbb2`; post-push fetch confirmed zero ahead/behind.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex only with a materially different preregistered method or controlled runtime that addresses the unstable 64-entry control; do not repeat its closed pinned two-second schedule unchanged.
 - [ ] Reopen HLL single-decode evaluation only with a materially different preregistered method or controlled runtime that addresses the precision-10 instability; retain both precision gates and do not repeat closed schedules unchanged.
