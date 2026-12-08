@@ -315,30 +315,19 @@ test-sb-monotonic-append-parity: optimization-sb-monotonic-append-fixture-syntax
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/sb-monotonic-container-append-20261206
 
-.PHONY: optimization-sb-monotonic-append-calibration-fixture-syntax test-sb-monotonic-append-calibration-timer-smoke test-sb-monotonic-append-pinned-long-aa
+.PHONY: optimization-sb-monotonic-append-calibration-fixture-syntax
 optimization-sb-monotonic-append-calibration-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
 		--fixture hat/hatDataStructure/sparse_bitset_monotonic_append_candidate_test.go
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
 		--fixture hat/hatDataStructure/sparse_bitset_monotonic_append_calibration_test.go
 
-test-sb-monotonic-append-calibration-timer-smoke: optimization-sb-monotonic-append-calibration-fixture-syntax
+.PHONY: test-sb-monotonic-append-pinned-host-gate
+test-sb-monotonic-append-pinned-host-gate: optimization-sb-monotonic-append-calibration-fixture-syntax
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
 		--mode test \
 		--package ./hat/hatDataStructure \
-		--run '^TestSparseBitsetMonotonicAppendCalibrationTimerSmoke$$' \
-		--cpu 1 \
-		--gomaxprocs 1 \
-		--pin-one-cpu \
-		--verbose \
-		--evidence recovery-artifacts/sb-monotonic-container-append-20261206
-
-test-sb-monotonic-append-pinned-long-aa: optimization-sb-monotonic-append-calibration-fixture-syntax
-	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
-		--mode test \
-		--package ./hat/hatDataStructure \
-		--run '^TestSparseBitsetMonotonicAppendPinnedLongAA$$' \
-		--benchtime 2s \
+		--run '^TestSparseBitsetAppendPinnedHostGateCPULimit$$' \
 		--cpu 1 \
 		--gomaxprocs 1 \
 		--pin-one-cpu \

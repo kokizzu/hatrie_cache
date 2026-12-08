@@ -1,5 +1,41 @@
 # Temporary test cleanup — 2026-10-10
 
+## SparseBitset timing-harness retirement verification — 2026-12-08 11:43 SGT
+
+- `make -s optimization-sb-monotonic-append-calibration-fixture-syntax` passed after removing the timing-only tests; immediate temporary inventory returned total `0`, `remaining: []`.
+- `make -s test-sb-monotonic-append-pinned-host-gate` passed after retirement. Evidence: `recovery-artifacts/sb-monotonic-container-append-20261206/test-20261208T034134.951954Z.log`; the runner reported exit `0`, `pinned_cpu=0`, `scratch_removed=True`, and the test logged `pre_pin=32 runtime_num_cpu=1`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Verified that the long A/A and timer-smoke test names and Make targets are absent; the pinned host-limit regression remains. No A/A workload or production change occurred.
+
+## SparseBitset pinned-long A/A unstable-control cleanup — 2026-12-08 11:35 SGT
+
+- Fresh external host sample was `load1/runnable=7.61/4` on 32 CPUs and passed `16/16`. `make -s test-sb-monotonic-append-pinned-long-aa` then failed the first workload's unchanged-source stability gate after eight pairs: `13.73%/19.21%/18.22%` against 5%. The remaining workloads and candidate timing did not run.
+- Evidence: `recovery-artifacts/sb-monotonic-container-append-20261206/test-20261208T033449.891148Z.log`; the isolated runner reported exit `1`, `pinned_cpu=0`, and `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No task-owned `/tmp` scratch, cache, or test binary remains; production is unchanged.
+
+## SparseBitset pinned host-limit helper repair cleanup — 2026-12-08 11:32 SGT
+
+- `make -s optimization-sb-monotonic-append-calibration-fixture-syntax` passed after the helper change; immediate temporary inventory returned total `0`, `remaining: []`.
+- `make -s test-sb-monotonic-append-pinned-host-gate` passed. Evidence: `recovery-artifacts/sb-monotonic-container-append-20261206/test-20261208T033121.426189Z.log`; the isolated runner reported exit `0`, `pinned_cpu=0`, `scratch_removed=True`, and the test logged `pre_pin=32 runtime_num_cpu=1`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No A/A workload or candidate timing ran; production source is unchanged. No task-owned `/tmp` scratch, cache, or test binary remains.
+
+## SparseBitset pinned host-gate regression red run cleanup — 2026-12-08 11:27 SGT
+
+- `make -s test-sb-monotonic-append-pinned-host-gate` failed during package compilation on the intentionally missing `sparseBitsetAppendCalibrationHostCPULimit` helper; no workload ran.
+- Evidence: `recovery-artifacts/sb-monotonic-container-append-20261206/test-20261208T032743.809293Z.log`. The isolated runner reported exit `1`, `pinned_cpu=0`, and `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- `make -s verify-benchmark-md-update` passed after recording this red result; its immediate temporary inventory also returned total `0`, `remaining: []`.
+- No task-owned `/tmp` scratch, cache, or test binary remains; no production code changed.
+
+## SparseBitset calibration fixture syntax cleanup — 2026-12-08 11:26 SGT
+
+- `make -s optimization-sb-monotonic-append-calibration-fixture-syntax` passed for the candidate and calibration fixtures; no workload or Go test ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- `make -s verify-benchmark-md-update` passed after recording the syntax result; its immediate temporary inventory also returned total `0`, `remaining: []`.
+- No task-owned `/tmp` scratch, cache, or test binary remains.
+
 ## CH-U21 checklist closure Markdown validation — 2026-12-08 10:48 SGT
 
 - `make -s verify-benchmark-md-update` passed after closing the screen item in `CP3028` and `CP3029`; existing duplicate-target override warnings remain.

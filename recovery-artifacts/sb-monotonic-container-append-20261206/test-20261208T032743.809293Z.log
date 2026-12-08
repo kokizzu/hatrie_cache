@@ -1,0 +1,4 @@
+# hatrie_cache/hat/hatDataStructure [hatrie_cache/hat/hatDataStructure.test]
+hat/hatDataStructure/sparse_bitset_monotonic_append_calibration_test.go:55:12: undefined: sparseBitsetAppendCalibrationHostCPULimit
+FAIL	hatrie_cache/hat/hatDataStructure [build failed]
+FAIL

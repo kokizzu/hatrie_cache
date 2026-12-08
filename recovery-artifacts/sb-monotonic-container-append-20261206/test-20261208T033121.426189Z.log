@@ -1,0 +1,6 @@
+=== RUN   TestSparseBitsetAppendPinnedHostGateCPULimit
+    sparse_bitset_monotonic_append_calibration_test.go:44: SB_MONOTONIC_PINNED_PROCESS cpu=0
+    sparse_bitset_monotonic_append_calibration_test.go:58: SB_MONOTONIC_HOST_CPU_LIMIT pre_pin=32 runtime_num_cpu=1
+--- PASS: TestSparseBitsetAppendPinnedHostGateCPULimit (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.002s

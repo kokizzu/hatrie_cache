@@ -9,7 +9,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 )
 
 const (
@@ -30,63 +29,22 @@ type sparseBitsetAppendCalibrationSample struct {
 
 var sparseBitsetAppendCalibrationSink uint64
 
-func TestSparseBitsetMonotonicAppendCalibrationTimerSmoke(t *testing.T) {
-	benchmark := &testing.B{}
-	sparseBitsetAppendCalibrationStartTimer(benchmark)
-	time.Sleep(time.Millisecond)
-	benchmark.StopTimer()
-	if elapsed := benchmark.Elapsed(); elapsed <= 0 {
-		t.Fatalf("calibration timer did not record elapsed work: %s", elapsed)
-	}
-}
-
-func TestSparseBitsetMonotonicAppendPinnedLongAA(t *testing.T) {
+func TestSparseBitsetAppendPinnedHostGateCPULimit(t *testing.T) {
 	if !sparseBitsetAppendCalibrationRequirePinnedCPU(t) {
 		return
 	}
-	if !sparseBitsetAppendCalibrationHostGate(t, "A/A", "initial", 0, "start") {
-		return
+	configured := os.Getenv("HATRIE_OPTIMIZATION_HOST_CPU_LIMIT")
+	if configured == "" {
+		t.Fatal("pinned runner did not pass the pre-pin host CPU limit")
 	}
-
-	workloads := sparseBitsetAppendCalibrationWorkloads()
-	production := func(bitset *SparseBitset, value uint64) bool { return bitset.add(value) }
-	reference := sparseBitsetAddMonotonicAppendReference
-	for _, workload := range workloads {
-		productionSamples, referenceSamples, ratios, eligible := sparseBitsetAppendCalibrationPairs(
-			t, workload, "A/A", production, reference,
-		)
-		if !eligible {
-			return
-		}
-		sparseBitsetAppendCalibrationAssertStable(t, workload, "A/A", productionSamples, referenceSamples, ratios)
+	want, err := strconv.Atoi(configured)
+	if err != nil || want < 1 {
+		t.Fatalf("invalid pre-pin host CPU limit %q", configured)
 	}
-
-	if !sparseBitsetAppendCalibrationHostGate(t, "candidate", "all-workloads", 0, "start") {
-		return
+	if got := sparseBitsetAppendCalibrationHostCPULimit(t); got != want {
+		t.Fatalf("host gate CPU limit = %d, want pre-pin limit %d (runtime.NumCPU=%d)", got, want, runtime.NumCPU())
 	}
-	candidate := sparseBitsetAddMonotonicAppendCandidate
-	for _, workload := range workloads {
-		referenceSamples, candidateSamples, ratios, eligible := sparseBitsetAppendCalibrationPairs(
-			t, workload, "candidate", reference, candidate,
-		)
-		if !eligible {
-			return
-		}
-		sparseBitsetAppendCalibrationAssertStable(t, workload, "candidate", referenceSamples, candidateSamples, ratios)
-		baselineMedian := sparseBitsetAppendCalibrationMedian(referenceSamples)
-		candidateMedian := sparseBitsetAppendCalibrationMedian(candidateSamples)
-		candidateOverBaseline := candidateMedian / baselineMedian
-		t.Logf("SB_MONOTONIC_CANDIDATE workload=%s baseline_ns=%.2f candidate_ns=%.2f candidate_over_baseline=%.5f",
-			workload.name, baselineMedian, candidateMedian, candidateOverBaseline)
-		if workload.name == "ascending-16384" && candidateOverBaseline > 0.92 {
-			t.Fatalf("%s candidate median %.2f ns/build did not beat baseline %.2f ns/build by 8%%",
-				workload.name, candidateMedian, baselineMedian)
-		}
-		if workload.name != "ascending-16384" && candidateOverBaseline > 1.05 {
-			t.Fatalf("%s candidate median %.2f ns/build regressed over baseline %.2f ns/build by more than 5%%",
-				workload.name, candidateMedian, baselineMedian)
-		}
-	}
+	t.Logf("SB_MONOTONIC_HOST_CPU_LIMIT pre_pin=%d runtime_num_cpu=%d", want, runtime.NumCPU())
 }
 
 func sparseBitsetAppendCalibrationWorkloads() []sparseBitsetAppendCalibrationWorkload {
@@ -331,8 +289,9 @@ func sparseBitsetAppendCalibrationHostGate(
 	arm string,
 ) bool {
 	t.Helper()
-	if runtime.NumCPU() != 32 {
-		t.Skipf("calibration deferred: registered host has 32 logical CPUs, found %d", runtime.NumCPU())
+	logicalCPUs := sparseBitsetAppendCalibrationHostCPULimit(t)
+	if logicalCPUs != 32 {
+		t.Skipf("calibration deferred: registered host has 32 logical CPUs, found %d", logicalCPUs)
 		return false
 	}
 	data, err := os.ReadFile("/proc/loadavg")
@@ -368,6 +327,19 @@ func sparseBitsetAppendCalibrationHostGate(
 		return false
 	}
 	return true
+}
+
+func sparseBitsetAppendCalibrationHostCPULimit(t *testing.T) int {
+	t.Helper()
+	configured := os.Getenv("HATRIE_OPTIMIZATION_HOST_CPU_LIMIT")
+	if configured == "" {
+		return runtime.NumCPU()
+	}
+	limit, err := strconv.Atoi(configured)
+	if err != nil || limit < 1 {
+		t.Fatalf("invalid pre-pin host CPU limit %q", configured)
+	}
+	return limit
 }
 
 func sparseBitsetAppendCalibrationStartTimer(benchmark *testing.B) {

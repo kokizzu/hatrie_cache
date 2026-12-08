@@ -1,0 +1,33 @@
+=== RUN   TestSparseBitsetMonotonicAppendPinnedLongAA
+    sparse_bitset_monotonic_append_calibration_test.go:62: SB_MONOTONIC_PINNED_PROCESS cpu=0
+    sparse_bitset_monotonic_append_calibration_test.go:65: SB_MONOTONIC_HOST_GATE phase=A/A workload=initial pair=00 arm=start load1=8.56 runnable=16 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=01 arm=A load1=8.56 runnable=6 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=01 arm=B load1=8.60 runnable=7 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_PAIR workload=ascending-16384 phase=A/A pair=01 order=AB A_ns=1447051 B_ns=1373568 B_A=0.94922 A_B=3980656/22 B_B=3980656/22 A_N=1388 B_N=1593
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=02 arm=A load1=8.60 runnable=7 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=02 arm=B load1=8.63 runnable=5 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_PAIR workload=ascending-16384 phase=A/A pair=02 order=BA A_ns=1565716 B_ns=1459806 B_A=0.93236 A_B=3980656/22 B_B=3980656/22 A_N=1554 B_N=1664
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=03 arm=A load1=8.63 runnable=5 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=03 arm=B load1=8.82 runnable=6 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_PAIR workload=ascending-16384 phase=A/A pair=03 order=AB A_ns=1455965 B_ns=1470840 B_A=1.01022 A_B=3980656/22 B_B=3980656/22 A_N=1478 B_N=1494
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=04 arm=A load1=8.82 runnable=6 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=04 arm=B load1=9.23 runnable=14 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_PAIR workload=ascending-16384 phase=A/A pair=04 order=BA A_ns=1560832 B_ns=1537238 B_A=0.98488 A_B=3980656/22 B_B=3980656/22 A_N=1393 B_N=1548
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=05 arm=A load1=9.23 runnable=7 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=05 arm=B load1=9.62 runnable=13 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_PAIR workload=ascending-16384 phase=A/A pair=05 order=AB A_ns=1636985 B_ns=1601332 B_A=0.97822 A_B=3980656/22 B_B=3980656/22 A_N=1620 B_N=1502
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=06 arm=A load1=9.62 runnable=5 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=06 arm=B load1=9.89 runnable=7 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_PAIR workload=ascending-16384 phase=A/A pair=06 order=BA A_ns=1485538 B_ns=1637402 B_A=1.10223 A_B=3980656/22 B_B=3980656/22 A_N=1812 B_N=1796
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=07 arm=A load1=9.90 runnable=10 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=07 arm=B load1=9.90 runnable=4 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_PAIR workload=ascending-16384 phase=A/A pair=07 order=AB A_ns=1439413 B_ns=1486049 B_A=1.03240 A_B=3980656/22 B_B=3980656/22 A_N=1462 B_N=1467
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=08 arm=A load1=9.99 runnable=6 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_HOST_GATE phase=A/A workload=ascending-16384 pair=08 arm=B load1=9.99 runnable=5 limits=16/16
+    sparse_bitset_monotonic_append_calibration_test.go:73: SB_MONOTONIC_PAIR workload=ascending-16384 phase=A/A pair=08 order=BA A_ns=1525271 B_ns=1565585 B_A=1.02643 A_B=3980656/22 B_B=3980656/22 A_N=1531 B_N=1425
+    sparse_bitset_monotonic_append_calibration_test.go:79: SB_MONOTONIC_RESULT workload=ascending-16384 phase=A/A A_spread=13.73% B_spread=19.21% ratio_spread=18.22%
+    sparse_bitset_monotonic_append_calibration_test.go:79: ascending-16384 A/A stability failed: A 13.73% B 19.21% ratio 18.22%; max 5%
+--- FAIL: TestSparseBitsetMonotonicAppendPinnedLongAA (42.06s)
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	42.072s
+FAIL
