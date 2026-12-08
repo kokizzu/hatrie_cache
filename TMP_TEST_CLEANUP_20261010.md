@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## Codec-format Makefile split validation — 2026-12-08 12:38 SGT
+
+- Baseline `makefile-split-inventory` reported a 4,792-line root with no large standalone comment sections; baseline `makefile-modularization-verify` passed. Existing duplicate-target override warnings were present before and after the split.
+- Extracted exactly 169 lines into `make/codec-format-workflow-targets.mk` at the original parse position. `makefile-split-verify` reconstructed the exact pre-split Makefile, `makefile-modularization-verify` passed, dry-runs for all 42 moved targets passed, and the default goal remained `bash ./scripts/audit-tmp-hatrie-all.sh preview`.
+- Post-split inventory reported 4,626 root lines; more cohesive sections remain. No Go test, benchmark, or production code ran.
+- The exact task plan was removed after verification. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no test-owned temporary directory, cache, or binary remains.
+- `make -s verify-benchmark-md-update` passed after recording the checkpoint; the following immediate temporary inventory also returned exit `0`, total `0`, and `remaining: []`.
+
 ## Command-protocol Makefile split publication — 2026-12-08 12:27 SGT
 
 - Baseline and post-split `make -s makefile-modularization-verify` passed; `make -s makefile-split-verify SPLIT_PLAN='recovery-artifacts/makefile-split-command-protocol-20261208/plan.json'` reconstructed the exact pre-split Makefile.
