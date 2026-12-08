@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## Roaring snapshot restore A/A calibration — 2026-12-08 23:14 SGT
+
+- `make -s benchmark-roaring-snapshot-single-decode-calibration` ran the gated unchanged-source control and exited `1` at the first sparse-array stability assertion. The runner reported `scratch_removed=True`; raw output is `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261208T151456.123183Z.log`.
+- The immediate post-run `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No task-owned temporary directories, Go build caches, or binaries remain.
+
 ## Roaring snapshot calibration harness syntax and characterization — 2026-12-08 21:55 SGT
 
 - The first `make -s optimization-roaring-snapshot-single-decode-fixture-syntax` stopped on gofmt alignment differences only; no test or benchmark body ran. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
