@@ -41259,3 +41259,26 @@ indexes after GC may not regress more than 1% at any cardinality. If any
 correctness, stability, latency, byte, allocation, or retained-heap gate fails,
 leave or restore production unchanged, record the exact outcome, and do not
 retry that method unchanged on this primary revision.
+
+### SQL ordinal 52 unchanged-source paired calibration — unstable — 2026-12-09
+
+- Method and workload: `make -s benchmark-sql-bitmap-string-dictionary-paired GOGC=100`; 10 alternating 200 ms AB/BA blocks per workload, `GOMAXPROCS=2`, pinned to CPU 25. The run completed successfully in 50.578 s and the repaired logger retained all ten workload summaries and all ten blocks for each workload.
+- This was an unchanged-source control between the frozen reference builder and the current builder. It did not time the proposed string-ID implementation. The runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned exit 0, total 0, `remaining: []`.
+- The preregistered stability requirement is at most 5% spread for each arm and paired latency ratio before any candidate timing. Every workload exceeded that limit. Apparent median deltas below are descriptive only and cannot establish a speedup or regression.
+
+| Workload | Reference/current median ns/op | Apparent delta | Reference/current spread | Paired-ratio spread |
+| --- | ---: | ---: | ---: | ---: |
+| `build/distinct_2` | 7,091,562 / 5,375,625 | -24.2% | 51.9% / 53.1% | 44.4% |
+| `build/distinct_8` | 4,948,618 / 5,053,374 | +2.1% | 69.0% / 48.5% | 52.9% |
+| `build/distinct_64` | 5,631,776 / 4,778,822 | -15.1% | 56.9% / 95.0% | 84.8% |
+| `build/distinct_1024` | 6,393,184 / 5,821,142 | -8.9% | 57.3% / 66.2% | 94.0% |
+| `lookup/distinct_8` | 145,510 / 133,142 | -8.5% | 74.3% / 41.1% | 96.4% |
+| `public_query/distinct_8` | 348,213 / 330,966 | -5.0% | 23.2% / 48.4% | 31.9% |
+| `lookup/distinct_1024` | 135,721 / 142,348 | +4.9% | 50.6% / 29.3% | 59.9% |
+| `public_query/distinct_1024` | 320,630 / 335,740 | +4.7% | 47.4% / 41.3% | 83.1% |
+| `CH060_AND` | 23,271,071 / 21,865,581 | -6.0% | 93.9% / 103.4% | 101.8% |
+| `CH060_OR` | 42,161,942 / 42,091,167 | -0.2% | 67.5% / 66.6% | 95.5% |
+
+- Evidence: `recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/benchmark-20261208T180546.329405Z.log`. All 10 blocks per workload include latency, bytes, and allocations. Bytes and allocation medians were effectively unchanged between these equivalent paths.
+- Disposition: close this exact calibration schedule as unstable; candidate timing did not run. No production edit or rollback occurred. SQL ordinal 52 remains unverified on current `master`.
+- Retry condition: do not repeat this schedule unchanged. Reopen only with a materially different preregistered method or a controlled runtime with a concrete stability rationale, and require every unchanged-source arm and paired ratio to remain within 5% across all ten workloads before timing any candidate.

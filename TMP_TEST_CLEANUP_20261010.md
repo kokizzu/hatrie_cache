@@ -31643,3 +31643,12 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Added a separate timestamped `test-sql-bitmap-string-dictionary-paired-metric-spreads` target. `TestSQLJSONBitmapStringDictionaryPairedMetricSpreads` passed (`0.028s`) with evidence `recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/test-20261208T175808.511896Z.log`; the runner reported `scratch_removed=True`, and the immediate temp inventory returned exit `0`, total `0`, `remaining: []`.
 - The test-only logger now emits all workload and block samples on one line. No production source changed. The full paired baseline rerun remains pending output verification.
 - `make -s verify-benchmark-md-update` passed after recording this repair; its immediate temp inventory returned exit `0`, total `0`, and `remaining: []`.
+
+## SQL ordinal 52 complete paired output and unstable controls — 2026-12-09 02:06 SGT
+
+- `make -s benchmark-sql-bitmap-string-dictionary-paired GOGC=100` completed with exit `0`, `GOMAXPROCS=2`, and CPU 25 pinned; Go reported `ok hatrie_cache/hat/hatCache 50.578s`. The runner reported `scratch_removed=True`.
+- The repaired logger retained all ten workload summaries and all ten AB/BA blocks per workload. A parser verified block IDs 1 through 10 for every workload; no benchmark output was truncated.
+- The durable log is `recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/benchmark-20261208T180546.329405Z.log`.
+- Unchanged-source controls failed the 5% stability gate: per-arm spreads ranged from 23.2% to 103.4%, and paired-ratio spreads from 31.9% to 101.8%. Candidate timing did not run; no production change or rollback occurred. Do not repeat this schedule unchanged. Exact workload results and the materially-different retry condition are in `BENCHMARK.md`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; test-owned scratch and isolated Go cache were removed.
+- `make -s verify-benchmark-md-update` passed after recording this calibration. Its immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
