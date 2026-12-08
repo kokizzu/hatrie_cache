@@ -1,6 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 17:30 SGT
+## Current repository and optimization state — 2026-12-08 17:56 SGT
+
+Current update (17:56 SGT): the pinned host-gate harness is repaired; its regression and MatchAll parity pass, with zero temporary files after each run. The registered unchanged-source A/A then passed both fresh host gates (`18.61/14` external and `17.64/19` in-test, limit `32/32`) but failed stability in its first two-term workload: current/frozen spreads `26.98%/37.12%`, paired-ratio spread `34.42%`, all beyond 5%. Three-term A/A and candidate timing were skipped. This closes the schedule as unstable, not the candidate as slower or incorrect; production is unchanged and no rollback was needed. Evidence, exact samples, no-unchanged-retry condition, and cleanup are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`; immediate temporary inventory was zero. Next: screen a separate eligible catalog candidate; reopen this one only with a materially different preregistered method or controlled runtime addressing the variance.
 
 Previous update (16:52 SGT): the MZ002/C226 split `8d9c82925` and its cleanup/publication receipt `5d55de9cc` are on verified `origin/master`. The isolated 36-line runtime-introspection target block is now locally split into `make/runtime-introspection-targets.mk`. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, default-goal dry-run, inventory, and Markdown validation passed; root Makefile is 3,387 lines, down 34 from 3,421. Baseline, post-split, and post-Markdown-validation temporary inventories returned total 0, remaining []. The new split plan was removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain untouched. Publication is pending. No Go test, benchmark, or production workload ran.
 
@@ -136,19 +138,19 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-426 finished not displayed
+429 finished not displayed
 
-- [x] 2026-12-08 16:54 (0:07) Published the 36-line runtime-introspection target split as `fa7796474`; exact reconstruction and all nine moved-target dry-runs passed, root size fell by 34 lines, and fresh post-push verification confirmed zero ahead/behind.
-- [x] 2026-12-08 17:03 (0:06) Published the 32-line geospatial-index target split as `3baa62836`; exact reconstruction and all eight moved-target dry-runs passed, root size fell by 30 lines, and fresh post-push verification confirmed zero ahead/behind.
-- [x] 2026-12-08 17:10 (0:03) Published the 28-line query-governor target split as `ca09b1325`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 17:23 (0:11) Published the 28-line query-quota target split as `f987c5de3`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 17:30 (0:06) Published the 24-line rowbinary-fixed-width target split as `b187bb18a`; exact reconstruction and all six moved-target dry-runs passed, root size fell by 22 lines, and fresh post-push verification confirmed zero ahead/behind.
+- [x] 2026-12-08 17:47 (0:09) Reproduced the CHU13 pinned host-gate bug with the test-first regression: the pinned child used limit `1` instead of the runner's pre-pin `32`; temporary cleanup verified zero.
+- [x] 2026-12-08 17:51 (0:04) Fixed the CHU13 pinned host-limit helper; its regression passed with `32` pre-pin CPUs and `1` pinned runtime CPU, parity passed, and cleanup audits returned zero.
+- [x] 2026-12-08 17:56 (0:05) Closed CHU13 MatchAll's unchanged-source A/A at unstable first-workload controls (`26.98%`, `37.12%`, `34.42%` spreads); candidate timing was skipped and cleanup returned zero.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
 - [ ] Implement OrderedIndex single-shift rekey only if parity, stable controls, and latency/resource gates pass.
 - [ ] Implement HLL single-decode only if correctness, stability, and allocation gates pass.
-- [ ] Run MatchAll A/A only after its pinned host-limit regression passes and a fresh `32/32` host gate; candidate comparison remains conditional.
+- [ ] Keep the CHU13 MatchAll candidate unmeasured after unstable first-workload A/A controls; do not repeat the schedule unchanged. Reopen only with a materially different preregistered method or controlled runtime addressing the variance.
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.

@@ -1,0 +1,17 @@
+=== RUN   TestCHU13MatchAllStackScratchCalibration
+    ch_u13_matchall_stack_scratch_candidate_test.go:194: CHU13_MATCHALL_PROCESS cpu=0
+    ch_u13_matchall_stack_scratch_candidate_test.go:211: CHU13_MATCHALL_HOST_GATE phase=before A/A load1=17.64 runnable=19 limit=32/32
+    ch_u13_matchall_stack_scratch_candidate_test.go:215: CHU13_MATCHALL_PHASE=A/A pairs=8 arm=production-or-exact-frozen-copy
+    ch_u13_matchall_stack_scratch_candidate_test.go:217: CHU13_MATCHALL_AA workload=two-term pair=01 current_ns=12109 frozen_ns=11946 ratio=0.98654 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_candidate_test.go:217: CHU13_MATCHALL_AA workload=two-term pair=02 current_ns=10457 frozen_ns=13460 ratio=1.28718 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_candidate_test.go:217: CHU13_MATCHALL_AA workload=two-term pair=03 current_ns=10922 frozen_ns=10459 ratio=0.95761 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_candidate_test.go:217: CHU13_MATCHALL_AA workload=two-term pair=04 current_ns=9536 frozen_ns=9816 ratio=1.02936 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_candidate_test.go:217: CHU13_MATCHALL_AA workload=two-term pair=05 current_ns=9789 frozen_ns=10247 ratio=1.04679 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_candidate_test.go:217: CHU13_MATCHALL_AA workload=two-term pair=06 current_ns=11850 frozen_ns=11888 ratio=1.00321 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_candidate_test.go:217: CHU13_MATCHALL_AA workload=two-term pair=07 current_ns=11384 frozen_ns=11168 ratio=0.98103 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_candidate_test.go:217: CHU13_MATCHALL_AA workload=two-term pair=08 current_ns=10621 frozen_ns=11024 ratio=1.03794 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_candidate_test.go:219: A/A stability failed for two-term; candidate timing must not run
+--- FAIL: TestCHU13MatchAllStackScratchCalibration (23.88s)
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	23.886s
+FAIL

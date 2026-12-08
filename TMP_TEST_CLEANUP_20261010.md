@@ -1,5 +1,23 @@
 # Temporary test cleanup — 2026-10-10
 
+## CHU13 MatchAll unchanged-source A/A — 2026-12-08 17:56 SGT
+
+- `make -s benchmark-chu13-matchall-stack-scratch-aa` reached the first A/A workload and stopped at the registered instability assertion. Evidence: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261208T095435.374313Z.log`; runner reported `scratch_removed=True` and `command_exit=1`.
+- The immediate post-run `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No test-owned temporary directories, build caches, or binaries remain.
+
+## CHU13 MatchAll pinned host gate repair — 2026-12-08 17:51 SGT
+
+- Fixture syntax passed; its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
+- `make -s test-chu13-matchall-pinned-host-gate` passed with `pre_pin=32`, `runtime_num_cpu=1`. Evidence: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261208T094948.406322Z.log`; runner reported `scratch_removed=True`; immediate inventory returned total `0`, `remaining: []`.
+- `make -s test-chu13-matchall-stack-scratch-parity` passed in `0.004s`. Evidence: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261208T095045.548577Z.log`; runner reported `scratch_removed=True`; immediate inventory returned total `0`, `remaining: []`.
+- No test-owned temporary directories, caches, or binaries remain.
+
+## CHU13 MatchAll pinned CPU gate regression — 2026-12-08 17:47 SGT
+
+- The fixture-specific syntax target passed; its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
+- After fixing the compile-time helper name, `make -s test-chu13-matchall-pinned-host-gate` reached the expected red assertion (`host gate CPU limit = 1`, expected pre-pin limit `32`). Evidence: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261208T094608.581928Z.log`; the isolated runner reported `scratch_removed=True` and `command_exit=1`.
+- The immediate post-test `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No owned temporary directory, build cache, or binary remains. The earlier compile-only attempt at `test-20261208T094211.520465Z.log` also reported `scratch_removed=True` and had a zero immediate audit.
+
 ## Source-frontier Make target split validation — 2026-12-08 15:18 SGT
 
 - Baseline modularization verification, dry-runs for all seven selected targets, the default-goal dry-run, and split inventory passed at 3,919 root Makefile lines.

@@ -1,0 +1,7 @@
+=== RUN   TestCHU13MatchAllPinnedHostGateCPULimit
+    ch_u13_matchall_stack_scratch_candidate_test.go:28: CHU13_MATCHALL_PROCESS cpu=0
+    ch_u13_matchall_stack_scratch_candidate_test.go:39: host gate CPU limit = 1, want pre-pin limit 32 (runtime.NumCPU=1)
+--- FAIL: TestCHU13MatchAllPinnedHostGateCPULimit (0.00s)
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	0.002s
+FAIL

@@ -425,6 +425,17 @@ test-chu13-matchall-stack-scratch-parity: optimization-chu13-matchall-stack-scra
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/chu13-matchall-stack-scratch-20261208
 
+test-chu13-matchall-pinned-host-gate: optimization-chu13-matchall-stack-scratch-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestCHU13MatchAllPinnedHostGateCPULimit$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/chu13-matchall-stack-scratch-20261208
+
 benchmark-chu13-matchall-stack-scratch-aa: optimization-chu13-matchall-stack-scratch-fixture-syntax
 	HATRIE_CHU13_MATCHALL_AA=1 PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
 		--mode test \

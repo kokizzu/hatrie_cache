@@ -1,0 +1,4 @@
+# hatrie_cache/hat/hatDataStructure [hatrie_cache/hat/hatDataStructure.test]
+hat/hatDataStructure/ch_u13_matchall_stack_scratch_candidate_test.go:28:2: undefined: chu13MatchAllVerifySingleCPU
+FAIL	hatrie_cache/hat/hatDataStructure [build failed]
+FAIL
