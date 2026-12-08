@@ -5,6 +5,13 @@
 - This was a read-only Git/source and Markdown reconciliation; no Go test or benchmark ran, so no test-owned `/tmp` directory, build cache, or binary was created or deleted.
 - `make -s verify-benchmark-md-update` passed (existing duplicate-recipe warnings remain). The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 
+## SQL C99 cleanup-safe baseline runner repair — 2026-12-09 03:03 SGT
+
+- The first `make -s test-sql-correlated-subqueries` invocation exited `126` before Go started: `scripts/test-sql-correlated-subqueries.sh` invoked `scripts/go-test-isolated.sh` directly, but that tracked runner has no executable bit. No Go test body or benchmark ran; evidence is the Make output from this session.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; the isolated runner never started, so it created no scratch/cache/binary.
+- The second invocation called the runner through `sh` and exited `2` at its Bash-only `set -o pipefail`, again before scratch setup or Go. Its immediate temp audit returned total `0`, `remaining: []`. Updated the wrapper to call the runner through `bash`.
+- After switching to `bash`, the third `make -s test-sql-correlated-subqueries` passed the existing correlated-subquery tests (`0.022s`). The isolated runner reported `scratch_removed=true`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/test-20261208T190546.784788962.log`. This did not yet cover the fresh candidate-specific cases.
+
 ## Product Idea Gaps row-count audit — 2026-12-08 23:48 SGT
 
 - The first `make -s audit-product-idea-gaps` exited with Make status `2`: its guard expected `50/50/50` rows, while the current file contains `50/50/53` (153 total) with no duplicate-ID diagnostic. This was a stale catalog-count assertion; no Go test or benchmark ran.
