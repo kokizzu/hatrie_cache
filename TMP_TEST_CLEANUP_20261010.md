@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## HLL pinned calibration host-gate recheck — 2026-12-08 09:03 SGT
+
+- Fresh `/proc/loadavg` sample was `load1/runnable=56.23/58` on 32 CPUs, above the registered `16/16` limit. No test or benchmark process started; no test-owned temporary files were created.
+- `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+
 ## SparseBitset test-only checkpoint publication receipt — 2026-12-08 08:37 SGT
 
 - Published the calibration harness, focused tests, evidence logs, and gate deferral as `1cd89f7fb` to verified `origin/master`.

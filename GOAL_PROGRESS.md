@@ -1,6 +1,8 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 08:54 SGT
+## Current repository and optimization state — 2026-12-08 09:03 SGT
+
+Current update (09:03 SGT): the runtime operations Makefile split and checkpoint are on verified `master` as `986052d27`, with publication receipt `76573c2eb`; the post-push fetch confirmed zero ahead/behind. The read-only `wire.go` screen found no eligible retry: Accept parsing/fast path, response-size prepass, inbound read-buffer reuse, and bounded `Pairs` reuse are closed at unstable A/A; the earlier response-parent retention cap regressed latency and transient heap, and binary-slice transfer lacks its original evidence. A fresh HLL calibration host sample was `load1/runnable=56.23/58` on 32 CPUs, above `16/16`, so no process, warm-up, or timing started. Production remains unchanged, the immediate temp inventory is zero, and 847 catalog rows remain open or unverified.
 
 Earlier update (06:08 SGT): the corrected pinned OrderedIndex calibration closed at its 64-entry control because A/A spreads (`8.90%/6.90%/10.75%`) exceeded the `5%` gate; no candidate timing or production edit occurred. Its closure is published as `8d259c09e`. MatchAll and MatchAny test-only parity are published (`e3ece5527` and `05f1bc8d2`), but neither candidate has reached A/A. Two fresh 06:01 SGT samples were `load1/runnable=32.84/39` and `34.06/54` on 32 CPUs, so the MatchAll/MatchAny `32/32` gates and HLL/TT-024 `16/16` gates all fail; no workload started. The inspiration inventory counter repair is published as `85dfa2607`, with its publication receipt in `210f51909`; the post-push fetch verified zero ahead/behind. The corrected inventory audit reports 51 ClickHouse, 50 Materialize, and 58 Tarantool rows with zero duplicate IDs, but does not verify the separate 847-row open/unverified cross-catalog count. Screening found no eligible unchanged retry among the recent queue; DelayQueue hole-sift, Top-K sparse restore, and MZ-038 page snapshots retain their recorded cost or stability holds. No production code changed in this screen. Existing dirty Makefile, branch-review, and recovery-artifact work remains untouched.
 
@@ -34,13 +36,13 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-352 finished not displayed
+357 finished not displayed
 
-- [x] 2026-12-08 08:24 (0:12) Added the test-only pinned calibration harness and Make targets; both fixture syntax checks passed, and the immediate temp inventory was zero.
-- [x] 2026-12-08 08:26 (0:02) The calibration timer smoke passed on pinned CPU 0 (`0.008s`); runner scratch removal and the immediate temp inventory both verified clean.
-- [x] 2026-12-08 08:28 (0:02) Exact SparseBitset parity passed on unchanged production (`hatDataStructure`, `0.010s`); runner scratch removal and the immediate temp inventory both verified clean.
-- [x] 2026-12-08 08:29 (0:01) The fresh A/A gate sample was `49.59/47` on 32 CPUs, above `16/16`; no timing workload or candidate comparison started.
-- [x] 2026-12-08 08:37 (0:08) Published the calibration harness, focused tests, logs, and gate deferral as `1cd89f7fb` to verified `master`; post-push fetch confirmed zero ahead/behind.
+- [x] 2026-12-08 08:40 (0:03) Published the SparseBitset progress receipt as `b886755bc`; post-push fetch confirmed zero ahead/behind.
+- [x] 2026-12-08 08:51 (0:10) Split and verified 13 runtime operations targets; target recipes and the default goal stayed unchanged.
+- [x] 2026-12-08 08:54 (0:03) Published the Makefile split as `986052d27`; a fresh fetch confirmed zero ahead/behind.
+- [x] 2026-12-08 08:56 (0:02) Published its progress receipt as `76573c2eb`; a fresh fetch confirmed zero ahead/behind.
+- [x] 2026-12-08 09:03 (0:07) Screened closed `wire.go` attempts and rechecked the HLL host gate (`56.23/58` vs `16/16`); no workload started.
 - [ ] Run SparseBitset A/A only after a fresh external `16/16` host gate; compare the candidate only if all unchanged-source controls pass.
 - [ ] Run MatchAny A/A only after a fresh `32/32` gate; candidate timing remains conditional on stable controls.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
@@ -49,8 +51,21 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Implement HLL single-decode only if correctness, stability, and allocation gates pass.
 - [ ] Run MatchAll A/A only after a fresh `32/32` host gate; candidate comparison remains conditional.
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
-- [ ] Continue a reviewed Makefile split while preserving unrelated branch-review changes.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+
+## CP3019 — split runtime operations Makefile targets — 2026-12-08 08:56 SGT
+
+- [x] Extracted the exact 39-line `backup` through `docker-build` section into `make/runtime-operations-targets.mk` at the original parse position. The module contains 13 existing targets; recipes and variable defaults are unchanged.
+- [x] `make -s makefile-split-verify SPLIT_PLAN='recovery-artifacts/makefile-split-runtime-ops-20261208/plan.json'` reconstructed the exact pre-split root, `make -s makefile-modularization-verify` passed include validation, all 13 target dry-runs retained their recipes, and the default-goal dry-run remained `bash ./scripts/audit-tmp-hatrie-all.sh preview`. Root size fell from 5,757 to 5,720 lines; existing duplicate-target warnings remain.
+- [x] No Go test or benchmark ran. Markdown validation passed and immediate temporary inventory returned total `0`, `remaining: []`. The exact task-owned plan was removed; unrelated dirty and untracked paths were preserved.
+- [x] Published the split as `986052d27` and its progress receipt as `76573c2eb` to verified `origin/master`; the final fetch confirmed zero ahead/behind.
+
+## CP3020 — screen command-wire candidates and defer HLL calibration — 2026-12-08 09:03 SGT
+
+- [x] Read the relevant `wire.go` functions and matching `BENCHMARK.md` attempts. No wire candidate is eligible for an unchanged retry: the response-size prepass, Accept paths, inbound buffer reuse, and bounded `Pairs` reuse closed at unstable A/A. The prior response-parent retention cap measured 1.128x latency and 42.27x transient heap; binary-slice transfer remains barred pending its missing prior evidence or a materially changed method.
+- [x] Rechecked the preregistered pinned HLL calibration host gate: `/proc/loadavg` reported `load1/runnable=56.23/58` on 32 CPUs, above `16/16`. No test process, warm-up, A/A, candidate timing, or production edit occurred. `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- [ ] Run the unchanged HLL calibration method only after a fresh `16/16` host gate; do not repeat any closed schedule unchanged.
+- [ ] Continue screening for a distinct behavior-preserving candidate across the five sources; 847 catalog rows remain open or unverified.
 
 ## CP3018 — add pinned SparseBitset calibration harness and verify parity — 2026-12-08 08:32 SGT
 
@@ -55671,12 +55686,3 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Published the preregistration, progress checkpoint, and cleanup receipts as `01611ae3b`; a fresh post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Add the test-only pinned A/A harness and categorized cleanup-owning target, run syntax and parity, and record cleanup before any timing attempt.
 - [ ] Continue only after the host gate passes; never repeat the original 12-pair, one-second schedule or the changed schedule unchanged if it fails.
-
-## CP2987 — split runtime operations Makefile targets — 2026-12-08 08:51 SGT
-
-- [x] 2026-12-08 08:51 (0:10) Extracted the exact 39-line `backup` through `docker-build` section into `make/runtime-operations-targets.mk` and inserted its include at the original parse position. The module contains 13 existing targets; recipes and variable defaults are unchanged.
-- [x] `make -s makefile-split-verify SPLIT_PLAN='recovery-artifacts/makefile-split-runtime-ops-20261208/plan.json'` reconstructed the exact pre-split root, `make -s makefile-modularization-verify` passed include validation, all 13 representative target dry-runs retained their recipes, and the default-goal dry-run remained `bash ./scripts/audit-tmp-hatrie-all.sh preview`. Root Makefile size fell from 5,757 to 5,720 lines. Existing duplicate-target warnings remain.
-- [x] No Go test or benchmark ran. `make -s verify-benchmark-md-update` passed, and the following `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The exact task-owned plan was removed after split verification and the task directory contains no files; the pre-existing dirty branch-review tail remains preserved and unstaged.
-- [x] 2026-12-08 08:54 (0:03) Published the split and checkpoint as `986052d27` to verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Unrelated dirty and untracked paths remain untouched.
-- [ ] Continue the full five-source optimization objective: hundreds of behavior-preserving ideas inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes; 847 catalog rows remain open or unverified.
-- [ ] Continue splitting the oversized root Makefile at another reviewed cohesive boundary.
