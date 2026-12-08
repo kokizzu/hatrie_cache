@@ -12,6 +12,11 @@
 - The second invocation called the runner through `sh` and exited `2` at its Bash-only `set -o pipefail`, again before scratch setup or Go. Its immediate temp audit returned total `0`, `remaining: []`. Updated the wrapper to call the runner through `bash`.
 - After switching to `bash`, the third `make -s test-sql-correlated-subqueries` passed the existing correlated-subquery tests (`0.022s`). The isolated runner reported `scratch_removed=true`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/test-20261208T190546.784788962.log`. This did not yet cover the fresh candidate-specific cases.
 
+## SQL C99 runner checkpoint publication — 2026-12-09 03:13 SGT
+
+- Published the isolated wrapper, successful baseline log, preregistration update, and progress/cleanup records as `4e1e7878e` to verified `origin/master`. A fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. This publication step ran no test and created no temporary files; the earlier post-test inventory remains total `0`, `remaining: []`.
+- `make -s verify-benchmark-md-update` passed for the publication receipt; its immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+
 ## Product Idea Gaps row-count audit — 2026-12-08 23:48 SGT
 
 - The first `make -s audit-product-idea-gaps` exited with Make status `2`: its guard expected `50/50/50` rows, while the current file contains `50/50/53` (153 total) with no duplicate-ID diagnostic. This was a stale catalog-count assertion; no Go test or benchmark ran.
