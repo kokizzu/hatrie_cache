@@ -1,0 +1,19 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatCache
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkSQLJSONBitmapStringDictionaryPaired-2   	       1	44806382950 ns/op	29989437392 B/op	314324739 allocs/op
+--- BENCH: BenchmarkSQLJSONBitmapStringDictionaryPaired-2
+    sql_bitmap_string_dictionary_test.go:259: paired name=build/distinct_2 block=1 order=baseline-candidate baseline_ns=1463860.6 baseline_B=350895.0 baseline_allocs=16419.3 candidate_ns=1473189.9 candidate_B=350856.2 candidate_allocs=16419.3
+    sql_bitmap_string_dictionary_test.go:259: paired name=build/distinct_2 block=2 order=candidate-baseline baseline_ns=1443151.4 baseline_B=350853.9 baseline_allocs=16419.2 candidate_ns=1453529.9 candidate_B=350856.6 candidate_allocs=16419.3
+    sql_bitmap_string_dictionary_test.go:259: paired name=build/distinct_2 block=3 order=baseline-candidate baseline_ns=1471732.7 baseline_B=350853.8 baseline_allocs=16419.2 candidate_ns=1441576.8 candidate_B=350855.0 candidate_allocs=16419.3
+    sql_bitmap_string_dictionary_test.go:259: paired name=build/distinct_2 block=4 order=candidate-baseline baseline_ns=1457605.9 baseline_B=350855.1 baseline_allocs=16419.3 candidate_ns=1444107.6 candidate_B=350854.4 candidate_allocs=16419.3
+    sql_bitmap_string_dictionary_test.go:259: paired name=build/distinct_2 block=5 order=baseline-candidate baseline_ns=1449862.4 baseline_B=350853.7 baseline_allocs=16419.2 candidate_ns=1441877.2 candidate_B=350854.2 candidate_allocs=16419.3
+    sql_bitmap_string_dictionary_test.go:259: paired name=build/distinct_2 block=6 order=candidate-baseline baseline_ns=1424742.8 baseline_B=350854.9 baseline_allocs=16419.3 candidate_ns=1421565.3 candidate_B=350853.6 candidate_allocs=16419.2
+    sql_bitmap_string_dictionary_test.go:259: paired name=build/distinct_2 block=7 order=baseline-candidate baseline_ns=1496851.0 baseline_B=350853.9 baseline_allocs=16419.2 candidate_ns=1466342.7 candidate_B=350854.6 candidate_allocs=16419.3
+    sql_bitmap_string_dictionary_test.go:259: paired name=build/distinct_2 block=8 order=candidate-baseline baseline_ns=1434120.1 baseline_B=350854.3 baseline_allocs=16419.3 candidate_ns=1461232.3 candidate_B=350856.7 candidate_allocs=16419.3
+    sql_bitmap_string_dictionary_test.go:259: paired name=build/distinct_2 block=9 order=baseline-candidate baseline_ns=1442570.0 baseline_B=350854.7 baseline_allocs=16419.3 candidate_ns=1428991.3 candidate_B=350853.8 candidate_allocs=16419.2
+    sql_bitmap_string_dictionary_test.go:259: paired name=build/distinct_2 block=10 order=candidate-baseline baseline_ns=1442714.3 baseline_B=350854.6 baseline_allocs=16419.3 candidate_ns=1434388.9 candidate_B=350854.8 candidate_allocs=16419.3
+	... [output truncated]
+PASS
+ok  	hatrie_cache/hat/hatCache	44.852s

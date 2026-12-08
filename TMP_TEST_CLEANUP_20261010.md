@@ -31627,3 +31627,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The contract target suppressed `t.Log` heap values. Added a focused verbose target and ran `make -s test-sql-bitmap-string-dictionary-original-retained`; it passed all four cardinalities (`0.635s`), reported `scratch_removed=True`, and the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - Current-primary retained heap per 4,096-row index: 8,887 B (2 values), 9,785 B (8), 19,000 B (64), 188,643 B (1,024). Durable verbose log: `recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/test-20261208T172421.877058Z.log`. No production code changed.
 - `make -s verify-benchmark-md-update` passed after recording the contract and heap results. The immediate temp inventory returned total `0`, `remaining: []`.
+
+## SQL ordinal 52 unchanged-source paired calibration — 2026-12-09 01:47 SGT
+
+- `make -s benchmark-sql-bitmap-string-dictionary-paired GOGC=100` completed with exit `0`, pinned to CPU 31, `GOMAXPROCS=2`, and `ok hatrie_cache/hat/hatCache 44.852s`. The runner wrote `recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/benchmark-20261208T173715.821758Z.log` and reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; the test-owned `/tmp` scratch and isolated Go cache were removed.
+- Go's benchmark logger truncated output at ten newlines, preserving only the ten `build/distinct_2` blocks and dropping logs for the other workloads. First-control medians were 1,446,506.9/1,442,992.4 ns, 350,854.45/350,854.70 B, and 16,419.3/16,419.3 allocs for legacy helper/current builder; paired latency-ratio spread was 4.02%. This is incomplete baseline evidence, not a candidate result. Production remains unchanged.
+- Repair and syntax-check the benchmark output harness before any retry. Do not rerun this logging method unchanged; keep the full registered workload set and capture all paired samples before judging stability or performance.
+- `make -s verify-benchmark-md-update` passed after recording this attempt. Its immediate temp inventory again returned exit `0`, total `0`, and `remaining: []`.

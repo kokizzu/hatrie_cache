@@ -41207,6 +41207,32 @@ run returned total `0`, `remaining: []`. The older primary baseline reported
 8,880/9,784/19,000/188,640 bytes, so the current rerun is within 7 bytes at
 each cardinality and does not indicate a material shift.
 
+Initial unchanged-source paired calibration (2026-12-09 01:37 SGT; incomplete
+evidence): `make -s benchmark-sql-bitmap-string-dictionary-paired GOGC=100`
+completed with `PASS`, `GOMAXPROCS=2`, and the runner pinned to least-busy CPU
+31. The runner reported `scratch_removed=True`; the immediate
+`make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+However, Go's `testing.B.trimOutput` retains at most ten newlines per benchmark
+and replaced the remainder with `... [output truncated]`. Thus the durable log
+`recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/benchmark-20261208T173715.821758Z.log`
+contains only the ten `build/distinct_2` blocks although the benchmark function
+completed all workloads. This is a benchmark-output harness failure, not a
+correctness failure or production candidate result.
+
+The only recoverable unchanged-source control is `build/distinct_2`: the
+legacy helper/current builder median was 1,446,506.9/1,442,992.4 ns per build
+(-0.24% current), 350,854.45/350,854.70 B, and 16,419.3/16,419.3 allocations.
+Baseline/current per-arm latency spreads were 5.06%/3.63%, and the paired
+latency-ratio spread was 4.02%. These numbers compare two equivalent builders
+on unchanged production, not the proposed string-ID candidate. The rest of the
+registered build cardinalities, lookup, public SELECT, and CH060 AND/OR arms
+have no retained per-workload data, so no full baseline conclusion is valid.
+Do not repeat this logging method unchanged. First change the benchmark logger
+to preserve all ten workloads and all ten paired samples per workload in a
+bounded number of output lines (or another durable structured report), verify
+the complete evidence appears, then rerun the paired control and its registered
+candidate gates. Production remains unchanged.
+
 For current-primary performance comparison, retain the recovered method:
 10 alternating 200 ms AB/BA blocks with `GOMAXPROCS=2`, `GOGC=100`, and a
 single allowed CPU when available. Compare predecoded 16,384-row builds at
