@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## SparseBitset pinned-long calibration preregistration validation — 2026-12-08 08:08 SGT
+
+- `make -s verify-benchmark-md-update` passed after preregistering the changed 2 s, pinned A/A method and preserving the prior four-workload instability record.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test, benchmark, or candidate comparison ran; no production code changed.
+
 ## MatchAny host-gate recheck — 2026-12-08 07:55 SGT
 
 - The fresh sample was `load1/runnable=58.37/70` on 32 CPUs, above the registered `32/32` A/A limit. No test, benchmark, or workload ran; no test-owned temporary path was created.
