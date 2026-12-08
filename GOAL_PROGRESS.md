@@ -1,8 +1,10 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 13:27 SGT
+## Current repository and optimization state — 2026-12-08 13:34 SGT
 
-Current update (13:27 SGT): the 26-line CH-029 dictionary-join workflow block is published in `make/sql-ch029-dictionary-join-targets.mk` as `eae82915c` on verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, and the default-goal dry-run passed. Root Makefile inventory is 4,332 lines, down from 4,357. The task-owned plan and staging patch were removed; immediate temp inventories returned total `0`, `remaining: []`. The existing branch-review tail and other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran. The full objective remains hundreds of behavior-preserving ideas from ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, correctness first with no contract or behavior changes; 847 catalog rows remain open or unverified.
+Current update (13:34 SGT): locally extracted the exact 40-line TT014/TT015 Make target block into make/tt014-tt015-targets.mk at its original parse position. Exact reconstruction, modularization/include verification, all ten moved-target dry-runs, the default-goal dry-run, and Markdown verification passed. Root Makefile is 4,294 lines, down from 4,332. Existing duplicate-target warnings remain. The task plan was removed; immediate temporary inventories after the checks returned total 0, remaining []. Publication to verified origin/master is pending; the branch-review tail and other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran. The full objective remains hundreds of behavior-preserving ideas from ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, correctness first with no contract or behavior changes; 847 catalog rows remain open or unverified.
+
+Previous update (13:27 SGT): the 26-line CH-029 dictionary-join workflow block is published in `make/sql-ch029-dictionary-join-targets.mk` as `eae82915c` on verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, and the default-goal dry-run passed. Root Makefile inventory is 4,332 lines, down from 4,357. The task-owned plan and staging patch were removed; immediate temp inventories returned total `0`, `remaining: []`. The existing branch-review tail and other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran. The full objective remains hundreds of behavior-preserving ideas from ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda, correctness first with no contract or behavior changes; 847 catalog rows remain open or unverified.
 
 Previous update (13:25 SGT): the 26-line CH-029 dictionary-join workflow block was verified locally in `make/sql-ch029-dictionary-join-targets.mk`; publication was pending. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, and the default-goal dry-run passed. Root Makefile inventory was 4,332 lines, down from 4,357. The task-owned plan was removed, and immediate temp inventory returned total `0`, `remaining: []`. The existing branch-review tail and other dirty/untracked work remained untouched. No Go test, benchmark, or production workload ran.
 
@@ -73,7 +75,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] 2026-12-08 13:09 (0:10) Published the 74-line SQL decimal workflow split as `914c6a9aa`; exact reconstruction and all 22 moved-target dry-runs passed, root size fell by 71 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 13:20 (0:10) Published the 51-line SQL query audit split as `543deafd2`; exact reconstruction and all 17 moved-target dry-runs passed, root size fell by 49 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 13:27 (0:06) Published the 26-line CH-029 dictionary-join split as `eae82915c`; exact reconstruction and all nine moved-target dry-runs passed, root size fell by 25 lines, and post-push fetch confirmed zero ahead/behind.
-- [ ] Continue splitting the oversized root Makefile in independently verified chunks; it is 4,332 lines and the pre-existing branch-review tail remains preserved.
+- [ ] Publish the locally verified TT014/TT015 target split, then continue splitting the oversized root Makefile; it is 4,294 lines and the pre-existing branch-review tail remains preserved.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -83,6 +85,16 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+
+## CP3033 — split TT014/TT015 Make targets — 2026-12-08 13:34 SGT
+
+- [x] Rechecked the verified primary branch and preserved the existing branch-review tail and unrelated dirty/untracked paths.
+- [x] Baseline modularization audit, dry-runs for all ten selected targets, and the default-goal dry-run passed before extraction.
+- [x] Extracted the exact TT014/TT015 target section into make/tt014-tt015-targets.mk at its original parse position.
+- [x] The split verifier reconstructed the exact pre-split Makefile; modularization/include verification, all ten target dry-runs, and the default-goal dry-run passed afterward. Root Makefile inventory is 4,294 lines; existing duplicate-target warnings remain.
+- [x] No Go test, benchmark, or production workload ran. The exact task plan was removed; optimization-tmp-current-status returned total 0, remaining [].
+- [x] Markdown verification passed; its immediate following optimization-tmp-current-status inventory returned total 0, remaining [].
+- [ ] Publish the reviewed split to verified origin/master after the required fresh fetch and staged-diff review.
 
 ## CP3032 — split CH-029 dictionary-join Make targets — 2026-12-08 13:27 SGT
 
