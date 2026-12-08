@@ -1,8 +1,10 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 14:28 SGT
+## Current repository and optimization state — 2026-12-08 14:32 SGT
 
-Current update (14:28 SGT): published the exact codec-metrics target split as 53ae03215 to verified origin/master; a fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master and zero ahead/behind. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, the default-goal dry-run, and Markdown verification passed. Root Makefile is 4,079 lines, down 26 from 4,105. Existing duplicate-target warnings remain. The split plan and private staging patch were removed; immediate temporary inventories returned total 0, remaining []. The branch-review tail and other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran.
+Current update (14:32 SGT): locally extracted the exact 28-line conflict-resolution target section into make/conflict-resolution-targets.mk at its original parse position. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, and the default-goal dry-run passed. Root Makefile is 4,053 lines, down 26 from 4,079. Existing duplicate-target warnings remain. The split plan was removed; immediate temporary inventory returned total 0, remaining []. Publication is pending; the branch-review tail and other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran.
+
+Previous update (14:28 SGT): published the exact codec-metrics target split as 53ae03215 to verified origin/master; a fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master and zero ahead/behind. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, the default-goal dry-run, and Markdown verification passed. Root Makefile was 4,079 lines, down 26 from 4,105. Existing duplicate-target warnings remained. The split plan and private staging patch were removed; immediate temporary inventories returned total 0, remaining []. The branch-review tail and other dirty/untracked work remained untouched. No Go test, benchmark, or production workload ran.
 
 Previous update (14:25 SGT): locally extracted the exact 28-line codec-metrics target section into make/codec-metrics-targets.mk at its original parse position. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, and the default-goal dry-run passed. Root Makefile was 4,079 lines, down 26 from 4,105. Existing duplicate-target warnings remained. The split plan was removed; immediate temporary inventory returned total 0, remaining []. Publication was pending; the branch-review tail and other dirty/untracked work remained untouched. No Go test, benchmark, or production workload ran.
 
@@ -105,7 +107,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] 2026-12-08 14:15 (0:07) Published the compression-negotiation target split as `443c3d1b7`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 15 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 14:21 (0:04) Published the 28-line late-data-policy split as `d568cf6b5`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 14:28 (0:04) Published the 28-line codec-metrics split as `53ae03215`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and post-push fetch confirmed zero ahead/behind.
-- [ ] Continue splitting the oversized root Makefile; it is 4,079 lines, and preserve the existing branch-review tail.
+- [ ] Publish the locally verified conflict-resolution split, then continue splitting the oversized root Makefile; it is 4,053 lines, and preserve the existing branch-review tail.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -115,6 +117,16 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+
+## CP3040 — split conflict-resolution Make targets — 2026-12-08 14:32 SGT
+
+- [x] Rechecked the synchronized verified primary branch and preserved all unrelated dirty/untracked work, including the branch-review tail.
+- [x] Baseline dry-runs for all seven selected targets, the default-goal dry-run, and the Makefile section inventory passed before extraction; root Makefile had 4,079 lines.
+- [x] Extracted the exact 28-line conflict-resolution target section into make/conflict-resolution-targets.mk at its original parse position; the root Makefile is now 4,053 lines.
+- [x] The split verifier reconstructed the exact pre-split Makefile; modularization/include verification, all seven target dry-runs, and the default-goal dry-run passed afterward. Existing duplicate-target warnings remain.
+- [x] No Go test, benchmark, or production workload ran. The task plan was removed; optimization-tmp-current-status returned total 0, remaining [].
+- [x] Markdown verification passed; its immediate following optimization-tmp-current-status inventory returned total 0, remaining [].
+- [ ] Publish the reviewed split to verified origin/master after fresh fetch and staged-diff review.
 
 ## CP3039 — split codec-metrics Make targets — 2026-12-08 14:25 SGT
 
