@@ -32,6 +32,12 @@
 - `make -s verify-benchmark-md-update` passed after recording this checkpoint; its immediate temp inventory returned total `0`, `remaining: []`. Reattempt the registered A/A only after a fresh host sample satisfies its `16/16` gate; this skip is not a performance failure.
 - Published the harness, logs, candidate ledger, and progress/cleanup record as `0f561002a` to verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. This publication step ran no test and created no temporary files.
 
+## SQL row 76 orphaned cache source audit — 2026-12-09 04:03 SGT
+
+- Read-only Git/source/history review found that the narrow scalar-cache implementation survives only in orphaned commits and is absent from current `master`; the later public-cost and calibrated-timing holds show it was uninstalled. No Go test or benchmark ran, and no test-owned `/tmp` directory, cache, or binary was created.
+- `make -s verify-benchmark-md-update` passed after the history was recorded; the immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- Resumed-checkpoint cleanup removed the duplicate SQL row 75 summary paragraph. `make -s verify-benchmark-md-update` passed afterward; the immediate temporary inventory returned total `0`, `remaining: []`. No test or benchmark ran.
+
 ## Product Idea Gaps row-count audit — 2026-12-08 23:48 SGT
 
 - The first `make -s audit-product-idea-gaps` exited with Make status `2`: its guard expected `50/50/50` rows, while the current file contains `50/50/53` (153 total) with no duplicate-ID diagnostic. This was a stale catalog-count assertion; no Go test or benchmark ran.
