@@ -1,0 +1,22 @@
+=== RUN   TestHyperLogLogSnapshotRestorePinnedCalibration
+    hyperloglog_snapshot_restore_calibration_test.go:26: HLL_PINNED_PROCESS cpu=0
+    hyperloglog_snapshot_restore_calibration_test.go:34: HLL_PINNED_HOST_GATE precision=10 phase=A/A preflight load1=14.16 runnable=13 limits=16/16
+    hyperloglog_snapshot_restore_calibration_test.go:40: HLL_PINNED_HOST_GATE precision=10 phase=A/A timing load1=14.16 runnable=9 limits=16/16
+    hyperloglog_snapshot_restore_calibration_test.go:45: HLL_PINNED_PAIR phase=A/A precision=10 pair=01 order=AB A_ns=3348.17 B_ns=3222.44 B_A=0.96245 A_B=3328.00/3.0000 B_B=3328.00/3.0000
+    hyperloglog_snapshot_restore_calibration_test.go:45: HLL_PINNED_PAIR phase=A/A precision=10 pair=02 order=BA A_ns=3303.74 B_ns=3495.38 B_A=1.05801 A_B=3328.00/3.0000 B_B=3328.00/3.0000
+    hyperloglog_snapshot_restore_calibration_test.go:45: HLL_PINNED_PAIR phase=A/A precision=10 pair=03 order=AB A_ns=3229.94 B_ns=3458.29 B_A=1.07070 A_B=3328.00/3.0000 B_B=3328.00/3.0000
+    hyperloglog_snapshot_restore_calibration_test.go:45: HLL_PINNED_PAIR phase=A/A precision=10 pair=04 order=BA A_ns=4507.00 B_ns=3248.86 B_A=0.72085 A_B=3328.00/3.0000 B_B=3328.00/3.0000
+    hyperloglog_snapshot_restore_calibration_test.go:45: HLL_PINNED_PAIR phase=A/A precision=10 pair=05 order=AB A_ns=3175.68 B_ns=3296.56 B_A=1.03807 A_B=3328.00/3.0000 B_B=3328.00/3.0000
+    hyperloglog_snapshot_restore_calibration_test.go:45: HLL_PINNED_PAIR phase=A/A precision=10 pair=06 order=BA A_ns=3563.91 B_ns=4496.23 B_A=1.26160 A_B=3328.00/3.0000 B_B=3328.00/3.0000
+    hyperloglog_snapshot_restore_calibration_test.go:45: HLL_PINNED_PAIR phase=A/A precision=10 pair=07 order=AB A_ns=3806.99 B_ns=3903.95 B_A=1.02547 A_B=3328.00/3.0000 B_B=3328.00/3.0000
+    hyperloglog_snapshot_restore_calibration_test.go:45: HLL_PINNED_PAIR phase=A/A precision=10 pair=08 order=BA A_ns=3136.59 B_ns=4085.52 B_A=1.30254 A_B=3328.00/3.0000 B_B=3328.00/3.0000
+    hyperloglog_snapshot_restore_calibration_test.go:45: HLL_PINNED_PAIR phase=A/A precision=10 pair=09 order=AB A_ns=3147.12 B_ns=3890.84 B_A=1.23632 A_B=3328.00/3.0000 B_B=3328.00/3.0000
+    hyperloglog_snapshot_restore_calibration_test.go:45: HLL_PINNED_PAIR phase=A/A precision=10 pair=10 order=BA A_ns=3455.44 B_ns=3373.36 B_A=0.97625 A_B=3328.00/3.0000 B_B=3328.00/3.0000
+    hyperloglog_snapshot_restore_calibration_test.go:45: HLL_PINNED_PAIR phase=A/A precision=10 pair=11 order=AB A_ns=3335.05 B_ns=3344.47 B_A=1.00282 A_B=3328.00/3.0000 B_B=3328.00/3.0000
+    hyperloglog_snapshot_restore_calibration_test.go:45: HLL_PINNED_PAIR phase=A/A precision=10 pair=12 order=BA A_ns=3430.78 B_ns=3438.15 B_A=1.00215 A_B=3328.00/3.0000 B_B=3328.00/3.0000
+    hyperloglog_snapshot_restore_calibration_test.go:46: HLL_PINNED_RESULT phase=A/A precision=10 A_spread=43.69% B_spread=39.53% ratio_spread=80.69%
+    hyperloglog_snapshot_restore_calibration_test.go:46: precision 10 A/A stability failed: A 43.69% B 39.53% ratio 80.69%; max 5%
+--- FAIL: TestHyperLogLogSnapshotRestorePinnedCalibration (1.72s)
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	1.723s
+FAIL

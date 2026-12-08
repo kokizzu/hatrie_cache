@@ -31526,3 +31526,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-chu13-matchany-pinned-host-gate` passed with `pre_pin=32`, `runtime_num_cpu=1`; immediate temp status returned total `0`, `remaining: []`. Evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261208T102735.304752Z.log`.
 - `make -s test-chu13-matchany-pairwise-union-parity` passed (`0.015s`); immediate temp status returned total `0`, `remaining: []`. Evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261208T102817.018906Z.log`.
 - Both candidates remain test-only; production is unchanged. The earlier retirement compile failure is preserved above, with no owned temp paths left behind.
+
+## HLL pinned warm calibration and retirement cleanup — 2026-12-08 18:55 SGT
+
+- `make -s test-hll-snapshot-restore-pinned-calibration` passed both fixture-syntax prerequisites, then completed precision-10 A/A and exited at its expected unstable-control assertion (`43.69%/39.53%/80.69%` spreads). Precision 14 and candidate timing did not run. Evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261208T105018.161515Z.log`; the runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []` after calibration.
+- Before retirement, `make -s test-hll-snapshot-restore-parity` passed all 11 cases on unchanged production. Evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261208T105143.756476Z.log`; the runner reported `scratch_removed=True`, and immediate temp status returned total `0`, `remaining: []`.
+- After removing the timing-only calibration fixture and target, `make -s optimization-hll-snapshot-restore-fixture-syntax` passed; immediate temp status returned total `0`, `remaining: []`.
+- Post-retirement `make -s test-hll-snapshot-restore-parity` passed all 11 cases on unchanged production. Evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261208T105346.131055Z.log`; the runner reported `scratch_removed=True`, and immediate temp status returned total `0`, `remaining: []`.

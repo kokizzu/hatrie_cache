@@ -92,14 +92,10 @@ push-http-stream-reuse:
 	bash scripts/deliver-http-stream-reuse.sh push
 
 # HyperLogLog snapshot restore parity coverage.
-.PHONY: optimization-hll-snapshot-restore-fixture-syntax optimization-hll-snapshot-restore-calibration-fixture-syntax test-hll-snapshot-restore-parity test-hll-snapshot-restore-package test-hll-snapshot-restore-pinned-calibration
+.PHONY: optimization-hll-snapshot-restore-fixture-syntax test-hll-snapshot-restore-parity test-hll-snapshot-restore-package
 optimization-hll-snapshot-restore-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
 		--fixture hat/hatDataStructure/hyperloglog_snapshot_restore_candidate_test.go
-
-optimization-hll-snapshot-restore-calibration-fixture-syntax:
-	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
-		--fixture hat/hatDataStructure/hyperloglog_snapshot_restore_calibration_test.go
 
 test-hll-snapshot-restore-parity: optimization-hll-snapshot-restore-fixture-syntax
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
@@ -118,17 +114,6 @@ test-hll-snapshot-restore-package: optimization-hll-snapshot-restore-fixture-syn
 		--run '.' \
 		--cpu 1 \
 		--gomaxprocs 1 \
-		--evidence recovery-artifacts/hll-snapshot-restore-20261207
-
-test-hll-snapshot-restore-pinned-calibration: optimization-hll-snapshot-restore-fixture-syntax optimization-hll-snapshot-restore-calibration-fixture-syntax
-	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
-		--mode test \
-		--package ./hat/hatDataStructure \
-		--run '^TestHyperLogLogSnapshotRestorePinnedCalibration$$' \
-		--cpu 1 \
-		--gomaxprocs 1 \
-		--pin-one-cpu \
-		--verbose \
 		--evidence recovery-artifacts/hll-snapshot-restore-20261207
 
 # OrderedIndex rekey calibration uses the retained parity helper and a pinned, longer-window A/A.

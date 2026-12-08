@@ -55,6 +55,30 @@ After retirement, fixture syntax and all 11 exact parity cases passed against
 unchanged production. The parity runner removed its scratch and immediate
 temporary inventory was zero; its durable log is recorded in `BENCHMARK.md`.
 
+## 2026-12-08 — HyperLogLog pinned warm calibration closed at unstable precision-10 controls
+
+The changed method passed fresh host preflights at `load1/runnable=14.33/9`
+externally and `14.16/13` before warm-up on a 32-CPU host. The Go process
+verified one-CPU affinity on CPU 0, warmed current production, and passed the
+immediate pre-timing gate at `14.16/9`. It completed 12 alternating two-arm
+pairs at precision 10; exact restored-state checks passed for each pair.
+
+The same-source A/B arms reported `3,328 B/op` and `3 allocs/op`, but their
+time spreads were `43.69%` and `39.53%`, and the paired-ratio spread was
+`80.69%`, all beyond the 5% limit. The run stopped before precision 14 and
+before any candidate timing or allocation comparison. This is an unstable
+calibration, not a candidate regression or performance result. Production
+remained unchanged; no rollback was needed.
+
+Raw evidence: `recovery-artifacts/hll-snapshot-restore-20261207/test-20261208T105018.161515Z.log`.
+The runner reported scratch removal, and the immediate temporary inventory was
+zero. Parity passed before retirement and again after the timing-only fixture
+and Make target were removed; both parity logs and all cleanup receipts are in
+`TMP_TEST_CLEANUP_20261010.md`. Do not retry this pinned warm schedule or
+either earlier HLL timing schedule unchanged. Reopen only with a materially
+different preregistered method or controlled runtime that concretely
+addresses the precision-10 variability while retaining both precision gates.
+
 ## 2026-12-07 — PriorityVisibilityQueue AckToken calibration closed at unstable A/A
 
 Candidate: `CANDIDATE-PRIORITY-VISIBILITY-ACKTOKEN-FUSED-LOOKUP-001` in `BENCHMARK.md`. The test-only fused helper and exact state-parity fixture passed before timing; production `PriorityVisibilityQueue.AckToken` remained unchanged.
