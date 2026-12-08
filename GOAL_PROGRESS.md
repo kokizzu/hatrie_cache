@@ -1,10 +1,10 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 09:49 SGT
+## Current repository and optimization state — 2026-12-08 09:53 SGT
 
-Current update (09:49 SGT): the SQL RowBinary read-stats/bitmap split (`8b3a8b593`) and its receipt (`b9d5cd93a`) are published to verified `master`. The SQL RowBinary stats-pruning/codec-accounting/adaptive target block is now extracted to `make/sql-row-binary-stats-pruning-adaptive-targets.mk`; exact reconstruction, include audit, all 19 distinct target dry-runs, and the unchanged default-goal dry-run passed. Root size fell from 5,499 lines / 153,073 bytes to 5,409 lines / 149,762 bytes; publication of this third split is pending. A shared host sample (`load1/runnable=35.22/25` on 32 CPUs) still failed both the `16/16` and `32/32` timing gates, so no A/A run started. No Go test, benchmark, workload, or production edit ran; the exact plan was removed and the immediate temp inventory was zero. Existing user edits remain preserved.
+Current update (09:53 SGT): the SQL RowBinary stats-pruning/codec-accounting/adaptive target split is published to verified `origin/master` as `f91136aea`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The root Makefile is 5,409 lines / 149,762 bytes, and unrelated user edits remain preserved. This split passed exact reconstruction, include validation, all 19 target dry-runs, and the default-goal check; no Go test, benchmark, workload, or production code ran. The host gate remains over limits (`load1/runnable=35.22/25`), and the exact split plan was removed with zero test-temp paths remaining.
 
-Previous update (09:43 SGT): the SQL RowBinary read-stats/bitmap target split is published to verified `origin/master` as `8b3a8b593`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The root Makefile is 5,499 lines / 153,073 bytes, and unrelated dirty/untracked files remain preserved. The external integration split and receipt are also published (`472175e50`, `ddd936b40`). The fresh HLL host gate (`load1/runnable=59.49/56` on 32 CPUs) failed `16/16`, so no timing candidate ran. The focused product backlog's remaining CH-33 was already measured slower and removed; TR-39 fiber-local pools do not apply to Go. The final Makefile heading span overlaps the user's uncommitted branch-review targets and remains untouched. No Go tests or workload ran; both reviewed plans were removed and the temp inventory was zero.
+Previous update (09:49 SGT): the SQL RowBinary read-stats/bitmap split (`8b3a8b593`) and its receipt (`b9d5cd93a`) are published to verified `master`. The SQL RowBinary stats-pruning/codec-accounting/adaptive target block was extracted to `make/sql-row-binary-stats-pruning-adaptive-targets.mk`; exact reconstruction, include audit, all 19 distinct target dry-runs, and the default-goal dry-run passed. Root size fell from 5,499 lines / 153,073 bytes to 5,409 lines / 149,762 bytes; publication was pending. The shared host sample and no-run result are recorded below. No Go test, benchmark, workload, or production edit ran; the exact plan was removed and the immediate temp inventory was zero.
 
 Previous update (09:39 SGT): the external integration/protocol split (`472175e50`) and its publication receipt (`ddd936b40`) are on verified `master`; the latest post-push fetch showed zero ahead/behind. The SQL RowBinary read-stats/bitmap target block is extracted to `make/sql-row-binary-read-stats-bitmap-targets.mk`; exact reconstruction, include audit, all 14 target dry-runs, and the default-goal dry-run passed. Root size fell from 5,553 lines / 154,761 bytes to 5,499 lines / 153,073 bytes; publication was pending. The host gate and product backlog findings are recorded below. No Go test, workload, or production edit ran; the reviewed split plan is removed and the temp inventory returned zero.
 
@@ -48,13 +48,13 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-364 finished not displayed
+365 finished not displayed
 
-- [x] 2026-12-08 09:24 (0:06) Split and verified 29 external integration/protocol targets; exact reconstruction and the default goal passed.
 - [x] 2026-12-08 09:29 (0:05) Published the external integration/protocol split as `472175e50`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 09:39 (0:10) Split and verified 14 SQL RowBinary read-stats/bitmap targets; exact reconstruction and the default goal passed.
 - [x] 2026-12-08 09:43 (0:04) Published the SQL RowBinary read-stats/bitmap split as `8b3a8b593`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 09:49 (0:06) Split and verified SQL RowBinary pruning/adaptive targets; exact reconstruction and the default goal passed.
+- [x] 2026-12-08 09:53 (0:04) Published the SQL RowBinary pruning/adaptive split as `f91136aea`; a fresh fetch confirmed zero ahead/behind.
 - [ ] Run SparseBitset A/A only after a fresh external `16/16` host gate; compare the candidate only if all unchanged-source controls pass.
 - [ ] Run MatchAny A/A only after a fresh `32/32` gate; candidate timing remains conditional on stable controls.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
@@ -63,7 +63,6 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Implement HLL single-decode only if correctness, stability, and allocation gates pass.
 - [ ] Run MatchAll A/A only after a fresh `32/32` host gate; candidate comparison remains conditional.
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
-- [ ] Publish the validated SQL RowBinary pruning/adaptive split after a fresh fetch and staged-scope review.
 - [ ] Continue splitting the root Makefile; it remains 5,409 lines and 149,762 bytes.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 
@@ -113,7 +112,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] Extracted the exact 92-line SQL RowBinary stats-pruning, codec-accounting, and sampled-adaptive target block into `make/sql-row-binary-stats-pruning-adaptive-targets.mk` at its original parse position. The pre-existing duplicate codec-accounting rules remain intact.
 - [x] The split verifier reconstructed the exact pre-split Makefile, the modularization include audit passed, all 19 distinct moved targets dry-ran with their existing recipes, and the default goal remained `bash ./scripts/audit-tmp-hatrie-all.sh preview`.
 - [x] Root size fell from 5,499 lines / 153,073 bytes to 5,409 lines / 149,762 bytes. Existing duplicate-target warnings remain; no production files changed. The exact plan was removed and `optimization-tmp-current-status` returned total `0`, `remaining: []`; no Go test or benchmark ran.
-- [ ] Re-fetch verified `origin/master`, stage only the RowBinary include hunk/module and this checkpoint, review, commit, and push normally; preserve all unrelated dirty/untracked paths.
+- [x] Published the split to verified `origin/master` as `f91136aea`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [ ] Continue the full five-source optimization objective. The timing candidates remain host-gated, and 847 catalog rows remain open or unverified.
 
 ## CP3018 — add pinned SparseBitset calibration harness and verify parity — 2026-12-08 08:32 SGT
