@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL query performance audit Makefile split validation — 2026-12-08 13:17 SGT
+
+- Baseline `makefile-modularization-verify`, inventory, dry-runs for all 17 selected targets, and the default-goal dry-run passed at 4,406 root lines.
+- Extracted exactly 51 lines into `make/sql-query-performance-audit-targets.mk` at the original parse position. Exact reconstruction, post-split modularization/include verification, the same 17 target dry-runs, and the default-goal dry-run passed. Post-split inventory reports 4,357 root lines; existing duplicate-target warnings are unchanged.
+- No Go test, benchmark, or production workload ran. The plan path `recovery-artifacts/makefile-split-sql-query-performance-audit-20261208/plan.json` was removed after verification.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no test-owned temporary directory, cache, or binary remains. Publication is pending.
+- `make -s verify-benchmark-md-update` passed; its immediate following temp inventory also returned total `0`, `remaining: []`.
+
 ## SQL decimal workflow Makefile split validation — 2026-12-08 13:09 SGT
 
 - Baseline modularization verification passed; the split plan identified one contiguous 74-line block at the original parse position. Exact reconstruction passed after extraction to `make/sql-decimal-workflow-targets.mk`.
