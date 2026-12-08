@@ -22,6 +22,7 @@
 - An initial command with inline `GO_TEST_RUN` was rejected by the command hook before Make ran because environment assignments require a verified Make target. The existing target already uses `^TestSQLCorrelated`, so reran it without the assignment; the rejected command created no temp state.
 - `make -s test-sql-correlated-subqueries` passed in `0.008s`. New public tests cover match/miss, repeated outer keys, NULL, an unrequested duplicate inner key, exact duplicate-match cardinality error, and fallback for an extra predicate and non-`int64` keys. Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/test-20261208T191915.636783272.log`.
 - The isolated runner reported `scratch_removed=true`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No production code changed.
+- Published the test, raw log, and progress/evidence checkpoint as `8b6809029` to verified `origin/master`; fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 
 ## Product Idea Gaps row-count audit — 2026-12-08 23:48 SGT
 
