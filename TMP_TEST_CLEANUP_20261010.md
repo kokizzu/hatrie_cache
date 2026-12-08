@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## Command-protocol Makefile split validation — 2026-12-08 12:25 SGT
+
+- Baseline and post-split `make -s makefile-modularization-verify` passed; `make -s makefile-split-verify SPLIT_PLAN='recovery-artifacts/makefile-split-command-protocol-20261208/plan.json'` reconstructed the exact pre-split Makefile.
+- Dry-runs for all 23 moved targets passed before and after extraction; the default-goal dry-run remained `bash ./scripts/audit-tmp-hatrie-all.sh preview`. Existing duplicate-target override warnings are unchanged.
+- No Go test or benchmark ran. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact plan is retained until publication verification.
+
 ## SQL execution-efficiency Makefile split publication — 2026-12-08 12:20 SGT
 
 - Baseline and post-split `make -s makefile-modularization-verify` passed; `make -s makefile-split-verify SPLIT_PLAN='recovery-artifacts/makefile-split-sql-execution-efficiency-20261208/plan.json'` reconstructed the exact pre-split Makefile.
