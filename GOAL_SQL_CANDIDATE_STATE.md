@@ -4,8 +4,8 @@
 > **Recovery status (2026-12-09):** Restored from historical commit
 > `50eccc0977189ce5136cd3b1f3564729f87e8c0b` (2026-11-19). The recovered table
 > had 38 `[x]` and 62 `[ ]` rows at that source revision; those counts are
-> historical. Rows 1, 2, 3, 4, 5, 6, 13, 14, 15, 20, 33, 49, 50, and 51 have since been checked
-> against verified `master`; 86 rows still need row-by-row review. Marker totals are not global
+> historical. Rows 1, 2, 3, 4, 5, 6, 13, 14, 15, 20, 25, 33, 49, 50, and 51 have since been checked
+> against verified `master`; 85 rows still need row-by-row review. Marker totals are not global
 > optimization completion counts. The named generator is absent from this
 > checkout.
 
@@ -41,7 +41,7 @@ Ordinal locators are source addresses, not invented historical IDs or100 newly u
 | 22 | [x] | P0 | 40 | Optional borrowed-columnar resolver contract is implemented for immutable warmed layouts; ordinary `ResolveSQLColumnarSource` still returns an isolated copy. Ownership, admission, invalidation, and borrow lifetime controls are in `typed_table_test.go`; see `BENCHMARK.md` “Borrowed Columnar Source”. No general mutable-source borrow is claimed. |
 | 23 | [x] | P0 | 41 | Decode JSON only for fields referenced by the resolved query plan. Verified selected-fields candidate after paired baseline/candidate tests; full objective remains open. |
 | 24 | [x] | P0 | 42 | Cache parsed column schema per source generation. Satisfied by the adaptive columnar layout cache, which retains the parsed scalar batch by source key/field set and invalidates it on source writes; source-generation correctness is covered by `TestSQLColumnarRawBytesSchemaChangeUsesCurrentSourceGeneration`. See `BENCHMARK.md` “Adaptive Columnar Layout Cache” (3.57x faster on the measured projection). |
-| 25 | [ ] | P0 | 43 | Reuse JSON decoder scratch buffers within one query. |
+| 25 | [ ] | P0 | 43 | Reuse JSON decoder scratch buffers within one query. Reviewed 2026-12-09: the query-local `RawMessage` scratch candidate closed before implementation after both 200-ms and 1-second unchanged-source A/A controls exceeded the 5% stability gate; no candidate timing or regression was measured. Its historical decoder helper is absent from current `master`, and cited raw logs are no longer present. Do not retry unchanged; see `BENCHMARK.md` `PREREG-SQL-JSON-SELECTED-RAW-SCRATCH-REUSE-001`. |
 | 26 | [ ] | P1 | 44 | Prefer a compact binary columnar source format for new SQL collections. |
 | 27 | [ ] | P1 | 45 | Make source encoding selectable with JSON compatibility fallback. |
 | 28 | [ ] | P1 | 46 | Store repeated string dictionaries in the persisted columnar format. |
