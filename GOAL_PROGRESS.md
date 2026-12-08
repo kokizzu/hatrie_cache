@@ -1,14 +1,16 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 17:03 SGT
+## Current repository and optimization state — 2026-12-08 17:07 SGT
 
 Previous update (16:52 SGT): the MZ002/C226 split `8d9c82925` and its cleanup/publication receipt `5d55de9cc` are on verified `origin/master`. The isolated 36-line runtime-introspection target block is now locally split into `make/runtime-introspection-targets.mk`. Exact reconstruction, modularization/include verification, all nine moved-target dry-runs, default-goal dry-run, inventory, and Markdown validation passed; root Makefile is 3,387 lines, down 34 from 3,421. Baseline, post-split, and post-Markdown-validation temporary inventories returned total 0, remaining []. The new split plan was removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain untouched. Publication is pending. No Go test, benchmark, or production workload ran.
 
 Previous update (16:54 SGT): runtime-introspection split `fa7796474` is on verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The root Makefile is 3,387 lines, and the branch-review tail plus unrelated dirty/untracked work remain preserved.
 
-Current update (17:00 SGT): the isolated 32-line geospatial-index target block is locally split into `make/geospatial-index-targets.mk`. Exact reconstruction, modularization/include verification, all eight moved-target dry-runs, default-goal dry-run, inventory, and Markdown validation passed; root Makefile is 3,357 lines, down 30 from 3,387. Baseline, post-split, and post-Markdown-validation temporary inventories returned total 0, remaining []. The new split plan was removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain untouched. Publication is pending. No Go test, benchmark, or production workload ran.
+Previous update (17:00 SGT): the isolated 32-line geospatial-index target block is locally split into `make/geospatial-index-targets.mk`. Exact reconstruction, modularization/include verification, all eight moved-target dry-runs, default-goal dry-run, inventory, and Markdown validation passed; root Makefile is 3,357 lines, down 30 from 3,387. Baseline, post-split, and post-Markdown-validation temporary inventories returned total 0, remaining []. The new split plan was removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain untouched. Publication is pending. No Go test, benchmark, or production workload ran.
 
-Current update (17:03 SGT): geospatial-index split `3baa62836` is on verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The root Makefile is 3,357 lines, and the branch-review tail plus unrelated dirty/untracked work remain preserved.
+Previous update (17:03 SGT): geospatial-index split `3baa62836` is on verified `origin/master`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The root Makefile is 3,357 lines, and the branch-review tail plus unrelated dirty/untracked work remain preserved.
+
+Current update (17:07 SGT): the isolated 28-line query-governor target block is locally split into `make/query-governor-targets.mk`. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, default-goal dry-run, and inventory passed; root Makefile is 3,331 lines, down 26 from 3,357. Baseline and post-split temporary inventories returned total 0, remaining []. The new split plan was removed. Existing duplicate-target warnings remain unchanged. The branch-review tail and unrelated dirty/untracked work remain untouched. Publication is pending. No Go test, benchmark, or production workload ran.
 
 Post-checkpoint `make -s verify-benchmark-md-update` passed; its immediate following `make -s optimization-tmp-current-status` returned total 0, remaining [].
 
@@ -131,7 +133,7 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] 2026-12-08 16:47 (0:10) Published the isolated 26-line MZ002/C226 target split as `8d9c82925`; exact reconstruction and all 12 moved-target dry-runs passed, root size fell by 24 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 16:54 (0:07) Published the 36-line runtime-introspection target split as `fa7796474`; exact reconstruction and all nine moved-target dry-runs passed, root size fell by 34 lines, and fresh post-push verification confirmed zero ahead/behind.
 - [x] 2026-12-08 17:03 (0:06) Published the 32-line geospatial-index target split as `3baa62836`; exact reconstruction and all eight moved-target dry-runs passed, root size fell by 30 lines, and fresh post-push verification confirmed zero ahead/behind.
-- [ ] Continue splitting the root Makefile; it is 3,357 lines after the geospatial-index split. Preserve the existing branch-review tail.
+- [ ] Publish the locally validated 28-line query-governor target split; preserve the existing branch-review tail.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -141,6 +143,17 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+
+## CP3056 — split query-governor Make targets — 2026-12-08 17:07 SGT
+
+- [x] Fresh preflight confirmed local `master`, `FETCH_HEAD`, and verified `origin/master` at `4a31bc271` with zero ahead/behind. Existing branch-review and unrelated dirty/untracked work was preserved.
+- [x] Baseline modularization/include audit and inventory passed; dry-runs for all seven query-governor targets and the default goal passed; root Makefile had 3,357 lines.
+- [x] Extracted the exact 28-line query-governor target block into `make/query-governor-targets.mk` at its original parse position; root Makefile is now 3,331 lines.
+- [x] The split verifier reconstructed the exact pre-split Makefile; post-split modularization/include verification, the same seven target dry-runs, default-goal dry-run, and inventory passed. Existing duplicate-target warnings are unchanged.
+- [x] The plan and private staging patch were removed after exact-path preview. Baseline and post-split `optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; no Go test, benchmark, or production workload ran.
+- [x] The isolated staged split passes `git diff --cached --check`; the unrelated branch-review tail remains unstaged and preserved.
+- [x] `make -s verify-benchmark-md-update` passed; the immediate following `optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- [ ] Publish the implementation and checkpoint to verified `origin/master`, then record the resulting commit and fresh fetch in a receipt.
 
 ## CP3055 — split geospatial-index Make targets — 2026-12-08 17:00 SGT
 
