@@ -31075,3 +31075,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after recording the pinned-runner host-gate defect, skip evidence, and retry restriction; existing duplicate-target override warnings were emitted.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - No Go test or benchmark ran during Markdown validation; no task-owned temporary files remain.
+
+## MatchAny pinned host-gate repair and A/A cleanup — 2026-12-08 10:14 SGT
+
+- `make -s optimization-chu13-matchany-pairwise-union-fixture-syntax` passed before tests; its immediate temp inventory returned total `0`, `remaining: []`.
+- `make -s test-chu13-matchany-pinned-host-gate` passed. Evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261208T020956.825067Z.log`; runner reported `scratch_removed=True`, with pre-pin CPU limit 32 and Go runtime CPU count 1. Immediate temp inventory returned total `0`, `remaining: []`.
+- `make -s test-chu13-matchany-pairwise-union-parity` passed (`0.015s`). Evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261208T021104.218190Z.log`; runner reported `scratch_removed=True`. Immediate temp inventory returned total `0`, `remaining: []`.
+- `make -s benchmark-chu13-matchany-pairwise-union-aa` stopped at the registered first-workload A/A stability assertion. Evidence: `recovery-artifacts/chu13-matchany-pairwise-union-20261208/test-20261208T021208.946434Z.log`; runner reported `scratch_removed=True`. Immediate temp inventory returned total `0`, `remaining: []`. No candidate timing ran.
+- No task-owned `/tmp` scratch, Go cache, or test binary remains.
+
+## MatchAny A/A closure checkpoint Markdown validation cleanup — 2026-12-08 10:14 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the pinned-runner repair, parity result, unstable A/A controls, and no-retry condition; existing duplicate-target override warnings were emitted.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- No Go test or benchmark ran during Markdown validation; no task-owned temporary files remain.

@@ -471,3 +471,15 @@ benchmark-chu13-matchany-pairwise-union-aa: optimization-chu13-matchany-pairwise
 		--pin-one-cpu \
 		--verbose \
 		--evidence recovery-artifacts/chu13-matchany-pairwise-union-20261208
+
+.PHONY: test-chu13-matchany-pinned-host-gate
+test-chu13-matchany-pinned-host-gate: optimization-chu13-matchany-pairwise-union-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestCHU13MatchAnyPinnedHostGateCPULimit$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/chu13-matchany-pairwise-union-20261208

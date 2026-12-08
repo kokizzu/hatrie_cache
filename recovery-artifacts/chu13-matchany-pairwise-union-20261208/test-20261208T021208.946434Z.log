@@ -1,0 +1,17 @@
+=== RUN   TestCHU13MatchAnyPairwiseUnionCalibration
+    ch_u13_matchany_pairwise_union_candidate_test.go:302: CHU13_MATCHANY_PROCESS cpu=0
+    ch_u13_matchany_pairwise_union_candidate_test.go:303: CHU13_MATCHANY_HOST_GATE phase=before A/A load1=16.22 runnable=8 limit=32/32
+    ch_u13_matchany_pairwise_union_candidate_test.go:322: CHU13_MATCHANY_PHASE=A/A pairs=8 arm=production-or-exact-frozen-copy
+    ch_u13_matchany_pairwise_union_candidate_test.go:324: CHU13_MATCHANY_AA workload=needle-rare-sparse-overlap pair=01 current_ns=82874 frozen_ns=71984 ratio=0.86860 current_B=14720 frozen_B=14720 current_allocs=23 frozen_allocs=23
+    ch_u13_matchany_pairwise_union_candidate_test.go:324: CHU13_MATCHANY_AA workload=needle-rare-sparse-overlap pair=02 current_ns=77588 frozen_ns=77497 ratio=0.99883 current_B=14720 frozen_B=14720 current_allocs=23 frozen_allocs=23
+    ch_u13_matchany_pairwise_union_candidate_test.go:324: CHU13_MATCHANY_AA workload=needle-rare-sparse-overlap pair=03 current_ns=87957 frozen_ns=84107 ratio=0.95623 current_B=14720 frozen_B=14720 current_allocs=23 frozen_allocs=23
+    ch_u13_matchany_pairwise_union_candidate_test.go:324: CHU13_MATCHANY_AA workload=needle-rare-sparse-overlap pair=04 current_ns=80998 frozen_ns=75909 ratio=0.93717 current_B=14720 frozen_B=14720 current_allocs=23 frozen_allocs=23
+    ch_u13_matchany_pairwise_union_candidate_test.go:324: CHU13_MATCHANY_AA workload=needle-rare-sparse-overlap pair=05 current_ns=80306 frozen_ns=75773 ratio=0.94355 current_B=14720 frozen_B=14720 current_allocs=23 frozen_allocs=23
+    ch_u13_matchany_pairwise_union_candidate_test.go:324: CHU13_MATCHANY_AA workload=needle-rare-sparse-overlap pair=06 current_ns=76169 frozen_ns=76858 ratio=1.00905 current_B=14720 frozen_B=14720 current_allocs=23 frozen_allocs=23
+    ch_u13_matchany_pairwise_union_candidate_test.go:324: CHU13_MATCHANY_AA workload=needle-rare-sparse-overlap pair=07 current_ns=75232 frozen_ns=78924 ratio=1.04907 current_B=14720 frozen_B=14720 current_allocs=23 frozen_allocs=23
+    ch_u13_matchany_pairwise_union_candidate_test.go:324: CHU13_MATCHANY_AA workload=needle-rare-sparse-overlap pair=08 current_ns=70443 frozen_ns=72440 ratio=1.02835 current_B=14720 frozen_B=14720 current_allocs=23 frozen_allocs=23
+    ch_u13_matchany_pairwise_union_candidate_test.go:326: A/A stability failed for needle-rare-sparse-overlap; candidate timing must not run
+--- FAIL: TestCHU13MatchAnyPairwiseUnionCalibration (32.73s)
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	32.736s
+FAIL

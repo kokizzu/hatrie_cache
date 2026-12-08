@@ -27,12 +27,14 @@ def main() -> int:
     args = parser.parse_args()
 
     pinned_cpu = None
+    host_cpu_limit = None
     if args.pin_one_cpu:
         if not hasattr(os, "sched_getaffinity") or not hasattr(os, "sched_setaffinity"):
             parser.error("--pin-one-cpu requires OS CPU-affinity support")
         allowed_cpus = sorted(os.sched_getaffinity(0))
         if not allowed_cpus:
             parser.error("--pin-one-cpu found no allowed CPUs")
+        host_cpu_limit = len(allowed_cpus)
         pinned_cpu = allowed_cpus[0]
         try:
             os.sched_setaffinity(0, {pinned_cpu})
@@ -72,6 +74,10 @@ def main() -> int:
     output = ""
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as scratch:
         environment = os.environ.copy()
+        if host_cpu_limit is not None:
+            environment["HATRIE_OPTIMIZATION_HOST_CPU_LIMIT"] = str(host_cpu_limit)
+        else:
+            environment.pop("HATRIE_OPTIMIZATION_HOST_CPU_LIMIT", None)
         environment["TMPDIR"] = scratch
         environment["GOTMPDIR"] = scratch
         environment["GOCACHE"] = str(Path(scratch) / "gocache")

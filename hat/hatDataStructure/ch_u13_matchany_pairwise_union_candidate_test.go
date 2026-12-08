@@ -278,6 +278,23 @@ type chu13MatchAnyWorkload struct {
 	query string
 }
 
+func TestCHU13MatchAnyPinnedHostGateCPULimit(t *testing.T) {
+	chu13MatchAnyVerifySingleCPU(t)
+
+	configured := os.Getenv("HATRIE_OPTIMIZATION_HOST_CPU_LIMIT")
+	if configured == "" {
+		t.Fatal("pinned runner did not pass the pre-pin host CPU limit")
+	}
+	want, err := strconv.Atoi(configured)
+	if err != nil || want < 1 {
+		t.Fatalf("invalid pre-pin host CPU limit %q", configured)
+	}
+	if got := chu13MatchAnyHostCPULimit(t); got != want {
+		t.Fatalf("host gate CPU limit = %d, want pre-pin limit %d (runtime.NumCPU=%d)", got, want, runtime.NumCPU())
+	}
+	t.Logf("CHU13_MATCHANY_HOST_CPU_LIMIT pre_pin=%d runtime_num_cpu=%d", want, runtime.NumCPU())
+}
+
 func TestCHU13MatchAnyPairwiseUnionCalibration(t *testing.T) {
 	if os.Getenv("HATRIE_CHU13_MATCHANY_AA") != "1" {
 		t.Skip("set HATRIE_CHU13_MATCHANY_AA=1 through the cleanup-owning Make target")
@@ -441,7 +458,20 @@ func chu13MatchAnyHostEligible(t *testing.T, phase string) bool {
 	if err != nil {
 		t.Fatalf("parse runnable task count: %v", err)
 	}
-	logicalCPUs := runtime.NumCPU()
+	logicalCPUs := chu13MatchAnyHostCPULimit(t)
 	t.Logf("CHU13_MATCHANY_HOST_GATE phase=%s load1=%.2f runnable=%d limit=%d/%d", phase, load1, runnable, logicalCPUs, logicalCPUs)
 	return load1 <= float64(logicalCPUs) && runnable <= logicalCPUs
+}
+
+func chu13MatchAnyHostCPULimit(t *testing.T) int {
+	t.Helper()
+	configured := os.Getenv("HATRIE_OPTIMIZATION_HOST_CPU_LIMIT")
+	if configured == "" {
+		return runtime.NumCPU()
+	}
+	limit, err := strconv.Atoi(configured)
+	if err != nil || limit < 1 {
+		t.Fatalf("invalid pre-pin host CPU limit %q", configured)
+	}
+	return limit
 }
