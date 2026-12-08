@@ -4,8 +4,8 @@
 > **Recovery status (2026-12-09):** Restored from historical commit
 > `50eccc0977189ce5136cd3b1f3564729f87e8c0b` (2026-11-19). The recovered table
 > had 38 `[x]` and 62 `[ ]` rows at that source revision; those counts are
-> historical. Rows 13, 14, 15, 20, 33, 49, 50, and 51 have since been reconciled
-> against verified `master`; 92 rows still need row-by-row review. Marker totals are not global
+> historical. Rows 1, 13, 14, 15, 20, 33, 49, 50, and 51 have since been reconciled
+> against verified `master`; 91 rows still need row-by-row review. Marker totals are not global
 > optimization completion counts. The named generator is absent from this
 > checkout.
 
@@ -17,7 +17,7 @@ Ordinal locators are source addresses, not invented historical IDs or100 newly u
 
 | Ordinal | State | Priority | Source line | Requirement |
 | --- | --- | --- | ---: | --- |
-| 1 | [ ] | P0 | 16 | Vectorize numeric `BETWEEN` filters in `executeSQLColumnarScan`. A prior direct vectorized matcher passed correctness but failed performance gates; a later exact-selectivity plan candidate also failed its paired cost gate. Do not retry either unchanged. See `BENCHMARK.md` `SQL-COLUMNAR-BETWEEN-BENCHMARK-REJ-001` and `SQL-COLUMNAR-BETWEEN-EXACT-SELECTIVITY-001`. |
+| 1 | [x] | P0 | 16 | Vectorize numeric `BETWEEN` filters in `executeSQLColumnarScan`. Implemented on current `master`: `sqlColumnarNumericBetweenPredicate` lowers literal numeric bounds to packed `>=`/`<=` kernels, and `executeSQLColumnarScan` evaluates them through `sqlColumnarNumericMaterialize`; dynamic bounds, `NOT BETWEEN`, and unsupported layouts keep the general evaluator. Focused recognizer, nullable/fallback, and end-to-end query tests are in `hat/hatSql/ch048_between_predicate_test.go`; the implementation is present since `2f122bf28`, an ancestor of current `master`. The CH-048 packed numeric matcher benchmark reports 89,820 ns/op versus 907,378 ns/op paired fallback (10.10x), with 0 B/op and 0 allocs/op versus 555,015 B/op and 12,032 allocs/op; this is predicate-path evidence, not a full query latency claim. Preserve the historical failed direct-matcher and exact-selectivity attempts as closed; do not retry either unchanged. Their recovered ledger identifiers are absent from the current benchmark/recovery registers. See `BENCHMARK.md` “CH-048 Packed `BETWEEN` Predicate Kernels” and `CH048_BETWEEN_PREDICATE.md`. |
 | 2 | [x] | P0 | 17 | Vectorize numeric `IN` predicates with a compact typed membership set; current-tree focused normal/race tests and `go vet ./hat/hatSql` pass, with cleanup verified. Evidence: `BENCHMARK.md` SQL-COLUMNAR-NUMERIC-IN-OPT-001 and `recovery-artifacts/current-numeric-in-verify-20261019/`. |
 | 3 | [ ] | P0 | 18 | Vectorize `IS NULL` and `IS NOT NULL` over column presence bitmaps. Prior direct vector/dictionary/nullable-bitmap/interface fast path passed correctness but failed the full-query benchmark gates: native path added 9,496 B/op and 1,225 allocs/op; fallback regressed 42%. Do not retry unchanged; any future attempt needs a materially different allocation-free bitmap execution and must pass the original fallback/stability controls. See `BENCHMARK.md` `SQL-COLUMNAR-NULL-FASTPATH-REJ-001`. |
 | 4 | [x] | P0 | 19 | Fused direct numeric AND predicates are already extracted by `sqlColumnarNumericConjunction` and evaluated in one vector scan; aggregate conjunction coverage is present. Added NULL/missing and cancellation parity coverage; supported normal/race/vet passed. The native-int64 scalar specialization was rejected at +1.6% and remains barred from unchanged retry; see `BENCHMARK.md` SQL ordinal 19. |
