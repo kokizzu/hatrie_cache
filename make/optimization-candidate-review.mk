@@ -189,6 +189,15 @@ optimization-roaring-snapshot-single-decode-fixture-syntax:
 test-roaring-snapshot-single-decode-characterization: optimization-roaring-snapshot-single-decode-fixture-syntax
 	@python3 -B scripts/optimization_go_test_runner.py --mode test --package ./hat/hatDataStructure --run '^TestRoaringBitmapSnapshotRestore(Characterization|PreservesValidationErrors|SingleDecodeParity)$$' --verbose --evidence recovery-artifacts/roaring-snapshot-single-decode-20261208
 
+OPTIMIZATION_STAGE_PATCH_PATH ?=
+OPTIMIZATION_STAGE_PATCH_PLAN ?= /tmp/hatrie-optimization-stage-patch-cleanup.plan
+.PHONY: optimization-stage-patch-cleanup-preview optimization-stage-patch-cleanup-apply
+optimization-stage-patch-cleanup-preview:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_stage_patch_cleanup.py plan --path '$(OPTIMIZATION_STAGE_PATCH_PATH)' --plan '$(OPTIMIZATION_STAGE_PATCH_PLAN)'
+
+optimization-stage-patch-cleanup-apply:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_stage_patch_cleanup.py apply --path '$(OPTIMIZATION_STAGE_PATCH_PATH)' --plan '$(OPTIMIZATION_STAGE_PATCH_PLAN)'
+
 .PHONY: optimization-candidate-diff
 optimization-candidate-diff:
 	python3 scripts/optimization_candidate_diff.py
