@@ -1,8 +1,12 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 14:34 SGT
+## Current repository and optimization state — 2026-12-08 14:47 SGT
 
-Current update (14:34 SGT): published the exact conflict-resolution target split as cc2940588 to verified origin/master; a fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master and zero ahead/behind. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, the default-goal dry-run, and Markdown verification passed. Root Makefile is 4,053 lines, down 26 from 4,079. Existing duplicate-target warnings remain. The split plan and private staging patch were removed; immediate temporary inventories returned total 0, remaining []. The branch-review tail and other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran.
+Current update (14:47 SGT): published the exact quorum-policy target split as f7e1bcbc1 to verified origin/master; a fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master and zero ahead/behind. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, the default-goal dry-run, and Markdown verification passed. Root Makefile is 4,027 lines, down 26 from 4,053. Existing duplicate-target warnings remain. The task plan and private staging patch were removed; the immediate temporary inventory returned total 0, remaining []. The branch-review tail and other dirty/untracked work remain untouched. No Go test, benchmark, or production workload ran.
+
+Previous update (14:44 SGT): the exact 28-line quorum-policy target block was locally extracted into make/quorum-policy-targets.mk at its original parse position. The split verifier reconstructed the exact pre-split Makefile; post-split modularization/include verification, all seven target dry-runs, and the default-goal dry-run passed. Root Makefile was 4,027 lines, down 26 from 4,053. Existing duplicate-target warnings remained. The task plan was removed after verification; baseline and post-split temporary inventories returned total 0, remaining []. The split was validated locally; publication was pending. The branch-review tail and other dirty/untracked work remained untouched. No Go test, benchmark, or production workload ran.
+
+Previous update (14:34 SGT): published the exact conflict-resolution target split as cc2940588 to verified origin/master; a fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master and zero ahead/behind. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, the default-goal dry-run, and Markdown verification passed. Root Makefile was 4,053 lines, down 26 from 4,079. Existing duplicate-target warnings remained. The split plan and private staging patch were removed; immediate temporary inventories returned total 0, remaining []. The branch-review tail and other dirty/untracked work remained untouched. No Go test, benchmark, or production workload ran.
 
 Previous update (14:32 SGT): locally extracted the exact 28-line conflict-resolution target section into make/conflict-resolution-targets.mk at its original parse position. Exact reconstruction, modularization/include verification, all seven moved-target dry-runs, and the default-goal dry-run passed. Root Makefile was 4,053 lines, down 26 from 4,079. Existing duplicate-target warnings remained. The split plan was removed; immediate temporary inventory returned total 0, remaining []. Publication was pending; the branch-review tail and other dirty/untracked work remained untouched. No Go test, benchmark, or production workload ran.
 
@@ -102,14 +106,14 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-404 finished not displayed
+405 finished not displayed
 
-- [x] 2026-12-08 14:06 (0:06) Published the 54-line CH036/CH037 split as `73e8d3e56`; exact reconstruction and all 15 moved-target dry-runs passed, root size fell by 52 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 14:15 (0:07) Published the compression-negotiation target split as `443c3d1b7`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 15 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 14:21 (0:04) Published the 28-line late-data-policy split as `d568cf6b5`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 14:28 (0:04) Published the 28-line codec-metrics split as `53ae03215`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and post-push fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 14:34 (0:04) Published the 28-line conflict-resolution split as `cc2940588`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and post-push fetch confirmed zero ahead/behind.
-- [ ] Continue splitting the oversized root Makefile; it is 4,053 lines, and preserve the existing branch-review tail.
+- [x] 2026-12-08 14:47 (0:07) Published the 28-line quorum-policy split as `f7e1bcbc1`; exact reconstruction and all seven moved-target dry-runs passed, root size fell by 26 lines, and post-push fetch confirmed zero ahead/behind.
+- [ ] Continue splitting the oversized root Makefile; it is 4,027 lines, and preserve the existing branch-review tail.
 - [ ] Reopen MatchAny only with a materially different preregistered A/A method or a controlled low-noise runtime; do not repeat the failed eight-pair schedule, and compare the candidate only if every unchanged-source control passes.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
 - [ ] Run HLL precision-10/14 A/A only when both load1 and runnable tasks are at most 16.
@@ -119,6 +123,16 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
 - [ ] Select a behavior-preserving candidate with a viable test and measurement path; both the wire screen and CH-U21 map-reuse screen found no eligible candidate.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
+
+## CP3041 — split quorum-policy Make targets — 2026-12-08 14:44 SGT
+
+- [x] Rechecked the synchronized verified primary branch and preserved all unrelated dirty/untracked work, including the branch-review tail.
+- [x] Baseline modularization verification, dry-runs for all seven selected targets, and the default-goal dry-run passed before extraction; root Makefile had 4,053 lines.
+- [x] Extracted the exact 28-line quorum-policy target block into make/quorum-policy-targets.mk at its original parse position; root Makefile is now 4,027 lines.
+- [x] The split verifier reconstructed the exact pre-split Makefile; post-split modularization/include verification, the same seven target dry-runs, and the default-goal dry-run passed. Existing duplicate-target warnings remain.
+- [x] No Go test, benchmark, or production workload ran. The task plan was removed; baseline and post-split optimization-tmp-current-status returned total 0, remaining [].
+- [x] Published as f7e1bcbc1 to verified origin/master; post-push fetch confirmed HEAD == FETCH_HEAD == origin/master and zero ahead/behind. Unrelated dirty and untracked paths remained untouched.
+- [x] Post-publication Markdown verification passed; its immediate following optimization-tmp-current-status inventory returned total 0, remaining [].
 
 ## CP3040 — split conflict-resolution Make targets — 2026-12-08 14:32 SGT
 

@@ -1,5 +1,14 @@
 # Temporary test cleanup — 2026-10-10
 
+## Quorum-policy Make target split validation — 2026-12-08 14:44 SGT
+
+- Baseline modularization verification, dry-runs for all seven selected targets, and the default-goal dry-run passed at 4,053 root Makefile lines.
+- Extracted the exact 28-line quorum-policy target section into make/quorum-policy-targets.mk at its original parse position. Exact reconstruction, post-split modularization/include verification, the same seven target dry-runs, and the default-goal dry-run passed. The root Makefile is 4,027 lines, down 26 from 4,053; existing duplicate-target warnings remain.
+- No Go test, benchmark, or production workload ran. The task-owned plan was removed after verification; the split was published as f7e1bcbc1.
+- Immediate baseline and post-split make -s optimization-tmp-current-status returned exit 0, total 0, and remaining []. No test-owned temporary directory, cache, or binary remains.
+- A fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master at f7e1bcbc1, with zero ahead/behind. Unrelated dirty and untracked work remained untouched.
+- Post-publication make -s verify-benchmark-md-update passed; the immediate following make -s optimization-tmp-current-status returned total 0, remaining [].
+
 ## Conflict-resolution Make target split validation — 2026-12-08 14:32 SGT
 
 - Baseline dry-runs for all seven selected targets, the default-goal dry-run, and the Makefile section inventory passed at 4,079 root Makefile lines.
