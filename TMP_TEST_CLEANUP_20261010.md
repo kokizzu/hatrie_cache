@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## SparseBitset host-gate checkpoint publication receipt — 2026-12-08 11:51 SGT
+
+- Published `fa2d6bba7` to verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, with zero ahead/behind.
+- No Go test or benchmark ran during publication; all runner cleanup receipts for this checkpoint are recorded below.
+- `make -s verify-benchmark-md-update` passed and immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+
 ## SparseBitset timing-harness retirement verification — 2026-12-08 11:43 SGT
 
 - `make -s optimization-sb-monotonic-append-calibration-fixture-syntax` passed after removing the timing-only tests; immediate temporary inventory returned total `0`, `remaining: []`.
