@@ -4,9 +4,11 @@
 
 - Baseline modularization verification, dry-runs for all 21 selected targets, and the default-goal dry-run passed at 4,294 root Makefile lines.
 - Extracted the exact 65-line CH031/CHU01 C242 target block into make/sql-c242-workflow-targets.mk at its original parse position. Exact reconstruction, post-split modularization/include verification, the same 21 target dry-runs, and the default-goal dry-run passed. The root Makefile is 4,231 lines, down 63 from 4,294; existing duplicate-target warnings remain.
-- No Go test, benchmark, or production workload ran. The task-owned plan was removed after verification; publication is pending.
+- No Go test, benchmark, or production workload ran. The task-owned plan was removed after verification.
 - Immediate make -s optimization-tmp-current-status returned exit 0, total 0, and remaining []. No test-owned temporary directory, cache, or binary remains.
 - make -s verify-benchmark-md-update passed; the immediate following make -s optimization-tmp-current-status returned total 0, remaining [].
+- Published as 04d34b16b to verified origin/master; a fresh post-push fetch confirmed HEAD == FETCH_HEAD == origin/master and zero ahead/behind.
+- make -s verify-benchmark-md-update passed after recording the publication receipt; the immediate following make -s optimization-tmp-current-status returned total 0, remaining [].
 
 ## TT014/TT015 Make target split validation — 2026-12-08 13:34 SGT
 
