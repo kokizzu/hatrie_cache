@@ -31652,3 +31652,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Unchanged-source controls failed the 5% stability gate: per-arm spreads ranged from 23.2% to 103.4%, and paired-ratio spreads from 31.9% to 101.8%. Candidate timing did not run; no production change or rollback occurred. Do not repeat this schedule unchanged. Exact workload results and the materially-different retry condition are in `BENCHMARK.md`.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; test-owned scratch and isolated Go cache were removed.
 - `make -s verify-benchmark-md-update` passed after recording this calibration. Its immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
+- Published the calibration record and raw evidence as `d48aa2a7b` on verified `origin/master`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
