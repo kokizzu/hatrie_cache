@@ -1,0 +1,5 @@
+--- FAIL: TestSQLJSONBitmapStringDictionaryBuildAllocationBudget (0.02s)
+    sql_bitmap_string_dictionary_test.go:37: string bitmap build allocations = 4143; budget = 512 for 4096 rows and 4 distinct strings
+FAIL
+FAIL	hatrie_cache/hat/hatCache	0.052s
+FAIL

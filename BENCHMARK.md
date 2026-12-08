@@ -41183,6 +41183,16 @@ until that test-first baseline is recorded. Any candidate must preserve
 non-string postings and all public behavior, and must pass focused normal,
 race, and vet checks.
 
+Current-primary test-first result (2026-12-09 01:15 SGT):
+`make -s optimization-sql-bitmap-string-dictionary-syntax` passed for the
+recovered fixture. `make -s test-sql-bitmap-string-dictionary-original-red`
+then failed only at the expected allocation assertion: 4,143 allocations for
+4,096 rows/four values against the 512 budget. The cleanup-owning runner
+reported `scratch_removed=true`; immediate
+`make -s optimization-tmp-current-status` returned total `0`,
+`remaining: []`. Evidence: `recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/baseline-allocation-red.log`.
+This is the required unchanged-source baseline, not a candidate failure.
+
 For current-primary performance comparison, retain the recovered method:
 10 alternating 200 ms AB/BA blocks with `GOMAXPROCS=2`, `GOGC=100`, and a
 single allowed CPU when available. Compare predecoded 16,384-row builds at

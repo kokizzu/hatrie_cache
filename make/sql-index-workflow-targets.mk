@@ -44,3 +44,19 @@ deliver-sql-index-in:
 	sh ./scripts/deliver-sql-index-in.sh apply
 check-sql-index-in-stage:
 	sh ./scripts/deliver-sql-index-in.sh check-stage
+
+.PHONY: optimization-sql-bitmap-string-dictionary-syntax
+optimization-sql-bitmap-string-dictionary-syntax:
+	python3 -B scripts/optimization_fixture_syntax.py --fixture hat/hatCache/sql_bitmap_string_dictionary_test.go
+
+.PHONY: test-sql-bitmap-string-dictionary-original-red
+test-sql-bitmap-string-dictionary-original-red:
+	python3 -B scripts/optimization_test_run.py --expect red --package ./hat/hatCache --run '^TestSQLJSONBitmapStringDictionaryBuildAllocationBudget$$' --log recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/baseline-allocation-red.log --expected-failure 'string bitmap build allocations ='
+
+.PHONY: test-sql-bitmap-string-dictionary-original-contracts
+test-sql-bitmap-string-dictionary-original-contracts:
+	python3 -B scripts/optimization_test_run.py --expect pass --package ./hat/hatCache --run '^TestSQLJSONBitmapStringDictionary(Contracts|RetainedHeap)$$' --log recovery-artifacts/sql-bitmap-string-dictionary-current-20261209/baseline-contracts.log
+
+.PHONY: benchmark-sql-bitmap-string-dictionary-paired
+benchmark-sql-bitmap-string-dictionary-paired:
+	python3 -B scripts/optimization_go_test_runner.py --mode benchmark --package ./hat/hatCache --bench '^BenchmarkSQLJSONBitmapStringDictionaryPaired$$' --benchtime 1x --count 1 --gomaxprocs 2 --pin-one-cpu --evidence recovery-artifacts/sql-bitmap-string-dictionary-current-20261209
