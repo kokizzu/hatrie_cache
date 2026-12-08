@@ -2,7 +2,7 @@
 
 ## Active checkpoint — 2026-12-08 22:32 SGT
 
-The optimization goal remains hundreds of behavior-preserving changes inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. The candidate-screen and host-gate update is published as `866304945` on verified `origin/master`; fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Existing unrelated dirty and untracked work is preserved.
+The optimization goal remains hundreds of behavior-preserving changes inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. The latest candidate-screen and host-gate checkpoint is published as `e09d3e7dc` on verified `origin/master`; fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. It includes the 22:31 Roaring load-gate failure and the SparseBitset retry-history screen. Existing unrelated dirty and untracked work is preserved.
 
 Recent TT-024 streaming-prefix, CHU48 WAND, HashIndex exact-capacity, and nearby candidates remain closed at unstable unchanged-source controls; none will be rerun unchanged. The benchmark runner now selects the least-busy allowed CPU from a short `/proc/stat` sample. Its five unit tests and pinned Go smoke passed; the final temp inventory was zero. The runner checkpoint is published as `85f8c328e`, its receipt as `2c9c297e3`, and fresh fetches confirmed zero ahead/behind. This measurement change does not prove CPU choice caused earlier A/A instability.
 
