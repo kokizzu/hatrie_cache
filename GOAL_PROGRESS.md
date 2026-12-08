@@ -1,10 +1,12 @@
 # Optimization goal progress
 
-## Current repository and optimization state — 2026-12-08 09:29 SGT
+## Current repository and optimization state — 2026-12-08 09:39 SGT
 
-Current update (09:29 SGT): the external integration and protocol Makefile split is published to verified `origin/master` as `472175e50`. A fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The root Makefile is 5,553 lines / 154,761 bytes; unrelated dirty and untracked files remain preserved. No Go test, benchmark, workload, or production edit ran for this split; the exact plan was removed and the immediate temp inventory was zero.
+Current update (09:39 SGT): the external integration/protocol split (`472175e50`) and its publication receipt (`ddd936b40`) are on verified `master`; the latest post-push fetch showed zero ahead/behind. The SQL RowBinary read-stats/bitmap target block is now extracted to `make/sql-row-binary-read-stats-bitmap-targets.mk`; exact reconstruction, include audit, all 14 target dry-runs, and the default-goal dry-run passed. Root size fell from 5,553 lines / 154,761 bytes to 5,499 lines / 153,073 bytes; this second split is validated locally and publication is pending. A fresh HLL host sample (`load1/runnable=59.49/56` on 32 CPUs) failed its `16/16` timing gate, so no benchmark started. The focused product backlog has only CH-33 (measured slower and removed) and TR-39 (fiber-local pools inapplicable to Go) unchecked; no performance-only candidate was selected from those rows. The final Makefile heading span overlaps user branch-review targets, which remain untouched. No Go test, workload, or production edit ran; the reviewed split plan is removed and `optimization-tmp-current-status` reports zero remaining paths.
 
-Previous update (09:24 SGT): extracted the 89-line external integration and protocol target block into `make/external-integration-targets.mk` at its original parse position. Exact reconstruction, include validation, all 29 defined-target dry-runs, and the unchanged default-goal dry-run passed. The root Makefile fell from 5,641 lines / 157,581 bytes to 5,553 lines / 154,761 bytes. One initial dry-run list used guessed names and stopped at the first missing rule without executing recipes; the corrected list taken from the extracted module passed. The split is validated locally and publication is pending a fresh primary-branch preflight. No Go test, benchmark, workload, or production edit ran. The exact task plan was removed and `optimization-tmp-current-status` reported zero remaining paths.
+Previous update (09:29 SGT): the external integration and protocol Makefile split is published to verified `origin/master` as `472175e50`. A fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The root Makefile is 5,553 lines / 154,761 bytes; unrelated dirty and untracked files remain preserved. No Go test, benchmark, workload, or production edit ran for this split; the exact plan was removed and the immediate temp inventory was zero.
+
+Earlier update (09:24 SGT): extracted the 89-line external integration and protocol target block into `make/external-integration-targets.mk` at its original parse position. Exact reconstruction, include validation, all 29 defined-target dry-runs, and the unchanged default-goal dry-run passed. The root Makefile fell from 5,641 lines / 157,581 bytes to 5,553 lines / 154,761 bytes. One initial dry-run list used guessed names and stopped at the first missing rule without executing recipes; the corrected list taken from the extracted module passed. The split is validated locally and publication is pending a fresh primary-branch preflight. No Go test, benchmark, workload, or production edit ran. The exact task plan was removed and `optimization-tmp-current-status` reported zero remaining paths.
 
 Previous update (09:18 SGT): extracted the 80-line SQL sparse-primary, predicate-order, explain-pipeline, short-circuit, and CSE target block into `make/sql-query-planning-targets.mk`. Exact reconstruction, include validation, 21 target dry-runs, and the default-goal dry-run passed. The split is published as `81c6723ea`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The root Makefile fell from 5,720 to 5,641 lines (157,581 bytes); it remains oversized, so another cohesive split is still open. No Go test or workload ran, and no production code changed.
 
@@ -42,13 +44,13 @@ The MZ-003/MZ-006 Make target family was extracted to `make/mz003-mz006-targets.
 
 The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DECODE-001`: validate one base64-decoded register slice and retain that decoder-owned allocation instead of decoding twice and copying. All 11 parity cases pass against unchanged production, comparing full state and explicit `Count()` results, including after retiring the timing harness. Both the seven-sample sequential calibration and the materially different fixed-work paired calibration failed the registered 5% same-source stability gate; the paired run stopped at precision 10 before candidate timing. No performance conclusion or production change exists. The timing harness was retired after preserving both failure records and evidence. `make -s verify-benchmark-md-update` passed. Do not repeat either schedule unchanged; reopening requires a materially different preregistered method or controlled runtime with a concrete stability rationale.
 
-361 finished not displayed
+362 finished not displayed
 
-- [x] 2026-12-08 09:03 (0:07) Screened closed `wire.go` attempts and rechecked the HLL host gate (`56.23/58` vs `16/16`); no workload started.
 - [x] 2026-12-08 09:14 (0:10) Split and verified 21 SQL planning/execution targets; recipes and the default goal stayed unchanged.
 - [x] 2026-12-08 09:18 (0:04) Published the SQL planning/execution split as `81c6723ea`; a fresh fetch confirmed zero ahead/behind.
 - [x] 2026-12-08 09:24 (0:06) Split and verified 29 external integration/protocol targets; exact reconstruction and the default goal passed.
 - [x] 2026-12-08 09:29 (0:05) Published the external integration/protocol split as `472175e50`; a fresh fetch confirmed zero ahead/behind.
+- [x] 2026-12-08 09:39 (0:10) Split and verified 14 SQL RowBinary read-stats/bitmap targets; exact reconstruction and the default goal passed.
 - [ ] Run SparseBitset A/A only after a fresh external `16/16` host gate; compare the candidate only if all unchanged-source controls pass.
 - [ ] Run MatchAny A/A only after a fresh `32/32` gate; candidate timing remains conditional on stable controls.
 - [ ] Reopen OrderedIndex timing only with a preregistered method or controlled runtime that addresses the prior instability.
@@ -57,7 +59,8 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [ ] Implement HLL single-decode only if correctness, stability, and allocation gates pass.
 - [ ] Run MatchAll A/A only after a fresh `32/32` host gate; candidate comparison remains conditional.
 - [ ] Resume TT-024 long-window and prefix A/A only after fresh `16/16` gates; candidate comparisons remain conditional.
-- [ ] Continue splitting the root Makefile; it remains 5,553 lines and 154,761 bytes.
+- [ ] Publish the validated SQL RowBinary read-stats/bitmap split after a fresh fetch and staged-scope review.
+- [ ] Continue splitting the root Makefile; it remains 5,499 lines and 153,073 bytes.
 - [ ] Continue the full five-source optimization objective; 847 catalog rows remain open or unverified.
 
 ## CP3019 — split runtime operations Makefile targets — 2026-12-08 08:56 SGT
@@ -90,6 +93,15 @@ The current test-only optimization is `CANDIDATE-HLL-SNAPSHOT-RESTORE-SINGLE-DEC
 - [x] Root size fell from 5,641 lines / 157,581 bytes to 5,553 lines / 154,761 bytes. Existing duplicate-target warnings from the preserved cleanup module remain. No Go test, benchmark, workload, or production change ran. The exact plan file was removed after verification; the immediate `optimization-tmp-current-status` result was total `0`, `remaining: []`.
 - [x] Published the split to verified `origin/master` as `472175e50`; a fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [ ] Continue splitting the oversized root Makefile after this checkpoint is published.
+
+## CP3023 — defer overloaded-host timings and split SQL RowBinary targets — 2026-12-08 09:39 SGT
+
+- [x] Fresh `/proc/loadavg` sample at 09:31 SGT was `load1/runnable=59.49/56` on 32 CPUs, over the registered `16/16` HLL, SparseBitset, and TT-024 limits and the `32/32` MatchAll/MatchAny limits. No timing process, warm-up, test, or benchmark started. The HLL recheck is recorded in `BENCHMARK.md`.
+- [x] Screened the focused inspiration queue and failed-attempt history. `INSPIRATION_BACKLOG.md` has only CH-33 (its measured UUID storage candidate was removed after slower scans/reads) and TR-39 (fiber-local pools are not available in this Go runtime) unchecked; the partially adopted open rows request behavior or integration. No behavior-preserving performance candidate was selected from these rows.
+- [x] Left the final Makefile heading span intact because it overlaps the user's uncommitted branch-review target tail. Extracted the exact 56-line SQL RowBinary read-stats/bitmap section into `make/sql-row-binary-read-stats-bitmap-targets.mk` at the original parse position.
+- [x] The split verifier reconstructed the exact pre-split Makefile, the modularization audit passed, all 14 moved targets dry-ran with their prior recipes, and the default-goal dry-run remained `bash ./scripts/audit-tmp-hatrie-all.sh preview`. Root size is now 5,499 lines / 153,073 bytes. Existing duplicate-target warnings remain; no production files changed. The exact plan was removed and the temp inventory returned total `0`, `remaining: []`.
+- [ ] Re-fetch verified `origin/master`, stage only the RowBinary include hunk/module and this checkpoint, review, commit, and push normally; preserve all unrelated dirty/untracked paths.
+- [ ] Continue the full five-source optimization objective. Timing candidates remain host-gated, and 847 catalog rows remain open or unverified.
 
 ## CP3018 — add pinned SparseBitset calibration harness and verify parity — 2026-12-08 08:32 SGT
 

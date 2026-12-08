@@ -39677,6 +39677,7 @@ commands.
 - Host-gate recheck (2026-12-08 06:01 SGT): direct samples were `load1/runnable=32.84/39` and `34.06/54` on 32 CPUs, both above the `16/16` limit. No HLL calibration process started; no warm-up or timing ran.
 - Host-gate recheck (2026-12-08 06:16 SGT): fresh samples were `load1/runnable=32.02/68` at 06:13 and `45.78/48` at 06:16 on 32 CPUs, both above the `16/16` limit. No HLL calibration process started; no warm-up or timing ran.
 - Host-gate recheck (2026-12-08 09:03 SGT): `/proc/loadavg` reported `load1/runnable=56.23/58` on 32 CPUs, above the `16/16` limit. No calibration process, warm-up, A/A arm, or candidate timing started; the preregistered pinned method remains pending unchanged.
+- Host-gate recheck (2026-12-08 09:31 SGT): `/proc/loadavg` reported `load1/runnable=59.49/56` on 32 CPUs, above the `16/16` limit. No calibration process, warm-up, A/A arm, or candidate timing started; keep this method pending unchanged until a fresh sample passes both limits.
 - Cleanup: use `scripts/optimization_go_test_runner.py` from categorized Make targets; keep its `TMPDIR`, `GOTMPDIR`, and `GOCACHE` in owned `/tmp` scratch. Store raw logs in `recovery-artifacts/hll-snapshot-restore-20261207/`. Immediately run `make -s optimization-tmp-current-status` after every syntax, parity, calibration, or package-test run and record each result in `TMP_TEST_CLEANUP_20261010.md`.
 
 ### CANDIDATE-TR026-DENSE-CONTAINER-INTERSECTION-001 — parity passed; unchanged-source A/A unstable; candidate unmeasured — 2026-12-07
