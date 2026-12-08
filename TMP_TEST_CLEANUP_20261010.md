@@ -17,6 +17,12 @@
 - Published the isolated wrapper, successful baseline log, preregistration update, and progress/cleanup records as `4e1e7878e` to verified `origin/master`. A fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. This publication step ran no test and created no temporary files; the earlier post-test inventory remains total `0`, `remaining: []`.
 - `make -s verify-benchmark-md-update` passed for the publication receipt; its immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 
+## SQL C99 current-primary public characterization — 2026-12-09 03:20 SGT
+
+- An initial command with inline `GO_TEST_RUN` was rejected by the command hook before Make ran because environment assignments require a verified Make target. The existing target already uses `^TestSQLCorrelated`, so reran it without the assignment; the rejected command created no temp state.
+- `make -s test-sql-correlated-subqueries` passed in `0.008s`. New public tests cover match/miss, repeated outer keys, NULL, an unrequested duplicate inner key, exact duplicate-match cardinality error, and fallback for an extra predicate and non-`int64` keys. Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/test-20261208T191915.636783272.log`.
+- The isolated runner reported `scratch_removed=true`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No production code changed.
+
 ## Product Idea Gaps row-count audit — 2026-12-08 23:48 SGT
 
 - The first `make -s audit-product-idea-gaps` exited with Make status `2`: its guard expected `50/50/50` rows, while the current file contains `50/50/53` (153 total) with no duplicate-ID diagnostic. This was a stale catalog-count assertion; no Go test or benchmark ran.
