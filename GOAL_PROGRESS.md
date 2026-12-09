@@ -56841,7 +56841,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP3112 — split engine-surface audit targets from the root Makefile — 2026-12-10 00:04 SGT
 
-- [ ] Publish the validated `audit-engine-surface` target split and this checkpoint to verified `origin/master`; implementation and dry-run validation are complete, but the publication receipt is pending.
+- [x] 2026-12-10 00:09 (0:17) Extracted the nine engine-surface audit targets into `make/engine-surface-audit-targets.mk` at the original parse point. Exact pre-split reconstruction, modularization verification, all nine target dry-runs, the default-goal dry-run, and Markdown verification passed. Commit `cb1975537` reached verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Root Makefile fell from 2,209 lines / 58,899 bytes to 2,184 / 58,182. Task scratch was removed and `/tmp` audits were empty; unrelated edits and recovery artifacts remain preserved.
 - [ ] Continue splitting the oversized root Makefile at separately reviewed cohesive boundaries while preserving unrelated edits and recovery artifacts.
 - [ ] Keep the MatchAll scratch candidate open only for a materially different, documented measurement method or controlled runtime that addresses the repeated arm and ratio instability; do not retry either the one-second or three-second schedule unchanged.
 - [ ] Compare the MatchAll candidate only after stable controls; implement only if exact parity, one fewer allocation on both queries, no extra bytes, and at most 3% median latency regression all pass.
