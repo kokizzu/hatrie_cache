@@ -31993,3 +31993,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/benchmark-20261209T121320.640852583.log`. The isolated runner reported `scratch_removed=true`.
 - Immediately after the run, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact searches for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` returned no paths.
 - Close the 10-pair/100-ms schedule; do not repeat unchanged. No production rollback applies. Reopen only with a materially different preregistered stability method or controlled runtime that has a concrete noise-reduction rationale.
+
+## CP3103 CHU48 preflight and Markdown validation cleanup — 2026-12-09 21:33 SGT
+
+- The read-only CHU48 host preflight at 21:28 reported load averages 15.59/16.12/14.63 and 11 runnable processes on 32 logical CPUs. It failed the 8/8 gate, so the benchmark runner was not invoked and no benchmark scratch was created.
+- git diff --check -- BENCHMARK.md GOAL_PROGRESS.md and make -s verify-benchmark-md-update passed. Make printed existing duplicate-target override warnings.
+- Immediately afterward, make -s optimization-tmp-current-status reported exit 0, total 0, and remaining: []. The exact /tmp scan for hatrie-go-test-values.*, hatrie-sql-in-*, and hatrie-chu48* returned no paths.
+- No task-owned temporary paths were removed because none were created. No Go test or benchmark ran.
