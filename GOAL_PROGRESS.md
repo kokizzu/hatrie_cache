@@ -56385,6 +56385,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] `make -s verify-benchmark-md-update` passed. Immediate `make -s optimization-tmp-current-status` reported `total: 0`, and exact `/tmp/hatrie-benchmark-md-test.*` search returned no paths. No Go test, benchmark, or production edit ran; the existing duplicate Make target warnings remain.
 - [ ] Finish semantic crosswalk and adoption-status reconciliation across the four inventories and reference sources before deriving a deduplicated eligible count.
 
+## CP3066 — defer SQL75 at fresh host gate — 2026-12-09 14:37 SGT
+
+- [x] Took a fresh read-only runner-gate sample: load1 `44.74`, runnable `15` on 32 CPUs. The `16/16` gate is ineligible because load1 is above 16; the SQL75 A/A runner, Go tests, and timing samples did not start. No test scratch was created.
+- [ ] Retry the registered SQL75 unchanged-source A/A only after a fresh sample has both load1 and runnable count at most `16`; require stable controls before candidate timing.
+
 ## CP3065 — close concurrent multipart upload under current API — 2026-12-09 14:28 SGT
 
 - [x] Screened `hat/hatStorage/remote_part_upload.go`, its CHU31 tests/benchmarks, and `CHU31_MULTIPART_REMOTE_UPLOAD.md`. The current coordinator uploads parts in order, persists after initiation and each successful part, returns resumable completed-part state on failure, and resumes by skipping ETags. Concurrent uploads would change callback timing/order and failure boundaries; no concurrency change is compatible with the user's current no-contract/no-behavior-change constraint.
