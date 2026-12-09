@@ -30,6 +30,120 @@ func TestSQLJSONColumnarBatchKeepsRequestedFieldsAligned(t *testing.T) {
 	}
 }
 
+func TestSQLJSONColumnarBatchPreservesDecodeSemantics(t *testing.T) {
+	t.Parallel()
+
+	const invalidJSONError = `CACHE("metrics") must contain a JSON object or an array of JSON objects`
+	tests := []struct {
+		name    string
+		data    string
+		fields  []string
+		want    SQLColumnarBatch
+		wantErr string
+	}{
+		{
+			name:   "nested selected and null values",
+			data:   `[{"id":1,"nested":{"n":2},"skip":{"values":[true,null,"x"]}},{"id":2,"nested":null}]`,
+			fields: []string{"id", "nested"},
+			want: SQLColumnarBatch{Columns: map[string][]interface{}{
+				"id":     {float64(1), float64(2)},
+				"nested": {map[string]interface{}{"n": float64(2)}, nil},
+			}, Rows: 2},
+		},
+		{
+			name:   "duplicate keys keep the last value",
+			data:   `{"id":1,"id":2,"nested":{"v":1,"v":3}}`,
+			fields: []string{"id", "nested"},
+			want: SQLColumnarBatch{Columns: map[string][]interface{}{
+				"id":     {float64(2)},
+				"nested": {map[string]interface{}{"v": float64(3)}},
+			}, Rows: 1},
+		},
+		{
+			name:   "all fields requested",
+			data:   `{"id":7,"name":"full","meta":{"valid":true}}`,
+			fields: []string{"id", "name", "meta"},
+			want: SQLColumnarBatch{Columns: map[string][]interface{}{
+				"id":   {float64(7)},
+				"name": {"full"},
+				"meta": {map[string]interface{}{"valid": true}},
+			}, Rows: 1},
+		},
+		{
+			name:   "missing field and empty input",
+			data:   " \n\t",
+			fields: []string{"missing"},
+			want:   SQLColumnarBatch{Columns: map[string][]interface{}{"missing": {}}, Rows: 0},
+		},
+		{
+			name:   "empty array",
+			data:   `[]`,
+			fields: []string{"id"},
+			want:   SQLColumnarBatch{Columns: map[string][]interface{}{"id": {}}, Rows: 0},
+		},
+		{
+			name:    "unselected object number overflow",
+			data:    `{"id":1,"discard":{"n":1e1000}}`,
+			fields:  []string{"id"},
+			wantErr: invalidJSONError,
+		},
+		{
+			name:    "unselected array number overflow",
+			data:    `[{"id":1,"discard":[1e1000]}]`,
+			fields:  []string{"id"},
+			wantErr: invalidJSONError,
+		},
+		{
+			name:    "selected number overflow",
+			data:    `{"id":1e1000}`,
+			fields:  []string{"id"},
+			wantErr: invalidJSONError,
+		},
+		{
+			name:    "overwritten duplicate number overflow",
+			data:    `{"discard":1e1000,"discard":1,"id":2}`,
+			fields:  []string{"id"},
+			wantErr: invalidJSONError,
+		},
+		{
+			name:    "trailing object data",
+			data:    `{"id":1} {"id":2}`,
+			fields:  []string{"id"},
+			wantErr: invalidJSONError,
+		},
+		{
+			name:    "trailing array data",
+			data:    `[{"id":1}] []`,
+			fields:  []string{"id"},
+			wantErr: invalidJSONError,
+		},
+		{
+			name:    "malformed array row",
+			data:    `[{"id":1},{"id":}]`,
+			fields:  []string{"id"},
+			wantErr: invalidJSONError,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			batch, err := sqlJSONColumnarBatch("metrics", []byte(test.data), test.fields)
+			if test.wantErr != "" {
+				if err == nil || err.Error() != test.wantErr {
+					t.Fatalf("sqlJSONColumnarBatch() error = %v, want %q", err, test.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("sqlJSONColumnarBatch() error = %v", err)
+			}
+			if !reflect.DeepEqual(batch, test.want) {
+				t.Fatalf("sqlJSONColumnarBatch() = %#v, want %#v", batch, test.want)
+			}
+		})
+	}
+}
+
 func TestSQLColumnarScanFiltersBeforeProjectionMaterialization(t *testing.T) {
 	t.Parallel()
 	trie := newTestTrie(t)

@@ -1,5 +1,23 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL selected-field JSON decode characterization — 2026-12-09 08:14 SGT
+
+- `make -s test-sql-columnar-scan` passed (`0.072s`) with direct and public-query characterization for selected fields, nested/null values, duplicate keys, malformed/trailing JSON, and ignored-number overflow. Evidence: `recovery-artifacts/sql-selected-fields-20261209/test-characterization.log`.
+- The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-sql-json-selected-fields.*` also found no directory.
+- No production change or benchmark ran. Existing duplicate Make target warnings appeared.
+
+## SQL selected-field JSON extended characterization — 2026-12-09 08:17 SGT
+
+- `make -s test-sql-columnar-scan` passed (`0.073s`) after adding all-fields and empty-array cases. The suite also covers selected projections, missing/null/nested and duplicate keys, malformed/trailing JSON, ignored-field number overflow, exact generic errors, and public-query parity. Evidence: `recovery-artifacts/sql-selected-fields-20261209/test-characterization-complete.log`.
+- The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-sql-json-selected-fields.*` also found no directory.
+- No production change or benchmark ran. Existing duplicate Make target warnings appeared.
+
+## SQL selected-field JSON reusable runner verification — 2026-12-09 08:20 SGT
+
+- After changing the runner to use a fresh UTC timestamped evidence filename per invocation, `make -s test-sql-columnar-scan` passed (`0.110s`). Evidence: `recovery-artifacts/sql-selected-fields-20261209/test-20261209T001936Z.log`.
+- The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-sql-json-selected-fields.*` found no directory.
+- No production change or benchmark ran. Existing duplicate Make target warnings appeared.
+
 ## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.
