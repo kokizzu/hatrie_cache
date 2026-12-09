@@ -56892,3 +56892,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No benchmark or test was rerun, no production code changed, and no behavior changed. The Redpanda count remains 28 rows with 14 candidate labels, four existing/partial overlaps, seven conditional/parked patterns, and three excluded patterns.
 - [x] 2026-12-10 00:51 (0:02) Published the RPD-002/RPD-024 deduplication note as `aaced716d` to verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [ ] Continue screening the remaining Redpanda source rows and full catalog crosswalk; retain RPD-002's separate upload/backup owner audit as open.
+
+## CP3117 — map RPD-003 to the existing live gRPC pipeline — 2026-12-10
+
+- Screened `replication_grpc_stream.go`, the gRPC receiver, existing stream tests, and the detailed live-replication benchmark history. The sender pipelines sequence-tagged flights through a bounded acknowledgement window (32 by default); the receiver applies batches in stream order and acknowledges after `executeCacheCommand` returns, passing configured journal and dirty-tracker options through that path.
+- Reclassified RPD-003 as an existing overlap scoped to live gRPC replication. The crosswalk now records the bounded-window, page-order, and rejected-ack tests; measured throughput and the one-caller cost; and prior path-level rollbacks. The remaining evidence does not justify adding a second generic pipeline or claiming proof for every durable workflow.
+- Redpanda's 28 rows now classify as 13 candidate labels, five existing/partial overlaps, seven conditional/parked patterns, and three exclusions. These labels are still not unique implementation-ready optimization counts.
+- `make -s verify-inspiration-backlog` passed (163 rows, zero duplicate IDs); its immediate temporary inventory returned total `0`, remaining `[]`. `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate temporary inventory returned total `0`, remaining `[]`. `make -s verify-benchmark-md-update` passed; its immediate temporary inventory returned total `0`, remaining `[]`. `git diff --check` passed. No Go tests or benchmarks ran because this was a documentation-only classification; no task-owned `/tmp` scratch was created.
+- [x] 2026-12-10 01:00 (0:07) Source, owner, test, benchmark, and failed-attempt mapping validated.
+- [ ] Publish this checkpoint and verify it reached `origin/master`.
