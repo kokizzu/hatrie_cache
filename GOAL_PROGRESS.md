@@ -56613,9 +56613,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP3098 — close unstable SQL75 unchanged-source A/A — 2026-12-09 20:17 SGT
 
-- [ ] Publish the SQL75 unchanged-source A/A closure, cleanup record, and raw log to verified `origin/master`. The response-size and other `wire.go` paths remain closed or held at their recorded gates; the rate-limiter and RBAC calibrations were not retried. The selected-JSON 8/8 sample was ineligible (`load1=6.52`, runnable `10`, 32 CPUs), so no selected-JSON benchmark ran. SQL75 passed its fresh 16/16 gate (`10.84`/`1`) and collected ten exact-output pairs, but A/B/paired-ratio spreads were `25.80%`/`25.30%`/`34.32%`; small B/op drift also failed exact-resource parity. Candidate timing and production edits did not run. Documentation is prepared in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`, with the raw log staged for publication; `make -s verify-benchmark-md-update` passed, immediate temp inventory was total `0`, and exact-prefix searches were empty.
+- [x] 2026-12-09 20:32 (0:29) Rechecked `hat/hatCommand/wire.go` and its recorded gates; the rate-limiter and RBAC calibrations were not retried. The selected-JSON 8/8 sample was ineligible (`load1=6.52`, runnable `10`, 32 CPUs), so no selected-JSON benchmark ran. SQL75 passed its fresh 16/16 gate (`10.84`/`1`) and collected ten exact-output pairs, but A/B/paired-ratio spreads were `25.80%`/`25.30%`/`34.32%`; small B/op drift also failed exact-resource parity. Candidate timing and production edits did not run. `make -s verify-benchmark-md-update` passed; the immediate temp inventory was total `0`, and exact-prefix searches were empty. Published the `BENCHMARK.md`, `TMP_TEST_CLEANUP_20261010.md`, and raw log as `45667ca9a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 
-### Current optimization queue — 65 completed, 19 open
+### Current optimization queue — 66 completed, 18 open
 
 - [ ] Run SQL ordinal 6 only after a fresh `16/16` host gate; preserve its closed per-row physical-probe, small-control, and filtered variants.
 - [ ] Reopen TT-024 only with a materially different preregistered method or controlled runtime and stable controls; require exact parity, at least 10% lower median update time, and no allocation or byte increase.
