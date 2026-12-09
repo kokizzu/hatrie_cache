@@ -82,10 +82,42 @@ func TestSQLJSONColumnarBatchPreservesDecodeSemantics(t *testing.T) {
 			want:   SQLColumnarBatch{Columns: map[string][]interface{}{"id": {}}, Rows: 0},
 		},
 		{
+			name:   "null array element",
+			data:   `[null,{"id":2}]`,
+			fields: []string{"id"},
+			want: SQLColumnarBatch{Columns: map[string][]interface{}{
+				"id": {nil, float64(2)},
+			}, Rows: 2},
+		},
+		{
+			name:   "unselected numeric-looking string",
+			data:   `{"id":1,"discard":"1e1000"}`,
+			fields: []string{"id"},
+			want: SQLColumnarBatch{Columns: map[string][]interface{}{
+				"id": {float64(1)},
+			}, Rows: 1},
+		},
+		{
 			name:    "unselected object number overflow",
 			data:    `{"id":1,"discard":{"n":1e1000}}`,
 			fields:  []string{"id"},
 			wantErr: invalidJSONError,
+		},
+		{
+			name:   "unselected number underflow is accepted",
+			data:   `{"id":1,"discard":1e-1000}`,
+			fields: []string{"id"},
+			want: SQLColumnarBatch{Columns: map[string][]interface{}{
+				"id": {float64(1)},
+			}, Rows: 1},
+		},
+		{
+			name:   "selected number underflow becomes zero",
+			data:   `{"id":1e-1000}`,
+			fields: []string{"id"},
+			want: SQLColumnarBatch{Columns: map[string][]interface{}{
+				"id": {float64(0)},
+			}, Rows: 1},
 		},
 		{
 			name:    "unselected array number overflow",

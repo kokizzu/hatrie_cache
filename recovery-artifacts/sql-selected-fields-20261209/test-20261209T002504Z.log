@@ -1,0 +1,6 @@
+--- FAIL: TestSQLJSONColumnarBatchPreservesDecodeSemantics (0.00s)
+    --- FAIL: TestSQLJSONColumnarBatchPreservesDecodeSemantics/unselected_number_underflow (0.00s)
+        sql_columnar_scan_test.go:155: sqlJSONColumnarBatch() error = <nil>, want "CACHE(\"metrics\") must contain a JSON object or an array of JSON objects"
+FAIL
+FAIL	hatrie_cache/hat/hatCache	0.067s
+FAIL

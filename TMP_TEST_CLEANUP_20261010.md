@@ -18,6 +18,18 @@
 - The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-sql-json-selected-fields.*` found no directory.
 - No production change or benchmark ran. Existing duplicate Make target warnings appeared.
 
+## SQL selected-field JSON underflow characterization correction — 2026-12-09 08:25 SGT
+
+- `make -s test-sql-columnar-scan` exited `2` because the new assertion expected an unselected `1e-1000` to fail; current decoding returned no error. This was an incorrect test expectation, not a production regression. The other added cases passed. Evidence: `recovery-artifacts/sql-selected-fields-20261209/test-20261209T002504Z.log`.
+- The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-sql-json-selected-fields.*` found no directory.
+- No production change or benchmark ran. Correct the expected underflow behavior before proceeding.
+
+## SQL selected-field JSON underflow characterization follow-up — 2026-12-09 08:27 SGT
+
+- Corrected the expected behavior: current decoding accepts an unselected `1e-1000`, and a selected `1e-1000` materializes as `float64(0)`. Added a null array row and a numeric-looking string case as controls. `make -s test-sql-columnar-scan` passed (`0.053s`). Evidence: `recovery-artifacts/sql-selected-fields-20261209/test-20261209T002644Z.log`; the earlier incorrect assertion is preserved in `test-20261209T002504Z.log`.
+- The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-sql-json-selected-fields.*` found no directory.
+- No production change or benchmark ran.
+
 ## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.
