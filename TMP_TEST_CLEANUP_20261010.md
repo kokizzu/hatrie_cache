@@ -32193,3 +32193,5 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After updating the progress receipt, `make -s verify-benchmark-md-update` passed again; its immediately following `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
 - After adding the explicit wire-calibration anchor, `make -s verify-benchmark-md-update` passed again; its immediately following temp audit returned total `0`, `remaining: []`.
 - After advancing the active checkpoint timestamp, `make -s verify-benchmark-md-update` passed; the immediate temp audit returned total `0`, `remaining: []`.
+- [x] 2026-12-10 03:49 (0:03) Published RPD-017 as `067cdf53e`; a post-push fetch confirmed the local primary and `origin/master` matched with zero ahead/behind. No test-owned temporary files were created or retained.
+- After recording the publication receipt, `make -s verify-benchmark-md-update` passed; its immediately following temp audit returned total `0`, `remaining: []`.
