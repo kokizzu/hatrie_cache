@@ -100,3 +100,35 @@ before deriving any eligible count.
 - Expand the Redpanda seed and recover any additional FTS-product source ideas
   from repository history and the goal notes.
 - Derive a unique eligible count only after that mapping is complete.
+
+## Materialize cross-catalog links — first pass
+
+The rows below map 38 of the 50 Materialize entries in Product Idea Gaps to
+related Engine Ideas, Backlog, and Round 2 IDs. Use each source row's stated
+owner and evidence links where present; an ID match does not transfer a checked
+status or imply that the linked ideas have identical scope. Unlisted Materialize
+IDs remain unclassified.
+
+| Product Idea Gaps row | Related Engine Ideas rows | Related Backlog rows | Related Round 2 rows | Crosswalk note |
+| --- | --- | --- | --- | --- |
+| `M-U01`, `M-U22`, `M-U42` | `MZ-013` | `MZ-19` | `M228` | Connector checkpoints, pause/resume, and retry state share a recovery family. Lifecycle snapshots (`M-U01`), a fenced retry journal (`M-U22`), opaque pause/resume offsets (`M-U42`), and exactly-once source restart (`M228`) have different state and replay contracts. |
+| `M-U03`, `M-U04`, `M-U05`, `M-U09`, `M-U17`, `M-U50` | `MZ-001`–`MZ-003`, `MZ-049` | `MZ-01`, `MZ-10`, `MZ-16`, `MZ-26` | `M202`, `M227` | Snapshot paging, multi-source cutover, arrangement recovery, durable frontiers, backfill handoff, and backup share snapshot/recovery machinery. They remain distinct at their source barriers, offset coupling, recovery order, and publication boundary; `MZ-049` is an exactly-once exported snapshot, while `M-U50` also specifies restore ordering and journal-gap checks. |
+| `M-U19` | `MZ-013` | `MZ-17` | `M227` | Grouping relation updates under one source transaction is a direct family overlap with source transaction envelopes. `M227` couples snapshot offsets to the first live frontier, a related but different cutover boundary. |
+| `M-U02`, `M-U40` | `MZ-016` | `MZ-14`, `MZ-15`, `MZ-49` | `M229` | Schema compatibility and registry admission overlap directly. Avro/Protobuf adapters and drift quarantine add format-specific decoding and failure policy; they are not duplicates of the compatibility plan or registry. |
+| `M-U27`, `M-U34`, `M-U47` | `MZ-010` | `MZ-24`–`MZ-26` | `M201`–`M205` | Logical publication, acknowledged cancellation/resume, and progress-only frames cover replay, consumer state, and metadata delivery. `M201`/`M202` overlap progress and durable resume; snapshot-free starts, bounded tails, and deterministic ordering remain separate subscription semantics. |
+| `M-U18`, `M-U43` | `MZ-011`, `MZ-012` | `MZ-20`–`MZ-23` | `M231`–`M234` | Exactly-once sink checkpoints and upstream backpressure share sink lifecycle. Output identity, transaction ownership, retry audit, adaptive batching, and pending-output limits remain separate acceptance paths. |
+| `M-U11`, `M-U12`, `M-U45` | `MZ-024`, `MZ-025` | `MZ-32`, `MZ-33` | `M214`, `M238` | Arrangement reuse advice, explain annotations, and join-index selection are related to cost scoring and cross-plan metadata reuse. Advisory ranking, physical arrangement sharing, exact plan-step annotation, and actual planner rewrites are distinct; opt-in advice does not establish automatic plan selection. |
+| `M-U13` | `MZ-024`, `MZ-044` | `MZ-32` | `M238` | Cardinality estimates inform costed explain and arrangement choice, but estimates are not the same as arrangement advice or filter-pushdown explain output. Preserve unknown estimates where statistics are absent. |
+| `M-U35`, `M-U36` | `MZ-003`, `MZ-017`, `MZ-022` | `MZ-01`, `MZ-34` | `M223`, `M224`, `M237` | Snapshot readiness, arrangement hydration progress, parallel hydration, index readiness, and lazy hydration share readiness state. Wait/admission APIs, worker scheduling, durable progress, and first-reader triggering have different owners and cancellation rules. |
+| `M-U14`, `M-U16` | `MZ-042`, `MZ-043` | `MZ-42`, `MZ-46` | `M235`, `M236` | Object dependency catalogs describe graph state; invalidation and selective refresh act on it. Transactional view DDL and schema barriers add atomic mutation semantics, so catalog visibility, refresh planning, and DDL commit remain separate capabilities. |
+| `M-U26`, `M-U37` | `MZ-027` | `MZ-04`, `MZ-27`, `MZ-43` | `M242`–`M245` | The metrics catalog, per-arrangement compaction diagnostics, memory estimates, frontier lag, and operator progress share observability. Their dimensions, retention bounds, and scrape APIs differ; one metric family does not subsume the others. |
+| `M-U08`, `M-U10`, `M-U33` | `MZ-004`, `MZ-005` | `MZ-02`–`MZ-04`, `MZ-27` | `M210`–`M212` | Temporal join compaction, adaptive recommendations, as-of leases, read holds, and logical compaction share safe-frontier constraints. Recommendation policy, lease lifetime, compaction admission, and since/upper-frontier visibility remain distinct. |
+| `M-U23`, `M-U24` | `MZ-019` | `MZ-34` | `M221` | Per-cluster admission and workload priorities relate to compute isolation and bounded index-build admission. Build scheduling is not query admission; legacy FIFO defaults, priority fairness, and independent resource pools retain separate gates. |
+| `M-U30` | `MZ-037` | `MZ-31` | `M216` | The weighted incremental Top-K operator is the shared implementation family. Its planner/arrangement wiring remains open and is not implied by the operator or the checked catalog rows. |
+| `M-U06`, `M-U07`, `M-U28`, `M-U29`, `M-U31` | `MZ-034`–`MZ-036`, `MZ-039`, `MZ-040` | `MZ-28`, `MZ-29`, `MZ-40`, `MZ-41` | `M215` | Differential windows, late-data policy, monotonicity proofs, recursive maintenance, and retractable aggregates share signed-update and incremental-maintenance concepts. `M215` links only the join-maintenance portion; temporal joins, generic negative diffs, recursive fixpoints, and delta joins remain distinct operator semantics. |
+
+Round 2 `M221`–`M237` remain open in their source checklist; their related
+Product Idea Gaps or Engine Ideas entries do not close them. This first pass
+classifies links, not implementation eligibility. Source checkbox reconciliation
+and exact owner/test/benchmark review are still required before counting unique
+open optimizations.
