@@ -92,6 +92,12 @@
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - The target recipe was corrected to pass Make variable values explicitly. `make -s verify-benchmark-md-update` passed; `make -s -n benchmark-sql-summing-merge SQL_SUMMING_MERGE_BENCHTIME=2s SQL_SUMMING_MERGE_BENCH_COUNT=5` printed the intended `2s`/`5` environment values, and a subsequent temp audit returned total `0`. The correction is published as `9034eb61a` on `master` with zero ahead/behind; the registered baseline can now be retried.
 
+## SQL row 33 longer-baseline host-gate deferral — 2026-12-09 09:39 SGT
+
+- The corrected registered command reached the runner, which deferred before Go setup at load1 `17.96`, runnable `16` (limit `16/16`). No benchmark samples or scratch/cache/binary were created.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- The registered `2s`/five-sample method remains open; retry only after a fresh eligible host snapshot.
+
 ## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.
