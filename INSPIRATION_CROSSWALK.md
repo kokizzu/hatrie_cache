@@ -48,7 +48,7 @@ The FTS rows therefore form two capability clusters with distinct residuals:
 `REDPANDA_IDEAS.md` already contains a first-pass row crosswalk. Its 28 rows
 currently classify as follows:
 
-- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-018`, `RPD-024`.
+- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-018`, `RPD-024`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
   sequence-tagged flights in a bounded acknowledgement window (32 by default),
   and the receiver applies batches serially before sending acknowledgements.
@@ -141,13 +141,36 @@ currently classify as follows:
   memory workload are identified. See [CH-008](REMOTE_PART_CACHE.md),
   [CH-021](CH021_OBJECT_STORAGE_TIERING.md), [C243](C243_REMOTE_PART_CACHE.md),
   and [benchmark history](BENCHMARK.md).
+- `RPD-009` partially overlaps CH-015's age-based tier placement and CH-021's
+  explicit local/object reader. `StorageTierPolicy.Select` chooses a placement
+  from caller-supplied part age; `StorageTierReader.Read` chooses a source from
+  caller-supplied `StorageTierReadPart.Tier`. Neither publishes a boundary
+  between ingest-layout and reconciled-layout data. The tier-move executor
+  delegates copying, metadata publication, and source retirement to its caller,
+  and a source-wide search found no non-test caller composing the policy and
+  reader. Existing tests cover age thresholds, deterministic move planning and
+  partial execution, and explicit local/object reads, but do not prove layout
+  visibility or order. SQL source-frontier checks gate a minimum logical
+  sequence; `AsOfFrontier` requests an immutable source view; ordered-source
+  resolvers order rows within one source. None selects between ingest and
+  reconciled layouts. CH-021 measured its wrapper at 1.07x slower for local
+  reads and 1.19x slower for a remote-cache hit. CH-015's 256-part move planner
+  is 25,142 ns/op, 35,368 B/op, and four allocations, while the selector control
+  for the same 256 parts is 3,534 ns/op and allocation-free; these are not a
+  matched boundary comparison. No RPD-009-specific failure or workload is
+  recorded. Keep the Redpanda boundary residual open until a current
+  manifest/read owner can prove its exact visibility and ordering. See
+  [Storage Tiers](STORAGE_TIERS.md),
+  [Storage Tier Movement](STORAGE_TIER_MOVEMENT.md),
+  [CH-021](CH021_OBJECT_STORAGE_TIERING.md),
+  and [benchmark history](BENCHMARK.md#ch-015-storage-tier-movement).
 - Candidate needing a concrete owner and code/test/benchmark screen:
-  `RPD-002` (upload/backup residual), `RPD-009`,
+  `RPD-002` (upload/backup residual),
   `RPD-011`–`RPD-016`, `RPD-019`.
 - Conditional or parked: `RPD-004`, `RPD-010`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
-The nine candidate labels are not nine implementation-ready optimizations. Each
+The eight candidate labels are not eight implementation-ready optimizations. Each
 still needs a confirmed owner, current tests, prior-attempt search, correctness
 gate, and stable performance evidence. Redpanda now has 28 rows, still far
 short of the hundreds of screened ideas in the larger goal.
@@ -176,8 +199,8 @@ before implementation. R2's own SQL article reports cold-read gains, roughly
 level warm ClickBench performance, and 20–30% more peak memory; that source
 result is not a benchmark of this repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass) and the [Merkle rollback](BENCHMARK.md#merkle-table-occupancy-sentinel-rollback).
 
-The 28 Redpanda rows currently classify as nine candidates needing code and
-benchmark screens, eight existing or partial overlaps, eight conditional or
+The 28 Redpanda rows currently classify as eight candidates needing code and
+benchmark screens, nine existing or partial overlaps, eight conditional or
 parked patterns, and three excluded under the present contract. The candidate
 labels still do not count as unique or implementation-ready optimizations.
 
