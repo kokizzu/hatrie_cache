@@ -86,6 +86,10 @@ review-sql-columnar-numeric-aggregate:
 commit-sql-columnar-numeric-aggregate:
 	sh ./scripts/commit-sql-columnar-numeric-aggregate.sh
 
+.PHONY: test-sql6-packed-dense-count-parity
+test-sql6-packed-dense-count-parity:
+	bash ./scripts/test-sql6-packed-dense-count-parity.sh
+
 audit-sql-storage-allocation:
 	sh ./scripts/audit-sql-storage-allocation.sh
 

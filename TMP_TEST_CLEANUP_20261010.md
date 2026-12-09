@@ -104,6 +104,12 @@
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - No Go test, benchmark, or production edit ran.
 
+## SQL6 packed-count unchanged-production characterization — 2026-12-09 10:02 SGT
+
+- `make -s test-sql6-packed-dense-count-parity` passed the new public-query characterization suite against unchanged production. Evidence: `recovery-artifacts/sql6-packed-dense-count-20261209/test-20261209T020102Z.log`.
+- The isolated runner reported `scratch_removed=true`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- An exact `/tmp/hatrie-go-test-values.*` search found no matching directories. No benchmark or production edit ran.
+
 ## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.
