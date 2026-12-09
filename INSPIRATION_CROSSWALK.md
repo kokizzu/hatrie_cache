@@ -48,7 +48,7 @@ The FTS rows therefore form two capability clusters with distinct residuals:
 `REDPANDA_IDEAS.md` already contains a first-pass row crosswalk. Its 28 rows
 currently classify as follows:
 
-- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-006`, `RPD-018`, `RPD-024`.
+- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-018`, `RPD-024`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
   sequence-tagged flights in a bounded acknowledgement window (32 by default),
   and the receiver applies batches serially before sending acknowledgements.
@@ -86,13 +86,24 @@ currently classify as follows:
   this is an owner/scope deferral, not a performance rejection. Reopen only if
   an existing in-scope object-store writer and its crash/recovery/read path are
   identified.
+- `RPD-005` partially overlaps `hatSql.TypedTableSortedArrangement` and
+  MZ-038's binary-searched range reads and cursor. Focused tests cover exact
+  bounds, composite order, paged reads, and invalidation after mutation. The
+  recorded range-read median is 325x faster than full-snapshot filtering; the
+  cursor is 1.22x faster than repeating range searches. This is an in-memory
+  query index, not durable partition-local object placement. The persistent
+  L1-layout remainder is the same parked owner as RPD-004, so do not count a
+  second storage-layout candidate. No RPD-005-specific benchmark or failed
+  implementation attempt was found. The separate MZ-038 packed-page-copy
+  experiment closed at an unstable unchanged-source A/A before candidate timing;
+  do not repeat that calibration unchanged. See [MZ-038 range history](BENCHMARK.md#mz-038-sorted-arrangement-range-reads), [range cursor history](BENCHMARK.md#mz-038-sorted-arrangement-range-cursor), and [the closed packed-page calibration in BENCHMARK.md](BENCHMARK.md).
 - Candidate needing a concrete owner and code/test/benchmark screen:
-  `RPD-002` (upload/backup residual), `RPD-005`, `RPD-007`–`RPD-009`,
+  `RPD-002` (upload/backup residual), `RPD-007`–`RPD-009`,
   `RPD-011`–`RPD-016`, `RPD-019`.
 - Conditional or parked: `RPD-004`, `RPD-010`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
-The 12 candidate labels are not 12 implementation-ready optimizations. Each
+The 11 candidate labels are not 11 implementation-ready optimizations. Each
 still needs a confirmed owner, current tests, prior-attempt search, correctness
 gate, and stable performance evidence. Redpanda now has 28 rows, still far
 short of the hundreds of screened ideas in the larger goal.
@@ -121,8 +132,8 @@ before implementation. R2's own SQL article reports cold-read gains, roughly
 level warm ClickBench performance, and 20–30% more peak memory; that source
 result is not a benchmark of this repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass) and the [Merkle rollback](BENCHMARK.md#merkle-table-occupancy-sentinel-rollback).
 
-The 28 Redpanda rows currently classify as 12 candidates needing code and
-benchmark screens, five existing or partial overlaps, eight conditional or
+The 28 Redpanda rows currently classify as 11 candidates needing code and
+benchmark screens, six existing or partial overlaps, eight conditional or
 parked patterns, and three excluded under the present contract. The candidate
 labels still do not count as unique or implementation-ready optimizations.
 
