@@ -29,6 +29,18 @@ format-sql-predicate-order:
 .PHONY: commit-sql-predicate-order
 commit-sql-predicate-order:
 	sh ./scripts/commit-sql-predicate-order.sh
+
+test-sql-primary-order-advisor:
+	sh ./scripts/test-sql-primary-order-advisor.sh
+
+format-sql-primary-order-advisor:
+	sh ./scripts/format-sql-primary-order-advisor.sh
+
+benchmark-sql-primary-order-advisor:
+	sh ./scripts/benchmark-sql-primary-order-advisor.sh
+
+commit-sql-primary-order-advisor:
+	sh ./scripts/commit-sql-primary-order-advisor.sh
 .PHONY: test-sql-explain-pipeline
 test-sql-explain-pipeline:
 	sh ./scripts/test-sql-explain-pipeline.sh
