@@ -56918,7 +56918,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Redpanda remains 28 rows: 11 candidate labels, six existing/partial overlaps, eight conditional/parked patterns, and three exclusions. These are source labels, not counts of unique implementation-ready optimizations.
 - [x] 2026-12-10 01:22 (0:04) Validated the documentation update: `make -s verify-benchmark-md-update` passed, its immediate temporary inventory was total `0` with `remaining: []`, and `git diff --check` passed for the four task Markdown files. No Go tests or benchmarks ran because this was documentation-only.
 - [x] 2026-12-10 01:23 (0:01) Published the RPD-005 update as `ae8639244`, then its receipt as `855b7ca45`, both to verified `origin/master`; the post-receipt fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
-- [ ] Screen RPD-006 and continue the remaining Redpanda rows and cross-catalog mapping.
+- [x] 2026-12-10 01:29 (0:05) Screened RPD-006's owner, callers, tests, benchmark scope, and prior attempts; the disposition is recorded in CP3120.
 
 ## CP3120 — map RPD-006 to existing publication and retirement safety helpers — 2026-12-10
 
@@ -56927,7 +56927,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Kept RPD-006 in the existing/partial-overlap category; Redpanda remains 28 rows with 11 candidate labels, six existing/partial overlaps, eight conditional/parked patterns, and three exclusions. No production code or behavior changed, and no Go test or benchmark ran for this documentation-only screen.
 - [x] 2026-12-10 01:29 (0:05) Validated the documentation update: `make -s verify-inspiration-backlog` passed with 163 rows and zero duplicate IDs; `make -s audit-inspiration-state` passed with 636 checked, 14 unchecked, and 650 total; `make -s verify-benchmark-md-update` passed; each immediate temp inventory reported total `0` and `remaining: []`. No Go tests or benchmarks ran because this was documentation-only.
 - [x] 2026-12-10 01:31 (0:02) Published the RPD-006 update as `77fa5fe72`, then its receipt as `65adeb275`, both to verified `origin/master`; the post-receipt fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
-- [ ] Screen RPD-007 and continue the remaining Redpanda rows and cross-catalog mapping.
+- [x] 2026-12-10 01:38 (0:07) Screened RPD-007 and classified the bounded registry as a partial overlap; its cold-tier residual remains open.
 
 ## CP3121 — map RPD-007 to the bounded metadata registry — 2026-12-10
 
@@ -56937,3 +56937,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Redpanda remains 28 rows: 10 candidate labels, seven existing/partial overlaps, eight conditional/parked patterns, and three exclusions. The candidate labels are not a unique implementation-ready count.
 - [x] 2026-12-10 01:38 (0:07) Validated the documentation update: `make -s verify-inspiration-backlog` passed (163 rows, zero duplicate IDs), `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total), and `make -s verify-benchmark-md-update` passed; each immediately following temp inventory reported total `0` and `remaining: []`. No Go tests or benchmarks ran because this was documentation-only.
 - [x] 2026-12-10 01:44 (0:06) Published the RPD-007 crosswalk update as `d3826d9f6` to verified `origin/master`; the post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP3122 — screen RPD-008 lazy historical metadata loading — 2026-12-10
+
+- RPD-008 proposes loading archived metadata only when an older range is requested and reusing it in a bounded cache. The current crosswalk notes that `RemotePartCache` caches whole parts, not historical metadata. Screen the current owner, exact storage/read contract, tests, benchmark history, and failed attempts before proposing any implementation; preserve behavior and public interfaces.
+- [ ] Screen RPD-008 against current owners, tests, benchmark evidence, and prior attempts; classify the overlap or residual before selecting any test-first candidate.
