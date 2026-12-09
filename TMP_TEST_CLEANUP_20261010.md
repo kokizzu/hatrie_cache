@@ -86,6 +86,12 @@
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the verifier left no owned temporary paths.
 - No Go test, benchmark, or production edit ran.
 
+## SQL row 33 longer-baseline harness parse failure — 2026-12-09 09:33 SGT
+
+- The registered `2s`/five-sample invocation failed before runner startup because Make parsed invalid target-specific `export` declarations as prerequisites. No Go test or benchmark ran and no runner scratch/cache/binary was created.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- The target recipe was corrected to pass Make variable values explicitly. `make -s verify-benchmark-md-update` passed; `make -s -n benchmark-sql-summing-merge SQL_SUMMING_MERGE_BENCHTIME=2s SQL_SUMMING_MERGE_BENCH_COUNT=5` printed the intended `2s`/`5` environment values, and a subsequent temp audit returned total `0`. Retry the registered baseline after publishing the correction.
+
 ## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.
