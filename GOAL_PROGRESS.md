@@ -56883,4 +56883,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Screened repository benchmark/profile history for a memory-bandwidth-limited owner. No `.pprof`, `perf.data`, or `.memprofile` artifact was found, and no specific workload is established.
 - The closest relevant recorded attempt is the Merkle table occupancy-sentinel rollback: retained bytes fell, but missing-key lookup was 1.40x slower and full 10k index construction was 1.08x slower; the compact layout was removed. Linked this failed attempt from RPD-025 and the crosswalk so a generic cache-locality rewrite is not retried.
 - Reclassified RPD-025 as a profiling-only parked lens. Redpanda remains 28 rows: 14 candidate labels, four existing/partial overlaps, seven conditional/parked patterns, and three excluded. No Go test or benchmark reran and no production code changed.
-- [ ] Publish this disposition and checkpoint; continue screening the remaining Redpanda rows and full source crosswalk.
+- [x] 2026-12-10 00:46 (0:02) Published the RPD-025 parked disposition as `dbb716c3e` to verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
+- [ ] Continue screening the remaining Redpanda rows and full source crosswalk; do not retry the Merkle compact-table/cache-locality layout unchanged.
