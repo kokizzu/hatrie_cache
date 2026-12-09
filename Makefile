@@ -142,6 +142,7 @@ command-support:
 	./scripts/command-support.sh
 
 include make/sql-feature-workflow-targets.mk
+include make/sql-mutation-workflow-targets.mk
 
 include make/sql-index-maintenance-targets.mk
 
@@ -459,18 +460,6 @@ include make/sql-columnar-kernel-workflow-targets.mk
 include make/sql-spill-parallel-merge-workflow-targets.mk
 
 include make/sql-cache-workflow-targets.mk
-
-test-sql-mutation:
-	sh ./scripts/test-sql-mutation.sh
-
-format-sql-mutation:
-	sh ./scripts/format-sql-mutation.sh
-
-benchmark-sql-mutation:
-	sh ./scripts/benchmark-sql-mutation.sh
-
-commit-sql-on-conflict:
-	sh ./scripts/commit-sql-on-conflict.sh
 
 test-sql-result-cache:
 	sh ./scripts/test-sql-result-cache.sh

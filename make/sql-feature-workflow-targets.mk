@@ -23,26 +23,11 @@ audit-next-sql-improvements:
 inspect-sql-engine:
 	sh ./scripts/inspect-sql-engine.sh
 
-show-sql-mutation-engine:
-	sh ./scripts/show-sql-mutation-engine.sh
-
-show-sql-mutation-tests:
-	sh ./scripts/show-sql-mutation-tests.sh
-
 show-hattrie-core:
 	sh ./scripts/show-hattrie-core.sh
 
 show-scalar-command-path:
 	sh ./scripts/show-scalar-command-path.sh
-
-test-sql-mutations:
-	sh ./scripts/test-sql-mutations.sh
-
-verify-sql-mutation-feature:
-	sh ./scripts/verify-sql-mutation-feature.sh
-
-commit-sql-mutation-feature:
-	sh ./scripts/commit-sql-mutation-feature.sh
 
 show-sql-relational-extension-points:
 	sh ./scripts/show-sql-relational-extension-points.sh
