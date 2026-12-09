@@ -1,7 +1,8 @@
 # New Product Inspiration Backlog
 
-This file tracks 159 candidate gaps across three reference products: 51
-ClickHouse, 50 Materialize, and 58 Tarantool rows. It is separate from
+This file tracks 163 candidate rows across three reference products: 51
+ClickHouse, 50 Materialize, and 58 numbered Tarantool rows plus four lettered
+Tarantool variants (`TR-19a`, `TR-21a`, `TR-43a`, and `TR-43b`). It is separate from
 INSPIRATION.md, whose large checklist records capabilities already implemented
 in this repository. The state column records candidates that remain open, were
 adopted, or were rejected; an adjacent primitive does not count as completion.
@@ -52,7 +53,7 @@ before/after measurement when its motivation is performance.
 | CH-30 | Map key/value subcolumn pruning | Read only the needed nested vector | Planner and null semantics | [x] Implemented for one-level JSON object paths through `ColumnarMapColumn` and the optional `ColumnarMapSubcolumnSourceResolver`; unsupported paths retain the established fallback. See [CH030_MAP_SUBCOLUMNS.md](CH030_MAP_SUBCOLUMNS.md) and [BENCHMARK.md](BENCHMARK.md#ch-030-map-keyvalue-subcolumn-pruning). |
 | CH-31 | Automatic typed subcolumn materialization for JSON paths | Turn hot JSON paths into compact columns | Schema churn and disk use | [x] Adopted as an opt-in bounded `hatSql.JSONSubcolumnAutoMaterializer`; source generations prevent stale reuse and cold/unsupported paths retain the normal fallback. See [CH031_AUTOMATIC_TYPED_JSON_SUBCOLUMNS.md](CH031_AUTOMATIC_TYPED_JSON_SUBCOLUMNS.md) and [BENCHMARK.md](BENCHMARK.md#ch-031-automatic-typed-json-subcolumn-promotion). |
 | CH-32 | Decimal128 and Decimal256 physical codecs | Exact high-precision analytics | Arithmetic CPU and overflow rules | [x] Implemented by `hatSql.SQLDecimal128`, `hatSql.SQLDecimal256`, fixed-width RowBinary codecs, explicit stream metadata, schema validation, and exact stats/pruning support; see [SQL_DECIMAL_TYPES.md](SQL_DECIMAL_TYPES.md) and [BENCHMARK.md](BENCHMARK.md#ch-032-fixed-width-sql-decimal-rowbinary). |
-| CH-33 | UUID typed encoding and scalar functions | Compact stable identifiers | Type compatibility | [ ] Evaluated and reverted: fixed 16-byte backing retained 3.25x less physical payload, but the measured physical scan was 1.99x slower and public reads were 2.93x slower with an extra 48 B/op allocation. See [BENCHMARK.md](BENCHMARK.md#ch-033-uuid-typed-table-storage-evaluation). |
+| CH-33 | UUID typed encoding and scalar functions | Compact stable identifiers | Type compatibility | [-] Rejected and reverted: fixed 16-byte backing retained 3.25x less physical payload, but the measured physical scan was 1.99x slower and public reads were 2.93x slower with an extra 48 B/op allocation. Do not retry this representation unchanged. See [BENCHMARK.md](BENCHMARK.md#ch-033-uuid-typed-table-storage-evaluation). |
 | CH-34 | IPv4 and IPv6 typed encoding and functions | Compact network analytics | Parsing and ordering semantics | [x] |
 | CH-35 | Enum physical encoding and schema validation | Compact categorical values | Schema evolution constraints | [x] Implemented by `hatSql.SQLRowBinaryEnum8`, `hatSql.SQLRowBinaryEnum16`, schema-aware enum labels, strict code validation, and generated `hatSchema` enum model types; see [SQL_ENUM_TYPES.md](SQL_ENUM_TYPES.md) and [BENCHMARK.md](BENCHMARK.md#ch-035-compact-sql-enum-rowbinary-values). |
 | CH-36 | SQL aggregate combinators such as If, OrNull, State, and Merge | Reuse partial aggregate states in SQL | Parser and type-system growth | [x] Adopted for the supported subset: `*_IF`, `*_OR_NULL`, `*_STATE`, and matching `*_MERGE` functions. `OrNull` returns `NULL` when no row/value contributes and reuses the bounded streaming aggregate path. See [AGGREGATE_COMBINATORS.md](AGGREGATE_COMBINATORS.md) and [BENCHMARK.md](BENCHMARK.md#ch-036b-sql-aggregate-ornull). |
