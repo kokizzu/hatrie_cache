@@ -103,11 +103,11 @@ before deriving any eligible count.
 
 ## Materialize cross-catalog links — first pass
 
-The rows below map 38 of the 50 Materialize entries in Product Idea Gaps to
-related Engine Ideas, Backlog, and Round 2 IDs. Use each source row's stated
-owner and evidence links where present; an ID match does not transfer a checked
-status or imply that the linked ideas have identical scope. Unlisted Materialize
-IDs remain unclassified.
+The first-pass table maps 38 of the 50 Materialize entries in Product Idea Gaps
+to related Engine Ideas, Backlog, and Round 2 IDs. The following table covers the
+other 12. Use each source row's stated owner and evidence links where present;
+an ID match does not transfer a checked status or imply that linked ideas have
+identical scope.
 
 | Product Idea Gaps row | Related Engine Ideas rows | Related Backlog rows | Related Round 2 rows | Crosswalk note |
 | --- | --- | --- | --- | --- |
@@ -132,3 +132,31 @@ Product Idea Gaps or Engine Ideas entries do not close them. This first pass
 classifies links, not implementation eligibility. Source checkbox reconciliation
 and exact owner/test/benchmark review are still required before counting unique
 open optimizations.
+
+## Materialize cross-catalog links — remaining rows
+
+This second pass covers the other 12 Product Idea Gaps Materialize rows. These
+are direct or adjacent links only; where the catalogs have no exact counterpart,
+the note preserves the distinction rather than treating a related row as a
+replacement.
+
+| Product Idea Gaps row | Related Engine Ideas rows | Related Backlog rows | Related Round 2 rows | Crosswalk note |
+| --- | --- | --- | --- | --- |
+| `M-U15` | `MZ-007`, `MZ-010` | `MZ-18`, `MZ-25`, `MZ-43` | `M201`, `M202`, `M242`, `M245` | The source-status catalog reports readiness, frontier, lag, and bounded error state. Freshness rejection, subscription progress, and operator metrics consume or expose related state but do not provide the same one-call source-status contract. |
+| `M-U20` | `MZ-048` | `MZ-19` | — | Secret/connection metadata and connector credential rotation overlap directly at versioned secret handoff. Connector pause/resume is adjacent lifecycle state; values, rotation policy, and external secret-manager ownership remain distinct. |
+| `M-U21` | `TT-038` | `TR-47` | `T241` | Role hierarchy, namespace ownership, and inherited membership are related to object-grant authorization and per-space RBAC. The scoped object grants do not replace parent-role inheritance or namespace lifecycle. |
+| `M-U25` | `CH-031` | `CH-04` | `C234`, `C235` | Durable redacted query history directly overlaps retained query-log rows. Stage and task profilers are adjacent observability, not persistent query-history storage. |
+| `M-U32` | — | — | `C214` | UDF purity metadata is adjacent to resource-bounded WebAssembly UDF execution. Determinism/purity eligibility and sandbox resource limits are independent safety properties. |
+| `M-U38` | `MZ-001` | `MZ-01`, `MZ-05` | `M225`, `M226` | The part catalog, durable persist shards, persisted collections, and sealed runs share immutable durable-state storage. `M-U38` tracks active/quarantined part metadata and checksums; shard leases, consensus, and run lookup have separate ownership and recovery requirements. |
+| `M-U39` | `MZ-024`, `MZ-025` | `MZ-32`, `MZ-33` | `M238` | Partition/order declarations inform source-side pruning and explain output. Arrangement key scoring, sharing, and index recommendations are related physical-planning advice, not source adapter declarations or automatic pruning. |
+| `M-U41` | `MZ-013`, `MZ-014`, `MZ-015`, `MZ-016` | `CH-10`, `MZ-16` | `C204`, `M228` | Webhook payload-fingerprint deduplication is related to mutation tokens, source offsets, and idempotency-token propagation. TTL conflict detection and payload privacy differ from transaction offset checkpoints and downstream token propagation. |
+| `M-U44` | `MZ-012`, `MZ-043` | `MZ-45` | `M231`, `M232` | A common visibility version across dataflows is related to sink transactions and transactional DDL dependencies. Cross-dataflow read visibility is not the same as atomic source-to-sink publication or catalog mutation. |
+| `M-U46` | `MZ-049` | `MZ-26` | `M202`, `M227` | Differential HDF1 export/import and atomic frontier application are related to resumable snapshot export and exact-frontier subscription snapshots. Delta transfer, immutable full-snapshot publication, and source-offset/live-frontier cutover retain different formats and recovery contracts. |
+| `M-U48` | `MZ-007`, `MZ-013`, `MZ-046` | `MZ-07`, `MZ-19`, `MZ-49` | `M228`, `M230` | Bounded retry/backoff and quarantine are adjacent to stale-read rejection, source checkpoints, frontier cancellation, backpressure, lifecycle pause/resume, drift quarantine, and exactly-once restart. These existing controls do not implement the source-health remediation policy or its retry-storm acceptance gate. |
+| `M-U49` | `MZ-043` | `MZ-48` | — | The dependency-aware validate/dry-run/apply/rollback runner is related to versioned catalog-manifest migration and transactional DDL dependencies. A procedural migration runner does not itself supply durable manifest history, locks, or mixed-version rollout policy. |
+
+Together the two tables classify all 50 Materialize Product Idea Gaps rows against
+at least one exact or adjacent catalog row. This does not complete the global
+crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
+benchmark, failure, and overlap reconciliation, and Round 2 `M221`–`M237` remain
+open. No unique eligible-optimization count is claimed.

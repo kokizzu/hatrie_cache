@@ -56810,6 +56810,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 ## CP3108 — map Materialize cross-catalog links — 2026-12-09 22:59 SGT
 
 - [x] 2026-12-09 22:59 (0:11) Added a first-pass Materialize map covering 38 of 50 `M-U` rows across Engine Ideas, Inspiration Backlog, and Round 2. The links distinguish direct overlap from related scope and preserve each source's checked/open state; 12 `M-U` rows remain unclassified, and Round 2 `M221`–`M237` remain open. Source-ID scans resolved 26 Engine, 30 Backlog, and 29 Round 2 rows. `make -s verify-inspiration-backlog` passed (163 rows, zero duplicate IDs); `git diff --check -- INSPIRATION_CROSSWALK.md` passed. Documentation-only: no Go tests, benchmarks, or test-owned temporary files.
-- [ ] Map the remaining Materialize rows and continue the full row-level owner, test, benchmark, failure, and overlap reconciliation; expand Redpanda beyond its 23-row seed; reconcile source statuses before deriving a unique eligible count.
+- [ ] Continue the full row-level owner, test, benchmark, failure, and overlap reconciliation; expand Redpanda beyond its 23-row seed; reconcile source statuses before deriving a unique eligible count.
 - [ ] Continue the separate 18-item open optimization queue recorded above; do not retry any candidate whose checkpoint requires a materially different method or fresh host gate.
 - [x] 2026-12-09 23:01 (0:02) Published the Materialize crosswalk batch and CP3108 as `e64877b62` to verified `origin/master`; a post-push standalone fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+
+## CP3109 — classify remaining Materialize Product Idea rows — 2026-12-09 23:09 SGT
+
+- [x] 2026-12-09 23:09 (0:06) Added cross-catalog links for the remaining 12 `M-U` rows, so all 50 Materialize Product Idea Gaps IDs now have an exact or explicitly adjacent match. The notes preserve the distinction for source status, secrets/RBAC, query history, UDF purity, immutable parts, partition metadata, webhook idempotency, visibility barriers, differential export, connector health, and catalog migration. Crosswalk ID scans resolved 33 Engine Ideas, 37 Backlog, and 34 Round 2 rows. `make -s verify-inspiration-backlog` passed (163 rows, zero duplicate IDs); `git diff --check` passed. Documentation-only: no Go tests, benchmarks, or test-owned temporary files.
+- [ ] Finish owner/test/benchmark/failure/status reconciliation across all catalogs; expand Redpanda beyond its 23-row seed; derive the unique eligible count only after the full crosswalk is complete.
+- [ ] Continue the separate 18-item optimization queue and five-source objective; preserve all closed-attempt gates.
+- [ ] Publish the completed Materialize row map and this checkpoint to verified `master`, then verify the pushed commit.
