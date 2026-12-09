@@ -56738,10 +56738,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP3103 — record CHU48 host-gate deferral — 2026-12-09 21:28 SGT
 
-- [ ] Publish the fresh CHU48 preflight record after Markdown verification and cleanup. The read-only sample was load1/load5/load15 `15.59/16.12/14.63`, runnable `11` on 32 logical CPUs, so it failed the registered `8/8` gate. The benchmark runner was not invoked; there are no new A/A samples, source changes, tests, or scratch from this attempt.
-- Confirmed the saved T042 replay screen and the prior wire.go review are already recorded; did not repeat their closed or completed work. Existing unrelated edits and recovery artifacts remain untouched.
+- [x] 2026-12-09 21:39 (0:11) Published the CHU48 host-gate deferral in BENCHMARK.md, GOAL_PROGRESS.md, and TMP_TEST_CLEANUP_20261010.md as ddaf818dd. make -s verify-benchmark-md-update passed; immediate temp status was total 0 and the exact runner-prefix scan was empty. A fresh fetch verified HEAD == FETCH_HEAD == origin/master at ddaf818dd, zero ahead/behind. No Go test, benchmark, candidate timing, production edit, or rollback occurred; the runner was not invoked because the 8/8 gate failed at load 15.59/16.12/14.63 and 11 runnable on 32 CPUs. The T042 and wire.go screens were already recorded and were not repeated.
 
-### Current optimization queue — 70 completed, 18 open
+### Current optimization queue — 71 completed, 18 open
 
 - [ ] Reopen SQL ordinal 6's packed-dense count only with a materially different preregistered stability method or controlled runtime; its eight-workload/eight-pair/two-second current-path A/A failed stability in six workloads, so do not repeat it unchanged. Preserve the closed per-row physical-probe, small-control, and filtered variants.
 - [ ] Reopen TT-024 only with a materially different preregistered method or controlled runtime and stable controls; require exact parity, at least 10% lower median update time, and no allocation or byte increase.
