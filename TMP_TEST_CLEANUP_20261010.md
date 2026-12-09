@@ -31904,3 +31904,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-sql6-packed-count-benchmark-fixtures` passed against unchanged production (`ok hatrie_cache/hat/hatSql 0.018s`) with durable log `recovery-artifacts/sql6-packed-dense-count-20261209/test-20261209T032009.515657Z.log`; the runner reported `scratch_removed=True`. Immediate temp status and exact `/tmp` search both returned zero matches after the fixture test and the final six-test parser run.
 - `make -s verify-benchmark-md-update` passed after the closure note; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and the exact `/tmp` search found no owned paths.
 - No production code changed, no candidate timing ran, and no unrelated or historical `/tmp` path was removed.
+
+## TT-024 longer-window calibration harness parity — 2026-12-09 11:56 SGT
+
+- After changing only the test-only arm length from 4,096 to 65,536 updates, `make -s test-tt024-text-index-update-delta-parity` passed the three focused parity/integration tests (`hat/hatSchema`, `0.006s`). Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261209T035431.327354Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact searches for `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths.
+- No benchmark/calibration ran and no additional `/tmp` path was removed.
