@@ -1,0 +1,4 @@
+# hatrie_cache/hat/hatDataStructure [hatrie_cache/hat/hatDataStructure.test]
+hat/hatDataStructure/chu48_ranked_output_reuse_candidate_test.go:84:29: undefined: chu48RankedOutputReuseCandidate
+FAIL	hatrie_cache/hat/hatDataStructure [build failed]
+FAIL

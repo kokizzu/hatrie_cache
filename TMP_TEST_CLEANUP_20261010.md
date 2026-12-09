@@ -31946,3 +31946,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after adding `PREREG-CHU48-RANKED-OUTPUT-REUSE-001`; Make emitted existing duplicate-target warnings. No Go test or benchmark ran.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact `/tmp` search for `hatrie-benchmark-md-test.*` returned no paths.
 - No candidate helper, timing, or production edit was created.
+
+## CHU48 output-reuse parity matrix expected red compile — 2026-12-09 15:10 SGT
+
+- `make -s test-chu48-ranked-output-reuse-parity` passed the fixture syntax step, then exited `2` during Go compilation because the test-first matrix references the helper that is intentionally not written yet (`undefined: chu48RankedOutputReuseCandidate`). No test cases or benchmark ran. Evidence: `recovery-artifacts/chu48-ranked-output-reuse-20261209/test-20261209T070956.843937Z.log`.
+- The runner pinned CPU `24` and reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; exact searches for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` returned no paths.
+- This is the expected test-first red step, not a candidate regression or a timing result. Implement only the test-only helper, then rerun focused parity; production remains unchanged.
+
+## CHU48 output-reuse test-only parity — 2026-12-09 15:13 SGT
+
+- `make -s test-chu48-ranked-output-reuse-parity` passed all ten focused subtests (`hat/hatDataStructure`, `0.039s`), including exact score-bit/order/error parity, tied row IDs, limits 10/100, nil/empty/prefixed destinations, invalid/tokenless input, disabled/empty indexes, and update/delete/clear lifecycle. Evidence: `recovery-artifacts/chu48-ranked-output-reuse-20261209/test-20261209T071319.713738Z.log`.
+- The runner pinned CPU `28` and reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; exact searches for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` returned no paths.
+- The helper is test-only. No production source or benchmark timing changed.

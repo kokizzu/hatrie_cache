@@ -6596,6 +6596,22 @@ race-chu48-ranked-full-text:
 test-chu48-ranked-package:
 	bash ./scripts/test-chu48-ranked-package.sh
 
+.PHONY: optimization-chu48-ranked-output-reuse-fixture-syntax test-chu48-ranked-output-reuse-parity
+optimization-chu48-ranked-output-reuse-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/chu48_ranked_output_reuse_candidate_test.go
+
+test-chu48-ranked-output-reuse-parity: optimization-chu48-ranked-output-reuse-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestCHU48RankedOutputReuseCandidateParity$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/chu48-ranked-output-reuse-20261209
+
 .PHONY: vet-chu48-ranked-full-text
 vet-chu48-ranked-full-text:
 	bash ./scripts/vet-chu48-ranked-full-text.sh
