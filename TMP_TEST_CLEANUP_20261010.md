@@ -73,6 +73,13 @@
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-benchmark-md-test.*` found no directory.
 - No Go test, benchmark, or production edit ran.
 
+## SQL row 33 sparse/dense baseline and longer-method registration — 2026-12-09 09:19 SGT
+
+- `make -s benchmark-sql-summing-merge` passed its fresh `16/16` gate and completed seven 250-ms samples per workload. Sparse spread was `7.15%`, above the `5%` gate; dense spread was `3.31%`. Candidate timing did not run. Evidence: `recovery-artifacts/sql-summing-merge-map-capacity-20261209/benchmark-20261209T011742Z-110078.log`.
+- The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp` search found no `hatrie-go-test-values.*` directory.
+- After preregistering the 2-second/five-sample method, `make -s verify-benchmark-md-update` passed. Its immediate temporary inventory returned total `0`, `remaining: []`; an exact `/tmp` search found no `hatrie-benchmark-md-test.*` directory.
+- The seven-by-250-ms schedule is closed; no source code changed.
+
 ## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.

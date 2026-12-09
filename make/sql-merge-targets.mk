@@ -39,6 +39,8 @@ format-sql-summing-merge:
 	bash ./scripts/format-sql-summing-merge.sh
 
 .PHONY: benchmark-sql-summing-merge
+benchmark-sql-summing-merge: export SQL_SUMMING_MERGE_BENCHTIME
+benchmark-sql-summing-merge: export SQL_SUMMING_MERGE_BENCH_COUNT
 benchmark-sql-summing-merge:
 	bash ./scripts/benchmark-sql-summing-merge.sh
 

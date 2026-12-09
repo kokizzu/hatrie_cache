@@ -1,0 +1,20 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkSQLSummingMergeColumnCapacity/sparse         	     585	    457556 ns/op	  244304 B/op	    3078 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/sparse         	     630	    443557 ns/op	  244305 B/op	    3078 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/sparse         	     621	    463639 ns/op	  244304 B/op	    3078 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/sparse         	     607	    443128 ns/op	  244304 B/op	    3078 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/sparse         	     639	    444589 ns/op	  244305 B/op	    3078 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/sparse         	     644	    440089 ns/op	  244304 B/op	    3078 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/sparse         	     652	    431935 ns/op	  244304 B/op	    3078 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/dense          	     590	    493319 ns/op	  248400 B/op	    3590 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/dense          	     589	    484781 ns/op	  248400 B/op	    3590 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/dense          	     514	    500997 ns/op	  248400 B/op	    3590 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/dense          	     513	    488316 ns/op	  248401 B/op	    3590 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/dense          	     592	    489002 ns/op	  248400 B/op	    3590 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/dense          	     566	    489823 ns/op	  248401 B/op	    3590 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/dense          	     592	    489370 ns/op	  248400 B/op	    3590 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	4.672s
