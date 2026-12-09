@@ -31974,3 +31974,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The first temp audit ran while the command session was still finishing. After the runner completed, the immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, `remaining: []`; `/tmp/hatrie-sql-summing-merge*` had no matches.
 - The 20 `/tmp/go-build*` directories were already present before this run and were unchanged afterward. They are pre-existing and not attributable to this task, so they were left untouched. Task-owned plan, patch, and test scratch were absent.
 - Both sample spreads exceeded 5%; the registered 2-second/five-sample baseline is closed. No candidate timing, production change, or rollback occurred. Record the failed method and do not retry it unchanged in `BENCHMARK.md`.
+
+## CHU48 ranked output reuse A/A host-gate deferral — 2026-12-09 17:08 SGT
+
+- `make -s benchmark-chu48-ranked-output-reuse-aa` passed fixture syntax, then skipped at the fresh gate: 32 logical CPUs, load averages `11.42/11.96/11.80`, runnable `11`, limit `8/8`. No A/A samples ran. Evidence: `recovery-artifacts/chu48-ranked-output-reuse-20261209/benchmark-20261209T090656.728873Z.log`.
+- The runner reported `scratch_removed=True`. After completion, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; exact searches for `/tmp/hatrie-go-test-values.*`, `/tmp/hatrie-sql-in-*`, and `/tmp/hatrie-chu48*` returned no paths.
+- The 20 `/tmp/go-build*` directories were pre-existing and unchanged, so they were left untouched. No candidate timing, production change, or rollback occurred. Retry only after a fresh eligible `8/8` runner sample.
