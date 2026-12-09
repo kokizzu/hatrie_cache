@@ -56321,3 +56321,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Screen the next distinct production hot path against the complete failed-attempt register and all source catalogs; 847 catalog rows remain open or unverified.
 - [ ] Continue splitting the root Makefile at a separate cohesive boundary, preserving unrelated working-tree edits.
 - [ ] Complete the original scope: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes.
+
+## CP3059 — resume source screen and defer SQL JSON at host gate — 2026-12-09 11:40 SGT
+
+- [x] 2026-12-09 11:40 (0:05) Rechecked the verified `origin` primary (`master`), fetched `origin/master`, and confirmed local `master` is synchronized at `c6dfcf9bd` with zero ahead/behind. Existing unrelated edits and recovery artifacts remain untouched.
+- [x] Completed the read-only `hat/hatCommand/wire.go` screen and reviewed `BENCHMARK.md` history. Relevant wire paths are already closed or held; no closed method was retried and no test or benchmark ran.
+- [x] Reviewed the CH-U04 owner and failed-attempt records. Keep it parked: no safe production owner is established, and required iterator/producer-fault and spill-cost qualification is incomplete.
+- [x] Reviewed the SQL JSON structural-scan owner, registered method, characterization tests, and cleanup receipts. The test-first parity suite already passed on unchanged production; no repeat was needed. The distinct current decoder still fully materializes each JSON object into a `SQLRow`; the earlier recursive-token and RawMessage-scratch methods remain closed.
+- [x] The latest read-only host sample was `load1=17.12`, runnable `15`, above the registered `8/8` gate. No SQL JSON benchmark or test started. The Markdown verifier passed and its owned temporary directory was absent afterward.
+- [ ] Run `PREREG-SQL-JSON-SELECTED-STRUCTURAL-SCAN-AA-002` only after a fresh `8/8` host sample passes; require both windows' per-workload spreads and window medians to stay within 5% before candidate timing.
+- [ ] Run the preregistered HLL single-decode and ordered-index rekey A/A controls only after each fresh host gate passes; preserve their separate retry restrictions.
+- [ ] Screen a materially distinct production hot path against all source catalogs and the complete failed-attempt register; 847 catalog rows remain open or unverified.
+- [ ] Continue splitting the root Makefile at a separate cohesive boundary while preserving unrelated working-tree changes.
+- [ ] Complete the original scope: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes.
