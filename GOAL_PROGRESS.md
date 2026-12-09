@@ -56385,6 +56385,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] `make -s verify-benchmark-md-update` passed. Immediate `make -s optimization-tmp-current-status` reported `total: 0`, and exact `/tmp/hatrie-benchmark-md-test.*` search returned no paths. No Go test, benchmark, or production edit ran; the existing duplicate Make target warnings remain.
 - [ ] Finish semantic crosswalk and adoption-status reconciliation across the four inventories and reference sources before deriving a deduplicated eligible count.
 
+## CP3065 — close concurrent multipart upload under current API — 2026-12-09 14:28 SGT
+
+- [x] Screened `hat/hatStorage/remote_part_upload.go`, its CHU31 tests/benchmarks, and `CHU31_MULTIPART_REMOTE_UPLOAD.md`. The current coordinator uploads parts in order, persists after initiation and each successful part, returns resumable completed-part state on failure, and resumes by skipping ETags. Concurrent uploads would change callback timing/order and failure boundaries; no concurrency change is compatible with the user's current no-contract/no-behavior-change constraint.
+- [x] Added Redpanda pattern RPD-023 with an explicit no-retry disposition to `REDPANDA_IDEAS.md`. This is a design exclusion, not a measured performance regression. No Go test, benchmark, source edit, or temporary scratch was created for this screen.
+- [ ] Continue the full catalog/source crosswalk and Redpanda seed expansion; derive the deduplicated eligible count only after mapping overlaps and all source rows.
+- [ ] Screen another distinct production path for a test-first, behavior-preserving candidate; the global eligible count is not yet derived from the complete catalogs.
+- [ ] Continue splitting the root Makefile at separately reviewed cohesive boundaries, preserving unrelated edits and recovery artifacts.
+- [ ] Complete the five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes.
+
 ## CP3064 — recover Redpanda source patterns; defer SQL75 at host gate — 2026-12-09 14:21 SGT
 
 - [x] Reviewed official Redpanda Cloud Topics architecture, high-latency I/O queueing, buffer management, current architecture/sizing guidance, and performance notes. Added a 22-pattern first-pass source map in `REDPANDA_IDEAS.md`, linked it from the product backlog, and recorded existing overlaps, screen candidates, portability limits, and durability-changing exclusions. This is a seed, not the hundreds-item Redpanda inventory or an implementation claim.

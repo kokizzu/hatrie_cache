@@ -2,7 +2,7 @@
 
 This is the first source-backed Redpanda screen for the correctness-first
 optimization goal. It records transferable implementation patterns and their
-fit with the current repository. It is an initial 22-item seed, not the
+fit with the current repository. It is an initial 23-item seed, not the
 hundreds-item Redpanda inventory requested by the larger goal. A pattern is
 not an implementation approval: preserve existing contracts and behavior,
 add focused tests first, measure against stable controls, and reject regressions.
@@ -53,6 +53,7 @@ add focused tests first, measure against stable controls, and reject regressions
 | RPD-020 | Use a thread-per-core/message-passing model to avoid shared locks. | Redpanda's pinned Seastar runtime is not directly transferable to Go goroutines. | Do not copy the runtime model; screen only measured local contention in an existing Go path. |
 | RPD-021 | Bypass the operating-system page cache and manage disk I/O directly. | The repository supports portable Go storage paths and has no verified cross-platform direct-I/O contract. | Excluded from default behavior; consider only as a separately designed opt-in storage backend. |
 | RPD-022 | Hold writes in memory and acknowledge before durable storage to batch sync work. | This changes durability and acknowledgement timing. | Excluded by the no-contract/no-behavior-change requirement. |
+| RPD-023 | Upload independent multipart pieces concurrently within a bounded in-flight window. | `UploadRemotePartMultipart` uploads in part order, persists after each successful part, returns completed-part state on failure, and skips persisted ETags on resume. See [CHU31 multipart upload](CHU31_MULTIPART_REMOTE_UPLOAD.md) and its ordering/resume tests. | Excluded for this API: concurrent completions change callback timing/order and failure/resume boundaries. Do not retry concurrency here unchanged; an opt-in API would require a separately approved contract. |
 
 ## Recorded cautions
 
@@ -63,6 +64,11 @@ add focused tests first, measure against stable controls, and reject regressions
 - Do not treat hardware pinning, DMA, direct I/O, or write caching as portable
   Go optimizations. They either depend on Redpanda's runtime and operating
   system or alter durability behavior.
+- Do not parallelize `UploadRemotePartMultipart` under its current API. Its
+  sequential callback and failure state are observable; concurrent work would
+  change when checkpoints appear and which uploads may still be in flight when
+  an error returns. This design screen found a contract constraint, not a
+  measured performance regression. Do not retry the same concurrency design.
 - No Redpanda source idea in this file has been implemented or performance
   qualified. The next step is to map candidate rows to exact current owners,
   existing tests, and prior benchmark failures; only then select a test-first
