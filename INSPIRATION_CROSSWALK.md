@@ -74,13 +74,25 @@ currently classify as follows:
   is not counted as a second generic read-window candidate. Keep only its
   separate remote upload/backup residual in the candidate screen until those
   paths have confirmed owners and queue-depth evidence.
+- `RPD-004` is parked rather than counted as a current candidate. The local
+  remote-part reference, sequential multipart upload, quorum publication, and
+  garbage-collection helpers do not form a mixed-partition writer plus
+  background reconciler. The columnar part-format API only chooses a layout;
+  physical read/write remains caller-owned. CH-09 batches journal records, not
+  object-store fragments. Redpanda's source design adds durable L0 objects,
+  per-partition placeholders, L1 reconciliation, metadata, and a read frontier
+  ([Cloud Topics architecture](https://www.redpanda.com/blog/cloud-topics-architecture)).
+  No local RPD-004 benchmark or failed implementation attempt was found, so
+  this is an owner/scope deferral, not a performance rejection. Reopen only if
+  an existing in-scope object-store writer and its crash/recovery/read path are
+  identified.
 - Candidate needing a concrete owner and code/test/benchmark screen:
-  `RPD-002` (upload/backup residual), `RPD-004`–`RPD-005`, `RPD-007`–`RPD-009`,
+  `RPD-002` (upload/backup residual), `RPD-005`, `RPD-007`–`RPD-009`,
   `RPD-011`–`RPD-016`, `RPD-019`.
-- Conditional or parked: `RPD-010`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
+- Conditional or parked: `RPD-004`, `RPD-010`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
-The 13 candidate labels are not 13 implementation-ready optimizations. Each
+The 12 candidate labels are not 12 implementation-ready optimizations. Each
 still needs a confirmed owner, current tests, prior-attempt search, correctness
 gate, and stable performance evidence. Redpanda now has 28 rows, still far
 short of the hundreds of screened ideas in the larger goal.
@@ -109,8 +121,8 @@ before implementation. R2's own SQL article reports cold-read gains, roughly
 level warm ClickBench performance, and 20–30% more peak memory; that source
 result is not a benchmark of this repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass) and the [Merkle rollback](BENCHMARK.md#merkle-table-occupancy-sentinel-rollback).
 
-The 28 Redpanda rows currently classify as 13 candidates needing code and
-benchmark screens, five existing or partial overlaps, seven conditional or
+The 28 Redpanda rows currently classify as 12 candidates needing code and
+benchmark screens, five existing or partial overlaps, eight conditional or
 parked patterns, and three excluded under the present contract. The candidate
 labels still do not count as unique or implementation-ready optimizations.
 
