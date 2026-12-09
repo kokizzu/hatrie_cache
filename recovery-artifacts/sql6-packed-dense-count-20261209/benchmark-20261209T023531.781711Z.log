@@ -1,0 +1,7 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkSQL6PackedCountCurrentPathAA/packed_4096_75pct_null/pair_01/arm_A         	       1	    423401 ns/op	   11512 B/op	      52 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	0.030s

@@ -90,6 +90,49 @@ commit-sql-columnar-numeric-aggregate:
 test-sql6-packed-dense-count-parity:
 	bash ./scripts/test-sql6-packed-dense-count-parity.sh
 
+.PHONY: optimization-sql6-packed-count-fixture-syntax test-sql6-packed-count-benchmark-fixtures benchmark-sql6-packed-count-aa-smoke benchmark-sql6-packed-count-aa
+optimization-sql6-packed-count-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatSql/sql6_packed_count_benchmark_test.go
+
+test-sql6-packed-count-benchmark-fixtures: optimization-sql6-packed-count-fixture-syntax
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestSQL6PackedCountBenchmarkWorkloads$$' \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/sql6-packed-dense-count-20261209; \
+		status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit=$$?; \
+		if [ $$status -ne 0 ]; then exit $$status; fi; \
+		exit $$audit
+
+benchmark-sql6-packed-count-aa-smoke: optimization-sql6-packed-count-fixture-syntax
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_go_test_runner.py \
+		--mode benchmark \
+		--package ./hat/hatSql \
+		--bench '^BenchmarkSQL6PackedCountCurrentPathAA$$/^packed_4096_75pct_null$$/^pair_01$$/^arm_A$$' \
+		--benchtime 1x \
+		--count 1 \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--evidence recovery-artifacts/sql6-packed-dense-count-20261209; \
+		status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit=$$?; \
+		if [ $$status -ne 0 ]; then exit $$status; fi; \
+		exit $$audit
+
+benchmark-sql6-packed-count-aa: optimization-sql6-packed-count-fixture-syntax
+	@bash ./scripts/benchmark-sql6-packed-count-aa.sh; \
+		status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit=$$?; \
+		if [ $$status -ne 0 ]; then exit $$status; fi; \
+		exit $$audit
+
 audit-sql-storage-allocation:
 	sh ./scripts/audit-sql-storage-allocation.sh
 

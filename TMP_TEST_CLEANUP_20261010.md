@@ -110,6 +110,30 @@
 - The isolated runner reported `scratch_removed=true`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - An exact `/tmp/hatrie-go-test-values.*` search found no matching directories. No benchmark or production edit ran.
 
+## SQL6 A/A workload fixture parity — 2026-12-09 10:19 SGT
+
+- `make -s test-sql6-packed-count-benchmark-fixtures` passed fixture validation and public-query parity for all eight benchmark workloads. Evidence: `recovery-artifacts/sql6-packed-dense-count-20261209/test-20261209T021641.241188Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- An exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` search found no matching directories. No benchmark timing or production edit ran.
+
+## SQL6 A/A fixture exact-density rerun — 2026-12-09 10:24 SGT
+
+- After adding an exact 75%-NULL fixture assertion, `make -s test-sql6-packed-count-benchmark-fixtures` passed again for all eight workloads. Evidence: `recovery-artifacts/sql6-packed-dense-count-20261209/test-20261209T022415.925481Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- No benchmark timing or production edit ran.
+
+## SQL6 A/A harness smoke selector correction — 2026-12-09 10:33 SGT
+
+- `make -s benchmark-sql6-packed-count-aa-smoke` completed one operation per selected arm, but the selector matched both packed and filtered 4,096-row workloads. Evidence: `recovery-artifacts/sql6-packed-dense-count-20261209/benchmark-20261209T022844.755750Z.log`. This is an unintended harness smoke, not performance evidence.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- An exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` search found no matching directories. No benchmark calibration or production edit ran.
+
+## SQL6 A/A harness smoke selector rerun — 2026-12-09 10:35 SGT
+
+- After anchoring every slash-separated `-bench` component, `make -s benchmark-sql6-packed-count-aa-smoke` selected exactly one one-operation packed 4,096-row arm. Evidence: `recovery-artifacts/sql6-packed-dense-count-20261209/benchmark-20261209T023531.781711Z.log`. This was harness validation only; it is not performance evidence.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- An exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` search found no matching directories. No A/A calibration or production edit ran.
+
 ## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.
