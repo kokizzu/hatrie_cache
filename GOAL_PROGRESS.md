@@ -56842,7 +56842,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 ## CP3112 — split engine-surface audit targets from the root Makefile — 2026-12-10 00:04 SGT
 
 - [x] 2026-12-10 00:09 (0:17) Extracted the nine engine-surface audit targets into `make/engine-surface-audit-targets.mk` at the original parse point. Exact pre-split reconstruction, modularization verification, all nine target dry-runs, the default-goal dry-run, and Markdown verification passed. Commit `cb1975537` reached verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Root Makefile fell from 2,209 lines / 58,899 bytes to 2,184 / 58,182. Task scratch was removed and `/tmp` audits were empty; unrelated edits and recovery artifacts remain preserved.
+- [ ] Reopen SQL ordinal 6's packed-dense count only with a materially different preregistered stability method or controlled runtime; its eight-workload/eight-pair/two-second current-path A/A failed stability in six workloads. Preserve the closed per-row physical-probe, small-control, and filtered variants.
+- [ ] Reopen TT-024 only with a materially different preregistered method or controlled runtime and stable controls; require exact parity, at least 10% lower median update time, and no allocation or byte increase.
+- [ ] Reopen Roaring only with a materially different method or controlled runtime that stabilizes unchanged-source arms and paired ratios within 5%; then require parity and allocation/dense/mixed cost gates.
+- [ ] Retry SQL sparse-first-row capacity only with a materially different preregistered stability method after a fresh 16/16 gate; do not repeat the closed schedule or optimize nil-first-row capacity.
+- [ ] Reopen SQL row 75 only with a materially different preregistered stability method or controlled runtime; the 10-pair/100-ms A/A failed at 25.80%/25.30% arm spreads and 34.32% paired spread, so candidate timing did not run. Then prove internal strategy parity and matched candidate/fallback costs.
+- [ ] Reassess SQL row 76 only with a materially different cache design; keep historical cache and unstable schedules closed.
+- [ ] Qualify SQL row 50 `AND` with recovered direct-traversal evidence or a materially different candidate and stable controls.
+- [ ] Revalidate SQL row 52 only with a materially different stable measurement method; do not retry the closed schedule unchanged.
+- [ ] Review the remaining 83 SQL catalog rows against current-primary implementation, tests, performance evidence, and failed-attempt history.
+- [ ] Preserve selected-field JSON characterization; implement skipping only after stable unchanged-source controls and exact semantics.
+- [ ] Run the selected-JSON follow-up only after a fresh 8/8 host gate, using the registered two-second, five-sample method and stability checks.
+- [ ] Keep SQL ordinal 25 unfinished; reopen only with a confirmed current owner and materially different stable method.
+- [ ] Complete the semantic crosswalk and deduplication across Product Idea Gaps (153 rows), Engine Ideas (150), Inspiration Backlog (163), Round 2 (150), and the 23-item Redpanda seed; these raw totals overlap, so do not claim a unique eligible count yet.
+- [ ] Continue screening distinct production paths and derive the global eligible count from the complete catalogs.
+- [ ] Run CHU48 output-reuse A/A only after a fresh 8/8 host gate and stable unchanged-source controls.
+- [ ] Compare the CHU48 candidate only after stable controls; require exact parity, per-cell allocation/byte savings, and no more than 3% median latency regression before production edit.
 - [ ] Continue splitting the oversized root Makefile at separately reviewed cohesive boundaries while preserving unrelated edits and recovery artifacts.
-- [ ] Keep the MatchAll scratch candidate open only for a materially different, documented measurement method or controlled runtime that addresses the repeated arm and ratio instability; do not retry either the one-second or three-second schedule unchanged.
-- [ ] Compare the MatchAll candidate only after stable controls; implement only if exact parity, one fewer allocation on both queries, no extra bytes, and at most 3% median latency regression all pass.
-- [ ] Continue the broader optimization queue, reconcile the source catalogs and Redpanda inventory, and complete the five-source objective without behavior or contract changes.
+- [ ] Keep the MatchAll scratch candidate open only for a materially different documented measurement method or controlled runtime that addresses repeated arm and ratio instability; do not retry either the one-second or three-second schedule unchanged.
+- [ ] Compare the MatchAll candidate only after stable controls; implement only if exact parity, one fewer allocation on both queries, no extra bytes, and at most 3% median latency regression all pass. Then rerun focused, package, race, vet, and final controlled comparison.
+- [ ] Complete the five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes.
