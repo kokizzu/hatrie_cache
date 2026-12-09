@@ -48,7 +48,7 @@ The FTS rows therefore form two capability clusters with distinct residuals:
 `REDPANDA_IDEAS.md` already contains a first-pass row crosswalk. Its 28 rows
 currently classify as follows:
 
-- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-018`, `RPD-024`.
+- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-024`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
   sequence-tagged flights in a bounded acknowledgement window (32 by default),
   and the receiver applies batches serially before sending acknowledgements.
@@ -65,6 +65,24 @@ currently classify as follows:
   Path-level failed attempts remain recorded there: direct HTTP dispatch was
   removed after a 1.5% paired CPU regression, and receive-envelope reuse was
   removed after production-default regressions.
+- `RPD-017` partially overlaps narrow private borrowed-view paths. In
+  `hat/hatCommand/wire.go`, the public proto converters copy `BinaryValue` so
+  returned values remain independently owned; the pooled internal marshaller
+  borrows the input only until synchronous serialization completes. Replication
+  also uses locked live views, and cold persistent DUMP appends from a private
+  borrowed record before its view expires. The recorded direct-live replication
+  and borrowed-persistent-record workloads preserve exact wire bytes and show
+  measured savings ([direct live replication](BENCHMARK.md#direct-live-fixed-replication);
+  [borrowed cold records](BENCHMARK.md#borrowed-cold-persistent-records)).
+  The replication payload arena still copies values into owned contiguous
+  storage; its separate target-group append helper has test-only call sites.
+  Generic fragment handoff remains parked until an existing producer/consumer
+  can prove lifetime and immutability without changing public ownership. The
+  related decode-transfer calibration had a 15.88% spread on its 1 MiB control,
+  missing later A/A artifacts, and no candidate result; do not retry its matrix
+  unchanged ([history](BENCHMARK.md#candidate-wire-decode-binary-transfer-001)).
+  The inbound-read-buffer A/A also closed before candidate timing because all
+  nine unchanged controls exceeded 5%; do not retry that schedule unchanged.
 - `RPD-024` maps to `hatStorage.RemotePartCache.Prefetch` and the optional
   cache-wide `MaxPrefetchConcurrency` guardrail. `TestTT015RemotePartCacheGlobalPrefetchConcurrency`
   covers the global bound; [TT-015](TT015_READ_WORKER_TUNING.md) and
@@ -231,7 +249,7 @@ currently classify as follows:
   [CH-015](STORAGE_TIER_MOVEMENT.md).
 - Candidate needing a concrete owner and code/test/benchmark screen:
   `RPD-002` (upload/backup residual), `RPD-019`.
-- Conditional or parked: `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
+- Conditional or parked: `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-020`, `RPD-025`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
 The two candidate labels are not two implementation-ready optimizations. Each

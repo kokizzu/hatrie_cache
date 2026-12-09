@@ -40537,6 +40537,7 @@ implementation.
 - No production code has changed. If the baseline is unstable or the candidate misses any gate, record the measurements and close this exact candidate without an unchanged retry.
 - Final disposition: the baseline was unstable at the preregistered gate; this exact candidate is closed before implementation. See the failed-attempt entry above; retry only under its stated changed-measurement condition.
 
+<a id="candidate-wire-decode-binary-transfer-001"></a>
 ### CANDIDATE-WIRE-DECODE-BINARY-TRANSFER-001 — prior calibration incomplete; do not retry unchanged — 2026-12-06
 
 - Affected code: `hat/hatCommand/wire.go:decodeCommandRequestProto` and `cacheCommandRequestFromProto`. The proposed change was a decoder-only transfer of protobuf-owned `BinaryValue` slices, recursively through `Batch`, while the generic converter keeps its copy behavior. Empty values remain nil. This candidate was incorrectly labeled fresh on December 6.

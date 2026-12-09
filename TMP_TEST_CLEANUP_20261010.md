@@ -32182,3 +32182,14 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `git diff --check` passed for the task Markdown paths, and all linked local Markdown targets exist. No test cleanup was needed. The inbound-read buffer A/A closure was stability-only before candidate timing; do not repeat that schedule unchanged.
 - [x] 2026-12-10 03:23 (0:01) Completed documentation validation and confirmed every immediate temp inventory was empty.
 - [x] 2026-12-10 03:24 (0:02) Published RPD-016 as `3a3bf198b`; the post-push fetch verified local and upstream `master` match with zero ahead/behind. No test-owned temporary files remained.
+
+## RPD-017 borrowed-view crosswalk validation — 2026-12-10 03:39 SGT
+
+- No Go tests or benchmarks ran because this was a documentation-only owner and failed-history screen; no task-owned `/tmp` scratch was created.
+- `make -s verify-inspiration-backlog` passed (163 rows, zero duplicate IDs); the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
+- `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate temp audit returned total `0`, `remaining: []`.
+- `make -s verify-benchmark-md-update` passed; its immediate temp audit returned total `0`, `remaining: []`. Existing duplicate-target Make warnings appeared on each invocation.
+- `git diff --check` passed for the task Markdown paths. The direct-live, borrowed-cold-record, and closed wire-calibration section anchors exist in `BENCHMARK.md`. No cleanup was needed.
+- After updating the progress receipt, `make -s verify-benchmark-md-update` passed again; its immediately following `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
+- After adding the explicit wire-calibration anchor, `make -s verify-benchmark-md-update` passed again; its immediately following temp audit returned total `0`, `remaining: []`.
+- After advancing the active checkpoint timestamp, `make -s verify-benchmark-md-update` passed; the immediate temp audit returned total `0`, `remaining: []`.
