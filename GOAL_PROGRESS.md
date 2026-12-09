@@ -56962,4 +56962,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Redpanda remains 28 rows: eight candidate labels, nine existing/partial overlaps, eight conditional/parked patterns, and three exclusions; these are not unique implementation-ready counts.
 - [x] 2026-12-10 02:04 (0:06) Screened RPD-009's current tier selectors, read paths, frontier/resolver analogues, tests, benchmark history, and failed attempts.
 - [x] 2026-12-10 02:06 (0:02) `verify-inspiration-backlog` passed (163 rows, zero duplicate IDs), `audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total), and `verify-benchmark-md-update` passed; each was followed immediately by a temp audit reporting total `0`, `remaining: []`. `git diff --check` passed. No Go tests or benchmarks ran for this docs-only classification.
-- [ ] Publish the RPD-009 crosswalk update.
+- [x] 2026-12-10 02:11 (0:07) Published the RPD-009 crosswalk as `82a17b41a` to verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
