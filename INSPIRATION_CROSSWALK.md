@@ -83,6 +83,24 @@ currently classify as follows:
   unchanged ([history](BENCHMARK.md#candidate-wire-decode-binary-transfer-001)).
   The inbound-read-buffer A/A also closed before candidate timing because all
   nine unchanged controls exceeded 5%; do not retry that schedule unchanged.
+- `RPD-018` partially overlaps the shared budget of one `RemotePartCache`
+  instance. `MaxBytes` and `MaxEntries` apply to one map spanning its keys;
+  `Stats` reports aggregate bytes/entries, and `makeRoomLocked` evicts from
+  the same map by priority/recency while preserving pins. The focused tests
+  exercise a six-byte/two-entry cap across distinct three-byte references.
+  No in-tree production constructor caller or partition-scoped cache limit was
+  found. A caller can still construct separate instances with separate budgets,
+  but no current owner or stranded-capacity profile demonstrates that problem.
+  CH-008 measures warm hits (66.79 ns/op, zero bytes/allocations) against a
+  direct 64 KiB copy; it does not measure budget sharing. CH-015/C245's
+  `MinAccesses` admission is a distinct mechanism: its cold path measured 1.095x
+  the CPU and one extra byte, not a failure of capacity sharing. Do not retry
+  it unchanged as a capacity fix. No RPD-018-specific failed implementation or
+  matched fragmentation workload was found. Reopen only with an identified
+  multi-instance caller and matched retained bytes, hit/eviction rates, and
+  latency; preserve each cache's public ownership and eviction rules. See
+  [Remote-Part Cache](REMOTE_PART_CACHE.md), [CH-008 cache measurements](BENCHMARK.md#ch-008-remote-part-cache),
+  and [CH-015 admission measurements](BENCHMARK.md#ch-015-filesystem-cache-admission).
 - `RPD-024` maps to `hatStorage.RemotePartCache.Prefetch` and the optional
   cache-wide `MaxPrefetchConcurrency` guardrail. `TestTT015RemotePartCacheGlobalPrefetchConcurrency`
   covers the global bound; [TT-015](TT015_READ_WORKER_TUNING.md) and

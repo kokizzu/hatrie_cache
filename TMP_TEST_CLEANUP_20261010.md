@@ -32195,3 +32195,12 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After advancing the active checkpoint timestamp, `make -s verify-benchmark-md-update` passed; the immediate temp audit returned total `0`, `remaining: []`.
 - [x] 2026-12-10 03:49 (0:03) Published RPD-017 as `067cdf53e`; a post-push fetch confirmed the local primary and `origin/master` matched with zero ahead/behind. No test-owned temporary files were created or retained.
 - After recording the publication receipt, `make -s verify-benchmark-md-update` passed; its immediately following temp audit returned total `0`, `remaining: []`.
+
+## RPD-018 shared-cache-budget crosswalk validation — 2026-12-10 03:57 SGT
+
+- No Go tests or benchmarks ran because this was a source, caller, existing-test, measurement, and failed-history screen with a Markdown-only update; no task-owned `/tmp` scratch was created.
+- `make -s verify-inspiration-backlog` passed (163 rows, zero duplicate IDs); its immediate temp audit returned total `0`, `remaining: []`.
+- `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate temp audit returned total `0`, `remaining: []`.
+- `make -s verify-benchmark-md-update` passed; its immediate temp audit returned total `0`, `remaining: []`. Existing duplicate-target Make warnings appeared on each invocation.
+- `git diff --check` passed for the RPD-018 task Markdown. The CH-008/CH-015 benchmark headings and their existing inbound Markdown links were confirmed. No cleanup was needed.
+- After recording the RPD-018 validation checkpoint, `make -s verify-benchmark-md-update` passed again; the immediately following `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`. Existing duplicate-target Make warnings appeared; no task-owned scratch was created.
