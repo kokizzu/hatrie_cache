@@ -45,17 +45,22 @@ The FTS rows therefore form two capability clusters with distinct residuals:
 
 ## Redpanda seed disposition
 
-`REDPANDA_IDEAS.md` already contains a first-pass row crosswalk. Its 23 rows
+`REDPANDA_IDEAS.md` already contains a first-pass row crosswalk. Its 28 rows
 currently classify as follows:
 
-- Existing overlap: `RPD-001`, `RPD-006`, `RPD-018`.
+- Existing or partial overlap: `RPD-001`, `RPD-006`, `RPD-018`, `RPD-024`.
+- `RPD-024` maps to `hatStorage.RemotePartCache.Prefetch` and the optional
+  cache-wide `MaxPrefetchConcurrency` guardrail. `TestTT015RemotePartCacheGlobalPrefetchConcurrency`
+  covers the global bound; [TT-015](TT015_READ_WORKER_TUNING.md) and
+  [CH-016](REMOTE_PART_PREFETCH.md) record that concurrency is caller-owned
+  and latency-dependent. No default change or per-worker scheduler was adopted.
 - Candidate needing a concrete owner and code/test/benchmark screen:
   `RPD-002`–`RPD-005`, `RPD-007`–`RPD-009`, `RPD-011`–`RPD-016`, `RPD-019`,
-  `RPD-024`, `RPD-025`.
+  `RPD-025`.
 - Conditional or parked: `RPD-010`, `RPD-017`, `RPD-020`, `RPD-026`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
-The 16 candidate labels are not 16 implementation-ready optimizations. Each
+The 15 candidate labels are not 15 implementation-ready optimizations. Each
 still needs a confirmed owner, current tests, prior-attempt search, correctness
 gate, and stable performance evidence. Redpanda now has 28 rows, still far
 short of the hundreds of screened ideas in the larger goal.
@@ -64,11 +69,14 @@ short of the hundreds of screened ideas in the larger goal.
 
 The five added rows are not five new implementation candidates. `RPD-024`
 extends the high-latency I/O family in `RPD-002` to remote reads and possible
-per-worker read concurrency. The repository's `RemotePartCache` prefetch
-benchmark is explicitly latency-dependent: it was slower with a zero-latency
-loader and faster with modeled remote wait, so the R2 source does not justify
-unconditional prefetch or a repeat of a closed measurement. Any comparison
-needs a bounded memory budget and stable cold and warm workloads.
+per-worker read concurrency. It partially overlaps the existing
+`RemotePartCache.Prefetch` API and optional cache-wide concurrency cap; the
+remaining gap is worker-owned scheduling, which has no established local owner.
+The repository's prefetch benchmark is explicitly latency-dependent: it was
+slower with a zero-latency loader and faster with modeled remote wait. The
+TT-015 cache-wide cap also paid a small time and allocation cost. These results
+do not justify an unconditional default change; any distinct comparison needs
+representative remote-I/O controls and a bounded memory budget.
 
 `RPD-025` is a screening lens for data movement, not a duplicate candidate
 until a memory-bandwidth-limited owner is demonstrated. `RPD-026` is test-only
@@ -79,10 +87,10 @@ article reports cold-read gains, roughly level warm ClickBench performance,
 and 20–30% more peak memory; that source result is not a benchmark of this
 repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass).
 
-The 28 Redpanda rows currently classify as 16 candidates needing code and
-benchmark screens, three existing overlaps, six conditional or parked patterns,
-and three excluded under the present contract. The candidate labels still do
-not count as unique or implementation-ready optimizations.
+The 28 Redpanda rows currently classify as 15 candidates needing code and
+benchmark screens, four existing or partial overlaps, six conditional or
+parked patterns, and three excluded under the present contract. The candidate
+labels still do not count as unique or implementation-ready optimizations.
 
 ## ClickHouse cross-catalog links — first pass
 
