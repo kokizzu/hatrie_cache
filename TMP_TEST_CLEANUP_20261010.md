@@ -31934,3 +31934,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After removing the timing-only test, helpers, imports, and Make target, `make -s test-tt024-text-index-update-delta-parity` passed fixture syntax and all three parity/integration tests (`hat/hatSchema`, `0.007s`). Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261209T051856.560098Z.log`.
 - The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. Exact searches for `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths.
 - The initial `git diff --check` found one trailing blank line at EOF; it was removed and the follow-up check passed. No benchmark was rerun, no candidate performance result is available, and the production prototype remains local/unpublished.
+
+## SQL C99 A/A second host-gate deferral — 2026-12-09 13:47 SGT
+
+- `make -s benchmark-sql-correlated-subqueries-aa` reached the isolated runner but skipped before timing at its fresh gate: load1 `16.69`, runnable `7`, 32 logical CPUs, `GOMAXPROCS=1`, `eligible=false` (load limit `16`). The preceding read-only sample had passed, but the runner's own newer sample governs. The Go process returned `PASS` / `ok ... 0.010s` after the benchmark function returned early; there are no A/A samples or stability result.
+- Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/benchmark-20261209T054759.650014612.log`. The runner reported `scratch_removed=true`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- No candidate comparison or production edit occurred. This is an environment deferral, not a measured performance result. Retry the registered A/A only after a fresh eligible runner gate; no source rollback applies.

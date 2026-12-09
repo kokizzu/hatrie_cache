@@ -41496,3 +41496,9 @@ retry that method unchanged on this primary revision.
 - Run the unchanged source twice with `SQL_JSON_HOST_LIMIT=8 SQL_JSON_BENCHTIME=2s SQL_JSON_BENCH_COUNT=5 make -s benchmark-sql-selected-json-projection`. Require every workload's per-window spread and the two window medians to be within 5% before any candidate timing. If either window fails, stop without production edits and do not repeat this exact method unchanged.
 - First invocation on 2026-12-09 skipped before Go setup because load1 was `8.58` and runnable count was `10`, exceeding the `8/8` gate. It created no benchmark log or scratch and collected no samples. Retry only after a fresh eligible host sample; this was a gate deferral, not an A/A result.
 - Status: registered only. No sample from this follow-up method exists yet; the structural-scan candidate remains unimplemented.
+
+### SQL-C99-PRIMARY-REBUILD-002 — second A/A invocation deferred at runner gate — 2026-12-09
+
+- Second invocation (2026-12-09 13:47 SGT): `make -s benchmark-sql-correlated-subqueries-aa` reached the cleanup-owning runner but skipped before timing at its fresh host gate (`load1=16.69`, runnable `7`, 32 logical CPUs; limit `16/16`). The Go test process returned `PASS` / `ok ... 0.010s` because the benchmark gate returned early; this is not an A/A sample or stability result.
+- Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/benchmark-20261209T054759.650014612.log`. The runner reported `scratch_removed=true`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- No candidate timing or production edit occurred. Retry only after the runner observes a fresh eligible gate; no source rollback applies.
