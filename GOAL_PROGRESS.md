@@ -56877,3 +56877,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Reclassified `RPD-024` as an existing partial overlap. No automatic or per-worker scheduler is present, but the current measured API is not an unimplemented candidate. No defaults were changed, no tests or benchmarks were rerun, and no production code changed. Redpanda remains 28 rows: 15 candidate labels, four existing/partial overlaps, six conditional/parked patterns, and three excluded patterns.
 - [x] 2026-12-10 00:40 (0:02) Published the RPD-024 owner/test/benchmark mapping as `6ae300acc` to verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [ ] Continue mapping the remaining Redpanda source rows and full catalog crosswalk; retain the distinct worker-owned scheduling question as conditional on representative remote-I/O evidence.
+
+## CP3115 — park RPD-025 pending a measured bandwidth-bound owner — 2026-12-10 00:44 SGT
+
+- Screened repository benchmark/profile history for a memory-bandwidth-limited owner. No `.pprof`, `perf.data`, or `.memprofile` artifact was found, and no specific workload is established.
+- The closest relevant recorded attempt is the Merkle table occupancy-sentinel rollback: retained bytes fell, but missing-key lookup was 1.40x slower and full 10k index construction was 1.08x slower; the compact layout was removed. Linked this failed attempt from RPD-025 and the crosswalk so a generic cache-locality rewrite is not retried.
+- Reclassified RPD-025 as a profiling-only parked lens. Redpanda remains 28 rows: 14 candidate labels, four existing/partial overlaps, seven conditional/parked patterns, and three excluded. No Go test or benchmark reran and no production code changed.
+- [ ] Publish this disposition and checkpoint; continue screening the remaining Redpanda rows and full source crosswalk.

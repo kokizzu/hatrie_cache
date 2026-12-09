@@ -32051,3 +32051,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Updated the Redpanda disposition and crosswalk to map `RPD-024` to the existing bounded `RemotePartCache.Prefetch` API and optional cache-wide concurrency cap. This was a documentation-only classification update; no Go test or benchmark ran.
 - `make -s verify-benchmark-md-update` passed. Its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No task-owned `/tmp` scratch was created.
 - Published the mapping as `6ae300acc`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+
+## RPD-025 memory-locality rollback cross-reference Markdown validation cleanup — 2026-12-10 00:45 SGT
+
+- Linked RPD-025 to the recorded Merkle table occupancy-sentinel rollback and parked generic locality changes pending a measured owner. No Go test or benchmark ran.
+- `make -s verify-benchmark-md-update` passed. Its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. The exact profile-artifact search found no `.pprof`, `perf.data`, or `.memprofile` files; no task-owned `/tmp` scratch was created.

@@ -55,12 +55,11 @@ currently classify as follows:
   [CH-016](REMOTE_PART_PREFETCH.md) record that concurrency is caller-owned
   and latency-dependent. No default change or per-worker scheduler was adopted.
 - Candidate needing a concrete owner and code/test/benchmark screen:
-  `RPD-002`–`RPD-005`, `RPD-007`–`RPD-009`, `RPD-011`–`RPD-016`, `RPD-019`,
-  `RPD-025`.
-- Conditional or parked: `RPD-010`, `RPD-017`, `RPD-020`, `RPD-026`–`RPD-028`.
+  `RPD-002`–`RPD-005`, `RPD-007`–`RPD-009`, `RPD-011`–`RPD-016`, `RPD-019`.
+- Conditional or parked: `RPD-010`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
-The 15 candidate labels are not 15 implementation-ready optimizations. Each
+The 14 candidate labels are not 14 implementation-ready optimizations. Each
 still needs a confirmed owner, current tests, prior-attempt search, correctness
 gate, and stable performance evidence. Redpanda now has 28 rows, still far
 short of the hundreds of screened ideas in the larger goal.
@@ -79,16 +78,18 @@ do not justify an unconditional default change; any distinct comparison needs
 representative remote-I/O controls and a bounded memory budget.
 
 `RPD-025` is a screening lens for data movement, not a duplicate candidate
-until a memory-bandwidth-limited owner is demonstrated. `RPD-026` is test-only
-methodology, while `RPD-027` and `RPD-028` are conditional analogies: Go already
-provides a runtime allocator and movable goroutines, so a custom allocator or
-worker model needs a specific measured gap before implementation. R2's own SQL
-article reports cold-read gains, roughly level warm ClickBench performance,
-and 20–30% more peak memory; that source result is not a benchmark of this
-repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass).
+until a memory-bandwidth-limited owner is demonstrated. No such profile is
+recorded in this checkout, and the previous Merkle occupancy-sentinel attempt
+shows that shrinking a hot table can worsen locality; it was rolled back.
+`RPD-026` is test-only methodology, while `RPD-027` and `RPD-028` are
+conditional analogies: Go already provides a runtime allocator and movable
+goroutines, so a custom allocator or worker model needs a specific measured gap
+before implementation. R2's own SQL article reports cold-read gains, roughly
+level warm ClickBench performance, and 20–30% more peak memory; that source
+result is not a benchmark of this repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass) and the [Merkle rollback](BENCHMARK.md#merkle-table-occupancy-sentinel-rollback).
 
-The 28 Redpanda rows currently classify as 15 candidates needing code and
-benchmark screens, four existing or partial overlaps, six conditional or
+The 28 Redpanda rows currently classify as 14 candidates needing code and
+benchmark screens, four existing or partial overlaps, seven conditional or
 parked patterns, and three excluded under the present contract. The candidate
 labels still do not count as unique or implementation-ready optimizations.
 
