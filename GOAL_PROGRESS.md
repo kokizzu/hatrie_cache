@@ -56585,3 +56585,28 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 ## CP3096 — split T147 command-response metadata targets — 2026-12-09 19:48 SGT
 
 - [x] 2026-12-09 19:51 (0:03) Moved all seven T147 structured command-response metadata test, benchmark, review, delivery, and format targets into `make/command-response-metadata-targets.mk` at their original parse point. The later `make/command-protocol-targets.mk` include stayed in place. Baseline and post-split `makefile-modularization-verify` and `verify-benchmark-md-update` passed; all seven target dry-runs and the default-goal dry-run matched. Each Make run was followed by `make -s optimization-tmp-current-status` (`total: 0`). Root Makefile fell from 2,279 lines / 60,792 bytes to 2,253 / 60,406. Existing duplicate-recipe warnings and the root-oversized notice remain. The reviewed patch and cleanup plan were removed and verified absent. Published as `3636b47b0`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Unrelated edits and recovery artifacts remain preserved.
+
+## CP3097 — split local verification Make targets — 2026-12-09 20:03 SGT
+
+- [x] 2026-12-09 20:03 (0:07) Moved the six local verification recipes into `make/local-verification-targets.mk` immediately after the existing SQL language include. Baseline and post-split `makefile-modularization-verify` and `verify-benchmark-md-update` passed; dry-run outputs for all six moved targets, `verify-local`, and the default goal matched exactly. Every Make run was followed by `make -s optimization-tmp-current-status` (`total: 0`). Root Makefile fell from 2,253 lines / 60,406 bytes to 2,235 / 59,716; the new module is 18 lines / 732 bytes. The reviewed patch and cleanup plan were removed and verified absent. Commit `f978269c1` is on verified `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Existing duplicate-recipe warnings and the root-oversized notice remain. Unrelated edits and recovery artifacts remain preserved.
+
+### Current optimization queue — 65 completed, 18 open
+
+- [ ] Run SQL ordinal 6 unchanged-source A/A and candidate gates only after a fresh `16/16` host gate; preserve closed per-row physical-probe, small-control, and filtered variants.
+- [ ] Reopen TT-024 token-delta only with a materially different preregistered method or controlled runtime that first passes stable controls; require exact parity, at least 10% lower median update time, and no allocation or byte increase.
+- [ ] Reopen Roaring calibration only with a materially different method or controlled runtime that stabilizes all unchanged-source arms and paired ratios within 5%; then require exact parity and allocation/dense/mixed cost gates.
+- [ ] Retry SQL sparse-first-row capacity only with a materially different preregistered stability method after a fresh `16/16` gate; do not repeat the closed schedule or optimize nil-first-row capacity.
+- [ ] Reimplement SQL row 75 on current primary only after a fresh `16/16` host gate; then prove internal strategy parity and matched candidate/fallback costs.
+- [ ] Reassess SQL row 76 only with a materially different cache design; keep historical cache and unstable schedules closed.
+- [ ] Qualify SQL row 50 `AND` performance separately; recover direct-traversal evidence or preregister a materially different candidate with stable controls.
+- [ ] Revalidate SQL row 52 only with a materially different stable measurement method; do not retry the closed schedule or time a candidate until all unchanged controls pass.
+- [ ] Review the remaining 83 SQL catalog rows against current-primary implementation, tests, performance evidence, and failed-attempt history.
+- [ ] Preserve selected-field JSON characterization; implement skipping only after unchanged-source controls are stable and semantics remain exact.
+- [ ] Run the selected-JSON follow-up only after a fresh `8/8` host gate, with the registered 2-second, five-sample method and stability checks.
+- [ ] Keep SQL ordinal 25 unfinished; reopen only with a confirmed current owner and materially different stable method. Do not retry the closed RawMessage-scratch candidate or unstable schedules unchanged.
+- [ ] Reconcile and deduplicate Product Idea Gaps, Engine Ideas, Inspiration Backlog, Round 2, FTS/Tantivy, and Redpanda inventories before deriving a global eligible count.
+- [ ] Continue screening distinct production paths and derive the global eligible count from the complete catalogs.
+- [ ] Run CHU48 output-reuse A/A only after a fresh `8/8` host gate and stable unchanged-source controls.
+- [ ] Compare the CHU48 output-reuse candidate only after stable controls; require exact parity, per-cell allocation/byte savings, and no more than 3% median latency regression before any production edit.
+- [ ] Continue splitting the root Makefile at separately reviewed cohesive boundaries while preserving unrelated edits and recovery artifacts.
+- [ ] Complete the five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes.
