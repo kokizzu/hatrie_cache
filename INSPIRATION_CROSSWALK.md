@@ -48,7 +48,7 @@ The FTS rows therefore form two capability clusters with distinct residuals:
 `REDPANDA_IDEAS.md` already contains a first-pass row crosswalk. Its 28 rows
 currently classify as follows:
 
-- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-018`, `RPD-024`.
+- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-018`, `RPD-024`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
   sequence-tagged flights in a bounded acknowledgement window (32 by default),
   and the receiver applies batches serially before sending acknowledgements.
@@ -123,13 +123,31 @@ currently classify as follows:
   design unchanged. No cold-metadata workload or owner-specific measurement is
   recorded. See [CH-020](CH020_ZERO_COPY_PART_SHARING.md),
   [Storage Tiers](STORAGE_TIERS.md), and [CH-021](CH021_OBJECT_STORAGE_TIERING.md).
+- `RPD-008` partially overlaps CH-008 and CH-021's on-demand whole-part read
+  cache. `StorageTierReader.Read` accepts a caller-selected immutable part and
+  only then invokes bounded `RemotePartCache.Get`; it does not select archived
+  metadata for an older range. The cache stores full part bytes, while
+  `RemotePartReference` contains caller-supplied location, checksum, size, and
+  local manifest-path metadata. There are no non-test production call sites for
+  these APIs and no current historical-metadata owner. The focused CH-021 test
+  verifies repeated reads of one part use one loader call. CH-008's warm 64 KiB
+  cache hit is 66.79 ns/op versus 9,723 ns/op for direct loading (145.6x), with
+  65,536 data bytes retained. C245's opt-in `MinAccesses: 2` admission prevents
+  one-off whole-part retention; the measured cold path costs 10,143 ns/op versus
+  9,263 ns/op for eager admission, while the default remains unchanged. The
+  related C243 per-miss SHA-256 check was rolled back at about 3.6x slower with
+  no byte or allocation savings; do not retry it unchanged. The archived
+  metadata residual stays open until an owner and matched read-amplification/
+  memory workload are identified. See [CH-008](REMOTE_PART_CACHE.md),
+  [CH-021](CH021_OBJECT_STORAGE_TIERING.md), [C243](C243_REMOTE_PART_CACHE.md),
+  and [benchmark history](BENCHMARK.md).
 - Candidate needing a concrete owner and code/test/benchmark screen:
-  `RPD-002` (upload/backup residual), `RPD-008`–`RPD-009`,
+  `RPD-002` (upload/backup residual), `RPD-009`,
   `RPD-011`–`RPD-016`, `RPD-019`.
 - Conditional or parked: `RPD-004`, `RPD-010`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
-The 10 candidate labels are not 10 implementation-ready optimizations. Each
+The nine candidate labels are not nine implementation-ready optimizations. Each
 still needs a confirmed owner, current tests, prior-attempt search, correctness
 gate, and stable performance evidence. Redpanda now has 28 rows, still far
 short of the hundreds of screened ideas in the larger goal.
@@ -158,8 +176,8 @@ before implementation. R2's own SQL article reports cold-read gains, roughly
 level warm ClickBench performance, and 20–30% more peak memory; that source
 result is not a benchmark of this repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass) and the [Merkle rollback](BENCHMARK.md#merkle-table-occupancy-sentinel-rollback).
 
-The 28 Redpanda rows currently classify as 10 candidates needing code and
-benchmark screens, seven existing or partial overlaps, eight conditional or
+The 28 Redpanda rows currently classify as nine candidates needing code and
+benchmark screens, eight existing or partial overlaps, eight conditional or
 parked patterns, and three excluded under the present contract. The candidate
 labels still do not count as unique or implementation-ready optimizations.
 

@@ -56942,3 +56942,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - RPD-008 proposes loading archived metadata only when an older range is requested and reusing it in a bounded cache. The current crosswalk notes that `RemotePartCache` caches whole parts, not historical metadata. Screen the current owner, exact storage/read contract, tests, benchmark history, and failed attempts before proposing any implementation; preserve behavior and public interfaces.
 - [ ] Screen RPD-008 against current owners, tests, benchmark evidence, and prior attempts; classify the overlap or residual before selecting any test-first candidate.
+
+## CP3123 — map RPD-008 to on-demand whole-part caching — 2026-12-10
+
+- `StorageTierReader.Read` loads an explicitly caller-selected object part through bounded `RemotePartCache.Get`; `RemotePartReference` carries location, checksum, size, and local manifest-path metadata, not archived historical segment metadata. A source-wide search found no non-test production caller for these APIs and no current historical-metadata owner. CH-021 tests verify that two reads of the same selected part share one loader call.
+- Count this as a partial overlap only. CH-008's 64 KiB whole-part cache hit measures 66.79 ns/op versus 9,723 ns/op for direct loading (145.6x), with 65,536 part bytes retained. C245 `MinAccesses: 2` avoids one-off whole-part retention but adds 9.5% cold-path time (10,143 vs. 9,263 ns/op); the default remains unchanged. No matched historical-metadata memory/read-amplification workload or RPD-008-specific failed implementation was found.
+- The related C243 per-miss SHA-256 validation candidate was rolled back at about 3.6x slower with no memory/allocation savings; do not retry that candidate unchanged. No contract or behavior changes were made, and no Go tests or benchmarks ran for this documentation-only classification.
+- Redpanda remains 28 rows: nine candidate labels, eight existing/partial overlaps, eight conditional/parked patterns, and three exclusions. This is not a count of unique implementation-ready optimizations.
+- [x] 2026-12-10 01:54 (0:05) Screened RPD-008's current owners, read path, tests, benchmark history, and related failed attempts.
+- [x] 2026-12-10 01:55 (0:01) `verify-inspiration-backlog` passed (163 rows, zero duplicate IDs), `audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total), and `verify-benchmark-md-update` passed; each was followed immediately by a temp audit reporting total `0`, `remaining: []`. `git diff --check` passed. No Go tests or benchmarks ran for this docs-only classification.
+- [ ] Publish the RPD-008 crosswalk update.

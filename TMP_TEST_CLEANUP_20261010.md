@@ -32106,3 +32106,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `git diff --check -- REDPANDA_IDEAS.md INSPIRATION_CROSSWALK.md GOAL_PROGRESS.md TMP_TEST_CLEANUP_20261010.md` passed. Existing duplicate-target recipe warnings were emitted by Make. No temporary cleanup was needed.
 - [x] 2026-12-10 01:38 (0:07) Validated the RPD-007 mapping and recorded the cold-tier residual, benchmark limits, and copy-on-write rollback; do not retry the rejected design unchanged.
 - [x] 2026-12-10 01:44 (0:06) Published the RPD-007 crosswalk as `d3826d9f6` to verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+
+## RPD-008 historical metadata read-through crosswalk validation cleanup — 2026-12-10
+
+- This was a current-owner, test, benchmark-history, and failed-attempt screen plus Markdown-only classification. No Go tests or benchmarks ran; no test-owned or task-owned `/tmp` files were created.
+- `make -s verify-inspiration-backlog` passed (163 rows, zero duplicate IDs); its immediate temporary inventory reported total `0`, `remaining: []`. `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate inventory reported total `0`, `remaining: []`. `make -s verify-benchmark-md-update` passed; its immediate inventory reported total `0`, `remaining: []`.
+- `git diff --check -- REDPANDA_IDEAS.md INSPIRATION_CROSSWALK.md GOAL_PROGRESS.md` passed. Make emitted existing duplicate-target recipe warnings; no task temporary cleanup was needed.
+- [x] 2026-12-10 01:55 (0:01) Recorded the whole-part-cache partial overlap, missing historical-metadata owner/workload, CH-008/C245 measurements, and C243's rejected per-miss digest; do not retry that digest unchanged.
