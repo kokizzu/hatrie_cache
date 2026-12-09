@@ -31967,3 +31967,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After switching the gate to the runner's pre-pin `HATRIE_OPTIMIZATION_HOST_CPU_LIMIT`, `make -s test-chu48-ranked-output-reuse-parity` passed (`test-20261209T073420.947424Z.log`). The runner reported `scratch_removed=True`; immediate temp inventory was total `0`, and exact owned-prefix searches found no paths.
 - The final gated A/A invocation (`benchmark-20261209T073515.109122Z.log`) reported 32 host CPUs and skipped at loads `15.37/14.88/15.03`, runnable `8`, above the registered `8/8` limit; no timing samples ran. The runner reported `scratch_removed=True`; immediate temp inventory returned total `0`, `remaining: []`, and exact owned-prefix searches found no paths.
 - All task-owned test scratch was removed. No unrelated or historical `/tmp` paths were touched.
+
+## SQL summing merge longer baseline — unstable control cleanup — 2026-12-09 17:02 SGT
+
+- `make -s benchmark-sql-summing-merge SQL_SUMMING_MERGE_BENCHTIME=2s SQL_SUMMING_MERGE_BENCH_COUNT=5` completed five samples for sparse and dense workloads. Evidence: `recovery-artifacts/sql-summing-merge-map-capacity-20261209/benchmark-20261209T085934Z-3680751.log`. The isolated runner reported `scratch_removed=true` and exited successfully; its Go test output was `ok hatrie_cache/hat/hatSql 24.462s`.
+- The first temp audit ran while the command session was still finishing. After the runner completed, the immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, `remaining: []`; `/tmp/hatrie-sql-summing-merge*` had no matches.
+- The 20 `/tmp/go-build*` directories were already present before this run and were unchanged afterward. They are pre-existing and not attributable to this task, so they were left untouched. Task-owned plan, patch, and test scratch were absent.
+- Both sample spreads exceeded 5%; the registered 2-second/five-sample baseline is closed. No candidate timing, production change, or rollback occurred. Record the failed method and do not retry it unchanged in `BENCHMARK.md`.
