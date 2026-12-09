@@ -56334,3 +56334,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Screen a materially distinct production hot path against all source catalogs and the complete failed-attempt register; 847 catalog rows remain open or unverified.
 - [ ] Continue splitting the root Makefile at a separate cohesive boundary while preserving unrelated working-tree changes.
 - [ ] Complete the original scope: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes.
+
+## CP3060 — preregister longer TT-024 token-delta controls — 2026-12-09 11:50 SGT
+
+- [x] 2026-12-09 11:50 (0:10) Reconciled the active TT-024 worktree against its checkpoint and benchmark history. The production token-delta prototype and passing parity fixture are local and unpublished; the prior 12-pair A/A failed stability (39.41%/53.56% arm spreads, 66.35% paired spread), so candidate timing did not run. No source changes were made during this review.
+- [x] Preregistered a materially longer unchanged-source method in `BENCHMARK.md`: 65,536 updates per arm (16x), retaining 12 alternating pairs, the same 8,192-row workload, one-CPU pin, and exact parity/stability/performance gates. The latest read-only host sample (`13.09` load1, `8` runnable) met `16/16`; the runner must take fresh gates. The former 4,096-update schedule remains closed.
+- [ ] Update only the test-only calibration arm length to 65,536 and run the focused parity/fixture verification; keep production code unchanged.
+- [ ] Run the changed unchanged-source A/A only after the in-test `16/16` host gate passes. If any arm or paired spread exceeds 5%, close this schedule without an unchanged retry and do not time the candidate.
+- [ ] Compare the local token-delta candidate only after all unchanged-source controls pass; require at least 10% lower median update time, no allocated-byte or allocation increase, and exact parity. Restore the prior production path if any candidate gate fails.
+- [ ] Run SQL ordinal 6 unchanged-source A/A and candidate gates after its fresh `16/16` host gate passes; preserve its closed per-row physical-probe, small-control, and filtered variants.
+- [ ] Reopen the Roaring calibration only with a materially different method or controlled runtime that first stabilizes all same-source arms and paired ratios within 5%; implement only after exact parity, allocation, and dense/mixed cost gates pass.
+- [ ] Run `RETRY-SQL-SUMMING-MERGE-SPARSE-FIRST-ROW-BASELINE-001` with 2-second samples and five repetitions after a fresh `16/16` gate. Do not repeat the closed seven-by-250-ms method or optimize nil-first-row capacity; candidate timing waits for both stable controls.
+- [ ] Reimplement SQL row 75 on current primary under `SQL-C99-PRIMARY-REBUILD-002`; wait for a fresh `16/16` host gate, then prove internal strategy parity and matched candidate/fallback costs.
+- [ ] Reassess SQL row 76 only with a materially different cache design; keep the historical cache and unstable schedules closed.
+- [ ] Qualify SQL row 50 `AND` performance separately; recover the missing direct-traversal evidence or preregister a materially different candidate with stable controls.
+- [ ] Revalidate SQL row 52 only with a materially different stable measurement method; do not retry its closed schedule or time the candidate until every unchanged control passes.
+- [ ] Review the remaining 83 SQL catalog rows against current-primary implementation, tests, performance evidence, and failed-attempt history.
+- [ ] Run SQL JSON structural-scan A/A only after its registered fresh `8/8` host gate passes; implement field skipping only if current-source semantics remain exact and all unchanged-source controls are stable.
+- [ ] Keep SQL ordinal 25 unfinished; do not retry the closed RawMessage-scratch candidate or either unstable A/A schedule unchanged. Reopen only with a confirmed current owner and materially different stable method.
+- [ ] Reconcile the 153-row Product Idea Gaps and 151-row Engine Ideas inventories; crosswalk FTS/Tantivy and Redpanda sources and deduplicate before reporting a global eligible count.
+- [ ] Screen another distinct production path for a test-first, behavior-preserving candidate; the global eligible count is not yet derived from the complete catalogs.
+- [ ] Continue splitting the root Makefile at separately reviewed cohesive boundaries, preserving unrelated edits and recovery artifacts.
+- [ ] Complete the five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes.
