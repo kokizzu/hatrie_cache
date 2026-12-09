@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-09 14:46 SGT
+## Active checkpoint — 2026-12-09 14:56 SGT
 
 - [x] 2026-12-09 07:22 (0:13) Reconciled SQL ordinal 6 against current source and surviving records. The columnar `COUNT(field)` implementation and parity/explicit-NULL tests exist; Oct 21 focused normal/race/vet passes and cleanup are recorded, but their logs are no longer present. The claimed accepted native-column whole-query successor cannot be matched to current source or raw samples. Kept row 6 unfinished, repaired the stale benchmark reference, and recorded the recovered rejected/held variants and no-unchanged-retry conditions in `BENCHMARK.md`. `make -s verify-benchmark-md-update` passed, and `make -s optimization-tmp-current-status` reported total 0. No Go test or benchmark ran. Targeted documentation `git diff --check` passed; the full-tree check only reports existing EOF blank lines in the unrelated dirty `Makefile` and `make/optimization.mk`, which were left untouched.
 - [x] 2026-12-09 07:33 (0:10) Ran the first eligible TT-024 token-delta calibration after the earlier host-gate deferrals. The target exited `2` on the A/A assertion after both in-test host gates passed; the unchanged-source 12-pair A/A failed stability (39.41% and 53.56% arm spreads; 66.35% paired spread), so candidate timing did not run. The exact schedule is closed and must not be repeated unchanged. Evidence is `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261208T232843.087015Z.log`; scratch removal and immediate zero temp inventory are recorded in `TMP_TEST_CLEANUP_20261010.md`. `make -s verify-benchmark-md-update` passed and its following temp inventory was also zero. No source edit or rollback occurred in this run.
@@ -56393,7 +56393,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [x] Screened `TokenPostingsIndex.MatchRankedInto`. Current code copies the private top-K heap into a new `results` slice, sorts it, then appends it to `dst`. A test-only candidate can sort the private heap in place and append it directly, removing one copy and intermediate slice while keeping the BM25 scorer, comparator, and caller prefix unchanged. No exact output-materialization attempt was found; do not retry the separately closed WAND calibration unchanged.
 - [x] Test-first baseline on unchanged production: `make -s test-chu48-wand-parity` passed fixture syntax and both focused parity/lifecycle tests (`0.101s`). Evidence: `recovery-artifacts/chu48-bm25-wand-20261206/test-20261209T064402.641113Z.log`. Runner scratch was removed; the immediate temporary inventory reported total `0`, and `/tmp` search found no `hatrie-sql-in-*` directory. Production remains unchanged.
-- [ ] Preregister and run a distinct output-materialization A/A, then compare a test-only candidate only if unchanged controls pass the registered stability gate. Keep production untouched until exact output, latency, and allocation/byte gates pass.
+- [ ] Add a test-only CHU48 output-reuse helper and exact-parity matrix under `PREREG-CHU48-RANKED-OUTPUT-REUSE-001`; do not edit production.
+- [ ] Run the registered CHU48 unchanged-source A/A only after its fresh `8/8` host gate passes; require every arm and paired-ratio spread at most 5%. Do not retry the schedule unchanged if unstable; the closed WAND schedules remain closed.
+- [ ] Compare the CHU48 test-only output-reuse candidate only after stable controls; require exact parity, per-cell allocation/byte savings, and no more than 3% median latency regression before a production edit.
 
 ## CP3066 — defer SQL75 at fresh host gate — 2026-12-09 14:37 SGT
 
@@ -56418,3 +56420,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] The SQL75 read-only host sample at 14:11 was load1 `19.29`, runnable `16` on 32 CPUs, so its `16/16` gate remained ineligible and no benchmark ran. No Go test or temporary scratch was created for this source screen.
 - [x] Targeted Markdown whitespace checks passed for the changed backlog and the new source map; all linked local documents exist. Broad `git diff --check` still reports trailing blank lines in the unrelated dirty `Makefile` and `make/optimization.mk`; those files were left untouched.
 - [ ] Continue the full catalog crosswalk and Redpanda seed expansion; derive the deduplicated eligible count only after mapping overlaps and all source rows.
+
+## CP3068 — preregister CHU48 ranked-result output reuse — 2026-12-09 14:56 SGT
+
+- [x] Reviewed the current `MatchRankedInto` output path and separated its final heap-copy/sort/append cost from the previously rejected WAND candidate. The closed WAND A/A schedules remain explicitly excluded.
+- [x] Registered exact parity, four sparse-query/destination cells, unchanged-source A/A method, host gate, stability cutoff, resource savings, latency ceiling, and rollback requirements as `PREREG-CHU48-RANKED-OUTPUT-REUSE-001` in `BENCHMARK.md`.
+- [x] `make -s verify-benchmark-md-update` passed. Immediate temp inventory returned total `0`, and exact verifier-prefix search found no path. The existing duplicate Make target warnings remain. No test or benchmark ran.
+- [ ] Add the test-only output-reuse helper and parity matrix; leave production unchanged.
+- [ ] Run the registered unchanged-source A/A after a fresh `8/8` host gate; stop before candidate timing if stability fails.
+- [ ] Measure the test-only candidate after stable controls, then change production only if every registered correctness and performance/resource gate passes.
+- [ ] Publish the preregistration and cleanup receipt to verified `origin/master`, then record the publication receipt.
