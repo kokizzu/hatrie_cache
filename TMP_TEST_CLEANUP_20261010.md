@@ -32166,3 +32166,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `git diff --check` passed for the task Markdown updates, and all four linked local Markdown targets exist. No temporary cleanup was needed.
 - [x] 2026-12-10 03:06 (0:02) Final documentation checks passed; the immediate temp inventory after each Make target was total `0`, `remaining: []`.
 - [x] 2026-12-10 03:10 (0:04) Published the RPD-014 classification as `8f23449ae`; post-push fetch verified matching local and upstream `master` with zero ahead/behind. Test-owned temp inventory remained empty.
+
+## RPD-015 bounded whole-part cache crosswalk — 2026-12-10
+
+- This was a source, caller, focused-test, benchmark-history, and prior-attempt screen plus Markdown-only classification. No Go tests or benchmarks ran; no test-owned or task-owned `/tmp` scratch was created.
+- `verify-inspiration-backlog` passed (163 rows, zero duplicate IDs); its immediate temp audit reported total `0`, `remaining: []`. `audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate temp audit reported total `0`, `remaining: []`. `verify-benchmark-md-update` passed; its immediate temp audit reported total `0`, `remaining: []`.
+- `git diff --check` passed for the task Markdown paths, and all linked local Markdown targets exist. No test cleanup was needed. C243's failed per-miss checksum attempt remains documented as a separate, unrelated whole-part validation regression; no RPD-015-specific failed implementation was found.
+- [x] 2026-12-10 03:17 (0:01) Completed the documentation validation and confirmed every immediate temp inventory was empty.

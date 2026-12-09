@@ -48,7 +48,7 @@ The FTS rows therefore form two capability clusters with distinct residuals:
 `REDPANDA_IDEAS.md` already contains a first-pass row crosswalk. Its 28 rows
 currently classify as follows:
 
-- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-018`, `RPD-024`.
+- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-018`, `RPD-024`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
   sequence-tagged flights in a bounded acknowledgement window (32 by default),
   and the receiver applies batches serially before sending acknowledgements.
@@ -174,8 +174,9 @@ currently classify as follows:
   CH-008/C245 benchmark history measures whole-part cache paths; there is no
   matched short-range/full-object workload. No RPD-010-specific failed attempt
   was found; C243's per-miss digest rollback is unrelated whole-part validation.
-  Reopen only if an existing object adapter supports range reads without a
-  public contract change. See [Remote-Part Cache](REMOTE_PART_CACHE.md),
+  RPD-015's chunk-cache residual depends on this same range-capable owner and is
+  deduplicated here. Reopen only if an existing object adapter supports range
+  reads without a public contract change. See [Remote-Part Cache](REMOTE_PART_CACHE.md),
   [CH-021 Object Storage Tiering](CH021_OBJECT_STORAGE_TIERING.md), and
   [benchmark history](BENCHMARK.md).
 - `RPD-011` partially overlaps the cache's explicit byte/entry limits and its
@@ -229,11 +230,11 @@ currently classify as follows:
   [CH-U33](CHU33_REMOTE_PART_PUBLICATION.md), and
   [CH-015](STORAGE_TIER_MOVEMENT.md).
 - Candidate needing a concrete owner and code/test/benchmark screen:
-  `RPD-002` (upload/backup residual), `RPD-015`–`RPD-016`, `RPD-019`.
+  `RPD-002` (upload/backup residual), `RPD-016`, `RPD-019`.
 - Conditional or parked: `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
-The four candidate labels are not four implementation-ready optimizations. Each
+The three candidate labels are not three implementation-ready optimizations. Each
 still needs a confirmed owner, current tests, prior-attempt search, correctness
 gate, and stable performance evidence. Redpanda now has 28 rows, still far
 short of the hundreds of screened ideas in the larger goal.
@@ -262,8 +263,8 @@ before implementation. R2's own SQL article reports cold-read gains, roughly
 level warm ClickBench performance, and 20–30% more peak memory; that source
 result is not a benchmark of this repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass) and the [Merkle rollback](BENCHMARK.md#merkle-table-occupancy-sentinel-rollback).
 
-The 28 Redpanda rows currently classify as four candidates needing code and
-benchmark screens, eleven existing or partial overlaps, ten conditional or
+The 28 Redpanda rows currently classify as three candidates needing code and
+benchmark screens, twelve existing or partial overlaps, ten conditional or
 parked patterns, and three excluded under the present contract. The candidate
 labels still do not count as unique or implementation-ready optimizations.
 
