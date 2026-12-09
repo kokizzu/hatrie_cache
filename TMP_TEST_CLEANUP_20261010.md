@@ -31980,3 +31980,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-chu48-ranked-output-reuse-aa` passed fixture syntax, then skipped at the fresh gate: 32 logical CPUs, load averages `11.42/11.96/11.80`, runnable `11`, limit `8/8`. No A/A samples ran. Evidence: `recovery-artifacts/chu48-ranked-output-reuse-20261209/benchmark-20261209T090656.728873Z.log`.
 - The runner reported `scratch_removed=True`. After completion, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; exact searches for `/tmp/hatrie-go-test-values.*`, `/tmp/hatrie-sql-in-*`, and `/tmp/hatrie-chu48*` returned no paths.
 - The 20 `/tmp/go-build*` directories were pre-existing and unchanged, so they were left untouched. No candidate timing, production change, or rollback occurred. Retry only after a fresh eligible `8/8` runner sample.
+
+## SQL C99 third A/A host-gate deferral — 2026-12-09 17:15 SGT
+
+- `make -s benchmark-sql-correlated-subqueries-aa` skipped before timing at the runner's fresh `16/16` gate: load1 `17.44`, runnable count `14`, 32 logical CPUs, `GOMAXPROCS=1`. The Go test package returned `PASS` / `ok ... 0.009s` after the benchmark returned early; no A/A samples, stability result, or candidate timing exists. Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/benchmark-20261209T091205.122410901.log`.
+- The runner reported `scratch_removed=true`. The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; exact searches under `/tmp` found no `hatrie-go-test-values.*` or `hatrie-sql-in-*` directories. No task-owned temporary files remain from this run.
+- This is a host deferral, not a measured regression. No candidate or production source changed. Retry only after a fresh eligible `16/16` runner gate.
