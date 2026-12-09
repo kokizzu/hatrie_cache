@@ -32122,3 +32122,12 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `git diff --check -- REDPANDA_IDEAS.md INSPIRATION_CROSSWALK.md GOAL_PROGRESS.md` passed. Make emitted existing duplicate-target recipe warnings; no task temporary cleanup was needed.
 - [x] 2026-12-10 02:06 (0:02) Recorded the age-placement and explicit-tier overlap, missing layout-boundary owner/workload, and CH-021/CH-015 cost measurements; no speedup is claimed.
 - [x] 2026-12-10 02:11 (0:07) Published `82a17b41a`; a fresh `origin/master` fetch confirmed matching `HEAD`, `FETCH_HEAD`, and `origin/master` at zero ahead/behind. The docs-only checks created no task-owned `/tmp` files.
+
+## RPD-010 whole-part loader and range-read screen — 2026-12-10
+
+- This was a source/caller/test/benchmark-history screen and Markdown-only parked classification. No Go tests or benchmarks ran; no test-owned or task-owned `/tmp` files were created.
+- `RemotePartCacheLoader` returns complete bytes for one immutable part, the cache validates a nonzero declared total object size, and `StorageTierReader.Read` exposes full-part reads. No current object-store range reader or non-test reader caller was found. `ExecuteParallelReplicaRangeRead` is a caller-provided replica fanout callback, not object byte-range I/O. No matched short-range/full-object benchmark or RPD-010-specific failed attempt was found.
+- `make -s verify-inspiration-backlog` passed (163 rows, zero duplicate IDs); its immediate temp audit reported total `0`, `remaining: []`. `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate temp audit reported total `0`, `remaining: []`. `make -s verify-benchmark-md-update` passed; its immediate temp audit reported total `0`, `remaining: []`. Make emitted existing duplicate-target recipe warnings.
+- `git diff --check -- REDPANDA_IDEAS.md INSPIRATION_CROSSWALK.md GOAL_PROGRESS.md TMP_TEST_CLEANUP_20261010.md` passed. No Go tests or benchmarks ran and no task-owned `/tmp` files were created.
+- [x] 2026-12-10 02:22 (0:04) Validated the parked disposition and recorded empty temporary inventories after all three documentation checks.
+- [x] 2026-12-10 02:23 (0:01) Re-ran `verify-benchmark-md-update` after recording validation; it passed, the immediate temp audit reported total `0`, `remaining: []`, and `git diff --check` passed.

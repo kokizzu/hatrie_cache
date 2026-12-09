@@ -164,6 +164,20 @@ currently classify as follows:
   [Storage Tier Movement](STORAGE_TIER_MOVEMENT.md),
   [CH-021](CH021_OBJECT_STORAGE_TIERING.md),
   and [benchmark history](BENCHMARK.md#ch-015-storage-tier-movement).
+- `RPD-010` remains parked. `RemotePartCacheLoader` receives a whole part
+  reference and returns all bytes; the cache checks a nonzero declared total
+  size and retains a complete part; `StorageTierReader.Read` returns the full
+  payload. Neither the reference nor loader exposes an offset/length. The
+  parallel replica-range coordinator accepts an injected callback over opaque
+  replica ranges, not an object-store range API. Existing tests cover whole-part
+  loads, single-flight caching, and bounded prefetch, not byte-range requests.
+  CH-008/C245 benchmark history measures whole-part cache paths; there is no
+  matched short-range/full-object workload. No RPD-010-specific failed attempt
+  was found; C243's per-miss digest rollback is unrelated whole-part validation.
+  Reopen only if an existing object adapter supports range reads without a
+  public contract change. See [Remote-Part Cache](REMOTE_PART_CACHE.md),
+  [CH-021 Object Storage Tiering](CH021_OBJECT_STORAGE_TIERING.md), and
+  [benchmark history](BENCHMARK.md).
 - Candidate needing a concrete owner and code/test/benchmark screen:
   `RPD-002` (upload/backup residual),
   `RPD-011`–`RPD-016`, `RPD-019`.
