@@ -2108,30 +2108,6 @@ commit-c036-audit:
 	bash ./scripts/commit-c036-audit.sh
 include make/sql-query-trace-spans-targets.mk
 
-.PHONY: test-typed-table-aggregate-key
-test-typed-table-aggregate-key:
-	bash scripts/test-typed-table-aggregate-key.sh
-
-.PHONY: format-typed-table-aggregate-key
-format-typed-table-aggregate-key:
-	bash scripts/format-typed-table-aggregate-key.sh
-
-.PHONY: verify-typed-table-aggregate-key
-verify-typed-table-aggregate-key:
-	bash scripts/verify-typed-table-aggregate-key.sh
-
-.PHONY: test-race-typed-table-aggregate-key
-test-race-typed-table-aggregate-key:
-	bash scripts/test-race-typed-table-aggregate-key.sh
-
-.PHONY: commit-typed-table-aggregate-key
-commit-typed-table-aggregate-key:
-	bash scripts/deliver-typed-table-aggregate-key.sh commit
-
-.PHONY: push-typed-table-aggregate-key
-push-typed-table-aggregate-key:
-	bash scripts/deliver-typed-table-aggregate-key.sh push
-
 .PHONY: test-journal-replay-fastpath
 test-journal-replay-fastpath:
 	sh ./scripts/test-journal-replay-fastpath.sh test
