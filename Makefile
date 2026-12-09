@@ -194,26 +194,7 @@ include make/sql-query-performance-audit-targets.mk
 
 include make/sql-columnar-optimization-targets.mk
 
-audit-persisted-compression:
-	sh ./scripts/audit-query-performance-goal.sh persisted-compression
-
-audit-persisted-compression-storage-seams:
-	sh ./scripts/audit-query-performance-goal.sh persisted-compression-storage-seams
-
-audit-partition-pruning:
-	sh ./scripts/audit-query-performance-goal.sh partition-pruning
-
-audit-hot-key-skew:
-	sh ./scripts/audit-query-performance-goal.sh hot-key-skew
-
-audit-aggregate-skew:
-	sh ./scripts/audit-query-performance-goal.sh aggregate-skew
-
-audit-time-partitioning:
-	sh ./scripts/audit-query-performance-goal.sh time-partitioning
-
-audit-mixed-workload-benchmarks:
-	sh ./scripts/audit-query-performance-goal.sh mixed-workload-benchmarks
+include make/sql-query-performance-workload-audit-targets.mk
 
 include make/mixed-workload-corpus-targets.mk
 
