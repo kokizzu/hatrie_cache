@@ -60,6 +60,13 @@
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-benchmark-md-test.*` found no directory.
 - No Go test, benchmark, or production edit ran.
 
+## SQL selected-field follow-up host-gate skip — 2026-12-09 09:00 SGT
+
+- `make -s benchmark-sql-selected-json-projection SQL_JSON_HOST_LIMIT=8 SQL_JSON_BENCHTIME=2s SQL_JSON_BENCH_COUNT=5` skipped before Go setup: load1 `8.58`, runnable `10`, limit `8/8`. No sample, benchmark log, scratch, cache, or binary was created.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-go-test-values.*` found no directory.
+- This is a host-gate deferral, not a calibration result. Retry only after a fresh eligible sample.
+- After documenting the deferral, `make -s verify-benchmark-md-update` passed. Its following temporary inventory returned total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-benchmark-md-test.*` found no directory.
+
 ## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.
