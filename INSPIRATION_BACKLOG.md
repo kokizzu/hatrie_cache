@@ -6,6 +6,8 @@ Tarantool variants (`TR-19a`, `TR-21a`, `TR-43a`, and `TR-43b`). It is separate 
 INSPIRATION.md, whose large checklist records capabilities already implemented
 in this repository. The state column records candidates that remain open, were
 adopted, or were rejected; an adjacent primitive does not count as completion.
+Redpanda-specific source patterns are tracked separately in
+[REDPANDA_IDEAS.md](REDPANDA_IDEAS.md).
 
 Status values:
 

@@ -1,0 +1,69 @@
+# Redpanda-Inspired Optimization Screen
+
+This is the first source-backed Redpanda screen for the correctness-first
+optimization goal. It records transferable implementation patterns and their
+fit with the current repository. It is an initial 22-item seed, not the
+hundreds-item Redpanda inventory requested by the larger goal. A pattern is
+not an implementation approval: preserve existing contracts and behavior,
+add focused tests first, measure against stable controls, and reject regressions.
+
+## Primary sources
+
+- [Cloud Topics architecture](https://www.redpanda.com/blog/cloud-topics-architecture)
+  describes time/size batching across topics, ingest-oriented L0 files,
+  background reconciliation into partition-local sorted L1 files, and reads
+  selected by each partition's reconciled offset.
+- [Little's Law in practice with Cloud Topics](https://www.redpanda.com/blog/littles-law-in-practice-with-cloud-topics)
+  describes adding bounded queueing to hide high-latency object-store uploads
+  and advancing later requests once order and dependencies are established.
+- [Thread-per-core buffer management](https://www.redpanda.com/blog/tpc-buffers)
+  describes fragmented reference-counted buffers, fixed allocation classes,
+  and memory ownership in a pinned-thread runtime.
+- [How Redpanda Works](https://docs.redpanda.com/streaming/current/get-started/architecture/)
+  and [sizing guidelines](https://docs.redpanda.com/streaming/current/deploy/redpanda/manual/sizing/)
+  describe hot/cold metadata residency, partition parallelism, and managed
+  memory and I/O.
+- [Performance considerations](https://www.redpanda.com/blog/top-performance-considerations-redpanda)
+  discusses batching, skew, tiered storage, and write caching. Write caching
+  changes durability timing, so that behavior is excluded from this goal.
+
+## First-pass crosswalk
+
+| ID | Source pattern | Current repository overlap | Disposition |
+| --- | --- | --- | --- |
+| RPD-001 | Batch small writes across multiple partitions/topics by size or age. | `hatCache.AsyncInsertBuffer` and `hatPipeline.AsyncBatcher` already batch writes; the generic batcher remains caller-owned. See [CH009](CH009_ASYNC_INSERT_BUFFER.md) and [C202](C202_PARTITIONED_ASYNC_BATCHER.md). | Existing overlap. Audit exact workloads before proposing another batching layer. |
+| RPD-002 | Size a bounded in-flight window for high-latency object-store work using measured latency and throughput. | `RemotePartCache` bounds prefetch concurrency; remote part upload and backup paths need a separate owner and queue-depth audit. | Candidate, not yet code-screened. Keep explicit concurrency and backpressure bounds. |
+| RPD-003 | Pipeline the next request after ordering and dependencies are secured, while prior durable work continues. | The repository has journal, replication, and batch paths, but no cross-path parity proof is recorded here. | Candidate, high correctness risk. Require ordering, idempotency, cancellation, and acknowledgement parity before timing. |
+| RPD-004 | Write ingest-efficient mixed-partition fragments, then reconcile them in the background into read-efficient runs. | Remote parts and spill runs exist, but this exact two-layout lifecycle is not established by this screen. | Candidate, needs a concrete storage owner and crash/recovery design before tests. |
+| RPD-005 | Co-locate records for one partition/key range and sort them for sequential historical reads. | Existing ordered parts and external sort/spill paths may overlap; no unique owner is selected. | Candidate, defer until the owner and equivalent ordering are verified. |
+| RPD-006 | Publish rewritten data and its metadata before retiring source fragments. | The repository already has atomic remote-part publication and garbage-collection paths. See [CH-U33](CHU33_REMOTE_PART_PUBLICATION.md) and [CH-U32](CHU32_REMOTE_PART_GC.md). | Existing safety pattern. Do not build another publication protocol without an uncovered caller. |
+| RPD-007 | Keep recently updated segment metadata resident and move older metadata to a colder tier. | `RemotePartCache`, persisted manifests, and typed-table indexes provide related pieces; no exact metadata owner is identified. | Candidate, requires a memory-versus-historical-read workload screen. |
+| RPD-008 | Load archived metadata only when an older range is requested, then reuse it within a bounded cache. | `RemotePartCache` is bounded and single-flight for whole parts; it is not evidence that historical metadata is lazily loaded. | Candidate, needs owner and exact memory/read-amplification baseline. |
+| RPD-009 | Route reads using a published boundary between ingest-layout and reconciled-layout data. | Current remote and ordered-source resolvers may have comparable boundaries, but no Redpanda-specific mapping is verified. | Candidate, only if it preserves exact visibility and ordering. |
+| RPD-010 | Fetch and cache only needed ranges of a remote segment instead of downloading the whole object. | `RemotePartCache` stores complete immutable parts; the existing loader interface is whole-part. | Parked unless current storage sources already support ranges without a public contract change. |
+| RPD-011 | Trigger cache trimming before capacity is exhausted and reserve headroom for active reads. | Remote-part cache uses bounded bytes, priority, LRU, pinning, and admission controls. | Candidate only if measurements show eviction scans or full-cache behavior are a bottleneck. |
+| RPD-012 | Schedule upload/archive work fairly across partitions so a busy partition cannot starve quiet ones. | Existing schedulers and remote upload paths require owner-specific review. | Candidate, needs starvation and throughput controls. |
+| RPD-013 | Merge adjacent small remote segments during idle periods into larger read-efficient objects. | Remote-part garbage collection and publication exist; a semantic-preserving compaction owner is not established. | Candidate, requires byte, request-count, recovery, and retention-cost measurements. |
+| RPD-014 | Bound background reconciliation concurrency so it does not overwhelm foreground reads. | Several project schedulers expose bounded workers, but no matching remote-reconciliation path is verified. | Candidate after selecting an owner; preserve foreground latency and cancellation. |
+| RPD-015 | Use bounded cache chunks for remote historical reads and evict cold chunks without blocking active reads. | The current cache is whole-part; pinned handles and eviction behavior are implemented. | Candidate only for an existing range-capable source; no new loader contract by default. |
+| RPD-016 | Use explicit size classes for frequent buffer sizes to reduce allocator fragmentation. | The repository already has pooled wire buffers and bounded pools. | Candidate only after profiling a concrete allocation-heavy path; no generic allocator rewrite. |
+| RPD-017 | Pass immutable buffer fragments by reference to avoid flattening and copying between stages. | Public wire/storage paths often expose contiguous `[]byte`; existing pooled paths already reduce some copies. | Parked until a concrete internal path can keep the public representation and ownership rules unchanged. |
+| RPD-018 | Allocate shared cache capacity according to observed demand rather than fixed per-partition slices. | `RemotePartCache` already has a shared byte budget; per-partition ownership is not part of its contract. | Existing overlap; audit only a separate cache with demonstrated fragmentation. |
+| RPD-019 | Detect skewed partitions and give independent partitions parallel work. | Index and query statistics exist, but this is not yet mapped to a specific storage scheduler. | Candidate for a bounded scheduler only after a hot-partition workload is identified. |
+| RPD-020 | Use a thread-per-core/message-passing model to avoid shared locks. | Redpanda's pinned Seastar runtime is not directly transferable to Go goroutines. | Do not copy the runtime model; screen only measured local contention in an existing Go path. |
+| RPD-021 | Bypass the operating-system page cache and manage disk I/O directly. | The repository supports portable Go storage paths and has no verified cross-platform direct-I/O contract. | Excluded from default behavior; consider only as a separately designed opt-in storage backend. |
+| RPD-022 | Hold writes in memory and acknowledge before durable storage to batch sync work. | This changes durability and acknowledgement timing. | Excluded by the no-contract/no-behavior-change requirement. |
+
+## Recorded cautions
+
+- Do not make prefetch unconditional. The existing remote-part prefetch
+  benchmark measured `1.49x` slower with a zero-latency loader, although it was
+  `1.99x` faster with the modeled `100 us` remote wait. See
+  [REMOTE_PART_PREFETCH.md](REMOTE_PART_PREFETCH.md).
+- Do not treat hardware pinning, DMA, direct I/O, or write caching as portable
+  Go optimizations. They either depend on Redpanda's runtime and operating
+  system or alter durability behavior.
+- No Redpanda source idea in this file has been implemented or performance
+  qualified. The next step is to map candidate rows to exact current owners,
+  existing tests, and prior benchmark failures; only then select a test-first
+  implementation.
