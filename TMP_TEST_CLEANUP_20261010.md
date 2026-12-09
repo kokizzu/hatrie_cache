@@ -80,6 +80,12 @@
 - After preregistering the 2-second/five-sample method, `make -s verify-benchmark-md-update` passed. Its immediate temporary inventory returned total `0`, `remaining: []`; an exact `/tmp` search found no `hatrie-benchmark-md-test.*` directory.
 - The seven-by-250-ms schedule is closed; no source code changed.
 
+## SQL row 33 publication receipt markdown validation — 2026-12-09 09:29 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the verified push of `8e14e5f7a` to `master`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the verifier left no owned temporary paths.
+- No Go test, benchmark, or production edit ran.
+
 ## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.
