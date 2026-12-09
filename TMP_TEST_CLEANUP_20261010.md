@@ -67,6 +67,12 @@
 - This is a host-gate deferral, not a calibration result. Retry only after a fresh eligible sample.
 - After documenting the deferral, `make -s verify-benchmark-md-update` passed. Its following temporary inventory returned total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-benchmark-md-test.*` found no directory.
 
+## SQL row 33 failed-history correction validation — 2026-12-09 09:14 SGT
+
+- `make -s verify-benchmark-md-update` passed after narrowing the row-33 proposal and recording the prior nil-base allocation failure.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-benchmark-md-test.*` found no directory.
+- No Go test, benchmark, or production edit ran.
+
 ## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.
