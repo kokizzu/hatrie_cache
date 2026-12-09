@@ -461,18 +461,6 @@ include make/sql-spill-parallel-merge-workflow-targets.mk
 
 include make/sql-cache-workflow-targets.mk
 
-test-sql-result-cache:
-	sh ./scripts/test-sql-result-cache.sh
-
-format-sql-result-cache:
-	sh ./scripts/format-sql-result-cache.sh
-
-benchmark-sql-result-cache:
-	sh ./scripts/benchmark-sql-result-cache.sh
-
-commit-sql-result-cache:
-	sh ./scripts/commit-sql-result-cache.sh
-
 test-sql-trace-export:
 	sh ./scripts/test-sql-trace-export.sh
 

@@ -42,3 +42,15 @@ commit-sql-prepared-plan-cache:
 
 commit-sql-prepared-invalidation:
 	sh ./scripts/commit-sql-prepared-invalidation.sh
+
+test-sql-result-cache:
+	sh ./scripts/test-sql-result-cache.sh
+
+format-sql-result-cache:
+	sh ./scripts/format-sql-result-cache.sh
+
+benchmark-sql-result-cache:
+	sh ./scripts/benchmark-sql-result-cache.sh
+
+commit-sql-result-cache:
+	sh ./scripts/commit-sql-result-cache.sh
