@@ -1,6 +1,6 @@
 # Inspiration Catalog Crosswalk
 
-Audit date: 2026-12-09. This is a working, evidence-backed crosswalk for the
+Audit date: 2026-12-10. This is a working, evidence-backed crosswalk for the
 optimization goal. Source rows overlap; the gross row sum is not a count of
 unique, unimplemented, or eligible optimizations.
 
@@ -195,13 +195,29 @@ currently classify as follows:
   measured workload that shows scan cost or transient-memory pressure, while
   preserving victim order and avoiding a new public contract. See
   [Remote-Part Cache](REMOTE_PART_CACHE.md) and [benchmark history](BENCHMARK.md).
+- `RPD-012` is parked pending a real partition-aware upload/archive owner.
+  `UploadRemotePartMultipart` has no non-test caller and processes one object
+  sequentially, checkpointing each completed part for resume; its tests cover
+  part order, failure/resume, and cancellation. `CompactionScheduler` is
+  caller-driven and can select named jobs by priority, size, or enqueue time,
+  but it has no partition identity and does not own remote uploads or archives.
+  `RemotePartCache.Prefetch` is the separate read path already mapped under
+  RPD-002/RPD-024. T246's bounded-fairness queue is not an upload owner and
+  measured 375.4 ns/op versus 273.4 ns/op for strict priority at 1,024 ready
+  items (1.37x); it also deliberately changes queue order when enabled. No
+  matched hot/quiet-partition workload or RPD-012-specific failed
+  implementation was found. Reopen only after an existing owner and its
+  ordering contract are known, with stable starvation and throughput controls;
+  do not add a scheduler contract or change existing ordering for this idea.
+  See [CH-U31](CHU31_MULTIPART_REMOTE_UPLOAD.md),
+  [T246](T246_PRIORITY_QUEUE_STARVATION.md), and
+  [benchmark history](BENCHMARK.md#ch-u31-multipart-remote-upload).
 - Candidate needing a concrete owner and code/test/benchmark screen:
-  `RPD-002` (upload/backup residual),
-  `RPD-012`–`RPD-016`, `RPD-019`.
-- Conditional or parked: `RPD-004`, `RPD-010`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
+  `RPD-002` (upload/backup residual), `RPD-013`–`RPD-016`, `RPD-019`.
+- Conditional or parked: `RPD-004`, `RPD-010`, `RPD-012`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
-The seven candidate labels are not seven implementation-ready optimizations. Each
+The six candidate labels are not six implementation-ready optimizations. Each
 still needs a confirmed owner, current tests, prior-attempt search, correctness
 gate, and stable performance evidence. Redpanda now has 28 rows, still far
 short of the hundreds of screened ideas in the larger goal.
@@ -230,8 +246,8 @@ before implementation. R2's own SQL article reports cold-read gains, roughly
 level warm ClickBench performance, and 20–30% more peak memory; that source
 result is not a benchmark of this repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass) and the [Merkle rollback](BENCHMARK.md#merkle-table-occupancy-sentinel-rollback).
 
-The 28 Redpanda rows currently classify as seven candidates needing code and
-benchmark screens, ten existing or partial overlaps, eight conditional or
+The 28 Redpanda rows currently classify as six candidates needing code and
+benchmark screens, ten existing or partial overlaps, nine conditional or
 parked patterns, and three excluded under the present contract. The candidate
 labels still do not count as unique or implementation-ready optimizations.
 
