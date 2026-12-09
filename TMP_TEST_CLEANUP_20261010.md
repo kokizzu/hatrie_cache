@@ -32050,3 +32050,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Updated the Redpanda disposition and crosswalk to map `RPD-024` to the existing bounded `RemotePartCache.Prefetch` API and optional cache-wide concurrency cap. This was a documentation-only classification update; no Go test or benchmark ran.
 - `make -s verify-benchmark-md-update` passed. Its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No task-owned `/tmp` scratch was created.
+- Published the mapping as `6ae300acc`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
