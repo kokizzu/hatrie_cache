@@ -32096,4 +32096,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate temporary inventory returned total `0`, `remaining: []`.
 - `make -s verify-benchmark-md-update` passed; its immediate temporary inventory returned total `0`, `remaining: []`. The Make invocations emitted existing duplicate-target warnings.
 - [x] 2026-12-10 01:29 (0:05) `git diff --check` passed for the four task Markdown files. No test-owned or task-owned temporary files were created.
-- [ ] Publish and verify the RPD-006 documentation checkpoint.
+- [x] 2026-12-10 01:31 (0:02) Published as `77fa5fe72`; the post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
