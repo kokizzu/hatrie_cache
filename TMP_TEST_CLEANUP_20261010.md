@@ -48,6 +48,18 @@
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; there is no benchmark evidence log for this skipped invocation.
 - Retry only after a fresh eligible host sample; no candidate timing or production change ran.
 
+## SQL selected-field unchanged-source A/A instability — 2026-12-09 08:49 SGT
+
+- `make -s benchmark-sql-selected-json-projection` passed its `16/16` host gate and completed seven samples for each of four workloads. All per-window spreads failed the 5% stability gate: selected/all-fields batch `19.3%`/`13.5%`; selected/all-fields query `14.4%`/`6.0%`. No second window, candidate timing, or production edit ran. Evidence: `recovery-artifacts/sql-selected-fields-20261209/benchmark-20261209T004430Z-2138.log`.
+- The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- The exact 16/16, 750-ms, seven-sample schedule is closed. A stricter 8/8, 2-s, five-sample follow-up is preregistered; it has not run yet.
+
+## SQL selected-field calibration record revalidation — 2026-12-09 08:54 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording the unstable A/A result and registering the changed follow-up procedure.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-benchmark-md-test.*` found no directory.
+- No Go test, benchmark, or production edit ran.
+
 ## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.

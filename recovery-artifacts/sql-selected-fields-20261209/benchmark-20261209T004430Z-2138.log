@@ -1,0 +1,34 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatCache
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkSQLSelectedJSONProjection/selected_batch         	      86	   9451979 ns/op	 2974404 B/op	   81953 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_batch         	      70	  11061716 ns/op	 2974408 B/op	   81953 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_batch         	     100	   9536463 ns/op	 2974404 B/op	   81953 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_batch         	      98	   9218093 ns/op	 2974402 B/op	   81953 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_batch         	      93	   9339790 ns/op	 2974404 B/op	   81953 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_batch         	     100	  10675080 ns/op	 2974405 B/op	   81953 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_batch         	      87	  10119102 ns/op	 2974405 B/op	   81953 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_batch       	      82	  10726393 ns/op	 3846879 B/op	   82029 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_batch       	      67	  11423801 ns/op	 3846876 B/op	   82029 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_batch       	      75	  12093180 ns/op	 3846879 B/op	   82029 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_batch       	      75	  11092683 ns/op	 3846876 B/op	   82029 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_batch       	      81	  10889346 ns/op	 3846877 B/op	   82029 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_batch       	      79	  10608755 ns/op	 3846875 B/op	   82029 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_batch       	      81	  11000033 ns/op	 3846878 B/op	   82029 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_query         	     908	    915151 ns/op	 1144466 B/op	    6198 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_query         	     943	    933470 ns/op	 1144465 B/op	    6198 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_query         	     982	    945714 ns/op	 1144465 B/op	    6198 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_query         	     940	    934401 ns/op	 1144466 B/op	    6198 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_query         	     818	    963139 ns/op	 1144466 B/op	    6198 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_query         	     884	    951666 ns/op	 1144465 B/op	    6198 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_query         	     896	   1051724 ns/op	 1144466 B/op	    6198 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_query       	     526	   1475906 ns/op	 1244578 B/op	   12344 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_query       	     583	   1555754 ns/op	 1244578 B/op	   12344 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_query       	     580	   1551497 ns/op	 1244578 B/op	   12344 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_query       	     598	   1465508 ns/op	 1244578 B/op	   12344 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_query       	     588	   1502764 ns/op	 1244578 B/op	   12344 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_query       	     600	   1474477 ns/op	 1244578 B/op	   12344 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_query       	     628	   1493200 ns/op	 1244578 B/op	   12344 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatCache	27.215s
