@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-09 14:56 SGT
+## Active checkpoint — 2026-12-09 15:01 SGT
 
 - [x] 2026-12-09 07:22 (0:13) Reconciled SQL ordinal 6 against current source and surviving records. The columnar `COUNT(field)` implementation and parity/explicit-NULL tests exist; Oct 21 focused normal/race/vet passes and cleanup are recorded, but their logs are no longer present. The claimed accepted native-column whole-query successor cannot be matched to current source or raw samples. Kept row 6 unfinished, repaired the stale benchmark reference, and recorded the recovered rejected/held variants and no-unchanged-retry conditions in `BENCHMARK.md`. `make -s verify-benchmark-md-update` passed, and `make -s optimization-tmp-current-status` reported total 0. No Go test or benchmark ran. Targeted documentation `git diff --check` passed; the full-tree check only reports existing EOF blank lines in the unrelated dirty `Makefile` and `make/optimization.mk`, which were left untouched.
 - [x] 2026-12-09 07:33 (0:10) Ran the first eligible TT-024 token-delta calibration after the earlier host-gate deferrals. The target exited `2` on the A/A assertion after both in-test host gates passed; the unchanged-source 12-pair A/A failed stability (39.41% and 53.56% arm spreads; 66.35% paired spread), so candidate timing did not run. The exact schedule is closed and must not be repeated unchanged. Evidence is `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261208T232843.087015Z.log`; scratch removal and immediate zero temp inventory are recorded in `TMP_TEST_CLEANUP_20261010.md`. `make -s verify-benchmark-md-update` passed and its following temp inventory was also zero. No source edit or rollback occurred in this run.
@@ -56423,10 +56423,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP3068 — preregister CHU48 ranked-result output reuse — 2026-12-09 14:56 SGT
 
-- [x] Reviewed the current `MatchRankedInto` output path and separated its final heap-copy/sort/append cost from the previously rejected WAND candidate. The closed WAND A/A schedules remain explicitly excluded.
-- [x] Registered exact parity, four sparse-query/destination cells, unchanged-source A/A method, host gate, stability cutoff, resource savings, latency ceiling, and rollback requirements as `PREREG-CHU48-RANKED-OUTPUT-REUSE-001` in `BENCHMARK.md`.
-- [x] `make -s verify-benchmark-md-update` passed. Immediate temp inventory returned total `0`, and exact verifier-prefix search found no path. The existing duplicate Make target warnings remain. No test or benchmark ran.
+- [x] 2026-12-09 15:01 (0:15) Published `PREREG-CHU48-RANKED-OUTPUT-REUSE-001` and its cleanup receipt as `e5d4e5ef0` on verified `master`. The design isolates final heap-copy/sort/append from closed WAND work and records exact parity, four sparse-query/destination cells, a fresh `8/8` host gate, stability/resource/latency cutoffs, and rollback rules. `make -s verify-benchmark-md-update` passed; immediate temp inventory was total `0`, and the exact verifier-prefix search found no path. Post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. No Go test or benchmark ran.
 - [ ] Add the test-only output-reuse helper and parity matrix; leave production unchanged.
 - [ ] Run the registered unchanged-source A/A after a fresh `8/8` host gate; stop before candidate timing if stability fails.
 - [ ] Measure the test-only candidate after stable controls, then change production only if every registered correctness and performance/resource gate passes.
-- [ ] Publish the preregistration and cleanup receipt to verified `origin/master`, then record the publication receipt.
