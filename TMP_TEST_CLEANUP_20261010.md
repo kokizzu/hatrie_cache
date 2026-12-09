@@ -32062,3 +32062,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Cross-referenced RPD-002's shared prefetch pattern with RPD-024 and kept only the remote upload/backup residual open for owner and queue-depth screening. This was documentation-only; no Go test or benchmark ran.
 - `make -s verify-benchmark-md-update` passed. Its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No task-owned `/tmp` scratch was created.
+- Published the deduplication note as `aaced716d`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.

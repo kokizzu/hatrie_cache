@@ -56890,4 +56890,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - Mapped RPD-002's bounded read-window pattern to the same `RemotePartCache.Prefetch` owner and TT-015/CH-016 evidence already recorded for RPD-024. The generic prefetch work is not counted twice. RPD-002 remains a candidate label only for its separate remote upload/backup residual; no owner or queue-depth baseline is established yet.
 - No benchmark or test was rerun, no production code changed, and no behavior changed. The Redpanda count remains 28 rows with 14 candidate labels, four existing/partial overlaps, seven conditional/parked patterns, and three excluded patterns.
-- [ ] Publish this deduplication note and checkpoint; continue screening the remaining source rows.
+- [x] 2026-12-10 00:51 (0:02) Published the RPD-002/RPD-024 deduplication note as `aaced716d` to verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
+- [ ] Continue screening the remaining Redpanda source rows and full catalog crosswalk; retain RPD-002's separate upload/backup owner audit as open.
