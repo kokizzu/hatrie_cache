@@ -32080,4 +32080,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total). The immediately following temporary inventory reported total `0`, remaining `[]`.
 - `make -s verify-benchmark-md-update` passed. The immediately following temporary inventory reported total `0`, remaining `[]`.
 - No task-owned `/tmp` scratch was created or retained. The Make invocations emitted the repository's existing duplicate-recipe warnings; this screen did not edit Makefiles.
-- [ ] Publish the validated Markdown update, then record its commit and upstream receipt here.
+- [x] 2026-12-10 01:11 (0:02) Published as `a0e2eae4d` to verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
