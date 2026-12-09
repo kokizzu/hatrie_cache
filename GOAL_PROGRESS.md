@@ -56710,3 +56710,28 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Compare the CHU48 candidate only after stable controls; require exact parity, per-cell allocation/byte savings, and no more than 3% median latency regression before production edit.
 - [ ] Continue splitting the root Makefile at separately reviewed cohesive boundaries while preserving unrelated edits and recovery artifacts.
 - [ ] Complete the five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes.
+
+## CP3102 — repair catalog audit count and source text — 2026-12-09 21:16 SGT
+
+- [ ] Publish the catalog audit repair to verified `origin/master`. Restored the malformed `PRODUCT_IDEA_GAPS.md` sentence from its pre-`875f330045` text; the actual T-U44 row remains in the table. The pre-fix `audit-inspiration-inventory` reported 159 rows (`51 + 50 + 58`) against the backlog's declared 163 because it missed four lettered Tarantool variants. Updated the existing audit to count those variants, compare the total to the header, and include all IDs in duplicate detection. `make -s verify-inspiration-backlog` now reports 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered variants, 163 total, and zero duplicate IDs. The broader `INSPIRATION.md` status audit reports 636 done, 14 open, and 7 deferred; raw catalog counts still overlap and are not a unique optimization count. `git diff --check` passed; the immediate temp inventory was total `0`, and exact owned-prefix scans were empty. No correctness test or performance benchmark ran; the correction only repairs catalog text and audit accounting.
+
+### Current optimization queue — 69 completed, 19 open
+
+- [ ] Reopen SQL ordinal 6's packed-dense count only with a materially different preregistered stability method or controlled runtime; its eight-workload/eight-pair/two-second current-path A/A failed stability in six workloads, so do not repeat it unchanged. Preserve the closed per-row physical-probe, small-control, and filtered variants.
+- [ ] Reopen TT-024 only with a materially different preregistered method or controlled runtime and stable controls; require exact parity, at least 10% lower median update time, and no allocation or byte increase.
+- [ ] Reopen Roaring only with a materially different method or controlled runtime that stabilizes unchanged-source arms and paired ratios within 5%; then require parity and allocation/dense/mixed cost gates.
+- [ ] Retry SQL sparse-first-row capacity only with a materially different preregistered stability method after a fresh `16/16` gate; do not repeat the closed schedule or optimize nil-first-row capacity.
+- [ ] Reopen SQL row 75 only with a materially different preregistered stability method or controlled runtime; the 10-pair/100-ms A/A failed at 25.80%/25.30% arm spreads and 34.32% paired spread, so candidate timing did not run. Then prove internal strategy parity and matched candidate/fallback costs.
+- [ ] Reassess SQL row 76 only with a materially different cache design; keep historical cache and unstable schedules closed.
+- [ ] Qualify SQL row 50 `AND` with recovered direct-traversal evidence or a materially different candidate and stable controls.
+- [ ] Revalidate SQL row 52 only with a materially different stable measurement method; do not retry the closed schedule unchanged.
+- [ ] Review the remaining 83 SQL catalog rows against current-primary implementation, tests, performance evidence, and failed-attempt history.
+- [ ] Preserve selected-field JSON characterization; implement skipping only after stable unchanged-source controls and exact semantics.
+- [ ] Run the selected-JSON follow-up only after a fresh `8/8` host gate, using the registered 2-second, five-sample method. The latest read-only preflight (`load1=13.68`, runnable `18`, 32 CPUs) failed the gate; the runner was not invoked. Retry only after a future fresh eligible sample.
+- [ ] Keep SQL ordinal 25 unfinished; reopen only with a confirmed current owner and materially different stable method.
+- [ ] Complete the semantic crosswalk and deduplication across Product Idea Gaps (153 rows), Engine Ideas (150), Inspiration Backlog (163), Round 2 (150), and the 23-item Redpanda seed. These raw totals overlap; no deduplicated eligible count is claimed. No standalone Tantivy catalog was found in the repository listing.
+- [ ] Continue screening distinct production paths and derive the global eligible count from the complete catalogs.
+- [ ] Run CHU48 output-reuse A/A only after a fresh `8/8` host gate and stable unchanged-source controls.
+- [ ] Compare the CHU48 candidate only after stable controls; require exact parity, per-cell allocation/byte savings, and no more than 3% median latency regression before production edit.
+- [ ] Continue splitting the root Makefile at separately reviewed cohesive boundaries while preserving unrelated edits and recovery artifacts.
+- [ ] Complete the five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes.
