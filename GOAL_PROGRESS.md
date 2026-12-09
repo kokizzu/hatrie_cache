@@ -56764,9 +56764,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 ## CP3104 — split memory-compaction-safety Make targets — 2026-12-09 21:59 SGT
 
 - [x] 2026-12-09 21:59 (0:08) Extracted the seven memory-compaction-safety targets from `Makefile` into `make/memory-compaction-safety-targets.mk` using the bounded splitter. Its verifier confirmed exact pre-split reconstruction; `makefile-modularization-verify` and `verify-benchmark-md-update` passed, and all seven target dry-runs matched byte-for-byte before and after. No Go test or benchmark ran. The root Makefile remains oversized, so further cohesive splits remain open. Task-owned `/tmp` plan and dry-run outputs were removed and their absence verified. `git diff --check -- Makefile` reported the existing unrelated trailing blank line at EOF in the appended branch-review hunk; preserve that hunk and check the staged split separately.
-- [ ] Publish this verified split to the verified `origin/master`, record its publication receipt, and confirm zero ahead/behind.
+- [x] 2026-12-09 22:06 (0:08) Published the verified split as `2c47028f9` to the verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 
-### Current optimization queue — 71 completed, 19 open (including publication)
+### Current optimization queue — 72 completed, 18 open
 
 - [ ] Reopen SQL ordinal 6's packed-dense count only with a materially different preregistered stability method or controlled runtime; its eight-workload/eight-pair/two-second current-path A/A failed stability in six workloads, so do not repeat it unchanged. Preserve the closed per-row physical-probe, small-control, and filtered variants.
 - [ ] Reopen TT-024 only with a materially different preregistered method or controlled runtime and stable controls; require exact parity, at least 10% lower median update time, and no allocation or byte increase.
