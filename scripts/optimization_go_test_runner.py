@@ -115,8 +115,6 @@ def main() -> int:
         command.extend(("-count=1", "-run", args.run, f"-benchtime={args.benchtime}"))
         if args.cpu:
             command.append(f"-cpu={args.cpu}")
-        if args.verbose:
-            command.append("-v")
     else:
         command.extend(
             (
@@ -131,6 +129,8 @@ def main() -> int:
         )
         if args.cpu:
             command.append(f"-cpu={args.cpu}")
+    if args.verbose:
+        command.append("-v")
     command.append(args.package)
 
     result_code = 1

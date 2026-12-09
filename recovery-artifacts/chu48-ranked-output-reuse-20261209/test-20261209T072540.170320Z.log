@@ -1,0 +1,40 @@
+=== RUN   TestCHU48RankedOutputReuseCandidateParity
+=== RUN   TestCHU48RankedOutputReuseCandidateParity/nil_destination/limit_10
+=== RUN   TestCHU48RankedOutputReuseCandidateParity/empty_reusable_destination/limit_10
+=== RUN   TestCHU48RankedOutputReuseCandidateParity/prefix_and_reusable_capacity/limit_10
+=== RUN   TestCHU48RankedOutputReuseCandidateParity/nil_destination/limit_100
+=== RUN   TestCHU48RankedOutputReuseCandidateParity/empty_reusable_destination/limit_100
+=== RUN   TestCHU48RankedOutputReuseCandidateParity/prefix_and_reusable_capacity/limit_100
+=== RUN   TestCHU48RankedOutputReuseCandidateParity/row_id_tie_order_and_top_k
+=== RUN   TestCHU48RankedOutputReuseCandidateParity/tokenless_and_invalid_options
+=== RUN   TestCHU48RankedOutputReuseCandidateParity/nil_disabled_and_empty_indexes
+=== RUN   TestCHU48RankedOutputReuseCandidateParity/update_delete_clear_lifecycle
+--- PASS: TestCHU48RankedOutputReuseCandidateParity (0.03s)
+    --- PASS: TestCHU48RankedOutputReuseCandidateParity/nil_destination/limit_10 (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseCandidateParity/empty_reusable_destination/limit_10 (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseCandidateParity/prefix_and_reusable_capacity/limit_10 (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseCandidateParity/nil_destination/limit_100 (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseCandidateParity/empty_reusable_destination/limit_100 (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseCandidateParity/prefix_and_reusable_capacity/limit_100 (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseCandidateParity/row_id_tie_order_and_top_k (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseCandidateParity/tokenless_and_invalid_options (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseCandidateParity/nil_disabled_and_empty_indexes (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseCandidateParity/update_delete_clear_lifecycle (0.00s)
+=== RUN   TestCHU48RankedOutputReuseHostGate
+=== RUN   TestCHU48RankedOutputReuseHostGate/eligible_at_boundaries
+=== RUN   TestCHU48RankedOutputReuseHostGate/load_one_above_limit
+=== RUN   TestCHU48RankedOutputReuseHostGate/load_five_above_limit
+=== RUN   TestCHU48RankedOutputReuseHostGate/load_fifteen_above_limit
+=== RUN   TestCHU48RankedOutputReuseHostGate/runnable_count_above_limit
+=== RUN   TestCHU48RankedOutputReuseHostGate/different_cpu_count
+=== RUN   TestCHU48RankedOutputReuseHostGate/malformed_sample
+--- PASS: TestCHU48RankedOutputReuseHostGate (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseHostGate/eligible_at_boundaries (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseHostGate/load_one_above_limit (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseHostGate/load_five_above_limit (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseHostGate/load_fifteen_above_limit (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseHostGate/runnable_count_above_limit (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseHostGate/different_cpu_count (0.00s)
+    --- PASS: TestCHU48RankedOutputReuseHostGate/malformed_sample (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.034s

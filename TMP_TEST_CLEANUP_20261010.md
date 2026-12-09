@@ -31958,3 +31958,12 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-chu48-ranked-output-reuse-parity` passed all ten focused subtests (`hat/hatDataStructure`, `0.039s`), including exact score-bit/order/error parity, tied row IDs, limits 10/100, nil/empty/prefixed destinations, invalid/tokenless input, disabled/empty indexes, and update/delete/clear lifecycle. Evidence: `recovery-artifacts/chu48-ranked-output-reuse-20261209/test-20261209T071319.713738Z.log`.
 - The runner pinned CPU `28` and reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; exact searches for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` returned no paths.
 - The helper is test-only. No production source or benchmark timing changed.
+
+## CHU48 output-reuse host-gate harness repair — 2026-12-09 15:35 SGT
+
+- A focused compile attempt (`test-20261209T072450.013179Z.log`) failed before running tests because the new parser referenced an undeclared `err`; the parser was corrected. The subsequent focused suite passed and cleanup was verified at total `0`.
+- The first A/A target (`benchmark-20261209T072639.506037Z.log`) returned `PASS` without benchmark output because benchmark mode did not forward `-v`. The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- After fixing verbose forwarding, the next target run (`benchmark-20261209T073214.327252Z.log`) exposed that `runtime.NumCPU()` saw the one-CPU pin and reported a false host count of `1`. The runner reported `scratch_removed=True`; immediate temp inventory was total `0`, and exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` searches were empty.
+- After switching the gate to the runner's pre-pin `HATRIE_OPTIMIZATION_HOST_CPU_LIMIT`, `make -s test-chu48-ranked-output-reuse-parity` passed (`test-20261209T073420.947424Z.log`). The runner reported `scratch_removed=True`; immediate temp inventory was total `0`, and exact owned-prefix searches found no paths.
+- The final gated A/A invocation (`benchmark-20261209T073515.109122Z.log`) reported 32 host CPUs and skipped at loads `15.37/14.88/15.03`, runnable `8`, above the registered `8/8` limit; no timing samples ran. The runner reported `scratch_removed=True`; immediate temp inventory returned total `0`, `remaining: []`, and exact owned-prefix searches found no paths.
+- All task-owned test scratch was removed. No unrelated or historical `/tmp` paths were touched.

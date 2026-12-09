@@ -2,8 +2,12 @@ package hatDataStructure
 
 import (
 	"container/heap"
+	"fmt"
 	"math"
+	"os"
 	"sort"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -201,4 +205,201 @@ func chu48RankedOutputReuseCandidate(index *TokenPostingsIndex, dst []TokenPosti
 		return rankedTokenPostingsBetter(top[left], top[right])
 	})
 	return append(dst, top...), nil
+}
+
+type chu48RankedOutputReuseAAWorkload struct {
+	name       string
+	query      string
+	limit      int
+	withPrefix bool
+}
+
+type chu48RankedOutputReuseAAArm struct {
+	name string
+	run  func(*TokenPostingsIndex, []TokenPostingsRankedRow, string, TokenPostingsRankOptions) ([]TokenPostingsRankedRow, error)
+}
+
+var chu48RankedOutputReuseAABenchmarkSink []TokenPostingsRankedRow
+
+// BenchmarkCHU48RankedOutputReuseAA compares the unchanged live implementation
+// with its frozen equivalent on the preregistered sparse query and destinations.
+func BenchmarkCHU48RankedOutputReuseAA(b *testing.B) {
+	b.StopTimer()
+	eligible, gate := chu48RankedOutputReuseHostGate()
+	b.Logf("host eligibility: %s", gate)
+	if !eligible {
+		b.Skipf("host gate requires a 32-CPU host and all loads/runnable count <= 8: %s", gate)
+	}
+
+	documents := ch025BenchmarkDocuments()
+	index := buildCHU48RankedTokenPostingsIndex(documents)
+	prefix := []TokenPostingsRankedRow{
+		{Row: math.MaxUint32 - 2, Score: 101.25},
+		{Row: math.MaxUint32 - 1, Score: 102.5},
+		{Row: math.MaxUint32, Score: 103.75},
+	}
+	workloads := []chu48RankedOutputReuseAAWorkload{
+		{name: "needle_rare_limit_10_nil", query: "needle rare", limit: 10},
+		{name: "needle_rare_limit_10_prefix", query: "needle rare", limit: 10, withPrefix: true},
+		{name: "needle_rare_limit_100_nil", query: "needle rare", limit: 100},
+		{name: "needle_rare_limit_100_prefix", query: "needle rare", limit: 100, withPrefix: true},
+	}
+	arms := [2]chu48RankedOutputReuseAAArm{
+		{
+			name: "A_live",
+			run: func(index *TokenPostingsIndex, dst []TokenPostingsRankedRow, query string, options TokenPostingsRankOptions) ([]TokenPostingsRankedRow, error) {
+				return index.MatchRankedInto(dst, query, options)
+			},
+		},
+		{
+			name: "B_frozen",
+			run: func(index *TokenPostingsIndex, dst []TokenPostingsRankedRow, query string, options TokenPostingsRankOptions) ([]TokenPostingsRankedRow, error) {
+				return chu48RankedExhaustiveReference(index, dst, query, options)
+			},
+		},
+	}
+	for _, workload := range workloads {
+		workload := workload
+		options := TokenPostingsRankOptions{Limit: workload.limit}
+		productionDst := chu48RankedOutputReuseAABenchmarkDestination(prefix, workload)
+		referenceDst := chu48RankedOutputReuseAABenchmarkDestination(prefix, workload)
+		production, productionErr := index.MatchRankedInto(productionDst, workload.query, options)
+		reference, referenceErr := chu48RankedExhaustiveReference(index, referenceDst, workload.query, options)
+		if !errorsSame(productionErr, referenceErr) || !sameCHU48RankedRows(production, reference) {
+			b.Fatalf("live/frozen baseline mismatch for %s: errors %v/%v, rows equal=%t", workload.name, productionErr, referenceErr, sameCHU48RankedRows(production, reference))
+		}
+		expectedRows := len(production)
+		for pair := 0; pair < 8; pair++ {
+			pairArms := arms
+			if pair%2 == 1 {
+				pairArms[0], pairArms[1] = arms[1], arms[0]
+			}
+			for _, arm := range pairArms {
+				arm := arm
+				benchmarkName := fmt.Sprintf("%s/pair_%02d/%s", workload.name, pair+1, arm.name)
+				b.Run(benchmarkName, func(b *testing.B) {
+					dst := chu48RankedOutputReuseAABenchmarkDestination(prefix, workload)
+					b.ReportAllocs()
+					b.ResetTimer()
+					for iteration := 0; iteration < b.N; iteration++ {
+						rows, err := arm.run(index, dst, workload.query, options)
+						if err != nil {
+							b.Fatal(err)
+						}
+						if len(rows) != expectedRows {
+							b.Fatalf("%s returned %d rows, want %d", arm.name, len(rows), expectedRows)
+						}
+						chu48RankedOutputReuseAABenchmarkSink = rows
+						if workload.withPrefix {
+							dst = rows[:len(prefix)]
+						}
+					}
+				})
+			}
+		}
+	}
+}
+
+func chu48RankedOutputReuseAABenchmarkDestination(prefix []TokenPostingsRankedRow, workload chu48RankedOutputReuseAAWorkload) []TokenPostingsRankedRow {
+	if !workload.withPrefix {
+		return nil
+	}
+	dst := make([]TokenPostingsRankedRow, len(prefix), len(prefix)+workload.limit)
+	copy(dst, prefix)
+	return dst
+}
+
+func chu48RankedOutputReuseHostGate() (bool, string) {
+	data, err := os.ReadFile("/proc/loadavg")
+	if err != nil {
+		return false, fmt.Sprintf("cannot read /proc/loadavg: %v", err)
+	}
+	logicalCPUs, err := parseCHU48RankedOutputReuseHostCPUCount(os.Getenv("HATRIE_OPTIMIZATION_HOST_CPU_LIMIT"))
+	if err != nil {
+		return false, err.Error()
+	}
+	return parseCHU48RankedOutputReuseHostGate(string(data), logicalCPUs)
+}
+
+func parseCHU48RankedOutputReuseHostCPUCount(value string) (int, error) {
+	logicalCPUs, err := strconv.Atoi(value)
+	if err != nil {
+		return 0, fmt.Errorf("invalid HATRIE_OPTIMIZATION_HOST_CPU_LIMIT %q: %w", value, err)
+	}
+	if logicalCPUs < 1 {
+		return 0, fmt.Errorf("invalid HATRIE_OPTIMIZATION_HOST_CPU_LIMIT %q: must be positive", value)
+	}
+	return logicalCPUs, nil
+}
+
+func parseCHU48RankedOutputReuseHostGate(loadavg string, logicalCPUs int) (bool, string) {
+	fields := strings.Fields(loadavg)
+	if len(fields) < 4 {
+		return false, fmt.Sprintf("malformed /proc/loadavg: %q", loadavg)
+	}
+	load := [3]float64{}
+	var err error
+	for index := range load {
+		load[index], err = strconv.ParseFloat(fields[index], 64)
+		if err != nil {
+			return false, fmt.Sprintf("invalid load average %q: %v", fields[index], err)
+		}
+	}
+	runnableField := strings.Split(fields[3], "/")
+	if len(runnableField) != 2 {
+		return false, fmt.Sprintf("invalid runnable count %q", fields[3])
+	}
+	runnable, err := strconv.Atoi(runnableField[0])
+	if err != nil {
+		return false, fmt.Sprintf("invalid runnable count %q: %v", runnableField[0], err)
+	}
+	eligible := logicalCPUs == 32 && load[0] <= 8 && load[1] <= 8 && load[2] <= 8 && runnable <= 8
+	return eligible, fmt.Sprintf("logical_cpus=%d load1=%.2f load5=%.2f load15=%.2f runnable=%d limit=8/8", logicalCPUs, load[0], load[1], load[2], runnable)
+}
+
+func TestCHU48RankedOutputReuseHostGate(t *testing.T) {
+	for _, test := range []struct {
+		name  string
+		value string
+		want  int
+		valid bool
+	}{
+		{name: "runner preserves pre-pin host CPU count", value: "32", want: 32, valid: true},
+		{name: "missing runner host CPU count", value: ""},
+		{name: "invalid runner host CPU count", value: "many"},
+		{name: "non-positive runner host CPU count", value: "0"},
+	} {
+		t.Run("host_cpu_count/"+test.name, func(t *testing.T) {
+			got, err := parseCHU48RankedOutputReuseHostCPUCount(test.value)
+			if (err == nil) != test.valid {
+				t.Fatalf("host CPU count error = %v, valid = %t; want valid = %t", err, err == nil, test.valid)
+			}
+			if test.valid && got != test.want {
+				t.Fatalf("host CPU count = %d, want %d", got, test.want)
+			}
+		})
+	}
+
+	tests := []struct {
+		name        string
+		loadavg     string
+		logicalCPUs int
+		want        bool
+	}{
+		{name: "eligible at boundaries", loadavg: "8.00 8.00 8.00 8/100 1", logicalCPUs: 32, want: true},
+		{name: "load one above limit", loadavg: "8.01 1.00 1.00 1/100 1", logicalCPUs: 32},
+		{name: "load five above limit", loadavg: "1.00 8.01 1.00 1/100 1", logicalCPUs: 32},
+		{name: "load fifteen above limit", loadavg: "1.00 1.00 8.01 1/100 1", logicalCPUs: 32},
+		{name: "runnable count above limit", loadavg: "1.00 1.00 1.00 9/100 1", logicalCPUs: 32},
+		{name: "different cpu count", loadavg: "1.00 1.00 1.00 1/100 1", logicalCPUs: 16},
+		{name: "malformed sample", loadavg: "1.00 2.00", logicalCPUs: 32},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, detail := parseCHU48RankedOutputReuseHostGate(test.loadavg, test.logicalCPUs)
+			if got != test.want {
+				t.Fatalf("host eligibility = %t, want %t (%s)", got, test.want, detail)
+			}
+		})
+	}
 }

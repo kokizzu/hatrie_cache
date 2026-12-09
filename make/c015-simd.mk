@@ -6605,7 +6605,21 @@ test-chu48-ranked-output-reuse-parity: optimization-chu48-ranked-output-reuse-fi
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
 		--mode test \
 		--package ./hat/hatDataStructure \
-		--run '^TestCHU48RankedOutputReuseCandidateParity$$' \
+		--run '^TestCHU48RankedOutputReuse(CandidateParity|HostGate)$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/chu48-ranked-output-reuse-20261209
+
+.PHONY: benchmark-chu48-ranked-output-reuse-aa
+benchmark-chu48-ranked-output-reuse-aa: optimization-chu48-ranked-output-reuse-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode benchmark \
+		--package ./hat/hatDataStructure \
+		--bench '^BenchmarkCHU48RankedOutputReuseAA$$' \
+		--benchtime 2s \
+		--count 1 \
 		--cpu 1 \
 		--gomaxprocs 1 \
 		--pin-one-cpu \

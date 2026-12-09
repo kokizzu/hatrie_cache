@@ -1,0 +1,10 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatDataStructure
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkCHU48RankedOutputReuseAA
+    chu48_ranked_output_reuse_candidate_test.go:229: host eligibility: logical_cpus=32 load1=15.37 load5=14.88 load15=15.03 runnable=8 limit=8/8
+    chu48_ranked_output_reuse_candidate_test.go:231: host gate requires a 32-CPU host and all loads/runnable count <= 8: logical_cpus=32 load1=15.37 load5=14.88 load15=15.03 runnable=8 limit=8/8
+--- SKIP: BenchmarkCHU48RankedOutputReuseAA
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.003s
