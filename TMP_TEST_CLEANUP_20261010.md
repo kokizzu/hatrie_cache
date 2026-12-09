@@ -32088,3 +32088,12 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediately afterward, `make -s optimization-tmp-current-status` returned exit 0, total `0`, and `remaining: []` for `hatrie-go-test-values.*` and `hatrie-sql-in-*`.
 - `git diff --check -- REDPANDA_IDEAS.md INSPIRATION_CROSSWALK.md GOAL_PROGRESS.md TMP_TEST_CLEANUP_20261010.md` passed. No Go tests or benchmarks ran; this was documentation-only and created no task-owned `/tmp` scratch.
 - [x] 2026-12-10 01:23 (0:01) Published as `ae8639244`; the post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+
+## RPD-006 publication/retirement crosswalk validation cleanup — 2026-12-10
+
+- This was a source, caller, test, benchmark, and prior-attempt screen plus Markdown-only updates. No Go tests or benchmarks ran; no test-owned files or task-owned `/tmp` scratch were created.
+- `make -s verify-inspiration-backlog` passed (163 rows, zero duplicate IDs); its immediate `make -s optimization-tmp-current-status` inventory returned total `0`, `remaining: []`.
+- `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate temporary inventory returned total `0`, `remaining: []`.
+- `make -s verify-benchmark-md-update` passed; its immediate temporary inventory returned total `0`, `remaining: []`. The Make invocations emitted existing duplicate-target warnings.
+- [x] 2026-12-10 01:29 (0:05) `git diff --check` passed for the four task Markdown files. No test-owned or task-owned temporary files were created.
+- [ ] Publish and verify the RPD-006 documentation checkpoint.

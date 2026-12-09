@@ -97,6 +97,19 @@ currently classify as follows:
   implementation attempt was found. The separate MZ-038 packed-page-copy
   experiment closed at an unstable unchanged-source A/A before candidate timing;
   do not repeat that calibration unchanged. See [MZ-038 range history](BENCHMARK.md#mz-038-sorted-arrangement-range-reads), [range cursor history](BENCHMARK.md#mz-038-sorted-arrangement-range-cursor), and [the closed packed-page calibration in BENCHMARK.md](BENCHMARK.md).
+- `RPD-006` has partial safety overlap in CH-U33's quorum/fencing gate and
+  CH-U32's manifest-reachability/retention planner plus explicit delete
+  executor. Both are separate caller-owned helpers; no production caller
+  composes rewritten-part publication, manifest replacement, and source
+  retirement. CH-U32's local planner is 32.8x faster than the fair naive plan
+  for 10,000 listed / 2,000 reachable objects, with 1.40x the memory; CH-U33
+  records 2,161 ns/op, 930 B/op, and 24 allocs/op for a three-voter quorum.
+  Neither measurement includes remote I/O. The 2026-11-13 MU38 test-only
+  integration failed to compile because CH-U32 was absent on that then-current
+  `master` and was removed before test execution; this is not a performance
+  rejection, and the APIs now exist separately. Do not retry that old
+  integration patch unchanged. See [CH-U32](CHU32_REMOTE_PART_GC.md),
+  [CH-U33](CHU33_REMOTE_PART_PUBLICATION.md), and [benchmark history](BENCHMARK.md).
 - Candidate needing a concrete owner and code/test/benchmark screen:
   `RPD-002` (upload/backup residual), `RPD-007`–`RPD-009`,
   `RPD-011`–`RPD-016`, `RPD-019`.
