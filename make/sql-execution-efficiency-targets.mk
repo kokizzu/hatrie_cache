@@ -90,7 +90,7 @@ commit-sql-columnar-numeric-aggregate:
 test-sql6-packed-dense-count-parity:
 	bash ./scripts/test-sql6-packed-dense-count-parity.sh
 
-.PHONY: optimization-sql6-packed-count-fixture-syntax test-sql6-packed-count-benchmark-fixtures benchmark-sql6-packed-count-aa-smoke benchmark-sql6-packed-count-aa
+.PHONY: optimization-sql6-packed-count-fixture-syntax test-sql6-packed-count-benchmark-fixtures test-sql6-packed-count-aa-summary summarize-sql6-packed-count-aa
 optimization-sql6-packed-count-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py \
 		--fixture hat/hatSql/sql6_packed_count_benchmark_test.go
@@ -108,30 +108,18 @@ test-sql6-packed-count-benchmark-fixtures: optimization-sql6-packed-count-fixtur
 		if [ $$status -ne 0 ]; then exit $$status; fi; \
 		exit $$audit
 
-benchmark-sql6-packed-count-aa-smoke: optimization-sql6-packed-count-fixture-syntax
-	@PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_go_test_runner.py \
-		--mode benchmark \
-		--package ./hat/hatSql \
-		--bench '^BenchmarkSQL6PackedCountCurrentPathAA$$/^packed_4096_75pct_null$$/^pair_01$$/^arm_A$$' \
-		--benchtime 1x \
-		--count 1 \
-		--cpu 1 \
-		--gomaxprocs 1 \
-		--pin-one-cpu \
-		--evidence recovery-artifacts/sql6-packed-dense-count-20261209; \
+SQL6_PACKED_COUNT_AA_LOG ?=
+test-sql6-packed-count-aa-summary:
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s scripts -p 'test_summarize_sql6_packed_count_aa.py' -v; \
 		status=$$?; \
 		$(MAKE) -s optimization-tmp-current-status; \
 		audit=$$?; \
 		if [ $$status -ne 0 ]; then exit $$status; fi; \
 		exit $$audit
 
-benchmark-sql6-packed-count-aa: optimization-sql6-packed-count-fixture-syntax
-	@bash ./scripts/benchmark-sql6-packed-count-aa.sh; \
-		status=$$?; \
-		$(MAKE) -s optimization-tmp-current-status; \
-		audit=$$?; \
-		if [ $$status -ne 0 ]; then exit $$status; fi; \
-		exit $$audit
+summarize-sql6-packed-count-aa:
+	@test -n '$(SQL6_PACKED_COUNT_AA_LOG)' || { echo 'set SQL6_PACKED_COUNT_AA_LOG to a repository-relative A/A log' >&2; exit 2; }
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/summarize_sql6_packed_count_aa.py '$(SQL6_PACKED_COUNT_AA_LOG)'
 
 audit-sql-storage-allocation:
 	sh ./scripts/audit-sql-storage-allocation.sh

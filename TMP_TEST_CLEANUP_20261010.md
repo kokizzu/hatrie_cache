@@ -31896,3 +31896,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The unchanged-source A/A failed the registered 5% stability limit (arm spreads `39.41%` and `53.56%`, paired-ratio spread `66.35%`). Candidate timing did not run. This closes the exact schedule; it is not evidence that the candidate is slower.
 - Durable output: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261208T232843.087015Z.log`.
 - The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`. No historical or unrelated `/tmp` files were removed.
+
+## SQL6 packed-count A/A closure and timing harness retirement — 2026-12-09 11:23 SGT
+
+- Recovered the completed A/A log `recovery-artifacts/sql6-packed-dense-count-20261209/benchmark-20261209T024557.332344Z.log`; it contains all 128 arm records and ends with `PASS` / `ok hatrie_cache/hat/hatSql 384.492s`. After the interrupted terminal session, no Go process remained; `make -s optimization-tmp-current-status` reported total `0`, and an exact `/tmp` search found no `hatrie-sql-in-*` or `hatrie-go-test-values.*` directories.
+- The summary parser's initial test failure came from synthetic records missing Go's `ns/op` field. After correcting the fixture, all six parser tests passed; the cleanup-owning target returned total `0`. The first syntax check after retiring the timing benchmark found one extra trailing blank line; after removing it, fixture syntax passed and listed no benchmark functions.
+- `make -s test-sql6-packed-count-benchmark-fixtures` passed against unchanged production (`ok hatrie_cache/hat/hatSql 0.018s`) with durable log `recovery-artifacts/sql6-packed-dense-count-20261209/test-20261209T032009.515657Z.log`; the runner reported `scratch_removed=True`. Immediate temp status and exact `/tmp` search both returned zero matches after the fixture test and the final six-test parser run.
+- `make -s verify-benchmark-md-update` passed after the closure note; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and the exact `/tmp` search found no owned paths.
+- No production code changed, no candidate timing ran, and no unrelated or historical `/tmp` path was removed.
