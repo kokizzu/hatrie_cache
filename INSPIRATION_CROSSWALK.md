@@ -48,7 +48,7 @@ The FTS rows therefore form two capability clusters with distinct residuals:
 `REDPANDA_IDEAS.md` already contains a first-pass row crosswalk. Its 28 rows
 currently classify as follows:
 
-- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-018`, `RPD-024`.
+- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-018`, `RPD-024`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
   sequence-tagged flights in a bounded acknowledgement window (32 by default),
   and the receiver applies batches serially before sending acknowledgements.
@@ -110,13 +110,26 @@ currently classify as follows:
   rejection, and the APIs now exist separately. Do not retry that old
   integration patch unchanged. See [CH-U32](CHU32_REMOTE_PART_GC.md),
   [CH-U33](CHU33_REMOTE_PART_PUBLICATION.md), and [benchmark history](BENCHMARK.md).
+- `RPD-007` partially overlaps CH-020's bounded, generation-fenced,
+  in-memory `RemotePartRegistry` of remote-part references (4,096 entries by
+  default). It has no age-based demotion or cold metadata store and is not
+  connected to replica transport. `StorageTierPolicy` moves whole parts through
+  caller callbacks, `RemotePartCache` stores part bytes, and [MZ-045](MZ045_ARRANGEMENT_PLAN_CACHE.md)
+  caches SQL planner metadata; none supplies a cold tier for segment metadata. CH-020's
+  registry lookup is about 2.6x slower than a raw map and replacement about
+  3.7x slower, with zero allocations. Its copy-on-write map was rolled back:
+  1,024-entry replacement measured about 103 us, 213 KB, and 9 allocations
+  versus about 20 ns, 0 B, and 0 allocations for the raw map. Do not retry that
+  design unchanged. No cold-metadata workload or owner-specific measurement is
+  recorded. See [CH-020](CH020_ZERO_COPY_PART_SHARING.md),
+  [Storage Tiers](STORAGE_TIERS.md), and [CH-021](CH021_OBJECT_STORAGE_TIERING.md).
 - Candidate needing a concrete owner and code/test/benchmark screen:
-  `RPD-002` (upload/backup residual), `RPD-007`–`RPD-009`,
+  `RPD-002` (upload/backup residual), `RPD-008`–`RPD-009`,
   `RPD-011`–`RPD-016`, `RPD-019`.
 - Conditional or parked: `RPD-004`, `RPD-010`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
-The 11 candidate labels are not 11 implementation-ready optimizations. Each
+The 10 candidate labels are not 10 implementation-ready optimizations. Each
 still needs a confirmed owner, current tests, prior-attempt search, correctness
 gate, and stable performance evidence. Redpanda now has 28 rows, still far
 short of the hundreds of screened ideas in the larger goal.
@@ -145,8 +158,8 @@ before implementation. R2's own SQL article reports cold-read gains, roughly
 level warm ClickBench performance, and 20–30% more peak memory; that source
 result is not a benchmark of this repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass) and the [Merkle rollback](BENCHMARK.md#merkle-table-occupancy-sentinel-rollback).
 
-The 28 Redpanda rows currently classify as 11 candidates needing code and
-benchmark screens, six existing or partial overlaps, eight conditional or
+The 28 Redpanda rows currently classify as 10 candidates needing code and
+benchmark screens, seven existing or partial overlaps, eight conditional or
 parked patterns, and three excluded under the present contract. The candidate
 labels still do not count as unique or implementation-ready optimizations.
 

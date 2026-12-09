@@ -32087,7 +32087,7 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed after the crosswalk and checkpoint edits. It emitted the repository's existing duplicate-target recipe warnings.
 - Immediately afterward, `make -s optimization-tmp-current-status` returned exit 0, total `0`, and `remaining: []` for `hatrie-go-test-values.*` and `hatrie-sql-in-*`.
 - `git diff --check -- REDPANDA_IDEAS.md INSPIRATION_CROSSWALK.md GOAL_PROGRESS.md TMP_TEST_CLEANUP_20261010.md` passed. No Go tests or benchmarks ran; this was documentation-only and created no task-owned `/tmp` scratch.
-- [x] 2026-12-10 01:23 (0:01) Published as `ae8639244`; the post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- [x] 2026-12-10 01:23 (0:01) Published the RPD-005 update as `ae8639244`, then its receipt as `855b7ca45`; the post-receipt fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 
 ## RPD-006 publication/retirement crosswalk validation cleanup — 2026-12-10
 
@@ -32096,4 +32096,12 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate temporary inventory returned total `0`, `remaining: []`.
 - `make -s verify-benchmark-md-update` passed; its immediate temporary inventory returned total `0`, `remaining: []`. The Make invocations emitted existing duplicate-target warnings.
 - [x] 2026-12-10 01:29 (0:05) `git diff --check` passed for the four task Markdown files. No test-owned or task-owned temporary files were created.
-- [x] 2026-12-10 01:31 (0:02) Published as `77fa5fe72`; the post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- [x] 2026-12-10 01:31 (0:02) Published the RPD-006 update as `77fa5fe72`, then its receipt as `65adeb275`; the post-receipt fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+
+## RPD-007 bounded metadata registry crosswalk validation cleanup — 2026-12-10
+
+- This was a source, owner, test, benchmark-history, and prior-attempt screen plus Markdown-only classification. No Go tests or benchmarks ran; no test-owned or task-owned `/tmp` files were created.
+- `make -s verify-inspiration-backlog` passed (163 rows, zero duplicate IDs); its immediate temporary inventory reported total `0`, `remaining: []`. `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate inventory reported total `0`, `remaining: []`. `make -s verify-benchmark-md-update` passed; its immediate inventory reported total `0`, `remaining: []`.
+- After correcting the earlier RPD-005/RPD-006 receipt lines, `make -s verify-benchmark-md-update` was rerun and passed; its immediate temporary inventory again reported total `0`, `remaining: []`.
+- `git diff --check -- REDPANDA_IDEAS.md INSPIRATION_CROSSWALK.md GOAL_PROGRESS.md TMP_TEST_CLEANUP_20261010.md` passed. Existing duplicate-target recipe warnings were emitted by Make. No temporary cleanup was needed.
+- [x] 2026-12-10 01:38 (0:07) Validated the RPD-007 mapping and recorded the cold-tier residual, benchmark limits, and copy-on-write rollback; do not retry the rejected design unchanged.
