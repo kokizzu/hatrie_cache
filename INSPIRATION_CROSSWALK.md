@@ -12,9 +12,9 @@ unique, unimplemented, or eligible optimizations.
 | [Engine Ideas](ENGINE_IDEAS.md) | 150 | 50 each for ClickHouse, Materialize, and Tarantool numbered ideas; `CH-014b` is a supplementary status note, not a numbered idea row. | Row-level semantic deduplication remains open. |
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | `verify-inspiration-backlog`: 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. | Its checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 | 100 `[x]`, 49 `[ ]`, one `[-]` among primary ID rows. | Row-level semantic deduplication remains open. |
-| [Redpanda Ideas](REDPANDA_IDEAS.md) | 23 | Initial seed only: 14 candidates, three existing overlaps, three conditional/parked patterns, and three excluded under the present contract. | Needs exact owner/test/failure mapping and substantial expansion for the broader goal. |
+| [Redpanda Ideas](REDPANDA_IDEAS.md) | 28 | 23 first-pass rows plus five patterns from the November 2026 R2 report. | Needs exact owner/test/failure mapping and substantial expansion for the broader goal. |
 
-The five source counts total 639 raw rows. They contain duplicate ideas and
+The five source counts total 644 raw rows. They contain duplicate ideas and
 different levels of granularity, so no deduplicated open or eligible count is
 claimed yet. `INSPIRATION.md` is a separate combined checklist, not another
 source catalog: its audit reports 636 checked, 14 unchecked, and seven
@@ -50,14 +50,39 @@ currently classify as follows:
 
 - Existing overlap: `RPD-001`, `RPD-006`, `RPD-018`.
 - Candidate needing a concrete owner and code/test/benchmark screen:
-  `RPD-002`–`RPD-005`, `RPD-007`–`RPD-009`, `RPD-011`–`RPD-016`, `RPD-019`.
-- Conditional or parked: `RPD-010`, `RPD-017`, `RPD-020`.
+  `RPD-002`–`RPD-005`, `RPD-007`–`RPD-009`, `RPD-011`–`RPD-016`, `RPD-019`,
+  `RPD-024`, `RPD-025`.
+- Conditional or parked: `RPD-010`, `RPD-017`, `RPD-020`, `RPD-026`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
-The 14 candidate labels are not 14 implementation-ready optimizations. Each
+The 16 candidate labels are not 16 implementation-ready optimizations. Each
 still needs a confirmed owner, current tests, prior-attempt search, correctness
-gate, and stable performance evidence. Redpanda remains a 23-row seed rather
-than a catalog of hundreds of screened ideas.
+gate, and stable performance evidence. Redpanda now has 28 rows, still far
+short of the hundreds of screened ideas in the larger goal.
+
+## Redpanda R2 second-pass mapping
+
+The five added rows are not five new implementation candidates. `RPD-024`
+extends the high-latency I/O family in `RPD-002` to remote reads and possible
+per-worker read concurrency. The repository's `RemotePartCache` prefetch
+benchmark is explicitly latency-dependent: it was slower with a zero-latency
+loader and faster with modeled remote wait, so the R2 source does not justify
+unconditional prefetch or a repeat of a closed measurement. Any comparison
+needs a bounded memory budget and stable cold and warm workloads.
+
+`RPD-025` is a screening lens for data movement, not a duplicate candidate
+until a memory-bandwidth-limited owner is demonstrated. `RPD-026` is test-only
+methodology, while `RPD-027` and `RPD-028` are conditional analogies: Go already
+provides a runtime allocator and movable goroutines, so a custom allocator or
+worker model needs a specific measured gap before implementation. R2's own SQL
+article reports cold-read gains, roughly level warm ClickBench performance,
+and 20–30% more peak memory; that source result is not a benchmark of this
+repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass).
+
+The 28 Redpanda rows currently classify as 16 candidates needing code and
+benchmark screens, three existing overlaps, six conditional or parked patterns,
+and three excluded under the present contract. The candidate labels still do
+not count as unique or implementation-ready optimizations.
 
 ## ClickHouse cross-catalog links — first pass
 
@@ -97,8 +122,10 @@ before deriving any eligible count.
   tests, benchmark evidence, prior failures, and overlapping IDs.
 - Reconcile source checkboxes with current-primary code before counting open
   ideas; keep rejected, deferred, adopted, and unverified states distinct.
-- Expand the Redpanda seed and recover any additional FTS-product source ideas
-  from repository history and the goal notes.
+- Expand the 28-row Redpanda seed and recover any additional FTS-product source
+  ideas from repository history and the goal notes; map each new row to a
+  current owner, tests, benchmark evidence, failures, and overlaps before
+  counting it as eligible.
 - Derive a unique eligible count only after that mapping is complete.
 
 ## Materialize cross-catalog links — first pass

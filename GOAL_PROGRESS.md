@@ -56854,7 +56854,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Preserve selected-field JSON characterization; implement skipping only after stable unchanged-source controls and exact semantics.
 - [ ] Run the selected-JSON follow-up only after a fresh 8/8 host gate, using the registered two-second, five-sample method and stability checks.
 - [ ] Keep SQL ordinal 25 unfinished; reopen only with a confirmed current owner and materially different stable method.
-- [ ] Complete the semantic crosswalk and deduplication across Product Idea Gaps (153 rows), Engine Ideas (150), Inspiration Backlog (163), Round 2 (150), and the 23-item Redpanda seed; these raw totals overlap, so do not claim a unique eligible count yet.
+- [ ] Complete the semantic crosswalk and deduplication across Product Idea Gaps (153 rows), Engine Ideas (150), Inspiration Backlog (163), Round 2 (150), and the 28-row Redpanda seed; these raw totals overlap, so do not claim a unique eligible count yet.
 - [ ] Continue screening distinct production paths and derive the global eligible count from the complete catalogs.
 - [ ] Run CHU48 output-reuse A/A only after a fresh 8/8 host gate and stable unchanged-source controls.
 - [ ] Compare the CHU48 candidate only after stable controls; require exact parity, per-cell allocation/byte savings, and no more than 3% median latency regression before production edit.
@@ -56862,3 +56862,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Keep the MatchAll scratch candidate open only for a materially different documented measurement method or controlled runtime that addresses repeated arm and ratio instability; do not retry either the one-second or three-second schedule unchanged.
 - [ ] Compare the MatchAll candidate only after stable controls; implement only if exact parity, one fewer allocation on both queries, no extra bytes, and at most 3% median latency regression all pass. Then rerun focused, package, race, vet, and final controlled comparison.
 - [ ] Complete the five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes.
+
+## CP3113 — add the Redpanda R2 second-pass source screen — 2026-12-10 00:26 SGT
+
+- Added five source-derived patterns from Redpanda's November 2026 R2 report. The Redpanda screen now has 28 rows and the five-source inventory has 644 raw rows; those are not unique-idea counts. The disposition is 16 candidate labels, three overlaps, six conditional/parked patterns, and three excluded patterns. `RPD-024` remains conditional on a named remote-read owner, bounded request/byte budgets, stable cold/warm controls, and a memory gate. `RPD-025` needs a measured memory-bandwidth owner; RPD-026 is correctness tooling, and RPD-027/028 remain parked or conditional because Go already supplies the analogous runtime facilities.
+- Updated the crosswalk's stale Redpanda count and kept the remaining owner/test/benchmark/failure mapping open. No production code, contract, or behavior changed. No failed implementation attempt occurred; the source-reported R2 measurements are not local benchmark evidence.
+- Documentation checks passed: `make -s verify-inspiration-backlog` (163 rows, zero duplicate IDs), `make -s audit-inspiration-state` (636 checked, 14 unchecked, 650 total), `make -s verify-benchmark-md-update`, and `git diff --check -- REDPANDA_IDEAS.md INSPIRATION_CROSSWALK.md`. The immediate temporary inventory after each Make invocation reported total 0 and `remaining: []`; no Go test or benchmark ran.
+- [ ] Publish the validated source screen and this checkpoint to the verified primary branch, then record the upstream receipt.
+- [ ] Continue the full owner/test/benchmark/failure crosswalk and expand beyond the 28-row Redpanda seed before deriving any unique eligible count.

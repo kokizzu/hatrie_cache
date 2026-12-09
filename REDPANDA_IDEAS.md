@@ -1,11 +1,11 @@
 # Redpanda-Inspired Optimization Screen
 
-This is the first source-backed Redpanda screen for the correctness-first
-optimization goal. It records transferable implementation patterns and their
-fit with the current repository. It is an initial 23-item seed, not the
-hundreds-item Redpanda inventory requested by the larger goal. A pattern is
-not an implementation approval: preserve existing contracts and behavior,
-add focused tests first, measure against stable controls, and reject regressions.
+This is a source-backed Redpanda screen for the correctness-first optimization
+goal. The first pass recorded 23 rows; a second pass adds five patterns from
+the November 2026 R2 report, for 28 rows total. This remains a seed rather than
+the hundreds-item Redpanda inventory requested by the larger goal. A pattern
+is not implementation approval: preserve existing contracts and behavior, add
+focused tests first, measure against stable controls, and reject regressions.
 
 ## Primary sources
 
@@ -26,6 +26,12 @@ add focused tests first, measure against stable controls, and reject regressions
 - [Performance considerations](https://www.redpanda.com/blog/top-performance-considerations-redpanda)
   discusses batching, skew, tiered storage, and write caching. Write caching
   changes durability timing, so that behavior is excluded from this goal.
+- [R2: The engine of engines](https://www.redpanda.com/blog/r2-the-engine-of-engines)
+  (November 12, 2026) describes deterministic simulation, memory allocation
+  across cores, background alien threads, and Redpanda SQL's S3 read path. Its
+  SQL benchmark reports both cold-read gains and a 20–30% peak-memory increase;
+  those results are source-reported and are not transferable measurements for
+  this Go repository.
 
 ## First-pass crosswalk
 
@@ -55,6 +61,16 @@ add focused tests first, measure against stable controls, and reject regressions
 | RPD-022 | Hold writes in memory and acknowledge before durable storage to batch sync work. | This changes durability and acknowledgement timing. | Excluded by the no-contract/no-behavior-change requirement. |
 | RPD-023 | Upload independent multipart pieces concurrently within a bounded in-flight window. | `UploadRemotePartMultipart` uploads in part order, persists after each successful part, returns completed-part state on failure, and skips persisted ETags on resume. See [CHU31 multipart upload](CHU31_MULTIPART_REMOTE_UPLOAD.md) and its ordering/resume tests. | Excluded for this API: concurrent completions change callback timing/order and failure/resume boundaries. Do not retry concurrency here unchanged; an opt-in API would require a separately approved contract. |
 
+## R2 source expansion — second pass
+
+| ID | Source pattern | Current repository fit | Disposition |
+| --- | --- | --- | --- |
+| RPD-024 | Keep multiple remote reads in flight per execution worker so high-latency S3 waits do not cap useful work at one read per core. | The article reports cold-scan gains from many parked reads, while warm ClickBench was approximately level and peak memory was 20–30% higher. `RemotePartCache` and its prefetch path are possible comparison points, but no owner or equivalent workload is established. | Candidate only for an existing remote-read path. Bound both requests and bytes; require stable cold and warm controls and a peak-memory gate. Do not make prefetch unconditional. |
+| RPD-025 | Optimize data movement for memory bandwidth per core: reduce bytes touched and copied, then preserve locality in hot traversals. | This is a profiling lens for memory-heavy indexes and query paths, not one identified implementation. | Candidate after profiling proves bandwidth or memory traffic is limiting a specific workload. Do not apply a generic cache-locality rewrite. |
+| RPD-026 | Use virtual clocks and seeded deterministic simulation to replay concurrency interleavings. | This changes test methodology, not runtime performance; current repository tests use ordinary Go scheduling and real time in some paths. | Conditional correctness-tooling idea. Consider only alongside a concrete concurrent feature and keep it out of the runtime optimization count. |
+| RPD-027 | Keep a cheap thread-local allocation path while allowing cross-thread frees and shared memory capacity to be reclaimed instead of stranded in fixed per-core partitions. | Go already supplies a general runtime allocator; the repository has bounded caches but no confirmed per-core allocator or fixed shard heap owner. | Parked until a local owner and measured memory-fragmentation or stranded-capacity problem are found. Do not add a custom allocator from this analogy alone. |
+| RPD-028 | Run blocking or long background maintenance work on movable workers so it cannot monopolize a latency-sensitive execution core. | Go's scheduler already moves goroutines around blocking syscalls; no pinned production reactor or specific serialized maintenance owner has been confirmed. | Conditional screen for a measured blocking or starvation path. Preserve ordering, cancellation, and bounded concurrency. |
+
 ## Recorded cautions
 
 - Do not make prefetch unconditional. The existing remote-part prefetch
@@ -72,4 +88,5 @@ add focused tests first, measure against stable controls, and reject regressions
 - No Redpanda source idea in this file has been implemented or performance
   qualified. The next step is to map candidate rows to exact current owners,
   existing tests, and prior benchmark failures; only then select a test-first
-  implementation.
+  implementation. The R2 SQL figures are source-reported; no corresponding
+  performance claim is made for this repository.
