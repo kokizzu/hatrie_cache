@@ -212,12 +212,28 @@ currently classify as follows:
   See [CH-U31](CHU31_MULTIPART_REMOTE_UPLOAD.md),
   [T246](T246_PRIORITY_QUEUE_STARVATION.md), and
   [benchmark history](BENCHMARK.md#ch-u31-multipart-remote-upload).
+- `RPD-013` is the same missing remote-object rewrite/reconciliation owner as
+  parked `RPD-004`, so it is deduplicated there rather than counted as another
+  candidate. CH-U32 plans and deletes old unreachable whole objects; it does
+  not read or combine live parts. CH-U33 gates publication of one immutable
+  part, while CH-015 plans whole-part tier moves and delegates the actual copy
+  to its caller. `CompactionScheduler` only runs caller-supplied callbacks.
+  Existing tests cover GC reachability/deletion, quorum/fencing, and partial
+  tier-move progress; corresponding benchmarks use no-op stores or measure
+  local planning, not merged-object correctness, crash recovery, or remote
+  I/O. No RPD-013-specific failed attempt or matched adjacent-segment workload
+  was found. Reopen only when an existing writer/manifest/read owner can prove
+  content and ordering preservation across rewrite and recovery, with matched
+  byte, request-count, latency, and retention-cost measurements. See
+  [RPD-004](REDPANDA_IDEAS.md), [CH-U32](CHU32_REMOTE_PART_GC.md),
+  [CH-U33](CHU33_REMOTE_PART_PUBLICATION.md), and
+  [CH-015](STORAGE_TIER_MOVEMENT.md).
 - Candidate needing a concrete owner and code/test/benchmark screen:
-  `RPD-002` (upload/backup residual), `RPD-013`–`RPD-016`, `RPD-019`.
-- Conditional or parked: `RPD-004`, `RPD-010`, `RPD-012`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
+  `RPD-002` (upload/backup residual), `RPD-014`–`RPD-016`, `RPD-019`.
+- Conditional or parked: `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
-The six candidate labels are not six implementation-ready optimizations. Each
+The five candidate labels are not five implementation-ready optimizations. Each
 still needs a confirmed owner, current tests, prior-attempt search, correctness
 gate, and stable performance evidence. Redpanda now has 28 rows, still far
 short of the hundreds of screened ideas in the larger goal.
@@ -246,8 +262,8 @@ before implementation. R2's own SQL article reports cold-read gains, roughly
 level warm ClickBench performance, and 20–30% more peak memory; that source
 result is not a benchmark of this repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass) and the [Merkle rollback](BENCHMARK.md#merkle-table-occupancy-sentinel-rollback).
 
-The 28 Redpanda rows currently classify as six candidates needing code and
-benchmark screens, ten existing or partial overlaps, nine conditional or
+The 28 Redpanda rows currently classify as five candidates needing code and
+benchmark screens, ten existing or partial overlaps, ten conditional or
 parked patterns, and three excluded under the present contract. The candidate
 labels still do not count as unique or implementation-ready optimizations.
 
@@ -270,7 +286,7 @@ acceptance gates; consult each source row before counting it as adopted.
 | `CH-U27` merge scheduling; `CH-U28` I/O throttling | Engine `CH-025`, `CH-026`; Backlog `CH-13` | Related background-maintenance controls. Priority, merge choice, mutation throttling, and device-I/O pacing should not be collapsed into one candidate. |
 | `CH-U29` TTL tier movement | Engine `CH-007`–`CH-009`; Backlog `CH-15`; Round 2 `C245`, `C246` | Same TTL/retention family. Row deletion, column expiry, rollup, movement, vertical deletion, and recompression have different data and recovery semantics. |
 | `CH-U30` remote-part prefetch cache | Engine `CH-015`, `CH-021`; Backlog `CH-08`, `CH-16`; Round 2 `C243` | Related caching/tiering family. Filesystem admission, whole-part caching, tier-aware prefetch, and immutable checksum-keyed read-through remain distinct paths. |
-| `CH-U31`–`CH-U33` multipart upload, remote garbage collection, quorum publication | Redpanda `RPD-006`, `RPD-013`, `RPD-023` | Shared remote-publication/compaction patterns. `RPD-023` concurrent completion remains excluded for the current sequential callback/failure contract. |
+| `CH-U31`–`CH-U33` multipart upload, remote garbage collection, quorum publication | Redpanda `RPD-006`, `RPD-013`, `RPD-023` | These are related lifecycle primitives, not a remote-object compactor: `RPD-013` is deduplicated under the missing writer/reconciler owner in `RPD-004`; `RPD-023` concurrent completion remains excluded for the current sequential callback/failure contract. |
 | `CH-U36`–`CH-U38` system catalogs and sampled query-log export | Engine `CH-027`, `CH-031`, `CH-032`; Backlog `CH-04`, `CH-05`; Round 2 `C234`, `C235` | Same observability family, with query logs, mutation/merge events, stage profiling, and task profiling as separate records and APIs. |
 | `CH-U42`–`CH-U44` approximate aggregates and combinators | Engine `CH-038`, `CH-039`; Backlog `CH-36`, `CH-39`, `CH-40`; Round 2 `C223` | Related aggregate-state family. Approximate distinct, quantile sketches, combinator syntax, and mergeable transfer states are different capabilities. |
 | `CH-U45` `WITH TIES` | Round 2 `C221` | Direct SQL semantics overlap; preserve deterministic boundary ordering and tie behavior. |

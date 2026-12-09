@@ -32152,3 +32152,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The Make invocation emitted existing duplicate-target recipe warnings; no Makefile was changed. `git diff --check` passed for the task Markdown files. No scratch cleanup was needed.
 - No RPD-012-specific failed implementation was found. T246's distinct opt-in fairness queue is recorded as context only (1.37x the strict-priority cost at 1,024 ready items); it is not a matched upload/archive workload or a failed RPD-012 attempt.
 - [x] 2026-12-10 02:47 (0:08) Published the RPD-012 disposition as `f86d7514d`; a post-push fetch confirmed matching `HEAD`, `FETCH_HEAD`, and `origin/master`, with zero ahead/behind. All three documentation-check temp audits were empty.
+
+## RPD-013 remote-segment merge deduplication — 2026-12-10 02:55 SGT
+
+- This was a current-owner, caller, focused-test, benchmark-scope, and failed-attempt screen plus Markdown-only classification. No Go tests or benchmarks ran; no test-owned or task-owned `/tmp` files were created.
+- `make -s verify-inspiration-backlog` passed (163 rows, zero duplicate IDs); its immediate temp audit returned total `0`, `remaining: []`. `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate audit returned total `0`, `remaining: []`. `make -s verify-benchmark-md-update` passed; its immediate audit returned total `0`, `remaining: []`.
+- `git diff --check` and the `STORAGE_TIER_MOVEMENT.md` link check passed. No RPD-013-specific failed attempt or matched remote merge benchmark was found. All task-owned temporary inventories were empty; no cleanup was needed.
