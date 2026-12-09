@@ -54,8 +54,13 @@ currently classify as follows:
   covers the global bound; [TT-015](TT015_READ_WORKER_TUNING.md) and
   [CH-016](REMOTE_PART_PREFETCH.md) record that concurrency is caller-owned
   and latency-dependent. No default change or per-worker scheduler was adopted.
+- `RPD-002`'s prefetch portion is the same owner and evidence as RPD-024, so it
+  is not counted as a second generic read-window candidate. Keep only its
+  separate remote upload/backup residual in the candidate screen until those
+  paths have confirmed owners and queue-depth evidence.
 - Candidate needing a concrete owner and code/test/benchmark screen:
-  `RPD-002`–`RPD-005`, `RPD-007`–`RPD-009`, `RPD-011`–`RPD-016`, `RPD-019`.
+  `RPD-002` (upload/backup residual), `RPD-003`–`RPD-005`, `RPD-007`–`RPD-009`,
+  `RPD-011`–`RPD-016`, `RPD-019`.
 - Conditional or parked: `RPD-010`, `RPD-017`, `RPD-020`, `RPD-025`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 

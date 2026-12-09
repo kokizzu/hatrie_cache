@@ -32057,3 +32057,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Linked RPD-025 to the recorded Merkle table occupancy-sentinel rollback and parked generic locality changes pending a measured owner. No Go test or benchmark ran.
 - `make -s verify-benchmark-md-update` passed. Its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. The exact profile-artifact search found no `.pprof`, `perf.data`, or `.memprofile` files; no task-owned `/tmp` scratch was created.
 - Published the disposition as `dbb716c3e`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+
+## RPD-002/RPD-024 prefetch deduplication Markdown validation cleanup — 2026-12-10 00:50 SGT
+
+- Cross-referenced RPD-002's shared prefetch pattern with RPD-024 and kept only the remote upload/backup residual open for owner and queue-depth screening. This was documentation-only; no Go test or benchmark ran.
+- `make -s verify-benchmark-md-update` passed. Its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No task-owned `/tmp` scratch was created.
