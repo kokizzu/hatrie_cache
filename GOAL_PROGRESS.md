@@ -56820,3 +56820,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Finish owner/test/benchmark/failure/status reconciliation across all catalogs; expand Redpanda beyond its 23-row seed; derive the unique eligible count only after the full crosswalk is complete.
 - [ ] Continue the separate 18-item optimization queue and five-source objective; preserve all closed-attempt gates.
 - [x] 2026-12-09 23:11 (0:02) Published the complete Materialize row map and CP3109 as `5846bf62e` to verified `origin/master`; a post-push standalone fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+
+## CP3110 — recheck CHU48 output-reuse host gate — 2026-12-09 23:15 SGT
+
+- [x] 2026-12-09 23:15 (0:03) Took a fresh read-only preflight for `PREREG-CHU48-RANKED-OUTPUT-REUSE-001`: load averages `18.70/18.45/18.19`, runnable `12`, 32 logical CPUs. It failed the registered `8/8` gate, so the benchmark runner was not invoked and no tests, setup, timing samples, or task-owned scratch were created. This is a host deferral, not an A/A result or candidate rejection; exact test-only parity remains passed and production is unchanged.
+- [ ] Retry CHU48 unchanged-source A/A only after a fresh eligible `8/8` host sample; retain the registered four-cell, eight-pair schedule and stability/resource gates.
+- [ ] Continue other independent optimization and catalog work; the broader 18-item queue and five-source objective remain open.
+- [ ] Publish this host-gate note and checkpoint to verified `master`, then verify the pushed commit.
