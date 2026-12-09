@@ -98,6 +98,12 @@
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - The registered `2s`/five-sample method remains open; retry only after a fresh eligible host snapshot.
 
+## SQL6 packed-count candidate preregistration validation — 2026-12-09 09:53 SGT
+
+- The read-only wire screen and SQL6 packed-dense-count preregistration passed `make -s verify-benchmark-md-update`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- No Go test, benchmark, or production edit ran.
+
 ## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.
