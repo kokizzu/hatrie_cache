@@ -41508,6 +41508,7 @@ retry that method unchanged on this primary revision.
 - Run the unchanged source twice with `SQL_JSON_HOST_LIMIT=8 SQL_JSON_BENCHTIME=2s SQL_JSON_BENCH_COUNT=5 make -s benchmark-sql-selected-json-projection`. Require every workload's per-window spread and the two window medians to be within 5% before any candidate timing. If either window fails, stop without production edits and do not repeat this exact method unchanged.
 - First invocation on 2026-12-09 skipped before Go setup because load1 was `8.58` and runnable count was `10`, exceeding the `8/8` gate. It created no benchmark log or scratch and collected no samples. Retry only after a fresh eligible host sample; this was a gate deferral, not an A/A result.
 - Status: registered only. No sample from this follow-up method exists yet; the structural-scan candidate remains unimplemented.
+- Fresh read-only preflight (2026-12-09 20:58 SGT): load1 was `13.68`, runnable count `18` on 32 CPUs, so it failed the `8/8` gate. The Make/Go benchmark runner was not invoked; no timing samples or scratch were created. This is a preflight deferral, not an A/A result. Retry only after a future fresh eligible host sample.
 
 ### SQL-C99-PRIMARY-REBUILD-002 — second A/A invocation deferred at runner gate — 2026-12-09
 
