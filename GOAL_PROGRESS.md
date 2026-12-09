@@ -56838,3 +56838,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Keep the MatchAll scratch candidate open only for a materially different, documented measurement method or controlled runtime that addresses the repeated arm and ratio instability; do not retry either the one-second or three-second schedule unchanged. Compare the candidate only after stable controls.
 - [ ] If a future control method is stable, compare the candidate; implement only if exact parity, one fewer allocation on both queries, no extra bytes, and at most 3% median latency regression all pass. Then rerun focused, package, race, vet, and the final controlled comparison.
 - [ ] Continue the broader optimization queue and catalog/Redpanda reconciliation independently; do not retry the CHU48 8/8 host-gated calibration or other closed schedules unchanged.
+
+## CP3112 — split engine-surface audit targets from the root Makefile — 2026-12-10 00:04 SGT
+
+- [ ] Publish the validated `audit-engine-surface` target split and this checkpoint to verified `origin/master`; implementation and dry-run validation are complete, but the publication receipt is pending.
+- [ ] Continue splitting the oversized root Makefile at separately reviewed cohesive boundaries while preserving unrelated edits and recovery artifacts.
+- [ ] Keep the MatchAll scratch candidate open only for a materially different, documented measurement method or controlled runtime that addresses the repeated arm and ratio instability; do not retry either the one-second or three-second schedule unchanged.
+- [ ] Compare the MatchAll candidate only after stable controls; implement only if exact parity, one fewer allocation on both queries, no extra bytes, and at most 3% median latency regression all pass.
+- [ ] Continue the broader optimization queue, reconcile the source catalogs and Redpanda inventory, and complete the five-source objective without behavior or contract changes.

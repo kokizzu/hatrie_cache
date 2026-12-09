@@ -32029,3 +32029,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 ## 2026-12-09 — CHU13 checkpoint Markdown validation
 
 - 23:46 SGT: `make -s verify-benchmark-md-update` passed. It emitted only the existing duplicate-recipe warnings. Immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`; exact `/tmp/hatrie-sql-in-*` audit found no directories.
+
+## 2026-12-10 — engine-surface Makefile split validation
+
+- Baseline root inventory was 2,209 lines. Extracted the exact 27-line `audit-engine-surface` family (nine targets, retaining their non-phony status) into `make/engine-surface-audit-targets.mk` at the original parse point. The root fell to 2,184 lines and 58,182 bytes from 58,899 bytes.
+- The bounded split verifier reconstructed the exact pre-split Makefile. Baseline and post-split `makefile-modularization-verify` passed; the verifier continues to report the root as oversized and existing duplicate-recipe warnings. The nine target dry-run recipes and default-goal dry-run matched exactly before and after; default remains `bash ./scripts/audit-tmp-hatrie-all.sh preview`.
+- `verify-benchmark-md-update` passed at baseline and after the checkpoint update. No Go tests, benchmarks, or production workloads ran.
+- Every Make validation was followed by `make -s optimization-tmp-current-status`, which reported total `0`, remaining `[]`. The exact task-owned `/tmp/hatrie-makefile-engine-surface.vii1u3` scratch was removed through `tmp-hatrie-clean` using a reviewed one-path plan. Exact `/tmp` scans for `hatrie-makefile-engine-surface.*`, `hatrie-sql-in-*`, and `hatrie-go-test-values.*` returned no paths.
