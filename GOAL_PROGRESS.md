@@ -56610,3 +56610,28 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Compare the CHU48 output-reuse candidate only after stable controls; require exact parity, per-cell allocation/byte savings, and no more than 3% median latency regression before any production edit.
 - [ ] Continue splitting the root Makefile at separately reviewed cohesive boundaries while preserving unrelated edits and recovery artifacts.
 - [ ] Complete the five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes.
+
+## CP3098 — close unstable SQL75 unchanged-source A/A — 2026-12-09 20:17 SGT
+
+- [ ] Publish the SQL75 unchanged-source A/A closure, cleanup record, and raw log to verified `origin/master`. The response-size and other `wire.go` paths remain closed or held at their recorded gates; the rate-limiter and RBAC calibrations were not retried. The selected-JSON 8/8 sample was ineligible (`load1=6.52`, runnable `10`, 32 CPUs), so no selected-JSON benchmark ran. SQL75 passed its fresh 16/16 gate (`10.84`/`1`) and collected ten exact-output pairs, but A/B/paired-ratio spreads were `25.80%`/`25.30%`/`34.32%`; small B/op drift also failed exact-resource parity. Candidate timing and production edits did not run. Documentation is prepared in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`, with the raw log staged for publication; `make -s verify-benchmark-md-update` passed, immediate temp inventory was total `0`, and exact-prefix searches were empty.
+
+### Current optimization queue — 65 completed, 19 open
+
+- [ ] Run SQL ordinal 6 only after a fresh `16/16` host gate; preserve its closed per-row physical-probe, small-control, and filtered variants.
+- [ ] Reopen TT-024 only with a materially different preregistered method or controlled runtime and stable controls; require exact parity, at least 10% lower median update time, and no allocation or byte increase.
+- [ ] Reopen Roaring only with a materially different method or controlled runtime that stabilizes unchanged-source arms and paired ratios within 5%; then require parity and allocation/dense/mixed cost gates.
+- [ ] Retry SQL sparse-first-row capacity only with a materially different preregistered stability method after a fresh `16/16` gate; do not repeat the closed schedule or optimize nil-first-row capacity.
+- [ ] Reopen SQL row 75 only with a materially different preregistered stability method or controlled runtime; the 10-pair/100-ms A/A failed at 25.80%/25.30% arm spreads and 34.32% paired spread, so candidate timing did not run. Then prove internal strategy parity and matched candidate/fallback costs.
+- [ ] Reassess SQL row 76 only with a materially different cache design; keep historical cache and unstable schedules closed.
+- [ ] Qualify SQL row 50 `AND` with recovered direct-traversal evidence or a materially different candidate and stable controls.
+- [ ] Revalidate SQL row 52 only with a materially different stable measurement method; do not retry the closed schedule unchanged.
+- [ ] Review the remaining 83 SQL catalog rows against current-primary implementation, tests, performance evidence, and failed-attempt history.
+- [ ] Preserve selected-field JSON characterization; implement skipping only after stable unchanged-source controls and exact semantics.
+- [ ] Run the selected-JSON follow-up only after a fresh `8/8` host gate, using the registered 2-second, five-sample method and stability checks.
+- [ ] Keep SQL ordinal 25 unfinished; reopen only with a confirmed current owner and materially different stable method.
+- [ ] Reconcile and deduplicate Product Idea Gaps, Engine Ideas, Inspiration Backlog, Round 2, FTS/Tantivy, and Redpanda inventories before deriving a global eligible count.
+- [ ] Continue screening distinct production paths and derive the global eligible count from the complete catalogs.
+- [ ] Run CHU48 output-reuse A/A only after a fresh `8/8` host gate and stable unchanged-source controls.
+- [ ] Compare the CHU48 candidate only after stable controls; require exact parity, per-cell allocation/byte savings, and no more than 3% median latency regression before production edit.
+- [ ] Continue splitting the root Makefile at separately reviewed cohesive boundaries while preserving unrelated edits and recovery artifacts.
+- [ ] Complete the five-source objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, no contract or behavior changes.

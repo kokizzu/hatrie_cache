@@ -41539,3 +41539,19 @@ retry that method unchanged on this primary revision.
 - Third invocation (2026-12-09 17:12 SGT): `make -s benchmark-sql-correlated-subqueries-aa` skipped before timing at its fresh gate (`load1=17.44`, runnable `14`, 32 logical CPUs, `GOMAXPROCS=1`; limit `16/16`). The Go test process returned `PASS` / `ok ... 0.009s` after the benchmark function returned early; this is not an A/A sample or stability result.
 - Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/benchmark-20261209T091205.122410901.log`. The runner reported `scratch_removed=true`; the immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and exact `/tmp` searches for `hatrie-go-test-values.*` and `hatrie-sql-in-*` found no paths.
 - No candidate comparison, candidate timing, or production edit occurred. This is a host-gate deferral, not a measured performance result or candidate regression. Retry only after a fresh runner sample meets the registered `16/16` gate; no source rollback applies.
+
+### SQL-C99-PRIMARY-REBUILD-002 — fourth A/A invocation closed at instability — 2026-12-09
+
+- Fourth invocation (2026-12-09 20:13 SGT): `make -s benchmark-sql-correlated-subqueries-aa` passed the runner's fresh host gate (`load1=10.84`, runnable `1`, 32 logical CPUs, `GOMAXPROCS=1`; limit `16/16`) and completed ten alternating A/B pairs on unchanged production. Every arm verified exact output. The spread formula is `(max - min) / median`.
+- The unchanged-source A and B arms failed the 5% timing-stability gate, as did their paired A/B ratios:
+
+  | Arm | Median | Minimum | Maximum | Spread |
+  | --- | ---: | ---: | ---: | ---: |
+  | A | 42,612,930 ns/op | 39,050,794 | 50,043,730 | 25.80% |
+  | B | 42,724,881.5 ns/op | 38,754,946 | 49,564,901 | 25.30% |
+  | Paired A/B ratio | 1.00735 | 0.88008 | 1.22578 | 34.32% |
+
+- Raw A ns/op samples by pair were `42,009,837; 43,673,698; 43,216,023; 39,050,794; 39,537,630; 47,505,055; 45,880,255; 41,811,552; 41,316,351; 50,043,730`. Raw B samples were `41,733,836; 42,331,876; 45,303,393; 44,372,097; 39,220,678; 38,754,946; 49,564,901; 43,249,910; 40,094,805; 43,117,887`. Paired A/B ratios were `1.00661; 1.03170; 0.95392; 0.88008; 1.00808; 1.22578; 0.92566; 0.96674; 1.03047; 1.16063`.
+- Resource counts also differed slightly between identical-source arms in pairs 5, 6, and 9 by 8, 8, and 12 B/op; allocations matched within each pair (272,928 in pair 4 and 272,929 in the other pairs). This does not satisfy the registered exact-resource gate.
+- Decision: close this exact 10-pair/100-ms unchanged-source schedule before candidate timing. No candidate timing, production edit, or rollback occurred; SQL75 remains open only for a materially different preregistered stability method or controlled runtime with a concrete rationale. Do not repeat this schedule unchanged.
+- Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/benchmark-20261209T121320.640852583.log`. The runner reported `scratch_removed=true`; the immediate temporary inventory was total `0`, `remaining: []`, and exact `/tmp` searches for `hatrie-go-test-values.*` and `hatrie-sql-in-*` found no paths.

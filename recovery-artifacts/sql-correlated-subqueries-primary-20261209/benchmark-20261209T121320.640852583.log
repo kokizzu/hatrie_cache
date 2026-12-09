@@ -1,0 +1,27 @@
+host_gate load1=10.84 runnable=1 logical_cpus=32 gomaxprocs=1 eligible=true
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkSQLCorrelatedScalarLookupAA/block_00/A         	       3	  42009837 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_00/B         	       3	  41733836 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_01/B         	       3	  42331876 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_01/A         	       3	  43673698 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_02/A         	       3	  43216023 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_02/B         	       3	  45303393 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_03/B         	       3	  44372097 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_03/A         	       3	  39050794 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_04/A         	       3	  39537630 ns/op	70379528 B/op	  272928 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_04/B         	       3	  39220678 ns/op	70379528 B/op	  272928 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_05/B         	       3	  38754946 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_05/A         	       3	  47505055 ns/op	70379544 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_06/A         	       3	  45880255 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_06/B         	       3	  49564901 ns/op	70379544 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_07/B         	       3	  43249910 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_07/A         	       3	  41811552 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_08/A         	       3	  41316351 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_08/B         	       3	  40094805 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_09/B         	       3	  43117887 ns/op	70379536 B/op	  272929 allocs/op
+BenchmarkSQLCorrelatedScalarLookupAA/block_09/A         	       2	  50043730 ns/op	70379548 B/op	  272929 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	5.062s
