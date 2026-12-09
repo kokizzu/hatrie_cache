@@ -32009,3 +32009,23 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The private plan named only `/tmp/hatrie-makefile-split-cp3104.lBgpLm`. `make -s --eval 'export HATRIE_TMP_ROOT := /tmp' --eval 'export HATRIE_TMP_PLAN_FILE := /tmp/hatrie-makefile-split-cp3104.lBgpLm/cleanup-plan.txt' tmp-hatrie-clean` removed that one task-owned directory. A direct existence check and exact-prefix scan found no remaining path. The registered temporary-file audit returned total 0 after each Makefile verification run.
 - `git diff --check -- Makefile` reported one trailing blank line at EOF from the pre-existing unrelated branch-review tail hunk. That hunk remains unstaged and untouched; run `git diff --cached --check` on the selected split before publication. No Go tests or benchmarks ran.
 - The split and both checkpoint files were published as `2c47028f9`; a standalone fetch afterward verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Unrelated dirty files and recovery artifacts remain untouched.
+
+## 2026-12-09 — CHU13 MatchAll long-window fixture syntax
+
+- 23:38 SGT: `make -s optimization-chu13-matchall-stack-scratch-long-window-fixture-syntax` passed Go fixture syntax/formatting; no Go workload ran. `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`. Exact `/tmp` audit `find /tmp -maxdepth 1 -type d -name 'hatrie-sql-in-*' -print` returned no paths. Existing Make duplicate-recipe warnings were emitted and did not fail the target.
+
+## 2026-12-09 — CHU13 MatchAll long-window fixture parity
+
+- 23:39 SGT: `make -s test-chu13-matchall-stack-scratch-long-window-parity` passed; the new long-window file passed fixture syntax and the retained `TestCHU13MatchAllStackScratchCandidateParity` passed (`hat/hatDataStructure`, 0.004s). The opt-in timing test compiled but did not run because the env gate was unset. Isolated runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`; exact `/tmp` audit found no `hatrie-sql-in-*` directories. Existing duplicate-recipe Make warnings remain.
+
+## 2026-12-09 — CHU13 MatchAll long-window A/A
+
+- 23:41 SGT: `make -s benchmark-chu13-matchall-stack-scratch-long-window-aa` passed the fresh in-test `16/16` gate at load1 `15.82`, runnable `12`, 32 pre-pin CPUs, and pinned the Go process to CPU 8. The 3-second-window unchanged-source A/A completed eight two-term pairs but failed stability: current spread `18.07%` (`10,389–12,267 ns/op`), frozen spread `25.20%` (`9,673–12,110 ns/op`), paired-ratio spread `21.27%`. Both arms stayed at exactly `128 B/op`, `1 alloc/op`. The three-term cell and all candidate timing were skipped. Runner evidence: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261209T154007.371118Z.log`; runner reported `scratch_removed=True`. Immediate temporary status returned total `0`, remaining `[]`; exact `/tmp` audit found no `hatrie-sql-in-*` directories. This is an unstable unchanged-source control, not a candidate result or rejection.
+
+## 2026-12-09 — CHU13 MatchAll parity after timing-harness retirement
+
+- 23:45 SGT: after removing the failed timing-only fixture and its Make targets, `make -s test-chu13-matchall-stack-scratch-parity` passed (`hat/hatDataStructure`, 0.005s); the fixture syntax check also passed. Isolated runner reported `scratch_removed=True`. Immediate temp status returned total `0`, remaining `[]`; exact `/tmp/hatrie-sql-in-*` audit found no directories. The existing Make duplicate-recipe warnings remain.
+
+## 2026-12-09 — CHU13 checkpoint Markdown validation
+
+- 23:46 SGT: `make -s verify-benchmark-md-update` passed. It emitted only the existing duplicate-recipe warnings. Immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`; exact `/tmp/hatrie-sql-in-*` audit found no directories.

@@ -1,0 +1,17 @@
+=== RUN   TestCHU13MatchAllStackScratchLongWindow
+    ch_u13_matchall_stack_scratch_long_window_test.go:38: CHU13_MATCHALL_PROCESS cpu=8
+    ch_u13_matchall_stack_scratch_long_window_test.go:54: CHU13_MATCHALL_LONG_HOST_GATE phase=before A/A load1=15.82 runnable=12 limit=16/16 pre_pin_cpus=32
+    ch_u13_matchall_stack_scratch_long_window_test.go:58: CHU13_MATCHALL_LONG_PHASE=A/A pairs=8 min_arm=3s batch=1024
+    ch_u13_matchall_stack_scratch_long_window_test.go:60: CHU13_MATCHALL_LONG_AA workload=two-term pair=01 current_ns=12267 frozen_ns=11768 ratio=0.95932 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_long_window_test.go:60: CHU13_MATCHALL_LONG_AA workload=two-term pair=02 current_ns=11927 frozen_ns=10701 ratio=0.89721 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_long_window_test.go:60: CHU13_MATCHALL_LONG_AA workload=two-term pair=03 current_ns=10419 frozen_ns=11249 ratio=1.07966 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_long_window_test.go:60: CHU13_MATCHALL_LONG_AA workload=two-term pair=04 current_ns=11779 frozen_ns=11915 ratio=1.01155 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_long_window_test.go:60: CHU13_MATCHALL_LONG_AA workload=two-term pair=05 current_ns=11347 frozen_ns=12110 ratio=1.06724 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_long_window_test.go:60: CHU13_MATCHALL_LONG_AA workload=two-term pair=06 current_ns=10600 frozen_ns=9673 ratio=0.91255 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_long_window_test.go:60: CHU13_MATCHALL_LONG_AA workload=two-term pair=07 current_ns=10389 frozen_ns=10145 ratio=0.97651 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_long_window_test.go:60: CHU13_MATCHALL_LONG_AA workload=two-term pair=08 current_ns=10777 frozen_ns=11726 ratio=1.08806 current_B=128 frozen_B=128 current_allocs=1 frozen_allocs=1
+    ch_u13_matchall_stack_scratch_long_window_test.go:62: long-window A/A stability failed for two-term; candidate timing must not run
+--- FAIL: TestCHU13MatchAllStackScratchLongWindow (48.57s)
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	48.580s
+FAIL
