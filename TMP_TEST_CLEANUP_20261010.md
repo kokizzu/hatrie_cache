@@ -32159,3 +32159,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-inspiration-backlog` passed (163 rows, zero duplicate IDs); its immediate temp audit returned total `0`, `remaining: []`. `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate audit returned total `0`, `remaining: []`. `make -s verify-benchmark-md-update` passed; its immediate audit returned total `0`, `remaining: []`.
 - `git diff --check` and the `STORAGE_TIER_MOVEMENT.md` link check passed. No RPD-013-specific failed attempt or matched remote merge benchmark was found. All task-owned temporary inventories were empty; no cleanup was needed.
 - [x] 2026-12-10 02:56 (0:03) Published the RPD-013 deduplication as `f2f4fb151`; a post-push fetch confirmed matching `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. All documentation-check temp audits were empty.
+## RPD-014 bounded maintenance controls screen — 2026-12-10
+
+- This was a source, caller, test, benchmark-history, and prior-attempt screen plus Markdown-only classification. No Go tests or benchmarks ran; no Go-test-owned files or task-owned `/tmp` scratch were created.
+- Before the Markdown update, `verify-inspiration-backlog`, `audit-inspiration-state`, and `verify-benchmark-md-update` passed. After the crosswalk update, the same three targets passed (163 rows / zero duplicate IDs; 636 checked, 14 unchecked, 650 total; benchmark Markdown valid). The immediate `optimization-tmp-current-status` audit after each target reported total `0`, `remaining: []`.
+- `git diff --check` passed for the task Markdown updates, and all four linked local Markdown targets exist. No temporary cleanup was needed.
+- [x] 2026-12-10 03:06 (0:02) Final documentation checks passed; the immediate temp inventory after each Make target was total `0`, `remaining: []`.
