@@ -32133,3 +32133,12 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - [x] 2026-12-10 02:23 (0:01) Re-ran `verify-benchmark-md-update` after recording validation; it passed, the immediate temp audit reported total `0`, `remaining: []`, and `git diff --check` passed.
 - [x] 2026-12-10 02:24 (0:13) Published the RPD-010 parked classification as `e8cc9fd18`; a post-push fetch confirmed the commit on `origin/master` with zero ahead/behind. All docs-check temp inventories were empty.
 - [x] 2026-12-10 02:25 (0:01) Re-ran `verify-benchmark-md-update` after recording the publication receipt; it passed, the immediate temp audit reported total `0`, `remaining: []`, and `git diff --check` passed.
+
+## RPD-011 bounded cache eviction and headroom screen — 2026-12-10
+
+- This was a source/test/benchmark-history screen and Markdown-only partial-overlap classification. No Go tests or benchmarks ran; no test-owned or task-owned `/tmp` files were created.
+- The current cache scans its bounded entry map under the mutex for each eviction victim, skips pinned entries, and only accounts for retained payloads in `MaxBytes`; no matched high-occupancy or transient-memory workload is recorded. Existing benchmarks cover warm hits, prefetch, and cold admission, not eviction scans or pre-trimming.
+- `make -s verify-inspiration-backlog` passed (163 rows, zero duplicate IDs); its immediate temp audit reported total `0`, `remaining: []`. `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate temp audit reported total `0`, `remaining: []`. `make -s verify-benchmark-md-update` passed; its immediate temp audit reported total `0`, `remaining: []`. Make emitted existing duplicate-target recipe warnings.
+- `git diff --check -- REDPANDA_IDEAS.md INSPIRATION_CROSSWALK.md GOAL_PROGRESS.md TMP_TEST_CLEANUP_20261010.md` passed. No Go tests or benchmarks ran; no task-owned `/tmp` files were created.
+- [x] 2026-12-10 02:33 (0:02) Validated the RPD-011 partial-overlap mapping and recorded zero temporary files after every documentation check.
+- [x] 2026-12-10 02:33 (0:00) Re-ran `verify-benchmark-md-update` after recording validation; it passed, the immediate temp audit reported total `0`, `remaining: []`, and `git diff --check` passed.
