@@ -1,0 +1,8 @@
+=== RUN   TestTT024TextIndexUpdateDeltaParity
+--- PASS: TestTT024TextIndexUpdateDeltaParity (0.00s)
+=== RUN   TestTT024TextIndexUpsertDeltaPublicParity
+--- PASS: TestTT024TextIndexUpsertDeltaPublicParity (0.00s)
+=== RUN   TestTT024TextIndexMaintainsInsertAndUpsert
+--- PASS: TestTT024TextIndexMaintainsInsertAndUpsert (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSchema	0.006s
