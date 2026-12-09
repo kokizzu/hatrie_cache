@@ -31916,3 +31916,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-tt024-text-index-update-delta-calibration` passed fixture syntax and then skipped the calibration before setup: load1 `17.23`, runnable `10` on 32 CPUs exceeded the registered `16/16` host gate. The changed 65,536-update method collected no A/A samples. Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261209T035903.713682Z.log`.
 - The isolated runner pinned the process to CPU `8` and reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; exact owned-prefix searches found no `hatrie-sql-in-*` or `hatrie-go-test-values.*` paths.
 - This was a host-gate deferral, not an A/A pass or failure; retry the preregistered method only after a fresh eligible gate. No candidate timing ran.
+
+## TT-024 longer-window A/A stability failure — 2026-12-09 12:06 SGT
+
+- `make -s benchmark-tt024-text-index-update-delta-calibration` passed fixture syntax and the fresh `16/16` gates, pinned CPU `5`, and ran 12 unchanged-source pairs of 65,536 updates per arm. Stability failed: arm spreads `11.51%` / `21.01%`, paired spread `24.98%`; candidate timing did not run. Durable evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261209T040357.774124Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact searches for `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths.
+- Close this exact A/A method to unchanged retries. It produced no candidate timing/resource result, so it is not evidence of a candidate regression and no production rollback occurred.
