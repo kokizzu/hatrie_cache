@@ -56688,9 +56688,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP3101 — defer selected-JSON A/A at host preflight — 2026-12-09 20:58 SGT
 
-- [ ] Publish the selected-JSON host preflight note and updated queue to verified `origin/master`. Fresh read-only sample: load1 `13.68`, runnable `18` on 32 CPUs, failing the `8/8` gate. The benchmark runner was not invoked; no test, timing, source edit, or scratch occurred. The registered 2-second/five-sample A/A remains open for a later fresh eligible gate; the unchanged-source candidate schedule remains unrun.
+- [x] 2026-12-09 21:03 (0:08) Published the selected-JSON host preflight and updated queue as `81cb1cb15` to verified `origin/master`. Fresh read-only sample: load1 `13.68`, runnable `18` on 32 CPUs, failing the `8/8` gate. The benchmark runner was not invoked; no test, timing, source edit, or scratch occurred. The registered 2-second/five-sample A/A remains open for a later fresh eligible gate; the unchanged-source candidate schedule remains unrun. `git diff --check -- BENCHMARK.md GOAL_PROGRESS.md` and `make -s verify-benchmark-md-update` passed; immediate temp inventory was total `0`, and exact owned-prefix scans were empty. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 
-### Current optimization queue — 68 completed, 19 open
+### Current optimization queue — 69 completed, 18 open
 
 - [ ] Reopen SQL ordinal 6's packed-dense count only with a materially different preregistered stability method or controlled runtime; its eight-workload/eight-pair/two-second current-path A/A failed stability in six workloads, so do not repeat it unchanged. Preserve the closed per-row physical-probe, small-control, and filtered variants.
 - [ ] Reopen TT-024 only with a materially different preregistered method or controlled runtime and stable controls; require exact parity, at least 10% lower median update time, and no allocation or byte increase.
