@@ -1,0 +1,6 @@
+=== RUN   TestTT024TextIndexUpdateDeltaCalibration
+    tt024_text_index_update_delta_test.go:174: host gate load1=17.23 runnable=10 logical_cpus=32 eligible=false
+    tt024_text_index_update_delta_test.go:175: host gate failed before calibration setup
+--- SKIP: TestTT024TextIndexUpdateDeltaCalibration (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSchema	0.004s

@@ -31910,3 +31910,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After changing only the test-only arm length from 4,096 to 65,536 updates, `make -s test-tt024-text-index-update-delta-parity` passed the three focused parity/integration tests (`hat/hatSchema`, `0.006s`). Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261209T035431.327354Z.log`.
 - The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact searches for `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths.
 - No benchmark/calibration ran and no additional `/tmp` path was removed.
+
+## TT-024 longer-window A/A host-gate deferral — 2026-12-09 12:01 SGT
+
+- `make -s benchmark-tt024-text-index-update-delta-calibration` passed fixture syntax and then skipped the calibration before setup: load1 `17.23`, runnable `10` on 32 CPUs exceeded the registered `16/16` host gate. The changed 65,536-update method collected no A/A samples. Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261209T035903.713682Z.log`.
+- The isolated runner pinned the process to CPU `8` and reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; exact owned-prefix searches found no `hatrie-sql-in-*` or `hatrie-go-test-values.*` paths.
+- This was a host-gate deferral, not an A/A pass or failure; retry the preregistered method only after a fresh eligible gate. No candidate timing ran.
