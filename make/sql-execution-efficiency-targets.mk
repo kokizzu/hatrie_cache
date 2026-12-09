@@ -16,6 +16,10 @@ test-sql-columnar-scan:
 benchmark-sql-columnar-scan:
 	sh ./scripts/benchmark-sql-columnar-scan.sh
 
+.PHONY: benchmark-sql-selected-json-projection
+benchmark-sql-selected-json-projection:
+	bash ./scripts/benchmark-sql-selected-json-projection.sh
+
 benchmark-sql-columnar-stream-materialization:
 	sh ./scripts/benchmark-sql-columnar-stream-materialization.sh
 

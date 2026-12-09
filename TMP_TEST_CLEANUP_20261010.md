@@ -30,6 +30,18 @@
 - The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-sql-json-selected-fields.*` found no directory.
 - No production change or benchmark ran.
 
+## SQL selected-field JSON whole-query fixture and benchmark harness compile — 2026-12-09 08:38 SGT
+
+- Added a public-query all-fields parity case and a four-path benchmark fixture (selected/all-fields batch decode and selected/all-fields query). `make -s test-sql-columnar-scan` passed (`0.047s`), compiling the benchmark harness and validating the new query result against the materialized resolver. Evidence: `recovery-artifacts/sql-selected-fields-20261209/test-20261209T003735Z.log`.
+- The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- The registered benchmark target has not run yet; no benchmark sample or production change was made.
+
+## SQL selected-field preregistration documentation validation — 2026-12-09 08:39 SGT
+
+- `make -s verify-benchmark-md-update` passed after recording `PREREG-SQL-JSON-SELECTED-STRUCTURAL-SCAN-001` and its workload, A/A stability, correctness, and performance gates.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; an exact `/tmp` search for `hatrie-benchmark-md-test.*` found no directory.
+- No candidate benchmark timing or production change ran.
+
 ## SQL row 33 baseline benchmark second host-gate skip — 2026-12-09 06:22 SGT
 
 - `make -s benchmark-sql-summing-merge` read load1 `42.61` and runnable count `36`, so the registered `16/16` gate skipped before Go or benchmark setup. No sample was collected and no runner scratch/cache/binary was created.

@@ -224,6 +224,35 @@ func TestSQLColumnarScanFiltersBeforeProjectionMaterialization(t *testing.T) {
 	t.Fatalf("plan = %#v, want COLUMNAR SCAN", explained.Plan)
 }
 
+func TestSQLColumnarScanAllRequestedFieldsMatchesMaterialized(t *testing.T) {
+	t.Parallel()
+	trie := newTestTrie(t)
+	trie.UpsertString("jobs", `[
+  {"id":1,"state":"queued","name":"first","payload":{"labels":["a","b"]}},
+  {"id":2,"state":"queued","name":"second","payload":{"labels":["c"]}}
+]`)
+	query := "FROM CACHE('jobs') AS job WHERE job.state = 'queued' SELECT job.id, job.state, job.name, job.payload"
+
+	columnar, err := ExecuteSQLQuery(query, trie)
+	if err != nil {
+		t.Fatalf("columnar ExecuteSQLQuery() error = %v", err)
+	}
+	materialized, err := ExecuteSQLQuery(query, sqlRowsOnlyResolver{trie: trie})
+	if err != nil {
+		t.Fatalf("materialized ExecuteSQLQuery() error = %v", err)
+	}
+	want := []SQLRow{
+		{"id": float64(1), "state": "queued", "name": "first", "payload": map[string]interface{}{"labels": []interface{}{"a", "b"}}},
+		{"id": float64(2), "state": "queued", "name": "second", "payload": map[string]interface{}{"labels": []interface{}{"c"}}},
+	}
+	if !reflect.DeepEqual(columnar.Rows, want) {
+		t.Fatalf("columnar rows = %#v, want %#v", columnar.Rows, want)
+	}
+	if !reflect.DeepEqual(columnar, materialized) {
+		t.Fatalf("columnar result = %#v, materialized result = %#v", columnar, materialized)
+	}
+}
+
 func TestSQLColumnarScanUsesNumericVectorFilter(t *testing.T) {
 	t.Parallel()
 	trie := newTestTrie(t)
