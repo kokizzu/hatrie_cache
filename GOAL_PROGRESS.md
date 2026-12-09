@@ -56663,9 +56663,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP3100 — defer CHU48 output-reuse A/A at host gate — 2026-12-09 20:50 SGT
 
-- [ ] Publish the CHU48 host-gate preflight note to verified `origin/master`. The fresh `/proc/loadavg` sample was `15.42/13.77/13.05`, runnable `15` on 32 CPUs, so it failed the required `8/8` gate. The benchmark target was not invoked; no test, timing, candidate comparison, source edit, or temp scratch occurred. Keep the A/A open for a future fresh eligible gate; the prior 17:06 runner deferral and no-sample result remain recorded in `BENCHMARK.md`. `git diff --check` passed.
+- [x] 2026-12-09 20:54 (0:04) Published the CHU48 host-gate preflight note as `63d20d7bf` to verified `origin/master`. The fresh `/proc/loadavg` sample was `15.42/13.77/13.05`, runnable `15` on 32 CPUs, so it failed the required `8/8` gate. The benchmark target was not invoked; no test, timing, candidate comparison, source edit, or temp scratch occurred. Kept the A/A open for a future fresh eligible gate; the prior 17:06 runner deferral and no-sample result remain recorded in `BENCHMARK.md`. `git diff --check -- GOAL_PROGRESS.md` passed; repository-wide `git diff --check` also reported trailing blank lines in unrelated `Makefile` and `make/optimization.mk` edits, which I preserved. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 
-### Current optimization queue — 67 completed, 19 open
+### Current optimization queue — 68 completed, 18 open
 
 - [ ] Reopen SQL ordinal 6's packed-dense count only with a materially different preregistered stability method or controlled runtime; its eight-workload/eight-pair/two-second current-path A/A failed stability in six workloads, so do not repeat it unchanged. Preserve the closed per-row physical-probe, small-control, and filtered variants.
 - [ ] Reopen TT-024 only with a materially different preregistered method or controlled runtime and stable controls; require exact parity, at least 10% lower median update time, and no allocation or byte increase.
