@@ -56941,7 +56941,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 ## CP3122 — screen RPD-008 lazy historical metadata loading — 2026-12-10
 
 - RPD-008 proposes loading archived metadata only when an older range is requested and reusing it in a bounded cache. The current crosswalk notes that `RemotePartCache` caches whole parts, not historical metadata. Screen the current owner, exact storage/read contract, tests, benchmark history, and failed attempts before proposing any implementation; preserve behavior and public interfaces.
-- [ ] Screen RPD-008 against current owners, tests, benchmark evidence, and prior attempts; classify the overlap or residual before selecting any test-first candidate.
+- [x] 2026-12-10 01:54 (0:05) Screened RPD-008 against current owners, tests, benchmark evidence, and prior attempts; see CP3123.
 
 ## CP3123 — map RPD-008 to on-demand whole-part caching — 2026-12-10
 
@@ -56951,4 +56951,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Redpanda remains 28 rows: nine candidate labels, eight existing/partial overlaps, eight conditional/parked patterns, and three exclusions. This is not a count of unique implementation-ready optimizations.
 - [x] 2026-12-10 01:54 (0:05) Screened RPD-008's current owners, read path, tests, benchmark history, and related failed attempts.
 - [x] 2026-12-10 01:55 (0:01) `verify-inspiration-backlog` passed (163 rows, zero duplicate IDs), `audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total), and `verify-benchmark-md-update` passed; each was followed immediately by a temp audit reporting total `0`, `remaining: []`. `git diff --check` passed. No Go tests or benchmarks ran for this docs-only classification.
-- [ ] Publish the RPD-008 crosswalk update.
+- [x] 2026-12-10 01:56 (0:07) Published the RPD-008 crosswalk update as `92b87cd12` to verified `origin/master`; the post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
