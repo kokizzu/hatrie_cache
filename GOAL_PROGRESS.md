@@ -56804,5 +56804,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 ## CP3107 — map first ClickHouse cross-catalog links — 2026-12-09 22:45 SGT
 
 - [x] 2026-12-09 22:45 (0:03) Added a first-pass map of high-confidence ClickHouse idea links to Engine Ideas, Inspiration Backlog, Round 2, and Redpanda in `INSPIRATION_CROSSWALK.md`. The table distinguishes duplicates from related scopes and leaves unmapped IDs explicitly unclassified. It records Round 2 `C201`'s rejected adaptive flush candidate (2.8–3.0x slower) and its no-unchanged-retry rule. Source-ID lookups and `git diff --check` passed; no Go test or benchmark ran because this was documentation-only.
-- [ ] Publish the ClickHouse cross-link update and this checkpoint to verified `origin/master`; verify the pushed commit and zero ahead/behind.
+- [x] 2026-12-09 22:47 (0:02) Published the ClickHouse cross-link update and this checkpoint as `a8a2ad3b9` to verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [ ] Finish row-level mapping of the remaining catalog IDs to current owners, tests, benchmark evidence, failed attempts, and overlaps; expand Redpanda and derive a unique eligible count only after mapping.
