@@ -57141,3 +57141,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-10 17:54 (0:04) Repaired the missing-posting parity gap and reran focused TT-024 parity; all three tests passed and test-owned temporary paths were absent after cleanup.
 - Publication receipt: checkpoint `620b46f295fc7808f1c2626ef2302a3193292737` is on verified `origin/master`; post-push fetch confirmed matching `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. The local production prototype and test source remain unpublished pending performance evidence.
 - [ ] Reopen TT-024 performance calibration only with a materially different preregistered stable-control method; require exact parity, at least 10% lower median update time, and no allocation or byte increase. Keep the prototype unpublished unless every gate passes.
+
+## CP3142 — defer CHU48 output-reuse A/A at the fresh host gate — 2026-12-10
+
+- The registered `PREREG-CHU48-RANKED-OUTPUT-REUSE-001` requires load1/load5/load15 and runnable count at most `8` on the 32-CPU host. A new read-only `/proc/loadavg` sample at 18:11 SGT was `43.15/43.73/40.86`, with `41` runnable tasks. This fails the external gate.
+- The benchmark runner was not invoked. No test, workload setup, A/A timing sample, or task-owned temporary scratch was created. This is a host deferral, not an A/A result, stability result, or candidate regression. Keep the candidate and registered schedule open; retry only after a fresh eligible sample.
+- [ ] Run the registered CHU48 ranked-output-reuse A/A only after a fresh `8/8` host gate; require all four unchanged-source cells and paired ratios to stabilize before candidate timing.

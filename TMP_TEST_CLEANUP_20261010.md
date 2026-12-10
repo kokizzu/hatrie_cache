@@ -32276,3 +32276,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Added the existing-posting check for unchanged shared terms, then reran `make -s test-tt024-text-index-update-delta-parity`. All three focused parity/integration tests passed (`0.016s`), including the deliberately missing posting repair case. Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261210T094920.037528Z.log`.
 - The cleanup-owning runner reported `scratch_removed=True`. The immediately following `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`; exact scans for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` returned no paths. No manual deletion was needed.
 - This was a correctness rerun only. No benchmark or candidate timing ran, so the local prototype remains unpublished and its performance/resource gates remain open.
+
+## 2026-12-10 — CHU48 ranked-output-reuse A/A host-gate deferral
+
+- The read-only 18:11 SGT `/proc/loadavg` sample was `43.15/43.73/40.86`, with `41` runnable tasks on 32 CPUs, above the registered `8/8` gate. The benchmark runner was not invoked; no test or task-owned temporary scratch was created, and no cleanup was needed.
+- This is an environment deferral with no A/A samples or performance result. The candidate remains open for a fresh eligible gate. Since no runner launched, there is no task-owned `/tmp` path to remove.
