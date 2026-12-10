@@ -57513,3 +57513,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No implementation or test change was made, and no new candidate was preregistered. Continue searching for a distinct high-cost production path and inspect its exact failed-workload history before preregistration.
 - [x] 2026-12-11 07:48 (0:06) Traced planner callers and benchmark evidence, ruled out TT-050 as a proxy for this method, and recorded the unresolved cost question; published as `e29bbcdfbccb5d55dbd2c18f29eeff4e80db3460` with receipt `9ff7308522e516ddb7134f8270447329670a305c`, verified on `origin/master` with zero ahead/behind. No test or benchmark ran.
 - [ ] Continue candidate screening for a measured high-cost owner and current non-test production caller.
+
+## CP3185 — split SQL JSON path-skip Make targets — 2026-12-11
+
+- Moved the eight target definitions (36 source lines) from the root Makefile into `make/sql-json-path-skip-targets.mk`, with the include at the original parse position. Target names, recipes, ordering, prerequisites, and `.PHONY` declarations are byte-for-byte preserved in the extracted module.
+- Test-first verification: `make -s test-sql-json-path-skip` passed before the edit (`hat/hatCache`, 0.009s) and after the split (`hat/hatCache`, 0.007s). `makefile-split-verify` reconstructed the exact pre-split Makefile, and `makefile-modularization-verify` passed with zero root sections of 80+ lines. The root is now 1,013 lines / 32,078 bytes in this worktree; it remains oversized.
+- Immediate post-test temp inventory returned total `0`, `remaining: []`; the exact owned `/tmp/hatrie-cache-split-sql-json-path-skip-20261211` plan directory was removed through the reviewed `tmp-hatrie-clean` target and verified absent. No product source, API, or behavior changed.
+- The unrelated dirty `include make/branch-review.mk` hunk and all other dirty paths remain unstaged and untouched.
+- [ ] Publish the validated split and this checkpoint to the verified `origin/master`, then record and publish the receipt.
+- [ ] Continue splitting the root Makefile at cohesive boundaries and continue the five-source optimization objective; select a measured high-cost operation with a qualified production caller, and inspect exact failure/workload history before preregistration.
