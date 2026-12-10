@@ -1,9 +1,9 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-10 21:28 SGT
+## Active checkpoint — 2026-12-10 21:34 SGT
 
-- Last verified publication before this checkpoint: `master` at `b1b1852bcc93d69406165db8a30fd84c5e2020ac`; post-push `git fetch origin master` confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Existing unrelated worktree edits and recovery artifacts remain unstaged and untouched.
-- CP3155 Content-Type parser: unchanged package baseline and all 11 test-only parity cases passed; production is unchanged. Its 20:43 and 21:16 read-only A/A preflights failed the registered `8/8` gate (`24.60/24.52/25.26`, 24 runnable; then `33.12/28.17/25.97`, 23 runnable, on 32 CPUs). Neither runner started; no timing result or task scratch exists. Both deferrals are published as `5ed38821c` and `b1b1852bc`.
+- Last verified publication before this checkpoint: `master` at `a68336948ba72dbf2422761fb0bab2b724daffe2`; post-push `git fetch origin master` confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Existing unrelated worktree edits and recovery artifacts remain unstaged and untouched.
+- CP3155 Content-Type parser: unchanged package baseline and all 11 test-only parity cases passed; production is unchanged. Its 20:43, 21:16, and 21:34 read-only A/A preflights failed the registered `8/8` gate (`24.60/24.52/25.26`, 24 runnable; `33.12/28.17/25.97`, 23 runnable; then `16.64/16.72/20.78`, 17 runnable, on 32 CPUs). No runner started; no timing result or task scratch exists. The first two deferrals are published as `5ed38821c` and `b1b1852bc`; this latest deferral is recorded below.
 - TR-39 screen: the unchecked backlog note was stale because opt-in, generation-safe `hatFiber.Local[T]` already exists as T-U32. Its recorded Set/Get comparison is 1.27x faster than a preallocated map with zero allocations, while setup is 1.48x slower at 64 slots. `NewLocal` has no non-test call sites, and the existing benchmark does not compare against `sync.Pool`; no production candidate was selected. `make -s test-tu32` passed (`0.003s`) and the immediate owned-temp audit returned total `0`.
 - CP3156 CHU48 ranked-output reuse: exact test-only parity is already published; the 21:00 preflight failed `8/8` (`25.71/24.73/24.79`, 24 runnable on 32 CPUs). The runner did not start; no A/A samples, candidate comparison, production edit, or task scratch exists. Deferral `892323fba` and receipt `2bb34468a` are verified on `origin/master`.
 - `make -s verify-benchmark-md-update` passed after both deferral records; each immediate temporary inventory was total `0`. No benchmark was run in this checkpoint.
@@ -57301,3 +57301,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The backlog's “no user-space fiber-local runtime” note was stale: `hat/hatFiber.Local[T]` is implemented and has an existing benchmark. Five 50 ms samples measured 17.68 ns/op, 0 B/op, and zero allocations for Set/Get versus 22.42 ns/op and zero allocations for a preallocated map; scheduler plus Local setup at 64 slots was 1,277 ns/op, 5,184 B/op, and seven allocations versus 860.9 ns/op, 3,968 B/op, and three allocations for the map.
 - A source-wide search found no non-test `NewLocal` call site and no matched comparison against production `sync.Pool` users. This is a partial overlap, not a new production optimization; leave it parked until a named hot-path owner and lifecycle/memory workload exist.
 - `make -s test-tu32` passed (`0.003s`) before any source edit; the immediate owned-temp inventory returned total `0`. No production code changed and no benchmark ran in this checkpoint.
+
+## CP3161 — defer CP3155 A/A at the 21:34 SGT host gate — 2026-12-10
+
+- Fresh read-only sample: `/proc/loadavg` was `16.64/16.72/20.78`, with `17` runnable tasks on 32 logical CPUs. This fails the registered `8/8` gate. The benchmark runner was not invoked, and no setup, test, timing sample, or task-owned temporary path was created.
+- This is an environment deferral, not a performance result or regression. Retry only after a fresh sample passes the preregistered gate.
