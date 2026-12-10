@@ -57104,3 +57104,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-10 16:11 (0:07) Rechecked the current CHU48 candidate and exact schedule; recorded the failed fresh host gate without launching tests or benchmarks.
 - [ ] Run the registered CHU48 output-reuse A/A only after a fresh `8/8` gate; require stable unchanged-source controls before candidate timing.
 - [ ] Screen another distinct clean production owner against complete benchmark/failure history; choose only an untried test-first candidate.
+
+## CP3138 — preregister TDigest strict-right-tail insertion — 2026-12-10
+
+- Screened the clean current `TDigest.addValid` owner and reviewed CH-040, CH-U43, CH-063, the earlier quantile `addValid` work, and related failure history. The strict right-tail append plus unsaturated prefix derivation is distinct from those prior records. Exact candidate behavior, parity matrix, A/A schedule, performance gates, and rollback conditions are preregistered in `BENCHMARK.md` as `PREREG-TDIGEST-STRICT-RIGHT-TAIL-001`.
+- No test fixture, test, benchmark, or production edit has run. The next step is a test-only frozen-reference/candidate parity matrix; production remains unchanged. Existing unrelated worktree changes remain untouched.
+- `make -s verify-benchmark-md-update` passed, and every immediately following `make -s optimization-tmp-current-status` reported `total: 0`, `remaining: []`; `git diff --check` passed for the task Markdown.
+- [ ] Publish this candidate-screen checkpoint to verified `origin/master` before adding the test-only parity fixture.

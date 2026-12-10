@@ -32235,3 +32235,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Read-only preflight at 16:11 SGT reported `/proc/loadavg` `18.11 16.27 27.37 21/5609 1326027` on 32 logical CPUs. The preregistered `8/8` gate failed on load averages and runnable count.
 - The A/A runner was not invoked. No test, benchmark setup, timing sample, or test-owned temporary path was created; no cleanup action was needed. The candidate remains open for a future fresh eligible gate.
 - `make -s verify-benchmark-md-update` passed; its immediately following `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Existing duplicate-target warnings appeared on both invocations. No Go tests or benchmarks ran.
+
+## 2026-12-10 — TDigest candidate preregistration validation
+
+- No Go test or benchmark ran; the candidate has no test fixture or runner yet, so no test-owned scratch was created.
+- `make -s verify-benchmark-md-update` passed, and every immediately following `make -s optimization-tmp-current-status` reported `total: 0`, `remaining: []` for the registered `hatrie-go-test-values.` and `hatrie-sql-in-` prefixes. No cleanup action was needed.
+- Make printed existing duplicate-target recipe warnings from unrelated modules. No Makefile was edited for this documentation checkpoint.
