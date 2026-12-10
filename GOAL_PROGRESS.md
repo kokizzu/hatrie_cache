@@ -57124,3 +57124,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-10 17:14 (0:24) Built and validated the A/A harness; all five exact-parity workload shapes and nine host-gate parser cases passed. The failed compile-only API attempt and cleanup evidence are recorded; production remains unchanged.
 - [x] 2026-12-10 17:20 (0:00) Published the A/A harness as `f9b511116` to verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run timed unchanged-source A/A only after a fresh `8/8` host gate; require every control to stabilize before candidate timing.
+
+## CP3140 — defer TDigest A/A at the fresh host gate — 2026-12-10
+
+- Ran `make -s test-tdigest-strict-right-tail-aa`. The harness read `/proc/loadavg` before generating workload inputs and found load1/load5/load15 `21.81/21.10/24.10`, 34 runnable on 32 CPUs, above the preregistered `8/8` limit. It skipped before workload setup and before any timed arm.
+- This gate deferral has no A/A samples or stability result and is not a performance regression. No candidate timing, production edit, contract change, or behavior change occurred. Retry only after a fresh eligible gate.
+- The cleanup-owning runner reported `scratch_removed=True`; the immediately following temp audit returned total `0`, `remaining: []`, and exact scans for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` returned no paths. Evidence: `recovery-artifacts/tdigest-strict-right-tail-20261210/test-20261210T092511.908337Z.log`.
+- [x] 2026-12-10 17:26 (0:04) Captured the A/A gate deferral (`21.81/21.10/24.10`, 34 runnable); the harness skipped before setup or timing and all test-owned temporary paths were cleaned.
+- [ ] Rerun unchanged-source TDigest A/A only after a fresh 32-CPU `8/8` gate; do not time the candidate unless all five controls stabilize.

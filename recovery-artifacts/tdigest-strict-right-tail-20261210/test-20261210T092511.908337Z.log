@@ -1,0 +1,6 @@
+=== RUN   TestTDigestStrictRightTailAA
+    tdigest_strict_right_tail_aa_test.go:115: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE phase=start logical_cpus=32 load1=21.81 load5=21.10 load15=24.10 runnable=34 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:117: A/A calibration deferred: initial host gate failed: logical_cpus=32 load1=21.81 load5=21.10 load15=24.10 runnable=34 limit=8/8
+--- SKIP: TestTDigestStrictRightTailAA (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.004s
