@@ -57244,3 +57244,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no task-owned temporary paths were created.
 - No production code, API contract, or runtime behavior changed.
 - [x] 2026-12-10 20:02 (0:04) Published the journal/replay module as `51770c551960e3301be48e45f919e4b0ed302f24` to verified `origin/master`; a post-push fetch confirmed matching refs and zero ahead/behind.
+
+## CP3153 — TDigest A/A read-only host-gate deferral — 2026-12-10
+
+- Read-only `/proc/loadavg` preflight at 20:05 SGT reported `12.51/14.35/22.83`, with `11` runnable tasks on 32 logical CPUs, above the registered `8/8` gate. The runner was not invoked; no workload setup, test, timing sample, or task-owned temporary path was created.
+- This is an environment deferral, not a candidate result or regression. Retain the completed parity and harness evidence; wait for a fresh eligible gate before any unchanged-source A/A attempt.
+- [ ] Publish the validated TDigest host-gate deferral to verified `origin/master`, then record the receipt.
