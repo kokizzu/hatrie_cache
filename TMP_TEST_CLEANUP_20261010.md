@@ -32243,3 +32243,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Make printed existing duplicate-target recipe warnings from unrelated modules. No Makefile was edited for this documentation checkpoint.
 - The preregistration and source-screen checkpoint was published as `9d981ef0a`; a fresh `origin/master` fetch verified matching local and upstream `master` with zero ahead/behind. No Go test, benchmark, or test-owned temporary file exists for this candidate yet.
 - The publication receipt was published as `14800caa3`; a fresh `origin/master` fetch verified matching local and upstream `master` with zero ahead/behind. No Go test or benchmark ran, and the temporary inventory remains empty.
+
+## 2026-12-10 — TDigest test-only parity
+
+- `make -s test-tdigest-strict-right-tail-parity` passed fixture syntax and the focused parity matrix (`0.130s`); no production source changed. Evidence: `recovery-artifacts/tdigest-strict-right-tail-20261210/test-20261210T084410.334032Z.log`.
+- The cleanup-owning runner reported `scratch_removed=True`. Its immediately following `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`; an exact `/tmp/hatrie-sql-in-*` directory search returned no paths.
+- The test target emitted existing Make duplicate-target warnings. An unscoped `git diff --check` also reported pre-existing EOF blank lines in unrelated dirty `Makefile` and `make/optimization.mk`; the candidate target's scoped diff check passed, and neither unrelated file was changed.
