@@ -57275,3 +57275,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-10 20:32 (0:02) Ran the unchanged `hat/hatCommand` package baseline before adding CP3155 fixtures; all tests passed (`0.045s`). The isolated runner removed scratch, and the immediate temp audit returned total `0`.
 - [x] 2026-12-10 20:34 (0:02) Published the baseline test log and cleanup receipt as `9fbf2f9f512ec5da4ac9ede23768a0d2ad4f0f91`; the post-push fetch confirmed matching refs and zero ahead/behind.
 - [x] 2026-12-10 20:37 (0:02) The CP3155 parity fixture and isolated Make target passed fixture syntax and all 11 cases; the runner scratch was removed and the immediate temp audit returned total `0`.
+- [x] 2026-12-10 20:39 (0:02) Published the test-only parity fixture and evidence as `09a0662d2076c736e6ddc4451c00238ab8dbe8fb`; the post-push fetch confirmed matching refs and zero ahead/behind.
