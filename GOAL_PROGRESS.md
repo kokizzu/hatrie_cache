@@ -57084,3 +57084,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-10 09:12 (0:07) Documentation validation passed: backlog 163 rows/zero duplicate IDs; inspiration state 636 checked, 14 unchecked, 650 total; benchmark Markdown links passed. Each validator's immediate temp audit returned total `0`, `remaining: []`; `git diff --check` passed. Existing Make duplicate-target warnings appeared. No Go test or benchmark ran.
 - [x] 2026-12-10 15:10 (5:58) Published mapping as `74b87dfae` to verified `origin/master`; post-push fetch matched `HEAD == FETCH_HEAD == refs/remotes/origin/master` with zero ahead/behind. Unrelated dirty worktree edits and recovery artifacts remained untouched.
 - [ ] Reopen generic lock-ownership work only when a named Go hot lock and stable matched workload are established.
+
+## CP3136 — correct duplicate request-side size-pass selection — 2026-12-10
+
+- Reopened the saved `hat/hatCommand/wire.go` screen and reviewed the request/response encoders, conversion and release paths, tests, benchmark, and failure history. The selected request-side `proto.Size` removal was already registered as `COMMAND-WIRE-REQUEST-MARSHAL-SIZE-PREPASS-001` on 2026-11-23; this turn's duplicate registration has been withdrawn before any new fixture, test, benchmark, or production edit ran.
+- The November parity matrix and unchanged `hatCommand` package passed. Its isolated telemetry placement gate then failed before A/A: after 24 one-second placement windows, CPU 8's sibling CPU 24 had `/proc/stat` mean/p95 18.94%/100% and schedstat mean/p95 14.25%/92.76%, with two missing schedstat windows. The first 2-second original-only result (383.8 ns/op, 24 B/op, 1 alloc/op) is diagnostic only. The remaining telemetry, A/A, and candidate arms were skipped; this is not a measured candidate regression.
+- `BENCHMARK.md` now has the complete closure and no-retry condition. Do not repeat the same placement/workload/protocol. Reopen only after a materially different placement method or controlled runtime condition is supported by evidence that can pass the telemetry gate. The response-side size-prepass remains separately closed at its unstable A/A gate.
+- No Go test or benchmark ran in this correction; no production source changed. The historical cleanup receipt remains in `TMP_TEST_CLEANUP_20261010.md`.
+- [x] 2026-12-10 15:24 (0:10) Read the saved wire functions and history; the initial selection was later invalidated by an existing closed request-side attempt.
+- [x] 2026-12-10 15:58 (0:01) Corrected the duplicate selection using the November checkpoint and cleanup record; no retry ran and the no-retry rule is now recorded in `BENCHMARK.md`.
+- [ ] Screen a different clean production owner against the complete benchmark/failure history and select only an untried candidate.
+- [ ] Reopen generic RPD-020 thread-per-core work only if a named Go hot lock has stable matched evidence.
