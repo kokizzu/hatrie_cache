@@ -32229,3 +32229,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed; its immediately following temp audit returned total `0`, `remaining: []`. Existing duplicate-target Make warnings appeared.
 - `git diff --check` passed for the task Markdown. A source search found no thread-per-core, message-passing, `LockOSThread`, or pinned-goroutine implementation in `hat/**/*.go`; no cleanup was needed.
 - [x] 2026-12-10 15:10 (5:58) Published mapping commit `74b87dfae`; a post-push fetch confirmed zero ahead/behind. No task-owned temporary path or artifact is retained.
+
+## 2026-12-10 — CHU48 output-reuse host-gate deferral
+
+- Read-only preflight at 16:11 SGT reported `/proc/loadavg` `18.11 16.27 27.37 21/5609 1326027` on 32 logical CPUs. The preregistered `8/8` gate failed on load averages and runnable count.
+- The A/A runner was not invoked. No test, benchmark setup, timing sample, or test-owned temporary path was created; no cleanup action was needed. The candidate remains open for a future fresh eligible gate.
+- `make -s verify-benchmark-md-update` passed; its immediately following `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Existing duplicate-target warnings appeared on both invocations. No Go tests or benchmarks ran.

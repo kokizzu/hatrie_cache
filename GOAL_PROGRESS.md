@@ -57095,3 +57095,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-10 16:02 (0:04) Published the corrected duplicate-candidate closure as `06897ac21`; a fresh fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. No retry ran.
 - [ ] Screen a different clean production owner against the complete benchmark/failure history and select only an untried candidate.
 - [ ] Reopen generic RPD-020 thread-per-core work only if a named Go hot lock has stable matched evidence.
+
+## CP3137 — defer CHU48 output-reuse A/A at the fresh host gate — 2026-12-10
+
+- Continued the existing `PREREG-CHU48-RANKED-OUTPUT-REUSE-001` candidate on clean production owner `hat/hatDataStructure/chu48_ranked_token_postings_index.go`. Its test-only exact-parity matrix has already passed and remains published; production is unchanged. Reviewed its registered four-cell A/A and the prior gate deferrals before sampling.
+- Fresh `/proc/loadavg` sample: load1/load5/load15 `18.11/16.27/27.37`, runnable `21`, 32 logical CPUs. This fails the registered `8/8` limit. The runner was not invoked, so no Go test, benchmark setup, timing sample, or test-owned temporary file was created.
+- This is an environment deferral, not an A/A result or candidate regression. Keep the candidate open and retry only after a fresh eligible `8/8` sample. Continue another independent work item while the gate is closed.
+- [x] 2026-12-10 16:11 (0:07) Rechecked the current CHU48 candidate and exact schedule; recorded the failed fresh host gate without launching tests or benchmarks.
+- [ ] Run the registered CHU48 output-reuse A/A only after a fresh `8/8` gate; require stable unchanged-source controls before candidate timing.
+- [ ] Screen another distinct clean production owner against complete benchmark/failure history; choose only an untried test-first candidate.
