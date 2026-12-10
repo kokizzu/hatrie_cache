@@ -8,24 +8,20 @@ if [ ! -f "$report" ]; then
 	exit 1
 fi
 
-count=$(grep -E '^[0-9]+\. \*\*P[0-9],' "$report" | wc -l | tr -d ' ')
+count=$(grep -E '^[0-9]+\. `P[0-2]` ' "$report" | wc -l | tr -d ' ')
 if [ "$count" -ne 100 ]; then
 	printf '%s\n' "expected 100 numbered improvement candidates, found $count" >&2
 	exit 1
 fi
 
 for heading in \
-	'## Query Planning And Costing' \
-	'## Execution And Memory' \
-	'## Indexes And Access Paths' \
-	'## Relational Coverage' \
-	'## Analytics And Windows' \
-	'## Temporal And Streaming SQL' \
-	'## Types, Expressions, And Semantics' \
-	'## Durability, Recovery, And Storage' \
-	'## Security And Governance' \
-	'## Interfaces, Operations, And Developer Tooling' \
-	'## Recommended Next Goal'
+	'## Goal' \
+	'## Columnar And Expression Execution' \
+	'## Source Decode, Representation, And Memory' \
+	'## Indexes, Predicate Pushdown, And Partitions' \
+	'## Joins And Subqueries' \
+	'## Sort, Group, Distinct, Windows, And Spill' \
+	'## First Measured Batch'
 do
 	if ! grep -F -q "$heading" "$report"; then
 		printf '%s\n' "missing heading: $heading" >&2
