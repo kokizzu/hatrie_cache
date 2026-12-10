@@ -57280,3 +57280,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-10 20:41 (0:01) Published the parity receipt as `743868c0c1f0b8171d7793fd73d0f794265d09e5`; the post-push fetch confirmed matching refs and zero ahead/behind.
 - Read-only A/A host-gate deferral — 2026-12-10 20:43 SGT: `/proc/loadavg` reported `24.60/24.52/25.26`, with `24` runnable tasks on 32 logical CPUs, failing the registered `8/8` gate. The timed runner was not invoked; no workload setup, timing sample, or task-owned temporary path was created. This is an environment deferral, not a performance regression. Retry only after a fresh eligible sample.
 - [x] 2026-12-10 20:43 (0:01) Rechecked the registered wire Content-Type A/A host gate; it failed at `24.60/24.52/25.26` load and 24 runnable on 32 CPUs. No runner, timing, or temp path was created; recorded the deferral and retained the candidate unchanged.
+
+## CP3156 — defer CHU48 ranked-output-reuse A/A at host gate — 2026-12-10
+
+- Re-read `PREREG-CHU48-RANKED-OUTPUT-REUSE-001` and its history before checking eligibility. The candidate's exact-parity matrix is already published; the `8/8` host gate has failed repeatedly, so no schedule or candidate code was changed.
+- Fresh read-only host sample at 21:00 SGT: `/proc/loadavg` was `25.71/24.73/24.79`, with `24` runnable tasks on 32 logical CPUs. This fails the registered `8/8` gate. The benchmark runner was not invoked; no test, setup, timing sample, or task-owned scratch was created. This is an environment deferral, not a performance result or regression.
+- [ ] Publish this deferral to verified `origin/master`; then record the post-push receipt here and in the private checklist.
+- [ ] Run the four-cell unchanged-source A/A only after a fresh `8/8` gate; require every arm and paired-ratio spread at most 5% before candidate timing.
+- [ ] Compare the test-only output-reuse candidate only if all controls stabilize; require exact parity, per-cell allocation/byte savings, and no more than 3% median latency regression before any production edit.
