@@ -32291,3 +32291,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The first `make -s test-sql-whatif` invocation used direct `go test`; `hatSql` passed, then `hatCache` linking failed when Go tried to write its default cache under `/home/kyz/.cache/go-build` (`operation not permitted`). This is a sandbox cache-path failure, not a test failure. The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no task-owned `/tmp` path remained. Do not retry the direct-cache command.
 - Changed `scripts/test-sql-whatif.sh` to route the test through `scripts/go-test-isolated.sh`, which owns and removes its `/tmp` scratch. The normal `make -s test-sql-whatif` rerun passed `hatSql` (`0.016s`) and `hatCache` (`0.022s`); the runner reported `scratch_removed=true`. Evidence: `recovery-artifacts/makefile-split-sql-whatif-20261210/test-20261210T110350Z-2128772.log`.
 - The immediate post-run temp audit returned total `0`, `remaining: []`. No manual deletion was needed.
+
+## command wire package tests cleanup — go-test-1796905863689377851
+
+- Test target: `make test-command-wire-package`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796905863689377851.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

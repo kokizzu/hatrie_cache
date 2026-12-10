@@ -57264,7 +57264,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - Read `hat/hatCommand/wire.go` and the relevant `BENCHMARK.md` history before selecting a candidate. Accept negotiation, request release fusion, pooled request `Pairs` reuse, inbound read-buffer reuse, and response marshal-size removal remain closed or deferred under their recorded failed/unstable gates; do not retry those unchanged.
 - Selected the distinct exact `Content-Type` parser fast path documented in `BENCHMARK.md`: only the two byte-exact canonical media types may bypass parsing; all aliases, parameters, whitespace, case folding, and unsupported inputs retain the current parser.
-- No test, benchmark, fixture, or production edit has run for CP3155 yet. The working tree's unrelated edits remain untouched.
+- Before adding a candidate fixture, `make -s test-command-wire-package` passed on unchanged source (`0.045s`). Evidence: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796905863689377851.log`; the isolated runner removed its scratch and the immediately following temp audit reported total `0`. No CP3155 parity fixture, candidate benchmark, or production edit exists yet; unrelated working-tree changes remain untouched.
 - [ ] Add frozen-reference and test-only candidate parity coverage, then run it on unchanged production through the cleanup-owning isolated runner.
 - [ ] Run unchanged-source A/A only after a fresh registered 8/8 host gate; require all arm and paired-ratio spreads at most 5% before candidate timing.
 - [ ] Implement only if test-only parity and every candidate performance/resource gate pass; rerun focused, package, race, and vet checks, roll back any regression, and record failed attempts with retry conditions.
@@ -57272,3 +57272,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue the five-source optimization objective; 847 catalog rows remain historically open or unverified, and the current eligible count is unknown.
 - [ ] Run CHU48 and TDigest A/A only after fresh 8/8 host gates; reopen TT-024 only with a materially different calibration.
 - [x] 2026-12-10 20:29 (0:06) Published the wire content-type candidate preregistration as `06fb082df7a7c214abcd4d4a450da267ed5f378d` on verified `origin/master`; post-push fetch confirmed matching refs and zero ahead/behind.
+- [x] 2026-12-10 20:32 (0:02) Ran the unchanged `hat/hatCommand` package baseline before adding CP3155 fixtures; all tests passed (`0.045s`). The isolated runner removed scratch, and the immediate temp audit returned total `0`.
