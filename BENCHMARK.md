@@ -34464,6 +34464,34 @@ candidate. Do not replay the old branch diff or runner. See
 `REJ-INDEX-STATS-FUSED-SCAN-COST-006`; it is not the `hatIndexStats.Tracker`
 implementation ([failure record](GOAL_PROGRESS.md#L25675)).
 
+## T-U47 Peer Call Lifecycle Cancellation
+
+Five 250 ms samples on Linux/amd64 with an AMD Ryzen 9 5950X, from
+`PEER_CALL_CANCELLATION.md`:
+
+| Path | Median | Memory | Allocations | Relative to legacy `Do` |
+| --- | ---: | ---: | ---: | ---: |
+| Existing `ConnectionPool.Do` | 48.73 ns/op | 0 B/op | 0 | 1.00x |
+| `DoWithLifecycleContext`, background context | 72.28 ns/op | 0 B/op | 0 | 1.48x |
+| `DoWithLifecycleContext`, cancelable context | 434.5 ns/op | 224 B/op | 4 | 8.92x |
+
+These are package API costs, not end-to-end gRPC, HTTP/2, or compact-protocol
+measurements. Current-primary source has no non-test caller of
+`DoWithLifecycleContext`; keep its cancellation behavior opt-in, and do not
+claim a default-path speedup.
+
+The exact T-U47 branch tip `1fbd821defe19d0dd1fc14be6f7f91335412db5a` was
+rejected before candidate tests because it adds opt-in cancellation behavior
+without improving the legacy path. Its branch-reported enabled-path cost of
+1.25x CPU, 1.67x bytes, and seven additional allocations is unverified and is
+not a matched current-primary result. Do not retry that tip unchanged. Compact
+session remote cancellation is a separate feature that sends a best-effort
+request-cancel frame; its costs are recorded with T240 and are not comparable
+to this pool-context benchmark. See [the T-U47 rejection checkpoint]
+(GOAL_PROGRESS.md#L41896), [peer-call contract and measurements]
+(PEER_CALL_CANCELLATION.md), and [compact-session cancellation]
+(T240_COMPACT_REQUEST_CANCELLATION.md).
+
 ## CH-U17 Adaptive Exact `IN` Sets
 
 Five-run medians on the local Ryzen 9 5950X:
