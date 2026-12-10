@@ -32264,3 +32264,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-tdigest-strict-right-tail-aa` recorded load1/load5/load15 `21.81/21.10/24.10`, 34 runnable on 32 CPUs. The registered limit is `8/8`; the Go test skipped before workload setup and before any timed arm. There are no benchmark samples, so this is not a performance result.
 - Evidence: `recovery-artifacts/tdigest-strict-right-tail-20261210/test-20261210T092511.908337Z.log`. The cleanup-owning runner reported `scratch_removed=True`; the immediately following `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact scans for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` returned no paths.
 - Existing duplicate-target Make warnings appeared. No manual deletion, production change, candidate timing, or retry occurred. Reopen the A/A only after a fresh eligible `8/8` host sample.
+
+## 2026-12-10 — TT-024 token-delta defensive parity failure
+
+- `make -s test-tt024-text-index-update-delta-parity` passed fixture syntax, then failed the new `repairs missing unchanged posting` subtest. The prior remove-plus-add reference restored the removed shared posting; the current local prototype did not. The other two focused tests passed. No benchmark or candidate timing ran.
+- Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261210T094331.396152Z.log`. The isolated runner reported `scratch_removed=True`; the immediately following `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact scans for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` returned no paths.
+- This is a correctness gap in the unpublished prototype, not a performance regression. Do not retry the prototype without the repair check; implement the smallest matching behavior and rerun focused parity.
+
+## 2026-12-10 — TT-024 defensive parity repair verification
+
+- Added the existing-posting check for unchanged shared terms, then reran `make -s test-tt024-text-index-update-delta-parity`. All three focused parity/integration tests passed (`0.016s`), including the deliberately missing posting repair case. Evidence: `recovery-artifacts/tt024-text-index-update-delta-20261209/test-20261210T094920.037528Z.log`.
+- The cleanup-owning runner reported `scratch_removed=True`. The immediately following `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`; exact scans for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` returned no paths. No manual deletion was needed.
+- This was a correctness rerun only. No benchmark or candidate timing ran, so the local prototype remains unpublished and its performance/resource gates remain open.
