@@ -57202,3 +57202,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Read-only preflight at 19:27 SGT reported `/proc/loadavg` `40.11/39.82/35.16`, with `38` runnable tasks on 32 logical CPUs, above the registered `8/8` gate. The runner was not invoked; no tests, setup, timing samples, or task-owned temporary paths were created. No cleanup was needed.
 - This is an environment deferral, not a candidate performance result or regression. CHU48 exact parity and host-gate checks remain passed; keep the unchanged-source A/A open until a fresh eligible sample.
 - [x] 2026-12-10 19:32 (0:05) Published the validated CHU48 host-gate deferral records as `5bc0d5128934a58eed348212f06ad9ba34571549` to verified `origin/master`; a post-push fetch confirmed matching refs and zero ahead/behind.
+
+## CP3148 — move delay-queue targets into queue module — 2026-12-10
+
+- Moved the eight delay-queue test, format, benchmark, race, vet, stage, commit, and push targets from the root `Makefile` into the existing `make/data-structure-queue-targets.mk`. No recipes, target names, or `.PHONY` declarations changed; the module include order is unchanged.
+- Before and after `make -n` through the normal project entry point emitted the same eight recipe commands. The post-edit parse still reported 70 duplicate-recipe warnings, matching the prior checkpoint. `git diff --check` passed. No recipes or tests ran.
+- Root `Makefile` is now 1,946 lines / 51,721 bytes, down from 1,976 lines / 52,406 bytes; the existing queue module grew from 23 to 55 lines. The unrelated `include make/branch-review.mk` remains unstaged and excluded.
+- The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; the dry-run created no task-owned temporary files.
+- No production code, API contract, or runtime behavior changed.
+- [ ] Publish the reviewed Makefile split on verified `origin/master`, then record the receipt.
