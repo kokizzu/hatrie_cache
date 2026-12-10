@@ -101,6 +101,29 @@ currently classify as follows:
   latency; preserve each cache's public ownership and eviction rules. See
   [Remote-Part Cache](REMOTE_PART_CACHE.md), [CH-008 cache measurements](BENCHMARK.md#ch-008-remote-part-cache),
   and [CH-015 admission measurements](BENCHMARK.md#ch-015-filesystem-cache-admission).
+- `RPD-019` partially overlaps existing local partition facilities. Per-partition
+  key counts are exposed by `LocalPartitioningStats`; `runLocalPartitionTasks`
+  dynamically claims independent partitions across a `GOMAXPROCS`-bounded
+  worker set and merges ordered scan results; maintenance and restore use
+  bounded parallel workers. `localPartitionSpillPlan` measures hot bytes per
+  partition and water-fills a global spill cap, which addresses byte-budget
+  imbalance but does not schedule skewed foreground work. Existing scan
+  measurements use 100,000 deterministic keys across 16 partitions; there is
+  no matched skew-heavy storage workload or per-partition straggler profile.
+  `WorkStealingPool` supports explicit queue affinity and stealing, but current
+  production callers are SQL compute/governance rather than partitioned cache
+  storage. Its no-op benchmark was slower and allocated more than the shared
+  scheduler, so it is not general throughput evidence. The T042 partitioned
+  and independent-key parallel journal replay variants were rolled back at
+  1.06x and 1.52x slower, with 2.26x and 2.20x bytes; the latter also used
+  1.34x allocations. Those are journal replay results, not a measured storage
+  skew candidate; do not retry either variant unchanged. Reopen only when a
+  named existing storage operation shows partition-level stragglers and idle
+  workers. Require matched balanced/skewed workload results, exact ordered
+  output and snapshot consistency, lower tail or total latency, and acceptable
+  CPU/memory costs without changing public contracts. See [partition-parallel
+  scans](BENCHMARK.md#partition-parallel-whole-keyspace), [work-stealing
+  overhead](BENCHMARK.md#work-stealing-pool), [T042 partitioned replay](BENCHMARK.md#rejected-t042-partitioned-parallel-journal-replay), and [T042 independent-key replay](BENCHMARK.md#rejected-t042-independent-setint-parallel-replay).
 - `RPD-024` maps to `hatStorage.RemotePartCache.Prefetch` and the optional
   cache-wide `MaxPrefetchConcurrency` guardrail. `TestTT015RemotePartCacheGlobalPrefetchConcurrency`
   covers the global bound; [TT-015](TT015_READ_WORKER_TUNING.md) and
@@ -266,7 +289,7 @@ currently classify as follows:
   [CH-U33](CHU33_REMOTE_PART_PUBLICATION.md), and
   [CH-015](STORAGE_TIER_MOVEMENT.md).
 - Candidate needing a concrete owner and code/test/benchmark screen:
-  `RPD-002` (upload/backup residual), `RPD-019`.
+  `RPD-002` (upload/backup residual).
 - Conditional or parked: `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-020`, `RPD-025`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
@@ -299,10 +322,10 @@ before implementation. R2's own SQL article reports cold-read gains, roughly
 level warm ClickBench performance, and 20–30% more peak memory; that source
 result is not a benchmark of this repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass) and the [Merkle rollback](BENCHMARK.md#merkle-table-occupancy-sentinel-rollback).
 
-The 28 Redpanda rows currently classify as two candidates needing code and
-benchmark screens, thirteen existing or partial overlaps, ten conditional or
+The 28 Redpanda rows currently classify as one candidate needing a code and
+benchmark screen, fifteen existing or partial overlaps, nine conditional or
 parked patterns, and three excluded under the present contract. The candidate
-labels still do not count as unique or implementation-ready optimizations.
+label still does not count as a unique or implementation-ready optimization.
 
 ## ClickHouse cross-catalog links — first pass
 

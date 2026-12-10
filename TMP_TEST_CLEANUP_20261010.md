@@ -32206,3 +32206,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After recording the RPD-018 validation checkpoint, `make -s verify-benchmark-md-update` passed again; the immediately following `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`. Existing duplicate-target Make warnings appeared; no task-owned scratch was created.
 - [x] 2026-12-10 04:02 (0:05) Published RPD-018 as `30765f392`; the post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. No test-owned temporary files were created or retained.
 - After adding the publication receipt, `make -s verify-benchmark-md-update` passed; the immediately following `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`. Existing duplicate-target Make warnings appeared. The final `git diff --check` covers the receipt line.
+
+## RPD-019 partition-skew crosswalk screen — 2026-12-10
+
+- This was a read-only source, test, benchmark, and failed-attempt screen followed by Markdown-only classification. No Go tests or benchmarks ran; no test-owned or task-owned `/tmp` scratch was created.
+- Existing coverage includes per-partition key counts, dynamic partition-level parallel scan work with ordered merging, bounded maintenance/restore workers, and water-filled hot-byte spill caps. No matched skew-heavy storage workload or per-partition straggler profile was found.
+- Work-stealing no-op overhead is recorded in `BENCHMARK.md`; the two rejected T042 parallel journal replay attempts are also recorded there and must not be retried unchanged. They are not RPD-019-specific storage measurements.
+- `make -s verify-inspiration-backlog` passed (163 candidate rows, zero duplicate IDs); its immediate temp audit returned total `0`, `remaining: []`.
+- `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediate temp audit returned total `0`, `remaining: []`.
+- `make -s verify-benchmark-md-update` passed; its immediate temp audit returned total `0`, `remaining: []`. Existing duplicate-target Make warnings appeared on each invocation.
+- `git diff --check` passed for the task Markdown. No task-owned scratch or test cleanup was needed.
+- [x] 2026-12-10 08:53 (0:03) Completed documentation validation; no Go tests or benchmarks ran.
+- After correcting the T042 benchmark links, `make -s verify-benchmark-md-update` passed again; the immediately following `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`. Existing duplicate-target Make warnings appeared.
