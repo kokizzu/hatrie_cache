@@ -57234,4 +57234,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Root `Makefile` is now 1,886 lines / 50,265 bytes, down from 1,917 lines / 51,095 bytes; the existing queue module is 87 lines / 1,953 bytes. The unrelated `include make/branch-review.mk` remains unstaged and excluded.
 - The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no task-owned temporary paths were created.
 - No production code, API contract, or runtime behavior changed.
-- [ ] Publish the reviewed dead-letter queue target move on verified `origin/master`, then record the receipt.
+- [x] 2026-12-10 19:57 (0:04) Published the dead-letter queue target move as `38737dc3cf275bcee03b817afcbc750307aa3185` to verified `origin/master`; a post-push fetch confirmed matching refs and zero ahead/behind.
