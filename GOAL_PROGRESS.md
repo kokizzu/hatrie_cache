@@ -57273,3 +57273,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run CHU48 and TDigest A/A only after fresh 8/8 host gates; reopen TT-024 only with a materially different calibration.
 - [x] 2026-12-10 20:29 (0:06) Published the wire content-type candidate preregistration as `06fb082df7a7c214abcd4d4a450da267ed5f378d` on verified `origin/master`; post-push fetch confirmed matching refs and zero ahead/behind.
 - [x] 2026-12-10 20:32 (0:02) Ran the unchanged `hat/hatCommand` package baseline before adding CP3155 fixtures; all tests passed (`0.045s`). The isolated runner removed scratch, and the immediate temp audit returned total `0`.
+- [x] 2026-12-10 20:34 (0:02) Published the baseline test log and cleanup receipt as `9fbf2f9f512ec5da4ac9ede23768a0d2ad4f0f91`; the post-push fetch confirmed matching refs and zero ahead/behind.
