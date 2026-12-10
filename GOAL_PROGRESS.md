@@ -57186,3 +57186,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-10 19:12 (0:09) Published the module, isolated test runner, evidence log, and checkpoint as `c3d48ab5315fda803d8387d6395b2482a56d4670` to verified `origin/master`; the post-push fetch confirmed matching refs and zero ahead/behind.
 - [ ] Continue splitting the remaining oversized root Makefile at reviewed cohesive workflow boundaries; preserve unrelated edits and publish only verified target dependencies.
 - [ ] Continue the five-source correctness-first optimization goal by screening a materially distinct live production path against all catalogs and failed attempts; do not retry closed candidates unchanged.
+
+## CP3146 — extract SQL surface audit targets — 2026-12-10
+
+- Moved the 16 SQL surface, join, projection, and contract inspection targets from the root `Makefile` into `make/sql-surface-audit-targets.mk`, with the include at their original parse location. Target names, recipe strings, and existing `.PHONY` declarations were preserved.
+- `make -n` before and after selected all 16 targets with byte-for-byte identical recipe commands. Both parses reported the same 70 pre-existing duplicate-recipe warnings. `git diff --check` passed for the root and new module; no inspection recipe or test was executed.
+- Root `Makefile` worktree size is now 1,976 lines / 52,406 bytes, down from 2,035 lines / 53,800 bytes immediately before this extraction. No production source or behavior changed. The unrelated `include make/branch-review.mk` remains unstaged and excluded.
+- [ ] Publish this module and checkpoint to the verified upstream primary branch after staged-diff review.
+- [ ] Continue splitting remaining root Makefile workflows at reviewed cohesive boundaries.
+- [ ] Continue the five-source behavior-preserving optimization goal; screen a materially distinct live owner against the complete benchmark and failure history and do not retry closed candidates unchanged.
