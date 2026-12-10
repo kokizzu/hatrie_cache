@@ -57235,3 +57235,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no task-owned temporary paths were created.
 - No production code, API contract, or runtime behavior changed.
 - [x] 2026-12-10 19:57 (0:04) Published the dead-letter queue target move as `38737dc3cf275bcee03b817afcbc750307aa3185` to verified `origin/master`; a post-push fetch confirmed matching refs and zero ahead/behind.
+
+## CP3152 — move journal retention and replay progress targets into a module — 2026-12-10
+
+- Moved the 18 journal-retention and replay-progress test, format, benchmark, race, vet, review, stage, commit, and push targets from the root `Makefile` into `make/journal-replay-workflow-targets.mk`. The include remains at the original parse position; target names, recipes, and `.PHONY` declarations are preserved.
+- Before and after `make -n` through the normal project entry point emitted the same 18 recipe commands. The post-edit parse reported the same 70 duplicate-recipe warnings. `git diff --check` passed; no recipes or tests ran.
+- Root `Makefile` is now 1,826 lines / 48,476 bytes, down from 1,886 lines / 50,265 bytes. The new module is 71 lines / 1,847 bytes. The unrelated `include make/branch-review.mk` remains unstaged and excluded.
+- The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no task-owned temporary paths were created.
+- No production code, API contract, or runtime behavior changed.
+- [ ] Publish the reviewed journal/replay module on verified `origin/master`, then record the receipt.
