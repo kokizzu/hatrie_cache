@@ -430,3 +430,12 @@ at least one exact or adjacent catalog row. This does not complete the global
 crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M221`–`M237` remain
 open. No unique eligible-optimization count is claimed.
+
+## Tarantool cross-catalog links — first seed
+
+| Product Idea Gaps row | Inspiration Backlog row | Crosswalk note |
+| --- | --- | --- |
+| `T-U32` fiber-local storage | `TR-39` fiber-local allocation pools and context | Direct overlap on fiber-local context: `T-U32` already implements opt-in, generation-safe `hatFiber.Local[T]`. Its repeated Set/Get benchmark is 1.27x faster than a preallocated map with zero allocations, while setup at 64 slots is 1.48x slower. This does not measure replacing `sync.Pool`; there is no non-test `NewLocal` caller or matched pool workload. Keep only the allocation-pool residual parked until a named production hot path and lifecycle/memory gate are identified. See [T-U32](TU32_FIBER_LOCAL_STORAGE.md), [TR-39 source table](INSPIRATION_BACKLOG.md#tarantool-58-candidates), and [benchmark history](BENCHMARK.md#t-u32-fiber-local-storage). |
+
+This is one exact Tarantool link, not a completed Tarantool crosswalk. The other
+Tarantool rows still need owner, test, benchmark, failure, and overlap review.
