@@ -181,6 +181,13 @@ test-optimization-go-test-runner:
 	@mkdir -p $(dir $(OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG))
 	@python3 -B -m unittest discover -s scripts -p 'test_optimization_go_test_runner.py' -v > '$(OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG)' 2>&1; status=$$?; cat '$(OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG)'; exit $$status
 
+OPTIMIZATION_SEARCH_TERM ?= TypedTableSortedArrangement
+export OPTIMIZATION_SEARCH_TERM
+
+.PHONY: optimization-search-history
+optimization-search-history:
+	python3 scripts/optimization_checkpoint_view.py --search "$$OPTIMIZATION_SEARCH_TERM"
+
 .PHONY: optimization-roaring-snapshot-single-decode-fixture-syntax test-roaring-snapshot-single-decode-characterization benchmark-roaring-snapshot-single-decode-calibration
 optimization-roaring-snapshot-single-decode-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py --fixture hat/hatDataStructure/roaring_snapshot_single_decode_test.go

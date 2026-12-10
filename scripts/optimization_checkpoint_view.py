@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Print bounded excerpts from the canonical optimization checkpoint files."""
 
+import argparse
 from pathlib import Path
 
 
@@ -32,7 +33,37 @@ def emit_match_context(path: Path, needle: str, before: int, after: int) -> None
             emitted.add(i)
 
 
+def search_history(needle: str) -> None:
+    if not needle.strip():
+        raise SystemExit("--search requires a non-empty term")
+    for relative in ("BENCHMARK.md", "GOAL_PROGRESS.md", "OPTIMIZATION_RECOVERY.md"):
+        path = ROOT / relative
+        if not path.is_file():
+            continue
+        lines = path.read_text(encoding="utf-8").splitlines()
+        matches = [i for i, line in enumerate(lines) if needle.casefold() in line.casefold()]
+        print(f"--- {relative}: {len(matches)} matches for {needle!r} ---")
+        emitted: set[int] = set()
+        for match in matches[:20]:
+            start = max(0, match - 4)
+            end = min(len(lines), match + 5)
+            if any(i in emitted for i in range(start, end)):
+                continue
+            print(f"context {start + 1}-{end}")
+            for i in range(start, end):
+                print(f"{i + 1}: {lines[i]}")
+                emitted.add(i)
+        if len(matches) > 20:
+            print(f"... {len(matches) - 20} later matches omitted")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--search")
+    args = parser.parse_args()
+    if args.search is not None:
+        search_history(args.search)
+        return
     emit(ROOT / "GOAL_PROGRESS.md", 1, 100)
     emit_match_context(
         ROOT / "BENCHMARK.md",
