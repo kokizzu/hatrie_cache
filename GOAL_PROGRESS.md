@@ -57201,4 +57201,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - Read-only preflight at 19:27 SGT reported `/proc/loadavg` `40.11/39.82/35.16`, with `38` runnable tasks on 32 logical CPUs, above the registered `8/8` gate. The runner was not invoked; no tests, setup, timing samples, or task-owned temporary paths were created. No cleanup was needed.
 - This is an environment deferral, not a candidate performance result or regression. CHU48 exact parity and host-gate checks remain passed; keep the unchanged-source A/A open until a fresh eligible sample.
-- [ ] Publish the validated CHU48 host-gate deferral records as a documentation-only checkpoint on verified `origin/master`, then record the publication receipt.
+- [x] 2026-12-10 19:32 (0:05) Published the validated CHU48 host-gate deferral records as `5bc0d5128934a58eed348212f06ad9ba34571549` to verified `origin/master`; a post-push fetch confirmed matching refs and zero ahead/behind.
