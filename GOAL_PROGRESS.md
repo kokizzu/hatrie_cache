@@ -57211,3 +57211,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; the dry-run created no task-owned temporary files.
 - No production code, API contract, or runtime behavior changed.
 - [x] 2026-12-10 19:40 (0:07) Published the Makefile split as `343b03afc6a4ee5364e6affa4d28197281c22af4` to verified `origin/master`; a post-push fetch confirmed matching refs and zero ahead/behind.
+
+## CP3149 — TDigest strict-right-tail A/A read-only preflight — 2026-12-10
+
+- Read-only `/proc/loadavg` preflight at 19:41 SGT reported `34.48/33.05/31.84`, with `30` runnable tasks on 32 logical CPUs, above the preregistered `8/8` gate. The timed runner was not invoked; no workload setup, test, timing sample, or task-owned temporary path was created.
+- This is an environment deferral, not a candidate result or regression. Preserve the completed parity/harness work and wait for a fresh eligible gate before running the registered A/A.
+- [ ] Publish the validated TDigest host-gate deferral records to verified `origin/master`, then record the receipt.

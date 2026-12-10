@@ -32264,6 +32264,7 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-tdigest-strict-right-tail-aa` recorded load1/load5/load15 `21.81/21.10/24.10`, 34 runnable on 32 CPUs. The registered limit is `8/8`; the Go test skipped before workload setup and before any timed arm. There are no benchmark samples, so this is not a performance result.
 - Evidence: `recovery-artifacts/tdigest-strict-right-tail-20261210/test-20261210T092511.908337Z.log`. The cleanup-owning runner reported `scratch_removed=True`; the immediately following `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact scans for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` returned no paths.
 - Existing duplicate-target Make warnings appeared. No manual deletion, production change, candidate timing, or retry occurred. Reopen the A/A only after a fresh eligible `8/8` host sample.
+- Later read-only preflight at 19:41 SGT reported `/proc/loadavg` `34.48/33.05/31.84`, with 30 runnable tasks on 32 CPUs, above the `8/8` gate. The runner was not invoked; no test or task-owned temporary path was created, so no cleanup was needed. This remains an environment deferral with no timing result.
 
 ## 2026-12-10 — TT-024 token-delta defensive parity failure
 
