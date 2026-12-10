@@ -57149,3 +57149,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-10 18:13 (0:02) Recorded and published the CHU48 host-gate deferral as `7e15dc497`; the Markdown verifier passed, immediate temp inventory and exact prefix scans were empty, and post-push fetch confirmed zero ahead/behind.
 - Publication receipt: checkpoint `7e15dc497f7cd7c958fcf323c73d43f6fdb238f7` is on verified `origin/master`; the post-push fetch found matching `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - [ ] Run the registered CHU48 ranked-output-reuse A/A only after a fresh `8/8` host gate; require all four unchanged-source cells and paired ratios to stabilize before candidate timing.
+
+## CP3143 — resume queue and preserve unfinished Makefile split — 2026-12-10
+
+- Refetched `origin master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `7641a56e6`, with zero ahead/behind. Existing worktree edits were preserved.
+- Rechecked both MZ-038 packed-page variants in `BENCHMARK.md`: the 10-row and thresholded 1,024-row schedules are already closed at unstable unchanged-source controls. Neither was retried. A fresh general host sample was load1/load5/load15 `44.34/40.78/38.60`, with 39 runnable on 32 CPUs; no optimization benchmark was started.
+- The root Makefile inventory reports 2,141 lines, 828 targets, and only one standalone heading region. A local draft moves the 15 branch-review recipes into `make/branch-review.mk` at their original include position. The pre/post dry-run command lines matched for all 15 targets, and the scoped whitespace check passes after removing one extra EOF blank line. Existing duplicate-target warnings remain unchanged.
+- Publication is deferred: the moved recipes reference currently untracked branch-review scripts whose scope and verification have not been reviewed. The draft stays local; inspect those exact dependencies before publishing or further splitting. No scripts or other untracked recovery files were changed.
+- The private checklist copy under `~/.local/state/codex/checklists/` is read-only in this session: an ordinary in-place update failed before changing the file. No approval was requested. This repository checkpoint remains current; retry the private-copy update only if that path becomes writable without escalation.
+- No Go tests, benchmarks, or target recipes ran; the `make -n` checks created no test-owned temporary files. No `/tmp` cleanup was needed.
+- [ ] Continue splitting tracked root Makefile workflows at reviewed cohesive boundaries; preserve all current user edits and publish only complete, verified target dependencies.
+- [ ] Continue the five-source correctness-first optimization goal. The current MZ-038 page-copy calibrations remain closed; select an untried candidate and require stable unchanged-source controls before implementation or timing.
