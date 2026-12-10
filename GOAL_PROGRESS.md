@@ -57192,6 +57192,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Moved the 16 SQL surface, join, projection, and contract inspection targets from the root `Makefile` into `make/sql-surface-audit-targets.mk`, with the include at their original parse location. Target names, recipe strings, and existing `.PHONY` declarations were preserved.
 - `make -n` before and after selected all 16 targets with byte-for-byte identical recipe commands. Both parses reported the same 70 pre-existing duplicate-recipe warnings. `git diff --check` passed for the root and new module; no inspection recipe or test was executed.
 - Root `Makefile` worktree size is now 1,976 lines / 52,406 bytes, down from 2,035 lines / 53,800 bytes immediately before this extraction. No production source or behavior changed. The unrelated `include make/branch-review.mk` remains unstaged and excluded.
-- [ ] Publish this module and checkpoint to the verified upstream primary branch after staged-diff review.
+- [x] 2026-12-10 19:23 (0:11) Extracted the SQL surface audit module; all 16 dry-run recipe commands matched the pre-split baseline and existing duplicate-target warning count remained 70.
+- [x] 2026-12-10 19:25 (0:02) Published the module and checkpoint as `061e52d562024b8afb8915307d7bae2f09682600` to verified `origin/master`; the post-push fetch confirmed matching refs and zero ahead/behind.
 - [ ] Continue splitting remaining root Makefile workflows at reviewed cohesive boundaries.
 - [ ] Continue the five-source behavior-preserving optimization goal; screen a materially distinct live owner against the complete benchmark and failure history and do not retry closed candidates unchanged.
