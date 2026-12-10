@@ -57216,4 +57216,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - Read-only `/proc/loadavg` preflight at 19:41 SGT reported `34.48/33.05/31.84`, with `30` runnable tasks on 32 logical CPUs, above the preregistered `8/8` gate. The timed runner was not invoked; no workload setup, test, timing sample, or task-owned temporary path was created.
 - This is an environment deferral, not a candidate result or regression. Preserve the completed parity/harness work and wait for a fresh eligible gate before running the registered A/A.
-- [ ] Publish the validated TDigest host-gate deferral records to verified `origin/master`, then record the receipt.
+- [x] 2026-12-10 19:46 (0:05) Published the validated TDigest host-gate deferral records as `0bcbc032b269afe741ba8cf5014acc8ecf33c2e1` to verified `origin/master`; a post-push fetch confirmed matching refs and zero ahead/behind.
