@@ -57271,3 +57271,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue cohesive Makefile splits; the root currently has 1,355 lines.
 - [ ] Continue the five-source optimization objective; 847 catalog rows remain historically open or unverified, and the current eligible count is unknown.
 - [ ] Run CHU48 and TDigest A/A only after fresh 8/8 host gates; reopen TT-024 only with a materially different calibration.
+- [x] 2026-12-10 20:29 (0:06) Published the wire content-type candidate preregistration as `06fb082df7a7c214abcd4d4a450da267ed5f378d` on verified `origin/master`; post-push fetch confirmed matching refs and zero ahead/behind.
