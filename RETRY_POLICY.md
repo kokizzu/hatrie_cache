@@ -36,6 +36,18 @@ and make the mutation result replayable if duplicate suppression is required.
 The fencing token should come from the caller's current leadership or lease
 generation, not from a retry counter.
 
+### Compact-peer mutation safety
+
+`RetryPolicy` only passes the key and fencing token to the callback; it does not
+automatically add them to a transport frame or enforce receiver-side deduplication.
+In particular, `CompactPeerSession.Call` currently sends its command payload and
+correlation ID without the retry identity. A saved test-first `net.Pipe`
+reproduction applied a mutation, returned an error, and then applied it again
+when the policy retried. Do not wrap a mutating compact call in this policy
+until a negotiated identity envelope and server-side atomic deduplication,
+fencing, and bounded recovery are available. The exact hold and reproduction
+are recorded in [GOAL_PROGRESS.md](GOAL_PROGRESS.md#L17435).
+
 ## Defaults
 
 `NewDefaultRetryPolicy` uses three total attempts, a 10 ms initial backoff, a

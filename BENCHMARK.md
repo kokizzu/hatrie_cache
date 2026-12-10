@@ -34492,6 +34492,37 @@ to this pool-context benchmark. See [the T-U47 rejection checkpoint]
 (PEER_CALL_CANCELLATION.md), and [compact-session cancellation]
 (T240_COMPACT_REQUEST_CANCELLATION.md).
 
+## T-U48 Idempotent Remote-Call Retry Policy
+
+Five 250 ms sample medians on Linux/amd64 with an AMD Ryzen 9 5950X, copied
+from [RETRY_POLICY.md](RETRY_POLICY.md):
+
+| Path | Median | Memory | Allocations |
+| --- | ---: | ---: | ---: |
+| Direct callback baseline | 0.49 ns/op | 0 B/op | 0 |
+| One successful policy attempt | 6.11 ns/op | 0 B/op | 0 |
+| Three attempts with injected zero-delay sleep | 24.18 ns/op | 0 B/op | 0 |
+
+These are callback-level API costs. The single-attempt wrapper adds about
+5.62 ns in this microbenchmark; the retry case adds two more callback attempts
+and omits network I/O and real timer delays. No non-test current-primary caller
+of `hatPeer.RetryPolicy` was found, so there is no existing request-path
+improvement or default-path cost to claim.
+
+The exact compact-protocol mutation integration gate
+`HOLD-TU48-COMPACT-MUTATION-IDENTITY-001` is closed and must not be retried
+unchanged. A test-first `net.Pipe` client/server reproduction applied a
+mutation, returned an error, then applied the mutation again on retry. The
+callback received the same idempotency key and fencing token, but
+`CompactPeerSession.Call` sent neither value in its frame; the server had no
+deduplication or fencing state. Reopen only after a separately negotiated
+identity envelope, server-side atomic deduplication/fencing with bounded
+durable retention and replayable outcomes, and explicit transient-error
+classification are implemented and tested. This is protocol and application
+contract work, not a behavior-preserving optimization. See
+[the recorded counterexample and hold](GOAL_PROGRESS.md#L17435) and the
+[retry-policy integration warning](RETRY_POLICY.md#compact-peer-mutation-safety).
+
 ## CH-U17 Adaptive Exact `IN` Sets
 
 Five-run medians on the local Ryzen 9 5950X:
