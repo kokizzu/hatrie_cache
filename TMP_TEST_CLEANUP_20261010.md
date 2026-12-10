@@ -32220,3 +32220,12 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After correcting the T042 benchmark links, `make -s verify-benchmark-md-update` passed again; the immediately following `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`. Existing duplicate-target Make warnings appeared.
 - [x] 2026-12-10 08:56 (0:03) Published RPD-019 as `2f637eb82`; the post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. No test-owned temporary files were created or retained.
 - After recording the RPD-019 publication receipt, `make -s verify-benchmark-md-update` passed; the immediately following `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`. Existing duplicate-target Make warnings appeared.
+
+## RPD-020 lock-contention crosswalk — 2026-12-10
+
+- This was a read-only Go source, test, benchmark, and failed-attempt screen followed by Markdown-only mapping. No Go tests or performance benchmarks ran; no test-owned or task-owned `/tmp` scratch was created.
+- `make -s verify-inspiration-backlog` passed (163 candidate rows, zero duplicate IDs); its immediately following temp audit returned total `0`, `remaining: []`.
+- `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediately following temp audit returned total `0`, `remaining: []`.
+- `make -s verify-benchmark-md-update` passed; its immediately following temp audit returned total `0`, `remaining: []`. Existing duplicate-target Make warnings appeared.
+- `git diff --check` passed for the task Markdown. A source search found no thread-per-core, message-passing, `LockOSThread`, or pinned-goroutine implementation in `hat/**/*.go`; no cleanup was needed.
+- Publication is pending; no task-owned temporary path or artifact is retained.

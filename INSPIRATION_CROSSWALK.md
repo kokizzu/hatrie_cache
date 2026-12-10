@@ -290,10 +290,10 @@ currently classify as follows:
   [CH-015](STORAGE_TIER_MOVEMENT.md).
 - Candidate needing a concrete owner and code/test/benchmark screen:
   `RPD-002` (upload/backup residual).
-- Conditional or parked: `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-020`, `RPD-025`–`RPD-028`.
+- Conditional or parked: `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
-The two candidate labels are not two implementation-ready optimizations. Each
+The single candidate label is not an implementation-ready optimization. It
 still needs a confirmed owner, current tests, prior-attempt search, correctness
 gate, and stable performance evidence. Redpanda now has 28 rows, still far
 short of the hundreds of screened ideas in the larger goal.
