@@ -57082,5 +57082,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Benchmark measurements and rollback details remain in `BENCHMARK.md`; no new benchmark was run and no measurement table changed.
 - [x] 2026-12-10 09:05 (0:08) Screened the source model, lock owners, tests, measurements, and failed-attempt history; classified only the measured local lock paths as partial overlap and kept generic per-core scheduling conditional.
 - [x] 2026-12-10 09:12 (0:07) Documentation validation passed: backlog 163 rows/zero duplicate IDs; inspiration state 636 checked, 14 unchecked, 650 total; benchmark Markdown links passed. Each validator's immediate temp audit returned total `0`, `remaining: []`; `git diff --check` passed. Existing Make duplicate-target warnings appeared. No Go test or benchmark ran.
-- [ ] Publish the mapping and receipt to verified `origin/master`; verify zero ahead/behind.
+- [x] 2026-12-10 15:10 (5:58) Published mapping as `74b87dfae` to verified `origin/master`; post-push fetch matched `HEAD == FETCH_HEAD == refs/remotes/origin/master` with zero ahead/behind. Unrelated dirty worktree edits and recovery artifacts remained untouched.
 - [ ] Reopen generic lock-ownership work only when a named Go hot lock and stable matched workload are established.

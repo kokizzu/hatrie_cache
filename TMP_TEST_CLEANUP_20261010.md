@@ -32228,4 +32228,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s audit-inspiration-state` passed (636 checked, 14 unchecked, 650 total); its immediately following temp audit returned total `0`, `remaining: []`.
 - `make -s verify-benchmark-md-update` passed; its immediately following temp audit returned total `0`, `remaining: []`. Existing duplicate-target Make warnings appeared.
 - `git diff --check` passed for the task Markdown. A source search found no thread-per-core, message-passing, `LockOSThread`, or pinned-goroutine implementation in `hat/**/*.go`; no cleanup was needed.
-- Publication is pending; no task-owned temporary path or artifact is retained.
+- [x] 2026-12-10 15:10 (5:58) Published mapping commit `74b87dfae`; a post-push fetch confirmed zero ahead/behind. No task-owned temporary path or artifact is retained.
