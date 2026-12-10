@@ -57210,4 +57210,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Root `Makefile` is now 1,946 lines / 51,721 bytes, down from 1,976 lines / 52,406 bytes; the existing queue module grew from 23 to 55 lines. The unrelated `include make/branch-review.mk` remains unstaged and excluded.
 - The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; the dry-run created no task-owned temporary files.
 - No production code, API contract, or runtime behavior changed.
-- [ ] Publish the reviewed Makefile split on verified `origin/master`, then record the receipt.
+- [x] 2026-12-10 19:40 (0:07) Published the Makefile split as `343b03afc6a4ee5364e6affa4d28197281c22af4` to verified `origin/master`; a post-push fetch confirmed matching refs and zero ahead/behind.
