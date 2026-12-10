@@ -35989,6 +35989,12 @@ preallocates one cell per possible fiber. This cost is opt-in and disappears
 from schedulers that do not create a `Local`; group related request state into
 one local when memory matters.
 
+This map comparison does not evaluate Tarantool TR-39's proposed replacement
+of a production `sync.Pool`: `hatFiber.Local` now exists, but no non-test
+`NewLocal` caller or matched pool comparison is recorded. Keep TR-39 parked
+until a named production hot path and a matched workload cover scheduling,
+reuse, memory retention, and pool costs.
+
 Raw output (`ns/op`, `B/op`, `allocs/op`):
 
 ```text

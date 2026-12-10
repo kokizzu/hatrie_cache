@@ -1,9 +1,10 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-10 21:16 SGT
+## Active checkpoint — 2026-12-10 21:28 SGT
 
-- Last verified publication before this checkpoint: `master` at `ad4722d2a85a63a127a88b910aae17c0fe041575`; post-push `git fetch origin master` confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Existing unrelated worktree edits and recovery artifacts remain unstaged and untouched.
-- CP3155 Content-Type parser: unchanged package baseline and all 11 test-only parity cases passed; production is unchanged. Its 20:43 and 21:16 read-only A/A preflights failed the registered `8/8` gate (`24.60/24.52/25.26`, 24 runnable; then `33.12/28.17/25.97`, 23 runnable, on 32 CPUs). Neither runner started; no timing result or task scratch exists. The first deferral is published as `5ed38821c`; the second is recorded in `BENCHMARK.md` in this checkpoint.
+- Last verified publication before this checkpoint: `master` at `b1b1852bcc93d69406165db8a30fd84c5e2020ac`; post-push `git fetch origin master` confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Existing unrelated worktree edits and recovery artifacts remain unstaged and untouched.
+- CP3155 Content-Type parser: unchanged package baseline and all 11 test-only parity cases passed; production is unchanged. Its 20:43 and 21:16 read-only A/A preflights failed the registered `8/8` gate (`24.60/24.52/25.26`, 24 runnable; then `33.12/28.17/25.97`, 23 runnable, on 32 CPUs). Neither runner started; no timing result or task scratch exists. Both deferrals are published as `5ed38821c` and `b1b1852bc`.
+- TR-39 screen: the unchecked backlog note was stale because opt-in, generation-safe `hatFiber.Local[T]` already exists as T-U32. Its recorded Set/Get comparison is 1.27x faster than a preallocated map with zero allocations, while setup is 1.48x slower at 64 slots. `NewLocal` has no non-test call sites, and the existing benchmark does not compare against `sync.Pool`; no production candidate was selected. `make -s test-tu32` passed (`0.003s`) and the immediate owned-temp audit returned total `0`.
 - CP3156 CHU48 ranked-output reuse: exact test-only parity is already published; the 21:00 preflight failed `8/8` (`25.71/24.73/24.79`, 24 runnable on 32 CPUs). The runner did not start; no A/A samples, candidate comparison, production edit, or task scratch exists. Deferral `892323fba` and receipt `2bb34468a` are verified on `origin/master`.
 - `make -s verify-benchmark-md-update` passed after both deferral records; each immediate temporary inventory was total `0`. No benchmark was run in this checkpoint.
 - Root `Makefile` is 1,355 lines after the published split. Preserve its current unrelated edits and the recovery artifacts. The 847 open/unverified catalog count is historical; the current unique eligible count remains unknown.
@@ -57294,3 +57295,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-10 21:02 (0:02) Published the CHU48 output-reuse host-gate deferral as `892323fbaad74829faa83bc0ee911cd49f193055` on verified `origin/master`; the post-push fetch confirmed matching refs and zero ahead/behind. No A/A run or test-owned scratch was created.
 - [ ] Run the four-cell unchanged-source A/A only after a fresh `8/8` gate; require every arm and paired-ratio spread at most 5% before candidate timing.
 - [ ] Compare the test-only output-reuse candidate only if all controls stabilize; require exact parity, per-cell allocation/byte savings, and no more than 3% median latency regression before any production edit.
+
+## CP3160 — reconcile TR-39 with existing T-U32 fiber-local storage — 2026-12-10
+
+- The backlog's “no user-space fiber-local runtime” note was stale: `hat/hatFiber.Local[T]` is implemented and has an existing benchmark. Five 50 ms samples measured 17.68 ns/op, 0 B/op, and zero allocations for Set/Get versus 22.42 ns/op and zero allocations for a preallocated map; scheduler plus Local setup at 64 slots was 1,277 ns/op, 5,184 B/op, and seven allocations versus 860.9 ns/op, 3,968 B/op, and three allocations for the map.
+- A source-wide search found no non-test `NewLocal` call site and no matched comparison against production `sync.Pool` users. This is a partial overlap, not a new production optimization; leave it parked until a named hot-path owner and lifecycle/memory workload exist.
+- `make -s test-tu32` passed (`0.003s`) before any source edit; the immediate owned-temp inventory returned total `0`. No production code changed and no benchmark ran in this checkpoint.
