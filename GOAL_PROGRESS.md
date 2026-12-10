@@ -57196,3 +57196,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-10 19:25 (0:02) Published the module and checkpoint as `061e52d562024b8afb8915307d7bae2f09682600` to verified `origin/master`; the post-push fetch confirmed matching refs and zero ahead/behind.
 - [ ] Continue splitting remaining root Makefile workflows at reviewed cohesive boundaries.
 - [ ] Continue the five-source behavior-preserving optimization goal; screen a materially distinct live owner against the complete benchmark and failure history and do not retry closed candidates unchanged.
+
+## CP3147 — CHU48 A/A host-gate deferral — 2026-12-10
+
+- Read-only preflight at 19:27 SGT reported `/proc/loadavg` `40.11/39.82/35.16`, with `38` runnable tasks on 32 logical CPUs, above the registered `8/8` gate. The runner was not invoked; no tests, setup, timing samples, or task-owned temporary paths were created. No cleanup was needed.
+- This is an environment deferral, not a candidate performance result or regression. CHU48 exact parity and host-gate checks remain passed; keep the unchanged-source A/A open until a fresh eligible sample.
+- [ ] Publish the validated CHU48 host-gate deferral records as a documentation-only checkpoint on verified `origin/master`, then record the publication receipt.

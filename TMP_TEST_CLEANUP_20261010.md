@@ -32281,6 +32281,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The read-only 18:11 SGT `/proc/loadavg` sample was `43.15/43.73/40.86`, with `41` runnable tasks on 32 CPUs, above the registered `8/8` gate. The benchmark runner was not invoked; no test or task-owned temporary scratch was created, and no cleanup was needed.
 - This is an environment deferral with no A/A samples or performance result. The candidate remains open for a fresh eligible gate. Since no runner launched, there is no task-owned `/tmp` path to remove.
+- The read-only 19:27 SGT `/proc/loadavg` sample was `40.11/39.82/35.16`, with `38` runnable tasks on 32 CPUs, above the registered `8/8` gate. The benchmark runner was not invoked; no test or task-owned temporary scratch was created, and no cleanup was needed.
+- This is an environment deferral with no A/A samples or performance result. The candidate remains open for a fresh eligible gate. Since no runner launched, there is no task-owned `/tmp` path to remove.
 
 ## 2026-12-10 — SQL WHAT IF focused target cache failure and isolated rerun
 
