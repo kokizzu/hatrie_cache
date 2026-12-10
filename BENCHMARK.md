@@ -34523,6 +34523,43 @@ contract work, not a behavior-preserving optimization. See
 [the recorded counterexample and hold](GOAL_PROGRESS.md#L17435) and the
 [retry-policy integration warning](RETRY_POLICY.md#compact-peer-mutation-safety).
 
+## T-U49 Replica-Set Request Hedging
+
+Five-run medians on Linux/amd64 with an AMD Ryzen 9 5950X, copied from
+[REPLICA_HEDGING.md](REPLICA_HEDGING.md):
+
+| Workload | Median | Memory | Allocations | Result |
+| --- | ---: | ---: | ---: | --- |
+| Sequential slow-first fallback | 5,121,417 ns/op | 248 B/op | 3 | Baseline |
+| Hedged slow-first fallback | 1,064,228 ns/op | 1,070 B/op | 13 | 4.81x lower latency; 4.31x more bytes; 4.33x more allocations |
+| Hedged healthy preferred replica | 1,167 ns/op | 616 B/op | 8 | Coordination cost without fallback |
+| Hedged single candidate | 12.42 ns/op | 0 B/op | 0 | Inline fast path |
+
+The slow-first case lowers latency by spending duplicate read work; this is an
+opt-in tail-latency tradeoff, not a general CPU or resource improvement. The
+healthy-first path also pays for coordination. Current-primary source has no
+non-test caller of `hatTopology.ExecuteReplicaHedged`, so no existing request
+path benefits and default routing is unchanged.
+
+The earlier [Parallel And Hedged Replica Reads](#parallel-and-hedged-replica-reads)
+section measures `hatReplication.ExecuteParallelReplicaRead` with different
+callbacks and delay settings. That API already provides first-success reads,
+delayed fallback, and loser cancellation; T-U49 is a separate generic,
+attempt-capped API with different result and observer contracts. The TR-55
+single-node benchmark also has a different result shape and is not a matched
+comparison: its post-change path is 47.57 ns/op, 48 B/op, and one allocation,
+while T-U49's single-candidate path returns no attempt slice. Do not infer a
+before/after speedup from those numbers. See [TR-55](TR055_SINGLE_REPLICA_READ_FASTPATH.md)
+and [its benchmark history](#tr-055-single-replica-read-routing-fast-path).
+
+No T-U49-specific failed performance candidate was found. The RP051
+`hatReplication.hedged_read.go` result-buffer attempts are separate; their
+baseline evidence and contract/resource gate failures remain recorded in
+[GOAL_PROGRESS.md](GOAL_PROGRESS.md#L51673); do not replay those attempts
+unchanged or use them as T-U49 measurements. No new T-U49 production change is
+selected without a named caller and a workload-specific latency, duplicate
+load, and consistency budget.
+
 ## CH-U17 Adaptive Exact `IN` Sets
 
 Five-run medians on the local Ryzen 9 5950X:
