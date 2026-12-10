@@ -2,6 +2,7 @@
 .PHONY: optimization-wire-buffer-publisher-review
 .PHONY: format-wire-buffer-pool test-wire-buffer-pool test-command-wire-package
 .PHONY: optimization-wire-accept-exact-fast-path-fixture-syntax test-wire-accept-exact-fast-path
+.PHONY: optimization-wire-content-type-fast-path-fixture-syntax test-wire-content-type-fast-path
 .PHONY: race-command-wire-package benchmark-wire-buffer-pool-large benchmark-wire-buffer-pool-small
 .PHONY: report-wire-buffer-pool-benchmarks wire-buffer-pool-check wire-buffer-pool-stage wire-buffer-pool-review-staged
 .PHONY: wire-buffer-pool-restage wire-buffer-pool-commit wire-buffer-pool-push
@@ -66,6 +67,20 @@ test-wire-accept-exact-fast-path: optimization-wire-accept-exact-fast-path-fixtu
 	GO_TEST_LABEL='command wire exact Accept fast-path parity' \
 	GO_TEST_EVIDENCE_DIR='recovery-artifacts/wire-accept-exact-fast-path-20261206' \
 	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-wireaccept-exact.' \
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
+
+optimization-wire-content-type-fast-path-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatCommand/wire_content_type_fast_path_test.go
+
+test-wire-content-type-fast-path: optimization-wire-content-type-fast-path-fixture-syntax
+	GO_TEST_PACKAGE=./hat/hatCommand \
+	GO_TEST_RUN='^TestCommandWireFormatFromContentTypeExactFastPathParity$$' \
+	GO_TEST_MODE=test \
+	GO_TEST_TARGET='make test-wire-content-type-fast-path' \
+	GO_TEST_LABEL='command wire content type fast-path parity' \
+	GO_TEST_EVIDENCE_DIR='recovery-artifacts/wire-content-type-fast-path-20261210' \
+	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-wirecontenttype.' \
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
 
 test-command-request-pool-release:

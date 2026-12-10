@@ -32298,3 +32298,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1796905863689377851.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## command wire content type fast-path parity cleanup — go-test-1796906230984964556
+
+- Test target: `make test-wire-content-type-fast-path`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-content-type-fast-path-20261210/go-test-1796906230984964556.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
