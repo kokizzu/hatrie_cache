@@ -32281,3 +32281,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The read-only 18:11 SGT `/proc/loadavg` sample was `43.15/43.73/40.86`, with `41` runnable tasks on 32 CPUs, above the registered `8/8` gate. The benchmark runner was not invoked; no test or task-owned temporary scratch was created, and no cleanup was needed.
 - This is an environment deferral with no A/A samples or performance result. The candidate remains open for a fresh eligible gate. Since no runner launched, there is no task-owned `/tmp` path to remove.
+
+## 2026-12-10 — SQL WHAT IF focused target cache failure and isolated rerun
+
+- The first `make -s test-sql-whatif` invocation used direct `go test`; `hatSql` passed, then `hatCache` linking failed when Go tried to write its default cache under `/home/kyz/.cache/go-build` (`operation not permitted`). This is a sandbox cache-path failure, not a test failure. The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no task-owned `/tmp` path remained. Do not retry the direct-cache command.
+- Changed `scripts/test-sql-whatif.sh` to route the test through `scripts/go-test-isolated.sh`, which owns and removes its `/tmp` scratch. The normal `make -s test-sql-whatif` rerun passed `hatSql` (`0.016s`) and `hatCache` (`0.022s`); the runner reported `scratch_removed=true`. Evidence: `recovery-artifacts/makefile-split-sql-whatif-20261210/test-20261210T110350Z-2128772.log`.
+- The immediate post-run temp audit returned total `0`, `remaining: []`. No manual deletion was needed.
