@@ -1,0 +1,32 @@
+=== RUN   TestTDigestStrictRightTailAAHarness
+=== RUN   TestTDigestStrictRightTailAAHarness/inclusive_limit
+=== RUN   TestTDigestStrictRightTailAAHarness/load1_above_limit
+=== RUN   TestTDigestStrictRightTailAAHarness/load5_above_limit
+=== RUN   TestTDigestStrictRightTailAAHarness/load15_above_limit
+=== RUN   TestTDigestStrictRightTailAAHarness/runnable_above_limit
+=== RUN   TestTDigestStrictRightTailAAHarness/cpu_count_mismatch
+=== RUN   TestTDigestStrictRightTailAAHarness/malformed_fields
+=== RUN   TestTDigestStrictRightTailAAHarness/malformed_load
+=== RUN   TestTDigestStrictRightTailAAHarness/malformed_runnable
+=== RUN   TestTDigestStrictRightTailAAHarness/ascending-batch
+=== RUN   TestTDigestStrictRightTailAAHarness/descending-batch
+=== RUN   TestTDigestStrictRightTailAAHarness/equal-batch
+=== RUN   TestTDigestStrictRightTailAAHarness/deterministic-mixed-batch
+=== RUN   TestTDigestStrictRightTailAAHarness/ch040-repeated-add
+--- PASS: TestTDigestStrictRightTailAAHarness (0.05s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/inclusive_limit (0.00s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/load1_above_limit (0.00s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/load5_above_limit (0.00s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/load15_above_limit (0.00s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/runnable_above_limit (0.00s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/cpu_count_mismatch (0.00s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/malformed_fields (0.00s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/malformed_load (0.00s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/malformed_runnable (0.00s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/ascending-batch (0.01s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/descending-batch (0.01s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/equal-batch (0.00s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/deterministic-mixed-batch (0.01s)
+    --- PASS: TestTDigestStrictRightTailAAHarness/ch040-repeated-add (0.02s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.054s

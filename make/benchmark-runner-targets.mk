@@ -131,6 +131,32 @@ bench-fenwick-add:
 bench-quantile-add:
 	QUANTILE_ADD_BENCH='$(QUANTILE_ADD_BENCH)' BENCHTIME='$(BENCHTIME)' COUNT='$(COUNT)' ./scripts/benchmark-quantile-add.sh
 
+.PHONY: test-tdigest-strict-right-tail-aa-harness test-tdigest-strict-right-tail-aa
+test-tdigest-strict-right-tail-aa-harness:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/tdigest_strict_right_tail_aa_test.go
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestTDigestStrictRightTailAAHarness$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/tdigest-strict-right-tail-20261210
+
+test-tdigest-strict-right-tail-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/tdigest_strict_right_tail_aa_test.go
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestTDigestStrictRightTailAA$$' \
+		--benchtime 2s \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/tdigest-strict-right-tail-20261210
+
 .PHONY: test-tdigest-strict-right-tail-parity
 test-tdigest-strict-right-tail-parity:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
