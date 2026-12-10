@@ -57146,4 +57146,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - The registered `PREREG-CHU48-RANKED-OUTPUT-REUSE-001` requires load1/load5/load15 and runnable count at most `8` on the 32-CPU host. A new read-only `/proc/loadavg` sample at 18:11 SGT was `43.15/43.73/40.86`, with `41` runnable tasks. This fails the external gate.
 - The benchmark runner was not invoked. No test, workload setup, A/A timing sample, or task-owned temporary scratch was created. This is a host deferral, not an A/A result, stability result, or candidate regression. Keep the candidate and registered schedule open; retry only after a fresh eligible sample.
+- [x] 2026-12-10 18:13 (0:02) Recorded and published the CHU48 host-gate deferral as `7e15dc497`; the Markdown verifier passed, immediate temp inventory and exact prefix scans were empty, and post-push fetch confirmed zero ahead/behind.
+- Publication receipt: checkpoint `7e15dc497f7cd7c958fcf323c73d43f6fdb238f7` is on verified `origin/master`; the post-push fetch found matching `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - [ ] Run the registered CHU48 ranked-output-reuse A/A only after a fresh `8/8` host gate; require all four unchanged-source cells and paired ratios to stabilize before candidate timing.
