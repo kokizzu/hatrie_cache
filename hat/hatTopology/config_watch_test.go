@@ -3,6 +3,7 @@ package hatTopology_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"sync"
 	"testing"
@@ -118,6 +119,89 @@ func TestConfigWatchBoundsHistoryAndReportsGap(t *testing.T) {
 	events, cursor, err := log.Read(context.Background(), hatTopology.ConfigWatchRequest{Principal: "ops", AfterVersion: 1, Limit: 1})
 	if err != nil || len(events) != 1 || events[0].Version != 2 || cursor != 2 {
 		t.Fatalf("bounded Read() = events=%#v cursor=%d err=%v, want version 2", events, cursor, err)
+	}
+}
+
+func TestConfigWatchReadAfterCursorAcrossWrappedVersionGaps(t *testing.T) {
+	log, err := hatTopology.NewConfigWatchLog(hatTopology.ConfigWatchOptions{
+		HistoryLimit: 4,
+		Authorizer:   allowConfigWatch,
+	})
+	if err != nil {
+		t.Fatalf("NewConfigWatchLog() error = %v", err)
+	}
+	for _, update := range []struct {
+		version uint64
+		key     string
+	}{
+		{version: 2, key: "feature/a"},
+		{version: 5, key: "other/a"},
+		{version: 13, key: "feature/b"},
+		{version: 21, key: "other/b"},
+		{version: 34, key: "feature/c"},
+	} {
+		if err := log.Publish(context.Background(), "ops", hatTopology.ConfigWatchEvent{
+			Version: update.version,
+			Source:  "node-a",
+			Key:     update.key,
+		}); err != nil {
+			t.Fatalf("Publish(%d) error = %v", update.version, err)
+		}
+	}
+
+	if stats := log.Stats(); stats.EarliestVersion != 5 || stats.CurrentVersion != 34 || stats.Retained != 4 {
+		t.Fatalf("Stats() = %+v, want earliest=5 current=34 retained=4", stats)
+	}
+
+	tests := []struct {
+		name       string
+		prefix     string
+		after      uint64
+		limit      int
+		want       []uint64
+		wantCursor uint64
+	}{
+		{name: "whole-at-earliest-minus-one", after: 4, limit: 2, want: []uint64{5, 13}, wantCursor: 13},
+		{name: "whole-in-version-gap", after: 12, limit: 1, want: []uint64{13}, wantCursor: 13},
+		{name: "whole-middle-cursor", after: 14, limit: 2, want: []uint64{21, 34}, wantCursor: 34},
+		{name: "prefix-bounded", prefix: "feature/", after: 5, limit: 1, want: []uint64{13}, wantCursor: 13},
+		{name: "prefix-after-skipped-event", prefix: "feature/", after: 13, limit: 1, want: []uint64{34}, wantCursor: 34},
+		{name: "prefix-no-match-advances", prefix: "missing/", after: 13, limit: 1, wantCursor: 34},
+		{name: "current-version-no-op", after: 34, limit: 2, wantCursor: 34},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			events, cursor, err := log.Read(context.Background(), hatTopology.ConfigWatchRequest{
+				Principal:    "ops",
+				Prefix:       test.prefix,
+				AfterVersion: test.after,
+				Limit:        test.limit,
+			})
+			if err != nil {
+				t.Fatalf("Read() error = %v", err)
+			}
+			if len(events) != len(test.want) || cursor != test.wantCursor {
+				t.Fatalf("Read() returned %d events and cursor %d, want %v and cursor %d", len(events), cursor, test.want, test.wantCursor)
+			}
+			for index, event := range events {
+				if event.Version != test.want[index] {
+					t.Fatalf("Read() event %d has version %d, want %d", index, event.Version, test.want[index])
+				}
+			}
+		})
+	}
+
+	_, cursor, err := log.Read(context.Background(), hatTopology.ConfigWatchRequest{
+		Principal:    "ops",
+		AfterVersion: 3,
+		Limit:        2,
+	})
+	var gapErr *hatTopology.ConfigWatchGapError
+	if !errors.Is(err, hatTopology.ErrConfigWatchHistoryGap) || !errors.As(err, &gapErr) {
+		t.Fatalf("Read() gap error = %v, want ConfigWatchGapError", err)
+	}
+	if cursor != 3 || gapErr.AfterVersion != 3 || gapErr.EarliestVersion != 5 || gapErr.CurrentVersion != 34 {
+		t.Fatalf("Read() gap cursor=%d error=%+v, want cursor=3 after=3 earliest=5 current=34", cursor, gapErr)
 	}
 }
 
@@ -411,5 +495,64 @@ func BenchmarkConfigWatchPrefixRead(b *testing.B) {
 				}
 			}
 		})
+	}
+}
+
+func BenchmarkConfigWatchReadAfterCursor(b *testing.B) {
+	for _, historyLimit := range []int{64, 256, 4096} {
+		maxValueBytes := hatTopology.DefaultConfigWatchMaxValueBytes
+		if historyLimit > hatTopology.MaxConfigWatchRetainedValueBytes/maxValueBytes {
+			maxValueBytes = hatTopology.MaxConfigWatchRetainedValueBytes / historyLimit
+		}
+		for _, read := range []struct {
+			position string
+			after    func(int) uint64
+			prefix   string
+		}{
+			{position: "start", after: func(int) uint64 { return 0 }},
+			{position: "middle", after: func(limit int) uint64 { return uint64(limit / 2) }},
+			{position: "tail", after: func(limit int) uint64 { return uint64(limit - 16) }},
+			{position: "prefix-start", after: func(int) uint64 { return 0 }, prefix: "feature/"},
+			{position: "prefix-middle", after: func(limit int) uint64 { return uint64(limit / 2) }, prefix: "feature/"},
+			{position: "prefix-tail", after: func(limit int) uint64 { return uint64(limit - 16) }, prefix: "feature/"},
+		} {
+			b.Run(fmt.Sprintf("history=%d/%s", historyLimit, read.position), func(b *testing.B) {
+				log, err := hatTopology.NewConfigWatchLog(hatTopology.ConfigWatchOptions{
+					HistoryLimit:  historyLimit,
+					MaxValueBytes: maxValueBytes,
+					Authorizer:    allowConfigWatch,
+				})
+				if err != nil {
+					b.Fatal(err)
+				}
+				for version := 1; version <= historyLimit; version++ {
+					key := "other/setting"
+					if version%2 == 0 {
+						key = "feature/setting"
+					}
+					if err := log.Publish(context.Background(), "bench", hatTopology.ConfigWatchEvent{
+						Version: uint64(version),
+						Source:  "node-a",
+						Key:     key,
+					}); err != nil {
+						b.Fatal(err)
+					}
+				}
+				request := hatTopology.ConfigWatchRequest{
+					Principal:    "bench",
+					Prefix:       read.prefix,
+					AfterVersion: read.after(historyLimit),
+					Limit:        8,
+				}
+				b.ReportAllocs()
+				b.ResetTimer()
+				for iteration := 0; iteration < b.N; iteration++ {
+					events, _, err := log.Read(context.Background(), request)
+					if err != nil || len(events) != request.Limit {
+						b.Fatalf("Read() events=%d err=%v, want %d events", len(events), err, request.Limit)
+					}
+				}
+			})
+		}
 	}
 }

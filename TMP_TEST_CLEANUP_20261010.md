@@ -32305,3 +32305,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/wire-content-type-fast-path-20261210/go-test-1796906230984964556.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## T-U50 wrapped-cursor characterization cleanup — 2026-12-11 05:29 SGT
+
+- `make -s verify-tu27 CONFIG_WATCH_SKIP_BENCH=1 'GO_TEST_RUN=^TestConfigWatchReadAfterCursorAcrossWrappedVersionGaps$'` passed the focused normal test, race run, and vet against unchanged production. The package test build also compiled the added benchmark fixture; no benchmark samples were collected.
+- Both isolated-runner cleanup markers reported `scratch_removed=true`. The immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, `remaining: []`; no manual deletion was needed.
