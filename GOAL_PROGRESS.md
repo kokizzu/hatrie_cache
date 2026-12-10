@@ -57250,3 +57250,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Read-only `/proc/loadavg` preflight at 20:05 SGT reported `12.51/14.35/22.83`, with `11` runnable tasks on 32 logical CPUs, above the registered `8/8` gate. The runner was not invoked; no workload setup, test, timing sample, or task-owned temporary path was created.
 - This is an environment deferral, not a candidate result or regression. Retain the completed parity and harness evidence; wait for a fresh eligible gate before any unchanged-source A/A attempt.
 - [x] 2026-12-10 20:07 (0:02) Published the validated TDigest host-gate deferral as `408e9f91d311894df5fc6d09cee267c0b0b605af` to verified `origin/master`; a post-push fetch confirmed matching refs and zero ahead/behind.
+
+## CP3154 — extract inspiration workflow targets from the root Makefile — 2026-12-10
+
+- Moved 133 Tarantool, SQL, and inspiration-catalog workflow targets from the root `Makefile` into `make/inspiration-workflow-targets.mk`. The include is at the original parse position; target names, recipes, and `.PHONY` declarations are preserved.
+- Before and after `make -n` through the normal project entry point emitted the same 133 recipe commands byte for byte. The parse reported the same 70 duplicate-recipe warnings. `git diff --check` passed; no recipes or tests ran.
+- Root `Makefile` is now 1,355 lines / 40,292 bytes, down from 1,826 lines / 48,476 bytes. The new workflow module is 472 lines / 8,229 bytes. The unrelated `include make/branch-review.mk` remains unstaged and excluded.
+- The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no task-owned temporary paths were created.
+- No production code, API contract, or runtime behavior changed.
+- [ ] Publish the reviewed inspiration workflow module on verified `origin/master`, then record the receipt.
