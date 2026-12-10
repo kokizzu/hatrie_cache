@@ -57285,6 +57285,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - Re-read `PREREG-CHU48-RANKED-OUTPUT-REUSE-001` and its history before checking eligibility. The candidate's exact-parity matrix is already published; the `8/8` host gate has failed repeatedly, so no schedule or candidate code was changed.
 - Fresh read-only host sample at 21:00 SGT: `/proc/loadavg` was `25.71/24.73/24.79`, with `24` runnable tasks on 32 logical CPUs. This fails the registered `8/8` gate. The benchmark runner was not invoked; no test, setup, timing sample, or task-owned scratch was created. This is an environment deferral, not a performance result or regression.
-- [ ] Publish this deferral to verified `origin/master`; then record the post-push receipt here and in the private checklist.
+- [x] 2026-12-10 21:02 (0:02) Published the CHU48 output-reuse host-gate deferral as `892323fbaad74829faa83bc0ee911cd49f193055` on verified `origin/master`; the post-push fetch confirmed matching refs and zero ahead/behind. No A/A run or test-owned scratch was created.
 - [ ] Run the four-cell unchanged-source A/A only after a fresh `8/8` gate; require every arm and paired-ratio spread at most 5% before candidate timing.
 - [ ] Compare the test-only output-reuse candidate only if all controls stabilize; require exact parity, per-cell allocation/byte savings, and no more than 3% median latency regression before any production edit.
