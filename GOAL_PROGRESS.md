@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-11 07:30 SGT
+## Active checkpoint — 2026-12-11 07:33 SGT
 
 - Published the T-U50 test-first checkpoint as `d5c2b642a10acada9f67a2920ae77ec24d81966e` and its receipt as `25ecd613bed7253e619240fb71422edd27061681` to `master`; the 05:35 post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Preserve all unrelated staged/unstaged edits and recovery artifacts.
 - T-U49 is screened and published: its opt-in hedged-read API overlaps existing first-success support and has a 4.81x slow-first API latency reduction at 4.31x bytes and 4.33x allocations; no non-test production caller or general production-path gain is claimed. Tarantool crosswalk has nineteen links (one exact, two partial, four direct existing-capability, twelve related-but-distinct).
@@ -57488,5 +57488,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s makefile-split-verify` reconstructed the exact pre-split Makefile. `make -s makefile-modularization-verify` passed, found zero root sections of 80+ lines, and confirmed all direct includes; the root remains oversized and more cohesive blocks remain to split.
 - The exact `/tmp/hatrie-cache-split-mz037-mz039-20261211` plan directory was removed through the reviewed Make cleanup target; the exact-path/prefix checks found nothing remaining, and `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The user-owned `Makefile` branch-review include and other dirty paths were left untouched.
 - No product source or behavior changed. Documentation/status checks passed; a post-test temporary audit returned total `0`.
-- [x] 2026-12-11 07:30 (0:05) Split the MZ037/MZ039 targets into `make/mz037-mz039-targets.mk` and published commit `0e9d651b1b93107d66ade42f81e499df400f8187`; post-push fetch confirms exact `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
+- [x] 2026-12-11 07:33 (0:08) Split the MZ037/MZ039 targets into `make/mz037-mz039-targets.mk` and published commit `0e9d651b1b93107d66ade42f81e499df400f8187`; post-push fetch confirms exact `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
+- [ ] Continue splitting the oversized root Makefile at cohesive boundaries without including unrelated changes.
 - [ ] Continue the five-source optimization objective; select a different high-cost operation with a qualified production caller, and inspect exact failure/workload history before preregistration.
