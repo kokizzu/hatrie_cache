@@ -57092,6 +57092,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `BENCHMARK.md` now has the complete closure and no-retry condition. Do not repeat the same placement/workload/protocol. Reopen only after a materially different placement method or controlled runtime condition is supported by evidence that can pass the telemetry gate. The response-side size-prepass remains separately closed at its unstable A/A gate.
 - No Go test or benchmark ran in this correction; no production source changed. The historical cleanup receipt remains in `TMP_TEST_CLEANUP_20261010.md`.
 - [x] 2026-12-10 15:24 (0:10) Read the saved wire functions and history; the initial selection was later invalidated by an existing closed request-side attempt.
-- [x] 2026-12-10 15:58 (0:01) Corrected the duplicate selection using the November checkpoint and cleanup record; no retry ran and the no-retry rule is now recorded in `BENCHMARK.md`.
+- [x] 2026-12-10 16:02 (0:04) Published the corrected duplicate-candidate closure as `06897ac21`; a fresh fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. No retry ran.
 - [ ] Screen a different clean production owner against the complete benchmark/failure history and select only an untried candidate.
 - [ ] Reopen generic RPD-020 thread-per-core work only if a named Go hot lock has stable matched evidence.
