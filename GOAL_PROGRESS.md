@@ -1,9 +1,9 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-10 21:10 SGT
+## Active checkpoint — 2026-12-10 21:16 SGT
 
-- Last verified publication before this checkpoint: `master` at `2bb34468a09b9cc2205274c20ad1bdc7019057e0`; post-push `git fetch origin master` confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Existing unrelated worktree edits and recovery artifacts remain unstaged and untouched.
-- CP3155 Content-Type parser: unchanged package baseline and all 11 test-only parity cases passed; production is unchanged. Its first A/A preflight at 20:43 failed the registered `8/8` gate (`24.60/24.52/25.26`, 24 runnable on 32 CPUs). The runner did not start; no timing result or task scratch exists. Deferral is published as `5ed38821c`.
+- Last verified publication before this checkpoint: `master` at `ad4722d2a85a63a127a88b910aae17c0fe041575`; post-push `git fetch origin master` confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Existing unrelated worktree edits and recovery artifacts remain unstaged and untouched.
+- CP3155 Content-Type parser: unchanged package baseline and all 11 test-only parity cases passed; production is unchanged. Its 20:43 and 21:16 read-only A/A preflights failed the registered `8/8` gate (`24.60/24.52/25.26`, 24 runnable; then `33.12/28.17/25.97`, 23 runnable, on 32 CPUs). Neither runner started; no timing result or task scratch exists. The first deferral is published as `5ed38821c`; the second is recorded in `BENCHMARK.md` in this checkpoint.
 - CP3156 CHU48 ranked-output reuse: exact test-only parity is already published; the 21:00 preflight failed `8/8` (`25.71/24.73/24.79`, 24 runnable on 32 CPUs). The runner did not start; no A/A samples, candidate comparison, production edit, or task scratch exists. Deferral `892323fba` and receipt `2bb34468a` are verified on `origin/master`.
 - `make -s verify-benchmark-md-update` passed after both deferral records; each immediate temporary inventory was total `0`. No benchmark was run in this checkpoint.
 - Root `Makefile` is 1,355 lines after the published split. Preserve its current unrelated edits and the recovery artifacts. The 847 open/unverified catalog count is historical; the current unique eligible count remains unknown.
