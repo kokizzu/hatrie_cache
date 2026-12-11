@@ -57560,3 +57560,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The unrelated `include make/branch-review.mk` hunk and all other dirty paths remain unstaged and untouched.
 - [x] 2026-12-11 08:36 (0:06) Published the validated split as `1b8b237688d3c26d83a1040544f7ea0f0bc96a9e` to verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Continue splitting the oversized root Makefile at cohesive boundaries.
+
+## CP3190 — defer TDigest A/A at the host gate — 2026-12-11
+
+- Fresh read-only host sample at 08:37 SGT: load `20.36/17.49/13.79`, 19 runnable tasks on 32 logical CPUs. This fails all four registered `8/8` limits.
+- The TDigest A/A runner was not invoked; no workload setup, test, timing sample, or task-owned temporary path was created. This is an environment deferral, not a performance result or regression.
+- `make -s verify-benchmark-md-update` passed, and the temporary inventory returned total `0`, `remaining: []`. No Go test or benchmark ran.
+- [ ] Publish this host-gate record to verified `origin/master`.
