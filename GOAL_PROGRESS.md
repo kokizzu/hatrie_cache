@@ -57539,4 +57539,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `BENCHMARK.md` already records five samples showing the arbitrary-callback generic keyed reducer at 7.97x the latency, 6.36x the transient bytes, and 5.67x the allocations of specialized COUNT+SUM. It also states the exact approach was removed and M037e remains open for a different incremental-state contract.
 - Clarified the `INSPIRATION.md` entry: keep M037e open only for that different contract, and do not retry the rolled-back callback implementation unchanged. No benchmark or production change was made.
 - `make -s verify-inspiration` passed before and after (432 checklist items); `make -s audit-inspiration-state` remained at 636 checked, 14 unchecked, 650 total. `git diff --check` passed, and the post-check temporary audit returned total `0`, `remaining: []`.
-- [ ] Publish the catalog clarification and this checkpoint to verified `origin/master`.
+- [x] 2026-12-11 08:26 (0:05) Published the catalog clarification as `3fe418e21d19448ba63240c11943fa822c6b6646` to verified `origin/master`; a post-push fetch confirmed exact ref equality and zero ahead/behind.
+- [ ] Select a distinct, measurable high-cost optimization candidate with a current production caller.
