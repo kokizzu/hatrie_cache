@@ -29,12 +29,18 @@ func TestLocalVerificationAndHostedWorkflowPolicy(t *testing.T) {
 		"verify: verify-local",
 		"verify-local: verify-local-contract verify-go verify-c verify-frontend verify-ops verify-benchmark-md-update",
 		"./scripts/verify-local.sh",
+		"include make/benchmark-runner-targets.mk",
 	} {
 		if !strings.Contains(string(makefile), token) {
 			t.Fatalf("local Makefile verification missing %q", token)
 		}
 	}
-	for _, token := range []string{"bench-smoke:", "./scripts/benchmark-smoke.sh"} {
+	for _, token := range []string{
+		"bench-smoke:",
+		"./scripts/benchmark-smoke.sh",
+		"benchmark-md:",
+		"./scripts/update-benchmark-md.sh",
+	} {
 		if !strings.Contains(string(benchmarkTargets), token) {
 			t.Fatalf("benchmark Makefile verification missing %q", token)
 		}

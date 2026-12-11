@@ -50,9 +50,6 @@ include make/runtime-operations-targets.mk
 
 include make/benchmark-runner-targets.mk
 
-benchmark-md:
-	BENCHMARK_ARTIFACT_DIR='$(BENCHMARK_ARTIFACT_DIR)' BENCHMARK_MD_PATH='$(BENCHMARK_MD_PATH)' ./scripts/update-benchmark-md.sh
-
 command-support:
 	./scripts/command-support.sh
 
