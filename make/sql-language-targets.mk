@@ -13,11 +13,13 @@ test-sql-rewrite:
 test-sql-correlated-subqueries:
 	sh ./scripts/test-sql-correlated-subqueries.sh
 
+SQL_C99_CORRELATED_BENCHTIME ?= 2s
+
 .PHONY: benchmark-sql-correlated-subqueries-aa benchmark-sql-correlated-subqueries-paired
 benchmark-sql-correlated-subqueries-aa:
 	GO_TEST_MODE=benchmark \
 	GO_TEST_BENCH='^BenchmarkSQLCorrelatedScalarLookupAA$$' \
-	GO_TEST_BENCHTIME=100ms \
+	GO_TEST_BENCHTIME=$(SQL_C99_CORRELATED_BENCHTIME) \
 	GO_TEST_COUNT=1 \
 	GO_TEST_CPU=1 \
 	GO_TEST_BENCHMEM=1 \
@@ -26,7 +28,7 @@ benchmark-sql-correlated-subqueries-aa:
 benchmark-sql-correlated-subqueries-paired:
 	GO_TEST_MODE=benchmark \
 	GO_TEST_BENCH='^BenchmarkSQLCorrelatedScalarLookupPaired$$' \
-	GO_TEST_BENCHTIME=100ms \
+	GO_TEST_BENCHTIME=$(SQL_C99_CORRELATED_BENCHTIME) \
 	GO_TEST_COUNT=1 \
 	GO_TEST_CPU=1 \
 	GO_TEST_BENCHMEM=1 \
