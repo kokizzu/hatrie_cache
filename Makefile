@@ -194,31 +194,6 @@ include make/sql-query-planning-targets.mk
 audit-extensibility-goal:
 	sh ./scripts/audit-extensibility-goal.sh
 
-
-test-sql-spill-compression:
-	sh ./scripts/test-sql-spill-compression.sh
-
-test-sql-spill-bloom:
-	sh ./scripts/test-sql-spill-bloom.sh
-
-format-sql-spill-bloom:
-	sh ./scripts/format-sql-spill-bloom.sh
-
-review-sql-spill-bloom:
-	sh ./scripts/review-sql-spill-bloom.sh
-
-commit-sql-spill-bloom:
-	sh ./scripts/commit-sql-spill-bloom.sh
-
-format-sql-spill-compression:
-	sh ./scripts/format-sql-spill-compression.sh
-
-review-sql-spill-compression:
-	sh ./scripts/review-sql-spill-compression.sh
-
-commit-sql-spill-compression:
-	sh ./scripts/commit-sql-spill-compression.sh
-
 test-sql-index-maintenance:
 	sh ./scripts/test-sql-index-maintenance.sh
 

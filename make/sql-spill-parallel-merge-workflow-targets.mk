@@ -21,3 +21,27 @@ review-sql-spill-parallel-merge:
 
 commit-sql-spill-parallel-merge:
 	sh ./scripts/commit-sql-spill-parallel-merge.sh
+
+test-sql-spill-compression:
+	sh ./scripts/test-sql-spill-compression.sh
+
+test-sql-spill-bloom:
+	sh ./scripts/test-sql-spill-bloom.sh
+
+format-sql-spill-bloom:
+	sh ./scripts/format-sql-spill-bloom.sh
+
+review-sql-spill-bloom:
+	sh ./scripts/review-sql-spill-bloom.sh
+
+commit-sql-spill-bloom:
+	sh ./scripts/commit-sql-spill-bloom.sh
+
+format-sql-spill-compression:
+	sh ./scripts/format-sql-spill-compression.sh
+
+review-sql-spill-compression:
+	sh ./scripts/review-sql-spill-compression.sh
+
+commit-sql-spill-compression:
+	sh ./scripts/commit-sql-spill-compression.sh
