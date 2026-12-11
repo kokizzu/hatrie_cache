@@ -57,3 +57,15 @@ review-sql-catalog:
 
 commit-sql-catalog:
 	sh ./scripts/commit-sql-catalog.sh
+
+test-sql-explain-format:
+	sh ./scripts/test-sql-explain-format.sh
+
+format-sql-explain-format:
+	sh ./scripts/format-sql-explain-format.sh
+
+review-sql-explain-format:
+	sh ./scripts/review-sql-explain-format.sh
+
+commit-sql-explain-format:
+	sh ./scripts/commit-sql-explain-format.sh

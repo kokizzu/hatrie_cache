@@ -118,18 +118,6 @@ include make/sql-partition-pruning-targets.mk
 
 include make/sql-aggregate-skew-targets.mk
 
-test-sql-explain-format:
-	sh ./scripts/test-sql-explain-format.sh
-
-format-sql-explain-format:
-	sh ./scripts/format-sql-explain-format.sh
-
-review-sql-explain-format:
-	sh ./scripts/review-sql-explain-format.sh
-
-commit-sql-explain-format:
-	sh ./scripts/commit-sql-explain-format.sh
-
 include make/sql-query-contract-targets.mk
 
 test-sql-session:
