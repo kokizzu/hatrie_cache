@@ -57577,3 +57577,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The inline `awk` inventory command was denied by the pre-tool hook because `awk` was outside its direct-command allowlist; no command ran and no files changed. Continued with permitted `rg`/`sed` inspection and the existing Makefile plan target; do not retry that inline `awk` command.
 - The unrelated `include make/branch-review.mk` hunk and all other dirty paths remain unstaged and untouched.
 - [x] 2026-12-11 08:47 (0:08) Published the validated split as `fba20f967e812fcb9958dfd81eef4e387dec1f32` to verified `origin/master`; a post-push fetch confirmed exact ref equality and zero ahead/behind.
+
+## CP3192 — complete command-wire screen; no new candidate — 2026-12-11
+
+- Re-read the current 795-line `hat/hatCommand/wire.go`, the active optimization checkpoint, the relevant cleanup receipts, and exact command-wire sections in `BENCHMARK.md` before candidate selection. The repository has no root `AGENTS.md`; the supplied repository instructions govern this checkout.
+- The current wire path already includes bounded protobuf `Values` reuse and the accepted oversized-buffer bypass. The attempted `Pairs` pool, Accept preference and exact-media shortcuts, Content-Type shortcut, request-release fusion, inbound read-buffer reuse, and request/response marshal-size prepasses are already closed, duplicated, or held by their recorded stability, resource, allocation, or placement gates. The response-pool capacity change regressed latency and transient heap. The optional protobuf client format is also slower for a single command, so it remains a bandwidth option rather than a default CPU optimization.
+- No untried wire optimization with a supported current caller and a distinct measured opportunity was found. No Go test, benchmark, or production edit ran; no closed attempt was retried. `make -s verify-benchmark-md-update` passed, and the immediate temp audit returned total `0`, `remaining: []`. Continue with a different production owner and a fresh source/history review.
+- [ ] Publish the completed wire screen and this checkpoint to verified `origin/master`.
