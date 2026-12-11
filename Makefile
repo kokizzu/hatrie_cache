@@ -359,8 +359,6 @@ review-sql-grouping-sets:
 commit-sql-grouping-sets:
 	sh ./scripts/commit-sql-grouping-sets.sh
 include make/external-integration-targets.mk
-inspect-sql-indexes:
-	sh ./scripts/inspect-sql-indexes.sh
 
 .PHONY: inspect-allocation-path
 inspect-allocation-path:

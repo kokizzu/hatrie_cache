@@ -87,3 +87,5 @@ deliver-sql-external-streaming:
 bench-sql-external-streaming:
 	sh ./scripts/bench-sql-external-streaming.sh
 .PHONY: inspect-sql-indexes
+inspect-sql-indexes:
+	sh ./scripts/inspect-sql-indexes.sh
