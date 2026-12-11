@@ -123,17 +123,7 @@ include make/sql-query-contract-targets.mk
 commit-sql-views:
 	sh ./scripts/commit-sql-views.sh
 
-test-hat-sql-client:
-	sh ./scripts/test-hat-sql-client.sh
-
-format-hat-sql-client:
-	sh ./scripts/format-hat-sql-client.sh
-
-review-sql-driver-iterator:
-	sh ./scripts/review-sql-driver-iterator.sh
-
-commit-sql-driver-iterator:
-	sh ./scripts/commit-sql-driver-iterator.sh
+include make/sql-client-driver-targets.mk
 
 include make/storage-maintenance-targets.mk
 
