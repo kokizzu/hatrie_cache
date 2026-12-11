@@ -57548,4 +57548,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only host sample at 08:28 SGT: load `13.94/12.29/10.28`, 32 runnable tasks on 32 logical CPUs. This fails the registered `8/8` limits.
 - The runner was not invoked, so no workload setup, test, timing sample, production edit, or task-owned temporary path was created. This is an environment deferral, not a candidate regression. Retry only after a fresh sample passes all four limits.
 - `make -s verify-benchmark-md-update` passed before and after the record; scoped `git diff --check` passed. No test ran; no test-owned temp was created.
-- [ ] Publish this host-gate record to verified `origin/master`.
+- [x] 2026-12-11 08:30 (0:03) Published the host-gate deferral as `f9ed0f4c13d4ec8cb98e4dd6fe0edfd19c478ed3` to verified `origin/master`; a post-push fetch confirmed exact ref equality and zero ahead/behind.
+- [ ] Rerun the registered unchanged-source A/A only after a fresh host sample passes all four `8/8` limits; keep candidate timing gated on stable controls.
