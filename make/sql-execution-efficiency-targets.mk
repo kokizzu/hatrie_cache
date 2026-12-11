@@ -129,3 +129,18 @@ inspect-sql-adaptive-storage:
 
 inspect-sql-execution-arena:
 	sh ./scripts/inspect-sql-execution-arena.sh
+
+test-sql-execution-arena:
+	sh ./scripts/test-sql-execution-arena.sh
+
+benchmark-sql-execution-arena:
+	sh ./scripts/benchmark-sql-execution-arena.sh
+
+format-sql-execution-arena:
+	sh ./scripts/format-sql-execution-arena.sh
+
+review-sql-execution-arena:
+	sh ./scripts/review-sql-execution-arena.sh
+
+commit-sql-execution-arena:
+	sh ./scripts/commit-sql-execution-arena.sh

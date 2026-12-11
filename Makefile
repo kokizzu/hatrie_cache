@@ -209,21 +209,6 @@ commit-github-ci-disabled-policy:
 
 include make/sql-columnar-execution-targets.mk
 
-test-sql-execution-arena:
-	sh ./scripts/test-sql-execution-arena.sh
-
-benchmark-sql-execution-arena:
-	sh ./scripts/benchmark-sql-execution-arena.sh
-
-format-sql-execution-arena:
-	sh ./scripts/format-sql-execution-arena.sh
-
-review-sql-execution-arena:
-	sh ./scripts/review-sql-execution-arena.sh
-
-commit-sql-execution-arena:
-	sh ./scripts/commit-sql-execution-arena.sh
-
 benchmark-sql-columnar-regexp:
 	sh ./scripts/benchmark-sql-columnar-regexp.sh
 
