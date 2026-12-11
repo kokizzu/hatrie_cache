@@ -57531,4 +57531,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Immediate post-test temporary inventory returned total `0`, `remaining: []`; the exact owned `/tmp/hatrie-cache-split-sql-prewhere-20261211` plan directory was removed through the reviewed cleanup target and verified absent. No product source, API, or behavior changed.
 - The unrelated `include make/branch-review.mk` hunk and all other dirty paths remain unstaged and untouched.
 - The first `git apply --cached --check` omitted `--unidiff-zero` and failed on the zero-context patch; it made no index changes. The same reviewed patch passed after adding the required flag.
-- [ ] Publish the validated split and this checkpoint to verified `origin/master`; before publishing, inspect the scoped staged diff, then fetch and confirm equality.
+- [x] 2026-12-11 08:20 (0:21) Published the validated split as `41f7c132734773656dad4ee5fa33513eac1852af` to verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+- [ ] Continue splitting the oversized root Makefile at cohesive boundaries.
