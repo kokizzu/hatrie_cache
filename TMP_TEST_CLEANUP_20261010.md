@@ -32333,3 +32333,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `makefile-modularization-verify` passed before and after moving the two compatibility-audit targets into `make/compatibility-audit-targets.mk`. Before/after dry-runs for both targets resolved to the same scripts. Existing duplicate-target warnings from unrelated dirty modules remained.
 - No Go test or benchmark ran: the `audit-two-week-compatibility` target itself invokes `go test ./...` and `go vet ./...`, which are unnecessary for this recipe-only split. The validation commands created no test-owned `/tmp` path, so no cleanup action was needed.
+
+## Compatibility-audit Makefile split publication and scratch cleanup — 2026-12-11 16:15 SGT
+
+- Published commit `706286b0e271f24981b93016c15361974ff27626` to verified `origin/master`; a post-push `git fetch origin master` confirmed local HEAD and fetched upstream are identical with zero ahead/behind.
+- Removed the sole reviewed patch scratch directory `/tmp/hatrie-makefile-patch.otQ36a` through `tmp-hatrie-clean` using the exact one-path plan; verified the directory and its patch file are absent. No test-owned temporary directory remained.
