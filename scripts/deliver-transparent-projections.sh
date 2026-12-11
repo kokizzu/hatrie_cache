@@ -11,42 +11,63 @@ apply)
 	git add ADOPTED_QUERY_ENGINE_IDEAS.md BENCHMARK.md TRANSPARENT_PROJECTIONS.md \
 		hat/hatSql/materialized.go hat/hatSql/query.go hat/hatSql/projection_selection_test.go \
 		scripts/benchmark-sql-projection-selection.sh scripts/format-sql-projection-selection.sh \
-		scripts/test-sql-projection-selection.sh scripts/deliver-transparent-projections.sh
-	patch_file="$(mktemp /tmp/hatrie-transparent-projections.XXXXXX)"
-	additions_file="$(mktemp /tmp/hatrie-transparent-projections-additions.XXXXXX)"
-	trap 'rm -f "$patch_file" "$additions_file"' EXIT
-	printf '%s\n' \
-		'' \
-		'test-sql-projection-selection:' \
-		'\tsh ./scripts/test-sql-projection-selection.sh' \
-		'' \
-		'benchmark-sql-projection-selection:' \
-		'\tsh ./scripts/benchmark-sql-projection-selection.sh' \
-		'' \
-		'format-sql-projection-selection:' \
-		'\tsh ./scripts/format-sql-projection-selection.sh' \
-		'' \
-		'deliver-transparent-projections:' \
-		'\tsh ./scripts/deliver-transparent-projections.sh apply' \
-		'' \
-		'commit-transparent-projections:' \
-		'\tsh ./scripts/deliver-transparent-projections.sh commit' \
-		'' \
-		'push-transparent-projections:' \
-		'\tsh ./scripts/deliver-transparent-projections.sh push' \
-		> "$additions_file"
-	line_count="$(git show HEAD:Makefile | wc -l)"
-	last_line="$(git show HEAD:Makefile | tail -n 1)"
-	addition_count="$(wc -l < "$additions_file")"
-	{
-		printf '%s\n' 'diff --git a/Makefile b/Makefile' '--- a/Makefile' '+++ b/Makefile'
-		printf '@@ -%s +%s,%s @@\n' "$line_count" "$line_count" "$((addition_count + 1))"
-		printf ' %s\n' "$last_line"
-		while IFS= read -r line; do
-			printf '+%s\n' "$line"
-		done < "$additions_file"
-	} > "$patch_file"
-	git apply --cached "$patch_file"
+		scripts/test-sql-projection-selection.sh scripts/deliver-transparent-projections.sh \
+		make/sql-projection-targets.mk scripts/test-deliver-transparent-projections.sh
+	index_makefile="$(mktemp "${TMPDIR:-/tmp}/hatrie-transparent-projections-index.XXXXXX")"
+	updated_makefile="$(mktemp "${TMPDIR:-/tmp}/hatrie-transparent-projections-updated.XXXXXX")"
+	module_file="$(mktemp "${TMPDIR:-/tmp}/hatrie-transparent-projections-module.XXXXXX")"
+	trap 'rm -f "$index_makefile" "$updated_makefile" "$module_file"' EXIT
+	git show :Makefile > "$index_makefile"
+	git show :make/sql-projection-targets.mk > "$module_file"
+	rg -q '^include make/sql-projection-targets\.mk$' "$index_makefile" || {
+		echo 'Makefile does not include make/sql-projection-targets.mk' >&2
+		exit 1
+	}
+	for target in \
+		test-sql-projection-selection \
+		benchmark-sql-projection-selection \
+		format-sql-projection-selection \
+		deliver-transparent-projections \
+		commit-transparent-projections \
+		push-transparent-projections; do
+		rg -q "^${target}:" "$module_file" || {
+			printf 'module is missing target %s\n' "$target" >&2
+			exit 1
+		}
+	done
+	if ! awk '
+		BEGIN {
+			targets["test-sql-projection-selection:"] = 1
+			targets["benchmark-sql-projection-selection:"] = 1
+			targets["format-sql-projection-selection:"] = 1
+			targets["deliver-transparent-projections:"] = 1
+			targets["commit-transparent-projections:"] = 1
+			targets["push-transparent-projections:"] = 1
+		}
+		{
+			if (skip_target) {
+				if ($0 ~ /^\t/ || $0 == "") next
+				skip_target = 0
+			}
+			if ($0 in targets) {
+				found++
+				skip_target = 1
+				next
+			}
+			print
+		}
+		END {
+			if (found != 0 && found != 6) exit 2
+		}
+	' "$index_makefile" > "$updated_makefile"; then
+		echo 'staged Makefile contains only some of the transparent-projection wrappers' >&2
+		exit 1
+	fi
+	if ! cmp -s "$index_makefile" "$updated_makefile"; then
+		makefile_mode="$(git ls-files --stage -- Makefile | awk 'NR == 1 { print $1 } END { if (NR != 1) exit 1 }')"
+		makefile_oid="$(git hash-object -w "$updated_makefile")"
+		git update-index --cacheinfo "$makefile_mode,$makefile_oid,Makefile"
+	fi
 	git diff --cached --check
 	;;
 commit)

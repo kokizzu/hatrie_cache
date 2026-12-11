@@ -223,15 +223,6 @@ push-command-idempotency:
 
 include make/sql-surface-audit-targets.mk
 
-test-sql-projection-selection:
-	sh ./scripts/test-sql-projection-selection.sh
-
-benchmark-sql-projection-selection:
-	sh ./scripts/benchmark-sql-projection-selection.sh
-
-format-sql-projection-selection:
-	sh ./scripts/format-sql-projection-selection.sh
-
 inspect-doc-tails:
 	sh ./scripts/inspect-doc-tails.sh
 
@@ -279,15 +270,6 @@ push-async-command:
 .PHONY: inspect-readme-links
 inspect-readme-links:
 	sh ./scripts/inspect-readme-links.sh
-
-deliver-transparent-projections:
-	sh ./scripts/deliver-transparent-projections.sh apply
-
-commit-transparent-projections:
-	sh ./scripts/deliver-transparent-projections.sh commit
-
-push-transparent-projections:
-	sh ./scripts/deliver-transparent-projections.sh push
 
 test-sql-subscription-frontier:
 	sh ./scripts/test-sql-subscription-frontier.sh

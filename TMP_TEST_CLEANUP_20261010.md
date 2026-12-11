@@ -32371,3 +32371,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The reviewed hunk patch `/tmp/hatrie-run-target-split.patch` (163 bytes, SHA-256 `014af1577b4c0bce253e802b1aa6ea37ea36f7fa053045227a356d73ac174dca`) was removed through the exact-path `optimization-stage-patch-cleanup-apply` plan. Its cleanup plan `/tmp/hatrie-run-target-split-cleanup.plan` was removed in the same verified operation; both paths are absent.
 - The immediate `make -s optimization-tmp-current-status` audit returned total `0`. No test or benchmark ran for this Makefile-only move.
+
+## Transparent-projections delivery regression baseline cleanup — 2026-12-11 17:22 SGT
+
+- `make -s test-sql-projection-selection` passed before edits (`0.008s`). The `/tmp/go-build*` count was 25 before and after; immediate Hatrie temp status returned total `0`.
+- The first `make -s test-deliver-transparent-projections` run failed as expected in an isolated Git index: `deliver-transparent-projections apply` appended six duplicate root wrappers, including literal `\t` recipe text. The real index was untouched. Its trap removed `/tmp/hatrie-transparent-projections-delivery-test.5P2Ve8`; the exact prefix scan found no paths, the Go-build count remained 25, and the immediate Hatrie temp audit returned total `0`.
+- Do not retry the unchanged delivery helper. No product source or behavior changed.
+
+## Transparent-projections delivery regression post-fix cleanup — 2026-12-11 17:33 SGT
+
+- `make -s test-deliver-transparent-projections` passed after the helper repair and reported `scratch_removed=true`. The exact `/tmp/hatrie-transparent-projections*` and `/tmp/hatrie-transparent-projections-delivery-test.*` scans were empty; the isolated index and its object store lived in the test-owned scratch directory and were removed by its trap.
+- `make -s test-sql-projection-selection` passed after the target move (`0.009s`). The `/tmp/go-build*` directory count was 24 at the post-test inventory versus 25 in the prior inventory, so it did not increase. The immediate Hatrie temp audit returned total `0`.
+- `make -s makefile-modularization-verify` and `make -s verify-benchmark-md-update` passed. The final exact projection-temp scan was empty and Hatrie temp audit returned total `0`. No benchmark ran and no product source or behavior changed.

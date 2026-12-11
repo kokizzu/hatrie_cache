@@ -68,3 +68,25 @@ format-sql-projection-retention:
 
 deliver-sql-projection-retention:
 	sh ./scripts/deliver-sql-projection-retention.sh
+
+test-sql-projection-selection:
+	sh ./scripts/test-sql-projection-selection.sh
+
+benchmark-sql-projection-selection:
+	sh ./scripts/benchmark-sql-projection-selection.sh
+
+format-sql-projection-selection:
+	sh ./scripts/format-sql-projection-selection.sh
+
+deliver-transparent-projections:
+	sh ./scripts/deliver-transparent-projections.sh apply
+
+commit-transparent-projections:
+	sh ./scripts/deliver-transparent-projections.sh commit
+
+push-transparent-projections:
+	sh ./scripts/deliver-transparent-projections.sh push
+
+.PHONY: test-deliver-transparent-projections
+test-deliver-transparent-projections:
+	bash ./scripts/test-deliver-transparent-projections.sh
