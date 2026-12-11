@@ -6,6 +6,12 @@
 - Raw output: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/benchmark-20261211T072448.300110238.log`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; no task-owned temporary paths remain.
 - This is an environment deferral, not a performance result. Retry the new schedule only after a fresh eligible gate; production was unchanged.
 
+## SQL row 75 2-second unchanged-source A/A cleanup — 2026-12-11 17:55 SGT
+
+- Ran `make -s benchmark-sql-correlated-subqueries-aa SQL_C99_CORRELATED_BENCHTIME=2s`. The 16/16 gate passed (`load1=9.72`, runnable `1`, 32 logical CPUs, `GOMAXPROCS=1`); all 20 arms completed with exact-output assertions passing. The process reported `PASS` and `scratch_removed=true`, but the registered A/A stability and exact resource gates failed. No candidate timing or production edit occurred. Full result and disposition are in `BENCHMARK.md` under `SQL-C99-PRIMARY-REBUILD-AA-LONG-WINDOW-003`.
+- The runner's immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were empty. The empty `/tmp/go-build3003502894` directory created during the run was removed through a reviewed exact-path Makefile cleanup plan and verified absent. Older unowned Go build directories were left untouched.
+- A follow-up Hatrie temp audit also returned total `0`, `remaining: []`, and a current exact-path check confirmed `/tmp/go-build3003502894` remains absent. Raw output: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/benchmark-20261211T095354.357728397.log`.
+
 ## SQL selected-field JSON decode characterization — 2026-12-09 08:14 SGT
 
 - `make -s test-sql-columnar-scan` passed (`0.072s`) with direct and public-query characterization for selected fields, nested/null values, duplicate keys, malformed/trailing JSON, and ignored-number overflow. Evidence: `recovery-artifacts/sql-selected-fields-20261209/test-characterization.log`.
