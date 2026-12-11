@@ -32366,3 +32366,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Extended the isolated-index regression to invoke `check-async-http-stage` after applying delivery. The test failed as expected because the helper's staged-path allowlist rejected `make/async-http-workflow-targets.mk`; do not retry the unchanged allowlist.
 - Added the workflow module and its regression script to that allowlist. The same `make -s test-deliver-async-http` target then passed, including staged-scope validation and the root Makefile equality check. It printed `scratch_removed=true`; an exact `/tmp/hatrie-async-http-delivery-test.*` scan found no paths and `make -s optimization-tmp-current-status` reported total `0`.
 - No Go test or benchmark ran; no product source or behavior changed.
+
+## Run-target Makefile split patch cleanup — 2026-12-11 17:11 SGT
+
+- The reviewed hunk patch `/tmp/hatrie-run-target-split.patch` (163 bytes, SHA-256 `014af1577b4c0bce253e802b1aa6ea37ea36f7fa053045227a356d73ac174dca`) was removed through the exact-path `optimization-stage-patch-cleanup-apply` plan. Its cleanup plan `/tmp/hatrie-run-target-split-cleanup.plan` was removed in the same verified operation; both paths are absent.
+- The immediate `make -s optimization-tmp-current-status` audit returned total `0`. No test or benchmark ran for this Makefile-only move.

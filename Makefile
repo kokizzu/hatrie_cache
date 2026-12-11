@@ -71,9 +71,6 @@ include make/release-tooling-targets.mk
 
 include make/sql-audit-tooling-targets.mk
 
-run:
-	@CMD='$(CMD)' ./scripts/run.sh
-
 include make/serialization-targets.mk
 
 .PHONY: inspect-t042-context

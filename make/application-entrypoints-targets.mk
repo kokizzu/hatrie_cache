@@ -1,6 +1,9 @@
 cli:
 	./scripts/cli.sh $(ARGS)
 
+run:
+	@CMD='$(CMD)' ./scripts/run.sh
+
 monitoring-server: export DIAGNOSTICS_PROFILING := $(DIAGNOSTICS_PROFILING)
 monitoring-server: export MONITORING_ASYNC_COMMANDS := $(MONITORING_ASYNC_COMMANDS)
 monitoring-server: export MONITORING_ASYNC_COMMAND_STATUS_CAPACITY := $(MONITORING_ASYNC_COMMAND_STATUS_CAPACITY)
