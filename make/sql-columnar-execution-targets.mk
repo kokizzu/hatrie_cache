@@ -51,3 +51,18 @@ review-sql-columnar-mixed-conjunction:
 
 commit-sql-columnar-mixed-conjunction:
 	sh ./scripts/commit-sql-columnar-mixed-conjunction.sh
+
+benchmark-sql-columnar-regexp:
+	sh ./scripts/benchmark-sql-columnar-regexp.sh
+
+format-sql-columnar-regexp:
+	sh ./scripts/format-sql-columnar-regexp.sh
+
+test-sql-columnar-regexp:
+	sh ./scripts/test-sql-columnar-regexp.sh
+
+review-sql-columnar-regexp:
+	sh ./scripts/review-sql-columnar-regexp.sh
+
+commit-sql-columnar-regexp:
+	sh ./scripts/commit-sql-columnar-regexp.sh

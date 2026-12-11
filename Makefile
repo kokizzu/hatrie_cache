@@ -176,25 +176,6 @@ commit-github-ci-disabled-policy:
 
 include make/sql-columnar-execution-targets.mk
 
-benchmark-sql-columnar-regexp:
-	sh ./scripts/benchmark-sql-columnar-regexp.sh
-
-format-sql-columnar-regexp:
-	sh ./scripts/format-sql-columnar-regexp.sh
-
-test-sql-columnar-regexp:
-	sh ./scripts/test-sql-columnar-regexp.sh
-
-review-sql-columnar-regexp:
-	sh ./scripts/review-sql-columnar-regexp.sh
-
-commit-sql-columnar-regexp:
-	sh ./scripts/commit-sql-columnar-regexp.sh
-
-
-
-
-
 commit-disable-github-ci:
 	sh ./scripts/commit-disable-github-ci.sh
 
