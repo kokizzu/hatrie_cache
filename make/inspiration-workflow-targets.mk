@@ -470,3 +470,11 @@ test-c036-durable-mutation-queue:
 .PHONY: commit-c036-audit
 commit-c036-audit:
 	bash ./scripts/commit-c036-audit.sh
+
+.PHONY: audit-next-inspiration
+audit-next-inspiration:
+	sh ./scripts/audit-next-inspiration.sh
+
+.PHONY: audit-inspiration-unchecked
+audit-inspiration-unchecked:
+	sh ./scripts/audit-inspiration-unchecked.sh

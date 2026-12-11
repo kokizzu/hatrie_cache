@@ -685,22 +685,11 @@ include make/memory-report-targets.mk
 include make/sql-prefix-index-targets.mk
 inspect-sql-prefix-index-delivery-script:
 	sh ./scripts/inspect-sql-prefix-index-delivery-script.sh
-.PHONY: audit-next-inspiration
-audit-next-inspiration:
-	sh ./scripts/audit-next-inspiration.sh
-
 include make/sql-type-encoding-targets.mk
 
 include make/sql-decimal-workflow-targets.mk
 
 include make/mz037-mz039-targets.mk
-
-.PHONY: audit-inspiration-unchecked
-audit-inspiration-unchecked:
-	sh ./scripts/audit-inspiration-unchecked.sh
-
-
-
 
 include make/token-bloom-targets.mk
 
