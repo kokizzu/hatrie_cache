@@ -57533,3 +57533,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The first `git apply --cached --check` omitted `--unidiff-zero` and failed on the zero-context patch; it made no index changes. The same reviewed patch passed after adding the required flag.
 - [x] 2026-12-11 08:20 (0:21) Published the validated split as `41f7c132734773656dad4ee5fa33513eac1852af` to verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Continue splitting the oversized root Makefile at cohesive boundaries.
+
+## CP3187 — clarify rejected M037e implementation — 2026-12-11
+
+- `BENCHMARK.md` already records five samples showing the arbitrary-callback generic keyed reducer at 7.97x the latency, 6.36x the transient bytes, and 5.67x the allocations of specialized COUNT+SUM. It also states the exact approach was removed and M037e remains open for a different incremental-state contract.
+- Clarified the `INSPIRATION.md` entry: keep M037e open only for that different contract, and do not retry the rolled-back callback implementation unchanged. No benchmark or production change was made.
+- `make -s verify-inspiration` passed before and after (432 checklist items); `make -s audit-inspiration-state` remained at 636 checked, 14 unchecked, 650 total. `git diff --check` passed, and the post-check temporary audit returned total `0`, `remaining: []`.
+- [ ] Publish the catalog clarification and this checkpoint to verified `origin/master`.
