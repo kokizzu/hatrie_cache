@@ -4,6 +4,12 @@ audit-slow-query-contract:
 audit-package-layout:
 	sh ./scripts/audit-sql-catalog-goal.sh packages
 
+audit-sql-catalog-overview:
+	sh ./scripts/audit-sql-catalog-goal.sh overview
+
+audit-sql-catalog-contracts:
+	sh ./scripts/audit-sql-catalog-goal.sh contracts
+
 test-sql-slow-query-samples:
 	sh ./scripts/test-sql-slow-query-samples.sh
 

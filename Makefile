@@ -118,12 +118,6 @@ include make/sql-partition-pruning-targets.mk
 
 include make/sql-aggregate-skew-targets.mk
 
-audit-sql-catalog-overview:
-	sh ./scripts/audit-sql-catalog-goal.sh overview
-
-audit-sql-catalog-contracts:
-	sh ./scripts/audit-sql-catalog-goal.sh contracts
-
 test-sql-explain-format:
 	sh ./scripts/test-sql-explain-format.sh
 
