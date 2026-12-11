@@ -695,14 +695,6 @@ include make/sql-decimal-workflow-targets.mk
 
 include make/mz037-mz039-targets.mk
 
-.PHONY: test-sql-decimal
-test-sql-decimal:
-	sh ./scripts/test-sql-decimal.sh
-
-.PHONY: format-sql-decimal
-format-sql-decimal:
-	sh ./scripts/format-sql-decimal.sh
-
 .PHONY: audit-inspiration-unchecked
 audit-inspiration-unchecked:
 	sh ./scripts/audit-inspiration-unchecked.sh

@@ -71,3 +71,11 @@ push-sql-decimal:
 
 git-context-sql-decimal:
 	sh ./scripts/git-context-sql-decimal.sh
+
+.PHONY: test-sql-decimal
+test-sql-decimal:
+	sh ./scripts/test-sql-decimal.sh
+
+.PHONY: format-sql-decimal
+format-sql-decimal:
+	sh ./scripts/format-sql-decimal.sh
