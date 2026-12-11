@@ -57576,4 +57576,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Immediate post-test temp inventory returned total `0`, `remaining: []`; the exact owned `/tmp/hatrie-cache-split-token-bloom-20261211` plan directory was removed through the reviewed cleanup target and verified absent. No product source, API, or behavior changed.
 - The inline `awk` inventory command was denied by the pre-tool hook because `awk` was outside its direct-command allowlist; no command ran and no files changed. Continued with permitted `rg`/`sed` inspection and the existing Makefile plan target; do not retry that inline `awk` command.
 - The unrelated `include make/branch-review.mk` hunk and all other dirty paths remain unstaged and untouched.
-- [ ] Publish the validated split and this checkpoint to verified `origin/master`.
+- [x] 2026-12-11 08:47 (0:08) Published the validated split as `fba20f967e812fcb9958dfd81eef4e387dec1f32` to verified `origin/master`; a post-push fetch confirmed exact ref equality and zero ahead/behind.
