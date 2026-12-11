@@ -32349,3 +32349,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Published commit `f21f1bd794f7ff4a2623232f69e339c2757994eb` to verified `origin/master`; post-push fetch confirmed HEAD and FETCH_HEAD match with zero ahead/behind.
 - Removed the exact 8 KB staging-patch directory `/tmp/hatrie-async-http-stage-20261211` through `tmp-hatrie-clean`; verified the directory and patch are absent. The split-plan/dry-run directory and both Go test cache trees were also removed and verified absent.
+
+## T-U50 cursor A/A host-gate recheck — 2026-12-11 16:35:43 SGT
+
+- Fresh read-only `/proc/loadavg` sample was `6.53/7.02/8.49`, with 2 runnable tasks on 32 CPUs. The registered gate failed because the 15-minute average exceeded 8.
+- The unchanged-source runner was not invoked; no test or benchmark setup ran and no task-owned temp was created. No cleanup was needed. Production remains unchanged; retry only after a fresh eligible `8/8` sample.

@@ -34975,6 +34975,8 @@ benchmark and checks.
 - Read-only preflight at 15:47 SGT reported load averages `17.00/17.40/16.40`, with 14 runnable tasks on 32 logical CPUs. The preregistered `8/8` gate requires each load average and runnable count to be at most eight.
 - The unchanged-source cursor benchmark runner was not invoked. No test setup, timing sample, or task-owned temporary path was created, so no cleanup was needed. Production remains unchanged.
 - This is an environment deferral, not a performance result. Retry the preregistered controls only after a fresh eligible `8/8` sample.
+- Fresh read-only preflight at 16:35:43 SGT reported load averages `6.53/7.02/8.49`, with 2 runnable tasks on 32 logical CPUs. The 15-minute average exceeds the registered `8/8` limit, so the host gate still fails.
+- The unchanged-source cursor benchmark runner was not invoked. No setup, test, timing sample, production edit, or task-owned temporary path was created. This is an environment deferral, not a candidate result; retry only after a fresh sample passes all four limits.
 
 ## T-U34 Per-Space WAL Sync Policy Registry
 
