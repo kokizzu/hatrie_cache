@@ -57541,3 +57541,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s verify-inspiration` passed before and after (432 checklist items); `make -s audit-inspiration-state` remained at 636 checked, 14 unchecked, 650 total. `git diff --check` passed, and the post-check temporary audit returned total `0`, `remaining: []`.
 - [x] 2026-12-11 08:26 (0:05) Published the catalog clarification as `3fe418e21d19448ba63240c11943fa822c6b6646` to verified `origin/master`; a post-push fetch confirmed exact ref equality and zero ahead/behind.
 - [ ] Select a distinct, measurable high-cost optimization candidate with a current production caller.
+
+## CP3188 — defer TDigest right-tail calibration at the host gate — 2026-12-11
+
+- The existing `PREREG-TDIGEST-STRICT-RIGHT-TAIL-001` has test-only parity against the frozen current insertion path; candidate timing remains gated on unchanged-source A/A stability.
+- Fresh read-only host sample at 08:28 SGT: load `13.94/12.29/10.28`, 32 runnable tasks on 32 logical CPUs. This fails the registered `8/8` limits.
+- The runner was not invoked, so no workload setup, test, timing sample, production edit, or task-owned temporary path was created. This is an environment deferral, not a candidate regression. Retry only after a fresh sample passes all four limits.
+- `make -s verify-benchmark-md-update` passed before and after the record; scoped `git diff --check` passed. No test ran; no test-owned temp was created.
+- [ ] Publish this host-gate record to verified `origin/master`.
