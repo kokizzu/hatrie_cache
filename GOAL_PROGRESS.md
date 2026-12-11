@@ -57567,3 +57567,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The TDigest A/A runner was not invoked; no workload setup, test, timing sample, or task-owned temporary path was created. This is an environment deferral, not a performance result or regression.
 - `make -s verify-benchmark-md-update` passed, and the temporary inventory returned total `0`, `remaining: []`. No Go test or benchmark ran.
 - [x] 2026-12-11 08:39 (0:02) Published the host-gate deferral as `7eda99a149d68a7a4fc484bc9e6595caed65c9b7` to verified `origin/master`; a post-push fetch confirmed exact ref equality and zero ahead/behind.
+
+## CP3191 — split token Bloom Make targets — 2026-12-11
+
+- Moved the nine token-Bloom workflow targets (37 source lines including separators) into `make/token-bloom-targets.mk`, with the include at the original parse position. Target names, recipes, ordering, prerequisites, and `.PHONY` declarations are preserved.
+- Root Makefile size fell from 953 lines / 31,398 bytes to 919 lines / 29,489 bytes. The reviewed plan recorded source SHA-256 `030667d32a88bd20f81633584c356058880e0baeb554276836a82f2ef2502cbb` and module SHA-256 `649d16a523b0534a7f691557a39c40d9a808404627af1430bda03547bba1ef4b`.
+- `make -s test-token-bloom` passed before and after (`hat/hatDataStructure`, 0.004s each). `makefile-split-verify` reconstructed the exact pre-split Makefile; `makefile-modularization-verify` passed with zero root sections at least 80 lines long.
+- Immediate post-test temp inventory returned total `0`, `remaining: []`; the exact owned `/tmp/hatrie-cache-split-token-bloom-20261211` plan directory was removed through the reviewed cleanup target and verified absent. No product source, API, or behavior changed.
+- The inline `awk` inventory command was denied by the pre-tool hook because `awk` was outside its direct-command allowlist; no command ran and no files changed. Continued with permitted `rg`/`sed` inspection and the existing Makefile plan target; do not retry that inline `awk` command.
+- The unrelated `include make/branch-review.mk` hunk and all other dirty paths remain unstaged and untouched.
+- [ ] Publish the validated split and this checkpoint to verified `origin/master`.
