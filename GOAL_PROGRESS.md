@@ -57522,3 +57522,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The unrelated dirty `include make/branch-review.mk` hunk and all other dirty paths remain unstaged and untouched.
 - [x] 2026-12-11 07:59 (0:10) Published the validated split, module, and checkpoint as `8db3859355883efe1d9190bad5a1befffa2627c5` to verified `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Continue splitting the root Makefile at cohesive boundaries and continue the five-source optimization objective; select a measured high-cost operation with a qualified production caller, and inspect exact failure/workload history before preregistration.
+
+## CP3186 — split SQL PREWHERE Make targets — 2026-12-11
+
+- Moved the eight PREWHERE workflow targets (32 lines) from the root Makefile into `make/sql-prewhere-targets.mk`, with the include at the original parse position. Target names, recipes, ordering, prerequisites, and `.PHONY` declarations are preserved.
+- Root Makefile size is 983 lines / 31,398 bytes after the split, down from 1,013 lines / 32,078 bytes. The exact split plan recorded source SHA-256 `01e6cf550b049d3bacc4225fb45d33072f512f31d10eb42a5667c80d717fbc5c` and module SHA-256 `618ef16599cfd34591508768ba89be9ca9f215b15ce07eeb9c778fab0c44c056`.
+- `make -s test-sql-prewhere` passed before the change (`hat/hatSql`, 0.010s) and after (`hat/hatSql`, 0.006s). `makefile-split-verify` reconstructed the exact pre-split Makefile; `makefile-modularization-verify` passed with zero root sections at least 80 lines long.
+- Immediate post-test temporary inventory returned total `0`, `remaining: []`; the exact owned `/tmp/hatrie-cache-split-sql-prewhere-20261211` plan directory was removed through the reviewed cleanup target and verified absent. No product source, API, or behavior changed.
+- The unrelated `include make/branch-review.mk` hunk and all other dirty paths remain unstaged and untouched.
+- The first `git apply --cached --check` omitted `--unidiff-zero` and failed on the zero-context patch; it made no index changes. The same reviewed patch passed after adding the required flag.
+- [ ] Publish the validated split and this checkpoint to verified `origin/master`; before publishing, inspect the scoped staged diff, then fetch and confirm equality.
