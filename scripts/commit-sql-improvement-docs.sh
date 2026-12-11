@@ -2,7 +2,7 @@
 set -eu
 
 git add \
-  Makefile \
+  make/sql-improvements-analytics-targets.mk \
   SQL.md \
   SQL_TEST_MATRIX.md \
   scripts/audit-sql-improvements.sh \

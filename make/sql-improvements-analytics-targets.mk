@@ -106,3 +106,15 @@ review-sql-analytics-benchmarks:
 
 commit-sql-analytics-benchmarks:
 	sh ./scripts/commit-sql-analytics-benchmarks.sh
+
+audit-sql-improvement-matrix:
+	sh ./scripts/audit-sql-improvements.sh matrix
+
+verify-sql-improvement-docs:
+	sh ./scripts/verify-sql-improvement-docs.sh
+
+review-sql-improvement-docs:
+	sh ./scripts/review-sql-improvement-docs.sh
+
+commit-sql-improvement-docs:
+	sh ./scripts/commit-sql-improvement-docs.sh

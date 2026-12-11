@@ -194,18 +194,6 @@ include make/sql-query-planning-targets.mk
 audit-extensibility-goal:
 	sh ./scripts/audit-extensibility-goal.sh
 
-audit-sql-improvement-matrix:
-	sh ./scripts/audit-sql-improvements.sh matrix
-
-verify-sql-improvement-docs:
-	sh ./scripts/verify-sql-improvement-docs.sh
-
-review-sql-improvement-docs:
-	sh ./scripts/review-sql-improvement-docs.sh
-
-commit-sql-improvement-docs:
-	sh ./scripts/commit-sql-improvement-docs.sh
-
 review-sql-grouping-sets:
 	sh ./scripts/review-sql-grouping-sets.sh
 

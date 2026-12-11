@@ -2,7 +2,7 @@
 set -eu
 
 git diff --check -- \
-  Makefile \
+  make/sql-improvements-analytics-targets.mk \
   SQL.md \
   SQL_TEST_MATRIX.md \
   scripts/audit-sql-improvements.sh \
@@ -10,7 +10,7 @@ git diff --check -- \
   scripts/review-sql-improvement-docs.sh \
   scripts/commit-sql-improvement-docs.sh
 git status --short -- \
-  Makefile \
+  make/sql-improvements-analytics-targets.mk \
   SQL.md \
   SQL_TEST_MATRIX.md \
   scripts/audit-sql-improvements.sh \
