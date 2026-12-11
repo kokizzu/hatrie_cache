@@ -32383,3 +32383,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-deliver-transparent-projections` passed after the helper repair and reported `scratch_removed=true`. The exact `/tmp/hatrie-transparent-projections*` and `/tmp/hatrie-transparent-projections-delivery-test.*` scans were empty; the isolated index and its object store lived in the test-owned scratch directory and were removed by its trap.
 - `make -s test-sql-projection-selection` passed after the target move (`0.009s`). The `/tmp/go-build*` directory count was 24 at the post-test inventory versus 25 in the prior inventory, so it did not increase. The immediate Hatrie temp audit returned total `0`.
 - `make -s makefile-modularization-verify` and `make -s verify-benchmark-md-update` passed. The final exact projection-temp scan was empty and Hatrie temp audit returned total `0`. No benchmark ran and no product source or behavior changed.
+
+## Transparent-projections patch scratch cleanup — 2026-12-11 17:43 SGT
+
+- The existing `optimization-stage-patch-cleanup-preview` rejected `/tmp/hatrie-transparent-projections-stage.nGrm2q` because it only accepts `hatrie-*.patch` names. No plan was created and nothing was removed; do not retry that target with this filename.
+- A reviewed one-off Makefile preview recorded the exact path, device/inode, size, modification time, and checksum. Its apply step removed only that patch and its own cleanup plan/current record, then verified all three paths absent. The exact projection-temp scan was empty and the Hatrie temp audit returned total `0`.
