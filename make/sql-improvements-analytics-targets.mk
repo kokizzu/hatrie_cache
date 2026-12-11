@@ -23,6 +23,18 @@ test-sql-geospatial:
 test-sql-external-quality:
 	sh ./scripts/test-sql-external-quality.sh
 
+test-external-quality:
+	sh ./scripts/test-external-quality.sh
+
+format-external-quality:
+	sh ./scripts/format-external-quality.sh
+
+review-external-quality:
+	sh ./scripts/review-external-quality.sh
+
+commit-external-quality:
+	sh ./scripts/commit-external-quality.sh
+
 format-sql-geospatial:
 	sh ./scripts/format-sql-geospatial.sh
 
