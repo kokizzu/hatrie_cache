@@ -32328,3 +32328,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The read-only preflight reported load averages `17.00/17.40/16.40`, 14 runnable tasks on 32 CPUs, above the registered `8/8` limits. The cursor benchmark runner was not invoked; no test or benchmark scratch was created, so no cleanup was needed.
 - `make -s verify-benchmark-md-update` passed after recording the deferral in `BENCHMARK.md` and `GOAL_PROGRESS.md`. The immediately following `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; `find /tmp -maxdepth 1 -type d -name 'hatrie-benchmark-md-test.*' -print` returned no paths. Existing duplicate-target Make warnings came from unrelated dirty Makefile modules.
 - No Go test or benchmark ran, no task-owned temporary file remains, and production is unchanged.
+
+## Compatibility-audit Makefile split verification — 2026-12-11 16:10 SGT
+
+- `makefile-modularization-verify` passed before and after moving the two compatibility-audit targets into `make/compatibility-audit-targets.mk`. Before/after dry-runs for both targets resolved to the same scripts. Existing duplicate-target warnings from unrelated dirty modules remained.
+- No Go test or benchmark ran: the `audit-two-week-compatibility` target itself invokes `go test ./...` and `go vet ./...`, which are unnecessary for this recipe-only split. The validation commands created no test-owned `/tmp` path, so no cleanup action was needed.
