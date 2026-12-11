@@ -76,9 +76,6 @@ run:
 
 include make/serialization-targets.mk
 
-generate-proto:
-	./scripts/generate-proto.sh
-
 .PHONY: inspect-t042-context
 inspect-t042-context:
 	bash ./scripts/inspect-t042-context.sh

@@ -42,3 +42,6 @@ format-row-binary-stats:
 
 benchmark-row-binary-stats:
 	bash ./scripts/benchmark-row-binary-stats.sh
+
+generate-proto:
+	./scripts/generate-proto.sh
