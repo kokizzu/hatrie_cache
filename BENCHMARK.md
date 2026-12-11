@@ -34970,6 +34970,12 @@ their response payload when their transport serializes only matching events.
 Run `make benchmark-tu27` and `make verify-tu27` to reproduce the feature
 benchmark and checks.
 
+## T-U50 ConfigWatch cursor A/A host-gate deferral — 2026-12-11
+
+- Read-only preflight at 15:47 SGT reported load averages `17.00/17.40/16.40`, with 14 runnable tasks on 32 logical CPUs. The preregistered `8/8` gate requires each load average and runnable count to be at most eight.
+- The unchanged-source cursor benchmark runner was not invoked. No test setup, timing sample, or task-owned temporary path was created, so no cleanup was needed. Production remains unchanged.
+- This is an environment deferral, not a performance result. Retry the preregistered controls only after a fresh eligible `8/8` sample.
+
 ## T-U34 Per-Space WAL Sync Policy Registry
 
 The registry resolves a normalized named-space override with a bounded default

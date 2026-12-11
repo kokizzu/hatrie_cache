@@ -32322,3 +32322,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Before the Makefile split, `make -s test-sql-borrowed-indexed-join` passed all three package runs: `hatSql` (`0.006s`, `0.006s`) and `hatCache` (`0.008s`). The immediately following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
 - After the split, the same target passed all three package runs: `hatSql` (`0.006s`, `0.006s`) and `hatCache` (`0.007s`). The immediately following temp audit again returned exit `0`, total `0`, `remaining: []`.
 - Neither run left task-owned temporary files; no manual cleanup was needed. No benchmark ran.
+
+## T-U50 cursor host-gate deferral and documentation validation — 2026-12-11 15:52 SGT
+
+- The read-only preflight reported load averages `17.00/17.40/16.40`, 14 runnable tasks on 32 CPUs, above the registered `8/8` limits. The cursor benchmark runner was not invoked; no test or benchmark scratch was created, so no cleanup was needed.
+- `make -s verify-benchmark-md-update` passed after recording the deferral in `BENCHMARK.md` and `GOAL_PROGRESS.md`. The immediately following `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; `find /tmp -maxdepth 1 -type d -name 'hatrie-benchmark-md-test.*' -print` returned no paths. Existing duplicate-target Make warnings came from unrelated dirty Makefile modules.
+- No Go test or benchmark ran, no task-owned temporary file remains, and production is unchanged.
