@@ -22,3 +22,7 @@ commit-async-http:
 .PHONY: push-async-http
 push-async-http:
 	sh ./scripts/deliver-async-http.sh push
+
+.PHONY: test-deliver-async-http
+test-deliver-async-http:
+	bash ./scripts/test-deliver-async-http.sh

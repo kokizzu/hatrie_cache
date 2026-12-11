@@ -32354,3 +32354,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Fresh read-only `/proc/loadavg` sample was `6.53/7.02/8.49`, with 2 runnable tasks on 32 CPUs. The registered gate failed because the 15-minute average exceeded 8.
 - The unchanged-source runner was not invoked; no test or benchmark setup ran and no task-owned temp was created. No cleanup was needed. Production remains unchanged; retry only after a fresh eligible `8/8` sample.
+
+## Async HTTP delivery-helper regression test cleanup — 2026-12-11 16:48 SGT
+
+- The first `make -s test-deliver-async-http` run failed as expected: the private staged Makefile had the async HTTP module include plus six duplicate wrappers appended by `deliver-async-http apply`. The test used an isolated Git index and object store; the real index was untouched. The test trap removed `/tmp/hatrie-async-http-delivery-test.D7G8Bf`.
+- After updating the helper, the same target passed and confirmed the staged root Makefile equals HEAD, with the workflow module and test path staged. It reported `scratch_removed=true`; the exact temp-prefix scan found no paths, and `make -s optimization-tmp-current-status` returned total `0`.
+- No Go test or benchmark ran; no product source or behavior changed.
+
+## Async HTTP delivery stage-scope regression — 2026-12-11 16:52 SGT
+
+- Extended the isolated-index regression to invoke `check-async-http-stage` after applying delivery. The test failed as expected because the helper's staged-path allowlist rejected `make/async-http-workflow-targets.mk`; do not retry the unchanged allowlist.
+- Added the workflow module and its regression script to that allowlist. The same `make -s test-deliver-async-http` target then passed, including staged-scope validation and the root Makefile equality check. It printed `scratch_removed=true`; an exact `/tmp/hatrie-async-http-delivery-test.*` scan found no paths and `make -s optimization-tmp-current-status` reported total `0`.
+- No Go test or benchmark ran; no product source or behavior changed.

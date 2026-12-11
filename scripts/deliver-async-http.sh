@@ -19,9 +19,11 @@ hat/hatCache/journal.go
 hat/hatCache/monitoring.go
 scripts/benchmark-async-http.sh
 scripts/deliver-async-http.sh
+make/async-http-workflow-targets.mk
 scripts/format-async-command.sh
 scripts/monitoring-server.sh
-scripts/test-async-http.sh'
+scripts/test-async-http.sh
+scripts/test-deliver-async-http.sh'
 
 check_staged_scope() {
 	staged_files=$(git diff --cached --name-only)
@@ -30,7 +32,7 @@ check_staged_scope() {
 	fi
 	while IFS= read -r staged_file; do
 		case "$staged_file" in
-		ADOPTED_QUERY_ENGINE_IDEAS.md|ASYNC_HTTP_COMMANDS.md|BENCHMARK.md|Makefile|README.md|api.go|cmd/hatrie-cache/async_config_test.go|cmd/hatrie-cache/main.go|hat/hatCache/async_command.go|hat/hatCache/async_command_http.go|hat/hatCache/async_command_http_benchmark_test.go|hat/hatCache/async_command_http_test.go|hat/hatCache/journal.go|hat/hatCache/monitoring.go|scripts/benchmark-async-http.sh|scripts/deliver-async-http.sh|scripts/format-async-command.sh|scripts/monitoring-server.sh|scripts/test-async-http.sh)
+		ADOPTED_QUERY_ENGINE_IDEAS.md|ASYNC_HTTP_COMMANDS.md|BENCHMARK.md|Makefile|README.md|api.go|cmd/hatrie-cache/async_config_test.go|cmd/hatrie-cache/main.go|hat/hatCache/async_command.go|hat/hatCache/async_command_http.go|hat/hatCache/async_command_http_benchmark_test.go|hat/hatCache/async_command_http_test.go|hat/hatCache/journal.go|hat/hatCache/monitoring.go|make/async-http-workflow-targets.mk|scripts/benchmark-async-http.sh|scripts/deliver-async-http.sh|scripts/format-async-command.sh|scripts/monitoring-server.sh|scripts/test-async-http.sh|scripts/test-deliver-async-http.sh)
 			;;
 		*)
 			printf 'refusing async HTTP delivery with unrelated staged path: %s\n' "$staged_file" >&2
@@ -56,6 +58,9 @@ stage_feature() {
 			has_exports = 1
 		}
 		if ($0 == ".PHONY: test-async-http") {
+			has_targets = 1
+		}
+		if ($0 == "include make/async-http-workflow-targets.mk") {
 			has_targets = 1
 		}
 		next
