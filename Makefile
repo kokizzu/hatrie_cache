@@ -224,28 +224,6 @@ deliver-two-week-compatibility-audit:
 
 include make/sql-typed-table-targets.mk
 
-format-sql-journal-projection-runner:
-	sh ./scripts/format-sql-journal-projection-runner.sh
-
-inspect-incremental-projection-docs:
-	sh ./scripts/inspect-incremental-projection-docs.sh
-
-inspect-sql-projection-retention-delivery:
-	sh ./scripts/inspect-sql-projection-retention-delivery.sh
-
-test-sql-projection-retention:
-	sh ./scripts/test-sql-projection-retention.sh
-
-test-race-sql-projection-retention:
-	sh ./scripts/test-race-sql-projection-retention.sh
-
-.PHONY: format-sql-projection-retention
-format-sql-projection-retention:
-	sh ./scripts/format-sql-projection-retention.sh
-
-deliver-sql-projection-retention:
-	sh ./scripts/deliver-sql-projection-retention.sh
-
 include make/sql-index-workflow-targets.mk
 include make/sql-index-access-workflow-targets.mk
 include make/engine-surface-audit-targets.mk

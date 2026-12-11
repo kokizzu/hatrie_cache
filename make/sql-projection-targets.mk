@@ -47,3 +47,24 @@ inspect-sql-stream-join:
 .PHONY: inspect-sql-stream-journal inspect-sql-stream-journal-impl inspect-sql-stream-table inspect-sql-stream-events inspect-sql-stream-segment inspect-sql-stream-join inspect-sql-journal-projection-runner format-sql-journal-projection-runner inspect-incremental-projection-docs inspect-sql-projection-retention-delivery test-sql-projection-retention test-race-sql-projection-retention format-sql-projection-retention deliver-sql-projection-retention
 inspect-sql-journal-projection-runner:
 	sh ./scripts/inspect-sql-journal-projection-runner.sh
+
+format-sql-journal-projection-runner:
+	sh ./scripts/format-sql-journal-projection-runner.sh
+
+inspect-incremental-projection-docs:
+	sh ./scripts/inspect-incremental-projection-docs.sh
+
+inspect-sql-projection-retention-delivery:
+	sh ./scripts/inspect-sql-projection-retention-delivery.sh
+
+test-sql-projection-retention:
+	sh ./scripts/test-sql-projection-retention.sh
+
+test-race-sql-projection-retention:
+	sh ./scripts/test-race-sql-projection-retention.sh
+
+format-sql-projection-retention:
+	sh ./scripts/format-sql-projection-retention.sh
+
+deliver-sql-projection-retention:
+	sh ./scripts/deliver-sql-projection-retention.sh
