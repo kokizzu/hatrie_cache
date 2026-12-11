@@ -49,6 +49,15 @@ review-virtual-sources:
 commit-virtual-sources:
 	sh ./scripts/commit-virtual-sources.sh
 
+test-schema-materialized:
+	sh ./scripts/test-schema-materialized.sh
+
+format-schema-materialized:
+	sh ./scripts/format-schema-materialized.sh
+
+commit-schema-materialized:
+	sh ./scripts/commit-schema-materialized.sh
+
 test-sql-events:
 	sh ./scripts/test-sql-events.sh
 

@@ -123,15 +123,6 @@ include make/sql-query-contract-targets.mk
 commit-sql-views:
 	sh ./scripts/commit-sql-views.sh
 
-test-schema-materialized:
-	sh ./scripts/test-schema-materialized.sh
-
-format-schema-materialized:
-	sh ./scripts/format-schema-materialized.sh
-
-commit-schema-materialized:
-	sh ./scripts/commit-schema-materialized.sh
-
 test-hat-sql-governance:
 	sh ./scripts/test-hat-sql-governance.sh
 
