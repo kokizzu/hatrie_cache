@@ -69,3 +69,12 @@ review-sql-explain-format:
 
 commit-sql-explain-format:
 	sh ./scripts/commit-sql-explain-format.sh
+
+test-sql-session:
+	sh ./scripts/test-sql-session.sh
+
+format-sql-session:
+	sh ./scripts/format-sql-session.sh
+
+commit-sql-session:
+	sh ./scripts/commit-sql-session.sh
