@@ -17,17 +17,38 @@ func TestLocalVerificationAndHostedWorkflowPolicy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	benchmarkTargets, err := os.ReadFile("make/benchmark-runner-targets.mk")
+	if err != nil {
+		t.Fatal(err)
+	}
+	policyTargets, err := os.ReadFile("make/local-verification-policy-targets.mk")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, token := range []string{
 		"verify: verify-local",
 		"verify-local: verify-local-contract verify-go verify-c verify-frontend verify-ops verify-benchmark-md-update",
 		"./scripts/verify-local.sh",
-		"bench-smoke:",
-		"./scripts/benchmark-smoke.sh",
-		"verify-github-ci-disabled:",
-		"./scripts/verify-github-ci-disabled.sh",
 	} {
 		if !strings.Contains(string(makefile), token) {
 			t.Fatalf("local Makefile verification missing %q", token)
+		}
+	}
+	for _, token := range []string{"bench-smoke:", "./scripts/benchmark-smoke.sh"} {
+		if !strings.Contains(string(benchmarkTargets), token) {
+			t.Fatalf("benchmark Makefile verification missing %q", token)
+		}
+	}
+	for _, token := range []string{
+		"verify-github-ci-disabled:",
+		"sh ./scripts/verify-github-ci-disabled.sh",
+		"test-local-verification:",
+		"sh ./scripts/test-local-verification.sh",
+		"commit-github-ci-disabled-policy:",
+		"sh ./scripts/commit-github-ci-disabled-policy.sh",
+	} {
+		if !strings.Contains(string(policyTargets), token) {
+			t.Fatalf("local verification policy Makefile missing %q", token)
 		}
 	}
 	for _, path := range []string{"scripts/verify-local.sh", "scripts/benchmark-smoke.sh"} {

@@ -133,14 +133,7 @@ include make/sql-improvements-analytics-targets.mk
 
 include make/sql-execution-efficiency-targets.mk
 
-verify-github-ci-disabled:
-	sh ./scripts/verify-github-ci-disabled.sh
-
-test-local-verification:
-	sh ./scripts/test-local-verification.sh
-
-commit-github-ci-disabled-policy:
-	sh ./scripts/commit-github-ci-disabled-policy.sh
+include make/local-verification-policy-targets.mk
 
 include make/sql-columnar-execution-targets.mk
 

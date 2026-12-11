@@ -1,6 +1,11 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-11 13:43 SGT
+## Active checkpoint — 2026-12-11 13:57 SGT
+
+- CP3217 in progress: move the three local-verification/hosted-CI-policy wrappers at their existing parse position into a cohesive module, preserve recipes and target names, update affected helper file scopes, repair the focused test's root-only Makefile assumption, and keep the user’s root Makefile include unstaged.
+- CP3217 baseline failed-attempt note: `make -s test-local-verification GOFLAGS=-count=1` exited `2` before CP3217 edits because `hat/hatCache/local_verification_test.go:30` expected `bench-smoke:` in the root Makefile. The target is defined in `make/benchmark-runner-targets.mk:214`; this same command will not be retried unchanged. Immediate Hatrie temp status was total `0`, and the pre-existing `/tmp/go-build*` count remained `23`.
+- CP3217 verification: the corrected uncached focused test passed (`0.009s`); the immediate Hatrie temp audit returned total `0`, and `/tmp/go-build*` stayed at `23`. All three wrappers dry-run to their exact original shell commands. `makefile-modularization-verify` and `verify-benchmark-md-update` passed; the root is now `609` lines / `21,753` bytes, down from `616` / `21,925`. Task-scoped `git diff --check` passed.
+- CP3217 unrelated whitespace-check note: whole-worktree `git diff --check` exited `2` on the existing unstaged `make/optimization.mk:144` trailing blank line. That file was not changed; validation was rerun on CP3217 paths only and passed.
 
 - Published the T-U50 test-first checkpoint as `d5c2b642a10acada9f67a2920ae77ec24d81966e` and its receipt as `25ecd613bed7253e619240fb71422edd27061681` to `master`; the 05:35 post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Preserve all unrelated staged/unstaged edits and recovery artifacts.
 - T-U49 is screened and published: its opt-in hedged-read API overlaps existing first-success support and has a 4.81x slow-first API latency reduction at 4.31x bytes and 4.33x allocations; no non-test production caller or general production-path gain is claimed. Tarantool crosswalk has nineteen links (one exact, two partial, four direct existing-capability, twelve related-but-distinct).
