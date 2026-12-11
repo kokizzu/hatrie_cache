@@ -32338,3 +32338,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Published commit `706286b0e271f24981b93016c15361974ff27626` to verified `origin/master`; a post-push `git fetch origin master` confirmed local HEAD and fetched upstream are identical with zero ahead/behind.
 - Removed the sole reviewed patch scratch directory `/tmp/hatrie-makefile-patch.otQ36a` through `tmp-hatrie-clean` using the exact one-path plan; verified the directory and its patch file are absent. No test-owned temporary directory remained.
+
+## Async HTTP workflow test verification — 2026-12-11 16:27 SGT
+
+- The first baseline `make -s test-async-http` attempt used the default home Go cache and failed before test execution: the linker could not access `/home/kyz/.cache/go-build` (`operation not permitted`). Do not retry that unchanged cache configuration.
+- Baseline and post-split reruns passed using the same Make target with `GOCACHE`, `GOTMPDIR`, and `TMPDIR` set to the private `/tmp/hatrie-async-http-test-20261211` tree. Both runs passed `hat/hatCache` (`0.022s`) and `cmd/hatrie-cache` (`0.007s`).
+- The immediate `make -s optimization-tmp-current-status` audit after each run returned `total: 0`. Each 581 MB cache tree was removed with a reviewed exact-path `tmp-hatrie-clean` plan and verified absent; no task-owned test temp remains.
