@@ -194,16 +194,6 @@ include make/sql-query-planning-targets.mk
 audit-extensibility-goal:
 	sh ./scripts/audit-extensibility-goal.sh
 
-format-query-template-assertions:
-	sh ./scripts/format-query-template-assertions.sh
-
-review-query-template-assertions:
-	sh ./scripts/review-query-template-assertions.sh
-
-commit-query-template-assertions:
-	sh ./scripts/commit-query-template-assertions.sh
-
-
 
 test-sql-spill-compression:
 	sh ./scripts/test-sql-spill-compression.sh

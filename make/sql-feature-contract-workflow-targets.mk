@@ -1,6 +1,15 @@
 test-query-template-assertions:
 	sh ./scripts/test-query-template-assertions.sh
 
+format-query-template-assertions:
+	sh ./scripts/format-query-template-assertions.sh
+
+review-query-template-assertions:
+	sh ./scripts/review-query-template-assertions.sh
+
+commit-query-template-assertions:
+	sh ./scripts/commit-query-template-assertions.sh
+
 test-explain-lineage:
 	sh ./scripts/test-explain-lineage.sh
 
