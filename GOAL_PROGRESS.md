@@ -57558,4 +57558,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Test-first verification: `make -s test-typed-table-arrangement-hydration` passed before (`hat/hatSql`, 0.008s) and after the split (`hat/hatSql`, 0.008s). `makefile-split-verify` reconstructed the exact pre-split Makefile; `makefile-modularization-verify` passed with zero root sections at least 80 lines long.
 - Immediate post-test temp inventory returned total `0`, `remaining: []`; the exact owned `/tmp/hatrie-cache-split-typed-table-hydration-20261211` plan directory was removed through the reviewed cleanup target and verified absent. No product source, API, or behavior changed.
 - The unrelated `include make/branch-review.mk` hunk and all other dirty paths remain unstaged and untouched.
-- [ ] Publish the validated split and this checkpoint to verified `origin/master`.
+- [x] 2026-12-11 08:36 (0:06) Published the validated split as `1b8b237688d3c26d83a1040544f7ea0f0bc96a9e` to verified `origin/master`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+- [ ] Continue splitting the oversized root Makefile at cohesive boundaries.
