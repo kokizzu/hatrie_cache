@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## SQL row 75 long-window A/A host-gate deferral — 2026-12-11 15:25 SGT
+
+- A read-only preflight passed (`load1=12.18`, 6 runnable on 32 CPUs), but `make -s benchmark-sql-correlated-subqueries-aa SQL_C99_CORRELATED_BENCHTIME=2s` rechecked before setup at `load1=16.89`, 3 runnable, 32 CPUs, `GOMAXPROCS=1`; the 16/16 gate failed and no timing samples ran. The target exited `0` as a gate skip and reported `scratch_removed=true`.
+- Raw output: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/benchmark-20261211T072448.300110238.log`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; no task-owned temporary paths remain.
+- This is an environment deferral, not a performance result. Retry the new schedule only after a fresh eligible gate; production was unchanged.
+
 ## SQL selected-field JSON decode characterization — 2026-12-09 08:14 SGT
 
 - `make -s test-sql-columnar-scan` passed (`0.072s`) with direct and public-query characterization for selected fields, nested/null values, duplicate keys, malformed/trailing JSON, and ignored-number overflow. Evidence: `recovery-artifacts/sql-selected-fields-20261209/test-characterization.log`.

@@ -1,0 +1,3 @@
+host_gate load1=16.89 runnable=3 logical_cpus=32 gomaxprocs=1 eligible=false
+PASS
+ok  	hatrie_cache/hat/hatSql	0.010s
