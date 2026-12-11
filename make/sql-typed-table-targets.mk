@@ -92,3 +92,21 @@ commit-typed-table-aggregate-key:
 .PHONY: push-typed-table-aggregate-key
 push-typed-table-aggregate-key:
 	bash scripts/deliver-typed-table-aggregate-key.sh push
+
+test-sql-typed-table-mvcc:
+	bash scripts/test-sql-typed-table-mvcc.sh
+
+format-sql-typed-table-mvcc:
+	bash scripts/format-sql-typed-table-mvcc.sh
+
+benchmark-sql-typed-table-mvcc:
+	bash scripts/benchmark-sql-typed-table-mvcc.sh
+
+test-race-sql-typed-table-mvcc:
+	bash scripts/test-race-sql-typed-table-mvcc.sh
+
+deliver-sql-typed-table-mvcc:
+	bash scripts/deliver-sql-typed-table-mvcc.sh apply
+
+check-sql-typed-table-mvcc-stage:
+	bash scripts/deliver-sql-typed-table-mvcc.sh check

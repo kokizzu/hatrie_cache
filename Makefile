@@ -228,24 +228,6 @@ include make/sql-index-workflow-targets.mk
 include make/sql-index-access-workflow-targets.mk
 include make/engine-surface-audit-targets.mk
 
-test-sql-typed-table-mvcc:
-	bash scripts/test-sql-typed-table-mvcc.sh
-
-format-sql-typed-table-mvcc:
-	bash scripts/format-sql-typed-table-mvcc.sh
-
-benchmark-sql-typed-table-mvcc:
-	bash scripts/benchmark-sql-typed-table-mvcc.sh
-
-test-race-sql-typed-table-mvcc:
-	bash scripts/test-race-sql-typed-table-mvcc.sh
-
-deliver-sql-typed-table-mvcc:
-	bash scripts/deliver-sql-typed-table-mvcc.sh apply
-
-check-sql-typed-table-mvcc-stage:
-	bash scripts/deliver-sql-typed-table-mvcc.sh check
-
 deliver-query-engine-adoption-docs:
 	bash scripts/deliver-query-engine-adoption-docs.sh apply
 
