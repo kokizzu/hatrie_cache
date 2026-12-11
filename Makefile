@@ -50,9 +50,6 @@ include make/runtime-operations-targets.mk
 
 include make/benchmark-runner-targets.mk
 
-command-support:
-	./scripts/command-support.sh
-
 include make/sql-feature-workflow-targets.mk
 include make/sql-mutation-workflow-targets.mk
 

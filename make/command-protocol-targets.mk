@@ -75,3 +75,6 @@ test-idempotency-wire:
 .PHONY: test-journal-idempotency-config
 test-journal-idempotency-config:
 	sh ./scripts/test-journal-idempotency-config.sh
+
+command-support:
+	./scripts/command-support.sh
