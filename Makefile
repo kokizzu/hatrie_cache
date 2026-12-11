@@ -194,30 +194,6 @@ include make/sql-query-planning-targets.mk
 audit-extensibility-goal:
 	sh ./scripts/audit-extensibility-goal.sh
 
-test-sql-index-maintenance:
-	sh ./scripts/test-sql-index-maintenance.sh
-
-format-sql-index-maintenance:
-	sh ./scripts/format-sql-index-maintenance.sh
-
-review-sql-index-maintenance:
-	sh ./scripts/review-sql-index-maintenance.sh
-
-commit-sql-index-maintenance:
-	sh ./scripts/commit-sql-index-maintenance.sh
-
-test-sql-covering-indexes:
-	sh ./scripts/test-sql-covering-indexes.sh
-
-format-sql-covering-indexes:
-	sh ./scripts/format-sql-covering-indexes.sh
-
-review-sql-covering-indexes:
-	sh ./scripts/review-sql-covering-indexes.sh
-
-commit-sql-covering-indexes:
-	sh ./scripts/commit-sql-covering-indexes.sh
-
 audit-sql-improvement-matrix:
 	sh ./scripts/audit-sql-improvements.sh matrix
 
