@@ -57550,3 +57550,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s verify-benchmark-md-update` passed before and after the record; scoped `git diff --check` passed. No test ran; no test-owned temp was created.
 - [x] 2026-12-11 08:30 (0:03) Published the host-gate deferral as `f9ed0f4c13d4ec8cb98e4dd6fe0edfd19c478ed3` to verified `origin/master`; a post-push fetch confirmed exact ref equality and zero ahead/behind.
 - [ ] Rerun the registered unchanged-source A/A only after a fresh host sample passes all four `8/8` limits; keep candidate timing gated on stable controls.
+
+## CP3189 — split typed-table arrangement hydration Make targets — 2026-12-11
+
+- Moved the eight arrangement-hydration workflow targets (32 source lines) from the root Makefile into `make/typed-table-arrangement-hydration-targets.mk` and placed the include at the original parse position. Target names, recipes, order, prerequisites, and `.PHONY` declarations are preserved.
+- Root Makefile size fell from 983 lines / 31,398 bytes to 953 lines / 30,229 bytes. The reviewed plan recorded source SHA-256 `4333df3154d37a98b5604fbdc9892e57a9b2fcf12801db529707cf3bb5104bca` and module SHA-256 `cdf5fa86aa27ae72ae4faecbc529f7f528f0d87cc862253088bd1e635335e95f`.
+- Test-first verification: `make -s test-typed-table-arrangement-hydration` passed before (`hat/hatSql`, 0.008s) and after the split (`hat/hatSql`, 0.008s). `makefile-split-verify` reconstructed the exact pre-split Makefile; `makefile-modularization-verify` passed with zero root sections at least 80 lines long.
+- Immediate post-test temp inventory returned total `0`, `remaining: []`; the exact owned `/tmp/hatrie-cache-split-typed-table-hydration-20261211` plan directory was removed through the reviewed cleanup target and verified absent. No product source, API, or behavior changed.
+- The unrelated `include make/branch-review.mk` hunk and all other dirty paths remain unstaged and untouched.
+- [ ] Publish the validated split and this checkpoint to verified `origin/master`.
