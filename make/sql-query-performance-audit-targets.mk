@@ -48,3 +48,18 @@ audit-query-performance-columnar-contracts:
 
 audit-query-performance-columnar-tests:
 	sh ./scripts/audit-query-performance-goal.sh columnar-tests
+
+audit-time-partition-state:
+	sh ./scripts/audit-query-performance-goal.sh time-partition-state
+
+audit-query-performance-columnar-implementation-seams:
+	sh ./scripts/audit-query-performance-goal.sh columnar-implementation-seams
+
+audit-query-performance-columnar-ast:
+	sh ./scripts/audit-query-performance-goal.sh columnar-ast
+
+audit-query-performance-columnar-build-failure:
+	sh ./scripts/audit-query-performance-goal.sh columnar-build-failure
+
+audit-query-performance-columnar-benchmark-fixture:
+	sh ./scripts/audit-query-performance-goal.sh columnar-benchmark-fixture
