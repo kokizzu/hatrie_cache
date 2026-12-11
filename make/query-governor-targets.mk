@@ -25,3 +25,15 @@ commit-query-governor:
 .PHONY: push-query-governor
 push-query-governor:
 	sh ./scripts/deliver-query-governor.sh push
+
+test-hat-sql-governance:
+	sh ./scripts/test-hat-sql-governance.sh
+
+format-hat-sql-governance:
+	sh ./scripts/format-hat-sql-governance.sh
+
+review-fair-query-scheduling:
+	sh ./scripts/review-fair-query-scheduling.sh
+
+commit-fair-query-scheduling:
+	sh ./scripts/commit-fair-query-scheduling.sh

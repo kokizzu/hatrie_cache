@@ -123,18 +123,6 @@ include make/sql-query-contract-targets.mk
 commit-sql-views:
 	sh ./scripts/commit-sql-views.sh
 
-test-hat-sql-governance:
-	sh ./scripts/test-hat-sql-governance.sh
-
-format-hat-sql-governance:
-	sh ./scripts/format-hat-sql-governance.sh
-
-review-fair-query-scheduling:
-	sh ./scripts/review-fair-query-scheduling.sh
-
-commit-fair-query-scheduling:
-	sh ./scripts/commit-fair-query-scheduling.sh
-
 test-hat-sql-client:
 	sh ./scripts/test-hat-sql-client.sh
 
