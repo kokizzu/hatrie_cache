@@ -57566,4 +57566,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only host sample at 08:37 SGT: load `20.36/17.49/13.79`, 19 runnable tasks on 32 logical CPUs. This fails all four registered `8/8` limits.
 - The TDigest A/A runner was not invoked; no workload setup, test, timing sample, or task-owned temporary path was created. This is an environment deferral, not a performance result or regression.
 - `make -s verify-benchmark-md-update` passed, and the temporary inventory returned total `0`, `remaining: []`. No Go test or benchmark ran.
-- [ ] Publish this host-gate record to verified `origin/master`.
+- [x] 2026-12-11 08:39 (0:02) Published the host-gate deferral as `7eda99a149d68a7a4fc484bc9e6595caed65c9b7` to verified `origin/master`; a post-push fetch confirmed exact ref equality and zero ahead/behind.
