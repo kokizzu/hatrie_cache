@@ -32530,3 +32530,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline and post-split make -s MODE=preview audit-tmp-hatrie-all both exited successfully. The audit's temporary plan is created with mktemp and removed by its exit trap. Its preview listed /tmp/hatrie-cache-cp3094-makefile-20261209 and /tmp/hatrie-makefile-publish.MYCGoh; both pre-existing directories were left untouched.
 - The exact Makefile split plan was /tmp/hatrie-makefile-temp-cleanup.plan.json. After exact reconstruction and post-split verification, make cleanup-hatrie-tmp-preview selected only that plan in /tmp/hatrie-makefile-plan-removal.plan. The matching make cleanup-hatrie-tmp-apply removed only the reviewed split plan and its selection plan.
 - Exact find and absence checks found no task-owned plan or audit scratch afterward. The post-split test's immediate make -s optimization-tmp-current-status returned total 0, remaining [].
+
+## 2026-12-13 — cleanup-test-tmp Makefile split test
+
+- `make -s test-cleanup-test-tmp` passed with `cleanup-test-tmp contract passed`. The test's isolated fixture root was `/tmp/tmp.nVVPNLnGzj`; the script exit trap removed it, and `test ! -e /tmp/tmp.nVVPNLnGzj` passed.
+- The read-only `/tmp` top-level inventory was identical before and after the test (`added=[]`, `removed=[]`). Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- The split plan `/tmp/hatrie-makefile-test-cleanup-20261213.plan.json` was reviewed as the sole deletion target. `make cleanup-hatrie-tmp-apply` removed it and the exact selection plan; both absence checks passed.
+- The selective-staging patch `/tmp/hatrie-makefile-cleanup-split.patch` was previewed as the sole patch target (838 bytes, SHA-256 `dd58f918a76b7753a02eca6e13b47d56ec1c7015230c030ff19d09952e34306e`). The existing patch-cleanup Make targets removed it and its selection plan; both exact absence checks passed.

@@ -58478,3 +58478,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Finish the five-catalog owner/caller/test/benchmark/failure reconciliation, then report the eligible open count.
 - [ ] Complete the command-hook regression/replay workflow and resume T-U54 only after its recorded prerequisites qualify.
 - [ ] Continue the full hundreds-of-optimizations objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve correctness and record failed attempts.
+
+## CP3273 — extract test temporary-cleanup targets from the root Makefile — 2026-12-13
+
+- Pre-change checks: `make -s makefile-modularization-verify` exited successfully and reported the 498-line root still oversized; `make -s -n cleanup-test-tmp-preview` resolved to the existing preview script. The current default goal was `audit-tmp-hatrie-all`.
+- Added a category heading and used `makefile-split-plan/apply/verify` to move the bounded 22-line, nine-definition cleanup workflow into `make/cleanup-test-tmp-targets.mk`. Exact pre-split reconstruction passed. Post-split `makefile-modularization-verify` passed; the target dry-run still resolves, and `.DEFAULT_GOAL` remains `audit-tmp-hatrie-all`. Root is now 479 lines / 13,671 bytes; this remains above the 300-line goal.
+- The first plan invocation passed a literal backslash before `#` and failed to find the heading. It created no plan or source change; the corrected Make variable succeeded. A whole-worktree `git diff --check` also reported the pre-existing trailing blank line in unrelated `make/optimization.mk:144`; the focused check for `Makefile` and the new module passed. No unrelated file was changed.
+- The first selective-staging patch had an incorrect hunk count; `git apply --cached --check` rejected it before changing the index. The corrected patch passed check and apply; the existing `make/branch-review.mk` include remains unstaged.
+- `make -s test-cleanup-test-tmp` passed (`cleanup-test-tmp contract passed`). Its isolated fixture root `/tmp/tmp.nVVPNLnGzj` was absent immediately afterward; before/after `/tmp` top-level inventories matched exactly, and `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- Cleanup preview selected only `/tmp/hatrie-makefile-test-cleanup-20261213.plan.json`; `make cleanup-hatrie-tmp-apply` removed that exact reviewed plan and its selection plan. Exact absence checks passed. The selective-staging patch was previewed at 838 bytes, then removed with its plan by the existing patch-cleanup targets; both exact absence checks passed. The existing duplicate `cleanup-test-tmp-preview` recipe warning remains because the later safe-test module already defines the same preview command; no recipe order or behavior was changed.
+- [ ] Publish this validated Makefile split and cleanup receipt to verified `origin/master`.
+- [ ] Continue extracting cohesive root workflows; root still exceeds 300 lines, and several included Makefiles exceed 10 KiB.
+- [ ] Triage existing duplicate recipes without changing their behavior.
+- [ ] Resume a current-caller behavior-preserving optimization after its registered host/stability gates qualify; CHU48 is deferred at the `8/8` gate and TT024's 12-pair A/A remains closed.
+- [ ] Complete catalog reconciliation, command-hook replay, and the qualified T-U54 review; keep the five-source hundreds-of-optimizations objective active.
