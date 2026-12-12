@@ -41,7 +41,7 @@ amd64, with `make benchmark-c249-offset-inspection`.
 | Operation | Median time | Heap | Allocs | Relative result |
 | --- | ---: | ---: | ---: | --- |
 | Existing subscription replay | 14,305 ns/op | 5,160 B/op | 53 allocs/op | Baseline |
-| Read-only offset inspection | 9,494 ns/op | 3,840 B/op | 49 allocs/op | 1.51x faster, 1.34x lower heap, 1.08x fewer allocations |
+| Read-only offset inspection | 9,494 ns/op | 3,840 B/op | 49 allocs/op | 1.51x lower median time; different operation |
 
 Raw samples:
 
@@ -49,6 +49,13 @@ Raw samples:
 BenchmarkC249ExistingSubscriptionInspection-32 15406 15169 14305 14087 14084 ns/op 5160 B/op 53 allocs/op
 BenchmarkC249ReadOnlyOffsetInspection-32        9573  9556  9494  9479  9264 ns/op 3840 B/op 49 allocs/op
 ```
+
+These measurements compare different operations, not the same behavior before
+and after a change: subscription replay creates a subscriber and delivers
+events through its channel, while `Inspect` returns a bounded cloned snapshot
+without consumer state. The 1.51x time difference is specific to this one-shot
+workload and is not evidence that an existing path became faster. No in-tree
+non-test caller of `Inspect` was found.
 
 The inspection path is additive and does not replace durable consumer
 checkpoints. It is bounded to prevent an untrusted offset request from
