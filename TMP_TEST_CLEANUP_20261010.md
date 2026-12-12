@@ -32507,3 +32507,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The direct removal attempt for `/tmp/hatrie-cache-cp3268-makefile.patch` was blocked by the PreToolUse hook because `rm` is outside the direct-command allowlist; no file was removed by that attempt. Do not retry direct `rm` for this workflow.
 - `make -s optimization-stage-patch-cleanup-preview` selected only the regular 767-byte patch, recording its exact size, inode, mtime, and SHA-256 in `/tmp/hatrie-cp3268-makefile-patch-cleanup.plan`. The matching `...-apply` target removed exactly the reviewed patch and that plan.
 - Exact absence checks passed for both paths. `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no scratch remains.
+
+## 2026-12-13 — C219 callback baseline recheck
+
+- Before the C219 baseline, `/proc/loadavg` was `2.60 4.45 7.02 3/5455 ...` on 32 CPUs. `make -s test-sql-limit-by` passed (`hat/hatSql`, 0.008s); its script exit trap ran `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
+- No task-owned temporary files remained after the baseline test; no manual deletion was needed.
+- The eligible-host 300 ms / five-sample C219 callback window used `/proc/loadavg` `1.33 3.25 6.09 1/5422 ...` on 32 CPUs, then ran via `make -s benchmark-sql-limit-by-callback`. The script's exit audit returned `total: 0`, `remaining: []`; no test-owned temporary files remained. The 15,630-byte raw benchmark log is retained in the repository as failure evidence, not temporary scratch.
+- The `make -s verify-benchmark-md-update` script uses a private `mktemp` directory and an exit trap to remove it. Its exit code was `0`; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`, and a targeted `/tmp/hatrie-benchmark-md-test.*` scan found no leftover directory.

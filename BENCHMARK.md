@@ -2277,6 +2277,37 @@ only after the host is materially less loaded and an unchanged-source repeat
 meets the stability gate. The separate REJ-005 merge-capacity clamp remains
 closed and must not be retried unchanged.
 
+The first resumed control on 2026-12-13 used the same 300 ms / five-sample
+schedule after the host gate passed (`/proc/loadavg` 1.33 / 3.25 / 6.09,
+1 runnable task on 32 CPUs). It still failed the 5% stability gate within the
+single window, so the second window was not run and no candidate was timed:
+
+| Sample | ns/op | B/op | allocs/op |
+| ---: | ---: | ---: | ---: |
+| 1 | 6,114,032 | 8,698,366 | 41,657 |
+| 2 | 5,634,829 | 8,697,485 | 41,656 |
+| 3 | 5,965,454 | 8,697,900 | 41,657 |
+| 4 | 6,123,333 | 8,698,105 | 41,656 |
+| 5 | 6,581,376 | 8,697,809 | 41,657 |
+
+The median is 6,114,032 ns/op and the max-minus-min spread is 946,547 ns/op
+(15.48% of the median). Heap spread is 881 B/op and allocations vary by one.
+This closes the repeated 300 ms calibration schedule; do not rerun it unchanged.
+The raw output is retained at
+`recovery-artifacts/sql-limit-by-callback-aa-20261213/run1.log` (15,630 bytes).
+The benchmark runner's immediate temporary-file audit returned `total: 0`,
+`remaining: []`. Production remains unchanged.
+
+Next preregistered control: use two unchanged-source windows at
+`-benchtime=2s -count=5` through
+`make -s LIMIT_BY_BENCHTIME=2s benchmark-sql-limit-by-callback`, recording
+each window separately. Take a fresh host-gate sample before each window; stop
+if either window has more than 5% max-minus-min spread, and require the two
+window medians to be within 5% before timing any candidate. If the first window
+fails, do not run the second. This longer per-sample duration is intended to
+reduce timer and short-window scheduling noise; it does not relax the stability
+gate.
+
 ## CH-030 GROUP BY Key Limit
 
 The focused benchmark grouped 4,096 in-memory rows into 256 keys on an AMD
