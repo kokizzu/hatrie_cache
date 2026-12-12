@@ -36502,6 +36502,25 @@ BenchmarkChecksumPart-32  2212  473871 ns/op  2212.79 MB/s  0 B/op  0 allocs/op
 BenchmarkChecksumPart-32  2370  484803 ns/op  2162.89 MB/s  0 B/op  0 allocs/op
 BenchmarkChecksumPart-32  2419  537548 ns/op  1950.67 MB/s  0 B/op  0 allocs/op
 ```
+
+### REJ-C244-UNCONSUMED-PART-MANIFEST-VALIDATION-001 — historical preflight status
+
+`GOAL_PROGRESS.md` CP1722 recorded exact commit
+`b42714f074817264cef632b657308ebd96cd9632` as rejected before application for
+having no current caller. The current primary contains that exact commit as an
+ancestor, and `hatReplication.BuildReplicaPartRepairPlan` now calls
+`PartManifest.Equal` when comparing same-name replica parts. This supersedes
+the earlier no-caller status for the equality path. The local-cache
+`BuildPartManifest`/`Validate` path still has no in-tree production caller.
+
+The separate CH-019 planner benchmark compares sorted merge planning with a
+map baseline; both paths use `PartManifest.Equal`, so its 2.1x result does not
+isolate C244. C244's 1.87x `Validate` cost is for the opt-in extra whole-part
+and per-column integrity hashes; it is not a regression in an existing default
+path. Do not reapply the commit, remove the additive API, or repeat the same
+candidate benchmark unchanged. Revisit only with a named local-cache caller and
+a matched end-to-end reuse workload.
+
 ## MZ-049 Exactly-Once Snapshot Export
 
 Command:
