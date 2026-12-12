@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 10:56 SGT
+## Active checkpoint — 2026-12-12 10:58 SGT
 
 - Current M235 timing blocker: the 08:34 SGT sample failed the registered `8/8` host gate (`11.15/16.51/17.67`, 25 runnable on 32 CPUs), so the A/A runner did not start. Unchanged-source controls and candidate gates remain open; production is unchanged. The matching-thread private checklist at `/home/kyz/.local/state/codex/checklists/01a23f59-8c73-7883-9fe1-ac0f9102181c__hatrie_cache.md` remains unchanged (mode 0600): the first multi-line sed script failed parsing at expression 3 before modifying the file; the corrected `sed -i` then failed because the runtime mounted this directory read-only. The file contents were rechecked, and the protected `~/.codex` copy remains untouched. Retry only when the runtime permits writes to the private path. The three checklist scratch files (3,604 bytes) were removed through a reviewed exact-path plan and the verified `make -s cleanup-hatrie-tmp-apply` target; the plan contained only those paths and follow-up checks confirmed all files and the plan absent. Direct `rm` remains denied by the command hook; do not retry it. The current AGENTS instructions also require permanent hook regression cases for this denial, an authorized `sed` variant, and a prohibited command before any hook installation.
 - Updated M235 host sample — 2026-12-12 08:49 SGT: load averages `33.54/23.11/18.87`, 28 runnable on 32 CPUs; still fails the `8/8` gate. The A/A runner was not invoked.
@@ -57798,4 +57798,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - Fresh read-only sample at 10:50 SGT: load1/load5/load15 `13.85/11.28/13.66`, `17` runnable tasks, 32 logical CPUs. The registered limit is `8/8`; all four values fail.
 - The M235 unchanged-source A/A runner was not invoked. No test, workload setup, timing sample, production edit, or task-owned temporary path was created. This is an environment deferral, not a candidate result or regression.
-- [ ] Publish the host-gate deferral and resume with a distinct candidate screen; retry M235 only after a fresh eligible `8/8` sample.
+- [x] 2026-12-12 10:58 (0:08) Published the M235 host-gate deferral as `23f8ee757c882bb68d88913ee9af220af6023f6d`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. The runner was not started and no task-owned temporary path was created.
+- [ ] Screen a distinct current-primary production performance path; inspect its exact source and failure history before selecting or preregistering it.
+- [ ] Retry the M235 unchanged-source A/A only after a fresh sample passes all four registered `8/8` limits.

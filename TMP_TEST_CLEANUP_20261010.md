@@ -32461,3 +32461,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 ## M235 host-gate deferral Markdown validation cleanup — 2026-12-12
 
 - `make -s verify-benchmark-md-update` passed after recording the 10:50 SGT M235 host-gate deferral. The exact `/tmp/hatrie-benchmark-md-test.*` scan was empty afterward, and immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No Go test or benchmark runner ran.
+- Published the deferral as `23f8ee757c882bb68d88913ee9af220af6023f6d`; post-push fetch confirmed exact `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
