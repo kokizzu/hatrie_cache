@@ -19454,6 +19454,7 @@ This is an admission/allocation optimization, not a new persisted format. Mixed
 columns, malformed row counts, unsupported values, and columns that do not meet
 the existing layout estimate retain the plain-column fallback.
 
+<a id="sql-json-multikey-index-planner-fix"></a>
 ## SQL JSON Multikey Index Planner Fix
 
 The planner previously rejected function predicates before reaching the
@@ -39861,6 +39862,7 @@ commands.
 - Disposition now: no production change was made in this reconciliation. Retain the current membership path and keep independent `AND` performance qualification open. The historic failed-attempt summary is preserved, with its evidence gap explicit.
 - Retry condition: do not repeat the unspecified direct-traversal variant unchanged. Reopen only after recovering its candidate and raw evidence, or after preregistering a materially different algorithm with test-first parity, stable unchanged-source controls, all affected AND/OR workloads, and cleanup-owning test/benchmark runners.
 
+<a id="candidate-tuple-multikey-set-small-scratch-001"></a>
 ### CANDIDATE-TUPLE-MULTIKEY-SET-SMALL-SCRATCH-001 — test-first and A/A preregistration — 2026-12-08
 
 - Affected code: `hat/hatDataStructure/tuple_multikey_index.go:TupleMultikeyIndex.Set`. The current method allocates an encoded `[]string` before calling `StringMultikeyIndex.Set`, which then sorts/deduplicates into its own normalized slice. Typed tuple index construction and replacement can exercise this path once per row.
