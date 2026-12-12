@@ -32537,3 +32537,14 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The read-only `/tmp` top-level inventory was identical before and after the test (`added=[]`, `removed=[]`). Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - The split plan `/tmp/hatrie-makefile-test-cleanup-20261213.plan.json` was reviewed as the sole deletion target. `make cleanup-hatrie-tmp-apply` removed it and the exact selection plan; both absence checks passed.
 - The selective-staging patch `/tmp/hatrie-makefile-cleanup-split.patch` was previewed as the sole patch target (838 bytes, SHA-256 `dd58f918a76b7753a02eca6e13b47d56ec1c7015230c030ff19d09952e34306e`). The existing patch-cleanup Make targets removed it and its selection plan; both exact absence checks passed.
+
+## 2026-12-13 — async-command Makefile split baseline
+
+- `make -s test-async-command` passed (`hat/hatCache`, 0.031s). The test uses Go `t.TempDir()` for journal files.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. `/tmp` top-level inventory was unchanged (429 entries before and after); no task-owned temporary path required manual cleanup.
+
+## 2026-12-13 — async-command Makefile split verification
+
+- After extracting the async-command targets, `make -s test-async-command` passed (`hat/hatCache`, 0.023s).
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. `/tmp` top-level inventory remained unchanged (565 entries before and after); no test-owned path remained.
+- Split scratch cleanup removed only the reviewed `/tmp/hatrie-makefile-async-command-20261213.plan.json` and `/tmp/hatrie-makefile-async-command.patch` selections through the existing Make cleanup targets. Both selection plans were removed by their apply steps; exact absence checks passed. The final immediate temporary audit returned `total: 0`, `remaining: []`.

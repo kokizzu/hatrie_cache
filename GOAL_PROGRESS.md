@@ -58492,3 +58492,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Triage existing duplicate recipes without changing their behavior.
 - [ ] Resume a current-caller behavior-preserving optimization after its registered host/stability gates qualify; CHU48 is deferred at the `8/8` gate and TT024's 12-pair A/A remains closed.
 - [ ] Complete catalog reconciliation, command-hook replay, and the qualified T-U54 review; keep the five-source hundreds-of-optimizations objective active.
+
+## CP3274 — extract async-command workflow targets — 2026-12-13
+
+- Resumed on `master` after `git fetch origin master`; `HEAD == FETCH_HEAD`, zero ahead/behind. Preserved all existing edits and untracked paths, including the unstaged `include make/branch-review.mk` line.
+- Confirmed the nine async-command targets are unique across `Makefile` and `make/`; the bounded section ends immediately before `.PHONY: inspect-readme-links`. The test runner uses Go's `t.TempDir()` and the Make wrapper runs `go test ./hat/hatCache -run 'TestCommandJournalSubmitAsyncCommand' -count=1`.
+- Baseline `make -s makefile-modularization-verify` and `make -s -n test-async-command` exited successfully; the verifier still reports the root oversized and existing duplicate-recipe warnings. `.DEFAULT_GOAL` is `audit-tmp-hatrie-all`.
+- Baseline `make -s test-async-command` passed (`hat/hatCache`, 0.031s). Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; `/tmp` top-level inventory remained 429 entries with no additions or removals.
+- Applied the reviewed 37-line extraction through `makefile-split-plan/apply/verify` into `make/async-command-workflow-targets.mk`; exact reconstruction passed. Nine targets remain unique and in their original include position. Root Makefile fell from 480 to 445 lines; the new module is 36 lines. Post-split target dry-run, modularity audit, and focused diff check passed; the root remains above 300 lines and the repository still emits pre-existing duplicate-recipe warnings.
+- Post-split `make -s test-async-command` passed (`hat/hatCache`, 0.023s). Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; `/tmp` top-level inventory remained 565 entries with no additions or removals.
+- Failed split-plan attempt: `make -s makefile-split-plan` found zero `# Async command workflow targets` headings because the heading had not yet been inserted. The script stopped before creating a plan or changing files; the existing Makefile diff remained only the user-added branch-review include.
+- [ ] Publish the reviewed split and progress records to `origin/master`; then record and verify the publication receipt.
