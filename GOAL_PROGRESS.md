@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 22:13 SGT
+## Active checkpoint — 2026-12-12 22:16 SGT
 
-- Crosswalk state — 2026-12-12 22:13 SGT: Product Idea Gaps is mapped at 153/153 and Redpanda’s current 31-row screen is verified. The corrected reverse audit finds 81/151 Engine Ideas, 94/163 Backlog, and 96/154 Round 2 rows explicitly linked; 197 remain unlinked by these tables. This is not a unique eligible count. The older CP3243–CP3247 totals omitted Materialize's separate source columns and are superseded. The supplemental C217/C218-to-CH-043 source matches have no Product Idea Gaps row and do not change these counts.
+- Crosswalk state — 2026-12-12 22:16 SGT: Product Idea Gaps is mapped at 153/153 and Redpanda’s current 31-row screen is verified. The corrected reverse audit finds 81/151 Engine Ideas, 94/163 Backlog, and 96/154 Round 2 rows explicitly linked; 197 remain unlinked by these tables. This is not a unique eligible count. The older CP3243–CP3247 totals omitted Materialize's separate source columns and are superseded. The supplemental C217/C218-to-CH-043 source matches have no Product Idea Gaps row and do not change these counts.
 - Latest source screen — 2026-12-12 22:04 SGT: Round 2 C217 is implemented time-series `WITH FILL` and directly overlaps Engine CH-043; it is a behavior-changing SQL capability, not a behavior-preserving optimization. No matching Product Idea Gaps row exists; do not force it onto the unrelated ASOF row. No comparable basic-fill before/after measurement was found, and the posting-insertion `BenchmarkC217...` results are unrelated.
 - Next: reconcile the remaining Engine Ideas, Inspiration Backlog, and Inspiration Round 2 rows by owner, caller, tests, benchmark evidence, failures, status, and overlaps. Keep the global eligible count unknown. Preserve closed optimization attempts; do not retry unchanged. No qualified current-caller production optimization is selected. T-U54, command-hook regressions, root Makefile splitting, and private checklist sync remain open.
 
@@ -58231,7 +58231,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [x] 2026-12-12 22:12 (0:03) Screen C218's implementation, default-path behavior, correctness tests, benchmark evidence, and overlap with other catalogs.
 - [x] 2026-12-12 22:13 (0:01) Add the C218 direct-overlap row under the shared CH-043 owner; post-edit audits passed and the Product Idea Gaps reverse-link totals stayed unchanged.
-- [ ] Publish the validated mapping to upstream `master` and verify exact upstream equality.
+- [x] 2026-12-12 22:16 (0:03) Publish the validated mapping to upstream `master`; post-push fetch verified exact `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+- Publication receipt: `8dec93bfe6ef2a67479945aed837d9ca7d4991dc` (`docs: map C218 interpolation overlap`) is on `origin/master`.
 - Screen result: Round 2 C218's `PREVIOUS`, `NEXT`, and `LINEAR` interpolation policies are directly covered by Engine CH-043. The normal SQL executor calls `applySQLWithFill`; interpolation applies only to generated rows, while source rows keep their original values and the no-interpolation API path remains unchanged. Focused tests cover direct and projected SQL behavior, boundaries, unsupported numeric endpoints, and invalid configuration.
 - Relationship: no Product Idea Gaps row represents time-series fill; CH-U46 is ASOF JOIN and Backlog CH-43 is ASOF JOIN. Keep C217's gap-generation capability and C218's optional value interpolation distinct under their shared CH-043 owner.
 - Benchmark and failure history: the recorded 100-hour, two-observed-row measurement reports 16,338 ns/op, 38,112 B/op, 305 allocs for no interpolation versus 21,937 ns/op, 38,120 B/op, 306 allocs for one LINEAR column (1.34x CPU). This is the expected cost of an opt-in behavior extension, not a behavior-preserving optimization or a reason to change the default path. No failed C218 optimization attempt was found.
