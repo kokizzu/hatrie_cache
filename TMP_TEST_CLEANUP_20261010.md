@@ -32411,3 +32411,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Fresh read-only preflight reported load averages `11.15/16.51/17.67`, 25 runnable tasks on 32 logical CPUs; the registered limit is `8/8`.
 - The A/A runner was not invoked. No benchmark setup, test, or task-owned temp was created; exact M235 temp-prefix scans were empty and the immediate Hatrie temporary audit returned total `0`. No cleanup was needed.
 - This is an environment deferral, not an A/A sample or performance regression. Retry only after a fresh eligible preflight.
+- Published as `4e47466aefca29196c45d91b5c1e2ed2dd6b8887`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
