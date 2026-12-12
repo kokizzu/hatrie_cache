@@ -357,21 +357,7 @@ include make/inspiration-workflow-targets.mk
 include make/product-idea-crosswalk.mk
 include make/sql-query-trace-spans-targets.mk
 
-.PHONY: test-journal-replay-fastpath
-test-journal-replay-fastpath:
-	sh ./scripts/test-journal-replay-fastpath.sh test
-
-.PHONY: format-journal-replay-fastpath
-format-journal-replay-fastpath:
-	sh ./scripts/test-journal-replay-fastpath.sh format
-
-.PHONY: race-journal-replay-fastpath
-race-journal-replay-fastpath:
-	sh ./scripts/test-journal-replay-fastpath.sh race
-
-.PHONY: benchmark-journal-replay-fastpath
-benchmark-journal-replay-fastpath:
-	sh ./scripts/test-journal-replay-fastpath.sh bench
+include make/journal-replay-fastpath-targets.mk
 
 include make/runtime-introspection-targets.mk
 

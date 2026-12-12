@@ -68,7 +68,7 @@ is_generated_candidate() {
       [[ -f "$path" && ! -L "$path" ]] || return 1
       return 0
       ;;
-    hatrie-build-*|hatrie-test-*|hatrie-cache-test-*|hatrie_cache_test_*|hatrie-*-gocache.*|hatrie-gocache.*|hatrie-*-test.*|hatrie-*.tmp|hatrie-*.plan|hatrie-*.cover|hatrie-*.prof|hatrie-*.log|hatrie-*.out)
+    hatrie-build-*|hatrie-test-*|hatrie-cache-test-*|hatrie_cache_test_*|hatrie-*-gocache.*|hatrie-gocache.*|hatrie-*-test.*|hatrie-*.tmp|hatrie-*.plan.json|hatrie-*.plan|hatrie-*.cover|hatrie-*.prof|hatrie-*.log|hatrie-*.out)
       return 0
       ;;
   esac

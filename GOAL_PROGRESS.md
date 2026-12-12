@@ -58433,3 +58433,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Resume with a different independent eligible optimization; C219 streaming remains blocked until a materially changed, preregistered A/A control passes. Do not repeat either failed callback timing schedule unchanged.
 - [ ] After C219 controls qualify, add a test-only streaming candidate with parity for stable ordering, collation, late projection errors, callback behavior, and row/result/sort budgets; then run matched candidate comparisons. If any gate fails, record it and leave production unchanged.
 - [ ] Implement only after parity and performance gates pass; rerun focused/race/vet checks, record measurements, publish each validated checkpoint to `origin/master`, and verify exact sync.
+
+## CP3270 — continue root Makefile modularization — 2026-12-13
+
+- Synchronization: verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, confirmed upstream default `master`, fetched `origin master`, and found zero ahead/behind before edits. Existing active and untracked worktree changes remain untouched.
+- [x] 2026-12-13 04:28 (0:24) Moved the four `journal-replay-fastpath` targets (16 lines including `.PHONY` declarations) to `make/journal-replay-fastpath-targets.mk` with the existing script-backed `makefile-split-plan/apply/verify` workflow. Exact reconstruction passed; `makefile-modularization-verify` passed and the root shrank from 526 lines / 14,984 bytes to 512 lines / 14,540 bytes. The root remains include-heavy; existing duplicate-target warnings are unrelated and unchanged.
+- [x] Added a cleanup fixture for generated `.plan.json` files, observed its expected red against the old allowlist, and extended `cleanup-hatrie-tmp.sh` by the narrow `hatrie-*.plan.json` pattern. The cleanup contract test passes while keeping user data, symlinks, active worktrees, and unrecognized files protected.
+- [x] `make -s test-journal-replay-fastpath` passed before (`hat/hatCache`, 0.068s) and after extraction (`0.083s`). `make -s test-cleanup-hatrie-tmp` passed before and after the cleanup change; each test-owned fixture root was removed, and each immediate Hatrie temp audit reported total `0`, `remaining: []`.
+- [x] Cleanup preview selected only the reviewed 701-byte `/tmp/hatrie-makefile-journal-replay.plan.json`; the matching Make target removed that plan and its exact cleanup record. Absence checks passed. Other pre-existing `/tmp` paths remained untouched.
+- Failed command attempt: shell-level environment assignments in front of the cleanup Make command were denied by the command hook before execution; no state changed. The same settings worked as Make command-line variables.
+- [ ] Publish the reviewed module, cleanup test/tooling, and Markdown checkpoint to `origin/master`; verify exact upstream sync.
+- [ ] Continue extracting cohesive inline workflows and triage existing duplicate Make recipes.
+- [ ] Resume the optimization queue with the next independent, eligible, behavior-preserving candidate. Do not repeat closed C219, rate-limiter, RBAC, M065j/M065m, or unstable-control schedules unchanged.
+- [ ] Finish catalog owner/caller/test/benchmark/failure reconciliation, then report the eligible open count.
+- [ ] Complete the command-hook regression/replay and resume T-U54 only when their recorded prerequisites qualify.
+- [ ] Continue the full hundreds-of-optimizations objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; keep correctness first and record failed performance attempts before moving on.
