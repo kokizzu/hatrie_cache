@@ -1,8 +1,8 @@
 # Inspiration Catalog Crosswalk
 
-Audit date: 2026-12-10. This is a working, evidence-backed crosswalk for the
-optimization goal. Source rows overlap; the gross row sum is not a count of
-unique, unimplemented, or eligible optimizations.
+Raw inventory revalidated: 2026-12-12. This is a working, evidence-backed
+crosswalk for the optimization goal. Source rows overlap; the gross row sum is
+not a count of unique, unimplemented, or eligible optimizations.
 
 ## Source inventory
 
@@ -10,7 +10,7 @@ unique, unimplemented, or eligible optimizations.
 | --- | ---: | --- | --- |
 | [Product Idea Gaps](PRODUCT_IDEA_GAPS.md) | 153 | 50 ClickHouse, 50 Materialize, 53 Tarantool | Row-level semantic deduplication remains open. |
 | [Engine Ideas](ENGINE_IDEAS.md) | 150 | 50 each for ClickHouse, Materialize, and Tarantool numbered ideas; `CH-014b` is a supplementary status note, not a numbered idea row. | Row-level semantic deduplication remains open. |
-| [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | `verify-inspiration-backlog`: 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. | Its checkboxes record adoption, not unique eligibility across catalogs. |
+| [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | `verify-inspiration-backlog`: 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. | Its checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 | 100 `[x]`, 49 `[ ]`, one `[-]` among primary ID rows. | Row-level semantic deduplication remains open. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 28 | 23 first-pass rows plus five patterns from the November 2026 R2 report. | Needs exact owner/test/failure mapping and substantial expansion for the broader goal. |
 
@@ -24,6 +24,14 @@ it is not added to the source-row total.
 The repository has no standalone Tantivy idea catalog. Tantivy is represented
 by the WAND-family top-K pruning candidate in `BENCHMARK.md`; it is a candidate
 within ranked retrieval, not a separate product feature row.
+
+The 2026-12-12 recount reproduced the five gross row totals (153, 150, 163,
+150, 28), for 644 source rows. `INSPIRATION.md`, the combined checklist rather
+than a sixth source catalog, reports 636 checked, 14 unchecked, and seven
+deferred markers. Round 2 remains 100 checked, 49 unchecked, and one deferred;
+the Redpanda seed remains 28 rows. These are source-local counts. The row-level
+crosswalk remains incomplete, so no current unique eligible count is claimed;
+the historical 847 open-or-unverified figure is not a fresh count.
 
 ## Full-text search overlap
 

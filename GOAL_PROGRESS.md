@@ -57831,3 +57831,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue splitting the oversized root Makefile while preserving active user changes.
 - [ ] Complete the command-hook regression workflow for the recovered denial, ordinary `sed` variants, and prohibited commands; replay through the installed hook.
 - [ ] Update the matching-thread private checklist when its private-state directory becomes writable.
+
+## CP3224 — revalidate five-source raw inventory — 2026-12-12
+
+- Recounted the five current source catalogs: Product Idea Gaps 153, Engine Ideas 150, Inspiration Backlog 163, Round 2 150, Redpanda 28; 644 gross rows total. `make -s audit-product-idea-gaps` confirmed 50/50/53 rows, `make -s verify-inspiration-backlog` confirmed 163 unique IDs and zero duplicates, and direct row counts matched the other three catalogs.
+- Source-local markers: backlog 160 checked, one unchecked, two deferred; Round 2 100 checked, 49 unchecked, one deferred. The combined `INSPIRATION.md` checklist has 636 checked, 14 unchecked, and seven deferred. These totals overlap and do not measure unique eligibility.
+- The first backlog-marker query incorrectly anchored `[x]` at the start of a table row and returned no matches; corrected it to match the status column, which confirmed 160/1/2. No files were changed by the failed query.
+- `make -s audit-inspiration-state`, `make -s audit-product-idea-gaps`, and `make -s verify-inspiration-backlog` exited successfully with existing duplicate-target warnings from unrelated Makefile modules. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No Go test or benchmark ran.
+- The semantic crosswalk remains incomplete across the four larger catalogs, and Redpanda's 28-row seed still needs expansion and row-level owner/test/failure mapping. No current unique eligible count is claimed; 847 remains a historical count from a different scope.
+- [x] 2026-12-12 11:26 (0:07) Revalidated the five gross source counts and source-local status totals; updated `INSPIRATION_CROSSWALK.md` with the date and limits.
+- [ ] Complete row-level mapping, implementation/status reconciliation, deduplication, and failed-attempt matching across all five catalogs; expand Redpanda and derive a fresh unique eligible count only after that work.
+- [ ] Reconcile the preserved T-U50 cursor-index implementation with current prefix behavior; timing remains gated on a fresh `8/8` sample.
+- [ ] Select and preregister a distinct current production-path optimization after the full catalog reconciliation.
+- [ ] Retry M235, TDigest, and CHU48 A/A only after fresh registered host gates pass; require stable controls before candidate timing.
+- [ ] Continue splitting the oversized root Makefile while preserving active user changes.
+- [ ] Complete the command-hook regression workflow and replay through the installed hook.
+- [ ] Update the matching-thread private checklist when its private-state directory becomes writable.
