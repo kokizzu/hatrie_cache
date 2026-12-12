@@ -57882,3 +57882,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Complete the command-hook regression workflow and replay through the installed hook.
 - [ ] Retry M235, TDigest, and CHU48 unchanged-source A/A only after their fresh registered host gates pass.
 - [ ] Update the matching-thread private checklist when its private-state directory becomes writable.
+
+## CP3227 — map the next Tarantool source rows — 2026-12-12
+
+- Resumed on verified `master` at `3a18e59d4e837bb05eb22c25a063b859384e9520`; `git fetch origin master` succeeded and local `master`, `FETCH_HEAD`, and `origin/master` are equal with zero ahead/behind. The index was empty. Preserved the existing user changes in Makefiles, `hat/hatSchema/text_index.go`, tests, scripts, and recovery artifacts.
+- Extended the Tarantool cross-catalog first pass with `T-U02`–`T-U10`. The source has 53 Tarantool rows and no `T-U01`; the crosswalk now has 28 links, with 25 source rows still not represented in this table. The new notes distinguish nearby peer-daemon, Wasm/runtime, session, replica, snapshot/WAL, and quorum work by ownership and scope rather than counting adjacent features as duplicates.
+- Validation passed: `make -s audit-inspiration-state` (`636` checked, `14` unchecked); `make -s audit-product-idea-gaps` (ClickHouse `50`, Materialize `50`, Tarantool `53`, total `153`); `make -s verify-inspiration-backlog` (candidate rows `163`, zero duplicate IDs); `git diff --check -- INSPIRATION_CROSSWALK.md`; and `make -s optimization-tmp-current-status` (`total: 0`, `remaining: []`). Existing duplicate-target Make warnings remain in user-modified modules. No production code changed, so no Go test or benchmark ran; no task-owned temporary files were created.
+- Failed attempt: the first checkpoint append used stale context from CP3226 and did not match because CP3225 followed it at EOF; no file changed. Re-read the exact tail, applied the append once against the current EOF, and validated the resulting diff. Do not reuse that stale patch context.
+- [ ] Publish the Tarantool crosswalk and this checkpoint to verified `master`, then verify the pushed commit and zero ahead/behind.
+- [ ] Continue row-level mapping and owner/test/benchmark/failure reconciliation across the source catalogs; expand Redpanda before deriving a fresh unique eligible count. Historical `847` is not current.
+- [ ] Select and preregister a distinct optimization with a current production caller after mapping/failure reconciliation; run focused correctness first, then matched performance checks, and roll back any regression.
+- [ ] Run T-U50 unchanged-source A/A only after all registered `8/8` host gates pass; the last sample failed the load limits. Retry M235, TDigest, and CHU48 only after their fresh host gates pass.
+- [ ] Split the oversized root Makefile while preserving current user edits and target behavior.
+- [ ] Complete the command-hook regression workflow and replay the reported command through the installed hook.
+- [ ] Update the matching-thread private checklist when the private-state path becomes writable; leave the protected `~/.codex` copy untouched.
