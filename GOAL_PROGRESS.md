@@ -58531,4 +58531,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Post-split `make -s verify-ch022-c290` exited 0; its test, race, and vet steps completed. Immediate temp audit returned `total: 0`, `remaining: []`; `/tmp` inventory stayed at 565 entries with no additions or removals.
 - The split plan `/tmp/hatrie-makefile-ch022-c290-20261213.plan.json` was the sole reviewed cleanup selection; the cleanup target removed it and its selection plan. Both absence checks passed, and the final temp audit returned `total: 0`, `remaining: []`.
 - The selective-staging patch `/tmp/hatrie-makefile-ch022-c290.patch` (547 bytes, SHA-256 `3d627971a271d4a7c401b4177578df6702a7f90760090b2edb7ccda722103c70`) was previewed and removed through the existing patch-cleanup targets; its selection plan and patch are absent.
-- [ ] Publish the reviewed split and progress records to `origin/master`; then record and verify the publication receipt.
+- [x] 2026-12-13 06:07 (0:09) Published the CH022 verification target split as `fb444ddbd5f40879ba2162eb8d8e1113f3ee053`; fetched `origin/master` and verified `HEAD == FETCH_HEAD` with zero ahead/behind.
