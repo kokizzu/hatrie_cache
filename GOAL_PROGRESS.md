@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 21:16 SGT
+## Active checkpoint — 2026-12-12 21:24 SGT
 
-- Current crosswalk state — 2026-12-12 21:11 SGT: Product Idea Gaps is mapped at 153/153 and Redpanda’s current 31-row screen is verified. The reverse-link audit finds Product Idea Gaps references 49/151 Engine Ideas rows, 63/163 Backlog rows, and 65/154 Round 2 rows; 291 rows remain unreferenced by that crosswalk. This is not a unique eligible count.
+- Current crosswalk state — 2026-12-12 21:24 SGT: Product Idea Gaps is mapped at 153/153 and Redpanda’s current 31-row screen is verified. The reverse-link audit finds Product Idea Gaps references 50/151 Engine Ideas rows, 63/163 Backlog rows, and 66/154 Round 2 rows; 289 rows remain unreferenced by that crosswalk. This is not a unique eligible count.
 - Next: reconcile the remaining Engine Ideas, Inspiration Backlog, and Inspiration Round 2 rows by owner, caller, tests, benchmark evidence, failures, status, and overlaps. Keep the global eligible count unknown. Preserve closed optimization attempts; do not retry unchanged. No qualified current-caller production optimization is selected. T-U54, command-hook regressions, root Makefile splitting, and private checklist sync remain open.
 
 - Candidate selection screen — 2026-12-12 15:51 SGT: the Engine Ideas shortlist's backup-manifest and TTL items are already implemented by CH-U50 and CH-007/CH-008. TT-050's remaining cost-model work has no qualifying measured production workload in the current history (CP3184 specifically separates the `SQLJSONIndexStats` caller from the opt-in what-if measurements). TR-39 is the only unchecked backlog row, but `NewLocal` has no non-test caller and the existing scheduler-plus-local setup is 1.48x slower. No distinct, measured, behavior-preserving current-path candidate is selected; global catalog reconciliation remains open.
@@ -58145,6 +58145,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue splitting the root Makefile while preserving active edits.
 - [ ] Sync the private checklist only if its path becomes writable; keep protected `~/.codex` untouched.
 - [ ] Complete the broader five-source goal of hundreds of behavior-preserving optimizations, with correctness first and no contract changes.
+
+## CP3246 — reconcile existing Round 2 C209 statistics — 2026-12-12
+
+- Reconciled Round 2 `C209` and Engine `TT-050` against Product Idea Gaps `T-U46`. Added the labeled references and clarified that exact cached typed-table statistics are related to, but distinct from, the approximate index cardinality/hot-key tracker. No production implementation or performance claim changed.
+- Evidence screen: `C209` is already checked and implemented by `TypedTable.Stats()`; its guide records cache invalidation/isolation tests and a 10,000-row warm-snapshot median of 132.2 ns/op versus an 825,310 ns/op uncached scan, with 640 B/op and one allocation on both paths. `TT-050` is partially adopted for explicit planner statistics but retains a full-cost-model gap. T-U46's approximate index tracker is a separate diagnostic path with no non-test caller; do not count its measurements as planner-query performance.
+- Failed read-only searches: quoting a literal backtick pair inside a shell double-quoted `rg` pattern triggered command substitution; the hook blocked the resulting `T-U46` executable under its direct-command allowlist. No files changed. Repeat with a plain ID pattern or safely escaped literals. A second search included nonexistent `PRODUCT_IDEAS.md` and exited 2; no files changed. Use the existing `PRODUCT_IDEA_GAPS.md` source.
+- `make -s test-inspiration-crosswalk-audit` passed 2 cases. After that target and `make -s inspect-core-catalog-crosswalk`, `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`. Coverage increased from CP3245's 49/151 Engine Ideas and 65/154 Round 2 to 50/151 and 66/154; Backlog remains 63/163. The current 289 unreferenced rows are explicit crosswalk-link gaps only, not eligible-idea counts. No Go tests or benchmarks ran; duplicate Make target warnings originate from pre-existing dirty modules.
+- [x] 2026-12-12 21:24 (0:02) Reconcile C209/TT-050 with T-U46, preserve the partial-versus-adjacent distinction, and validate updated crosswalk coverage.
 
 ## CP3244 — verify existing Redpanda catalog reconciliation — 2026-12-12
 
