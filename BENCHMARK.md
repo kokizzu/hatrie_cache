@@ -24483,6 +24483,7 @@ Because generic dictionary reads are about 1.8x slower than the plain fixture,
 the feature remains explicit opt-in and existing producers are not silently
 changed.
 
+<a id="c201-rejected-adaptive-asynchronous-batch-flush"></a>
 ## C201 Rejected Adaptive Asynchronous-Batch Flush
 
 The adaptive async-insert controller was rejected after an end-to-end

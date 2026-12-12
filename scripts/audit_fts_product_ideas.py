@@ -212,9 +212,9 @@ def run_self_test() -> int:
     crosswalk_ids, errors = validate_catalog_crosswalk(valid_crosswalk)
     assert crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 6)] and not errors
 
-    twenty_five_row_crosswalk = valid_crosswalk.replace(
+    twenty_nine_row_crosswalk = valid_crosswalk.replace(
         "FTS-001 through FTS-005",
-        "FTS-001 through FTS-025",
+        "FTS-001 through FTS-029",
     ) + """| FTS-006 | CH-U48 | none | CH-25 | none | none | owner | disposition |
 | FTS-007 | CH-U13 | none | CH-26 | none | none | owner | disposition |
 | FTS-008 | CH-U13 | TT-024 | CH-25/26 | none | none | owner | disposition |
@@ -235,9 +235,13 @@ def run_self_test() -> int:
 | FTS-023 | CH-U13/48 | TT-024 | CH-25/26 | none | RPD-017 | single-field tests | semantic change excluded |
 | FTS-024 | none | CH-033/035 | CH-20; CH-35 enum | M225/M226 | RPD-030 | [CH-035](BENCHMARK.md#ch-035-remote-shard-pruning) | reuse safe shard pruner |
 | FTS-025 | none | CH-020/033 | CH-20 | T202 | RPD-030 | [selector](BENCHMARK.md#read-replica-selection-fast-path) | partial region overlap only |
+| FTS-026 | CH-U13/48 | TT-024 | CH-25/26; TR-58 | T218 | none | [prefix baseline](BENCHMARK.md#tt-024-sql-text-token-prefix-lookup) and closed shortcut | preserve explicit mode |
+| FTS-027 | CH-U13/48 | TT-024 | CH-25/26 | none | none | token-boundary tests | no separator change |
+| FTS-028 | CH-U13/48 | TT-024 | CH-25/26 | none | none | one-field opt-in tests | no global setting |
+| FTS-029 | CH-U13; CH-U21/22 adjacent | TT-024; TT-030 DDL | CH-09; CH-25/26; TR-57 | C201/C202 | RPD-001 | [build](BENCHMARK.md#tt-024-text-index-persistence); [C201](BENCHMARK.md#c201-rejected-adaptive-asynchronous-batch-flush) | no FTS batch API |
 """
-    twenty_five_crosswalk_ids, errors = validate_catalog_crosswalk(twenty_five_row_crosswalk)
-    assert twenty_five_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 26)] and not errors
+    twenty_nine_crosswalk_ids, errors = validate_catalog_crosswalk(twenty_nine_row_crosswalk)
+    assert twenty_nine_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 30)] and not errors
 
     missing_crosswalk_row = valid_crosswalk.replace(
         "| FTS-003 | CH-U17 | CH-048 | CH-38; TR-26 | none | none | bitmap owner and test | no measured path |\n",
