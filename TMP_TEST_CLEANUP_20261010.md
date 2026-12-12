@@ -32399,3 +32399,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The existing `optimization-stage-patch-cleanup-preview` rejected `/tmp/hatrie-transparent-projections-stage.nGrm2q` because it only accepts `hatrie-*.patch` names. No plan was created and nothing was removed; do not retry that target with this filename.
 - A reviewed one-off Makefile preview recorded the exact path, device/inode, size, modification time, and checksum. Its apply step removed only that patch and its own cleanup plan/current record, then verified all three paths absent. The exact projection-temp scan was empty and the Hatrie temp audit returned total `0`.
+
+## M235 parameterized-view characterization cleanup — 2026-12-11 18:41 SGT
+
+- `make -s test-sql-parameterized-views` passed both focused tests against unchanged production (`0.006s`); the isolated runner reported `scratch_removed=True` and saved its test log at `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261211T103714.545523Z.log`.
+- The exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were empty after the run. The immediately following `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`; the runner's exact `/tmp/hatrie-sql-in-_qpei54l` directory was verified absent.
+- No manual deletion was needed. No benchmark or production edit ran.

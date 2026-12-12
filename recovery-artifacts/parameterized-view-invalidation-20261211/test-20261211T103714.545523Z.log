@@ -1,0 +1,6 @@
+=== RUN   TestParameterizedViewsCacheByArgumentsAndInvalidateDependencies
+--- PASS: TestParameterizedViewsCacheByArgumentsAndInvalidateDependencies (0.00s)
+=== RUN   TestParameterizedViewsInvalidateOnlyDependentViewsAcrossArgumentKeys
+--- PASS: TestParameterizedViewsInvalidateOnlyDependentViewsAcrossArgumentKeys (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.006s
