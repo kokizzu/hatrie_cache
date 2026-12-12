@@ -58464,3 +58464,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Finish the five-catalog owner/caller/test/benchmark/failure reconciliation, then report the eligible open count.
 - [ ] Complete the command-hook regression/replay workflow and resume T-U54 only after its recorded prerequisites qualify.
 - [ ] Continue the full hundreds-of-optimizations objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve correctness and record failed attempts.
+
+## CP3272 — defer CHU48 ranked-output A/A at host gate — 2026-12-13
+
+- Reopened the saved optimization queue after confirming `master`, `FETCH_HEAD`, and `origin/master` matched at `0f1c645bb33edecbef1b06ce7c2c44d1f8276440`; the working tree still contains unrelated active edits, all preserved.
+- Screened the existing CHU48 ranked-output reuse candidate and its exact test-only parity, source, and preregistered benchmark. The prior parity matrix is already green. The candidate remains open because its A/A gate has not passed; no production edit or candidate timing has occurred.
+- Fresh `/proc/loadavg` sample at 2026-12-13 05:07 SGT was `20.02/15.44/10.52`, with 18 runnable tasks on 32 CPUs. This fails the registered `8/8` gate. The benchmark runner and Go tests were not invoked. `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`; no task-owned temporary state was created.
+- Reviewed TT024 update-delta history: its local prototype's parity is green, but the registered unchanged-source 12-pair schedule failed stability and is closed. Do not repeat that exact schedule; production remains uncommitted and must not be published without a materially changed stable control and the registered performance/resource gates.
+- [ ] Run the registered CHU48 A/A only after a fresh sample passes all load and runnable limits; require its existing 5% stability gate before candidate timing.
+- [ ] Resume a fresh, current-caller behavior-preserving optimization after the next source/history screen; preserve closed and unstable attempts.
+- [ ] Continue splitting cohesive root Makefile workflows and triage existing duplicate recipes.
+- [ ] Finish the five-catalog owner/caller/test/benchmark/failure reconciliation, then report the eligible open count.
+- [ ] Complete the command-hook regression/replay workflow and resume T-U54 only after its recorded prerequisites qualify.
+- [ ] Continue the full hundreds-of-optimizations objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve correctness and record failed attempts.
