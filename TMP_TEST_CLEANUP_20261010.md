@@ -32435,3 +32435,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Fresh read-only sample: loads `20.52/12.00/13.10`, 22 runnable tasks on 32 logical CPUs. The registered `8/8` gate failed.
 - The A/A runner was not invoked, so it created no test scratch or benchmark setup. No test ran and no cleanup was needed.
+
+## TDigest A/A read-only preflight deferral — 2026-12-12 09:36 SGT
+
+- Fresh `/proc/loadavg` sample: `7.06/12.61/14.00`, 5 runnable tasks on 32 CPUs. Load5 and load15 exceed the registered `8/8` gate.
+- The A/A runner and all tests were skipped before setup. No test-owned temporary path was created; `pgrep` found no TDigest optimization runner, and the exact `/tmp/hatrie-sql-in-*` scan was empty. No cleanup action was needed. This is an environment deferral, not a candidate result.
+- After recording the deferral, `make -s verify-benchmark-md-update` passed (exit `0`; existing duplicate-target warnings were emitted). The immediate Hatrie temp audit returned total `0`, `remaining: []`; exact scans for `hatrie-benchmark-md-test.*` and `hatrie-sql-in-*` were empty.
