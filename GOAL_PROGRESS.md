@@ -57817,3 +57817,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue splitting the oversized root Makefile while preserving active user edits.
 - [ ] Complete the command-hook regression workflow for the recovered denial, authorized `sed` variants, and prohibited commands; record installed-hook replay before installation changes.
 - [ ] Update the matching-thread private checklist when its private-state path becomes writable; the protected `~/.codex` copy remains untouched.
+
+## CP3223 — screen additional current production paths — 2026-12-12
+
+- Rechecked the remaining high-cost leads against current source and the failed-attempt history. `TupleFieldOffsetCache.ApplyUpdates` has a real API path, but its sorted-update v1 regressed 512-field/one-update controls by 17.2–17.7%; v2 regressed one-update controls by 45–46% and also reversed other control ratios. Do not retry those designs unchanged.
+- `executeNativeSQLDataflowJoin` has a current caller in `m052p_auto_native_dataflow.go` and an existing 8,192-output workload (5.478 ms, 7,870,950 B, 57,618 allocs versus 8.331 ms fallback). Its reusable-frame candidate was closed before candidate timing because identical-source A/A spreads were 9.51%, 6.89%, and 11.88%, above the 5% gate. Do not replay that schedule or candidate unchanged.
+- The other recently screened T-U50 and M235 leads have exported APIs but no current non-test caller in this repository; both remain host-gated, so they do not establish a current application-path gain.
+- No new candidate was selected: the screened production-path options either have recorded performance regressions or unstable controls, and the remaining open leads lack an in-tree caller. No test, benchmark, production edit, or task-owned temporary path was created.
+- [x] 2026-12-12 11:18 (0:05) Completed the source/history screen and excluded the closed tuple and join-frame attempts from unchanged retries.
+- [ ] Reconcile the preserved T-U50 cursor-index implementation against current prefix behavior; rerun its controls only after a fresh eligible `8/8` host gate.
+- [ ] Select and preregister a distinct current production-path optimization after reconciling the five inspiration catalogs and fresh unique eligibility count.
+- [ ] Retry M235, TDigest, and CHU48 unchanged-source A/A schedules only after fresh registered host gates pass; require stable controls before candidate timing.
+- [ ] Continue splitting the oversized root Makefile while preserving active user changes.
+- [ ] Complete the command-hook regression workflow for the recovered denial, ordinary `sed` variants, and prohibited commands; replay through the installed hook.
+- [ ] Update the matching-thread private checklist when its private-state directory becomes writable.
