@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 20:39 SGT
+## Active checkpoint — 2026-12-12 20:42 SGT
 
 - Product Idea Gaps crosswalk — 2026-12-12 20:31 SGT: the new script-backed audit verifies exact coverage of all 153 source rows (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53); it exposed and the crosswalk now maps missing CH-U13 and CH-U48. All 29 supplementary FTS patterns also remain mapped. These row links do not establish a unique eligible count; the five core catalogs still total 647 gross, overlapping rows.
 - Next: reconcile the remaining source catalogs by owner, caller, tests, benchmark evidence, failures, and status before deriving a fresh unique eligible count. Preserve WAND, MatchAll, prefix-streaming, two-token phrase, prefix direct-posting, and adaptive async-flush closures; do not retry unchanged. No qualified current-caller production optimization is selected yet. T-U54 remains gated on fresh eligible host and caller-level evidence; command-hook regressions, root Makefile splitting, and private checklist sync remain open.
@@ -58136,6 +58136,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Resume follow-up: the earlier benchmark-markdown tool output was truncated, so reran `make -s verify-benchmark-md-update`; it returned `verify-benchmark-md-update: ok`. The immediate temp-status audit returned total `0`, `remaining: []`.
 - Failed staging attempts: the first reviewed patch-file check had an incorrect hunk count; the corrected patch then failed against stale context. Both checks stopped before index mutation. The final exact include hunk passed its check and applied only the new Makefile include.
 - [x] 2026-12-12 20:31 (0:20) Add a script-backed Makefile audit for exact Product Idea Gaps crosswalk coverage, map CH-U13 and CH-U48, validate all 153 source rows, and verify immediate temp cleanup.
+- [x] 2026-12-12 20:42 (0:03) Publish the crosswalk audit on origin/master; afda107d7872fc98894722952b074bb2e24f8f3d verified by post-push fetch with HEAD == FETCH_HEAD == origin/master and zero ahead/behind.
 - [ ] Reconcile remaining rows in Engine Ideas, Inspiration Backlog, Inspiration Round 2, and Redpanda Ideas against owners, callers, tests, benchmark evidence, failures, and status; keep the global unique eligible count unknown until complete.
 - [ ] Select and implement a current-caller optimization only after test-first parity and stable matched performance gates; preserve existing closures and roll back regressions.
 - [ ] Resume T-U54 only after a fresh eligible `8/8` host sample and representative caller-level workload.
