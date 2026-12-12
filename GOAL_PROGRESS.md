@@ -58449,3 +58449,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Finish catalog owner/caller/test/benchmark/failure reconciliation, then report the eligible open count.
 - [ ] Complete the command-hook regression/replay and resume T-U54 only when their recorded prerequisites qualify.
 - [ ] Continue the full hundreds-of-optimizations objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; keep correctness first and record failed performance attempts before moving on.
+
+## CP3271 — extract Hatrie temp-cleanup targets from the root Makefile — 2026-12-13
+
+- Synchronization: verified the repository remote as kokizzu/hatrie_cache and primary branch master; fetched origin/master and confirmed zero ahead/behind before the split. Existing staged index was empty. Preserved all existing dirty and untracked work, including the separate Makefile include for make/branch-review.mk.
+- Baseline: make -s makefile-modularization-verify passed with the root Makefile at 512 lines. The script-backed make -s MODE=preview audit-tmp-hatrie-all target exited 0 before the split; it identified two pre-existing temporary directories, which were left untouched.
+- [x] 2026-12-13 04:50 (0:12) Extracted the four Hatrie temporary-cleanup targets (16 lines) to make/temp-cleanup-targets.mk with makefile-split-plan/apply/verify. Exact pre-split reconstruction passed. Post-split makefile-modularization-verify passed; root Makefile is now 498 lines / 14,196 bytes. Existing duplicate-recipe warnings remain; the unrelated branch-review include and all other dirty paths were preserved.
+- [x] Post-split make -s MODE=preview audit-tmp-hatrie-all exited 0; immediate make -s optimization-tmp-current-status returned total 0, remaining []. No application or cleanup mode ran.
+- [x] Temporary plan cleanup: reviewed preview selected only /tmp/hatrie-makefile-temp-cleanup.plan.json. make cleanup-hatrie-tmp-apply removed that exact generated plan and its reviewed selection file; exact absence checks passed. The two unrelated temporary directories listed by the preview remain untouched.
+- [ ] Publish the reviewed Makefile split and progress record on verified origin/master; then verify exact sync.
+- [ ] Continue splitting cohesive root Makefile workflows and triage duplicate recipes.
+- [ ] Resume the behavior-preserving optimization queue with a fresh eligible candidate; do not repeat closed or unstable controls unchanged.
+- [ ] Finish the five-catalog owner/caller/test/benchmark/failure reconciliation, then report the eligible open count.
+- [ ] Complete the command-hook regression/replay workflow and resume T-U54 only after its recorded prerequisites qualify.
+- [ ] Continue the full hundreds-of-optimizations objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve correctness and record failed attempts.
