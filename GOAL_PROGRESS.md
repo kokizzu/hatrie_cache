@@ -1,12 +1,13 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 09:23 SGT
+## Active checkpoint — 2026-12-12 09:26 SGT
 
 - Current M235 timing blocker: the 08:34 SGT sample failed the registered `8/8` host gate (`11.15/16.51/17.67`, 25 runnable on 32 CPUs), so the A/A runner did not start. Unchanged-source controls and candidate gates remain open; production is unchanged. The matching-thread private checklist update was blocked because the runtime marks `/home/kyz/.local/state/codex/checklists/` read-only; this repository checkpoint is current, and the protected `~/.codex` copy remains untouched.
 - Updated M235 host sample — 2026-12-12 08:49 SGT: load averages `33.54/23.11/18.87`, 28 runnable on 32 CPUs; still fails the `8/8` gate. The A/A runner was not invoked.
 - [x] 2026-12-12 08:46 (0:02) Re-ran `make -s test-sql-parameterized-views` against unchanged production after resume. Both characterization tests passed (`0.007s`); the runner removed `/tmp/hatrie-sql-in-0ko5_8rj`, exact owned-prefix scans were empty, and `make -s optimization-tmp-current-status` reported total `0`. Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261212T004345.880077Z.log`. No benchmark or production edit ran.
 - [x] 2026-12-12 08:49 (0:01) Published the recheck, raw test log, and cleanup receipt as `0c5869e3e5a5d1ade0518b52a1630cadcc37cc95` on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [x] 2026-12-12 09:23 (0:33) Built and validated the test-only M235 A/A harness. The parser, three fixture-parity cases, and both characterization tests passed initially (`0.206s`) and again after removing the live-method wrapper so both arms use method-expression dispatch (`0.103s`). Bash syntax and Go formatting passed; both runs removed their scratch, exact owned-prefix scans were empty, and the Hatrie temp audit returned total `0`. Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261212T010212.766589Z.log` and `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261212T011333.332119Z.log`. No A/A timing or production edit ran.
+- [x] 2026-12-12 09:26 (0:03) Published the test-only harness and both verification logs as `af740823446f122ba28458c3d52ea7c1c5377b0d` on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [ ] Run the registered unchanged-source A/A only after a fresh load1/load5/load15 and runnable-count sample all pass the `8/8` limit on 32 CPUs; the 08:49 sample failed and must not be reused.
 - [ ] Compare the reverse-index candidate only after stable controls and exact parity; keep production unchanged or roll back if any registered correctness, stability, latency, or creation-cost gate fails.
 - [ ] Sync the matching-thread private checklist when its directory is writable; current runtime blocks writes to `/home/kyz/.local/state/codex/checklists/`.
