@@ -419,7 +419,7 @@ acceptance gates; consult each source row before counting it as adopted.
 | --- | --- | --- |
 | `CH-U01` durable async-insert deduplication | Engine `CH-017`; Backlog `CH-10`; Round 2 `C201`–`C204`, `C250` | Direct identity/deduplication overlap with `C250`. Keep `C202` partition affinity, `C203` acknowledgement modes, and `C204` token propagation distinct. `C201` adaptive flush timing was rejected after a 2.8–3.0x slowdown; do not retry that candidate unchanged. `CH-U23` queue lifecycle is adjacent. |
 | `CH-U02` external `ORDER BY` spill | Round 2 `C228` | Direct external-sort/spill overlap. Stable tie, NULL, collation, and cleanup acceptance still belongs to the owning implementation. |
-| `CH-U03` versioned partial aggregate wire states | Engine `CH-038`, `CH-039`; Backlog `CH-36`; Round 2 `C223`, `C223a`–`C223c` | Same aggregate-state family. `C223c` covers versioned transfer envelopes; SQL `State`/`Merge` syntax in `CH-36` and `CH-U42`–`CH-U44` is a separate surface. Keep codec framing, sketch merge semantics, and SQL operators distinct. |
+| `CH-U03` versioned partial aggregate wire states | Engine `CH-038`, `CH-039`; Backlog `CH-36`; Round 2 `C223`, `C223a`–`C223d` | Same aggregate-state family. `C223c` covers versioned transfer envelopes and `C223d` compact TDigest state; SQL `State`/`Merge` syntax in `CH-36` and `CH-U42`–`CH-U44` is a separate surface. Keep codec framing, sketch merge semantics, and SQL operators distinct. |
 | `CH-U04` external `DISTINCT` spill | Round 2 `C227`, `C228` | Related external-run substrate only: `C227` spills aggregate state and `C228` sorts runs, while `DISTINCT` must preserve exact equality, NULL, and deduplication semantics. |
 | `CH-U05` external window state | Round 2 `C225` | Same incremental-window family, but `C225` is repeated ordered frame state, not the same external spill path. |
 | `CH-U06` persistent lightweight delete bitmap | Engine `CH-005`; Backlog `CH-12`; Round 2 `C245` | Same bitmap family: `CH-005`/`CH-12` cover persistent delete state and compaction, while `C245` applies a vertical deletion read. Automatic typed-table part-manifest wiring remains a separate integration gap. |
@@ -463,8 +463,17 @@ any eligible count.
 
 ## Remaining crosswalk work
 
-- Map every row in the four larger catalogs to current implementation owners,
-  tests, benchmark evidence, prior failures, and overlapping IDs.
+- Map every row in Engine Ideas, Inspiration Backlog, and Inspiration Round 2 to
+  current implementation owners, tests, benchmark evidence, prior failures,
+  and overlapping IDs. The Product Idea Gaps catalog already has exact
+  153/153 row coverage (CP3243).
+- Current reverse-link counts from Product Idea Gaps rows are 49/151 Engine
+  Ideas, 63/163 Backlog, and 65/154 Round 2. The audit target
+  `make inspect-core-catalog-crosswalk` reports 102, 100, and 89 rows,
+  respectively, that this crosswalk does not reference. These are reverse-link
+  gaps, not counts of unimplemented or eligible optimizations; every row still
+  needs source-level status, owner, caller, test, benchmark, failure, and
+  overlap reconciliation.
 - Reconcile source checkboxes with current-primary code before counting open
   ideas; keep rejected, deferred, adopted, and unverified states distinct.
 - Continue expanding the 31-row Redpanda catalog and recover any additional FTS-product source

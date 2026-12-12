@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Report source-row coverage in the Product Idea Gaps crosswalk."""
+
+from __future__ import annotations
+
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ENGINE_ID = re.compile(r"^(?:CH|MZ|TT)-\d{3}[a-z]?$", re.IGNORECASE)
+BACKLOG_ID = re.compile(r"^(?:CH|MZ|TR)-\d{2}[a-z]?$", re.IGNORECASE)
+ROUND2_ROW = re.compile(r"^[-*]\s+\[[ x-]\]\s+([CMT]\d{3}[a-z]?)\b", re.IGNORECASE)
+REFERENCE_IDS = {
+    "Engine Ideas": r"(?:CH|MZ|TT)-\d{3}[a-z]?",
+    "Inspiration Backlog": r"(?:CH|MZ|TR)-\d{2}[a-z]?",
+    "Inspiration Round 2": r"[CMT]\d{3}[a-z]?",
+}
+REFERENCE_LABEL = re.compile(r"^\s*(Engine|Backlog|Round\s+2)\b\s*:?\s*(.*)$", re.IGNORECASE)
+SECTION = re.compile(r"^##\s+(ClickHouse|Materialize|Tarantool) cross-catalog links\b")
+
+
+def table_cells(line: str) -> list[str]:
+    if not line.startswith("|"):
+        return []
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+
+def normalized_identifier(value: str) -> tuple[str, int, str, int]:
+    if "-" in value:
+        prefix, number_and_suffix = value.split("-", 1)
+        match = re.fullmatch(r"(\d+)([a-z]?)", number_and_suffix, re.IGNORECASE)
+        if match is None:
+            raise ValueError(f"malformed catalog identifier: {value}")
+        digits, suffix = match.groups()
+        return prefix.upper() + "-", int(digits), suffix.lower(), len(digits)
+    match = re.fullmatch(r"([CMT])(\d{3})([a-z]?)", value, re.IGNORECASE)
+    if match is None:
+        raise ValueError(f"malformed catalog identifier: {value}")
+    prefix, digits, suffix = match.groups()
+    return prefix.upper(), int(digits), suffix.lower(), len(digits)
+
+
+def expand_referenced_ids(text: str, catalog: str) -> tuple[list[str], list[str]]:
+    identifiers: list[str] = []
+    errors: list[str] = []
+    token_pattern = REFERENCE_IDS[catalog]
+    id_or_range = re.compile(
+        rf"(?<![A-Za-z0-9])(?P<first>{token_pattern})`?"
+        rf"(?:\s*(?:–|—|-|through|to)\s*`?(?P<last>{token_pattern})`?)?"
+        r"(?![A-Za-z0-9])",
+        re.IGNORECASE,
+    )
+    for match in id_or_range.finditer(text):
+        first, last = match.group("first"), match.group("last")
+        if last is None:
+            identifiers.append(first.upper() if first[-1].isdigit() else first[:-1].upper() + first[-1].lower())
+            continue
+        first_prefix, first_number, first_suffix, width = normalized_identifier(first)
+        last_prefix, last_number, last_suffix, last_width = normalized_identifier(last)
+        if first_prefix != last_prefix or width != last_width:
+            errors.append(f"crosswalk range changes catalog ID family or width: {first} to {last}")
+            continue
+        if first_suffix or last_suffix:
+            if first_number != last_number or not first_suffix or not last_suffix or last_suffix < first_suffix:
+                errors.append(f"unsupported lettered crosswalk range: {first} to {last}")
+                continue
+            identifiers.extend(
+                f"{first_prefix}{first_number:0{width}d}{chr(code)}"
+                for code in range(ord(first_suffix), ord(last_suffix) + 1)
+            )
+            continue
+        if last_number < first_number:
+            errors.append(f"crosswalk range is reversed: {first} to {last}")
+            continue
+        identifiers.extend(
+            f"{first_prefix}{number:0{width}d}"
+            for number in range(first_number, last_number + 1)
+        )
+    return identifiers, errors
+
+
+def source_table_ids(markdown: str, pattern: re.Pattern[str]) -> tuple[list[str], list[str]]:
+    identifiers: list[str] = []
+    for line in markdown.splitlines():
+        cells = table_cells(line)
+        if not cells:
+            continue
+        identifier = cells[0].strip(" `")
+        if pattern.fullmatch(identifier):
+            identifier = identifier.upper() if identifier[-1].isdigit() else identifier[:-1].upper() + identifier[-1].lower()
+            identifiers.append(identifier)
+    duplicates = sorted(identifier for identifier, count in Counter(identifiers).items() if count > 1)
+    errors = [f"source repeats IDs: {', '.join(duplicates)}"] if duplicates else []
+    return identifiers, errors
+
+
+def source_round2_ids(markdown: str) -> tuple[list[str], list[str]]:
+    identifiers = [match.group(1) for line in markdown.splitlines() if (match := ROUND2_ROW.match(line))]
+    identifiers = [identifier.upper() if identifier[-1].isdigit() else identifier[:-1].upper() + identifier[-1].lower() for identifier in identifiers]
+    duplicates = sorted(identifier for identifier, count in Counter(identifiers).items() if count > 1)
+    errors = [f"source repeats IDs: {', '.join(duplicates)}"] if duplicates else []
+    return identifiers, errors
+
+
+def audit_crosswalk_sources(
+    engine_ideas: str,
+    backlog: str,
+    round2: str,
+    crosswalk: str,
+) -> tuple[dict[str, tuple[int, int]], dict[str, list[str]], list[str]]:
+    engine, engine_errors = source_table_ids(engine_ideas, ENGINE_ID)
+    backlog_rows, backlog_errors = source_table_ids(backlog, BACKLOG_ID)
+    round2_rows, round2_errors = source_round2_ids(round2)
+    catalogs = {
+        "Engine Ideas": set(engine),
+        "Inspiration Backlog": set(backlog_rows),
+        "Inspiration Round 2": set(round2_rows),
+    }
+    errors = [
+        *(f"Engine Ideas {error}" for error in engine_errors),
+        *(f"Inspiration Backlog {error}" for error in backlog_errors),
+        *(f"Inspiration Round 2 {error}" for error in round2_errors),
+    ]
+    linked = {name: set() for name in catalogs}
+    active = False
+    for line_number, line in enumerate(crosswalk.splitlines(), 1):
+        if line.startswith("## "):
+            active = SECTION.match(line) is not None
+            continue
+        if not active:
+            continue
+        cells = table_cells(line)
+        if len(cells) < 2:
+            continue
+        for segment in cells[1].split(";"):
+            label = REFERENCE_LABEL.match(segment)
+            if label is None:
+                continue
+            label_name = label.group(1).casefold().replace(" ", "")
+            catalog = {
+                "engine": "Engine Ideas",
+                "backlog": "Inspiration Backlog",
+                "round2": "Inspiration Round 2",
+            }[label_name]
+            identifiers, range_errors = expand_referenced_ids(label.group(2), catalog)
+            errors.extend(f"crosswalk line {line_number}: {error}" for error in range_errors)
+            for identifier in identifiers:
+                if identifier in catalogs[catalog]:
+                    linked[catalog].add(identifier)
+                else:
+                    errors.append(f"crosswalk line {line_number}: unknown {catalog} ID {identifier}")
+
+    summary: dict[str, tuple[int, int]] = {}
+    missing: dict[str, list[str]] = {}
+    for name, source_ids in catalogs.items():
+        summary[name] = (len(source_ids), len(linked[name]))
+        missing[name] = sorted(source_ids - linked[name])
+    return summary, missing, errors
+
+
+def run_self_test() -> int:
+    engine = """| CH-001 | first | current gap | low |
+| CH-002 | second | current gap | low |
+| MZ-001 | third | current gap | low |
+| TT-024 | fourth | current gap | low |
+"""
+    backlog = """| CH-01 | first | value | risk | state |
+| CH-02 | second | value | risk | state |
+| TR-19a | lettered | value | risk | state |
+"""
+    round2 = """- [x] C201 first
+- [ ] C202 second
+- [x] C223a third
+- [x] C223b fourth
+- [x] C223c fifth
+- [x] C223d sixth
+- [x] M201 seventh
+- [x] T201 eighth
+"""
+    crosswalk = """## ClickHouse cross-catalog links — fixture
+| `CH-U01` | Engine `CH-001`–`CH-002`; Backlog `CH-01`–`CH-02`; Round 2 `C201`–`C202`, `C223a`–`C223d` | note |
+## Materialize cross-catalog links — fixture
+| `M-U01` | Engine `MZ-001`; Round 2 `M201` | note |
+## Tarantool cross-catalog links — fixture
+| `T-U01` | Engine `TT-024`; Backlog `TR-19a`; Round 2 `T201` | note |
+"""
+    summary, missing, errors = audit_crosswalk_sources(engine, backlog, round2, crosswalk)
+    assert summary == {
+        "Engine Ideas": (4, 4),
+        "Inspiration Backlog": (3, 3),
+        "Inspiration Round 2": (8, 8),
+    }
+    assert not any(missing.values()) and not errors, (missing, errors)
+
+    partial = crosswalk.replace("Engine `TT-024`", "Engine `TT-999`, legacy T056")
+    summary, missing, errors = audit_crosswalk_sources(engine, backlog, round2, partial)
+    assert "TT-024" in missing["Engine Ideas"]
+    assert any("TT-999" in error for error in errors)
+    assert not any("T056" in error for error in errors), errors
+    assert summary["Engine Ideas"] == (4, 3)
+
+    duplicate = round2 + "- [ ] C223b duplicate source ID\n"
+    _, _, errors = audit_crosswalk_sources(engine, backlog, duplicate, crosswalk)
+    assert any("source repeats IDs: C223b" in error for error in errors), errors
+
+    print("Inspiration crosswalk audit self-test: 2 cases passed")
+    return 0
+
+
+def main() -> int:
+    if sys.argv[1:] == ["--self-test"]:
+        return run_self_test()
+    if sys.argv[1:]:
+        print("usage: audit_inspiration_crosswalk.py [--self-test]", file=sys.stderr)
+        return 2
+    try:
+        engine = (ROOT / "ENGINE_IDEAS.md").read_text(encoding="utf-8")
+        backlog = (ROOT / "INSPIRATION_BACKLOG.md").read_text(encoding="utf-8")
+        round2 = (ROOT / "INSPIRATION_ROUND2.md").read_text(encoding="utf-8")
+        crosswalk = (ROOT / "INSPIRATION_CROSSWALK.md").read_text(encoding="utf-8")
+    except OSError as error:
+        print(f"cannot read inspiration crosswalk input: {error}", file=sys.stderr)
+        return 2
+    summary, missing, errors = audit_crosswalk_sources(engine, backlog, round2, crosswalk)
+    for name, (total, linked) in summary.items():
+        print(f"{name}: {linked}/{total} rows referenced by Product Idea Gaps crosswalk")
+        if missing[name]:
+            print(f"  unreferenced: {', '.join(missing[name])}")
+    for error in errors:
+        print(f"error: {error}", file=sys.stderr)
+    if errors:
+        return 1
+    print("Coverage is by explicit crosswalk reference only; unreferenced rows remain unreviewed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
