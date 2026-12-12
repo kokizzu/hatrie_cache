@@ -44,8 +44,12 @@ show-sql-source-execution:
 test-sql-plan-guards:
 	sh ./scripts/test-sql-plan-guards.sh
 
+.PHONY: test-sql-limit-by race-sql-limit-by benchmark-sql-limit-by benchmark-sql-limit-by-callback benchmark-sql-limit-by-all
 test-sql-limit-by:
 	sh ./scripts/test-sql-limit-by.sh
+
+race-sql-limit-by:
+	LIMIT_BY_TEST_MODE=race sh ./scripts/test-sql-limit-by.sh
 
 test-sql-hash-aggregate:
 	sh ./scripts/test-sql-hash-aggregate.sh
@@ -146,6 +150,9 @@ format-sql-limit-by:
 
 benchmark-sql-limit-by:
 	sh ./scripts/benchmark-sql-limit-by.sh
+
+benchmark-sql-limit-by-callback:
+	LIMIT_BY_BENCH_MODE=callback sh ./scripts/benchmark-sql-limit-by.sh
 
 benchmark-sql-limit-by-all:
 	LIMIT_BY_BENCH_MODE=all sh ./scripts/benchmark-sql-limit-by.sh

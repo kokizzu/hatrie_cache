@@ -2167,6 +2167,33 @@ and projected rows are still materialized for compatibility, while the sort
 working set and final candidate set are bounded by the number of groups times
 the requested per-group limit.
 
+### Callback streaming experiment — held at unchanged-source calibration
+
+`make -s benchmark-sql-limit-by-callback` measures the `ExecuteSQLQueryRows`
+callback with the same 10,000-row/100-group fixture. Each invocation returns
+200 rows. The unchanged implementation still resolves and materializes the
+full result before invoking the callback. Two runs used the same source and
+settings (`-benchtime=300ms`, five samples); raw samples were:
+
+| Sample | First ns/op | First B/op | First allocs/op | Repeat ns/op | Repeat B/op | Repeat allocs/op |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 6,449,482 | 8,697,690 | 41,657 | 12,082,648 | 8,698,143 | 41,658 |
+| 2 | 5,892,763 | 8,697,884 | 41,657 | 13,948,335 | 8,697,956 | 41,659 |
+| 3 | 6,152,914 | 8,698,029 | 41,657 | 13,375,386 | 8,698,106 | 41,657 |
+| 4 | 5,976,506 | 8,697,887 | 41,657 | 13,539,976 | 8,698,361 | 41,659 |
+| 5 | 6,026,579 | 8,698,013 | 41,657 | 13,967,860 | 8,698,421 | 41,659 |
+
+The medians were 6,026,579 ns/op, 8,697,887 B/op, and 41,657 allocs/op for
+the first run, versus 13,539,976 ns/op, 8,698,143 B/op, and 41,659 allocs/op
+for the repeat. The unchanged-source timing drift is 2.25x, far beyond the
+5% stability gate used for candidate qualification. During the repeat, host
+load averaged 18.66 over one minute on a 32-CPU machine, with heavy competing
+CPU activity. Treat both groups as unqualified; do not compare a candidate to
+them or claim a streaming improvement. No production code was changed. Retry
+only after the host is materially less loaded and an unchanged-source repeat
+meets the stability gate. The separate REJ-005 merge-capacity clamp remains
+closed and must not be retried unchanged.
+
 ## CH-030 GROUP BY Key Limit
 
 The focused benchmark grouped 4,096 in-memory rows into 256 keys on an AMD
