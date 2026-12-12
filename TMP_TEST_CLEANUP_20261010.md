@@ -32418,3 +32418,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-sql-parameterized-views` passed both focused tests against unchanged production (`0.007s`); evidence is `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261212T004345.880077Z.log`.
 - The runner reported `scratch_removed=True` for its exact `/tmp/hatrie-sql-in-0ko5_8rj` directory. Exact scans for `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` were empty, and the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
 - No manual cleanup was needed. No benchmark or production edit ran.
+
+## M235 A/A harness fixture verification — 2026-12-12 09:08 SGT
+
+- `make -s test-sql-parameterized-views-aa-harness` passed parser validation, all three test-only fixture-parity cases, and both existing characterization tests (`hat/hatSql`, `0.206s`). Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261212T010212.766589Z.log`.
+- The runner reported `scratch_removed=True` for `/tmp/hatrie-sql-in-nbqrwzil`. Exact scans for `/tmp/hatrie-sql-in-*`, `/tmp/hatrie-go-test-values.*`, and `/tmp/hatrie-benchmark-md-test.*` were empty; the immediate Hatrie temp audit returned total `0`, `remaining: []`.
+- The latest read-only A/A gate sample (08:49 SGT: loads `33.54/23.11/18.87`, 28 runnable on 32 CPUs) failed the registered `8/8` limit. The A/A benchmark runner was not invoked. No manual cleanup was needed, and no production edit or timing sample occurred.
+
+## M235 A/A call-path review rerun cleanup — 2026-12-12 09:23 SGT
+
+- After replacing the live-method wrapper with a direct method expression, `make -s test-sql-parameterized-views-aa-harness` passed all parser, fixture-parity, and characterization tests (`hat/hatSql`, `0.103s`). Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261212T011333.332119Z.log`.
+- The isolated runner reported `scratch_removed=True` for `/tmp/hatrie-sql-in-5df4tjdo`; that exact path is absent. Exact owned-prefix scans are empty, and the immediate Hatrie temp audit returned total `0`, `remaining: []`.
+- No A/A timing or production edit ran. No manual cleanup was needed.

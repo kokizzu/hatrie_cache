@@ -46,6 +46,14 @@ test-sql-named-windows:
 test-sql-parameterized-views:
 	sh ./scripts/test-sql-parameterized-views.sh
 
+.PHONY: test-sql-parameterized-views-aa-harness benchmark-sql-parameterized-views-aa
+test-sql-parameterized-views-aa-harness:
+	bash -n ./scripts/benchmark-sql-parameterized-views-aa.sh
+	sh ./scripts/test-sql-parameterized-views.sh
+
+benchmark-sql-parameterized-views-aa:
+	sh ./scripts/benchmark-sql-parameterized-views-aa.sh
+
 test-sql-grouping-sets:
 	sh ./scripts/test-sql-grouping-sets.sh
 

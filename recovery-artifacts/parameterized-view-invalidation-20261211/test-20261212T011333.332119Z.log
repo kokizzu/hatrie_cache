@@ -1,0 +1,16 @@
+=== RUN   TestM235ParameterizedViewsLoadavgParser
+--- PASS: TestM235ParameterizedViewsLoadavgParser (0.00s)
+=== RUN   TestM235ParameterizedViewsAAFixtures
+=== RUN   TestM235ParameterizedViewsAAFixtures/small
+=== RUN   TestM235ParameterizedViewsAAFixtures/sparse
+=== RUN   TestM235ParameterizedViewsAAFixtures/fanout
+--- PASS: TestM235ParameterizedViewsAAFixtures (0.05s)
+    --- PASS: TestM235ParameterizedViewsAAFixtures/small (0.00s)
+    --- PASS: TestM235ParameterizedViewsAAFixtures/sparse (0.02s)
+    --- PASS: TestM235ParameterizedViewsAAFixtures/fanout (0.03s)
+=== RUN   TestParameterizedViewsCacheByArgumentsAndInvalidateDependencies
+--- PASS: TestParameterizedViewsCacheByArgumentsAndInvalidateDependencies (0.00s)
+=== RUN   TestParameterizedViewsInvalidateOnlyDependentViewsAcrossArgumentKeys
+--- PASS: TestParameterizedViewsInvalidateOnlyDependentViewsAcrossArgumentKeys (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.103s

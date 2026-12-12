@@ -4,7 +4,7 @@ set -eu
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
 	--mode test \
 	--package ./hat/hatSql \
-	--run '^TestParameterizedViews' \
+	--run '^TestParameterizedViews|^TestM235ParameterizedViews(LoadavgParser|AAFixtures)$' \
 	--cpu 1 \
 	--gomaxprocs 1 \
 	--pin-one-cpu \
