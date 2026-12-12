@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 21:33 SGT
+## Active checkpoint — 2026-12-12 21:34 SGT
 
 - Current crosswalk state — 2026-12-12 21:33 SGT: Product Idea Gaps is mapped at 153/153 and Redpanda’s current 31-row screen is verified. The reverse-link audit finds Product Idea Gaps references 50/151 Engine Ideas rows, 63/163 Backlog rows, and 67/154 Round 2 rows; 288 rows remain unreferenced by that crosswalk. This is not a unique eligible count.
 - Next: reconcile the remaining Engine Ideas, Inspiration Backlog, and Inspiration Round 2 rows by owner, caller, tests, benchmark evidence, failures, status, and overlaps. Keep the global eligible count unknown. Preserve closed optimization attempts; do not retry unchanged. No qualified current-caller production optimization is selected. T-U54, command-hook regressions, root Makefile splitting, and private checklist sync remain open.
@@ -58194,4 +58194,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Failed attempts and correction notes: a read-only benchmark heading search used an incorrect phrase and returned no matches; the evidence is in `C210_TYPED_TABLE_HISTOGRAM.md` and under `TypedTable exact stats cache` in `BENCHMARK.md`. A search for `T-U46 index cardinality` omitted the source row's backticks and also returned no matches; the plain ID search succeeded. The prior CP3246 section initially landed out of order because repeated checklist text matched too early; this relocation uses CP3245's unique row anchor, preserving all entries.
 - `make -s test-inspiration-crosswalk-audit` passed 2 cases. After that target and `make -s inspect-core-catalog-crosswalk`, `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`. Coverage moved from CP3246's 50/151 Engine Ideas, 63/163 Backlog, and 66/154 Round 2 to 50/151, 63/163, and 67/154. The current 288 unreferenced rows remain explicit crosswalk-link gaps, not eligible-idea counts. No Go tests or benchmarks ran; duplicate Make target warnings originate from pre-existing dirty modules.
 - [x] 2026-12-12 21:33 (0:04) Reconcile C210/TT-050 with T-U46 and validate updated crosswalk coverage while preserving the measured caller and performance limits.
-- [ ] Publish CP3247 and verify the resulting commit on upstream `master`.
+- [x] 2026-12-12 21:34 (0:01) Publish CP3247 as `e54a07a2ed6f77bab8a609e5f4eecf5f94411ab7`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
