@@ -203,23 +203,7 @@ include make/sql-prewhere-targets.mk
 
 include make/typed-table-arrangement-hydration-targets.mk
 
-test-command-idempotency:
-		bash scripts/test-command-idempotency.sh
-
-benchmark-command-idempotency:
-		bash scripts/benchmark-command-idempotency.sh
-
-inspect-command-idempotency:
-		bash scripts/deliver-command-idempotency.sh status
-
-deliver-command-idempotency:
-		bash scripts/deliver-command-idempotency.sh apply
-
-commit-command-idempotency:
-		bash scripts/deliver-command-idempotency.sh commit
-
-push-command-idempotency:
-		bash scripts/deliver-command-idempotency.sh push
+include make/command-idempotency-targets.mk
 
 include make/sql-surface-audit-targets.mk
 

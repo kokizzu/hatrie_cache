@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "4b16fcb1293b5c15a38df9a2c2df6ceff97fe76aa652df41df29c8ac5ff8b748",
+  "source_line_count": 542,
+  "start_line": 206,
+  "end_line": 223,
+  "end_anchor": "include make/sql-surface-audit-targets.mk",
+  "section_sha256": "1a67c38342a00369e4afe371e00fb2110f525387373e09575a9c4b330b4be373",
+  "section_line_count": 18,
+  "module_sha256": "b5748e44963a3439690a1c3883044ddc82f0bfce112d7fcc238b5eb18c7ae9f2",
+  "module_line_count": 17,
+  "separator_newlines": 1,
+  "destination": "make/command-idempotency-targets.mk",
+  "include_line": "include make/command-idempotency-targets.mk"
+}
