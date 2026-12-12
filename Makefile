@@ -207,23 +207,7 @@ include make/async-command-workflow-targets.mk
 inspect-readme-links:
 	sh ./scripts/inspect-readme-links.sh
 
-test-sql-subscription-frontier:
-	sh ./scripts/test-sql-subscription-frontier.sh
-
-format-sql-subscription-frontier:
-	sh ./scripts/format-sql-subscription-frontier.sh
-
-benchmark-sql-subscription-frontier:
-	sh ./scripts/benchmark-sql-subscription-frontier.sh
-
-deliver-subscription-frontiers:
-	sh ./scripts/deliver-subscription-frontiers.sh apply
-
-commit-subscription-frontiers:
-	sh ./scripts/deliver-subscription-frontiers.sh commit
-
-push-subscription-frontiers:
-	sh ./scripts/deliver-subscription-frontiers.sh push
+include make/sql-subscription-frontier-targets.mk
 
 .PHONY: inspect-sql-constraint
 inspect-sql-constraint:

@@ -32548,3 +32548,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After extracting the async-command targets, `make -s test-async-command` passed (`hat/hatCache`, 0.023s).
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. `/tmp` top-level inventory remained unchanged (565 entries before and after); no test-owned path remained.
 - Split scratch cleanup removed only the reviewed `/tmp/hatrie-makefile-async-command-20261213.plan.json` and `/tmp/hatrie-makefile-async-command.patch` selections through the existing Make cleanup targets. Both selection plans were removed by their apply steps; exact absence checks passed. The final immediate temporary audit returned `total: 0`, `remaining: []`.
+
+## 2026-12-13 — SQL subscription-frontier Makefile split baseline
+
+- `make -s test-sql-subscription-frontier` passed (`hat/hatSql`, 0.010s). The focused test's `/tmp` inventory was unchanged (565 entries before and after).
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no test-owned path required manual cleanup.
+
+## 2026-12-13 — SQL subscription-frontier Makefile split verification
+
+- After extraction, `make -s test-sql-subscription-frontier` passed (`hat/hatSql`, 0.020s).
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. `/tmp` top-level inventory stayed at 565 entries with no additions or removals; no test-owned path remained.
+- Split scratch cleanup removed only the reviewed `/tmp/hatrie-makefile-sql-subscription-frontier-20261213.plan.json`; its exact selection plan was removed by the apply target. Both absence checks passed, and the final temp audit returned `total: 0`, `remaining: []`.
+- Selective-staging patch cleanup previewed the exact 719-byte `/tmp/hatrie-makefile-sql-subscription-frontier.patch` (SHA-256 `1cb99dd9c3f54b7538a6a80adbcebbbffb5f62b42f8f668f86c8afdb3b9accb0`); the existing patch-cleanup target removed it and its selection plan. Exact absence checks passed.
