@@ -58253,7 +58253,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] C219 streaming implementation — blocked: unchanged-source A/A timing drift was 2.25x under heavy host load. Next check: rerun the unchanged schedule after host load falls and require the established 5% stability gate before any candidate comparison.
 - [x] 2026-12-12 22:55 (0:05) Published the benchmark record and reusable test workflow as `47d1493c305f9eb6bcbfa75607417d67717e847f`; post-push fetch verified exact `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run focused checks after any later implementation, compare the same callback workload against a stable baseline, and record any regression in Markdown before rollback.
-- [ ] Reconcile remaining 197 Product Idea Gaps links (70 Engine, 69 Backlog, 58 Round 2); this is not a unique eligible count.
+- [ ] Reconcile remaining 196 Product Idea Gaps links (70 Engine, 69 Backlog, 57 Round 2); this is not a unique eligible count. C220 is now mapped as adjacent under CH-U05 (CP3253).
 - [ ] Resume T-U54 after the host gate/caller workload qualify; complete the command-hook regression/replay; continue the root Makefile split.
 - [ ] Continue the full hundreds-of-optimizations objective across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda.
 - Screen result: C219 is already implemented as ClickHouse-style per-group SQL Top-N. The materialized executor builds projected outputs before `sqlLimitByTopN`; the SQL row-callback dispatcher also falls back through the full materialized result. `sqlLimitByTopN` bounds retained candidates to group-count times per-group limit, but input/output projection rows are still materialized.
