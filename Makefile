@@ -370,6 +370,7 @@ include make/sql-constant-folding-targets.mk
 include make/cli-output-targets.mk
 include make/journal-replay-workflow-targets.mk
 include make/inspiration-workflow-targets.mk
+include make/product-idea-crosswalk.mk
 include make/sql-query-trace-spans-targets.mk
 
 .PHONY: test-journal-replay-fastpath
