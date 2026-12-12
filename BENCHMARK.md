@@ -34970,6 +34970,37 @@ their response payload when their transport serializes only matching events.
 Run `make benchmark-tu27` and `make verify-tu27` to reproduce the feature
 benchmark and checks.
 
+### REJ-ROUND34-TU27-CONFIG-WATCH-CURSOR-ACK-001 — rejected before application
+
+- Exact commit `c1009ceae2f5f99680cacebbb8f55ea0303bb33b` was rejected before
+  application because `Poll` advances its cursor before the caller applies the
+  returned events. A reconnect can therefore skip a configuration change that
+  was delivered but not applied. The proposed API has no applied-cursor
+  acknowledgement or resume contract.
+- The branch-reported codec speedups do not measure end-to-end watch delivery
+  and application. No candidate source, test, benchmark, or feature script ran;
+  no candidate performance result or rollback is claimed.
+- Do not retry this protocol unchanged. Reopen only with an explicit
+  acknowledgement/resume contract, a failure test between delivery and
+  application, and a measured end-to-end workload. Existing source/history:
+  [GOAL_PROGRESS.md](GOAL_PROGRESS.md#L34279).
+
+### REJ-TU27-PEER-CONFIG-WATCH-RECONNECT-001 — rejected before application
+
+- Exact commit `81376bf244c1ad8b8a7daa19585315b2dfb84c92` repeats the prefix
+  branch on `ConfigWatchLog.Read` and advances the remote cursor after channel
+  enqueue, before the consumer acknowledges or applies the event. This can
+  change the empty-prefix hot path and can lose an unapplied event on
+  reconnect; the commit was rejected before application.
+- No candidate source, tests, benchmarks, or scripts ran, so the branch has no
+  accepted timing result. The `1.24x` prefix-read cost above is measured for
+  the current opt-in prefix API and is not a measurement of this branch.
+- Do not retry the prefix/cursor protocol unchanged. Require empty-prefix
+  parity, an applied-cursor acknowledgement path, and end-to-end reconnect
+  coverage before considering a new design. The same mechanism was repeated
+  by exact commits `ecebd6cc69a3db872a7347412a9e854cb0236734` and
+  `a9517ae8a36c8b83d7fddaa4a0be40db287cf1e9`; see [the rejection review](GOAL_PROGRESS.md#L34847).
+
 ## T-U50 ConfigWatch cursor A/A host-gate deferral — 2026-12-11
 
 - Read-only preflight at 15:47 SGT reported load averages `17.00/17.40/16.40`, with 14 runnable tasks on 32 logical CPUs. The preregistered `8/8` gate requires each load average and runnable count to be at most eight.
