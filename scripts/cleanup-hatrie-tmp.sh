@@ -2,7 +2,7 @@
 set -euo pipefail
 
 mode="${1:-audit}"
-tmp_root="/tmp"
+tmp_root="${HATRIE_TMP_CLEANUP_ROOT:-/tmp}"
 plan_file="${HATRIE_TMP_CLEANUP_PLAN:-/tmp/.hatrie-tmp-cleanup.plan}"
 repo_root="$(pwd -P)"
 
@@ -32,6 +32,9 @@ while IFS= read -r line; do
       ;;
   esac
 done < "$worktree_file"
+if [[ -n "${HATRIE_TMP_CLEANUP_ACTIVE_WORKTREE:-}" ]]; then
+  active_worktrees+=("$HATRIE_TMP_CLEANUP_ACTIVE_WORKTREE")
+fi
 
 is_active_worktree() {
   local candidate="$1"
@@ -61,6 +64,10 @@ is_generated_candidate() {
     return 1
   fi
   case "$name" in
+    hatrie-checklist-*.[[:alnum:]][[:alnum:]][[:alnum:]][[:alnum:]][[:alnum:]][[:alnum:]])
+      [[ -f "$path" && ! -L "$path" ]] || return 1
+      return 0
+      ;;
     hatrie-build-*|hatrie-test-*|hatrie-cache-test-*|hatrie_cache_test_*|hatrie-*-gocache.*|hatrie-gocache.*|hatrie-*-test.*|hatrie-*.tmp|hatrie-*.plan|hatrie-*.cover|hatrie-*.prof|hatrie-*.log|hatrie-*.out)
       return 0
       ;;
@@ -87,6 +94,7 @@ describe_path() {
 collect_entries() {
   local path
   while IFS= read -r -d '' path; do
+    [[ "$path" == "$plan_file" ]] && continue
     describe_path "$path"
   done < <(find "$tmp_root" -mindepth 1 -maxdepth 1 -name 'hatrie*' -print0)
 }
@@ -95,6 +103,7 @@ write_plan() {
   local path
   : > "$plan_file"
   while IFS= read -r -d '' path; do
+    [[ "$path" == "$plan_file" ]] && continue
     if is_generated_candidate "$path"; then
       printf '%s\n' "$path" >> "$plan_file"
     fi
