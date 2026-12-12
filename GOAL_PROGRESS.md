@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 21:34 SGT
+## Active checkpoint — 2026-12-12 21:44 SGT
 
-- Current crosswalk state — 2026-12-12 21:33 SGT: Product Idea Gaps is mapped at 153/153 and Redpanda’s current 31-row screen is verified. The reverse-link audit finds Product Idea Gaps references 50/151 Engine Ideas rows, 63/163 Backlog rows, and 67/154 Round 2 rows; 288 rows remain unreferenced by that crosswalk. This is not a unique eligible count.
+- Crosswalk state — 2026-12-12 21:44 SGT: Product Idea Gaps is mapped at 153/153 and Redpanda’s current 31-row screen is verified. The corrected reverse audit finds 81/151 Engine Ideas, 94/163 Backlog, and 95/154 Round 2 rows explicitly linked; 198 remain unlinked by these tables. This is not a unique eligible count. The older CP3243–CP3247 totals omitted Materialize's separate source columns and are superseded.
 - Next: reconcile the remaining Engine Ideas, Inspiration Backlog, and Inspiration Round 2 rows by owner, caller, tests, benchmark evidence, failures, status, and overlaps. Keep the global eligible count unknown. Preserve closed optimization attempts; do not retry unchanged. No qualified current-caller production optimization is selected. T-U54, command-hook regressions, root Makefile splitting, and private checklist sync remain open.
 
 - Candidate selection screen — 2026-12-12 15:51 SGT: the Engine Ideas shortlist's backup-manifest and TTL items are already implemented by CH-U50 and CH-007/CH-008. TT-050's remaining cost-model work has no qualifying measured production workload in the current history (CP3184 specifically separates the `SQLJSONIndexStats` caller from the opt-in what-if measurements). TR-39 is the only unchecked backlog row, but `NewLocal` has no non-test caller and the existing scheduler-plus-local setup is 1.48x slower. No distinct, measured, behavior-preserving current-path candidate is selected; global catalog reconciliation remains open.
@@ -58195,3 +58195,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s test-inspiration-crosswalk-audit` passed 2 cases. After that target and `make -s inspect-core-catalog-crosswalk`, `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`. Coverage moved from CP3246's 50/151 Engine Ideas, 63/163 Backlog, and 66/154 Round 2 to 50/151, 63/163, and 67/154. The current 288 unreferenced rows remain explicit crosswalk-link gaps, not eligible-idea counts. No Go tests or benchmarks ran; duplicate Make target warnings originate from pre-existing dirty modules.
 - [x] 2026-12-12 21:33 (0:04) Reconcile C210/TT-050 with T-U46 and validate updated crosswalk coverage while preserving the measured caller and performance limits.
 - [x] 2026-12-12 21:34 (0:01) Publish CP3247 as `e54a07a2ed6f77bab8a609e5f4eecf5f94411ab7`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
+
+## CP3248 — correct wide-table parsing in the reverse crosswalk audit — 2026-12-12
+
+- [x] 2026-12-12 21:41 (0:01) Add the wide-table regression fixture and confirm it fails against the current parser.
+- [x] 2026-12-12 21:44 (0:04) Parse both labeled and dedicated catalog-reference columns, recalculate the reverse counts, and verify the new fixture ignores IDs appearing only in notes.
+- [ ] Publish the audit correction and updated crosswalk coverage to upstream `master`.
+- Audit defect: `audit_inspiration_crosswalk.py` currently reads only `cells[1]` and expects inline `Engine`/`Backlog`/`Round 2` labels. Materialize's crosswalk table has dedicated columns, so those references were omitted and the CP3243–CP3247 reverse counts are incomplete. Preserve those historic numbers as superseded measurements.
+- Expected-red test: `make -s test-inspiration-crosswalk-audit` failed at the new `wide_summary` assertion (exit 2), confirming the parser ignored dedicated source columns. The first post-implementation run then failed at the original labeled fixture because the test fixture omitted table headers; adding the headers to match the real source fixed it. The final test passed all 3 cases. The live audit reported 81/151, 94/163, and 95/154; immediate temp audits after the test and live audit both returned total `0`, `remaining: []`. No production code, Go tests, or benchmarks were involved; pre-existing duplicate Make target warnings remain.

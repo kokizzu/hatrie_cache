@@ -105,6 +105,28 @@ def source_round2_ids(markdown: str) -> tuple[list[str], list[str]]:
     return identifiers, errors
 
 
+def crosswalk_reference_columns(headers: list[str]) -> list[tuple[int, str]]:
+    direct_columns: list[tuple[int, str]] = []
+    direct_labels = (
+        ("related engine ideas", "Engine Ideas"),
+        ("related backlog", "Inspiration Backlog"),
+        ("related round 2", "Inspiration Round 2"),
+    )
+    for index, header in enumerate(headers):
+        normalized = " ".join(header.casefold().split())
+        for label, catalog in direct_labels:
+            if normalized.startswith(label):
+                direct_columns.append((index, catalog))
+                break
+    if direct_columns:
+        return direct_columns
+    for index, header in enumerate(headers):
+        normalized = " ".join(header.casefold().split())
+        if normalized.startswith("related rows in other catalogs"):
+            return [(index, "labeled")]
+    return []
+
+
 def audit_crosswalk_sources(
     engine_ideas: str,
     backlog: str,
@@ -126,32 +148,50 @@ def audit_crosswalk_sources(
     ]
     linked = {name: set() for name in catalogs}
     active = False
+    reference_columns: list[tuple[int, str]] = []
     for line_number, line in enumerate(crosswalk.splitlines(), 1):
         if line.startswith("## "):
             active = SECTION.match(line) is not None
+            reference_columns = []
             continue
         if not active:
             continue
         cells = table_cells(line)
         if len(cells) < 2:
             continue
-        for segment in cells[1].split(";"):
-            label = REFERENCE_LABEL.match(segment)
-            if label is None:
+        header_columns = crosswalk_reference_columns(cells)
+        if header_columns:
+            reference_columns = header_columns
+            continue
+        if not reference_columns or all(set(cell) <= {"-", ":", " "} for cell in cells):
+            continue
+        for column_index, column_catalog in reference_columns:
+            if column_index >= len(cells):
+                errors.append(f"crosswalk line {line_number}: missing reference column {column_index + 1}")
                 continue
-            label_name = label.group(1).casefold().replace(" ", "")
-            catalog = {
-                "engine": "Engine Ideas",
-                "backlog": "Inspiration Backlog",
-                "round2": "Inspiration Round 2",
-            }[label_name]
-            identifiers, range_errors = expand_referenced_ids(label.group(2), catalog)
-            errors.extend(f"crosswalk line {line_number}: {error}" for error in range_errors)
-            for identifier in identifiers:
-                if identifier in catalogs[catalog]:
-                    linked[catalog].add(identifier)
-                else:
-                    errors.append(f"crosswalk line {line_number}: unknown {catalog} ID {identifier}")
+            if column_catalog == "labeled":
+                labeled_segments: list[tuple[str, str]] = []
+                for segment in cells[column_index].split(";"):
+                    label = REFERENCE_LABEL.match(segment)
+                    if label is None:
+                        continue
+                    label_name = label.group(1).casefold().replace(" ", "")
+                    catalog = {
+                        "engine": "Engine Ideas",
+                        "backlog": "Inspiration Backlog",
+                        "round2": "Inspiration Round 2",
+                    }[label_name]
+                    labeled_segments.append((label.group(2), catalog))
+            else:
+                labeled_segments = [(cells[column_index], column_catalog)]
+            for reference_text, catalog in labeled_segments:
+                identifiers, range_errors = expand_referenced_ids(reference_text, catalog)
+                errors.extend(f"crosswalk line {line_number}: {error}" for error in range_errors)
+                for identifier in identifiers:
+                    if identifier in catalogs[catalog]:
+                        linked[catalog].add(identifier)
+                    else:
+                        errors.append(f"crosswalk line {line_number}: unknown {catalog} ID {identifier}")
 
     summary: dict[str, tuple[int, int]] = {}
     missing: dict[str, list[str]] = {}
@@ -181,10 +221,16 @@ def run_self_test() -> int:
 - [x] T201 eighth
 """
     crosswalk = """## ClickHouse cross-catalog links — fixture
+| Product Idea Gaps row | Related rows in other catalogs | Crosswalk note |
+| --- | --- | --- |
 | `CH-U01` | Engine `CH-001`–`CH-002`; Backlog `CH-01`–`CH-02`; Round 2 `C201`–`C202`, `C223a`–`C223d` | note |
 ## Materialize cross-catalog links — fixture
+| Product Idea Gaps row | Related rows in other catalogs | Crosswalk note |
+| --- | --- | --- |
 | `M-U01` | Engine `MZ-001`; Round 2 `M201` | note |
 ## Tarantool cross-catalog links — fixture
+| Product Idea Gaps row | Related rows in other catalogs | Crosswalk note |
+| --- | --- | --- |
 | `T-U01` | Engine `TT-024`; Backlog `TR-19a`; Round 2 `T201` | note |
 """
     summary, missing, errors = audit_crosswalk_sources(engine, backlog, round2, crosswalk)
@@ -194,6 +240,21 @@ def run_self_test() -> int:
         "Inspiration Round 2": (8, 8),
     }
     assert not any(missing.values()) and not errors, (missing, errors)
+
+    wide_crosswalk = """## Materialize cross-catalog links — fixture
+| Product Idea Gaps row | Related Engine Ideas rows | Related Backlog rows | Related Round 2 rows | Crosswalk note |
+| `M-U01` | `MZ-001` | `TR-19a` | `M201` | Prose-only IDs: Engine `TT-999`, Backlog `TR-99`, and Round 2 `C999`. |
+"""
+    wide_summary, wide_missing, wide_errors = audit_crosswalk_sources(engine, backlog, round2, wide_crosswalk)
+    assert wide_summary == {
+        "Engine Ideas": (4, 1),
+        "Inspiration Backlog": (3, 1),
+        "Inspiration Round 2": (8, 1),
+    }
+    assert "MZ-001" not in wide_missing["Engine Ideas"]
+    assert "TR-19a" not in wide_missing["Inspiration Backlog"]
+    assert "M201" not in wide_missing["Inspiration Round 2"]
+    assert not wide_errors, wide_errors
 
     partial = crosswalk.replace("Engine `TT-024`", "Engine `TT-999`, legacy T056")
     summary, missing, errors = audit_crosswalk_sources(engine, backlog, round2, partial)
@@ -206,7 +267,7 @@ def run_self_test() -> int:
     _, _, errors = audit_crosswalk_sources(engine, backlog, duplicate, crosswalk)
     assert any("source repeats IDs: C223b" in error for error in errors), errors
 
-    print("Inspiration crosswalk audit self-test: 2 cases passed")
+    print("Inspiration crosswalk audit self-test: 3 cases passed")
     return 0
 
 

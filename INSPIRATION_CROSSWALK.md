@@ -467,13 +467,15 @@ any eligible count.
   current implementation owners, tests, benchmark evidence, prior failures,
   and overlapping IDs. The Product Idea Gaps catalog already has exact
   153/153 row coverage (CP3243).
-- Current reverse-link counts from Product Idea Gaps rows are 50/151 Engine
-  Ideas, 63/163 Backlog, and 67/154 Round 2. The audit target
-  `make inspect-core-catalog-crosswalk` reports 101, 100, and 87 rows,
+- Corrected reverse-link counts from Product Idea Gaps rows are 81/151 Engine
+  Ideas, 94/163 Backlog, and 95/154 Round 2. The audit target
+  `make inspect-core-catalog-crosswalk` reports 70, 69, and 59 rows,
   respectively, that this crosswalk does not reference. These are reverse-link
-  gaps, not counts of unimplemented or eligible optimizations; every row still
-  needs source-level status, owner, caller, test, benchmark, failure, and
-  overlap reconciliation.
+  gaps, not counts of unimplemented or eligible optimizations. The corrected
+  parser reads both inline labeled references and the Materialize table's
+  dedicated catalog columns; the CP3243–CP3247 totals omitted those columns.
+  Every remaining row still needs source-level status, owner, caller, test,
+  benchmark, failure, and overlap reconciliation.
 - Reconcile source checkboxes with current-primary code before counting open
   ideas; keep rejected, deferred, adopted, and unverified states distinct.
 - Continue expanding the 31-row Redpanda catalog and recover any additional FTS-product source
