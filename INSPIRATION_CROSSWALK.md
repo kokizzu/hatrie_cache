@@ -163,7 +163,15 @@ eight conditional or parked patterns, and three exclusions.
   key counts are exposed by `LocalPartitioningStats`; `runLocalPartitionTasks`
   dynamically claims independent partitions across a `GOMAXPROCS`-bounded
   worker set and merges ordered scan results; maintenance and restore use
-  bounded parallel workers. `localPartitionSpillPlan` measures hot bytes per
+  bounded parallel workers. Round 2 `C242` is an adjacent restore-specific
+  example: `hatBackup.CopyRestoreFiles` bounds copies of independent
+  content-addressed files, while concurrency defaults to serial and gzip or
+  resume restores remain serial. C242 verifies each file before the existing
+  atomic publication; it does not schedule skewed storage partitions. The
+  16-file benchmark is recorded as 1.96x faster in `C242_PARALLEL_RESTORE.md`,
+  while CP1714 records 2.34x; its referenced raw receipt is absent from the
+  retained checkout, so the exact gain is unresolved and the benchmark must
+  not be repeated unchanged. `localPartitionSpillPlan` measures hot bytes per
   partition and water-fills a global spill cap, which addresses byte-budget
   imbalance but does not schedule skewed foreground work. Existing scan
   measurements use 100,000 deterministic keys across 16 partitions; there is
@@ -452,7 +460,7 @@ acceptance gates; consult each source row before counting it as adopted.
 | `CH-U47` dictionary lookup functions | Engine `CH-049`; Backlog `CH-27`–`CH-29`; Round 2 `C215`, `C216` | Related dictionary family. Reload/cache policy, version/fallback semantics, dictionary joins, and layout selection remain separate gates. |
 | `CH-U08`–`CH-U09`, `CH-U40`–`CH-U41` result invalidation and plan caches | Backlog `CH-02`; Round 2 `C205`–`C208`, `C213`, `M235`–`M236` | Related cache family, not one duplicate: settings fingerprints, subquery scope, eligibility, condition state, metrics, compiled handles, dependency invalidation, and selective refresh have distinct key/lifetime rules. |
 | `CH-U48` ranked full-text search | Engine `TT-024` (positional text index; no ranked owner); Backlog `CH-25`, `CH-26` (postings and phrase search, not ranked top-K); Round 2 `C222` aggregate Top-K and `M216` incremental arrangement Top-K are adjacent, different owners. | `NewRankedTokenPostingsIndex` is opt-in and has no non-test FTS caller. The [ranked baseline](BENCHMARK.md#chu48-ranked-full-text) measures synthetic ranking; both WAND unchanged-source schedules closed at unstable controls before candidate timing ([original](BENCHMARK.md#defer-chu48-bm25-wand-exact-topk-001), [expanded](BENCHMARK.md#defer-chu48-bm25-wand-expanded-aa-001)). Keep those closures and the ranked path distinct from phrase indexing. |
-| `CH-U50` part/WAL-consistent backup manifest | Engine `TT-008`, `TT-009`; Backlog `TR-09`–`TR-11`; Round 2 `C240`, `C241` (adjacent) | Direct manifest/checksum overlap with `TT-009` and `TR-11`; incremental chains and chunk deduplication are related, while `C240` attaches a read-only backup. Keep exact part/WAL boundary binding and restore compatibility with the owning manifest implementation. |
+| `CH-U50` part/WAL-consistent backup manifest | Engine `TT-008`, `TT-009`; Backlog `TR-09`–`TR-11`; Round 2 `C240`–`C242` (adjacent) | Direct manifest/checksum overlap with `TT-009` and `TR-11`; incremental chains and chunk deduplication are related, while `C240` attaches a read-only backup. `C242` parallelizes verified copies during fresh restore, adjacent to CH-U50's restore-integrity boundary but not its snapshot/WAL consistency or manifest-creation work. Its default remains serial; gzip and resume restores remain serial. The feature note reports 1.96x, while CP1714 reports 2.34x and its cited raw receipt is absent, so the exact gain is unresolved; do not repeat the benchmark unchanged. Keep exact part/WAL boundary binding and restore compatibility with the owning manifest implementation. |
 
 All 50 ClickHouse Product Idea Gaps rows now have an explicit entry, including
 rows with no direct counterpart. A link can indicate direct overlap or only an

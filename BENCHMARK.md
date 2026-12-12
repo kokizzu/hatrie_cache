@@ -36299,6 +36299,17 @@ benchmark target was also attempted, but this checkout has unrelated existing
 `TypedTableTimestamp`, so this independent `hatBackup` benchmark is the raw
 feature measurement.
 
+The measured multiplier is not reproducible from the retained records. The
+table above reports 1.96x. A later five-sample helper run summarized in
+`GOAL_PROGRESS.md` CP1714 reports medians of 2,189,592 ns/op serial and 933,637
+ns/op parallel-4 (2.34x, +2,054 B/op, +18 allocations), while the table reports
+2,195,293 ns/op and 1,117,681 ns/op (+2,007 B/op, +19 allocations). The
+`candidate-benchmark-safe.log` receipt named in `TMP_TEST_CLEANUP_20261010.md`
+is absent from the retained checkout, so the CP1714 raw samples cannot be
+rechecked. Keep these as separate historical summaries; do not claim a stable
+exact speedup or repeat this benchmark unchanged. A new comparison needs a
+materially different, preregistered method with raw samples retained.
+
 ```sh
 make benchmark-c242-parallel-restore
 make cli ARGS='restore-bundle -bundle backup/pebble-repository -data-dir data -max-part-concurrency 4'
