@@ -480,3 +480,4 @@ audit-inspiration-unchecked:
 	sh ./scripts/audit-inspiration-unchecked.sh
 
 include make/fts-product-ideas.mk
+include make/redpanda-ideas.mk

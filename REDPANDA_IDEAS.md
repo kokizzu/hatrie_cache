@@ -2,8 +2,9 @@
 
 This is a source-backed Redpanda screen for the correctness-first optimization
 goal. The first pass recorded 23 rows; a second pass adds five patterns from
-the November 2026 R2 report, for 28 rows total. This remains a seed rather than
-the hundreds-item Redpanda inventory requested by the larger goal. A pattern
+the November 2026 R2 report, and this third pass adds three patterns from the
+current Redpanda documentation, for 31 rows total. This remains a seed rather
+than the hundreds-item Redpanda inventory requested by the larger goal. A pattern
 is not implementation approval: preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
 
@@ -26,6 +27,14 @@ focused tests first, measure against stable controls, and reject regressions.
 - [Performance considerations](https://www.redpanda.com/blog/top-performance-considerations-redpanda)
   discusses batching, skew, tiered storage, and write caching. Write caching
   changes durability timing, so that behavior is excluded from this goal.
+- [Fetch read coalescing](https://docs.redpanda.com/streaming/current/manage/cluster-maintenance/fetch-read-coalescing/)
+  describes sharing one read and response among identical high-fan-out fetches;
+  the feature is enterprise-licensed and is used here as an optimization pattern.
+- [Follower fetching](https://docs.redpanda.com/streaming/current/develop/consume-data/follower-fetching/)
+  describes selecting a same-rack replica after consistency checks and falling
+  back when no matching replica is available.
+- [Cluster configuration properties](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/)
+  documents per-shard compaction index/key-map memory bounds and backlog controls.
 - [R2: The engine of engines](https://www.redpanda.com/blog/r2-the-engine-of-engines)
   (November 12, 2026) describes deterministic simulation, memory allocation
   across cores, background alien threads, and Redpanda SQL's S3 read path. Its
@@ -71,6 +80,20 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-027 | Keep a cheap thread-local allocation path while allowing cross-thread frees and shared memory capacity to be reclaimed instead of stranded in fixed per-core partitions. | Go already supplies a general runtime allocator; the repository has bounded caches but no confirmed per-core allocator or fixed shard heap owner. | Parked until a local owner and measured memory-fragmentation or stranded-capacity problem are found. Do not add a custom allocator from this analogy alone. |
 | RPD-028 | Run blocking or long background maintenance work on movable workers so it cannot monopolize a latency-sensitive execution core. | Go's scheduler already moves goroutines around blocking syscalls; no pinned production reactor or specific serialized maintenance owner has been confirmed. | Conditional screen for a measured blocking or starvation path. Preserve ordering, cancellation, and bounded concurrency. |
 
+## Current documentation expansion — third pass
+
+| ID | Source pattern | Current repository fit | Disposition |
+| --- | --- | --- | --- |
+| RPD-029 | Coalesce identical in-flight reads and share the completed bytes only while matching readers still need them. | Direct mechanism overlap: RemotePartCache.load keeps one active loader per validated remote-part key and wakes concurrent waiters with the shared loaded bytes or error. TestRemotePartCacheSingleFlightAndValidation and TestRemotePartCachePrefetchDeduplicatesAndStopsOnError cover single-flight and duplicate prefetch behavior. No non-test RemotePartCache constructor caller or high-fan-out coalescing benchmark was found; CH-008 and CH-021 measure whole-part caching, not request fan-out. | Count the existing cache load coalescing as implemented overlap; do not add a second generic coalescer. Reopen only if a named caller shows remaining repeated read or serialization work beyond the current shared load. Redpanda's feature also includes response serialization sharing, which this cache does not own. See [Remote-Part Cache](REMOTE_PART_CACHE.md), [CH-008 benchmark](BENCHMARK.md#ch-008-remote-part-cache), and [Redpanda fetch read coalescing](https://docs.redpanda.com/streaming/current/manage/cluster-maintenance/fetch-read-coalescing/). |
+| RPD-030 | Prefer a consistency-eligible same-rack follower for reads, then fall back to another eligible replica when locality is unavailable. | Partial overlap: ReadReplicaProgress carries a Region and ReadReplicaPolicy.PreferredRegions ranks matching regions after consistency filtering, with fallback to any eligible candidate. TestSelectReadReplicaPrefersConfiguredRegionWithoutReducingEligibility covers the preference and fallback; BenchmarkSelectReadReplicaWithPreferredRegion measures selector cost only. SelectReadReplica has no non-test caller, and the repository has no rack-aware follower-fetch transport or end-to-end locality workload. | Count the region-preference selector as existing partial overlap; do not add rack metadata or alter replica routing without a named caller and a consistency-preserving end-to-end workload. Selector microbenchmarks do not establish network latency or throughput gains. See [Redpanda follower fetching](https://docs.redpanda.com/streaming/current/develop/consume-data/follower-fetching/). |
+| RPD-031 | Bound per-shard compaction index and key-map memory so large compactions cannot consume unbounded working memory. | Partial safety overlap: MemoryCompactionOptions.MaxTemporaryBytes gates replacement-trie/backing-store allocation, and CompactionController.MaxPendingBytes limits caller-estimated queued/running work. TestCompactMemoryRefusesOverBudgetBeforeMutating covers the former. These controls do not bound a persistent segment compaction index; no production CompactionController caller or in-repository segment index writer was found, and no matched per-index memory/throughput benchmark or RPD-031-specific failed attempt is recorded. | Count the existing memory admission controls as adjacent overlap only. Keep per-index compaction budgeting unqualified until a concrete compaction writer and measured index-memory workload exist; preserve explicit limits and failure-before-mutation behavior. See [Redpanda cluster compaction properties](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/) and [memory compaction](BENCHMARK.md). |
+
+The current 31-row screen classifies one candidate needing a code and benchmark
+screen, nineteen existing or partial overlaps, eight conditional or parked
+patterns, and three exclusions. These are source-row dispositions, not unique
+implementation-ready optimizations; the global cross-catalog eligible count
+remains unknown.
+
 ## Recorded cautions
 
 - Do not make prefetch unconditional. The existing remote-part prefetch
@@ -85,8 +108,8 @@ focused tests first, measure against stable controls, and reject regressions.
   change when checkpoints appear and which uploads may still be in flight when
   an error returns. This design screen found a contract constraint, not a
   measured performance regression. Do not retry the same concurrency design.
-- No Redpanda source idea in this file has been implemented or performance
-  qualified. The next step is to map candidate rows to exact current owners,
-  existing tests, and prior benchmark failures; only then select a test-first
-  implementation. The R2 SQL figures are source-reported; no corresponding
-  performance claim is made for this repository.
+- This screen does not claim a new Redpanda-inspired implementation or a new
+  performance result. Some patterns overlap existing local mechanisms, while
+  the remaining rows still need owner, caller, test, benchmark, and failed-
+  attempt reconciliation. The R2 SQL figures are source-reported; no
+  corresponding performance claim is made for this repository.

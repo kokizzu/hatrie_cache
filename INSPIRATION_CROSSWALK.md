@@ -12,9 +12,9 @@ not a count of unique, unimplemented, or eligible optimizations.
 | [Engine Ideas](ENGINE_IDEAS.md) | 150 | 50 each for ClickHouse, Materialize, and Tarantool numbered ideas; `CH-014b` is a supplementary status note, not a numbered idea row. | Row-level semantic deduplication remains open. |
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | `verify-inspiration-backlog`: 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. | Its checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 | 100 `[x]`, 49 `[ ]`, one `[-]` among primary ID rows. | Row-level semantic deduplication remains open. |
-| [Redpanda Ideas](REDPANDA_IDEAS.md) | 28 | 23 first-pass rows plus five patterns from the November 2026 R2 report. | Needs exact owner/test/failure mapping and substantial expansion for the broader goal. |
+| [Redpanda Ideas](REDPANDA_IDEAS.md) | 31 | 23 first-pass rows, five November 2026 R2 patterns, and three current-documentation patterns. | Needs exact owner/test/failure mapping and substantial expansion for the broader goal. |
 
-The five source counts total 644 raw rows. They contain duplicate ideas and
+The five source counts total 647 raw rows. They contain duplicate ideas and
 different levels of granularity, so no deduplicated open or eligible count is
 claimed yet. `INSPIRATION.md` is a separate combined checklist, not another
 source catalog: its audit reports 636 checked, 14 unchecked, and seven
@@ -25,15 +25,15 @@ The repository has no primary Tantivy idea catalog. The supplementary
 [full-text search product map](FTS_PRODUCT_IDEAS.md) records 29 first-pass
 patterns from Tantivy, Lucene, Elastic, Typesense, and Meilisearch. Those
 patterns overlap the primary catalogs and one another; they are not added to
-the core 644 row total and do not change the unknown unique eligible count.
+the core 647 row total and do not change the unknown unique eligible count.
 Tantivy's WAND-family top-K pruning is one implementation candidate within
 ranked retrieval, not a separate product feature row.
 
-The 2026-12-12 recount reproduced the five gross row totals (153, 150, 163,
-150, 28), for 644 source rows. `INSPIRATION.md`, the combined checklist rather
+After the Redpanda third pass, the five gross row totals are (153, 150, 163,
+150, 31), for 647 source rows. `INSPIRATION.md`, the combined checklist rather
 than a sixth source catalog, reports 636 checked, 14 unchecked, and seven
 deferred markers. Round 2 remains 100 checked, 49 unchecked, and one deferred;
-the Redpanda seed remains 28 rows. These are source-local counts. The row-level
+the Redpanda catalog now has 31 rows. These are source-local counts. The row-level
 crosswalk remains incomplete, so no current unique eligible count is claimed;
 the historical 847 open-or-unverified figure is not a fresh count.
 
@@ -58,12 +58,15 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## Redpanda seed disposition
+## Redpanda screen disposition
 
-`REDPANDA_IDEAS.md` already contains a first-pass row crosswalk. Its 28 rows
-currently classify as follows:
+`REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
+for all 31 source rows. Current classifications are:
 
-- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-024`.
+Current row counts: one candidate, nineteen existing or partial overlaps,
+eight conditional or parked patterns, and three exclusions.
+
+- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-019`, `RPD-020`, `RPD-024`, `RPD-029`, `RPD-030`, `RPD-031`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
   sequence-tagged flights in a bounded acknowledgement window (32 by default),
   and the receiver applies batches serially before sending acknowledgements.
@@ -310,7 +313,7 @@ currently classify as follows:
 
 The single candidate label is not an implementation-ready optimization. It
 still needs a confirmed owner, current tests, prior-attempt search, correctness
-gate, and stable performance evidence. Redpanda now has 28 rows, still far
+gate, and stable performance evidence. Redpanda now has 31 rows, still far
 short of the hundreds of screened ideas in the larger goal.
 
 ## Redpanda R2 second-pass mapping
@@ -337,10 +340,34 @@ before implementation. R2's own SQL article reports cold-read gains, roughly
 level warm ClickBench performance, and 20–30% more peak memory; that source
 result is not a benchmark of this repository. See the [R2 source screen](REDPANDA_IDEAS.md#r2-source-expansion--second-pass) and the [Merkle rollback](BENCHMARK.md#merkle-table-occupancy-sentinel-rollback).
 
-The 28 Redpanda rows currently classify as one candidate needing a code and
-benchmark screen, fifteen existing or partial overlaps, nine conditional or
-parked patterns, and three excluded under the present contract. The candidate
-label still does not count as a unique or implementation-ready optimization.
+At the R2 checkpoint the 28 Redpanda rows classified as one candidate, sixteen
+existing or partial overlaps, eight conditional or parked patterns, and three
+exclusions. The current 31-row totals are recorded above.
+
+## Redpanda current-documentation screen — third pass
+
+- RPD-029 is the same local owner family as CH-008 and CH-021. RemotePartCache
+  already coalesces same-key concurrent misses in one load and returns the
+  shared bytes or error to waiters. Focused single-flight and prefetch-
+  deduplication tests exist, but no high-fan-out benchmark or non-test cache
+  constructor caller was found. Do not add a second generic coalescer. Redpanda
+  additionally shares serialized fetch responses; the local cache does not
+  own that response path. See [RPD-029](REDPANDA_IDEAS.md) and
+  [fetch read coalescing](https://docs.redpanda.com/streaming/current/manage/cluster-maintenance/fetch-read-coalescing/).
+- RPD-030 partially overlaps the existing read-replica selector: configured
+  regions are ranked only after consistency filtering, and the tests cover
+  fallback. Its selector benchmarks do not measure network locality. No
+  non-test selector caller or rack-aware follower-fetch transport was found,
+  so no routing change is eligible. See [RPD-030](REDPANDA_IDEAS.md) and
+  [follower fetching](https://docs.redpanda.com/streaming/current/develop/consume-data/follower-fetching/).
+- RPD-031 shares only a generic memory-admission concept with in-memory trie
+  compaction and the opt-in compaction controller. The former bounds temporary
+  replacement storage; the latter caps caller-estimated queued/running bytes.
+  Neither caps a persistent segment index or key map, and no local segment
+  index writer or non-test controller caller was found. No per-index benchmark
+  or failed implementation is recorded; keep that residual parked rather than
+  count it as an eligible optimization. See [RPD-031](REDPANDA_IDEAS.md) and
+  [compaction properties](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/).
 
 ## ClickHouse cross-catalog links — first pass
 
@@ -398,7 +425,7 @@ any eligible count.
   tests, benchmark evidence, prior failures, and overlapping IDs.
 - Reconcile source checkboxes with current-primary code before counting open
   ideas; keep rejected, deferred, adopted, and unverified states distinct.
-- Expand the 28-row Redpanda seed and recover any additional FTS-product source
+- Continue expanding the 31-row Redpanda catalog and recover any additional FTS-product source
   ideas from repository history and the goal notes; map each new row to a
   current owner, tests, benchmark evidence, failures, and overlaps before
   counting it as eligible.
@@ -545,7 +572,7 @@ crosswalk, not a unique eligible-optimization count.
 | `T-U22` cross-index unique constraints | Engine `TT-025`; Round 2 `T227` (adjacent); Backlog `TR-23`, `TR-31` (adjacent) | `TT-025` validates and maintains one unique materialized index; T-U22 atomically checks several typed unique keys before a row mutation. `T227` is broader field validation, while `TR-23` builds expression indexes and `TR-31` selects access paths; none replaces cross-index admission. The registry costs 12.39 vs. 7.267 ns for ID lookup and 122.5 vs. 43.6 us for a 256-row build, using 113,416 vs. 58,440 B. A separate 9–64-constraint candidate panicked by slicing an eight-entry stack array too early, and a standalone string-key registry duplicated the existing generic API; neither should be retried unchanged. See [uniqueness guide](TU22_CROSS_INDEX_UNIQUENESS.md), [benchmark](BENCHMARK.md#t-u22-cross-index-unique-constraints), [correctness rejection](GOAL_PROGRESS.md#L39558), and [duplicate API rejection](GOAL_PROGRESS.md#L41319). |
 | `T-U23` automatic multikey tuple indexes | Round 2 `T222` (same capability); Backlog `TR-53` (related posting storage), `TR-23` (adjacent); Engine `TT-023` (adjacent equality index) | `T222` proposes array-valued multikey indexes. `TR-53` reduces posting-list costs for functional, hash, conditional, and string multikey indexes; it does not establish that the typed tuple index uses that storage or supply its tuple extraction policy. The typed 100,000-item benchmark reports string lookup at 146.3 ns, 16 B, 1 allocation versus 88.95 ns and zero allocations for the string-index control; build is 4.078 ms, 2.437 MB, and 31,347 allocations versus 3.360 ms, 2.197 MB, and 21,347. The SQL JSON multikey query's 230.5x scan comparison is a different implementation and workload, not evidence for this typed API. The earlier branch review added only benchmark fixtures and compile evidence. See [typed multikey guide](TU23_TYPED_MULTIKEY_INDEX.md), [benchmark](BENCHMARK.md#t-u23-typed-tuple-multikey-index), and [baseline review](GOAL_PROGRESS.md#L55518). |
 | `T-U24` conditional space indexes | Round 2 `T224` (same partial-index capability); Backlog `TR-23`, `TR-53` (shared expression/posting primitives); Engine `TT-027` (adjacent generated-column dependencies) | `T224` restricts an index by a validated predicate; `TR-23` indexes deterministic expressions and `TR-53` supplies shared posting storage, while `TT-027` orders generated-column evaluation. They do not provide the conditional catalog's readiness, generation fencing, and atomic replacement rebuild. Catalog `Upsert` and `LookupIDs` are 1.53x and 1.52x slower than direct-index controls, with the same allocations. The older SQL/materialized-source branch was rejected because it depends on absent parent-only APIs; keep that rejection separate from the current standalone catalog and do not retry the branch unchanged. See [catalog guide](TU24_CONDITIONAL_INDEX_CATALOG.md), [benchmark](BENCHMARK.md#t-u24-conditional-index-catalog), and [prerequisite rejection](GOAL_PROGRESS.md#L29980). |
-| `T-U25` R-tree space integration | Engine `TT-021`; Backlog `TR-27`; Round 2 `T220` (same spatial capability) | These rows share R-tree spatial candidate search; T-U25 adds named definitions, automatic membership updates, planner metadata, and fenced atomic rebuild around the tree. At 1,024 points, catalog upsert/search cost 1.02x/1.04x direct R-tree operations with equal steady-state allocations; rebuild costs 1.240 ms, 336,536 B, and 314 allocations. This is a lifecycle capability, not a tree-throughput gain. No corresponding spatial row was found in the 28-row Redpanda seed. See [catalog guide](TU25_RTREE_SPACE_CATALOG.md), [benchmark](BENCHMARK.md#t-u25-r-tree-space-catalog), [TT-021](ENGINE_IDEAS.md#L161), and [TR-27](INSPIRATION_BACKLOG.md#L179). |
+| `T-U25` R-tree space integration | Engine `TT-021`; Backlog `TR-27`; Round 2 `T220` (same spatial capability) | These rows share R-tree spatial candidate search; T-U25 adds named definitions, automatic membership updates, planner metadata, and fenced atomic rebuild around the tree. At 1,024 points, catalog upsert/search cost 1.02x/1.04x direct R-tree operations with equal steady-state allocations; rebuild costs 1.240 ms, 336,536 B, and 314 allocations. This is a lifecycle capability, not a tree-throughput gain. No corresponding spatial row was found in the 31-row Redpanda catalog. See [catalog guide](TU25_RTREE_SPACE_CATALOG.md), [benchmark](BENCHMARK.md#t-u25-r-tree-space-catalog), [TT-021](ENGINE_IDEAS.md#L161), and [TR-27](INSPIRATION_BACKLOG.md#L179). |
 | `T-U26` index hints and strategy inspection | Round 2 `T226` (same explicit-hint feature); Backlog `TR-31` (automatic selection, adjacent); Engine `MZ-023` (placement/explain, adjacent) | `T226` is the matching explicit hint/diagnostic proposal. `TR-31` ranks candidate indexes and explains fallback rather than honoring a caller-selected strategy; `MZ-023` reports cluster placement. The explicit `ExplainSQLIndexStrategy` path costs 518.3 ns, 600 B, and 4 allocations versus an 8.46 ns allocation-free selector control; ordinary selection does not pay this report-only cost. Current focused tests passed, while the full race baseline and candidate share pre-existing SUMROWS and merge-join failures. A separate exact branch commit with missing scripts and an unsafe push helper was rejected before application; do not treat its measurements as current evidence. See [hint guide](TU26_INDEX_STRATEGY_INSPECTION.md), [benchmark](BENCHMARK.md#t-u26-index-strategy-hints-and-inspection), [feature result](GOAL_PROGRESS.md#L31158), and [branch rejection](GOAL_PROGRESS.md#L45969). |
 | `T-U27` prefix/config watchers over peer connections | `T-U50` (same `ConfigWatchLog` owner); Engine `MZ-010` (query/command subscriptions, adjacent); Backlog `TR-40`, Round 2 `T240` (cancellation, adjacent) | T-U27 adds prefix filtering to `ConfigWatchLog.Read`/`Wait`; T-U50's whole-stream cursor path shares the same bounded versioned log, but prefix filtering and cursor seeking are distinct operations. MZ-010 streams command/SQL changes rather than authenticated configuration versions. Reading 16 matches from 128 retained events costs 653.1 vs. 526.7 ns for whole-stream reading (1.24x), with identical 1,280 B and one allocation. A prior peer-watch candidate advanced the cursor before the caller applied events, allowing reconnect to skip unapplied changes; no acknowledgement cursor exists. Do not retry that protocol unchanged. See the [current prefix benchmark](BENCHMARK.md#t-u27-prefix-filtered-configuration-watch-replay), [cursor-ack rejection](BENCHMARK.md#rej-round34-tu27-config-watch-cursor-ack-001), [duplicate reconnect rejection](BENCHMARK.md#rej-tu27-peer-config-watch-reconnect-001), and the [T-U50 screen](GOAL_PROGRESS.md#L57564). The branch failures have no candidate timing result. |
 | `T-U28` connection/schema lifecycle triggers | `T-U47` (shared `ConnectionPool` owner, distinct cancellation contract); Backlog `TR-40` and Round 2 `T240` (cancellation, adjacent); Engine `TT-029` (row-mutation triggers, adjacent) | T-U28 adds bounded connected/disconnected/post-drain events to the pool and compact sessions; T-U47's lifecycle context cancels calls and does not emit those events. Explicit event production costs about 1.23x on dial/close with 240 B and 5 allocations unchanged; reused idle connections remain allocation-free at 0.98x. A duplicate `NotifySchemaReloaded` wrapper was rejected because the existing public lifecycle registry already emits that event and no schema owner called the wrapper. See [lifecycle guide](TU28_CONNECTION_POOL_LIFECYCLE.md), [benchmark](BENCHMARK.md#t-u28-connection-pool-lifecycle), and [redundant-wrapper review](GOAL_PROGRESS.md#L33263). |
@@ -571,7 +598,7 @@ production optimizations.
 | `T-U54` sparse primary-key marks | Engine `CH-002` (existing sparse mark/range pruning, direct capability overlap but different owner); Backlog `CH-06` (mark metadata cache, adjacent); no matching Round 2 or Redpanda row | The generic `SparsePrimaryIndex` API is already on primary but has no non-test caller; SQL's typed-columnar sparse marks use a separate implementation. Its historical index build was 2.06x slower than full-key copying for 32x less memory, while the 1.17x block-location result omitted row scanning. A test-first local correction now makes lower-bound windows include the first duplicate block across anchors; its performance comparison remains gated, and no production speedup is claimed. Do not reapply the old source commit or treat its stage-only result as end-to-end evidence. See [T-U54 result and pending correctness fix](BENCHMARK.md#rej-tu54-sparse-window-cross-anchor-duplicates-001) and [history reconciliation](GOAL_PROGRESS.md). |
 | `T-U55` min/max zone-map data skipping | Engine `CH-002` (physical sparse-mark/part pruning, adjacent); Backlog `CH-06` (sparse-mark cache, adjacent); no matching Round 2 or Redpanda row | The generic `ZoneMapIndex` source is already on primary, but has no non-test caller. SQL numeric `ColumnarNumericSegments` already uses segment minima and maxima for production range pruning, so the generic index is not integrated with that path. Historical generic API measurements range from 10.7x faster for clustered equality to 4.13x slower for raw-value-copy build; candidates still require row verification. Do not reapply the old source commit or count these microbenchmarks as an end-to-end production gain. See [benchmark and disposition](BENCHMARK.md#rej-tu55-zone-map-unintegrated-new-api-001) and [history reconciliation](GOAL_PROGRESS.md). |
 
-The row map now covers **53 of 53** Tarantool entries. The catalogs contain 644
+The row map now covers **53 of 53** Tarantool entries. The catalogs contain 647
 gross records with known overlap; owner, caller, test, benchmark, failure, and
 deduplication reconciliation across all five catalogs remains open. No fresh
 unique eligible-optimization count is claimed.
