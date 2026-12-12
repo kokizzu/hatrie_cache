@@ -57801,3 +57801,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-12 10:58 (0:08) Published the M235 host-gate deferral as `23f8ee757c882bb68d88913ee9af220af6023f6d`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. The runner was not started and no task-owned temporary path was created.
 - [ ] Screen a distinct current-primary production performance path; inspect its exact source and failure history before selecting or preregistering it.
 - [ ] Retry the M235 unchanged-source A/A only after a fresh sample passes all four registered `8/8` limits.
+
+## CP3222 — T-U50 cursor screen and fresh host-gate deferral — 2026-12-12
+
+- Re-read the current `ConfigWatchLog.Read` implementation, its caller search, current benchmark notes, and the saved CP3175/CP1605 candidate history. The current implementation linearly scans the retained ring; there is no non-test in-tree caller beyond the exported API.
+- Fresh `/proc/loadavg` sample was `24.32/17.35/14.22`, with `23` runnable tasks on `32` CPUs. The registered `8/8` gate fails, so the unchanged-source A/A runner was not invoked. No test, setup, timing sample, production edit, or task-owned temporary path was created.
+- History discrepancy: CP1605 says binary cursor search commit `bb59a7a3b740ee32d9c0b0a2da8c36161f2ba7e3` was committed to `master` after prior 21.68x near-tail and 12.00x middle measurements. In the freshly fetched current history, its parent `83d45599c03b5e08a4e44601493db9a513c17ec2` is not an ancestor of `HEAD`; `git branch --all --contains` found no branch containing the commit. Preserve this object and treat the implementation as absent from current primary until reconciled. Its request type predates current `Prefix` support, so its measurements are not a current matched result.
+- No implementation or behavior changed. The prior wrapped/gapped cursor characterization remains available; do not retry candidate timing until the fresh host gate passes and the old implementation is reconciled with current prefix semantics.
+- The initial repository-wide `git diff --check` reported a pre-existing trailing blank line in the unrelated dirty `make/optimization.mk:144`; the scoped check for `BENCHMARK.md` and `GOAL_PROGRESS.md` passed. The unrelated file was left untouched.
+- [ ] Publish this host-gate and history-discrepancy checkpoint; verify the record on `origin/master`.
+- [ ] Reconcile the preserved cursor-index implementation against current prefix behavior, then run fresh unchanged-source controls only after an eligible `8/8` host gate.
+- [ ] Continue screening for a distinct high-cost optimization with a qualified current production caller; inspect exact failure and workload history first.
+- [ ] Retry the M235, TDigest, and CHU48 unchanged-source A/A schedules only after fresh registered host gates pass; candidate timing remains conditional on stable controls.
+- [ ] Reconcile the five-source catalogs and derive a fresh unique eligible count; the historical 847 open/unverified rows are not a current count.
+- [ ] Continue splitting the oversized root Makefile while preserving active user edits.
+- [ ] Complete the command-hook regression workflow for the recovered denial, authorized `sed` variants, and prohibited commands; record installed-hook replay before installation changes.
+- [ ] Update the matching-thread private checklist when its private-state path becomes writable; the protected `~/.codex` copy remains untouched.
