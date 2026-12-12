@@ -38531,6 +38531,8 @@ an AMD Ryzen 9 5950X. The default path keeps `RecordAttempts` disabled.
 
 The candidate is an opt-in latency optimization. It uses about 3.05x bytes and
 30x allocations in this fixture, so a cheap local scan should remain serial.
+
+<a id="ch-035-remote-shard-pruning"></a>
 ## CH-035: Remote shard pruning
 
 This benchmark measures ClickHouse-inspired shard routing before distributed
@@ -40910,6 +40912,7 @@ implementation.
 - Retry condition: fix the paired-ratio helper input type, rerun fixture syntax and focused parity against unchanged production, then resume the preregistered A/A. This compile-only correction does not repeat a completed measurement; no A/A workload completed.
 - Harness correction and parity: changed `tt024PrefixPairedRatios` to accept the extracted `[]float64` timing samples. `make optimization-tt024-prefix-single-posting-fixture-syntax` and `make test-tt024-prefix-single-posting-parity` passed after the correction; the latter compiled all A/A and candidate test functions and passed on unchanged production. Evidence: `recovery-artifacts/tt024-prefix-single-posting-20261206/test-20261206T082656.123038Z.log`. The isolated runner removed scratch and immediate temporary status returned total `0`; receipt is in `TMP_TEST_CLEANUP_20261010.md`. No timing workload or production edit has run yet.
 
+<a id="tt024-prefix-single-posting-aa-closed"></a>
 ### DEFER-TT024-PREFIX-SINGLE-POSTING-EMIT-001 — closed at unstable amended A/A — 2026-12-06
 
 - Correctness: the focused resolver and SQL-entry-point parity test passed on unchanged production before calibration. The A/A test's per-workload warmup comparisons also passed.
@@ -40956,6 +40959,7 @@ implementation.
 - Host-gate recheck (2026-12-08 06:01 SGT): direct samples were `load1/runnable=32.84/39` and `34.06/54` on 32 CPUs, both above the `16/16` limit. No TT-024 calibration process started; the registered schedule remains pending and still requires its in-test preflight before timing.
 - Host-gate recheck (2026-12-08 06:16 SGT): fresh samples were `load1/runnable=32.02/68` at 06:13 and `45.78/48` at 06:16 on 32 CPUs, both above the `16/16` limit. No TT-024 calibration process started; the registered schedule remains pending and still requires its in-test preflight before timing.
 
+<a id="tt024-prefix-single-posting-long-aa-closed"></a>
 ### DEFER-TT024-PREFIX-SINGLE-POSTING-LONG-AA-001 — closed with four unstable controls; host gate stopped remaining cells — 2026-12-08
 
 - Affected candidate: a direct posting walk in `hat/hatCache/sql_text_prefix.go:ResolveSQLTextPrefixSource` when exactly one token key matches the prefix. The candidate remains test-only and preserves the existing multi-key, missing-prefix, and SQL recheck paths.

@@ -212,9 +212,9 @@ def run_self_test() -> int:
     crosswalk_ids, errors = validate_catalog_crosswalk(valid_crosswalk)
     assert crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 6)] and not errors
 
-    twenty_row_crosswalk = valid_crosswalk.replace(
+    twenty_five_row_crosswalk = valid_crosswalk.replace(
         "FTS-001 through FTS-005",
-        "FTS-001 through FTS-020",
+        "FTS-001 through FTS-025",
     ) + """| FTS-006 | CH-U48 | none | CH-25 | none | none | owner | disposition |
 | FTS-007 | CH-U13 | none | CH-26 | none | none | owner | disposition |
 | FTS-008 | CH-U13 | TT-024 | CH-25/26 | none | none | owner | disposition |
@@ -230,9 +230,14 @@ def run_self_test() -> int:
 | FTS-018 | CH-U16 | MZ-026 | CH-38 | C216 | none | owner | disposition |
 | FTS-019 | CH-U13/48 | TT-024 | CH-25/26 | none | none | owner | disposition |
 | FTS-020 | CH-U13 | TT-024 | CH-26 | none | none | owner | disposition |
+| FTS-021 | CH-U13/48 | TT-024 | CH-25/26; TR-58 | T218 | none | prefix owner and failed A/A anchors | existing SQL path; no unchanged retry |
+| FTS-022 | CH-U18 | TT-024; MZ-038 | CH-25/26; TR-25 | T218 | RPD-019 | source-order tests and benchmark | no measured physical sort |
+| FTS-023 | CH-U13/48 | TT-024 | CH-25/26 | none | RPD-017 | single-field tests | semantic change excluded |
+| FTS-024 | none | CH-033/035 | CH-20; CH-35 enum | M225/M226 | RPD-030 | [CH-035](BENCHMARK.md#ch-035-remote-shard-pruning) | reuse safe shard pruner |
+| FTS-025 | none | CH-020/033 | CH-20 | T202 | RPD-030 | [selector](BENCHMARK.md#read-replica-selection-fast-path) | partial region overlap only |
 """
-    twenty_crosswalk_ids, errors = validate_catalog_crosswalk(twenty_row_crosswalk)
-    assert twenty_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 21)] and not errors
+    twenty_five_crosswalk_ids, errors = validate_catalog_crosswalk(twenty_five_row_crosswalk)
+    assert twenty_five_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 26)] and not errors
 
     missing_crosswalk_row = valid_crosswalk.replace(
         "| FTS-003 | CH-U17 | CH-048 | CH-38; TR-26 | none | none | bitmap owner and test | no measured path |\n",
