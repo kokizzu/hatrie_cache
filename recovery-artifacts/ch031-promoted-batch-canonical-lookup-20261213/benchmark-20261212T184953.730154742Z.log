@@ -1,0 +1,7 @@
+=== RUN   TestCH031PromotedBatchCanonicalLookupAA
+    ch031_promoted_batch_canonical_lookup_test.go:198: CH031_PROMOTED_BATCH_HOST_GATE phase=start logical_cpus=32 load1=2.37 load5=2.46 load15=2.61 runnable=2 limit=8/8
+    ch031_promoted_batch_canonical_lookup_test.go:205: Observe("$.id") = ready false, err <nil>
+--- FAIL: TestCH031PromotedBatchCanonicalLookupAA (0.00s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	0.006s
+FAIL

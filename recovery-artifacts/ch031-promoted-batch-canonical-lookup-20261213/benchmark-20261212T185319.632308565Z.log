@@ -1,0 +1,19 @@
+=== RUN   TestCH031PromotedBatchCanonicalLookupAA
+    ch031_promoted_batch_canonical_lookup_test.go:198: CH031_PROMOTED_BATCH_HOST_GATE phase=start logical_cpus=32 load1=3.12 load5=2.88 load15=2.75 runnable=5 limit=8/8
+    ch031_promoted_batch_canonical_lookup_test.go:219: CH031_PROMOTED_BATCH_HOST_GATE path_count=1 pair=01 logical_cpus=32 load1=3.12 load5=2.88 load15=2.75 runnable=4 limit=8/8
+    ch031_promoted_batch_canonical_lookup_test.go:241: CH031_PROMOTED_BATCH_PAIR path_count=1 pair=01 order=current/candidate current_ns_op=531.8 candidate_ns_op=461.7 current_bytes_allocs=752.0/4.0 candidate_bytes_allocs=752.0/4.0
+    ch031_promoted_batch_canonical_lookup_test.go:219: CH031_PROMOTED_BATCH_HOST_GATE path_count=1 pair=02 logical_cpus=32 load1=3.03 load5=2.86 load15=2.74 runnable=6 limit=8/8
+    ch031_promoted_batch_canonical_lookup_test.go:241: CH031_PROMOTED_BATCH_PAIR path_count=1 pair=02 order=candidate/current current_ns_op=500.0 candidate_ns_op=469.5 current_bytes_allocs=752.0/4.0 candidate_bytes_allocs=752.0/4.0
+    ch031_promoted_batch_canonical_lookup_test.go:219: CH031_PROMOTED_BATCH_HOST_GATE path_count=1 pair=03 logical_cpus=32 load1=3.03 load5=2.86 load15=2.74 runnable=3 limit=8/8
+    ch031_promoted_batch_canonical_lookup_test.go:241: CH031_PROMOTED_BATCH_PAIR path_count=1 pair=03 order=current/candidate current_ns_op=533.9 candidate_ns_op=448.1 current_bytes_allocs=752.0/4.0 candidate_bytes_allocs=752.0/4.0
+    ch031_promoted_batch_canonical_lookup_test.go:219: CH031_PROMOTED_BATCH_HOST_GATE path_count=1 pair=04 logical_cpus=32 load1=3.11 load5=2.88 load15=2.75 runnable=2 limit=8/8
+    ch031_promoted_batch_canonical_lookup_test.go:241: CH031_PROMOTED_BATCH_PAIR path_count=1 pair=04 order=candidate/current current_ns_op=485.0 candidate_ns_op=448.2 current_bytes_allocs=752.0/4.0 candidate_bytes_allocs=752.0/4.0
+    ch031_promoted_batch_canonical_lookup_test.go:219: CH031_PROMOTED_BATCH_HOST_GATE path_count=1 pair=05 logical_cpus=32 load1=3.26 load5=2.92 load15=2.76 runnable=4 limit=8/8
+    ch031_promoted_batch_canonical_lookup_test.go:241: CH031_PROMOTED_BATCH_PAIR path_count=1 pair=05 order=current/candidate current_ns_op=478.6 candidate_ns_op=481.3 current_bytes_allocs=752.0/4.0 candidate_bytes_allocs=752.0/4.0
+    ch031_promoted_batch_canonical_lookup_test.go:219: CH031_PROMOTED_BATCH_HOST_GATE path_count=1 pair=06 logical_cpus=32 load1=3.26 load5=2.92 load15=2.76 runnable=4 limit=8/8
+    ch031_promoted_batch_canonical_lookup_test.go:241: CH031_PROMOTED_BATCH_PAIR path_count=1 pair=06 order=candidate/current current_ns_op=478.0 candidate_ns_op=469.3 current_bytes_allocs=752.0/4.0 candidate_bytes_allocs=752.0/4.0
+    ch031_promoted_batch_canonical_lookup_test.go:255: CH031_PROMOTED_BATCH_RESULT path_count=1 current_ns_op=[531.7885389495239 499.96100804662984 533.8748371367893 485.01926394491227 478.55228929972645 478.001022155953] candidate_ns_op=[461.7218171187937 469.5178695376615 448.0688274346398 448.1674895214777 481.34504038873797 469.26867529651895] current_spread_pct=11.689 candidate_spread_pct=7.427 paired_spread_pct=19.846 current_bytes_allocs=[752.000628964881 752.0006168668306 752.0006398704874 752.0005830075172 752.0005646582357 752.0005702846076]/[4.000026206870044 4.0000257027846065 4.000026661270309 4.000024291979881 4.000023527426489 4.000023761858652] candidate_bytes_allocs=[752.0005502715055 752.0005753951298 752.0005388177359 752.0005374558185 752.0005878447739 752.0005555801682]/[4.000022927979395 4.000023974797075 4.000022450738997 4.000022393992438 4.000024493532245 4.000023149173674] resources_equal=false stable_within_5_pct=false
+    ch031_promoted_batch_canonical_lookup_test.go:260: unchanged-source controls for 1 paths were unstable; do not time a production candidate
+--- SKIP: TestCH031PromotedBatchCanonicalLookupAA (20.33s)
+PASS
+ok  	hatrie_cache/hat/hatSql	20.336s

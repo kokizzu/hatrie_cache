@@ -175,6 +175,13 @@ verify-ch031-automatic-json-subcolumns:
 benchmark-ch031-automatic-json-subcolumns:
 	bash ./scripts/run-ch031-automatic-json-subcolumns.sh benchmark
 
+.PHONY: test-ch031-promoted-batch-contract benchmark-ch031-promoted-batch-aa
+test-ch031-promoted-batch-contract:
+	bash ./scripts/run-ch031-automatic-json-subcolumns.sh promoted-contract
+
+benchmark-ch031-promoted-batch-aa:
+	bash ./scripts/run-ch031-automatic-json-subcolumns.sh promoted-aa
+
 .PHONY: commit-ch031-automatic-json-subcolumns
 commit-ch031-automatic-json-subcolumns:
 	bash ./scripts/deliver-ch031-automatic-json-subcolumns.sh commit
