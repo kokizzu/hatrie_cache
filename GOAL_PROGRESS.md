@@ -1,9 +1,10 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 08:46 SGT
+## Active checkpoint — 2026-12-12 08:49 SGT
 
 - Current M235 timing blocker: the 08:34 SGT sample failed the registered `8/8` host gate (`11.15/16.51/17.67`, 25 runnable on 32 CPUs), so the A/A runner did not start. Unchanged-source controls and candidate gates remain open; production is unchanged. The matching-thread private checklist update was blocked because the runtime marks `/home/kyz/.local/state/codex/checklists/` read-only; this repository checkpoint is current, and the protected `~/.codex` copy remains untouched.
 - [x] 2026-12-12 08:46 (0:02) Re-ran `make -s test-sql-parameterized-views` against unchanged production after resume. Both characterization tests passed (`0.007s`); the runner removed `/tmp/hatrie-sql-in-0ko5_8rj`, exact owned-prefix scans were empty, and `make -s optimization-tmp-current-status` reported total `0`. Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261212T004345.880077Z.log`. No benchmark or production edit ran.
+- [x] 2026-12-12 08:49 (0:01) Published the recheck, raw test log, and cleanup receipt as `0c5869e3e5a5d1ade0518b52a1630cadcc37cc95` on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [ ] Complete and validate the test-only M235 unchanged-source A/A harness; run it only after a fresh load1/load5/load15 and runnable-count sample all pass the registered `8/8` limit on 32 CPUs.
 - [ ] Compare the reverse-index candidate only after stable controls and exact parity; keep production unchanged or roll back if any registered correctness, stability, latency, or creation-cost gate fails.
 - [ ] Sync the matching-thread private checklist when its directory is writable; current runtime blocks writes to `/home/kyz/.local/state/codex/checklists/`.
