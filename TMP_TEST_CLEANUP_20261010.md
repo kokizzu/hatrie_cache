@@ -32457,3 +32457,7 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The command hook denied direct `rm` for the three task-owned checklist staging files. A reviewed exact-path plan contained only `/tmp/hatrie-checklist-current.vG8xNL`, `/tmp/hatrie-checklist-completed.Wtdf9n`, and `/tmp/hatrie-checklist-pending.1y9Tjj` (3,604 bytes total). `make -s cleanup-hatrie-tmp-apply` removed exactly those three files; subsequent exact-path checks confirmed each and the plan were absent. No shared `/tmp` sweep was performed.
 - After the final test run, the exact `/tmp/hatrie-cleanup-test-3912104-root` fixture and its plan prefix were absent. The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
 - Published as `c3b35864f6750c1305c801d6348161c9eef0ef68`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## M235 host-gate deferral Markdown validation cleanup — 2026-12-12
+
+- `make -s verify-benchmark-md-update` passed after recording the 10:50 SGT M235 host-gate deferral. The exact `/tmp/hatrie-benchmark-md-test.*` scan was empty afterward, and immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No Go test or benchmark runner ran.

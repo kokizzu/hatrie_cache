@@ -41710,6 +41710,7 @@ retry that method unchanged on this primary revision.
 - Published harness checkpoint — 2026-12-12 09:26 SGT: `af740823446f122ba28458c3d52ea7c1c5377b0d` is on `origin/master`; post-push fetch confirmed exact ref equality and zero ahead/behind.
 - Read-only M235 A/A host-gate deferral — 2026-12-12 09:28 SGT: `/proc/loadavg` reported `20.52/12.00/13.10`, with `22` runnable tasks on 32 logical CPUs. All four values exceeded the registered `8/8` limit. The A/A runner was not invoked; no setup, timing, test, or task-owned temporary path was created. Retry only after a fresh eligible sample.
 - Published host-gate deferral — 2026-12-12 09:30 SGT: `ca66f008ff402c925450fab0148fb04e19555704` is on `origin/master`; post-push fetch confirmed exact ref equality and zero ahead/behind.
+- Read-only M235 A/A preflight deferral — 2026-12-12 10:50 SGT: `/proc/loadavg` reported `13.85/11.28/13.66`, with `17` runnable tasks on 32 logical CPUs. All four values exceed the registered `8/8` limit, so the unchanged-source runner was not invoked. No benchmark setup, test, timing sample, or task-owned temporary path was created. This is an environment deferral, not an A/A result or candidate regression; retry only after a fresh eligible sample.
 
 ### SQL-C99-PRIMARY-REBUILD-002 — third A/A invocation deferred at runner gate — 2026-12-09
 
