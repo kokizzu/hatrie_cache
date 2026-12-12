@@ -2308,6 +2308,29 @@ fails, do not run the second. This longer per-sample duration is intended to
 reduce timer and short-window scheduling noise; it does not relax the stability
 gate.
 
+The first window of this longer control ran on 2026-12-13 after a fresh host
+sample passed the `8/8` gate (`/proc/loadavg` 1.42 / 1.72 / 3.71, 1 runnable
+task on 32 CPUs). It still failed the 5% within-window gate, so the second
+window was skipped and no candidate was timed:
+
+| Sample | ns/op | B/op | allocs/op |
+| ---: | ---: | ---: | ---: |
+| 1 | 6,008,446 | 8,697,820 | 41,656 |
+| 2 | 6,463,210 | 8,698,056 | 41,657 |
+| 3 | 6,295,698 | 8,697,637 | 41,657 |
+| 4 | 6,264,492 | 8,697,697 | 41,656 |
+| 5 | 6,354,381 | 8,697,847 | 41,657 |
+
+The median is 6,295,698 ns/op and the max-minus-min spread is 454,764 ns/op
+(7.22% of the median). Heap spread is 419 B/op and allocations vary by one.
+This closes the unchanged 2 s / five-sample schedule; do not rerun it unchanged.
+The exact output, including the runner cleanup receipt, is retained at
+`recovery-artifacts/sql-limit-by-callback-aa-20261213/run2.log` (15,631 bytes).
+An immediate `make -s optimization-tmp-current-status` also returned
+`total: 0`, `remaining: []`. Production remains unchanged. Any further C219
+calibration needs a materially different preregistered method; meanwhile no
+candidate comparison is qualified.
+
 ## CH-030 GROUP BY Key Limit
 
 The focused benchmark grouped 4,096 in-memory rows into 256 keys on an AMD
