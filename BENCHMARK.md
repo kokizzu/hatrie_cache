@@ -41868,6 +41868,8 @@ The source commit `21c95d5e397abb1ff15848bb2aa3d1719ceb9a1a` is already an ances
 
 A test-first worktree correction adds cross-anchor duplicate coverage and stores each block's maximum key, then selects the first block whose maximum covers the query. The focused test failed before the source change with `[4,6)` instead of `[0,2)`; focused tests passed after the change, as did the race target and vet. The broader package target stopped on unrelated single-CPU calibration checks running on this 32-CPU host. Every immediate task-owned temporary-file audit after the test runs returned total `0`. The corrected source and test remain uncommitted pending performance validation; no speedup is claimed. A fresh 2026-12-12 SGT host sample was load `8.35/9.66/13.43`, with 9 runnable tasks on 32 CPUs, so the registered `8/8` gate failed and no benchmark setup or timing ran. Retry the matched benchmark only after a fresh eligible gate.
 
+A fresh 2026-12-12 15:51 SGT preflight measured load `21.28/18.15/16.41`, with 21 runnable tasks on 32 CPUs. This fails the registered `8/8` gate. The benchmark runner and test setup were not invoked, so this is an environment deferral, not a candidate result; no task-owned temporary files were created.
+
 The sparse index has no non-test caller. Its historical build measured 2.06x slower than full-key copying while retaining 32x less memory; its 1.17x block-location result omitted row verification. A production benefit still requires a concrete caller and matched end-to-end lookup, build, and retained-memory measurements. Preserve the correctness fix and its test while the host gate is closed; do not treat it as an accepted performance optimization.
 
 ## REJ-TU55-ZONE-MAP-UNINTEGRATED-NEW-API-001
