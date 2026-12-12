@@ -107,8 +107,6 @@ func DecodeUint64(payload []byte) ([]uint64, Uint64Encoding, error) {
 		}
 		return nil, encoding, nil
 	}
-
-	values := make([]uint64, int(count))
 	if encoding == Uint64EncodingRaw {
 		bytesNeeded := int(count) * 8
 		if len(payload)-offset < bytesNeeded {
@@ -117,16 +115,20 @@ func DecodeUint64(payload []byte) ([]uint64, Uint64Encoding, error) {
 		if len(payload)-offset > bytesNeeded {
 			return nil, encoding, ErrUint64CodecTrailing
 		}
+		values := make([]uint64, int(count))
 		for index := range values {
 			values[index] = binary.LittleEndian.Uint64(payload[offset+index*8:])
 		}
 		return values, encoding, nil
 	}
-
 	first, next, err := readUint64CodecVarint(payload, offset)
 	if err != nil {
 		return nil, encoding, err
 	}
+	if count-1 > uint64(len(payload)-next) {
+		return nil, encoding, ErrUint64CodecTruncated
+	}
+	values := make([]uint64, int(count))
 	values[0] = first
 	offset = next
 	for index := 1; index < len(values); index++ {

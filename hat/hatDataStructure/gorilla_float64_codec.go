@@ -145,8 +145,11 @@ func DecodeFloat64(payload []byte) ([]float64, Float64Encoding, error) {
 		if count == 0 && bitCount != 0 {
 			return nil, encoding, ErrFloat64CodecOverflow
 		}
-		if count > 0 && bitCount < 64 {
-			return nil, encoding, ErrFloat64CodecTruncated
+		if count > 0 {
+			minimumBits := uint64(64) + count - 1
+			if bitCount < minimumBits {
+				return nil, encoding, ErrFloat64CodecTruncated
+			}
 		}
 	}
 	if count == 0 {
@@ -156,7 +159,6 @@ func DecodeFloat64(payload []byte) ([]float64, Float64Encoding, error) {
 		return nil, encoding, nil
 	}
 
-	values := make([]float64, int(count))
 	if encoding == Float64EncodingRaw {
 		bytesNeeded := int(count) * 8
 		if len(payload)-offset < bytesNeeded {
@@ -165,6 +167,7 @@ func DecodeFloat64(payload []byte) ([]float64, Float64Encoding, error) {
 		if len(payload)-offset > bytesNeeded {
 			return nil, encoding, ErrFloat64CodecTrailing
 		}
+		values := make([]float64, int(count))
 		for index := range values {
 			bits := binary.LittleEndian.Uint64(payload[offset+index*8:])
 			values[index] = math.Float64frombits(bits)
@@ -172,6 +175,7 @@ func DecodeFloat64(payload []byte) ([]float64, Float64Encoding, error) {
 		return values, encoding, nil
 	}
 
+	values := make([]float64, int(count))
 	reader := float64BitReader{data: payload[offset:], validBits: bitCount}
 	previous, err := reader.Read(64)
 	if err != nil {

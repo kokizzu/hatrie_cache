@@ -1,8 +1,10 @@
 package hatDataStructure
 
 import (
+	"encoding/binary"
 	"errors"
 	"reflect"
+	"runtime"
 	"testing"
 )
 
@@ -70,6 +72,90 @@ func TestC247Uint64CodecRejectsMalformedPayloads(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestC247DeltaCodecPreservesFirstVarintOverflowError(t *testing.T) {
+	payload := c247ShortCodecPayload(uint64CodecMagic[:], uint64CodecHeaderSize, byte(Uint64EncodingDelta), uint64CodecMaxValues)
+	payload = append(payload, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x02)
+	if _, _, err := DecodeUint64(payload); !errors.Is(err, ErrUint64CodecOverflow) {
+		t.Fatalf("DecodeUint64() error = %v, want ErrUint64CodecOverflow", err)
+	}
+}
+
+func TestC247TruncatedCodecPayloadsDoNotAllocateDeclaredOutput(t *testing.T) {
+	tests := []struct {
+		name    string
+		payload []byte
+		wantErr error
+		decode  func([]byte) error
+	}{
+		{
+			name:    "uint64 raw",
+			payload: c247ShortCodecPayload(uint64CodecMagic[:], uint64CodecHeaderSize, byte(Uint64EncodingRaw), uint64CodecMaxValues),
+			wantErr: ErrUint64CodecTruncated,
+			decode: func(payload []byte) error {
+				_, _, err := DecodeUint64(payload)
+				return err
+			},
+		},
+		{
+			name:    "uint64 delta",
+			payload: c247ShortCodecPayload(uint64CodecMagic[:], uint64CodecHeaderSize, byte(Uint64EncodingDelta), uint64CodecMaxValues),
+			wantErr: ErrUint64CodecTruncated,
+			decode: func(payload []byte) error {
+				_, _, err := DecodeUint64(payload)
+				return err
+			},
+		},
+		{
+			name:    "float64 raw",
+			payload: c247ShortCodecPayload(float64CodecMagic[:], float64CodecHeaderSize, byte(Float64EncodingRaw), float64CodecMaxValues),
+			wantErr: ErrFloat64CodecTruncated,
+			decode: func(payload []byte) error {
+				_, _, err := DecodeFloat64(payload)
+				return err
+			},
+		},
+		{
+			name:    "float64 Gorilla",
+			payload: c247ShortGorillaPayload(float64CodecMaxValues),
+			wantErr: ErrFloat64CodecTruncated,
+			decode: func(payload []byte) error {
+				_, _, err := DecodeFloat64(payload)
+				return err
+			},
+		},
+	}
+	for _, test := range tests {
+		runtime.GC()
+		var before, after runtime.MemStats
+		runtime.ReadMemStats(&before)
+		err := test.decode(test.payload)
+		runtime.ReadMemStats(&after)
+		if !errors.Is(err, test.wantErr) {
+			t.Fatalf("Decode %s() error = %v, want %v", test.name, err, test.wantErr)
+		}
+		if allocated := after.TotalAlloc - before.TotalAlloc; allocated > 1<<20 {
+			t.Fatalf("Decode %s() allocated %d bytes for a short payload, want at most %d", test.name, allocated, 1<<20)
+		}
+	}
+}
+
+func c247ShortCodecPayload(magic []byte, headerSize int, encoding byte, count uint64) []byte {
+	payload := make([]byte, headerSize+binary.MaxVarintLen64)
+	copy(payload, magic)
+	payload[headerSize-1] = encoding
+	countSize := binary.PutUvarint(payload[headerSize:], count)
+	return payload[:headerSize+countSize]
+}
+
+func c247ShortGorillaPayload(count uint64) []byte {
+	payload := c247ShortCodecPayload(float64CodecMagic[:], float64CodecHeaderSize, byte(Float64EncodingGorilla), count)
+	var encodedBitCount [binary.MaxVarintLen64]byte
+	bitCountSize := binary.PutUvarint(encodedBitCount[:], 64)
+	payload = append(payload, encodedBitCount[:bitCountSize]...)
+	var firstValue [8]byte
+	return append(payload, firstValue[:]...)
 }
 
 func TestC247Uint64CodecHandlesEmptyInput(t *testing.T) {

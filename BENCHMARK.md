@@ -483,7 +483,81 @@ exercises the conservative raw fallback.
 
 Gorilla is kept opt-in because the 51.2x payload reduction is paired with
 higher CPU cost; the adaptive path avoids storage expansion for high-entropy
-input. See [C247_UINT64_DELTA_CODEC.md](C247_UINT64_DELTA_CODEC.md).
+input. No non-test caller of the `hatDataStructure` C247 codec APIs was found
+in the current primary tree, so these results are codec measurements rather
+than a production-path speedup. See
+[C247_UINT64_DELTA_CODEC.md](C247_UINT64_DELTA_CODEC.md).
+
+### Current-primary decoder validation and measurement — 2026-12-13
+
+The exact delta and Gorilla implementation commits
+`bbd4524f29c2c1ec2ee315b5e119d444503ac421` and
+`401a8379f5a7d0ec9fe1011b8b3096f046df946b` are ancestors of current `master`.
+The shell-helper commit `f0e559343b255c28447ef24162372cf1c1e09cea` is also an
+ancestor. CP1687–CP1689 record their historical preflight dispositions; those
+entries do not describe whether the code is present in today's tree. The
+opt-in codecs are present, but no in-tree non-test caller was found. The
+current `hatCodec` Gorilla/XOR frame is a separate wire format and is not
+interchangeable with the C247 `HGF1` frame.
+
+The earlier allocation concern was reproduced test-first on current `master`.
+A 9-byte `HDU1` raw frame declaring `1<<24` values previously allocated
+134,223,048 bytes before returning `ErrUint64CodecTruncated`. The fix validates
+exact raw payload lengths before allocating, checks the minimum one-byte-per-
+value bound before allocating delta output, and checks the minimum
+`64 + count - 1` Gorilla bits before allocating float output. Existing error
+values and valid framing are unchanged. For delta frames, the first value
+varint is parsed before applying the minimum size bound for the remaining
+values; a regression test preserves `ErrUint64CodecOverflow` for an overflowing
+first varint instead of masking it with a truncated-payload result.
+
+An earlier post-fix window, before that delta error-order refinement, had
+medians of 3,786,934 ns/op delta uint64, 1,347,235 raw uint64, 4,938,858
+Gorilla float64, and 1,338,905 raw float64. The final five 200 ms samples below
+were collected on the same AMD Ryzen 9 5950X, Linux amd64 host after the final
+validation-order fix:
+
+| Decode workload | Median | Heap | Allocs | Five samples (ns/op) |
+| --- | ---: | ---: | ---: | --- |
+| Delta uint64 | 7,820,171 ns/op | 8,388,620 B/op | 1 | 7,623,360; 6,880,765; 8,012,281; 8,533,259; 7,820,171 |
+| Raw uint64 | 5,989,438 ns/op | 8,388,608 B/op | 1 | 5,829,326; 5,989,438; 5,519,359; 6,270,530; 6,065,290 |
+| Gorilla float64 | 5,605,170 ns/op | 8,388,608 B/op | 1 | 5,605,170; 5,361,385; 5,318,474; 5,624,173; 5,611,672 |
+| Raw float64 | 1,434,539 ns/op | 8,388,608 B/op | 1 | 1,384,551; 1,434,539; 1,362,639; 1,580,503; 1,482,450 |
+
+The timings vary across unpaired windows, so neither these values nor the
+earlier interim window establish a speedup or regression against the older
+table above. The focused C247 tests, focused race tests, and package vet passed.
+The full package test was attempted once and failed in five unrelated
+pinned-calibration tests because this invocation had CPUs 0–31 available and
+`GOMAXPROCS=32`. Do not repeat that un-pinned package invocation unchanged: the
+pinned tests include closed or held calibration schedules. The run and its
+failure are recorded in `GOAL_PROGRESS.md` and `TMP_TEST_CLEANUP_20261010.md`.
+
+### Historical C247 branch dispositions and retry limits
+
+- `REJ-C247-DELTA-CODEC-UNINTEGRATED-RESOURCE-001` (CP1687): rejected at the
+  2026-11-16 preflight for having no current serialization caller or recovered
+  requirement, and for allocating up to about 128 MiB from a short declared
+  frame. The code later became an ancestor of `master`; the resource defect is
+  now fixed as described above. This does not establish a production
+  performance win, and the unchanged API must not be proposed again without a
+  concrete caller and matched end-to-end evidence.
+- `REJ-C247-GORILLA-DUPLICATE-FRAME-COLLISION-001` (CP1688): the branch
+  implementation had a different `HGF1` header layout from the installed
+  `hatCodec` XOR format, no consuming path, and omitted the installed codec
+  from its comparison. Its reported 51.2x size reduction came with 5.28x
+  slower encode and 3.03x slower decode. The exact implementation later became
+  an ancestor of `master`; keep the APIs opt-in and the formats distinct.
+- `REJ-C247-GORILLA-UNSAFE-SHELL-WRAPPERS-001` (CP1689): the branch's
+  review/stage/commit/push helper commit also became an ancestor. Those
+  wrappers are not used in this workflow. Continue to use the verified
+  primary-branch Git procedure and explicit paths; do not invoke the helpers.
+- `REJ-C247-PAGE-INDEX-RESIDENCY-OVERHEAD-NO-CALLER-001` (CP1727) is a
+  separate proposal and is not an ancestor of `master`. Its bounded-LRU hit
+  was 3.57x slower than the raw map, filling 1,024 entries was 2.38x slower
+  with 1.89x the cumulative allocation, and no over-capacity retention saving
+  or current caller was demonstrated. Do not retry that API or workload
+  unchanged; this rejection does not apply to the C247 numeric codecs.
 
 ## C249 Kafka-Style Offset Inspection
 
