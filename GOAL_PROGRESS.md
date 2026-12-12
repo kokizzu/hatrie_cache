@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 10:47 SGT
+## Active checkpoint — 2026-12-12 10:49 SGT
 
 - Current M235 timing blocker: the 08:34 SGT sample failed the registered `8/8` host gate (`11.15/16.51/17.67`, 25 runnable on 32 CPUs), so the A/A runner did not start. Unchanged-source controls and candidate gates remain open; production is unchanged. The matching-thread private checklist at `/home/kyz/.local/state/codex/checklists/01a23f59-8c73-7883-9fe1-ac0f9102181c__hatrie_cache.md` remains unchanged (mode 0600): the first multi-line sed script failed parsing at expression 3 before modifying the file; the corrected `sed -i` then failed because the runtime mounted this directory read-only. The file contents were rechecked, and the protected `~/.codex` copy remains untouched. Retry only when the runtime permits writes to the private path. The three checklist scratch files (3,604 bytes) were removed through a reviewed exact-path plan and the verified `make -s cleanup-hatrie-tmp-apply` target; the plan contained only those paths and follow-up checks confirmed all files and the plan absent. Direct `rm` remains denied by the command hook; do not retry it. The current AGENTS instructions also require permanent hook regression cases for this denial, an authorized `sed` variant, and a prohibited command before any hook installation.
 - Updated M235 host sample — 2026-12-12 08:49 SGT: load averages `33.54/23.11/18.87`, 28 runnable on 32 CPUs; still fails the `8/8` gate. The A/A runner was not invoked.
@@ -57785,4 +57785,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The script honors the isolated root and explicit active-worktree path, excludes its plan from audit/preview, and recognizes only regular non-symlink checklist scratch files with a six-character alphanumeric suffix. `git diff --check` passed.
 - Direct deletion of the three known task-owned `/tmp` files was denied by the command hook (`rm`, stage 1/1). A reviewed exact-path plan contained only those three paths (3,604 bytes total); `make -s cleanup-hatrie-tmp-apply` removed exactly three. Exact checks confirmed the files, plan, and test fixture were absent. The immediate owned-temp audit returned total `0`, `remaining: []`.
 - No product source, API, contract, or behavior changed.
-- [ ] Publish CP3220 with only its reviewed cleanup script, fixture, and Markdown checkpoint paths; then resume candidate screening. The fresh eligible-catalog count remains unknown; `847` is the historical open/unverified count, not a current eligibility count.
+- [x] 2026-12-12 10:49 (0:26) Published the cleanup script fix, isolated regression, and checkpoint as `c3b35864f6750c1305c801d6348161c9eef0ef68`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The exact three-file `/tmp` selection and test-owned fixture are absent; immediate owned-temp status is zero.
+- [ ] Resume optimization by screening a new measured high-cost operation with a qualified current production caller; do not retry closed candidates or unchanged unstable schedules.
+- [ ] Run M235, TDigest, and CHU48 unchanged-source A/A schedules only after a fresh registered `8/8` host gate; candidate timing remains conditional on stable controls.
+- [ ] Reconcile the five-source catalogs and derive a fresh unique eligible count. The historical `847` open/unverified rows are not a current eligibility count.
+- [ ] Continue splitting the oversized root Makefile at cohesive boundaries while preserving the user's active edits.
+- [ ] Complete the command-hook regression workflow for the recovered denial, authorized `sed` variants, and prohibited commands; record replay through the installed hook before any installation change.
+- [ ] Update the matching-thread private checklist when the runtime permits writes to its private-state directory; it remains unchanged and the protected `~/.codex` copy remains untouched.
