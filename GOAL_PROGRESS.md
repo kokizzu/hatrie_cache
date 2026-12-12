@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-13 00:02 SGT
+## Active checkpoint — 2026-12-13 00:04 SGT
 
 - Crosswalk state — 2026-12-13 00:00 SGT: Product Idea Gaps is mapped at 153/153 and Redpanda’s current 31-row screen is verified. The corrected reverse audit finds 82/151 Engine Ideas, 94/163 Backlog, and 101/154 Round 2 rows explicitly linked; 191 remain unlinked by these tables (69/69/53). This is not a unique eligible count. The older CP3243–CP3247 totals omitted Materialize's separate source columns and are superseded. The supplemental C217/C218-to-CH-043 source matches have no Product Idea Gaps row and do not change these counts. C224 is adjacent under CH-U44/CH-040 (CP3254), C226 and C229 under CH-U14 (CP3256/CP3257), and C230 under CH-U24–CH-U26/CH-U39 (CP3258).
 - Latest source screen — 2026-12-12 22:04 SGT: Round 2 C217 is implemented time-series `WITH FILL` and directly overlaps Engine CH-043; it is a behavior-changing SQL capability, not a behavior-preserving optimization. No matching Product Idea Gaps row exists; do not force it onto the unrelated ASOF row. No comparable basic-fill before/after measurement was found, and the posting-insertion `BenchmarkC217...` results are unrelated.
@@ -58309,4 +58309,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Baseline `make -s test-inspiration-crosswalk-audit` passed all 3 cases; the immediate temp audit returned total `0`, `remaining: []`. Post-edit audit passed all 3 cases; `make -s inspect-core-catalog-crosswalk` reported 82/151 Engine, 94/163 Backlog, and 101/154 Round 2, with 191 unreferenced links (69/69/53), not a unique eligible count. `make -s verify-inspiration` passed all 432 items and `make -s verify-benchmark-md-update` passed. Immediate temp audits after each target returned total `0`, `remaining: []`.
 - No failed correctness or performance attempts occurred; the test suite emitted pre-existing duplicate Make recipe warnings from the dirty checkout but exited successfully.
 - `git diff --check` across the whole dirty tree reported a new blank line at EOF in the unrelated modified `make/optimization.mk:144`; the focused check for `GOAL_PROGRESS.md` and `INSPIRATION_CROSSWALK.md` passed. Left the unrelated Makefile edit untouched.
-- [ ] Publish the crosswalk and progress checkpoint to verified upstream `master`; re-fetch and confirm exact commit equality and zero ahead/behind.
+- [x] 2026-12-13 00:04 (0:04) Published the crosswalk and progress checkpoint as `4b1963a4c56a6f373940d6bcb5eebc75639a17ca` to verified upstream `master`; post-push fetch confirmed exact `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
