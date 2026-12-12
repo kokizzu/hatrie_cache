@@ -32430,3 +32430,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After replacing the live-method wrapper with a direct method expression, `make -s test-sql-parameterized-views-aa-harness` passed all parser, fixture-parity, and characterization tests (`hat/hatSql`, `0.103s`). Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261212T011333.332119Z.log`.
 - The isolated runner reported `scratch_removed=True` for `/tmp/hatrie-sql-in-5df4tjdo`; that exact path is absent. Exact owned-prefix scans are empty, and the immediate Hatrie temp audit returned total `0`, `remaining: []`.
 - No A/A timing or production edit ran. No manual cleanup was needed.
+
+## M235 A/A host-gate preflight — 2026-12-12 09:28 SGT
+
+- Fresh read-only sample: loads `20.52/12.00/13.10`, 22 runnable tasks on 32 logical CPUs. The registered `8/8` gate failed.
+- The A/A runner was not invoked, so it created no test scratch or benchmark setup. No test ran and no cleanup was needed.
