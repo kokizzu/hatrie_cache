@@ -32571,3 +32571,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; `/tmp` inventory stayed at 565 entries with no additions or removals. The verifier's own exit trap removed its isolated temp checkout.
 - Split-plan cleanup reviewed only `/tmp/hatrie-makefile-ch022-c290-20261213.plan.json`; the cleanup target removed that path and its exact selection plan. Both absence checks passed, and a final temp audit returned `total: 0`, `remaining: []`.
 - Selective-staging patch cleanup previewed `/tmp/hatrie-makefile-ch022-c290.patch` at 547 bytes (SHA-256 `3d627971a271d4a7c401b4177578df6702a7f90760090b2edb7ccda722103c70`); the existing patch-cleanup target removed it and its selection plan. Both absence checks passed.
+
+## 2026-12-13 — core verification Makefile target move
+
+- Baseline and post-change `make -s makefile-modularization-verify` passed. The `make -n` target chain was checked before and after; no Go test or benchmark runner ran.
+- Immediate post-verification `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no test-owned `/tmp` paths remained.
+- The 484-byte `/tmp/hatrie-cp3278-core-verification.patch` (SHA-256 `a94478dd9354414f0acf9fd7a94172722f7f5d0033015f005dfcf8b3cb3ed3e5`) was the sole reviewed cleanup selection. The existing cleanup target removed it and `/tmp/hatrie-cp3278-core-verification-cleanup.plan`; exact absence checks passed.

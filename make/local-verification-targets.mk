@@ -1,3 +1,16 @@
+# Core verification aggregates from the root Makefile.
+test: verify-go
+
+verify: verify-local
+
+verify-local: verify-local-contract verify-go verify-c verify-frontend verify-ops verify-benchmark-md-update
+
+verify-local-contract:
+	VERIFY_LOCAL_DOCKER_COMPOSE='$(VERIFY_LOCAL_DOCKER_COMPOSE)' ./scripts/verify-local.sh
+
+verify-go:
+	./scripts/verify-go.sh
+
 verify-race:
 	./scripts/verify-race.sh
 
