@@ -212,9 +212,9 @@ def run_self_test() -> int:
     crosswalk_ids, errors = validate_catalog_crosswalk(valid_crosswalk)
     assert crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 6)] and not errors
 
-    fifteen_row_crosswalk = valid_crosswalk.replace(
+    twenty_row_crosswalk = valid_crosswalk.replace(
         "FTS-001 through FTS-005",
-        "FTS-001 through FTS-015",
+        "FTS-001 through FTS-020",
     ) + """| FTS-006 | CH-U48 | none | CH-25 | none | none | owner | disposition |
 | FTS-007 | CH-U13 | none | CH-26 | none | none | owner | disposition |
 | FTS-008 | CH-U13 | TT-024 | CH-25/26 | none | none | owner | disposition |
@@ -225,9 +225,14 @@ def run_self_test() -> int:
 | FTS-013 | CH-U15 | CH-048 | none | C216 | RPD-025 | owner | disposition |
 | FTS-014 | T-U54 | CH-002 | CH-06 | T218 | none | owner | disposition |
 | FTS-015 | T-U23 | CH-045 | TR-53 | T222 | none | owner | disposition |
+| FTS-016 | CH-U18 | TT-024 | TR-58 | T218 | none | owner | disposition |
+| FTS-017 | CH-U09 | TT-024 | CH-25/26 | C216 | RPD-017 | owner | disposition |
+| FTS-018 | CH-U16 | MZ-026 | CH-38 | C216 | none | owner | disposition |
+| FTS-019 | CH-U13/48 | TT-024 | CH-25/26 | none | none | owner | disposition |
+| FTS-020 | CH-U13 | TT-024 | CH-26 | none | none | owner | disposition |
 """
-    fifteen_crosswalk_ids, errors = validate_catalog_crosswalk(fifteen_row_crosswalk)
-    assert fifteen_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 16)] and not errors
+    twenty_crosswalk_ids, errors = validate_catalog_crosswalk(twenty_row_crosswalk)
+    assert twenty_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 21)] and not errors
 
     missing_crosswalk_row = valid_crosswalk.replace(
         "| FTS-003 | CH-U17 | CH-048 | CH-38; TR-26 | none | none | bitmap owner and test | no measured path |\n",

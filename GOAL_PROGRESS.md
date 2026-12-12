@@ -1,9 +1,9 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 19:25 SGT
+## Active checkpoint — 2026-12-12 19:37 SGT
 
-- Current FTS crosswalk — 2026-12-12 19:25 SGT: fifteen of 29 supplementary FTS patterns (`FTS-001`–`FTS-015`) are mapped against all five primary catalogs with local owners, callers, tests, benchmarks, and failed-attempt history. No production candidate was added and no unique eligible count is claimed. The FTS-011–015 update is published and verified on `origin/master`.
-- Next: continue with `FTS-016`–`FTS-029`, then reconcile the remaining source catalogs. Keep WAND and MatchAll calibration closures intact; do not retry unchanged. T-U54 remains gated on fresh eligible host and caller-level evidence; command-hook regressions and private checklist sync remain open.
+- Current FTS crosswalk — 2026-12-12 19:37 SGT: twenty of 29 supplementary FTS patterns (`FTS-001`–`FTS-020`) are mapped against all five primary catalogs with local owners, callers, tests, benchmarks, and failed-attempt history. No production candidate was added and no unique eligible count is claimed. FTS-016–020 is validated and awaiting publication.
+- Next: continue with `FTS-021`–`FTS-029`, then reconcile the remaining source catalogs. Keep WAND, MatchAll, prefix-streaming, and two-token phrase calibration closures intact; do not retry unchanged. T-U54 remains gated on fresh eligible host and caller-level evidence; command-hook regressions and private checklist sync remain open.
 
 - Candidate selection screen — 2026-12-12 15:51 SGT: the Engine Ideas shortlist's backup-manifest and TTL items are already implemented by CH-U50 and CH-007/CH-008. TT-050's remaining cost-model work has no qualifying measured production workload in the current history (CP3184 specifically separates the `SQLJSONIndexStats` caller from the opt-in what-if measurements). TR-39 is the only unchecked backlog row, but `NewLocal` has no non-test caller and the existing scheduler-plus-local setup is 1.48x slower. No distinct, measured, behavior-preserving current-path candidate is selected; global catalog reconciliation remains open.
 - T-U54 host-gate refresh — 2026-12-12 15:51 SGT: `/proc/loadavg` was `21.28/18.15/16.41`, with 21 runnable tasks on 32 CPUs. It fails the registered `8/8` limit; the benchmark/test runner was not invoked, no task-owned temporary file was created, and the local correctness fix remains unmeasured and uncommitted.
@@ -58064,6 +58064,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-12 19:25 (0:19) Publish the validated FTS-011–FTS-015 mapping and progress checkpoint to `origin/master`, then verify exact upstream equality.
 - Publication receipt: `c3dfae09d1aa511ca6382b91df21ea878ac43651` (`docs: map FTS-011 through FTS-015 to core catalogs`) is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Map FTS-016–FTS-029 against all five primary catalogs; reconcile remaining catalog rows before deriving a fresh unique eligible count.
+- [ ] Finish owner/caller/test/benchmark/failure reconciliation across the five primary catalogs; do not claim a unique eligible count from gross row totals.
+- [ ] Resume a production-path optimization only after a named current caller, test-first parity, representative stable performance controls, rollback criteria, and immediate temp cleanup are established.
+- [ ] Resume T-U54 matched performance validation only after a fresh eligible `8/8` gate and representative caller-level workload.
+- [ ] Complete the command-hook regression workflow and replay the actual reported command through the installed hook.
+- [ ] Continue splitting the root Makefile while preserving the active edits.
+- [ ] Sync the matching-thread private checklist when its private-state path is writable; keep protected `~/.codex` untouched.
+
+## CP3240 — map FTS-016 through FTS-020 to the five primary catalogs — 2026-12-12
+
+- Re-fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `78eb930f552a449b5ad51a54b3ecda7b5bb8f32f`, with zero ahead/behind. Preserved the active Makefile, Go, script, and recovery-artifact changes.
+- Mapped FTS-016–FTS-020 across all five primary catalogs. FTS-016's nearest local analogue is the sorted-token `CONTAINS_PREFIX` path, not an SSTable automaton streamer; FTS-017 has no segment writer or flush path; FTS-018's dictionary-coded SQL grouping is adjacent but not FTS term aggregation; and FTS-019's term membership, term-frequency ranking, and positional phrase capabilities remain split across opt-in owners.
+- Corrected FTS-020: CH-U13 already stores adjacent-token Roaring postings and verifies encoded phrase sequences. The test-only two-token direct-emission shortcut passed parity but its unchanged-source A/A controls ranged from 23.09% to 104.56% spread; candidate timing did not run and production stayed unchanged. Preserve that closure and do not add a duplicate bigram sidecar.
+- Recorded nearby evidence without treating it as an FTS result: TT-024's 10,000-row token-prefix scan/index comparison measured 213.8x lower median CPU for its indexed prefix workload; its separate streaming matcher A/A remained closed before candidate timing. MZ-026's 20,000-row, 64-value code-keyed GROUP BY measured 1.77x faster than its string-key control, not a term-facet workload. TT-024's deterministic 20,000-row HTI1 build/marshal/restore measurements are whole-frame results, not segment-copy or flush results. No application-level combined-postings caller or direct segment/facet candidate was found.
+- Existing script-backed targets in `make/fts-product-ideas.mk` already run these audits. Extended the self-test fixture from 15 to 20 rows and added stable benchmark anchors for the prefix lookup, MZ-026 grouping measurement, and adjacent streaming-matcher failure. No Makefile target change was needed.
+- Baseline validations passed before edits (11 self-test cases, 29 product rows, 15 crosswalk rows, benchmark Markdown validation, and 432 inspiration items). Post-edit validations passed: `make -s test-fts-product-ideas-audit` (11 cases including 20-row fixture), `make -s verify-fts-product-ideas` (29 rows and links), `make -s verify-fts-catalog-crosswalk` (20 rows and links), `make -s verify-benchmark-md-update`, `make -s verify-inspiration` (432 items), and scoped `git diff --check`. Immediate `make -s optimization-tmp-current-status` audits returned total `0` after each target. No Go test or benchmark ran because this batch changes documentation and audit coverage only.
+- Failed check preserved: the whole-worktree `git diff --check` reported an unrelated trailing blank line at `make/optimization.mk:144`; the task-scoped check passed. No implementation or benchmark failure was rerun.
+- The matching-thread private checklist remains read-only; `GOAL_PROGRESS.md` is the writable durable checkpoint.
+- [x] 2026-12-12 19:37 (0:12) Map FTS-016–FTS-020 across the five primary catalogs with current owners, callers, tests, benchmark scope, and failed-attempt history.
+- [ ] Publish the validated FTS-016–FTS-020 mapping and progress checkpoint to `origin/master`, then verify exact upstream equality.
+- [ ] Map FTS-021–FTS-029 against all five primary catalogs; reconcile remaining catalog rows before deriving a fresh unique eligible count.
 - [ ] Finish owner/caller/test/benchmark/failure reconciliation across the five primary catalogs; do not claim a unique eligible count from gross row totals.
 - [ ] Resume a production-path optimization only after a named current caller, test-first parity, representative stable performance controls, rollback criteria, and immediate temp cleanup are established.
 - [ ] Resume T-U54 matched performance validation only after a fresh eligible `8/8` gate and representative caller-level workload.

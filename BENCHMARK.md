@@ -17240,6 +17240,7 @@ collation, additional dictionary predicates, and wider group semantics retain
 the established executor. Reproduce with
 `make benchmark-sql-columnar-group-aggregate`.
 
+<a id="mz-026-columnar-dictionary-group-keys"></a>
 ## MZ-026 Columnar Dictionary Group Keys
 
 This measures the code-keyed grouping fast path in the columnar vector
@@ -22676,6 +22677,7 @@ Raw final samples from `make benchmark-m065u-parallel-row-binary`:
 588758 1986356 26802
 ```
 
+<a id="tt-024-sql-text-token-prefix-lookup"></a>
 ## TT-024 SQL text token-prefix lookup
 
 The new opt-in `CONTAINS_PREFIX` path was compared with the ordinary scan on
@@ -41224,6 +41226,7 @@ The first post-retirement fixture syntax check failed only because of a trailing
 - Evidence and cleanup: `recovery-artifacts/bloom-fused-fnv-dual-hash-20261207/test-20261207T055243.065782Z.log`; runner reported `scratch_removed=True`, and immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - Retry restriction: do not repeat this six-cell, twelve-pair schedule unchanged. Reconsider only with a materially different, preregistered measurement method supported by concrete evidence that addresses the observed variability, retaining all six cells and the 5% arm/paired-ratio gates. Until then the fused-hash candidate remains unverified; no candidate comparison or production edit is authorized.
 
+<a id="candidate-tt024-streaming-prefix-scan-001"></a>
 ### CANDIDATE-TT024-STREAMING-PREFIX-SCAN-001 — preregistration — 2026-12-07
 
 - Affected code: `hat/hatSql/text.go:textContainsPrefix`, the ordinary scan evaluator used when a query has no eligible `TextPrefixIndexedSourceResolver`. The currently indexed resolver and its SQL predicate recheck remain unchanged.
