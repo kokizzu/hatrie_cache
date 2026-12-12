@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 23:33 SGT
+## Active checkpoint — 2026-12-12 23:36 SGT
 
 - Crosswalk state — 2026-12-12 23:33 SGT: Product Idea Gaps is mapped at 153/153 and Redpanda’s current 31-row screen is verified. The corrected reverse audit finds 82/151 Engine Ideas, 94/163 Backlog, and 98/154 Round 2 rows explicitly linked; 194 remain unlinked by these tables (69/69/56). This is not a unique eligible count. The older CP3243–CP3247 totals omitted Materialize's separate source columns and are superseded. The supplemental C217/C218-to-CH-043 source matches have no Product Idea Gaps row and do not change these counts. C224 is now linked as adjacent under CH-U44/CH-040 (CP3254).
 - Latest source screen — 2026-12-12 22:04 SGT: Round 2 C217 is implemented time-series `WITH FILL` and directly overlaps Engine CH-043; it is a behavior-changing SQL capability, not a behavior-preserving optimization. No matching Product Idea Gaps row exists; do not force it onto the unrelated ASOF row. No comparable basic-fill before/after measurement was found, and the posting-insertion `BenchmarkC217...` results are unrelated.
@@ -58284,3 +58284,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-12 23:32 (0:03) Confirmed the saved `hat/hatCommand/wire.go` review is already complete in prior checkpoints. Existing Accept, request/response pooling, buffer reuse, and encoding candidates are closed or lack qualifying evidence; bounded request `Values` reuse and oversized-buffer bypass are already implemented. No wire calibration was repeated.
 - [x] 2026-12-12 23:33 (0:01) Rechecked the preregistered TDigest strict-right-tail host gate. `/proc/loadavg` was `6.90/9.90/10.88`, with 5 runnable tasks on 32 CPUs; load5 and load15 exceed `8/8`. The A/A runner was not invoked, no benchmark or test ran, and no task-owned temp was created. This is a host deferral, not a performance result.
 - [ ] Run the registered unchanged-source A/A only after a fresh host sample passes load1/load5/load15 and runnable count at or below `8/8`; require the preregistered 5% stability gate before candidate timing.
+- [x] 2026-12-12 23:36 (0:03) Published the saved wire-screen and TDigest host-gate deferral as `e67b58f2597a92bad81cbd8e8c289ee6a12dbdd1`; post-push fetch verified exact `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
