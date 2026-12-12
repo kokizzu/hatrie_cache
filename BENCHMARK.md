@@ -40002,6 +40002,7 @@ commands.
 - Retry condition: do not repeat this 12-pair, 1 s schedule or the earlier eight-pair, 300 ms schedule unchanged. Reopen only with a materially different preregistered measurement method or a controlled runtime condition with a concrete stability rationale, retaining all six workloads and the 5% stability gate.
 - Evidence and cleanup: raw output is `recovery-artifacts/chu48-bm25-wand-20261206/benchmark-20261207T001658.984349Z.log` (144 timed rows; 240.469 s). The isolated runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 
+<a id="candidate-chu13-two-token-posting-fastpath-001"></a>
 ### CANDIDATE-CHU13-TWO-TOKEN-POSTING-FASTPATH-001 — closed before candidate timing at unstable unchanged-source A/A — 2026-12-06
 
 - Affected code and mechanism: `hat/hatDataStructure/ch_u13_phrase_postings_index.go:appendPhraseMatchesLocked` and `visitPhraseMatchesLocked`. The proposed two-token branch would emit the exact adjacent-pair posting directly, skipping phrase encoding and per-row sequence lookup/scan. No production code was changed.
@@ -40167,6 +40168,7 @@ commands.
 - Baseline A/B median ns/op: 2 groups 1,140,120 / 1,151,056; 4 groups 1,118,396 / 1,116,750; 8 groups 1,138,986 / 1,152,207; 128 groups 1,345,050 / 1,327,254. Paired benchmark B/op was 2,523,602–2,523,603 / 16,406 allocs for 2 groups, 2,523,858–2,523,859 / 16,414 for 4, 2,524,370–2,524,371 / 16,430 for 8, and 2,590,418–2,590,419 / 16,910 for 128. The paired A/A gate passed, but current-source review found the proposed path already implemented: `compactOrderedGroups` dispatches 2–4 pending groups to `insertGroupOrderBatch`, which reserves exact capacity and calls `insertGroupOrder`. No candidate comparison or production change is needed; do not repeat this path unchanged.
 - Evidence: `recovery-artifacts/mz028-small-batch-20261205/benchmark-20261204T190404.031172Z.log`. The isolated runner reported `scratch_removed=True`; immediate `make optimization-tmp-current-status` returned total `0`. Cleanup receipt is in `TMP_TEST_CLEANUP_20261010.md`.
 
+<a id="defer-tt024-posting-lookup-cursor-001"></a>
 ### DEFER-TT024-POSTING-LOOKUP-CURSOR-001 — closed at unstable unchanged-source A/A — 2026-12-05
 
 - Affected code: `hat/hatSchema/text_index.go:materializedTextIndex.matchingRows`. The proposed adaptive monotonic cursor would replace repeated `sort.Search` calls for posting lists no longer than four times the shortest candidate list, retaining binary search for larger lists. No production code was changed.
