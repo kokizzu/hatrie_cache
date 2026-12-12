@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 23:50 SGT
+## Active checkpoint — 2026-12-12 23:52 SGT
 
 - Crosswalk state — 2026-12-12 23:50 SGT: Product Idea Gaps is mapped at 153/153 and Redpanda’s current 31-row screen is verified. The corrected reverse audit finds 82/151 Engine Ideas, 94/163 Backlog, and 100/154 Round 2 rows explicitly linked; 192 remain unlinked by these tables (69/69/54). This is not a unique eligible count. The older CP3243–CP3247 totals omitted Materialize's separate source columns and are superseded. The supplemental C217/C218-to-CH-043 source matches have no Product Idea Gaps row and do not change these counts. C224 is adjacent under CH-U44/CH-040 (CP3254), C226 and C229 under CH-U14 (CP3256/CP3257).
 - Latest source screen — 2026-12-12 22:04 SGT: Round 2 C217 is implemented time-series `WITH FILL` and directly overlaps Engine CH-043; it is a behavior-changing SQL capability, not a behavior-preserving optimization. No matching Product Idea Gaps row exists; do not force it onto the unrelated ASOF row. No comparable basic-fill before/after measurement was found, and the posting-insertion `BenchmarkC217...` results are unrelated.
@@ -58299,4 +58299,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-12 23:48 (0:03) Mapped Round 2 C229 as adjacent to Product Idea Gaps CH-U14. C229 defines the opt-in `auto`/`reject`/`spill` policy; CH-U14 adds optional `SpillBloom` filtering inside the bounded spill path. The C229 4x4 spill-policy and CH-U14 4,096x32 right-heavy filter benchmarks are different workloads and do not establish the same performance claim. No runtime behavior changed.
 - Baseline `make -s test-inspiration-crosswalk-audit` passed all 3 cases before editing; the immediate temp audit returned total `0`. Baseline reverse coverage was 82/151 Engine Ideas, 94/163 Backlog, and 99/154 Round 2.
 - [x] 2026-12-12 23:50 (0:02) Post-edit `make -s test-inspiration-crosswalk-audit` passed all 3 cases; `make -s inspect-core-catalog-crosswalk` reported 82/151 Engine, 94/163 Backlog, and 100/154 Round 2; `make -s verify-inspiration` passed all 432 items; `make -s verify-benchmark-md-update` passed. Immediate temp audits after the self-test and Markdown validation returned total `0`, `remaining: []`. No Go tests or benchmarks ran because this was a crosswalk-only correction.
-- [ ] Publish this validated checkpoint to verified upstream `master` and confirm exact local/upstream equality.
+- [x] 2026-12-12 23:52 (0:02) Published this validated checkpoint as `3ee69b1f65a0da161e2501c2c0b354cc57e51c9b` to verified upstream `master`; post-push fetch confirmed exact `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
