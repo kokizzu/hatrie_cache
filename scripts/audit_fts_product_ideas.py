@@ -10,9 +10,27 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCUMENT = ROOT / "FTS_PRODUCT_IDEAS.md"
+CROSSWALK_DOCUMENT = ROOT / "INSPIRATION_CROSSWALK.md"
+BENCHMARK_DOCUMENT = ROOT / "BENCHMARK.md"
 ROW_PREFIX = re.compile(r"^\|\s*FTS-")
 IDENTIFIER = re.compile(r"^FTS-\d{3}$")
 LINK = re.compile(r"\]\(([^)]+)\)")
+CROSSWALK_SECTION = re.compile(r"^## FTS primary-catalog deduplication\b.*$", re.IGNORECASE | re.MULTILINE)
+CROSSWALK_ROW_PREFIX = re.compile(r"^\|\s*FTS-")
+CROSSWALK_IDENTIFIER = re.compile(r"^FTS-\d{3}$")
+PRIMARY_CATALOGS = (
+    "Product Idea Gaps",
+    "Engine Ideas",
+    "Inspiration Backlog",
+    "Inspiration Round 2",
+    "Redpanda Ideas",
+)
+CROSSWALK_HEADER = (
+    "FTS row",
+    *PRIMARY_CATALOGS,
+    "Current owner, caller, tests, benchmark, and failed attempts",
+    "Dedup disposition",
+)
 
 
 def validate_rows(markdown: str, minimum: int = 0) -> tuple[list[str], list[str]]:
@@ -52,7 +70,7 @@ def validate_document(markdown: str, document: Path) -> list[str]:
 
     required_phrases = (
         "supplementary seed",
-        "not added to the core 644 row total",
+        "not added to the core 647 row total",
         "no unique eligible count",
         "Tantivy",
         "Lucene",
@@ -75,17 +93,86 @@ def validate_document(markdown: str, document: Path) -> list[str]:
         if host.casefold() not in normalized_markdown:
             errors.append(f"external source host missing: {host}")
 
+    errors.extend(validate_local_links(markdown, document))
+    return errors
+
+
+def validate_local_links(markdown: str, document: Path) -> list[str]:
+    errors: list[str] = []
+    benchmark_text: str | None = None
     for target in LINK.findall(markdown):
         if target.startswith(("https://", "mailto:")):
             continue
-        relative_path = target.split("#", 1)[0]
+        relative_path, separator, fragment = target.partition("#")
         if not relative_path:
             continue
         resolved = (document.parent / relative_path).resolve()
         if not resolved.is_file():
             errors.append(f"local Markdown link does not resolve: {target}")
+            continue
+        if separator and resolved == BENCHMARK_DOCUMENT.resolve():
+            if benchmark_text is None:
+                try:
+                    benchmark_text = BENCHMARK_DOCUMENT.read_text(encoding="utf-8")
+                except OSError as error:
+                    errors.append(f"cannot read {BENCHMARK_DOCUMENT}: {error}")
+                    continue
+            if f'<a id="{fragment}"></a>' not in benchmark_text:
+                errors.append(f"local benchmark anchor does not resolve: {target}")
 
     return errors
+
+
+def validate_catalog_crosswalk(markdown: str) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    identifiers: list[str] = []
+
+    section_match = CROSSWALK_SECTION.search(markdown)
+    if section_match is None:
+        return identifiers, ["missing FTS primary-catalog deduplication section"]
+
+    section_end = re.search(r"^##\s", markdown[section_match.end() :], re.MULTILINE)
+    section = markdown[section_match.start() :]
+    if section_end is not None:
+        section = section[: section_match.end() - section_match.start() + section_end.start()]
+
+    for catalog in PRIMARY_CATALOGS:
+        if catalog.casefold() not in section.casefold():
+            errors.append(f"primary catalog missing from FTS crosswalk: {catalog}")
+
+    header_found = False
+    for line_number, line in enumerate(section.splitlines(), 1):
+        if line.startswith("| FTS row |"):
+            header_found = True
+            header_cells = tuple(cell.strip() for cell in line.strip().strip("|").split("|"))
+            if header_cells != CROSSWALK_HEADER:
+                errors.append(f"FTS crosswalk line {line_number}: unexpected table column order")
+            continue
+        if not CROSSWALK_ROW_PREFIX.match(line):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 8:
+            errors.append(f"FTS crosswalk line {line_number}: expected eight table cells")
+            continue
+        identifier = cells[0]
+        if not CROSSWALK_IDENTIFIER.fullmatch(identifier):
+            errors.append(f"FTS crosswalk line {line_number}: malformed identifier {identifier!r}")
+            continue
+        if any(not cell for cell in cells[1:]):
+            errors.append(f"FTS crosswalk line {line_number}: all non-ID cells must be populated")
+        identifiers.append(identifier)
+
+    if not header_found:
+        errors.append("FTS crosswalk table header is missing")
+
+    expected = [f"FTS-{number:03d}" for number in range(1, 6)]
+    if len(set(identifiers)) != len(identifiers):
+        errors.append("FTS crosswalk identifiers must be unique")
+    if identifiers != expected:
+        errors.append("FTS crosswalk identifiers must cover FTS-001 through FTS-005 in order")
+
+    errors.extend(validate_local_links(section, CROSSWALK_DOCUMENT))
+    return identifiers, errors
 
 
 def run_self_test() -> int:
@@ -105,15 +192,68 @@ def run_self_test() -> int:
     _, errors = validate_rows(malformed, minimum=1)
     assert any("four table cells" in error for error in errors)
 
-    print("FTS idea audit self-test: 4 cases passed")
+    valid_crosswalk = """## FTS primary-catalog deduplication (FTS-001 through FTS-005)
+
+| FTS row | Product Idea Gaps | Engine Ideas | Inspiration Backlog | Inspiration Round 2 | Redpanda Ideas | Current owner, caller, tests, benchmark, and failed attempts | Dedup disposition |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FTS-001 | CH-U48; CH-U13 separate | none | CH-25/26 | C222/M216 | none | ranked owner and [gate](BENCHMARK.md#chu48-ranked-full-text) | nested optimization |
+| FTS-002 | CH-U48 same index | none | CH-25; TR-30/31 | M218 | none | postings owner and tests | already implemented |
+| FTS-003 | CH-U17 | CH-048 | CH-38; TR-26 | none | none | bitmap owner and test | no measured path |
+| FTS-004 | CH-U18; T-U55 | CH-002/003 | CH-23; TR-25 | T218 | none | no FTS range API | no direct owner |
+| FTS-005 | CH-U48 | TT-022 | TR-58 | T221 | none | bitmap owner and gate | existing lower-bound |
+"""
+    crosswalk_ids, errors = validate_catalog_crosswalk(valid_crosswalk)
+    assert crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 6)] and not errors
+
+    missing_crosswalk_row = valid_crosswalk.replace(
+        "| FTS-003 | CH-U17 | CH-048 | CH-38; TR-26 | none | none | bitmap owner and test | no measured path |\n",
+        "",
+    )
+    _, errors = validate_catalog_crosswalk(missing_crosswalk_row)
+    assert any("cover FTS-001 through FTS-005" in error for error in errors)
+
+    duplicate_crosswalk_row = valid_crosswalk + "| FTS-005 | duplicate | duplicate | duplicate | duplicate | duplicate | duplicate | duplicate |\n"
+    _, errors = validate_catalog_crosswalk(duplicate_crosswalk_row)
+    assert any("unique" in error for error in errors)
+
+    missing_benchmark_anchor = valid_crosswalk.replace(
+        "BENCHMARK.md#chu48-ranked-full-text",
+        "BENCHMARK.md#missing-anchor",
+        1,
+    )
+    _, errors = validate_catalog_crosswalk(missing_benchmark_anchor)
+    assert any("benchmark anchor does not resolve" in error for error in errors)
+
+    missing_catalog = valid_crosswalk.replace("| Product Idea Gaps |", "| Source ideas |", 1)
+    _, errors = validate_catalog_crosswalk(missing_catalog)
+    assert any("Product Idea Gaps" in error for error in errors)
+
+    malformed_crosswalk_row = valid_crosswalk + "| FTS-006 | too few cells |\n"
+    _, errors = validate_catalog_crosswalk(malformed_crosswalk_row)
+    assert any("eight table cells" in error for error in errors)
+
+    print("FTS idea audit self-test: 10 cases passed")
     return 0
 
 
 def main() -> int:
     if sys.argv[1:] == ["--self-test"]:
         return run_self_test()
+    if sys.argv[1:] == ["--crosswalk-only"]:
+        try:
+            crosswalk = CROSSWALK_DOCUMENT.read_text(encoding="utf-8")
+        except OSError as error:
+            print(f"cannot read {CROSSWALK_DOCUMENT}: {error}", file=sys.stderr)
+            return 2
+        identifiers, errors = validate_catalog_crosswalk(crosswalk)
+        if errors:
+            for error in errors:
+                print(f"error: {error}", file=sys.stderr)
+            return 1
+        print(f"FTS primary-catalog crosswalk audit: {len(identifiers)} rows mapped")
+        return 0
     if sys.argv[1:]:
-        print("usage: audit_fts_product_ideas.py [--self-test]", file=sys.stderr)
+        print("usage: audit_fts_product_ideas.py [--self-test|--crosswalk-only]", file=sys.stderr)
         return 2
 
     try:

@@ -1,6 +1,9 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 16:18 SGT
+## Active checkpoint — 2026-12-12 18:45 SGT
+
+- Current FTS crosswalk — 2026-12-12 18:45 SGT: five of 29 supplementary FTS patterns (`FTS-001`–`FTS-005`) are mapped against all five primary catalogs with local owners, callers, tests, benchmarks, and failed-attempt history. No production candidate was added and no unique eligible count is claimed. The audit and stable benchmark links pass; publication is pending.
+- Next: continue with `FTS-006`–`FTS-029`, then reconcile the remaining source catalogs. Keep WAND and MatchAll calibration closures intact; do not retry unchanged. T-U54 remains gated on fresh eligible host and caller-level evidence; command-hook regressions and private checklist sync remain open.
 
 - Candidate selection screen — 2026-12-12 15:51 SGT: the Engine Ideas shortlist's backup-manifest and TTL items are already implemented by CH-U50 and CH-007/CH-008. TT-050's remaining cost-model work has no qualifying measured production workload in the current history (CP3184 specifically separates the `SQLJSONIndexStats` caller from the opt-in what-if measurements). TR-39 is the only unchecked backlog row, but `NewLocal` has no non-test caller and the existing scheduler-plus-local setup is 1.48x slower. No distinct, measured, behavior-preserving current-path candidate is selected; global catalog reconciliation remains open.
 - T-U54 host-gate refresh — 2026-12-12 15:51 SGT: `/proc/loadavg` was `21.28/18.15/16.41`, with 21 runnable tasks on 32 CPUs. It fails the registered `8/8` limit; the benchmark/test runner was not invoked, no task-owned temporary file was created, and the local correctness fix remains unmeasured and uncommitted.
@@ -58015,3 +58018,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The matching-thread private checklist remains unchanged at its read-only filesystem boundary; `GOAL_PROGRESS.md` remains the durable repository checkpoint.
 - [x] 2026-12-12 18:21 (0:17) Published the Redpanda source screen and audit target as `99e197d05`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - Publication receipt: `99e197d05211b204d8de8c002333681468abed93` (`docs: expand Redpanda optimization screen`) is verified on `origin/master`.
+
+## CP3237 — map FTS-001 through FTS-005 to the five primary catalogs — 2026-12-12
+
+- Re-fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `f07f7d515f9f63020266a34b72216ee8e6d23b91`, zero ahead/behind, and the index was empty. Preserved the unrelated existing edits to Makefiles, Go files, scripts, and recovery artifacts.
+- Added the first five rows of the FTS-to-primary-catalog crosswalk. The entries distinguish direct overlaps from adjacent but differently owned ideas in Product Idea Gaps, Engine Ideas, Inspiration Backlog, Inspiration Round 2, and Redpanda Ideas; they record current owners/callers, exact tests and benchmark scope, and closed or gated calibrations. This advances the FTS mapping to 5/29; the full deduplicated eligible count remains unknown.
+- Corrected `FTS_PRODUCT_IDEAS.md`'s stale core source-row total from 644 to 647. Corrected FTS-005's ownership description: Hatrie implements its own sparse-array/dense-bitset `RoaringBitmap`, with `roaringLowerBound` already present; TR-58 is the closest existing catalog row. No production code, API, behavior, benchmark, or performance claim changed.
+- Extended `scripts/audit_fts_product_ideas.py` and its FTS Make module with `verify-fts-catalog-crosswalk`. The audit checks the five catalog columns, ordered unique coverage of FTS-001–005, populated cells, local paths, and stable benchmark anchors; the in-memory self-test now covers ten cases.
+- Expected-red TDD check initially failed because the new validator function had not yet been implemented (`NameError`). After implementation, two self-test runs exposed a mistaken assertion label; a context-light correction first changed the earlier catalog-row assertion instead of the crosswalk assertion. The exact test block was reread, both assertions were fixed by context, and the final self-test passed. A crosswalk documentation patch also failed its stale context before writing; the section was reread and the corrected patch applied. No failed attempt changed production code or left partial output.
+- Validation passed: `make -s test-fts-product-ideas-audit` (10 cases), `make -s verify-fts-product-ideas` (29 rows), `make -s verify-fts-catalog-crosswalk` (5 rows), `make -s verify-benchmark-md-update`, `make -s verify-inspiration` (432 items), and scoped `git diff --check`. The immediate temp audit after every Make target returned total `0`, no remaining paths. No Go test or benchmark ran because this is catalog and audit documentation; pre-existing duplicate-target Make warnings came from preserved unrelated Makefile edits.
+- [ ] Publish this validated crosswalk checkpoint to verified `origin/master`; confirm the fetched primary ref has the pushed commit and zero ahead/behind.
+- [ ] Map FTS-006–FTS-029 against all five primary catalogs; reconcile the remaining catalog rows before reporting a fresh unique eligible count.
+- [ ] Resume a production-path optimization only after a named current caller, test-first parity, representative stable performance controls, rollback criteria, and immediate temp cleanup are established.
+- [ ] Resume T-U54 matched performance validation only after a fresh eligible `8/8` gate and representative caller-level workload.
+- [ ] Complete the command-hook regression workflow and replay the actual reported command through the installed hook.
+- [ ] Sync the matching-thread private checklist when its private-state path is writable; keep protected `~/.codex` untouched.

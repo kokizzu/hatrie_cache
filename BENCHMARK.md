@@ -39982,6 +39982,7 @@ commands.
 - Post-retirement verification: fixture syntax passed and `make -s test-priority-visibility-acktoken-parity` passed in `0.003s` on unchanged production. Evidence: `recovery-artifacts/priority-visibility-acktoken-20261207/test-20261207T114947.078995Z.log`; the isolated runner reported `scratch_removed=True` and immediate temp inventory was total `0`, `remaining: []`.
 - Cleanup: use `scripts/optimization_go_test_runner.py` for retained parity coverage; store durable evidence under `recovery-artifacts/priority-visibility-acktoken-20261207/` and verify `make -s optimization-tmp-current-status` immediately after every test or benchmark. Receipts are in `TMP_TEST_CLEANUP_20261010.md`.
 
+<a id="defer-chu48-bm25-wand-expanded-aa-001"></a>
 ### DEFER-CHU48-BM25-WAND-EXPANDED-AA-001 — closed at unstable unchanged-source A/A — 2026-12-07
 
 - Affected code and candidate: `hat/hatDataStructure/chu48_ranked_token_postings_index.go:TokenPostingsIndex.MatchRankedInto`; the test-only candidate is the exact top-K WAND prototype. Production code was not changed.
@@ -41031,6 +41032,7 @@ implementation.
 - A/A eligibility check — 2026-12-06 23:15 SGT: host load averages were `49.96/46.24/41.54` with 48 runnable processes on the 16-core host. No benchmark was run. This is a runtime-condition observation, not a candidate measurement; recheck before the registered A/A schedule.
 - A/A run — 2026-12-07 00:00 SGT: `/proc/loadavg` was `4.87/8.78/16.37` with 7 runnable processes immediately before the one-CPU calibration. The run completed all six cells, but every cell failed the preregistered 5% arm/paired-ratio stability gate; see the closure entry below. No candidate comparison ran.
 
+<a id="defer-chu48-bm25-wand-exact-topk-001"></a>
 ### DEFER-CHU48-BM25-WAND-EXACT-TOPK-001 — closed at unstable unchanged-source A/A — 2026-12-07
 
 - Affected code: `hat/hatDataStructure/chu48_ranked_token_postings_index.go:TokenPostingsIndex.MatchRankedInto`. Production code was not changed.
@@ -41298,6 +41300,7 @@ The first post-retirement fixture syntax check failed only because of a trailing
 - Disposition: retire the timing-only A/A test and Make target, retaining exact candidate parity coverage. Do not repeat the eight-pair, 250 ms schedule or its helper unchanged. Reopen only after preregistering a materially different method or controlled runtime with a concrete explanation for how it addresses the observed low operation count per window, timing spread, and resource-count variability. Any later candidate comparison remains gated on stable unchanged-source controls.
 - Retirement verification: removed `TestCH037ColumnarNestedArrayJoinUnchangedSourceAA` and `test-ch037-columnar-nested-array-join-aa`; kept the independent exact-parity tests and candidate helper. The fixture syntax target passed, and the focused parity suite passed post-retirement (`hat/hatSql`, 0.008s). Evidence: `recovery-artifacts/ch037-columnar-nested-array-join-20261207/test-20261207T140139.985298Z.log`; the runner reported `scratch_removed=True`, and immediate temporary status returned total `0`, `remaining: []`. Production remains unchanged.
 
+<a id="candidate-chu13-matchall-stack-scratch-001"></a>
 ### CANDIDATE-CHU13-MATCHALL-STACK-SCRATCH-001 — preregistration — 2026-12-08
 
 - Affected code: `hat/hatDataStructure/ch025_token_postings_index.go:TokenPostingsIndex.MatchAllInto`. The current path tokenizes and looks up IDs, chooses the smallest posting, allocates `others []RoaringBitmap`, then probes each other posting for every candidate row.
@@ -41324,6 +41327,7 @@ The first post-retirement fixture syntax check failed only because of a trailing
 - Retry condition: read and validate `HATRIE_OPTIMIZATION_HOST_CPU_LIMIT` in `chu13MatchAllHostCPULimit`, falling back to `runtime.NumCPU()` only when the runner did not provide it; rerun fixture syntax, the focused pinned host-limit regression, and parity. Do not rerun either earlier failed invocation unchanged. These are harness results, not candidate or performance measurements.
 - Harness repair and focused verification (2026-12-08 17:51 SGT): `chu13MatchAllHostCPULimit` now parses the validated pre-pin environment value and falls back to `runtime.NumCPU()` only when unset. Fixture syntax passed; `TestCHU13MatchAllPinnedHostGateCPULimit` passed with `pre_pin=32`, `runtime_num_cpu=1`; `TestCHU13MatchAllStackScratchCandidateParity` passed in `0.004s` against unchanged production. Evidence: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261208T094948.406322Z.log` and `test-20261208T095045.548577Z.log`. Each isolated run reported `scratch_removed=True`, and each immediate temporary audit returned total `0`, `remaining: []`. At that checkpoint no A/A timing or production edit had run; the subsequent A/A result is recorded below.
 
+<a id="experiment-chu13-matchall-stack-scratch-001"></a>
 ### EXPERIMENT-CHU13-MATCHALL-STACK-SCRATCH-001 — unchanged-source A/A unstable — 2026-12-08
 
 - Preconditions passed: the external host sample was `load1=18.61`, runnable `14` on 32 CPUs; the in-test gate immediately before timing was `17.64/19`, limit `32/32`. Production and test-only candidate output parity both passed before timing for the two- and three-term queries.
@@ -41765,6 +41769,7 @@ retry that method unchanged on this primary revision.
 - Decision: close this exact 10-pair/100-ms unchanged-source schedule before candidate timing. No candidate timing, production edit, or rollback occurred; SQL75 remains open only for a materially different preregistered stability method or controlled runtime with a concrete rationale. Do not repeat this schedule unchanged.
 - Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/benchmark-20261209T121320.640852583.log`. The runner reported `scratch_removed=true`; the immediate temporary inventory was total `0`, `remaining: []`, and exact `/tmp` searches for `hatrie-go-test-values.*` and `hatrie-sql-in-*` found no paths.
 
+<a id="retry-chu13-matchall-stack-scratch-long-window-001"></a>
 ### RETRY-CHU13-MATCHALL-STACK-SCRATCH-LONG-WINDOW-001 — materially changed A/A preregistration — 2026-12-09
 
 - Reason for reopening: the original eight-pair `testing.Benchmark` A/A on `MatchAllInto` failed its first two-term cell (26.98% current-arm, 37.12% frozen-arm, and 34.42% paired-ratio max/min spreads), while both arms retained exactly 128 B/op and 1 alloc/op. Candidate timing did not run. Keep that one-second-per-arm method closed; do not replay it.
