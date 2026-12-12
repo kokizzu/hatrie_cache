@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 21:24 SGT
+## Active checkpoint — 2026-12-12 21:26 SGT
 
 - Current crosswalk state — 2026-12-12 21:24 SGT: Product Idea Gaps is mapped at 153/153 and Redpanda’s current 31-row screen is verified. The reverse-link audit finds Product Idea Gaps references 50/151 Engine Ideas rows, 63/163 Backlog rows, and 66/154 Round 2 rows; 289 rows remain unreferenced by that crosswalk. This is not a unique eligible count.
 - Next: reconcile the remaining Engine Ideas, Inspiration Backlog, and Inspiration Round 2 rows by owner, caller, tests, benchmark evidence, failures, status, and overlaps. Keep the global eligible count unknown. Preserve closed optimization attempts; do not retry unchanged. No qualified current-caller production optimization is selected. T-U54, command-hook regressions, root Makefile splitting, and private checklist sync remain open.
@@ -58153,6 +58153,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Failed read-only searches: quoting a literal backtick pair inside a shell double-quoted `rg` pattern triggered command substitution; the hook blocked the resulting `T-U46` executable under its direct-command allowlist. No files changed. Repeat with a plain ID pattern or safely escaped literals. A second search included nonexistent `PRODUCT_IDEAS.md` and exited 2; no files changed. Use the existing `PRODUCT_IDEA_GAPS.md` source.
 - `make -s test-inspiration-crosswalk-audit` passed 2 cases. After that target and `make -s inspect-core-catalog-crosswalk`, `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`. Coverage increased from CP3245's 49/151 Engine Ideas and 65/154 Round 2 to 50/151 and 66/154; Backlog remains 63/163. The current 289 unreferenced rows are explicit crosswalk-link gaps only, not eligible-idea counts. No Go tests or benchmarks ran; duplicate Make target warnings originate from pre-existing dirty modules.
 - [x] 2026-12-12 21:24 (0:02) Reconcile C209/TT-050 with T-U46, preserve the partial-versus-adjacent distinction, and validate updated crosswalk coverage.
+- [x] 2026-12-12 21:26 (0:02) Publish CP3246 as `021a3947ea49fd96abba837d74cde19e0b2d16b3`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 
 ## CP3244 — verify existing Redpanda catalog reconciliation — 2026-12-12
 
