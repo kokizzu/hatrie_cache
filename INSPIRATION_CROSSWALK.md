@@ -21,9 +21,13 @@ source catalog: its audit reports 636 checked, 14 unchecked, and seven
 deferred entries. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption evidence;
 it is not added to the source-row total.
 
-The repository has no standalone Tantivy idea catalog. Tantivy is represented
-by the WAND-family top-K pruning candidate in `BENCHMARK.md`; it is a candidate
-within ranked retrieval, not a separate product feature row.
+The repository has no primary Tantivy idea catalog. The supplementary
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 29 first-pass
+patterns from Tantivy, Lucene, Elastic, Typesense, and Meilisearch. Those
+patterns overlap the primary catalogs and one another; they are not added to
+the core 644 row total and do not change the unknown unique eligible count.
+Tantivy's WAND-family top-K pruning is one implementation candidate within
+ranked retrieval, not a separate product feature row.
 
 The 2026-12-12 recount reproduced the five gross row totals (153, 150, 163,
 150, 28), for 644 source rows. `INSPIRATION.md`, the combined checklist rather
@@ -43,7 +47,10 @@ the historical 847 open-or-unverified figure is not a fresh count.
 | Engine Ideas `TT-024` | Partially adopted: positional postings, repeated positions, `HTI1` snapshots, and same-field `OR` union are implemented. See [TT-024 Positional Text Index](TT024_POSITIONAL_TEXT_INDEX.md). | Cross-field and mixed-boolean planner wiring remains open. This is an integration residual within the same phrase/proximity family, not a wholly separate index idea. |
 | Tantivy-inspired WAND | The test-only prototype was checked against exhaustive ranked results. Both the original and expanded unchanged-source A/A schedules closed on instability before candidate timing; no production WAND change or performance result exists. | Do not retry either closed schedule unchanged. Reopen only with a materially different preregistered method or controlled runtime and stable controls. See the WAND sections in `BENCHMARK.md`. |
 
-The FTS rows therefore form two capability clusters with distinct residuals:
+The FTS source patterns and catalog rows are summarized in
+[the supplementary product map](FTS_PRODUCT_IDEAS.md); its owner/status
+crosswalk includes prior failed and deferred attempts. The original catalog
+rows form two capability clusters with distinct residuals:
 
 1. Phrase/proximity indexing and SQL integration: `CH-U13`, `CH-25`,
    `CH-26`, and `TT-024` overlap, while ranked phrase behavior and the

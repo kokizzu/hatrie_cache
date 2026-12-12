@@ -478,3 +478,5 @@ audit-next-inspiration:
 .PHONY: audit-inspiration-unchecked
 audit-inspiration-unchecked:
 	sh ./scripts/audit-inspiration-unchecked.sh
+
+include make/fts-product-ideas.mk
