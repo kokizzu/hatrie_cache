@@ -484,6 +484,17 @@ any eligible count.
   counting it as eligible.
 - Derive a unique eligible count only after that mapping is complete.
 
+### Direct overlaps without a Product Idea Gaps row
+
+These source-to-source matches have no corresponding Product Idea Gaps row.
+They document catalog overlap without adding a Product Idea Gaps reference or
+changing the reverse-link audit counts. Do not force an unrelated Product Idea
+Gaps item onto these rows.
+
+| Round 2 row | Engine Ideas | Inspiration Backlog | Product Idea Gaps | Relationship, owner, tests, and measurement limits |
+| --- | --- | --- | --- | --- |
+| `C217` time-series `WITH FILL` | `CH-043` direct overlap | None; Backlog `CH-43` is ASOF JOIN | None; Product Idea Gaps `CH-U46` is ASOF JOIN | CH-043 covers bounded ordered time-bucket fill; the SQL executor applies `applySQLWithFill`, with focused tests for missing/empty buckets, limits, aliases, streaming output, and invalid forms. C217 is already implemented SQL behavior, not a behavior-preserving optimization. No comparable before/after measurement for basic fill was found. The C218 `LINEAR` benchmark measures an opt-in behavior extension (1.34x CPU, +8 B/op, +1 alloc), not C217's baseline. `BenchmarkC217PostingBuild` measures unrelated monotonic posting insertion; do not reuse it as fill evidence. |
+
 ## Materialize cross-catalog links — first pass
 
 The first-pass table maps 38 of the 50 Materialize entries in Product Idea Gaps
