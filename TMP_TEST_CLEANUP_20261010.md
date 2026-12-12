@@ -32412,3 +32412,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The A/A runner was not invoked. No benchmark setup, test, or task-owned temp was created; exact M235 temp-prefix scans were empty and the immediate Hatrie temporary audit returned total `0`. No cleanup was needed.
 - This is an environment deferral, not an A/A sample or performance regression. Retry only after a fresh eligible preflight.
 - Published as `4e47466aefca29196c45d91b5c1e2ed2dd6b8887`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+
+## M235 characterization recheck — 2026-12-12 08:46 SGT
+
+- `make -s test-sql-parameterized-views` passed both focused tests against unchanged production (`0.007s`); evidence is `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261212T004345.880077Z.log`.
+- The runner reported `scratch_removed=True` for its exact `/tmp/hatrie-sql-in-0ko5_8rj` directory. Exact scans for `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` were empty, and the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
+- No manual cleanup was needed. No benchmark or production edit ran.
