@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-12 19:19 SGT
+## Active checkpoint — 2026-12-12 19:25 SGT
 
-- Current FTS crosswalk — 2026-12-12 19:19 SGT: fifteen of 29 supplementary FTS patterns (`FTS-001`–`FTS-015`) are mapped against all five primary catalogs with local owners, callers, tests, benchmarks, and failed-attempt history. No production candidate was added and no unique eligible count is claimed. The FTS-011–015 update is validated and awaiting publication.
+- Current FTS crosswalk — 2026-12-12 19:25 SGT: fifteen of 29 supplementary FTS patterns (`FTS-001`–`FTS-015`) are mapped against all five primary catalogs with local owners, callers, tests, benchmarks, and failed-attempt history. No production candidate was added and no unique eligible count is claimed. The FTS-011–015 update is published and verified on `origin/master`.
 - Next: continue with `FTS-016`–`FTS-029`, then reconcile the remaining source catalogs. Keep WAND and MatchAll calibration closures intact; do not retry unchanged. T-U54 remains gated on fresh eligible host and caller-level evidence; command-hook regressions and private checklist sync remain open.
 
 - Candidate selection screen — 2026-12-12 15:51 SGT: the Engine Ideas shortlist's backup-manifest and TTL items are already implemented by CH-U50 and CH-007/CH-008. TT-050's remaining cost-model work has no qualifying measured production workload in the current history (CP3184 specifically separates the `SQLJSONIndexStats` caller from the opt-in what-if measurements). TR-39 is the only unchecked backlog row, but `NewLocal` has no non-test caller and the existing scheduler-plus-local setup is 1.48x slower. No distinct, measured, behavior-preserving current-path candidate is selected; global catalog reconciliation remains open.
@@ -58061,7 +58061,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No new failed test or benchmark attempt occurred. The prior FTS audit baselines passed before edits (11 self-test cases, 29 product rows, 10 crosswalk rows); the tuple-multikey A/A closure was read and recorded without rerunning it. No production code or behavior changed.
 - Validation passed: `make -s test-fts-product-ideas-audit` (11 cases, including 15-row coverage), `make -s verify-fts-product-ideas` (29 rows and local links), `make -s verify-fts-catalog-crosswalk` (15 rows and local links), `make -s verify-benchmark-md-update`, `make -s verify-inspiration` (432 items), and scoped `git diff --check`. Immediate `make -s optimization-tmp-current-status` audits returned total `0` after every target. No Go test or benchmark ran because this slice changes catalog/audit documentation only.
 - The matching-thread private checklist remains read-only; `GOAL_PROGRESS.md` is the writable durable checkpoint.
-- [ ] Publish the validated FTS-011–FTS-015 mapping and progress checkpoint to `origin/master`, then verify exact upstream equality.
+- [x] 2026-12-12 19:25 (0:19) Publish the validated FTS-011–FTS-015 mapping and progress checkpoint to `origin/master`, then verify exact upstream equality.
+- Publication receipt: `c3dfae09d1aa511ca6382b91df21ea878ac43651` (`docs: map FTS-011 through FTS-015 to core catalogs`) is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Map FTS-016–FTS-029 against all five primary catalogs; reconcile remaining catalog rows before deriving a fresh unique eligible count.
 - [ ] Finish owner/caller/test/benchmark/failure reconciliation across the five primary catalogs; do not claim a unique eligible count from gross row totals.
 - [ ] Resume a production-path optimization only after a named current caller, test-first parity, representative stable performance controls, rollback criteria, and immediate temp cleanup are established.
