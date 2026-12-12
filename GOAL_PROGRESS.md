@@ -57818,6 +57818,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Complete the command-hook regression workflow for the recovered denial, authorized `sed` variants, and prohibited commands; record installed-hook replay before installation changes.
 - [ ] Update the matching-thread private checklist when its private-state path becomes writable; the protected `~/.codex` copy remains untouched.
 
+## CP3226 — complete the ClickHouse product-gap crosswalk — 2026-12-12
+
+- Reconciled the saved CH-U17 allocation-site work before proceeding: the v2 diagnostic was already completed on 2026-10-16. It observed type-assert cache allocations in 17/20 profiles (48-byte objects) and interface-switch cache allocations in 2/20 (64-byte objects); these support plausible runtime allocation sites but do not retroactively assign every unprofiled sample. The 16-byte observation remains unresolved, and `HOLD-CHU17-STAGING-WHOLE-RESOURCE-001` remains active. No diagnostic or benchmark was rerun.
+- Added explicit cross-catalog entries for the 16 previously unmapped ClickHouse Product Idea Gaps rows (`CH-U03`, `04`, `06`, `07`, `12`, `14`–`18`, `21`–`23`, `34`, `35`, `50`). Each entry distinguishes direct overlap, adjacent implementation, and no direct counterpart; the CH-U17 entry records its build-time tradeoff and full-query hold. Existing grouped ranges cover the other CH rows, so all 50 now have an explicit entry in the ClickHouse first-pass table.
+- Before and after the edit, `make -s audit-inspiration-state` and `make -s audit-product-idea-gaps` exited 0. They report 636 checked/14 unchecked combined inspiration entries and 50/50/53 product-gap rows. They also emit duplicate-target warnings from the existing modified Makefile modules; this documentation change did not alter those Makefiles. `git diff --check -- INSPIRATION_CROSSWALK.md` passed, and `make -s optimization-tmp-current-status` reported `total: 0`, `remaining: []`. No Go test or benchmark ran because no code changed.
+- Failed read-only inspections: an initial `rg` pattern used an unescaped `+16` and failed regex parsing; a later literal-ID coverage comparison reported `CH-U25`, `CH-U37`, and `CH-U43` as missing because it does not expand the documented grouped ranges `CH-U24`–`CH-U26`, `CH-U36`–`CH-U38`, and `CH-U42`–`CH-U44`. Corrected the review by checking those ranges against the source rows; no files were changed by either failed inspection. Do not reuse those query forms as crosswalk coverage checks.
+- [ ] Publish the validated crosswalk and this checkpoint to verified `origin/master`; then mark the item complete with the upstream receipt.
+- [ ] Finish row-level owner/test/benchmark/failure mapping for Engine Ideas, Inspiration Backlog, Round 2, and Redpanda; expand Redpanda and derive a fresh unique eligible count only after reconciliation. Historical `847` is not a current count.
+- [ ] Select and preregister a distinct measured optimization with a current production caller after the crosswalk/failure audit; preserve correctness and raw performance gates.
+- [ ] Run T-U50 unchanged-source A/A only after every registered `8/8` host threshold passes; require stable controls before candidate timing.
+- [ ] Retry M235, TDigest, and CHU48 A/A only after fresh registered host gates pass; require stable controls before candidate timing.
+- [ ] Continue splitting the oversized root Makefile while preserving active user changes.
+- [ ] Complete the command-hook regression workflow and replay through the installed hook.
+- [ ] Update the matching-thread private checklist when its private-state path becomes writable; the protected `~/.codex` copy remains untouched.
+
 ## CP3223 — screen additional current production paths — 2026-12-12
 
 - Rechecked the remaining high-cost leads against current source and the failed-attempt history. `TupleFieldOffsetCache.ApplyUpdates` has a real API path, but its sorted-update v1 regressed 512-field/one-update controls by 17.2–17.7%; v2 regressed one-update controls by 45–46% and also reversed other control ratios. Do not retry those designs unchanged.
