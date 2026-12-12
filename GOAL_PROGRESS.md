@@ -58000,5 +58000,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Documentation validation passed: `make -s verify-benchmark-md-update` and scoped `git diff --check`; `make -s optimization-tmp-current-status` reported total `0`, no remaining paths. Existing duplicate-target warnings came from preserved dirty Makefile modules. No Go tests or benchmarks ran because the host gate failed before setup.
 - [x] 2026-12-12 17:51 (0:03) Refreshed and recorded the T-U54 host gate; the registered `8/8` threshold failed before setup, so no test or benchmark ran.
 - [ ] Retry T-U54 matched performance validation only after a fresh eligible `8/8` host gate and a representative caller-level workload; preserve the correctness fix and reject measured regressions.
-- [ ] Publish this T-U54 host-gate deferral and checkpoint on verified `origin/master`; commit and push are pending.
+- [x] 2026-12-12 17:53 (0:03) Published the T-U54 host-gate deferral as `3b8effc4c`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` at `3b8effc4c95a1eeaa52501d12a21fe48f08d8ed8`, zero ahead/behind.
+- Publication receipt: `3b8effc4c95a1eeaa52501d12a21fe48f08d8ed8` (`docs: defer T-U54 validation at host gate`) is verified on `origin/master`.
 - [ ] Continue remaining source-catalog owner/caller/test/benchmark/failure crosswalk; no unique eligible count yet.
