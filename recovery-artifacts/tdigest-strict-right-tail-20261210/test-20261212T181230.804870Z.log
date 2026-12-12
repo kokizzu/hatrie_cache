@@ -1,0 +1,51 @@
+=== RUN   TestTDigestStrictRightTailAA
+    tdigest_strict_right_tail_aa_test.go:115: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE phase=start logical_cpus=32 load1=3.65 load5=4.93 load15=4.83 runnable=3 limit=8/8
+=== RUN   TestTDigestStrictRightTailAA/ascending-batch
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=ascending-batch pair=01 logical_cpus=32 load1=3.65 load5=4.93 load15=4.83 runnable=1 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=ascending-batch pair=01 order=reference/production reference_ns_op=2348950 production_ns_op=2262540 reference_elapsed=2.276132691s production_elapsed=2.380192482s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=ascending-batch pair=02 logical_cpus=32 load1=3.52 load5=4.88 load15=4.82 runnable=3 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=ascending-batch pair=02 order=production/reference reference_ns_op=2233353 production_ns_op=2514466 reference_elapsed=2.193152991s production_elapsed=2.685450138s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=ascending-batch pair=03 logical_cpus=32 load1=3.40 load5=4.83 load15=4.80 runnable=6 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=ascending-batch pair=03 order=reference/production reference_ns_op=2269013 production_ns_op=2301718 reference_elapsed=2.396077773s production_elapsed=2.366167082s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=ascending-batch pair=04 logical_cpus=32 load1=3.34 load5=4.77 load15=4.78 runnable=4 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=ascending-batch pair=04 order=production/reference reference_ns_op=2392510 production_ns_op=2438600 reference_elapsed=2.461893287s production_elapsed=2.604425551s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=ascending-batch pair=05 logical_cpus=32 load1=4.27 load5=4.94 load15=4.84 runnable=5 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=ascending-batch pair=05 order=reference/production reference_ns_op=2319597 production_ns_op=2499804 reference_elapsed=2.398463657s production_elapsed=2.574798858s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=ascending-batch pair=06 logical_cpus=32 load1=5.13 load5=5.11 load15=4.89 runnable=5 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=ascending-batch pair=06 order=production/reference reference_ns_op=2402626 production_ns_op=2402665 reference_elapsed=2.412237171s production_elapsed=2.484356077s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=ascending-batch pair=07 logical_cpus=32 load1=4.96 load5=5.08 load15=4.88 runnable=3 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=ascending-batch pair=07 order=reference/production reference_ns_op=2371624 production_ns_op=2265381 reference_elapsed=2.478347633s production_elapsed=2.292566086s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=ascending-batch pair=08 logical_cpus=32 load1=4.88 load5=5.06 load15=4.88 runnable=5 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=ascending-batch pair=08 order=production/reference reference_ns_op=2455526 production_ns_op=2423317 reference_elapsed=2.416237649s production_elapsed=2.532366868s
+    tdigest_strict_right_tail_aa_test.go:184: TDIGEST_STRICT_RIGHT_TAIL_AA_RESULT workload=ascending-batch reference_ns_op=[2.34895e+06 2.233353e+06 2.269013e+06 2.39251e+06 2.319597e+06 2.402626e+06 2.371624e+06 2.455526e+06] production_ns_op=[2.26254e+06 2.514466e+06 2.301718e+06 2.4386e+06 2.499804e+06 2.402665e+06 2.265381e+06 2.423317e+06] reference_spread_pct=9.948 production_spread_pct=11.135 paired_ratios=[1.0381915899829395 0.888201709627412 0.9857910482517841 0.9810998113671779 0.927911548265384 0.9999837680242564 1.0468985128770834 1.0132912862823973] paired_spread_pct=17.867 reference_bytes_allocs=[31168 31168 31168 31168 31168 31168 31168 31168]/[53 53 53 53 53 53 53 53] production_bytes_allocs=[31168 31168 31168 31168 31168 31168 31168 31168]/[53 53 53 53 53 53 53 53] memory_stable=true stable_within_5_pct=false
+=== RUN   TestTDigestStrictRightTailAA/descending-batch
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=descending-batch pair=01 logical_cpus=32 load1=4.57 load5=4.99 load15=4.86 runnable=1 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=descending-batch pair=01 order=reference/production reference_ns_op=833729 production_ns_op=787152 reference_elapsed=2.286085841s production_elapsed=2.396091213s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=descending-batch pair=02 logical_cpus=32 load1=4.61 load5=4.99 load15=4.86 runnable=5 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=descending-batch pair=02 order=production/reference reference_ns_op=801567 production_ns_op=788907 reference_elapsed=2.407907963s production_elapsed=2.40222305s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=descending-batch pair=03 logical_cpus=32 load1=4.32 load5=4.92 load15=4.84 runnable=3 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=descending-batch pair=03 order=reference/production reference_ns_op=779840 production_ns_op=787531 reference_elapsed=2.366034779s production_elapsed=2.394095699s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=descending-batch pair=04 logical_cpus=32 load1=4.29 load5=4.91 load15=4.83 runnable=6 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=descending-batch pair=04 order=production/reference reference_ns_op=783701 production_ns_op=782331 reference_elapsed=2.387155291s production_elapsed=2.382981218s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=descending-batch pair=05 logical_cpus=32 load1=4.11 load5=4.86 load15=4.82 runnable=2 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=descending-batch pair=05 order=reference/production reference_ns_op=779874 production_ns_op=793006 reference_elapsed=2.396554676s production_elapsed=2.410740511s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=descending-batch pair=06 logical_cpus=32 load1=3.86 load5=4.80 load15=4.79 runnable=7 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=descending-batch pair=06 order=production/reference reference_ns_op=851925 production_ns_op=820506 reference_elapsed=2.379428762s production_elapsed=2.501724018s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=descending-batch pair=07 logical_cpus=32 load1=3.79 load5=4.77 load15=4.79 runnable=4 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=descending-batch pair=07 order=reference/production reference_ns_op=789288 production_ns_op=783589 reference_elapsed=2.375758972s production_elapsed=2.404053859s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=descending-batch pair=08 logical_cpus=32 load1=3.65 load5=4.72 load15=4.77 runnable=4 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=descending-batch pair=08 order=production/reference reference_ns_op=868625 production_ns_op=866964 reference_elapsed=2.623247692s production_elapsed=2.58702354s
+    tdigest_strict_right_tail_aa_test.go:184: TDIGEST_STRICT_RIGHT_TAIL_AA_RESULT workload=descending-batch reference_ns_op=[833729 801567 779840 783701 779874 851925 789288 868625] production_ns_op=[787152 788907 787531 782331 793006 820506 783589 866964] reference_spread_pct=11.385 production_spread_pct=10.818 paired_ratios=[1.0591715450129073 1.016047518909073 0.990234035231629 1.0017511769315035 0.9834402261773555 1.0382922245541166 1.0072729453833578 1.0019158811669227] paired_spread_pct=7.701 reference_bytes_allocs=[31168 31168 31168 31168 31168 31168 31168 31168]/[53 53 53 53 53 53 53 53] production_bytes_allocs=[31168 31168 31168 31168 31168 31168 31168 31168]/[53 53 53 53 53 53 53 53] memory_stable=true stable_within_5_pct=false
+=== RUN   TestTDigestStrictRightTailAA/equal-batch
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=equal-batch pair=01 logical_cpus=32 load1=4.00 load5=4.77 load15=4.79 runnable=3 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:166: TDIGEST_STRICT_RIGHT_TAIL_AA_PAIR workload=equal-batch pair=01 order=reference/production reference_ns_op=636289 production_ns_op=649614 reference_elapsed=2.398812927s production_elapsed=2.29638815s
+    tdigest_strict_right_tail_aa_test.go:134: TDIGEST_STRICT_RIGHT_TAIL_AA_HOST_GATE workload=equal-batch pair=02 logical_cpus=32 load1=3.83 load5=4.73 load15=4.77 runnable=18 limit=8/8
+    tdigest_strict_right_tail_aa_test.go:137: A/A calibration deferred before pair 2 for equal-batch: host gate failed: logical_cpus=32 load1=3.83 load5=4.73 load15=4.77 runnable=18 limit=8/8
+=== NAME  TestTDigestStrictRightTailAA
+    tdigest_strict_right_tail_aa_test.go:190: host gate failed during A/A; remaining workload cells were not run
+--- SKIP: TestTDigestStrictRightTailAA (89.59s)
+    --- PASS: TestTDigestStrictRightTailAA/ascending-batch (42.75s)
+    --- PASS: TestTDigestStrictRightTailAA/descending-batch (42.01s)
+    --- SKIP: TestTDigestStrictRightTailAA/equal-batch (4.83s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	89.591s
