@@ -32441,3 +32441,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Fresh `/proc/loadavg` sample: `7.06/12.61/14.00`, 5 runnable tasks on 32 CPUs. Load5 and load15 exceed the registered `8/8` gate.
 - The A/A runner and all tests were skipped before setup. No test-owned temporary path was created; `pgrep` found no TDigest optimization runner, and the exact `/tmp/hatrie-sql-in-*` scan was empty. No cleanup action was needed. This is an environment deferral, not a candidate result.
 - After recording the deferral, `make -s verify-benchmark-md-update` passed (exit `0`; existing duplicate-target warnings were emitted). The immediate Hatrie temp audit returned total `0`, `remaining: []`; exact scans for `hatrie-benchmark-md-test.*` and `hatrie-sql-in-*` were empty.
+
+## SQL JSON selected-projection A/A window — 2026-12-12 09:54 SGT
+
+- `make -s benchmark-sql-selected-json-projection SQL_JSON_HOST_LIMIT=8 SQL_JSON_BENCHTIME=2s SQL_JSON_BENCH_COUNT=5` ran its first unchanged-source window and passed the Go assertions (`58.013s`). Its three unstable timing cells closed the exact method before the second window; no candidate timing or production edit ran.
+- The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-go-test-values.*`, `/tmp/hatrie-sql-in-*`, and `/tmp/hatrie-benchmark-md-test.*` scans were empty. No manual cleanup was needed.
+- Durable raw output: `recovery-artifacts/sql-selected-fields-20261209/benchmark-20261212T015456Z-3702124.log` (2,514 bytes).
