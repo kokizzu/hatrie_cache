@@ -57986,7 +57986,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - Searched non-test Go call sites for `BuildTextIndex`, `LookupText`, `HasTextIndex`, `MarshalTextIndex`, and `RestoreTextIndex`. `BuildTextIndex` and `LookupText` have no in-repository application caller; the visible consumers are tests and benchmark fixtures. The existing 20,000-row TT-024 phrase benchmark is synthetic and does not establish a production query-frequency distribution.
 - Updated FTS-020's disposition: a two-token phrase sidecar is not eligible in this checkout without a named caller and a repeated exact-phrase bottleneck. No test, benchmark, code edit, or temporary output was created for this read-only screen.
-- [ ] Publish the FTS-020 caller-evidence disposition and this checkpoint on verified `origin/master`; commit and push are pending.
+- [x] 2026-12-12 17:48 (0:06) Published the FTS-020 caller-evidence disposition as `244cdd760`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` at `244cdd760fbeef540dfe8b9e8644d6da8cab0f68`, zero ahead/behind.
+- Publication receipt: `244cdd760fbeef540dfe8b9e8644d6da8cab0f68` (`docs: qualify FTS phrase bigram candidate`) is verified on `origin/master`.
 - [ ] Reopen FTS-020 only if a named downstream caller supplies a repeated exact-phrase workload; preserve phrase/proximity results and account for build/update memory.
 - [ ] Continue deduplicating FTS-001 through FTS-029 against the five primary catalogs by owner, caller, tests, benchmarks, and failed attempts; no unique eligible count yet.
 - [ ] Continue remaining source-catalog owner/caller/test/benchmark/failure crosswalk.
