@@ -58516,3 +58516,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The selective-staging patch `/tmp/hatrie-makefile-sql-subscription-frontier.patch` (719 bytes, SHA-256 `1cb99dd9c3f54b7538a6a80adbcebbbffb5f62b42f8f668f86c8afdb3b9accb0`) was previewed and removed through the patch-cleanup Make targets; its selection plan and the patch are absent.
 - Failed cleanup-log append/stage chain: the command hook rejected its Bash heredoc syntax before execution, so neither the log append nor `git add` ran. The log entry was applied with a patch and will be staged separately.
 - [x] 2026-12-13 05:56 (0:10) Published the SQL subscription-frontier target split as `ed46594f4873fe435b719940aabd33b27834b85f`; fetched `origin/master` and verified `HEAD == FETCH_HEAD` with zero ahead/behind.
+
+## CP3276 — inspect command-surface target wrappers — 2026-12-13
+
+- On verified `master`, the eight inline command-surface targets have unique names, but their wrappers reference missing `scripts/inspect-command-surface.sh` and `scripts/inspect-command-request.sh`. Direct inspection returned exit 2 (`No such file or directory`); no source changes or tests ran.
+- Subsequent inspection found the inline SQL runtime-join, bloom API, pagination, ordered-source, and keyset-index targets also reference missing scripts; only `format-sql-keyset.sh` exists. No Makefile changes or tests were made for either unavailable inspection group.
+- [ ] Revisit the command-surface and SQL inspection groups after their referenced scripts are restored; preserve the current recipes until behavior can be verified.
+
+## CP3277 — extract CH022 verification workflow targets — 2026-12-13
+
+- Fresh preflight on `master` verified `HEAD == FETCH_HEAD == origin/master`; existing user changes remain unstaged and preserved. The four CH022 benchmark/format/verify wrappers are unique, all referenced scripts exist, and the verification script isolates its temporary checkout under `/tmp` with an exit cleanup trap.
+- Baseline modularity audit and `make -s -n verify-ch022-c290` passed. `make -s verify-ch022-c290` exited 0; its test, race, and vet steps completed. Immediate temp audit returned `total: 0`, `remaining: []`, and the `/tmp` inventory remained unchanged at 565 entries.
+- Applied the reviewed 10-line extraction into `make/sql-ch022-c290-targets.mk`; exact reconstruction passed. All four targets remain unique and in their original include position. Root Makefile fell from 430 to 421 lines; the new module is 10 lines. Post-split modularity audit and target dry-run passed.
+- Post-split `make -s verify-ch022-c290` exited 0; its test, race, and vet steps completed. Immediate temp audit returned `total: 0`, `remaining: []`; `/tmp` inventory stayed at 565 entries with no additions or removals.
+- The split plan `/tmp/hatrie-makefile-ch022-c290-20261213.plan.json` was the sole reviewed cleanup selection; the cleanup target removed it and its selection plan. Both absence checks passed, and the final temp audit returned `total: 0`, `remaining: []`.
+- The selective-staging patch `/tmp/hatrie-makefile-ch022-c290.patch` (547 bytes, SHA-256 `3d627971a271d4a7c401b4177578df6702a7f90760090b2edb7ccda722103c70`) was previewed and removed through the existing patch-cleanup targets; its selection plan and patch are absent.
+- [ ] Publish the reviewed split and progress records to `origin/master`; then record and verify the publication receipt.

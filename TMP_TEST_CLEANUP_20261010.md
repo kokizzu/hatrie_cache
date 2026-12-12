@@ -32560,3 +32560,14 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. `/tmp` top-level inventory stayed at 565 entries with no additions or removals; no test-owned path remained.
 - Split scratch cleanup removed only the reviewed `/tmp/hatrie-makefile-sql-subscription-frontier-20261213.plan.json`; its exact selection plan was removed by the apply target. Both absence checks passed, and the final temp audit returned `total: 0`, `remaining: []`.
 - Selective-staging patch cleanup previewed the exact 719-byte `/tmp/hatrie-makefile-sql-subscription-frontier.patch` (SHA-256 `1cb99dd9c3f54b7538a6a80adbcebbbffb5f62b42f8f668f86c8afdb3b9accb0`); the existing patch-cleanup target removed it and its selection plan. Exact absence checks passed.
+
+## 2026-12-13 — CH022 Makefile split verification baseline
+
+- `make -s verify-ch022-c290` exited 0 after its isolated test, race, and vet checks. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; `/tmp` top-level inventory stayed at 565 entries with no additions or removals.
+
+## 2026-12-13 — CH022 Makefile split verification
+
+- After extraction, `make -s verify-ch022-c290` exited 0 after its test, race, and vet checks.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; `/tmp` inventory stayed at 565 entries with no additions or removals. The verifier's own exit trap removed its isolated temp checkout.
+- Split-plan cleanup reviewed only `/tmp/hatrie-makefile-ch022-c290-20261213.plan.json`; the cleanup target removed that path and its exact selection plan. Both absence checks passed, and a final temp audit returned `total: 0`, `remaining: []`.
+- Selective-staging patch cleanup previewed `/tmp/hatrie-makefile-ch022-c290.patch` at 547 bytes (SHA-256 `3d627971a271d4a7c401b4177578df6702a7f90760090b2edb7ccda722103c70`); the existing patch-cleanup target removed it and its selection plan. Both absence checks passed.
