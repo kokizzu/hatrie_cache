@@ -57991,3 +57991,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Reopen FTS-020 only if a named downstream caller supplies a repeated exact-phrase workload; preserve phrase/proximity results and account for build/update memory.
 - [ ] Continue deduplicating FTS-001 through FTS-029 against the five primary catalogs by owner, caller, tests, benchmarks, and failed attempts; no unique eligible count yet.
 - [ ] Continue remaining source-catalog owner/caller/test/benchmark/failure crosswalk.
+
+## CP3235 — refresh the T-U54 validation gate — 2026-12-12
+
+- Continued on verified primary `master` at `5567808435a93e080b2b289f729b81b59e790614`; post-push fetch had confirmed zero ahead/behind. Preserved the local T-U54 correctness correction and all unrelated source, Makefile, script, and recovery-artifact edits.
+- Refreshed the T-U54 `8/8` host gate at 17:50 SGT: load averages `10.41/20.40/22.91`, 6 runnable tasks on 32 CPUs. Load exceeds the registered gate, so the benchmark runner and all test/workload setup were skipped. This is a host deferral, not a correctness or performance result; no temporary output was created.
+- Recorded the deferral in the T-U54 section of `BENCHMARK.md`. The duplicate-across-anchor correctness fix remains locally test/race/vet verified but uncommitted and without a performance claim; the historical sparse index still has no non-test caller, so caller-level benefit remains unproven.
+- Documentation validation passed: `make -s verify-benchmark-md-update` and scoped `git diff --check`; `make -s optimization-tmp-current-status` reported total `0`, no remaining paths. Existing duplicate-target warnings came from preserved dirty Makefile modules. No Go tests or benchmarks ran because the host gate failed before setup.
+- [x] 2026-12-12 17:51 (0:03) Refreshed and recorded the T-U54 host gate; the registered `8/8` threshold failed before setup, so no test or benchmark ran.
+- [ ] Retry T-U54 matched performance validation only after a fresh eligible `8/8` host gate and a representative caller-level workload; preserve the correctness fix and reject measured regressions.
+- [ ] Publish this T-U54 host-gate deferral and checkpoint on verified `origin/master`; commit and push are pending.
+- [ ] Continue remaining source-catalog owner/caller/test/benchmark/failure crosswalk; no unique eligible count yet.

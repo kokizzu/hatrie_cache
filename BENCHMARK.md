@@ -41870,6 +41870,8 @@ A test-first worktree correction adds cross-anchor duplicate coverage and stores
 
 A fresh 2026-12-12 15:51 SGT preflight measured load `21.28/18.15/16.41`, with 21 runnable tasks on 32 CPUs. This fails the registered `8/8` gate. The benchmark runner and test setup were not invoked, so this is an environment deferral, not a candidate result; no task-owned temporary files were created.
 
+A fresh 2026-12-12 17:50 SGT preflight measured load `10.41/20.40/22.91`, with 6 runnable tasks on 32 CPUs. The registered `8/8` gate still fails on load, so no benchmark runner, test setup, or timing was invoked. This is an environment deferral, not a candidate result; no task-owned temporary files were created. Retry only after a fresh eligible sample.
+
 The sparse index has no non-test caller. Its historical build measured 2.06x slower than full-key copying while retaining 32x less memory; its 1.17x block-location result omitted row verification. A production benefit still requires a concrete caller and matched end-to-end lookup, build, and retained-memory measurements. Preserve the correctness fix and its test while the host gate is closed; do not treat it as an accepted performance optimization.
 
 ## REJ-TU55-ZONE-MAP-UNINTEGRATED-NEW-API-001
