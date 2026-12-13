@@ -445,6 +445,23 @@ exclusions; the current fourth-pass totals are recorded above.
   from Redpanda's deployment-specific resource policy. See [RPD-032](REDPANDA_IDEAS.md)
   and [Redpanda compaction settings](https://docs.redpanda.com/streaming/current/manage/cluster-maintenance/compaction-settings/).
 
+## Redpanda current-documentation screen — fifth pass
+
+- The current v26.3 cluster-properties docs refine `RPD-010`: Redpanda hydrates
+  only SST byte ranges touched by a read, fetches multiple uncached chunks in
+  parallel, and trades point-read/cache amplification against scan request
+  count. This remains the existing remote-range pattern rather than a new row.
+  Hatrie's `RemotePartCacheLoader` and `StorageTierReader.Read` still consume
+  whole parts, with no non-test reader caller or object-range adapter; the
+  current CH-008/C245 results therefore cannot validate this optimization.
+  Adding partial-range loader/cache behavior would change the storage contract.
+- Redpanda's per-database uncompressed LSM block-cache size and parallel SST
+  pre-open settings are owner-specific. Hatrie's decoded columnar-block cache
+  (CH-007) is adjacent, but no local LSM/SST reader or cache-open lifecycle was
+  found. Keep these knobs out of the implementation-ready count until a matching
+  in-scope owner exists. See [Redpanda cluster properties](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/),
+  [RPD-010](REDPANDA_IDEAS.md), and [CH-007](TYPED_TABLE_DECOMPRESSED_BLOCK_CACHE.md).
+
 ## ClickHouse cross-catalog links — first pass
 
 These links identify exact or closely related idea families. A shared family
