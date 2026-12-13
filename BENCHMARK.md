@@ -33833,6 +33833,12 @@ hit `18,532 ns/op`, `13,150 B/op`, `72 allocs/op`; cold cache path
 faster, while the cold path is `1.14x` slower than the no-cache path. See
 [C207_QUERY_CONDITION_CACHE.md](C207_QUERY_CONDITION_CACHE.md).
 
+This is a separate historical five-sample run. The 2026-12-13 current-primary
+screen in [Versioned Columnar Condition Cache](#versioned-columnar-condition-cache)
+measured 355.27 us uncached, 11.21 us warm, and 441.37 us cold. The runs are
+not paired A/A comparisons; their different medians do not establish a
+regression or improvement.
+
 ## CH-U24 Typed-Table Memory Budget
 
 Five `-benchmem` samples measured repeated existing-row `Upsert` on Linux/amd64

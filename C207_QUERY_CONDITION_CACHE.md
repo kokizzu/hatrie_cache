@@ -52,3 +52,9 @@ allocations of the no-cache run. The cold path is about `1.14x` slower, uses
 `1.16x` the bytes, and uses `1.19x` the allocations because it populates the
 bounded match vector. These measurements are for a 20,000-row selective
 columnar filter and are not an end-to-end application guarantee.
+
+The separate 2026-12-13 current-primary screen is recorded in
+[`BENCHMARK.md`](BENCHMARK.md#versioned-columnar-condition-cache): 355.27 us
+uncached, 11.21 us warm, and 441.37 us cold. It is not paired with the five
+samples above, so the differing medians do not establish a regression or
+improvement.
