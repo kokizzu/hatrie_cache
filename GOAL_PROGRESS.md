@@ -58904,7 +58904,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `BENCHMARK.md` preregisters two unchanged-source A/A runs followed by the same candidate run, each after a fresh 8/8 host gate. Acceptance requires exact plan/input parity, at least 20% lower B/op in equal and 1/16-replacement column workloads, no more than 3% latency regression in those cases or the existing no-column control, and no byte/allocation increase on that control.
 - `make -s verify-benchmark-md-update` passed after preregistration; its immediate temp audit returned `total: 0`, `remaining: []`. The focused test and formatting checks passed; existing duplicate-target warnings came from unrelated dirty Make modules.
 - [x] 2026-12-13 18:59 (0:16) Published the CH-019 preregistration and characterization/benchmark harness as `f526b8f8579512767518c4c0772698af490aaac5`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Run two unchanged-source A/A measurements after fresh 8/8 gates; defer if gates fail or any arm is unstable beyond 5%.
+- [x] 2026-12-13 19:04 (0:01) Recorded the first CH-019 A/A gate deferral: load1/load5/load15 were 42.40/37.01/27.78 with 32 runnable tasks on 32 CPUs, so the benchmark runner never started; the immediate owned-temp audit was empty. This is not an A/A result or a candidate regression.
+- [ ] Run the two unchanged-source A/A measurements only after a fresh 8/8 gate; if any arm is unstable beyond 5%, close this schedule and record the result. First gate attempt was deferred at 42.40/37.01/27.78.
 - [ ] Apply column-copy elimination only if the registered controls qualify; rerun focused/race correctness and the matched benchmarks, reverting if any gate fails.
 - [ ] Record the CH-019 screen conclusion and resume the next eligible Engine catalog item.
 - [ ] Reconcile the five source catalogs, expand FTS/Tantivy and Redpanda coverage, and derive a unique eligible count.

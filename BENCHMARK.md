@@ -37257,6 +37257,16 @@ revert if any correctness or resource gate fails. No non-test in-repository
 caller currently uses this planner; measurements remain component-level
 evidence, not an end-to-end application speedup claim.
 
+First A/A gate-only attempt (2026-12-13):
+`make -s benchmark-ch019-replica-repair` observed load1/load5/load15
+`42.40/37.01/27.78`, 32 runnable tasks, and 32 logical CPUs. All load values
+exceeded the preregistered maximum of 8, so the runner was not invoked. No A/A
+samples or candidate measurements exist; this is a host-load deferral, not a
+stability result or candidate regression. The immediate
+`make -s optimization-tmp-current-status` audit returned `total: 0`,
+`remaining: []`. Continue only after a fresh eligible 8/8 gate; do not count
+this gate-only attempt as an A/A run.
+
 <a id="t047-cluster-write-commit"></a>
 ## T047 Cluster Write Commit
 

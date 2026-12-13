@@ -32743,3 +32743,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Before edits, `make -s test-ch019-replica-repair` passed (`hat/hatReplication`, `0.005s`); its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
 - After adding action-column ownership characterization and the eight-column benchmark fixtures, the same focused target passed (`0.014s`). Its immediate temporary audit again returned `total: 0`, `remaining: []`. No task-owned temporary path required deletion.
+
+## 2026-12-13 — CH-019 A/A host-gate deferral
+
+- `make -s benchmark-ch019-replica-repair` stopped at its preregistered host gate: load1/load5/load15 were `42.40/37.01/27.78`, with 32 runnable tasks on 32 CPUs. The runner was not invoked, so no test/benchmark fixture or sample was created.
+- The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []` for both Hatrie-owned prefixes. No cleanup was needed; retry only after a fresh eligible 8/8 gate.
