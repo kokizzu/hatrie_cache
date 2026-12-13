@@ -1103,6 +1103,55 @@ planning, not faster payload transfer. Filesystem scheduling caused variation
 among catalog samples; all raw samples are retained and the median is the
 comparison statistic.
 
+### Recovered rejection REJ-013 — selective `PlanBackupChain` cloning
+
+`GOAL_PROGRESS.md` records a tests-first experiment that cloned only manifests
+selected into a one-of-128 parent chain. It saved 127 allocations in that
+one-item case, but the full 128-manifest traversal median regressed from
+75,974 to 82,866 ns/op (9.1% slower) across three sequential samples. The
+candidate was reverted and recursive normal/race tests passed. The original
+raw sample file and exact candidate source are not present in the current
+benchmark record, so retain these as recovered summary values, not a fresh or
+independently replayable measurement. Do not retry selective cloning during
+parent traversal unchanged; any revisit needs a materially different layout
+and a matched full-chain comparison.
+
+### CANDIDATE-CH022-CATALOG-REFRESH-OWNERSHIP-001 — preregistered 2026-12-13
+
+`BackupManifestCatalog.refreshLocked` currently deep-copies a freshly parsed
+manifest slice into catalog state, then deep-copies the same slice again for
+`Load` to return. First-time `Append` discards that second copy. Legacy JSON
+parsing makes another deep copy before refresh. The candidate will transfer
+the parser-owned slice into private catalog state, preserve one detached deep
+copy for each public `Load` result, and refresh `Append` without creating an
+unused return copy. `Replace` keeps its caller-detachment behavior. No
+validation order, disk format, checksum, error, or public ownership contract
+may change.
+
+This targets catalog refresh only. It is distinct from REJ-013's rejected
+selective cloning in `PlanBackupChain`; do not edit or retry the parent-traversal
+path as part of this candidate.
+
+Before production edits, add a same-instance `Load` ownership characterization
+and a scale benchmark for 32, 128, and 512 manifests. Run
+`make -s test-backup-catalog-c203` on unchanged production, followed by an
+immediate owned-temp audit. For timing, invoke
+`make -s benchmark-ch022-catalog-load-aa` twice on unchanged source. Each run
+requires a fresh 8/8 load/runnable gate on 32 CPUs and uses eight 200 ms samples
+per scale, one `GOMAXPROCS` worker, and the least-busy allowed CPU. Require each
+arm's max/min spread and the two A/A medians to remain within 5% for every
+scale; exact bytes/op and allocations/op must match. If a host or stability gate
+fails, stop before candidate timing and do not retry that failed schedule
+unchanged.
+
+Only after stable controls, apply the ownership transfer and repeat the same
+benchmark. Require exact manifest/ownership parity, at least 10% lower median
+bytes/op at 128 and 512 manifests, no more than 3% latency regression at any
+scale, and no increase in bytes or allocations at the 32-manifest control.
+Run focused, full-package, and race tests. Revert production changes if any
+correctness or resource gate fails. No candidate timing or production edit has
+run yet.
+
 ## CH-49: Encrypted Object-Store Backups
 
 The opt-in `hatBackup.ObjectStoreTarget` encryption path uses AES-256-GCM

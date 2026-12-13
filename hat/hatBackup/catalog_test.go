@@ -68,6 +68,26 @@ func TestBackupManifestCatalogPersistsAndPlansChain(t *testing.T) {
 	}
 }
 
+func TestBackupManifestCatalogLoadReturnsIndependentCatalogCopy(t *testing.T) {
+	catalog, err := NewBackupManifestCatalog(filepath.Join(t.TempDir(), "catalog.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	base := catalogTestManifest("base", "", false, 10, "base-object")
+	if err := catalog.Append(base); err != nil {
+		t.Fatalf("Append(base) error = %v", err)
+	}
+	loaded, err := catalog.Load()
+	if err != nil {
+		t.Fatalf("Load() error = %v", err)
+	}
+	loaded[0].BackupID = "mutated"
+	loaded[0].Files[0].Path = "mutated"
+	if got := catalog.manifests[0]; got.BackupID != base.BackupID || got.Files[0].Path != base.Files[0].Path {
+		t.Fatalf("Load() result mutated catalog state: %#v", got)
+	}
+}
+
 func TestBackupManifestCatalogRejectsUnsafeUpdatesWithoutChangingState(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "catalog.json")
 	catalog, err := NewBackupManifestCatalog(path)

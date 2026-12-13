@@ -49,6 +49,39 @@ func BenchmarkBackupManifestCatalogLoad(b *testing.B) {
 	}
 }
 
+func BenchmarkBackupManifestCatalogLoadScale(b *testing.B) {
+	for _, manifestCount := range []int{32, 128, 512} {
+		b.Run("manifests="+benchmarkCatalogInteger(manifestCount), func(b *testing.B) {
+			path := filepath.Join(b.TempDir(), "catalog.log")
+			catalog, err := NewBackupManifestCatalog(path)
+			if err != nil {
+				b.Fatal(err)
+			}
+			manifests := make([]BundleManifest, manifestCount)
+			for index := range manifests {
+				parent := ""
+				if index > 0 {
+					parent = "backup-" + benchmarkCatalogInteger(index-1)
+				}
+				id := "backup-" + benchmarkCatalogInteger(index)
+				manifests[index] = catalogTestManifest(id, parent, index > 0, uint64(index+1), "object-"+benchmarkCatalogInteger(index))
+			}
+			if err := catalog.Replace(manifests); err != nil {
+				b.Fatal(err)
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for index := 0; index < b.N; index++ {
+				loaded, err := catalog.Load()
+				if err != nil {
+					b.Fatal(err)
+				}
+				backupManifestCatalogBenchmarkSink = len(loaded)
+			}
+		})
+	}
+}
+
 var backupManifestCatalogBenchmarkSink int
 
 func benchmarkCatalogInteger(value int) string {

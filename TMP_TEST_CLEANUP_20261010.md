@@ -32748,3 +32748,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-ch019-replica-repair` stopped at its preregistered host gate: load1/load5/load15 were `42.40/37.01/27.78`, with 32 runnable tasks on 32 CPUs. The runner was not invoked, so no test/benchmark fixture or sample was created.
 - The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []` for both Hatrie-owned prefixes. No cleanup was needed; retry only after a fresh eligible 8/8 gate.
+
+## 2026-12-13 — CH-022 catalog-load characterization and harness
+
+- Unchanged-source baseline `make -s test-backup-catalog-c203` passed the focused catalog tests (`0.033s`) and full `hat/hatBackup` package (`0.146s`); its immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- After adding the same-instance `Load` ownership characterization and 32/128/512-manifest benchmark, `make -s test-backup-catalog-c203` passed the focused tests (`0.058s`) and full package (`0.419s`). The immediate audit again returned `total: 0`, `remaining: []`.
+- `make -s test-ch022-catalog-load-aa-harness` passed both wrapper/gate tests. Its immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- `make -s verify-benchmark-md-update` passed after the preregistration and recovered REJ-013 summary were added; its immediate temp audit returned `total: 0`, `remaining: []`. No A/A benchmark or production edit has run.
