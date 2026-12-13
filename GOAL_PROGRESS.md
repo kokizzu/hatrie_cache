@@ -59097,6 +59097,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - FTS011's current owner is the public SQL `JSON_EXISTS` path through `executeSQLColumnarMapScan`; its unchanged-source A/A schedule is preregistered under CP3314. A fresh read-only `/proc/loadavg` sample was `10.04/19.04/20.18`, with 5 runnable tasks on 32 logical CPUs. The registered `8/8` limit failed at load1, so the benchmark target was not invoked. No setup, timing, or temporary files were created.
 - This is a host deferral, not a performance result or regression. Keep production unchanged and retry the registered A/A only after a fresh eligible sample; preserve its exact parity, stability, resource, and candidate adoption gates.
-- [x] 2026-12-14 01:50 (0:01) Rechecked the FTS011 host gate read-only; load1 exceeded the registered limit and the benchmark runner remained uninvoked.
+- [x] 2026-12-14 01:50 (0:01) Rechecked the FTS011 host gate read-only; load1 exceeded the registered limit and the benchmark runner remained uninvoked. Published as `924f64d13`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run unchanged-source A/A only after a fresh eligible `8/8` sample; do not treat this host deferral as a control or candidate result.
 - [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and select another distinct candidate only when current production-path evidence supports it.
