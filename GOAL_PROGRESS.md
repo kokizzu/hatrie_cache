@@ -58756,4 +58756,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-13 14:57 (0:04) Added the parity fixture and confirmed its expected-red compile failure was limited to the missing test-only candidate helpers; temp audit was empty.
 - [x] 2026-12-13 15:07 (0:10) Implemented the test-only same-field path extractor and sorted row-key matcher; focused parity and all CH030 tests passed without production changes. Logs: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T070000.043189Z.log` and `test-20261213T070345.040201Z.log`; both immediate temp audits were zero.
 - [x] 2026-12-13 15:10 (0:03) Published the tested test-only parity checkpoint as `9911bf4d6`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
-- [ ] Preregister and run the stable matched controls only after parity; production remains unchanged unless every correctness, latency, allocation, and resource gate passes.
+- [ ] Complete the separately preregistered matched candidate comparison only after CP3298 A/A is stable; keep production unchanged unless every correctness, latency, allocation, and resource gate passes.
+
+## CP3298 — preregister multi-path JSON_EXISTS current-source controls — 2026-12-13
+
+- Reused the existing isolated Go test runner and the repository's tested 8/8 load gate. The preregistered full-operator A/A has 16 cells: 1/2/8/32 paths, 1,024/10,000 rows, and 10%/75% path presence; six alternating one-second pairs per cell at `GOMAXPROCS=1`, `-cpu=1`.
+- Require 32 logical CPUs, load1/load5/load15 and runnable count at most 8 before setup and every pair. Each unchanged-source arm and paired ratio must have at most 5% max/min spread, identical output checksums, bytes/op, and allocations/op. A gate failure defers; any stability/resource failure closes this exact schedule before candidate timing.
+- Candidate comparison remains separate and test-only until the A/A passes. It must meet the registered 8/32-path improvement and 1/2-path non-regression thresholds with exact SQL output parity and unchanged allocations.
+- [x] 2026-12-13 15:21 (0:11) Reviewed the existing isolated runner and host gate, then preregistered the complete current-source control matrix, stability criteria, and later candidate gate.
+- [ ] Publish the CP3298 control preregistration to verified upstream `master`; confirm zero ahead/behind.
+- [ ] Add and validate the script-backed A/A harness and Make target; keep production unchanged.
+- [ ] Run the A/A schedule only after all fresh 8/8 host gates pass; close it on any instability or resource mismatch.
+- [ ] If stable, separately preregister and run the full matched test-only candidate comparison; do not edit production before it passes.

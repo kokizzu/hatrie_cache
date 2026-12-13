@@ -32707,3 +32707,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-ch030-dynamic-map-exists-parity` passed the 2/8/32-path matrix and seven unsupported-shape cases (`hat/hatSql`, 0.008s); the runner reported `scratch_removed=True`. Log: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T070000.043189Z.log`.
 - `make -s test-ch030-dynamic-map-exists-baseline` passed all existing and new CH030 tests (`hat/hatSql`, 0.009s); the runner reported `scratch_removed=True`. Log: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T070345.040201Z.log`.
 - The immediate `make -s optimization-tmp-current-status` audit after each run returned `total: 0`, `remaining: []` for both Hatrie-owned prefixes.
+
+## 2026-12-13 — CP3298 A/A control preregistration
+
+- Reviewed the existing `optimization_go_test_runner.py` isolated scratch handling and the repository's tested 8/8 host-gate parser. Preregistered a single-runner current-source A/A method with gate checks before setup and every AB/BA pair; no test or benchmark ran during this documentation step.
+- `make -s verify-benchmark-md-update` passed; its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
