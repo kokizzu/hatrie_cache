@@ -32947,3 +32947,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax and formatting, then read load1/load5/load15 `21.15/18.28/14.01`, 23 runnable tasks, and 32 CPUs. The registered 8/8 gate failed before runner setup; no control or candidate timing ran and no task-owned scratch was created.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No exact `/tmp/hatrie-sql-in-*` or `/tmp/hatrie-go-test-values.*` path was created; nothing needed deletion.
 - This host deferral is not a control result or regression. Retry only after a fresh eligible 8/8 sample; production remains unchanged.
+
+## 2026-12-14 — CH-019 metadata-copy A/A cleanup (CP3339)
+
+- Both `make -s benchmark-ch019-replica-repair` runs passed the fresh 8/8 preflight and used the isolated Go benchmark runner. The runner reported `scratch_removed=True` for each run. Evidence logs were retained at `recovery-artifacts/ch019-replica-repair-20261213/benchmark-20261213T223932.195714Z.log` and `benchmark-20261213T224022.585862Z.log`.
+- An immediate `make -s optimization-tmp-current-status` audit after each benchmark returned `total: 0`, `remaining: []`. No task-owned `/tmp` paths remained and nothing needed manual deletion.
+- The equal-column and replacement-column A/A medians exceeded the registered 5% stability bound. No candidate comparison or production edit occurred. Do not retry the unchanged schedule; a future attempt needs a materially different preregistered method.

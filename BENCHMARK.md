@@ -37504,6 +37504,24 @@ timing were collected. The immediate `make -s optimization-tmp-current-status`
 audit returned `total: 0`, `remaining: []`. This is another host deferral; the
 unchanged-source A/A schedule remains open for a fresh eligible sample.
 
+Two unchanged-source A/A runs (2026-12-14 06:41 SGT) passed their fresh 8/8
+host gates and collected three samples per workload. Comparing run medians,
+the no-column planner changed from 111,118 to 112,684 ns/op (1.41%), and the
+map baseline changed from 220,628 to 215,181 ns/op (2.53%). The equal-column
+workload changed from 633,963 to 599,328 ns/op (5.78% max/min), and the
+replacement-column workload changed from 666,086 to 705,035 ns/op (5.85%
+max/min). Thus two registered controls exceed the 5% stability limit. The
+calibration is closed before candidate timing; no candidate comparison or
+production change ran. Bytes and allocations were unchanged across runs except
+for a 1-byte difference in the equal-column byte median (planner 229,744 B/op
+and 8 allocs/op; equal columns about 1,540,472 B/op and 2,056 allocs/op;
+replacement columns 1,654,905 B/op and 2,191 allocs/op; map baseline 557,216
+B/op and 10 allocs/op). Do not retry
+this schedule unchanged; reopen only with a materially different,
+preregistered measurement method and a concrete noise-reduction rationale.
+Raw logs: `recovery-artifacts/ch019-replica-repair-20261213/benchmark-20261213T223932.195714Z.log`
+and `recovery-artifacts/ch019-replica-repair-20261213/benchmark-20261213T224022.585862Z.log`.
+
 <a id="t047-cluster-write-commit"></a>
 ## T047 Cluster Write Commit
 

@@ -1,0 +1,18 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatReplication
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkCH019ReplicaPartRepairPlan-32                  	   10875	    113590 ns/op	  229744 B/op	       8 allocs/op
+BenchmarkCH019ReplicaPartRepairPlan-32                  	    9862	    111123 ns/op	  229744 B/op	       8 allocs/op
+BenchmarkCH019ReplicaPartRepairPlan-32                  	    9993	    112684 ns/op	  229744 B/op	       8 allocs/op
+BenchmarkCH019ReplicaPartRepairPlanColumnMetadata/equal-8-columns-32         	    1854	    619392 ns/op	 1540481 B/op	    2056 allocs/op
+BenchmarkCH019ReplicaPartRepairPlanColumnMetadata/equal-8-columns-32         	    2352	    599328 ns/op	 1540473 B/op	    2056 allocs/op
+BenchmarkCH019ReplicaPartRepairPlanColumnMetadata/equal-8-columns-32         	    2130	    588812 ns/op	 1540472 B/op	    2056 allocs/op
+BenchmarkCH019ReplicaPartRepairPlanColumnMetadata/replace-one-of-16-8-columns-32         	    1645	    682692 ns/op	 1654913 B/op	    2191 allocs/op
+BenchmarkCH019ReplicaPartRepairPlanColumnMetadata/replace-one-of-16-8-columns-32         	    2028	    713880 ns/op	 1654905 B/op	    2191 allocs/op
+BenchmarkCH019ReplicaPartRepairPlanColumnMetadata/replace-one-of-16-8-columns-32         	    1590	    705035 ns/op	 1654905 B/op	    2191 allocs/op
+BenchmarkCH019ReplicaPartRepairMapBaseline-32                                            	    4724	    243039 ns/op	  557216 B/op	      10 allocs/op
+BenchmarkCH019ReplicaPartRepairMapBaseline-32                                            	    5622	    207629 ns/op	  557216 B/op	      10 allocs/op
+BenchmarkCH019ReplicaPartRepairMapBaseline-32                                            	    5247	    215181 ns/op	  557216 B/op	      10 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatReplication	15.958s
