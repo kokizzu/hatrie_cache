@@ -17342,6 +17342,8 @@ make test-race-sql-typed-table-mvcc
 make benchmark-sql-typed-table-mvcc
 ```
 
+<a id="versioned-columnar-condition-cache"></a>
+
 ## Versioned Columnar Condition Cache
 
 `BenchmarkSQLColumnarSelectiveFilter` selects `20` rows from a `20,000`-row

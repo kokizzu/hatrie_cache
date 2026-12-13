@@ -134,9 +134,9 @@ def validate_catalog_crosswalk(markdown: str) -> tuple[list[str], list[str]]:
     if section_match is None:
         return identifiers, ["missing FTS primary-catalog deduplication section"]
     expected_count = int(section_match.group(1))
-    if not 5 <= expected_count <= 29:
-        errors.append("FTS crosswalk range must end between FTS-005 and FTS-029")
-        expected_count = min(max(expected_count, 1), 29)
+    if not 5 <= expected_count <= 999:
+        errors.append("FTS crosswalk range must end between FTS-005 and FTS-999")
+        expected_count = min(max(expected_count, 1), 999)
 
     section_end = re.search(r"^##\s", markdown[section_match.end() :], re.MULTILINE)
     section = markdown[section_match.start() :]
@@ -243,6 +243,13 @@ def run_self_test() -> int:
     twenty_nine_crosswalk_ids, errors = validate_catalog_crosswalk(twenty_nine_row_crosswalk)
     assert twenty_nine_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 30)] and not errors
 
+    thirty_row_crosswalk = twenty_nine_row_crosswalk.replace(
+        "FTS-001 through FTS-029",
+        "FTS-001 through FTS-030",
+    ) + "| FTS-030 | CH-U09 adjacent | CH-013 | CH-25 adjacent | C207 | none | owner and evidence | deduplicated |\n"
+    thirty_crosswalk_ids, errors = validate_catalog_crosswalk(thirty_row_crosswalk)
+    assert thirty_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 31)] and not errors
+
     missing_crosswalk_row = valid_crosswalk.replace(
         "| FTS-003 | CH-U17 | CH-048 | CH-38; TR-26 | none | none | bitmap owner and test | no measured path |\n",
         "",
@@ -270,7 +277,7 @@ def run_self_test() -> int:
     _, errors = validate_catalog_crosswalk(malformed_crosswalk_row)
     assert any("eight table cells" in error for error in errors)
 
-    print("FTS idea audit self-test: 11 cases passed")
+    print("FTS idea audit self-test: 12 cases passed")
     return 0
 
 
