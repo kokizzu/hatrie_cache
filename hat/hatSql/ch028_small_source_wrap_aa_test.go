@@ -15,7 +15,7 @@ import (
 
 const (
 	ch028SmallSourceWrapAAPairCount   = 6
-	ch028SmallSourceWrapAAArmDuration = time.Second
+	ch028SmallSourceWrapAAArmDuration = 2 * time.Second
 	ch028SmallSourceWrapAAMaxSpread   = 0.05
 )
 

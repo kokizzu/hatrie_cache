@@ -13,6 +13,7 @@ from ch028_small_source_wrap_aa import (
     PAIR_COUNT,
     QUERY_CASES,
     ROW_COUNTS,
+    SCHEDULE_ID,
     TEST_RUN,
     WORKER_COUNTS,
     HostSample,
@@ -29,10 +30,11 @@ class CH028SmallSourceWrapAATests(unittest.TestCase):
         self.assertEqual(WORKER_COUNTS, (0, 2))
         self.assertEqual(QUERY_CASES, ("default-eight", "max-threads-eight"))
         self.assertEqual(PAIR_COUNT, 6)
-        self.assertEqual(ARM_DURATION, "1s")
+        self.assertEqual(ARM_DURATION, "2s")
+        self.assertEqual(SCHEDULE_ID, "PREREG-CH028-SMALL-SOURCE-WRAP-002")
         self.assertEqual(
             EVIDENCE_DIR,
-            "recovery-artifacts/ch028-small-source-wrap-20261213",
+            "recovery-artifacts/ch028-small-source-wrap-20261213-r002",
         )
 
     def test_runner_uses_the_isolated_pinned_one_cpu_test_path(self) -> None:
@@ -97,6 +99,7 @@ class CH028SmallSourceWrapAATests(unittest.TestCase):
                 state_path = temporary_path / EVIDENCE_DIR / "aa-round-1-state.json"
                 state = json.loads(state_path.read_text(encoding="utf-8"))
                 self.assertEqual(state["status"], "closed-host-gate")
+                self.assertEqual(state["schedule"], SCHEDULE_ID)
                 self.assertEqual(_run_round(temporary_path, 1), 2)
                 inspect_host.assert_called_once()
             self.assertTrue(state_path.exists())

@@ -59034,3 +59034,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the registered CH-030 unchanged-source A/A only after a fresh eligible 8/8 host sample; require stable timing, exact result checksums, and equal bytes/allocations in every cell before candidate timing.
 - [ ] Consider production optimization only after stable controls and test-only parity; require the preregistered multi-path gain and no regression in path controls.
 - [ ] Continue the open CH-019 and CH-028 candidates under their own gates, and reconcile the remaining source-catalog rows without treating link gaps as unique eligible optimizations.
+
+## CP3321 — CH-028 materially changed A/A preregistration — 2026-12-13
+
+- The previously registered CH-028 schedule 001 remains closed at its host gate. The test-first schedule-002 contract check now expects six balanced AB/BA pairs with 2-second arms, a distinct registration ID, and separate evidence files; the unchanged harness failed that test as expected. No benchmark or production code ran.
+- The longer arms increase per-cell observation time while keeping the same ten workload cells, order balance, 5% within- and cross-round stability limits, equal resource/checksum requirements, one-CPU pinning, and fresh 8/8 host gate. Two separate gated rounds remain required.
+- [x] 2026-12-13 23:05 (0:10) Implemented schedule 002 in the harness and Go fixture, documented the red test-first attempt, and validated it. `make -s test-ch028-small-source-wrap-aa-gate` passed eight Python checks; `make -s test-ch028-source-envelope-parity` passed the focused CH028 Go suite and setup matrix (`hat/hatSql`, 0.012s); fixture syntax and `verify-benchmark-md-update` passed. The timing test skipped; `scratch_removed=True`, immediate and follow-up owned-temp audits were zero, and `/tmp/hatrie-sql-in-m365auxe` was absent. Evidence log: `recovery-artifacts/ch028-small-source-wrap-20261213-r002/test-20261213T150031.326205Z.log`. No host gate, benchmark, or production change occurred.
+- [ ] Publish the validated schedule-002 preregistration and harness checkpoint to `master` after documentation validation.
+- [ ] Run schedule 002 round 1 only after its fresh 8/8 gate passes; run round 2 only if round 1 is stable, then compare unchanged-source controls before candidate timing.
+- [ ] Implement a sequential threshold only if stable controls, exact parity, and preregistered timing/resource gates qualify; run focused/package/race checks and matched benchmarks, and revert any regression.
+- [ ] Continue the remaining CH-019, CH-030, catalog reconciliation, and five-source optimization objective in their existing checkpoints.

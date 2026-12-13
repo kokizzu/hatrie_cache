@@ -1358,6 +1358,41 @@ was not invoked and no A/A timing exists. Durable state:
 The exact `PREREG-CH028-SMALL-SOURCE-WRAP-001` schedule is closed and must not
 be retried unchanged. This is a host deferral, not a candidate regression.
 
+### PREREG-CH028-SMALL-SOURCE-WRAP-002 — preregistered 2026-12-13
+
+Schedule 001 closed before its runner started, so schedule 002 uses a new
+registration and evidence directory. It keeps the same eight wrapper cells,
+two end-to-end query controls, six balanced AB/BA pairs, one-CPU pinning, and
+all parity, resource, and 5% spread gates. Each measurement arm is now 2 seconds
+instead of 1 second, giving each paired observation a longer measurement
+window without reducing the number of pairs or relaxing any gate. One complete
+round takes about four minutes of arm time; two separate rounds are required.
+
+Each round still requires a fresh 8/8 host sample before the runner starts.
+Round 2 is allowed only after round 1 is stable. If either gate or any timing,
+resource, checksum, or cross-round stability check fails, close this schedule
+and record the attempt; do not relax the thresholds or reuse schedule 001 data.
+Durable results belong under
+`recovery-artifacts/ch028-small-source-wrap-20261213-r002/`.
+
+The schedule change is limited to measurement configuration; production code
+and SQL behavior remain unchanged. Candidate timing still requires stable
+unchanged-source controls. If those qualify, the sequential-threshold candidate
+must improve the eight-row `max_threads = 2` query by at least 20%, regress by
+no more than 3% on the default eight-row query and 4,096-row, two-worker wrapper,
+and add no bytes or allocations on the small query. Any failed gate or parity
+check rejects the candidate and must be recorded.
+
+Harness validation — 2026-12-13: the first test-first
+`make -s test-ch028-small-source-wrap-aa-gate` failed against the old schedule
+contract, as expected. After updating the harness, the same target passed all
+eight Python checks. `make -s test-ch028-source-envelope-parity` passed the
+focused `hat/hatSql` CH028 suite and setup matrix; the A/A timing test was
+skipped by setup. The runner reported `scratch_removed=True`, its immediate
+owned-temp audit returned zero, and the durable setup log is
+`recovery-artifacts/ch028-small-source-wrap-20261213-r002/test-20261213T150031.326205Z.log`.
+No host gate or A/A timing ran, and no production code changed.
+
 ## CH-050: Named Settings Collections
 
 The benchmark compares the named-settings registry with a raw two-entry Go map.
