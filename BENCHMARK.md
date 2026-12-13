@@ -37909,6 +37909,14 @@ was not invoked and no timing samples were collected. Retry the control only
 after a fresh eligible sample. Do not repeat the closed CP1777 schedule or
 start candidate timing before stable A/A controls.
 
+Fresh control-gate recheck on 2026-12-14: the normal
+`make -s benchmark-ch042-hattrie-sampling-aa` target read load
+`6.21/6.39/11.13`, 5 runnable tasks, and 32 logical CPUs. Load15 exceeded the
+registered limit of 8, so the runner was not invoked and no A/A samples were
+collected. The immediate owned-temporary audit returned `total: 0` and
+`remaining: []`. This is a host deferral, not a control result or candidate
+regression; retry only after a fresh eligible `8/8` sample.
+
 # CH-046: Columnar Wire Compression
 
 The current raw columnar stream remains the default after measurement. See

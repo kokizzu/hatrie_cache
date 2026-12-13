@@ -32903,3 +32903,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The follow-up `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No task-owned `/tmp` paths needed manual deletion.
 - The registered A/A target read load `26.01/27.46/24.60`, 22 runnable tasks on 32 CPUs, failed `8/8`, and did not invoke the isolated runner. No benchmark scratch or timing output was created. A/A is still open for a fresh eligible sample.
 - After moving the SQL sampling target group into its own included Makefile module, `make -s test-ch042-hattrie-sampling-aa-gate` passed all six cases again and `make -n` resolved both measurement phases. The final owned-temp audit remained `total: 0`, `remaining: []`; the Python gate test created no temporary paths.
+
+## 2026-12-14 — CH-042 fresh control-gate recheck
+
+- `make -s benchmark-ch042-hattrie-sampling-aa` deferred before runner setup at load `6.21/6.39/11.13`, 5 runnable tasks, 32 CPUs. Load15 exceeded the registered 8/8 limit; no Go test, benchmark samples, or runner scratch were created.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Nothing required deletion. This host deferral is not a control result; retry only after a fresh eligible 8/8 sample.

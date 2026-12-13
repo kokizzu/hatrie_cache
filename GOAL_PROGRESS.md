@@ -59137,3 +59137,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-14 03:37 (0:13) Completed the requested wire source/history screen and recorded its no-retry boundaries before selecting the next eligible checkpoint. No test, benchmark, or production edit ran.
 - [ ] Run the registered CH-042 A/A control only after a fresh eligible `8/8` sample; do not treat the previous host deferral as a control result.
 - [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and the full hundreds-of-optimizations objective; the unique eligible count remains unknown.
+
+## CP3332 — CH-042 fresh control-gate recheck — 2026-12-14
+
+- The normal `make -s benchmark-ch042-hattrie-sampling-aa` target read load `6.21/6.39/11.13`, 5 runnable tasks, and 32 logical CPUs. Load15 exceeded the registered limit of 8; the runner was not invoked and no timing samples were collected. This is an environment deferral, not a control result or performance regression.
+- The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No task-owned temporary path was created.
+- [x] 2026-12-14 03:45 (0:08) Rechecked the registered CH-042 control through its Make target; the `8/8` gate failed on load15, so no runner or timing started. Recorded the host deferral; temporary inventory was empty.
+- [ ] Run the registered CH-042 A/A control only after a fresh eligible `8/8` sample; candidate timing remains conditional on stable controls.
+- [ ] Continue five-source caller/evidence reconciliation and the full behavior-preserving optimization objective; the unique eligible count remains unknown.
