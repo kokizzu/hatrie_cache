@@ -58555,7 +58555,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh preflight at 2026-12-13 10:05 SGT measured load averages `42.72/44.22/42.17`, with 41 runnable tasks on 32 CPUs. It fails the registered `8/8` limit. No benchmark runner or timing sample was invoked. Production is unchanged; this is an environment deferral, not a performance result.
 - The initial full-worktree `git diff --check` stopped at a pre-existing trailing blank line in the user-edited `make/optimization.mk`. That file was not changed; the path-scoped check for the three task documents passed. Do not retry the same full-worktree check until the existing user edit is resolved.
 - [x] 2026-12-13 10:08 (0:08) Screened the current T-U50 cursor path and passed its unchanged-source correctness baseline; recorded the host-gate deferral. Published as `0fa257671b5ec3d0b0101dbcc93d78f3b5c055da`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. No production change or benchmark ran.
-- [ ] Run the registered T-U50 unchanged-source controls after a fresh eligible `8/8` host sample; implement the lower-bound seek only after stable controls, exact parity, and matched workload checks, then test and compare performance. Roll back any regression.
+- [ ] Add a script-backed T-U50 `8/8` host gate and focused unchanged-source A/A control; the current broad benchmark wrapper does not enforce either. Implement the lower-bound seek only after stable controls, exact parity, and matched workload checks, then test and compare performance. Roll back any regression.
 
 ## CP3279 — extract SQL typed-table patch-parts targets — 2026-12-13
 
@@ -58586,7 +58586,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only sample at 2026-12-13 10:45 SGT: `/proc/loadavg` was `2.40/5.74/19.33`, with 1 runnable task on 32 CPUs. The registered `8/8` gate fails on load15.
 - `scripts/benchmark-t-u50.sh` directly invokes the Go benchmark and has no internal host gate. The benchmark runner and test were not invoked because the fresh sample failed; no timing samples or task-owned temporary paths were created. This is an environment deferral, not a candidate result or regression.
 - Retry the registered unchanged-source controls only after a fresh sample passes all four `8/8` thresholds. Keep the lower-bound seek unimplemented until controls are stable and candidate parity and resource gates pass.
-- [ ] T-U50 unchanged-source controls remain open, blocked on a fresh eligible `8/8` host sample.
+- [ ] T-U50 control setup remains open: current `benchmark-t-u50` has no host gate or focused A/A runner. Add and verify those before waiting for an eligible `8/8` sample.
 
 ## CP3282 — group root Makefile include lists into category indexes — 2026-12-13
 
@@ -58622,3 +58622,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh 11:39 SGT host sample was `5.75/6.26/8.60`, with 4 runnable tasks on 32 CPUs. It fails the registered `8/8` gates on load15 for C219 and T-U50; no runner was invoked.
 - [x] 2026-12-13 11:41 (0:03) Screened TT-047's current owner, non-test callers, tests, benchmark scope, and rejected prototype history. The timing-wheel idea remains unqualified; the active cleaner's measurements were not attributed to a wheel.
 - [ ] Continue catalog owner/caller/test/benchmark/failure reconciliation and screen distinct behavior-preserving optimizations. Keep benchmark work behind each candidate's registered host and stability controls.
+
+## CP3285 — audit T-U50 benchmark gate and current-source baseline — 2026-12-13
+
+- Fresh host sample at 11:52 SGT was load `6.91/9.44/9.42`, with 4 runnable tasks on 32 CPUs. The recorded `8/8` gate fails on load5 and load15; no benchmark was invoked.
+- `make -s test-t-u50` passed against unchanged production (`hat/hatTopology`, 0.023s). Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; Go-managed test temporary paths were removed automatically.
+- Audited `make/c015-simd.mk` and `scripts/benchmark-t-u50.sh`: the target runs `go test ./hat/hatTopology -run '^$' -bench '^BenchmarkConfigWatch' -benchmem -count=5`, with no host-gate check and no focused same-source A/A harness for `BenchmarkConfigWatchReadAfterCursor`. Earlier notes overstated the current primary's runner as a registered A/A control; the crosswalk and benchmark history now record the actual entry point. No timing result or production change is claimed.
+- [x] 2026-12-13 11:57 (0:09) Rechecked T-U50 correctness, audited the actual benchmark entry point, corrected the stale runner description, and verified the immediate temporary audits were empty.
+- [ ] Add and test a script-backed `8/8` host gate plus a focused unchanged-source A/A target for the whole-stream and prefix cursor workloads. Verify the ineligible skip path and cleanup before waiting for an eligible sample.
+- [ ] After stable controls, add focused candidate parity coverage, implement the lower-bound seek only if the full 64/256/4,096-entry workload improves without resource or latency regressions, and roll back if any gate fails.

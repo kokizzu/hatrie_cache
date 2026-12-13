@@ -32609,3 +32609,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s inspect-core-catalog-crosswalk` ran three times while reconciling the stale link counts. The final result was Engine Ideas 82/151, Backlog 95/163, and Round 2 107/154; all 184 reported gaps are unreferenced IDs, not eligible optimization counts.
 - `make -s test-inspiration-crosswalk-audit` passed all three self-test cases twice. Each of these five Make invocations was followed immediately by `make -s optimization-tmp-current-status`; every audit returned `total: 0`, `remaining: []`. No task-owned temporary path was created, so no manual cleanup was needed.
 - The Make invocations emitted pre-existing duplicate-recipe warnings from included modules. No Make recipe or runtime code was changed in this checkpoint.
+
+## 2026-12-13 — T-U50 refreshed correctness baseline and runner audit
+
+- `make -s test-t-u50` passed (`hat/hatTopology`, 0.023s). Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; Go-managed test temporary paths were removed automatically, and no manual deletion was needed.
+- `make -s verify-benchmark-md-update` passed. Its script-owned fixture was removed by its exit trap; the immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- Both Make invocations emitted existing duplicate-recipe warnings from included modules; no recipe was changed.
