@@ -32733,3 +32733,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-ch030-dynamic-map-exists-aa-harness` passed the two Python wrapper tests and Go host-gate/setup tests for all 16 cells (`hat/hatSql`, 1.329s). The runner wrote `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T075550.854738Z.log` and reported `scratch_removed=True`.
 - `make -s benchmark-ch030-dynamic-map-exists-aa` sampled load1/load5/load15 `8.43/16/15.91`, runnable `4`, 32 CPUs and deferred before invoking the Go runner. No Go scratch was created for this gate-only attempt.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []` for both Hatrie-owned prefixes.
+
+## 2026-12-13 — CH-018 insert quorum focused-test cleanup
+
+- The first `make -s test-ch11` attempt exited `2`: `hat/hatCommand` passed, then the linker could not read an existing Go build-cache artifact under the sandbox. No production code or test fixture was changed. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- Reran the same focused target with the existing host-access approval; `hat/hatCommand` passed from cache and `hat/hatCache` passed (`0.012s`). The immediate temporary inventory again returned `total: 0`, `remaining: []`. Nothing was left to clean.
