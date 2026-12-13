@@ -1,8 +1,10 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 04:59 SGT
+## Active checkpoint — 2026-12-14 05:09 SGT
 
 - Current CH-042 checkpoint: the test-only streaming resolver parity prototype and expected-red history were published as `8c499fee0fa44c5c305462d3cdb4e11570e7d0de`; receipt `9196e3612c2cd131af67afb6ab50167e3a9d5375` and the CP3334 host-gate deferral `f6d2f5af1a9adbcf54740634c2a0a6a93c7ace76` are verified on `origin/master` with zero ahead/behind. Focused SQL/HatTrie parity passed with clean runner and temporary cleanup. The latest A/A preflight was `19.22/13.79/12.31`, with 23 runnable tasks on 32 CPUs; it failed the 8/8 gate before runner setup, so no timing was collected. Production remains unchanged. Retry the registered control only after a fresh eligible gate; any production adoption must preserve full-source validation for typed `CACHE` declarations.
+
+- Projection-advisor reconciliation (CP3335): Engine `CH-012`, Backlog `CH-17`, and ClickHouse crosswalk `CH-U10` overlap directly; Round 2 `C237` explains projection choice but does not implement the advisor. The current advisor is opt-in diagnostic state with no non-test in-repository caller. Its enabled-path measurements add 19 allocations and 5.6% bytes per observed slow query; explicit cost ranking adds 23% bytes for no latency win. Automatic forecasting remains parked after the recorded branch rejections. No query, API, or runtime change was made.
 
 - Latest resumed screen — 2026-12-13 21:55 SGT: Round 2 C250 is already adopted, its journal fingerprint is persisted/replayed, and no current in-repository constructor caller exists. Existing paired results show the keyed duplicate retry uses more CPU, bytes, and allocations; no safe substitution was selected.
 - CH-019 follow-up — 2026-12-13 22:08 SGT: fresh load was `16.71/15.90/18.30`, with 19 runnable tasks on 32 CPUs. This fails its registered `8/8` gate; no test or benchmark runner was invoked, no timing or production change occurred, and no task-owned temporary path was created. Retry only after a fresh eligible sample.
@@ -59166,3 +59168,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary path was created. Production and candidate timing remain unchanged.
 - Retry the registered A/A control only after a fresh eligible 8/8 sample. This deferral is not a control result or performance regression.
 - [x] 2026-12-14 04:59 (0:08) Published the CP3334 host-gate deferral and cleanup receipt as `f6d2f5af1a9adbcf54740634c2a0a6a93c7ace76`; a post-push fetch verified exact `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP3335 — CH-U10 / CH-012 projection-advisor reconciliation — 2026-12-14
+
+- Reconciled Engine `CH-012`, Backlog `CH-17`, ClickHouse `CH-U10`, and Round 2 `C237`: the first three name projection advice directly, while `C237` explains projection choice and is adjacent observability.
+- Current source records advice only when callers explicitly provide `SQLProjectionAdvisor`; a repository-wide non-test call-site search found no caller. The advisor does not change query planning or create projections.
+- Existing five-sample benchmark history shows enabled observation at `10,439 ns/op`, `9,288 B/op`, and 71 allocs versus `10,385 ns/op`, `8,792 B/op`, and 52 allocs before shape capture. CPU is within noise; the opt-in diagnostic adds 496 B and 19 allocations. Explicit cost-based ranking measured `41,816 ns/op`, `29,576 B/op`, and 132 allocs versus `41,318 ns/op`, `24,040 B/op`, and 132 allocs for observed-cost ranking. No fresh benchmark ran.
+- The forecast API and ranking attempts remain closed by CP2399/CP2401 as new behavior and/or slower paths. Automatic planner action is not a behavior-preserving optimization without a current caller workload and exact plan-equivalence evidence. Crosswalk now records this boundary; no runtime/API change or Go test ran.
+- Pre-edit `make -s test-inspiration-crosswalk-audit` passed all 3 self-test cases; immediate temp inventory was `total: 0`, `remaining: []`.
+- Post-edit `make -s test-inspiration-crosswalk-audit` passed 3 cases and `make -s verify-benchmark-md-update` passed; both immediate temporary audits returned `total: 0`, `remaining: []`. Scoped `git diff --check` passed.
+- [ ] Publish this validated source-evidence checkpoint to `origin/master`.
