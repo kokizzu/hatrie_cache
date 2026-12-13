@@ -528,3 +528,26 @@ test-ch030-dynamic-map-exists-aa-harness: optimization-ch030-dynamic-map-exists-
 
 benchmark-ch030-dynamic-map-exists-aa: optimization-ch030-dynamic-map-exists-aa-fixture-syntax
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/ch030_dynamic_map_exists_aa.py
+
+.PHONY: test-ch037-nested-map-array-join-paired-aa-gate
+test-ch037-nested-map-array-join-paired-aa-gate:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
+		-s scripts -p 'test_ch037_nested_map_array_join_paired_aa.py' -v
+
+.PHONY: optimization-ch037-nested-map-array-join-paired-aa-fixture-syntax test-ch037-nested-map-array-join-paired-aa-harness benchmark-ch037-nested-map-array-join-paired-aa
+optimization-ch037-nested-map-array-join-paired-aa-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatSql/ch037_nested_map_array_join_paired_aa_test.go
+
+test-ch037-nested-map-array-join-paired-aa-harness: optimization-ch037-nested-map-array-join-paired-aa-fixture-syntax test-ch037-nested-map-array-join-paired-aa-gate
+	HATRIE_CH037_NESTED_MAP_ARRAY_JOIN_PAIRED_AA_SETUP=1 PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestCH037(ArrayJoin.*|NestedMapArrayJoinPairedAA(HostGateParsing|ResourceEquality|Spread|ResourceStability|Setup))$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214
+
+benchmark-ch037-nested-map-array-join-paired-aa: optimization-ch037-nested-map-array-join-paired-aa-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/ch037_nested_map_array_join_paired_aa.py

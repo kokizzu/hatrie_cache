@@ -32965,3 +32965,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax and formatting, then failed its fresh 8/8 gate at load1/load5/load15 `17.44/11.71/9.49`, 20 runnable tasks, 32 CPUs. The isolated runner was not invoked; no A/A samples or task-owned temporary paths were created.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. There was nothing to remove. Retry only after a fresh eligible 8/8 sample; this is a host deferral, not a control result or performance regression.
+
+## 2026-12-14 — CH-037 paired A/A harness fixture correction
+
+- `make -s test-ch037-nested-map-array-join-paired-aa-harness` passed fixture syntax, all three Python preflight tests, the existing CH-037 nested ARRAY JOIN parity cases, and all five workload setup queries. Two new Go helper assertions failed because the eligible gate expected `nil` rather than an empty failures slice and the resource test values straddled the rounding boundary. No paired timing or production change ran.
+- Evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261213T234349.121711Z.log`. The isolated runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No task-owned `/tmp` paths remained or needed deletion.
+- Corrected only the fixture expectations. Do not repeat the failed assertion set unchanged; rerun the focused Make target before any A/A measurement.
+- Corrected rerun: `make -s test-ch037-nested-map-array-join-paired-aa-harness` passed syntax, all three Python tests, the original CH-037 parity cases, Go helper tests, and five workload setup queries (`hat/hatSql`, 0.289s). Evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261213T234746.923245Z.log`; the runner reported `scratch_removed=True`. The immediate owned-temp audit returned `total: 0`, `remaining: []`; no task-owned temporary files remained or needed deletion.
+- `make -s verify-benchmark-md-update` passed for the preregistration and progress entry. Its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
