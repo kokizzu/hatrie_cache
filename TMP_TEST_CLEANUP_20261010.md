@@ -32842,3 +32842,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-ch028-small-source-wrap-aa CH028_AA_ROUND=1` passed fixture syntax and eight harness checks, then deferred at load1/load5/load15 `40.07/35.38/27.4`, with 40 runnable tasks on 32 CPUs. It closed schedule 002 before the isolated Go runner; no A/A timing or production change occurred. State: `recovery-artifacts/ch028-small-source-wrap-20261213-r002/aa-round-1-state.json`.
 - The target's immediate and a follow-up `make -s optimization-tmp-current-status` both returned `total: 0`, `remaining: []`; `/tmp/hatrie-sql-in-m365auxe` was absent and `find /tmp -maxdepth 1 -type d -name 'ch028-aa-unit-*' -print` found no path. Nothing required cleanup. Do not retry this exact schedule unchanged.
+
+## FTS-003 dense-count source-map validation — 2026-12-13 23:51 SGT
+
+- `make -s test-fts-product-ideas-audit` passed 12 self-test cases. Its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- The first `make -s verify-fts-product-ideas` and `make -s verify-fts-catalog-crosswalk` attempts failed because the new `BENCHMARK.md` link fragment lacked an explicit `<a id>` anchor. Each failed run was followed immediately by a temp audit; both returned `total: 0`, `remaining: []`. The benchmark section now has the explicit `tr-026-dense-intersection-aa-closure` anchor.
+- After the anchor correction, `make -s verify-fts-product-ideas` passed for 31 rows and local links; `make -s verify-fts-catalog-crosswalk` passed for 31 mapped rows; and `make -s test-fts-product-ideas-audit` again passed all 12 cases. Each run's immediate temp audit returned `total: 0`, `remaining: []`.
+- `make -s verify-benchmark-md-update` passed, and its immediate temp audit also returned `total: 0`, `remaining: []`. No task-owned `/tmp` entries remained; no Go test or benchmark ran. Make printed existing duplicate-target recipe warnings from the dirty Makefile includes.
