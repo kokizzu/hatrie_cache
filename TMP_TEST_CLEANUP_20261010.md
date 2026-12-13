@@ -32960,3 +32960,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - A test-first focused run then exposed the comparator mismatch as expected: rounded B/op and allocations/op matched, but the raw fractional comparison returned false (`test-20261213T230027.034466Z.log`). The Make target initially omitted this new case due to a test-name/filter mismatch; the filter now includes the exact test name.
 - Final `make -s test-ch030-dynamic-map-exists-aa-harness` passed host-gate parsing, all four resource-comparison cases, and all 16 setup cells. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T230357.321799Z.log`. The runner reported `scratch_removed=True`; its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No task-owned temporary files remained and nothing needed manual deletion.
 - The comparator repair is test-only. The A/A measurement remains open for a fresh eligible host sample; the aborted pair is not a result and candidate timing remains unrun.
+
+## 2026-12-14 — FTS-011 corrected-harness host-gate deferral (CP3341)
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax and formatting, then failed its fresh 8/8 gate at load1/load5/load15 `17.44/11.71/9.49`, 20 runnable tasks, 32 CPUs. The isolated runner was not invoked; no A/A samples or task-owned temporary paths were created.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. There was nothing to remove. Retry only after a fresh eligible 8/8 sample; this is a host deferral, not a control result or performance regression.

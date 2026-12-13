@@ -59215,3 +59215,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s test-ch030-dynamic-map-exists-aa-harness` passed host-gate parsing, all four comparator cases, and setup for all 16 cells (`hat/hatSql`, 1.291s). Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T230357.321799Z.log`; runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Production code and query behavior are unchanged.
 - [x] 2026-12-14 07:13 (0:22) Published the validated FTS-011 harness correction as `67216c1e969affd64321175cff3ac59de5d8324a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [ ] Resume the preregistered unchanged-source A/A control only after a fresh eligible `8/8` host gate; candidate timing remains conditional on stable A/A, exact parity, and the registered resource/latency gates.
+
+## CP3341 — FTS-011 corrected-harness host-gate deferral — 2026-12-14
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax and formatting, then deferred at load1/load5/load15 `17.44/11.71/9.49`, with 20 runnable tasks on 32 CPUs. The registered 8/8 gate failed before runner setup (`runner_not_invoked`); no A/A or candidate samples were collected. No production change occurred.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. The runner was not invoked, no task-owned temporary path was created, and nothing needed deletion. GNU Make emitted the preserved unrelated duplicate-target warnings.
+- [ ] Publish this host-gate deferral to verified `master`, confirm the upstream receipt, and record it here.
+- [ ] Resume the unchanged-source A/A control only after a fresh eligible `8/8` host sample; candidate timing remains conditional on stable controls and the preregistered parity/resource gates.
