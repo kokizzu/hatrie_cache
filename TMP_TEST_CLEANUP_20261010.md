@@ -32924,3 +32924,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The first test-only pass succeeded before the seed/boundary matrix was expanded: SQL compatibility passed (`0.009s`), and the then-current HatTrie parity/fallback tests passed (`0.009s`). Evidence: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261213T202438.273242Z.log` and `test-20261213T202739.295453Z.log`.
 - The final `make -s test-ch042-storage-sample` passed the expanded SQL compatibility and HatTrie cases (`0.006s` and `0.012s`). Evidence: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261213T203356.052698Z.log` and `test-20261213T203824.302849Z.log`. Both runners reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
 - `make -s verify-benchmark-md-update` and scoped `git diff --check` passed. No A/A timer or production change ran. The evidence logs remain as task records; no task-owned `/tmp` files remain.
+
+## 2026-12-14 — CH-042 A/A host-gate recheck (CP3334)
+
+- `make -s benchmark-ch042-hattrie-sampling-aa` deferred at load `19.22/13.79/12.31`, with 23 runnable tasks on 32 CPUs. The registered 8/8 gate failed before runner setup; no test, benchmark, timing sample, or task-owned scratch path was created.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Nothing needed deletion. The pre-existing duplicate Make recipe warnings came from unrelated dirty Makefile modules; no unrelated files were changed.
+- This is a host deferral, not an A/A control result or candidate regression. Retry only after a fresh eligible 8/8 sample.

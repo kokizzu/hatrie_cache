@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 04:47 SGT
+## Active checkpoint — 2026-12-14 04:55 SGT
 
-- Current CH-042 checkpoint: the test-only streaming resolver parity prototype and expected-red history were published as `8c499fee0fa44c5c305462d3cdb4e11570e7d0de`; post-push fetch verified exact `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. The focused SQL/HatTrie test target and Markdown verification passed, and the immediate owned-temp inventory is zero. No production code or A/A timing changed. Next is the registered control after a fresh eligible 8/8 host sample. Any production adoption must preserve full-source validation for typed `CACHE` declarations.
+- Current CH-042 checkpoint: the test-only streaming resolver parity prototype and expected-red history were published as `8c499fee0fa44c5c305462d3cdb4e11570e7d0de`; receipt `9196e3612c2cd131af67afb6ab50167e3a9d5375` is verified on `origin/master` with zero ahead/behind. Focused SQL/HatTrie parity passed with clean runner and temporary cleanup. The latest A/A preflight was `19.22/13.79/12.31`, with 23 runnable tasks on 32 CPUs; it failed the 8/8 gate before runner setup, so no timing was collected. Production remains unchanged. Retry the registered control only after a fresh eligible gate; any production adoption must preserve full-source validation for typed `CACHE` declarations.
 
 - Latest resumed screen — 2026-12-13 21:55 SGT: Round 2 C250 is already adopted, its journal fingerprint is persisted/replayed, and no current in-repository constructor caller exists. Existing paired results show the keyed duplicate retry uses more CPU, bytes, and allocations; no safe substitution was selected.
 - CH-019 follow-up — 2026-12-13 22:08 SGT: fresh load was `16.71/15.90/18.30`, with 19 runnable tasks on 32 CPUs. This fails its registered `8/8` gate; no test or benchmark runner was invoked, no timing or production change occurred, and no task-owned temporary path was created. Retry only after a fresh eligible sample.
@@ -59159,3 +59159,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-14 04:46 (0:39) Published the test-only streaming prototype, exact parity matrix, expected-red record, and evidence logs as `8c499fee0fa44c5c305462d3cdb4e11570e7d0de`; post-push fetch verified exact `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Production remains unchanged.
 - [ ] Run the registered A/A control only after a fresh eligible `8/8` sample; candidate timing remains conditional on stable controls. Any production adoption also requires a legacy fallback for typed `CACHE` field declarations.
 - [ ] Continue five-source caller/evidence reconciliation and the full behavior-preserving optimization objective; the unique eligible count remains unknown.
+
+## CP3334 — CH-042 fresh control-gate deferral — 2026-12-14
+
+- `make -s benchmark-ch042-hattrie-sampling-aa` read load `19.22/13.79/12.31`, 23 runnable tasks, and 32 CPUs. It failed the registered 8/8 gate on all load windows and runnable count before runner setup; no A/A samples were collected.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary path was created. Production and candidate timing remain unchanged.
+- Retry the registered A/A control only after a fresh eligible 8/8 sample. This deferral is not a control result or performance regression.
+- [ ] Publish this host-gate deferral and its cleanup receipt to verified `origin/master`.

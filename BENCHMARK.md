@@ -37959,6 +37959,15 @@ collected. The immediate owned-temporary audit returned `total: 0` and
 `remaining: []`. This is a host deferral, not a control result or candidate
 regression; retry only after a fresh eligible `8/8` sample.
 
+Fresh control-gate recheck (CP3334) on 2026-12-14: the registered
+`make -s benchmark-ch042-hattrie-sampling-aa` target read load
+`19.22/13.79/12.31`, 23 runnable tasks, and 32 logical CPUs. The 8/8 gate
+failed on load1, load5, load15, and runnable count, so the runner was not
+invoked and no A/A samples were collected. The immediate owned-temporary
+audit returned `total: 0` and `remaining: []`. This is an environment
+deferral, not a control result or candidate regression; retry only after a
+fresh eligible `8/8` sample.
+
 # CH-046: Columnar Wire Compression
 
 The current raw columnar stream remains the default after measurement. See
