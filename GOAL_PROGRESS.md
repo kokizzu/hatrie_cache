@@ -58662,7 +58662,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Read the current `hat/hatCommand/wire.go` and checked its relevant benchmark/rejection history. `f8b96e98d` already contains bounded pooled `Values` reuse, and `7350f112b` already contains the oversized-buffer bypass. The content-type/Accept fast paths, response-size prepass, request-release fusion, and inbound read-buffer candidates are closed or rejected under their recorded stability/cost gates. `GOAL_PROGRESS.md` CP2952 records that no untried wire candidate met the correctness-first screen; current source and history agree, so no wire production edit or duplicate calibration was started.
 - [x] 2026-12-13 12:37 (0:03) Completed the read-only wire source/history reconciliation and recorded the T-U50 gate deferral. No test, benchmark, or production change ran for this source screen.
 - [x] 2026-12-13 12:38 (0:01) Published the T-U50 gate deferral and wire-screen checkpoint as `b79911d251d51c3eeabf4c102a62c872f176393d`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
-- [ ] Continue with another source-catalog screen while the T-U50 runner is gated; retry T-U50 only after a fresh eligible host sample.
+- [x] 2026-12-13 13:37 (0:18) Continued the catalog screen while T-U50 timing was gated: added and screened Redpanda RPD-032, found no production multi-job caller, and parked implementation. The validated checkpoint was published and upstream equality verified.
+- [ ] Retry T-U50 only after a fresh eligible host sample.
 
 ## CP3289 — continue catalog screen and advance T-U50 parity independently — 2026-12-13
 
