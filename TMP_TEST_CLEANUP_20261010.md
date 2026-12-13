@@ -32760,3 +32760,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-ch022-catalog-load-aa` stopped at the fresh 8/8 host gate: load1/load5/load15 were `27.74/40.43/42.51`, with 24 runnable tasks on 32 CPUs. The runner was not invoked; no benchmark samples or candidate evidence were created.
 - The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No test-owned temporary files were left behind, so no cleanup was needed. The exact registered schedule is closed and must not be retried unchanged.
+
+## 2026-12-13 — CH-023 unchanged-source restore baseline
+
+- `make -s test-selective-restore-c224` passed the focused selector tests (`0.259s`); its immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- `make -s test-selective-restore-package-c224` failed in unrelated current-checkout coverage. The output reported root-Makefile default-setting assertions, a SQL bitmap allocation budget failure (`4143` vs. `512`), and a repeated-source resolver assertion (`2` vs. `1`); the complete output was truncated, so the full failure list is unknown. No CH-023 source/test change had been made. The immediate owned-temp audit returned `total: 0`, `remaining: []`; no test-owned temporary paths required cleanup.

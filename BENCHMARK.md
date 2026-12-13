@@ -28918,6 +28918,45 @@ BenchmarkBackupBundleRestorePartitionSelection/binary/selected-checkpoint-journa
 BenchmarkBackupBundleRestorePartitionSelection/binary/selected-replay-tail-32         5  13730180 ns/op   86646 snapshot_bytes  3882670 B/op   40922 allocs/op
 ```
 
+<a id="candidate-ch023-filtered-snapshot-staging"></a>
+### CANDIDATE-CH023-FILTERED-SNAPSHOT-STAGING-001 — preregistered 2026-12-13
+
+The existing opt-in selected snapshot restore fully loads all snapshot keys
+into a private trie, replays only selected journal mutations, and then captures
+and rewrites only selected-prefix keys. The proposed private loader would still
+scan and validate every entry in order and preserve duplicate-active-key
+detection, but retain only keys matching the requested prefixes. It must keep
+the public `RestoreBackupBundle` contract, errors, formats, point-in-time
+handling, replay filtering, atomic publication, and the unselected/full restore
+path unchanged. Unsupported checkpoint/repository subset restores remain
+unsupported.
+
+The existing CH064/C226 full and selected restore measurements produce
+different key sets and are historical five-iteration results; they do not
+establish a like-for-like regression or current candidate win. Before any
+production change, extend focused characterization for excluded invalid
+entries, duplicate active keys, checkpoint markers, and selected journal-tail
+replay. Run the existing focused tests on unchanged source; the broader package
+baseline currently has unrelated failures recorded in `GOAL_PROGRESS.md`.
+
+For current-source A/A, use
+`make -s benchmark-ch023-selective-restore-aa` with the existing eight
+`BenchmarkBackupBundleRestorePartitionSelection` cells, eight 200 ms samples,
+one worker, and a least-busy pinned allowed CPU. Every run requires a fresh
+load/runnable gate of at most 8/8 on 32 CPUs. Require each cell's sample
+max/min spread and the two round medians to stay within 5%, with exact
+bytes/op, allocations/op, and output snapshot size. If a host or stability gate
+fails, close this exact schedule and do not retry it unchanged.
+
+Only after stable controls, compare the selected, checkpoint-journal, and
+replay-tail paths against the same baseline. Require exact restored key/value,
+metadata, journal-sequence, and error parity; at least 10% lower bytes/op and
+allocations/op for selected paths; no more than 3% latency regression in any
+selected path; and no measurable regression in the full-restore control.
+Rerun focused and race tests. Revert the production edit if any correctness,
+resource, or performance gate fails. No CH-023 candidate timing or production
+edit has run.
+
 <a id="mz-003-frontier-aware-compaction-admission"></a>
 ## MZ-003 Frontier-Aware Compaction Admission
 
