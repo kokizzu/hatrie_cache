@@ -32930,3 +32930,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-ch042-hattrie-sampling-aa` deferred at load `19.22/13.79/12.31`, with 23 runnable tasks on 32 CPUs. The registered 8/8 gate failed before runner setup; no test, benchmark, timing sample, or task-owned scratch path was created.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Nothing needed deletion. The pre-existing duplicate Make recipe warnings came from unrelated dirty Makefile modules; no unrelated files were changed.
 - This is a host deferral, not an A/A control result or candidate regression. Retry only after a fresh eligible 8/8 sample.
+
+## 2026-12-14 — FTS-011 multi-path JSON_EXISTS host-gate deferral (CP3336)
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax and formatting, then read load1/load5/load15 `21.15/18.28/14.01`, 23 runnable tasks, and 32 CPUs. The registered 8/8 gate failed before runner setup; no control or candidate timing ran and no task-owned scratch was created.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No exact `/tmp/hatrie-sql-in-*` or `/tmp/hatrie-go-test-values.*` path was created; nothing needed deletion.
+- This host deferral is not a control result or regression. Retry only after a fresh eligible 8/8 sample; production remains unchanged.
