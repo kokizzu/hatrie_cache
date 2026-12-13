@@ -58770,6 +58770,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - A/A target preflight deferred at load1/load5/load15 `8.43/16/15.91`, runnable `4`, CPUs `32`; the script reported `runner_not_invoked`. No benchmark samples exist. Immediate owned-temp audit returned zero. Retry only on a fresh eligible 8/8 sample.
 - [x] 2026-12-13 15:21 (0:11) Reviewed the existing isolated runner and host gate, then preregistered the complete current-source control matrix, stability criteria, and later candidate gate.
 - [x] 2026-12-13 15:26 (0:02) Published the CP3298 control preregistration as `5f1928ef6`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
-- [x] 2026-12-13 16:01 (0:35) Added and validated the script-backed A/A harness and Make targets; all 16 setup cells preserved expected source-ordered SQL rows, and the fresh live host gate correctly deferred without invoking the runner.
+- [x] 2026-12-13 16:01 (0:35) Added and validated the script-backed A/A harness and Make targets; all 16 setup cells preserved expected source-ordered SQL rows, and the fresh live host gate correctly deferred without invoking the runner. Published as `09c88c421`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run the A/A schedule only after all fresh 8/8 host gates pass; close it on any instability or resource mismatch.
 - [ ] If stable, separately preregister and run the full matched test-only candidate comparison; do not edit production before it passes.
