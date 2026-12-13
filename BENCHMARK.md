@@ -32371,6 +32371,25 @@ Focused correctness uses `make test-ch010-materialized-default` and covers
 materialized compatibility, default computation/preservation, dependency
 ordering, and invalid dependency/type rejection.
 
+### Current-primary rerun — 2026-12-13
+
+`make -s test-ch010-materialized-default` passed before this rerun. The same
+five-sample, 100,000-upsert benchmark target produced these current-primary
+measurements on the AMD Ryzen 9 5950X, Linux/amd64:
+
+| Path | Five ns/op samples | Median ns/op | B/op | allocs/op |
+| --- | --- | ---: | ---: | ---: |
+| Plain two-column upsert | 657.6, 651.4, 672.1, 597.2, 692.3 | 657.6 | 817 | 4 |
+| Materialized generated column | 735.6, 691.8, 672.4, 575.4, 668.8 | 672.4 | 1,009 | 6 |
+| Default column computed from null | 657.0, 585.4, 677.8, 669.2, 657.0 | 657.0 | 1,009 | 6 |
+| Default column with explicit value | 553.5, 551.7, 560.1, 524.3, 565.6 | 553.5 | 817 | 4 |
+
+This is a descriptive current-primary rerun, not a paired A/A or candidate
+comparison: benchmark cases execute in fixed groups and no new source candidate
+was run. The timing differences do not qualify a new speedup or justify
+changing callback copy depth. The existing callback-copy cost hold and retry
+restriction remain in [HOLD-TYPED-GENERATED-COSTS-001](GOAL_PROGRESS.md#L8075).
+
 ## CH-011: Projection DDL
 
 Command:
