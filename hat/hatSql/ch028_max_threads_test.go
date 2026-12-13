@@ -2,6 +2,7 @@ package hatSql
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -113,4 +114,49 @@ func TestCH028MaxThreadsAdmission(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestCH028SourceEnvelopeWrappingPreservesRowsAndOrdinals(t *testing.T) {
+	source := sqlSource{alias: "values"}
+	for _, input := range []struct {
+		name string
+		rows []SQLRow
+	}{
+		{name: "nil rows", rows: nil},
+		{name: "empty rows", rows: []SQLRow{}},
+		{name: "one row", rows: []SQLRow{{"id": int64(0)}}},
+		{name: "two rows", rows: []SQLRow{{"id": int64(0)}, {"id": int64(1)}}},
+		{name: "eight rows", rows: ch028EnvelopeRows(8)},
+		{name: "sixty-four rows", rows: ch028EnvelopeRows(64)},
+	} {
+		for _, workers := range []int{0, 1, 2, 4, 128} {
+			t.Run(fmt.Sprintf("%s/workers-%d", input.name, workers), func(t *testing.T) {
+				got := wrapSQLSourceWorkers(source, input.rows, workers)
+				want := wrapSQLSource(source, input.rows)
+				if (got == nil) != (want == nil) || len(got) != len(want) {
+					t.Fatalf("wrapped rows nil/length = %t/%d, want %t/%d", got == nil, len(got), want == nil, len(want))
+				}
+				for index, row := range input.rows {
+					if got[index].singleAlias != source.alias || got[index].singleOrdinal != index {
+						t.Fatalf("wrapped row %d alias/ordinal = %q/%d, want %q/%d", index, got[index].singleAlias, got[index].singleOrdinal, source.alias, index)
+					}
+					if got[index].singleRow == nil || got[index].singleRow["id"] != row["id"] {
+						t.Fatalf("wrapped row %d = %#v, want source row %#v", index, got[index].singleRow, row)
+					}
+					row["ownership-probe"] = index
+					if got[index].singleRow["ownership-probe"] != index {
+						t.Fatalf("wrapped row %d does not retain the source map reference", index)
+					}
+				}
+			})
+		}
+	}
+}
+
+func ch028EnvelopeRows(count int) []SQLRow {
+	rows := make([]SQLRow, count)
+	for index := range rows {
+		rows[index] = SQLRow{"id": int64(index)}
+	}
+	return rows
 }

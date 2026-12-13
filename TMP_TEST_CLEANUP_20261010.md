@@ -32779,3 +32779,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-ch023-selective-restore-aa` deferred at load1/load5/load15 `24.43/24.09/30.64`, with 27 runnable tasks on 32 CPUs. The isolated runner was not invoked; no Go scratch or benchmark evidence was created.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Nothing required deletion. The exact A/A schedule is closed and must not be retried unchanged.
+
+## 2026-12-13 — CH-028 unchanged-source row-envelope characterization
+
+- `make -s test-ch028-source-envelope-parity` passed (`hat/hatSql`, 0.011s), including nil/empty, 1/2/8/64 rows and worker counts 0/1/2/4/128. Durable log: `recovery-artifacts/ch028-small-source-wrap-20261213/test-20261213T123531.201362Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact scratch `/tmp/hatrie-sql-in-msptelns` was absent. The cold isolated compile took about four minutes wall-clock; no temp/cache remained.

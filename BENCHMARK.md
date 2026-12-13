@@ -1314,6 +1314,14 @@ worker counts 0/1/2/greater-than-row-count; assert exact source alias, row
 identity, ordinal, and order. Run the focused current-source test through the
 isolated Go runner and immediately audit owned temporary files.
 
+Test-first result — 2026-12-13: `make -s test-ch028-source-envelope-parity` passed all CH-028 tests, including the new
+row-envelope parity matrix (`hat/hatSql`, 0.011s). The runner reported
+`scratch_removed=True`; immediate owned-temp inventory returned zero, and
+`/tmp/hatrie-sql-in-msptelns` was absent. Durable log:
+`recovery-artifacts/ch028-small-source-wrap-20261213/test-20261213T123531.201362Z.log`.
+The cold isolated compile took about four minutes wall-clock; no production
+code changed.
+
 For unchanged-source A/A, measure the wrapper at 8/64/1,024/4,096 rows with
 workers 0 and 2, plus end-to-end eight-row default and `max_threads = 2`
 queries. Use two separate rounds, each after a fresh load/runnable gate of at
