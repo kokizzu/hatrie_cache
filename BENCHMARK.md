@@ -1149,8 +1149,11 @@ benchmark. Require exact manifest/ownership parity, at least 10% lower median
 bytes/op at 128 and 512 manifests, no more than 3% latency regression at any
 scale, and no increase in bytes or allocations at the 32-manifest control.
 Run focused, full-package, and race tests. Revert production changes if any
-correctness or resource gate fails. No candidate timing or production edit has
-run yet.
+correctness or resource gate fails. The first registered A/A preflight deferred
+at load1/load5/load15 `27.74/40.43/42.51`, with 24 runnable tasks on 32 CPUs.
+The runner was not invoked, so there are no samples or candidate measurements.
+This closes the exact schedule; do not retry it unchanged. Any reconsideration
+needs a materially different method and a new preregistration.
 
 ## CH-49: Encrypted Object-Store Backups
 

@@ -32755,3 +32755,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After adding the same-instance `Load` ownership characterization and 32/128/512-manifest benchmark, `make -s test-backup-catalog-c203` passed the focused tests (`0.058s`) and full package (`0.419s`). The immediate audit again returned `total: 0`, `remaining: []`.
 - `make -s test-ch022-catalog-load-aa-harness` passed both wrapper/gate tests. Its immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - `make -s verify-benchmark-md-update` passed after the preregistration and recovered REJ-013 summary were added; its immediate temp audit returned `total: 0`, `remaining: []`. No A/A benchmark or production edit has run.
+
+## 2026-12-13 — CH-022 A/A host-gate deferral
+
+- `make -s benchmark-ch022-catalog-load-aa` stopped at the fresh 8/8 host gate: load1/load5/load15 were `27.74/40.43/42.51`, with 24 runnable tasks on 32 CPUs. The runner was not invoked; no benchmark samples or candidate evidence were created.
+- The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No test-owned temporary files were left behind, so no cleanup was needed. The exact registered schedule is closed and must not be retried unchanged.
