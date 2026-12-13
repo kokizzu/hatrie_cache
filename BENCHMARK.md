@@ -25846,6 +25846,28 @@ BenchmarkC245RemotePartCacheCold/frequency-32      25208 11747 ns/op  65713 B/op
 BenchmarkC245RemotePartCacheCold/frequency-32      35701  9220 ns/op  65714 B/op  3 allocs/op
 ```
 
+<a id="rej-c245-filesystem-admission-no-current-caller-001"></a>
+
+## REJ-C245-FILESYSTEM-ADMISSION-NO-CURRENT-CALLER-001 — historical preflight status
+
+The 2026-11-16 CP1723/CP1724 review rejected exact commit
+`e54fb1c8ee9acf237daaa619bb218891657394ab` before application. At that
+checkpoint, the repository had no non-test `NewRemotePartCache` caller, the
+branch snapshot did not preserve the then-current cache contracts, and no
+matched current-workload memory/performance gain had been shown. This is a
+historical rejection record: that exact commit is now an ancestor of primary
+and its opt-in `MinAccesses` option is the adopted Engine `CH-015` feature.
+Do not cherry-pick or apply the old branch patch again.
+
+The later CH-015 measurements retain the same limit on its performance claim:
+the warm path remains allocation-free with no reliable timing gain, and the
+five-sample cold path is 1.095x slower with one extra byte and unchanged
+allocations. The separate one-hit test saves 96 payload bytes across 32 parts
+of three bytes each; it does not establish a substantial production memory
+benefit. Keep the setting default-off and treat it only as a caller-selected
+memory-versus-cold-latency tradeoff. The `C245` name here refers to filesystem
+admission; Round 2 `C245` is the separate vertical TTL deletion idea.
+
 ## CH-039 Automatic Distinct State Selection
 
 This benchmark compares the existing HyperLogLog distinct aggregate with
