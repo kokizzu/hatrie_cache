@@ -32774,3 +32774,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 ## 2026-12-13 — CH-023 benchmark wrapper harness
 
 - `make -s test-ch023-selective-restore-aa-harness` passed both wrapper tests. Its immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go benchmark ran and no scratch path needed cleanup.
+
+## 2026-12-13 — CH-023 A/A host-gate deferral
+
+- `make -s benchmark-ch023-selective-restore-aa` deferred at load1/load5/load15 `24.43/24.09/30.64`, with 27 runnable tasks on 32 CPUs. The isolated runner was not invoked; no Go scratch or benchmark evidence was created.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Nothing required deletion. The exact A/A schedule is closed and must not be retried unchanged.

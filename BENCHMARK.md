@@ -28960,6 +28960,13 @@ resource, or performance gate fails. The gated Make wrapper and its unit-test
 target are implemented; the harness test passed 2/2. No CH-023 benchmark
 timing or production edit has run.
 
+First current-source A/A host-gate result — 2026-12-13 20:10 SGT:
+`make -s benchmark-ch023-selective-restore-aa` observed load1/load5/load15
+`24.43/24.09/30.64`, 27 runnable tasks, and 32 logical CPUs. All host limits
+failed, so the isolated Go runner was not invoked and no samples or candidate
+measurements were collected. Close this exact schedule; do not retry it
+unchanged. This is a host deferral, not a candidate performance result.
+
 <a id="mz-003-frontier-aware-compaction-admission"></a>
 ## MZ-003 Frontier-Aware Compaction Admission
 
