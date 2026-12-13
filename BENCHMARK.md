@@ -3151,6 +3151,7 @@ tree.
 
 | Rejected candidate | Measured attraction | Disqualifying result | Final state / detail |
 | --- | --- | --- | --- |
+| Schema-bound SQL `FINAL` registry adapter | Resolve replacing/collapsing options from registered schema metadata | No non-test caller; the first branch report was 26,962 versus 26,675 ns/op (1.1% slower) with identical 25,984 B/op and 138 allocs/op. A repeat reported a near-neutral one-key case and a 1.12x slower two-key case with 1.05x bytes. | Rejected as no existing-path gain; these branch reports were not reproduced on a current-primary application caller. Do not retry the adapter unchanged; see [REJ-CH004-SCHEMA-FINAL-REGISTRY-NO-EXISTING-PATH-GAIN-001](#rej-ch004-schema-final-registry-no-existing-path-gain-001). |
 | Comparison-tree JSON digit counter | Replaced repeated decimal division during queue/reservoir/Top-K JSON capacity planning | Top-K 16-item exact reads regressed from 1,387 to 1,451 ns, or 1.046x slower; priority-queue reads were neutral and reservoir improved only in the sequential run | Removed; the compact loop avoids inlined code growth on the Top-K command path |
 | Empty compact-map constant JSON | Returning the literal `{}` removed the empty compact-map encoder's one 8-byte allocation | The added length branch regressed the ordinary one-field `MapGet` control from 139.6 to 142.4 ns, or 1.020x slower; it remained 24 B and one allocation | Removed; the empty state is uncommon and does not justify slowing nonempty compact-map reads |
 | Late stack-workspace XOR dispatch | Stack slots and peel order reduced the 64-item builder to 128 B and one allocation | Computing generic block/slot sizes before checking the small path slowed the 4,096-item control from 363,010 to 376,953 ns, or 1.038x | Removed; the accepted [early stack-backed dispatch](#stack-backed-small-xor-peel-workspace) leaves the 4,096-item control neutral within 0.3% |
@@ -32028,6 +32029,26 @@ The fast path is default-off for existing resolvers because it requires the
 optional capability interface and both explicit capability declarations. It
 does not fold parameterized or row-dependent calls. Composite result shapes
 covered by tests are copied per row to prevent result aliasing.
+
+<a id="rej-ch004-schema-final-registry-no-existing-path-gain-001"></a>
+### REJ-CH004-SCHEMA-FINAL-REGISTRY-NO-EXISTING-PATH-GAIN-001
+
+The reviewed schema-bound `SQLFinalSchemaRegistry` adapter wraps the existing
+`SQLFinalSourceOptions` callback. No non-test caller uses the registry, so it
+does not optimize an existing default query path. Exact commit
+`d519f790f2071eaf35a76320fd517cf40f0c0e6c` reported 26,675 ns/op for the
+explicit resolver and 26,962 ns/op for the registry (1.1% slower), with both
+at 25,984 B/op and 138 allocs/op. The repeat review of
+`35cc1a71bc7012b4c04e2f56d5e9b86c5ce6118b` reported near-neutral one-key
+resolution (0.97x time) and two-key resolution 1.12x slower with 1.05x bytes.
+These are branch-authored measurements, not a current-primary application
+result. The reviews applied no candidate source and ran no candidate tests.
+
+Reject and do not retry this registry adapter under a new name. Reconsider only
+if a real non-test caller demonstrates an end-to-end benefit against the
+current primary implementation. This disposition is separate from
+`SQLFinalSourceResolver` native pushdown, which is already present and
+benchmarked in [CH-004 FINAL Native Pushdown](#ch-004-final-native-pushdown).
 
 <a id="ch-004-final-read-semantics"></a>
 ## CH-004 FINAL Read Semantics
