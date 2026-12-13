@@ -32712,3 +32712,24 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Reviewed the existing `optimization_go_test_runner.py` isolated scratch handling and the repository's tested 8/8 host-gate parser. Preregistered a single-runner current-source A/A method with gate checks before setup and every AB/BA pair; no test or benchmark ran during this documentation step.
 - `make -s verify-benchmark-md-update` passed; its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+
+## 2026-12-13 — CP3298 harness test-first attempt
+
+- `make -s test-ch030-dynamic-map-exists-aa-gate` stopped at the expected import error because `scripts/ch030_dynamic_map_exists_aa.py` had not been implemented yet. The Python unit test did not create scratch paths.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []` for both Hatrie-owned prefixes.
+
+## 2026-12-13 — CP3298 harness compile attempt
+
+- `make -s test-ch030-dynamic-map-exists-aa-harness` stopped before fixture setup: Go's format check rejected `%d` for the `float64` bytes/op and allocations/op values. No workload or benchmark arm ran. The isolated runner wrote `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T074032.676115Z.log` and reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []` for both Hatrie-owned prefixes.
+
+## 2026-12-13 — CP3298 timed-path isolation compile attempt
+
+- After moving result hashing outside the measured operator call, the focused harness compile stopped on a stale `initial` identifier in the cell summary. No setup or timing ran. Runner log: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T075229.544619Z.log`; runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []` for both Hatrie-owned prefixes.
+
+## 2026-12-13 — CP3298 harness validation and host deferral
+
+- `make -s test-ch030-dynamic-map-exists-aa-harness` passed the two Python wrapper tests and Go host-gate/setup tests for all 16 cells (`hat/hatSql`, 1.329s). The runner wrote `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T075550.854738Z.log` and reported `scratch_removed=True`.
+- `make -s benchmark-ch030-dynamic-map-exists-aa` sampled load1/load5/load15 `8.43/16/15.91`, runnable `4`, 32 CPUs and deferred before invoking the Go runner. No Go scratch was created for this gate-only attempt.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []` for both Hatrie-owned prefixes.

@@ -506,3 +506,25 @@ test-ch030-dynamic-map-exists-parity:
 		--gomaxprocs 1 \
 		--verbose \
 		--evidence recovery-artifacts/ch030-dynamic-map-exists-20261213
+
+.PHONY: optimization-ch030-dynamic-map-exists-aa-fixture-syntax test-ch030-dynamic-map-exists-aa-gate test-ch030-dynamic-map-exists-aa-harness benchmark-ch030-dynamic-map-exists-aa
+optimization-ch030-dynamic-map-exists-aa-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatSql/ch030_dynamic_map_exists_aa_test.go
+
+test-ch030-dynamic-map-exists-aa-gate:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
+		-s scripts -p 'test_ch030_dynamic_map_exists_aa.py' -v
+
+test-ch030-dynamic-map-exists-aa-harness: optimization-ch030-dynamic-map-exists-aa-fixture-syntax test-ch030-dynamic-map-exists-aa-gate
+	HATRIE_CH030_DYNAMIC_MAP_EXISTS_AA_SETUP=1 PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestCH030DynamicMapExistsAA(HostGateParsing|Setup)$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/ch030-dynamic-map-exists-20261213
+
+benchmark-ch030-dynamic-map-exists-aa: optimization-ch030-dynamic-map-exists-aa-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/ch030_dynamic_map_exists_aa.py
