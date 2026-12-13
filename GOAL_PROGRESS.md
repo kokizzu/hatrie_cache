@@ -58903,7 +58903,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Unchanged-source `make -s test-ch019-replica-repair` passed before edits (`hat/hatReplication`, 0.005s). Added characterization for action metadata ownership and two 1,024-part/eight-column benchmark cases; `make -s test-ch019-replica-repair` passed again (`0.014s`). Both immediate temp audits returned `total: 0`, `remaining: []`.
 - `BENCHMARK.md` preregisters two unchanged-source A/A runs followed by the same candidate run, each after a fresh 8/8 host gate. Acceptance requires exact plan/input parity, at least 20% lower B/op in equal and 1/16-replacement column workloads, no more than 3% latency regression in those cases or the existing no-column control, and no byte/allocation increase on that control.
 - `make -s verify-benchmark-md-update` passed after preregistration; its immediate temp audit returned `total: 0`, `remaining: []`. The focused test and formatting checks passed; existing duplicate-target warnings came from unrelated dirty Make modules.
-- [ ] Validate and publish the preregistration plus test/benchmark harness on primary.
+- [x] 2026-12-13 18:59 (0:16) Published the CH-019 preregistration and characterization/benchmark harness as `f526b8f8579512767518c4c0772698af490aaac5`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Run two unchanged-source A/A measurements after fresh 8/8 gates; defer if gates fail or any arm is unstable beyond 5%.
 - [ ] Apply column-copy elimination only if the registered controls qualify; rerun focused/race correctness and the matched benchmarks, reverting if any gate fails.
 - [ ] Record the CH-019 screen conclusion and resume the next eligible Engine catalog item.
