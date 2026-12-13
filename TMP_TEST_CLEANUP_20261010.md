@@ -32796,3 +32796,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-ch028-small-source-wrap-aa CH028_AA_ROUND=1` passed eight Python harness checks, then closed at load1/load5/load15 `17.35/17.43/19.15`, with 23 runnable tasks on 32 CPUs. The Go measurement runner was not invoked; no Go scratch was created.
 - The Python target's immediate owned-temp audit and a follow-up audit each returned `total: 0`, `remaining: []`; no `ch028-aa-unit-*` directories remained under `/tmp`. Durable gate state: `recovery-artifacts/ch028-small-source-wrap-20261213/aa-round-1-state.json`. Do not retry this schedule unchanged.
+
+## 2026-12-13 — CH-030 dynamic-map JSON_EXISTS host-gate deferral
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax, then deferred at load1/load5/load15 `26.72/25.69/23.15`, with 31 runnable tasks on 32 CPUs. It reported `runner_not_invoked`; no Go test or benchmark scratch was created, and no timing was collected.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Nothing required cleanup. Retry only after a fresh eligible 8/8 host sample; the existing control remains unmeasured and production unchanged.

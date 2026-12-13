@@ -58960,3 +58960,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-13 21:40 (0:04) Verified publication of the CH-028 round 1 deferral as `9ed95a6a9b05237de20daa9c42de87fb23b502ee`; fresh `origin/master` fetch confirms zero ahead/behind.
 - [ ] Re-preregister a materially different CH-028 A/A schedule before another gate attempt; round 1 of `PREREG-CH028-SMALL-SOURCE-WRAP-001` is closed without timing. Collect two fresh gated rounds only under the new registration.
 - [ ] Implement a measured small-input sequential threshold only if controls qualify; preserve rows, order, ordinals, default behavior, and true parallel operators. Run focused/package/race tests and matched benchmarks, reverting any regression.
+
+## CP3314 — CH030 dynamic-map JSON_EXISTS control — 2026-12-13
+
+- [x] 2026-12-13 21:47 (0:04) Rechecked the requested command-wire screen and its benchmark history; every direct wire candidate remains accepted, closed, or held, so none was retried. Resumed the distinct CH030 multi-path JSON_EXISTS candidate after checking its parity and harness history. `make -s benchmark-ch030-dynamic-map-exists-aa` deferred at load1/load5/load15 `26.72/25.69/23.15`, with 31 runnable tasks on 32 CPUs; the runner was not invoked and no timings were collected. The immediate owned-temp audit returned `total: 0`; production is unchanged.
+- [ ] Run the registered CH030 unchanged-source A/A only after a fresh eligible 8/8 host sample; require stable timing, exact result checksums, and equal bytes/allocations in every cell before considering candidate timing.
