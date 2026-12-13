@@ -32588,3 +32588,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline `make -s test-sql-typed-table-patch-parts` passed (`hat/hatSql`, 0.022s); immediate temp status returned `total: 0`, `remaining: []`.
 - Post-split `make -s test-sql-typed-table-patch-parts` passed (`hat/hatSql`, 0.023s); immediate temp status returned `total: 0`, `remaining: []`.
 - The reviewed `/tmp/hatrie-makefile-typed-table-patch-parts-20261213.plan.json` and its one-path cleanup plan were removed through the existing script-backed Make cleanup target. Exact absence checks passed; final temp status returned `total: 0`, `remaining: []`.
+
+## 2026-12-13 — command-surface inspection Makefile split
+
+- Baseline and post-split `make -s makefile-modularization-verify` passed; the before/after `make -n` output retained the same eight command inspection recipes. The referenced helper scripts are absent, so no command inspection target or Go test was executed.
+- Immediate `make -s optimization-tmp-current-status` checks after verification returned `total: 0`, `remaining: []`; no test-owned temporary path was created.
+- The private-mode split plan `/tmp/hatrie-makefile-command-surface-20261213.plan.json` was removed after exact reconstruction verification. Cleanup preview contained only that path; the existing cleanup apply target removed it and `/tmp/.hatrie-command-surface-cleanup.plan`. Exact absence checks passed.
+- The selective-staging patch `/tmp/hatrie-makefile-command-surface.patch` (1,151 bytes, SHA-256 `987c1d6a38cca3ccb24bc38e7594c893a8427ab0ea7c5d8fec63d8f4a8931023`) was the sole reviewed cleanup target. The existing patch-cleanup targets removed it and its exact selection plan; both absence checks passed.
