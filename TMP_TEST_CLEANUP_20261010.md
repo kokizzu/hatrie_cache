@@ -32637,3 +32637,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Before adding the candidate parity fixture, `make -s test-t-u50` passed (`hat/hatTopology`, 0.023s). The immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; Go-managed test files were removed automatically.
 - The read-only source audits were Makefile script targets and created no test fixtures or task-owned temporary paths.
+
+## 2026-12-13 — T-U50 lower-bound cursor-seek parity fixture
+
+- Test-first expected-red `make -s test-t-u50` stopped at compile time because `configWatchReadCursorSeek` was not defined yet. This was the planned red phase; no benchmark or production code ran. The immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- After adding the helper and parity cases in `hat/hatTopology/config_watch_cursor_seek_test.go` only, `make -s test-t-u50` passed (`hat/hatTopology`, 0.023s). The immediate owned-temp audit again returned `total: 0`, `remaining: []`; no task-owned temporary files remained. Existing duplicate-recipe warnings appeared during Makefile parsing.
