@@ -32632,3 +32632,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After adding the `3s × 5` schedule constants and assertion, `make -s test-t-u50-benchmark-gate` passed five cases. Its immediate temp audit returned `total: 0`, `remaining: []`; the Make target keeps `PYTHONDONTWRITEBYTECODE=1`.
 - After the preregistration edit, `make -s verify-benchmark-md-update` passed and its immediate temp audit returned `total: 0`, `remaining: []`. No timed benchmark has run yet.
 - First preregistered `make -s benchmark-t-u50-aa` attempt skipped at load `16.1/8.31/6.2`, 22 runnable tasks, 32 CPUs; `runner_not_invoked`. The immediate temp audit returned `total: 0`, `remaining: []`, and the new evidence directory was not created. Existing Makefile duplicate-recipe warnings appeared during parsing.
+
+## 2026-12-13 — T-U50 test-only lower-bound parity baseline
+
+- Before adding the candidate parity fixture, `make -s test-t-u50` passed (`hat/hatTopology`, 0.023s). The immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; Go-managed test files were removed automatically.
+- The read-only source audits were Makefile script targets and created no test fixtures or task-owned temporary paths.
