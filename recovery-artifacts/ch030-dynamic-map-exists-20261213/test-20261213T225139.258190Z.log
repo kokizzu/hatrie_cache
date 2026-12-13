@@ -1,0 +1,9 @@
+=== RUN   TestCH030DynamicMapExistsUnchangedSourceAA
+    ch030_dynamic_map_exists_aa_test.go:141: host_gate=pass stage=before setup load=4.40/4.20/5.05 runnable=7 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:149: host_gate=pass stage=before workload setup load=4.40/4.20/5.05 runnable=6 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:181: host_gate=pass stage=before pair 1 load=4.40/4.20/5.05 runnable=4 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:205: rows=1024 presence=10 paths=1 pair=1 resources differ: A=361137.59 B=361137.55 bytes/op, A=4419.03 B=4419.02 allocs/op
+--- FAIL: TestCH030DynamicMapExistsUnchangedSourceAA (2.00s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	2.011s
+FAIL

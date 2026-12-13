@@ -520,7 +520,7 @@ test-ch030-dynamic-map-exists-aa-harness: optimization-ch030-dynamic-map-exists-
 	HATRIE_CH030_DYNAMIC_MAP_EXISTS_AA_SETUP=1 PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
 		--mode test \
 		--package ./hat/hatSql \
-		--run '^TestCH030DynamicMapExistsAA(HostGateParsing|Setup)$$' \
+		--run '^TestCH030DynamicMapExistsAA(HostGateParsing|ResourcesEqual|Setup)$$' \
 		--cpu 1 \
 		--gomaxprocs 1 \
 		--verbose \
