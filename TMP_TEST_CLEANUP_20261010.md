@@ -32791,3 +32791,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The isolated runner reported `scratch_removed=True`; its immediate owned-temp audit and the Python test target's audit each returned `total: 0`, `remaining: []`. Durable Go log: `recovery-artifacts/ch028-small-source-wrap-20261213/test-20261213T132358.408397Z.log`. The cold isolated compile took about four minutes. No task-owned temporary files remained.
 - The earlier test-first acceptance run failed as expected because the runner module was not yet implemented; its target audit returned zero. The completed run above passes.
 - Removed the two superseded untracked setup logs `test-20261213T130637.206718Z.log` and `test-20261213T131213.272764Z.log`; retained the published characterization log and final harness log.
+
+## 2026-12-13 — CH-028 round 1 host-gate deferral
+
+- `make -s benchmark-ch028-small-source-wrap-aa CH028_AA_ROUND=1` passed eight Python harness checks, then closed at load1/load5/load15 `17.35/17.43/19.15`, with 23 runnable tasks on 32 CPUs. The Go measurement runner was not invoked; no Go scratch was created.
+- The Python target's immediate owned-temp audit and a follow-up audit each returned `total: 0`, `remaining: []`; no `ch028-aa-unit-*` directories remained under `/tmp`. Durable gate state: `recovery-artifacts/ch028-small-source-wrap-20261213/aa-round-1-state.json`. Do not retry this schedule unchanged.

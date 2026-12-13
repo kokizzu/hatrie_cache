@@ -1349,6 +1349,15 @@ regression on the default eight-row query or the 4,096-row worker-2 wrapper,
 and no bytes/op or allocations/op increase on the small query. Otherwise
 revert the production edit and record the failed attempt.
 
+Round 1 host-gate result — 2026-12-13: `make -s
+benchmark-ch028-small-source-wrap-aa CH028_AA_ROUND=1` passed its eight Python
+runner checks, then closed the registered round at load1/load5/load15
+`17.35/17.43/19.15` with 23 runnable tasks on 32 CPUs. The isolated Go runner
+was not invoked and no A/A timing exists. Durable state:
+`recovery-artifacts/ch028-small-source-wrap-20261213/aa-round-1-state.json`.
+The exact `PREREG-CH028-SMALL-SOURCE-WRAP-001` schedule is closed and must not
+be retried unchanged. This is a host deferral, not a candidate regression.
+
 ## CH-050: Named Settings Collections
 
 The benchmark compares the named-settings registry with a raw two-entry Go map.
