@@ -58701,3 +58701,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-13 13:37 (0:18) Published the validated RPD-032 catalog and crosswalk update as `c5f85761253d0931e795fc790f052f6dada2a0c7`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Continue the five-catalog deduplication and expand FTS/Tantivy and Redpanda coverage; derive a unique eligible count only after owner, caller, test, benchmark, and failure reconciliation.
 - [ ] Retry T-U50 timing only after a fresh eligible `8/8` host gate passes.
+
+## CP3292 — recheck T-U50 host gate — 2026-12-13
+
+- The registered `make -s benchmark-t-u50-aa` target sampled load `8.09/16.93/16.53`, with 4 runnable tasks on 32 CPUs. All three `8/8` load thresholds failed; the runner was not invoked, no benchmark samples or evidence directory were created, and the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- This is an environment deferral, not a timing result. Keep T-U50 gated and do not retry until a fresh eligible host sample.
+- [x] 2026-12-13 13:41 (0:03) Rechecked the preregistered T-U50 host gate; all three load thresholds failed before runner setup, with no samples and zero task-owned temporary files.
+- [ ] Retry T-U50 only after a fresh eligible `8/8` host gate passes.

@@ -32661,3 +32661,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After tightening RPD-032 wording to match the source's precise CPU-allocation rule, `make -s verify-redpanda-ideas` again validated 32 rows and `make -s test-inspiration-crosswalk-audit` passed 3 cases; each immediate temp audit returned zero.
 - Repository-wide `git diff --check` found only the existing trailing blank line in unrelated dirty `make/optimization.mk`. The scoped seven-file task diff passed `git diff --check`; the unrelated file was not changed.
 - No Go test, implementation benchmark, or production source edit ran for this source-catalog update. GNU Make continues to report pre-existing duplicate target recipe warnings.
+
+## 2026-12-13 — T-U50 fresh host-gate check
+
+- `make -s benchmark-t-u50-aa` skipped before runner setup at load `8.09/16.93/16.53`, with 4 runnable tasks on 32 CPUs; the preregistered limits are `8/8` for load1/load5/load15. No candidate or control benchmark ran, and no sample/evidence directory was created.
+- The immediately following `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
