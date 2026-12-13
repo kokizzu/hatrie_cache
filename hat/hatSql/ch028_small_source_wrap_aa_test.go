@@ -1,0 +1,371 @@
+package hatSql
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"reflect"
+	"runtime"
+	"strconv"
+	"testing"
+	"time"
+)
+
+const (
+	ch028SmallSourceWrapAAPairCount   = 6
+	ch028SmallSourceWrapAAArmDuration = time.Second
+	ch028SmallSourceWrapAAMaxSpread   = 0.05
+)
+
+var ch028SmallSourceWrapAARowCounts = []int{8, 64, 1024, 4096}
+var ch028SmallSourceWrapAAWorkerCounts = []int{0, 2}
+
+type ch028SmallSourceWrapAAOutput struct {
+	wrapped []sqlExecRow
+	query   SQLQueryResult
+}
+
+type ch028SmallSourceWrapAAWorkload struct {
+	name      string
+	batchSize int
+	run       func() (ch028SmallSourceWrapAAOutput, error)
+	verify    func(ch028SmallSourceWrapAAOutput) (uint64, error)
+}
+
+type ch028SmallSourceWrapAASample struct {
+	nsPerOp     float64
+	bytesPerOp  float64
+	allocsPerOp float64
+	checksum    uint64
+}
+
+type ch028SmallSourceWrapAACell struct {
+	Name      string    `json:"name"`
+	ANS       []float64 `json:"a_ns"`
+	BNS       []float64 `json:"b_ns"`
+	ABytes    []float64 `json:"a_bytes"`
+	BBytes    []float64 `json:"b_bytes"`
+	AAllocs   []float64 `json:"a_allocs"`
+	BAllocs   []float64 `json:"b_allocs"`
+	Checksums []uint64  `json:"checksums"`
+}
+
+type ch028SmallSourceWrapAAResult struct {
+	Round       int                          `json:"round"`
+	PairCount   int                          `json:"pair_count"`
+	ArmDuration string                       `json:"arm_duration"`
+	Cells       []ch028SmallSourceWrapAACell `json:"cells"`
+}
+
+func TestCH028SmallSourceWrapAAResultJSONRoundTrip(t *testing.T) {
+	want := ch028SmallSourceWrapAAResult{
+		Round:       1,
+		PairCount:   ch028SmallSourceWrapAAPairCount,
+		ArmDuration: ch028SmallSourceWrapAAArmDuration.String(),
+		Cells: []ch028SmallSourceWrapAACell{{
+			Name:      "wrap_rows_8_workers_0",
+			ANS:       []float64{100},
+			BNS:       []float64{101},
+			ABytes:    []float64{96},
+			BBytes:    []float64{96},
+			AAllocs:   []float64{1},
+			BAllocs:   []float64{1},
+			Checksums: []uint64{123},
+		}},
+	}
+	encoded, err := json.Marshal(want)
+	if err != nil {
+		t.Fatalf("marshal A/A result: %v", err)
+	}
+	var got ch028SmallSourceWrapAAResult
+	if err := json.Unmarshal(encoded, &got); err != nil {
+		t.Fatalf("unmarshal A/A result: %v", err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("A/A result round-trip = %#v, want %#v", got, want)
+	}
+}
+
+func TestCH028SmallSourceWrapAASetup(t *testing.T) {
+	if os.Getenv("HATRIE_CH028_SMALL_SOURCE_WRAP_AA_SETUP") != "1" {
+		t.Skip("run only through the focused CH-028 A/A setup target")
+	}
+	for _, workload := range ch028SmallSourceWrapAAWorkloads() {
+		output, err := workload.run()
+		if err != nil {
+			t.Fatalf("%s setup: %v", workload.name, err)
+		}
+		if _, err := workload.verify(output); err != nil {
+			t.Fatalf("%s setup parity: %v", workload.name, err)
+		}
+	}
+	t.Logf("setup=passed wrapper_rows=%v workers=%v query_cases=2", ch028SmallSourceWrapAARowCounts, ch028SmallSourceWrapAAWorkerCounts)
+}
+
+func TestCH028SmallSourceWrapUnchangedSourceAA(t *testing.T) {
+	if os.Getenv("HATRIE_CH028_SMALL_SOURCE_WRAP_AA") != "1" {
+		t.Skip("run only through the fresh-gated CH-028 A/A target")
+	}
+	round, err := strconv.Atoi(os.Getenv("HATRIE_CH028_SMALL_SOURCE_WRAP_AA_ROUND"))
+	if err != nil || round < 1 || round > 2 {
+		t.Fatalf("invalid A/A round %q", os.Getenv("HATRIE_CH028_SMALL_SOURCE_WRAP_AA_ROUND"))
+	}
+	result := ch028SmallSourceWrapAAResult{
+		Round: round, PairCount: ch028SmallSourceWrapAAPairCount,
+		ArmDuration: ch028SmallSourceWrapAAArmDuration.String(),
+		Cells:       make([]ch028SmallSourceWrapAACell, 0, len(ch028SmallSourceWrapAARowCounts)*len(ch028SmallSourceWrapAAWorkerCounts)+2),
+	}
+	for _, workload := range ch028SmallSourceWrapAAWorkloads() {
+		t.Logf("cell=%s round=%d starting", workload.name, round)
+		cell, err := ch028SmallSourceWrapAARunCell(workload)
+		if err != nil {
+			t.Fatalf("cell %s: %v", workload.name, err)
+		}
+		result.Cells = append(result.Cells, cell)
+	}
+	encoded, err := json.Marshal(result)
+	if err != nil {
+		t.Fatalf("encode A/A result: %v", err)
+	}
+	t.Logf("CH028_AA_RESULT_JSON=%s", encoded)
+}
+
+func ch028SmallSourceWrapAAWorkloads() []ch028SmallSourceWrapAAWorkload {
+	workloads := make([]ch028SmallSourceWrapAAWorkload, 0, len(ch028SmallSourceWrapAARowCounts)*len(ch028SmallSourceWrapAAWorkerCounts)+2)
+	for _, rowCount := range ch028SmallSourceWrapAARowCounts {
+		for _, workers := range ch028SmallSourceWrapAAWorkerCounts {
+			workerCount := workers
+			source := sqlSource{alias: "values"}
+			rows := ch028EnvelopeRows(rowCount)
+			batchSize := 4096 / rowCount
+			if batchSize > 256 {
+				batchSize = 256
+			}
+			if batchSize < 1 {
+				batchSize = 1
+			}
+			workload := ch028SmallSourceWrapAAWorkload{
+				name:      fmt.Sprintf("wrap_rows_%d_workers_%d", rowCount, workerCount),
+				batchSize: batchSize,
+				run: func() (ch028SmallSourceWrapAAOutput, error) {
+					return ch028SmallSourceWrapAAOutput{wrapped: wrapSQLSourceWorkers(source, rows, workerCount)}, nil
+				},
+				verify: func(output ch028SmallSourceWrapAAOutput) (uint64, error) {
+					if len(output.wrapped) != len(rows) {
+						return 0, fmt.Errorf("wrapped rows=%d, want %d", len(output.wrapped), len(rows))
+					}
+					checksum := uint64(14695981039346656037)
+					for index, wrapped := range output.wrapped {
+						if wrapped.singleAlias != source.alias || wrapped.singleOrdinal != index {
+							return 0, fmt.Errorf("row %d alias/ordinal=%q/%d", index, wrapped.singleAlias, wrapped.singleOrdinal)
+						}
+						id, ok := wrapped.singleRow["id"].(int64)
+						if !ok || id != int64(index) {
+							return 0, fmt.Errorf("row %d id=%v, want %d", index, wrapped.singleRow["id"], index)
+						}
+						checksum = ch028SmallSourceWrapAAHashString(checksum, wrapped.singleAlias)
+						checksum = ch028SmallSourceWrapAAHashUint64(checksum, uint64(wrapped.singleOrdinal))
+						checksum = ch028SmallSourceWrapAAHashUint64(checksum, uint64(id))
+					}
+					return checksum, nil
+				},
+			}
+			workloads = append(workloads, workload)
+		}
+	}
+	for _, queryCase := range []struct {
+		name  string
+		query string
+	}{
+		{
+			name:  "default-eight",
+			query: "FROM VALUES (1), (2), (3), (4), (5), (6), (7), (8) AS values(id) SELECT id",
+		},
+		{
+			name:  "max-threads-eight",
+			query: "FROM VALUES (1), (2), (3), (4), (5), (6), (7), (8) AS values(id) SELECT id SETTINGS max_threads = 2",
+		},
+	} {
+		query := queryCase.query
+		workloads = append(workloads, ch028SmallSourceWrapAAWorkload{
+			name:      queryCase.name,
+			batchSize: 64,
+			run: func() (ch028SmallSourceWrapAAOutput, error) {
+				result, err := ExecuteSQLQueryContext(context.Background(), query, nil, SQLQueryOptions{})
+				return ch028SmallSourceWrapAAOutput{query: result}, err
+			},
+			verify: ch028SmallSourceWrapAAVerifyQuery,
+		})
+	}
+	return workloads
+}
+
+func ch028SmallSourceWrapAAVerifyQuery(output ch028SmallSourceWrapAAOutput) (uint64, error) {
+	if len(output.query.Rows) != 8 {
+		return 0, fmt.Errorf("query rows=%d, want 8", len(output.query.Rows))
+	}
+	checksum := uint64(14695981039346656037)
+	for index, row := range output.query.Rows {
+		id, ok := row["id"].(int64)
+		if !ok || id != int64(index+1) || len(row) != 1 {
+			return 0, fmt.Errorf("query row %d=%#v, want id=%d", index, row, index+1)
+		}
+		checksum = ch028SmallSourceWrapAAHashUint64(checksum, uint64(id))
+	}
+	return checksum, nil
+}
+
+func ch028SmallSourceWrapAARunCell(workload ch028SmallSourceWrapAAWorkload) (ch028SmallSourceWrapAACell, error) {
+	var expectedChecksum uint64
+	for warmup := 0; warmup < 16; warmup++ {
+		output, err := workload.run()
+		if err != nil {
+			return ch028SmallSourceWrapAACell{}, fmt.Errorf("warmup %d: %w", warmup+1, err)
+		}
+		checksum, err := workload.verify(output)
+		if err != nil {
+			return ch028SmallSourceWrapAACell{}, fmt.Errorf("warmup %d parity: %w", warmup+1, err)
+		}
+		if warmup == 0 {
+			expectedChecksum = checksum
+		} else if checksum != expectedChecksum {
+			return ch028SmallSourceWrapAACell{}, fmt.Errorf("warmup %d checksum differs: got=%016x want=%016x", warmup+1, checksum, expectedChecksum)
+		}
+	}
+	cell := ch028SmallSourceWrapAACell{
+		Name:      workload.name,
+		ANS:       make([]float64, ch028SmallSourceWrapAAPairCount),
+		BNS:       make([]float64, ch028SmallSourceWrapAAPairCount),
+		ABytes:    make([]float64, ch028SmallSourceWrapAAPairCount),
+		BBytes:    make([]float64, ch028SmallSourceWrapAAPairCount),
+		AAllocs:   make([]float64, ch028SmallSourceWrapAAPairCount),
+		BAllocs:   make([]float64, ch028SmallSourceWrapAAPairCount),
+		Checksums: make([]uint64, ch028SmallSourceWrapAAPairCount),
+	}
+	for pair := 0; pair < ch028SmallSourceWrapAAPairCount; pair++ {
+		var a, b ch028SmallSourceWrapAASample
+		var err error
+		if pair%2 == 0 {
+			a, err = ch028SmallSourceWrapAAMeasure(workload)
+			if err == nil {
+				b, err = ch028SmallSourceWrapAAMeasure(workload)
+			}
+		} else {
+			b, err = ch028SmallSourceWrapAAMeasure(workload)
+			if err == nil {
+				a, err = ch028SmallSourceWrapAAMeasure(workload)
+			}
+		}
+		if err != nil {
+			return cell, fmt.Errorf("pair %d: %w", pair+1, err)
+		}
+		if a.checksum != b.checksum {
+			return cell, fmt.Errorf("pair %d checksum differs: A=%016x B=%016x", pair+1, a.checksum, b.checksum)
+		}
+		if a.checksum != expectedChecksum {
+			return cell, fmt.Errorf("pair %d checksum differs from expected output: got=%016x want=%016x", pair+1, a.checksum, expectedChecksum)
+		}
+		if a.bytesPerOp != b.bytesPerOp || a.allocsPerOp != b.allocsPerOp {
+			return cell, fmt.Errorf("pair %d resources differ: A=%.2f/%.2f B=%.2f/%.2f B/op and allocs/op", pair+1, a.bytesPerOp, a.allocsPerOp, b.bytesPerOp, b.allocsPerOp)
+		}
+		cell.ANS[pair], cell.BNS[pair] = a.nsPerOp, b.nsPerOp
+		cell.ABytes[pair], cell.BBytes[pair] = a.bytesPerOp, b.bytesPerOp
+		cell.AAllocs[pair], cell.BAllocs[pair] = a.allocsPerOp, b.allocsPerOp
+		cell.Checksums[pair] = a.checksum
+		if pair > 0 && (cell.ABytes[pair] != cell.ABytes[0] || cell.BBytes[pair] != cell.BBytes[0] || cell.AAllocs[pair] != cell.AAllocs[0] || cell.BAllocs[pair] != cell.BAllocs[0]) {
+			return cell, fmt.Errorf("pair %d resource samples are unstable: bytes/op A=%v B=%v allocs/op A=%v B=%v", pair+1, cell.ABytes, cell.BBytes, cell.AAllocs, cell.BAllocs)
+		}
+	}
+	paired := make([]float64, ch028SmallSourceWrapAAPairCount)
+	for pair := range paired {
+		paired[pair] = cell.ANS[pair] / cell.BNS[pair]
+	}
+	for _, sample := range []struct {
+		label  string
+		values []float64
+	}{
+		{label: "A", values: cell.ANS},
+		{label: "B", values: cell.BNS},
+		{label: "paired", values: paired},
+	} {
+		spread := ch028SmallSourceWrapAASpread(sample.values)
+		if spread > ch028SmallSourceWrapAAMaxSpread {
+			return cell, fmt.Errorf("%s sample spread %.4f exceeds 5%%; close this schedule", sample.label, spread)
+		}
+	}
+	return cell, nil
+}
+
+func ch028SmallSourceWrapAAMeasure(workload ch028SmallSourceWrapAAWorkload) (ch028SmallSourceWrapAASample, error) {
+	runtime.GC()
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	started := time.Now()
+	operations := 0
+	var last ch028SmallSourceWrapAAOutput
+	for {
+		for batch := 0; batch < workload.batchSize; batch++ {
+			output, err := workload.run()
+			if err != nil {
+				return ch028SmallSourceWrapAASample{}, err
+			}
+			last = output
+			operations++
+		}
+		if time.Since(started) >= ch028SmallSourceWrapAAArmDuration {
+			break
+		}
+	}
+	elapsed := time.Since(started)
+	runtime.ReadMemStats(&after)
+	if operations == 0 {
+		return ch028SmallSourceWrapAASample{}, fmt.Errorf("arm completed no operations")
+	}
+	checksum, err := workload.verify(last)
+	if err != nil {
+		return ch028SmallSourceWrapAASample{}, err
+	}
+	return ch028SmallSourceWrapAASample{
+		nsPerOp:     float64(elapsed.Nanoseconds()) / float64(operations),
+		bytesPerOp:  float64(after.TotalAlloc-before.TotalAlloc) / float64(operations),
+		allocsPerOp: float64(after.Mallocs-before.Mallocs) / float64(operations),
+		checksum:    checksum,
+	}, nil
+}
+
+func ch028SmallSourceWrapAASpread(values []float64) float64 {
+	if len(values) == 0 {
+		return math.Inf(1)
+	}
+	minimum, maximum := values[0], values[0]
+	for _, value := range values[1:] {
+		if value < minimum {
+			minimum = value
+		}
+		if value > maximum {
+			maximum = value
+		}
+	}
+	if minimum <= 0 || math.IsNaN(minimum) || math.IsNaN(maximum) || math.IsInf(maximum, 0) {
+		return math.Inf(1)
+	}
+	return maximum/minimum - 1
+}
+
+func ch028SmallSourceWrapAAHashString(hash uint64, value string) uint64 {
+	for index := 0; index < len(value); index++ {
+		hash ^= uint64(value[index])
+		hash *= 1099511628211
+	}
+	return hash
+}
+
+func ch028SmallSourceWrapAAHashUint64(hash, value uint64) uint64 {
+	for shift := uint(0); shift < 64; shift += 8 {
+		hash ^= value >> shift & 0xff
+		hash *= 1099511628211
+	}
+	return hash
+}

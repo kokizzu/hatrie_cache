@@ -528,15 +528,3 @@ test-ch030-dynamic-map-exists-aa-harness: optimization-ch030-dynamic-map-exists-
 
 benchmark-ch030-dynamic-map-exists-aa: optimization-ch030-dynamic-map-exists-aa-fixture-syntax
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/ch030_dynamic_map_exists_aa.py
-
-# CH-028 max_threads small-source worker-envelope characterization.
-.PHONY: test-ch028-source-envelope-parity
-test-ch028-source-envelope-parity:
-	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_go_test_runner.py \
-		--mode test \
-		--package ./hat/hatSql \
-		--run '^TestCH028' \
-		--cpu 1 \
-		--gomaxprocs 1 \
-		--verbose \
-		--evidence recovery-artifacts/ch028-small-source-wrap-20261213

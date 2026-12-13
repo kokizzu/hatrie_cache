@@ -32784,3 +32784,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s test-ch028-source-envelope-parity` passed (`hat/hatSql`, 0.011s), including nil/empty, 1/2/8/64 rows and worker counts 0/1/2/4/128. Durable log: `recovery-artifacts/ch028-small-source-wrap-20261213/test-20261213T123531.201362Z.log`.
 - The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact scratch `/tmp/hatrie-sql-in-msptelns` was absent. The cold isolated compile took about four minutes wall-clock; no temp/cache remained.
+
+## 2026-12-13 — CH-028 A/A harness setup validation
+
+- `make -s test-ch028-small-source-wrap-aa-harness` passed eight Python schedule/result/closure tests and the focused `hat/hatSql` CH-028 suite, including the A/A result JSON round trip and setup for wrapper sizes 8/64/1,024/4,096 at worker counts 0/2 and both eight-row queries. The A/A timing test was skipped; no benchmark ran.
+- The isolated runner reported `scratch_removed=True`; its immediate owned-temp audit and the Python test target's audit each returned `total: 0`, `remaining: []`. Durable Go log: `recovery-artifacts/ch028-small-source-wrap-20261213/test-20261213T132358.408397Z.log`. The cold isolated compile took about four minutes. No task-owned temporary files remained.
+- The earlier test-first acceptance run failed as expected because the runner module was not yet implemented; its target audit returned zero. The completed run above passes.
+- Removed the two superseded untracked setup logs `test-20261213T130637.206718Z.log` and `test-20261213T131213.272764Z.log`; retained the published characterization log and final harness log.

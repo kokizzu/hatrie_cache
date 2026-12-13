@@ -1322,14 +1322,25 @@ row-envelope parity matrix (`hat/hatSql`, 0.011s). The runner reported
 The cold isolated compile took about four minutes wall-clock; no production
 code changed.
 
+Harness validation — 2026-12-13: `make -s test-ch028-small-source-wrap-aa-harness`
+passed eight Python schedule/result/closure tests and the full focused
+`TestCH028*` Go suite, including the A/A result JSON round trip. The setup
+validated all eight wrapper cells and both eight-row query cases. The A/A timing
+test was skipped during setup; no host gate or timing ran.
+The runner reported `scratch_removed=True`, both immediate owned-temp audits
+returned zero, and the durable test log is
+`recovery-artifacts/ch028-small-source-wrap-20261213/test-20261213T132358.408397Z.log`.
+No production code changed.
+
 For unchanged-source A/A, measure the wrapper at 8/64/1,024/4,096 rows with
 workers 0 and 2, plus end-to-end eight-row default and `max_threads = 2`
 queries. Use two separate rounds, each after a fresh load/runnable gate of at
-most 8/8 on 32 CPUs, `-benchtime=1s -count=6 -cpu=1`, `GOMAXPROCS=1`, and one
-least-busy pinned CPU. Require every cell's sample spread and both round
-median spreads to be at most 5%, exact output checksums, and stable
-bytes/op/allocations/op. If a gate or stability check fails, close the exact
-schedule and do not retry it unchanged.
+most 8/8 on 32 CPUs. Each round uses six alternating A/B pairs with one-second
+arms per cell, `-cpu=1`, `GOMAXPROCS=1`, and one least-busy pinned CPU. Require
+every cell's A, B, and paired sample spread and both rounds' median spreads to
+be at most 5%, exact output checksums, and stable bytes/op/allocations/op. If a
+gate or stability check fails, close the exact schedule and do not retry it
+unchanged.
 
 Only after stable controls, use the same matrix for the candidate. Require
 exact SQL rows/order and wrapper alias/ordinal parity, at least 20% lower
