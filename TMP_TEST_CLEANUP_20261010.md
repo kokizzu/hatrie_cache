@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## FTS-011 fresh host preflight deferral — 2026-12-14 05:53 SGT
+
+- Read-only preflight returned load1/load5/load15 `5.62/14.91/15.48`, with 1 runnable task on 32 CPUs. The registered 8/8 load gate failed; the benchmark target and runner were not invoked. No task-owned temporary path was created.
+- Baseline `make -s verify-benchmark-md-update` passed before the documentation update, and its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. This was a documentation checkpoint only; no Go test or benchmark ran.
+
 ## Redpanda current-documentation source screen — 2026-12-14 05:43 SGT
 
 - Before editing, `make -s test-redpanda-ideas-audit` passed all 7 self-test cases and `make -s verify-redpanda-ideas` confirmed 32 sequential rows and resolved local links. Each immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, `remaining: []`.
