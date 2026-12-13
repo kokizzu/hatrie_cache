@@ -105,8 +105,8 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
 for all 32 source rows. Current classifications are:
 
-Current row counts: one candidate, nineteen existing or partial overlaps,
-nine conditional or parked patterns, and three exclusions.
+Current row counts: zero implementation-ready candidates, nineteen existing
+or partial overlaps, ten conditional or parked patterns, and three exclusions.
 
 - Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-019`, `RPD-020`, `RPD-024`, `RPD-029`, `RPD-030`, `RPD-031`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
@@ -198,9 +198,16 @@ nine conditional or parked patterns, and three exclusions.
   [CH-016](REMOTE_PART_PREFETCH.md) record that concurrency is caller-owned
   and latency-dependent. No default change or per-worker scheduler was adopted.
 - `RPD-002`'s prefetch portion is the same owner and evidence as RPD-024, so it
-  is not counted as a second generic read-window candidate. Keep only its
-  separate remote upload/backup residual in the candidate screen until those
-  paths have confirmed owners and queue-depth evidence.
+  is not counted as a second generic read-window candidate. Its upload/backup
+  owners are now identified, but there is no non-test in-repo caller, remote-
+  latency benchmark, or queue-depth profile. `ObjectStoreTarget.Backup` sorts
+  all paths, uploads sequentially, and writes its manifest only after payloads
+  succeed. `UploadRemotePartMultipart` persists each successful part in order.
+  Parallelizing either path could change partial remote side effects, error
+  order, persistence order, or resume boundaries. Park this residual under the
+  current no-contract/no-behavior-change scope; do not retry a concurrency
+  window unchanged. Reopen only with a named caller and workload evidence for a
+  behavior-preserving optimization.
 - `RPD-004` is parked rather than counted as a current candidate. The local
   remote-part reference, sequential multipart upload, quorum publication, and
   garbage-collection helpers do not form a mixed-partition writer plus
@@ -356,15 +363,12 @@ nine conditional or parked patterns, and three exclusions.
   [RPD-004](REDPANDA_IDEAS.md), [CH-U32](CHU32_REMOTE_PART_GC.md),
   [CH-U33](CHU33_REMOTE_PART_PUBLICATION.md), and
   [CH-015](STORAGE_TIER_MOVEMENT.md).
-- Candidate needing a concrete owner and code/test/benchmark screen:
-  `RPD-002` (upload/backup residual).
-- Conditional or parked: `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`.
+- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
-The single candidate label is not an implementation-ready optimization. It
-still needs a confirmed owner, current tests, prior-attempt search, correctness
-gate, and stable performance evidence. Redpanda now has 32 rows, still far
-short of the hundreds of screened ideas in the larger goal.
+No Redpanda row is currently an implementation-ready optimization after this
+screen. The global cross-catalog eligible count remains unknown. Redpanda has
+32 screened rows, still far short of the hundreds of ideas in the larger goal.
 
 ## Redpanda R2 second-pass mapping
 

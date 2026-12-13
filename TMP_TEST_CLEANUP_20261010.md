@@ -5,6 +5,11 @@
 - `make -s benchmark-ch019-replica-repair` deferred before the isolated Go runner at load1/load5/load15 `15.95/22.90/21.66`, with 1 runnable task on 32 CPUs. No test setup, benchmark samples, or candidate timing ran.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; no task-owned temporary files needed deletion. The A/A schedule remains open for a fresh eligible 8/8 host sample.
 
+## RPD-002 source-map documentation checks — 2026-12-13 22:41 SGT
+
+- `make -s test-redpanda-ideas-audit`, `make -s verify-redpanda-ideas`, `make -s test-inspiration-crosswalk-audit`, `make -s inspect-core-catalog-crosswalk`, and `make -s verify-benchmark-md-update` all passed. Each immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; an exact `/tmp/hatrie-benchmark-md-test.*` scan found no paths.
+- These were source-map/documentation checks only; no Go test or benchmark ran. Nothing required deletion.
+
 ## CHU48 ranked-output-reuse A/A host-gate deferral — 2026-12-11 18:18 SGT
 
 - The read-only preflight (`cat /proc/loadavg && nproc`) returned loads `7.12/7.09/8.18`, runnable count `5`, and 32 logical CPUs. The 15-minute average failed the registered `8/8` gate, so `make -s benchmark-chu48-ranked-output-reuse-aa` was not invoked. No test, benchmark setup, timing sample, evidence log, or task-owned temporary path was created.
