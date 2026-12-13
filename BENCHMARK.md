@@ -25911,7 +25911,13 @@ BenchmarkSQLAutoDistinct/auto-high-hll-32 717 1677995 ns/op 355057 B/op 20042 al
 BenchmarkSQLAutoDistinct/auto-high-hll-32 715 1676094 ns/op 355056 B/op 20042 allocs/op
 BenchmarkSQLAutoDistinct/auto-high-hll-32 712 1684963 ns/op 355061 B/op 20042 allocs/op
 ```
-## CH-016 Remote-Part Prefetch
+<a id="ch-016-remote-part-prefetch"></a>
+
+## Remote-Part Prefetch
+
+The prior benchmark heading used `CH-016`; this label collides with current
+Engine `CH-016` Asynchronous insert queue. This section measures remote-part
+prefetch and does not provide async-insert evidence.
 
 The explicit bounded prefetch API is documented in
 [`REMOTE_PART_PREFETCH.md`](REMOTE_PART_PREFETCH.md). The benchmark uses 16
@@ -26324,6 +26330,56 @@ on the durable path is the cost of retaining per-command receipts and response
 objects; the buffer remains bounded by `Capacity` and releases its request
 slice after completion. Storage and wire bandwidth are unchanged because each
 command remains a scalar journal record.
+
+<a id="rej-ch016-async-insert-ready-queue-shift-001"></a>
+
+## REJ-CH016-ASYNC-INSERT-READY-QUEUE-SHIFT-001 — closed without production change
+
+The `AsyncInsertBuffer.takeReady` candidate would replace its FIFO slice-front
+copy with a head index or ring. The characterization test verifies FIFO order
+and queued/in-flight accounting. On the unchanged production implementation,
+`make -s test-ch009` passed in 0.026 s and `make -s test-ch009-race` passed in
+1.040 s. Each immediate `make -s optimization-tmp-current-status` audit
+returned `total: 0`, `remaining: []`.
+
+`make -s benchmark-ch009-after` passed five 1,000-iteration samples of the
+direct queue-drain benchmark on an AMD Ryzen 9 5950X:
+
+| Ready entries | Raw ns/drain samples | Median ns/drain | Median ns/entry | allocs/op |
+| ---: | --- | ---: | ---: | ---: |
+| 64 | 1,121; 1,065; 1,130; 1,267; 1,205 | 1,130 | 17.7 | 0 |
+| 256 | 9,766; 5,619; 7,826; 6,523; 8,338 | 7,826 | 30.6 | 0 |
+| 4,096 | 648,066; 693,774; 674,390; 667,211; 716,806 | 674,390 | 164.6 | 0 |
+
+This is a synthetic dequeue-only workload. At the default batch size of 64,
+the configured capacity holds at most 64 ready batch references, or up to
+4,096 writes; the measured shift work is about 0.28 ns per write for a full
+queue. The maximum 4,096-entry case requires a batch size of one and has no
+representative production profile. The same run's existing `submit_flush_64`
+samples ranged from 1.66 ms to 16.34 ms per 64 writes, so end-to-end timing
+cannot establish a queue-shift gain from this evidence. Keep the current FIFO
+implementation. Reopen only if a production profile shows frequent deep
+backlogs and `takeReady` copies materially contribute to CPU time. Do not
+retry a ring/head-index rewrite unchanged as a general async-insert speedup.
+
+<a id="rej-ch016-sql-adapter-001"></a>
+
+## REJ-CH016-SQL-ADAPTER-001 — adapter does not accelerate an existing path
+
+CP2426 rejected exact commit `cb34eb0f6a9d08a6bf78d2f64dd45bb20e3b3b6c`
+before application to the behavior-preserving optimization scope. It adds a
+public `AsyncInsertBuffer.SubmitSQL` wrapper around existing `Submit`; current
+SQL and async-insert callers do not become faster. The branch-authored
+comparison reports 15,909 ns/op, 3,631 B/op, and 14 allocations for the
+adapter versus 16,154 ns/op, 3,630 B/op, and 14 allocations for manual
+`CompileSQL` plus `Submit` (about 1.02x, effectively neutral and not reproduced
+on primary). Its faster precompiled case excludes parsing. An earlier adapter
+iteration measured 20,394 ns/op, 10,446 B/op, and 35 allocations before that
+regression was removed. The exact commit is not an ancestor of current primary
+`HEAD`. Keep this API-only change closed; do not cherry-pick or reapply it as
+an optimization. Reopen only for an existing hot caller and a matched workload
+that proves a behavior-preserving speedup.
+
 ## CH-022: Structured EXPLAIN Pruning Telemetry
 
 Workload: `BenchmarkCH022ExplainAnalyze`, a deterministic eight-row columnar

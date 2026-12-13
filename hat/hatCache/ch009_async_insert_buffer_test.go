@@ -256,3 +256,32 @@ func TestCH009AsyncInsertBufferRequiresJournalGroupCommit(t *testing.T) {
 		t.Fatalf("constructor error = %v, want async unsupported", err)
 	}
 }
+
+func TestCH009AsyncInsertBufferReadyQueueFIFOAndAccounting(t *testing.T) {
+	requestCounts := []int{1, 2, 1, 3}
+	buffer := &AsyncInsertBuffer{
+		ready:  make([]*asyncInsertBatch, 0, len(requestCounts)),
+		queued: 7,
+	}
+	expected := make([]*asyncInsertBatch, len(requestCounts))
+	for index, requestCount := range requestCounts {
+		batch := &asyncInsertBatch{requests: make([]CacheCommandRequest, requestCount)}
+		expected[index] = batch
+		buffer.ready = append(buffer.ready, batch)
+	}
+
+	queued, inFlight := 7, 0
+	for index, want := range expected {
+		if got := buffer.takeReady(); got != want {
+			t.Fatalf("takeReady() at %d = %p, want FIFO batch %p", index, got, want)
+		}
+		queued -= requestCounts[index]
+		inFlight += requestCounts[index]
+		if buffer.queued != queued || buffer.inFlight != inFlight {
+			t.Fatalf("queue accounting after batch %d = queued %d/in-flight %d, want %d/%d", index, buffer.queued, buffer.inFlight, queued, inFlight)
+		}
+	}
+	if got := buffer.takeReady(); got != nil {
+		t.Fatalf("takeReady() after draining = %p, want nil", got)
+	}
+}

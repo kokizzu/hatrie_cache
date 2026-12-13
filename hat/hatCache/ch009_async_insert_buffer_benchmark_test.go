@@ -99,4 +99,29 @@ func BenchmarkCH009AsyncInsertBuffer(b *testing.B) {
 		}
 		trie.Destroy()
 	})
+
+	b.Run("ready_queue_drain", func(b *testing.B) {
+		for _, depth := range []int{64, 256, 4096} {
+			b.Run(strconv.Itoa(depth), func(b *testing.B) {
+				batches := make([]*asyncInsertBatch, depth)
+				for index := range batches {
+					batches[index] = &asyncInsertBatch{requests: []CacheCommandRequest{{}}}
+				}
+				buffer := &AsyncInsertBuffer{ready: make([]*asyncInsertBatch, 0, depth)}
+
+				b.ReportAllocs()
+				b.ResetTimer()
+				for iteration := 0; iteration < b.N; iteration++ {
+					buffer.ready = append(buffer.ready[:0], batches...)
+					buffer.queued = depth
+					buffer.inFlight = 0
+					for range depth {
+						if buffer.takeReady() == nil {
+							b.Fatal("ready queue drained before all batches were taken")
+						}
+					}
+				}
+			})
+		}
+	})
 }
