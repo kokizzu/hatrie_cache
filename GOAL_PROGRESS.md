@@ -1,6 +1,9 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-13 10:46 SGT
+## Active checkpoint — 2026-12-13 22:08 SGT
+
+- Latest resumed screen — 2026-12-13 21:55 SGT: Round 2 C250 is already adopted, its journal fingerprint is persisted/replayed, and no current in-repository constructor caller exists. Existing paired results show the keyed duplicate retry uses more CPU, bytes, and allocations; no safe substitution was selected.
+- CH-019 follow-up — 2026-12-13 22:08 SGT: fresh load was `16.71/15.90/18.30`, with 19 runnable tasks on 32 CPUs. This fails its registered `8/8` gate; no test or benchmark runner was invoked, no timing or production change occurred, and no task-owned temporary path was created. Retry only after a fresh eligible sample.
 
 - Crosswalk state — 2026-12-13 01:58 SGT: Product Idea Gaps is mapped at 153/153 and Redpanda’s current 31-row screen is verified. The corrected reverse audit finds 82/151 Engine Ideas, 95/163 Backlog, and 107/154 Round 2 rows explicitly linked; 184 remain unlinked by these tables (69/68/47). This is not a unique eligible count. The older CP3243–CP3247 totals omitted Materialize's separate source columns and are superseded. The supplemental C217/C218-to-CH-043 source matches have no Product Idea Gaps row and do not change these counts. C224 is adjacent under CH-U44/CH-040 (CP3254), C226 and C229 under CH-U14 (CP3256/CP3257), C230/C232 under CH-U24–CH-U26/CH-U39 (CP3258/CP3259), C233 under M-U23/M-U24 (CP3260), C234 under CH-U36–CH-U38/M-U25 (CP3261), C242 adjacent under CH-U50/RPD-019 (CP3262), C244 adjacent under CH-U30 (CP3263), C247 adjacent under CH-U16/CH-046 (CP3264), and C249 adjacent under T-U39 (CP3265).
 - Latest source screen — 2026-12-12 22:04 SGT: Round 2 C217 is implemented time-series `WITH FILL` and directly overlaps Engine CH-043; it is a behavior-changing SQL capability, not a behavior-preserving optimization. No matching Product Idea Gaps row exists; do not force it onto the unrelated ASOF row. No comparable basic-fill before/after measurement was found, and the posting-insertion `BenchmarkC217...` results are unrelated.
@@ -58970,3 +58973,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [x] 2026-12-13 21:55 (0:06) Screened C250 against its current `hatPipeline.AsyncInsertDeduplicator` implementation, in-repository caller search, focused tests, guide, crosswalk, and CH-U01 benchmark history. C250 is already adopted and crosswalked; the constructor has no non-test in-repository caller. The current-primary keyed duplicate retry costs 1.27x the unkeyed CPU and bytes and 1.51x allocations, while the standalone in-memory `Accept` benchmark is 179.2 ns/op with zero allocations. Its SHA-256 fingerprint is persisted and replayed, so changing it needs a versioned compatibility design. No behavior-preserving optimization was selected; no code, test, or benchmark ran.
 - [ ] Continue reconciliation and screen the next unreviewed inspiration row for a behavior-preserving optimization with a current caller and relevant measurement; keep the unique eligible count unknown until the five-catalog audit is complete.
+
+## CP3316 — CH-019 fresh host-gate recheck — 2026-12-13
+
+- [x] 2026-12-13 22:08 (0:00) Rechecked the preregistered CH-019 8/8 gate before invoking its Make benchmark target. Load1/load5/load15 were `16.71/15.90/18.30`, with 19 runnable tasks on 32 CPUs, so the gate failed and the runner was not invoked. No test, benchmark, or production edit ran; no task-owned temporary path was created. This is a host deferral, not a performance result or candidate regression.
+- [x] 2026-12-13 22:13 (0:05) Recorded the gate deferral in `BENCHMARK.md` and this checkpoint; `make -s verify-benchmark-md-update` passed. The immediate owned-temp audit returned `total: 0`, `remaining: []`, and an exact scan found no `/tmp/hatrie-benchmark-md-test.*` directory. `git diff --check` passed for the three documentation paths. Existing duplicate Make recipe warnings came from unrelated dirty modules.
+- [ ] Run the two unchanged-source CH-019 A/A measurements only after a fresh eligible 8/8 host sample; if any arm is unstable beyond 5%, close this schedule and record the result.
+- [ ] Apply column-copy elimination only if the registered controls qualify; rerun focused/race correctness and matched benchmarks, reverting if any gate fails.
+- [ ] Continue reconciliation and screen the next distinct source row; do not count catalog gaps as unique eligible optimizations.

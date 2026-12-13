@@ -37429,6 +37429,14 @@ stability result or candidate regression. The immediate
 `remaining: []`. Continue only after a fresh eligible 8/8 gate; do not count
 this gate-only attempt as an A/A run.
 
+Second preregistered gate-only check (2026-12-13 22:08 SGT): before invoking
+the Make target, the fresh host sample was load1/load5/load15
+`16.71/15.90/18.30`, with 19 runnable tasks on 32 logical CPUs. The registered
+8/8 limit failed, so no test or benchmark runner was invoked and no timing was
+collected. No task-owned temporary path was created. This is a host deferral,
+not a candidate regression, and does not close the A/A schedule; retry only
+after a fresh eligible sample.
+
 <a id="t047-cluster-write-commit"></a>
 ## T047 Cluster Write Commit
 
