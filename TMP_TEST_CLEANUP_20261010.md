@@ -32770,3 +32770,7 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The first expanded `make -s test-selective-restore-c224` run failed only because the new test expected `invalid base64`, while the decoder returns `illegal base64 data at input byte 3`. The restore rejected the excluded entry as required; no production code changed. The immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - After changing the assertion to match the decoder's base64 error text, the expanded focused target passed (`hat/hatCache`, 1.367s), including excluded invalid bytes, duplicate active keys, checkpoint-only markers, replay tails, and unsupported journal commands. The immediate audit again returned `total: 0`, `remaining: []`; no temporary files needed removal.
+
+## 2026-12-13 — CH-023 benchmark wrapper harness
+
+- `make -s test-ch023-selective-restore-aa-harness` passed both wrapper tests. Its immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go benchmark ran and no scratch path needed cleanup.

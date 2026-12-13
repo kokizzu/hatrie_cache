@@ -28956,8 +28956,9 @@ metadata, journal-sequence, and error parity; at least 10% lower bytes/op and
 allocations/op for selected paths; no more than 3% latency regression in any
 selected path; and no measurable regression in the full-restore control.
 Rerun focused and race tests. Revert the production edit if any correctness,
-resource, or performance gate fails. No CH-023 candidate timing or production
-edit has run.
+resource, or performance gate fails. The gated Make wrapper and its unit-test
+target are implemented; the harness test passed 2/2. No CH-023 benchmark
+timing or production edit has run.
 
 <a id="mz-003-frontier-aware-compaction-admission"></a>
 ## MZ-003 Frontier-Aware Compaction Admission

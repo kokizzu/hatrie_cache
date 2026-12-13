@@ -1,6 +1,6 @@
 # C224 selective partition restore
 
-.PHONY: test-selective-restore-c224 benchmark-selective-restore-c224 test-selective-restore-package-c224 race-selective-restore-c224 test-selective-restore-cli-c224 vet-selective-restore-c224 format-selective-restore-c224 check-selective-restore-c224
+.PHONY: test-selective-restore-c224 benchmark-selective-restore-c224 test-selective-restore-package-c224 race-selective-restore-c224 test-selective-restore-cli-c224 vet-selective-restore-c224 format-selective-restore-c224 check-selective-restore-c224 test-ch023-selective-restore-aa-harness benchmark-ch023-selective-restore-aa
 
 test-selective-restore-c224:
 	bash ./scripts/run-selective-restore-c224.sh
@@ -25,6 +25,12 @@ format-selective-restore-c224:
 
 check-selective-restore-c224:
 	bash ./scripts/check-selective-restore-c224.sh
+
+test-ch023-selective-restore-aa-harness:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/test_selective_restore_ch023_benchmark.py
+
+benchmark-ch023-selective-restore-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/selective_restore_ch023_benchmark.py
 
 # C225 checkpoint-only journal selective restore
 
