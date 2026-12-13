@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-042 sampling compatibility baseline — 2026-12-14 02:20 SGT
+
+- `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []` before and after `make -s test-ch042-sampling-compat`; the focused `hat/hatSql` test passed (`0.008s`). This existing test did not exercise the concrete HatTrie integration. No task-owned temporary paths were created, so nothing required deletion.
+- The fresh read-only host sample was `19.58/17.36/18.31`, with 22 runnable tasks on 32 logical CPUs. The registered `8/8` gate failed; no benchmark runner or candidate setup was invoked.
+
 ## CH-019 fresh host-gate recheck — 2026-12-13 22:32 SGT
 
 - `make -s benchmark-ch019-replica-repair` deferred before the isolated Go runner at load1/load5/load15 `15.95/22.90/21.66`, with 1 runnable task on 32 CPUs. No test setup, benchmark samples, or candidate timing ran.

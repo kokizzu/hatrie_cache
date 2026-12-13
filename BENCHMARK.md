@@ -37861,6 +37861,34 @@ BenchmarkCH042StorageAwareSample/storage-aware-32
 The result depends on a storage adapter having a stable sampling strategy and
 an exact full-source cardinality. Adapters that cannot guarantee that return
 `available=false` and preserve the existing behavior.
+
+<a id="ch-042-hattrie-sampling-integration-screen"></a>
+## CH-042 HatTrie Sampling Integration Screen
+
+The storage-aware measurements above use a synthetic `SampledSourceResolver`;
+they do not measure the repository's `HatTrie` resolver. `HatTrie.ResolveSQLSource`
+currently obtains the full `CACHE` value with `GetBytesChecked` and unmarshals
+the complete row array before SQL applies `TABLESAMPLE`. The optional sampled
+resolver hook is present, while sampled queries are excluded from the normal
+SQL row-stream path.
+
+The exact branch candidate reviewed in CP1777 remains closed unchanged: its
+comparison omitted a matched current-source control, and its reported result
+cannot establish a HatTrie speedup. Do not rerun that benchmark unchanged. A
+separate integration candidate would need a test-first public-query parity
+fixture and a matched benchmark using the real cache value against a resolver
+that preserves the current full-materialization path. It must retain exact
+source cardinality for `MaxRows`, row order, repeatable sample selection, and
+the existing malformed-source fallback behavior.
+
+On 2026-12-14 the host sample was `19.58/17.36/18.31` load, with 22 runnable
+tasks on 32 logical CPUs. This fails the registered `8/8` benchmark gate, so
+the integration A/A and candidate benchmark were not run. No candidate code
+or test was added; the existing SQL sampling compatibility target passed but
+does not cover the concrete HatTrie integration. Revisit only after a fresh
+eligible host sample and keep production unchanged unless the matched controls,
+parity checks, and candidate resource gates pass.
+
 # CH-046: Columnar Wire Compression
 
 The current raw columnar stream remains the default after measurement. See
