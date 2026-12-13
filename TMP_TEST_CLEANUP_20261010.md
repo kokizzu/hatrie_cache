@@ -32863,3 +32863,14 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-sql-parameterized-views` passed the parser, three fixture-shape checks, and two public characterization tests. The isolated runner reported `scratch_removed=True`; evidence is `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261213T164414.256014Z.log`.
 - The first temp inventory overlapped the running Go compiler and found its live `/tmp/hatrie-sql-in-e2qwf3va` workspace. It was not deleted. The immediate inventory after the test exited returned `total: 0`, `remaining: []`; no owned temporary paths remained.
 - No benchmark or production edit ran. Existing duplicate Make recipe warnings were emitted from pre-existing dirty Makefile modules.
+
+## 2026-12-14 — M235 reverse-index test-first expected red
+
+- `make -s test-sql-parameterized-views-aa-harness` reached Go compilation and failed as expected because the test-first fixture references two candidate helpers that have not yet been implemented. No test body, benchmark, or production code ran. Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261213T165525.013437Z.log`.
+- The isolated runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. Do not retry this expected-red compile step unchanged; implement the helpers and run the focused target again.
+
+## 2026-12-14 — M235 reverse-index parity and host-gate deferral
+
+- After implementing the two test-only candidate helpers, `make -s test-sql-parameterized-views-aa-harness` passed all focused parity cases (`0.185s`). Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261213T165921.073220Z.log`. The isolated runner reported `scratch_removed=True`; the immediate temp audit returned `total: 0`, `remaining: []`.
+- The subsequent read-only host sample failed the M235 8/8 gate at load1/load5/load15 `10.72/8.91/8.53`, 5 runnable tasks, 32 CPUs. The A/A target was not invoked; no timing samples or task-owned temporary paths were created. Retry only after a fresh eligible sample.
+- Production source remains unchanged. Keep the new helpers test-only until the unchanged-source controls and separate candidate cost gates pass.

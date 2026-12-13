@@ -1,0 +1,10 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/parameterized_view_invalidation_aa_test.go:239:22: undefined: m235BuildReverseDependencyIndexCandidate
+hat/hatSql/parameterized_view_invalidation_aa_test.go:245:22: undefined: m235ParameterizedViewsInvalidateReverseIndexCandidate
+hat/hatSql/parameterized_view_invalidation_aa_test.go:283:21: undefined: m235BuildReverseDependencyIndexCandidate
+hat/hatSql/parameterized_view_invalidation_aa_test.go:287:21: undefined: m235ParameterizedViewsInvalidateReverseIndexCandidate
+hat/hatSql/parameterized_view_invalidation_aa_test.go:298:13: undefined: m235ParameterizedViewsInvalidateReverseIndexCandidate
+hat/hatSql/parameterized_view_invalidation_aa_test.go:301:13: undefined: m235ParameterizedViewsInvalidateReverseIndexCandidate
+hat/hatSql/parameterized_view_invalidation_aa_test.go:304:13: undefined: m235ParameterizedViewsInvalidateReverseIndexCandidate
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL

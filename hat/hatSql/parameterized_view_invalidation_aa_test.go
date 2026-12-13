@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"reflect"
 	"runtime"
 	"sort"
 	"strconv"
@@ -190,6 +191,65 @@ func m235ParameterizedViewsInvalidateFrozenCurrent(views *ParameterizedViews, ch
 	return invalidated
 }
 
+// m235BuildReverseDependencyIndexCandidate builds the test-only index proposed
+// for M235. It is kept outside production until the registered gates qualify.
+func m235BuildReverseDependencyIndexCandidate(views *ParameterizedViews) map[string][]string {
+	index := make(map[string][]string)
+	if views == nil {
+		return index
+	}
+	views.mu.RLock()
+	defer views.mu.RUnlock()
+	for name, definition := range views.definitions {
+		for _, dependency := range definition.Dependencies {
+			index[dependency] = append(index[dependency], name)
+		}
+	}
+	return index
+}
+
+// m235ParameterizedViewsInvalidateReverseIndexCandidate is the test-only
+// candidate: find affected views through the reverse index, then scan cache
+// keys once while preserving current nil/empty and stable-order behavior.
+func m235ParameterizedViewsInvalidateReverseIndexCandidate(views *ParameterizedViews, changed []string, index map[string][]string) []string {
+	if views == nil {
+		return nil
+	}
+	changedSet := make(map[string]struct{}, len(changed))
+	for _, dependency := range changed {
+		if dependency = strings.TrimSpace(dependency); dependency != "" {
+			changedSet[dependency] = struct{}{}
+		}
+	}
+	if len(changedSet) == 0 {
+		return nil
+	}
+
+	views.mu.Lock()
+	defer views.mu.Unlock()
+	affected := make(map[string]struct{})
+	for dependency := range changedSet {
+		for _, name := range index[dependency] {
+			affected[name] = struct{}{}
+		}
+	}
+	invalidated := make([]string, 0, len(affected))
+	for name := range affected {
+		invalidated = append(invalidated, name)
+	}
+	sort.Strings(invalidated)
+	for key := range views.cache {
+		separator := strings.IndexByte(key, '\x00')
+		if separator < 0 {
+			continue
+		}
+		if _, ok := affected[key[:separator]]; ok {
+			delete(views.cache, key)
+		}
+	}
+	return invalidated
+}
+
 type m235ParameterizedViewsInvalidateFunc func(*ParameterizedViews, []string) []string
 
 func m235VerifyParameterizedViewsInvalidation(tb testing.TB, fixture *m235ParameterizedViewsFixture, cacheEntriesBefore int, got []string) {
@@ -234,17 +294,76 @@ func TestM235ParameterizedViewsAAFixtures(t *testing.T) {
 		t.Run(workload.name, func(t *testing.T) {
 			live := m235BuildParameterizedViewsFixture(t, workload.totalViews, workload.affectedView)
 			frozen := m235BuildParameterizedViewsFixture(t, workload.totalViews, workload.affectedView)
+			candidate := m235BuildParameterizedViewsFixture(t, workload.totalViews, workload.affectedView)
+			candidateIndex := m235BuildReverseDependencyIndexCandidate(candidate.views)
 			liveCacheCount := len(live.views.cache)
 			frozenCacheCount := len(frozen.views.cache)
+			candidateCacheCount := len(candidate.views.cache)
 			liveNames := live.views.Invalidate(live.changed)
 			frozenNames := m235ParameterizedViewsInvalidateFrozenCurrent(frozen.views, frozen.changed)
+			candidateNames := m235ParameterizedViewsInvalidateReverseIndexCandidate(candidate.views, candidate.changed, candidateIndex)
 			m235VerifyParameterizedViewsInvalidation(t, live, liveCacheCount, liveNames)
 			m235VerifyParameterizedViewsInvalidation(t, frozen, frozenCacheCount, frozenNames)
-			if !m235SameNames(liveNames, frozenNames) || len(live.views.cache) != len(frozen.views.cache) {
-				t.Fatalf("live/frozen invalidation state differs: names %v / %v, cache entries %d / %d", liveNames, frozenNames, len(live.views.cache), len(frozen.views.cache))
+			m235VerifyParameterizedViewsInvalidation(t, candidate, candidateCacheCount, candidateNames)
+			if !m235SameNames(liveNames, frozenNames) || !m235SameNames(liveNames, candidateNames) ||
+				!reflect.DeepEqual(live.views.cache, frozen.views.cache) || !reflect.DeepEqual(live.views.cache, candidate.views.cache) {
+				t.Fatalf("invalidation state differs: live=%v frozen=%v candidate=%v", liveNames, frozenNames, candidateNames)
 			}
 		})
 	}
+
+	t.Run("multiple-dependencies-and-normalized-changes", func(t *testing.T) {
+		definitions := []ParameterizedViewDefinition{
+			{Name: "orders_by_region", Query: "SELECT 1", Dependencies: []string{"orders", "regions"}},
+			{Name: "orders_summary", Query: "SELECT 1", Dependencies: []string{"orders"}},
+			{Name: "regions_summary", Query: "SELECT 1", Dependencies: []string{"regions"}},
+			{Name: "inventory_summary", Query: "SELECT 1", Dependencies: []string{"inventory"}},
+			{Name: "orders_archive_summary", Query: "SELECT 1", Dependencies: []string{"orders_archive"}},
+		}
+		buildViews := func() *ParameterizedViews {
+			views := NewParameterizedViews()
+			for viewIndex, definition := range definitions {
+				if err := views.Create(definition); err != nil {
+					t.Fatalf("Create(%q) error = %v", definition.Name, err)
+				}
+				for argument := 0; argument < m235ParameterizedViewsAAArgumentsPerView; argument++ {
+					key, err := parameterizedViewCacheKey(definition.Name, []interface{}{int64(argument)})
+					if err != nil {
+						t.Fatalf("parameterizedViewCacheKey(%q) error = %v", definition.Name, err)
+					}
+					views.cache[key] = QueryResult{Rows: []SQLRow{{"view": int64(viewIndex), "argument": int64(argument)}}}
+				}
+			}
+			return views
+		}
+		live := buildViews()
+		frozen := buildViews()
+		candidate := buildViews()
+		candidateIndex := m235BuildReverseDependencyIndexCandidate(candidate)
+		changed := []string{" regions ", "", "orders", " orders ", "regions"}
+		liveNames := live.Invalidate(changed)
+		frozenNames := m235ParameterizedViewsInvalidateFrozenCurrent(frozen, changed)
+		candidateNames := m235ParameterizedViewsInvalidateReverseIndexCandidate(candidate, changed, candidateIndex)
+		wantNames := []string{"orders_by_region", "orders_summary", "regions_summary"}
+		if !m235SameNames(liveNames, wantNames) || !m235SameNames(frozenNames, wantNames) || !m235SameNames(candidateNames, wantNames) {
+			t.Fatalf("invalidated names: live=%v frozen=%v candidate=%v want=%v", liveNames, frozenNames, candidateNames, wantNames)
+		}
+		if !reflect.DeepEqual(live.cache, frozen.cache) || !reflect.DeepEqual(live.cache, candidate.cache) {
+			t.Fatalf("remaining cached snapshots differ: live=%v frozen=%v candidate=%v", live.cache, frozen.cache, candidate.cache)
+		}
+		if len(candidate.cache) != 2*m235ParameterizedViewsAAArgumentsPerView {
+			t.Fatalf("candidate retained %d cache entries, want only the two unrelated views", len(candidate.cache))
+		}
+		if got := m235ParameterizedViewsInvalidateReverseIndexCandidate(candidate, []string{" ", ""}, candidateIndex); got != nil {
+			t.Fatalf("candidate invalidation for empty changes = %#v, want nil", got)
+		}
+		if got := m235ParameterizedViewsInvalidateReverseIndexCandidate(candidate, []string{"missing"}, candidateIndex); got == nil || len(got) != 0 {
+			t.Fatalf("candidate invalidation for unmatched change = %#v, want non-nil empty slice", got)
+		}
+		if got := m235ParameterizedViewsInvalidateReverseIndexCandidate(nil, changed, candidateIndex); got != nil {
+			t.Fatalf("candidate invalidation for nil registry = %#v, want nil", got)
+		}
+	})
 }
 
 type m235ParameterizedViewsAAArm struct {
