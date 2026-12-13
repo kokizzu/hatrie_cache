@@ -1,13 +1,16 @@
 package hatCache
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"math"
 	"os"
 	"reflect"
 	"runtime"
+	"sort"
 	"strconv"
 	"strings"
 	"testing"
@@ -44,9 +47,15 @@ func TestCH042HatTrieTableSampleMatchesMaterializedResolver(t *testing.T) {
 
 	queries := []string{
 		`SELECT id FROM CACHE('events') TABLESAMPLE BERNOULLI (0) REPEATABLE (7)`,
+		`SELECT id FROM CACHE('events') TABLESAMPLE BERNOULLI (1) REPEATABLE (0)`,
 		`SELECT id FROM CACHE('events') TABLESAMPLE BERNOULLI (10) REPEATABLE (7)`,
+		`SELECT id FROM CACHE('events') TABLESAMPLE BERNOULLI (50) REPEATABLE (0)`,
+		`SELECT id FROM CACHE('events') TABLESAMPLE BERNOULLI (99) REPEATABLE (123456)`,
 		`SELECT id FROM CACHE('events') TABLESAMPLE BERNOULLI (100) REPEATABLE (7)`,
+		`SELECT id FROM CACHE('events') TABLESAMPLE RESERVOIR (1) REPEATABLE (0)`,
 		`SELECT id FROM CACHE('events') TABLESAMPLE RESERVOIR (13) REPEATABLE (11)`,
+		`SELECT id FROM CACHE('events') TABLESAMPLE RESERVOIR (96) REPEATABLE (11)`,
+		`SELECT id FROM CACHE('events') TABLESAMPLE RESERVOIR (97) REPEATABLE (11)`,
 		`SELECT id FROM CACHE('events') TABLESAMPLE RESERVOIR (128) REPEATABLE (11)`,
 	}
 	legacy := ch042MaterializedResolver{HatTrie: trie}
@@ -92,9 +101,34 @@ func TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget(t *testing.T) {
 			query: `SELECT id FROM CACHE('events') TABLESAMPLE RESERVOIR (1) REPEATABLE (7)`,
 		},
 		{
+			name:  "null top-level value",
+			value: []byte(`null`),
+			query: `SELECT id FROM CACHE('events') TABLESAMPLE BERNOULLI (0) REPEATABLE (7)`,
+		},
+		{
+			name:  "null row and nested fields",
+			value: []byte(`[null,{"id":2,"nested":{"score":4,"tags":["a","b"]}}]`),
+			query: `SELECT nested FROM CACHE('events') TABLESAMPLE BERNOULLI (100) REPEATABLE (7)`,
+		},
+		{
 			name:  "malformed source fallback",
 			value: []byte(`[{"id":1},broken]`),
 			query: `SELECT id FROM CACHE('events') TABLESAMPLE BERNOULLI (10) REPEATABLE (7)`,
+		},
+		{
+			name:  "invalid array element fallback",
+			value: []byte(`[{"id":1},2]`),
+			query: `SELECT id FROM CACHE('events') TABLESAMPLE BERNOULLI (0) REPEATABLE (7)`,
+		},
+		{
+			name:  "overflow in unselected row fallback",
+			value: []byte(`[{"id":1e100000},{"id":2}]`),
+			query: `SELECT id FROM CACHE('events') TABLESAMPLE BERNOULLI (0) REPEATABLE (7)`,
+		},
+		{
+			name:  "trailing JSON value fallback",
+			value: []byte(`[{"id":1}] true`),
+			query: `SELECT id FROM CACHE('events') TABLESAMPLE BERNOULLI (100) REPEATABLE (7)`,
 		},
 		{
 			name:  "full source row budget",
@@ -125,6 +159,324 @@ func TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestCH042HatTrieSampledResolverPrototypeUsesStoragePath(t *testing.T) {
+	trie := CreateHatTrie()
+	t.Cleanup(trie.Destroy)
+	rows := make([]map[string]interface{}, 97)
+	for index := range rows {
+		rows[index] = map[string]interface{}{"id": index, "payload": "sample-row"}
+	}
+	data, err := json.Marshal(rows)
+	if err != nil {
+		t.Fatalf("marshal source rows: %v", err)
+	}
+	if err := trie.UpsertBytesChecked("events", data); err != nil {
+		t.Fatalf("store source rows: %v", err)
+	}
+
+	const query = `SELECT id FROM CACHE('events') TABLESAMPLE BERNOULLI (10) REPEATABLE (7)`
+	candidate := &ch042HatTrieSampleResolver{trie: trie, useSampledPath: true}
+	got, err := ExecuteSQLQuery(query, candidate)
+	if err != nil {
+		t.Fatalf("candidate query: %v", err)
+	}
+	legacy, err := ExecuteSQLQuery(query, ch042MaterializedResolver{HatTrie: trie})
+	if err != nil {
+		t.Fatalf("legacy query: %v", err)
+	}
+	if !reflect.DeepEqual(got.Rows, legacy.Rows) {
+		t.Fatalf("candidate rows = %#v, legacy rows = %#v", got.Rows, legacy.Rows)
+	}
+	if candidate.sampledCalls == 0 || candidate.fullCalls != 0 {
+		t.Fatalf("candidate did not use sampled storage path: sampled calls=%d full calls=%d", candidate.sampledCalls, candidate.fullCalls)
+	}
+}
+
+type ch042SelectedSQLRow struct {
+	index int
+	row   SQLRow
+}
+
+// ResolveSQLSampledSource is a test-only prototype for the concrete CACHE
+// sampler. It intentionally stays out of production until the registered
+// A/A and candidate gates pass.
+func (ht *HatTrie) ResolveSQLSampledSource(name, key string, request hatSql.SQLSampleRequest) ([]SQLRow, int, bool, error) {
+	if ht == nil {
+		return nil, 0, true, ErrNilHatTrie
+	}
+	if name != "CACHE" {
+		return nil, 0, false, nil
+	}
+	if request.Mode == "BERNOULLI" {
+		if request.Value < 0 || request.Value > 100 {
+			return nil, 0, false, nil
+		}
+	} else if request.Mode == "RESERVOIR" {
+		if request.Value < 1 {
+			return nil, 0, false, nil
+		}
+	} else {
+		return nil, 0, false, nil
+	}
+
+	plan, err := ht.SQLPartitionPruningPlan(name, key)
+	if err != nil {
+		return nil, 0, true, err
+	}
+	if plan.Pruned {
+		partitions := ht.localPartitionSet()
+		if partitions == nil || plan.Partition < 0 || plan.Partition >= len(partitions.tries) {
+			return nil, 0, true, fmt.Errorf("CACHE(%q) has an invalid local partition route", key)
+		}
+		return partitions.tries[plan.Partition].ResolveSQLSampledSource(name, key, request)
+	}
+
+	data, err := ht.GetBytesChecked(key)
+	if err != nil {
+		return nil, 0, true, err
+	}
+	rows, inputRows, streamed := ch042StreamSQLSampleRows(data, request)
+	if streamed {
+		return rows, inputRows, true, nil
+	}
+	rows, err = ch042DecodeLegacySQLRows(key, data)
+	if err != nil {
+		return nil, 0, true, err
+	}
+	return ch042SampleMaterializedSQLRows(rows, request), len(rows), true, nil
+}
+
+func ch042StreamSQLSampleRows(data []byte, request hatSql.SQLSampleRequest) ([]SQLRow, int, bool) {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	opening, err := decoder.Token()
+	if err != nil {
+		return nil, 0, false
+	}
+	if delimiter, ok := opening.(json.Delim); !ok || delimiter != '[' {
+		return nil, 0, false
+	}
+
+	selected := make([]ch042SelectedSQLRow, 0)
+	inputRows := 0
+	state := request.Seed
+	for decoder.More() {
+		var value interface{}
+		if err := decoder.Decode(&value); err != nil {
+			return nil, 0, false
+		}
+		var rowMap map[string]interface{}
+		if value != nil {
+			var ok bool
+			rowMap, ok = value.(map[string]interface{})
+			if !ok {
+				return nil, 0, false
+			}
+		}
+
+		index := inputRows
+		inputRows++
+		keep := false
+		replace := -1
+		switch request.Mode {
+		case "BERNOULLI":
+			if request.Value == 100 {
+				keep = true
+			} else if request.Value > 0 {
+				keep = ch042SampleBounded(&state, 100) < uint64(request.Value)
+			}
+		case "RESERVOIR":
+			if index < request.Value {
+				keep = true
+			} else {
+				candidate := ch042SampleBounded(&state, uint64(index+1))
+				if candidate < uint64(request.Value) {
+					keep = true
+					replace = int(candidate)
+				}
+			}
+		default:
+			return nil, 0, false
+		}
+
+		if keep {
+			converted, ok := ch042ConvertJSONNumbers(rowMap)
+			if !ok {
+				return nil, 0, false
+			}
+			var row SQLRow
+			if converted != nil {
+				row = SQLRow(converted.(map[string]interface{}))
+			}
+			selectedRow := ch042SelectedSQLRow{index: index, row: row}
+			if replace >= 0 {
+				selected[replace] = selectedRow
+			} else {
+				selected = append(selected, selectedRow)
+			}
+		} else if !ch042ValidateJSONNumberRanges(rowMap) {
+			return nil, 0, false
+		}
+	}
+	closing, err := decoder.Token()
+	if err != nil {
+		return nil, 0, false
+	}
+	if delimiter, ok := closing.(json.Delim); !ok || delimiter != ']' {
+		return nil, 0, false
+	}
+	var trailing json.RawMessage
+	if err := decoder.Decode(&trailing); err != io.EOF {
+		return nil, 0, false
+	}
+	if inputRows == 0 {
+		return nil, 0, true
+	}
+	if request.Mode == "BERNOULLI" && request.Value == 0 {
+		return []SQLRow{}, inputRows, true
+	}
+	if request.Mode == "RESERVOIR" {
+		sort.Slice(selected, func(left, right int) bool {
+			return selected[left].index < selected[right].index
+		})
+	}
+	rows := make([]SQLRow, len(selected))
+	for index := range selected {
+		rows[index] = selected[index].row
+	}
+	return rows, inputRows, true
+}
+
+func ch042ConvertJSONNumbers(value interface{}) (interface{}, bool) {
+	switch typed := value.(type) {
+	case json.Number:
+		number, err := strconv.ParseFloat(typed.String(), 64)
+		return number, err == nil
+	case map[string]interface{}:
+		for key, nested := range typed {
+			converted, ok := ch042ConvertJSONNumbers(nested)
+			if !ok {
+				return nil, false
+			}
+			typed[key] = converted
+		}
+		return typed, true
+	case []interface{}:
+		for index, nested := range typed {
+			converted, ok := ch042ConvertJSONNumbers(nested)
+			if !ok {
+				return nil, false
+			}
+			typed[index] = converted
+		}
+		return typed, true
+	default:
+		return value, true
+	}
+}
+
+func ch042ValidateJSONNumberRanges(value interface{}) bool {
+	switch typed := value.(type) {
+	case json.Number:
+		_, err := strconv.ParseFloat(typed.String(), 64)
+		return err == nil
+	case map[string]interface{}:
+		for _, nested := range typed {
+			if !ch042ValidateJSONNumberRanges(nested) {
+				return false
+			}
+		}
+	case []interface{}:
+		for _, nested := range typed {
+			if !ch042ValidateJSONNumberRanges(nested) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func ch042DecodeLegacySQLRows(key string, data []byte) ([]SQLRow, error) {
+	if len(data) == 0 {
+		return []SQLRow{}, nil
+	}
+	var array []SQLRow
+	if err := json.Unmarshal(data, &array); err == nil {
+		return array, nil
+	}
+	var object SQLRow
+	if err := json.Unmarshal(data, &object); err == nil {
+		return []SQLRow{object}, nil
+	}
+	return nil, fmt.Errorf("CACHE(%q) must contain a JSON object or an array of JSON objects", key)
+}
+
+func ch042SampleMaterializedSQLRows(rows []SQLRow, request hatSql.SQLSampleRequest) []SQLRow {
+	if len(rows) == 0 {
+		return nil
+	}
+	switch request.Mode {
+	case "BERNOULLI":
+		if request.Value == 0 {
+			return []SQLRow{}
+		}
+		if request.Value == 100 {
+			return append([]SQLRow(nil), rows...)
+		}
+		state := request.Seed
+		out := make([]SQLRow, 0, len(rows)*request.Value/100)
+		for _, row := range rows {
+			if ch042SampleBounded(&state, 100) < uint64(request.Value) {
+				out = append(out, row)
+			}
+		}
+		return out
+	case "RESERVOIR":
+		count := request.Value
+		if count >= len(rows) {
+			return append([]SQLRow(nil), rows...)
+		}
+		selected := make([]ch042SelectedSQLRow, count)
+		for index := 0; index < count; index++ {
+			selected[index] = ch042SelectedSQLRow{index: index, row: rows[index]}
+		}
+		state := request.Seed
+		for index := count; index < len(rows); index++ {
+			candidate := ch042SampleBounded(&state, uint64(index+1))
+			if candidate < uint64(count) {
+				selected[candidate] = ch042SelectedSQLRow{index: index, row: rows[index]}
+			}
+		}
+		sort.Slice(selected, func(left, right int) bool {
+			return selected[left].index < selected[right].index
+		})
+		out := make([]SQLRow, len(selected))
+		for index := range selected {
+			out[index] = selected[index].row
+		}
+		return out
+	}
+	return nil
+}
+
+func ch042SampleBounded(state *uint64, bound uint64) uint64 {
+	limit := ^uint64(0) - ^uint64(0)%bound
+	for {
+		value := ch042SampleNext(state)
+		if value < limit {
+			return value % bound
+		}
+	}
+}
+
+func ch042SampleNext(state *uint64) uint64 {
+	*state += 0x9e3779b97f4a7c15
+	value := *state
+	value = (value ^ value>>30) * 0xbf58476d1ce4e5b9
+	value = (value ^ value>>27) * 0x94d049bb133111eb
+	return value ^ value>>31
 }
 
 const (

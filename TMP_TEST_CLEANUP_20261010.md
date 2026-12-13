@@ -32908,3 +32908,19 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-ch042-hattrie-sampling-aa` deferred before runner setup at load `6.21/6.39/11.13`, 5 runnable tasks, 32 CPUs. Load15 exceeded the registered 8/8 limit; no Go test, benchmark samples, or runner scratch were created.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Nothing required deletion. This host deferral is not a control result; retry only after a fresh eligible 8/8 sample.
+
+## 2026-12-14 — CH-042 streaming prototype baseline rerun
+
+- Before editing the candidate fixture, `make -s test-ch042-storage-sample` passed both focused package runs: SQL sampling compatibility (`0.006s`) and concrete HatTrie parity/fallback plus host-gate parsing (`0.008s`). Evidence logs are `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261213T200026.973641Z.log` and `test-20261213T200303.436860Z.log`; both isolated runners reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. The evidence logs remain in the repository recovery-artifacts area for audit; no task-owned `/tmp` path remained. Existing duplicate-target warnings came from unrelated dirty Makefile modules.
+
+## 2026-12-14 — CH-042 streaming prototype expected-red test
+
+- The new assertion failed as intended: `candidate did not use sampled storage path: sampled calls=1 full calls=1`. Existing HatTrie parity/fallback cases passed; SQL sampling compatibility also passed. Evidence: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261213T201654.994712Z.log`.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. The failure is retained as the test-first reason to add the test-only method; do not repeat the expected-red run unchanged.
+
+## 2026-12-14 — CH-042 streaming prototype parity rerun
+
+- The first test-only pass succeeded before the seed/boundary matrix was expanded: SQL compatibility passed (`0.009s`), and the then-current HatTrie parity/fallback tests passed (`0.009s`). Evidence: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261213T202438.273242Z.log` and `test-20261213T202739.295453Z.log`.
+- The final `make -s test-ch042-storage-sample` passed the expanded SQL compatibility and HatTrie cases (`0.006s` and `0.012s`). Evidence: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261213T203356.052698Z.log` and `test-20261213T203824.302849Z.log`. Both runners reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- `make -s verify-benchmark-md-update` and scoped `git diff --check` passed. No A/A timer or production change ran. The evidence logs remain as task records; no task-owned `/tmp` files remain.

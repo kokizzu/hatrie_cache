@@ -1,0 +1,8 @@
+=== RUN   TestCH042StorageAwareSampleAvoidsFullSourceMaterialization
+--- PASS: TestCH042StorageAwareSampleAvoidsFullSourceMaterialization (0.00s)
+=== RUN   TestCH042StorageAwareSamplePreservesFullSourceRowBudget
+--- PASS: TestCH042StorageAwareSamplePreservesFullSourceRowBudget (0.00s)
+=== RUN   TestCH042StorageAwareSampleRejectsInvalidCardinality
+--- PASS: TestCH042StorageAwareSampleRejectsInvalidCardinality (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.009s

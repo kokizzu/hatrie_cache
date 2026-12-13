@@ -37886,10 +37886,10 @@ query over the same 10,000-row cache value, alternates six one-second AB/BA
 pairs, rechecks the 8/8 host gate before setup and every pair, and hashes every
 result. Control arms must have identical bytes and allocations; timing and
 paired-ratio spreads must each remain within 5%. The candidate phase is ready
-to call the optional HatTrie resolver once implemented; it requires stable
-spreads, no per-query byte or allocation increase, exact output parity, and at
-least a 5% median latency gain. Production remains unchanged until those gates
-pass.
+to call the test-only HatTrie resolver prototype, but remains gated on stable
+controls. It requires stable spreads, no per-query byte or allocation
+increase, exact output parity, and at least a 5% median latency gain.
+Production remains unchanged until those gates pass.
 
 The first `make -s test-ch042-hattrie-sampling-aa-gate` run found a test-only
 assertion mistake: `argparse` raises `SystemExit(2)` for an invalid phase
@@ -37908,6 +37908,48 @@ runnable tasks, and 32 logical CPUs. It failed the 8/8 gate, so the A/A runner
 was not invoked and no timing samples were collected. Retry the control only
 after a fresh eligible sample. Do not repeat the closed CP1777 schedule or
 start candidate timing before stable A/A controls.
+
+### Test-only streaming resolver prototype
+
+The next correctness prototype is restricted to `hat/hatCache` test code. It
+will read the stored value once and stream a top-level JSON array one row at a
+time with `json.Decoder.UseNumber`, count every source row, and retain only rows
+selected by the existing Bernoulli or reservoir algorithm. It must preserve
+seeded selection and source order exactly. Because legacy unmarshalling converts
+all JSON numbers to `float64`, the prototype must also validate numeric range in
+unselected rows. For non-array roots, malformed JSON, unsupported array
+elements, or trailing data, it will use the existing materialized decode
+semantics on the already-read bytes. Coverage will include empty and `null`
+roots, `null` rows, nested JSON fields, object fallback, malformed input,
+invalid array elements, numeric overflow, and full-source `MaxRows` accounting.
+
+This prototype is only to establish correctness and obtain a candidate path for
+the already-registered A/A harness. Decoding a transient row map still incurs
+row allocations, so lower allocation or latency is not assumed. Keep all
+prototype code in `_test.go`; do not change production code or the A/A
+acceptance gates. Do not time the candidate until a fresh eligible 8/8 host
+gate and stable unchanged-source controls pass. Remove the prototype if exact
+parity fails or the registered resource/performance gates reject it.
+
+The existing `SampledSourceResolver` request does not carry `CACHE` source field
+type declarations, while SQL validates field types after a sampled resolver
+returns rows. Before any production adoption, typed `CACHE` sources must retain
+their current full-source validation path (for example, by dispatching them to
+the legacy resolver). The test-only prototype does not change SQL dispatch; its
+performance query has no declared source field types.
+
+The expected-red test first confirmed that the candidate resolver fell back to
+full materialization (`sampled calls=1`, `full calls=1`) before the test-only
+method existed. After adding the prototype, `make -s test-ch042-storage-sample`
+passed SQL compatibility and the concrete HatTrie public-query tests. The
+final matrix covers 11 seeded Bernoulli/reservoir combinations, object and
+empty/null roots, null rows, nested values, malformed and trailing JSON,
+invalid array elements, float64 overflow in an unselected row, and full-source
+`MaxRows`. Both package runs reported `scratch_removed=True`; the immediate
+owned-temp inventory was empty. Evidence logs are in
+`recovery-artifacts/ch042-hattrie-sampling-20261214/`. The measurement test
+skipped outside its gated entrypoint; no A/A timing or production change was
+made.
 
 Fresh control-gate recheck on 2026-12-14: the normal
 `make -s benchmark-ch042-hattrie-sampling-aa` target read load
