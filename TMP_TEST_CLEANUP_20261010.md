@@ -32807,3 +32807,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The preregistered 8/8 host check read load1/load5/load15 `16.71/15.90/18.30`, 19 runnable tasks, and 32 logical CPUs. The benchmark target and Go runner were not invoked; no test or benchmark scratch was created, so there was nothing to delete.
 - The CH-019 A/A schedule remains open for a later fresh eligible host sample. This check produced no timing data and is not a candidate regression.
 - `make -s verify-benchmark-md-update` passed after recording the host deferral. Its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; `find /tmp -maxdepth 1 -type d -name 'hatrie-benchmark-md-test.*' -print` returned no paths. No test-owned temporary files remained.
+
+## 2026-12-13 — CH-019 benchmark gate wrapper
+
+- The first test-first `make -s test-ch019-replica-repair-benchmark-harness` failed as expected because `scripts/ch019_replica_repair_benchmark.py` had not yet been added. The failure was `ModuleNotFoundError` in the wrapper test import; no Go process or scratch path started. The immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- After implementation, the same Make target passed 3 tests. Its immediate owned-temp audit again returned `total: 0`, `remaining: []`.
+- The live `make -s benchmark-ch019-replica-repair` target deferred at load1/load5/load15 `6.93/13.83/17.86`, with 20 runnable tasks on 32 CPUs; the Go runner was not invoked. The immediate audit returned `total: 0`, `remaining: []`, and exact scans found no `/tmp/hatrie-sql-in-*` or `/tmp/hatrie-ch019-replica-repair-*` paths. Nothing required deletion; no timing or production change occurred.
+- After documenting the wrapper, `make -s verify-benchmark-md-update` passed. Its immediate owned-temp audit returned `total: 0`, `remaining: []`; an exact scan found no `/tmp/hatrie-benchmark-md-test.*` directory.

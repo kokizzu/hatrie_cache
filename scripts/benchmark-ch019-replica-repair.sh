@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-go test ./hat/hatReplication -run '^$' -bench '^BenchmarkCH019' -benchmem -count=3
+exec python3 -B scripts/ch019_replica_repair_benchmark.py

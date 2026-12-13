@@ -37437,6 +37437,20 @@ collected. No task-owned temporary path was created. This is a host deferral,
 not a candidate regression, and does not close the A/A schedule; retry only
 after a fresh eligible sample.
 
+### CH-019 benchmark gate and cleanup wrapper — 2026-12-13
+
+The original shell target ran `go test` directly, so it did not enforce the
+registered host gate or use isolated test scratch. The Make target now routes
+through `scripts/ch019_replica_repair_benchmark.py`; eligible runs use the
+existing isolated Go runner, which removes its `/tmp` scratch and retains the
+raw log under `recovery-artifacts/ch019-replica-repair-20261213`.
+
+The wrapper harness passed 3 tests for the registered package, benchmark,
+sample settings, skip behavior, and runner delegation. A live guarded target
+invocation deferred at load1/load5/load15 `6.93/13.83/17.86`, with 20 runnable
+tasks on 32 CPUs. The runner was not invoked, so this produced no A/A samples
+and is not a candidate result. Continue only after a fresh eligible 8/8 sample.
+
 <a id="t047-cluster-write-commit"></a>
 ## T047 Cluster Write Commit
 
