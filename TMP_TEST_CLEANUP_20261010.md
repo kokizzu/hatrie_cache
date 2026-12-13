@@ -32582,3 +32582,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s test-t-u50` passed (`hat/hatTopology`, 0.028s). The runner created no persistent evidence log.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no test-owned `/tmp` path remained and no manual removal was needed.
+
+## 2026-12-13 — SQL typed-table patch-parts Makefile split
+
+- Baseline `make -s test-sql-typed-table-patch-parts` passed (`hat/hatSql`, 0.022s); immediate temp status returned `total: 0`, `remaining: []`.
+- Post-split `make -s test-sql-typed-table-patch-parts` passed (`hat/hatSql`, 0.023s); immediate temp status returned `total: 0`, `remaining: []`.
+- The reviewed `/tmp/hatrie-makefile-typed-table-patch-parts-20261213.plan.json` and its one-path cleanup plan were removed through the existing script-backed Make cleanup target. Exact absence checks passed; final temp status returned `total: 0`, `remaining: []`.

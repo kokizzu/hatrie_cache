@@ -141,28 +141,7 @@ deliver-query-engine-adoption-docs:
 check-query-engine-adoption-docs-stage:
 	bash scripts/deliver-query-engine-adoption-docs.sh check
 
-test-sql-typed-table-patch-parts:
-	bash scripts/test-sql-typed-table-patch-parts.sh
-
-.PHONY: format-sql-typed-table-patch-parts
-format-sql-typed-table-patch-parts:
-	bash scripts/format-sql-typed-table-patch-parts.sh
-
-.PHONY: deliver-sql-typed-table-patch-parts
-deliver-sql-typed-table-patch-parts:
-	bash scripts/deliver-sql-typed-table-patch-parts.sh apply
-
-.PHONY: check-sql-typed-table-patch-parts
-check-sql-typed-table-patch-parts:
-	bash scripts/deliver-sql-typed-table-patch-parts.sh check
-
-.PHONY: commit-sql-typed-table-patch-parts
-commit-sql-typed-table-patch-parts:
-	bash scripts/deliver-sql-typed-table-patch-parts.sh commit
-
-.PHONY: push-sql-typed-table-patch-parts
-push-sql-typed-table-patch-parts:
-	bash scripts/deliver-sql-typed-table-patch-parts.sh push
+include make/sql-typed-table-patch-parts-targets.mk
 
 include make/sql-json-path-skip-targets.mk
 
