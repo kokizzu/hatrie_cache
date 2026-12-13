@@ -58727,4 +58727,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - FTS auditor self-test passed 12 cases; the source audit validated 31 sequential rows; the catalog crosswalk validated 31 rows; the inspiration crosswalk self-test passed 3 cases; and `verify-benchmark-md-update` passed. Every immediate temporary audit returned `total: 0`, `remaining: []`. `gofmt -d` and scoped `git diff --check` were clean.
 - No production change or performance benchmark ran because the source technique is already present and has no current in-repo query caller.
 - [x] 2026-12-13 14:04 (0:12) Screened Tantivy query deduplication, added focused repeated-token coverage, and validated the 31-row FTS map and crosswalk.
-- [ ] Publish the validated FTS-031 characterization and crosswalk checkpoint to `master`.
+- [x] 2026-12-13 14:08 (0:04) Published the FTS-031 characterization and crosswalk as `ed52580e9`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
