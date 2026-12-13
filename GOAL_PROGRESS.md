@@ -58715,5 +58715,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The registered `make -s benchmark-t-u50-aa` target sampled load `22.99/16/15.58`, with 21 runnable tasks on 32 CPUs. The load1/load5/load15 and runnable `8/8` limits failed; the runner was not invoked and no samples or evidence directory were created.
 - The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. This is an environment deferral, not a timing result or performance regression.
 - The earlier `1s × 5` schedule remains closed after its spread failure. Run the separately preregistered `3s × 5` same-source control only after a fresh sample passes all four `8/8` limits.
-- [x] 2026-12-13 13:49 (0:05) Rechecked the T-U50 host gate; it skipped before runner setup and the immediate task-owned temporary audit returned zero.
+- [x] 2026-12-13 13:52 (0:08) Rechecked the T-U50 host gate, recorded the deferral, and verified its checkpoint on upstream `master`.
 - [ ] Run the preregistered `3s × 5` T-U50 same-source control only after a fresh eligible `8/8` host sample passes.
