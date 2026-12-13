@@ -45,16 +45,24 @@ def validate_rows(markdown: str, minimum: int = 0) -> tuple[list[str], list[str]
 
 
 def validate_document(markdown: str, document: Path) -> list[str]:
-    identifiers, errors = validate_rows(markdown, minimum=31)
+    identifiers, errors = validate_rows(markdown, minimum=32)
     if not identifiers:
         errors.append("no Redpanda idea rows found")
 
     normalized = " ".join(markdown.casefold().split())
+    declared_count = re.search(r"\b(\d+) rows total\b", normalized)
+    if declared_count is None:
+        errors.append("declared row count is missing")
+    elif int(declared_count.group(1)) != len(identifiers):
+        errors.append(
+            f"declared row count {declared_count.group(1)} does not match "
+            f"{len(identifiers)} idea rows"
+        )
     required_phrases = (
         "first pass recorded 23 rows",
         "second pass adds five patterns",
         "third pass adds three patterns",
-        "31 rows total",
+        "fourth pass adds one pattern",
         "global cross-catalog eligible count remains unknown",
     )
     for phrase in required_phrases:
@@ -80,18 +88,18 @@ def validate_document(markdown: str, document: Path) -> list[str]:
 def run_self_test() -> int:
     rows = "\n".join(
         f"| RPD-{number:03d} | Redpanda | pattern {number} | screened |"
-        for number in range(1, 32)
+        for number in range(1, 33)
     )
-    identifiers, errors = validate_rows(rows, minimum=31)
-    assert len(identifiers) == 31 and not errors
+    identifiers, errors = validate_rows(rows, minimum=32)
+    assert len(identifiers) == 32 and not errors
 
-    duplicate = rows + "\n| RPD-031 | Redpanda | duplicate | screened |"
-    _, errors = validate_rows(duplicate, minimum=31)
+    duplicate = rows + "\n| RPD-032 | Redpanda | duplicate | screened |"
+    _, errors = validate_rows(duplicate, minimum=32)
     assert any("unique" in error for error in errors)
 
     gap = "\n".join(
         f"| RPD-{number:03d} | Redpanda | pattern {number} | screened |"
-        for number in range(1, 31)
+        for number in range(1, 33)
         if number != 12
     )
     _, errors = validate_rows(gap, minimum=1)
@@ -103,7 +111,8 @@ def run_self_test() -> int:
 
     document = (
         "First pass recorded 23 rows; second pass adds five patterns; "
-        "third pass adds three patterns, for 31 rows total. "
+        "third pass adds three patterns; fourth pass adds one pattern, "
+        "for 32 rows total. "
         "The global cross-catalog eligible count remains unknown. "
         "https://docs.redpanda.com "
         "https://www.redpanda.com\n"
@@ -113,6 +122,10 @@ def run_self_test() -> int:
     errors = validate_document(document, ROOT / "REDPANDA_IDEAS.md")
     assert not errors, errors
 
+    mismatched_count = document.replace("32 rows total", "33 rows total")
+    errors = validate_document(mismatched_count, ROOT / "REDPANDA_IDEAS.md")
+    assert any("declared row count 33 does not match 32 idea rows" in error for error in errors)
+
     invalid_link = document.replace("BENCHMARK.md", "missing-redpanda-audit-target.md")
     errors = validate_document(invalid_link, ROOT / "REDPANDA_IDEAS.md")
     assert any("does not resolve" in error for error in errors)
@@ -121,7 +134,7 @@ def run_self_test() -> int:
     errors = validate_document(missing_host, ROOT / "REDPANDA_IDEAS.md")
     assert any("official source host missing" in error for error in errors)
 
-    print("Redpanda idea audit self-test: 6 cases passed")
+    print("Redpanda idea audit self-test: 7 cases passed")
     return 0
 
 

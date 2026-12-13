@@ -4,7 +4,7 @@ Status: supplementary seed map, first-pass local screen, 2026-12-13.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
-added to the core 647 row total. No unique eligible count is claimed. Source
+added to the core 648 row total. No unique eligible count is claimed. Source
 benchmarks describe their own products and workloads; their speedup figures
 are not Hatrie measurements.
 
@@ -50,7 +50,7 @@ map identifies existing behavior, one direct phrase-index sidecar candidate
 that still needs caller-level workload evidence, one locally preregistered
 posting-scratch experiment with a changed method still gated, and many ideas
 that have no matching owner or would alter query semantics. It does not select
-a production change. Reconcile these patterns against the 647 core rows before
+a production change. Reconcile these patterns against the 648 core rows before
 claiming any unique or eligible total.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression

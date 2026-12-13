@@ -73,7 +73,7 @@ def validate_document(markdown: str, document: Path) -> list[str]:
 
     required_phrases = (
         "supplementary seed",
-        "not added to the core 647 row total",
+        "not added to the core 648 row total",
         "no unique eligible count",
         "Tantivy",
         "Lucene",
