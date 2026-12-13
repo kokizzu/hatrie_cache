@@ -58630,7 +58630,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Audited `make/c015-simd.mk` and `scripts/benchmark-t-u50.sh`: the target runs `go test ./hat/hatTopology -run '^$' -bench '^BenchmarkConfigWatch' -benchmem -count=5`, with no host-gate check and no focused same-source A/A harness for `BenchmarkConfigWatchReadAfterCursor`. Earlier notes overstated the current primary's runner as a registered A/A control; the crosswalk and benchmark history now record the actual entry point. No timing result or production change is claimed.
 - [x] 2026-12-13 11:57 (0:09) Rechecked T-U50 correctness, audited the actual benchmark entry point, corrected the stale runner description, and verified the immediate temporary audits were empty.
 - [x] 2026-12-13 12:20 (0:28) Added and tested the script-backed host gate and focused A/A target, verified skip/run paths and cleanup, and recorded the unstable control in CP3286.
-- [ ] Preregister a materially longer current-source A/A control after 11/18 cells failed the 5% gate; after a stable control, add candidate parity coverage and implement the lower-bound seek only if all workload, resource, and latency gates pass.
+- [x] 2026-12-13 12:28 (0:05) Preregistered a new `3s × 5` T-U50 A/A control with an explicit rationale and acceptance gates; see CP3287. The old `1s × 5` schedule remains closed.
+- [ ] Run the new control only after a fresh `8/8` host gate passes; after stable controls, add candidate parity coverage and implement the lower-bound seek only if all workload, resource, and latency gates pass.
 
 ## CP3286 — add T-U50 host-gated A/A runner; close unstable 1s schedule — 2026-12-13
 
@@ -58640,6 +58641,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - First target invocation rechecked load `8.45/5.99/7.10`, 1 runnable task, 32 CPUs; it skipped on load1 and reported `runner_not_invoked`. The evidence directory was absent and the immediate temp audit returned `total: 0`, `remaining: []`.
 - Second target invocation passed the fresh gate at load `5.89/5.59/6.87`, 8 runnable tasks, 32 CPUs. It pinned to least-busy CPU 2 and completed 90 samples across 18 workload cells. All samples had 640 B/op and 1 alloc/op; only 7/18 cells met the 5% spread limit. The Go command passed in 140.236s, but the A/A stability acceptance failed. Immediate temp audit returned `total: 0`, `remaining: []`; the runner reported `scratch_removed=True`.
 - Raw output and the per-cell median/spread table are recorded in `BENCHMARK.md` and `recovery-artifacts/t-u50-config-watch-cursor-aa-20261213/benchmark-20261213T040801.683413Z.log`. Close this exact 1s × 5 schedule; do not repeat it unchanged. No candidate timing or production change occurred.
-- [x] 2026-12-13 12:20 (0:23) Published the tested gate, focused Make targets, and failed-control evidence to the verified primary; post-push fetch confirmed zero ahead/behind. Unrelated active worktree edits remain untouched.
-- [ ] Preregister a materially longer same-source A/A schedule with a concrete rationale; run it only after a fresh `8/8` gate passes.
+- [x] 2026-12-13 12:22 (0:25) Published the tested gate, focused Make targets, and failed-control evidence as `fdb75f3436f9b465bb90ea52c79a9bc3c5901c48`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Unrelated active worktree edits remain untouched.
+- [x] 2026-12-13 12:28 (0:05) Preregistered the materially longer `3s × 5` same-source A/A schedule with rationale and unchanged acceptance gates; see CP3287.
 - [ ] After a stable control, add focused parity coverage and time the lower-bound seek candidate; retain no production change if any correctness, allocation, resource, or performance gate fails.
+
+## CP3287 — preregister longer T-U50 current-source A/A — 2026-12-13
+
+- The closed `1s × 5` run had intermittent spikes and gradual drift; 11 of 18 cells exceeded the 5% spread gate. `BENCHMARK.md` now preregisters `3s × 5`, preserving all workloads, the 8/8 host gate, CPU pinning, resource equality, and 5% acceptance. The rationale is to make short interruptions a smaller fraction of each sample without dropping noisy cells.
+- Test-first: the baseline `make -s test-t-u50-benchmark-gate` passed four cases; its immediate temp audit returned `total: 0`, `remaining: []`. Added a schedule assertion first; its expected-red run stopped at `ImportError: cannot import name 'BENCHTIME'` before tests or benchmark setup, and the immediate audit was `total: 0`, `remaining: []`.
+- Added the explicit `3s × 5` constants and new evidence directory. `make -s test-t-u50-benchmark-gate` passed all five cases; the immediate temp audit returned `total: 0`, `remaining: []`. Python bytecode is disabled by the existing Make target.
+- [x] 2026-12-13 12:28 (0:05) Preregistered and validated `PREREG-TU50-CURSOR-AA-3S-001`; `make -s verify-benchmark-md-update` passed and the immediate temp audit returned `total: 0`, `remaining: []`.
+- [ ] Run the preregistered schedule only after a fresh `8/8` host gate passes; record all 18 spreads and resource counts, then close this exact schedule if any acceptance fails.
+- [ ] After stable controls, add test-only cursor-seek parity and measure the candidate in a separately preregistered matched comparison. Leave production unchanged unless every correctness, allocation, latency, and resource gate passes.

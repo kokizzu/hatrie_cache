@@ -32624,3 +32624,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The next gated A/A run passed the host check, retained its raw output at `recovery-artifacts/t-u50-config-watch-cursor-aa-20261213/benchmark-20261213T040801.683413Z.log`, and reported `scratch_removed=True`. Its immediate Hatrie temp audit returned `total: 0`, `remaining: []`. The exact `1s × 5` schedule failed stability in 11 of 18 cells; no candidate timing ran.
 - After the final table and gate-output flush updates, `make -s test-t-u50-benchmark-gate` passed all four cases, `make -s verify-benchmark-md-update` passed, and `make -s test-inspiration-crosswalk-audit` passed three cases. Each was followed immediately by `make -s optimization-tmp-current-status`; all returned `total: 0`, `remaining: []`.
 - Existing duplicate-recipe warnings appeared during Makefile parsing; no unrelated recipe was changed.
+
+## 2026-12-13 — T-U50 longer-control schedule
+
+- The baseline `make -s test-t-u50-benchmark-gate` passed four cases; its immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- Test-first expected-red run failed importing the not-yet-added `BENCHTIME` constant before any test or benchmark setup. Its immediate temp audit returned `total: 0`, `remaining: []`.
+- After adding the `3s × 5` schedule constants and assertion, `make -s test-t-u50-benchmark-gate` passed five cases. Its immediate temp audit returned `total: 0`, `remaining: []`; the Make target keeps `PYTHONDONTWRITEBYTECODE=1`.
+- After the preregistration edit, `make -s verify-benchmark-md-update` passed and its immediate temp audit returned `total: 0`, `remaining: []`. No timed benchmark has run yet.

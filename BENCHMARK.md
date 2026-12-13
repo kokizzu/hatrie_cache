@@ -42104,6 +42104,12 @@ retry that method unchanged on this primary revision.
 
 - Only 7 of 18 workloads met the stability limit. Close this exact `1s × 5` schedule; do not repeat it unchanged. No candidate was timed and no production code changed. A new control schedule must be preregistered before any retry.
 
+### `PREREG-TU50-CURSOR-AA-3S-001` — preregistered 2026-12-13
+
+- Reason for changing the method: the closed `1s × 5` control had isolated spikes and gradual drift, with 11 of 18 cells above the 5% spread limit. Keep all 18 whole-stream and prefix workloads, but triple each Go benchmark sample window to 3 seconds so brief interruptions contribute less to each measured sample. Keep five samples, one pinned CPU, the 5% stability threshold, and exact resource-count checks unchanged.
+- Run `make -s benchmark-t-u50-aa` only after its fresh load1/load5/load15, runnable-task, and 32-CPU checks all pass `8/8`. Save evidence under `recovery-artifacts/t-u50-config-watch-cursor-aa-3s-20261213/`; do not reuse the closed `1s × 5` output.
+- Require all 18 cell spreads to be at most 5% and identical `B/op` and `allocs/op`. If the new control is unstable or resource counts differ, close this exact `3s × 5` schedule and do not time a candidate. If it passes, add exact candidate parity coverage and use a separately preregistered matched comparison before any production edit.
+
 ## REJ-TU52-ADAPTIVE-BREAKER-HOT-PATH-COST-001
 
 The exact branch commit `1143998f3e61a360be70e3c5492d5a76442900b4` is not an ancestor of current `master`. It adds an adaptive policy to `hatReplication.ConnectionPool`; the branch-authored comparison measured admission at 26.24 ns/op versus 4.24 ns/op for fixed cooldown (6.20x slower) and failure recording at 97.41 versus 57.37 ns/op (1.70x slower), with no allocation difference. Its candidate-only test wrapper stopped before applying the candidate, so these are branch-reported measurements, not a current-primary rerun. The exact commit was rejected and retired. Do not reoffer this implementation or its measurements unchanged.

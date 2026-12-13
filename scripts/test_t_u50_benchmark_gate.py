@@ -3,10 +3,23 @@
 
 import unittest
 
-from t_u50_benchmark_gate import inspect_host_gate
+from t_u50_benchmark_gate import (
+    BENCHMARK_EVIDENCE,
+    BENCHTIME,
+    SAMPLE_COUNT,
+    inspect_host_gate,
+)
 
 
 class T_U50BenchmarkGateTests(unittest.TestCase):
+    def test_preregistered_control_schedule_is_materially_longer(self) -> None:
+        self.assertEqual(BENCHTIME, "3s")
+        self.assertEqual(SAMPLE_COUNT, 5)
+        self.assertEqual(
+            BENCHMARK_EVIDENCE,
+            "recovery-artifacts/t-u50-config-watch-cursor-aa-3s-20261213",
+        )
+
     def test_thresholds_are_inclusive(self) -> None:
         sample, failures = inspect_host_gate("8 8 8 8/32 100", 32)
 

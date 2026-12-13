@@ -13,7 +13,9 @@ from pathlib import Path
 HOST_LOAD_LIMIT = 8.0
 HOST_RUNNABLE_LIMIT = 8
 HOST_CPU_COUNT = 32
-BENCHMARK_EVIDENCE = "recovery-artifacts/t-u50-config-watch-cursor-aa-20261213"
+BENCHTIME = "3s"
+SAMPLE_COUNT = 5
+BENCHMARK_EVIDENCE = "recovery-artifacts/t-u50-config-watch-cursor-aa-3s-20261213"
 
 
 @dataclass(frozen=True)
@@ -106,9 +108,9 @@ def main() -> int:
         "--bench",
         "^BenchmarkConfigWatchReadAfterCursor$",
         "--benchtime",
-        "1s",
+        BENCHTIME,
         "--count",
-        "5",
+        str(SAMPLE_COUNT),
         "--cpu",
         "1",
         "--gomaxprocs",
