@@ -59085,3 +59085,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - A fresh `/proc/loadavg` sample was `20.19/19.32/12.96`, with 5 runnable tasks on 32 logical CPUs. The registered 8/8 gate failed, so the Make benchmark target was not invoked. No setup or timing started, and no task-owned scratch was created; the immediate Hatrie temp audit returned `total: 0`, `remaining: []`.
 - [x] 2026-12-14 01:28 (0:01) Rechecked the M235 gate read-only and deferred the runner because all three load averages exceeded the registered limit. No benchmark attempt or temporary files were created. Published as `ab1714c2e`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [ ] Retry the unchanged-source A/A only after a fresh eligible 8/8 sample. Preserve all existing stability and resource gates; production remains unchanged.
+
+## CP3326 — reconcile Backlog MZ-37 worker-local exchange — 2026-12-14
+
+- The Backlog `MZ-37` worker-local exchange is already implemented as an opt-in `hatPipeline.WorkerLocalExchange`; focused tests cover routing, lifecycle, and handler errors. The five-sample synthetic four-partition result is 94.48 vs. 12.87 ns/op (7.34x), with zero allocations on both paths. No non-test in-repository constructor caller was found, so there is no measured production-path workload or new eligible optimization. Engine `MZ-037` is a different incremental weighted Top-K idea; its historical C213 scratch-reuse deferral must not be attributed to this exchange.
+- Updated the backlog evidence and crosswalk; no source, API, test, or behavior changed. No test or benchmark was rerun for this documentation-only reconciliation.
+- [x] 2026-12-14 01:35 (0:03) Reconciled Backlog `MZ-37` with its current owner and benchmark, recorded the absent caller, and separated it from Engine `MZ-037`/C213. This row is implemented but not an in-repository production optimization; no new candidate was selected.
+- [ ] Continue five-catalog owner/caller/test/benchmark/failure reconciliation and select another distinct candidate only when an existing production path and relevant measurement support it.

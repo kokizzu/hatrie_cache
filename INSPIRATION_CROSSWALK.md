@@ -1,6 +1,6 @@
 # Inspiration Catalog Crosswalk
 
-Crosswalk revalidated: 2026-12-13. This is a working, evidence-backed
+Crosswalk revalidated: 2026-12-14. This is a working, evidence-backed
 crosswalk for the optimization goal. Source rows overlap; the gross row sum is
 not a count of unique, unimplemented, or eligible optimizations.
 
@@ -532,6 +532,12 @@ Gaps item onto these rows.
 | `C217` time-series `WITH FILL` | `CH-043` direct overlap | None; Backlog `CH-43` is ASOF JOIN | None; Product Idea Gaps `CH-U46` is ASOF JOIN | CH-043 covers bounded ordered time-bucket fill; the SQL executor applies `applySQLWithFill`, with focused tests for missing/empty buckets, limits, aliases, streaming output, and invalid forms. C217 is already implemented SQL behavior, not a behavior-preserving optimization. No comparable before/after measurement for basic fill was found. The C218 `LINEAR` benchmark measures an opt-in behavior extension (1.34x CPU, +8 B/op, +1 alloc), not C217's baseline. `BenchmarkC217PostingBuild` measures unrelated monotonic posting insertion; do not reuse it as fill evidence. |
 | `C218` interpolation policies | `CH-043` direct overlap | None; Backlog `CH-43` is ASOF JOIN | None; Product Idea Gaps `CH-U46` is ASOF JOIN | CH-043 also covers opt-in `PREVIOUS`, `NEXT`, and numeric `LINEAR` interpolation. C218 applies policies only to generated rows; source values and the no-interpolation path remain unchanged. Focused tests cover Go and SQL paths, boundaries, unsupported endpoints, and invalid configuration. The recorded 100-hour benchmark measures 16,338 ns/op, 38,112 B/op, 305 allocs without interpolation versus 21,937 ns/op, 38,120 B/op, 306 allocs with one LINEAR column (1.34x CPU). This is expected cost for an opt-in behavior extension, not an optimization result. |
 | `C219` per-group `LIMIT BY` | No exact Engine Ideas row | Backlog `CH-21` early global ordered `LIMIT` (adjacent; not a per-group cap) | `CH-U45` `WITH TIES` (adjacent boundary semantics; no per-group cap) | `hat/hatSql/limit_by.go` already applies per-group bounded heaps after the general executor materializes projected outputs; `ExecuteSQLQueryRows` currently routes this clause through that materialized executor too. Focused tests cover output order, composite/NULL/collated keys, prepared expressions, and spill. The recorded 10,000-row/100-group benchmark compares materialized full sort (24.707 ms, 9,226,462 B, 50,027 allocs) with materialized bounded Top-N (7.097 ms, 8,571,711 B, 40,444 allocs); it does not measure streaming input. The checkpoint's remaining streaming hypothesis must preserve late expression errors and configured budgets. REJ-005's merge-capacity clamp is a paired CPU regression and must not be retried unchanged; the current benchmark has no detailed REJ-005 measurements, so none are inferred. See the [failed-attempt register](GOAL_PROGRESS.md#failed-attempts-and-inapplicable-research). |
+
+### Backlog rows screened without a Product Idea Gaps counterpart
+
+| Inspiration Backlog row | Engine Ideas | Round 2 | Owner, caller, tests, benchmark, and disposition |
+| --- | --- | --- | --- |
+| `MZ-37` worker-local exchange batching | `MZ-037` is the distinct incremental weighted Top-K operator, not a match | No direct row | `hatPipeline.WorkerLocalExchange` is implemented and covered by focused lifecycle, routing, and handler-error tests. The five-sample synthetic four-partition benchmark reports 94.48 vs. 12.87 ns/op (7.34x faster), with zero allocations on both paths, but no non-test in-repository constructor caller was found. Treat this as an existing opt-in API result, not a production-path gain or new candidate. The historical `MZ037`/C213 scratch-reuse deferral applies to the Top-K operator and is not a failure of this worker-local exchange. See [MZ-37 guide](MZ037_WORKER_LOCAL_EXCHANGE.md) and [benchmark](BENCHMARK.md#mz-037-worker-local-exchange-batching). |
 
 ### Engine rows without a Product Idea Gaps counterpart
 
