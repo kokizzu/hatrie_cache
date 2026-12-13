@@ -32577,3 +32577,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline and post-change `make -s makefile-modularization-verify` passed. The `make -n` target chain was checked before and after; no Go test or benchmark runner ran.
 - Immediate post-verification `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no test-owned `/tmp` paths remained.
 - The 484-byte `/tmp/hatrie-cp3278-core-verification.patch` (SHA-256 `a94478dd9354414f0acf9fd7a94172722f7f5d0033015f005dfcf8b3cb3ed3e5`) was the sole reviewed cleanup selection. The existing cleanup target removed it and `/tmp/hatrie-cp3278-core-verification-cleanup.plan`; exact absence checks passed.
+
+## 2026-12-13 — T-U50 ConfigWatch baseline
+
+- `make -s test-t-u50` passed (`hat/hatTopology`, 0.028s). The runner created no persistent evidence log.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no test-owned `/tmp` path remained and no manual removal was needed.
