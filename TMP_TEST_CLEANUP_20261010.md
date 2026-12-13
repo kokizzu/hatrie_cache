@@ -32696,3 +32696,14 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s test-ch030-dynamic-map-exists-baseline` passed all 12 focused tests (`hat/hatSql`, 0.008s). The runner reported `scratch_removed=True`; its evidence log is `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T064124.954799Z.log`.
 - Immediately afterward, `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []` for `hatrie-go-test-values.` and `hatrie-sql-in-` owned paths.
+
+## 2026-12-13 — CP3297 expected-red parity fixture
+
+- `make -s test-ch030-dynamic-map-exists-baseline` stopped at the expected compile failure for the missing test-only candidate helper functions. The runner reported `scratch_removed=True`; log: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T065513.233332Z.log`.
+- Immediately afterward, `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []` for both Hatrie-owned prefixes.
+
+## 2026-12-13 — CP3297 passing dynamic-map parity
+
+- `make -s test-ch030-dynamic-map-exists-parity` passed the 2/8/32-path matrix and seven unsupported-shape cases (`hat/hatSql`, 0.008s); the runner reported `scratch_removed=True`. Log: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T070000.043189Z.log`.
+- `make -s test-ch030-dynamic-map-exists-baseline` passed all existing and new CH030 tests (`hat/hatSql`, 0.009s); the runner reported `scratch_removed=True`. Log: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T070345.040201Z.log`.
+- The immediate `make -s optimization-tmp-current-status` audit after each run returned `total: 0`, `remaining: []` for both Hatrie-owned prefixes.

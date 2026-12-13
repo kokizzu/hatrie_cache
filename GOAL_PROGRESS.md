@@ -58746,5 +58746,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-13 14:36 (0:19) Screened Tantivy PR #2694 against Hatrie's map scan, documented the bounded candidate and fallbacks, and added an isolated baseline target.
 - [x] 2026-12-13 14:45 (0:04) Ran the isolated CH030 baseline (12 tests passed, 0.008s) and confirmed the immediate task-owned temporary audit returned zero.
 - [x] 2026-12-13 14:49 (0:04) Published the CP3296 FTS screen and baseline checkpoint as `dbee0fcf1`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
-- [ ] Add test-only parity for multi-path `JSON_EXISTS`; keep production unchanged and cover nil/empty maps, explicit null values, missing keys, output order, limits, and fallback shapes.
+- [x] 2026-12-13 15:07 (0:10) Added test-only multi-path JSON_EXISTS parity for 2/8/32 keys, null and missing values, source order, LIMIT/OFFSET, and fallback shapes; focused and full CH030 targets passed.
 - [ ] Preregister and run stable matched controls for the candidate workloads before any production change; roll back if correctness, allocations, or latency gates fail.
+
+## CP3297 — test-first parity for multi-path dynamic-map JSON_EXISTS — 2026-12-13
+
+- Added a focused test-only parity matrix for same-field top-level JSON_EXISTS disjunctions with 2, 8, and 32 paths. It compares a row-local key-span candidate with repeated `ColumnarMapColumn.Lookup`, then compares ordered, limited SQL output against row execution. The matrix includes nil/empty maps, explicit-null and missing keys, and rejects nested, mixed, different-field, dynamic-path, and single-path shapes.
+- Expected-red attempt: `make -s test-ch030-dynamic-map-exists-baseline` failed compilation only because `ch030DynamicMapExistsCandidatePaths` and `ch030DynamicMapExistsCandidateMatch` are not yet defined. This confirms the test-first fixture is wired; no production files changed. Runner log: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T065513.233332Z.log`; runner reported `scratch_removed=True`, and the immediate owned-temp audit returned zero.
+- [x] 2026-12-13 14:57 (0:04) Added the parity fixture and confirmed its expected-red compile failure was limited to the missing test-only candidate helpers; temp audit was empty.
+- [x] 2026-12-13 15:07 (0:10) Implemented the test-only same-field path extractor and sorted row-key matcher; focused parity and all CH030 tests passed without production changes. Logs: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T070000.043189Z.log` and `test-20261213T070345.040201Z.log`; both immediate temp audits were zero.
+- [ ] Publish the passing parity checkpoint before beginning performance controls.
+- [ ] Preregister and run the stable matched controls only after parity; production remains unchanged unless every correctness, latency, allocation, and resource gate passes.

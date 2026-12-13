@@ -496,3 +496,13 @@ test-ch030-dynamic-map-exists-baseline:
 		--gomaxprocs 1 \
 		--verbose \
 		--evidence recovery-artifacts/ch030-dynamic-map-exists-20261213
+
+.PHONY: test-ch030-dynamic-map-exists-parity
+test-ch030-dynamic-map-exists-parity:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestCH030DynamicMapExistsCandidate' \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/ch030-dynamic-map-exists-20261213
