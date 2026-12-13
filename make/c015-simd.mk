@@ -4202,6 +4202,13 @@ verify-t-u49:
 test-t-u50:
 	bash ./scripts/test-t-u50.sh
 
+.PHONY: test-t-u50-benchmark-gate benchmark-t-u50-aa
+test-t-u50-benchmark-gate:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_t_u50_benchmark_gate.py
+
+benchmark-t-u50-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/t_u50_benchmark_gate.py
+
 format-t-u50:
 	bash ./scripts/format-t-u50.sh
 

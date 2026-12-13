@@ -58586,7 +58586,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only sample at 2026-12-13 10:45 SGT: `/proc/loadavg` was `2.40/5.74/19.33`, with 1 runnable task on 32 CPUs. The registered `8/8` gate fails on load15.
 - `scripts/benchmark-t-u50.sh` directly invokes the Go benchmark and has no internal host gate. The benchmark runner and test were not invoked because the fresh sample failed; no timing samples or task-owned temporary paths were created. This is an environment deferral, not a candidate result or regression.
 - Retry the registered unchanged-source controls only after a fresh sample passes all four `8/8` thresholds. Keep the lower-bound seek unimplemented until controls are stable and candidate parity and resource gates pass.
-- [ ] T-U50 control setup remains open: current `benchmark-t-u50` has no host gate or focused A/A runner. Add and verify those before waiting for an eligible `8/8` sample.
+- [x] 2026-12-13 12:20 (1:35) Added and tested a separate host-gated focused A/A target; the first complete `1s × 5` control failed stability. See CP3286.
 
 ## CP3282 — group root Makefile include lists into category indexes — 2026-12-13
 
@@ -58629,5 +58629,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s test-t-u50` passed against unchanged production (`hat/hatTopology`, 0.023s). Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; Go-managed test temporary paths were removed automatically.
 - Audited `make/c015-simd.mk` and `scripts/benchmark-t-u50.sh`: the target runs `go test ./hat/hatTopology -run '^$' -bench '^BenchmarkConfigWatch' -benchmem -count=5`, with no host-gate check and no focused same-source A/A harness for `BenchmarkConfigWatchReadAfterCursor`. Earlier notes overstated the current primary's runner as a registered A/A control; the crosswalk and benchmark history now record the actual entry point. No timing result or production change is claimed.
 - [x] 2026-12-13 11:57 (0:09) Rechecked T-U50 correctness, audited the actual benchmark entry point, corrected the stale runner description, and verified the immediate temporary audits were empty.
-- [ ] Add and test a script-backed `8/8` host gate plus a focused unchanged-source A/A target for the whole-stream and prefix cursor workloads. Verify the ineligible skip path and cleanup before waiting for an eligible sample.
-- [ ] After stable controls, add focused candidate parity coverage, implement the lower-bound seek only if the full 64/256/4,096-entry workload improves without resource or latency regressions, and roll back if any gate fails.
+- [x] 2026-12-13 12:20 (0:28) Added and tested the script-backed host gate and focused A/A target, verified skip/run paths and cleanup, and recorded the unstable control in CP3286.
+- [ ] Preregister a materially longer current-source A/A control after 11/18 cells failed the 5% gate; after a stable control, add candidate parity coverage and implement the lower-bound seek only if all workload, resource, and latency gates pass.
+
+## CP3286 — add T-U50 host-gated A/A runner; close unstable 1s schedule — 2026-12-13
+
+- Test-first red: `make -s test-t-u50-benchmark-gate` exited `2` because `t_u50_benchmark_gate` did not exist yet. The expected import failure occurred before fixture or benchmark setup; the immediate Hatrie temp audit returned `total: 0`, `remaining: []`.
+- Added `scripts/t_u50_benchmark_gate.py`, four permanent unit tests in `scripts/test_t_u50_benchmark_gate.py`, and the categorized `test-t-u50-benchmark-gate` / `benchmark-t-u50-aa` targets beside T-U50 in `make/c015-simd.mk`. The helper checks load1/load5/load15, runnable tasks, and 32 CPUs against `8/8`, then invokes the focused current-source benchmark through the existing isolated Go runner.
+- `make -s test-t-u50-benchmark-gate` passed all four cases; the immediate temp audit returned `total: 0`, `remaining: []`. `make -s -n benchmark-t-u50-aa` resolved to the script-backed target.
+- First target invocation rechecked load `8.45/5.99/7.10`, 1 runnable task, 32 CPUs; it skipped on load1 and reported `runner_not_invoked`. The evidence directory was absent and the immediate temp audit returned `total: 0`, `remaining: []`.
+- Second target invocation passed the fresh gate at load `5.89/5.59/6.87`, 8 runnable tasks, 32 CPUs. It pinned to least-busy CPU 2 and completed 90 samples across 18 workload cells. All samples had 640 B/op and 1 alloc/op; only 7/18 cells met the 5% spread limit. The Go command passed in 140.236s, but the A/A stability acceptance failed. Immediate temp audit returned `total: 0`, `remaining: []`; the runner reported `scratch_removed=True`.
+- Raw output and the per-cell median/spread table are recorded in `BENCHMARK.md` and `recovery-artifacts/t-u50-config-watch-cursor-aa-20261213/benchmark-20261213T040801.683413Z.log`. Close this exact 1s × 5 schedule; do not repeat it unchanged. No candidate timing or production change occurred.
+- [x] 2026-12-13 12:20 (0:23) Published the tested gate, focused Make targets, and failed-control evidence to the verified primary; post-push fetch confirmed zero ahead/behind. Unrelated active worktree edits remain untouched.
+- [ ] Preregister a materially longer same-source A/A schedule with a concrete rationale; run it only after a fresh `8/8` gate passes.
+- [ ] After a stable control, add focused parity coverage and time the lower-bound seek candidate; retain no production change if any correctness, allocation, resource, or performance gate fails.

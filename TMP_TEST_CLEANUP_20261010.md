@@ -32615,3 +32615,12 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-t-u50` passed (`hat/hatTopology`, 0.023s). Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; Go-managed test temporary paths were removed automatically, and no manual deletion was needed.
 - `make -s verify-benchmark-md-update` passed. Its script-owned fixture was removed by its exit trap; the immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
 - Both Make invocations emitted existing duplicate-recipe warnings from included modules; no recipe was changed.
+
+## 2026-12-13 — CP3286 T-U50 gated A/A control
+
+- Test-first `make -s test-t-u50-benchmark-gate` initially stopped before helper creation with the expected `ModuleNotFoundError`; the immediate Hatrie temp audit returned `total: 0`, `remaining: []`. No fixture, benchmark, or task-owned temporary path was created.
+- After helper creation, `make -s test-t-u50-benchmark-gate` passed all four unit cases. Its immediate temp audit returned `total: 0`, `remaining: []`; `PYTHONDONTWRITEBYTECODE=1` prevented Python cache files.
+- The first `make -s benchmark-t-u50-aa` invocation skipped at load1 `8.45`; the runner was not invoked, the evidence directory remained absent, and the immediate temp audit returned `total: 0`, `remaining: []`.
+- The next gated A/A run passed the host check, retained its raw output at `recovery-artifacts/t-u50-config-watch-cursor-aa-20261213/benchmark-20261213T040801.683413Z.log`, and reported `scratch_removed=True`. Its immediate Hatrie temp audit returned `total: 0`, `remaining: []`. The exact `1s × 5` schedule failed stability in 11 of 18 cells; no candidate timing ran.
+- After the final table and gate-output flush updates, `make -s test-t-u50-benchmark-gate` passed all four cases, `make -s verify-benchmark-md-update` passed, and `make -s test-inspiration-crosswalk-audit` passed three cases. Each was followed immediately by `make -s optimization-tmp-current-status`; all returned `total: 0`, `remaining: []`.
+- Existing duplicate-recipe warnings appeared during Makefile parsing; no unrelated recipe was changed.

@@ -42073,7 +42073,36 @@ retry that method unchanged on this primary revision.
 - Fresh host sample at 11:52 SGT: load `6.91/9.44/9.42`, 4 runnable tasks, 32 CPUs. It fails the recorded `8/8` threshold on load5 and load15; no benchmark ran.
 - `make -s benchmark-t-u50` currently invokes `scripts/benchmark-t-u50.sh`, which runs the broad `^BenchmarkConfigWatch` set with `-benchmem -count=5`. The script does not check the host gate and there is no focused same-source A/A runner for `BenchmarkConfigWatchReadAfterCursor` on current `master`.
 - The current-source correctness baseline passed separately (`make -s test-t-u50`, 0.023s); immediate owned-temp audit was `total: 0`, `remaining: []`. No candidate timing, candidate implementation, or performance claim exists.
-- Next: add and test a script-backed host gate and focused whole-stream/prefix A/A control through Make; do not time a lower-bound-seek candidate until those unchanged-source controls pass.
+- CP3286 added the script-backed `benchmark-t-u50-aa` host gate and focused whole-stream/prefix control. Its first complete `1s × 5` current/current run failed the 5% stability requirement in 11 of 18 workloads; see the closed-schedule record below. Candidate timing remains closed.
+
+## T-U50 focused current-source A/A — 1s × 5 schedule closed — 2026-12-13
+
+- The new `make -s benchmark-t-u50-aa` target passed its fresh `8/8` host gate at load `5.89/5.59/6.87`, 8 runnable tasks, 32 CPUs. The runner pinned to CPU 2, selected from the least-busy CPU sample, and ran `BenchmarkConfigWatchReadAfterCursor` with `-benchtime=1s -count=5 -cpu=1` across history sizes 64, 256, and 4,096; whole-stream and prefix start/middle/tail positions.
+- The Go benchmark command passed (`hat/hatTopology`, 140.236s), the runner reported `scratch_removed=True`, and the immediate Hatrie temp audit returned `total: 0`, `remaining: []`. Raw output: `recovery-artifacts/t-u50-config-watch-cursor-aa-20261213/benchmark-20261213T040801.683413Z.log`.
+- Every sample reported 640 B/op and 1 alloc/op. Spread is `(max-min)/median`; require at most 5% in every workload before candidate timing.
+
+| History | Cursor path | Median ns/op | Spread | Control |
+| ---: | --- | ---: | ---: | --- |
+| 64 | start | 246.7 | 2.19% | pass |
+| 64 | middle | 306.0 | 4.64% | pass |
+| 64 | tail | 342.4 | 5.72% | fail |
+| 64 | prefix-start | 289.1 | 8.34% | fail |
+| 64 | prefix-middle | 346.8 | 13.93% | fail |
+| 64 | prefix-tail | 375.2 | 21.62% | fail |
+| 256 | start | 250.6 | 3.35% | pass |
+| 256 | middle | 481.1 | 1.06% | pass |
+| 256 | tail | 689.6 | 4.26% | pass |
+| 256 | prefix-start | 318.9 | 20.63% | fail |
+| 256 | prefix-middle | 536.3 | 6.75% | fail |
+| 256 | prefix-tail | 731.2 | 18.38% | fail |
+| 4,096 | start | 257.6 | 2.14% | pass |
+| 4,096 | middle | 4,521.0 | 0.88% | pass |
+| 4,096 | tail | 8,830.0 | 8.09% | fail |
+| 4,096 | prefix-start | 287.1 | 22.36% | fail |
+| 4,096 | prefix-middle | 4,224.0 | 6.04% | fail |
+| 4,096 | prefix-tail | 8,145.0 | 7.17% | fail |
+
+- Only 7 of 18 workloads met the stability limit. Close this exact `1s × 5` schedule; do not repeat it unchanged. No candidate was timed and no production code changed. A new control schedule must be preregistered before any retry.
 
 ## REJ-TU52-ADAPTIVE-BREAKER-HOT-PATH-COST-001
 
