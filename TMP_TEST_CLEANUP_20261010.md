@@ -32678,3 +32678,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After adding `TestCH025TokenPostingsIndexDeduplicatesRepeatedQueryTokens`, the same target passed in `0.128s`; its immediate audit returned `total: 0`, `remaining: []`.
 - `make -s test-fts-product-ideas-audit` passed 12 cases; `make -s verify-fts-product-ideas` validated 31 rows; `make -s verify-fts-catalog-crosswalk` validated 31 mapped rows; `make -s test-inspiration-crosswalk-audit` passed 3 cases; and `make -s verify-benchmark-md-update` passed. Every target was immediately followed by a zero-result owned-temp audit.
 - No implementation benchmark or production change ran; no task-owned temp path required deletion.
+
+## 2026-12-13 — T-U50 3-second control host-gate recheck
+
+- `make -s test-t-u50` passed (`hat/hatTopology`, 0.026s). The immediately following `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- `make -s benchmark-t-u50-aa` stopped at its fresh host gate: load `25.07/24.76/23.03`, 28 runnable tasks, 32 CPUs. The `8/8` thresholds failed for load1/load5/load15 and runnable count, so the runner was not invoked and no samples/evidence directory were created. Its immediate temporary audit again returned `total: 0`, `remaining: []`.
+- Existing duplicate-recipe warnings appeared during Make parsing; no recipe was changed.

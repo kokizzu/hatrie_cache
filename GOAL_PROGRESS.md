@@ -58728,3 +58728,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No production change or performance benchmark ran because the source technique is already present and has no current in-repo query caller.
 - [x] 2026-12-13 14:04 (0:12) Screened Tantivy query deduplication, added focused repeated-token coverage, and validated the 31-row FTS map and crosswalk.
 - [x] 2026-12-13 14:08 (0:04) Published the FTS-031 characterization and crosswalk as `ed52580e9`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP3295 — recheck the preregistered T-U50 control gate — 2026-12-13
+
+- The focused `make -s test-t-u50` passed (`hat/hatTopology`, 0.026s). The registered `make -s benchmark-t-u50-aa` then sampled load `25.07/24.76/23.03`, with 28 runnable tasks on 32 CPUs; all four `8/8` host thresholds failed before runner setup. No control samples or evidence directory were created.
+- Immediate temporary audits after both the test and gate returned `total: 0`, `remaining: []`. The previously closed `1s × 5` schedule remains closed; retry the preregistered `3s × 5` control only after a fresh eligible `8/8` host sample.
+- [x] 2026-12-13 14:17 (0:05) Rechecked T-U50 correctness and the fresh control gate; recorded the host deferral and verified both immediate temporary audits were empty.
+- [ ] Run the preregistered `3s × 5` T-U50 same-source control only after a fresh eligible `8/8` host sample passes.
