@@ -1391,7 +1391,17 @@ focused `hat/hatSql` CH028 suite and setup matrix; the A/A timing test was
 skipped by setup. The runner reported `scratch_removed=True`, its immediate
 owned-temp audit returned zero, and the durable setup log is
 `recovery-artifacts/ch028-small-source-wrap-20261213-r002/test-20261213T150031.326205Z.log`.
-No host gate or A/A timing ran, and no production code changed.
+That setup validation itself did not sample the host gate or run A/A timing; no
+production code changed.
+
+Round 1 host-gate result — 2026-12-13: `make -s
+benchmark-ch028-small-source-wrap-aa CH028_AA_ROUND=1` passed its harness
+checks, then closed at load1/load5/load15 `40.07/35.38/27.4`, with 40 runnable
+tasks on 32 CPUs. The Go runner was not invoked; there are no A/A samples or
+candidate measurements. Durable gate state:
+`recovery-artifacts/ch028-small-source-wrap-20261213-r002/aa-round-1-state.json`.
+`PREREG-CH028-SMALL-SOURCE-WRAP-002` is closed and must not be retried unchanged.
+This is a host deferral, not a candidate regression.
 
 ## CH-050: Named Settings Collections
 

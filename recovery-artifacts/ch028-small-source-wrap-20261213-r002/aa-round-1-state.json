@@ -1,0 +1,22 @@
+{
+  "finished_utc": "2026-12-13T15:35:03.330479+00:00",
+  "host_gate": {
+    "cpus": 32,
+    "failed": [
+      "load1",
+      "load5",
+      "load15",
+      "runnable"
+    ],
+    "limit": "8/8 on 32 CPUs",
+    "load1": 40.07,
+    "load15": 27.4,
+    "load5": 35.38,
+    "runnable": 40
+  },
+  "reason": "fresh 8/8 host gate failed; runner not invoked; do not retry unchanged",
+  "round": 1,
+  "schedule": "PREREG-CH028-SMALL-SOURCE-WRAP-002",
+  "started_utc": "2026-12-13T15:35:03.321619+00:00",
+  "status": "closed-host-gate"
+}
