@@ -32895,3 +32895,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `/proc/loadavg` was `20.19/19.32/12.96`, with 5 runnable tasks on 32 logical CPUs, so the registered 8/8 gate failed and the benchmark target was not invoked. No setup, timing, or task-owned temporary path was created.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Retry only after a fresh eligible sample.
+
+## 2026-12-14 — CH-042 HatTrie parity tests and A/A host deferral
+
+- The first `make -s test-ch042-hattrie-sampling-aa-gate` run failed one Python assertion: invalid `argparse` input raises `SystemExit(2)` rather than returning `2`. No Go runner started and no test-owned temporary path was created. The test now checks the documented argparse exit; the rerun passed all six tests.
+- `make -s test-ch042-storage-sample` passed both isolated Go runs: SQL sampling compatibility (`0.016s`) and concrete HatTrie public-query parity/fallback plus host-gate parsing (`0.018s`). Evidence: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261213T185658.566799Z.log` and `test-20261213T190146.164214Z.log`. Each runner printed `scratch_removed=True`.
+- The follow-up `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No task-owned `/tmp` paths needed manual deletion.
+- The registered A/A target read load `26.01/27.46/24.60`, 22 runnable tasks on 32 CPUs, failed `8/8`, and did not invoke the isolated runner. No benchmark scratch or timing output was created. A/A is still open for a fresh eligible sample.
+- After moving the SQL sampling target group into its own included Makefile module, `make -s test-ch042-hattrie-sampling-aa-gate` passed all six cases again and `make -n` resolved both measurement phases. The final owned-temp audit remained `total: 0`, `remaining: []`; the Python gate test created no temporary paths.

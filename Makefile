@@ -25,6 +25,7 @@ include make/runtime-operations-targets.mk
 include make/benchmark-runner-targets.mk
 
 include make/sql-feature-workflow-targets.mk
+include make/sql-table-sampling-targets.mk
 include make/sql-mutation-workflow-targets.mk
 
 include make/sql-index-maintenance-targets.mk

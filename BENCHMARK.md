@@ -37874,20 +37874,40 @@ SQL row-stream path.
 
 The exact branch candidate reviewed in CP1777 remains closed unchanged: its
 comparison omitted a matched current-source control, and its reported result
-cannot establish a HatTrie speedup. Do not rerun that benchmark unchanged. A
-separate integration candidate would need a test-first public-query parity
-fixture and a matched benchmark using the real cache value against a resolver
-that preserves the current full-materialization path. It must retain exact
-source cardinality for `MaxRows`, row order, repeatable sample selection, and
-the existing malformed-source fallback behavior.
+cannot establish a HatTrie speedup. Do not rerun that benchmark unchanged.
 
-On 2026-12-14 the host sample was `19.58/17.36/18.31` load, with 22 runnable
-tasks on 32 logical CPUs. This fails the registered `8/8` benchmark gate, so
-the integration A/A and candidate benchmark were not run. No candidate code
-or test was added; the existing SQL sampling compatibility target passed but
-does not cover the concrete HatTrie integration. Revisit only after a fresh
-eligible host sample and keep production unchanged unless the matched controls,
-parity checks, and candidate resource gates pass.
+Test-first public-query parity coverage now lives in
+`hat/hatCache/ch042_hattrie_sampling_test.go`. It compares the concrete
+`HatTrie` resolver with a forced legacy-materialization resolver for Bernoulli
+0%, 10%, and 100% samples and reservoir sizes 13 and 128. Additional cases
+cover object fallback, empty arrays, malformed JSON fallback, and full-source
+`MaxRows` accounting. The registered A/A harness measures the complete public
+query over the same 10,000-row cache value, alternates six one-second AB/BA
+pairs, rechecks the 8/8 host gate before setup and every pair, and hashes every
+result. Control arms must have identical bytes and allocations; timing and
+paired-ratio spreads must each remain within 5%. The candidate phase is ready
+to call the optional HatTrie resolver once implemented; it requires stable
+spreads, no per-query byte or allocation increase, exact output parity, and at
+least a 5% median latency gain. Production remains unchanged until those gates
+pass.
+
+The first `make -s test-ch042-hattrie-sampling-aa-gate` run found a test-only
+assertion mistake: `argparse` raises `SystemExit(2)` for an invalid phase
+instead of returning `2`. The runner was not invoked. The assertion was fixed;
+the rerun passed all six Python checks. `make -s test-ch042-storage-sample`
+then passed the three SQL storage-sampling checks, all five HatTrie sampling
+parity cases, all four fallback/row-budget cases, and the Go host-gate parser
+test. Evidence is in
+`recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261213T185658.566799Z.log`
+and `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261213T190146.164214Z.log`.
+Both isolated runners reported `scratch_removed=True`; the immediate owned
+temporary inventory was `total: 0`, `remaining: []`.
+
+The fresh control preflight on 2026-12-14 read load `26.01/27.46/24.60`, 22
+runnable tasks, and 32 logical CPUs. It failed the 8/8 gate, so the A/A runner
+was not invoked and no timing samples were collected. Retry the control only
+after a fresh eligible sample. Do not repeat the closed CP1777 schedule or
+start candidate timing before stable A/A controls.
 
 # CH-046: Columnar Wire Compression
 
