@@ -17717,6 +17717,24 @@ keys older than the restored journal tail may be eligible again. Journal files
 contain caller keys and fingerprints when this opt-in feature is enabled and
 must be protected as sensitive data.
 
+### Current default-target refresh — 2026-12-13
+
+`make benchmark-command-idempotency` used its normal 20-iteration, five-sample
+setting. This short refresh is supplementary; retain the 100-iteration results
+above as the stable reference. The duplicate-retry timing samples were
+12,847; 13,372; 9,816; 14,293; 10,843 ns/op at capacity 0 and
+4,056; 3,646; 2,900; 2,839; 4,195 ns/op at capacity 16. Medians were
+12,847 ns/op and 3,646 ns/op respectively (3.52x lower with deduplication),
+with 259 B/op and 2 allocs/op in both cases.
+
+The eight-command group-commit samples were 1,231,131; 1,128,425; 1,163,869;
+1,243,877; 1,043,004 ns/op at capacity 0 and 1,363,289; 1,467,164;
+1,449,047; 1,532,425; 1,054,787 ns/op at capacity 16. The medians were
+1,163,869 vs. 1,449,047 ns/op (1.24x slower with keyed state), 10,749 vs.
+15,975 B/op, and 61 vs. 88 allocs/op. With only 20 iterations and wide
+sample variation, this result does not replace the 100-iteration comparison
+or justify changing the opt-in default.
+
 ## Transparent Exact Projection Selection
 
 Command: `make benchmark-sql-projection-selection`.
@@ -29377,6 +29395,31 @@ The default unkeyed path has no measured heap or allocation regression. The
 keyed path pays for bounded fingerprinting and ledger lookup to provide
 restart-safe duplicate suppression; the CH-U01 test verifies that the retry
 does not append another journal record or change the stored value.
+
+### Current-primary refresh — 2026-12-13
+
+`make benchmark-chu01-after-c242` ran five `-benchtime=200ms` samples against
+the unchanged primary implementation, with journal sync overridden to a
+no-op. Each sample submits and flushes 64 `SET` commands. Compare the paths
+within this run; the absolute times were about three times the historical
+samples above, and no cross-run cause was isolated.
+
+| Path | Raw ns/op samples | Median ns/op | Median B/op | Median allocs/op |
+| --- | --- | ---: | ---: | ---: |
+| Unkeyed | 341,112; 319,055; 282,621; 297,592; 309,799 | 309,799 | 85,462 | 268 |
+| Keyed duplicate retry | 396,322; 401,743; 374,642; 394,541; 394,135 | 394,541 | 108,260 | 404 |
+
+In this paired refresh the keyed retry used 1.27x the CPU time, 1.27x the
+allocated bytes, and 1.51x the allocations of the unkeyed path. Keying remains
+opt-in and provides durable duplicate suppression; these costs do not justify
+removing that behavior or claiming a default-path speedup.
+
+No production fingerprint rewrite was attempted. The current fingerprint is
+SHA-256 over the canonical JSON request and the resulting 32-byte value is
+stored in journal records and replayed into the idempotency ledger. Changing
+the encoding or digest must first prove compatibility with existing journal
+replay and duplicate detection; do not retry a hash/serialization substitution
+unchanged without a versioned compatibility design and matched measurements.
 
 Raw output from `make benchmark-chu01-before-c242`:
 
