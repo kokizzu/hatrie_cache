@@ -32857,3 +32857,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - `make -s inspect-core-catalog-crosswalk` completed and reported Engine Ideas 83/151, Inspiration Backlog 95/163, and Inspiration Round 2 107/154 explicitly referenced; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - No Go test or benchmark ran, so no test scratch was created. No task-owned temporary paths remained. Make emitted the pre-existing duplicate-target warnings from the dirty Makefile includes; no unrelated Makefile path was changed.
+
+## 2026-12-14 — M235 unchanged-source characterization recheck
+
+- `make -s test-sql-parameterized-views` passed the parser, three fixture-shape checks, and two public characterization tests. The isolated runner reported `scratch_removed=True`; evidence is `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261213T164414.256014Z.log`.
+- The first temp inventory overlapped the running Go compiler and found its live `/tmp/hatrie-sql-in-e2qwf3va` workspace. It was not deleted. The immediate inventory after the test exited returned `total: 0`, `remaining: []`; no owned temporary paths remained.
+- No benchmark or production edit ran. Existing duplicate Make recipe warnings were emitted from pre-existing dirty Makefile modules.

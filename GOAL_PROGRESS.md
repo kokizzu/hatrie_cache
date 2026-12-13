@@ -59062,3 +59062,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-14 00:27 (0:05) Repaired and validated the M232 failure record and T042 crosswalk note. `make -s verify-inspiration`, `make -s test-inspiration-crosswalk-audit` (3 cases), `make -s verify-benchmark-md-update`, and `make -s inspect-core-catalog-crosswalk` passed; every target was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`. No Go test, benchmark, or production code ran.
 - [x] 2026-12-14 00:29 (0:02) Published the five scoped Markdown files as `c502d0000d9348c856613d659b7a49dc925f541d`; a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. Unrelated staged/unstaged work and recovery artifacts remain untouched.
 - [ ] Continue the remaining source-catalog reconciliation and select a distinct owner-backed candidate when current caller evidence and its validation/performance gates support one. Preserve the CH-019 and CH-030 host-gated checkpoints.
+
+## CP3324 — M235 unchanged-source characterization recheck — 2026-12-14
+
+- The requested wire screen remains complete under CP3192/CP3314; its direct candidates are already implemented, closed, or held, and none was replayed.
+- `make -s test-sql-parameterized-views` passed the loadavg parser, small/sparse/fanout fixture parity, and both current public characterization tests (`0.100s`). The runner removed its scratch. A temp audit issued during compilation found the live `/tmp/hatrie-sql-in-e2qwf3va`; it was preserved. The immediate post-completion audit returned `total: 0`, `remaining: []`. Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261213T164414.256014Z.log`.
+- No candidate helper, production source edit, A/A timing, or performance result exists. The M235 reverse-index candidate remains test-only until its parity and registered 8/8/stability/performance gates pass.
+- [x] 2026-12-14 00:46 (0:02) Rechecked M235 characterization on unchanged production; focused tests passed and the immediate post-run Hatrie temp audit was empty.
+- [ ] Add test-first exact parity for a test-only M235 reverse-dependency index across all registered fixture shapes and existing invalidation semantics; keep production unchanged.
+- [ ] Run the registered M235 unchanged-source A/A only after a fresh eligible 8/8 host sample; require all timing/resource stability gates before any candidate comparison.
+- [ ] Implement a production optimization only if exact parity, stable controls, candidate latency limits, Create cost, and retained-memory gates all pass; otherwise record the failed attempt and leave or restore production unchanged.
+- [ ] Continue the five-catalog reconciliation and screen another current-owner candidate; retain the CH-019, CH-028, CH-030, and T-U50 gates as open/closed in their current checkpoints.
+- [ ] Continue the overall behavior-preserving optimization objective and derive the unique eligible count only after catalog owner/caller/test/benchmark/failure deduplication is complete.
