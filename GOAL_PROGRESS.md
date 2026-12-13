@@ -59092,3 +59092,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Updated the backlog evidence and crosswalk; no source, API, test, or behavior changed. No test or benchmark was rerun for this documentation-only reconciliation.
 - [x] 2026-12-14 01:35 (0:03) Reconciled Backlog `MZ-37` with its current owner and benchmark, recorded the absent caller, and separated it from Engine `MZ-037`/C213. This row is implemented but not an in-repository production optimization; no new candidate was selected. Published as `c5edc8da0`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Continue five-catalog owner/caller/test/benchmark/failure reconciliation and select another distinct candidate only when an existing production path and relevant measurement support it.
+
+## CP3327 — FTS011 multi-path JSON_EXISTS host-gate recheck — 2026-12-14
+
+- FTS011's current owner is the public SQL `JSON_EXISTS` path through `executeSQLColumnarMapScan`; its unchanged-source A/A schedule is preregistered under CP3314. A fresh read-only `/proc/loadavg` sample was `10.04/19.04/20.18`, with 5 runnable tasks on 32 logical CPUs. The registered `8/8` limit failed at load1, so the benchmark target was not invoked. No setup, timing, or temporary files were created.
+- This is a host deferral, not a performance result or regression. Keep production unchanged and retry the registered A/A only after a fresh eligible sample; preserve its exact parity, stability, resource, and candidate adoption gates.
+- [x] 2026-12-14 01:50 (0:01) Rechecked the FTS011 host gate read-only; load1 exceeded the registered limit and the benchmark runner remained uninvoked.
+- [ ] Run unchanged-source A/A only after a fresh eligible `8/8` sample; do not treat this host deferral as a control or candidate result.
+- [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and select another distinct candidate only when current production-path evidence supports it.
