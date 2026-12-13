@@ -58781,5 +58781,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Post-edit `make -s test-inspiration-crosswalk-audit` passed 3 cases with the same clean temp audit. `make -s verify-product-idea-crosswalk` confirmed ClickHouse 50/50, Materialize 50/50, and Tarantool 53/53. `make -s inspect-core-catalog-crosswalk` reported 82/151 Engine, 95/163 Backlog, and 107/154 Round 2 links; the 184 unreferenced IDs are link gaps, not a unique eligible count.
 - No runtime, API, tests, or benchmarks changed.
 - [x] 2026-12-13 16:09 (0:05) Clarified historical versus current Tarantool coverage; crosswalk self-tests and exact product-row coverage pass.
-- [ ] Publish the CP3299 crosswalk correction to verified upstream `master`; confirm zero ahead/behind.
+- [x] 2026-12-13 16:11 (0:02) Published the CP3299 crosswalk correction as `bdc4cf959`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Continue reconciling unlinked inspiration rows by owner, caller, tests, benchmarks, and failed attempts; derive a unique eligible count only after the full five-catalog review.
