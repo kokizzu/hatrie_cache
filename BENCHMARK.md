@@ -1297,6 +1297,39 @@ The setting is opt-in and changes the existing worker count only when the
 caller has not already selected a lower count. Its small-input overhead is
 expected; default queries retain the old sequential path.
 
+### PREREG-CH028-SMALL-SOURCE-WRAP-001 — preregistered 2026-12-13
+
+The historical eight-row `VALUES` comparison is not a matched current-source
+control, but it reports 18,721 ns/op and 73 allocations with
+`SETTINGS max_threads = 2`, versus 6,287 ns/op and 62 allocations without the
+setting. Screened owner: `wrapSQLSourceWorkers` creates one indexed
+`sqlExecRow` envelope per source row, using a job channel and goroutines when
+`workers >= 2`; the work inside each job is only a struct assignment. The
+candidate keeps the current parallel path for large inputs and performs this
+wrapping sequentially below a crossover chosen from measured source sizes.
+Actual group projection and other parallel operators stay unchanged.
+
+Before production edits, characterize nil/empty, 1/2/8/64-row inputs with
+worker counts 0/1/2/greater-than-row-count; assert exact source alias, row
+identity, ordinal, and order. Run the focused current-source test through the
+isolated Go runner and immediately audit owned temporary files.
+
+For unchanged-source A/A, measure the wrapper at 8/64/1,024/4,096 rows with
+workers 0 and 2, plus end-to-end eight-row default and `max_threads = 2`
+queries. Use two separate rounds, each after a fresh load/runnable gate of at
+most 8/8 on 32 CPUs, `-benchtime=1s -count=6 -cpu=1`, `GOMAXPROCS=1`, and one
+least-busy pinned CPU. Require every cell's sample spread and both round
+median spreads to be at most 5%, exact output checksums, and stable
+bytes/op/allocations/op. If a gate or stability check fails, close the exact
+schedule and do not retry it unchanged.
+
+Only after stable controls, use the same matrix for the candidate. Require
+exact SQL rows/order and wrapper alias/ordinal parity, at least 20% lower
+median latency for the eight-row `max_threads = 2` query, no more than 3%
+regression on the default eight-row query or the 4,096-row worker-2 wrapper,
+and no bytes/op or allocations/op increase on the small query. Otherwise
+revert the production edit and record the failed attempt.
+
 ## CH-050: Named Settings Collections
 
 The benchmark compares the named-settings registry with a raw two-entry Go map.
