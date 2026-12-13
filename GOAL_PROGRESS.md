@@ -59000,3 +59000,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the two unchanged-source CH-019 A/A measurements only after a fresh eligible 8/8 host sample; if any arm is unstable beyond 5%, close this schedule and record the result.
 - [ ] Apply column-copy elimination only if the registered controls qualify; rerun focused/race correctness and matched benchmarks, reverting if any gate fails.
 - [ ] Continue reconciliation and screen the next distinct source row; do not count catalog gaps as unique eligible optimizations.
+
+## CP3318 — CH-019 fresh host-gate recheck — 2026-12-13
+
+- The guarded `make -s benchmark-ch019-replica-repair` target deferred at load1/load5/load15 `15.95/22.90/21.66`, with 1 runnable task on 32 CPUs. Its 8/8 gate failed before the isolated Go runner was invoked; no samples, candidate timing, or production edit occurred. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- This is a host deferral, not a performance result or candidate regression. Keep the unchanged-source A/A schedule open and retry only after a fresh eligible 8/8 sample.
+- [x] 2026-12-13 22:32 (0:00) Rechecked the guarded CH-019 host gate; it skipped before runner setup and left no task-owned temporary files.
+- [ ] Run the unchanged-source CH-019 A/A measurements only after a fresh eligible 8/8 host sample; if any arm exceeds the 5% stability bound, close this schedule and record the failed attempt.
+- [ ] Apply column-copy elimination only if controls qualify; preserve exact ownership and plan behavior, run focused/race correctness and matched benchmarks, and revert if any gate fails.
+- [ ] Continue source-catalog reconciliation and screen the next distinct candidate; keep the unique eligible count unknown until the five-catalog audit is complete.

@@ -37451,6 +37451,14 @@ invocation deferred at load1/load5/load15 `6.93/13.83/17.86`, with 20 runnable
 tasks on 32 CPUs. The runner was not invoked, so this produced no A/A samples
 and is not a candidate result. Continue only after a fresh eligible 8/8 sample.
 
+Fresh gate recheck (2026-12-13 22:32 SGT):
+`make -s benchmark-ch019-replica-repair` deferred at load1/load5/load15
+`15.95/22.90/21.66`, with 1 runnable task on 32 CPUs. The 8/8 gate failed on
+all load windows, so the runner was not invoked and no samples or candidate
+timing were collected. The immediate `make -s optimization-tmp-current-status`
+audit returned `total: 0`, `remaining: []`. This is another host deferral; the
+unchanged-source A/A schedule remains open for a fresh eligible sample.
+
 <a id="t047-cluster-write-commit"></a>
 ## T047 Cluster Write Commit
 
