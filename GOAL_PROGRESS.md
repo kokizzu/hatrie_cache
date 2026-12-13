@@ -1,8 +1,9 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 05:09 SGT
+## Active checkpoint — 2026-12-14 05:12 SGT
 
 - Current CH-042 checkpoint: the test-only streaming resolver parity prototype and expected-red history were published as `8c499fee0fa44c5c305462d3cdb4e11570e7d0de`; receipt `9196e3612c2cd131af67afb6ab50167e3a9d5375` and the CP3334 host-gate deferral `f6d2f5af1a9adbcf54740634c2a0a6a93c7ace76` are verified on `origin/master` with zero ahead/behind. Focused SQL/HatTrie parity passed with clean runner and temporary cleanup. The latest A/A preflight was `19.22/13.79/12.31`, with 23 runnable tasks on 32 CPUs; it failed the 8/8 gate before runner setup, so no timing was collected. Production remains unchanged. Retry the registered control only after a fresh eligible gate; any production adoption must preserve full-source validation for typed `CACHE` declarations.
+- Projection-advisor reconciliation (CP3335) is published as `d8f79133b1f629f3750234e93dd91eca244bf0ec` and verified on `origin/master`; post-push fetch confirmed zero ahead/behind. The current advisor is opt-in diagnostic state, adds allocations on the enabled path, and has no non-test in-repository caller. Automatic forecast/planner work remains parked; no runtime or API change was made.
 
 - Projection-advisor reconciliation (CP3335): Engine `CH-012`, Backlog `CH-17`, and ClickHouse crosswalk `CH-U10` overlap directly; Round 2 `C237` explains projection choice but does not implement the advisor. The current advisor is opt-in diagnostic state with no non-test in-repository caller. Its enabled-path measurements add 19 allocations and 5.6% bytes per observed slow query; explicit cost ranking adds 23% bytes for no latency win. Automatic forecasting remains parked after the recorded branch rejections. No query, API, or runtime change was made.
 
@@ -59177,4 +59178,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The forecast API and ranking attempts remain closed by CP2399/CP2401 as new behavior and/or slower paths. Automatic planner action is not a behavior-preserving optimization without a current caller workload and exact plan-equivalence evidence. Crosswalk now records this boundary; no runtime/API change or Go test ran.
 - Pre-edit `make -s test-inspiration-crosswalk-audit` passed all 3 self-test cases; immediate temp inventory was `total: 0`, `remaining: []`.
 - Post-edit `make -s test-inspiration-crosswalk-audit` passed 3 cases and `make -s verify-benchmark-md-update` passed; both immediate temporary audits returned `total: 0`, `remaining: []`. Scoped `git diff --check` passed.
-- [ ] Publish this validated source-evidence checkpoint to `origin/master`.
+- [x] 2026-12-14 05:12 (0:10) Published the validated CH-U10 / CH-012 projection-advisor crosswalk and source-evidence checkpoint as `d8f79133b1f629f3750234e93dd91eca244bf0ec`; a post-push fetch verified exact `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
