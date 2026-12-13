@@ -1,6 +1,6 @@
 # Inspiration Catalog Crosswalk
 
-Raw inventory revalidated: 2026-12-12. This is a working, evidence-backed
+Crosswalk revalidated: 2026-12-13. This is a working, evidence-backed
 crosswalk for the optimization goal. Source rows overlap; the gross row sum is
 not a count of unique, unimplemented, or eligible optimizations.
 
@@ -475,11 +475,11 @@ any eligible count.
   current implementation owners, tests, benchmark evidence, prior failures,
   and overlapping IDs. The Product Idea Gaps catalog already has exact
   153/153 row coverage (CP3243).
-- Corrected reverse-link counts from Product Idea Gaps rows are 81/151 Engine
-  Ideas, 94/163 Backlog, and 95/154 Round 2. The audit target
-  `make inspect-core-catalog-crosswalk` reports 70, 69, and 59 rows,
-  respectively, that this crosswalk does not reference. These are reverse-link
-  gaps, not counts of unimplemented or eligible optimizations. The corrected
+- Fresh audit on 2026-12-13 reports 82/151 Engine Ideas, 95/163 Backlog, and
+  107/154 Round 2 IDs referenced by Product Idea Gaps. The audit target
+  `make inspect-core-catalog-crosswalk` lists 69, 68, and 47 unreferenced IDs,
+  respectively (184 total). These are reverse-link gaps, not counts of
+  unimplemented or eligible optimizations. The corrected
   parser reads both inline labeled references and the Materialize table's
   dedicated catalog columns; the CP3243–CP3247 totals omitted those columns.
   Every remaining row still needs source-level status, owner, caller, test,
