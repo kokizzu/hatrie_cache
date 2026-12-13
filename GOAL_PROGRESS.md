@@ -59079,3 +59079,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Implement a production optimization only if exact parity, stable controls, candidate latency limits, Create cost, and retained-memory gates all pass; otherwise record the failed attempt and leave or restore production unchanged.
 - [ ] Continue the five-catalog reconciliation and screen another current-owner candidate; retain the CH-019, CH-028, CH-030, and T-U50 gates as open/closed in their current checkpoints.
 - [ ] Continue the overall behavior-preserving optimization objective and derive the unique eligible count only after catalog owner/caller/test/benchmark/failure deduplication is complete.
+
+## CP3325 — M235 fresh read-only host-gate recheck — 2026-12-14
+
+- A fresh `/proc/loadavg` sample was `20.19/19.32/12.96`, with 5 runnable tasks on 32 logical CPUs. The registered 8/8 gate failed, so the Make benchmark target was not invoked. No setup or timing started, and no task-owned scratch was created; the immediate Hatrie temp audit returned `total: 0`, `remaining: []`.
+- [x] 2026-12-14 01:28 (0:01) Rechecked the M235 gate read-only and deferred the runner because all three load averages exceeded the registered limit. No benchmark attempt or temporary files were created.
+- [ ] Retry the unchanged-source A/A only after a fresh eligible 8/8 sample. Preserve all existing stability and resource gates; production remains unchanged.
