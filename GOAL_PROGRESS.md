@@ -58613,3 +58613,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-13 11:34 (0:07) Corrected the stale catalog reverse-link counts, validated the crosswalk parser (3 self-test cases passed), rechecked the current source-link counts, and confirmed the immediate owned-temp audit returned total `0`, `remaining: []`. No implementation or benchmark result was claimed.
 - [x] 2026-12-13 11:36 (0:02) Recorded the three catalog-inspection runs and two parser self-tests, each followed by an immediate zero-temp audit, in `TMP_TEST_CLEANUP_20261010.md`.
 - [ ] Continue catalog owner/caller/test/benchmark/failure reconciliation and screen a distinct behavior-preserving optimization. Keep C219 and the saved unstable candidates closed to unchanged schedules; implement only after test-first parity and eligible matched performance controls.
+
+## CP3284 — screen TT-047 expiration-wheel hypothesis — 2026-12-13
+
+- The current `TT-047` owner is the opt-in `HatTrie.StartExpirationCleaner`; source search found no non-test in-repository caller. The cleaner keeps the indexed min-heap and waits for its earliest deadline, including deadlines added through local partitions.
+- Existing cleaner measurements are not a timing-wheel comparison: enabling the cleaner made TTL updates 1.15x slower and the two-partition path 1.08x slower, with zero bytes and allocations. The no-cleaner path remained allocation-free. A separate global-registry prototype was rejected at roughly 6.8x slower; do not retry it unchanged.
+- No mass-expiration benchmark or in-tree workload that would qualify a hierarchical wheel was found. Keep the wheel unimplemented until a representative expiry-count/churn workload demonstrates a gain that justifies deadline-resolution and recovery costs. No test, benchmark, or production edit ran for this screen; no task-owned temporary path was created.
+- Fresh 11:39 SGT host sample was `5.75/6.26/8.60`, with 4 runnable tasks on 32 CPUs. It fails the registered `8/8` gates on load15 for C219 and T-U50; no runner was invoked.
+- [x] 2026-12-13 11:41 (0:03) Screened TT-047's current owner, non-test callers, tests, benchmark scope, and rejected prototype history. The timing-wheel idea remains unqualified; the active cleaner's measurements were not attributed to a wheel.
+- [ ] Continue catalog owner/caller/test/benchmark/failure reconciliation and screen distinct behavior-preserving optimizations. Keep benchmark work behind each candidate's registered host and stability controls.
