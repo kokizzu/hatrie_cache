@@ -59024,3 +59024,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Re-preregister a materially different CH-028 A/A schedule before its next host-gate attempt; the earlier exact schedule is closed.
 - [ ] Run CH-030 A/A only after a fresh eligible 8/8 host sample; require stable controls and exact result/resource parity.
 - [ ] Continue reconciling source catalogs and screen distinct candidates; do not treat link gaps or row totals as a unique eligible-optimization count.
+
+## CP3320 — CH-030 fresh host-gate recheck — 2026-12-13
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax/formatting, then deferred at load1/load5/load15 `7.38/13.98/16.23`, with 4 runnable tasks on 32 CPUs. The registered 8/8 gate failed on load5 and load15; the isolated Go runner was not invoked, so there are no A/A samples or candidate measurements. Production remains unchanged.
+- The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans found no paths. This is a host deferral, not a performance result; retry only after a fresh eligible sample.
+- [x] 2026-12-13 22:47 (0:06) Rechecked the registered CH-030 A/A through its guarded target; the host gate deferred it before runner setup and cleanup checks found no owned temporary files.
+- [ ] Run the registered CH-030 unchanged-source A/A only after a fresh eligible 8/8 host sample; require stable timing, exact result checksums, and equal bytes/allocations in every cell before candidate timing.
+- [ ] Consider production optimization only after stable controls and test-only parity; require the preregistered multi-path gain and no regression in path controls.
+- [ ] Continue the open CH-019 and CH-028 candidates under their own gates, and reconcile the remaining source-catalog rows without treating link gaps as unique eligible optimizations.

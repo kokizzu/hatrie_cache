@@ -10,6 +10,11 @@
 - `make -s test-redpanda-ideas-audit`, `make -s verify-redpanda-ideas`, `make -s test-inspiration-crosswalk-audit`, `make -s inspect-core-catalog-crosswalk`, and `make -s verify-benchmark-md-update` all passed. Each immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; an exact `/tmp/hatrie-benchmark-md-test.*` scan found no paths.
 - These were source-map/documentation checks only; no Go test or benchmark ran. Nothing required deletion.
 
+## CH-030 fresh host-gate recheck — 2026-12-13 22:47 SGT
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax and formatting, then deferred before the runner at load1/load5/load15 `7.38/13.98/16.23`, with 4 runnable tasks on 32 CPUs. No benchmark setup or timing ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans found no paths. Nothing required deletion.
+
 ## CHU48 ranked-output-reuse A/A host-gate deferral — 2026-12-11 18:18 SGT
 
 - The read-only preflight (`cat /proc/loadavg && nproc`) returned loads `7.12/7.09/8.18`, runnable count `5`, and 32 logical CPUs. The 15-minute average failed the registered `8/8` gate, so `make -s benchmark-chu48-ranked-output-reuse-aa` was not invoked. No test, benchmark setup, timing sample, evidence log, or task-owned temporary path was created.
