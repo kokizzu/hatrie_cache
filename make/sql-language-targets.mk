@@ -52,7 +52,7 @@ test-sql-parameterized-views-aa-harness:
 	sh ./scripts/test-sql-parameterized-views.sh
 
 benchmark-sql-parameterized-views-aa:
-	sh ./scripts/benchmark-sql-parameterized-views-aa.sh
+	bash ./scripts/benchmark-sql-parameterized-views-aa.sh
 
 test-sql-grouping-sets:
 	sh ./scripts/test-sql-grouping-sets.sh

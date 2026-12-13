@@ -1,0 +1,10 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkM235ParameterizedViewsInvalidateAA
+    parameterized_view_invalidation_aa_test.go:460: host_gate load=5.89/6.14/7.25 runnable=10 host_cpus=32 process_cpus=1 gomaxprocs=1 eligible=false
+    parameterized_view_invalidation_aa_test.go:460: host gate requires load1/load5/load15 and runnable count <= 8 on 32 CPUs; no workload setup or timing started
+--- SKIP: BenchmarkM235ParameterizedViewsInvalidateAA
+PASS
+ok  	hatrie_cache/hat/hatSql	0.007s

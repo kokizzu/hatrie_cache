@@ -32874,3 +32874,13 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After implementing the two test-only candidate helpers, `make -s test-sql-parameterized-views-aa-harness` passed all focused parity cases (`0.185s`). Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261213T165921.073220Z.log`. The isolated runner reported `scratch_removed=True`; the immediate temp audit returned `total: 0`, `remaining: []`.
 - The subsequent read-only host sample failed the M235 8/8 gate at load1/load5/load15 `10.72/8.91/8.53`, 5 runnable tasks, 32 CPUs. The A/A target was not invoked; no timing samples or task-owned temporary paths were created. Retry only after a fresh eligible sample.
 - Production source remains unchanged. Keep the new helpers test-only until the unchanged-source controls and separate candidate cost gates pass.
+
+## 2026-12-14 — M235 A/A Make entrypoint failure
+
+- `make -s benchmark-sql-parameterized-views-aa` exited before the script or Go runner started because the Make recipe used `sh` for a `#!/usr/bin/env bash` script containing `set -euo pipefail`; `sh` reported `Illegal option -o pipefail`. The fresh preflight sample met 8/8 (`5.02/6.76/7.75`, 3 runnable on 32 CPUs), but no A/A samples were collected.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No task-owned temporary path was created. Do not retry the target until its recipe invokes Bash.
+
+## 2026-12-14 — M235 Bash entrypoint correction and in-test host deferral
+
+- Updated `make/sql-language-targets.mk` so `benchmark-sql-parameterized-views-aa` invokes its `#!/usr/bin/env bash` script with Bash. The normal target then reached the isolated runner; its outer gate passed, but the Go benchmark's fresh gate later failed at load1/load5/load15 `5.89/6.14/7.25`, with 10 runnable tasks on 32 CPUs. It skipped before workload setup, so no A/A samples were collected. Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/benchmark-20261213T170846.192710Z.log`.
+- The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. The Make interpreter fix is verified. Retry timing only after a fresh eligible gate.
