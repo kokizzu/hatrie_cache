@@ -58948,6 +58948,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP3313 — CH-028 small-source worker envelope — 2026-12-13
 
+- [x] 2026-12-13 20:30 (0:03) Published the CH-028 screen and preregistered candidate as `df677e8cd9409a79bc9107b7e59f5ab15b56015a`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - `wrapSQLSourceWorkers` currently starts workers to assign each source row into one distinct `sqlExecRow` slot. Each job only stores the source alias, row reference, and ordinal; true parallel group projection happens later in a separate operator.
 - The candidate will keep small inputs sequential and retain the existing worker path at sizes where the unchanged-source crossover benchmark supports it. It must preserve SQL output/order, source-map identity, ordinals, default execution, and all other parallel operators.
 - `BENCHMARK.md` preregisters baseline A/A for 8/64/1,024/4,096-row wrapper cells and the eight-row end-to-end query, with two rounds and a fresh host gate for each run.
