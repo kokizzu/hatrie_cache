@@ -58896,7 +58896,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Core crosswalk counts remain Engine 83/151, Backlog 95/163, and Round 2 107/154 (183 reverse-link gaps). This status correction does not establish the unique eligible optimization count.
 - `make -s verify-product-idea-crosswalk` confirmed ClickHouse 50/50, Materialize 50/50, and Tarantool 53/53; `make -s inspect-core-catalog-crosswalk` confirmed Engine 83/151, Backlog 95/163, and Round 2 107/154; `make -s verify-benchmark-md-update` passed. Every immediate temp audit returned `total: 0`, `remaining: []`; scoped `git diff --check` and the CH-011 guide/benchmark link checks passed. Existing duplicate-target recipe warnings appeared during Make parsing.
 - [x] 2026-12-13 18:43 (0:13) Published CP3309 as `97601429ab17651196c1464f2ec451801d1e3875`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. The commit changes only `ENGINE_IDEAS.md`, `GOAL_PROGRESS.md`, and `TMP_TEST_CLEANUP_20261010.md`.
-- [ ] Continue with Engine `CH-019`; inspect current implementation, callers, benchmark history, and failed attempts before selecting a candidate.
+## CP3310 — preregister CH-019 column-metadata copy reduction — 2026-12-13
+
+- The CH-019 planner has no non-test in-repository caller. It validates and copies each bounded inventory, sorts it, then performs a deterministic linear merge; its old 1,024-part benchmark has nil column metadata and cannot measure the copy cost below.
+- The candidate keeps `PartManifest.Columns` shared only in the local normalized inputs, where they are read-only. Repair actions already clone retained entries, so callers should still get detached action metadata. No public API or behavior change is intended.
+- Unchanged-source `make -s test-ch019-replica-repair` passed before edits (`hat/hatReplication`, 0.005s). Added characterization for action metadata ownership and two 1,024-part/eight-column benchmark cases; `make -s test-ch019-replica-repair` passed again (`0.014s`). Both immediate temp audits returned `total: 0`, `remaining: []`.
+- `BENCHMARK.md` preregisters two unchanged-source A/A runs followed by the same candidate run, each after a fresh 8/8 host gate. Acceptance requires exact plan/input parity, at least 20% lower B/op in equal and 1/16-replacement column workloads, no more than 3% latency regression in those cases or the existing no-column control, and no byte/allocation increase on that control.
+- `make -s verify-benchmark-md-update` passed after preregistration; its immediate temp audit returned `total: 0`, `remaining: []`. The focused test and formatting checks passed; existing duplicate-target warnings came from unrelated dirty Make modules.
+- [ ] Validate and publish the preregistration plus test/benchmark harness on primary.
+- [ ] Run two unchanged-source A/A measurements after fresh 8/8 gates; defer if gates fail or any arm is unstable beyond 5%.
+- [ ] Apply column-copy elimination only if the registered controls qualify; rerun focused/race correctness and the matched benchmarks, reverting if any gate fails.
+- [ ] Record the CH-019 screen conclusion and resume the next eligible Engine catalog item.
 - [ ] Reconcile the five source catalogs, expand FTS/Tantivy and Redpanda coverage, and derive a unique eligible count.
 - [ ] Run CP3298 A/A only after a fresh 8/8 gate passes; if stable, continue the preregistered test-only comparison.
 - [ ] Run the T-U50 control only after a fresh eligible 8/8 gate.

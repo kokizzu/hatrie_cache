@@ -32738,3 +32738,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The first `make -s test-ch11` attempt exited `2`: `hat/hatCommand` passed, then the linker could not read an existing Go build-cache artifact under the sandbox. No production code or test fixture was changed. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
 - Reran the same focused target with the existing host-access approval; `hat/hatCommand` passed from cache and `hat/hatCache` passed (`0.012s`). The immediate temporary inventory again returned `total: 0`, `remaining: []`. Nothing was left to clean.
+
+## 2026-12-13 — CH-019 baseline and characterization test cleanup
+
+- Before edits, `make -s test-ch019-replica-repair` passed (`hat/hatReplication`, `0.005s`); its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- After adding action-column ownership characterization and the eight-column benchmark fixtures, the same focused target passed (`0.014s`). Its immediate temporary audit again returned `total: 0`, `remaining: []`. No task-owned temporary path required deletion.

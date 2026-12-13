@@ -37226,10 +37226,36 @@ Machine: AMD Ryzen 9 5950X, Linux amd64, three samples, 1,024 equal parts.
 | Map baseline | 317,670; 344,576; 304,511 | 317,670 | 524,449 | 10 |
 
 Relative to the map baseline, the planner is approximately 2.1x faster, uses
-59% less transient memory, and uses 20% fewer allocations. The planner's
-metadata copies and sorting are required for input immutability and stable
-repair plans; transport, verification, attach, and quarantine side effects
-remain caller-owned. See [CH019_REPLICA_PART_CHECKS.md](CH019_REPLICA_PART_CHECKS.md).
+59% less transient memory, and uses 20% fewer allocations. Bounded validation,
+inventory-slice copies, sorting, generation fences, and copied metadata in
+emitted actions keep input snapshots and repair plans stable; transport,
+verification, attach, and quarantine side effects remain caller-owned. See
+[CH019_REPLICA_PART_CHECKS.md](CH019_REPLICA_PART_CHECKS.md).
+
+### Preregistered planner column-metadata copy reduction — 2026-12-13
+
+Candidate: keep each `PartManifest.Columns` slice shared in the planner's
+temporary normalized inventory. The merge only reads these slices, and emitted
+copy/replace/quarantine actions already clone their retained metadata. This
+should remove transient checksum-slice copies without changing plan contents or
+input ownership.
+
+The comparison uses 1,024 lexically sorted parts with eight independently
+checksummed columns per part: an all-equal inventory and an inventory with one
+replacement per 16 parts. The existing no-column planner benchmark stays in
+the same command as the unaffected control. Run
+`make benchmark-ch019-replica-repair` twice on unchanged source for A/A, then
+again after the candidate; each run requires a fresh 8/8 host gate. Keep the
+three-sample settings and require A/A medians within 5% for every case.
+
+Acceptance requires exact focused-test parity, unchanged input snapshots, and
+detached column metadata in returned actions. The candidate must reduce median
+bytes/op by at least 20% in both column workloads, avoid more than 3% median
+latency regression in either column workload or the no-column control, and
+retain no increase in bytes or allocations on the no-column control. Reject or
+revert if any correctness or resource gate fails. No non-test in-repository
+caller currently uses this planner; measurements remain component-level
+evidence, not an end-to-end application speedup claim.
 
 <a id="t047-cluster-write-commit"></a>
 ## T047 Cluster Write Commit

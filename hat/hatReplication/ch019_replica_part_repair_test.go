@@ -82,6 +82,39 @@ func TestCH019ReplicaPartRepairPlanReplacesMismatchedPart(t *testing.T) {
 	}
 }
 
+func TestCH019ReplicaPartRepairActionsOwnColumnMetadata(t *testing.T) {
+	source := hatReplication.ReplicaPartInventory{
+		ReplicaID: "source",
+		Parts:     []hatMerkle.PartCatalogEntry{ch019Part(t, "same", "source", "new")},
+	}
+	target := hatReplication.ReplicaPartInventory{
+		ReplicaID: "target",
+		Parts:     []hatMerkle.PartCatalogEntry{ch019Part(t, "same", "target", "old")},
+	}
+
+	plan, err := hatReplication.BuildReplicaPartRepairPlan(hatReplication.ReplicaPartRepairOptions{}, source, target)
+	if err != nil {
+		t.Fatalf("BuildReplicaPartRepairPlan() error = %v", err)
+	}
+	if len(plan.Actions) != 1 || len(plan.Actions[0].Source.Manifest.Columns) != 1 || len(plan.Actions[0].Target.Manifest.Columns) != 1 {
+		t.Fatalf("replacement action lost column metadata: %+v", plan.Actions)
+	}
+
+	source.Parts[0].Manifest.Columns[0].Name = "mutated-source"
+	target.Parts[0].Manifest.Columns[0].Name = "mutated-target"
+	if got := plan.Actions[0].Source.Manifest.Columns[0].Name; got != "value" {
+		t.Fatalf("source action column name = %q after input mutation, want value", got)
+	}
+	if got := plan.Actions[0].Target.Manifest.Columns[0].Name; got != "value" {
+		t.Fatalf("target action column name = %q after input mutation, want value", got)
+	}
+
+	plan.Actions[0].Source.Manifest.Columns[0].Name = "mutated-plan"
+	if got := source.Parts[0].Manifest.Columns[0].Name; got != "mutated-source" {
+		t.Fatalf("source input column name = %q after plan mutation, want mutated-source", got)
+	}
+}
+
 func TestCH019ReplicaPartRepairPlanValidatesBoundsAndDuplicates(t *testing.T) {
 	valid := ch019Part(t, "one", "source", "one")
 	cases := []struct {
