@@ -87,6 +87,25 @@ func TestCH025TokenPostingsIndexNormalizationAndReusableBuffers(t *testing.T) {
 	}
 }
 
+func TestCH025TokenPostingsIndexDeduplicatesRepeatedQueryTokens(t *testing.T) {
+	index := NewTokenPostingsIndex()
+	index.Upsert(1, "alpha beta")
+	index.Upsert(2, "alpha")
+	index.Upsert(3, "beta")
+
+	if got := index.MatchAll("alpha ALPHA, beta beta"); !reflect.DeepEqual(got, []uint32{1}) {
+		t.Fatalf("repeated MatchAll rows = %v, want [1]", got)
+	}
+	if got := index.MatchAny("alpha alpha, beta ALPHA"); !reflect.DeepEqual(got, []uint32{1, 2, 3}) {
+		t.Fatalf("repeated MatchAny rows = %v, want [1 2 3]", got)
+	}
+
+	dst := []uint32{9}
+	if got := index.MatchAnyInto(dst, "alpha alpha"); !reflect.DeepEqual(got, []uint32{9, 1, 2}) {
+		t.Fatalf("repeated MatchAnyInto rows = %v, want [9 1 2]", got)
+	}
+}
+
 func TestCH025TokenPostingsIndexInfoAndEmptyRows(t *testing.T) {
 	index := NewTokenPostingsIndex()
 	index.Upsert(1, "")

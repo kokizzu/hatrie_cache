@@ -32671,3 +32671,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-t-u50-aa` skipped before runner setup at load `22.99/16/15.58`, with 21 runnable tasks on 32 CPUs. The load1/load5/load15 and runnable `8/8` limits failed; no benchmark samples, evidence directory, or test-owned temporary paths were created.
 - The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+
+## 2026-12-13 — FTS-031 repeated-query characterization
+
+- Unchanged-source `make -s test-ch025-token-postings` passed in `0.093s`; its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- After adding `TestCH025TokenPostingsIndexDeduplicatesRepeatedQueryTokens`, the same target passed in `0.128s`; its immediate audit returned `total: 0`, `remaining: []`.
+- `make -s test-fts-product-ideas-audit` passed 12 cases; `make -s verify-fts-product-ideas` validated 31 rows; `make -s verify-fts-catalog-crosswalk` validated 31 mapped rows; `make -s test-inspiration-crosswalk-audit` passed 3 cases; and `make -s verify-benchmark-md-update` passed. Every target was immediately followed by a zero-result owned-temp audit.
+- No implementation benchmark or production change ran; no task-owned temp path required deletion.

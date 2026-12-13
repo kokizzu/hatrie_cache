@@ -250,6 +250,13 @@ def run_self_test() -> int:
     thirty_crosswalk_ids, errors = validate_catalog_crosswalk(thirty_row_crosswalk)
     assert thirty_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 31)] and not errors
 
+    thirty_one_row_crosswalk = thirty_row_crosswalk.replace(
+        "FTS-001 through FTS-030",
+        "FTS-001 through FTS-031",
+    ) + "| FTS-031 | none | no query AST | CH-25 | none | none | postings token dedup | existing overlap |\n"
+    thirty_one_crosswalk_ids, errors = validate_catalog_crosswalk(thirty_one_row_crosswalk)
+    assert thirty_one_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 32)] and not errors
+
     missing_crosswalk_row = valid_crosswalk.replace(
         "| FTS-003 | CH-U17 | CH-048 | CH-38; TR-26 | none | none | bitmap owner and test | no measured path |\n",
         "",

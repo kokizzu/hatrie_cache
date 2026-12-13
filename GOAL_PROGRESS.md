@@ -58717,3 +58717,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The earlier `1s × 5` schedule remains closed after its spread failure. Run the separately preregistered `3s × 5` same-source control only after a fresh sample passes all four `8/8` limits.
 - [x] 2026-12-13 13:52 (0:08) Rechecked the T-U50 host gate, recorded the deferral, and verified its checkpoint on upstream `master`.
 - [ ] Run the preregistered `3s × 5` T-U50 same-source control only after a fresh eligible `8/8` host sample passes.
+
+## CP3294 — screen Tantivy duplicate-query rewrite overlap — 2026-12-13
+
+- Tantivy's merged [query-deduplication change](https://github.com/quickwit-oss/tantivy/pull/2698) removes duplicate clauses from its parsed `UserInputAst`; its examples collapse repeated terms before execution. In Hatrie, `tokenPostingsTokens` already lowercases, sorts, and deduplicates tokens for `MatchAllInto` and `MatchAnyInto`. `MatchPhrase` uses ordered tokens, so repeated phrase terms must remain intact.
+- The new focused characterization test verifies exact `MatchAll`/`MatchAny` rows for repeated normalized terms and confirms that `MatchAnyInto` preserves and appends to the caller's destination prefix. No non-test in-repo query caller or repeated-term benchmark was found. The earlier CH-U13 MatchAny pairwise-union A/A closure concerns a distinct emission algorithm and remains closed.
+- Added FTS-031 and its five-catalog crosswalk row. It records existing set-style token deduplication as an overlap, preserves phrase semantics, and does not add a parser/API or runtime optimization. The five primary catalog gross total remains 648; no unique eligible count is claimed.
+- Baseline `make -s test-ch025-token-postings` passed on unchanged code (`0.093s`); immediate temporary audit returned `total: 0`, `remaining: []`. After adding the regression test, the same target passed (`0.128s`); its immediate audit also returned zero.
+- FTS auditor self-test passed 12 cases; the source audit validated 31 sequential rows; the catalog crosswalk validated 31 rows; the inspiration crosswalk self-test passed 3 cases; and `verify-benchmark-md-update` passed. Every immediate temporary audit returned `total: 0`, `remaining: []`. `gofmt -d` and scoped `git diff --check` were clean.
+- No production change or performance benchmark ran because the source technique is already present and has no current in-repo query caller.
+- [x] 2026-12-13 14:04 (0:12) Screened Tantivy query deduplication, added focused repeated-token coverage, and validated the 31-row FTS map and crosswalk.
+- [ ] Publish the validated FTS-031 characterization and crosswalk checkpoint to `master`.
