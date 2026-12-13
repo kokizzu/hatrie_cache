@@ -28929,7 +28929,9 @@ detection, but retain only keys matching the requested prefixes. It must keep
 the public `RestoreBackupBundle` contract, errors, formats, point-in-time
 handling, replay filtering, atomic publication, and the unselected/full restore
 path unchanged. Unsupported checkpoint/repository subset restores remain
-unsupported.
+unsupported. The focused selector target now includes excluded invalid-byte
+and duplicate-key validation, checkpoint-only journal, replay-tail, and
+unsupported-command cases; its unchanged-production run passed.
 
 The existing CH064/C226 full and selected restore measurements produce
 different key sets and are historical five-iteration results; they do not

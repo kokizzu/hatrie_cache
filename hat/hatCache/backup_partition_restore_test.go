@@ -36,6 +36,48 @@ func TestValidatePartitionRestoreSelectionRejectsEmptyBackupMetadata(t *testing.
 	}
 }
 
+func TestFilterRestoredSnapshotByPartitionValidatesExcludedEntries(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		payload string
+		wantErr string
+	}{
+		{
+			name:    "invalid bytes",
+			payload: `{"version":1,"entries":[{"key":"region:sg/kept","type":"string","string":"ok"},{"key":"region:us/excluded","type":"bytes","bytes":"not-base64!!!"}]}`,
+			wantErr: "base64 data",
+		},
+		{
+			name:    "duplicate active key",
+			payload: `{"version":1,"entries":[{"key":"region:sg/kept","type":"string","string":"ok"},{"key":"region:us/excluded","type":"string","string":"first"},{"key":"region:us/excluded","type":"string","string":"second"}]}`,
+			wantErr: "duplicate active key",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			root := t.TempDir()
+			snapshotPath := filepath.Join(root, backupBundleSnapshotPath)
+			if err := os.WriteFile(snapshotPath, []byte(test.payload), 0o600); err != nil {
+				t.Fatalf("WriteFile(snapshot) error = %v", err)
+			}
+			manifest := BackupBundleManifest{
+				Snapshot:       backupBundleSnapshotPath,
+				SnapshotFormat: string(SnapshotFormatJSON),
+			}
+			selector := &BackupPartitionMetadata{KeyPrefixes: []string{"region:sg/"}}
+			if _, err := filterRestoredSnapshotByPartitionAtSequence(root, manifest, selector, 0); err == nil || !strings.Contains(err.Error(), test.wantErr) {
+				t.Fatalf("filterRestoredSnapshotByPartitionAtSequence() error = %v, want %q", err, test.wantErr)
+			}
+			got, err := os.ReadFile(snapshotPath)
+			if err != nil {
+				t.Fatalf("ReadFile(snapshot) error = %v", err)
+			}
+			if string(got) != test.payload {
+				t.Fatal("failed selected restore rewrote the input snapshot")
+			}
+		})
+	}
+}
+
 func TestSelectivePartitionJournalRejectsComplexCommand(t *testing.T) {
 	_, err := selectivePartitionJournalRequestKey(commandJournalEntry{Request: CacheCommandRequest{
 		Command: "BATCH",

@@ -32765,3 +32765,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s test-selective-restore-c224` passed the focused selector tests (`0.259s`); its immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - `make -s test-selective-restore-package-c224` failed in unrelated current-checkout coverage. The output reported root-Makefile default-setting assertions, a SQL bitmap allocation budget failure (`4143` vs. `512`), and a repeated-source resolver assertion (`2` vs. `1`); the complete output was truncated, so the full failure list is unknown. No CH-023 source/test change had been made. The immediate owned-temp audit returned `total: 0`, `remaining: []`; no test-owned temporary paths required cleanup.
+
+## 2026-12-13 — CH-023 selected-restore characterization
+
+- The first expanded `make -s test-selective-restore-c224` run failed only because the new test expected `invalid base64`, while the decoder returns `illegal base64 data at input byte 3`. The restore rejected the excluded entry as required; no production code changed. The immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- After changing the assertion to match the decoder's base64 error text, the expanded focused target passed (`hat/hatCache`, 1.367s), including excluded invalid bytes, duplicate active keys, checkpoint-only markers, replay tails, and unsupported journal commands. The immediate audit again returned `total: 0`, `remaining: []`; no temporary files needed removal.
