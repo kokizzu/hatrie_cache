@@ -2,6 +2,19 @@
 makefile-modularization-verify:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/audit_makefile_sections.py
 
+.PHONY: test-makefile-split-plan-cleanup
+test-makefile-split-plan-cleanup:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/test_cleanup_makefile_split_plans.py
+
+MAKEFILE_SPLIT_CLEANUP_PLAN ?= /tmp/hatrie-makefile-split-cleanup.plan
+MAKEFILE_SPLIT_CLEANUP_PATHS ?=
+.PHONY: makefile-split-plan-cleanup-preview makefile-split-plan-cleanup-apply
+makefile-split-plan-cleanup-preview:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/cleanup_makefile_split_plans.py plan --plan '$(MAKEFILE_SPLIT_CLEANUP_PLAN)' --paths '$(MAKEFILE_SPLIT_CLEANUP_PATHS)'
+
+makefile-split-plan-cleanup-apply:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/cleanup_makefile_split_plans.py apply --plan '$(MAKEFILE_SPLIT_CLEANUP_PLAN)'
+
 BOUNDED_SPLIT_PLAN ?= recovery-artifacts/makefile-split-codec-20261205/plan.json
 BOUNDED_SPLIT_HEADING ?= \# default-value-suppression-feature
 BOUNDED_SPLIT_END_ANCHOR ?= test-topk-c222:

@@ -237,96 +237,11 @@ include make/runtime-introspection-targets.mk
 
 include make/geospatial-index-targets.mk
 
-include make/query-governor-targets.mk
+include make/query-execution-index.mk
 
-include make/query-quota-targets.mk
+include make/storage-replication-index.mk
 
-include make/rowbinary-fixed-width-targets.mk
-
-include make/query-history-sampling-targets.mk
-
-include make/sql-row-binary-delta-targets.mk
-
-include make/sql-subscription-status-targets.mk
-
-include make/sql-row-binary-adaptive-targets.mk
-
-include make/sql-differential-row-targets.mk
-
-include make/sql-row-binary-read-stats-bitmap-targets.mk
-
-include make/sql-string-dictionary-targets.mk
-
-include make/sql-row-binary-stats-pruning-adaptive-targets.mk
-
-include make/part-checksum-targets.mk
-
-include make/sql-merge-targets.mk
-
-include make/sql-semantics-workflow-targets.mk
-
-include make/source-frontier-targets.mk
-
-include make/operator-metrics-targets.mk
-
-include make/replication-policy-targets.mk
-
-include make/quorum-policy-targets.mk
-
-include make/conflict-resolution-targets.mk
-
-include make/codec-metrics-targets.mk
-
-include make/late-data-policy-targets.mk
-
-include make/codec-format-workflow-targets.mk
-
-include make/storage-layout-targets.mk
-
-include make/compression-negotiation-targets.mk
-
-include make/sql-engine-targets.mk
-
-include make/c015-simd.mk
-
-include make/selective-restore-targets.mk
-
-include make/cleanup-test-tmp-targets.mk
-
-include make/frontier-read-hold-c203-targets.mk
-
-include make/backup-catalog-targets.mk
-
-include make/ch007-ttl-c225-targets.mk
-
-include make/mz002-c226-targets.mk
-
-include make/mz003-mz006-targets.mk
-
-include make/sql-ch036-ch037-targets.mk
-
-include make/sql-chu17-c240-targets.mk
-
-include make/sql-c242-workflow-targets.mk
-
-include make/sql-chu07-10-workflow-targets.mk
-include make/sql-change-workflow-targets.mk
-include make/sql-chu21-targets.mk
-
-include make/sql-chu12-targets.mk
-
-include make/sql-ch007-scheduler-targets.mk
-
-include make/sql-ch022-c290-targets.mk
-include make/tt011-point-in-time-restore-targets.mk
-
-include make/tt050-durable-stats-targets.mk
-
-include make/tt048-priority-visibility-queue.mk
-
-include make/maintenance-diagnostic-targets.mk
-
-include make/safe-test-temporary-cleanup.mk
+include make/runtime-maintenance-index.mk
 
 # MZ009_VALIDITY_PARTITION_PRUNING_FEATURE_TARGETS_END
 
