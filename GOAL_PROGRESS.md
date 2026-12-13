@@ -58654,3 +58654,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-13 12:31 (0:03) Published the preregistered schedule and tested runner as `038f4ab0e9ddca36c136cefbb7ead831f9222ca6`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run the preregistered schedule only after a fresh `8/8` host gate passes; record all 18 spreads and resource counts, then close this exact schedule if any acceptance fails.
 - [ ] After stable controls, add test-only cursor-seek parity and measure the candidate in a separately preregistered matched comparison. Leave production unchanged unless every correctness, allocation, latency, and resource gate passes.
+- Gate deferral at 2026-12-13 12:32 SGT: the new target sampled load `16.1/8.31/6.2`, 22 runnable tasks, 32 CPUs; it skipped on load1, load5, and runnable count before invoking the benchmark runner. Immediate temp audit returned `total: 0`, `remaining: []`. No samples or candidate result exist; retry only after a fresh eligible gate.
+
+## CP3288 — resume wire candidate screen while T-U50 timing is gated — 2026-12-13
+
+- The registered T-U50 `3s × 5` target skipped before benchmark setup at `16.1/8.31/6.2` load, 22 runnable tasks, and 32 CPUs; immediate Hatrie temp audit returned `total: 0`, `remaining: []`. This is a host deferral, not a timing result.
+- Read the current `hat/hatCommand/wire.go` and checked its relevant benchmark/rejection history. `f8b96e98d` already contains bounded pooled `Values` reuse, and `7350f112b` already contains the oversized-buffer bypass. The content-type/Accept fast paths, response-size prepass, request-release fusion, and inbound read-buffer candidates are closed or rejected under their recorded stability/cost gates. `GOAL_PROGRESS.md` CP2952 records that no untried wire candidate met the correctness-first screen; current source and history agree, so no wire production edit or duplicate calibration was started.
+- [x] 2026-12-13 12:37 (0:03) Completed the read-only wire source/history reconciliation and recorded the T-U50 gate deferral. No test, benchmark, or production change ran for this source screen.
+- [ ] Continue with another source-catalog screen while the T-U50 runner is gated; retry T-U50 only after a fresh eligible host sample.

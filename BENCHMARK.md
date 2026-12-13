@@ -42109,6 +42109,7 @@ retry that method unchanged on this primary revision.
 - Reason for changing the method: the closed `1s × 5` control had isolated spikes and gradual drift, with 11 of 18 cells above the 5% spread limit. Keep all 18 whole-stream and prefix workloads, but triple each Go benchmark sample window to 3 seconds so brief interruptions contribute less to each measured sample. Keep five samples, one pinned CPU, the 5% stability threshold, and exact resource-count checks unchanged.
 - Run `make -s benchmark-t-u50-aa` only after its fresh load1/load5/load15, runnable-task, and 32-CPU checks all pass `8/8`. Save evidence under `recovery-artifacts/t-u50-config-watch-cursor-aa-3s-20261213/`; do not reuse the closed `1s × 5` output.
 - Require all 18 cell spreads to be at most 5% and identical `B/op` and `allocs/op`. If the new control is unstable or resource counts differ, close this exact `3s × 5` schedule and do not time a candidate. If it passes, add exact candidate parity coverage and use a separately preregistered matched comparison before any production edit.
+- Host-gate deferral — 2026-12-13 12:32 SGT: load was `16.1/8.31/6.2`, with 22 runnable tasks on 32 CPUs. Load1, load5, and runnable count exceeded `8/8`; the benchmark runner was not invoked and no samples were collected. This is an environment deferral, not a control result. Retry only after a fresh eligible sample.
 
 ## REJ-TU52-ADAPTIVE-BREAKER-HOT-PATH-COST-001
 
