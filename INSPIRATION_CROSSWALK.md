@@ -655,9 +655,10 @@ were not yet represented.
 
 This extension records the current owners, closest source rows, measured costs,
 and known failed or superseded attempts before selecting any new optimization.
-The rows below bring the first-pass Tarantool coverage to 48 of 53; five source
-rows remain unrepresented: `T-U50` and `T-U52`–`T-U55`. This remains a semantic
-crosswalk, not a unique eligible-optimization count.
+At the end of this first pass, 48 of 53 Tarantool rows were represented; the
+remaining `T-U50` and `T-U52`–`T-U55` rows are mapped in the later section
+below. This remains a semantic crosswalk, not a unique eligible-optimization
+count.
 
 | Product Idea Gaps row | Related rows in other catalogs | Crosswalk note |
 | --- | --- | --- |
@@ -672,10 +673,10 @@ crosswalk, not a unique eligible-optimization count.
 | `T-U29` stream transaction API | Engine `TT-031`, `TT-032` (transport streaming/multiplexing, adjacent); Backlog `MZ-17` (source transaction envelope, related); Round 2 `T240` (cancellation, adjacent) | The recovery ledger is separate from streaming command transport, request-ID multiplexing, and source transaction grouping; existing peer stream endpoints are unchanged unless callers opt into it. `LookupInto` costs 15.05 ns with no allocation versus defensive `Lookup` at 52.45 ns, 80 B, and one allocation. A persisted sync-on-commit transaction costs 1.656 ms, 3,224 B, and 44 allocations; the initial sync-every-mutation design cost 6.726 ms, 6,740 B, and 95 allocations. This is opt-in durability/recovery, not a faster stream path. See [recovery guide](TU29_DURABLE_STREAM_TRANSACTION_RECOVERY.md) and [benchmark](BENCHMARK.md#t-u29-durable-stream-transaction-recovery). |
 | `T-U30` cooperative fiber scheduler | Engine `TT-033`, `TT-034` (same `hatFiber.Scheduler` owner, quotas/cancellation); Backlog `TR-54` and Redpanda `RPD-014`, `RPD-019` (different scheduling owners, adjacent); no matching Round 2 row | T-U30's stackless scheduler is a shared base for later fiber quota/cancellation APIs; TR-54 runs one compaction callback synchronously, while RPD-014/019 concern remote-maintenance concurrency and partition skew. The 256-task/eight-step benchmark is 22,508 ns, 0 B, and zero allocations versus 1.400 ms, 7,269 B, and 266 allocations for goroutines plus `Gosched`; this synthetic cooperative workload does not replace blocking goroutines, and defaults remain unchanged. A later duplicate Scheduler proposal broke T-U31/T-U32 compatibility and was rejected; the original close/requeue defect was fixed and its focused/race tests passed. Do not retry the duplicate scheduler. See [scheduler guide](TU30_COOPERATIVE_FIBER_SCHEDULER.md), [benchmark](BENCHMARK.md#t-u30-cooperative-fiber-scheduler), [correctness history](GOAL_PROGRESS.md#L3557), and [duplicate API rejection](GOAL_PROGRESS.md#L33308). |
 
-The first-pass Tarantool crosswalk now covers 48 of 53 rows. Five rows remain
-unrepresented (`T-U50`, `T-U52`, `T-U53`, `T-U54`, and `T-U55`); full owner,
-test, benchmark, failure, and overlap reconciliation across the five catalogs
-is still required before a unique eligible count can be reported.
+The initial Tarantool pass covered 48 of 53 rows; the following section adds
+the remaining five (`T-U50`, `T-U52`–`T-U55`). All 53 now have semantic row
+coverage, while full owner, caller, test, benchmark, failure, and overlap
+reconciliation across the five catalogs remains open.
 
 ## Tarantool cross-catalog links — T-U50 and T-U52 through T-U55
 
