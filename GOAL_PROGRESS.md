@@ -58745,6 +58745,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The FTS audit self-test passed 12 cases, source audit validated 31 rows, the catalog crosswalk audit passed for 31 rows, the inspiration crosswalk self-test passed 3 cases, and `verify-benchmark-md-update` passed. Every immediate temp audit returned `total: 0`, `remaining: []`; `make -n test-ch030-dynamic-map-exists-baseline` resolves to the isolated runner.
 - [x] 2026-12-13 14:36 (0:19) Screened Tantivy PR #2694 against Hatrie's map scan, documented the bounded candidate and fallbacks, and added an isolated baseline target.
 - [x] 2026-12-13 14:45 (0:04) Ran the isolated CH030 baseline (12 tests passed, 0.008s) and confirmed the immediate task-owned temporary audit returned zero.
-- [ ] Publish the CP3296 FTS screen and baseline checkpoint to verified upstream `master`; confirm zero ahead/behind.
+- [x] 2026-12-13 14:49 (0:04) Published the CP3296 FTS screen and baseline checkpoint as `dbee0fcf1`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [ ] Add test-only parity for multi-path `JSON_EXISTS`; keep production unchanged and cover nil/empty maps, explicit null values, missing keys, output order, limits, and fallback shapes.
 - [ ] Preregister and run stable matched controls for the candidate workloads before any production change; roll back if correctness, allocations, or latency gates fail.
