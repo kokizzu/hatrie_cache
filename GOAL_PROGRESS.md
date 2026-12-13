@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-13 10:42 SGT
+## Active checkpoint — 2026-12-13 10:46 SGT
 
 - Crosswalk state — 2026-12-13 01:58 SGT: Product Idea Gaps is mapped at 153/153 and Redpanda’s current 31-row screen is verified. The corrected reverse audit finds 82/151 Engine Ideas, 95/163 Backlog, and 107/154 Round 2 rows explicitly linked; 184 remain unlinked by these tables (69/68/47). This is not a unique eligible count. The older CP3243–CP3247 totals omitted Materialize's separate source columns and are superseded. The supplemental C217/C218-to-CH-043 source matches have no Product Idea Gaps row and do not change these counts. C224 is adjacent under CH-U44/CH-040 (CP3254), C226 and C229 under CH-U14 (CP3256/CP3257), C230/C232 under CH-U24–CH-U26/CH-U39 (CP3258/CP3259), C233 under M-U23/M-U24 (CP3260), C234 under CH-U36–CH-U38/M-U25 (CP3261), C242 adjacent under CH-U50/RPD-019 (CP3262), C244 adjacent under CH-U30 (CP3263), C247 adjacent under CH-U16/CH-046 (CP3264), and C249 adjacent under T-U39 (CP3265).
 - Latest source screen — 2026-12-12 22:04 SGT: Round 2 C217 is implemented time-series `WITH FILL` and directly overlaps Engine CH-043; it is a behavior-changing SQL capability, not a behavior-preserving optimization. No matching Product Idea Gaps row exists; do not force it onto the unrelated ASOF row. No comparable basic-fill before/after measurement was found, and the posting-insertion `BenchmarkC217...` results are unrelated.
@@ -58580,3 +58580,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Recover or otherwise resolve the two missing command-inspection helper scripts before treating those targets as runnable.
 - [ ] Continue cohesive Makefile splits and duplicate-recipe triage; keep the overall optimization catalog and T-U50/T-U54/M235/TDigest timing gates open until eligible controls pass.
 - Selective-staging patch attempt: the first hand-written hunk header had incorrect old/new line counts; `git apply --cached --check` rejected it at line 41 before index mutation. The reviewed patch was corrected to retain the blank separator lines, then the same-file check and apply passed. No unrelated staged paths were changed.
+
+## CP3281 — T-U50 refreshed host-gate check — 2026-12-13
+
+- Fresh read-only sample at 2026-12-13 10:45 SGT: `/proc/loadavg` was `2.40/5.74/19.33`, with 1 runnable task on 32 CPUs. The registered `8/8` gate fails on load15.
+- `scripts/benchmark-t-u50.sh` directly invokes the Go benchmark and has no internal host gate. The benchmark runner and test were not invoked because the fresh sample failed; no timing samples or task-owned temporary paths were created. This is an environment deferral, not a candidate result or regression.
+- Retry the registered unchanged-source controls only after a fresh sample passes all four `8/8` thresholds. Keep the lower-bound seek unimplemented until controls are stable and candidate parity and resource gates pass.
+- [ ] T-U50 unchanged-source controls remain open, blocked on a fresh eligible `8/8` host sample.
