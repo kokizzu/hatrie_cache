@@ -58764,7 +58764,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Require 32 logical CPUs, load1/load5/load15 and runnable count at most 8 before setup and every pair. Each unchanged-source arm and paired ratio must have at most 5% max/min spread, identical output checksums, bytes/op, and allocations/op. A gate failure defers; any stability/resource failure closes this exact schedule before candidate timing.
 - Candidate comparison remains separate and test-only until the A/A passes. It must meet the registered 8/32-path improvement and 1/2-path non-regression thresholds with exact SQL output parity and unchanged allocations.
 - [x] 2026-12-13 15:21 (0:11) Reviewed the existing isolated runner and host gate, then preregistered the complete current-source control matrix, stability criteria, and later candidate gate.
-- [ ] Publish the CP3298 control preregistration to verified upstream `master`; confirm zero ahead/behind.
+- [x] 2026-12-13 15:26 (0:02) Published the CP3298 control preregistration as `5f1928ef6`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Add and validate the script-backed A/A harness and Make target; keep production unchanged.
 - [ ] Run the A/A schedule only after all fresh 8/8 host gates pass; close it on any instability or resource mismatch.
 - [ ] If stable, separately preregister and run the full matched test-only candidate comparison; do not edit production before it passes.
