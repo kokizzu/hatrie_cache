@@ -58709,3 +58709,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - This is an environment deferral, not a timing result. Keep T-U50 gated and do not retry until a fresh eligible host sample.
 - [x] 2026-12-13 13:41 (0:03) Rechecked the preregistered T-U50 host gate; all three load thresholds failed before runner setup, with no samples and zero task-owned temporary files.
 - [ ] Retry T-U50 only after a fresh eligible `8/8` host gate passes.
+
+## CP3293 — recheck T-U50 host gate — 2026-12-13
+
+- The registered `make -s benchmark-t-u50-aa` target sampled load `22.99/16/15.58`, with 21 runnable tasks on 32 CPUs. The load1/load5/load15 and runnable `8/8` limits failed; the runner was not invoked and no samples or evidence directory were created.
+- The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. This is an environment deferral, not a timing result or performance regression.
+- The earlier `1s × 5` schedule remains closed after its spread failure. Run the separately preregistered `3s × 5` same-source control only after a fresh sample passes all four `8/8` limits.
+- [x] 2026-12-13 13:49 (0:05) Rechecked the T-U50 host gate; it skipped before runner setup and the immediate task-owned temporary audit returned zero.
+- [ ] Run the preregistered `3s × 5` T-U50 same-source control only after a fresh eligible `8/8` host sample passes.

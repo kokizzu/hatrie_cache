@@ -32666,3 +32666,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-t-u50-aa` skipped before runner setup at load `8.09/16.93/16.53`, with 4 runnable tasks on 32 CPUs; the preregistered limits are `8/8` for load1/load5/load15. No candidate or control benchmark ran, and no sample/evidence directory was created.
 - The immediately following `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+
+## 2026-12-13 — T-U50 host-gate recheck
+
+- `make -s benchmark-t-u50-aa` skipped before runner setup at load `22.99/16/15.58`, with 21 runnable tasks on 32 CPUs. The load1/load5/load15 and runnable `8/8` limits failed; no benchmark samples, evidence directory, or test-owned temporary paths were created.
+- The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
