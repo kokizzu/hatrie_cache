@@ -39563,6 +39563,27 @@ Values are `ns/op`, `B/op`, and `allocs/op`:
 
 The implementation and focused tests were removed after this result. The
 existing serial replay remains the only supported behavior for this path.
+
+<a id="rejected-m232-ranged-journal-replay-skips-excluded-corruption"></a>
+## Rejected M232 Ranged Journal Replay — Excluded-Record Validation
+
+Exact branch commit `3046d480d39e64e9c24800f9c9337cc5438e9ede` was rejected
+before application on 2026-11-17. Its branch-authored result claimed a 10.18x
+replay-only speedup, but it was not reproduced on current primary and excluded
+journal-open scanning. More importantly, its ranged scan skipped corruption
+in records outside the requested sequence range; the historical review cited
+`TestCommandJournalReplayValidatesExcludedSegments` as requiring those records
+to fail validation. The branch also referenced a `journal.compactedThrough`
+field absent from current primary.
+
+Current replay decodes and validates each record before the callback filters by
+`afterSequence` and `targetSequence`. Skipping excluded-record decoding would
+change this validation behavior. The historical test symbol is absent from the
+current checkout, so any future scan optimization must first add equivalent
+current-primary coverage, preserve corruption rejection, and compare the full
+recovery path including journal open. Do not retry this exact ranged-scan
+candidate unchanged. No candidate source or benchmark result was retained.
+
 <a id="t047g-durable-participant-state"></a>
 ## T047g Durable Participant State
 

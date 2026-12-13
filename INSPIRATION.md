@@ -749,8 +749,14 @@ explicit regional partitioning and simple backups over automatic sharding.
   input, but adds `ReplayJournalRecordsParallel` and a caller concurrency/order
   contract without accelerating the existing replay API. It is excluded by
   the no-contract-change objective; do not retry the recorded worker/fan-out
-  variants unchanged. A future candidate must optimize existing replay while
-  preserving its semantics and pass matched time/memory gates; see
+  variants unchanged. Replay also decodes and validates records before
+  filtering by sequence. The exact M232 ranged-scan candidate was rejected
+  because it skipped corruption in excluded records; do not retry it unchanged
+  ([rejection and retry gate](BENCHMARK.md#rejected-m232-ranged-journal-replay-skips-excluded-corruption)).
+  Its historical regression-test name is absent from current primary, so add
+  equivalent focused coverage before any future scan change. A future
+  candidate must optimize the existing replay API while preserving its
+  validation semantics and pass matched time/memory gates; see
   [GOAL_PROGRESS.md](GOAL_PROGRESS.md).
 - [x] T042a Recovery replay mutation fast path - scalar durable mutations avoid constructing public command responses; unsupported commands keep the existing dispatcher (see [JOURNAL_REPLAY.md](JOURNAL_REPLAY.md)).
 - [x] T042b Single-pass ordinary journal replay metadata. The journal caches its validated tail and compaction boundary during open, checkpoint, and compaction, so default replay avoids rescanning the same metadata; progress-enabled replay keeps its counting scan.

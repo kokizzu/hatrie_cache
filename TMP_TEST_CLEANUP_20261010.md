@@ -32849,3 +32849,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The first `make -s verify-fts-product-ideas` and `make -s verify-fts-catalog-crosswalk` attempts failed because the new `BENCHMARK.md` link fragment lacked an explicit `<a id>` anchor. Each failed run was followed immediately by a temp audit; both returned `total: 0`, `remaining: []`. The benchmark section now has the explicit `tr-026-dense-intersection-aa-closure` anchor.
 - After the anchor correction, `make -s verify-fts-product-ideas` passed for 31 rows and local links; `make -s verify-fts-catalog-crosswalk` passed for 31 mapped rows; and `make -s test-fts-product-ideas-audit` again passed all 12 cases. Each run's immediate temp audit returned `total: 0`, `remaining: []`.
 - `make -s verify-benchmark-md-update` passed, and its immediate temp audit also returned `total: 0`, `remaining: []`. No task-owned `/tmp` entries remained; no Go test or benchmark ran. Make printed existing duplicate-target recipe warnings from the dirty Makefile includes.
+
+## 2026-12-14 — T042 excluded-record replay validation record
+
+- `make -s verify-inspiration` passed for 432 checklist items; its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- `make -s test-inspiration-crosswalk-audit` passed all 3 cases; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- `make -s inspect-core-catalog-crosswalk` completed and reported Engine Ideas 83/151, Inspiration Backlog 95/163, and Inspiration Round 2 107/154 explicitly referenced; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- No Go test or benchmark ran, so no test scratch was created. No task-owned temporary paths remained. Make emitted the pre-existing duplicate-target warnings from the dirty Makefile includes; no unrelated Makefile path was changed.

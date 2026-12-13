@@ -192,6 +192,11 @@ or partial overlaps, ten conditional or parked patterns, and three exclusions.
   CPU/memory costs without changing public contracts. See [partition-parallel
   scans](BENCHMARK.md#partition-parallel-whole-keyspace), [work-stealing
   overhead](BENCHMARK.md#work-stealing-pool), [T042 partitioned replay](BENCHMARK.md#rejected-t042-partitioned-parallel-journal-replay), and [T042 independent-key replay](BENCHMARK.md#rejected-t042-independent-setint-parallel-replay).
+  Replay's sequence filter runs after full record decoding and validation. The
+  separate M232 ranged-scan branch was rejected because it skipped corruption
+  in excluded records; the historical test name it cited is absent from current
+  primary, so any new scan candidate needs equivalent focused coverage
+  ([rejection](BENCHMARK.md#rejected-m232-ranged-journal-replay-skips-excluded-corruption)).
 - `RPD-024` maps to `hatStorage.RemotePartCache.Prefetch` and the optional
   cache-wide `MaxPrefetchConcurrency` guardrail. `TestTT015RemotePartCacheGlobalPrefetchConcurrency`
   covers the global bound; [TT-015](TT015_READ_WORKER_TUNING.md) and
