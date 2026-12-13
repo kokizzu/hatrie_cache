@@ -486,3 +486,13 @@ test-chu13-matchany-pinned-host-gate: optimization-chu13-matchany-pairwise-union
 		--pin-one-cpu \
 		--verbose \
 		--evidence recovery-artifacts/chu13-matchany-pairwise-union-20261208
+
+.PHONY: test-ch030-dynamic-map-exists-baseline
+test-ch030-dynamic-map-exists-baseline:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestCH030' \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/ch030-dynamic-map-exists-20261213

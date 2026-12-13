@@ -32684,3 +32684,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-t-u50` passed (`hat/hatTopology`, 0.026s). The immediately following `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
 - `make -s benchmark-t-u50-aa` stopped at its fresh host gate: load `25.07/24.76/23.03`, 28 runnable tasks, 32 CPUs. The `8/8` thresholds failed for load1/load5/load15 and runnable count, so the runner was not invoked and no samples/evidence directory were created. Its immediate temporary audit again returned `total: 0`, `remaining: []`.
 - Existing duplicate-recipe warnings appeared during Make parsing; no recipe was changed.
+
+## 2026-12-13 — CP3296 dynamic-map existence candidate screen
+
+- `make -s test-fts-product-ideas-audit` passed 12 cases; `make -s verify-fts-product-ideas` validated 31 sequential rows; `make -s verify-fts-catalog-crosswalk` passed for the 31-row map; `make -s test-inspiration-crosswalk-audit` passed 3 cases; and `make -s verify-benchmark-md-update` passed. Each target was followed immediately by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
+- `make -n test-ch030-dynamic-map-exists-baseline` resolved to `scripts/optimization_go_test_runner.py` with an isolated scratch runner; it did not execute tests or create temporary files.
+- Existing duplicate-recipe warnings appeared during Make parsing; no recipe was changed.
+- After recording this checkpoint, `make -s verify-benchmark-md-update` passed again; the immediately following temporary audit returned `total: 0`, `remaining: []`.
+
+## 2026-12-13 — CP3296 isolated CH030 baseline
+
+- `make -s test-ch030-dynamic-map-exists-baseline` passed all 12 focused tests (`hat/hatSql`, 0.008s). The runner reported `scratch_removed=True`; its evidence log is `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T064124.954799Z.log`.
+- Immediately afterward, `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []` for `hatrie-go-test-values.` and `hatrie-sql-in-` owned paths.

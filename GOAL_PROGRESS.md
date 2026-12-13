@@ -58735,3 +58735,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Immediate temporary audits after both the test and gate returned `total: 0`, `remaining: []`. The previously closed `1s × 5` schedule remains closed; retry the preregistered `3s × 5` control only after a fresh eligible `8/8` host sample.
 - [x] 2026-12-13 14:17 (0:05) Rechecked T-U50 correctness and the fresh control gate; recorded the host deferral and verified both immediate temporary audits were empty.
 - [ ] Run the preregistered `3s × 5` T-U50 same-source control only after a fresh eligible `8/8` host sample passes.
+
+## CP3296 — screen dynamic-map existence across many paths — 2026-12-13
+- Baseline evidence: `make -s test-ch030-dynamic-map-exists-baseline` passed all 12 focused tests (`hat/hatSql`, 0.008s). The isolated runner reported `scratch_removed=True`; its log is `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261213T064124.954799Z.log`. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+
+- Tantivy [PR #2694](https://github.com/quickwit-oss/tantivy/pull/2694) replaces per-document probes across multiple dynamic JSON columns with a document-ID bitset. Hatrie's public SQL `JSON_EXISTS` route is a distinct row-oriented owner: `executeSQLColumnarMapScan` evaluates each OR branch per row, and each top-level `ColumnarMapColumn.Lookup` binary-searches that row's sorted keys.
+- Selected only a test-only candidate for pure same-field ORs of top-level `JSON_EXISTS` terms. Nested paths, mixed predicates, different fields, and unrecognized shapes remain on the existing evaluator. The CH-030 one-path benchmark and closed CH-045 repeated-validation calibration do not measure this query shape.
+- Added `make test-ch030-dynamic-map-exists-baseline`, which runs existing CH030 tests through the isolated Go test runner. Production remains unchanged. Candidate timing requires exact parity and stable current-source controls.
+- The FTS audit self-test passed 12 cases, source audit validated 31 rows, the catalog crosswalk audit passed for 31 rows, the inspiration crosswalk self-test passed 3 cases, and `verify-benchmark-md-update` passed. Every immediate temp audit returned `total: 0`, `remaining: []`; `make -n test-ch030-dynamic-map-exists-baseline` resolves to the isolated runner.
+- [x] 2026-12-13 14:36 (0:19) Screened Tantivy PR #2694 against Hatrie's map scan, documented the bounded candidate and fallbacks, and added an isolated baseline target.
+- [x] 2026-12-13 14:45 (0:04) Ran the isolated CH030 baseline (12 tests passed, 0.008s) and confirmed the immediate task-owned temporary audit returned zero.
+- [ ] Publish the CP3296 FTS screen and baseline checkpoint to verified upstream `master`; confirm zero ahead/behind.
+- [ ] Add test-only parity for multi-path `JSON_EXISTS`; keep production unchanged and cover nil/empty maps, explicit null values, missing keys, output order, limits, and fallback shapes.
+- [ ] Preregister and run stable matched controls for the candidate workloads before any production change; roll back if correctness, allocations, or latency gates fail.
