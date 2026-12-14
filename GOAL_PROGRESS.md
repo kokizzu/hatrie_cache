@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 22:51 SGT
+## Active checkpoint — 2026-12-14 22:55 SGT
 
 - Published the M235 gate deferral as `6675ca0a54c198bf6262ea4567f0b6fdbb8c4992`; post-push fetch verified it on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Published the FTS-011 fresh host-gate deferral and cleanup receipt as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
@@ -60,7 +60,7 @@
 - New schedule preregistration: 524,288 toggled updates per arm, 8 AB/BA pairs, one pinned CPU with the Go test goroutine locked to its OS thread, automatic GC disabled, and fresh load1/load5/load15 plus runnable limits of `8/8` on 32 CPUs before setup and every pair. Exact posting/index parity and bytes/allocations are checked. Candidate timing requires stable A/A, exact parity, at least 10% lower median update time, and no byte/allocation increase. See `BENCHMARK.md` for full gates and the no-retry boundary.
 - Fresh read-only sample at 22:45 SGT met the proposed external gate (`6.23/6.58/6.92`, 4 runnable, 32 CPUs); no calibration target exists yet and no workload or test ran. No task-owned temporary path was created.
 - `make -s verify-benchmark-md-update` passed; Make emitted duplicate/overriding-recipe warnings while loading its current includes. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
-- [ ] Publish this screen and the changed schedule on upstream `master`.
+- [x] 2026-12-14 22:55 (0:10) Published the TT-024 screen and changed schedule as `a88792f58ebd091e1eeb6fb95790fe27bfdfd5ed`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Test-first build the replacement A/A harness under the existing TT-024 Makefile module; do not touch production code until its setup/parity tests pass.
 - [ ] Run the new unchanged-source control only after its own fresh `8/8` gate; run candidate comparison only if every control is stable.
 - [ ] If the candidate misses its registered speed/resource gate, restore the pre-candidate production path and record the result; otherwise publish the tested change incrementally.
