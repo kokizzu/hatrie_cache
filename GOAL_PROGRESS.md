@@ -59769,3 +59769,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue row-level owner/caller/test/benchmark/failure and semantic-overlap reconciliation across the 648 primary source rows; keep the eligible count unknown until evidence supports it.
 - [ ] Revisit parked source rows only when a new current-primary caller, materially different method, or new measured evidence changes their recorded disposition.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3383 — 2026-12-14 — M235 host-gate recheck
+
+- Resume preflight: after CP3382, local `master`, `FETCH_HEAD`, and `origin/master` matched at `7be9b74e77787c8ab7e60aed1a1c7b3895da0fd0`, zero ahead/behind. Existing unrelated source edits, Makefile edits, and recovery artifacts were preserved; M235 history and the registered Make/script host gate were read before the recheck.
+- `make -s benchmark-sql-parameterized-views-aa` reported load1/load5/load15 `11.95/20.20/19.13`, 5 runnable tasks, and 32 CPUs. The registered 8/8 gate skipped before runner invocation. No A/A sample, workload setup, test, candidate timing, or production change ran. This is a host deferral, not a control or performance result; do not retry until a fresh eligible sample.
+- Before-edit `make -s verify-inspiration` passed (432 items) and `make -s verify-benchmark-md-update` passed. Both post-edit checks passed again; each immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. The earlier post-gate audit was also zero; no task-owned temporary file needed removal.
+- Failed documentation patch retained: the first multi-file patch missed the saved M235 context and made no changes. After re-reading the exact section, narrower per-file patches applied. Do not retry the broad patch unchanged; no test or benchmark state was affected.
+- [ ] Publish the validated M235 gate-deferral record to verified upstream `master`, then verify zero ahead/behind.
+- [ ] Retry the unchanged-source M235 A/A only after a fresh eligible 8/8 host sample.
+- [ ] Recheck CH-042 only after a fresh eligible 8/8 host sample; continue row-level reconciliation across the 648 primary source rows and keep the unique eligible count unknown.
+- [ ] Revisit parked ideas only after a new current caller, materially different method, or new measured evidence; continue the hundreds-of-optimizations goal with correctness first and no contract or behavior changes.

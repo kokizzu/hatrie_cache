@@ -33079,3 +33079,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-t-u50-aa` read load `9.15/15.11/16.72` with 5 runnable tasks on 32 CPUs. The registered `8/8` gate failed on all three load averages; the runner was not invoked and no samples or benchmark scratch were created.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Nothing needed deletion.
 - This is an environment deferral, not a control result or performance regression. Retry only after a fresh eligible `8/8` sample.
+
+## 2026-12-14 — M235 A/A host-gate recheck
+
+- `make -s benchmark-sql-parameterized-views-aa` returned a host-gate skip at load1/load5/load15 `11.95/20.20/19.13`, with 5 runnable tasks on 32 CPUs. The runner was not invoked; no test or benchmark scratch was created.
+- The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No cleanup was needed. Retry the unchanged-source A/A schedule only after a fresh eligible 8/8 host sample.
