@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 22:33 SGT
+## Active checkpoint — 2026-12-14 22:39 SGT
 
 - Published the M235 gate deferral as `6675ca0a54c198bf6262ea4567f0b6fdbb8c4992`; post-push fetch verified it on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Published the FTS-011 fresh host-gate deferral and cleanup receipt as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
@@ -44,7 +44,7 @@
 - Fresh read-only sample at 22:33 SGT: load1/load5/load15 `6.68/8.98/7.82`, 3 runnable tasks on 32 logical CPUs. The shared `8/8` gate failed on load5, so the CH-042 and M235 benchmark targets and runners were not invoked. No tests, workload setup, timing, or task-owned temporary paths were created; production source stayed unchanged.
 - `make -s verify-benchmark-md-update` passed. Loading the current Makefile emitted duplicate/overriding-recipe warnings; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran.
 - This is an environment deferral, not a control result or candidate regression. Recheck either registered schedule only after a fresh eligible `8/8` sample.
-- [ ] Publish the gate and cleanup record, then verify it on upstream `master`.
+- [x] 2026-12-14 22:39 (0:08) Published the gate and cleanup record as `738d1510d384f6cf4adf34cfdb0278e84e25c258`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Retry CH-042 or M235 only after each fresh eligible `8/8` sample; require stable unchanged-source controls before candidate timing.
 - [ ] Continue selecting a distinct current-primary candidate and reconciling the 648 primary source rows; keep the globally unique eligible count unknown until deduplicated.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, test first, reject regressions, and clean task-owned temporary paths after every run.
