@@ -8,6 +8,12 @@
 - `make -s benchmark-ch031-promoted-batch-control-v2` read load1/load5/load15 `36.43/29.55/22.51`, with 41 runnable tasks on 32 CPUs, and skipped before worktree creation or benchmark-runner invocation. Its immediate temp audit returned `total: 0`, `remaining: []`. No timing ran and no task-owned `/tmp` path was created by this gate check.
 - The host-gate check and compile smoke are not performance evidence. Production code and behavior remain unchanged.
 
+## CH-031 control-first v2 fresh host-gate skip — 2026-12-14 12:25 SGT
+
+- `make -s benchmark-ch031-promoted-batch-control-v2` read load1/load5/load15 `24.40/24.65/24.19`, 29 runnable tasks on 32 CPUs; all registered 8/8 limits failed. The script printed `runner_not_invoked` before worktree or benchmark setup, so no timed samples ran.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; `git worktree list` showed no new task worktree. No task-owned temporary path needed deletion.
+- This is a host deferral, not a control result or product regression. Retry only after a fresh eligible sample; do not treat this sample as timing evidence.
+
 ## CH-031 control-first evaluator tests — 2026-12-14 11:53 SGT
 
 - The test-first `make -s test-ch031-promoted-batch-control-v2` run initially exited `2` because its new test module did not exist yet (`ModuleNotFoundError`). This was the expected red phase; the Makefile target ran, and the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.

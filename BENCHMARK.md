@@ -42851,6 +42851,7 @@ The historical microbenchmarks report a 2.16x faster, 64x smaller dense-bound bu
 - Only if the microbenchmark candidate gates pass, run the matched two-path CH044 materialized query through isolated baseline and candidate source copies; reject a regression above 3% or any parity difference. Make no production edit unless all microbenchmark and end-to-end gates pass. Otherwise keep production unchanged and record the failed limit.
 - Current host eligibility is not assumed. The 2026-12-14 11:47 SGT read-only sample was `9.89/14.60/16.03`, 4 runnable tasks on 32 CPUs; it fails the 8/8 gate. No timed workload was started for this registration.
 - The script-backed control target was smoke-checked at 12:10 SGT. Its fresh preflight sample was `36.43/29.55/22.51`, 41 runnable tasks on 32 CPUs; it skipped before worktree creation or runner invocation. No timing was collected.
+- Fresh target preflight at 12:25 SGT: `make -s benchmark-ch031-promoted-batch-control-v2` read load1/load5/load15 `24.40/24.65/24.19`, 29 runnable tasks on 32 CPUs. The registered 8/8 gate failed on all four limits; the runner reported `runner_not_invoked`, and no timing, worktree, or task-owned temporary path was created. This is host deferral only, not an A/A result or candidate regression.
 
 ## CANDIDATE-FTS011-DYNAMIC-MAP-EXISTS-001 — preregistered 2026-12-13
 
