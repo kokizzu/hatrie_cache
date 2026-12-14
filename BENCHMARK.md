@@ -38634,6 +38634,15 @@ task-owned temporary path was created. This remains an environment deferral,
 not a control result or candidate regression; retry only after a fresh
 eligible sample.
 
+Fresh shared host-gate recheck (2026-12-14 22:33 SGT): a read-only sample read
+load1/load5/load15 `6.68/8.98/7.82`, 3 runnable tasks, and 32 logical CPUs.
+Load5 exceeded the registered `8/8` limit, so neither
+`make -s benchmark-ch042-hattrie-sampling-aa` nor
+`make -s benchmark-sql-parameterized-views-aa` was invoked. No test, setup,
+runner, A/A sample, candidate timing, or task-owned temporary path was created.
+This is an environment deferral, not a control result or performance
+regression; retry each schedule only after a fresh eligible sample.
+
 # CH-046: Columnar Wire Compression
 
 The current raw columnar stream remains the default after measurement. See

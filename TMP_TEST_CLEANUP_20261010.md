@@ -33250,3 +33250,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `/proc/loadavg` was `5.62/5.69/6.18`, with 48 runnable tasks on 32 logical CPUs. The registered `8/8` gate failed on runnable count, so `benchmark-sql-parameterized-views-aa` was not invoked. No workload setup, test, timing, runner scratch, or task-owned temporary path was created; no cleanup was needed.
 - This is an environment deferral, not a control result or candidate regression. Retry only after a fresh eligible sample.
+
+## Shared CH-042/M235 host-gate check — 2026-12-14 22:33 SGT
+
+- The read-only `/proc/loadavg` and `nproc` sample failed the registered `8/8` gate at load1/load5/load15 `6.68/8.98/7.82`, with 3 runnable tasks on 32 CPUs. Neither benchmark target or runner was invoked; no test-owned `/tmp` path was created, so no deletion was needed.
+- `make -s verify-benchmark-md-update` passed. The current Makefile load emitted duplicate/overriding-recipe warnings; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- Do not sweep shared temporary paths. Retry either schedule only after a fresh eligible host gate.

@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 22:28 SGT
+## Active checkpoint — 2026-12-14 22:33 SGT
 
 - Published the M235 gate deferral as `6675ca0a54c198bf6262ea4567f0b6fdbb8c4992`; post-push fetch verified it on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Published the FTS-011 fresh host-gate deferral and cleanup receipt as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
@@ -18,6 +18,7 @@
 - A read-only `go env GOROOT` inspection was rejected by the command hook because `go` is outside its direct-command allowlist; it created no files or processes. Verified Go's integer per-op reporting by reading `/usr/local/go/src/testing/benchmark.go`; no retry of the denied command.
 - After the comparator repair was published, the FTS-011 unchanged-source control completed six pairs in its first cell with equal integer resources, but A/B/paired spreads were 22.55%/25.13%/30.84%, above 5%. The registered schedule is now closed; do not repeat unchanged. Candidate timing did not run and production remains unchanged. The runner scratch and immediate temp audit were clean; raw values are in `BENCHMARK.md`.
 - M235's fresh 22:27 read-only host sample was `5.62/5.69/6.18`, with 48 runnable tasks on 32 CPUs. The registered `8/8` gate failed on runnable count, so its benchmark target and runner were not invoked. No setup, timing, or temporary path was created.
+- Shared CH-042/M235 read-only host sample at 22:33 SGT: load1/load5/load15 `6.68/8.98/7.82`, 3 runnable tasks on 32 logical CPUs. The `8/8` gate failed on load5; neither benchmark target was invoked. No tests, workload setup, timing, candidate comparison, or task-owned temporary path was created.
 - Screened the sparse-first-row SQL summing map-capacity proposal against older SQL33 attempts and current callers. The same capacity-prepass/fused-validation shapes were already rolled back with unchanged resources and a dense-control slowdown; `SumSQLRows` has no in-repository non-test caller. No candidate timing or production edit ran. The proposal is parked; its no-retry boundary and recovered evidence are recorded under CP3408 in `BENCHMARK.md`.
 - Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
 - CH-037's latest paired A/A attempt passed fresh host gates but failed the unchanged-source resource-equality gate at its first pair, before collecting latency samples. That exact schedule is closed; do not retry unchanged. No production code changed. Runner scratch removal, immediate temp audit, and exact `/tmp` scans all verified clean.
@@ -36,6 +37,17 @@
 - [x] 2026-12-14 22:28 (0:04) Screened M235's current owner, parity harness, and failure history; its fresh `8/8` preflight deferred on 48 runnable tasks, so no target or runner was invoked and no temporary files were created.
 - [ ] Retry M235 unchanged-source controls only after a fresh eligible `8/8` gate; keep candidate timing gated until every control is stable.
 - [ ] Select a distinct current-primary candidate or preregister a materially different method for a closed schedule.
+
+## CP3409 — shared CH-042/M235 host-gate deferral — 2026-12-14
+
+- Resume preflight after the prior publication: verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `ef3b2538488af5adf85c0719cdc883ffad2fdcdc`, zero ahead/behind. Existing unrelated source and Makefile edits, scripts, and recovery artifacts were preserved.
+- Fresh read-only sample at 22:33 SGT: load1/load5/load15 `6.68/8.98/7.82`, 3 runnable tasks on 32 logical CPUs. The shared `8/8` gate failed on load5, so the CH-042 and M235 benchmark targets and runners were not invoked. No tests, workload setup, timing, or task-owned temporary paths were created; production source stayed unchanged.
+- `make -s verify-benchmark-md-update` passed. Loading the current Makefile emitted duplicate/overriding-recipe warnings; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran.
+- This is an environment deferral, not a control result or candidate regression. Recheck either registered schedule only after a fresh eligible `8/8` sample.
+- [ ] Publish the gate and cleanup record, then verify it on upstream `master`.
+- [ ] Retry CH-042 or M235 only after each fresh eligible `8/8` sample; require stable unchanged-source controls before candidate timing.
+- [ ] Continue selecting a distinct current-primary candidate and reconciling the 648 primary source rows; keep the globally unique eligible count unknown until deduplicated.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, test first, reject regressions, and clean task-owned temporary paths after every run.
 
 ## Historical checkpoint — 2026-12-14 08:30 SGT
 
