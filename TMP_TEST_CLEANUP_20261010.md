@@ -33268,3 +33268,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Test-first Go red: the first fixture compile reported the intentionally undefined setup, host-gate, and spread helpers. After implementation, the final `make -s test-tt024-text-index-update-delta-aa-go-harness` passed the four harness tests and three existing TT-024 parity/public-upsert tests. Its cold isolated build took about 2:33; the runner reported `scratch_removed=True`, and the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
 - Wrapper migration red runs exposed obsolete two-process test assumptions, then one incorrect expected status string. The corrected `make -s test-tt024-text-index-update-delta-aa-harness` passed 7/7 tests; the immediate owned-temp audit was also zero. No timing or production code ran in any of these harness tests.
 - The latest read-only host sample (`5.62/9.11/10.56`, 3 runnable on 32 CPUs) failed the registered gate on load5/load15. The benchmark target was not invoked; there was no runner scratch to remove and no performance result. Retry only after a fresh eligible sample.
+
+## TT-024 / CH-042 / M235 host-gate deferral — 2026-12-15 00:04 SGT
+
+- A fresh read-only sample was load1/load5/load15 `13.08/12.01/12.16`, 12 runnable on 32 CPUs. All load windows and runnable count exceeded `8/8`, and `ps` found no optimization runner already in progress. The benchmark target was deliberately not invoked; no Go test, timing arm, production change, or new test-owned `/tmp` path was created. The prior TT-024 harness evidence remains unchanged.
+- Markdown validation passed; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
