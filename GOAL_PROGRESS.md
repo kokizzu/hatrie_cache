@@ -59282,3 +59282,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-14 08:30 (0:01) Rechecked the registered host gate read-only and deferred because load15 exceeded 8.
 - [ ] Retry the CH-037 paired A/A target only after a fresh eligible 8/8 host sample; require stable controls before candidate timing.
 - [ ] Continue five-source reconciliation and source expansion; keep the unique eligible count unknown until owner/caller/test/benchmark/failure deduplication is complete.
+
+## CP3348 — CH-037 paired A/A host-gate deferral — 2026-12-14
+
+- `make -s benchmark-ch037-nested-map-array-join-paired-aa` passed fixture syntax and formatting, then deferred at load1/load5/load15 `17.42/14.39/13.52`, 3 runnable tasks on 32 CPUs. The registered 8/8 gate failed all four checks; `runner_not_invoked`, with no setup, A/A samples, candidate comparison, or production change.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary paths were created.
+- [x] 2026-12-14 08:35 (0:01) Recorded and validated the CH-037 host-gate deferral and cleanup receipt; no benchmark ran and production remains unchanged.
+- [ ] Retry the preregistered CH-037 paired A/A only after a fresh eligible 8/8 sample; candidate timing depends on stable controls.
+- [ ] Continue five-source reconciliation and source expansion; keep the unique eligible count unknown until owner/caller/test/benchmark/failure deduplication is complete.
