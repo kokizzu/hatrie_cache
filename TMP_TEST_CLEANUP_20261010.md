@@ -33011,3 +33011,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/sql-two-level-group-merge-seed-20261214/go-test-1797212160401315738.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## 2026-12-14 09:44 — SQL two-level baseline host-gate deferral (CP3351)
+
+- `make -s benchmark-sql-two-level-long` deferred at load1/load5/load15 `10.71/11.27/13.6`, with 22 runnable tasks on 32 CPUs. All four 8/8 checks failed and the runner was not invoked; no test or benchmark scratch was created.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Nothing needed deletion.
+- This is a host deferral, not a baseline result or performance regression. Retry only after a fresh eligible 8/8 sample.

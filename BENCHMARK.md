@@ -18286,6 +18286,14 @@ runner reported `scratch_removed=true`; its immediate inventory and a separate
 immediate `make -s optimization-tmp-current-status` both returned
 `total: 0`, `remaining: []`. No production code changed.
 
+First unchanged-source baseline preflight (2026-12-14 09:44 SGT):
+`make -s benchmark-sql-two-level-long` deferred at load1/load5/load15
+`10.71/11.27/13.6`, with 22 runnable tasks on 32 CPUs. The 8/8 gate failed on
+all four limits and reported `runner_not_invoked`; no Go setup, benchmark, or
+candidate timing ran. Immediate `make -s optimization-tmp-current-status`
+returned `total: 0`, `remaining: []`. This is a host deferral, not a baseline
+result or performance regression. Retry only after a fresh eligible sample.
+
 ## SQL Constant Folding
 
 Command: `make benchmark-sql-constant-folding`.
