@@ -43115,6 +43115,52 @@ tradeoff for adding the generic API. Defer this exact SHA; do not retry it
 unchanged. No candidate source, tests, or benchmarks were applied or run on
 primary.
 
+### M237 lazy hydration: new first-reader contract and non-equivalent samples
+
+Current `MaterializedViews.Create` executes the source query before publishing
+the view, and `Get` returns a copy of the already materialized snapshot. Session
+restore and projection creation also call `Create`. Current primary has no
+`SQLLazyHydrationRegistry`, `SQLMaintainedObject`, `SQLDependencyGraph`,
+`GetOrHydrate`, or non-test caller for the proposed registry. The current
+typed-table arrangement hydration APIs have a different owner and lifecycle.
+
+Exact candidate SHA `3d38b5c7f9ce0426fdaa7c3f9c0567416de7e9c9` (parent
+`2b6a97895734159998157ee5a6d850711e86d95d`) adds `SQLLazyHydrationRegistry`
+over the absent M235/M236 maintained-object graph APIs. Using it requires a
+new registration/callback path. Making existing materialized-view reads lazy
+would move query work, errors, and cancellation from `Create` to the first
+read; this is a new behavior contract rather than an internal optimization.
+
+The candidate's saved five-sample branch medians use no-op callbacks and
+8,192 objects registered outside the timed loop:
+
+| Path | Median ns/op | B/op | Allocs/op | Reported ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Eagerly invoke 8,192 callbacks | 28,283 | 0 | 0 | baseline |
+| Invalidate and lazily invoke one callback | 178.6 | 128 | 2 | 158.4x |
+| Read one already-ready registry entry | 28.72 | 0 | 0 | 984.8x |
+
+These are not equivalent workloads: the control invokes 8,192 callbacks while
+the lazy cases invoke one or none, and registry registration/memory are outside
+timing. The ratios do not measure less work on a current primary path. The
+separate older exact SHA `0971c71c7dc6c214738fb64446717f6ea68c9510` adds
+`MaterializedViews.GetOrHydrate`; its branch-reported ready-read medians were
+598.5 ns/op for `Get` and 606.3 ns/op for `GetOrHydrate`, both 392 B/op and
+five allocations. That is near parity, with the lazy entry point slightly
+slower, and is not a cold-read or current-primary comparison. Keep the two
+candidate revisions distinct and do not retry either unchanged.
+
+Static review of `3d38b5c` also found an untested invalidation race: if
+`Invalidate` runs while an owner's callback is active, completion leaves the
+entry not ready but the owner's `Ensure` still returns nil. The candidate tests
+cover invalidation after completion, not this in-flight case; define and test
+the first reader's result before reusing the design. The `3d38b5c` test and
+benchmark scripts do create private temp/cache directories, set `GOCACHE` and
+`GOTMPDIR`, and trap cleanup. The older `0971c71` test script uses the default
+Go cache, as recorded in CP2012. Neither candidate runner was invoked in this
+screen; no candidate test or benchmark ran on primary, and no task-owned
+temporary path was created.
+
 ### SQL-C99-PRIMARY-REBUILD-002 — third A/A invocation deferred at runner gate — 2026-12-09
 
 - Third invocation (2026-12-09 17:12 SGT): `make -s benchmark-sql-correlated-subqueries-aa` skipped before timing at its fresh gate (`load1=17.44`, runnable `14`, 32 logical CPUs, `GOMAXPROCS=1`; limit `16/16`). The Go test process returned `PASS` / `ok ... 0.009s` after the benchmark function returned early; this is not an A/A sample or stability result.
