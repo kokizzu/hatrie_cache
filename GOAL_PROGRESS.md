@@ -1,6 +1,9 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 05:55 SGT
+## Active checkpoint — 2026-12-14 08:06 SGT
+
+- CH-037 paired map-traversal calibration is the current optimization lead. Its script/Makefile harness and 8/8 preflight are published on verified `master` as `9b91b980768fa9856bcd10af409174909ee0ba5d`; the harness publication receipt is `39c2970b95c97dafc3d8e0596c20792122889eaa`, and the first host deferral is `a3431a44455e4d4f35e77536e2b0a31d83b121cb`. The focused parity/setup harness passed; the A/A runner was not invoked at load `16.12/14.78/12.24` with 24 runnable tasks. A later read-only diagnostic at 08:05 was `22.64/20.44/15.76`, 26 runnable on 32 CPUs; it is not a benchmark result. Retry only when the target's fresh gate is eligible. Production is unchanged.
+- The current reverse crosswalk audit is Engine Ideas 83/151, Inspiration Backlog 95/163, and Inspiration Round 2 107/154: 183 rows are unlinked by those tables. The open Engine queue screen showed residual capability/integration gaps; this quick screen did not identify a second current-path, behavior-preserving optimization. These link gaps are not a unique eligible count; 847 remains the latest historical open-or-unverified count pending full deduplication.
 
 - Current CH-042 checkpoint: the test-only streaming resolver parity prototype and expected-red history were published as `8c499fee0fa44c5c305462d3cdb4e11570e7d0de`; receipt `9196e3612c2cd131af67afb6ab50167e3a9d5375` and the CP3334 host-gate deferral `f6d2f5af1a9adbcf54740634c2a0a6a93c7ace76` are verified on `origin/master` with zero ahead/behind. Focused SQL/HatTrie parity passed with clean runner and temporary cleanup. The latest A/A preflight was `19.22/13.79/12.31`, with 23 runnable tasks on 32 CPUs; it failed the 8/8 gate before runner setup, so no timing was collected. Production remains unchanged. Retry the registered control only after a fresh eligible gate; any production adoption must preserve full-source validation for typed `CACHE` declarations.
 - Projection-advisor reconciliation (CP3335) is published as `d8f79133b1f629f3750234e93dd91eca244bf0ec` and verified on `origin/master`; post-push fetch confirmed zero ahead/behind. The current advisor is opt-in diagnostic state, adds allocations on the enabled path, and has no non-test in-repository caller. Automatic forecast/planner work remains parked; no runtime or API change was made.
@@ -59236,3 +59239,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the paired unchanged-source A/A only after a fresh eligible 8/8 gate; close the retry without production changes if any host, output, resource, or stability gate fails.
 - [ ] If and only if A/A is stable, add the candidate test-first, validate exact parity and the preregistered candidate performance/resource gates, roll back any regression, and publish the verified checkpoint.
 - [ ] Continue the hundreds-of-optimizations objective; 847 catalog rows remain open or unverified until deduplicated against owners, callers, tests, benchmarks, failures, and cross-catalog evidence.
+
+## CP3343 — screen open idea queue while CH-037 awaits an eligible host — 2026-12-14
+
+- Ran the existing read-only `make -s inspect-open-ideas` and `make -s inspect-core-catalog-crosswalk` entrypoints. The displayed open Engine rows are residual capability/integration gaps; this screen did not establish another current-path, behavior-preserving optimization. The crosswalk reports 83/151 Engine Ideas, 95/163 Backlog, and 107/154 Round 2 rows explicitly linked, leaving 183 reverse-link gaps. This count is not a unique eligible-optimization count; 847 remains historical pending five-source deduplication.
+- A read-only host diagnostic at 08:05 was load `22.64/20.44/15.76`, 26 runnable tasks, 32 CPUs. It was not a benchmark attempt and no timing target was invoked. The CH-037 A/A runner remains pending a fresh eligible 8/8 gate.
+- No test, benchmark, source edit, or task-owned `/tmp` path was created by this screen. `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- [x] 2026-12-14 08:06 (0:09) Reconciled the visible open Engine queue and current reverse-link audit while preserving the CH-037 host gate and all closed calibration records. No second candidate met the current-path/evidence criteria.
+- [ ] Retry the published CH-037 paired A/A target after a fresh eligible 8/8 gate; implement only after stable same-source controls and exact parity/resource gates.
+- [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and the hundreds-of-optimizations objective; keep the eligible count unknown until deduplication is complete.
