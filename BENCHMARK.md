@@ -129,6 +129,24 @@ frontier and rejects age or byte-limit violations before creating a lease.
 See [M246_HISTORY_RETENTION_POLICY.md](M246_HISTORY_RETENTION_POLICY.md) for
 the API contract and limitations.
 
+## M247 Resume Errors for Expired Frontiers
+
+The opt-in `ResumeWithValidator` and `ResumeDifferentialWithValidator` methods
+allow a caller to reject a structurally valid checkpoint whose source frontier
+has expired. The saved five-sample branch comparison in
+[M247_RESUME_EXPIRED_FRONTIER.md](M247_RESUME_EXPIRED_FRONTIER.md) reports:
+
+| Path | Raw ns/op samples | Median ns/op | B/op | allocs/op |
+| --- | --- | ---: | ---: | ---: |
+| Legacy `Resume` | 1,344; 1,179; 1,150; 1,105; 1,246 | 1,179 | 1,040 | 8 |
+| `ResumeWithValidator` | 1,413; 1,195; 1,192; 1,295; 1,120 | 1,195 | 1,040 | 8 |
+
+This is a saved branch comparison, not a new current-primary rerun. The
+optional callback preserves the legacy method path and adds no measured heap
+cost, but the enabled resume path is about 1.4% slower in these samples. It is
+a caller-owned resume-contract feature, not a behavior-preserving optimization.
+The current repository has no non-test caller of either validator method.
+
 ## M248 Maintained Result Sharing Deferred
 
 Two retired M248 candidates are preserved here as branch-reported evidence;

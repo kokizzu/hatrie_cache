@@ -33120,3 +33120,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Baseline and post-edit `make -s verify-benchmark-md-update` passed. Each run was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
 - The fresh read-only host sample `20.52/7.33/7.01`, 6 runnable tasks, 32 CPUs failed the CH-037 8/8 gate on load1. No test or benchmark runner started, so no task-owned `/tmp` path was created or needed deletion.
+
+## M246–M247 crosswalk audit — 2026-12-14 18:20 SGT
+
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 3 cases; post-edit `make -s verify-benchmark-md-update` passed; `make -s inspect-core-catalog-crosswalk` reported 109/154 Round 2 links. Each Make run was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
+- These were documentation checks only. No Go test, benchmark, or task-owned `/tmp` path was created; nothing needed deletion.
