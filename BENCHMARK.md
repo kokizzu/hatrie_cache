@@ -23235,6 +23235,42 @@ Raw output after the change:
 4354967 ns/op 192827 B/op 20154 allocs/op
 ```
 
+### CH-039 grouped approximate aggregate streaming preregistration
+
+Current grouped `APPROX_COUNT_DISTINCT` and `APPROX_PERCENTILE` queries use the
+materialized group evaluator. `sqlOrderedGroupProjections` and the hash group
+stream currently cover only COUNT/SUM/AVG/MIN/MAX. A possible internal
+optimization is to keep one existing approximate sketch per group and update
+it as source rows stream through the hash group path. Keep the eligibility
+proof narrow: one group-by field, a matching projected group field, direct
+field arguments, and the existing no-HAVING/no-window/no-filter/no-computed
+expression and group-budget fallbacks. Do not extend ordered-index, columnar,
+or spill paths as part of this candidate.
+
+Before implementation, add a focused stream-resolver test that compares the
+complete `SQLQueryResult` against the materialized resolver, including NULLs,
+duplicate values, multiple groups, and deterministic first-seen group order.
+The stream-only resolver must prove that no materializing resolve call occurs.
+Also confirm unsupported shapes still fall through to the established
+materialized evaluator.
+
+Compare the same 20,000-row, 100-group query through the materialized resolver
+and the stream resolver, with identical SQL, data, settings, Go version, and
+single-CPU configuration. Require a fresh pre-run load1/load5/load15 and
+runnable-task sample all at or below 8 on 32 CPUs. Use eight 1-second samples
+per path and exact output parity. Keep production unchanged unless the stream
+path is at least 15% faster without increasing bytes or allocations, or stays
+within 3% of the CPU control while materially reducing both bytes and
+allocations. Reject any CPU regression beyond 3% or any increase in resource
+use. Any change in output, error, order, resource-limit, or fallback behavior
+also rejects the candidate. No baseline or candidate timing has been collected
+yet.
+
+The 2026-12-14 read-only host sample was load1/load5/load15
+`24.76/23.44/20.66`, with 22 runnable tasks on 32 CPUs. It failed the proposed
+8/8 gate, so no baseline benchmark or test-first candidate fixture ran. Retry only
+after a fresh eligible sample.
+
 ## CH-041 grouping branch plan sharing
 
 The pre-change comparison used commit `4855231c`; the post-change samples used

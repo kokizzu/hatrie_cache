@@ -59780,3 +59780,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Retry the unchanged-source M235 A/A only after a fresh eligible 8/8 host sample.
 - [ ] Recheck CH-042 only after a fresh eligible 8/8 host sample; continue row-level reconciliation across the 648 primary source rows and keep the unique eligible count unknown.
 - [ ] Revisit parked ideas only after a new current caller, materially different method, or new measured evidence; continue the hundreds-of-optimizations goal with correctness first and no contract or behavior changes.
+
+## CP3384 — 2026-12-14 — screen CH-039 grouped approximate streaming
+
+- Resume preflight: local `master`, `FETCH_HEAD`, and `origin/master` matched at `a8240b7f09e5257097b8ad5bdb0ef5e90c0d6e99`, zero ahead/behind. Existing source edits and recovery artifacts were preserved. Read the CH-039 source, grouped execution/projection code, relevant tests, prior global streaming results, and auto-distinct benchmark before selecting this candidate.
+- The grouped hash stream supports only COUNT/SUM/AVG/MIN/MAX today; grouped approximate queries fall back to the materialized evaluator. A narrow direct-field sketch update may reduce retained rows, but no candidate implementation or baseline test/benchmark was run.
+- Fresh read-only host sample: load1/load5/load15 `24.76/23.44/20.66`, 22 runnable tasks on 32 CPUs. It failed the proposed 8/8 host limit, so neither the focused baseline benchmark nor test-first candidate fixture ran. This is an environment deferral, not a candidate result. No task-owned temporary path was created; the immediate temp audit returned `total: 0`, `remaining: []`.
+- Before-edit `make -s verify-benchmark-md-update` passed; its immediate temp audit returned `total: 0`, `remaining: []`. Post-edit validation passed after the preregistration and its final wording; every immediate temp audit returned `total: 0`, `remaining: []`. A first narrow-text patch missed the new preregistration's line wrapping and changed nothing; after rereading the exact lines, the acceptance text was corrected. Do not retry the failed patch context unchanged. No Go test or benchmark ran because the host gate failed.
+- [ ] After a fresh eligible 8/8 host sample, add the expected-red grouped stream parity test, capture the materialized baseline, and implement only if output parity and the registered performance gates pass.
+- [ ] Recheck CH-042 and M235 only after each fresh eligible 8/8 host sample; do not rerun unchanged schedules while the gate fails.
+- [ ] Continue the 648-row owner/caller/test/benchmark/failure/overlap reconciliation, revisit parked ideas only with new evidence, and complete hundreds of behavior-preserving optimizations with correctness first.
