@@ -59367,6 +59367,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The targeted `pgrep` search found no active Hatrie Go test or benchmark command. The highest CPU consumer in the read-only process list was `ollama` at 1574% CPU (about 15.7 cores), with ClickHouse and desktop workloads also active. This identifies host contention rather than a Hatrie test leak. No task-owned temporary path was created by this read-only audit.
 - No tests, benchmarks, production code, API, or behavior changed. This is an environment precheck, not a performance result; retry the SQL baseline only after a fresh eligible 8/8 sample.
 - `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`. Scoped `git diff --check` passed.
+- Published as `5671b73de`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [x] 2026-12-14 10:17 (0:02) Confirmed the host-gate blocker and found no active Hatrie test or benchmark process; the observed CPU load is dominated by an unrelated local workload.
 - [ ] Run the unchanged-source SQL two-level baseline only after a fresh eligible 8/8 host sample; require stable controls before considering the worker-zero merge seed.
 - [ ] Implement the worker-zero merge seed only if stable controls and registered parity/performance/resource gates pass; rollback and record any failed limit.
