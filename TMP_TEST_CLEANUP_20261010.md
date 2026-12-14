@@ -33181,3 +33181,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-sql-summing-merge` passed (`hat/hatSql`, 0.007s). The isolated runner reported `scratch_removed=true`; its raw test log is `recovery-artifacts/sql-summing-merge-map-capacity-20261209/test-20261214T121010Z-2609787.log`.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No test-owned `/tmp` files remained; the current-source test made no production changes.
 - Read-only host sample for the registered SQL summing-merge `16/16` gate was load1/load5/load15 `7.17/9.66/9.39`, 1 runnable task on 32 CPUs. The load1/runnable limits passed; no benchmark target or timing ran during this preflight.
+
+## SQL summing-merge 5-second/five-sample control — closed for instability — 2026-12-14 20:17 SGT
+
+- `make -s benchmark-sql-summing-merge SQL_SUMMING_MERGE_BENCHTIME=5s SQL_SUMMING_MERGE_BENCH_COUNT=5` passed the target's fresh `16/16` gate and completed five samples for sparse and dense workloads. Go test exited `PASS` after 57.266s; the isolated runner reported `scratch_removed=true`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No task-owned `/tmp` files remained. Raw samples are retained in `recovery-artifacts/sql-summing-merge-map-capacity-20261209/benchmark-20261214T121632Z-2683626.log` as evidence for the registered spread analysis.
+- The 5% stability gate failed in both workloads; candidate timing did not run. Production remains unchanged. The exact 5-second schedule is closed and must not be repeated unchanged.

@@ -43037,6 +43037,18 @@ retry that method unchanged on this primary revision.
 - Require each workload's five-sample latency spread to be at most 5%, with stable bytes and allocations. If either control fails, close this exact 5-second schedule before candidate timing; do not repeat it unchanged. A fresh 20:07 SGT read-only sample was load1/load5/load15 `7.17/9.66/9.39`, 1 runnable task on 32 CPUs; the target's registered load1/runnable `16/16` gate passed in that sample, but the target must recheck before starting.
 - Only after stable unchanged-source controls, compare the test-only candidate with exact result/error/input-ownership parity. Adoption still requires at least 5% lower sparse median latency, at least 10% fewer sparse bytes and allocations, no byte/allocation increase for dense input, and at most 2% dense latency regression. Run focused, race, and package checks after any production edit; otherwise leave production unchanged and record the failed gate.
 
+#### Registered 5-second control — closed at unstable spreads — 2026-12-14
+
+- `make -s benchmark-sql-summing-merge SQL_SUMMING_MERGE_BENCHTIME=5s SQL_SUMMING_MERGE_BENCH_COUNT=5` passed its fresh `16/16` gate, completed all five samples per workload, and exited `PASS` after 57.266 seconds. The runner reported `scratch_removed=true`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+
+| Workload | Samples ns/op | Median ns/op | Spread | B/op | allocs/op |
+| --- | --- | ---: | ---: | ---: | ---: |
+| sparse non-nil first rows | 546,997; 606,782; 564,891; 592,085; 568,758 | 568,758 | 10.51% | 244,305 | 3,078 |
+| dense first rows | 653,336; 624,853; 610,475; 655,003; 633,848 | 633,848 | 7.03% | 248,401 | 3,590 |
+
+- Both workloads exceeded the registered 5% spread limit, so close this exact 5-second/five-sample schedule before candidate timing. Bytes and allocations were stable, but that does not override unstable latency controls. No candidate timing, production edit, performance conclusion, or rollback occurred. Do not rerun this schedule unchanged. Evidence: `recovery-artifacts/sql-summing-merge-map-capacity-20261209/benchmark-20261214T121632Z-2683626.log`.
+- The runner's fresh load1/runnable `16/16` preflight passed, but its raw log does not retain those host values. The control result is instability, not a product regression. Reopen only with a materially different preregistered stability method or controlled runtime; otherwise select another current-primary candidate.
+
 ### SQL ordinal 6 — recovered `COUNT(field)` implementation and cost history — 2026-12-09
 
 - Affected path: `hat/hatSql/query.go`, `executeSQLColumnarNumericAggregate` and `sqlColumnarNumericAggregate.add`. The installed columnar aggregate counts non-NULL field values while retaining the general SQL executor for unsupported query shapes.
