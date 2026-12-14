@@ -1,10 +1,11 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 20:19 SGT
+## Active checkpoint — 2026-12-14 20:21 SGT
 
 - Published the M235 gate deferral as `6675ca0a54c198bf6262ea4567f0b6fdbb8c4992`; post-push fetch verified it on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Published the FTS-011 fresh host-gate deferral and cleanup receipt as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - Published the SQL summing-merge current-source test and revised stability-method preregistration as `2a5762301db4bbe76da4a9f4baf7299064cf16cd`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- Published the SQL summing-merge control instability record as `c4895d54bd57ae0862d86503221211faa0c4345c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
 - CH-037's latest paired A/A attempt passed fresh host gates but failed the unchanged-source resource-equality gate at its first pair, before collecting latency samples. That exact schedule is closed; do not retry unchanged. No production code changed. Runner scratch removal, immediate temp audit, and exact `/tmp` scans all verified clean.
 - SQL summing-merge sparse-row capacity remains unmeasured: its fresh 5-second/five-sample control exceeded the 5% spread limit for both workloads, so candidate timing is closed for this schedule. No production edit or rollback occurred. Next, screen a different current-primary candidate or preregister a materially different stability method; the 648-row reconciliation remains open and unique eligibility is unknown.
@@ -60075,7 +60076,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The newly preregistered 5-second/five-sample unchanged-source control passed its target gate and completed in 57.266 seconds. Sparse samples had median `568,758 ns/op` and spread `10.51%`; dense samples had median `633,848 ns/op` and spread `7.03%`. Both exceed the 5% stability limit; B/op and allocations/op were constant within each workload.
 - Candidate timing did not run. This is a control instability result, not a candidate performance regression. No production source changed and rollback was unnecessary. Close the exact 5-second schedule; do not repeat it unchanged.
 - Runner reported `scratch_removed=true`; immediate temporary inventory returned total `0`, `remaining: []`. Raw evidence: `recovery-artifacts/sql-summing-merge-map-capacity-20261209/benchmark-20261214T121632Z-2683626.log`.
-- [x] 2026-12-14 20:19 (0:05) Closed the 5-second/five-sample control at its registered spread gate and verified test scratch cleanup.
+- [x] 2026-12-14 20:21 (0:07) Closed the 5-second/five-sample control at its registered spread gate, verified test scratch cleanup, and published CP3406 as `c4895d54bd57ae0862d86503221211faa0c4345c`; post-push fetch verified exact refs and zero ahead/behind.
 - [ ] Consider a materially different stability method or move to another current-primary candidate; no candidate comparison is permitted until a stable baseline exists.
 - [ ] Continue reconciling the 648 source rows; the unique eligible optimization count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first and no behavior or contract changes.
