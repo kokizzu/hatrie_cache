@@ -26,6 +26,7 @@ class PromotedBatchControlV2Tests(unittest.TestCase):
     def test_parse_machine_records_and_ignore_go_noise(self) -> None:
         parsed = parse_arm_records(
             "=== RUN TestCH031PromotedBatchControlV2\n"
+            "    ch031_promoted_batch_control_v2_test.go:72: "
             "CH031V2 arm workload=1 phase=control pair=1 side=same_a ns/op=100.5 B/op=752 allocs/op=4\n"
             "PASS\n"
         )

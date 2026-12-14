@@ -42850,6 +42850,7 @@ The historical microbenchmarks report a 2.16x faster, 64x smaller dense-bound bu
 - After a passing control, run four two-second baseline/candidate pairs per workload at `GOMAXPROCS=1`, alternating AB/BA order without CPU affinity. Require each candidate workload's arm and paired-ratio spreads to be at most 5%, identical integer B/op and allocs/op, at least 5% lower four-path median time, and no more than 3% regression for one or two paths. Recheck the registered 8/8 host gate before setup and around every pair; a failed sample stops the run without becoming a performance result.
 - Only if the microbenchmark candidate gates pass, run the matched two-path CH044 materialized query through isolated baseline and candidate source copies; reject a regression above 3% or any parity difference. Make no production edit unless all microbenchmark and end-to-end gates pass. Otherwise keep production unchanged and record the failed limit.
 - Current host eligibility is not assumed. The 2026-12-14 11:47 SGT read-only sample was `9.89/14.60/16.03`, 4 runnable tasks on 32 CPUs; it fails the 8/8 gate. No timed workload was started for this registration.
+- The script-backed control target was smoke-checked at 12:10 SGT. Its fresh preflight sample was `36.43/29.55/22.51`, 41 runnable tasks on 32 CPUs; it skipped before worktree creation or runner invocation. No timing was collected.
 
 ## CANDIDATE-FTS011-DYNAMIC-MAP-EXISTS-001 — preregistered 2026-12-13
 

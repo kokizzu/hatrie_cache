@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-mode=${1:?expected test, verify, benchmark, or promoted-contract}
+mode=${1:?expected test, verify, benchmark, promoted-contract, or promoted-control-v2-smoke}
 if [[ "$mode" == "promoted-aa" ]]; then
 	printf 'closed: the 2026-12-13 CH031 timing schedule failed its stability gate; preregister a materially changed stability method before measuring again (see BENCHMARK.md)\n' >&2
 	exit 2
@@ -21,6 +21,7 @@ cp hat/hatSql/ch031_automatic_json_subcolumn.go "$worktree/hat/hatSql/"
 cp hat/hatSql/ch031_automatic_json_subcolumn_test.go "$worktree/hat/hatSql/"
 cp hat/hatSql/ch031_automatic_json_subcolumn_benchmark_test.go "$worktree/hat/hatSql/"
 cp hat/hatSql/ch031_promoted_batch_canonical_lookup_test.go "$worktree/hat/hatSql/"
+cp hat/hatSql/ch031_promoted_batch_control_v2_test.go "$worktree/hat/hatSql/"
 cd "$worktree"
 
 case "$mode" in
@@ -36,6 +37,9 @@ benchmark)
 	;;
 promoted-contract)
 	go test ./hat/hatSql -run '^TestCH031PromotedBatchCanonicalLookupParity$' -count=1
+	;;
+promoted-control-v2-smoke)
+	HATRIE_CH031_PROMOTED_BATCH_PHASE= go test ./hat/hatSql -run '^TestCH031PromotedBatchControlV2' -count=1
 	;;
 *)
 	printf 'unknown mode: %s\n' "$mode" >&2

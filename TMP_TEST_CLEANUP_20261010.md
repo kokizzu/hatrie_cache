@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-031 Go harness compile smoke and host-gate skip — 2026-12-14 12:10 SGT
+
+- `make -s format-ch031-automatic-json-subcolumns` completed. The first `make -s test-ch031-promoted-batch-control-v2` run passed its 10 Python tests and compiled the isolated Go harness, but the Go host-sample parser test compared an empty non-nil slice with `nil` and failed. This was a test expectation defect; no production code ran. The immediate temp audit returned `total: 0`, `remaining: []`, and `git worktree list` showed only the checkout and two pre-existing retained worktrees. Corrected the assertion to compare ordered gate contents.
+- The rerun passed all 10 Python evaluator tests and the isolated Go smoke (`hat/hatSql`, 0.014s), including six synthetic host-gate parser cases. Its immediate temp audit returned `total: 0`, `remaining: []`; the temporary detached worktree was absent from the worktree list.
+- Before any timing, source review caught that Go prefixes `t.Log` records with the test filename and line number. Added realistic prefixed-log parser coverage and changed the parser to extract the record after that prefix. The final Make target passed all 10 Python tests and the isolated Go smoke (`hat/hatSql`, 0.007s); the immediate temp audit again returned `total: 0`, `remaining: []`, with no test worktree left.
+- `make -s benchmark-ch031-promoted-batch-control-v2` read load1/load5/load15 `36.43/29.55/22.51`, with 41 runnable tasks on 32 CPUs, and skipped before worktree creation or benchmark-runner invocation. Its immediate temp audit returned `total: 0`, `remaining: []`. No timing ran and no task-owned `/tmp` path was created by this gate check.
+- The host-gate check and compile smoke are not performance evidence. Production code and behavior remain unchanged.
+
 ## CH-031 control-first evaluator tests — 2026-12-14 11:53 SGT
 
 - The test-first `make -s test-ch031-promoted-batch-control-v2` run initially exited `2` because its new test module did not exist yet (`ModuleNotFoundError`). This was the expected red phase; the Makefile target ran, and the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.

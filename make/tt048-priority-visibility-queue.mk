@@ -185,6 +185,11 @@ benchmark-ch031-promoted-batch-aa:
 .PHONY: test-ch031-promoted-batch-control-v2
 test-ch031-promoted-batch-control-v2:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_ch031_promoted_batch_control_v2.py
+	bash ./scripts/run-ch031-automatic-json-subcolumns.sh promoted-control-v2-smoke
+
+.PHONY: benchmark-ch031-promoted-batch-control-v2
+benchmark-ch031-promoted-batch-control-v2:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/ch031_promoted_batch_control_v2.py --mode benchmark
 
 .PHONY: commit-ch031-automatic-json-subcolumns
 commit-ch031-automatic-json-subcolumns:
