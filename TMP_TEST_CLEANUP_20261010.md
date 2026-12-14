@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## FTS-011 Tantivy #3052 source-map reconciliation — 2026-12-14 10:52 SGT
+
+- Baseline `make -s test-fts-product-ideas-audit` passed 13 self-test cases and `make -s verify-fts-product-ideas` resolved all 38 rows and local links. Each target was followed immediately by `make -s optimization-tmp-current-status`; both audits returned `total: 0`, `remaining: []`.
+- After updating FTS-011, the same self-test passed 13 cases and the product-idea audit again resolved all 38 rows and local links. Each post-edit check was followed immediately by the temp audit; both returned `total: 0`, `remaining: []`. Nothing required deletion.
+- No Go test or benchmark ran. No task-owned temporary path was created. Existing duplicate Make recipe warnings came from the current Makefile include graph; no Makefile or unrelated working-tree path was changed.
+
 ## FTS-011 fresh host preflight deferral — 2026-12-14 05:53 SGT
 
 - Read-only preflight returned load1/load5/load15 `5.62/14.91/15.48`, with 1 runnable task on 32 CPUs. The registered 8/8 load gate failed; the benchmark target and runner were not invoked. No task-owned temporary path was created.

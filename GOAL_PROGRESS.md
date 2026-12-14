@@ -59396,3 +59396,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Implement the worker-zero merge seed only if stable controls and registered parity/performance/resource gates pass; rollback and record any failed limit.
 - [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and source expansion; keep the unique eligible count unknown until deduplication is complete.
 - [ ] Complete the broad hundreds-of-optimizations objective with correctness first, no contract/behavior changes, and published verified checkpoints.
+
+## CP3357 — reconcile the latest Tantivy sparse-existence optimization — 2026-12-14
+
+- Verified that local `master`, `origin/master`, and freshly fetched `FETCH_HEAD` match at `cf59995da4eeead47b99beca0e87c71fe2d48161`, with zero ahead/behind. Preserved the existing unrelated dirty Makefile, source, tests, scripts, and recovery artifacts.
+- The official Tantivy changelog lists a sparse-fast-field `ExistsQuery` optimization (#3052), adjacent to FTS-011's dynamic-JSON existence pattern. Updated FTS-011 to map that item to the existing CH-048 typed validity-mask owner and keep CH-030 as the single dynamic-map candidate; no duplicate optimization was added. [Official source](https://github.com/quickwit-oss/tantivy/blob/main/CHANGELOG.md).
+- The latest read-only host sample was load1/load5/load15 `25.63/19.04/17.53`, 34 runnable tasks on 32 CPUs. The registered 8/8 gate is ineligible; no benchmark target was invoked and no timing claim was made.
+- Baseline and post-edit `make -s test-fts-product-ideas-audit` passed 13 self-test cases; `make -s verify-fts-product-ideas` validated all 38 rows and local links. Every Make invocation was followed immediately by `make -s optimization-tmp-current-status`, returning `total: 0`, `remaining: []`. No Go test or benchmark ran; no production code changed.
+- [ ] Publish the FTS-011 source-map clarification on verified `master` after scoped review and normal push verification.
+- [ ] Run the unchanged-source SQL two-level baseline, CH-037 paired A/A, FTS-011 A/A, and T-U50 three-second control only after each target's fresh eligible 8/8 host gate; preserve their distinct schedules and do not replay closed calibrations unchanged.
+- [ ] Implement the worker-zero merge seed or FTS-011 row-local scan only after stable controls, exact result parity, and registered performance/resource gates pass; rollback and record any missed limit.
+- [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and source expansion; keep the unique eligible count unknown until deduplication is complete.
+- [ ] Complete the broad hundreds-of-optimizations objective with correctness first, no contract/behavior changes, and each validated checkpoint published on the verified primary branch.
