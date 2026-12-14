@@ -59963,7 +59963,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The runner reported `scratch_removed=True`; the immediate temp audit returned total `0`, `remaining: []`; exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` returned no paths. Raw evidence is `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T111020.381379Z.log`.
 - Failed documentation attempts, no benchmark effect: a repeated checklist line placed this section before CP3365; the first relocation patch was rejected atomically because one pending-item line differed. Removed the misplaced block, reread the current tail, and appended CP3398 at EOF. Do not reuse the repeated-line insertion context.
 - No source code changed. The CH-037 paired schedule remains open; retry only after a fresh eligible `8/8` sample, and keep the prior closed pinned calibration retired.
-- [ ] Publish this CH-037 in-test gate deferral and cleanup receipt to primary `master`.
+- [x] 2026-12-14 19:18 (0:08) Published the CH-037 in-test gate deferral and cleanup receipt as `66dbb45f340b680b8d8e75219033ff473c449573`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Retry the CH-037 paired schedule only after a fresh eligible `8/8` host sample.
 - [ ] Reopen CHU48 only with a materially different preregistered stability method; do not rerun its closed schedule unchanged.
 - [ ] Run CH-039, CH-042, or M235 only after each fresh eligible `8/8` host gate.
