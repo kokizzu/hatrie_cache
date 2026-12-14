@@ -59971,3 +59971,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue reconciling owner, caller, tests, benchmarks, failures, and semantic overlap across the 648 primary source rows; keep the eligible optimization count unknown until verified.
 - [ ] Revisit parked ideas only with a new current-primary caller, materially different method, or new measured evidence.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3399 — CH-037 paired A/A second in-test host-gate deferral — 2026-12-14
+
+- Resume preflight: verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `391800c530ba07f33b44a54f82cb3f0539eb81f6`, zero ahead/behind. Existing unstaged source/Makefile work and recovery artifacts were preserved; no unrelated staged paths were present.
+- The external sample (`5.57/6.13/6.26`, 3 runnable, 32 CPUs) and wrapper gate (`6.07/6.17/6.26`, 5 runnable) passed. The test process passed the pre-setup gate (`7.04/6.46/6.35`, 6 runnable) but the fresh inner gate before the first pair saw 13 runnable tasks and deferred. No paired arms, timing samples, or candidate comparison ran; this is a host deferral, not a control result or performance regression.
+- The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` scans were empty. Evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T112011.817729Z.log`.
+- No source code changed. Keep the paired CH-037 method open; retry only after a fresh eligible `8/8` host sample. The prior pinned calibration remains closed.
+- [ ] Publish this second CH-037 gate deferral and cleanup receipt to primary `master`.
+- [ ] Retry the CH-037 paired schedule only after a fresh eligible `8/8` host sample.
+- [ ] Reopen CHU48 only with a materially different preregistered stability method; do not rerun its closed schedule unchanged.
+- [ ] Run CH-039, CH-042, or M235 only after each fresh eligible `8/8` host gate.
+- [ ] Keep M248 deferred until a design closes its stale-result race and preserves resolver-call behavior.
+- [ ] Continue reconciling owner, caller, tests, benchmarks, failures, and semantic overlap across the 648 primary source rows; keep the eligible optimization count unknown until verified.
+- [ ] Revisit parked ideas only with a new current-primary caller, materially different method, or new measured evidence.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

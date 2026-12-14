@@ -43565,3 +43565,9 @@ The historical microbenchmarks report a 2.16x faster, 64x smaller dense-bound bu
 - The external preflight passed at load1/load5/load15 `5.15/5.18/5.80`, runnable `3`, 32 CPUs. The registered runner then took its required fresh in-test sample and deferred before setup: `10.72/7.44/6.54`, runnable `5`, 32 CPUs; load1 exceeded the `8/8` limit.
 - No workload setup, paired arm, A/A timing, or candidate comparison ran. The Go test reported `SKIP` then `PASS`; this is only a host deferral, not a control result. Production remains unchanged. Retry the registered paired schedule only after a fresh eligible `8/8` sample.
 - Raw runner evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T111020.381379Z.log`.
+
+### CH037 nested-map ARRAY JOIN paired A/A — second in-test host-gate deferral — 2026-12-14 19:20 SGT
+
+- External preflight passed at load1/load5/load15 `5.57/6.13/6.26`, runnable `3`, 32 CPUs; the wrapper's fresh gate also passed at `6.07/6.17/6.26`, runnable `5`.
+- The test process passed its pre-setup gate at `7.04/6.46/6.35`, runnable `6`, then its fresh inner gate before the first pair saw runnable `13` (same load averages) and deferred. Fixture/setup work may have run, but no paired arm or timing sample ran; the harness explicitly discarded partial measurements. The Go process reported `SKIP` then `PASS`, and the runner reported `scratch_removed=True`.
+- This is an in-test host deferral, not an A/A result or candidate regression. Keep the paired schedule open and retry only after a fresh eligible `8/8` gate. Raw evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T112011.817729Z.log`.
