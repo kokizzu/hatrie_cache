@@ -18294,6 +18294,13 @@ candidate timing ran. Immediate `make -s optimization-tmp-current-status`
 returned `total: 0`, `remaining: []`. This is a host deferral, not a baseline
 result or performance regression. Retry only after a fresh eligible sample.
 
+Additional read-only host preflight (2026-12-14 10:17 SGT): load1/load5/load15
+was `22.64/15.70/14.74`, with 22 runnable tasks on 32 CPUs. All four registered
+8/8 limits failed, so the Make target was not invoked. A process check found no
+active Hatrie Go test or benchmark; `ollama` was using about 15.7 CPU cores at
+the sample time. This is host contention, not a benchmark result or a Hatrie
+temporary-file leak. Retry only after a fresh eligible sample.
+
 ## SQL Constant Folding
 
 Command: `make benchmark-sql-constant-folding`.

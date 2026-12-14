@@ -33028,3 +33028,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - No Go tests or benchmarks ran; the existing three-sample MZ-017 data was only recalculated. The SQL host precheck read `27.39/22.25/16.94` load with 24 runnable tasks on 32 CPUs and did not invoke its benchmark target.
 - `make -s verify-benchmark-md-update` passed and was followed immediately by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`. No task-owned temporary path was created.
+
+## 2026-12-14 10:17 — SQL host-gate process audit (CP3354)
+
+- The fresh read-only host sample (`22.64/15.70/14.74` load, 22 runnable tasks, 32 CPUs) failed the registered 8/8 gate. No benchmark target or test ran.
+- The targeted process search found no active Hatrie Go test/benchmark command. The top observed CPU consumer was `ollama` at about 15.7 cores. No test or benchmark was launched during this read-only audit, so it created no task-owned temporary path.
+- `make -s verify-benchmark-md-update` passed and was followed immediately by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
