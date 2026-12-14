@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 22:15 SGT
+## Active checkpoint — 2026-12-14 22:18 SGT
 
 - Published the M235 gate deferral as `6675ca0a54c198bf6262ea4567f0b6fdbb8c4992`; post-push fetch verified it on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Published the FTS-011 fresh host-gate deferral and cleanup receipt as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
@@ -24,12 +24,13 @@
 - CH-042 host-gate recheck at 19:44 SGT: load1/load5/load15 `11.40/8.37/7.25`, 14 runnable tasks, 32 CPUs. Load1 and runnable count exceeded `8/8`; its A/A target was not invoked and no test or temporary path was created.
 - M235 host-gate recheck at 19:48 SGT: load1/load5/load15 `6.52/7.85/7.37`, 14 runnable tasks, 32 CPUs. The runnable-count limit failed; no A/A target, test, or runner was invoked and no test scratch was created.
 - FTS-011 multi-path `JSON_EXISTS` fresh read-only sample at 19:54 SGT: load1/load5/load15 `12.49/11.15/8.95`, 12 runnable tasks on 32 CPUs. All four registered `8/8` limits failed, so no benchmark target, A/A runner, or candidate timing ran; no task-owned temporary path was created. Production remains unchanged.
-- Next: publish the FTS-011 harness-only comparator repair, then rerun its registered unchanged-source A/A only after a fresh eligible `8/8` gate. Candidate timing is not allowed until all unchanged-source controls pass. Do not retry CH-031 v2 unchanged. The 648-row reconciliation remains open; unique eligibility is not yet established.
+- FTS-011 harness-only comparator repair was published as `6145334f7bd6eb2a65382f3b90bbec26850e78eb`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Rerun its unchanged-source A/A only after a fresh eligible `8/8` gate. Candidate timing is not allowed until all unchanged-source controls pass. Do not retry CH-031 v2 unchanged. The 648-row reconciliation remains open; unique eligibility is not yet established.
 - [x] 2026-12-14 21:37 (0:06) Published the Go test runner evidence-path repair and CH-031 host-gate/cleanup record as `4da9c8d48bcd1cd01cd0af845e4fea20289ddbb9`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [x] 2026-12-14 21:41 (0:02) Published the fresh CH-031 read-only host-gate deferral as `3ade669784976a0344b1f3a6d30dfa270deb57c8`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [x] 2026-12-14 21:58 (0:06) Closed CH-031 control-first v2 after same-source spreads exceeded the 5% stability limits and the four-path run failed its in-process runnable gate; recorded the no-candidate/no-production result and verified temporary cleanup.
 - [x] 2026-12-14 22:15 (0:13) Reproduced the FTS-011 resource-check failure, added the half-boundary test first, and changed only the harness comparator to match Go's integer per-op reporting; the expected red and all green fixture/harness checks passed, with cleanup verified.
-- [ ] Publish the FTS-011 harness-only repair, then rerun its unchanged-source A/A only after a fresh eligible `8/8` gate; do not start candidate timing before stable controls.
+- [x] 2026-12-14 22:18 (0:03) Published the FTS-011 harness-only resource-comparator repair as `6145334f7bd6eb2a65382f3b90bbec26850e78eb`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- [ ] Rerun the FTS-011 unchanged-source A/A only after a fresh eligible `8/8` gate; do not start candidate timing before stable controls.
 - [ ] Select a distinct current-primary candidate or preregister a materially different method for a closed schedule.
 
 ## Historical checkpoint — 2026-12-14 08:30 SGT
