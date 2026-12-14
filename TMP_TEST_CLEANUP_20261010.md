@@ -32974,3 +32974,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Corrected rerun: `make -s test-ch037-nested-map-array-join-paired-aa-harness` passed syntax, all three Python tests, the original CH-037 parity cases, Go helper tests, and five workload setup queries (`hat/hatSql`, 0.289s). Evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261213T234746.923245Z.log`; the runner reported `scratch_removed=True`. The immediate owned-temp audit returned `total: 0`, `remaining: []`; no task-owned temporary files remained or needed deletion.
 - `make -s verify-benchmark-md-update` passed for the preregistration and progress entry. Its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
 - The first `make -s benchmark-ch037-nested-map-array-join-paired-aa` entrypoint passed fixture syntax, then deferred at the fresh 8/8 host gate: load `16.12/14.78/12.24`, 24 runnable tasks, 32 CPUs. The wrapper did not invoke the isolated runner, so no task-owned `/tmp` path was created. The immediate owned-temp audit returned `total: 0`, `remaining: []`. This is an environment deferral; retry only after a fresh eligible sample.
+
+## 2026-12-14 — CH-037 paired A/A host-gate deferral (CP3345)
+
+- `make -s benchmark-ch037-nested-map-array-join-paired-aa` passed fixture syntax and formatting, then failed the fresh 8/8 gate at load1/load5/load15 `19.81/17.91/16.20`, 20 runnable tasks on 32 CPUs. The wrapper reported `runner_not_invoked`; no setup, timing, or candidate comparison ran.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No task-owned `/tmp` path was created, so nothing required deletion.
+- This is a host deferral, not an A/A result or performance regression. Retry only after a fresh eligible 8/8 sample.
