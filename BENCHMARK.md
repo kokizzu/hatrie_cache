@@ -28192,6 +28192,13 @@ scratch space rather than retained payload. See
 [MZ001_DURABLE_PERSISTED_ARRANGEMENT.md](MZ001_DURABLE_PERSISTED_ARRANGEMENT.md)
 for scope, safety limits, and raw samples.
 
+Current-primary caller audit (2026-12-14): no non-test call sites were found
+for `NewSpillableArrangement` or `OpenSpillableArrangement`. This synthetic
+recovery comparison does not measure a current production I/O path, so it does
+not qualify as evidence for a production optimization. The related M-U38
+`PartCatalog` proposal was separately deferred as redundant at CP1802/CP2101;
+do not replay that proposal unchanged.
+
 Raw output:
 
 ```text

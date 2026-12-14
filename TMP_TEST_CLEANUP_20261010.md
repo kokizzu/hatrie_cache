@@ -33017,3 +33017,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-sql-two-level-long` deferred at load1/load5/load15 `10.71/11.27/13.6`, with 22 runnable tasks on 32 CPUs. All four 8/8 checks failed and the runner was not invoked; no test or benchmark scratch was created.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Nothing needed deletion.
 - This is a host deferral, not a baseline result or performance regression. Retry only after a fresh eligible 8/8 sample.
+
+## 2026-12-14 — Materialize caller audit and SQL baseline read-only precheck (CP3352)
+
+- No Go tests or performance benchmarks ran. A read-only sample (`14.21/8.94/11.36` load, 22 runnable tasks, 32 CPUs) failed the registered SQL baseline's 8/8 host limits, so its Make target was not invoked.
+- The documentation audits `make -s test-inspiration-crosswalk-audit`, `make -s verify-product-idea-crosswalk`, and `make -s verify-benchmark-md-update` all passed. Each was followed immediately by the owned-temp audit; every result was `total: 0`, `remaining: []`.
+- No runner, test fixture, cache, or task-owned `/tmp` path was created. No cleanup deletion was needed.
