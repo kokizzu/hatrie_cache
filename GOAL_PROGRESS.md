@@ -59446,6 +59446,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Failed attempts: the expected red test-first run could not import the not-yet-created evaluator module. The first implementation run caught a test fixture bug that attached AB/BA timings to the wrong roles; fixed the fixture mapping and retained both failures in `TMP_TEST_CLEANUP_20261010.md`. Do not repeat either attempt unchanged.
 - Final `make -s test-ch031-promoted-batch-control-v2` passed all 10 tests. `make -s verify-benchmark-md-update` passed. Each target was followed immediately by the owned-temp audit; all returned `total: 0`, `remaining: []`. Existing duplicate-target Make warnings remain in the working-tree include graph.
 - No production code or behavior changed. This checkpoint only validates the new evaluator and preregisters the method; no candidate result is claimed.
+- [x] 2026-12-14 11:56 (0:09) Published the control-first evaluator checkpoint; test and documentation checks passed, and the host gate prevented any timing run.
+- Publication receipt: `a57d9185decdd7385cda38c04e81bfad88831af3` is verified on `origin/master`; post-push fetch confirmed exact equality and zero ahead/behind.
 - [ ] Implement and smoke-test the isolated Go control/candidate harness through the CH-031 Make targets; do not run timings without a fresh eligible host sample.
 - [ ] Run the four-pair same-source control for all workloads only after a fresh 8/8 sample; candidate timing stays closed unless all three controls pass.
 - [ ] Run the matched candidate microbenchmark and CH044 end-to-end gate only after control qualification; keep or revert production changes by the registered thresholds.
