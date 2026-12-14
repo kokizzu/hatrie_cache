@@ -257,6 +257,17 @@ def run_self_test() -> int:
     thirty_one_crosswalk_ids, errors = validate_catalog_crosswalk(thirty_one_row_crosswalk)
     assert thirty_one_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 32)] and not errors
 
+    thirty_eight_row_crosswalk = thirty_one_row_crosswalk.replace(
+        "FTS-001 through FTS-031",
+        "FTS-001 through FTS-038",
+    )
+    for number in range(32, 39):
+        thirty_eight_row_crosswalk += (
+            f"| FTS-{number:03d} | none | none | none | none | none | source screen | no direct owner |\n"
+        )
+    thirty_eight_crosswalk_ids, errors = validate_catalog_crosswalk(thirty_eight_row_crosswalk)
+    assert thirty_eight_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 39)] and not errors
+
     missing_crosswalk_row = valid_crosswalk.replace(
         "| FTS-003 | CH-U17 | CH-048 | CH-38; TR-26 | none | none | bitmap owner and test | no measured path |\n",
         "",
@@ -284,7 +295,7 @@ def run_self_test() -> int:
     _, errors = validate_catalog_crosswalk(malformed_crosswalk_row)
     assert any("eight table cells" in error for error in errors)
 
-    print("FTS idea audit self-test: 12 cases passed")
+    print("FTS idea audit self-test: 13 cases passed")
     return 0
 
 

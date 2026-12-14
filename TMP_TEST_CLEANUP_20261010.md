@@ -32986,3 +32986,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-ch037-nested-map-array-join-paired-aa` passed fixture syntax and formatting, then deferred at load1/load5/load15 `17.42/14.39/13.52`, 3 runnable tasks on 32 CPUs. All four registered 8/8 checks failed; the wrapper reported `runner_not_invoked`, so no workload setup, A/A timing, candidate timing, or production edit ran.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No task-owned `/tmp` paths were created, and nothing needed deletion.
 - This is an environment deferral, not a control result or performance regression. Retry only after a fresh eligible 8/8 sample.
+
+## 2026-12-14 — Tantivy aggregation source-map audit (CP3349)
+
+- `make -s test-fts-product-ideas-audit`, `verify-fts-product-ideas`, `verify-fts-catalog-crosswalk`, `test-inspiration-crosswalk-audit`, `verify-product-idea-crosswalk`, and `verify-benchmark-md-update` completed successfully. Each was immediately followed by `make -s optimization-tmp-current-status`; every inventory returned `total: 0`, `remaining: []`.
+- The documentation and audit-script checks created no task-owned `/tmp` paths. No Go test, benchmark, production source change, or rollback was involved.

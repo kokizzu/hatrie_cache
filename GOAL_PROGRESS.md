@@ -59290,3 +59290,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-14 08:38 (0:04) Recorded and validated the CH-037 host-gate deferral and cleanup receipt; committed as `de7f3457d`, then verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. No benchmark ran and production remains unchanged.
 - [ ] Retry the preregistered CH-037 paired A/A only after a fresh eligible 8/8 sample; candidate timing depends on stable controls.
 - [ ] Continue five-source reconciliation and source expansion; keep the unique eligible count unknown until owner/caller/test/benchmark/failure deduplication is complete.
+
+## CP3349 — Tantivy aggregation source expansion — 2026-12-14
+
+- Reviewed the current official [Tantivy changelog](https://github.com/quickwit-oss/tantivy/blob/main/CHANGELOG.md) against the FTS map and local SQL/FTS owners. Added FTS-032–FTS-038 for fused terms/histogram collection, post-segment bucket pruning, intermediate-result merging, cardinality bitsets/coupon caching, aggregate accumulator lanes, nested high-cardinality collectors, and quadratic nested memory accounting. Updated FTS-018 with the current Vec/count-lane/no-bucket-ID/top-k details.
+- Reconciled the seven rows across all five primary catalogs. MZ-026 SQL dictionary grouping and its existing code-index/map paths are adjacent SQL owners, not FTS term facets; the existing benchmark does not measure Tantivy aggregation techniques. Worker merge and scalar aggregate state are recorded as partial overlaps without a new performance claim. No FTS caller or matched evidence supports a new runtime candidate from this screen.
+- `make -s test-fts-product-ideas-audit` passed 13 cases; `verify-fts-product-ideas` and `verify-fts-catalog-crosswalk` each passed all 38 rows; the inspiration crosswalk self-test passed 3 cases; the Product Idea Gaps audit passed ClickHouse 50/50, Materialize 50/50, and Tarantool 53/53; `verify-benchmark-md-update` passed. Every Make check was followed immediately by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`; scoped `git diff --check` passed.
+- No Go tests, benchmark, production edit, or behavior change ran. The existing script-backed Make targets already cover this audit, so no Makefile target change was needed.
+- [ ] Publish the validated source-map, crosswalk, audit-script, and cleanup checkpoint on verified `master`.
+- [ ] Retry the preregistered CH-037 paired A/A only after a fresh eligible 8/8 host sample; candidate timing depends on stable controls.
+- [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and source expansion; keep the unique eligible count unknown until deduplication is complete.
+- [ ] Implement only a behavior-preserving candidate that passes test-first parity and matched performance/resource gates.
