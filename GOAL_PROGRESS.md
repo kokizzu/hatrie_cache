@@ -59322,7 +59322,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - A later whole-tree `git diff --check` stopped at `make/optimization.mk:144` because an unrelated pre-existing dirty file has a blank line at EOF. No edit was made to that file; this checkpoint will use scoped checks for its own paths.
 - [x] 2026-12-14 09:37 (0:14) Added and passed the unique-group parity/order characterization through the isolated existing Make workflow; recorded the failed compile attempt, correction, and empty temp audit.
 - [x] 2026-12-14 09:39 (0:02) Validated the shared gate parser and benchmark Markdown checkpoint; immediate owned-temp audits were empty.
-- [ ] Publish this test-first checkpoint to `master` before starting the baseline measurement.
+- [x] 2026-12-14 09:42 (0:03) Published the test-first checkpoint as `6d2d7e5a3`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run the unchanged-source five-by-three-second baseline only after a fresh eligible 8/8 gate; close the schedule as deferred if the host gate fails and retry only after a new eligible sample.
 - [ ] Implement the worker-zero merge seed only if controls are stable; preserve result/error parity, output order, merge order, context checks, and skew limits.
 - [ ] Re-run focused correctness and matched performance/resource gates after implementation; roll back and record the failure if any preregistered limit is missed.
