@@ -1,10 +1,11 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 08:27 SGT
+## Active checkpoint — 2026-12-14 08:30 SGT
 
 - CH-037 paired map-traversal calibration is the current optimization lead. Its script/Makefile harness and 8/8 preflight are published on verified `master` as `9b91b980768fa9856bcd10af409174909ee0ba5d`; the harness publication receipt is `39c2970b95c97dafc3d8e0596c20792122889eaa`, and the first host deferral is `a3431a44455e4d4f35e77536e2b0a31d83b121cb`. The focused parity/setup harness passed; the A/A runner was not invoked at load `16.12/14.78/12.24` with 24 runnable tasks. Read-only diagnostics at 08:05 and 08:07 were respectively `22.64/20.44/15.76` (26 runnable) and `4.86/14.42/15.04` (5 runnable) on 32 CPUs; both fail the registered 8/8 gate and are not benchmark results. A second target preflight at 08:15 also deferred at `19.81/17.91/16.20` with 20 runnable tasks; no runner or timing started. Retry only when the target's fresh gate is eligible. Production is unchanged.
 - The current reverse crosswalk audit is Engine Ideas 83/151, Inspiration Backlog 95/163, and Inspiration Round 2 107/154: 183 rows are unlinked by those tables. The open Engine queue screen showed residual capability/integration gaps; this quick screen did not identify a second current-path, behavior-preserving optimization. These link gaps are not a unique eligible count; 847 remains the latest historical open-or-unverified count pending full deduplication.
 - A separate screen of the 14 pending entries in `INSPIRATION.md` found only new consistency, SQL, recovery, replication, or deployment capabilities and candidates with existing measured rejection history. `M037e`, `M065j`, and the T042 replay variants remain no-retry unchanged. No new current-path behavior-preserving candidate qualified, and the unique eligible count remains unknown.
+- Fresh read-only CH-037 host sample at 08:30 was load `3.03/7.19/11.66`, 4 runnable tasks on 32 CPUs. The 8/8 gate still fails at load15; the benchmark target was not invoked and no temporary path was created.
 
 - Current CH-042 checkpoint: the test-only streaming resolver parity prototype and expected-red history were published as `8c499fee0fa44c5c305462d3cdb4e11570e7d0de`; receipt `9196e3612c2cd131af67afb6ab50167e3a9d5375` and the CP3334 host-gate deferral `f6d2f5af1a9adbcf54740634c2a0a6a93c7ace76` are verified on `origin/master` with zero ahead/behind. Focused SQL/HatTrie parity passed with clean runner and temporary cleanup. The latest A/A preflight was `19.22/13.79/12.31`, with 23 runnable tasks on 32 CPUs; it failed the 8/8 gate before runner setup, so no timing was collected. Production remains unchanged. Retry the registered control only after a fresh eligible gate; any production adoption must preserve full-source validation for typed `CACHE` declarations.
 - Projection-advisor reconciliation (CP3335) is published as `d8f79133b1f629f3750234e93dd91eca244bf0ec` and verified on `origin/master`; post-push fetch confirmed zero ahead/behind. The current advisor is opt-in diagnostic state, adds allocations on the enabled path, and has no non-test in-repository caller. Automatic forecast/planner work remains parked; no runtime or API change was made.
@@ -59273,3 +59274,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-14 08:27 (0:07) Screened all 14 pending inspiration entries against current behavior, ownership, and failure history; no in-scope candidate qualified.
 - [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and expand the FTS/Tantivy and Redpanda source maps; keep the unique eligible count unknown until deduplication is complete.
 - [ ] Retry CH-037 paired A/A only after a fresh eligible 8/8 gate; implement only after stable controls and exact parity/resource gates.
+
+## CP3347 — CH-037 read-only host-gate recheck — 2026-12-14
+
+- A fresh read-only host sample at 08:30 reported load1/load5/load15 `3.03/7.19/11.66`, 4 runnable tasks on 32 CPUs. Load15 exceeded the registered 8/8 limit, so the paired A/A Make target was not invoked. No test, setup, timing, or candidate comparison ran.
+- This is an environment deferral, not a control result or performance regression. Production remains unchanged; no task-owned temp path was created.
+- [x] 2026-12-14 08:30 (0:01) Rechecked the registered host gate read-only and deferred because load15 exceeded 8.
+- [ ] Retry the CH-037 paired A/A target only after a fresh eligible 8/8 host sample; require stable controls before candidate timing.
+- [ ] Continue five-source reconciliation and source expansion; keep the unique eligible count unknown until owner/caller/test/benchmark/failure deduplication is complete.
