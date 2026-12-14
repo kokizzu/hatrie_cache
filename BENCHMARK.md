@@ -33952,6 +33952,47 @@ restore defect to the later revision. Neither revision is a current-path
 performance improvement. No candidate code, tests, or benchmark ran on current
 primary.
 
+<a id="defer-m232-frontier-message-checkpoint-new-api-unbounded-emit-restore-001"></a>
+## M232 exact sink frontier checkpoints: new API and correctness screen
+
+Current primary already exposes `SQLSinkProgressTracker` for monotone numeric
+sink frontiers and M-U47 progress-frame encoding for differential subscription
+messages. It has no `SQLSinkFrontierCheckpointCoordinator` implementation or
+non-test caller coupling the two APIs. The saved M232 candidate adds this new
+coordination contract; it does not make the existing progress path faster.
+
+The exact candidate SHA `cc6def11e1b205a6af8192b7d4b969944c3907ca` reports the
+following five-sample medians from its branch. These are historical, unverified
+candidate measurements, not current-primary results:
+
+| Branch operation | Raw ns/op samples | Median ns/op | B/op | allocs/op |
+| --- | --- | ---: | ---: | ---: |
+| Existing numeric progress acknowledgement | 58.93, 58.64, 58.62, 59.73, 58.78 | 58.78 | 0 | 0 |
+| Exact message `Emit` + `Acknowledge` | 131.3, 131.9, 135.5, 134.9, 134.4 | 134.4 | 0 | 0 |
+| Snapshot of 64 partitions | 9,184, 8,971, 9,122, 8,926, 8,598 | 8,971 | 5,016 | 4 |
+
+The numeric acknowledgement and exact-message emit/ack do different work, so
+the 2.29x ratio is not a matched regression or a valid current-path speedup.
+It only indicates the extra in-process coordination cost reported by that
+branch; durable storage and delivery are excluded.
+
+Static review of the saved candidate found two defects. `Restore` replaces all
+live entries without a generation or monotonicity check, so an older valid
+snapshot can roll back a newer acknowledged frontier. `MaxSQLSinkFrontierCheckpointEntries`
+is checked only by `Restore`; `Emit` inserts new sink-partition keys without
+enforcing that bound, so the map can grow past the documented 65,536 entries.
+The candidate tests cover validation and restore-on-new-instance, but not
+stale restore or the emit-cap boundary. The caller must also persist the
+snapshot atomically with its external sink effect; the coordinator itself
+performs no durable I/O or output transaction.
+
+Defer this new API from the behavior-preserving performance pass. Do not retry
+exact SHA `cc6def11e1b205a6af8192b7d4b969944c3907ca` unchanged. The older exact
+M232 ranged-journal-replay rejection at
+[`rejected-m232-ranged-journal-replay-skips-excluded-corruption`](#rejected-m232-ranged-journal-replay-skips-excluded-corruption)
+is a separate candidate and failure. No M232 candidate source, test, or
+benchmark ran on current primary, and no candidate scratch was created.
+
 ## MZ-021: Sink idempotency tokens
 
 Workload: derive one token from a warehouse sink, one partition frontier, and
