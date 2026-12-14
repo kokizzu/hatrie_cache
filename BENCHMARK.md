@@ -38540,6 +38540,14 @@ test, setup, or candidate runner ran, and no task-owned temporary path was
 created. This remains a host deferral, not a control result or performance
 regression; retry only after a fresh eligible sample.
 
+Fresh control-gate recheck (2026-12-14 16:56 SGT):
+`make -s benchmark-ch042-hattrie-sampling-aa` read load1/load5/load15
+`5.58/10.97/15.68`, 1 runnable task, and 32 logical CPUs. Load5 and load15
+exceeded the registered `8/8` limit, so the runner was not invoked and no A/A
+samples were collected. The immediate owned-temporary audit returned
+`total: 0`, `remaining: []`. This is an environment deferral, not a control
+result or performance regression; retry only after a fresh eligible sample.
+
 # CH-046: Columnar Wire Compression
 
 The current raw columnar stream remains the default after measurement. See
