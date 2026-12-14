@@ -23931,16 +23931,22 @@ on an AMD Ryzen 9 5950X, `linux/amd64`; `0` therefore creates 16 workers.
 | `8` workers | 106926582, 118869836, 119518623 | 66447888, 66454288, 66452320 | 400492, 400513, 400510 |
 | `16` workers | 114834376, 117095358, 104510416 | 66481904, 66481272, 66481528 | 400539, 400538, 400535 |
 
+Audit note (2026-12-14): the previously published median table did not match
+these raw triplets. The table below now uses the median of each listed
+three-sample column. This corrects the report; no new benchmark samples were
+collected. These unpaired samples have no A/A stability result and do not
+justify changing the documented automatic worker policy.
+
 ### Median Comparison
 
 | Policy | Median ns/op | Median B/op | Median allocs/op | Relative CPU |
 | --- | ---: | ---: | ---: | ---: |
-| Automatic (`0`) | 102619723 | 66485864 | 400574 | `1.00x` |
-| Serial (`1`) | 94355869 | 66419416 | 400444 | `1.09x` faster |
-| `2` workers | 116092198 | 66429320 | 400479 | `0.88x` |
-| `4` workers | 108263305 | 66436008 | 400482 | `0.95x` |
-| `8` workers | 118646007 | 66452032 | 400504 | `0.87x` |
-| `16` workers | 102831698 | 66482752 | 400541 | `1.00x` |
+| Automatic (`0`) | 112640257 | 66492352 | 400589 | `1.00x` |
+| Serial (`1`) | 100515158 | 66419408 | 400444 | `1.12x` faster |
+| `2` workers | 125248949 | 66428200 | 400475 | `0.90x` |
+| `4` workers | 113204482 | 66436088 | 400487 | `1.00x` |
+| `8` workers | 118869836 | 66452320 | 400510 | `0.95x` |
+| `16` workers | 114834376 | 66481528 | 400538 | `0.98x` |
 
 Serial restore was 1.12x faster than automatic sizing in this disk-bound run
 and used 72,944 fewer bytes per operation. The result is host and storage

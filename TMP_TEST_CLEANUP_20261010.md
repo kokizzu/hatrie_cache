@@ -33023,3 +33023,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - No Go tests or performance benchmarks ran. A read-only sample (`14.21/8.94/11.36` load, 22 runnable tasks, 32 CPUs) failed the registered SQL baseline's 8/8 host limits, so its Make target was not invoked.
 - The documentation audits `make -s test-inspiration-crosswalk-audit`, `make -s verify-product-idea-crosswalk`, and `make -s verify-benchmark-md-update` all passed. Each was followed immediately by the owned-temp audit; every result was `total: 0`, `remaining: []`.
 - No runner, test fixture, cache, or task-owned `/tmp` path was created. No cleanup deletion was needed.
+
+## 2026-12-14 — MZ-017 median-table audit (CP3353)
+
+- No Go tests or benchmarks ran; the existing three-sample MZ-017 data was only recalculated. The SQL host precheck read `27.39/22.25/16.94` load with 24 runnable tasks on 32 CPUs and did not invoke its benchmark target.
+- `make -s verify-benchmark-md-update` passed and was followed immediately by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`. No task-owned temporary path was created.
