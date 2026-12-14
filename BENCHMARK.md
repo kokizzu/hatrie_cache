@@ -3521,6 +3521,27 @@ The lease is intentionally not enabled by existing stores. The cost buys
 cross-process exclusion and durable fencing-token advancement; it must not be
 placed in a per-record write loop.
 
+<a id="m225-persisted-shard-leases"></a>
+## M225 persisted shard leases: existing capability screen
+
+Round 2 M225 is already covered by the opt-in `hatStorage.PersistentShardLease`
+API (`INSPIRATION.md` M034). It persists each shard's fencing token, keeps an
+OS advisory lock while the owner is active, and exposes `Validate`, `Renew`,
+`Release`, `InspectPersistentShardLease`, and token validation. Current source
+does not expose a `RunFenced` wrapper; callers must validate the fencing token
+immediately before each durable mutation. The focused tests are in
+`hat/hatStorage/persistent_shard_lease_test.go`.
+
+The node-epoch wrapper is the only non-test internal use found; there is no
+direct data-plane caller. This remains an opt-in control-plane capability; no
+current data path uses it to reduce work. The lifecycle measurement above is
+1,590,246 ns/op, 4,615 B/op, and 45 allocs/op. Keep lease
+acquisition outside per-record work. The rejected branch's HSL1 codec result
+was reported as a serialization-only comparison and is not a matched
+lock-plus-persistence comparison against this implementation; it does not
+justify replacing or wrapping the current path. No candidate test or benchmark
+was run for this screen because no runtime change was proposed.
+
 <a id="persistent-node-epoch-acquisition"></a>
 ## Persistent Node Epoch Acquisition
 
