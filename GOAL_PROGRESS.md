@@ -1,6 +1,13 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 08:30 SGT
+## Active checkpoint — 2026-12-14 19:34 SGT
+
+- Latest resume is on verified primary `master`; `HEAD`, `FETCH_HEAD`, and `origin/master` matched at `f914f6b1576ae84674e812f0284b81deef22ee06` (zero ahead/behind). Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
+- Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
+- CH-037's latest paired A/A attempt passed fresh host gates but failed the unchanged-source resource-equality gate at its first pair, before collecting latency samples. That exact schedule is closed; do not retry unchanged. No production code changed. Runner scratch removal, immediate temp audit, and exact `/tmp` scans all verified clean.
+- Next eligible work: select another current-primary candidate from the remaining source queue, or preregister a materially different CH-037 measurement method. CH-039, CH-042, and M235 still require their own fresh eligible `8/8` gates. The 648-row reconciliation remains open and the unique eligible optimization count is unknown.
+
+## Historical checkpoint — 2026-12-14 08:30 SGT
 
 - CH-037 paired map-traversal calibration is the current optimization lead. Its script/Makefile harness and 8/8 preflight are published on verified `master` as `9b91b980768fa9856bcd10af409174909ee0ba5d`; the harness publication receipt is `39c2970b95c97dafc3d8e0596c20792122889eaa`, and the first host deferral is `a3431a44455e4d4f35e77536e2b0a31d83b121cb`. The focused parity/setup harness passed; the A/A runner was not invoked at load `16.12/14.78/12.24` with 24 runnable tasks. Read-only diagnostics at 08:05 and 08:07 were respectively `22.64/20.44/15.76` (26 runnable) and `4.86/14.42/15.04` (5 runnable) on 32 CPUs; both fail the registered 8/8 gate and are not benchmark results. A second target preflight at 08:15 also deferred at `19.81/17.91/16.20` with 20 runnable tasks; no runner or timing started. Retry only when the target's fresh gate is eligible. Production is unchanged.
 - The current reverse crosswalk audit is Engine Ideas 83/151, Inspiration Backlog 95/163, and Inspiration Round 2 107/154: 183 rows are unlinked by those tables. The open Engine queue screen showed residual capability/integration gaps; this quick screen did not identify a second current-path, behavior-preserving optimization. These link gaps are not a unique eligible count; 847 remains the latest historical open-or-unverified count pending full deduplication.
@@ -59986,3 +59993,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue reconciling owner, caller, tests, benchmarks, failures, and semantic overlap across the 648 primary source rows; keep the eligible optimization count unknown until verified.
 - [ ] Revisit parked ideas only with a new current-primary caller, materially different method, or new measured evidence.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3400 — wire candidate screen and CH-037 resource-gate failure — 2026-12-14
+
+- Resume preflight: local `master`, `FETCH_HEAD`, and `origin/master` matched at `f914f6b1576ae84674e812f0284b81deef22ee06`, zero ahead/behind. Existing unrelated worktree edits and untracked recovery artifacts were preserved.
+- Read-only screen of `hat/hatCommand/wire.go`, its direct functions, tests, and `BENCHMARK.md` found no fresh eligible wire candidate. Accept/media parsing, response sizing and read scratch, response pooling/encoding, request-release, and Pairs-map work are closed at their recorded gates; bounded request Values reuse is already implemented.
+- CH-037 fresh external host sample was `6.14/6.15/6.29`, 6 runnable, 32 CPUs; the target gate passed (`7.25/6.40/6.38`, 1 runnable). In-test gates passed before setup, before pairs, and before pair 1. The first identical-source A/A pair failed exact rounded-resource equality at `17,153,482.21` vs. `17,153,386.46` bytes/query and `104,480.29` vs. `104,479.77` allocations/query. The run stopped before latency samples or candidate comparison. This closes this exact method; it is not a candidate regression. No production source changed.
+- Runner evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T113024.509017Z.log`; runner said `scratch_removed=True`. Immediate temp audit returned `total: 0`, `remaining: []`, and exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` were empty.
+- Failed attempt instruction: do not rerun this CH-037 method unchanged. A reopening requires a materially different preregistered measurement approach that addresses resource-count noise while preserving exact output parity and meaningful resource/latency gates.
+- [ ] Publish the CH-037 resource-gate failure, wire screen, and cleanup checkpoint after documentation verification.
+- [ ] Reconsider CH-037 only with a materially different preregistered measurement method.
+- [ ] Run CH-039, CH-042, or M235 only after each fresh eligible `8/8` gate.
+- [ ] Keep M248 deferred until stale-result sharing preserves resolver-call behavior.
+- [ ] Continue reconciling the 648 primary source rows; eligible optimization count remains unknown.
+- [ ] Complete the hundreds-of-optimizations goal with correctness first and no behavior or contract changes.

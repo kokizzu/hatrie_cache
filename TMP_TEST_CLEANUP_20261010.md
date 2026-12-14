@@ -33149,3 +33149,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The cleanup-owning runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
 - Exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` returned no paths. The host gate stopped timing before the first pair; no benchmark result was produced.
 - Raw in-test gate evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T112011.817729Z.log`.
+
+## CH037 nested-map ARRAY JOIN paired A/A — 2026-12-14 19:30 SGT
+
+- The paired run stopped on its first unchanged-source resource check; its isolated runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` found no paths. No task-owned temporary files remained to delete.
+- Raw failure evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T113024.509017Z.log`.
