@@ -111,7 +111,7 @@ operator control remain the preferred deployment model.
 - [x] M220 Safe index removal after dependent readers drain; see [M220_SAFE_INDEX_RETIREMENT.md](M220_SAFE_INDEX_RETIREMENT.md) and [BENCHMARK.md#m220-safe-index-retirement](BENCHMARK.md#m220-safe-index-retirement).
 - [x] M221 Isolated compute clusters with independent resource budgets; already covered by the opt-in `hatSql.SQLClusterAdmission` named-cluster ledgers and verified by `TestSQLClusterAdmissionIsolatesNamedClusterBudgets`. See [INSPIRATION_CROSSWALK.md](INSPIRATION_CROSSWALK.md) and the M-U23 benchmark in [BENCHMARK.md](BENCHMARK.md#m-u23-cluster-query-admission).
 - [ ] M222 Replicated compute workers for highly available maintained indexes — screened and deferred from the performance pass: the old branch adds a new HA API and its branch-reported two-replica refresh is 1.97x slower with 2.00x bytes and allocations; do not retry unchanged. See [BENCHMARK.md](BENCHMARK.md#m222-replicated-compute-workers-screen) and [INSPIRATION_CROSSWALK.md](INSPIRATION_CROSSWALK.md).
-- [ ] M223 Hydration state machines that distinguish cold, hydrating, and ready views.
+- [ ] M223 Hydration state machines that distinguish cold, hydrating, and ready views — screened and deferred from the performance pass: the branch adds a serialized `hydration_state` field to existing status, while its 0.96x median CPU result overlaps the control and adds 16 B/op plus one allocation. Do not retry unchanged. See [BENCHMARK.md](BENCHMARK.md#m223-materialized-view-hydration-screen).
 - [ ] M224 Hydration progress and estimated remaining work metrics.
 - [ ] M225 Persisted shard leases that prevent duplicate state ownership.
 - [ ] M226 Durable consensus metadata for state shard and frontier ownership.

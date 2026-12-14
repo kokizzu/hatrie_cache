@@ -59514,3 +59514,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-by-row owner/test/benchmark/failure review.
 - [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3365 — 2026-12-14 — screen M223 materialized-view hydration
+
+- Resume preflight followed the CP3364 publication; local `master` and `origin/master` matched at `686b2bacae5fa557434c8202354080307b4d2c44`. Existing unrelated edits remain untouched.
+- Current `MaterializedViewStatus` has no hydration-state field, and current materialized views expose no `CreateCold`/`Hydrate` lifecycle. M-U36's ready/stale/failed states apply to typed-table join arrangements, not materialized views; no current non-test M223 caller exists.
+- Reviewed source branch `5c10f6c17e8db7856b862b9121360fedfa3b06b2`: it adds opt-in cold/hydrating/ready behavior and a `hydration_state` JSON field to existing status results. This changes the status contract.
+- Its branch-reported five-sample 256-row medians are 260,847 ns/op, 270,956 B/op, 1,567 allocs for synchronous `Create`, and 250,793 ns/op, 270,972 B/op, 1,568 allocs for `CreateCold` plus `Hydrate`. Ranges overlap; the median timing difference is not a demonstrated speedup, and registration latency was not isolated. This is not a current-primary rerun.
+- Deferred M223 from the behavior-preserving performance objective. No code, tests, or benchmarks were run. The source row remains unchecked; the branch's direct test/benchmark wrappers lack private-temp cleanup and must not be replayed unchanged.
+- Updated the M223 source annotation, crosswalk distinction from M-U36, and benchmark screen. `make -s verify-inspiration` passed (432 items), `make -s verify-benchmark-md-update` passed, and scoped `git diff --check` passed. No task-owned temporary files were created.
+- [x] 2026-12-14 13:14 (0:02) Screened M223 against current status/API contracts and saved benchmark evidence; deferred the lifecycle feature from performance work and documented why it is not a behavior-preserving speedup.
+- [ ] Screen the 14 remaining unreviewed Round 2 rows, M224–M237; M223 remains unchecked because its lifecycle feature is not implemented on current primary.
+- [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-by-row owner/test/benchmark/failure review.
+- [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

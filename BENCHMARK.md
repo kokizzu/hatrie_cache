@@ -32002,6 +32002,30 @@ Defer it from the behavior-preserving optimization objective; do not reapply
 the candidate unchanged. Reconsider only if in-process high availability is
 explicitly in scope and its duplicated compute cost is acceptable.
 
+<a id="m223-materialized-view-hydration-screen"></a>
+## M223 Materialized View Hydration — Screened, Not Accepted
+
+The source branch for `5c10f6c17e8db7856b862b9121360fedfa3b06b2` adds cold,
+hydrating, and ready lifecycle states to materialized views, including a new
+`hydration_state` JSON field in `MaterializedViewStatus`. Current primary has
+no equivalent field or `CreateCold`/`Hydrate` API for materialized views;
+M-U36's hydration states apply to typed-table join arrangements.
+
+The branch recorded five `-benchmem` samples for a 256-row view on Linux
+amd64 / AMD Ryzen 9 5950X:
+
+| Path | Median ns/op | Median B/op | Median allocs/op | Feature/control |
+| --- | ---: | ---: | ---: | ---: |
+| Existing synchronous `Create` | 260,847 | 270,956 | 1,567 | baseline |
+| `CreateCold` + `Hydrate` | 250,793 | 270,972 | 1,568 | 0.96x CPU, +16 B, +1 alloc |
+
+These are branch-reported measurements, not a current-primary rerun. The
+median timing difference overlaps the sample ranges; registration latency was
+not isolated. The new serialized status field and lifecycle APIs change the
+existing contract, and the workload shows no material speedup. Defer M223
+from the behavior-preserving optimization objective; do not reapply the
+candidate unchanged.
+
 <a id="mu-024-workload-classes-and-priorities"></a>
 ## M-U24 Workload Classes And Priorities
 
