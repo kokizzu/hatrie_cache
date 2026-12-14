@@ -48,5 +48,20 @@ class CPUSelectionTests(unittest.TestCase):
         )
 
 
+class EvidencePathTests(unittest.TestCase):
+    def test_reports_evidence_outside_temporary_checkout_as_absolute(self) -> None:
+        repo = Path("/tmp/hatrie-temporary-checkout")
+        evidence = Path("/home/kyz/go/src/hatrie_cache/recovery-artifacts/run.log")
+        self.assertEqual(runner.format_evidence_path(evidence, repo), str(evidence))
+
+    def test_reports_evidence_inside_checkout_relative(self) -> None:
+        repo = Path("/tmp/hatrie-temporary-checkout")
+        evidence = repo / "recovery-artifacts" / "run.log"
+        self.assertEqual(
+            runner.format_evidence_path(evidence, repo),
+            "recovery-artifacts/run.log",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

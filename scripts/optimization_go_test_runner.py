@@ -63,6 +63,14 @@ def select_least_busy_cpu(
     return min(samples)[1], "least-busy-sample"
 
 
+def format_evidence_path(log_path: Path, repo: Path) -> str:
+    """Prefer a checkout-relative evidence path, retaining external paths."""
+    try:
+        return str(log_path.relative_to(repo))
+    except ValueError:
+        return str(log_path)
+
+
 def read_proc_stat_cpu_times() -> dict[int, tuple[int, int]]:
     try:
         return parse_proc_stat_cpu_times(Path("/proc/stat").read_text(encoding="utf-8"))
@@ -168,7 +176,7 @@ def main() -> int:
     print(f"command_exit={result_code}")
     print(f"pinned_cpu={pinned_cpu if pinned_cpu is not None else 'none'}")
     print(f"cpu_pin_selection={cpu_pin_selection if cpu_pin_selection is not None else 'none'}")
-    print(f"evidence={log_path.relative_to(repo)}")
+    print(f"evidence={format_evidence_path(log_path, repo)}")
     print(f"scratch_removed={not scratch_path.exists()}")
     print("--- output ---")
     print(output, end="" if output.endswith("\n") else "\n")
