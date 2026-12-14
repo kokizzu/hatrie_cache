@@ -59515,19 +59515,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
 
-## CP3368 — 2026-12-14 — screen M226 durable consensus metadata
-
-- Resume preflight follows CP3367; primary `master`, `FETCH_HEAD`, and `origin/master` matched at `a3576e22fca16ccf0775260864ba47c1d459586c`, zero ahead/behind. Existing unrelated working-tree changes remain preserved.
-- Current primary provides the in-memory `hatTopology.PartitionOwnershipConsensusDecision`, `EvaluatePartitionOwnershipConsensus`, and validation API with exact-metadata binding tests. This API appeared after CP2498; the durable `DurablePartitionOwnershipStore` remains absent. No current production data path writes this proposed store.
-- Reviewed the saved M226 failure record. SHA `9ed3e01aec22bd1f974075e912aa5abe483604a4` allows `Restore` to replace newer fencing/generation/term/frontier state with an older valid snapshot. SHA `f35dfe6e52c397538d5f1c03b1196ed605086691` adds CAS commit but leaves unsafe `Restore` and `RestoreFrom`. The later SHA `a4efbdad280a22dbc97671fca5a76cbccfafd3b5` uses monotone `Commit` with no public restore, but introduces a new opt-in durable API without an existing-path caller or behavior-preserving optimization.
-- Branch-reported measurements for the later candidate show quorum evaluation 979.4→992.2 ns/op with unchanged 1,056 B/op and 10 allocations (within noise); new durable `Commit` is 2.297 ms/op, `Snapshot` 115 ns/op, and reopen 9.319 μs/op. These are not current-primary reruns. The HCM1 codec comparison is serialization-only. The historical BENCHMARK anchors referenced by the older failed-attempt note were missing; they now resolve to the new M226 section.
-- Kept M226 unchecked and deferred from the behavior-preserving performance objective. No source, test, or benchmark changed. The Round 2 row now links the exact unsafe restore history and the no-speedup disposition.
-- [x] 2026-12-14 13:38 (0:07) Screened M226 against the current consensus API and saved failures/benchmark provenance; deferred the durable store as a new feature without a current-path speedup.
-- [ ] Screen the 11 remaining unreviewed Round 2 rows M227–M237; M222–M224 and M226 remain screened but deferred and unchecked.
-- [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-level owner/test/benchmark/failure review.
-- [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
-- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
-
 ## CP3365 — 2026-12-14 — screen M223 materialized-view hydration
 
 - Resume preflight followed the CP3364 publication; local `master` and `origin/master` matched at `686b2bacae5fa557434c8202354080307b4d2c44`. Existing unrelated edits remain untouched.
@@ -59565,6 +59552,33 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Marked Round 2 M225 complete as an already-implemented capability, explicitly excluded it from the optimization count, and updated crosswalk references. No runtime code changed; no Go test or benchmark ran. `BENCHMARK.md` now contains an M225 screen and cross-reference.
 - [x] 2026-12-14 13:31 (0:10) Reconciled M225 with the current lease API/tests and benchmark, corrected stale API claims, and recorded that it is existing capability coverage rather than a current-path optimization.
 - [ ] Screen the 12 remaining unreviewed Round 2 rows, M226–M237; M222–M224 remain screened but deferred and unchecked.
+- [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-level owner/test/benchmark/failure review.
+- [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3368 — 2026-12-14 — screen M226 durable consensus metadata
+
+- Resume preflight follows CP3367; primary `master`, `FETCH_HEAD`, and `origin/master` matched at `a3576e22fca16ccf0775260864ba47c1d459586c`, zero ahead/behind. Existing unrelated working-tree changes remain preserved.
+- Current primary provides the in-memory `hatTopology.PartitionOwnershipConsensusDecision`, `EvaluatePartitionOwnershipConsensus`, and validation API with exact-metadata binding tests. This API appeared after CP2498; the durable `DurablePartitionOwnershipStore` remains absent. No current production data path writes this proposed store.
+- Reviewed the saved M226 failure record. SHA `9ed3e01aec22bd1f974075e912aa5abe483604a4` allows `Restore` to replace newer fencing/generation/term/frontier state with an older valid snapshot. SHA `f35dfe6e52c397538d5f1c03b1196ed605086691` adds CAS commit but leaves unsafe `Restore` and `RestoreFrom`. The later SHA `a4efbdad280a22dbc97671fca5a76cbccfafd3b5` uses monotone `Commit` with no public restore, but introduces a new opt-in durable API without an existing-path caller or behavior-preserving optimization.
+- Branch-reported measurements for the later candidate show quorum evaluation 979.4→992.2 ns/op with unchanged 1,056 B/op and 10 allocations (within noise); new durable `Commit` is 2.297 ms/op, `Snapshot` 115 ns/op, and reopen 9.319 μs/op. These are not current-primary reruns. The HCM1 codec comparison is serialization-only. The historical BENCHMARK anchors referenced by the older failed-attempt note were missing; they now resolve to the new M226 section.
+- Kept M226 unchecked and deferred from the behavior-preserving performance objective. No source, test, or benchmark changed. The Round 2 row now links the exact unsafe restore history and the no-speedup disposition.
+- [x] 2026-12-14 13:38 (0:07) Screened M226 against the current consensus API and saved failures/benchmark provenance; deferred the durable store as a new feature without a current-path speedup.
+- [ ] Screen the 11 remaining unreviewed Round 2 rows M227–M237; M222–M224 and M226 remain screened but deferred and unchecked.
+- [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-level owner/test/benchmark/failure review.
+- [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3369 — 2026-12-14 — screen M227 source offsets and first live frontier
+
+- Resume preflight follows CP3368; primary `master`, `FETCH_HEAD`, and `origin/master` matched at `89cafd36970834b5799d9a331c0d18058192f04c`, zero ahead/behind. Existing unrelated working-tree changes remain preserved.
+- Current `SQLExternalSnapshotMetadata` persists source offsets together with snapshot rows through `SQLExternalSnapshotCheckpointStore.Commit`. `SQLExternalSnapshotIngestResult` has no `FirstLiveFrontier` field; the current multi-source coordinator already uses the checkpointed ingestor.
+- Reviewed latest exact M227 SHA `aa23f5e697203643121fb5276709373bce84c526`: it adds a zero-safe public `FirstLiveFrontier` marker and persists it through checkpoint/recovery, changing exported metadata/result and recovery semantics. Branch-reported timings are within noise with unchanged allocations and near-identical memory for external ingestion; multi-source capture/recovery use 3.2%/3.5% more bytes, while resolve bytes are unchanged. No consistent speedup or measured regression is established.
+- Related prior exact SHA `9805aa088e39d23d09454e3659b61c4f29d55064` was a separate process-local API and its `Restore` could regress a valid frontier. Keep that correctness failure attached to the earlier implementation; do not retry unchanged.
+- Deferred M227 from the behavior-preserving performance pass because the latest candidate extends public snapshot/recovery contracts and has no measured current-path gain. No source, test, or benchmark changed. The historical BENCHMARK anchor referenced by CP2500 was missing; it now resolves to the M227 screen.
+- `make -s verify-inspiration` passed (432 items); `make -s verify-benchmark-md-update` passed; the inspiration crosswalk self-test passed 3 cases; Product Idea Gaps audit passed ClickHouse 50/50, Materialize 50/50, and Tarantool 53/53. The immediate owned-temp audit returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. No Go test or benchmark ran.
+- [x] 2026-12-14 13:44 (0:06) Screened M227 against current checkpointed snapshot ingestion and recorded both the newer contract extension and older restore regression separately.
+- [ ] Screen the 10 remaining unreviewed Round 2 rows M228–M237; M222–M224 and M226–M227 remain screened but deferred and unchecked.
 - [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-level owner/test/benchmark/failure review.
 - [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

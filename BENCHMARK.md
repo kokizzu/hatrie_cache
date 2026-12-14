@@ -34719,6 +34719,35 @@ with identical measured memory and allocation counts. Capture and recovery are
 control-plane costs: capture includes authentication dispatch, bounded
 collection, validation, deep copies, and one checkpoint commit.
 
+<a id="defer-m227-first-live-frontier-api-001"></a>
+## M227 source offsets and first-live frontier: contract screen
+
+Current `SQLExternalSnapshotMetadata` stores source offsets with the snapshot,
+and `SQLExternalSnapshotCheckpointStore.Commit` atomically publishes the
+complete rows and metadata. `SQLExternalSnapshotIngestResult` exposes snapshot
+and checkpoint status, but there is no `FirstLiveFrontier` field. The M-U04
+multi-source coordinator already uses the checkpointed ingestor for capture
+and recovery.
+
+The latest M227 source SHA
+`aa23f5e697203643121fb5276709373bce84c526` adds a zero-safe
+`FirstLiveFrontier` marker to public snapshot metadata and results, persists
+it in checkpoints, and adjusts clone/restore/rollback paths. That expands the
+API and recovery contract. The branch-reported comparison shows small timing
+shifts within noise with unchanged allocations and near-identical memory for
+the external path; multi-source capture and recovery add 3.2% and 3.5% bytes,
+while resolve bytes remain unchanged. No consistent speedup or measured
+regression was established. These are branch results, not a current-primary
+rerun.
+
+Earlier exact SHA `9805aa088e39d23d09454e3659b61c4f29d55064` proposed a separate
+process-local snapshot-boundary API and was rejected because it duplicated the
+existing checkpoint flow; its `Restore` path could regress a valid live
+frontier. That failure is related history, distinct from the later
+`FirstLiveFrontier` contract extension. Do not retry the unsafe restore design
+unchanged. Neither proposal is a behavior-preserving performance optimization.
+No M227 candidate code, test, or benchmark was run on current primary.
+
 ## M-U05 Arrangement-Only Recovery
 
 Command:
