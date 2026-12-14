@@ -59936,6 +59936,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-14 18:50 (0:06) Published this M249 crosswalk correction, cleanup record, and CHU48 host-gate result as `8efd87f6808a2bf87fe35aec3e6fc8a508ccb3a1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Retry CHU48 output-reuse A/A only after a fresh eligible 8/8 host sample; keep the exact parity matrix and four workload cells.
 - [ ] Retry CH-037, CH-039, CH-042, and M235 only after their fresh eligible 8/8 host gates.
+- [ ] Keep M248 deferred until a design closes its stale-result race and preserves resolver-call behavior.
 - [ ] Continue reconciling owner, caller, tests, benchmarks, failures, and semantic overlap across the 648 primary source rows; keep the unique eligible optimization count unknown until verified.
 - [ ] Revisit parked ideas only with a new current-primary caller, materially different method, or new measured evidence.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
