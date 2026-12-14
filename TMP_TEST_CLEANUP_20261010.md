@@ -33187,3 +33187,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-sql-summing-merge SQL_SUMMING_MERGE_BENCHTIME=5s SQL_SUMMING_MERGE_BENCH_COUNT=5` passed the target's fresh `16/16` gate and completed five samples for sparse and dense workloads. Go test exited `PASS` after 57.266s; the isolated runner reported `scratch_removed=true`.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No task-owned `/tmp` files remained. Raw samples are retained in `recovery-artifacts/sql-summing-merge-map-capacity-20261209/benchmark-20261214T121632Z-2683626.log` as evidence for the registered spread analysis.
 - The 5% stability gate failed in both workloads; candidate timing did not run. Production remains unchanged. The exact 5-second schedule is closed and must not be repeated unchanged.
+
+## SQL summing-merge pinned-runner test-first baseline — 2026-12-14 20:23 SGT
+
+- `make -s test-optimization-go-test-runner OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG=recovery-artifacts/optimization-go-test-runner-20261208/test-20261214T202300Z.log` passed all 5 CPU-selection tests.
+- `make -s optimization-tmp-current-status` returned total `0`, `remaining: []` before and immediately after the test target. The unit tests created no task-owned `/tmp` path; no production or benchmark script changed during this baseline run.

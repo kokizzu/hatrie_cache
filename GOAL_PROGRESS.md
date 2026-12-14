@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 20:21 SGT
+## Active checkpoint — 2026-12-14 20:28 SGT
 
 - Published the M235 gate deferral as `6675ca0a54c198bf6262ea4567f0b6fdbb8c4992`; post-push fetch verified it on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Published the FTS-011 fresh host-gate deferral and cleanup receipt as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
@@ -8,7 +8,7 @@
 - Published the SQL summing-merge control instability record as `c4895d54bd57ae0862d86503221211faa0c4345c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
 - CH-037's latest paired A/A attempt passed fresh host gates but failed the unchanged-source resource-equality gate at its first pair, before collecting latency samples. That exact schedule is closed; do not retry unchanged. No production code changed. Runner scratch removal, immediate temp audit, and exact `/tmp` scans all verified clean.
-- SQL summing-merge sparse-row capacity remains unmeasured: its fresh 5-second/five-sample control exceeded the 5% spread limit for both workloads, so candidate timing is closed for this schedule. No production edit or rollback occurred. Next, screen a different current-primary candidate or preregister a materially different stability method; the 648-row reconciliation remains open and unique eligibility is unknown.
+- SQL summing-merge sparse-row capacity remains unmeasured: its unpinned 5-second/five-sample control exceeded the 5% spread limit for both workloads. A materially different CPU-pinned control is now preregistered; no production edit or rollback occurred. The 648-row reconciliation remains open and unique eligibility is unknown.
 - CH-039 host-gate recheck at 19:40 SGT: load1/load5/load15 `8.26/7.36/6.82`, 7 runnable tasks, 32 CPUs. Load1 exceeded the preregistered `8/8` limit, so no test or benchmark ran and no task-owned temporary path was created.
 - CH-042 host-gate recheck at 19:44 SGT: load1/load5/load15 `11.40/8.37/7.25`, 14 runnable tasks, 32 CPUs. Load1 and runnable count exceeded `8/8`; its A/A target was not invoked and no test or temporary path was created.
 - M235 host-gate recheck at 19:48 SGT: load1/load5/load15 `6.52/7.85/7.37`, 14 runnable tasks, 32 CPUs. The runnable-count limit failed; no A/A target, test, or runner was invoked and no test scratch was created.
@@ -60056,6 +60056,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Retry the FTS-011 unchanged-source A/A only after a fresh eligible `8/8` host sample.
 - [ ] Continue selecting a current-primary optimization candidate; reconcile the 648 source rows and establish the unique eligible count.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first and no behavior or contract changes.
+
+## CP3407 — preregister pinned SQL summing-merge control — 2026-12-14
+
+- The unpinned 5-second/five-sample control remains closed at sparse/dense spreads of 10.51%/7.03%. The new schedule pins to the least-busy allowed CPU via the existing optimization Go test runner while retaining the same workload and sample duration; details are preregistered in `BENCHMARK.md` before any run.
+- Test-first runner baseline passed: `make -s test-optimization-go-test-runner OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG=recovery-artifacts/optimization-go-test-runner-20261208/test-20261214T202300Z.log` ran 5 tests successfully. Immediate owned-temp audits before and after returned total `0`, `remaining: []`. No script or production source changed during this test.
+- [x] 2026-12-14 20:28 (0:05) Verified the existing CPU-pinning runner tests and preregistered a materially different pinned control method.
+- [ ] Wire the existing SQL summing-merge Make entrypoint to the pinned runner; rerun runner tests and verify the target integration before benchmarking.
+- [ ] Run the pinned 5-second/five-sample controls only after a fresh eligible `16/16` gate; do not repeat this method unchanged if unstable.
+- [ ] Time the sparse-row capacity candidate only after stable controls and all parity/resource/performance gates pass.
+- [ ] Continue reconciling the 648 source rows and complete the hundreds-of-optimizations objective with correctness first and no behavior or contract changes.
 
 ## CP3405 — SQL summing-merge sparse-row candidate recheck — 2026-12-14
 
