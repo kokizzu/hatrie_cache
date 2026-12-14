@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 19:46 SGT
+## Active checkpoint — 2026-12-14 19:48 SGT
 
 - Published the CH-042 gate deferral as `2f29e4989a2c375954ce2bc3021239188d689812`, with receipt `0a407cee63260046eb8901c275b99de31ae4ad12`; post-push fetch verified both on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
@@ -8,6 +8,7 @@
 - Next eligible work: select another current-primary candidate from the remaining source queue, or preregister a materially different CH-037 measurement method. CH-039, CH-042, and M235 still require their own fresh eligible `8/8` gates. The 648-row reconciliation remains open and the unique eligible optimization count is unknown.
 - CH-039 host-gate recheck at 19:40 SGT: load1/load5/load15 `8.26/7.36/6.82`, 7 runnable tasks, 32 CPUs. Load1 exceeded the preregistered `8/8` limit, so no test or benchmark ran and no task-owned temporary path was created.
 - CH-042 host-gate recheck at 19:44 SGT: load1/load5/load15 `11.40/8.37/7.25`, 14 runnable tasks, 32 CPUs. Load1 and runnable count exceeded `8/8`; its A/A target was not invoked and no test or temporary path was created.
+- M235 host-gate recheck at 19:48 SGT: load1/load5/load15 `6.52/7.85/7.37`, 14 runnable tasks, 32 CPUs. The runnable-count limit failed; no A/A target, test, or runner was invoked and no test scratch was created.
 
 ## Historical checkpoint — 2026-12-14 08:30 SGT
 
@@ -60030,3 +60031,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run M235 only after its own fresh eligible `8/8` sample.
 - [ ] Continue selecting another current-primary candidate from the remaining source queue; unique eligibility remains unknown across 648 source rows.
 - [ ] Complete the hundreds-of-optimizations goal with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3403 — M235 host-gate deferral — 2026-12-14
+
+- Resume preflight: local `master`, `FETCH_HEAD`, and `origin/master` matched at `9926d6da523ba5ed2a811b5e39dff972b014a028`, zero ahead/behind; existing unrelated edits and artifacts remain untouched.
+- Read-only host sample at 19:48 SGT: load1/load5/load15 `6.52/7.85/7.37`, 14 runnable tasks, 32 CPUs. The M235 `8/8` gate failed only on runnable count; its A/A target, setup, test, runner, and timing did not run.
+- No task-owned temporary path or raw run log was created; there was nothing to clean. Production remains unchanged.
+- [ ] Publish the M235 gate deferral and cleanup checkpoint after documentation verification.
+- [ ] Retry M235 only after a fresh eligible `8/8` sample.
+- [ ] Continue reconciling the 648 primary source rows; the unique eligible optimization count remains unknown.
+- [ ] Complete the hundreds-of-optimizations goal with correctness first, no behavior or contract changes, and incremental publication to primary `master`.

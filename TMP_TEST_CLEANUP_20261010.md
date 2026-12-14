@@ -33165,3 +33165,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The fresh read-only sample failed the `8/8` gate at `11.40/8.37/7.25`, with 14 runnable tasks on 32 CPUs. No test, benchmark, or runner started; no task-owned `/tmp` path or raw run log was created.
 - No cleanup was required; this was an environment deferral, not a candidate result.
+
+## M235 host-gate recheck — 2026-12-14 19:48 SGT
+
+- The read-only sample failed the runnable-count portion of the `8/8` gate: load1/load5/load15 `6.52/7.85/7.37`, 14 runnable tasks on 32 CPUs. No test, benchmark, or runner started, so no task-owned `/tmp` path or raw run log was created.
+- No cleanup was required; this was an environment deferral, not a candidate result.
