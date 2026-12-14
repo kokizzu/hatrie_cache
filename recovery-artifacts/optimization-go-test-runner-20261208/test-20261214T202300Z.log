@@ -1,0 +1,10 @@
+test_invalid_sample_falls_back_to_lowest_allowed_cpu (test_optimization_go_test_runner.CPUSelectionTests.test_invalid_sample_falls_back_to_lowest_allowed_cpu) ... ok
+test_parses_minimum_cpu_counters_without_iowait (test_optimization_go_test_runner.CPUSelectionTests.test_parses_minimum_cpu_counters_without_iowait) ... ok
+test_parses_per_cpu_counters_and_iowait (test_optimization_go_test_runner.CPUSelectionTests.test_parses_per_cpu_counters_and_iowait) ... ok
+test_selects_least_busy_allowed_cpu (test_optimization_go_test_runner.CPUSelectionTests.test_selects_least_busy_allowed_cpu) ... ok
+test_ties_choose_lowest_allowed_cpu (test_optimization_go_test_runner.CPUSelectionTests.test_ties_choose_lowest_allowed_cpu) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK

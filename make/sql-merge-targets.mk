@@ -44,6 +44,11 @@ benchmark-sql-summing-merge:
 	SQL_SUMMING_MERGE_BENCH_COUNT='$(SQL_SUMMING_MERGE_BENCH_COUNT)' \
 	bash ./scripts/benchmark-sql-summing-merge.sh
 
+.PHONY: test-sql-summing-merge-benchmark-harness
+test-sql-summing-merge-benchmark-harness:
+	bash -n ./scripts/benchmark-sql-summing-merge.sh
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/test_sql_summing_merge_benchmark_harness.py
+
 .PHONY: deliver-sql-summing-merge
 deliver-sql-summing-merge:
 	bash ./scripts/deliver-sql-summing-merge.sh preview

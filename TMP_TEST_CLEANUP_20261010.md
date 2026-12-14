@@ -33192,3 +33192,14 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s test-optimization-go-test-runner OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG=recovery-artifacts/optimization-go-test-runner-20261208/test-20261214T202300Z.log` passed all 5 CPU-selection tests.
 - `make -s optimization-tmp-current-status` returned total `0`, `remaining: []` before and immediately after the test target. The unit tests created no task-owned `/tmp` path; no production or benchmark script changed during this baseline run.
+
+## SQL summing-merge pinned harness expected-red — 2026-12-14 20:43 SGT
+
+- `make -s test-sql-summing-merge-benchmark-harness` ran five wrapper checks before changing the benchmark script. The Make-target preservation check passed; 12 assertions failed because the current wrapper still used unpinned execution and the old 250-ms/seven-sample defaults, and lacked an immediate owned-temp audit. This is an expected test-first harness failure; no Go benchmark or candidate timing ran.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The Python harness test created no task-owned `/tmp` directory. The attempted shell log-capture wrapper was blocked before execution by the command hook (`exit $status` requires a verified Makefile target); confirmed its log path was not created and ran the Make target directly. The blocked command created no temporary path.
+
+## SQL summing-merge pinned control cleanup — 2026-12-14 20:51 SGT
+
+- After wiring, `make -s test-sql-summing-merge-benchmark-harness` passed all five checks (including `bash -n`); the immediate owned-temp audit returned total `0`, `remaining: []`. `make -s test-optimization-go-test-runner OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG=recovery-artifacts/optimization-go-test-runner-20261208/test-20261214T2044SGT.log` passed all five CPU-selection tests, followed by another immediate total-`0` audit.
+- The updated benchmark script used `optimization_go_test_runner.py --pin-one-cpu`; it selected CPU 8 and completed the five-by-five control with `go test PASS` (`106.200s`). The isolated runner reported `scratch_removed=True`.
+- The script immediately ran `make -s optimization-tmp-current-status`, which returned total `0`, `remaining: []`. No task-owned `/tmp/hatrie-sql-in-*` directory remained. Raw benchmark samples are retained at `recovery-artifacts/sql-summing-merge-map-capacity-20261209/benchmark-20261214T124632.472852Z.log`.
