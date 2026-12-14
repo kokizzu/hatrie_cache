@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 19:34 SGT
+## Active checkpoint — 2026-12-14 19:39 SGT
 
-- Latest resume is on verified primary `master`; `HEAD`, `FETCH_HEAD`, and `origin/master` matched at `f914f6b1576ae84674e812f0284b81deef22ee06` (zero ahead/behind). Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
+- Published the current wire screen and CH-037 failed-method record as `dc249f1c1216549c49fb1fbb6accf518f78038b6`; post-push fetch verified local `master`, `FETCH_HEAD`, and `origin/master` match with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
 - CH-037's latest paired A/A attempt passed fresh host gates but failed the unchanged-source resource-equality gate at its first pair, before collecting latency samples. That exact schedule is closed; do not retry unchanged. No production code changed. Runner scratch removal, immediate temp audit, and exact `/tmp` scans all verified clean.
 - Next eligible work: select another current-primary candidate from the remaining source queue, or preregister a materially different CH-037 measurement method. CH-039, CH-042, and M235 still require their own fresh eligible `8/8` gates. The 648-row reconciliation remains open and the unique eligible optimization count is unknown.
@@ -60001,7 +60001,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - CH-037 fresh external host sample was `6.14/6.15/6.29`, 6 runnable, 32 CPUs; the target gate passed (`7.25/6.40/6.38`, 1 runnable). In-test gates passed before setup, before pairs, and before pair 1. The first identical-source A/A pair failed exact rounded-resource equality at `17,153,482.21` vs. `17,153,386.46` bytes/query and `104,480.29` vs. `104,479.77` allocations/query. The run stopped before latency samples or candidate comparison. This closes this exact method; it is not a candidate regression. No production source changed.
 - Runner evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T113024.509017Z.log`; runner said `scratch_removed=True`. Immediate temp audit returned `total: 0`, `remaining: []`, and exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` were empty.
 - Failed attempt instruction: do not rerun this CH-037 method unchanged. A reopening requires a materially different preregistered measurement approach that addresses resource-count noise while preserving exact output parity and meaningful resource/latency gates.
-- [ ] Publish the CH-037 resource-gate failure, wire screen, and cleanup checkpoint after documentation verification.
+- [x] 2026-12-14 19:39 (0:09) Published the CH-037 resource-gate failure, wire screen, and cleanup checkpoint as `dc249f1c1216549c49fb1fbb6accf518f78038b6`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Reconsider CH-037 only with a materially different preregistered measurement method.
 - [ ] Run CH-039, CH-042, or M235 only after each fresh eligible `8/8` gate.
 - [ ] Keep M248 deferred until stale-result sharing preserves resolver-call behavior.
