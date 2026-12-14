@@ -59948,7 +59948,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The 10-row limit cells failed stability: B-arm spreads were 6.02% and 8.16%; B/A paired-ratio spreads were 6.25% and 8.29%. The other two cells passed. Closed this exact schedule; do not retry it unchanged. Candidate timing and production edits remain gated. Full cell medians, resources, and provenance are recorded in `BENCHMARK.md`.
 - The runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` returned no paths. Cleanup evidence is in `TMP_TEST_CLEANUP_20261010.md`.
 - No source code changed. `make -s verify-benchmark-md-update` passed before this documentation update; its immediate temp audit returned total `0`.
-- [ ] Publish the CHU48 A/A closure, raw-log reference, and cleanup receipt to primary `master`.
+- [x] 2026-12-14 19:08 (0:11) Published the CHU48 A/A closure, raw-log reference, and cleanup receipt as `ade7e690e3fa7b83f943d99f92008592cc7d956d`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Reopen CHU48 only with a materially different preregistered stability method; do not rerun this schedule unchanged.
 - [ ] Run CH-037, CH-039, CH-042, or M235 only after each fresh eligible `8/8` host gate.
 - [ ] Keep M248 deferred until a design closes its stale-result race and preserves resolver-call behavior.
