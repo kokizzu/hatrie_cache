@@ -59373,3 +59373,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Implement the worker-zero merge seed only if stable controls and registered parity/performance/resource gates pass; rollback and record any failed limit.
 - [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and source expansion; keep the unique eligible count unknown until deduplication is complete.
 - [ ] Complete the broad hundreds-of-optimizations objective with correctness first, no contract/behavior changes, and published verified checkpoints.
+
+## CP3355 — MZ-002 read-hold caller review — 2026-12-14
+
+- Rechecked the `TypedTable.AcquireChangeReadHold` owner, call sites, tests, and the recorded MZ-002 benchmark. No non-test in-repository call site uses the public acquire API. The existing default no-hold compaction path is allocation-free; its recorded 8.57 ns/op versus 8.02 ns/op is within noise, while the explicit hold lifecycle costs 100.5 ns/op, 48 B/op, and 2 allocations. The feature protects changefeed retention correctness, so this evidence does not support a throughput optimization.
+- This is a caller/evidence audit only: no test or benchmark was run, no source/API/behavior changed, and no temporary path was created. Keep MZ-002 out of the optimization candidate queue unless a real caller and a matched workload provide new evidence.
+- [x] 2026-12-14 10:27 (0:01) Reviewed the MZ-002 call path and existing benchmark evidence; found no qualifying throughput candidate.
+- [ ] Run the unchanged-source SQL two-level baseline only after a fresh eligible 8/8 host sample; require stable controls before considering the worker-zero merge seed.
+- [ ] Implement the worker-zero merge seed only if stable controls and registered parity/performance/resource gates pass; rollback and record any failed limit.
+- [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and source expansion; keep the unique eligible count unknown until deduplication is complete.
+- [ ] Complete the broad hundreds-of-optimizations objective with correctness first, no contract/behavior changes, and published verified checkpoints.
