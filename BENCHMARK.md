@@ -35970,6 +35970,47 @@ BenchmarkTU39SpaceChangefeedPublishWithSubscriber-32 5113654 230.3 ns/op 64 B/op
 BenchmarkTU39SpaceChangefeedPublishWithSubscriber-32 5235781 227.3 ns/op 64 B/op 4 allocs/op
 BenchmarkTU39SpaceChangefeedPublishWithSubscriber-32 5370345 232.4 ns/op 64 B/op 4 allocs/op
 ```
+
+<a id="defer-m229-changefeed-schema-evolution-subscriber-check-001"></a>
+## M229 additive changefeed schema: feature and failure screen
+
+Current primary `SpaceChangefeed` keeps one fixed `SchemaVersion` and rejects
+events or subscribers that name another version. It has no typed schema or
+`EvolveSchema` API. The generic `hatSchema.CheckRollingCompatibility` and
+bounded `SourceSchemaRegistry` provide schema admission elsewhere, but do not
+revalidate active `SpaceChangefeed` subscribers. The T-U39 measurements above
+cover the existing exact-version publish path; they do not compare schema
+evolution behavior.
+
+Exact candidate SHA `a326cb63a4cebe5a311f65ae458af24ea9a5ea02` adds typed
+changefeed schemas, additive evolution, and producer/consumer compatibility
+checks. It is an opt-in API and contract addition, not a behavior-preserving
+optimization.
+
+The branch reports a 256-to-264-field evolution check at 145.5 us/op,
+114.7 KB/op, and 15 allocations, and producer/consumer compatibility at
+95.0 us/op, 81.8 KB/op, and 11 allocations. Its one-subscriber publish
+comparison is 224.6 ns/op for legacy schema versus 218.7 ns/op for typed schema
+with 16 B/op and 2 allocations on each path. These are branch-only values; the
+publish fixture differs from the current T-U39 fixture, and no matched
+current-primary before/after result establishes a speedup.
+
+The first implementation checked compatibility on every published event and
+measured 223.5 ns/op versus 190.5 ns/op for the legacy path (about 17% slower,
+with the same allocations). That hot-path check was removed before the saved
+commit. Do not retry it unchanged.
+
+The final candidate still has a typed-subscriber correctness gap. `Subscribe`
+checks `ExpectedSchema` once but stores only `ExpectedSchemaVersion` on the
+subscription; `EvolveSchema` checks the producer schema transition without
+rechecking active subscribers. A subscriber that accepts a missing nullable
+`x:int64` field can therefore remain active when a later schema adds `x:string`
+and receive an incompatible event. The branch tests cover a compatible
+additive evolution, not this later incompatible evolution. Defer exact SHA
+`a326cb63a4cebe5a311f65ae458af24ea9a5ea02`; do not retry unchanged. The saved
+branch test runner lacks the private temporary-file cleanup workflow, and no
+candidate test or benchmark was run on current primary.
+
 ## T-U28 Connection Pool Lifecycle
 
 The baseline was measured before the lifecycle integration. All measurements
