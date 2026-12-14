@@ -33155,3 +33155,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The paired run stopped on its first unchanged-source resource check; its isolated runner reported `scratch_removed=True`.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` found no paths. No task-owned temporary files remained to delete.
 - Raw failure evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T113024.509017Z.log`.
+
+## CH-039 host-gate recheck — 2026-12-14 19:40 SGT
+
+- The fresh read-only sample failed load1 at `8.26/7.36/6.82`, with 7 runnable tasks on 32 CPUs. No test, benchmark, or runner was invoked, so no task-owned `/tmp` path or raw test log was created.
+- No cleanup was required; this was an environment deferral, not a candidate result.
