@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 20:58 SGT
+## Active checkpoint — 2026-12-14 21:10 SGT
 
 - Published the M235 gate deferral as `6675ca0a54c198bf6262ea4567f0b6fdbb8c4992`; post-push fetch verified it on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Published the FTS-011 fresh host-gate deferral and cleanup receipt as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
@@ -8,9 +8,10 @@
 - Published the SQL summing-merge control instability record as `c4895d54bd57ae0862d86503221211faa0c4345c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - Published CP3407's pinned SQL summing-merge control preregistration and runner test-first baseline as `b149f51aff9501f7f54f072c0d156458efa2ee85`; its publication receipt is `926d045de304a4fed6c3cb938c55f29bcf1d2064`, and post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - Published the CP3407 pinned benchmark harness, passing test results, stable control measurements, and cleanup record as `bfa780c42080085443f510f1d2068482c92174cb`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- Screened the sparse-first-row SQL summing map-capacity proposal against older SQL33 attempts and current callers. The same capacity-prepass/fused-validation shapes were already rolled back with unchanged resources and a dense-control slowdown; `SumSQLRows` has no in-repository non-test caller. No candidate timing or production edit ran. The proposal is parked; its no-retry boundary and recovered evidence are recorded under CP3408 in `BENCHMARK.md`.
 - Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
 - CH-037's latest paired A/A attempt passed fresh host gates but failed the unchanged-source resource-equality gate at its first pair, before collecting latency samples. That exact schedule is closed; do not retry unchanged. No production code changed. Runner scratch removal, immediate temp audit, and exact `/tmp` scans all verified clean.
-- SQL summing-merge sparse-row capacity remains unmeasured: the unpinned 5-second/five-sample control exceeded the 5% spread limit, while the preregistered pinned control is stable (sparse/dense spreads `1.83%`/`1.30%`, CPU 8). Its samples have stable bytes/allocations and runner cleanup passed. Candidate timing and production edits have not occurred; unique eligible rows remain unknown across the 648-row reconciliation.
+- SQL summing-merge's unpinned 5-second control exceeded the 5% spread limit; its preregistered pinned unchanged-source control is stable (sparse/dense spreads `1.83%`/`1.30%`, CPU 8), with stable resources and verified cleanup. The capacity candidate remains untimed and is parked because its mechanism overlaps prior rejected variants and no internal production caller exists. Unique eligible rows remain unknown across the 648-row reconciliation.
 - CH-039 host-gate recheck at 19:40 SGT: load1/load5/load15 `8.26/7.36/6.82`, 7 runnable tasks, 32 CPUs. Load1 exceeded the preregistered `8/8` limit, so no test or benchmark ran and no task-owned temporary path was created.
 - CH-042 host-gate recheck at 19:44 SGT: load1/load5/load15 `11.40/8.37/7.25`, 14 runnable tasks, 32 CPUs. Load1 and runnable count exceeded `8/8`; its A/A target was not invoked and no test or temporary path was created.
 - M235 host-gate recheck at 19:48 SGT: load1/load5/load15 `6.52/7.85/7.37`, 14 runnable tasks, 32 CPUs. The runnable-count limit failed; no A/A target, test, or runner was invoked and no test scratch was created.
@@ -60069,7 +60070,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The post-edit Make target passed the five wrapper checks and the five least-busy-CPU runner tests; immediate owned-temp audits after each returned total `0`. Read-only preflight just before the benchmark target was load1/load5/load15 `8.78/10.09/10.26`, 7 runnable tasks on 32 CPUs, and the target proceeded through its fresh `16/16` gate (exact in-target values were not logged). The runner pinned CPU 8 and completed the registered five-by-five unchanged-source control. Sparse/dense spreads were `1.83%`/`1.30%`, with unchanged bytes and allocations. `go test` passed in `106.200s`, `scratch_removed=True`, and the immediate owned-temp audit returned total `0`. Raw control evidence: `recovery-artifacts/sql-summing-merge-map-capacity-20261209/benchmark-20261214T124632.472852Z.log`.
 - [x] 2026-12-14 20:51 (0:08) Wired the existing SQL benchmark script and Make test target to the pinned runner; shell syntax, five wrapper checks, and five runner tests passed, and the registered Make target completed successfully. Published in `bfa780c42080085443f510f1d2068482c92174cb`.
 - [x] 2026-12-14 20:51 (0:08) Ran the pinned five-second/five-sample controls after the eligible `16/16` gate; both workloads met the 5% stability limit with stable resources and verified scratch cleanup. No candidate timing or production change ran. Post-push fetch verified zero ahead/behind on `origin/master` at `bfa780c42080085443f510f1d2068482c92174cb`.
-- [ ] Time the sparse-row capacity candidate only after stable controls and all parity/resource/performance gates pass.
+- [x] 2026-12-14 21:10 (0:09) Screened the sparse-row capacity candidate after stable controls; recovered the earlier v1/v2 capacity rejections and verified no in-repository production caller. Closed this proposal without candidate timing, source changes, or rollback; recorded its no-retry boundary in `BENCHMARK.md` CP3408.
 - [ ] Continue reconciling the 648 source rows and complete the hundreds-of-optimizations objective with correctness first and no behavior or contract changes.
 
 ## CP3405 — SQL summing-merge sparse-row candidate recheck — 2026-12-14
@@ -60081,7 +60082,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-14 20:10 (0:03) Re-ran the focused current-source summing-merge tests; they passed and the immediate owned-temp audit was empty.
 - [x] 2026-12-14 20:14 (0:04) Published the passing current-source test and revised 5-second stability-method preregistration as `2a5762301db4bbe76da4a9f4baf7299064cf16cd`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [x] 2026-12-14 20:19 (0:05) Ran the preregistered 5-second/five-sample SQL summing-merge controls; sparse spread was 10.51%, dense spread 7.03%, so this exact schedule is closed before candidate timing.
-- [ ] Time the test-only sparse-row capacity candidate only after stable controls; apply the registered parity, sparse improvement, dense non-regression, race, and package gates before any production edit.
+- [x] 2026-12-14 21:10 (0:09) Closed the test-only sparse-row capacity comparison after recovering its prior rejected capacity-prepass/fused-validation history and finding no in-repository production caller; no candidate timing or production edit ran.
 - [ ] Continue selecting current-primary candidates and reconciling the 648 source rows; unique eligible count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first and no behavior or contract changes.
 
@@ -60092,6 +60093,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Candidate timing did not run. This is a control instability result, not a candidate performance regression. No production source changed and rollback was unnecessary. Close the exact 5-second schedule; do not repeat it unchanged.
 - Runner reported `scratch_removed=true`; immediate temporary inventory returned total `0`, `remaining: []`. Raw evidence: `recovery-artifacts/sql-summing-merge-map-capacity-20261209/benchmark-20261214T121632Z-2683626.log`.
 - [x] 2026-12-14 20:21 (0:07) Closed the 5-second/five-sample control at its registered spread gate, verified test scratch cleanup, and published CP3406 as `c4895d54bd57ae0862d86503221211faa0c4345c`; post-push fetch verified exact refs and zero ahead/behind.
-- [ ] Consider a materially different stability method or move to another current-primary candidate; no candidate comparison is permitted until a stable baseline exists.
+- [x] 2026-12-14 21:10 (0:09) Replaced the unstable unpinned control with the preregistered pinned method and obtained stable current-source controls; the sparse capacity proposal was later parked after its history/caller audit.
 - [ ] Continue reconciling the 648 source rows; the unique eligible optimization count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first and no behavior or contract changes.

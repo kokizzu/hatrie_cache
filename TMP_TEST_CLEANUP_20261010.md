@@ -33203,3 +33203,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After wiring, `make -s test-sql-summing-merge-benchmark-harness` passed all five checks (including `bash -n`); the immediate owned-temp audit returned total `0`, `remaining: []`. `make -s test-optimization-go-test-runner OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG=recovery-artifacts/optimization-go-test-runner-20261208/test-20261214T2044SGT.log` passed all five CPU-selection tests, followed by another immediate total-`0` audit.
 - The updated benchmark script used `optimization_go_test_runner.py --pin-one-cpu`; it selected CPU 8 and completed the five-by-five control with `go test PASS` (`106.200s`). The isolated runner reported `scratch_removed=True`.
 - The script immediately ran `make -s optimization-tmp-current-status`, which returned total `0`, `remaining: []`. No task-owned `/tmp/hatrie-sql-in-*` directory remained. Raw benchmark samples are retained at `recovery-artifacts/sql-summing-merge-map-capacity-20261209/benchmark-20261214T124632.472852Z.log`.
+
+## SQL summing map-capacity history audit — 2026-12-14 21:10 SGT
+
+- This was a read-only source/history review followed by Markdown validation; no Go test, benchmark, or candidate timing ran, so no new test-owned `/tmp` path was created.
+- `make -s verify-benchmark-md-update` passed. The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no cleanup was required.
