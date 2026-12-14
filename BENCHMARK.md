@@ -43076,6 +43076,45 @@ retry that method unchanged on this primary revision.
 - M235 fresh read-only host-gate deferral — 2026-12-14 01:28 SGT: `/proc/loadavg` reported `20.19/19.32/12.96`, with 5 runnable tasks on 32 logical CPUs. The registered 8/8 limit failed, so the benchmark target was not invoked. No setup, timing, or task-owned scratch was created; the immediate Hatrie temp audit returned `total: 0`, `remaining: []`. Keep the schedule open for a fresh eligible sample.
 - M235 fresh read-only host-gate deferral — 2026-12-14 14:59 SGT: load1/load5/load15 were `25.16/23.43/20.37`, with 20 runnable tasks on 32 CPUs. All four registered 8/8 limits failed, so `benchmark-sql-parameterized-views-aa` and its runner were not invoked. No workload setup, timing, or task-owned temporary path was created. This is an environment deferral, not a benchmark result; retry only after a fresh eligible sample.
 
+### M236 on-demand refresh: current path already selects changed views
+
+Current primary's `MaterializedViews.Create` records each view under its source
+dependencies in `dependents`. `RefreshChangedWithMetadata` selects only
+affected views from that reverse index, deduplicates and sorts the names,
+computes their replacement snapshots, checks the aggregate storage budget, and
+publishes results after every selected query succeeds. Current non-test
+callers include `SQLSession.RefreshProjection`, `ManagedRefreshScheduler`,
+`IncrementalProjectionRunner`, and `FrontierBackfillRunner`. Existing focused
+tests verify that unrelated views remain unchanged and a failed refresh keeps
+all prior snapshots.
+
+Exact candidate SHA `2b6a97895734159998157ee5a6d850711e86d95d` (parent
+`6d2227105bc65295fd18e1b3d3783d940312bb23`) adds the exported
+`SQLMaintainedRefreshRegistry` over `SQLDependencyGraph`; neither type exists
+in current primary Go source. The test-only M235 reverse-index helper is not
+this generic graph, so the candidate still depends on an absent prerequisite
+and has no current caller. Its callbacks can complete some refreshes before a
+later callback fails, unlike the current `MaterializedViews.RefreshChanged`
+path, which publishes none of the selected replacements if a query fails.
+That callback behavior and registry are a new public contract.
+
+The candidate's five-sample branch microbenchmarks use 8,192 pre-registered
+objects, eight affected objects, and no-op callbacks:
+
+| Path | Median ns/op | B/op | Allocs/op | Branch-only ratio |
+| --- | ---: | ---: | ---: | --- |
+| Linear slice scan and callback | 12,795 | 0 | 0 | baseline |
+| Indexed `RefreshChanged` | 1,353 | 1,000 | 13 | 9.46x faster |
+| Indexed `RefreshChangedInto` with reused result buffer | 986.4 | 152 | 9 | 12.97x faster |
+
+The comparison uses a synthetic linear slice loop, not current primary's
+dependency-indexed `MaterializedViews.RefreshChanged`. Registry construction
+is outside the timed loop, so registration cost and retained graph memory are
+not included. These branch samples establish neither a current-path gain nor a
+tradeoff for adding the generic API. Defer this exact SHA; do not retry it
+unchanged. No candidate source, tests, or benchmarks were applied or run on
+primary.
+
 ### SQL-C99-PRIMARY-REBUILD-002 — third A/A invocation deferred at runner gate — 2026-12-09
 
 - Third invocation (2026-12-09 17:12 SGT): `make -s benchmark-sql-correlated-subqueries-aa` skipped before timing at its fresh gate (`load1=17.44`, runnable `14`, 32 logical CPUs, `GOMAXPROCS=1`; limit `16/16`). The Go test process returned `PASS` / `ok ... 0.009s` after the benchmark function returned early; this is not an A/A sample or stability result.
