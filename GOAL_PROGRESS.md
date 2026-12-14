@@ -59663,7 +59663,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Kept the older exact M233 SHA `0d46f50a806c04fd6eb6d9dfdd6bb8ebe2fecc35` separate: its queue depends on deferred M231 record types, unbounded stale heap entries accumulate on repeated pending replacement, its benchmark compares against JSON instead of a current sink path, and its temp selection does not verify ownership or live processes. Do not retry either candidate unchanged.
 - Deferred both M233 APIs from behavior-preserving performance work. No candidate source, test, or benchmark ran on current primary, and no candidate scratch was created.
 - `make -s verify-inspiration` passed (432 items); `make -s verify-benchmark-md-update` passed; inspiration crosswalk self-test passed 3 cases; Product Idea Gaps audit passed exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53). Immediate owned-temp audit returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. Make emitted duplicate-target warnings from the pre-existing modified Makefiles.
-- Publication to primary `master` is pending.
+- Main M233 documentation commit `e59d0061ca8e3c971f9f56e02967079c296c222f` was pushed to verified `origin/master`; post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` at that commit with zero ahead/behind.
+- [x] 2026-12-14 14:40 (0:10) Screened M233 against current sink retry paths, recorded the slower retry result and destination-idempotency requirement, and deferred both candidate APIs without applying code.
 - [ ] Screen the 4 remaining unreviewed Round 2 rows M234–M237; M222–M224 and M226–M233 remain screened but deferred and unchecked.
 - [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-level owner/test/benchmark/failure review.
 - [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
