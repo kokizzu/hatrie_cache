@@ -59871,3 +59871,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue owner/caller/test/benchmark/failure and semantic-overlap reconciliation across the 648 primary source rows; keep the unique eligible optimization count unknown until evidence supports it.
 - [ ] Revisit parked ideas only after a new current-primary caller, materially different method, or new measured evidence.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3392 — CH-039 grouped approximate stream host-gate recheck — 2026-12-14
+
+- Resume preflight: current repository identity is `git@github.com:kokizzu/hatrie_cache.git`, branch `master`; the preceding M248 receipt commit is verified on `origin/master` with zero ahead/behind. Existing unrelated source/Makefile edits and recovery artifacts remain untouched.
+- Fresh read-only host sample at 17:55 SGT: load1/load5/load15 `1.10/2.81/8.41`, 4 runnable tasks on 32 CPUs. The CH-039 preregistered 8/8 limit failed on load15. No test, benchmark target, runner, or candidate timing was invoked. This is an environment deferral, not a candidate result or regression; retry only after a fresh eligible sample.
+- A malformed documentation patch was rejected twice before writing because its replacement hunk omitted the `+` marker on a continuation line. `git diff --stat -- BENCHMARK.md` confirmed no partial write after each rejection. Rebuilt the complete hunk from the exact current text; the post-edit `make -s verify-benchmark-md-update` passed.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No runner or task-owned temporary path was created; nothing needed deletion. No Go test, benchmark, or production change occurred.
+- [ ] Publish the CH-039 host-gate deferral and cleanup receipt to primary `master` and verify upstream.
+- [ ] Retry CH-039 test-first characterization and baseline only after a fresh eligible 8/8 host sample; require exact parity and its preregistered cost gates before implementation.
+- [ ] Recheck CH-042 and M235 only after each fresh eligible 8/8 host sample; do not rerun unchanged schedules while the gate fails.
+- [ ] Continue owner/caller/test/benchmark/failure and semantic-overlap reconciliation across the 648 primary source rows; keep the unique eligible optimization count unknown until evidence supports it.
+- [ ] Revisit parked ideas only after a new current-primary caller, materially different method, or new measured evidence.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

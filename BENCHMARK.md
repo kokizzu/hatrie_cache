@@ -23326,6 +23326,11 @@ The 2026-12-14 read-only host sample was load1/load5/load15
 8/8 gate, so no baseline benchmark or test-first candidate fixture ran. Retry only
 after a fresh eligible sample.
 
+A second fresh read-only sample at 17:55 SGT was load1/load5/load15
+`1.10/2.81/8.41`, with 4 runnable tasks on 32 CPUs. Load15 exceeded the 8/8
+limit, so the test and benchmark targets were not invoked; no task-owned
+temporary path was created. Retry only after a fresh eligible sample.
+
 ## CH-041 grouping branch plan sharing
 
 The pre-change comparison used commit `4855231c`; the post-change samples used

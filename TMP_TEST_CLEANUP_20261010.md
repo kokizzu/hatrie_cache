@@ -33110,3 +33110,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit`, `make -s verify-inspiration`, `make -s inspect-core-catalog-crosswalk`, and `make -s verify-benchmark-md-update` passed. Each Make check was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
 - These were documentation checks only. No Go test, benchmark, or task-owned `/tmp` path was created; nothing needed deletion. The two retired M248 benchmark reports were read from existing Git commit objects and were not replayed.
+
+## CH-039 grouped approximate stream host-gate deferral — 2026-12-14 17:55 SGT
+
+- The fresh read-only host sample `1.10/2.81/8.41`, 4 runnable tasks, 32 CPUs failed the 8/8 gate on load15; no test or benchmark runner started.
+- Post-edit `make -s verify-benchmark-md-update` passed and was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`. No task-owned `/tmp` path was created or needed deletion.
