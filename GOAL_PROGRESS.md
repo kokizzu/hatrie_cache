@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 19:50 SGT
+## Active checkpoint — 2026-12-14 19:54 SGT
 
 - Published the M235 gate deferral as `6675ca0a54c198bf6262ea4567f0b6fdbb8c4992`; post-push fetch verified it on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
@@ -9,6 +9,8 @@
 - CH-039 host-gate recheck at 19:40 SGT: load1/load5/load15 `8.26/7.36/6.82`, 7 runnable tasks, 32 CPUs. Load1 exceeded the preregistered `8/8` limit, so no test or benchmark ran and no task-owned temporary path was created.
 - CH-042 host-gate recheck at 19:44 SGT: load1/load5/load15 `11.40/8.37/7.25`, 14 runnable tasks, 32 CPUs. Load1 and runnable count exceeded `8/8`; its A/A target was not invoked and no test or temporary path was created.
 - M235 host-gate recheck at 19:48 SGT: load1/load5/load15 `6.52/7.85/7.37`, 14 runnable tasks, 32 CPUs. The runnable-count limit failed; no A/A target, test, or runner was invoked and no test scratch was created.
+- FTS-011 multi-path `JSON_EXISTS` fresh read-only sample at 19:54 SGT: load1/load5/load15 `12.49/11.15/8.95`, 12 runnable tasks on 32 CPUs. All four registered `8/8` limits failed, so no benchmark target, A/A runner, or candidate timing ran; no task-owned temporary path was created. Production remains unchanged.
+- Next: resume FTS-011 only after a fresh eligible gate, or select another current-primary candidate from the remaining crosswalk. The 648-row reconciliation remains open; unique eligibility is not yet established.
 
 ## Historical checkpoint — 2026-12-14 08:30 SGT
 
@@ -60041,3 +60043,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Retry M235 only after a fresh eligible `8/8` sample.
 - [ ] Continue reconciling the 648 primary source rows; the unique eligible optimization count remains unknown.
 - [ ] Complete the hundreds-of-optimizations goal with correctness first, no behavior or contract changes, and incremental publication to primary `master`.
+
+## CP3404 — FTS-011 fresh host-gate deferral — 2026-12-14
+
+- Resume preflight: verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `e04b047e6eb3b6e8f17196a68317b326aa0927b5`, zero ahead/behind. Existing source/Makefile edits, scripts, and recovery artifacts were preserved.
+- Fresh read-only host sample at 19:54 SGT: load1/load5/load15 `12.49/11.15/8.95`, 12 runnable tasks, 32 CPUs. All four registered `8/8` limits failed. The FTS-011 A/A target and runner were not invoked; no test setup, paired samples, or candidate timing ran.
+- No task-owned temporary path or raw runner log was created; nothing needed cleanup. Production remains unchanged. Retry FTS-011 only after a fresh eligible `8/8` sample.
+- [ ] Publish this FTS-011 gate deferral and cleanup checkpoint to verified upstream `master`.
+- [ ] Continue selecting a current-primary optimization candidate; reconcile the 648 source rows and establish the unique eligible count.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first and no behavior or contract changes.
