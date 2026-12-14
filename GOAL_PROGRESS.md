@@ -60051,5 +60051,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only host sample at 19:54 SGT: load1/load5/load15 `12.49/11.15/8.95`, 12 runnable tasks, 32 CPUs. All four registered `8/8` limits failed. The FTS-011 A/A target and runner were not invoked; no test setup, paired samples, or candidate timing ran.
 - No task-owned temporary path or raw runner log was created; nothing needed cleanup. Production remains unchanged. Retry FTS-011 only after a fresh eligible `8/8` sample.
 - [x] 2026-12-14 19:59 (0:05) Published the FTS-011 gate deferral and cleanup checkpoint as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- [ ] Retry the FTS-011 unchanged-source A/A only after a fresh eligible `8/8` host sample.
 - [ ] Continue selecting a current-primary optimization candidate; reconcile the 648 source rows and establish the unique eligible count.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first and no behavior or contract changes.
