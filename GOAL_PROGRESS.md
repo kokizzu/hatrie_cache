@@ -1,8 +1,9 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 19:54 SGT
+## Active checkpoint — 2026-12-14 19:59 SGT
 
 - Published the M235 gate deferral as `6675ca0a54c198bf6262ea4567f0b6fdbb8c4992`; post-push fetch verified it on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
+- Published the FTS-011 fresh host-gate deferral and cleanup receipt as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
 - CH-037's latest paired A/A attempt passed fresh host gates but failed the unchanged-source resource-equality gate at its first pair, before collecting latency samples. That exact schedule is closed; do not retry unchanged. No production code changed. Runner scratch removal, immediate temp audit, and exact `/tmp` scans all verified clean.
 - Next eligible work: select another current-primary candidate from the remaining source queue, or preregister a materially different CH-037 measurement method. CH-039, CH-042, and M235 still require their own fresh eligible `8/8` gates. The 648-row reconciliation remains open and the unique eligible optimization count is unknown.
@@ -60049,6 +60050,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Resume preflight: verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `e04b047e6eb3b6e8f17196a68317b326aa0927b5`, zero ahead/behind. Existing source/Makefile edits, scripts, and recovery artifacts were preserved.
 - Fresh read-only host sample at 19:54 SGT: load1/load5/load15 `12.49/11.15/8.95`, 12 runnable tasks, 32 CPUs. All four registered `8/8` limits failed. The FTS-011 A/A target and runner were not invoked; no test setup, paired samples, or candidate timing ran.
 - No task-owned temporary path or raw runner log was created; nothing needed cleanup. Production remains unchanged. Retry FTS-011 only after a fresh eligible `8/8` sample.
-- [ ] Publish this FTS-011 gate deferral and cleanup checkpoint to verified upstream `master`.
+- [x] 2026-12-14 19:59 (0:05) Published the FTS-011 gate deferral and cleanup checkpoint as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue selecting a current-primary optimization candidate; reconcile the 648 source rows and establish the unique eligible count.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first and no behavior or contract changes.
