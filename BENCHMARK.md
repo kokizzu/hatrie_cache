@@ -34748,6 +34748,48 @@ frontier. That failure is related history, distinct from the later
 unchanged. Neither proposal is a behavior-preserving performance optimization.
 No M227 candidate code, test, or benchmark was run on current primary.
 
+<a id="defer-m228-exactly-once-source-restart-new-api-contract-001"></a>
+## M228 exactly-once source restart: new API screen
+
+Current primary already exposes the opt-in `KafkaTableSource` checkpoint path
+through `ApplyBatchWithCheckpoint`, `RestoreCheckpoint`, and
+`ConsumeOnceWithCheckpoint`. Its store contract couples rows, offsets, and
+replay markers, and the consumer offset is committed only after the checkpoint
+write. Focused MZ-016 tests cover restart, duplicate replay, store-failure
+rollback, and commit ordering. The existing [MZ-016 benchmark](#mz-016-durable-kafka-source-checkpoints)
+uses a no-op checkpoint store and measures 4,796 ns/op, 2,800 B/op, and 36
+allocations for normal apply versus 5,992 ns/op, 3,728 B/op, and 49 allocations
+for checkpointed apply. This is the measured safety-path cost; it is not a
+durable-store I/O measurement or evidence for the proposed command-journal API.
+
+The latest saved M228 candidate, exact SHA
+`f3bd122225680c5036e831dd0c458fd07638bc79`, adds an exported command-journal
+source coordinator, a separate checkpoint-store interface, atomic `BATCH`
+records, and binary journal payload/tail format changes. It has no current
+primary caller and adds a new opt-in API rather than optimizing an existing
+path.
+
+Its branch benchmark compares fresh exactly-once `ApplyBatch` at a median
+699,244 ns/op, 3,240 B/op, and 39 allocations with the historical legacy
+command-plus-checkpoint control at 672,634 ns/op, 290 B/op, and 4 allocations:
+1.04x CPU time, 11.17x bytes, and 9.75x allocations. The feature-branch legacy
+control is 670,959 ns/op, 298 B/op, and 5 allocations. These are branch
+measurements, not a current-primary comparison. The benchmark's command
+journal is file-backed, but its source checkpoint store is an in-memory test
+double; the result does not include durable source-store I/O. The 1,727 ns/op
+duplicate retry and 336.5 ns/op binary-tail encoder measure different,
+narrower operations and do not offset the fresh-apply cost. Raw samples and
+the benchmark harness were inspected from the saved commit object; no candidate
+test or benchmark was run on current primary.
+
+Keep the earlier, separate exact SHA
+`2ff050bb4d73400c4d88b61a3b95863765c49509`'s failure attached to that
+implementation: its changefeed consumer `Restore` can replace newer committed
+offset/frontier state with a structurally valid stale snapshot. Do not retry
+that restore design unchanged. Both revisions are deferred from the
+behavior-preserving performance pass; an end-to-end current-path gain has not
+been demonstrated.
+
 ## M-U05 Arrangement-Only Recovery
 
 Command:
