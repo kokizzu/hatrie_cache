@@ -99,21 +99,27 @@ func TestCH030DynamicMapExistsAAResourcesEqual(t *testing.T) {
 		want bool
 	}{
 		{
-			name: "same rounded bytes and allocations",
+			name: "same reported integer metrics",
 			a:    ch030DynamicMapExistsAAArmSample{bytesPerScan: 361137.59, allocsPerScan: 4419.03, scans: 6},
 			b:    ch030DynamicMapExistsAAArmSample{bytesPerScan: 361137.55, allocsPerScan: 4419.02, scans: 6},
 			want: true,
 		},
 		{
-			name: "different rounded bytes",
-			a:    ch030DynamicMapExistsAAArmSample{bytesPerScan: 361137.49, allocsPerScan: 4419, scans: 6},
-			b:    ch030DynamicMapExistsAAArmSample{bytesPerScan: 361137.51, allocsPerScan: 4419, scans: 6},
+			name: "same reported metrics across rounding boundary",
+			a:    ch030DynamicMapExistsAAArmSample{bytesPerScan: 361137.54, allocsPerScan: 4419.03, scans: 6},
+			b:    ch030DynamicMapExistsAAArmSample{bytesPerScan: 361137.48, allocsPerScan: 4419.02, scans: 6},
+			want: true,
+		},
+		{
+			name: "different reported bytes",
+			a:    ch030DynamicMapExistsAAArmSample{bytesPerScan: 361137.99, allocsPerScan: 4419, scans: 6},
+			b:    ch030DynamicMapExistsAAArmSample{bytesPerScan: 361138.01, allocsPerScan: 4419, scans: 6},
 			want: false,
 		},
 		{
-			name: "different rounded allocations",
-			a:    ch030DynamicMapExistsAAArmSample{bytesPerScan: 361138, allocsPerScan: 4418.49, scans: 6},
-			b:    ch030DynamicMapExistsAAArmSample{bytesPerScan: 361138, allocsPerScan: 4418.51, scans: 6},
+			name: "different reported allocations",
+			a:    ch030DynamicMapExistsAAArmSample{bytesPerScan: 361138, allocsPerScan: 4418.99, scans: 6},
+			b:    ch030DynamicMapExistsAAArmSample{bytesPerScan: 361138, allocsPerScan: 4419.01, scans: 6},
 			want: false,
 		},
 		{
@@ -461,9 +467,10 @@ func ch030DynamicMapExistsAAArm(run func() (SQLQueryResult, error)) (ch030Dynami
 }
 
 func ch030DynamicMapExistsAAResourcesEqual(a, b ch030DynamicMapExistsAAArmSample) bool {
+	// testing reports integer B/op and allocs/op by truncating each per-op quotient.
 	return a.scans > 0 && b.scans > 0 &&
-		math.Round(a.bytesPerScan) == math.Round(b.bytesPerScan) &&
-		math.Round(a.allocsPerScan) == math.Round(b.allocsPerScan)
+		math.Trunc(a.bytesPerScan) == math.Trunc(b.bytesPerScan) &&
+		math.Trunc(a.allocsPerScan) == math.Trunc(b.allocsPerScan)
 }
 
 func ch030DynamicMapExistsAAValues(samples []ch030DynamicMapExistsAAArmSample, metric func(ch030DynamicMapExistsAAArmSample) float64) []float64 {
