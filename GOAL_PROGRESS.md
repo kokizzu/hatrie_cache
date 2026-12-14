@@ -59834,3 +59834,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue owner/caller/test/benchmark/failure and semantic-overlap reconciliation across the 648 primary source rows; keep the unique eligible optimization count unknown until evidence supports it.
 - [ ] Revisit parked ideas only after a new current-primary caller, materially different method, or new measured evidence.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3389 — CH-042 and M235 shared host-gate preflight — 2026-12-14
+
+- Fresh read-only sample at 2026-12-14 17:22 SGT: load1/load5/load15 `16.41/11.46/13.10`, 21 runnable tasks on 32 CPUs. Both CH-042 and M235 require an eligible 8/8 gate; this sample fails it, so neither registered benchmark target or runner was invoked. No tests, workload setup, timings, or production edits ran.
+- `make -s optimization-tmp-current-status` returned exit `0`, `total: 0`, `remaining: []`. No task-owned temporary path was created or needed deletion. This is an environment deferral, not a candidate result; retry only after a fresh eligible sample.
+- [x] 2026-12-14 17:22 (0:03) Rechecked the shared CH-042/M235 host gate; the sample failed 8/8, no runner started, and the owned-temp inventory remained empty.
+- [ ] Recheck CH-042 and M235 only after each fresh eligible 8/8 host sample; do not rerun unchanged schedules while the gate fails.
+- [ ] Continue owner/caller/test/benchmark/failure and semantic-overlap reconciliation across the 648 primary source rows; keep the unique eligible optimization count unknown until evidence supports it.
+- [ ] Revisit parked ideas only after a new current-primary caller, materially different method, or new measured evidence.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

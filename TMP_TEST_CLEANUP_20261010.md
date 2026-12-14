@@ -33095,3 +33095,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit`, `make -s verify-inspiration`, `make -s inspect-core-catalog-crosswalk`, and `make -s verify-benchmark-md-update` completed successfully. Each Make check was immediately followed by `make -s optimization-tmp-current-status`; every audit returned `total: 0`, `remaining: []`.
 - These documentation checks created no task-owned `/tmp` path, test cache, runner scratch, or evidence log. Nothing needed deletion; no Go test or benchmark ran.
+
+## CH-042 and M235 shared host-gate preflight — 2026-12-14 17:22 SGT
+
+- Read-only host sample `16.41/11.46/13.10`, 21 runnable tasks, 32 CPUs failed both 8/8 gates. Neither benchmark target was invoked, so no test or runner scratch was created.
+- Immediate owned-temp audit returned `total: 0`, `remaining: []`; no deletion was needed.
