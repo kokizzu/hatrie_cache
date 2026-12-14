@@ -38626,6 +38626,14 @@ samples were collected. The immediate owned-temporary audit returned
 `total: 0`, `remaining: []`. This is an environment deferral, not a control
 result or performance regression; retry only after a fresh eligible sample.
 
+Fresh control-gate recheck (2026-12-14 19:44 SGT): read-only load1/load5/load15
+was `11.40/8.37/7.25`, with 14 runnable tasks and 32 logical CPUs. Load1 and
+runnable count exceeded the registered `8/8` limit, so the A/A target was not
+invoked. No test, workload setup, timing, or candidate comparison ran, and no
+task-owned temporary path was created. This remains an environment deferral,
+not a control result or candidate regression; retry only after a fresh
+eligible sample.
+
 # CH-046: Columnar Wire Compression
 
 The current raw columnar stream remains the default after measurement. See
