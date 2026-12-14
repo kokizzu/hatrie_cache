@@ -33125,3 +33125,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 3 cases; post-edit `make -s verify-benchmark-md-update` passed; `make -s inspect-core-catalog-crosswalk` reported 109/154 Round 2 links. Each Make run was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
 - These were documentation checks only. No Go test, benchmark, or task-owned `/tmp` path was created; nothing needed deletion.
+
+## M249 crosswalk reconciliation — 2026-12-14 18:47 SGT
+
+- Baseline `make -s test-inspiration-crosswalk-audit` printed `3 cases passed`; its immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, `remaining: []`.
+- Post-edit `make -s test-inspiration-crosswalk-audit` passed all 3 cases; `make -s verify-inspiration` passed with 432 items; `make -s inspect-core-catalog-crosswalk` exited `0` and listed M249 under explicit Round 2 references. Every Make run was immediately followed by the owned-temp audit, which returned exit `0`, total `0`, `remaining: []`.
+- These were documentation checks only. No Go test, benchmark, runner scratch, or task-owned `/tmp` path was created; nothing needed deletion. Existing duplicate-target Make warnings came from unrelated dirty Makefile modules.

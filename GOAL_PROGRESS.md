@@ -59925,3 +59925,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue reconciling owner, caller, tests, benchmarks, failures, and semantic overlap across the 648 primary source rows; keep the eligible optimization count unknown until verified.
 - [ ] Revisit parked ideas only with a new current-primary caller, materially different method, or new measured evidence.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3396 — map M249 consistency fence to the subscription catalog — 2026-12-14
+
+- Resume preflight: local `master`, `FETCH_HEAD`, and `origin/master` matched at `489118f904f8ebb8a1572849d9de2d1d42b77246`, zero ahead/behind. The existing unrelated source/Makefile edits and recovery artifacts remain untouched.
+- Added M249 to the M-U27 subscription/replay crosswalk as an adjacent consistency API. Current primary `CommandJournal.WithReadFence` has no non-test caller; focused tests cover read/sequence handoff, journaled-write exclusion, callback errors, nil callbacks, and closed journals. Its saved comparison was 67.59 ns/op for the fence versus 65.47 ns/op for read plus `Sequence()`, with identical 0 B/op and 0 allocations. This is an additive contract with coordination cost, not a behavior-preserving current-path optimization; it is excluded from the optimization count.
+- Baseline `make -s test-inspiration-crosswalk-audit` printed 3 passing cases. Post-edit that audit passed 3/3, `make -s verify-inspiration` passed 432 items, and `make -s inspect-core-catalog-crosswalk` exited `0` with M249 in the explicit Round 2 references. Every Make run was immediately followed by `make -s optimization-tmp-current-status`, which returned exit `0`, total `0`, `remaining: []`. `git diff --check` passed; existing duplicate-target warnings came from unrelated dirty Makefiles.
+- No Go test, benchmark, or production edit ran; this was a crosswalk correction using existing source, tests, and saved measurements. No task-owned `/tmp` path was created or needed deletion. Cleanup evidence is in `TMP_TEST_CLEANUP_20261010.md`.
+- Host review: CHU48 output-reuse A/A remains gated by 8/8. The fresh 18:44 SGT read-only sample was load1/load5/load15 `6.46/6.16/8.12`, 2 runnable tasks on 32 CPUs; load15 exceeded the limit, so no runner started. The CHU48 candidate remains open and its schedule was not repeated.
+- [ ] Publish this M249 crosswalk correction, cleanup record, and CHU48 host-gate result to primary `master`.
+- [ ] Retry CHU48 output-reuse A/A only after a fresh eligible 8/8 host sample; keep the exact parity matrix and four workload cells.
+- [ ] Retry CH-037, CH-039, CH-042, and M235 only after their fresh eligible 8/8 host gates.
+- [ ] Continue reconciling owner, caller, tests, benchmarks, failures, and semantic overlap across the 648 primary source rows; keep the unique eligible optimization count unknown until verified.
+- [ ] Revisit parked ideas only with a new current-primary caller, materially different method, or new measured evidence.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
