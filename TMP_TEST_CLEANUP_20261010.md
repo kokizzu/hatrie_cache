@@ -33090,3 +33090,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-sql-parameterized-views-aa` returned a host-gate skip at load1/load5/load15 `11.95/20.20/19.13`, with 5 runnable tasks on 32 CPUs. The runner was not invoked; no test or benchmark scratch was created.
 - The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No cleanup was needed. Retry the unchanged-source A/A schedule only after a fresh eligible 8/8 host sample.
+
+## M241 optimizer-trace crosswalk documentation — 2026-12-14 17:13 SGT
+
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit`, `make -s verify-inspiration`, `make -s inspect-core-catalog-crosswalk`, and `make -s verify-benchmark-md-update` completed successfully. Each Make check was immediately followed by `make -s optimization-tmp-current-status`; every audit returned `total: 0`, `remaining: []`.
+- These documentation checks created no task-owned `/tmp` path, test cache, runner scratch, or evidence log. Nothing needed deletion; no Go test or benchmark ran.
