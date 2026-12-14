@@ -59528,3 +59528,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-by-row owner/test/benchmark/failure review.
 - [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3366 — 2026-12-14 — screen M224 materialized hydration progress
+
+- Resume preflight followed the CP3365 checkpoint; local `master` and `origin/master` matched at `d0574d2f2a989db78736e8534bececb439b7b939`. Existing unrelated edits remain preserved.
+- Current primary has no materialized-view `HydrationProgress` field or M224 lifecycle/API. M-U36's hydration counters belong to typed-table arrangements. The existing `SourceResolver` contract only says it supplies rows; it does not transfer row ownership or promise the resolver will not mutate returned rows.
+- Reviewed source branch `5bd6cd48dc490be11128ca1f9e97281452ad5661`, which depends on deferred M223 and adds a serialized progress status value plus an optional resolver interface with a new row-stability/ownership rule.
+- Its branch-reported 256-row benchmark compares legacy `SourceResolver` (274,309 ns/op, 271,052 B/op, 1,569 allocs) with progress+cardinality resolution (233,477 ns/op, 232,332 B/op, 1,067 allocs). The feature path avoids the legacy copy by using different row ownership, so it does not isolate progress accounting or establish an equivalent optimization. Results are not a current-primary rerun.
+- Deferred M224 from the behavior-preserving performance objective because it depends on M223, changes status/API contracts, and its benchmark changes ownership semantics. No source, tests, or benchmarks were applied or run; no task-owned temporary files were created. Do not retry the branch unchanged. A separate copy-elision hypothesis would need characterization tests for current ownership and matched measurements first.
+- Updated the M224 source row, crosswalk distinction, and benchmark screen. `make -s verify-inspiration` passed (432 items), `make -s verify-benchmark-md-update` passed, and scoped `git diff --check` passed.
+- [x] 2026-12-14 13:19 (0:03) Screened M224, preserved the non-equivalent branch result and missing-base/ownership reasons, and validated the updated Markdown without changing runtime code.
+- [ ] Screen the 13 remaining unreviewed Round 2 rows, M225–M237; M224 remains unchecked because the progress feature is not implemented on current primary.
+- [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-by-row owner/test/benchmark/failure review.
+- [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

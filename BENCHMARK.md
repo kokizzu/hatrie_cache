@@ -32026,6 +32026,31 @@ existing contract, and the workload shows no material speedup. Defer M223
 from the behavior-preserving optimization objective; do not reapply the
 candidate unchanged.
 
+<a id="m224-materialized-hydration-progress-screen"></a>
+## M224 Materialized Hydration Progress — Screened, Not Accepted
+
+The source branch for `5bd6cd48dc490be11128ca1f9e97281452ad5661` depends on
+M223's deferred materialized-view lifecycle and adds a `hydration_progress`
+JSON value to `MaterializedViewStatus`. Current primary has no materialized-view
+progress field or lifecycle to extend. Existing M-U36 counters report
+typed-table arrangement hydration, which has different owners and work units.
+
+The branch recorded five 256-row samples:
+
+| Path | Median ns/op | Median B/op | Median allocs/op | Feature/control |
+| --- | ---: | ---: | ---: | ---: |
+| Legacy `SourceResolver` control | 274,309 | 271,052 | 1,569 | baseline |
+| Progress + cardinality resolver | 233,477 | 232,332 | 1,067 | 0.85x CPU, 0.86x bytes, 0.68x allocations |
+
+These are branch-reported measurements, not a current-primary rerun. The
+feature path uses a new resolver ownership rule that allows it to retain
+returned rows and avoid the control path's copy; the comparison does not hold
+row ownership constant and does not isolate progress accounting. M224 also
+depends on M223 and changes the serialized status contract. Defer it from the
+behavior-preserving optimization objective; do not reapply the branch unchanged.
+Any separate copy-elision candidate must first preserve and test the existing
+`SourceResolver` ownership behavior, then use a matched benchmark.
+
 <a id="mu-024-workload-classes-and-priorities"></a>
 ## M-U24 Workload Classes And Priorities
 
