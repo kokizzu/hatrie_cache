@@ -59436,3 +59436,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Revisit T-U54 performance only after a fresh eligible `8/8` sample and a representative caller-level workload; retain its correctness fix without claiming a speedup before matched measurements.
 - [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation; 847 open-or-unverified rows is historical, and the unique eligible count remains unknown until deduplication.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract/behavior changes, and each validated checkpoint published on verified primary `master`.
+
+## CP3360 — preregister CH-031 control-first v2 evaluator — 2026-12-14
+
+- Preflight: fetched `origin master`; local `master`, fetched `FETCH_HEAD`, and `origin/master` matched at `7cb7e31cda6d27644e3c5946c678f8899cf22577`, zero ahead/behind. Existing unrelated source, Makefile, branch-review, and recovery-artifact changes remain untouched.
+- The fresh read-only host sample at 11:47 SGT was `9.89/14.60/16.03`, 4 runnable tasks on 32 CPUs. It fails the registered 8/8 gate; no Go test, benchmark setup, or timing run occurred.
+- Registered a materially new CH-031 method in `BENCHMARK.md`: true same-source controls first, four two-second pairs per 1/2/4-path workload, strict rounded resource equality and stability limits, then candidate timing only if every control passes. Candidate source edits remain gated on microbenchmark and matched CH044 end-to-end evidence.
+- Added a Python record parser/evaluator and `test-ch031-promoted-batch-control-v2`; it rejects malformed/zero timing records, incomplete or unstable pairs, resource drift, insufficient four-path gain, and small-path regressions.
+- Failed attempts: the expected red test-first run could not import the not-yet-created evaluator module. The first implementation run caught a test fixture bug that attached AB/BA timings to the wrong roles; fixed the fixture mapping and retained both failures in `TMP_TEST_CLEANUP_20261010.md`. Do not repeat either attempt unchanged.
+- Final `make -s test-ch031-promoted-batch-control-v2` passed all 10 tests. `make -s verify-benchmark-md-update` passed. Each target was followed immediately by the owned-temp audit; all returned `total: 0`, `remaining: []`. Existing duplicate-target Make warnings remain in the working-tree include graph.
+- No production code or behavior changed. This checkpoint only validates the new evaluator and preregisters the method; no candidate result is claimed.
+- [ ] Implement and smoke-test the isolated Go control/candidate harness through the CH-031 Make targets; do not run timings without a fresh eligible host sample.
+- [ ] Run the four-pair same-source control for all workloads only after a fresh 8/8 sample; candidate timing stays closed unless all three controls pass.
+- [ ] Run the matched candidate microbenchmark and CH044 end-to-end gate only after control qualification; keep or revert production changes by the registered thresholds.
+- [ ] Run the TT-024 unchanged-source calibration only after a fresh eligible 16/16 sample; require stable controls before candidate timing.
+- [ ] Run the SQL two-level, CH-037, CH-042, FTS-011, and T-U50 controls only after each distinct fresh eligible 8/8 gate; do not replay closed schedules unchanged.
+- [ ] Revisit T-U54 performance only after a fresh eligible 8/8 sample and a representative caller-level workload; preserve its correctness fix without claiming a speedup before matched measurements.
+- [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation; the 847-row count is historical and the unique eligible count remains unknown until deduplicated.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and each validated checkpoint published on verified primary `master`.

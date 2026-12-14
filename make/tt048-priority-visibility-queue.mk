@@ -182,6 +182,10 @@ test-ch031-promoted-batch-contract:
 benchmark-ch031-promoted-batch-aa:
 	bash ./scripts/run-ch031-automatic-json-subcolumns.sh promoted-aa
 
+.PHONY: test-ch031-promoted-batch-control-v2
+test-ch031-promoted-batch-control-v2:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_ch031_promoted_batch_control_v2.py
+
 .PHONY: commit-ch031-automatic-json-subcolumns
 commit-ch031-automatic-json-subcolumns:
 	bash ./scripts/deliver-ch031-automatic-json-subcolumns.sh commit

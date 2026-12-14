@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## CH-031 control-first evaluator tests — 2026-12-14 11:53 SGT
+
+- The test-first `make -s test-ch031-promoted-batch-control-v2` run initially exited `2` because its new test module did not exist yet (`ModuleNotFoundError`). This was the expected red phase; the Makefile target ran, and the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- The first implementation test run found a fixture-only AB/BA mapping error: the helper swapped arm labels but attached timings to the wrong side. The evaluator correctly rejected the synthetic candidate case. The helper was corrected; do not retry that incorrect fixture unchanged. The immediate temp audit again returned `total: 0`, `remaining: []`.
+- Final `make -s test-ch031-promoted-batch-control-v2` passed all 10 parser/evaluator tests. Its immediate temp audit returned `total: 0`, `remaining: []`. `make -s verify-benchmark-md-update` passed; its immediate temp audit also returned `total: 0`, `remaining: []`.
+- No Go test, benchmark, production edit, or task-owned `/tmp` path ran or was created. The read-only host sample `9.89/14.60/16.03`, 4 runnable tasks on 32 CPUs, failed the 8/8 gate, so no timing runner was invoked.
+
 ## TT-024 token-delta read-only host-gate recheck — 2026-12-14 11:05 SGT
 
 - Reviewed the preserved `hat/hatSchema/text_index.go` and `tt024_text_index_update_delta_test.go` diff and the registered calibration history. Test-first parity, public Upsert/rebuild parity, and the missing-posting repair case are recorded as passing; the local production prototype remains unmeasured and unpublished.
