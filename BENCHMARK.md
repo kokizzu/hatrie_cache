@@ -3542,6 +3542,39 @@ lock-plus-persistence comparison against this implementation; it does not
 justify replacing or wrapping the current path. No candidate test or benchmark
 was run for this screen because no runtime change was proposed.
 
+<a id="rej-ch004-m226-stale-restore-repeats-prior-correctness-failure-001"></a>
+<a id="defer-m226-durable-ownership-new-api-001"></a>
+## M226 durable consensus metadata: feature screen and failure history
+
+Current primary has the in-memory `hatTopology.PartitionOwnershipConsensusDecision`,
+`EvaluatePartitionOwnershipConsensus`, and decision validation, with focused
+tests for exact metadata binding, deterministic results, and malformed or
+stale decisions. The earlier CP2498 note predates this decision API. Primary
+still has no `DurablePartitionOwnershipStore`; the proposed HPO1 store has no
+current caller or matched data-path comparison. Adding it would introduce a
+new persistence API, not preserve current behavior or speed up an existing
+path.
+
+The saved M226 branch history contains distinct attempts. SHA
+`9ed3e01aec22bd1f974075e912aa5abe483604a4` accepts a structurally valid
+snapshot in `Restore`, allowing old ownership, generation, fencing-token,
+term, or frontier values to replace newer live state. SHA
+`f35dfe6e52c397538d5f1c03b1196ed605086691` adds compare-and-swap to commit but
+retains the unsafe `Restore`/`RestoreFrom` path. Do not retry either version
+unchanged. The later SHA
+`a4efbdad280a22dbc97671fca5a76cbccfafd3b5` uses monotone `Commit` and removes
+public restore, but remains an opt-in durable feature with no current caller.
+
+That later branch reports quorum evaluation at 979.4→992.2 ns/op with the same
+1,056 B/op and 10 allocations, a change within noise. Its new durable `Commit`
+is 2.297 ms/op, `Snapshot` is 115 ns/op, and reopen is 9.319 μs/op. These are
+branch-reported new-operation measurements, not current-primary reruns or
+evidence of an existing-path speedup/regression. The earlier HCM1 codec result
+is serialization-only and omits durable persistence. The separate C153f
+collector measurement is for delayed vote collection; it does not measure a
+durable metadata store. No M226 candidate code, test, or benchmark was run on
+current primary.
+
 <a id="persistent-node-epoch-acquisition"></a>
 ## Persistent Node Epoch Acquisition
 
