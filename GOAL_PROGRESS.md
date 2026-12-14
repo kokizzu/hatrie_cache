@@ -59978,7 +59978,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The external sample (`5.57/6.13/6.26`, 3 runnable, 32 CPUs) and wrapper gate (`6.07/6.17/6.26`, 5 runnable) passed. The test process passed the pre-setup gate (`7.04/6.46/6.35`, 6 runnable) but the fresh inner gate before the first pair saw 13 runnable tasks and deferred. No paired arms, timing samples, or candidate comparison ran; this is a host deferral, not a control result or performance regression.
 - The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` scans were empty. Evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T112011.817729Z.log`.
 - No source code changed. Keep the paired CH-037 method open; retry only after a fresh eligible `8/8` host sample. The prior pinned calibration remains closed.
-- [ ] Publish this second CH-037 gate deferral and cleanup receipt to primary `master`.
+- [x] 2026-12-14 19:25 (0:05) Published this second CH-037 gate deferral and cleanup receipt as `79fff05dad714636380c93b9bcb2881a2acbd72c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Retry the CH-037 paired schedule only after a fresh eligible `8/8` host sample.
 - [ ] Reopen CHU48 only with a materially different preregistered stability method; do not rerun its closed schedule unchanged.
 - [ ] Run CH-039, CH-042, or M235 only after each fresh eligible `8/8` host gate.
