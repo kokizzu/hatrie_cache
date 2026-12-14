@@ -33175,3 +33175,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The read-only sample failed all registered `8/8` limits: load1/load5/load15 `12.49/11.15/8.95`, with 12 runnable tasks on 32 CPUs. The benchmark target and runner were not invoked; no A/A samples or candidate timing ran.
 - No task-owned `/tmp` path or raw runner log was created, so no cleanup was needed. This is a host deferral, not a control result or candidate regression.
+
+## SQL summing-merge current-source test-first baseline — 2026-12-14 20:10 SGT
+
+- `make -s test-sql-summing-merge` passed (`hat/hatSql`, 0.007s). The isolated runner reported `scratch_removed=true`; its raw test log is `recovery-artifacts/sql-summing-merge-map-capacity-20261209/test-20261214T121010Z-2609787.log`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No test-owned `/tmp` files remained; the current-source test made no production changes.
+- Read-only host sample for the registered SQL summing-merge `16/16` gate was load1/load5/load15 `7.17/9.66/9.39`, 1 runnable task on 32 CPUs. The load1/runnable limits passed; no benchmark target or timing ran during this preflight.

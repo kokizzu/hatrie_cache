@@ -1,12 +1,12 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 19:59 SGT
+## Active checkpoint — 2026-12-14 20:10 SGT
 
 - Published the M235 gate deferral as `6675ca0a54c198bf6262ea4567f0b6fdbb8c4992`; post-push fetch verified it on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Published the FTS-011 fresh host-gate deferral and cleanup receipt as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
 - CH-037's latest paired A/A attempt passed fresh host gates but failed the unchanged-source resource-equality gate at its first pair, before collecting latency samples. That exact schedule is closed; do not retry unchanged. No production code changed. Runner scratch removal, immediate temp audit, and exact `/tmp` scans all verified clean.
-- Next eligible work: select another current-primary candidate from the remaining source queue, or preregister a materially different CH-037 measurement method. CH-039, CH-042, and M235 still require their own fresh eligible `8/8` gates. The 648-row reconciliation remains open and the unique eligible optimization count is unknown.
+- Next candidate: SQL summing-merge sparse-row capacity. Its current-source tests pass; the unstable 2-second baseline remains closed, and a materially longer 5-second/five-sample control is preregistered. The runner must pass its fresh `16/16` gate and both workload stability limits before any candidate timing. The 648-row reconciliation remains open and the unique eligible optimization count is unknown.
 - CH-039 host-gate recheck at 19:40 SGT: load1/load5/load15 `8.26/7.36/6.82`, 7 runnable tasks, 32 CPUs. Load1 exceeded the preregistered `8/8` limit, so no test or benchmark ran and no task-owned temporary path was created.
 - CH-042 host-gate recheck at 19:44 SGT: load1/load5/load15 `11.40/8.37/7.25`, 14 runnable tasks, 32 CPUs. Load1 and runnable count exceeded `8/8`; its A/A target was not invoked and no test or temporary path was created.
 - M235 host-gate recheck at 19:48 SGT: load1/load5/load15 `6.52/7.85/7.37`, 14 runnable tasks, 32 CPUs. The runnable-count limit failed; no A/A target, test, or runner was invoked and no test scratch was created.
@@ -60053,4 +60053,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-14 19:59 (0:05) Published the FTS-011 gate deferral and cleanup checkpoint as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Retry the FTS-011 unchanged-source A/A only after a fresh eligible `8/8` host sample.
 - [ ] Continue selecting a current-primary optimization candidate; reconcile the 648 source rows and establish the unique eligible count.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first and no behavior or contract changes.
+
+## CP3405 — SQL summing-merge sparse-row candidate recheck — 2026-12-14
+
+- Candidate remains limited to reserving capacity when cloning a non-nil sparse first row in `cloneSQLSummingMergeRow`; nil-first-row behavior and public semantics stay unchanged. The candidate is test-only; production source was not edited.
+- Test-first current-source baseline: `make -s test-sql-summing-merge` passed (`hat/hatSql`, 0.007s). The isolated runner reported `scratch_removed=true`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Evidence: `recovery-artifacts/sql-summing-merge-map-capacity-20261209/test-20261214T121010Z-2609787.log`.
+- The 2-second/five-sample baseline method remains closed after unstable 7.88% sparse and 8.82% dense spreads. A materially longer 5-second/five-sample unchanged-source control is preregistered in `BENCHMARK.md`; candidate timing remains prohibited unless both controls are stable.
+- Fresh read-only sample at 20:07 SGT: load1/load5/load15 `7.17/9.66/9.39`, 1 runnable task, 32 CPUs. The registered load1/runnable `16/16` limits passed, but the target must take its own fresh sample before running. No benchmark or timing ran in this preflight.
+- [x] 2026-12-14 20:10 (0:03) Re-ran the focused current-source summing-merge tests; they passed and the immediate owned-temp audit was empty.
+- [ ] Run the preregistered 5-second/five-sample unchanged-source controls only after a fresh eligible `16/16` target gate; close this method if either workload exceeds 5% spread or resources vary.
+- [ ] Time the test-only sparse-row capacity candidate only after stable controls; apply the registered parity, sparse improvement, dense non-regression, race, and package gates before any production edit.
+- [ ] Continue selecting current-primary candidates and reconciling the 648 source rows; unique eligible count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first and no behavior or contract changes.
