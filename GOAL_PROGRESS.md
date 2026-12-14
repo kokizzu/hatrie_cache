@@ -59669,3 +59669,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-level owner/test/benchmark/failure review.
 - [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3376 — 2026-12-14 — screen M234 bounded pending-output queue
+
+- Resume preflight after CP3375 publication: local `master`, `FETCH_HEAD`, and `origin/master` matched at `6a44da3dfad226254c10860ee0b389fb2d7a8cdb`, zero ahead/behind. Existing unrelated source/Makefile edits and recovery artifacts remain untouched.
+- Reused CP2510's prior review, inspected exact candidate SHA `6e6defa356a29e68a837479dc62eea775b00f74f`, its raw samples and benchmark harness, and rechecked current `hat/hatPipeline/sink_backpressure.go`. Primary's `SinkBackpressureRegistry` tracks frontier lag and has no payload queue; a source search found no `SinkPendingOutputQueue` implementation or non-test caller.
+- The candidate depends on M233 SHA `4a8bf02158f4a786dbf17fd7e3b4bb351aec9bc3` and adds a new public bounded queue API. Its saved five-sample branch medians for 256 items were 16,083 vs. 14,583 ns/op, 6,144 vs. 14,336 B/op, and 256 vs. 768 allocations for enqueue/ack; for retained items they were 15,894 vs. 16,286 ns/op, 22,752 vs. 14,336 B/op, and 259 vs. 768 allocations. The retained `B/op` is cumulative allocation, not live heap; neither workload measures a current-primary sink path.
+- Deferred exact SHA `6e6defa356a29e68a837479dc62eea775b00f74f` from the no-contract-change performance pass; do not retry unchanged. Kept separate the older exact M234 SHA `9d0940aaf633365071323f59ab28c5682ec16d2a`, which depends on a different, deferred M233 outbox and adds flow-control behavior. No candidate source, test, or benchmark ran on primary; no candidate scratch was created.
+- `make -s verify-inspiration` passed (432 items); `make -s verify-benchmark-md-update` passed; inspiration crosswalk self-test passed 3 cases; Product Idea Gaps audit passed exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53). Each Make check was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`. Scoped `git diff --check` passed. Make printed duplicate-target warnings from the pre-existing modified Makefiles.
+- Publication of this M234 review checkpoint to primary `master` is pending.
+- [ ] Screen the 3 remaining unreviewed Round 2 rows M235–M237; M222–M224 and M226–M234 remain screened but deferred and unchecked.
+- [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-level owner/test/benchmark/failure review.
+- [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

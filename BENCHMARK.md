@@ -35272,6 +35272,35 @@ unchanged unless the registry is constructed. See
 [MU043_SINK_BACKPRESSURE.md](MU043_SINK_BACKPRESSURE.md) for raw benchmark
 commands and operational semantics.
 
+## M234 bounded pending-output queue: no current-path gain
+
+Current primary has `SinkBackpressureRegistry` for frontier-based admission;
+that registry does not own payload queues. A source search found no
+`SinkPendingOutputQueue` implementation or non-test caller in current Go code.
+The candidate therefore adds a new public queue contract rather than
+optimizing an existing sink path.
+
+Exact candidate SHA `6e6defa356a29e68a837479dc62eea775b00f74f` (parent
+`4a8bf02158f4a786dbf17fd7e3b4bb351aec9bc3`) adds an opt-in bounded FIFO with
+item and key-plus-payload byte limits. The saved five-sample branch medians
+used 256 outputs, an 18-byte payload, and a 9-byte key on an AMD Ryzen 9 5950X,
+Linux/amd64:
+
+| Workload | Existing slice ns/op, B/op, allocs/op | Candidate queue ns/op, B/op, allocs/op | Candidate delta |
+| --- | ---: | ---: | --- |
+| Enqueue and acknowledge 256 | 14,583; 14,336; 768 | 16,083; 6,144; 256 | 10.3% slower; 57.1% fewer cumulative bytes; 66.7% fewer allocations |
+| Retain 256 pending outputs | 16,286; 14,336; 768 | 15,894; 22,752; 259 | 2.4% faster; 58.7% more cumulative bytes; 66.3% fewer allocations |
+
+The retained workload's `B/op` is cumulative allocation, not live retained
+heap. These are candidate-branch microbenchmarks, not a comparison with a
+current-primary sink consumer. The queue's configured occupancy bounds may be
+useful to an integrating caller, but this API is outside the current
+behavior-preserving pass and establishes no current-path performance gain.
+Defer this exact SHA and do not retry it unchanged. Keep the earlier exact M234
+retry/backpressure SHA `9d0940aaf633365071323f59ab28c5682ec16d2a` separate: it
+depends on the deferred M233 outbox and adds a different flow-control API.
+Neither candidate was applied or tested on primary.
+
 ## M-U45 Incremental Join Arrangement Selection
 
 Machine: AMD Ryzen 9 5950X, linux/amd64. Five samples per benchmark.
