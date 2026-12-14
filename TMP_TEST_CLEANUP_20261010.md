@@ -33245,3 +33245,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-ch030-dynamic-map-exists-aa` passed the external gate (`5.39/6.72/6.65`, runnable `3`) and all in-process gates through six pairs in the first cell (1,024 rows, 10% presence, one path). The corrected resource comparator passed. A/B/paired spreads were 22.55%/25.13%/30.84%, exceeding the registered 5% limit; the target stopped before the remaining cells. This is control instability, not a product regression. No candidate timing or production edit ran.
 - Raw output: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261214T142030.387578Z.log`. Runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - Close this exact schedule and do not retry unchanged. A materially different stability method is required before any CH-030 A/A revisit.
+
+## M235 read-only host-gate deferral — 2026-12-14 22:27 SGT
+
+- `/proc/loadavg` was `5.62/5.69/6.18`, with 48 runnable tasks on 32 logical CPUs. The registered `8/8` gate failed on runnable count, so `benchmark-sql-parameterized-views-aa` was not invoked. No workload setup, test, timing, runner scratch, or task-owned temporary path was created; no cleanup was needed.
+- This is an environment deferral, not a control result or candidate regression. Retry only after a fresh eligible sample.
