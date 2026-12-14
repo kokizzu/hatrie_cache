@@ -59383,3 +59383,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Implement the worker-zero merge seed only if stable controls and registered parity/performance/resource gates pass; rollback and record any failed limit.
 - [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and source expansion; keep the unique eligible count unknown until deduplication is complete.
 - [ ] Complete the broad hundreds-of-optimizations objective with correctness first, no contract/behavior changes, and published verified checkpoints.
+
+## CP3356 — T-U50 cursor A/A host-gate deferral — 2026-12-14
+
+- `make -s benchmark-t-u50-aa` read load1/load5/load15 `9.15/15.11/16.72`, with 5 runnable tasks on 32 CPUs. The registered `8/8` gate failed on all three load averages, so the runner was not invoked and no control or candidate samples ran.
+- The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; there were no task-owned temporary files to remove. This is an environment deferral, not a control result or performance regression.
+- No test or production change occurred. Retry the registered three-second unchanged-source control only after a fresh eligible `8/8` sample; do not repeat the older closed one-second schedule.
+- [x] 2026-12-14 10:32 (0:02) Ran the registered T-U50 Make entrypoint and recorded its fresh host-gate skip; `verify-benchmark-md-update` and scoped `git diff --check` passed, and both immediate temp audits were empty.
+- [ ] Run the unchanged-source SQL two-level baseline only after a fresh eligible `8/8` host sample; require stable controls before considering the worker-zero merge seed.
+- [ ] Run the preregistered T-U50 three-second control only after a fresh eligible `8/8` host sample; do not repeat the closed one-second schedule.
+- [ ] Implement the worker-zero merge seed only if stable controls and registered parity/performance/resource gates pass; rollback and record any failed limit.
+- [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and source expansion; keep the unique eligible count unknown until deduplication is complete.
+- [ ] Complete the broad hundreds-of-optimizations objective with correctness first, no contract/behavior changes, and published verified checkpoints.

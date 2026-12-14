@@ -33034,3 +33034,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The fresh read-only host sample (`22.64/15.70/14.74` load, 22 runnable tasks, 32 CPUs) failed the registered 8/8 gate. No benchmark target or test ran.
 - The targeted process search found no active Hatrie Go test/benchmark command. The top observed CPU consumer was `ollama` at about 15.7 cores. No test or benchmark was launched during this read-only audit, so it created no task-owned temporary path.
 - `make -s verify-benchmark-md-update` passed and was followed immediately by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
+
+## 2026-12-14 10:30 — T-U50 cursor A/A host-gate deferral
+
+- `make -s benchmark-t-u50-aa` read load `9.15/15.11/16.72` with 5 runnable tasks on 32 CPUs. The registered `8/8` gate failed on all three load averages; the runner was not invoked and no samples or benchmark scratch were created.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Nothing needed deletion.
+- This is an environment deferral, not a control result or performance regression. Retry only after a fresh eligible `8/8` sample.
