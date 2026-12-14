@@ -36011,6 +36011,47 @@ additive evolution, not this later incompatible evolution. Defer exact SHA
 branch test runner lacks the private temporary-file cleanup workflow, and no
 candidate test or benchmark was run on current primary.
 
+<a id="defer-m230-space-changefeed-frontier-backpressure-zero-lag-001"></a>
+## M230 changefeed frontier backpressure: contract and retry screen
+
+Current primary `SpaceChangefeed` bounds retained events and subscriber
+buffers. `Publish` remains nonblocking; a full subscriber buffer closes that
+subscriber with `ErrSpaceChangefeedOverflow`. Consumers can persist progress
+with `Advance`, but the feed does not use that checkpoint as a source admission
+frontier. The separate `hatPipeline.FrontierBackpressure` gate is opt-in and
+caller-wired; no non-test caller was found connecting it to `SpaceChangefeed`.
+
+Exact candidate SHA `d10337583cf226dbf24261438a079dbbf3feed50` adds a public
+`Backpressure` option, publish rejection/retry semantics, and lag/frontier
+statistics to the feed. It is a new opt-in behavior contract, not an
+optimization of the current publish path, and its parent M229 changefeed
+schema commit `a326cb63a4cebe5a311f65ae458af24ea9a5ea02` is deferred for the
+typed-subscriber correctness gap above.
+
+The saved candidate accepts `MaxLag: 0`, but with a fresh active subscriber at
+checkpoint zero, the first event has sequence one and is rejected. The
+subscriber therefore cannot receive an event to acknowledge, so the feed
+cannot make progress. The documented zero-lag meaning must be resolved before
+this API is reconsidered; do not retry the candidate unchanged. Its tests do
+not cover this initial-event case, and its runner lacks the private temporary
+cleanup workflow.
+
+Branch-only performance samples compare the scan-based and cached-frontier
+implementations. The scan version's enabled publish measured 289.9 ns/op
+against a 228.6 ns/op legacy median; a later cached run measured 293.5 ns/op
+enabled against 289.5 ns/op legacy, with 16 B/op and 2 allocations on both
+paths. Those legacy medians came from separate runs and varied by about 27%,
+so the apparent 1.4% difference is not a controlled current-primary result.
+Rejected publish measured 117.6 ns/op in the first run and 80.87 ns/op in the
+later run, a different operation. The cache reduces scan overhead within the
+new feature; it does not demonstrate a behavior-preserving gain to current
+primary. No candidate code, tests, or benchmarks were applied or run there.
+
+The separate exact M230 helper SHA
+`447ac8ab9521da18f85a3ed678c181dc025dccf6` is also rejected: its push helper
+runs `git push origin HEAD` without verifying the primary branch and could
+publish a topic branch. It was not executed. Do not use that helper unchanged.
+
 ## T-U28 Connection Pool Lifecycle
 
 The baseline was measured before the lifecycle integration. All measurements

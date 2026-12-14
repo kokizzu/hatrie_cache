@@ -59609,3 +59609,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-level owner/test/benchmark/failure review.
 - [ ] Run registered candidate schedules only after fresh host gates qualify; do not repeat closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3372 — 2026-12-14 — screen M230 source frontier backpressure
+
+- Resume preflight follows CP3371 publication; local `master`, `FETCH_HEAD`, and `origin/master` matched at `d80a780bad13ff7bd7ee5e0263db9337bba63e99`, zero ahead/behind. Existing unrelated working-tree changes remain preserved.
+- Current `SpaceChangefeed` uses bounded buffers and nonblocking `Publish`; it closes a subscriber whose buffer is full. `Advance` stores a consumer checkpoint but does not gate source publishing. The generic `hatPipeline.FrontierBackpressure` exists as an opt-in caller-wired gate, but no non-test integration with `SpaceChangefeed` was found.
+- Exact source candidate SHA `d10337583cf226dbf24261438a079dbbf3feed50` adds public feed backpressure and depends on deferred M229 SHA `a326cb63a4cebe5a311f65ae458af24ea9a5ea02`. Its `MaxLag: 0` setting passes validation but rejects the first event for a fresh active subscriber at checkpoint zero; no event can be delivered for acknowledgement. The branch test set does not cover this case and its runner lacks private-temp cleanup. Defer and do not retry unchanged.
+- The saved cache measurements are not a matched primary comparison: scan-enabled publish was 289.9 ns/op against a 228.6 ns/op legacy median, while a later cached run was 293.5 ns/op enabled versus 289.5 ns/op legacy, 16 B/op and 2 allocations on both. Legacy medians varied by about 27% between separate runs. Rejected-publish samples (117.6 then 80.87 ns/op) are a different operation. The cache improves within-feature scanning but does not show a current-path speedup.
+- Preserved the separate exact helper failure SHA `447ac8ab9521da18f85a3ed678c181dc025dccf6`: its `m227-push` runs `git push origin HEAD` without primary/upstream verification and could publish a topic branch. No helper or push was run; never execute it unchanged.
+- `make -s verify-inspiration` passed (432 items); `make -s verify-benchmark-md-update` passed; crosswalk self-test passed 3 cases; Product Idea Gaps audit passed exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53). Immediate owned-temp audit returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. No source test or benchmark ran.
+- [x] 2026-12-14 14:09 (0:04) Screened M230 against current changefeed and pipeline backpressure paths, recorded the zero-lag deadlock and unsafe push helper, and deferred the source feature.
+- [ ] Screen the 7 remaining unreviewed Round 2 rows M231–M237; M222–M224 and M226–M230 remain screened but deferred and unchecked.
+- [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-level owner/test/benchmark/failure review.
+- [ ] Run registered candidate schedules only after fresh host gates qualify; do not repeat closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
