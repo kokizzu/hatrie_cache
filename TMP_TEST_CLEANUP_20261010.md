@@ -33215,3 +33215,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The run log is `recovery-artifacts/ch031-promoted-batch-control-v2-20261214/test-20261214T132346.194322Z.log`. The isolated runner reported `scratch_removed=True`; exact check confirmed `/tmp/hatrie-ch031-control-v2.ttuykgn9` absent; `git worktree list` showed only the checkout and two pre-existing retained worktrees. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - Test-first runner repair: the first `make -s test-optimization-go-test-runner` run had 5 existing CPU-selection cases pass and 2 new evidence-path cases fail because `format_evidence_path` did not yet exist. The immediate owned-temp audit returned total `0`. After adding the formatter, the same target passed all 7 tests; its immediate audit again returned total `0`. Logs: `recovery-artifacts/optimization-go-test-runner-20261208/test-20261214T2128SGT-red.log` and `test-20261214T2128SGT-green.log`.
 - The formatter keeps checkout-local evidence paths relative and reports evidence outside an isolated checkout as an absolute path. No CH-031 production code changed. The exact control schedule remains open because no timed arm ran; retry only after a fresh eligible external and in-process `8/8` gate.
+
+## CH-031 fresh read-only host-gate deferral — 2026-12-14 21:39 SGT
+
+- `/proc/loadavg` was `9.33/7.20/7.16`, with 3 runnable tasks on 32 CPUs. The registered `8/8` gate failed at load1, so `benchmark-ch031-promoted-batch-control-v2` was not invoked. No setup, test, timing, runner scratch, or task-owned temporary path was created; no cleanup was needed.
+- This is a host deferral, not a CH-031 control result or candidate regression. Resume only after a fresh eligible gate.

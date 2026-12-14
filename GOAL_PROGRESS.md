@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 21:31 SGT
+## Active checkpoint — 2026-12-14 21:39 SGT
 
 - Published the M235 gate deferral as `6675ca0a54c198bf6262ea4567f0b6fdbb8c4992`; post-push fetch verified it on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Published the FTS-011 fresh host-gate deferral and cleanup receipt as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
@@ -10,6 +10,7 @@
 - Published the CP3407 pinned benchmark harness, passing test results, stable control measurements, and cleanup record as `bfa780c42080085443f510f1d2068482c92174cb`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - CH-031 control-first v2 was screened as a distinct current-primary candidate. The 21:23 target preflight passed `8/8` (`6.13/6.15/6.88`, 4 runnable), but the isolated test's immediate in-process gate failed (`14.03/9.24/7.89`, 12 runnable) before workload setup or any timed arm. The schedule remains open; candidate timing and production edits remain gated.
 - The runner then failed only while printing an evidence path outside its temporary checkout, after the Go test had cleanly skipped on its host gate. Added test-first coverage for local and external evidence paths; the initial two path cases failed because the helper did not exist, and the repaired runner passed all 7 tests. No CH-031 production code changed. Scratch was removed and the immediate temporary audit was zero.
+- Fresh CH-031 read-only host sample at 21:39 SGT: load1/load5/load15 `9.33/7.20/7.16`, 3 runnable tasks on 32 CPUs. Load1 exceeded the `8/8` threshold, so the target and runner were not invoked. No timing or task-owned temporary path was created.
 - Screened the sparse-first-row SQL summing map-capacity proposal against older SQL33 attempts and current callers. The same capacity-prepass/fused-validation shapes were already rolled back with unchanged resources and a dense-control slowdown; `SumSQLRows` has no in-repository non-test caller. No candidate timing or production edit ran. The proposal is parked; its no-retry boundary and recovered evidence are recorded under CP3408 in `BENCHMARK.md`.
 - Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
 - CH-037's latest paired A/A attempt passed fresh host gates but failed the unchanged-source resource-equality gate at its first pair, before collecting latency samples. That exact schedule is closed; do not retry unchanged. No production code changed. Runner scratch removal, immediate temp audit, and exact `/tmp` scans all verified clean.
