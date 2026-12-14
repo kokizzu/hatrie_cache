@@ -33993,6 +33993,53 @@ M232 ranged-journal-replay rejection at
 is a separate candidate and failure. No M232 candidate source, test, or
 benchmark ran on current primary, and no candidate scratch was created.
 
+<a id="defer-m233-retry-executor-and-outbox-new-api-no-current-gain-001"></a>
+## M233 sink retry and deduplication: existing ledger and candidate screens
+
+Current primary has `SQLSinkExactlyOnceLedger.CommitContext` for durable commit
+identity and frontier state, but no non-test caller of that ledger or a
+`SQLSinkRetryExecutor`. The saved candidate adds a new opt-in retry policy;
+it does not accelerate an existing current-primary call path. The earlier
+CP2508 note that the ledger dependency was absent is stale for today's primary:
+the ledger now exists. That correction does not make the retry API a
+behavior-preserving optimization.
+
+Exact candidate SHA `4a8bf02158f4a786dbf17fd7e3b4bb351aec9bc3` reports these
+five-sample medians from its branch. The compared retry loop uses the same
+branch-local ledger and a manual retry control, but this is not a current-
+primary run:
+
+| Branch path | Raw ns/op samples | Median ns/op | B/op | allocs/op |
+| --- | --- | ---: | ---: | ---: |
+| Manual retry, two attempts | 2,474, 2,350, 2,417, 2,420, 2,452 | 2,420 | 2,256 | 13 |
+| Retry executor, two attempts | 2,888, 2,856, 2,815, 2,751, 2,685 | 2,815 | 2,272 | 14 |
+| Manual single attempt | 1,828, 1,917, 2,013, 1,948, 1,817 | 1,917 | 1,960 | 9 |
+| Executor single attempt | 1,892, 1,923, 1,817, 1,962, 1,896 | 1,896 | 1,960 | 9 |
+| Manual already-committed dedup | 180.0, 178.6, 174.7, 174.8, 174.5 | 174.8 | 72 | 2 |
+| Executor already-committed dedup | 180.4, 183.8, 181.0, 182.5, 179.4 | 181.0 | 72 | 2 |
+
+In this branch benchmark, two-attempt retry costs 395 ns/op, 16 B/op, and one
+allocation over the manual loop (1.16x CPU). Single-attempt success is near
+parity at 0.99x with the same resources; already-committed dedup is 1.04x
+slower with the same resources. These are branch measurements, not evidence
+of a current-primary speedup.
+
+The executor can retry an ambiguous callback failure only if the destination
+atomically deduplicates the supplied idempotency key. The ledger alone cannot
+prevent a repeated external effect when the destination applies a write and
+then the callback returns an error; `HOLD-MU18-EXTERNAL-CALLBACK-ATOMICITY-001`
+records that counterexample. This sink-side requirement is part of the new
+contract and has no current-primary integration.
+
+Keep the separate exact M233 SHA
+`0d46f50a806c04fd6eb6d9dfdd6bb8ebe2fecc35` as a different rejected retry
+outbox: it depends on the deferred M231 upsert-record type, repeated pending
+replacement pushes stale heap entries without a bound, its benchmark compares
+against JSON rather than a current sink path, and its temporary-file selector
+uses prefix/age without proving ownership or checking live processes. Do not
+retry that queue unchanged. Neither M233 candidate was applied or tested on
+current primary, and no candidate temporary artifacts were created.
+
 ## MZ-021: Sink idempotency tokens
 
 Workload: derive one token from a warehouse sink, one partition frontier, and

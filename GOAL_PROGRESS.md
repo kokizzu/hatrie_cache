@@ -59653,3 +59653,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-level owner/test/benchmark/failure review.
 - [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3375 — 2026-12-14 — reconcile M233 sink retry review
+
+- Resume preflight after CP3374 publication: local `master`, `FETCH_HEAD`, and `origin/master` matched at `eb5f788d76df673f8b1fea7a9aada2f13c6da25b`, zero ahead/behind. Existing unrelated working-tree edits and recovery artifacts remain untouched.
+- Reused the completed CP2508 static review and read the exact saved candidate commits, avoiding any candidate test/benchmark rerun. Current primary now has `SQLSinkExactlyOnceLedger.CommitContext`; correct the old CP2508 note that this dependency was absent at review time. Current primary has no non-test caller for the ledger or retry executor, and no `SQLSinkRetryExecutor` implementation.
+- Exact newer candidate SHA `4a8bf02158f4a786dbf17fd7e3b4bb351aec9bc3` adds an opt-in bounded retry loop. Its branch-local two-attempt median is 2,815 vs. 2,420 ns/op for the manual loop, with 16 additional bytes and one extra allocation; single success is 1,896 vs. 1,917 ns/op with matching resources, and dedup is 181.0 vs. 174.8 ns/op with matching resources. Treat these as candidate-branch measurements, not current-primary results or an established speedup.
+- The new retry loop only avoids repeated external effects if the destination atomically deduplicates the supplied idempotency key. The existing `HOLD-MU18-EXTERNAL-CALLBACK-ATOMICITY-001` reproduces an apply-then-error retry that duplicates an effect when the sink does not enforce that key. No current sink integration supplies the new API or the required destination-side guarantee.
+- Kept the older exact M233 SHA `0d46f50a806c04fd6eb6d9dfdd6bb8ebe2fecc35` separate: its queue depends on deferred M231 record types, unbounded stale heap entries accumulate on repeated pending replacement, its benchmark compares against JSON instead of a current sink path, and its temp selection does not verify ownership or live processes. Do not retry either candidate unchanged.
+- Deferred both M233 APIs from behavior-preserving performance work. No candidate source, test, or benchmark ran on current primary, and no candidate scratch was created.
+- `make -s verify-inspiration` passed (432 items); `make -s verify-benchmark-md-update` passed; inspiration crosswalk self-test passed 3 cases; Product Idea Gaps audit passed exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53). Immediate owned-temp audit returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. Make emitted duplicate-target warnings from the pre-existing modified Makefiles.
+- Publication to primary `master` is pending.
+- [ ] Screen the 4 remaining unreviewed Round 2 rows M234–M237; M222–M224 and M226–M233 remain screened but deferred and unchecked.
+- [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-level owner/test/benchmark/failure review.
+- [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
