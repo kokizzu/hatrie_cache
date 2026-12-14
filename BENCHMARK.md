@@ -129,6 +129,61 @@ frontier and rejects age or byte-limit violations before creating a lease.
 See [M246_HISTORY_RETENTION_POLICY.md](M246_HISTORY_RETENTION_POLICY.md) for
 the API contract and limitations.
 
+## M248 Maintained Result Sharing Deferred
+
+Two retired M248 candidates are preserved here as branch-reported evidence;
+neither was reproduced on current `master`, and neither is accepted as an
+optimization.
+
+### DEFER-M248-IN-FLIGHT-STALE-RESULT-001
+
+Commit `5e35e86e8378180e9dbe73f3073bf567b7acee43` (parent
+`14e6be012f9c2e322504cf0aba4d18d6d21ae0a1`) added in-flight coalescing to the
+result cache. Its branch benchmark reported:
+
+| Workload | Ordinary cache | Maintained cache | Branch-reported result |
+|---|---:|---:|---|
+| Versioned miss | 446 ns/op, 360 B/op, 4 allocs | 733 ns/op, 648 B/op, 6 allocs | 1.64x slower, 80% more bytes, 2 more allocs |
+| Eight serialized duplicate misses | 106,738 ns/op, 4,050 B/op, 50 allocs | 38,490 ns/op, 4,677 B/op, 54 allocs | 2.77x faster, 8x fewer executor calls, 15% more bytes, 4 more allocs |
+
+Static review found a stale-result race in `ExecuteVersioned`: after the owner
+checks that the source version is unchanged, a mutation can advance the version
+before the owner publishes and closes its in-flight result. A caller that
+already observed the new version can join the old-version flight and receive
+the stale result without checking its version again. The branch test changes
+the version during execution, before the owner's final version check; it does
+not cover this check-to-publication window. Correctness failure rejects this
+candidate regardless of the serialized-workload speedup. Do not retry this
+commit unchanged.
+
+### DEFER-M248-OPT-IN-MAINTAINED-READ-SHARING-NEW-CONTRACT-001
+
+Commit `5a2ee61f9c1a7f17c416262b1c174a1ceba10020` (parent
+`0a51f6f5ae2af697d380fc77acb80b867d95ef25`) added opt-in
+`ShareIdenticalReads` to query subscriptions. Its branch benchmark reported
+five samples for 64 identical reads of a 1,024-row source:
+
+| Mode | Time/op | Bytes/op | Allocs/op | Resolver calls/op |
+|---|---:|---:|---:|---:|
+| Sharing unavailable | 56.13 ms | 112,538,406 | 653,959 | 64 |
+| Feature default-off | 56.68 ms | 112,538,406 | 653,959 | 64 |
+| Opt-in sharing | 33.33 ms | 68,104,289 | 396,426 | 1 |
+
+The opt-in path changes the number of resolver calls from 64 to 1. Custom
+resolvers may have observable side effects, so this changes public behavior
+even while disabled by default. The branch's benchmark samples were not
+independently reproduced. Keep this candidate outside the strict
+behavior-preserving goal; do not retry the unchanged API or claim its reported
+speedup as a current-primary result.
+
+Current `master` has neither `ShareIdenticalReads` nor the maintained-cache
+constructors. The existing `SQLQueryConditionCache` reuses bounded predicate
+match positions under a source-version check; it does not share complete
+subscription results. Keep M248 unchecked. Reopen only with a materially
+different design that preserves resolver-call behavior, closes the freshness
+race, has current-primary parity coverage, and demonstrates a measured gain on
+a real caller workload with stable controls.
+
 ## MZ-010 SQL Subscription Statement Grammar
 
 Command: `make benchmark-mz010-statement`
