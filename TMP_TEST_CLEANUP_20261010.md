@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## TT-024 token-delta read-only host-gate recheck — 2026-12-14 11:05 SGT
+
+- Reviewed the preserved `hat/hatSchema/text_index.go` and `tt024_text_index_update_delta_test.go` diff and the registered calibration history. Test-first parity, public Upsert/rebuild parity, and the missing-posting repair case are recorded as passing; the local production prototype remains unmeasured and unpublished.
+- A fresh read-only host sample reported load1/load5/load15 `7.30/17.36/19.43`, 1 runnable task on 32 CPUs. The TT-024 `16/16` gate fails on load5/load15; the benchmark target and runner were not invoked. This is an environment deferral, not a candidate result.
+- No test or benchmark ran and this diagnostic created no temporary path. The most recent immediate owned-temp audit returned `total: 0`, `remaining: []`.
+
 ## FTS-011 Tantivy #3052 source-map reconciliation — 2026-12-14 10:52 SGT
 
 - Baseline `make -s test-fts-product-ideas-audit` passed 13 self-test cases and `make -s verify-fts-product-ideas` resolved all 38 rows and local links. Each target was followed immediately by `make -s optimization-tmp-current-status`; both audits returned `total: 0`, `remaining: []`.
