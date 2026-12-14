@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 22:39 SGT
+## Active checkpoint — 2026-12-14 22:51 SGT
 
 - Published the M235 gate deferral as `6675ca0a54c198bf6262ea4567f0b6fdbb8c4992`; post-push fetch verified it on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Published the FTS-011 fresh host-gate deferral and cleanup receipt as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
@@ -19,6 +19,9 @@
 - After the comparator repair was published, the FTS-011 unchanged-source control completed six pairs in its first cell with equal integer resources, but A/B/paired spreads were 22.55%/25.13%/30.84%, above 5%. The registered schedule is now closed; do not repeat unchanged. Candidate timing did not run and production remains unchanged. The runner scratch and immediate temp audit were clean; raw values are in `BENCHMARK.md`.
 - M235's fresh 22:27 read-only host sample was `5.62/5.69/6.18`, with 48 runnable tasks on 32 CPUs. The registered `8/8` gate failed on runnable count, so its benchmark target and runner were not invoked. No setup, timing, or temporary path was created.
 - Shared CH-042/M235 read-only host sample at 22:33 SGT: load1/load5/load15 `6.68/8.98/7.82`, 3 runnable tasks on 32 logical CPUs. The `8/8` gate failed on load5; neither benchmark target was invoked. No tests, workload setup, timing, candidate comparison, or task-owned temporary path was created.
+- Re-screened the preserved source edits. Generic `NewSparsePrimaryIndex`/`Window` have no non-test call sites; SQL's similarly named option uses a separate segment-min/max path, so T-U54 remains a correctness-only local correction without a production performance claim. TT-024's `replaceTextIndexesLocked` is called from public `MaterializedSource.Upsert`, but the package has no non-test in-repository caller; any result is limited to this library API/workload.
+- TT-024's 4,096-update and 65,536-update/12-pair A/A schedules both exceeded the 5% same-source stability gate; both are closed and their timing harness was retired. No candidate comparison exists. A materially changed 524,288-update/8-pair plan with a stricter `8/8` gate and pinned, locked-thread execution is preregistered below; the old schedules will not be repeated.
+- Fresh read-only sample at 22:45 SGT was `6.23/6.58/6.92`, 4 runnable tasks on 32 CPUs. It met the proposed `8/8` external limits, but no target exists yet and the actual runner must take its own fresh gates.
 - Screened the sparse-first-row SQL summing map-capacity proposal against older SQL33 attempts and current callers. The same capacity-prepass/fused-validation shapes were already rolled back with unchanged resources and a dense-control slowdown; `SumSQLRows` has no in-repository non-test caller. No candidate timing or production edit ran. The proposal is parked; its no-retry boundary and recovered evidence are recorded under CP3408 in `BENCHMARK.md`.
 - Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
 - CH-037's latest paired A/A attempt passed fresh host gates but failed the unchanged-source resource-equality gate at its first pair, before collecting latency samples. That exact schedule is closed; do not retry unchanged. No production code changed. Runner scratch removal, immediate temp audit, and exact `/tmp` scans all verified clean.
@@ -48,6 +51,20 @@
 - [ ] Retry CH-042 or M235 only after each fresh eligible `8/8` sample; require stable unchanged-source controls before candidate timing.
 - [ ] Continue selecting a distinct current-primary candidate and reconciling the 648 primary source rows; keep the globally unique eligible count unknown until deduplicated.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, test first, reject regressions, and clean task-owned temporary paths after every run.
+
+## CP3410 — TT-024 candidate screen and new control preregistration — 2026-12-14
+
+- Resume preflight: local `master`, `FETCH_HEAD`, and `origin/master` matched at `8e21ce1aef004a4d96d330fdf89f1fb8399fb636`, zero ahead/behind; `git branch -avv` showed only local `master` and `origin/master`. Preserved existing unrelated source/Makefile edits and recovery artifacts.
+- Re-screened both saved source changes and their histories. Generic T-U54 `NewSparsePrimaryIndex`/`Window` have no non-test call site; SQL's similarly named option uses a separate segment/min/max path. T-U54 remains a local correctness correction with no qualified production performance claim. TT-024 routes `MaterializedSource.Upsert` through `replaceTextIndexesLocked`, but no non-test in-repository caller constructs `MaterializedSource`; the candidate's performance scope is this public library API.
+- TT-024 test-first parity and public Upsert/rebuild coverage passed in the saved logs. Its local production prototype remains unpublished. The prior 4,096-update and 65,536-update/12-pair same-source schedules failed stability; both exact schedules remain closed and must not be repeated. No candidate timing or performance regression result exists.
+- New schedule preregistration: 524,288 toggled updates per arm, 8 AB/BA pairs, one pinned CPU with the Go test goroutine locked to its OS thread, automatic GC disabled, and fresh load1/load5/load15 plus runnable limits of `8/8` on 32 CPUs before setup and every pair. Exact posting/index parity and bytes/allocations are checked. Candidate timing requires stable A/A, exact parity, at least 10% lower median update time, and no byte/allocation increase. See `BENCHMARK.md` for full gates and the no-retry boundary.
+- Fresh read-only sample at 22:45 SGT met the proposed external gate (`6.23/6.58/6.92`, 4 runnable, 32 CPUs); no calibration target exists yet and no workload or test ran. No task-owned temporary path was created.
+- `make -s verify-benchmark-md-update` passed; Make emitted duplicate/overriding-recipe warnings while loading its current includes. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- [ ] Publish this screen and the changed schedule on upstream `master`.
+- [ ] Test-first build the replacement A/A harness under the existing TT-024 Makefile module; do not touch production code until its setup/parity tests pass.
+- [ ] Run the new unchanged-source control only after its own fresh `8/8` gate; run candidate comparison only if every control is stable.
+- [ ] If the candidate misses its registered speed/resource gate, restore the pre-candidate production path and record the result; otherwise publish the tested change incrementally.
+- [ ] Continue reconciling the 648 primary source rows; the globally unique eligible count remains unknown. Continue the five-source objective with correctness first and no contract/behavior changes.
 
 ## Historical checkpoint — 2026-12-14 08:30 SGT
 

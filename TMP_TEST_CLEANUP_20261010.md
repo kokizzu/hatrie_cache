@@ -33256,3 +33256,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The read-only `/proc/loadavg` and `nproc` sample failed the registered `8/8` gate at load1/load5/load15 `6.68/8.98/7.82`, with 3 runnable tasks on 32 CPUs. Neither benchmark target or runner was invoked; no test-owned `/tmp` path was created, so no deletion was needed.
 - `make -s verify-benchmark-md-update` passed. The current Makefile load emitted duplicate/overriding-recipe warnings; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
 - Do not sweep shared temporary paths. Retry either schedule only after a fresh eligible host gate.
+
+## TT-024 candidate screen and control-method preregistration — 2026-12-14 22:51 SGT
+
+- This was a read-only source/history/host-gate screen followed by Markdown edits. `make -s verify-benchmark-md-update` passed; the current Makefile load emitted duplicate/overriding-recipe warnings, and the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test, benchmark, runner, or timing arm ran, so this step created no test-owned `/tmp` path and needed no deletion.
+- The candidate's prior test runs and cleanup receipts remain in their existing entries. The two failed A/A schedules are closed; the materially changed 524,288-update plan is preregistered in `BENCHMARK.md`. New harness tests must use the existing cleanup-owning Make/runner path and be followed immediately by the owned-temp inventory.
