@@ -59301,3 +59301,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Retry the preregistered CH-037 paired A/A only after a fresh eligible 8/8 host sample; candidate timing depends on stable controls.
 - [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and source expansion; keep the unique eligible count unknown until deduplication is complete.
 - [ ] Implement only a behavior-preserving candidate that passes test-first parity and matched performance/resource gates.
+
+## CP3350 — CH-037 paired A/A fresh host-gate deferral — 2026-12-14
+
+- `make -s benchmark-ch037-nested-map-array-join-paired-aa` passed Go fixture syntax and formatting, then deferred at the fresh load1/load5/load15 sample `26.29/14.93/12.33`, 25 runnable tasks, 32 CPUs. All four 8/8 limits failed; the wrapper reported `runner_not_invoked`. No Go workload setup, A/A timing, candidate comparison, or production edit ran.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; the deferral created no task-owned temporary paths.
+- [x] 2026-12-14 09:05 (0:04) Recorded the fresh CH-037 host-gate deferral and verified the owned-temp inventory is empty. This is an environment deferral, not a control result or performance regression.
+- [ ] Publish this gate and cleanup checkpoint on verified `master`.
+- [ ] Retry the paired A/A only after a fresh eligible 8/8 gate; implement only after stable controls and exact parity/resource gates.
+- [ ] Continue five-source reconciliation and source expansion; keep the unique eligible count unknown until owner/caller/test/benchmark/failure deduplication is complete.
+- [ ] Implement only a behavior-preserving candidate that passes test-first parity and matched performance/resource gates.

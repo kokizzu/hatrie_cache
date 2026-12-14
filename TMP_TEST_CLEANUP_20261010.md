@@ -32991,3 +32991,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s test-fts-product-ideas-audit`, `verify-fts-product-ideas`, `verify-fts-catalog-crosswalk`, `test-inspiration-crosswalk-audit`, `verify-product-idea-crosswalk`, and `verify-benchmark-md-update` completed successfully. Each was immediately followed by `make -s optimization-tmp-current-status`; every inventory returned `total: 0`, `remaining: []`.
 - The documentation and audit-script checks created no task-owned `/tmp` paths. No Go test, benchmark, production source change, or rollback was involved.
+
+## 2026-12-14 09:05 — CH-037 paired A/A host-gate deferral (CP3350)
+
+- The script-backed paired A/A target passed fixture syntax and formatting, then deferred at load1/load5/load15 `26.29/14.93/12.33`, 25 runnable tasks on 32 CPUs. All four registered 8/8 limits failed; the runner was not invoked, so no Go workload, benchmark setup, timing, or task-owned scratch ran.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, `total: 0`, `remaining: []`. No cleanup deletion was needed.
+- This is an environment deferral, not an A/A control result, candidate regression, or production change. Retry only after a fresh eligible 8/8 sample.
