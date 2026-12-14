@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 19:45 SGT
+## Active checkpoint — 2026-12-14 19:46 SGT
 
-- Published the CH-042 gate deferral as `2f29e4989a2c375954ce2bc3021239188d689812`; post-push fetch verified local `master`, `FETCH_HEAD`, and `origin/master` match with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
+- Published the CH-042 gate deferral as `2f29e4989a2c375954ce2bc3021239188d689812`, with receipt `0a407cee63260046eb8901c275b99de31ae4ad12`; post-push fetch verified both on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
 - CH-037's latest paired A/A attempt passed fresh host gates but failed the unchanged-source resource-equality gate at its first pair, before collecting latency samples. That exact schedule is closed; do not retry unchanged. No production code changed. Runner scratch removal, immediate temp audit, and exact `/tmp` scans all verified clean.
 - Next eligible work: select another current-primary candidate from the remaining source queue, or preregister a materially different CH-037 measurement method. CH-039, CH-042, and M235 still require their own fresh eligible `8/8` gates. The 648-row reconciliation remains open and the unique eligible optimization count is unknown.
