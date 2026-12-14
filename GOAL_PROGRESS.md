@@ -59465,6 +59465,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s benchmark-ch031-promoted-batch-control-v2` sampled load1/load5/load15 `24.40/24.65/24.19`, 29 runnable tasks on 32 CPUs. The registered 8/8 gate failed on all four limits and skipped before worktree creation or runner invocation. No A/A timing or production edit occurred.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; `git worktree list` showed only the main checkout and two previously retained detached worktrees. No cleanup was required.
 - [x] 2026-12-14 12:25 (0:01) Rechecked the published CH-031 control entrypoint; recorded the fresh host deferral and verified no test-owned temporary files or worktrees remained.
+- [x] 2026-12-14 12:28 (0:03) Published CP3361 as `93be82d11e71d652fc670c47513f9f6c837e17c6`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [ ] Run the complete four-pair same-source control phase only after a fresh 8/8 host sample; candidate timing stays closed unless all three workload controls pass.
 - [ ] Run the matched candidate microbenchmark and CH044 end-to-end gate only after control qualification; keep or revert production changes by the registered thresholds.
 - [ ] Run the TT-024 unchanged-source calibration only after a fresh eligible 16/16 sample; require stable controls before candidate timing.
