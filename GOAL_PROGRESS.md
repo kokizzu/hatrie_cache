@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 08:10 SGT
+## Active checkpoint — 2026-12-14 08:15 SGT
 
 - CH-037 paired map-traversal calibration is the current optimization lead. Its script/Makefile harness and 8/8 preflight are published on verified `master` as `9b91b980768fa9856bcd10af409174909ee0ba5d`; the harness publication receipt is `39c2970b95c97dafc3d8e0596c20792122889eaa`, and the first host deferral is `a3431a44455e4d4f35e77536e2b0a31d83b121cb`. The focused parity/setup harness passed; the A/A runner was not invoked at load `16.12/14.78/12.24` with 24 runnable tasks. Read-only diagnostics at 08:05 and 08:07 were respectively `22.64/20.44/15.76` (26 runnable) and `4.86/14.42/15.04` (5 runnable) on 32 CPUs; both fail the registered 8/8 gate and are not benchmark results. Retry only when the target's fresh gate is eligible. Production is unchanged.
 - The current reverse crosswalk audit is Engine Ideas 83/151, Inspiration Backlog 95/163, and Inspiration Round 2 107/154: 183 rows are unlinked by those tables. The open Engine queue screen showed residual capability/integration gaps; this quick screen did not identify a second current-path, behavior-preserving optimization. These link gaps are not a unique eligible count; 847 remains the latest historical open-or-unverified count pending full deduplication.
@@ -59253,6 +59253,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - A read-only host diagnostic at 08:07 reported load1/load5/load15 `4.86/14.42/15.04`, 5 runnable tasks on 32 CPUs. The registered 8/8 gate fails at load5 and load15, so no benchmark target was invoked and no setup or timing ran. This is a host deferral, not a control result or performance regression.
 - The existing CH-037 A/A schedule remains pending a fresh eligible 8/8 gate. Production is unchanged. The prior owned-temp audit reported `total: 0`, `remaining: []`; this diagnostic created no task-owned scratch.
-- [ ] Record and publish the 08:07 read-only host-gate diagnostic; no benchmark or production code ran.
+- [x] 2026-12-14 08:15 (0:05) Recorded the 08:07 read-only host-gate diagnostic; no benchmark or production code ran. Published as `23ddd414d`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Retry the published CH-037 paired A/A target after a fresh eligible 8/8 gate; implement only after stable same-source controls and exact parity/resource gates.
 - [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and the hundreds-of-optimizations objective; keep the eligible count unknown until deduplication is complete.
