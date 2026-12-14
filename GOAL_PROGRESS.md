@@ -21,6 +21,7 @@
 - FTS-011 multi-path `JSON_EXISTS` fresh read-only sample at 19:54 SGT: load1/load5/load15 `12.49/11.15/8.95`, 12 runnable tasks on 32 CPUs. All four registered `8/8` limits failed, so no benchmark target, A/A runner, or candidate timing ran; no task-owned temporary path was created. Production remains unchanged.
 - Next: retry the still-open CH-031 control-first v2 only after a fresh eligible host gate; select another current-primary candidate if it remains blocked. Continue FTS-011 only after its own fresh eligible gate. The 648-row reconciliation remains open; unique eligibility is not yet established.
 - [x] 2026-12-14 21:37 (0:06) Published the Go test runner evidence-path repair and CH-031 host-gate/cleanup record as `4da9c8d48bcd1cd01cd0af845e4fea20289ddbb9`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- [x] 2026-12-14 21:41 (0:02) Published the fresh CH-031 read-only host-gate deferral as `3ade669784976a0344b1f3a6d30dfa270deb57c8`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Resume the registered CH-031 control only after a fresh eligible external and in-process `8/8` host sample; this skipped run produced no timing result.
 
 ## Historical checkpoint — 2026-12-14 08:30 SGT
