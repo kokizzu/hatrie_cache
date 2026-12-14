@@ -59473,3 +59473,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Revisit T-U54 performance only after a fresh eligible 8/8 sample and a representative caller-level workload; preserve its correctness fix without claiming a speedup before matched measurements.
 - [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation; the 847-row count is historical and the unique eligible count remains unknown until deduplicated.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and each validated checkpoint published on verified primary `master`.
+
+## CP3362 — CH-031 fresh control preflight deferral — 2026-12-14
+
+- Rechecked the registered target after the prior high-load sample had aged. No Hatrie Go test or benchmark process was active. Local `master`, `FETCH_HEAD`, and `origin/master` matched at `1d6d3e9e98a5d8ab07f504c9892f7bbb4545a8cf`, zero ahead/behind.
+- `make -s benchmark-ch031-promoted-batch-control-v2` sampled load1/load5/load15 `24.97/23.29/22.73`, with 20 runnable tasks on 32 CPUs. All four 8/8 limits failed; the runner was not invoked and no benchmark worktree or timing started.
+- Immediate owned-temp audit returned `total: 0`, `remaining: []`; the worktree list remained the main checkout plus the two previously retained detached worktrees. Nothing needed deletion.
+- [x] 2026-12-14 12:40 (0:01) Rechecked the current CH-031 host gate after the earlier sample aged; recorded the deferral and verified test-owned temporary cleanup.
+- [ ] Run the complete four-pair same-source control phase only after a fresh 8/8 host sample; candidate timing stays closed unless all three workload controls pass.
+- [ ] Run the matched candidate microbenchmark and CH044 end-to-end gate only after control qualification; keep or revert production changes by the registered thresholds.
+- [ ] Run the TT-024 unchanged-source calibration only after a fresh eligible 16/16 sample; require stable controls before candidate timing.
+- [ ] Run the SQL two-level, CH-037, CH-042, FTS-011, and T-U50 controls only after each distinct fresh eligible 8/8 gate; do not replay closed calibrations unchanged.
+- [ ] Revisit T-U54 performance only after a fresh eligible 8/8 sample and a representative caller-level workload; preserve its correctness fix without claiming a speedup before matched measurements.
+- [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation; the 847-row count is historical and the unique eligible count remains unknown until deduplicated.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and each validated checkpoint published on verified primary `master`.

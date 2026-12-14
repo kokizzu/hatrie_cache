@@ -14,6 +14,12 @@
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; `git worktree list` showed no new task worktree. No task-owned temporary path needed deletion.
 - This is a host deferral, not a control result or product regression. Retry only after a fresh eligible sample; do not treat this sample as timing evidence.
 
+## CH-031 control-first v2 second fresh host-gate skip — 2026-12-14 12:39 SGT
+
+- `make -s benchmark-ch031-promoted-batch-control-v2` read load1/load5/load15 `24.97/23.29/22.73`, 20 runnable tasks on 32 CPUs. All 8/8 limits failed; it reported `runner_not_invoked` before worktree or benchmark setup.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. `git worktree list` confirmed no new worktree; no task-owned temporary path needed deletion.
+- No timing or production change occurred. This host deferral does not qualify or reject the candidate.
+
 ## CH-031 control-first evaluator tests — 2026-12-14 11:53 SGT
 
 - The test-first `make -s test-ch031-promoted-batch-control-v2` run initially exited `2` because its new test module did not exist yet (`ModuleNotFoundError`). This was the expected red phase; the Makefile target ran, and the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.

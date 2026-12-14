@@ -42852,6 +42852,7 @@ The historical microbenchmarks report a 2.16x faster, 64x smaller dense-bound bu
 - Current host eligibility is not assumed. The 2026-12-14 11:47 SGT read-only sample was `9.89/14.60/16.03`, 4 runnable tasks on 32 CPUs; it fails the 8/8 gate. No timed workload was started for this registration.
 - The script-backed control target was smoke-checked at 12:10 SGT. Its fresh preflight sample was `36.43/29.55/22.51`, 41 runnable tasks on 32 CPUs; it skipped before worktree creation or runner invocation. No timing was collected.
 - Fresh target preflight at 12:25 SGT: `make -s benchmark-ch031-promoted-batch-control-v2` read load1/load5/load15 `24.40/24.65/24.19`, 29 runnable tasks on 32 CPUs. The registered 8/8 gate failed on all four limits; the runner reported `runner_not_invoked`, and no timing, worktree, or task-owned temporary path was created. This is host deferral only, not an A/A result or candidate regression.
+- Fresh target preflight at 12:39 SGT: the same registered target read load1/load5/load15 `24.97/23.29/22.73`, 20 runnable tasks on 32 CPUs. The 8/8 gate again failed on all four limits and skipped before worktree creation or runner invocation. No timing was collected; this is a second fresh host deferral, not a control result or regression.
 
 ## CANDIDATE-FTS011-DYNAMIC-MAP-EXISTS-001 — preregistered 2026-12-13
 
