@@ -59725,6 +59725,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - M237 review commit `0a2380dbf79bee5bd39fe0617173390e96631e65` was pushed to verified `origin/master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` at that commit with zero ahead/behind.
 - [x] 2026-12-14 15:30 (0:08) Screened and published M237; no candidate met the behavior-preserving current-path gate, so its source row remains unchecked.
 - The six previously unreviewed Round 2 rows M232–M237 are now screened; 0 remain unreviewed. Fifteen source rows remain open/deferred and unchecked: M222–M224 and M226–M237.
+- [ ] Resume the original `hat/hatCommand/wire.go` read-only screen; inspect the relevant functions and `BENCHMARK.md` history before selecting a test-first, behavior-preserving candidate.
 - [ ] Retry the unchanged-source M235 A/A schedule only after a fresh eligible 8/8 host sample.
 - [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count after row-level owner/test/benchmark/failure/overlap review.
 - [ ] Run registered candidate schedules only after fresh host gates qualify; do not repeat closed schedules unchanged.
