@@ -604,7 +604,15 @@ Round 2 `M222`–`M237` remain open in their source checklist; their related
 Product Idea Gaps or Engine Ideas entries do not close them. This first pass
 classifies links, not implementation eligibility. Source checkbox reconciliation
 and exact owner/test/benchmark review are still required before counting unique
-open optimizations.
+eligible behavior-preserving optimizations.
+
+Round 2 M222 is screened but remains unchecked: current-primary
+`ReplicaHotHandoff` installs and catches up one replacement replica; it does
+not fan out active maintained-view refreshes to multiple compute workers. The
+separate source-branch implementation adds that opt-in availability behavior,
+with branch-reported 1.97x refresh CPU and 2.00x bytes/allocations on its
+256-row workload. It is an HA feature with a measured compute cost, not a
+behavior-preserving optimization candidate; see the [M222 benchmark screen](BENCHMARK.md#m222-replicated-compute-workers-screen).
 
 ## Materialize cross-catalog links — remaining rows
 

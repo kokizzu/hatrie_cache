@@ -59501,3 +59501,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation; the unique eligible-optimization count remains unknown until row-level reconciliation is complete.
 - [ ] Run CH-031 controls and the other registered candidate schedules only after each fresh host gate qualifies; do not repeat closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and each validated checkpoint published on verified primary `master`.
+
+## CP3364 — 2026-12-14 — screen M222 replicated compute workers
+
+- Resume preflight followed the CP3363 publication; local `master` and `origin/master` matched at `5fa7f278470b9ed5e80db25e89d323e06d259c4e`. Existing unrelated worktree changes remain preserved.
+- Current primary has no `MaterializedViewComputeReplicaSet` implementation or in-repository caller. `ReplicaHotHandoff` covers snapshot/delta catch-up and promotion of one replacement replica, not active refresh fanout.
+- Reviewed exact source branch `8bde2606e56b81e252b0b1ae1427098b65cf0d3e` and its saved five-sample, 256-row benchmark: one replica 324,490 ns/op, 295,498 B/op, 2,067 allocs/op; two workers 638,744 ns/op, 591,041 B/op, 4,135 allocs/op. These are branch-reported, not a current-primary rerun: 1.97x refresh CPU and 2.00x bytes/allocations for an opt-in HA feature.
+- Deferred M222 from the behavior-preserving performance objective. It adds new high-availability behavior and increases measured compute/resource cost; do not retry the source branch unchanged. No code was applied and no test or benchmark ran.
+- Annotated the still-unchecked M222 source row, recorded the distinction from replacement hot handoff in the crosswalk, and preserved the negative measurement with its provenance in `BENCHMARK.md`. `make -s verify-inspiration` passed (432 items), `make -s verify-benchmark-md-update` passed, and scoped `git diff --check` passed. No task-owned temporary files were created.
+- [x] 2026-12-14 13:09 (0:05) Screened M222 against current primary and its saved benchmark; deferred the HA feature from performance work and recorded the cost and distinction without applying code.
+- [ ] Screen the remaining 15 unreviewed Round 2 rows, M223–M237; M222 remains unchecked because this feature is not implemented on current primary.
+- [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-by-row owner/test/benchmark/failure review.
+- [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

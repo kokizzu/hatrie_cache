@@ -31977,6 +31977,31 @@ than the admission operation. See
 [MU023_CLUSTER_QUERY_ADMISSION.md](MU023_CLUSTER_QUERY_ADMISSION.md) for
 resource semantics and cancellation behavior.
 
+<a id="m222-replicated-compute-workers-screen"></a>
+## M222 Replicated Compute Workers — Screened, Not Accepted
+
+The source branch for `8bde2606e56b81e252b0b1ae1427098b65cf0d3e` adds an
+opt-in `MaterializedViewComputeReplicaSet` that refreshes independent view and
+point-index registries for high availability. Current primary has no such set
+or in-repository caller. Its `ReplicaHotHandoff` code handles snapshot and
+delta catch-up for one replacement replica, which is adjacent failover support,
+not simultaneous replicated compute.
+
+The branch recorded five `-benchmem` samples for a 256-row refresh on Linux
+amd64 / AMD Ryzen 9 5950X:
+
+| Path | Median ns/op | Median B/op | Median allocs/op | Result |
+| --- | ---: | ---: | ---: | --- |
+| One-replica control | 324,490 | 295,498 | 2,067 | baseline |
+| Two replicated compute workers | 638,744 | 591,041 | 4,135 | 1.97x CPU, 2.00x bytes, 2.00x allocations |
+
+These are branch-reported measurements, not a current-primary rerun. The
+change adds an HA capability rather than accelerating an existing path, and
+the measured replica fanout nearly doubles refresh work and transient memory.
+Defer it from the behavior-preserving optimization objective; do not reapply
+the candidate unchanged. Reconsider only if in-process high availability is
+explicitly in scope and its duplicated compute cost is acceptable.
+
 <a id="mu-024-workload-classes-and-priorities"></a>
 ## M-U24 Workload Classes And Priorities
 
