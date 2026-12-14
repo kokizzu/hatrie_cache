@@ -66,6 +66,18 @@
 - [ ] If the candidate misses its registered speed/resource gate, restore the pre-candidate production path and record the result; otherwise publish the tested change incrementally.
 - [ ] Continue reconciling the 648 primary source rows; the globally unique eligible count remains unknown. Continue the five-source objective with correctness first and no contract/behavior changes.
 
+## CP3411 — test-first TT-024 A/A harness — 2026-12-14
+
+- Implemented the host-gated wrapper, one-process control-then-candidate phase guard, fresh internal gate before setup and every pair, deterministic 8,192-row setup, exact pre/post-pair rebuild parity, and timing/resource decision helpers. The one-process design avoids a second isolated cold-cache package build between control and candidate.
+- Test-first failures were harness-only: the initial wrapper baseline failed before the wrapper module existed; the initial Go baseline failed on intentionally missing helper functions; and two wrapper migration runs exposed obsolete two-phase expectations and one wrong status-string expectation. All were corrected before any timing. The final wrapper suite passed 7/7, and the focused Go target passed the 4 harness checks plus 3 existing TT-024 parity/public-upsert checks.
+- Cost: the final isolated Go test target took about 2:33 wall time, dominated by rebuilding the package in its temporary `GOCACHE`; `scratch_removed=True`, and the immediate temporary audit returned `total: 0`, `remaining: []`. Evidence: `recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261214T152738.769344Z.log`.
+- A read-only preflight sample was load1/load5/load15 `5.62/9.11/10.56`, 3 runnable on 32 CPUs. It failed the `8/8` gate on load5/load15, so the benchmark target was not invoked and no temporary path or timing result was created. The production prototype remains unchanged by this harness work.
+- [ ] Publish this validated harness checkpoint to verified primary `master` and confirm zero ahead/behind.
+- [ ] Run the unchanged-source control only after a fresh eligible `8/8` gate; run candidate comparison only if all eight controls stabilize.
+- [ ] If a stable candidate misses its registered speed/resource gate, restore the pre-candidate production path and record the rollback; otherwise publish the tested change incrementally.
+- [ ] Retry CH-042/M235 only after fresh eligible `8/8` gates; continue screening candidates only after owner, test, benchmark, and failure-history review.
+- [ ] Reconcile the 648 overlapping source rows and complete the five-source objective; global unique eligibility remains unknown. Review the preserved Makefile split without disturbing dirty work.
+
 ## Historical checkpoint — 2026-12-14 08:30 SGT
 
 - CH-037 paired map-traversal calibration is the current optimization lead. Its script/Makefile harness and 8/8 preflight are published on verified `master` as `9b91b980768fa9856bcd10af409174909ee0ba5d`; the harness publication receipt is `39c2970b95c97dafc3d8e0596c20792122889eaa`, and the first host deferral is `a3431a44455e4d4f35e77536e2b0a31d83b121cb`. The focused parity/setup harness passed; the A/A runner was not invoked at load `16.12/14.78/12.24` with 24 runnable tasks. Read-only diagnostics at 08:05 and 08:07 were respectively `22.64/20.44/15.76` (26 runnable) and `4.86/14.42/15.04` (5 runnable) on 32 CPUs; both fail the registered 8/8 gate and are not benchmark results. A second target preflight at 08:15 also deferred at `19.81/17.91/16.20` with 20 runnable tasks; no runner or timing started. Retry only when the target's fresh gate is eligible. Production is unchanged.
