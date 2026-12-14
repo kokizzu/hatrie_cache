@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 19:44 SGT
+## Active checkpoint — 2026-12-14 19:45 SGT
 
-- Published the CH-039 gate deferral as `621d02658778b0951db989c71619ebe339068479`; post-push fetch verified local `master`, `FETCH_HEAD`, and `origin/master` match with zero ahead/behind. The earlier wire/CH-037 record is `dc249f1c1216549c49fb1fbb6accf518f78038b6`. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
+- Published the CH-042 gate deferral as `2f29e4989a2c375954ce2bc3021239188d689812`; post-push fetch verified local `master`, `FETCH_HEAD`, and `origin/master` match with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Read-only screen of `hat/hatCommand/wire.go` and its `BENCHMARK.md` history found no fresh candidate. The previously measured Accept/media, response-size/read-scratch, response-pool/encoding, request-release, and Pairs-map candidates remain closed at their recorded gates; bounded request Values reuse is already implemented.
 - CH-037's latest paired A/A attempt passed fresh host gates but failed the unchanged-source resource-equality gate at its first pair, before collecting latency samples. That exact schedule is closed; do not retry unchanged. No production code changed. Runner scratch removal, immediate temp audit, and exact `/tmp` scans all verified clean.
 - Next eligible work: select another current-primary candidate from the remaining source queue, or preregister a materially different CH-037 measurement method. CH-039, CH-042, and M235 still require their own fresh eligible `8/8` gates. The 648-row reconciliation remains open and the unique eligible optimization count is unknown.
@@ -60025,7 +60025,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Resume preflight: local `master`, `FETCH_HEAD`, and `origin/master` matched at `a0ffb8543b86ac3b4e539206a656b340a04f9517`, zero ahead/behind; existing unrelated edits and artifacts remain untouched.
 - Read-only host sample at 19:44 SGT: load1/load5/load15 `11.40/8.37/7.25`, 14 runnable tasks, 32 CPUs. The CH-042 `8/8` gate failed on load1 and runnable count. Its A/A target, test, setup, runner, and timing did not run.
 - No task-owned temporary path or raw run log was created; there was nothing to clean. Production remains unchanged.
-- [ ] Publish the CH-042 gate deferral and cleanup checkpoint after documentation verification.
+- [x] 2026-12-14 19:45 (0:02) Published the CH-042 gate deferral and cleanup checkpoint as `2f29e4989a2c375954ce2bc3021239188d689812`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Retry CH-042 only after a fresh eligible `8/8` sample.
 - [ ] Run M235 only after its own fresh eligible `8/8` sample.
 - [ ] Continue selecting another current-primary candidate from the remaining source queue; unique eligibility remains unknown across 648 source rows.
