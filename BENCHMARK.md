@@ -33913,6 +33913,45 @@ transaction. This is an opt-in safety cost; checkpoint-store I/O and external
 sink work are intentionally excluded and will be workload-specific. The
 existing one-phase path is unchanged.
 
+<a id="defer-m231-upsert-sink-output-identity-new-api-001"></a>
+## M231 per-record upsert identities: existing sink path and benchmark screen
+
+Current primary already has `CommandJournalExactlyOnceSink`: it loads a sink
+sequence, batches journal records, and requires the sink to commit the output
+and watermark in one transaction. It uses a batch `Write` contract and has no
+per-record output-identity callback. The SQL `SQLSinkExactlyOnceLedger` also
+retains commit idempotency keys and partition frontiers; MZ-020's two-phase
+coordinator is a separate opt-in safety path. No non-test caller of the
+command-journal sink API was found, and none of these existing paths is made
+faster by adding a new upsert API.
+
+Latest saved candidate SHA `fa657bf367d8e99c9afea0af36e2cd0c3fc46335` adds
+`CommandJournalExactlyOnceUpsertSink`, per-record identities, and an `Upsert`
+transaction method. This is a new sink contract for adapters that can atomically
+commit upserted rows with a sequence watermark, not a behavior-preserving
+optimization of the existing `Write` path.
+
+The branch benchmark reports 213 ns/op, 272 B/op, and 2 allocations for one
+record; 11,157 ns/op, 20,904 B/op, and 68 allocations for 64 records; and
+43,738 ns/op, 83,240 B/op, and 417 allocations for 256 records. Its baseline
+is only a no-op `Write` transaction call (about 1.4–1.6 ns/op), while the
+upsert path also derives and validates identities and prepares one upsert per
+record. These operations are not equivalent, so the displayed CPU ratios do
+not establish a regression against real sink work or a current-primary gain.
+The benchmark uses no-op transactions and excludes durable sink I/O; it shows
+the allocation and identity-preparation cost of the new API.
+
+Keep the earlier exact M231 SHA
+`8fccf57337caaebf1646bc3ff8c9f589db823d84` as a separate failed design: its
+snapshot `Restore` can replace newer committed sequence state with an older
+valid snapshot, and its replay check does not verify changed payload contents.
+That version also cannot make an external destination effect atomic. Do not
+retry it unchanged. The later `fa657...` version removes that snapshot restore
+path and relies on the sink-owned transaction; do not attribute the earlier
+restore defect to the later revision. Neither revision is a current-path
+performance improvement. No candidate code, tests, or benchmark ran on current
+primary.
+
 ## MZ-021: Sink idempotency tokens
 
 Workload: derive one token from a warehouse sink, one partition frontier, and
