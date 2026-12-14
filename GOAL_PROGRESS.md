@@ -59913,3 +59913,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue row-level owner/caller/test/benchmark/failure and semantic-overlap reconciliation across the 648 primary source rows; keep the unique eligible optimization count unknown until evidence supports it.
 - [ ] Revisit parked ideas only after a new current-primary caller, materially different method, or new measured evidence.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3395 — CH-037 host-gate recheck and M249 screen — 2026-12-14
+
+- Resume preflight: local `master`, `FETCH_HEAD`, and `origin/master` matched at `1fdaf32b75e25a81f01a41afbb0f0e9680889d8f`, zero ahead/behind. A prior standalone fetch failed because `github.com` DNS did not resolve; the fresh retry succeeded, and no repository write occurred before synchronization. Existing unrelated dirty source/Makefile files and recovery artifacts remain untouched.
+- Fresh read-only host sample at 18:35 SGT: load1/load5/load15 `6.62/7.65/10.09`, 2 runnable tasks on 32 CPUs. The 8/8 gate failed on load15. CH-037's A/A runner, characterization test, and candidate timing were not invoked. The earlier 18:32 sample was `5.05/8.80/11.00`, 4 runnable tasks, and failed load5/load15. No task-owned temporary file was created or needed deletion.
+- Read-only M249 screen: current primary implements additive `CommandJournal.WithReadFence`; `INSPIRATION_ROUND2.md` marks M249 implemented, and focused tests cover the read/sequence handoff, journaled-write gap, callback error, nil callback, and closed journal. Its saved comparison is 65.47 ns/op for read plus `Sequence()` versus 67.59 ns/op for `WithReadFence`, both 0 B/op and 0 allocations. This adds a consistency API and measured coordination overhead; it is not a behavior-preserving current-path optimization. No test or benchmark was rerun.
+- Failed attempts, no source changes: one catalog search referenced nonexistent `BACKLOG.md`; the correct file is `INSPIRATION_BACKLOG.md`, and later reads used that path. The first patch inserted this checkpoint at an earlier repeated checklist heading; it was moved to the file end before validation. The earlier fetch failed only at DNS and succeeded on the next fresh attempt; do not treat it as an approval blocker.
+- [ ] Publish this host-gate and source-screen checkpoint to primary `master`.
+- [ ] Retry CH-037 A/A only after a fresh eligible 8/8 host sample; require stable controls before candidate timing.
+- [ ] Continue reconciling owner, caller, tests, benchmarks, failures, and semantic overlap across the 648 primary source rows; keep the eligible optimization count unknown until verified.
+- [ ] Revisit parked ideas only with a new current-primary caller, materially different method, or new measured evidence.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
