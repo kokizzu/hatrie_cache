@@ -33220,3 +33220,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `/proc/loadavg` was `9.33/7.20/7.16`, with 3 runnable tasks on 32 CPUs. The registered `8/8` gate failed at load1, so `benchmark-ch031-promoted-batch-control-v2` was not invoked. No setup, test, timing, runner scratch, or task-owned temporary path was created; no cleanup was needed.
 - This is a host deferral, not a CH-031 control result or candidate regression. Resume only after a fresh eligible gate.
+
+## CH-031 control attempt stopped at in-process host gate — 2026-12-14 21:47 SGT
+
+- The guarded target passed external load `5.34/6.47/7.04`, runnable `5`, and the in-process gate before workload 1/pair 1. It completed two one-path same-source pairs (`535/519` and `507/533 ns/op`); all arms used `752 B/op` and 4 allocations. The post-pair-2 gate failed on runnable count `9`, so the one-path control is incomplete and the two/four-path controls did not run.
+- The partial run log is `recovery-artifacts/ch031-promoted-batch-control-v2-20261214/test-20261214T134730.289300Z.log`. Runner reported `scratch_removed=True`; exact check confirmed `/tmp/hatrie-ch031-control-v2.lyoshnd9` absent; `git worktree list` showed only the main checkout and two pre-existing retained worktrees. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- No complete A/A stability result or candidate timing exists. The registered control remains open for a fresh eligible run; production is unchanged.
