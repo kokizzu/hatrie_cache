@@ -59325,6 +59325,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-14 09:39 (0:02) Validated the shared gate parser and benchmark Markdown checkpoint; immediate owned-temp audits were empty.
 - [x] 2026-12-14 09:42 (0:03) Published the test-first checkpoint as `6d2d7e5a3`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [x] 2026-12-14 09:44 (0:01) Ran the baseline entrypoint and recorded a fresh 8/8 host-gate deferral; no runner timing or task-owned temp path was created.
+- [x] 2026-12-14 09:46 (0:02) Published the host-gate deferral as `459cbeb71`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run the unchanged-source five-by-three-second baseline only after a fresh eligible 8/8 gate; close the schedule as deferred if the host gate fails and retry only after a new eligible sample.
 - [ ] Implement the worker-zero merge seed only if controls are stable; preserve result/error parity, output order, merge order, context checks, and skew limits.
 - [ ] Re-run focused correctness and matched performance/resource gates after implementation; roll back and record the failure if any preregistered limit is missed.
