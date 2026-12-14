@@ -59488,3 +59488,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Revisit T-U54 performance only after a fresh eligible 8/8 sample and a representative caller-level workload; preserve its correctness fix without claiming a speedup before matched measurements.
 - [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation; the 847-row count is historical and the unique eligible count remains unknown until deduplicated.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and each validated checkpoint published on verified primary `master`.
+
+## CP3363 — 2026-12-14 — reconcile M221 with existing cluster admission
+
+- Resume preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, fetched `master`, and confirmed local `master`, `FETCH_HEAD`, and `origin/master` match at `0bad743fbf3728e30d46a4e19a4ba5fcb89f3068`, zero ahead/behind. Existing unrelated edits and recovery artifacts remain untouched.
+- Fresh `make -s benchmark-ch031-promoted-batch-control-v2` preflight at 12:47 SGT measured load1/load5/load15 `23.52/17.93/19.90` and 20 runnable tasks on 32 CPUs. All four registered 8/8 limits failed; no benchmark worktree, runner, or timing was started.
+- Reconciled Round 2 M221 against current primary: the opt-in `SQLClusterAdmission` implementation already gives each named cluster independent serving/maintenance CPU, memory, running, and queue budgets. The existing M-U23 benchmark shows the control-plane cost (144.0 ns/op, 80 B/op, one allocation versus 1.183 ns/op for the direct callback); it is not a speedup claim.
+- Ran the unchanged `make -s test-mu023-cluster-admission` baseline before adding coverage; it passed (`hat/hatSql`, 0.134s). Added `TestSQLClusterAdmissionIsolatesNamedClusterBudgets`, covering `analytics` at 2 CPU units/64 bytes while `dashboard` independently admits 1 CPU unit/16 bytes and reports its own limits. The post-change focused target passed (`hat/hatSql`, 0.132s). No production code or behavior changed.
+- Checked M221 in `INSPIRATION_ROUND2.md` as already implemented, updated the crosswalk and remaining-row rollup to M222–M237, and linked the existing M-U23 benchmark. `make -s verify-inspiration` passed (432 items), `make -s verify-benchmark-md-update` passed, and scoped `git diff --check` passed. The Makefile load continues to emit existing duplicate-target override warnings.
+- Immediate `make -s optimization-tmp-current-status` audits after both test runs returned `total: 0`, `remaining: []`.
+- [x] 2026-12-14 12:59 (0:11) Reconciled M221 as already implemented, added its missing named-cluster regression test, updated source/crosswalk status, and validated the focused tests and Markdown.
+- [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation; the unique eligible-optimization count remains unknown until row-level reconciliation is complete.
+- [ ] Run CH-031 controls and the other registered candidate schedules only after each fresh host gate qualifies; do not repeat closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and each validated checkpoint published on verified primary `master`.
