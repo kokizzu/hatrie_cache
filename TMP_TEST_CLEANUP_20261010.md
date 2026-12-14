@@ -33115,3 +33115,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The fresh read-only host sample `1.10/2.81/8.41`, 4 runnable tasks, 32 CPUs failed the 8/8 gate on load15; no test or benchmark runner started.
 - Post-edit `make -s verify-benchmark-md-update` passed and was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`. No task-owned `/tmp` path was created or needed deletion.
+
+## CH-037 paired A/A host-gate deferral — 2026-12-14 18:08 SGT
+
+- Baseline and post-edit `make -s verify-benchmark-md-update` passed. Each run was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
+- The fresh read-only host sample `20.52/7.33/7.01`, 6 runnable tasks, 32 CPUs failed the CH-037 8/8 gate on load1. No test or benchmark runner started, so no task-owned `/tmp` path was created or needed deletion.
