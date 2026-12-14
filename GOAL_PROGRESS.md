@@ -59683,3 +59683,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-level owner/test/benchmark/failure review.
 - [ ] Run registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3377 — 2026-12-14 — recheck M235 dependency invalidation gate
+
+- Resume preflight after CP3376 publication: local `master`, `FETCH_HEAD`, and `origin/master` matched at `da86b7013687caa2a8e85b2307c658b720949263`, zero ahead/behind. Existing unrelated source/Makefile edits and recovery artifacts remain untouched.
+- Reused CP3219's M235 source and test-first screen and CP3324's exact reverse-index parity evidence. Current `ParameterizedViews.Invalidate` scans every definition and then scans the cache for each affected view. The reverse-dependency candidate remains test-only; no in-tree non-test caller or current application-path benchmark exists.
+- Fresh read-only host sample at 2026-12-14 14:59 SGT: load1/load5/load15 `25.16/23.43/20.37`, 20 runnable tasks, 32 CPUs. All four registered 8/8 gates failed, so the benchmark target and runner were not invoked. No setup, test, timing, production change, or task-owned temporary path was created. Keep the A/A and candidate schedules open for a fresh eligible sample.
+- `make -s verify-inspiration` passed (432 items); `make -s verify-benchmark-md-update` passed; inspiration crosswalk self-test passed 3 cases. Each Make check was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`. Scoped `git diff --check` passed. Make printed duplicate-target warnings from the pre-existing modified Makefiles.
+- Publication of this M235 gate checkpoint to primary `master` is pending.
+- [ ] Screen the 2 remaining unreviewed Round 2 rows M236–M237; M235 is screened but remains unchecked because its performance gates are open, and M222–M224 and M226–M235 remain screened/deferred without current-primary implementations.
+- [ ] Retry the unchanged-source M235 A/A schedule only after a fresh eligible 8/8 host sample; compare candidate timing and Create/memory costs only after stable controls.
+- [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count only after row-level owner/test/benchmark/failure review.
+- [ ] Run other registered candidate schedules only after their fresh host gates qualify; do not repeat closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
