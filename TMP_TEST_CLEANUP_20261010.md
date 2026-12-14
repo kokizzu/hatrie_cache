@@ -32997,3 +32997,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The script-backed paired A/A target passed fixture syntax and formatting, then deferred at load1/load5/load15 `26.29/14.93/12.33`, 25 runnable tasks on 32 CPUs. All four registered 8/8 limits failed; the runner was not invoked, so no Go workload, benchmark setup, timing, or task-owned scratch ran.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, `total: 0`, `remaining: []`. No cleanup deletion was needed.
 - This is an environment deferral, not an A/A control result, candidate regression, or production change. Retry only after a fresh eligible 8/8 sample.
+
+## SQL two-level aggregation tests cleanup — go-test-1797212072745539549
+
+- Test target: `make test-sql-two-level`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/sql-two-level-group-merge-seed-20261214/go-test-1797212072745539549.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## SQL two-level aggregation tests cleanup — go-test-1797212160401315738
+
+- Test target: `make test-sql-two-level`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/sql-two-level-group-merge-seed-20261214/go-test-1797212160401315738.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

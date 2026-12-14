@@ -59311,3 +59311,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Retry the paired A/A only after a fresh eligible 8/8 gate; implement only after stable controls and exact parity/resource gates.
 - [ ] Continue five-source reconciliation and source expansion; keep the unique eligible count unknown until owner/caller/test/benchmark/failure deduplication is complete.
 - [ ] Implement only a behavior-preserving candidate that passes test-first parity and matched performance/resource gates.
+
+## CP3351 — SQL two-level merge seed preregistration and characterization — 2026-12-14
+
+- Preflight: verified `origin` is `git@github.com:kokizzu/hatrie_cache.git`; fetched `master`; local `master` matched `origin/master` at `b823e2633` with zero ahead/behind. Preserved all unrelated existing worktree changes.
+- Registered a narrow candidate inspired by ClickHouse 26.11 adaptive aggregation: seed the ordered final merge with worker zero's existing state and key index, then merge later workers. No production code changed. The preregistered benchmark uses the existing two-level path at 32K rows with 257 groups and 32K unique groups; an 8/8 host gate, five 3-second samples, <=5% unchanged-source spread, exact parity, >=5% unique-case B/op improvement, no repeated-case B/op increase, and <=3% latency regression are required.
+- The first `make -s test-sql-two-level` attempt stopped at compile because the characterization indexed a `Row` map with an integer. No Go tests or production code ran. The isolated scratch was removed; immediate temp inventory was zero. The failed attempt and correction are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- Corrected `make -s test-sql-two-level` passed the focused `TestSQLColumnarTwoLevelGroupAggregate*` suite (`hat/hatSql`, 0.601s), including exact sequential-result equality and first-seen ordering for 32K unique groups. The runner reported scratch removed; immediate temp audit returned `total: 0`, `remaining: []`.
+- `make -s test-t-u50-benchmark-gate` passed all 5 shared host-gate parser tests. `make -s verify-benchmark-md-update` passed. Each check was followed immediately by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`. `git diff --check` passed.
+- A later whole-tree `git diff --check` stopped at `make/optimization.mk:144` because an unrelated pre-existing dirty file has a blank line at EOF. No edit was made to that file; this checkpoint will use scoped checks for its own paths.
+- [x] 2026-12-14 09:37 (0:14) Added and passed the unique-group parity/order characterization through the isolated existing Make workflow; recorded the failed compile attempt, correction, and empty temp audit.
+- [x] 2026-12-14 09:39 (0:02) Validated the shared gate parser and benchmark Markdown checkpoint; immediate owned-temp audits were empty.
+- [ ] Publish this test-first checkpoint to `master` before starting the baseline measurement.
+- [ ] Run the unchanged-source five-by-three-second baseline only after a fresh eligible 8/8 gate; close the schedule as deferred if the host gate fails and retry only after a new eligible sample.
+- [ ] Implement the worker-zero merge seed only if controls are stable; preserve result/error parity, output order, merge order, context checks, and skew limits.
+- [ ] Re-run focused correctness and matched performance/resource gates after implementation; roll back and record the failure if any preregistered limit is missed.
+- [ ] Retry CH-037 paired A/A only after a fresh eligible 8/8 host sample; no candidate timing before stable controls.
+- [ ] Continue five-source owner/caller/test/benchmark/failure reconciliation and source expansion; keep the unique eligible count unknown until deduplication is complete.
+- [ ] Continue the broad optimization objective and publish each independently validated checkpoint on the verified primary branch.

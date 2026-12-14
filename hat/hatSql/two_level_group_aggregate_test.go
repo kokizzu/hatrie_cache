@@ -80,6 +80,32 @@ func TestSQLColumnarTwoLevelGroupAggregateMatchesSequentialResults(t *testing.T)
 	}
 }
 
+func TestSQLColumnarTwoLevelGroupAggregateMatchesSequentialResultsWithUniqueGroups(t *testing.T) {
+	const rows = 32 * 1024
+	resolver := newTwoLevelColumnarResolverWithGroups(rows, rows)
+	query := "SELECT group, COUNT(*) AS n, MIN(value) AS low, MAX(value) AS high FROM CACHE('items') GROUP BY group"
+	sequential, err := ExecuteSQLQueryContext(context.Background(), query, resolver, SQLQueryOptions{})
+	if err != nil {
+		t.Fatalf("sequential query error = %v", err)
+	}
+	parallel, err := ExecuteSQLQueryContext(context.Background(), query, resolver, SQLQueryOptions{Workers: 2})
+	if err != nil {
+		t.Fatalf("two-level query error = %v", err)
+	}
+	if !reflect.DeepEqual(parallel.Columns, sequential.Columns) || !reflect.DeepEqual(parallel.Rows, sequential.Rows) {
+		t.Fatalf("two-level result differs from sequential result: parallel=%#v sequential=%#v", parallel, sequential)
+	}
+	if len(parallel.Rows) != rows {
+		t.Fatalf("two-level result rows = %d, want %d", len(parallel.Rows), rows)
+	}
+	for index, row := range parallel.Rows {
+		want := fmt.Sprintf("group-%03d", index)
+		if row["group"] != want {
+			t.Fatalf("two-level row %d group = %#v, want first-seen group %q", index, row["group"], want)
+		}
+	}
+}
+
 func TestSQLColumnarTwoLevelGroupAggregateKeepsSmallInputsOnSingleLevelPath(t *testing.T) {
 	resolver := newTwoLevelColumnarResolver(1024)
 	query := "SELECT group, COUNT(*) AS n FROM CACHE('items') GROUP BY group"

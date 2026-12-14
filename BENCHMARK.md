@@ -18241,6 +18241,51 @@ The feature is opt-in through `SQLQueryOptions.Workers`; `Workers: 0/1`, small
 inputs, custom functions, and `SUM`/`AVG` retain the established path. See
 [SQL_TWO_LEVEL_AGGREGATION.md](SQL_TWO_LEVEL_AGGREGATION.md) for the correctness
 boundary and rollback rationale.
+
+### CANDIDATE-SQL-TWO-LEVEL-GROUP-MERGE-SEED-001 — preregistration — 2026-12-14
+
+Inspiration: [ClickHouse 26.11 adaptive aggregation](https://clickhouse.com/blog/clickhouse-release-26-11)
+limits per-thread group state before moving excess keys into a merge path. The
+existing Hatrie two-level executor already performs ordered worker-local
+aggregation and merging, so this candidate is narrower: seed the final state
+and key index from worker zero's existing local result, then merge only later
+workers. This may avoid reallocating and copying worker zero's states and map.
+Review the string-key and dictionary-code executors together; do not change
+worker partitioning, group selection, SQL/API behavior, or automatic defaults.
+
+The focused test must prove exact equality with sequential results at 32K
+unique groups and verify first-seen output order before production changes.
+Existing repeated-group, small-input, aggregate-shape, skew-limit, dictionary,
+and cancellation coverage remains required. The unchanged-source benchmark
+uses 32K rows with 257 repeated groups and 32K unique groups, comparing
+single-level controls with `Workers: 2`. Require a fresh load1/load5/load15 and
+runnable gate of at most `8/8` on 32 CPUs. Run five 3-second samples per case
+with `GOMAXPROCS=2` and `-cpu=2`; reject baseline timing if any case's
+max/min spread exceeds 5%, or bytes/allocations vary. Retry only after a fresh
+eligible host sample, not by repeating the same failed attempt.
+
+After stable controls, apply the candidate and repeat the exact schedule.
+Adoption requires exact result/error parity, at least 5% lower median B/op for
+the 32K-unique-group two-level case, no B/op increase for the repeated-group
+two-level case, and no more than 3% latency regression in either two-level
+workload. Roll back production edits if any gate fails; retain the measured
+finding and rationale here. The existing `test-sql-two-level` and
+`benchmark-sql-two-level-long` Make targets are the command entry points.
+
+First characterization attempt: the isolated `make -s test-sql-two-level`
+stopped at compile because the new order assertion indexed a `Row` map with an
+integer. No Go tests or production code ran. The runner reported
+`scratch_removed=true`; immediate `make -s optimization-tmp-current-status`
+returned `total: 0`, `remaining: []`. Corrected the assertion to use the `group`
+column and switched to the cleanup auditor's recognized Go-test scratch prefix
+before retrying. This was a test harness error, not a product regression.
+
+Corrected focused run: `make -s test-sql-two-level` passed
+`TestSQLColumnarTwoLevelGroupAggregate*` (`hat/hatSql`, 0.601s). The isolated
+runner reported `scratch_removed=true`; its immediate inventory and a separate
+immediate `make -s optimization-tmp-current-status` both returned
+`total: 0`, `remaining: []`. No production code changed.
+
 ## SQL Constant Folding
 
 Command: `make benchmark-sql-constant-folding`.

@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
 
-go test ./hat/hatSql -run '^$' -bench '^BenchmarkSQLColumnarTwoLevelGroupAggregate$' -benchmem -benchtime "${BENCHTIME:-1s}" -count=1
+PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/sql_two_level_benchmark.py
