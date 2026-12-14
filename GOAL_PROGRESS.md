@@ -59940,3 +59940,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue reconciling owner, caller, tests, benchmarks, failures, and semantic overlap across the 648 primary source rows; keep the unique eligible optimization count unknown until verified.
 - [ ] Revisit parked ideas only with a new current-primary caller, materially different method, or new measured evidence.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3397 — close unstable CHU48 ranked-output reuse A/A — 2026-12-14
+
+- Resume preflight: verified repository `git@github.com:kokizzu/hatrie_cache.git`, branch `master`; freshly fetched `FETCH_HEAD` and `origin/master` matched local `HEAD` at `cb6706a8cc55cbdddc3e33448dd446e74a067544`, zero ahead/behind. Existing dirty source/Makefile edits and recovery artifacts were preserved.
+- Read-only host preflight passed (`4.87/5.00/6.37`, 7 runnable, 32 CPUs). `make -s benchmark-chu48-ranked-output-reuse-aa` passed fixture syntax and the runner's fresh `8/8` gate (`5.82/5.23/6.35`, 2 runnable); the pinned four-cell A/A completed in 155.585s on CPU 4. The existing exact-parity matrix remains the prior test-first evidence; no production candidate ran.
+- The 10-row limit cells failed stability: B-arm spreads were 6.02% and 8.16%; B/A paired-ratio spreads were 6.25% and 8.29%. The other two cells passed. Closed this exact schedule; do not retry it unchanged. Candidate timing and production edits remain gated. Full cell medians, resources, and provenance are recorded in `BENCHMARK.md`.
+- The runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` returned no paths. Cleanup evidence is in `TMP_TEST_CLEANUP_20261010.md`.
+- No source code changed. `make -s verify-benchmark-md-update` passed before this documentation update; its immediate temp audit returned total `0`.
+- [ ] Publish the CHU48 A/A closure, raw-log reference, and cleanup receipt to primary `master`.
+- [ ] Reopen CHU48 only with a materially different preregistered stability method; do not rerun this schedule unchanged.
+- [ ] Run CH-037, CH-039, CH-042, or M235 only after each fresh eligible `8/8` host gate.
+- [ ] Keep M248 deferred until a design closes its stale-result race and preserves resolver-call behavior.
+- [ ] Continue reconciling owner, caller, tests, benchmarks, failures, and semantic overlap across the 648 primary source rows; keep the eligible optimization count unknown until verified.
+- [ ] Revisit parked ideas only with a new current-primary caller, materially different method, or new measured evidence.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

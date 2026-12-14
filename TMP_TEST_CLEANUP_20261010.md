@@ -33131,3 +33131,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline `make -s test-inspiration-crosswalk-audit` printed `3 cases passed`; its immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, `remaining: []`.
 - Post-edit `make -s test-inspiration-crosswalk-audit` passed all 3 cases; `make -s verify-inspiration` passed with 432 items; `make -s inspect-core-catalog-crosswalk` exited `0` and listed M249 under explicit Round 2 references. Every Make run was immediately followed by the owned-temp audit, which returned exit `0`, total `0`, `remaining: []`.
 - These were documentation checks only. No Go test, benchmark, runner scratch, or task-owned `/tmp` path was created; nothing needed deletion. Existing duplicate-target Make warnings came from unrelated dirty Makefile modules.
+
+## CHU48 ranked-output reuse A/A — 2026-12-14 18:57 SGT
+
+- `make -s benchmark-chu48-ranked-output-reuse-aa` completed its runner-owned work and reported `scratch_removed=True`. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- Exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` returned no paths. The raw benchmark log remains at `recovery-artifacts/chu48-ranked-output-reuse-20261209/benchmark-20261214T105720.939032Z.log` as required evidence; no test-owned `/tmp` files remain.
+- The benchmark command's fresh host gate passed. The stability analysis closed the unchanged-source A/A schedule before candidate timing; no production edit or rollback occurred.
