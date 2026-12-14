@@ -59955,3 +59955,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue reconciling owner, caller, tests, benchmarks, failures, and semantic overlap across the 648 primary source rows; keep the eligible optimization count unknown until verified.
 - [ ] Revisit parked ideas only with a new current-primary caller, materially different method, or new measured evidence.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3398 — CH-037 paired A/A in-test host-gate deferral — 2026-12-14
+
+- Resume preflight: local `master`, `FETCH_HEAD`, and `origin/master` matched at `1b0e50d9a40bf90aa7dc7f087295e0caf257b474`, zero ahead/behind. Existing dirty source/Makefile edits and recovery artifacts remain untouched.
+- Read-only sample passed at `5.15/5.18/5.80`, 3 runnable, 32 CPUs. The outer preflight also passed; the runner's fresh in-test gate changed to `10.72/7.44/6.54`, 5 runnable, 32 CPUs and stopped before setup because load1 exceeded `8/8`. No paired arms or candidate timing ran. This is a host deferral, not a control result or performance regression.
+- The runner reported `scratch_removed=True`; the immediate temp audit returned total `0`, `remaining: []`; exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` returned no paths. Raw evidence is `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T111020.381379Z.log`.
+- Failed documentation attempts, no benchmark effect: a repeated checklist line placed this section before CP3365; the first relocation patch was rejected atomically because one pending-item line differed. Removed the misplaced block, reread the current tail, and appended CP3398 at EOF. Do not reuse the repeated-line insertion context.
+- No source code changed. The CH-037 paired schedule remains open; retry only after a fresh eligible `8/8` sample, and keep the prior closed pinned calibration retired.
+- [ ] Publish this CH-037 in-test gate deferral and cleanup receipt to primary `master`.
+- [ ] Retry the CH-037 paired schedule only after a fresh eligible `8/8` host sample.
+- [ ] Reopen CHU48 only with a materially different preregistered stability method; do not rerun its closed schedule unchanged.
+- [ ] Run CH-039, CH-042, or M235 only after each fresh eligible `8/8` host gate.
+- [ ] Keep M248 deferred until a design closes its stale-result race and preserves resolver-call behavior.
+- [ ] Continue reconciling owner, caller, tests, benchmarks, failures, and semantic overlap across the 648 primary source rows; keep the eligible optimization count unknown until verified.
+- [ ] Revisit parked ideas only with a new current-primary caller, materially different method, or new measured evidence.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

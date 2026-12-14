@@ -43559,3 +43559,9 @@ The historical microbenchmarks report a 2.16x faster, 64x smaller dense-bound bu
 
 - Close this exact unchanged-source A/A schedule because two cells exceeded the stability limit. Do not repeat it unchanged. Candidate comparison, production edits, and any speedup/regression claim did not occur. This is control instability, not a candidate performance result; production remains unchanged. Reopen only with a materially different preregistered stability method that addresses the observed variance and retains parity, resource, and latency gates.
 - Raw evidence: `recovery-artifacts/chu48-ranked-output-reuse-20261209/benchmark-20261214T105720.939032Z.log`.
+
+## CH037 nested-map ARRAY JOIN paired A/A — in-test host-gate deferral — 2026-12-14 19:10 SGT
+
+- The external preflight passed at load1/load5/load15 `5.15/5.18/5.80`, runnable `3`, 32 CPUs. The registered runner then took its required fresh in-test sample and deferred before setup: `10.72/7.44/6.54`, runnable `5`, 32 CPUs; load1 exceeded the `8/8` limit.
+- No workload setup, paired arm, A/A timing, or candidate comparison ran. The Go test reported `SKIP` then `PASS`; this is only a host deferral, not a control result. Production remains unchanged. Retry the registered paired schedule only after a fresh eligible `8/8` sample.
+- Raw runner evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T111020.381379Z.log`.

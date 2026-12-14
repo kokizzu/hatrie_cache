@@ -33137,3 +33137,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-chu48-ranked-output-reuse-aa` completed its runner-owned work and reported `scratch_removed=True`. The immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
 - Exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` returned no paths. The raw benchmark log remains at `recovery-artifacts/chu48-ranked-output-reuse-20261209/benchmark-20261214T105720.939032Z.log` as required evidence; no test-owned `/tmp` files remain.
 - The benchmark command's fresh host gate passed. The stability analysis closed the unchanged-source A/A schedule before candidate timing; no production edit or rollback occurred.
+
+## CH037 nested-map ARRAY JOIN paired A/A — 2026-12-14 19:10 SGT
+
+- The cleanup-owning runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- Exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` returned no paths. The runner stopped at its fresh in-test host gate before workload setup, so it created no benchmark result or task-owned scratch.
+- Raw gate evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T111020.381379Z.log`.
