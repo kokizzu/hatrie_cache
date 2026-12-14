@@ -59731,3 +59731,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count after row-level owner/test/benchmark/failure/overlap review.
 - [ ] Run registered candidate schedules only after fresh host gates qualify; do not repeat closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3380 — 2026-12-14 — CH-042 fresh host-gate deferral
+
+- Resume preflight: local `master`, `FETCH_HEAD`, and `origin/master` matched at `c5c1b417bae669aae029059bff2e014202db53f4`, zero ahead/behind. Existing unrelated working-tree edits and recovery artifacts were preserved.
+- Re-read the CH-042 sampling integration screen and temporary-test cleanup instructions. The registered A/A control still requires a fresh `8/8` host gate before its runner; candidate timing remains behind stable unchanged-source controls.
+- Read-only host sample at 2026-12-14 15:40 SGT: load1/load5/load15 `6.90/15.78/17.09`, 2 runnable tasks, 32 logical CPUs. Load5 and load15 exceeded the registered limit of 8, so `make -s benchmark-ch042-hattrie-sampling-aa` was not invoked. No benchmark setup, test, timing, production change, or task-owned temporary path was created.
+- Baseline `make -s verify-benchmark-md-update` passed before the note was added; its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. The post-edit validator also passed and its immediate temp audit returned `total: 0`, `remaining: []`; no cleanup was needed.
+- [ ] Retry the CH-042 unchanged-source A/A control after a fresh eligible `8/8` host sample; candidate timing and implementation remain gated on stable controls and exact output/`MaxRows` parity.
+- [ ] Retry the unchanged-source M235 A/A schedule only after a fresh eligible `8/8` host sample.
+- [ ] Reconcile the five source catalogs and determine the unique eligible behavior-preserving optimization count after row-level owner/test/benchmark/failure/overlap review.
+- [ ] Run other registered candidate schedules only after fresh host gates qualify; do not repeat closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

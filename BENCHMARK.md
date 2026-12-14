@@ -38496,6 +38496,14 @@ audit returned `total: 0` and `remaining: []`. This is an environment
 deferral, not a control result or candidate regression; retry only after a
 fresh eligible `8/8` sample.
 
+Fresh control-gate recheck (2026-12-14 15:40 SGT): a read-only sample read
+load1/load5/load15 `6.90/15.78/17.09`, 2 runnable tasks, and 32 logical CPUs.
+Load5 and load15 exceeded the registered `8/8` limits, so
+`make -s benchmark-ch042-hattrie-sampling-aa` was not invoked. No A/A timing,
+test, setup, or candidate runner ran, and no task-owned temporary path was
+created. This remains a host deferral, not a control result or performance
+regression; retry only after a fresh eligible sample.
+
 # CH-046: Columnar Wire Compression
 
 The current raw columnar stream remains the default after measurement. See
