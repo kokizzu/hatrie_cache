@@ -26385,8 +26385,14 @@ invalid UTF-8 and valid U+FFFD text to collapse to one key. Current production
 uses the byte strings returned by `json.Marshal`, which preserves four distinct
 keys for that fixture. No production code changed. The runner reported
 `scratch_removed=true`, and the immediate owned-temporary audit returned
-`total: 0`. The test expectation and this preregistration wording were corrected;
-the characterization still needs a passing rerun.
+`total: 0`. The test expectation and this preregistration wording were corrected.
+The corrected rerun on 2026-12-15 used
+`make -s test-sql-approximate-aggregates`; `hat/hatSql` passed in `0.012s`, with
+45.8 seconds total target wall time. The isolated runner reported
+`scratch_removed=true`; the immediate owned-temp audit returned `total: 0`, and
+exact `/tmp` scans for both runner prefixes were empty. Evidence:
+`recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261215T094750Z-3355449.log`.
+Production remains unchanged.
 
 A follow-up fresh gate at 15:14 SGT read load1/load5/load15 `9.12/8.58/7.86`,
 with 1 runnable task on 32 CPUs. It failed the load1/load5 `8/8` limits, so no
@@ -26414,6 +26420,12 @@ At 17:37 SGT the shared CH-039/CH-042 gate sample was load1/load5/load15
 failed, so the corrected CH-039 characterization, baseline, and runner
 remained unstarted. This is a host deferral, not a correctness failure or
 candidate result.
+
+The corrected characterization ran as a correctness-only test at 17:48 SGT;
+it did not invoke a benchmark. A fresh post-test gate at 17:49 SGT read
+load1/load5/load15 `23.25/15.94/12.36`, with 7 runnable tasks on 32 CPUs.
+All three load limits failed, so `make -s benchmark-ch039-after` was not run.
+No baseline timing was collected; retry only after a fresh eligible sample.
 
 Raw output from `make benchmark-ch039-after`:
 
@@ -38763,6 +38775,13 @@ regression; retry each schedule only after a fresh eligible sample.
 
 Shared gate recheck at 2026-12-15 17:37 SGT: load1/load5/load15
 `9.88/10.31/10.38`, 6 runnable tasks on 32 CPUs. The registered `8/8` gate
+failed on all load limits, so the HatTrie A/A target and runner were not
+invoked. No timing or candidate result was collected, and no task-owned
+temporary path was created. Production remains unchanged; retry after a fresh
+eligible sample.
+
+Shared gate recheck at 2026-12-15 17:49 SGT: load1/load5/load15
+`23.25/15.94/12.36`, 7 runnable tasks on 32 CPUs. The registered `8/8` gate
 failed on all load limits, so the HatTrie A/A target and runner were not
 invoked. No timing or candidate result was collected, and no task-owned
 temporary path was created. Production remains unchanged; retry after a fresh

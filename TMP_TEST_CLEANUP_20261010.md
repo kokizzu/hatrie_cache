@@ -33352,3 +33352,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Fresh read-only sample: load1/load5/load15 `9.88/10.31/10.38`, 6 runnable tasks on 32 CPUs. Both candidates require the registered `8/8` load gate, which failed. No test, benchmark, runner, or task-owned scratch directory started; no cleanup action was needed.
 - `make -s verify-benchmark-md-update` passed. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. The successful standalone upstream fetch and read-only source review created no task-owned temporary paths. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules.
+
+## CH-039 corrected characterization test pass and cleanup — 2026-12-15 17:48–17:49 SGT
+
+- `make -s test-sql-approximate-aggregates` passed the focused `hat/hatSql` tests (`0.012s` package time; 45.8 seconds total target wall time). Evidence: `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261215T094750Z-3355449.log`. Production code did not change.
+- The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; an exact `/tmp` scan for `hatrie-go-test-values.*` and `hatrie-sql-in-*` found no paths.
+- Fresh post-test gate at 17:49 SGT: `23.25/15.94/12.36`, 7 runnable tasks on 32 CPUs. All load limits failed; the unchanged-source benchmark did not start. No task-owned temporary files remain.

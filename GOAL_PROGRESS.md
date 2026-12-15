@@ -60330,7 +60330,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Read-only CH-042 review confirms that the current HatTrie resolver still materializes the full source before sampling. The test-only streaming prototype previously passed parity, but its synthetic 8.54x result is not current HatTrie evidence. Typed `CACHE` full-source validation must remain on the legacy path. Stable matched HatTrie controls and exact output/resource parity are still required before candidate timing or production changes.
 - `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, and `remaining: []`. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules. The scoped `git diff --check` passed.
 - [x] 2026-12-15 17:45 (0:14) Revalidated the primary branch and recorded the shared CH-039/CH-042 host-gate deferral; no tests, benchmarks, or task-owned temporary paths were created.
-- [ ] After a fresh eligible gate, rerun the corrected CH-039 characterization first and verify temporary cleanup immediately.
+- [x] 2026-12-15 17:49 (0:01) Reran the corrected CH-039 characterization as a correctness-only test independent of benchmark load gating; the test passed and temporary cleanup was verified immediately.
 - [ ] Run unchanged-source baselines and candidate A/A comparisons only after their correctness suites and host gates pass.
 - [ ] Continue screening distinct current-primary candidates and reconciling the catalogs; unique eligible optimization count remains unknown.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
+
+## CP3430 — CH-039 corrected characterization passes; baseline deferred — 2026-12-15
+
+- Test-first correctness rerun used `make -s test-sql-approximate-aggregates` against unchanged production. The focused `hat/hatSql` package passed (`0.012s`); target wall time was 45.8 seconds. The runner log is `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261215T094750Z-3355449.log`.
+- The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; an exact `/tmp` scan for `hatrie-go-test-values.*` and `hatrie-sql-in-*` found no paths. No manual cleanup was needed. No production implementation changed.
+- Fresh post-test sample at 17:49 SGT: load1/load5/load15 `23.25/15.94/12.36`, 7 runnable tasks on 32 CPUs. The timing gate failed on all three load windows; the five-sample unchanged-source benchmark did not start. This is a host deferral, not a candidate regression.
+- `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules; `git diff --check` passed.
+- [x] 2026-12-15 17:49 (0:01) Completed the corrected test-first characterization and immediate temporary cleanup audit; the benchmark remains gated.
+- [ ] Run the preregistered unchanged-source five-sample `BenchmarkSQLAutoDistinct` baseline after a fresh eligible `8/8` gate.
+- [ ] Implement only if correctness and baseline gates pass; rerun focused tests and equivalent benchmarks, rolling back any measured regression.
+- [ ] Screen the next distinct current-primary candidate and reconcile the open source catalogs; the global unique eligible count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
