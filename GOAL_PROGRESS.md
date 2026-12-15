@@ -54,7 +54,7 @@
 - [x] 2026-12-14 22:24 (0:06) Closed the corrected FTS-011 A/A schedule after first-cell same-source spreads of 22.55%/25.13%/30.84%; no candidate timing or production edit ran, and temporary cleanup was verified.
 - [x] 2026-12-14 22:28 (0:04) Screened M235's current owner, parity harness, and failure history; its fresh `8/8` preflight deferred on 48 runnable tasks, so no target or runner was invoked and no temporary files were created.
 - [ ] Retry M235 unchanged-source controls only after a fresh eligible `8/8` gate; keep candidate timing gated until every control is stable.
-- [ ] Select a distinct current-primary candidate or preregister a materially different method for a closed schedule.
+- [x] 2026-12-16 00:23 (0:08) Selected CHU48 ranked-output reuse and preregistered the identical-callable A/A method in CP3453; the prior timing schedule remains closed.
 
 ## CP3409 — shared CH-042/M235 host-gate deferral — 2026-12-14
 
