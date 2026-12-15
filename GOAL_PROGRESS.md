@@ -1,9 +1,10 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-15 14:28 SGT
+## Active checkpoint — 2026-12-15 14:30 SGT
 
 - Screened a new CH-039 exact-state candidate: keep concrete valid UTF-8 strings as raw keys while AUTO_COUNT_DISTINCT stays exact, canonicalizing on mixed/invalid input and HLL promotion. Existing canonicalization is repeated before duplicate checks; historical low-cardinality exact mode is 5% slower than approximate. No production edit or timing has run; correctness and performance gates are preregistered in BENCHMARK.md and CP3422.
 - A fresh read-only host sample was load1/load5/load15 5.70/6.22/7.05, with 18 runnable tasks on 32 CPUs. It failed the registered runnable limit of 8, so no test, benchmark, runner, or candidate timing was invoked. The current temporary-path audit returned total 0, remaining []. No task-owned temporary path was created.
+- Published the source-screen and preregistration checkpoint as 159dd82ad; a post-push fetch verified HEAD == FETCH_HEAD == origin/master with zero ahead/behind.
 
 - CH-028 schedule-004 round 1 passed its sustained gate after 14 samples, then closed at the first cell because A-arm spread was 22.54% against a 5% limit. Individual timing values were not retained; no full control or candidate comparison ran. Schedule 004 is closed and must not be retried unchanged. Runner scratch and exact owned-temp scans were clean. See CP3417 below.
 - Added and tested harness-only failure diagnostics: expected-red Python and Go tests exposed discarded partial timing evidence; the green harness passed 12 Python checks and focused Go setup/parity plus failure-record coverage. Schedule 004 remains closed; no A/A timing ran. Cleanup audits were zero. See CP3418 below.
@@ -60253,7 +60254,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only host sample: load1/load5/load15 5.70/6.22/7.05, 18 runnable tasks on 32 CPUs. It failed the 8/8 runnable limit, so no characterization test, baseline benchmark, or candidate code ran. No test-owned temporary paths were created. make -s optimization-tmp-current-status reported total 0, remaining [].
 - Test-first characterization, unchanged-source benchmark, implementation, candidate comparison, rollback, and publication remain pending behind the preregistered host and performance gates. Do not claim a measured improvement before those gates pass.
 - Documentation validation: make -s verify-benchmark-md-update passed, and git diff --check -- BENCHMARK.md GOAL_PROGRESS.md passed. Existing Makefile duplicate-recipe warnings came from unrelated dirty modules.
-- [ ] Publish the validated screen and preregistration checkpoint to master and verify its upstream receipt.
+- [x] 2026-12-15 14:30 (0:02) Published the validated screen and preregistration checkpoint as 159dd82ad; post-push fetch verified HEAD == FETCH_HEAD == origin/master with zero ahead/behind.
 - [ ] After a fresh eligible 8/8 host sample, add and run test-first characterization on unchanged production; preserve exact canonical equality, invalid-UTF-8 behavior, mixed JSON values, promotion, errors, and both execution paths.
 - [ ] Measure the unchanged-source exact and promoted-HLL benchmark baseline under the same host and settings; do not implement unless the baseline is usable and cleanup is verified.
 - [ ] Implement the raw-string exact-state path only if the preregistered correctness gate passes; rerun focused tests and equivalent benchmarks, rolling back any regression.
