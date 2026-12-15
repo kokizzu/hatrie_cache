@@ -33540,3 +33540,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax, then deferred before the Go runner at load1/load5/load15 `13.56/10.51/8.94`, 12 runnable tasks on 32 CPUs. The registered `8/8` gate failed on all four limits; no workload setup or timing ran.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; `recovery-artifacts/ch030-dynamic-map-exists-20261215-v2` was absent. No temporary files needed deletion.
 - This was an environment deferral, not a control result or candidate regression. Retry v2 only after a fresh eligible sample; do not rerun the closed v1 schedule unchanged.
+
+## SQL typed composite-index focused test — 2026-12-16 01:24 SGT
+
+- The original `make -s test-sql-typed-composite` invoked `go test` with the default shared cache and failed before the Go tool compiled or ran tests: `failed to initialize build cache at /home/kyz/.cache/go-build: mkdir /home/kyz/.cache/go-build: file exists`. The package test did not run. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no test-owned `/tmp` path was created.
+- Repaired the existing wrapper to use the isolated `optimization_go_test_runner.py`. The same Make target passed `TestSQLTypedInt64CompositeIndexAcceleratesEqualityPrefixRange` (`0.006s`); runner reported `scratch_removed=True`.
+- Immediate post-test `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No `/tmp` cleanup was needed. Small durable log: `recovery-artifacts/sql-typed-composite-20261216/test-20261215T172453.655731Z.log`.
+- Record the first default-cache initialization failure; do not retry the old direct `go test` wrapper unchanged.

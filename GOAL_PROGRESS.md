@@ -60629,3 +60629,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-16 01:10 (0:08) Rechecked the distinct FTS-011 v2 schedule and recorded the host-gate deferral with an empty temporary-file audit.
 - [ ] Retry FTS-011 v2 only after a fresh eligible `8/8` sample; require stable controls before candidate timing and preserve the exact parity/resource gates.
 - [ ] Continue independent candidate screening and five-source owner/caller/test/benchmark/failure reconciliation; unique eligible candidate count remains unknown.
+
+## CP3457 — isolate typed composite-index focused test — 2026-12-16
+
+- Resume preflight fetched `origin master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `ccec5b2ffcdd6759bd8b9368d8c615be4167a36c`, zero ahead/behind. The index was empty. Existing unrelated worktree edits and recovery artifacts were preserved.
+- Read-only review found `sqlJSONCompositeIndexValueKey` builds a temporary `[]string` before `strings.Join`, but the existing composite-index benchmark does not isolate that key-assembly cost. No production candidate was selected or changed.
+- Test-first expected red: the original `make -s test-sql-typed-composite` wrapper called the default shared-cache `go test` directly and failed before compilation: `failed to initialize build cache at /home/kyz/.cache/go-build: mkdir /home/kyz/.cache/go-build: file exists`. No Go package test ran. Immediate owned-temp audit was empty. Do not retry the old direct wrapper unchanged.
+- Updated `scripts/test-sql-typed-composite.sh` to use `optimization_go_test_runner.py`, which supplies an isolated `/tmp` build cache and removes its scratch directory. The same Make target then passed `TestSQLTypedInt64CompositeIndexAcceleratesEqualityPrefixRange` (`hat/hatCache`, 0.006s); runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Evidence: `recovery-artifacts/sql-typed-composite-20261216/test-20261215T172453.655731Z.log`.
+- No production code, public contract, or behavior changed. Publication and post-push verification are pending.
+- [ ] Publish the isolated focused-test wrapper and this failure/cleanup record to verified `origin/master`; verify zero ahead/behind.
+- [ ] Evaluate a test-only parity and isolated measurement harness for composite-index key assembly only after checking exact helper semantics and avoiding the rejected scalar-key encoding schedule.
+- [ ] Continue independent current-path candidate screening and five-source reconciliation; unique eligible count remains unknown.
