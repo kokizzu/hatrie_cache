@@ -1,8 +1,10 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-15 12:29 SGT
+## Active checkpoint — 2026-12-15 12:53 SGT
 
 - CH-028 schedule-004 round 1 passed its sustained gate after 14 samples, then closed at the first cell because A-arm spread was 22.54% against a 5% limit. Individual timing values were not retained; no full control or candidate comparison ran. Schedule 004 is closed and must not be retried unchanged. Runner scratch and exact owned-temp scans were clean. See CP3417 below.
+- Added and tested harness-only failure diagnostics: expected-red Python and Go tests exposed discarded partial timing evidence; the green harness passed 12 Python checks and focused Go setup/parity plus failure-record coverage. Schedule 004 remains closed; no A/A timing ran. Cleanup audits were zero. See CP3418 below.
+- The matching-thread private checklist at `/home/kyz/.local/state/codex/checklists/01a23f59-8c73-7883-9fe1-ac0f9102181c__hatrie_cache.md` could not be updated: the sandbox rejected its temporary-file write as `Read-only file system`. The existing repository progress file is the current writable checkpoint; no escalation or alternate write path was attempted.
 
 - The TT-024 / CH-042 / M235 gate sample at 10:47 SGT failed only on load15 (`6.50/7.52/8.94`, 8 runnable on 32 CPUs); no runner or timing started. Published the deferral as `0b284e20add5c4af005faecdd38e49d6a8ce4ded`, verified on `origin/master` with zero ahead/behind.
 
@@ -60197,7 +60199,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Test-first Python red: the new validator test showed fractional byte and allocation values were accepted. After implementation, `make -s test-ch028-small-source-wrap-aa-harness` passed all 11 Python tests and the focused Go setup/parity tests against the schedule-004 evidence path. Its A/A test was skipped; no timing or candidate comparison ran. Evidence: `recovery-artifacts/ch028-small-source-wrap-20261215-r003/test-20261215T1203SGT-python-red.log` and `recovery-artifacts/ch028-small-source-wrap-20261215-r004/test-20261215T1205SGT-harness-green.log`.
 - The revised gate records integer `B/op` and `allocs/op` units and retains high-precision raw diagnostics. The registered host window, matrix, checksum, stability, and candidate thresholds are unchanged. Production behavior and contracts remain unchanged.
 - The isolated runner reported `scratch_removed=True`; both target audits returned total 0. Exact `/tmp/ch028-aa-unit-*`, `/tmp/hatrie-go-test-values.*`, and `/tmp/hatrie-sql-in-*` scans were empty. The full harness target took about 3m24; no benchmark round ran.
-- [x] 2026-12-15 12:29 (0:13) Attempted schedule-004 round 1 after its sustained host gate passed; closed it at the first cell when A-arm spread reached 22.54%, above the 5% limit. No full control or candidate comparison ran; schedule 004 must not be retried unchanged.
+- [x] 2026-12-15 12:29 (0:09) Attempted schedule-004 round 1 after its sustained host gate passed; closed it at the first cell when A-arm spread reached 22.54%, above the 5% limit. No full control or candidate comparison ran; schedule 004 must not be retried unchanged.
 
 ## CP3417 — CH-028 schedule-004 round 1 instability — 2026-12-15
 
@@ -60205,4 +60207,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s benchmark-ch028-small-source-wrap-aa CH028_AA_ROUND=1` entered `wrap_rows_8_workers_0`, then stopped when the A-arm sample spread was `0.2254` (22.54%), above the preregistered 5% stability limit. The runner did not retain individual timing values. No full control, candidate comparison, or production edit followed. State is `closed-runner-failure`; schedule 004 must not be retried unchanged.
 - Target wall time from first host-gate sample to closure was 9m27. Evidence: `recovery-artifacts/ch028-small-source-wrap-20261215-r004/aa-round-1-state.json`, `test-20261215T042643.605667Z.log`, and `test-20261215T1220SGT-round1-target.log`. This is a control instability result, not evidence of candidate regression.
 - Runner scratch removal was reported as `True`; target audit returned total `0`; exact scans for `/tmp/hatrie-go-test-values.*`, `/tmp/hatrie-sql-in-*`, and `/tmp/ch028-aa-unit-*` found no paths.
-- [ ] Add test-first diagnostics retaining individual A/A timings on failure, then review and preregister a materially revised schedule 005. Do not retry schedule 004 unchanged or compare the production candidate before stable controls.
+- [x] 2026-12-15 12:53 (0:15) Added test-first failure diagnostics that preserve partial A/A timings and persist them in closed runner state. Python and Go expected-red checks were captured; the focused harness passed and cleanup was verified. Schedule 004 was not rerun.
+
+## CP3418 — CH-028 failure-diagnostic retention harness — 2026-12-15
+
+- The test-first Python regression failed because the runner's closed state omitted `failure_diagnostics`; the expected-red Go test failed to compile because the JSON failure encoder was not implemented. Evidence: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/test-20261215T1240SGT-python-red.log` and `.../test-20261215T1241SGT-go-red.log`.
+- Added a failure JSON marker with round metadata, original error, completed cells, and the partial failing cell. Completed timing/resource/checksum pairs are copied into the cell before parity/stability validation. The Python wrapper parses the marker and stores the object atomically in the closed state; malformed diagnostic JSON records an error without replacing the original runner failure status.
+- `make -s test-ch028-small-source-wrap-aa-harness` passed 12 Python tests plus the focused Go setup/parity and failure-encoder tests; `TestCH028SmallSourceWrapUnchangedSourceAA` was skipped. The target took 2m56. The isolated runner reported `scratch_removed=True`, both owned-temp audits returned 0, and exact temporary-prefix scans were empty. Evidence: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/test-20261215T1249SGT-harness-green.log` and `recovery-artifacts/ch028-small-source-wrap-20261215-r004/test-20261215T044922.307040Z.log`.
+- No production code, contract, benchmark threshold, or schedule-004 timing was changed. Schedule 004 remains closed and must not be retried unchanged.
+- [ ] Review the complete CH-028 schedule 001–004 history and design a materially different measurement/stability method before registering schedule 005; do not run a new calibration until that review is recorded.

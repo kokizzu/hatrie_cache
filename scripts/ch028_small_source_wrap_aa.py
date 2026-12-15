@@ -28,6 +28,7 @@ EVIDENCE_DIR = "recovery-artifacts/ch028-small-source-wrap-20261215-r004"
 TEST_RUN = r"^TestCH028SmallSourceWrapUnchangedSourceAA$"
 TEST_SETUP_RUN = r"^TestCH028"
 RESULT_MARKER = "CH028_AA_RESULT_JSON="
+FAILURE_MARKER = "CH028_AA_FAILURE_JSON="
 MAX_SPREAD = 0.05
 HOST_GATE_REQUIRED_SAMPLES = 3
 HOST_GATE_SAMPLE_INTERVAL_SECONDS = 30
@@ -71,6 +72,23 @@ def parse_round_result(contents: str) -> dict[str, object]:
             raise ValueError("result marker must contain a JSON object")
         return value
     raise ValueError("test output is missing the CH028 A/A result marker")
+
+
+def parse_failure_diagnostics(contents: str) -> dict[str, object] | None:
+    """Extract a partial A/A sample record from a failing Go test, if present."""
+    for line in contents.splitlines():
+        marker_index = line.find(FAILURE_MARKER)
+        if marker_index < 0:
+            continue
+        payload = line[marker_index + len(FAILURE_MARKER) :]
+        try:
+            value = json.loads(payload)
+        except json.JSONDecodeError as error:
+            raise ValueError(f"invalid failure diagnostic JSON: {error}") from error
+        if not isinstance(value, dict):
+            raise ValueError("failure diagnostic marker must contain a JSON object")
+        return value
+    return None
 
 
 def _spread(values: list[float]) -> float:
@@ -412,6 +430,13 @@ def _run_round(repo: Path, round_number: int) -> int:
         _atomic_json(state_path, state)
         return audit_code or 1
     if runner_code != 0:
+        try:
+            failure_diagnostics = parse_failure_diagnostics(runner_output)
+        except ValueError as error:
+            state["failure_diagnostics_error"] = str(error)
+        else:
+            if failure_diagnostics is not None:
+                state["failure_diagnostics"] = failure_diagnostics
         state.update(
             status="closed-runner-failure",
             finished_utc=datetime.now(timezone.utc).isoformat(),

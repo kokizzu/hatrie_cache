@@ -69,6 +69,48 @@ class CH028SmallSourceWrapAATests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "result marker"):
             parse_round_result("go test passed without timing results")
 
+    def test_runner_persists_failure_diagnostics_when_round_closes(self) -> None:
+        sample = HostSample(3.0, 3.0, 3.0, 2, 32)
+        failure_diagnostics = {
+            "round": 1,
+            "pair_count": PAIR_COUNT,
+            "arm_duration": ARM_DURATION,
+            "failure": "A sample spread 0.2254 exceeds 5%",
+            "cells": [
+                {
+                    "name": "wrap_rows_8_workers_0",
+                    "a_ns": [100, 130, 110, 125, 105, 140],
+                    "b_ns": [101, 102, 103, 104, 105, 106],
+                    "a_bytes": [1200] * PAIR_COUNT,
+                    "b_bytes": [1200] * PAIR_COUNT,
+                    "a_allocs": [2] * PAIR_COUNT,
+                    "b_allocs": [2] * PAIR_COUNT,
+                    "checksums": [123] * PAIR_COUNT,
+                }
+            ],
+        }
+        runner_output = (
+            "scratch_removed=True\n"
+            "CH028_AA_FAILURE_JSON=" + json.dumps(failure_diagnostics) + "\n"
+        )
+        with TemporaryDirectory(prefix="ch028-aa-unit-") as temporary:
+            repo = Path(temporary)
+            with patch(
+                "ch028_small_source_wrap_aa.wait_for_sustained_host_gate",
+                return_value=(sample, [(sample, ())] * HOST_GATE_REQUIRED_SAMPLES, None),
+            ), patch(
+                "ch028_small_source_wrap_aa._run_runner",
+                return_value=(1, runner_output, 0, '{"total":0}'),
+            ), patch("builtins.print"):
+                self.assertEqual(_run_round(repo, 1), 1)
+            evidence = repo / EVIDENCE_DIR
+            state = json.loads(
+                (evidence / "aa-round-1-state.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(state["status"], "closed-runner-failure")
+            self.assertEqual(state["failure_diagnostics"], failure_diagnostics)
+            self.assertFalse((evidence / "aa-round-1-summary.json").exists())
+
     def test_cross_round_validation_accepts_stable_cells(self) -> None:
         first = _round(1, 100.0)
         second = _round(2, 101.0)

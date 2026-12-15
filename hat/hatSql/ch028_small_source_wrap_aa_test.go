@@ -61,6 +61,14 @@ type ch028SmallSourceWrapAAResult struct {
 	Cells       []ch028SmallSourceWrapAACell `json:"cells"`
 }
 
+type ch028SmallSourceWrapAAFailureRecord struct {
+	Round       int                          `json:"round"`
+	PairCount   int                          `json:"pair_count"`
+	ArmDuration string                       `json:"arm_duration"`
+	Failure     string                       `json:"failure"`
+	Cells       []ch028SmallSourceWrapAACell `json:"cells"`
+}
+
 func TestCH028SmallSourceWrapAAResultJSONRoundTrip(t *testing.T) {
 	want := ch028SmallSourceWrapAAResult{
 		Round:       1,
@@ -87,6 +95,47 @@ func TestCH028SmallSourceWrapAAResultJSONRoundTrip(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("A/A result round-trip = %#v, want %#v", got, want)
+	}
+}
+
+func TestCH028SmallSourceWrapAAFailureRecordPreservesPartialCell(t *testing.T) {
+	result := ch028SmallSourceWrapAAResult{
+		Round:       1,
+		PairCount:   ch028SmallSourceWrapAAPairCount,
+		ArmDuration: ch028SmallSourceWrapAAArmDuration.String(),
+	}
+	cell := ch028SmallSourceWrapAACell{
+		Name:      "wrap_rows_8_workers_0",
+		ANS:       []float64{100, 130, 110, 125, 105, 140},
+		BNS:       []float64{101, 102, 103, 104, 105, 106},
+		ABytes:    []float64{1200, 1200, 1200, 1200, 1200, 1200},
+		BBytes:    []float64{1200, 1200, 1200, 1200, 1200, 1200},
+		AAllocs:   []float64{2, 2, 2, 2, 2, 2},
+		BAllocs:   []float64{2, 2, 2, 2, 2, 2},
+		Checksums: []uint64{123, 123, 123, 123, 123, 123},
+	}
+	encoded, err := ch028SmallSourceWrapAAEncodeFailure(result, cell, "A sample spread 0.4000 exceeds 5%")
+	if err != nil {
+		t.Fatalf("encode failed A/A diagnostic: %v", err)
+	}
+	var got struct {
+		Round       int                          `json:"round"`
+		PairCount   int                          `json:"pair_count"`
+		ArmDuration string                       `json:"arm_duration"`
+		Failure     string                       `json:"failure"`
+		Cells       []ch028SmallSourceWrapAACell `json:"cells"`
+	}
+	if err := json.Unmarshal(encoded, &got); err != nil {
+		t.Fatalf("decode failed A/A diagnostic: %v", err)
+	}
+	if got.Round != result.Round || got.PairCount != result.PairCount || got.ArmDuration != result.ArmDuration {
+		t.Fatalf("failure diagnostic metadata = %#v", got)
+	}
+	if got.Failure != "A sample spread 0.4000 exceeds 5%" {
+		t.Fatalf("failure diagnostic reason = %q", got.Failure)
+	}
+	if len(got.Cells) != 1 || !reflect.DeepEqual(got.Cells[0], cell) {
+		t.Fatalf("failure diagnostic cells = %#v, want partial cell %#v", got.Cells, cell)
 	}
 }
 
@@ -144,6 +193,12 @@ func TestCH028SmallSourceWrapUnchangedSourceAA(t *testing.T) {
 		t.Logf("cell=%s round=%d starting", workload.name, round)
 		cell, err := ch028SmallSourceWrapAARunCell(workload)
 		if err != nil {
+			encoded, encodeErr := ch028SmallSourceWrapAAEncodeFailure(result, cell, err.Error())
+			if encodeErr == nil {
+				t.Logf("CH028_AA_FAILURE_JSON=%s", encoded)
+			} else {
+				t.Logf("CH028_AA_FAILURE_JSON_ERROR=%v", encodeErr)
+			}
 			t.Fatalf("cell %s: %v", workload.name, err)
 		}
 		result.Cells = append(result.Cells, cell)
@@ -281,6 +336,10 @@ func ch028SmallSourceWrapAARunCell(workload ch028SmallSourceWrapAAWorkload) (ch0
 				a, err = ch028SmallSourceWrapAAMeasure(workload)
 			}
 		}
+		cell.ANS[pair], cell.BNS[pair] = a.nsPerOp, b.nsPerOp
+		cell.ABytes[pair], cell.BBytes[pair] = a.bytesPerOp, b.bytesPerOp
+		cell.AAllocs[pair], cell.BAllocs[pair] = a.allocsPerOp, b.allocsPerOp
+		cell.Checksums[pair] = a.checksum
 		if err != nil {
 			return cell, fmt.Errorf("pair %d: %w", pair+1, err)
 		}
@@ -293,10 +352,6 @@ func ch028SmallSourceWrapAARunCell(workload ch028SmallSourceWrapAAWorkload) (ch0
 		if a.bytesPerOp != b.bytesPerOp || a.allocsPerOp != b.allocsPerOp {
 			return cell, fmt.Errorf("pair %d resources differ at integer B/op units: A=%.0f/%.0f B=%.0f/%.0f; raw A=%.9f/%.9f B=%.9f/%.9f", pair+1, a.bytesPerOp, a.allocsPerOp, b.bytesPerOp, b.allocsPerOp, a.rawBytesPerOp, a.rawAllocsPerOp, b.rawBytesPerOp, b.rawAllocsPerOp)
 		}
-		cell.ANS[pair], cell.BNS[pair] = a.nsPerOp, b.nsPerOp
-		cell.ABytes[pair], cell.BBytes[pair] = a.bytesPerOp, b.bytesPerOp
-		cell.AAllocs[pair], cell.BAllocs[pair] = a.allocsPerOp, b.allocsPerOp
-		cell.Checksums[pair] = a.checksum
 		if pair > 0 && (cell.ABytes[pair] != cell.ABytes[0] || cell.BBytes[pair] != cell.BBytes[0] || cell.AAllocs[pair] != cell.AAllocs[0] || cell.BAllocs[pair] != cell.BAllocs[0]) {
 			return cell, fmt.Errorf("pair %d resource samples are unstable: bytes/op A=%v B=%v allocs/op A=%v B=%v", pair+1, cell.ABytes, cell.BBytes, cell.AAllocs, cell.BAllocs)
 		}
@@ -319,6 +374,19 @@ func ch028SmallSourceWrapAARunCell(workload ch028SmallSourceWrapAAWorkload) (ch0
 		}
 	}
 	return cell, nil
+}
+
+func ch028SmallSourceWrapAAEncodeFailure(result ch028SmallSourceWrapAAResult, cell ch028SmallSourceWrapAACell, failure string) ([]byte, error) {
+	cells := make([]ch028SmallSourceWrapAACell, 0, len(result.Cells)+1)
+	cells = append(cells, result.Cells...)
+	cells = append(cells, cell)
+	return json.Marshal(ch028SmallSourceWrapAAFailureRecord{
+		Round:       result.Round,
+		PairCount:   result.PairCount,
+		ArmDuration: result.ArmDuration,
+		Failure:     failure,
+		Cells:       cells,
+	})
 }
 
 func ch028SmallSourceWrapAAMeasure(workload ch028SmallSourceWrapAAWorkload) (ch028SmallSourceWrapAASample, error) {

@@ -1,0 +1,4 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch028_small_source_wrap_aa_test.go:109:18: undefined: ch028SmallSourceWrapAAEncodeFailure
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL
