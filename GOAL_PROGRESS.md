@@ -60295,3 +60295,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - After the M249 crosswalk mapping, `make -s inspect-core-catalog-crosswalk` reported Engine Ideas 83/151, Inspiration Backlog 95/163, and Round 2 110/154 IDs referenced by Product Idea Gaps. The unreferenced ID counts are 68, 68, and 44 (180 total). Engine's 151 and Round 2's 154 audit IDs include supplementary entries; the five primary catalogs still total 648 gross rows. Crosswalk gaps are not unique eligible optimizations.
 - No source implementation, test, benchmark, or behavior changed. The CH-039 test and baseline remain host-gated; no test runner or task-owned temporary path was created by this read-only audit.
 - [x] 2026-12-15 16:33 (0:01) Reconciled the current crosswalk counts; the three-case crosswalk self-test, Markdown validation, scoped diff check, and immediate owned-temp audit passed. No candidate source or benchmark changed.
+
+## CP3426 — CH-039 host-gate recheck — 2026-12-15
+
+- Fresh sample at 16:38 SGT: load1/load5/load15 `9.56/10.50/10.57`, 8 runnable tasks on 32 CPUs. The load limits exceeded the preregistered `8/8` threshold, so the corrected characterization, unchanged-source baseline, and runner did not start. No temporary files were created.
+- No production, test, or benchmark code changed. The corrected characterization and baseline remain open for a fresh eligible host sample.
+- [x] 2026-12-15 16:38 (0:00) Recorded the CH-039 host-gate deferral; no test ran and no task-owned temporary files were created.

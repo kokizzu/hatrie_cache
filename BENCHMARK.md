@@ -26398,6 +26398,11 @@ CPUs. The registered gate failed all three load limits. No test, benchmark, or
 runner started; no task-owned temporary path was created. Keep the corrected
 characterization pending until an eligible sample.
 
+A fresh sample at 16:38 SGT read `9.56/10.50/10.57`, runnable `8` on 32 CPUs.
+The load limits failed, so the corrected test, benchmark, and runner were not
+invoked. No task-owned temporary paths were created; retry only after another
+fresh eligible sample.
+
 Raw output from `make benchmark-ch039-after`:
 
 ```text

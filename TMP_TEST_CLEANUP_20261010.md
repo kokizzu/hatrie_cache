@@ -33334,3 +33334,7 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 ## CH-039 corrected characterization host-gate deferral — 2026-12-15 16:22 SGT
 
 - Fresh sample: load1/load5/load15 `10.30/10.94/10.53`, runnable `1` on 32 CPUs. All load limits failed the registered `8/8` gate, so the corrected test and benchmark were not invoked. No runner or task-owned temporary paths were created; the last owned-temp audit remained `total: 0`.
+
+## CH-039 corrected characterization host-gate deferral — 2026-12-15 16:38 SGT
+
+- Fresh sample: load1/load5/load15 `9.56/10.50/10.57`, runnable `8` on 32 CPUs. The load limits failed the registered `8/8` gate, so the corrected test, benchmark, and runner were not invoked. No task-owned temporary paths were created.
