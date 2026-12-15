@@ -1,0 +1,7 @@
+=== RUN   TestCH028SmallSourceWrapUnchangedSourceAA
+    ch028_small_source_wrap_aa_test.go:144: cell=wrap_rows_8_workers_0 round=1 starting
+    ch028_small_source_wrap_aa_test.go:147: cell wrap_rows_8_workers_0: A sample spread 0.2254 exceeds 5%; close this schedule
+--- FAIL: TestCH028SmallSourceWrapUnchangedSourceAA (24.03s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	24.043s
+FAIL

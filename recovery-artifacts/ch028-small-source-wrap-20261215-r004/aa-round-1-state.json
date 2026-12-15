@@ -1,0 +1,162 @@
+{
+  "finished_utc": "2026-12-15T04:29:40.031301+00:00",
+  "host_gate": {
+    "cpus": 32,
+    "failed": [],
+    "limit": "8/8 on 32 CPUs",
+    "load1": 3.84,
+    "load15": 7.6,
+    "load5": 6.27,
+    "required_consecutive_samples": 3,
+    "runnable": 1,
+    "sample_interval_seconds": 30
+  },
+  "host_gate_attempts": [
+    {
+      "finished_utc": "2026-12-15T04:26:43.320137+00:00",
+      "observations": [
+        {
+          "cpus": 32,
+          "failed": [
+            "load15",
+            "runnable"
+          ],
+          "load1": 7.34,
+          "load15": 8.36,
+          "load5": 7.47,
+          "runnable": 9
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load15"
+          ],
+          "load1": 7.31,
+          "load15": 8.33,
+          "load5": 7.47,
+          "runnable": 3
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load15"
+          ],
+          "load1": 7.36,
+          "load15": 8.3,
+          "load5": 7.47,
+          "runnable": 4
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load15"
+          ],
+          "load1": 7.04,
+          "load15": 8.24,
+          "load5": 7.38,
+          "runnable": 3
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load15"
+          ],
+          "load1": 6.93,
+          "load15": 8.2,
+          "load5": 7.34,
+          "runnable": 2
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load15"
+          ],
+          "load1": 6.73,
+          "load15": 8.14,
+          "load5": 7.24,
+          "runnable": 2
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load15"
+          ],
+          "load1": 6.69,
+          "load15": 8.09,
+          "load5": 7.19,
+          "runnable": 1
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load15"
+          ],
+          "load1": 6.58,
+          "load15": 8.04,
+          "load5": 7.1,
+          "runnable": 5
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load15"
+          ],
+          "load1": 7.35,
+          "load15": 8.05,
+          "load5": 7.24,
+          "runnable": 2
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load15"
+          ],
+          "load1": 7.84,
+          "load15": 8.08,
+          "load5": 7.39,
+          "runnable": 1
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load15"
+          ],
+          "load1": 7.17,
+          "load15": 8.01,
+          "load5": 7.27,
+          "runnable": 3
+        },
+        {
+          "cpus": 32,
+          "failed": [],
+          "load1": 6.77,
+          "load15": 7.95,
+          "load5": 7.16,
+          "runnable": 4
+        },
+        {
+          "cpus": 32,
+          "failed": [],
+          "load1": 5.08,
+          "load15": 7.78,
+          "load5": 6.73,
+          "runnable": 3
+        },
+        {
+          "cpus": 32,
+          "failed": [],
+          "load1": 3.84,
+          "load15": 7.6,
+          "load5": 6.27,
+          "runnable": 1
+        }
+      ],
+      "started_utc": "2026-12-15T04:20:13.296793+00:00",
+      "status": "eligible-host-window"
+    }
+  ],
+  "round": 1,
+  "runner_exit": 1,
+  "schedule": "PREREG-CH028-SMALL-SOURCE-WRAP-004",
+  "status": "closed-runner-failure"
+}

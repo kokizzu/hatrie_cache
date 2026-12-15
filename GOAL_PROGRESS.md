@@ -1,6 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-15 10:51 SGT
+## Active checkpoint — 2026-12-15 12:29 SGT
+
+- CH-028 schedule-004 round 1 passed its sustained gate after 14 samples, then closed at the first cell because A-arm spread was 22.54% against a 5% limit. Individual timing values were not retained; no full control or candidate comparison ran. Schedule 004 is closed and must not be retried unchanged. Runner scratch and exact owned-temp scans were clean. See CP3417 below.
 
 - The TT-024 / CH-042 / M235 gate sample at 10:47 SGT failed only on load15 (`6.50/7.52/8.94`, 8 runnable on 32 CPUs); no runner or timing started. Published the deferral as `0b284e20add5c4af005faecdd38e49d6a8ce4ded`, verified on `origin/master` with zero ahead/behind.
 
@@ -96,7 +98,7 @@
 - The measured matrix and all parity, resource, 5% stability, and candidate thresholds remain unchanged from schedule 002. This is a benchmark-harness change only; no production source or SQL behavior changed.
 - Test-first red: the focused Python target failed before implementation because the schedule-003 constants and sustained-gate helper were not yet present. The direct Make target's audit returned total 0; no Go runner or timing ran. After implementation, all 10 Python wrapper tests passed, including eligibility streak reset, timeout, pending-state resume, completed-round closure, and clearing stale timeout state on resume. Evidence: `recovery-artifacts/ch028-small-source-wrap-20261215-r003/test-20261215T1125SGT-green.log`.
 - [x] 2026-12-15 11:32 (0:21) Published the CH-028 sustained-window preregistration and harness as `f406b590b76548187c7ee8ec63af565fe24a257a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Test and repair CH-028 resource parity diagnostics, then preregister a materially revised schedule 004; schedule 003 is closed after round 1 failed in the harness comparator. Do not compare or implement the production candidate before two stable controls.
+- [x] 2026-12-15 12:16 (0:28) Repaired CH-028 integer resource parity diagnostics test-first and preregistered schedule 004; schedule 003 remains closed. Published in CP3416.
 
 ## Historical checkpoint — 2026-12-14 08:30 SGT
 
@@ -60195,4 +60197,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Test-first Python red: the new validator test showed fractional byte and allocation values were accepted. After implementation, `make -s test-ch028-small-source-wrap-aa-harness` passed all 11 Python tests and the focused Go setup/parity tests against the schedule-004 evidence path. Its A/A test was skipped; no timing or candidate comparison ran. Evidence: `recovery-artifacts/ch028-small-source-wrap-20261215-r003/test-20261215T1203SGT-python-red.log` and `recovery-artifacts/ch028-small-source-wrap-20261215-r004/test-20261215T1205SGT-harness-green.log`.
 - The revised gate records integer `B/op` and `allocs/op` units and retains high-precision raw diagnostics. The registered host window, matrix, checksum, stability, and candidate thresholds are unchanged. Production behavior and contracts remain unchanged.
 - The isolated runner reported `scratch_removed=True`; both target audits returned total 0. Exact `/tmp/ch028-aa-unit-*`, `/tmp/hatrie-go-test-values.*`, and `/tmp/hatrie-sql-in-*` scans were empty. The full harness target took about 3m24; no benchmark round ran.
-- [ ] Run schedule-004 round 1 only after its three-sample sustained host gate passes; round 2 only if round 1 passes. Do not compare or implement the production candidate before both controls pass.
+- [x] 2026-12-15 12:29 (0:13) Attempted schedule-004 round 1 after its sustained host gate passed; closed it at the first cell when A-arm spread reached 22.54%, above the 5% limit. No full control or candidate comparison ran; schedule 004 must not be retried unchanged.
+
+## CP3417 — CH-028 schedule-004 round 1 instability — 2026-12-15
+
+- The registered sustained host gate passed after 14 observations: 11 failed on load15, followed by three consecutive eligible samples on 32 CPUs. The final sample was load1/load5/load15 `3.84/6.27/7.60`, runnable `1`.
+- `make -s benchmark-ch028-small-source-wrap-aa CH028_AA_ROUND=1` entered `wrap_rows_8_workers_0`, then stopped when the A-arm sample spread was `0.2254` (22.54%), above the preregistered 5% stability limit. The runner did not retain individual timing values. No full control, candidate comparison, or production edit followed. State is `closed-runner-failure`; schedule 004 must not be retried unchanged.
+- Target wall time from first host-gate sample to closure was 9m27. Evidence: `recovery-artifacts/ch028-small-source-wrap-20261215-r004/aa-round-1-state.json`, `test-20261215T042643.605667Z.log`, and `test-20261215T1220SGT-round1-target.log`. This is a control instability result, not evidence of candidate regression.
+- Runner scratch removal was reported as `True`; target audit returned total `0`; exact scans for `/tmp/hatrie-go-test-values.*`, `/tmp/hatrie-sql-in-*`, and `/tmp/ch028-aa-unit-*` found no paths.
+- [ ] Add test-first diagnostics retaining individual A/A timings on failure, then review and preregister a materially revised schedule 005. Do not retry schedule 004 unchanged or compare the production candidate before stable controls.
