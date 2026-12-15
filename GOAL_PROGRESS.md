@@ -60268,7 +60268,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No test, benchmark, or runner was started; no task-owned temporary paths were created. No production source changed.
 - [x] 2026-12-15 14:44 (0:14) Completed the current-primary dependency screen and recorded the no-retry boundary in `BENCHMARK.md`; validation and publication are next.
 - [x] 2026-12-15 14:44 (0:01) Validated the Markdown update with `make -s verify-benchmark-md-update` and `git diff --check`; confirmed the diff contains only the two task documentation files. Cleanup audit reported zero task-owned temporary paths.
-- [ ] Commit and push this checkpoint to verified primary `master`, then verify zero ahead/behind.
+- [x] 2026-12-15 14:47 (0:03) Published the checkpoint as `f5b696ec5fe40767512f304fd8f3821d9f5dad43`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] After a fresh eligible `8/8` host sample, run the CH-039 raw-string exact-state characterization and unchanged-source baseline; do not implement before its correctness and performance gates pass.
 - [ ] Advance the next independent current-primary candidate screen, continue reconciling 648 source rows, and keep the unique eligible optimization count unknown until verified.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, rollback of measured regressions, and incremental publication to primary `master`.
