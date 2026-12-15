@@ -60415,3 +60415,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-15 19:29 (0:13) Preregistered and test-first validated CH-028 schedule 006; expected-red checks were followed by the green focused harness and zero-temp verification.
 - [ ] Run schedule-006 unchanged-source A/A only after a fresh sustained eligible `8/8` host sample.
 - [ ] Continue current-caller screening and reconciliation across the five inspiration sources; the unique eligible candidate count remains unknown.
+
+## CP3438 — M235 fresh A/A host-gate deferral — 2026-12-15
+
+- Resume preflight verified local `master`, `FETCH_HEAD`, and `origin/master` at `3ed1da8ef87479887b59bbee9d15fb3a8883fd3a`, zero ahead/behind; existing unrelated working-tree changes and recovery artifacts were preserved.
+- `make -s benchmark-sql-parameterized-views-aa` returned `host_gate=skip` at load1/load5/load15 `14.30/16.53/15.66`, with 9 runnable tasks on 32 CPUs. All four values failed the registered `8/8` limit; the workload runner was not invoked. No test, setup, timing, or production change ran.
+- Immediate `optimization-tmp-current-status` returned `total: 0`, `remaining: []`; the exact `/tmp` scan for `hatrie-go-test-values.*` and `hatrie-sql-in-*` was empty. The target log is `recovery-artifacts/parameterized-view-invalidation-20261211/host-gate-20261215T1942SGT.log`.
+- [x] 2026-12-15 19:42 (0:01) Rechecked M235's host gate; it deferred before runner setup, with no task-owned temporary paths.
+- [ ] Retry unchanged-source M235 A/A only after a fresh eligible `8/8` host sample.
+- [ ] Continue current-caller screening and source reconciliation; the unique eligible count remains unknown.

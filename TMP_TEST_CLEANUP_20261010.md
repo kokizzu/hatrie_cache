@@ -33395,3 +33395,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Expected-red Go setup compile reported the new block fields and median helper absent. The runner reported `scratch_removed=True` and its audit returned total 0. Its isolated log landed under the old r005 evidence path because the schedule constant had not yet changed: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/test-20261215T111855.337954Z.log`. It contains no benchmark timing and is retained as the failed harness-attempt record.
 - Green `make -s test-ch028-small-source-wrap-aa-harness` passed 15 Python tests and the focused Go setup/parity suite (`hat/hatSql`, 0.013s); the timing test skipped. The runner reported `scratch_removed=True`, and both immediate audits returned total 0. The exact `/tmp` scan for `hatrie-go-test-values.*`, `hatrie-sql-in-*`, and `ch028-aa-unit-*` found no paths. Full output: `recovery-artifacts/ch028-small-source-wrap-20261215-r006/test-20261215T1926SGT-harness-green.log`.
 - No task-owned temporary files remain. No A/A benchmark or production code ran.
+
+## M235 host-gate deferral — 2026-12-15 19:42 SGT
+
+- `make -s benchmark-sql-parameterized-views-aa` skipped before runner setup at load1/load5/load15 `14.30/16.53/15.66`, 9 runnable tasks on 32 CPUs. No test, benchmark, runner, or scratch path started.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; an exact `/tmp` scan for `hatrie-go-test-values.*` and `hatrie-sql-in-*` found no paths. The only new artifact is the host-gate result log `recovery-artifacts/parameterized-view-invalidation-20261211/host-gate-20261215T1942SGT.log`.
