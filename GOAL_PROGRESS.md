@@ -60356,3 +60356,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-15 18:06 (0:01) Rechecked and recorded M235's host-gate deferral; no test or task-owned temporary path was created.
 - [ ] Retry M235 unchanged-source A/A only after a fresh eligible `8/8` sample.
 - [ ] Continue the catalog/crosswalk reconciliation and behavior-preserving optimization goal; the unique eligible candidate count remains unknown.
+
+## CP3432 — CH-039 baseline host-gate deferral — 2026-12-15
+
+- Resume preflight: verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `26dfd303d20a176d41bbb4d8b567679b99cbd59a`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits were preserved.
+- Fresh read-only sample at 18:19 SGT: load1/load5/load15 `11.33/10.91/12.63`, 6 runnable tasks on 32 CPUs. CH-039's `8/8` gate failed on load. `make -s benchmark-ch039-after` and its runner were not invoked; no baseline timing or task-owned temporary path was created.
+- CH-039's corrected unchanged-production characterization still passes; its five-sample baseline remains pending. No production change was made.
+- [x] 2026-12-15 18:19 (0:01) Rechecked the CH-039 baseline gate; it deferred before setup, and no runner or temporary path started.
+- [ ] Run the preregistered unchanged-source baseline only after a fresh eligible `8/8` host sample.
+- [ ] Continue the five-source row reconciliation and select the next candidate only from verified current-primary callers and benchmark evidence.

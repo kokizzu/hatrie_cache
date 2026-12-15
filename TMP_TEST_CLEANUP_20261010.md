@@ -33362,3 +33362,7 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 ## M235 host-gate deferral — 2026-12-15 18:05 SGT
 
 - Read-only sample: load1/load5/load15 `9.50/14.29/15.06`, 2 runnable tasks on 32 CPUs. The registered `8/8` gate failed, so no test, benchmark, or runner started and no task-owned temporary path was created. No cleanup action was needed.
+
+## CH-039 baseline gate deferral — 2026-12-15 18:19 SGT
+
+- Read-only sample: load1/load5/load15 `11.33/10.91/12.63`, 6 runnable tasks on 32 CPUs. The registered `8/8` gate failed, so the baseline target and runner did not start. No task-owned temporary path was created; no cleanup action was needed.

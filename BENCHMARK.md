@@ -26451,6 +26451,8 @@ BenchmarkSQLAutoDistinct/auto-high-hll-32 717 1677995 ns/op 355057 B/op 20042 al
 BenchmarkSQLAutoDistinct/auto-high-hll-32 715 1676094 ns/op 355056 B/op 20042 allocs/op
 BenchmarkSQLAutoDistinct/auto-high-hll-32 712 1684963 ns/op 355061 B/op 20042 allocs/op
 ```
+- Fresh read-only baseline gate — 2026-12-15 18:19 SGT: load1/load5/load15 were `11.33/10.91/12.63`, with 6 runnable tasks on 32 CPUs. The preregistered `8/8` gate failed on load, so `make -s benchmark-ch039-after` and its runner were not invoked. No baseline sample or task-owned temporary path was created. This is an environment deferral, not a candidate result or regression; retry only after a fresh eligible sample.
+
 <a id="ch-016-remote-part-prefetch"></a>
 
 ## Remote-Part Prefetch
