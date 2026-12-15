@@ -60186,7 +60186,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The test-first resource-unit comparator repair and schedule-004 preregistration are recorded in CP3416; schedule 003 was not retried.
 
 - [x] 2026-12-15 11:48 (0:09) Published the CH-028 schedule-003 round 1 closure, runner state, and cleanup record as `bbfe36e9724c170b9bc6bd1578b805b583f50041`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [x] 2026-12-15 12:11 (0:23) Added Go and Python tests for integer per-operation resource units, verified Go benchmark integer division, and preregistered schedule 004 after the focused harness passed; see CP3416.
+- [x] 2026-12-15 12:16 (0:28) Added Go and Python tests for integer per-operation resource units, verified Go benchmark integer division, and preregistered schedule 004 after the focused harness passed. Published as `eb5a38113b987191ff41965c6aff7b56c17a1211`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 
 ## CP3416 — CH-028 integer resource units and schedule-004 preregistration — 2026-12-15
 
