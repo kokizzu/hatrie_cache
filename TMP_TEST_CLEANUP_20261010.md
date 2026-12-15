@@ -33373,3 +33373,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The test-first Python expectation failed because the schedule constants still included the one-path fallback. This expected-red run did not invoke Go or create task-owned temporary paths; its immediate audit returned `total: 0`, `remaining: []`.
 - The updated Python schedule tests passed 2/2. The focused Go harness then passed all 12 v2 setup/parity cells (`hat/hatSql`, 1.358s); the runner reported `scratch_removed=True`. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261215T103509.674575Z.log`. The immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - The isolated Go runner used a cold private cache and took about 2m48 wall time. No A/A benchmark or candidate timing ran. `make -n` confirmed the harness target now directs future v2 evidence to `recovery-artifacts/ch030-dynamic-map-exists-20261215-v2`.
+
+## FTS011 v2 host-gate deferral — 2026-12-15 18:49 SGT
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa` deferred before invoking the runner: load1/load5/load15 `9.58/9.39/11.34`, 2 runnable tasks on 32 CPUs. No setup or timing ran.
+- Immediate `optimization-tmp-current-status` returned `total: 0`, `remaining: []`; the v2 evidence directory was absent. No task-owned temporary files were created, so no cleanup action was needed.

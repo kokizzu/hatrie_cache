@@ -60377,3 +60377,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run FTS011 v2 A/A only after a fresh eligible `8/8` host sample; close v2 if any cell is unstable and do not repeat unchanged.
 - [ ] Run candidate timing only after stable controls and exact SQL parity; keep production unchanged unless every latency/resource gate passes.
 - [ ] Continue the five-source row reconciliation and complete the behavior-preserving optimization goal; the unique eligible count remains unknown.
+
+## CP3434 — FTS011 v2 host-gate deferral — 2026-12-15
+
+- Resume preflight: verified local `master`, `FETCH_HEAD`, and `origin/master` at `288e6bacf871148fe6209b0ae5f2a21de35b803d`, zero ahead/behind. Existing unrelated worktree edits and recovery artifacts were preserved.
+- Fresh sample from `make -s benchmark-ch030-dynamic-map-exists-aa`: load1/load5/load15 `9.58/9.39/11.34`, 2 runnable tasks on 32 CPUs. The `8/8` gate failed on load, so the workload runner, setup, and all timing arms were not invoked.
+- Immediate owned-temp audit returned `total: 0`, `remaining: []`; the v2 evidence directory was absent. No cleanup action was needed. No production change or behavior change occurred.
+- [x] 2026-12-15 18:50 (0:00) Rechecked FTS011 v2 eligibility and recorded the host-gate deferral before runner setup.
+- [ ] Retry FTS011 v2 A/A only after a fresh eligible `8/8` host sample.
+- [ ] Continue the five-source row reconciliation and complete the behavior-preserving optimization goal; unique eligibility remains unknown.

@@ -43814,6 +43814,17 @@ balanced pairs to reduce timing variance:
   `recovery-artifacts/ch030-dynamic-map-exists-20261215-v2`. No A/A timing or
   production change ran.
 
+#### FTS011 v2 host-gate deferral — 2026-12-15 18:49 SGT
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax, then
+  deferred on its fresh host sample: load1/load5/load15 `9.58/9.39/11.34`, 2
+  runnable tasks on 32 CPUs. The registered `8/8` load gate failed; the runner
+  was not invoked. No setup, A/A timing, or candidate timing ran.
+- Immediate owned-temp audit returned `total: 0`, `remaining: []`; the v2
+  evidence directory was absent. No cleanup action was needed. Retry only
+  after a fresh eligible host sample; do not alter or repeat the closed old
+  schedule.
+
 ## CHU48 ranked-output reuse A/A closure — 2026-12-14
 
 - Candidate: `PREREG-CHU48-RANKED-OUTPUT-REUSE-001`, comparing the live `MatchRankedInto` path with its frozen equivalent before any candidate timing or production edit. The registered four cells cover limits 10/100 and nil/prefixed destinations, eight alternating pairs, two-second arms, one pinned CPU, and a fresh `8/8` host gate.
