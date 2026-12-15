@@ -60280,7 +60280,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh host sample at 14:58 SGT: load1/load5/load15 `7.17/6.96/7.00`, 9 runnable tasks on 32 CPUs. The preregistered `8/8` gate failed on runnable tasks; the focused test target and benchmark were not invoked. This is a host deferral, not a test failure or candidate result.
 - No test runner or benchmark started and no test-owned temporary paths were created; no cleanup was needed. The previous `optimization-tmp-current-status` audit reported total `0`, `remaining: []`.
 - [x] 2026-12-15 14:59 (0:01) Validated the progress checkpoint with `make -s verify-benchmark-md-update` and `git diff --check`; the immediate temporary inventory was zero.
-- [ ] Publish this host-gate and test-draft checkpoint to primary `master`; leave the unrun test edits uncommitted.
+- [x] 2026-12-15 15:02 (0:03) Published the host-gate checkpoint as `10b111252a003192254408cea0fed06f6b12753e`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. The unrun test edits remain local.
 - [ ] After a fresh eligible `8/8` sample, run the authored characterization tests against unchanged production and verify temporary cleanup. Keep the draft open until the tests actually pass.
 - [ ] Run the unchanged-source five-sample `BenchmarkSQLAutoDistinct` baseline under its preregistered gate; preserve raw results and cleanup evidence.
 - [ ] Implement the raw-string exact-state path only after characterization and baseline pass; rerun correctness and equivalent benchmarks, rolling back any regression.
