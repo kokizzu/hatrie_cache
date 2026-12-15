@@ -44249,3 +44249,9 @@ regression; retry only after a later fresh eligible sample.
 - Stability failed the unchanged 5% gate. Limit-10 nil spreads were A `7.65%`, B `24.34%`, paired `27.28%`; limit-10 prefix A `3.51%`, B `5.47%`, paired `6.17%`; limit-100 nil A `6.85%`, B `5.63%`, paired `4.69%`; limit-100 prefix A `7.66%`, B `7.48%`, paired `6.62%`. At least one arm or paired ratio failed in every cell.
 - This closes same-callable method 002 before candidate timing. The result is control instability, not evidence that the output-reuse candidate is slower or faster. No candidate timing or production change occurred. Do not repeat this schedule unchanged. Raw output: `recovery-artifacts/chu48-ranked-output-reuse-20261216-identical-aa/benchmark-20261215T164439.875340Z.log`.
 - The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No temporary artifact needed manual cleanup.
+
+## CH-039 candidate prototype host-gate deferral — 2026-12-16 01:01 SGT
+
+- Fresh read-only sample: load1/load5/load15 `11.22/8.73/7.88`, 11 runnable tasks on 32 CPUs. Load1, load5, and runnable count exceeded the registered `8/8` gate.
+- No runner, prototype edit, test, or benchmark started; no task-owned temporary path was created. The stable unchanged-source baseline and candidate parity remain valid. Production is unchanged.
+- This is an environment deferral, not a candidate result or regression. Retry only after a fresh eligible sample.

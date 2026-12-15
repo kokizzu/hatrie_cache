@@ -33529,3 +33529,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-chu48-ranked-output-reuse-identical-aa` passed both fresh `8/8` host gates and ran all four cells/eight alternating pairs. `go test` reported `162.690s`; measured target wall time was about `3:34`. The schedule failed its unchanged 5% spread gate; candidate timing did not run. Evidence: `recovery-artifacts/chu48-ranked-output-reuse-20261216-identical-aa/benchmark-20261215T164439.875340Z.log`.
 - The runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no test-owned `/tmp` artifact remained and no manual deletion was needed.
 - Preserve the small raw log as the failure evidence. Do not repeat schedule 002 unchanged.
+
+## CH-039 candidate host-gate deferral — 2026-12-16 01:01 SGT
+
+- The fresh read-only gate sample was load1/load5/load15 `11.22/8.73/7.88`, 11 runnable tasks on 32 CPUs. It failed before invoking the runner, production prototype, test, or benchmark; no task-owned `/tmp` path was created.
+- No cleanup action was needed. This is an environment deferral, not a candidate result or regression; retry only after a fresh eligible `8/8` sample.
