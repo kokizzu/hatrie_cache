@@ -60185,4 +60185,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The runner reported `scratch_removed=True`; its immediate owned-temp audit returned total 0, and exact `/tmp/ch028-aa-*` inspection found no paths. Evidence: `recovery-artifacts/ch028-small-source-wrap-20261215-r003/aa-round-1-state.json` and `test-20261215T034006.618699Z.log`.
 - Next: add test-first characterization of the resource comparator and high-precision failure output, then preregister a materially revised schedule before another host-gate attempt.
 
+- [x] 2026-12-15 11:48 (0:09) Published the CH-028 schedule-003 round 1 closure, runner state, and cleanup record as `bbfe36e9724c170b9bc6bd1578b805b583f50041`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Reproduce the sub-display resource mismatch in an isolated test, verify integer `B/op` and `allocs/op` comparison semantics, and register schedule 004 only after the revised comparator is tested.
