@@ -33448,3 +33448,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s verify-benchmark-md-update` passed after the AA-003 registration and harness outcomes were recorded.
 - The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans found no paths. No cleanup was needed.
+
+## SQL selected-JSON AA-003 host-gate deferral — 2026-12-15 22:08 SGT
+
+- Fresh read-only sample: load1/load5/load15 `8.29/8.37/10.06`, 2 runnable tasks, 32 CPUs. Load1 exceeded the registered `8/8` limit; no benchmark target, Go runner, setup, timing sample, or test ran.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans found no paths. No temporary files were created or needed deletion.
+- This is a host deferral, not a control result or candidate regression. Retry AA-003 only after a fresh eligible sample.
+- After recording the deferral, `make -s verify-benchmark-md-update` passed; its immediate temp audit returned total `0`, `remaining: []`, and exact owned-prefix scans remained empty.

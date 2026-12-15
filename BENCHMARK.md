@@ -43438,6 +43438,14 @@ owned-prefix scans were empty. The full suite is deferred; this failure does
 not invalidate the focused AA-003 harness result. Do not repeat the target
 unchanged until its cache setup is isolated.
 
+AA-003 host-gate deferral — 2026-12-15 22:08 SGT: the fresh read-only sample
+was load1/load5/load15 `8.29/8.37/10.06`, with 2 runnable tasks and 32 logical
+CPUs. Load1 exceeded the registered `8/8` limit, so the benchmark target and
+Go runner were not invoked; no setup or samples ran. The post-check owned-temp
+audit returned total `0`, and exact `/tmp` scans found no runner prefixes. This
+is an environment deferral, not an A/A result or candidate regression. Retry
+only after a fresh eligible sample.
+
 ### SQL-C99-PRIMARY-REBUILD-002 — second A/A invocation deferred at runner gate — 2026-12-09
 
 - Second invocation (2026-12-09 13:47 SGT): `make -s benchmark-sql-correlated-subqueries-aa` reached the cleanup-owning runner but skipped before timing at its fresh host gate (`load1=16.69`, runnable `7`, 32 logical CPUs; limit `16/16`). The Go test process returned `PASS` / `ok ... 0.010s` because the benchmark gate returned early; this is not an A/A sample or stability result.
