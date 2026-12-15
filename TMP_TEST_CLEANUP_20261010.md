@@ -33499,3 +33499,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-sql-approximate-aggregates` passed: `ok hatrie_cache/hat/hatSql 0.012s`. The run covered candidate state parity and the existing public aggregate tests, including materialized/streamed behavior. The isolated runner reported `scratch_removed=true`.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; both owned prefixes had no remaining paths. No `/tmp` artifacts needed manual deletion.
 - Durable runner output: `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261215T153752Z-1391044.log`. Production remains unchanged.
+
+## CH-039 public SQL execution characterization — 2026-12-15 23:50 SGT
+
+- `make -s test-sql-approximate-aggregates` passed against unchanged production (`ok hatrie_cache/hat/hatSql 0.012s`). The new public-query test compared materialized and streamed results for exact strings, invalid UTF-8, a custom JSON collision, and equal marshaler-error text.
+- The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; both owned prefixes were empty. No `/tmp` artifacts needed manual deletion.
+- Durable output: `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261215T154914Z-1503446.log`. No production code changed.

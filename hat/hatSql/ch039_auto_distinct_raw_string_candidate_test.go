@@ -271,6 +271,43 @@ func TestSQLAutoDistinctRawStringCandidateGroupedStateParity(t *testing.T) {
 	}
 }
 
+func TestSQLAutoDistinctRawStringCandidatePublicExecutionParity(t *testing.T) {
+	query := `SELECT AUTO_COUNT_DISTINCT(value, 16, 16) AS unique_count FROM CACHE('events')`
+	rows := []SQLRow{
+		{"value": "same"},
+		{"value": "same"},
+		{"value": "line\nwith \"quotes\""},
+		{"value": "💡"},
+		{"value": string([]byte{0xff})},
+		{"value": "�"},
+		{"value": ch039RawStringJSONAlias{}},
+	}
+	materialized, err := ExecuteSQLQuery(query, approximateAggregateSource(rows))
+	if err != nil {
+		t.Fatalf("materialized ExecuteSQLQuery() error = %v", err)
+	}
+	streamed, err := ExecuteSQLQuery(query, approximateAggregateStreamSource{rows: rows})
+	if err != nil {
+		t.Fatalf("streamed ExecuteSQLQuery() error = %v", err)
+	}
+	if !reflect.DeepEqual(streamed, materialized) {
+		t.Fatalf("streamed result = %#v, materialized result = %#v", streamed, materialized)
+	}
+	if got, ok := materialized.Rows[0]["unique_count"].(uint64); !ok || got != 5 {
+		t.Fatalf("unique_count = %#v, want 5 distinct canonical JSON keys", materialized.Rows[0]["unique_count"])
+	}
+
+	failureRows := []SQLRow{{"value": "kept"}, {"value": ch039RawStringJSONFailure{}}}
+	_, materializedErr := ExecuteSQLQuery(query, approximateAggregateSource(failureRows))
+	_, streamedErr := ExecuteSQLQuery(query, approximateAggregateStreamSource{rows: failureRows})
+	if materializedErr == nil || streamedErr == nil {
+		t.Fatalf("marshal errors = materialized %v, streamed %v; both must preserve the failure", materializedErr, streamedErr)
+	}
+	if materializedErr.Error() != streamedErr.Error() {
+		t.Fatalf("marshal errors differ: materialized=%q streamed=%q", materializedErr, streamedErr)
+	}
+}
+
 func assertSQLAutoDistinctRawStringCandidateStateParity(t *testing.T, production *sqlAutoDistinctState, candidate *sqlAutoDistinctRawStringCandidateState) {
 	t.Helper()
 	if got, want := candidate.count(), production.count(); got != want {

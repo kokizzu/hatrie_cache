@@ -26518,6 +26518,28 @@ file audit returned `total: 0`, `remaining: []`. Test output:
 The test-only state has not yet been routed through public SQL execution or
 benchmarked; the next step is the registered candidate performance gate.
 
+#### CH-039 public execution characterization — 2026-12-15 23:50 SGT
+
+Added `TestSQLAutoDistinctRawStringCandidatePublicExecutionParity` before any
+production edit. Against unchanged production, `make -s
+test-sql-approximate-aggregates` passed with `ok hatrie_cache/hat/hatSql
+0.012s`: materialized and streamed public SQL results matched for duplicate,
+escaped, Unicode, invalid UTF-8, and colliding custom JSON values, and both
+paths returned the same custom-marshaler error. The isolated runner reported
+`scratch_removed=true`; the immediate temporary-file audit returned
+`total: 0`, `remaining: []`. Evidence:
+`recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261215T154914Z-1503446.log`.
+This is a characterization of current production; no candidate production code
+or candidate benchmark ran.
+
+The benchmark wrapper measures `BenchmarkSQLAutoDistinct` through the real
+`ExecuteSQLQuery` path and has no test-only candidate switch. After a fresh
+eligible `8/8` sample, the next comparison will use a reversible production
+prototype: rerun focused parity first, then this same five-sample benchmark
+with the registered fixture and settings. Keep the prototype only if every
+registered timing, resource, and stability gate passes; otherwise restore the
+production file and record the rejection.
+
 <a id="ch-016-remote-part-prefetch"></a>
 
 ## Remote-Part Prefetch
