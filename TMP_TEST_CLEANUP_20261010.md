@@ -33278,3 +33278,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The fresh read-only gate sample was load1/load5/load15 `6.50/7.52/8.94`, with 8 runnable tasks on 32 CPUs. The gate failed only on load15. No benchmark target, runner, or test ran, and no task-owned `/tmp` path or raw log was created; there was nothing to remove.
 - `make -s verify-benchmark-md-update` passed; Make emitted existing duplicate/overriding-recipe warnings. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No shared `/tmp` paths were inspected for broad cleanup or deleted.
+
+## CH-028 sustained host-window harness — 2026-12-15 11:11–11:25 SGT
+
+- Test-first red: `make -s test-ch028-small-source-wrap-aa-gate` exited 2 before the schedule-003 helper was implemented. The target's immediate owned-temp audit returned total 0; the follow-up audit also returned total 0, and exact `find /tmp -maxdepth 1 -type d -name 'ch028-aa-unit-*'` found no paths.
+- A log-capture shell wrapper was rejected by the command hook before execution because its dynamic `exit` argument was not permitted; no test or file write occurred. The target was run directly afterward.
+- Post-implementation: the Make target passed all 10 Python tests at 11:15 SGT, then passed all 10 again at 11:25 SGT after adding an assertion that resumed state clears the previous timeout reason. Both captured target audits and immediate follow-up audits returned total 0; both exact `ch028-aa-unit-*` scans were empty. Logs: `recovery-artifacts/ch028-small-source-wrap-20261215-r003/test-20261215T1115SGT-green.log` and `.../test-20261215T1125SGT-green.log`. No Go test runner or benchmark ran, so no additional test-owned `/tmp` path was created.

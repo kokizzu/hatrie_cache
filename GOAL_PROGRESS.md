@@ -90,6 +90,13 @@
 - This is an environment deferral, not a control result or candidate regression. Retry TT-024, CH-042, or M235 only after another fresh eligible sample.
 - [x] 2026-12-15 10:51 (0:04) Published the deferral as `0b284e20add5c4af005faecdd38e49d6a8ce4ded`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Markdown validation passed and the owned-temp inventory was zero.
 
+## CP3414 — CH-028 sustained host-window A/A preregistration — 2026-12-15
+
+- Schedules 001 and 002 both stopped at one failed host-gate sample before runner setup; neither produced timing data. Registered schedule 003 with three consecutive eligible `8/8` samples 30 seconds apart, a 600-second wait limit, and a resumable `pending-host-window` state. Any failed sample resets the streak; the runner remains gated until the sustained window passes.
+- The measured matrix and all parity, resource, 5% stability, and candidate thresholds remain unchanged from schedule 002. This is a benchmark-harness change only; no production source or SQL behavior changed.
+- Test-first red: the focused Python target failed before implementation because the schedule-003 constants and sustained-gate helper were not yet present. The direct Make target's audit returned total 0; no Go runner or timing ran. After implementation, all 10 Python wrapper tests passed, including eligibility streak reset, timeout, pending-state resume, completed-round closure, and clearing stale timeout state on resume. Evidence: `recovery-artifacts/ch028-small-source-wrap-20261215-r003/test-20261215T1125SGT-green.log`.
+- [ ] Run schedule-003 round 1 only after its sustained host window passes; run round 2 only if round 1 is stable. Do not compare or implement the production candidate before both controls pass.
+
 ## Historical checkpoint — 2026-12-14 08:30 SGT
 
 - CH-037 paired map-traversal calibration is the current optimization lead. Its script/Makefile harness and 8/8 preflight are published on verified `master` as `9b91b980768fa9856bcd10af409174909ee0ba5d`; the harness publication receipt is `39c2970b95c97dafc3d8e0596c20792122889eaa`, and the first host deferral is `a3431a44455e4d4f35e77536e2b0a31d83b121cb`. The focused parity/setup harness passed; the A/A runner was not invoked at load `16.12/14.78/12.24` with 24 runnable tasks. Read-only diagnostics at 08:05 and 08:07 were respectively `22.64/20.44/15.76` (26 runnable) and `4.86/14.42/15.04` (5 runnable) on 32 CPUs; both fail the registered 8/8 gate and are not benchmark results. A second target preflight at 08:15 also deferred at `19.81/17.91/16.20` with 20 runnable tasks; no runner or timing started. Retry only when the target's fresh gate is eligible. Production is unchanged.

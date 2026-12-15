@@ -10,6 +10,8 @@ import os
 import statistics
 import subprocess
 import sys
+import time
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,14 +21,17 @@ from t_u50_benchmark_gate import HostSample, inspect_host_gate
 ROW_COUNTS = (8, 64, 1024, 4096)
 WORKER_COUNTS = (0, 2)
 QUERY_CASES = ("default-eight", "max-threads-eight")
-SCHEDULE_ID = "PREREG-CH028-SMALL-SOURCE-WRAP-002"
+SCHEDULE_ID = "PREREG-CH028-SMALL-SOURCE-WRAP-003"
 PAIR_COUNT = 6
 ARM_DURATION = "2s"
-EVIDENCE_DIR = "recovery-artifacts/ch028-small-source-wrap-20261213-r002"
+EVIDENCE_DIR = "recovery-artifacts/ch028-small-source-wrap-20261215-r003"
 TEST_RUN = r"^TestCH028SmallSourceWrapUnchangedSourceAA$"
 TEST_SETUP_RUN = r"^TestCH028"
 RESULT_MARKER = "CH028_AA_RESULT_JSON="
 MAX_SPREAD = 0.05
+HOST_GATE_REQUIRED_SAMPLES = 3
+HOST_GATE_SAMPLE_INTERVAL_SECONDS = 30
+HOST_GATE_MAX_WAIT_SECONDS = 600
 
 
 def build_runner_command(repo: Path, *, setup: bool = False) -> list[str]:
@@ -171,6 +176,61 @@ def inspect_current_host() -> tuple[HostSample, tuple[str, ...]]:
     return inspect_host_gate(loadavg_text, int(cpu_result.stdout.strip()))
 
 
+def wait_for_sustained_host_gate(
+    inspect_fn: Callable[[], tuple[HostSample, tuple[str, ...]]] | None = None,
+    sleep_fn: Callable[[float], None] | None = None,
+    monotonic_fn: Callable[[], float] | None = None,
+    *,
+    max_wait_seconds: float = HOST_GATE_MAX_WAIT_SECONDS,
+) -> tuple[HostSample | None, list[tuple[HostSample, tuple[str, ...]]], str | None]:
+    """Wait for three consecutive eligible host samples without relaxing 8/8."""
+    if max_wait_seconds < 0:
+        raise ValueError("max_wait_seconds must be nonnegative")
+    inspect_fn = inspect_fn or inspect_current_host
+    sleep_fn = sleep_fn or time.sleep
+    monotonic_fn = monotonic_fn or time.monotonic
+    started = monotonic_fn()
+    consecutive = 0
+    observations: list[tuple[HostSample, tuple[str, ...]]] = []
+    while True:
+        sample, failures = inspect_fn()
+        observations.append((sample, failures))
+        if failures:
+            consecutive = 0
+        else:
+            consecutive += 1
+            if consecutive >= HOST_GATE_REQUIRED_SAMPLES:
+                print(
+                    f"host_gate=stable samples={HOST_GATE_REQUIRED_SAMPLES} "
+                    f"load={sample.load_text} runnable={sample.runnable} cpus={sample.cpus}",
+                    flush=True,
+                )
+                return sample, observations, None
+        print(
+            f"host_gate_sample={len(observations)} load={sample.load_text} "
+            f"runnable={sample.runnable} cpus={sample.cpus} "
+            f"failed={','.join(failures) or 'none'} consecutive={consecutive}",
+            flush=True,
+        )
+        remaining = max_wait_seconds - (monotonic_fn() - started)
+        if remaining <= 0:
+            return None, observations, "no sustained eligible 8/8 host window before timeout"
+        sleep_fn(min(HOST_GATE_SAMPLE_INTERVAL_SECONDS, remaining))
+
+
+def _host_gate_observation(
+    sample: HostSample, failures: tuple[str, ...]
+) -> dict[str, object]:
+    return {
+        "load1": sample.load1,
+        "load5": sample.load5,
+        "load15": sample.load15,
+        "runnable": sample.runnable,
+        "cpus": sample.cpus,
+        "failed": list(failures),
+    }
+
+
 def _atomic_json(path: Path, value: dict[str, object]) -> None:
     temporary = path.with_name(path.name + ".tmp")
     if temporary.exists():
@@ -239,9 +299,24 @@ def _run_round(repo: Path, round_number: int) -> int:
     evidence = repo / EVIDENCE_DIR
     evidence.mkdir(parents=True, exist_ok=True)
     state_path = _state_path(evidence, round_number)
-    if state_path.exists() or state_path.with_name(state_path.name + ".tmp").exists():
-        print(f"schedule=closed reason=round-{round_number}-already-attempted", file=sys.stderr)
+    if state_path.with_name(state_path.name + ".tmp").exists():
+        print(f"schedule=closed reason=round-{round_number}-state-write-incomplete", file=sys.stderr)
         return 2
+    if state_path.exists():
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        if state.get("schedule") != SCHEDULE_ID or state.get("status") not in {
+            "pending-host-window",
+            "waiting-host-window",
+        }:
+            print(f"schedule=closed reason=round-{round_number}-already-attempted", file=sys.stderr)
+            return 2
+    else:
+        state = {
+            "round": round_number,
+            "status": "pending-host-window",
+            "schedule": SCHEDULE_ID,
+            "host_gate_attempts": [],
+        }
     if round_number == 2:
         first_state_path = _state_path(evidence, 1)
         first_summary_path = _summary_path(evidence, 1)
@@ -253,44 +328,63 @@ def _run_round(repo: Path, round_number: int) -> int:
             print("schedule=closed reason=round-1-did-not-pass", file=sys.stderr)
             return 2
 
-    state: dict[str, object] = {
-        "round": round_number,
-        "status": "started",
+    attempts = state.get("host_gate_attempts")
+    if not isinstance(attempts, list):
+        attempts = []
+    if attempts and isinstance(attempts[-1], dict) and attempts[-1].get("status") == "waiting-host-window":
+        attempts[-1].update(
+            status="interrupted-while-waiting",
+            finished_utc=datetime.now(timezone.utc).isoformat(),
+        )
+    attempt: dict[str, object] = {
         "started_utc": datetime.now(timezone.utc).isoformat(),
-        "schedule": SCHEDULE_ID,
+        "status": "waiting-host-window",
+        "observations": [],
     }
+    attempts.append(attempt)
+    state["host_gate_attempts"] = attempts
+    state["round"] = round_number
+    state["status"] = "waiting-host-window"
+    state["schedule"] = SCHEDULE_ID
+    state.pop("reason", None)
     _atomic_json(state_path, state)
     try:
-        sample, failures = inspect_current_host()
+        sample, observations, wait_reason = wait_for_sustained_host_gate()
     except (OSError, subprocess.CalledProcessError, ValueError) as error:
-        state.update(status="closed-host-gate-error", reason=str(error))
+        attempt.update(
+            status="pending-host-window",
+            finished_utc=datetime.now(timezone.utc).isoformat(),
+            reason=f"host gate inspection failed: {error}",
+        )
+        state.update(status="pending-host-window", reason=str(error))
         _atomic_json(state_path, state)
         print(f"host_gate=error reason={error}; runner_not_invoked", file=sys.stderr)
         return 1
-    state["host_gate"] = {
-        "load1": sample.load1,
-        "load5": sample.load5,
-        "load15": sample.load15,
-        "runnable": sample.runnable,
-        "cpus": sample.cpus,
-        "limit": "8/8 on 32 CPUs",
-        "failed": list(failures),
-    }
-    if failures:
-        state.update(
-            status="closed-host-gate",
+    attempt["observations"] = [
+        _host_gate_observation(sampled, failures) for sampled, failures in observations
+    ]
+    if sample is None:
+        attempt.update(
+            status="pending-host-window",
             finished_utc=datetime.now(timezone.utc).isoformat(),
-            reason="fresh 8/8 host gate failed; runner not invoked; do not retry unchanged",
+            reason=wait_reason,
         )
+        state.update(status="pending-host-window", reason=wait_reason)
         _atomic_json(state_path, state)
         print(
-            f"host_gate=defer load={sample.load_text} runnable={sample.runnable} "
-            f"cpus={sample.cpus} limit=8/8 on 32 CPUs "
-            f"failed={','.join(failures)}; runner_not_invoked; schedule_closed",
+            f"host_gate=defer reason={wait_reason}; runner_not_invoked; "
+            "schedule_remains_pending",
             flush=True,
         )
         return 0
 
+    attempt.update(status="eligible-host-window", finished_utc=datetime.now(timezone.utc).isoformat())
+    state["host_gate"] = {
+        **_host_gate_observation(sample, ()),
+        "limit": "8/8 on 32 CPUs",
+        "required_consecutive_samples": HOST_GATE_REQUIRED_SAMPLES,
+        "sample_interval_seconds": HOST_GATE_SAMPLE_INTERVAL_SECONDS,
+    }
     state["status"] = "running"
     _atomic_json(state_path, state)
     print(

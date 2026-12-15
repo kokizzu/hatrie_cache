@@ -1476,6 +1476,44 @@ candidate measurements. Durable gate state:
 `PREREG-CH028-SMALL-SOURCE-WRAP-002` is closed and must not be retried unchanged.
 This is a host deferral, not a candidate regression.
 
+### PREREG-CH028-SMALL-SOURCE-WRAP-003 — preregistered 2026-12-15
+
+Schedules 001 and 002 both closed at a single instantaneous host-gate sample,
+before the isolated runner started; neither produced an A/A timing sample. This
+registration changes the host-eligibility protocol without relaxing its limits:
+require three consecutive samples passing the existing `8/8` load/runnable gate
+on 32 CPUs, 30 seconds apart. Any failed sample resets the streak. Wait at most
+600 seconds for that sustained window; do not start the runner before the third
+consecutive pass. If no window appears, persist the observations as
+`pending-host-window` and allow this registration to resume later. A round that
+has started its runner remains closed to automatic retry.
+
+Keep the measured workload unchanged from schedule 002: wrapper rows
+8/64/1,024/4,096 with worker counts 0 and 2, plus default and
+`max_threads = 2` eight-row end-to-end queries; six alternating AB/BA pairs,
+2-second arms, `-cpu=1`, `GOMAXPROCS=1`, and one pinned CPU. Preserve exact
+checksums and byte/allocation equality; require every arm and paired spread to
+stay within 5%, and both rounds' median spreads to stay within 5%. Round 2 may
+run only after round 1 passes. Candidate comparison retains the prior gates:
+at least 20% lower median latency on the `max_threads = 2` query, no more than
+3% regression on the default query and 4,096-row, two-worker wrapper, and no
+bytes/op or allocations/op increase on the small query. Production remains
+unchanged until both control rounds are stable and the candidate passes all
+parity and performance gates.
+
+Test-first harness change — 2026-12-15: the new schedule contract initially
+failed the focused Python target before implementation because the sustained
+gate API and schedule-003 identifier were absent. The direct Make target's
+owned-temp audit returned total 0; exact `/tmp/ch028-aa-unit-*` inspection found
+no paths. After implementation, `make -s
+test-ch028-small-source-wrap-aa-gate` passed all 10 Python tests, covering gate
+streak reset, timeout, pending-state resume, and refusal to rerun a completed
+round. Its durable log is
+`recovery-artifacts/ch028-small-source-wrap-20261215-r003/test-20261215T1125SGT-green.log`;
+the runner/benchmark path was not invoked. Immediate and follow-up owned-temp
+audits were total 0. No Go timing, candidate comparison, or production edit has
+run for schedule 003.
+
 ## CH-050: Named Settings Collections
 
 The benchmark compares the named-settings registry with a raw two-entry Go map.

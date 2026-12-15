@@ -10,6 +10,9 @@ from unittest.mock import patch
 from ch028_small_source_wrap_aa import (
     ARM_DURATION,
     EVIDENCE_DIR,
+    HOST_GATE_MAX_WAIT_SECONDS,
+    HOST_GATE_REQUIRED_SAMPLES,
+    HOST_GATE_SAMPLE_INTERVAL_SECONDS,
     PAIR_COUNT,
     QUERY_CASES,
     ROW_COUNTS,
@@ -21,6 +24,7 @@ from ch028_small_source_wrap_aa import (
     build_runner_command,
     parse_round_result,
     validate_round_pair,
+    wait_for_sustained_host_gate,
 )
 
 
@@ -31,11 +35,14 @@ class CH028SmallSourceWrapAATests(unittest.TestCase):
         self.assertEqual(QUERY_CASES, ("default-eight", "max-threads-eight"))
         self.assertEqual(PAIR_COUNT, 6)
         self.assertEqual(ARM_DURATION, "2s")
-        self.assertEqual(SCHEDULE_ID, "PREREG-CH028-SMALL-SOURCE-WRAP-002")
+        self.assertEqual(SCHEDULE_ID, "PREREG-CH028-SMALL-SOURCE-WRAP-003")
         self.assertEqual(
             EVIDENCE_DIR,
-            "recovery-artifacts/ch028-small-source-wrap-20261213-r002",
+            "recovery-artifacts/ch028-small-source-wrap-20261215-r003",
         )
+        self.assertEqual(HOST_GATE_REQUIRED_SAMPLES, 3)
+        self.assertEqual(HOST_GATE_SAMPLE_INTERVAL_SECONDS, 30)
+        self.assertEqual(HOST_GATE_MAX_WAIT_SECONDS, 600)
 
     def test_runner_uses_the_isolated_pinned_one_cpu_test_path(self) -> None:
         root = Path("/repo")
@@ -87,21 +94,113 @@ class CH028SmallSourceWrapAATests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cross-round resource or checksum"):
             validate_round_pair(first, second)
 
-    def test_gate_failure_is_recorded_and_cannot_be_retried(self) -> None:
-        sample = HostSample(9.0, 9.0, 9.0, 9, 32)
+    def test_sustained_gate_resets_streak_after_an_ineligible_sample(self) -> None:
+        eligible = HostSample(3.0, 3.0, 3.0, 2, 32)
+        ineligible = HostSample(3.0, 3.0, 3.0, 9, 32)
+        host_samples = iter(
+            [
+                (eligible, ()),
+                (eligible, ()),
+                (ineligible, ("runnable",)),
+                (eligible, ()),
+                (eligible, ()),
+                (eligible, ()),
+            ]
+        )
+        elapsed = [0.0]
+        sleeps: list[float] = []
+
+        def inspect_host() -> tuple[HostSample, tuple[str, ...]]:
+            return next(host_samples)
+
+        def sleep_for(seconds: float) -> None:
+            sleeps.append(seconds)
+            elapsed[0] += seconds
+
+        sample, observations, reason = wait_for_sustained_host_gate(
+            inspect_host,
+            sleep_for,
+            lambda: elapsed[0],
+            max_wait_seconds=HOST_GATE_MAX_WAIT_SECONDS,
+        )
+        self.assertIs(sample, eligible)
+        self.assertIsNone(reason)
+        self.assertEqual(len(observations), 6)
+        self.assertEqual(sleeps, [HOST_GATE_SAMPLE_INTERVAL_SECONDS] * 5)
+        self.assertEqual(HOST_GATE_REQUIRED_SAMPLES, 3)
+
+    def test_sustained_gate_timeout_returns_pending_without_eligible_sample(self) -> None:
+        ineligible = HostSample(9.0, 9.0, 9.0, 9, 32)
+        elapsed = [0.0]
+        observations = 0
+
+        def inspect_host() -> tuple[HostSample, tuple[str, ...]]:
+            nonlocal observations
+            observations += 1
+            return ineligible, ("load1", "load5", "load15", "runnable")
+
+        def sleep_for(seconds: float) -> None:
+            elapsed[0] += seconds
+
+        sample, samples, reason = wait_for_sustained_host_gate(
+            inspect_host,
+            sleep_for,
+            lambda: elapsed[0],
+            max_wait_seconds=60,
+        )
+        self.assertIsNone(sample)
+        self.assertEqual(len(samples), observations)
+        self.assertEqual(observations, 3)
+        self.assertEqual(elapsed[0], 60)
+        self.assertEqual(
+            reason,
+            "no sustained eligible 8/8 host window before timeout",
+        )
+
+    def test_gate_timeout_is_pending_then_resumes_without_repeating_closed_round(self) -> None:
+        sample = HostSample(3.0, 3.0, 3.0, 2, 32)
+        failed = HostSample(9.0, 9.0, 9.0, 9, 32)
         with TemporaryDirectory(prefix="ch028-aa-unit-") as temporary:
             temporary_path = Path(temporary)
             with patch(
-                "ch028_small_source_wrap_aa.inspect_current_host",
-                return_value=(sample, ("load1", "load5", "load15", "runnable")),
-            ) as inspect_host, patch("builtins.print"):
+                "ch028_small_source_wrap_aa.wait_for_sustained_host_gate",
+                return_value=(None, [(failed, ("load1", "load5", "load15", "runnable"))], "timeout"),
+            ), patch("ch028_small_source_wrap_aa._run_runner") as run_runner, patch(
+                "builtins.print"
+            ):
                 self.assertEqual(_run_round(temporary_path, 1), 0)
                 state_path = temporary_path / EVIDENCE_DIR / "aa-round-1-state.json"
                 state = json.loads(state_path.read_text(encoding="utf-8"))
-                self.assertEqual(state["status"], "closed-host-gate")
+                self.assertEqual(state["status"], "pending-host-window")
                 self.assertEqual(state["schedule"], SCHEDULE_ID)
+                self.assertEqual(len(state["host_gate_attempts"]), 1)
+                run_runner.assert_not_called()
+            runner_output = "scratch_removed=True\nCH028_AA_RESULT_JSON=" + json.dumps(
+                _round(1, 100.0)
+            )
+            with patch(
+                "ch028_small_source_wrap_aa.wait_for_sustained_host_gate",
+                return_value=(sample, [(sample, ())] * HOST_GATE_REQUIRED_SAMPLES, None),
+            ), patch(
+                "ch028_small_source_wrap_aa._run_runner",
+                return_value=(0, runner_output, 0, '{"total":0}'),
+            ) as run_runner, patch("builtins.print"):
+                self.assertEqual(_run_round(temporary_path, 1), 0)
+                state = json.loads(state_path.read_text(encoding="utf-8"))
+                self.assertEqual(state["status"], "within-round-stable")
+                self.assertNotIn("reason", state)
+                self.assertEqual(len(state["host_gate_attempts"]), 2)
+                self.assertEqual(
+                    state["host_gate_attempts"][0]["status"],
+                    "pending-host-window",
+                )
+                run_runner.assert_called_once()
+            with patch(
+                "ch028_small_source_wrap_aa.wait_for_sustained_host_gate"
+            ) as gate, patch("ch028_small_source_wrap_aa._run_runner") as run_runner:
                 self.assertEqual(_run_round(temporary_path, 1), 2)
-                inspect_host.assert_called_once()
+                gate.assert_not_called()
+                run_runner.assert_not_called()
             self.assertTrue(state_path.exists())
         self.assertFalse(temporary_path.exists())
 
