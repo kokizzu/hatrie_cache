@@ -1,10 +1,10 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-15 13:13 SGT
+## Active checkpoint — 2026-12-15 13:41 SGT
 
 - CH-028 schedule-004 round 1 passed its sustained gate after 14 samples, then closed at the first cell because A-arm spread was 22.54% against a 5% limit. Individual timing values were not retained; no full control or candidate comparison ran. Schedule 004 is closed and must not be retried unchanged. Runner scratch and exact owned-temp scans were clean. See CP3417 below.
 - Added and tested harness-only failure diagnostics: expected-red Python and Go tests exposed discarded partial timing evidence; the green harness passed 12 Python checks and focused Go setup/parity plus failure-record coverage. Schedule 004 remains closed; no A/A timing ran. Cleanup audits were zero. See CP3418 below.
-- Implemented schedule 005 in the CH-028 Python runner and Go fixture: twelve balanced pairs, paired-ratio within-round gating, and persisted raw A/B spread diagnostics. The focused test-first harness passed; its real A/A test was skipped. No host gate or timing ran. See CP3420 below.
+- Schedule 005's fresh host gate passed after 19 samples, but round 1 closed at the second cell when paired spread was 8.14%, above the 5% limit. Raw timing arrays and per-arm spreads are preserved; schedule 005 must not be retried unchanged. No candidate comparison or production edit ran. See CP3421 below.
 - The matching-thread private checklist at `/home/kyz/.local/state/codex/checklists/01a23f59-8c73-7883-9fe1-ac0f9102181c__hatrie_cache.md` could not be updated: the sandbox rejected its temporary-file write as `Read-only file system`. The existing repository progress file is the current writable checkpoint; no escalation or alternate write path was attempted.
 
 - The TT-024 / CH-042 / M235 gate sample at 10:47 SGT failed only on load15 (`6.50/7.52/8.94`, 8 runnable on 32 CPUs); no runner or timing started. Published the deferral as `0b284e20add5c4af005faecdd38e49d6a8ce4ded`, verified on `origin/master` with zero ahead/behind.
@@ -60222,9 +60222,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - Schedules 001 and 002 closed at their one-sample host gates without timing; 003 closed at its first pair on floating-point resource comparison; 004 passed the sustained host gate but rejected a 22.54% raw A-arm spread after six pairs and did not persist values or report the B/paired spreads.
 - Schedule 005 changes the method: twelve balanced AB/BA pairs with the existing 2-second arms; the within-round 5% gate applies to paired-ratio spread, while raw A/B spreads are retained as diagnostics. Keep the 5% cross-round median gates for A, B, and paired ratios, plus checksum, integer resource, workload, sustained host-gate, and candidate thresholds.
-- Schedule 004 remains closed; no benchmark, host gate, candidate timing, or production change ran for schedule 005. The exact preregistration is in `BENCHMARK.md` under `PREREG-CH028-SMALL-SOURCE-WRAP-005`.
+- At preregistration, no schedule-005 host gate or timing had run. Its first fresh gate and unchanged-source round 1 have since completed; see CP3421. Schedule 004 remains closed.
 - [x] 2026-12-15 13:13 (0:08) Test-first updated the schedule-005 runner, Go fixture, validators, and evidence path. The focused harness passed before any host-gate attempt; schedule 004 remains closed.
-- [ ] Attempt the first fresh schedule-005 sustained host gate and round 1; persist all raw samples and spreads, and do not start candidate timing unless both unchanged-source rounds pass.
+- [x] 2026-12-15 13:41 (0:13) Passed the fresh sustained gate, then closed schedule-005 round 1 after the second cell's paired spread reached 8.14%. Both completed cells' raw timings, spreads, resources, and checksums were preserved; schedule 005 must not be retried unchanged. No candidate timing or production edit ran.
+- [ ] Screen a different current-primary optimization candidate from the remaining source queue; do not reopen schedule 005 without a materially different preregistered method.
 
 ## CP3420 — CH-028 schedule-005 harness implementation — 2026-12-15
 
@@ -60233,3 +60234,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Green: `make -s test-ch028-small-source-wrap-aa-harness` passed all 14 Python tests and focused Go setup/parity, including raw A/B and paired spread JSON, paired-gate pass/fail, and partial-cell diagnostics. `TestCH028SmallSourceWrapUnchangedSourceAA` skipped as required; no timing or host gate ran. Elapsed wall time was about 2m06. Logs: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/test-20261215T1311SGT-harness.log` and `recovery-artifacts/ch028-small-source-wrap-20261215-r005/test-20261215T051200.969172Z.log`.
 - Cleanup: runner scratch removal was reported; both target audits returned total 0 and exact scans for `/tmp/hatrie-go-test-values.*`, `/tmp/hatrie-sql-in-*`, and `/tmp/ch028-aa-unit-*` were empty. An initial capture wrapper was blocked before execution because its dynamic `exit $test_status` was not permitted; the direct Make target completed successfully. No production code changed.
 - Published the harness, tests, checkpoint, cleanup record, and red/green evidence as `9bb5dd22a0e70d03f432b6c03006fdb1febf4aea`; a fresh fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead and zero behind. Existing unrelated source, Makefile, script, and recovery-artifact work remains untouched.
+
+## CP3421 — CH-028 schedule-005 round 1 instability — 2026-12-15
+
+- The fresh `8/8` gate passed after 19 samples over 9m00s, ending at load1/load5/load15 `6.83/7.58/7.92`, runnable `5` on 32 CPUs. The isolated one-CPU Go run used `-cpu=1`, `GOMAXPROCS=1`, and 12 alternating 2-second pairs per cell.
+- `wrap_rows_8_workers_0` passed with 29.61%/28.90% A/B spreads and 3.58% paired spread; resources were exactly 1,200 B/op and 2 allocs/op, and all checksums matched. `wrap_rows_8_workers_2` closed the schedule with 6.91%/4.70% A/B spreads and 8.14% paired spread, over 5%; resources were exactly 1,488 B/op and 6 allocs/op, and all checksums matched. Raw values for both cells were retained.
+- Total target wall time was 13m20s; the Go test body took 96.13s. State: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/aa-round-1-state.json`; runner log: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/test-20261215T053639.884946Z.log`; target log: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/test-20261215T1326SGT-round1-target.log`.
+- This is an unstable unchanged-source control, not a candidate regression. No candidate comparison or production edit ran. Close schedule 005 and do not retry it unchanged. Runner reported `scratch_removed=True`; target and follow-up owned-temp audits returned total 0, and exact `/tmp` scans for all three owned prefixes were empty.
