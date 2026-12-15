@@ -1,6 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-14 22:55 SGT
+## Active checkpoint — 2026-12-15 10:51 SGT
+
+- The TT-024 / CH-042 / M235 gate sample at 10:47 SGT failed only on load15 (`6.50/7.52/8.94`, 8 runnable on 32 CPUs); no runner or timing started. Published the deferral as `0b284e20add5c4af005faecdd38e49d6a8ce4ded`, verified on `origin/master` with zero ahead/behind.
 
 - Published the M235 gate deferral as `6675ca0a54c198bf6262ea4567f0b6fdbb8c4992`; post-push fetch verified it on upstream `master` with zero ahead/behind. Existing dirty source/Makefile work, untracked scripts, and recovery artifacts remain preserved.
 - Published the FTS-011 fresh host-gate deferral and cleanup receipt as `5c9f38c045976bb85309b70cd5955b7f38e895b1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
@@ -86,7 +88,7 @@
 
 - Fresh read-only host sample at 10:47 SGT: load1/load5/load15 `6.50/7.52/8.94`, 8 runnable tasks on 32 CPUs. The registered `8/8` gate failed only on load15 (`8.94 > 8`). No optimization runner was active. The benchmark target was not invoked; no setup, test, timing arm, or production change ran, and no task-owned temporary path was created.
 - This is an environment deferral, not a control result or candidate regression. Retry TT-024, CH-042, or M235 only after another fresh eligible sample.
-- [ ] Publish this deferral after Markdown validation and an immediate owned-temp inventory.
+- [x] 2026-12-15 10:51 (0:04) Published the deferral as `0b284e20add5c4af005faecdd38e49d6a8ce4ded`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Markdown validation passed and the owned-temp inventory was zero.
 
 ## Historical checkpoint — 2026-12-14 08:30 SGT
 
