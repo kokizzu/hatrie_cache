@@ -26335,6 +26335,47 @@ It is an accuracy and bounded-state feature, not a universal speedup; use
 `APPROX_COUNT_DISTINCT` when an estimate is sufficient and promotion overhead
 is undesirable.
 
+### PREREG-CH039-AUTO-DISTINCT-RAW-STRING-EXACT-001 — 2026-12-15
+
+This is a new, unmeasured proposal for the exact-state owner in
+hat/hatSql/auto_distinct.go. Today sqlAutoDistinctState.addValue JSON-marshals
+every non-NULL input before it checks for a duplicate. For concrete valid UTF-8
+strings while the state is exact, the candidate stores raw string keys and
+skips JSON encoding. On the first non-string or invalid UTF-8 string, it must
+convert all retained strings through the existing canonical JSON key path
+before handling that value. At exact-limit promotion, it must JSON-encode every
+retained string into HLL, then discard the exact set. The bounded HLL path and
+all public SQL, threshold, NULL, error, grouping, ordering, and result behavior
+must remain unchanged. The same state is used by ordinary and streamed
+AUTO_COUNT_DISTINCT execution.
+
+The valid-UTF-8 restriction preserves json.Marshal equality: Go replaces
+invalid UTF-8 bytes with U+FFFD, so invalid strings must take the existing
+canonical path, including collisions with valid replacement-character text.
+Switching to the canonical map before any non-string also preserves collisions
+between a string and a custom JSON-marshaled value.
+
+The existing 10,000-row benchmark has 64 distinct strings in its exact case
+and 10,000 unique strings in its promotion case. Its historical medians show
+exact AUTO_COUNT_DISTINCT 5.0% slower than APPROX_COUNT_DISTINCT, while the
+promoted HLL case is 0.9% slower with 4.0% more bytes. No implementation of
+this raw-string mode appears in the history reviewed for this screen. It is
+distinct from the unrun grouped-stream proposal above.
+
+Test-first characterization must cover exact duplicate and escaped strings,
+invalid UTF-8 replacement collisions, transition to mixed/custom-marshaled
+values, exact-limit promotion, HLL inputs, errors, and ordinary plus streamed
+execution. Run the unchanged-source test and the existing five-sample
+benchmark before implementation. Both baseline and candidate must use the
+same Go version, host, benchmark command, fixture, and settings, with a fresh
+load1/load5/load15 and runnable-task sample all at or below 8 on 32 CPUs.
+Accept only if the 64-cardinality exact case is at least 10% faster with no
+increase in bytes or allocations, and the 10,000-cardinality promoted case
+does not regress latency by more than 3% or increase bytes or allocations.
+Any correctness or error-shape difference rejects the candidate. If the host
+gate or stability criteria fail, record the deferral or close the exact
+schedule; do not repeat it unchanged.
+
 Raw output from `make benchmark-ch039-after`:
 
 ```text

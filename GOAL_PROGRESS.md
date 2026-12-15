@@ -1,6 +1,9 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-15 13:41 SGT
+## Active checkpoint — 2026-12-15 14:28 SGT
+
+- Screened a new CH-039 exact-state candidate: keep concrete valid UTF-8 strings as raw keys while AUTO_COUNT_DISTINCT stays exact, canonicalizing on mixed/invalid input and HLL promotion. Existing canonicalization is repeated before duplicate checks; historical low-cardinality exact mode is 5% slower than approximate. No production edit or timing has run; correctness and performance gates are preregistered in BENCHMARK.md and CP3422.
+- A fresh read-only host sample was load1/load5/load15 5.70/6.22/7.05, with 18 runnable tasks on 32 CPUs. It failed the registered runnable limit of 8, so no test, benchmark, runner, or candidate timing was invoked. The current temporary-path audit returned total 0, remaining []. No task-owned temporary path was created.
 
 - CH-028 schedule-004 round 1 passed its sustained gate after 14 samples, then closed at the first cell because A-arm spread was 22.54% against a 5% limit. Individual timing values were not retained; no full control or candidate comparison ran. Schedule 004 is closed and must not be retried unchanged. Runner scratch and exact owned-temp scans were clean. See CP3417 below.
 - Added and tested harness-only failure diagnostics: expected-red Python and Go tests exposed discarded partial timing evidence; the green harness passed 12 Python checks and focused Go setup/parity plus failure-record coverage. Schedule 004 remains closed; no A/A timing ran. Cleanup audits were zero. See CP3418 below.
@@ -60225,7 +60228,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - At preregistration, no schedule-005 host gate or timing had run. Its first fresh gate and unchanged-source round 1 have since completed; see CP3421. Schedule 004 remains closed.
 - [x] 2026-12-15 13:13 (0:08) Test-first updated the schedule-005 runner, Go fixture, validators, and evidence path. The focused harness passed before any host-gate attempt; schedule 004 remains closed.
 - [x] 2026-12-15 13:41 (0:13) Passed the fresh sustained gate, then closed schedule-005 round 1 after the second cell's paired spread reached 8.14%. Both completed cells' raw timings, spreads, resources, and checksums were preserved; schedule 005 must not be retried unchanged. No candidate timing or production edit ran.
-- [ ] Screen a different current-primary optimization candidate from the remaining source queue; do not reopen schedule 005 without a materially different preregistered method.
+- [x] 2026-12-15 14:28 (0:47) Screened a separate CH-039 exact-string state candidate after reviewing its current owner, duplicate-encoding path, benchmark history, prior attempts, and encoding semantics. No candidate test or timing ran because the fresh host sample had 18 runnable tasks; cleanup audit was zero. See CP3422 and the preregistration in BENCHMARK.md.
 
 ## CP3420 — CH-028 schedule-005 harness implementation — 2026-12-15
 
@@ -60241,3 +60244,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `wrap_rows_8_workers_0` passed with 29.61%/28.90% A/B spreads and 3.58% paired spread; resources were exactly 1,200 B/op and 2 allocs/op, and all checksums matched. `wrap_rows_8_workers_2` closed the schedule with 6.91%/4.70% A/B spreads and 8.14% paired spread, over 5%; resources were exactly 1,488 B/op and 6 allocs/op, and all checksums matched. Raw values for both cells were retained.
 - Total target wall time was 13m20s; the Go test body took 96.13s. State: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/aa-round-1-state.json`; runner log: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/test-20261215T053639.884946Z.log`; target log: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/test-20261215T1326SGT-round1-target.log`.
 - This is an unstable unchanged-source control, not a candidate regression. No candidate comparison or production edit ran. Close schedule 005 and do not retry it unchanged. Runner reported `scratch_removed=True`; target and follow-up owned-temp audits returned total 0, and exact `/tmp` scans for all three owned prefixes were empty.
+
+## CP3422 — CH-039 exact-string AUTO_COUNT_DISTINCT source screen — 2026-12-15
+
+- Resume preflight verified the intended repository and origin URL, local master, and a fresh fetch of origin/master; HEAD and FETCH_HEAD matched at a31b45eb, zero ahead/behind. The index was empty. Existing unrelated modified source/Makefile paths and untracked recovery artifacts remain preserved. The checkout has no AGENTS.md; the user-supplied instructions govern.
+- Current owner: sqlAutoDistinctState.addValue JSON-marshals every non-NULL value before duplicate detection. Exact string keys can avoid per-row JSON encoding while valid UTF-8 keys remain in exact mode. Invalid UTF-8 must retain json.Marshal replacement/collision semantics; mixed values must transition to canonical JSON keys before checking the new value; exact-limit promotion must encode retained strings for HLL. The same owner serves ordinary and streamed AUTO_COUNT_DISTINCT execution.
+- BENCHMARK.md records the historical 10,000-row results: 64-cardinality exact mode was 5.0% slower than APPROX_COUNT_DISTINCT; the 10,000-cardinality HLL case was 0.9% slower with 4.0% more bytes. The screen found no prior raw-string exact-state implementation attempt. This proposal is separate from the grouped-stream proposal and from closed CH-028 schedule 005.
+- Fresh read-only host sample: load1/load5/load15 5.70/6.22/7.05, 18 runnable tasks on 32 CPUs. It failed the 8/8 runnable limit, so no characterization test, baseline benchmark, or candidate code ran. No test-owned temporary paths were created. make -s optimization-tmp-current-status reported total 0, remaining [].
+- Test-first characterization, unchanged-source benchmark, implementation, candidate comparison, rollback, and publication remain pending behind the preregistered host and performance gates. Do not claim a measured improvement before those gates pass.
+- Documentation validation: make -s verify-benchmark-md-update passed, and git diff --check -- BENCHMARK.md GOAL_PROGRESS.md passed. Existing Makefile duplicate-recipe warnings came from unrelated dirty modules.
+- [ ] Publish the validated screen and preregistration checkpoint to master and verify its upstream receipt.
+- [ ] After a fresh eligible 8/8 host sample, add and run test-first characterization on unchanged production; preserve exact canonical equality, invalid-UTF-8 behavior, mixed JSON values, promotion, errors, and both execution paths.
+- [ ] Measure the unchanged-source exact and promoted-HLL benchmark baseline under the same host and settings; do not implement unless the baseline is usable and cleanup is verified.
+- [ ] Implement the raw-string exact-state path only if the preregistered correctness gate passes; rerun focused tests and equivalent benchmarks, rolling back any regression.
+- [ ] Continue reconciling the 648 source rows and the full five-source optimization objective; the current eligible unique count remains unknown.
