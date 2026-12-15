@@ -26393,6 +26393,11 @@ with 1 runnable task on 32 CPUs. It failed the load1/load5 `8/8` limits, so no
 test, benchmark, or runner was started and no temporary path was created. Retry
 the characterization after a fresh eligible sample.
 
+Another fresh sample at 16:22 SGT read `10.30/10.94/10.53`, runnable `1` on 32
+CPUs. The registered gate failed all three load limits. No test, benchmark, or
+runner started; no task-owned temporary path was created. Keep the corrected
+characterization pending until an eligible sample.
+
 Raw output from `make benchmark-ch039-after`:
 
 ```text

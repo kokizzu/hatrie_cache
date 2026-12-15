@@ -33330,3 +33330,7 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Updated the existing test script to invoke `scripts/go-test-isolated.sh`, which assigns private task-owned `GOCACHE`, `TMPDIR`, and `GOTMPDIR`. The next fresh sample passed (`7.75/7.37/7.18`, 1 runnable on 32 CPUs). The test ran for 28.5 seconds and exposed two incorrect expected counts in the new test draft; no production code changed. Log: `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261215T070845Z-2423084.log`.
 - The runner reported `scratch_removed=true`; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No test-owned temporary files remained and none required manual deletion. The expected JSON-key semantics and tests were corrected; the passing rerun is pending.
 - At 15:14 SGT, the next fresh `8/8` host gate failed on load1/load5 (`9.12/8.58/7.86`, 1 runnable on 32 CPUs). The corrected test was not invoked; no runner scratch or temporary files were created.
+
+## CH-039 corrected characterization host-gate deferral — 2026-12-15 16:22 SGT
+
+- Fresh sample: load1/load5/load15 `10.30/10.94/10.53`, runnable `1` on 32 CPUs. All load limits failed the registered `8/8` gate, so the corrected test and benchmark were not invoked. No runner or task-owned temporary paths were created; the last owned-temp audit remained `total: 0`.
