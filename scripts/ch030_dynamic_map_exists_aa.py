@@ -13,10 +13,10 @@ from t_u50_benchmark_gate import HostSample, inspect_host_gate
 
 ROW_COUNTS = (1024, 10_000)
 PRESENCE_PERCENTAGES = (10, 75)
-PATH_COUNTS = (1, 2, 8, 32)
-PAIR_COUNT = 6
-ARM_DURATION = "1s"
-EVIDENCE_DIR = "recovery-artifacts/ch030-dynamic-map-exists-20261213"
+PATH_COUNTS = (2, 8, 32)
+PAIR_COUNT = 8
+ARM_DURATION = "2s"
+EVIDENCE_DIR = "recovery-artifacts/ch030-dynamic-map-exists-20261215-v2"
 TEST_RUN = r"^TestCH030DynamicMapExistsUnchangedSourceAA$"
 
 

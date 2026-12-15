@@ -20,12 +20,12 @@ class CH030DynamicMapExistsAATests(unittest.TestCase):
     def test_schedule_matches_preregistration(self) -> None:
         self.assertEqual(ROW_COUNTS, (1024, 10_000))
         self.assertEqual(PRESENCE_PERCENTAGES, (10, 75))
-        self.assertEqual(PATH_COUNTS, (1, 2, 8, 32))
-        self.assertEqual(PAIR_COUNT, 6)
-        self.assertEqual(ARM_DURATION, "1s")
+        self.assertEqual(PATH_COUNTS, (2, 8, 32))
+        self.assertEqual(PAIR_COUNT, 8)
+        self.assertEqual(ARM_DURATION, "2s")
         self.assertEqual(
             EVIDENCE_DIR,
-            "recovery-artifacts/ch030-dynamic-map-exists-20261213",
+            "recovery-artifacts/ch030-dynamic-map-exists-20261215-v2",
         )
 
     def test_runner_uses_the_isolated_one_cpu_test_path(self) -> None:

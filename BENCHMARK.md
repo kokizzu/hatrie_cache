@@ -43769,6 +43769,51 @@ The historical microbenchmarks report a 2.16x faster, 64x smaller dense-bound bu
 - Test-first correction: expanded `TestCH030DynamicMapExistsAAResourcesEqual` with the real half-boundary case and values that distinguish integer reporting. The expected-red `make -s test-ch030-dynamic-map-exists-aa-harness` failed three resource-comparison cases while the host parser, Python wrapper checks, and all 16 fixture setups passed; scratch cleanup and immediate temp inventory were clean. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261214T140837.746386Z.log`. Changed the comparator to `math.Trunc` to match Go's integer division and documented that rule in code. The same target then passed both Python checks, all Go comparator and gate tests, and all 16 fixture setups; evidence: `test-20261214T141142.680072Z.log`; scratch was removed and the immediate temp audit returned total `0`. No production code changed. Do not reuse the earlier `math.Round` comparator. Retry the registered unchanged-source A/A only after publishing this repair and a fresh eligible `8/8` gate; candidate timing remains blocked on stable controls.
 - Corrected-comparator A/A attempt (2026-12-14 22:20 SGT): the external gate passed at `5.39/6.72/6.65`, runnable `3`; all in-process gates passed through the six pairs in the first cell (1,024 rows, 10% key presence, one path). Resource comparisons passed. A-arm ns/op was `[505893, 483438, 451908, 553830, 477955, 468963]`; B-arm was `[574117, 468281, 458810, 480357, 525243, 501373]`; paired-ratio spread was 30.84%. A/B/ratio spreads were 22.55%/25.13%/30.84%, all beyond the registered 5% threshold. Close this exact unchanged-source schedule and do not retry it unchanged; any revisit needs a materially different stability method. No other cells or candidate timing ran, and no production code changed. This is A/A control instability, not a product regression. Log: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261214T142030.387578Z.log`; runner scratch was removed and immediate temp inventory returned total `0`.
 
+#### Revised candidate-scope A/A schedule v2 — preregistered 2026-12-15
+
+The 2026-12-14 six-pair, one-second schedule is closed and must not be rerun.
+Its first unstable cell was 1,024 rows with one queried path, a fallback-only
+shape where the test-only candidate cannot run. Version 2 measures only the
+candidate-eligible two-or-more-path shapes and uses longer arms and more
+balanced pairs to reduce timing variance:
+
+- Matrix: 1,024 and 10,000 rows; 10% and 75% per-path presence; and 2, 8, and
+  32 queried paths (12 cells). Single-path behavior remains on the current
+  evaluator and is covered by exact fallback parity tests.
+- Use `GOMAXPROCS=1`, `-cpu=1`, eight alternating AB/BA pairs, two-second arms,
+  and one pinned allowed CPU. Before setup and every pair, freshly require 32
+  logical CPUs, load1/load5/load15 at most 8, and runnable count at most 8.
+- Require exact output checksums, equal reported bytes/op and allocations/op,
+  and at most 5% max/min spread for every A arm, B arm, and paired ratio in all
+  12 cells. Any failed gate or unstable cell closes version 2; do not repeat it
+  unchanged.
+- Only after stable controls, compare the current SQL path with the test-only
+  row-local matcher on the same 12 cells. Require exact SQL parity, at least 5%
+  lower median time across the 8/32-path cells, no more than 3% regression at
+  two paths, and no increase in bytes or allocations. Production remains
+  unchanged unless every gate passes.
+- The schedule has 384 seconds of nominal arm time before host-gate and runner
+  overhead. This trades a longer single run for more observations per
+  candidate-eligible cell; the old 1,024-row single-path failure is not reused
+  as a control result.
+- Test-first harness history: the old unchanged-source harness passed its
+  Python wrapper tests and all 16 setup cells before the schedule change
+  (`recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261215T102523.980303Z.log`).
+  The v2 expectation was then run first; target
+  `test-ch030-dynamic-map-exists-aa-gate` failed because the configuration
+  still included the old one-path fallback. This was the expected red, not a
+  product regression; no Go runner started and the immediate temp audit was
+  zero.
+- After updating the Go/Python matrix, the wrapper target passed both Python
+  tests and all 12 Go setup/parity cases (`hat/hatSql`, 1.358s). The isolated
+  runner reported `scratch_removed=True`; immediate
+  `optimization-tmp-current-status` returned `total: 0`,
+  `remaining: []`. Evidence:
+  `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261215T103509.674575Z.log`.
+  A Make dry run confirms subsequent v2 harness logs use
+  `recovery-artifacts/ch030-dynamic-map-exists-20261215-v2`. No A/A timing or
+  production change ran.
+
 ## CHU48 ranked-output reuse A/A closure — 2026-12-14
 
 - Candidate: `PREREG-CHU48-RANKED-OUTPUT-REUSE-001`, comparing the live `MatchRankedInto` path with its frozen equivalent before any candidate timing or production edit. The registered four cells cover limits 10/100 and nil/prefixed destinations, eight alternating pairs, two-second arms, one pinned CPU, and a fresh `8/8` host gate.

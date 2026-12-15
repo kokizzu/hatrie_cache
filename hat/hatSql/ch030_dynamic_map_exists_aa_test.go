@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	ch030DynamicMapExistsAAPairCount   = 6
-	ch030DynamicMapExistsAAArmDuration = time.Second
+	ch030DynamicMapExistsAAPairCount   = 8
+	ch030DynamicMapExistsAAArmDuration = 2 * time.Second
 	ch030DynamicMapExistsAALoadLimit   = 8.0
 	ch030DynamicMapExistsAARunnable    = 8
 	ch030DynamicMapExistsAACPUCount    = 32
@@ -23,7 +23,7 @@ const (
 var (
 	ch030DynamicMapExistsAARowCounts           = []int{1024, 10_000}
 	ch030DynamicMapExistsAAPresencePercentages = []int{10, 75}
-	ch030DynamicMapExistsAAPathCounts          = []int{1, 2, 8, 32}
+	ch030DynamicMapExistsAAPathCounts          = []int{2, 8, 32}
 )
 
 type ch030DynamicMapExistsAAHostSample struct {

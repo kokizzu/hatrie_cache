@@ -33366,3 +33366,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 ## CH-039 baseline gate deferral — 2026-12-15 18:19 SGT
 
 - Read-only sample: load1/load5/load15 `11.33/10.91/12.63`, 6 runnable tasks on 32 CPUs. The registered `8/8` gate failed, so the baseline target and runner did not start. No task-owned temporary path was created; no cleanup action was needed.
+
+## FTS011 schedule v2 harness test cleanup — 2026-12-15
+
+- The unchanged old harness passed its two wrapper tests and 16 setup cells; its isolated runner reported `scratch_removed=True`. Immediate owned-temp audit returned `total: 0`, `remaining: []`. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261215T102523.980303Z.log`.
+- The test-first Python expectation failed because the schedule constants still included the one-path fallback. This expected-red run did not invoke Go or create task-owned temporary paths; its immediate audit returned `total: 0`, `remaining: []`.
+- The updated Python schedule tests passed 2/2. The focused Go harness then passed all 12 v2 setup/parity cells (`hat/hatSql`, 1.358s); the runner reported `scratch_removed=True`. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261215T103509.674575Z.log`. The immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- The isolated Go runner used a cold private cache and took about 2m48 wall time. No A/A benchmark or candidate timing ran. `make -n` confirmed the harness target now directs future v2 evidence to `recovery-artifacts/ch030-dynamic-map-exists-20261215-v2`.

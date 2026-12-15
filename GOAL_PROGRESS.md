@@ -60365,3 +60365,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-15 18:19 (0:01) Rechecked the CH-039 baseline gate; it deferred before setup, and no runner or temporary path started.
 - [ ] Run the preregistered unchanged-source baseline only after a fresh eligible `8/8` host sample.
 - [ ] Continue the five-source row reconciliation and select the next candidate only from verified current-primary callers and benchmark evidence.
+
+## CP3433 — FTS011 candidate-scope A/A harness v2 — 2026-12-15
+
+- Resume preflight: verified the repository remote and `master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `89965235155bbc79d8681ced6b133f9b2982343a`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits were preserved.
+- The old FTS011 six-pair, one-second A/A schedule remains closed after a 30.84% paired-ratio spread in its first cell. It was not rerun. Preregistered v2 measures only candidate-eligible path counts 2/8/32 across both row sizes and presence rates, with eight alternating pairs and two-second arms; its 12-cell matrix has 384 seconds of nominal arm time.
+- Test-first expected red: the revised Python schedule assertion failed while the runner still exposed path counts `(1, 2, 8, 32)`. No Go runner or timing ran; immediate owned-temp audit returned `total: 0`, `remaining: []`. This was a harness mismatch, not a product regression.
+- Green: Python schedule tests passed 2/2; the isolated Go harness passed all 12 setup/parity cells (`hat/hatSql`, 1.358s). Runner scratch was removed and immediate owned-temp audit returned `total: 0`, `remaining: []`. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261215T103509.674575Z.log`. The cold isolated target took about 2m48 wall time.
+- `make -n -s test-ch030-dynamic-map-exists-aa-harness` confirmed the corrected Make recipe points to the v2 evidence directory. Production code is unchanged; no A/A or candidate timing has run.
+- [x] 2026-12-15 18:42 (0:21) Replaced the closed FTS011 measurement harness with a candidate-scope v2 schedule, passed its test-first checks, and verified immediate temporary cleanup.
+- [ ] Run FTS011 v2 A/A only after a fresh eligible `8/8` host sample; close v2 if any cell is unstable and do not repeat unchanged.
+- [ ] Run candidate timing only after stable controls and exact SQL parity; keep production unchanged unless every latency/resource gate passes.
+- [ ] Continue the five-source row reconciliation and complete the behavior-preserving optimization goal; the unique eligible count remains unknown.

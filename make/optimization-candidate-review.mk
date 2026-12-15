@@ -524,7 +524,7 @@ test-ch030-dynamic-map-exists-aa-harness: optimization-ch030-dynamic-map-exists-
 		--cpu 1 \
 		--gomaxprocs 1 \
 		--verbose \
-		--evidence recovery-artifacts/ch030-dynamic-map-exists-20261213
+		--evidence recovery-artifacts/ch030-dynamic-map-exists-20261215-v2
 
 benchmark-ch030-dynamic-map-exists-aa: optimization-ch030-dynamic-map-exists-aa-fixture-syntax
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/ch030_dynamic_map_exists_aa.py
