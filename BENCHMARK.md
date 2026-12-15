@@ -44096,3 +44096,21 @@ The total host-gate wait was 10m00s.
 The old proposal `fd86ea92fbaf2de14195b21c9b5c70fca181b1c4` is not a current-primary patch. Its parent `337a2f5d19b0ce7376260d3ec63e5977365e7257` contains grouped approximate-state support and per-group state cloning that are absent from current `master`; that parent is not an ancestor of `HEAD`. Current grouped native aggregate planning accepts only `COUNT`, `SUM`, `AVG`, `MIN`, and `MAX`. The grouped approximate-streaming proposal above remains unrun, so the old branch's Top-K timing compares a larger change set and cannot be attributed to a Top-K-only adaptation on current primary.
 
 The reported branch comparison (13.65 ms / 20.54 MB / 121,207 allocations materialized versus 5.95 ms / 4.24 MB / 60,949 allocations native) remains an unverified historical signal, not a result for current `master`. Do not cherry-pick or rerun that exact commit unchanged. Reopen Top-K only after grouped approximate-state streaming is independently characterized, benchmarked, validated, and published on primary. Then test Top-K on unchanged source first, including exact result structs/order, ties, NULLs, capacity limits and errors, multiple groups, and fallback selection; establish a current-primary baseline before any Top-K implementation or performance claim. No test, benchmark, or task-owned temporary path was created by this screen.
+
+## CH-042 HatTrie current-primary source screen — 2026-12-15 23:04 SGT
+
+The current `hat/hatCache.HatTrie.ResolveSQLSource` implementation reads the
+full `CACHE` value and unmarshals the complete row array before SQL applies
+`TABLESAMPLE`. Although `hat/hatSql` defines the optional
+`SampledSourceResolver` interface, the production `hat/hatCache` package has no
+`ResolveSQLSampledSource` implementation. The streaming implementation found
+by this screen exists only in `hat/hatCache/ch042_hattrie_sampling_test.go`.
+
+The existing 8.54x storage-aware result is from a synthetic resolver and does
+not establish a speedup for the current HatTrie path. The historical HatTrie
+candidate is still eligible only after the unchanged-source HatTrie A/A gate
+passes on a fresh eligible host, followed by candidate timing that meets its
+registered parity, resource, spread, and latency requirements. No test,
+benchmark, or production change ran during this read-only source screen, and
+no task-owned temporary path was created. Keep CH042 queued behind those gates;
+do not repeat the closed CP1777 comparison unchanged.

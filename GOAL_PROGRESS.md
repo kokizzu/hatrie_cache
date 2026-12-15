@@ -1,10 +1,12 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-15 14:30 SGT
+## Active checkpoint — 2026-12-15 23:04 SGT
 
-- Screened a new CH-039 exact-state candidate: keep concrete valid UTF-8 strings as raw keys while AUTO_COUNT_DISTINCT stays exact, canonicalizing on mixed/invalid input and HLL promotion. Existing canonicalization is repeated before duplicate checks; historical low-cardinality exact mode is 5% slower than approximate. No production edit or timing has run; correctness and performance gates are preregistered in BENCHMARK.md and CP3422.
-- A fresh read-only host sample was load1/load5/load15 5.70/6.22/7.05, with 18 runnable tasks on 32 CPUs. It failed the registered runnable limit of 8, so no test, benchmark, runner, or candidate timing was invoked. The current temporary-path audit returned total 0, remaining []. No task-owned temporary path was created.
-- Published the source-screen and preregistration checkpoint as 159dd82ad; a post-push fetch verified HEAD == FETCH_HEAD == origin/master with zero ahead/behind.
+- Current-primary source screen CP3447: `HatTrie.ResolveSQLSource` fully decodes `CACHE` rows; the streaming sampled resolver exists only in test code. The synthetic 8.54x result does not establish a HatTrie production gain. Keep CH042 behind its matched A/A and candidate gates; no test, benchmark, or production change ran in this screen.
+- Latest CH-039 gate at 22:56 SGT failed `8/8` (`8.34/8.66/9.34`, 10 runnable on 32 CPUs); no baseline timing or temporary files were produced. Retry only after a fresh eligible sample.
+- Open work remains: CH039 unchanged-source baseline after an eligible gate; CH042 matched HatTrie A/A after an eligible gate; SQL AA-003 after an eligible gate; screen distinct candidates and reconcile all five catalogs; complete the hundreds-of-optimizations objective with correctness first and no contract/behavior changes. The unique eligible candidate count is still unknown.
+- Resume preflight fetched verified `origin/master`; `master`, `FETCH_HEAD`, and `origin/master` matched at `3d6e52fde47aef7438db80b4eef8d5c997dc74f6`, zero ahead/behind. Existing unrelated edits and recovery artifacts remain preserved.
+- Older checkpoint evidence and unfinished items remain below.
 
 - CH-028 schedule-004 round 1 passed its sustained gate after 14 samples, then closed at the first cell because A-arm spread was 22.54% against a 5% limit. Individual timing values were not retained; no full control or candidate comparison ran. Schedule 004 is closed and must not be retried unchanged. Runner scratch and exact owned-temp scans were clean. See CP3417 below.
 - Added and tested harness-only failure diagnostics: expected-red Python and Go tests exposed discarded partial timing evidence; the green harness passed 12 Python checks and focused Go setup/parity plus failure-record coverage. Schedule 004 remains closed; no A/A timing ran. Cleanup audits were zero. See CP3418 below.
@@ -60525,3 +60527,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-15 22:59 (0:03) Published this deferral and source-screen checkpoint as `ae383a387e6aff1e2bfc7113571be3b7b66b185a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Unrelated edits remain preserved.
 - [ ] Run the CH-039 unchanged-source five-sample baseline only after a fresh eligible `8/8` sample; record stability and exact resource counts before any implementation.
 - [ ] Continue with a distinct current-primary candidate from the five source catalogs; do not retry closed timing or correctness schedules unchanged.
+
+## CP3447 — CH-042 current-primary source screen — 2026-12-15
+
+- Resume preflight fetched the verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `3d6e52fde47aef7438db80b4eef8d5c997dc74f6`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits were preserved.
+- `HatTrie.ResolveSQLSource` reads and unmarshals the complete `CACHE` row array before SQL sampling. `hat/hatSql` has the optional `SampledSourceResolver` hook, but production `hat/hatCache` has no implementation; the streaming method is test-only. The synthetic 8.54x storage-aware result does not measure the current HatTrie path.
+- No test, benchmark, production change, or task-owned temporary file was created in this read-only screen. Keep CH042 queued until unchanged-source HatTrie A/A controls pass on a fresh eligible host and candidate timing meets the registered correctness/resource/stability/performance gates. Do not repeat CP1777 unchanged.
+- [x] 2026-12-15 23:04 (0:02) Screened the production path and recorded why the synthetic result does not qualify as a HatTrie optimization.
+- [ ] Run the CH042 unchanged-source HatTrie A/A control only after a fresh eligible `8/8` host sample; require stable spreads and exact resource equality before candidate timing.
+- [ ] Continue screening distinct current-primary candidates and reconcile the five source catalogs; the unique eligible count remains unknown.
+- [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
