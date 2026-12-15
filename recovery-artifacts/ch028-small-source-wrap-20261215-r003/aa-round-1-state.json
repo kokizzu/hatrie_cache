@@ -1,0 +1,51 @@
+{
+  "finished_utc": "2026-12-15T03:42:43.897084+00:00",
+  "host_gate": {
+    "cpus": 32,
+    "failed": [],
+    "limit": "8/8 on 32 CPUs",
+    "load1": 2.64,
+    "load15": 6.86,
+    "load5": 4.43,
+    "required_consecutive_samples": 3,
+    "runnable": 1,
+    "sample_interval_seconds": 30
+  },
+  "host_gate_attempts": [
+    {
+      "finished_utc": "2026-12-15T03:40:06.334721+00:00",
+      "observations": [
+        {
+          "cpus": 32,
+          "failed": [],
+          "load1": 2.16,
+          "load15": 7.12,
+          "load5": 4.76,
+          "runnable": 2
+        },
+        {
+          "cpus": 32,
+          "failed": [],
+          "load1": 2.61,
+          "load15": 7.0,
+          "load5": 4.62,
+          "runnable": 4
+        },
+        {
+          "cpus": 32,
+          "failed": [],
+          "load1": 2.64,
+          "load15": 6.86,
+          "load5": 4.43,
+          "runnable": 1
+        }
+      ],
+      "started_utc": "2026-12-15T03:39:06.330205+00:00",
+      "status": "eligible-host-window"
+    }
+  ],
+  "round": 1,
+  "runner_exit": 1,
+  "schedule": "PREREG-CH028-SMALL-SOURCE-WRAP-003",
+  "status": "closed-runner-failure"
+}

@@ -96,7 +96,7 @@
 - The measured matrix and all parity, resource, 5% stability, and candidate thresholds remain unchanged from schedule 002. This is a benchmark-harness change only; no production source or SQL behavior changed.
 - Test-first red: the focused Python target failed before implementation because the schedule-003 constants and sustained-gate helper were not yet present. The direct Make target's audit returned total 0; no Go runner or timing ran. After implementation, all 10 Python wrapper tests passed, including eligibility streak reset, timeout, pending-state resume, completed-round closure, and clearing stale timeout state on resume. Evidence: `recovery-artifacts/ch028-small-source-wrap-20261215-r003/test-20261215T1125SGT-green.log`.
 - [x] 2026-12-15 11:32 (0:21) Published the CH-028 sustained-window preregistration and harness as `f406b590b76548187c7ee8ec63af565fe24a257a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Run schedule-003 round 1 only after its sustained host window passes; run round 2 only if round 1 is stable. Do not compare or implement the production candidate before both controls pass.
+- [ ] Test and repair CH-028 resource parity diagnostics, then preregister a materially revised schedule 004; schedule 003 is closed after round 1 failed in the harness comparator. Do not compare or implement the production candidate before two stable controls.
 
 ## Historical checkpoint — 2026-12-14 08:30 SGT
 
@@ -60176,3 +60176,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-14 21:10 (0:09) Replaced the unstable unpinned control with the preregistered pinned method and obtained stable current-source controls; the sparse capacity proposal was later parked after its history/caller audit.
 - [ ] Continue reconciling the 648 source rows; the unique eligible optimization count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first and no behavior or contract changes.
+
+## CP3415 — CH-028 schedule-003 round 1 harness failure — 2026-12-15
+
+- A fresh 8/8 gate passed in three consecutive samples on 32 CPUs at 11:39, 11:39:36, and 11:40 SGT; latest load/runnable values were `2.64/4.43/6.86`, 1 runnable.
+- `make -s benchmark-ch028-small-source-wrap-aa CH028_AA_ROUND=1` started the runner only after that gate. The first `wrap_rows_8_workers_0` pair stopped at an exact-float resource comparison: both sides printed `1200.00 B/op` and `2.00 allocs/op`, but the underlying floats differed below the diagnostic precision. Raw high-precision values were not retained. Runner exit 1; Make target exit 2; state is `closed-runner-failure`.
+- Wall time from gate-attempt start to closure was 3m38. No full control round or candidate comparison completed; this is not a performance regression. Schedule 003 is closed and must not be retried unchanged. Production remains unchanged.
+- The runner reported `scratch_removed=True`; its immediate owned-temp audit returned total 0, and exact `/tmp/ch028-aa-*` inspection found no paths. Evidence: `recovery-artifacts/ch028-small-source-wrap-20261215-r003/aa-round-1-state.json` and `test-20261215T034006.618699Z.log`.
+- Next: add test-first characterization of the resource comparator and high-precision failure output, then preregister a materially revised schedule before another host-gate attempt.
+
+- [ ] Reproduce the sub-display resource mismatch in an isolated test, verify integer `B/op` and `allocs/op` comparison semantics, and register schedule 004 only after the revised comparator is tested.

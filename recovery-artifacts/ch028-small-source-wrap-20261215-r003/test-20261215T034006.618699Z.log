@@ -1,0 +1,7 @@
+=== RUN   TestCH028SmallSourceWrapUnchangedSourceAA
+    ch028_small_source_wrap_aa_test.go:121: cell=wrap_rows_8_workers_0 round=1 starting
+    ch028_small_source_wrap_aa_test.go:124: cell wrap_rows_8_workers_0: pair 1 resources differ: A=1200.00/2.00 B=1200.00/2.00 B/op and allocs/op
+--- FAIL: TestCH028SmallSourceWrapUnchangedSourceAA (4.01s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	4.016s
+FAIL

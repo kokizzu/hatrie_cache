@@ -43693,3 +43693,17 @@ The historical microbenchmarks report a 2.16x faster, 64x smaller dense-bound bu
 - Pair 1 used identical-source A/B arms but failed the preregistered rounded-resource equality gate: `17,153,482.21` vs. `17,153,386.46` bytes/query and `104,480.29` vs. `104,479.77` allocations/query. No latency samples, stability result, candidate comparison, or production change followed. This is a failed unchanged-source calibration gate, not a candidate performance regression.
 - Close this exact paired method; do not rerun unchanged. Reopen only after preregistering a materially different measurement approach that addresses resource-count noise and retains exact output parity plus meaningful resource and latency gates.
 - Evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261214T113024.509017Z.log`. Runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` scans found no paths.
+
+### Schedule 003 round 1 closure — 2026-12-15 11:43 SGT
+
+The registered three-sample host gate passed on 32 CPUs:
+
+| SGT | Load1/load5/load15 | Runnable | Result |
+| --- | --- | ---: | --- |
+| 11:39 | 2.16/4.76/7.12 | 2 | pass |
+| 11:39:36 | 2.61/4.62/7.00 | 4 | pass |
+| 11:40 | 2.64/4.43/6.86 | 1 | pass |
+
+The round-one runner entered `wrap_rows_8_workers_0`, pair 1, then exited 1 at its exact-float resource parity check. The diagnostic printed A and B as `1200.00 B/op` and `2.00 allocs/op`; the underlying unequal float values were below the two-decimal display resolution and were not saved at higher precision. No full control round or candidate comparison completed. The run took 3m38 from host-gate start to closure. Evidence: `recovery-artifacts/ch028-small-source-wrap-20261215-r003/aa-round-1-state.json` and `test-20261215T034006.618699Z.log`.
+
+The runner recorded `scratch_removed=True`; its immediate owned-temp audit returned total 0, and the exact `/tmp/ch028-aa-*` scan was empty. This is a harness comparator failure, not a performance result or candidate regression. Schedule 003 is closed and must not be retried unchanged. Before a new host attempt, add test-first coverage for benchmark-unit resource parity and precise mismatch diagnostics, then register a materially revised schedule. Production source is unchanged.
