@@ -43963,6 +43963,22 @@ and exact `/tmp` scans for `hatrie-go-test-values.*`, `hatrie-sql-in-*`, and
 `recovery-artifacts/ch028-small-source-wrap-20261215-r006/test-20261215T1926SGT-harness-green.log`. No production code or SQL
 behavior changed; no host gate or benchmark timing ran.
 
+#### Schedule 006 round 1 — deferred at sustained host gate — 2026-12-15 20:06 SGT
+
+`make -s benchmark-ch028-small-source-wrap-aa CH028_AA_ROUND=1` passed fixture
+syntax and the 15 Python harness tests. Its unchanged-source host gate then
+sampled every 30 seconds for the full 600-second wait window: all 21 samples
+failed at least one registered `8/8` load limit, so the isolated Go runner and
+all timing arms were never invoked. The final sample was load1/load5/load15
+`12.18/15.16/16.58`, with 1 runnable task on 32 CPUs. The complete ordered
+sample record is retained in
+`recovery-artifacts/ch028-small-source-wrap-20261215-r006/aa-round-1-state.json`;
+the state remains `pending-host-window`. This is an environment deferral, not
+a control-stability result or a candidate regression. No candidate timing or
+production change ran. Retry schedule 006 only after a fresh sustained eligible
+`8/8` window; retain two stable unchanged-source rounds before candidate timing.
+The total host-gate wait was 10m00s.
+
 ### CH-039 grouped `APPROX_TOP_K` follow-up screen — 2026-12-15
 
 The old proposal `fd86ea92fbaf2de14195b21c9b5c70fca181b1c4` is not a current-primary patch. Its parent `337a2f5d19b0ce7376260d3ec63e5977365e7257` contains grouped approximate-state support and per-group state cloning that are absent from current `master`; that parent is not an ancestor of `HEAD`. Current grouped native aggregate planning accepts only `COUNT`, `SUM`, `AVG`, `MIN`, and `MAX`. The grouped approximate-streaming proposal above remains unrun, so the old branch's Top-K timing compares a larger change set and cannot be attributed to a Top-K-only adaptation on current primary.

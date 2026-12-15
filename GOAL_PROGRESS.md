@@ -60424,3 +60424,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-15 19:42 (0:01) Rechecked M235's host gate; it deferred before runner setup, with no task-owned temporary paths.
 - [ ] Retry unchanged-source M235 A/A only after a fresh eligible `8/8` host sample.
 - [ ] Continue current-caller screening and source reconciliation; the unique eligible count remains unknown.
+
+## CP3439 — CH-028 schedule-006 round-1 host-gate deferral — 2026-12-15
+
+- `make -s benchmark-ch028-small-source-wrap-aa CH028_AA_ROUND=1` passed fixture syntax and the 15 Python harness tests. The sustained host gate sampled 21 times at 30-second intervals over 10m00s; every sample failed at least one registered `8/8` load threshold. The final load1/load5/load15 was `12.18/15.16/16.58`, with 1 runnable task on 32 CPUs. The complete samples are preserved in `recovery-artifacts/ch028-small-source-wrap-20261215-r006/aa-round-1-state.json`.
+- The target deferred with state `pending-host-window`; the isolated Go runner, A/A arms, candidate timing, and production edits did not run. This is a host deferral, not a control-stability result or candidate regression.
+- Immediate owned-temp audit returned total 0; exact `/tmp` scans were empty. Existing unrelated edits and recovery artifacts were preserved.
+- [x] 2026-12-15 20:06 (0:10) Completed the schedule-006 round-1 host-gate attempt; 21 samples stayed ineligible, the runner was not invoked, and temporary audits were empty.
+- [ ] Retry schedule 006 only after a fresh sustained eligible `8/8` sample; require two stable unchanged-source rounds before candidate timing.
+- [ ] Continue current-caller screening and five-source reconciliation; unique eligible candidate count remains unknown.

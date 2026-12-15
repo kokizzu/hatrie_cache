@@ -33400,3 +33400,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-sql-parameterized-views-aa` skipped before runner setup at load1/load5/load15 `14.30/16.53/15.66`, 9 runnable tasks on 32 CPUs. No test, benchmark, runner, or scratch path started.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; an exact `/tmp` scan for `hatrie-go-test-values.*` and `hatrie-sql-in-*` found no paths. The only new artifact is the host-gate result log `recovery-artifacts/parameterized-view-invalidation-20261211/host-gate-20261215T1942SGT.log`.
+
+## CH-028 schedule-006 round-1 host-gate deferral — 2026-12-15 20:06 SGT
+
+- The fixture syntax check and 15 Python harness tests passed. Immediate `optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact `/tmp` scans for `hatrie-go-test-values.*`, `hatrie-sql-in-*`, and `ch028-aa-unit-*` found no paths.
+- The 600-second host gate ended after 21 failed samples and did not invoke the isolated Go runner, so no runner scratch was created. The preserved sample/state record is `recovery-artifacts/ch028-small-source-wrap-20261215-r006/aa-round-1-state.json`.

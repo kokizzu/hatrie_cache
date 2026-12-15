@@ -1,0 +1,279 @@
+{
+  "host_gate_attempts": [
+    {
+      "finished_utc": "2026-12-15T12:06:32.478985+00:00",
+      "observations": [
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15",
+            "runnable"
+          ],
+          "load1": 21.26,
+          "load15": 17.45,
+          "load5": 19.23,
+          "runnable": 15
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15",
+            "runnable"
+          ],
+          "load1": 23.04,
+          "load15": 17.72,
+          "load5": 19.87,
+          "runnable": 14
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15",
+            "runnable"
+          ],
+          "load1": 21.01,
+          "load15": 17.73,
+          "load5": 19.68,
+          "runnable": 18
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15",
+            "runnable"
+          ],
+          "load1": 20.48,
+          "load15": 17.78,
+          "load5": 19.67,
+          "runnable": 18
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15",
+            "runnable"
+          ],
+          "load1": 20.11,
+          "load15": 17.85,
+          "load5": 19.68,
+          "runnable": 10
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15",
+            "runnable"
+          ],
+          "load1": 19.6,
+          "load15": 17.88,
+          "load5": 19.6,
+          "runnable": 14
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15",
+            "runnable"
+          ],
+          "load1": 19.62,
+          "load15": 17.94,
+          "load5": 19.6,
+          "runnable": 21
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15",
+            "runnable"
+          ],
+          "load1": 19.16,
+          "load15": 17.97,
+          "load5": 19.52,
+          "runnable": 10
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15"
+          ],
+          "load1": 17.28,
+          "load15": 17.85,
+          "load5": 19.01,
+          "runnable": 6
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15"
+          ],
+          "load1": 15.91,
+          "load15": 17.73,
+          "load5": 18.54,
+          "runnable": 7
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15"
+          ],
+          "load1": 14.92,
+          "load15": 17.59,
+          "load5": 18.04,
+          "runnable": 7
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15"
+          ],
+          "load1": 14.21,
+          "load15": 17.44,
+          "load5": 17.56,
+          "runnable": 7
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15",
+            "runnable"
+          ],
+          "load1": 18.45,
+          "load15": 17.65,
+          "load5": 18.2,
+          "runnable": 19
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15"
+          ],
+          "load1": 20.69,
+          "load15": 17.83,
+          "load5": 18.7,
+          "runnable": 7
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15",
+            "runnable"
+          ],
+          "load1": 16.75,
+          "load15": 17.61,
+          "load5": 17.95,
+          "runnable": 10
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15",
+            "runnable"
+          ],
+          "load1": 15.7,
+          "load15": 17.5,
+          "load5": 17.58,
+          "runnable": 12
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15"
+          ],
+          "load1": 14.21,
+          "load15": 17.33,
+          "load5": 17.07,
+          "runnable": 2
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15"
+          ],
+          "load1": 12.92,
+          "load15": 17.12,
+          "load5": 16.48,
+          "runnable": 6
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15"
+          ],
+          "load1": 11.29,
+          "load15": 16.86,
+          "load5": 15.74,
+          "runnable": 2
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15"
+          ],
+          "load1": 11.32,
+          "load15": 16.68,
+          "load5": 15.32,
+          "runnable": 4
+        },
+        {
+          "cpus": 32,
+          "failed": [
+            "load1",
+            "load5",
+            "load15"
+          ],
+          "load1": 12.18,
+          "load15": 16.58,
+          "load5": 15.16,
+          "runnable": 1
+        }
+      ],
+      "reason": "no sustained eligible 8/8 host window before timeout",
+      "started_utc": "2026-12-15T11:56:32.476860+00:00",
+      "status": "pending-host-window"
+    }
+  ],
+  "reason": "no sustained eligible 8/8 host window before timeout",
+  "round": 1,
+  "schedule": "PREREG-CH028-SMALL-SOURCE-WRAP-006",
+  "status": "pending-host-window"
+}
