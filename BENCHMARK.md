@@ -43373,6 +43373,71 @@ retry that method unchanged on this primary revision.
 
 - Close this exact 2-second/five-sample method; do not run its second window or repeat it unchanged. These are unstable unchanged-source controls, not a candidate result. Candidate timing and production edits remain prohibited until a materially different preregistered method first stabilizes all four workloads. Raw evidence: `recovery-artifacts/sql-selected-fields-20261209/benchmark-20261212T015456Z-3702124.log`.
 
+### `PREREG-SQL-JSON-SELECTED-STRUCTURAL-SCAN-AA-003` — preregistered 2026-12-15 21:51 SGT
+
+Schedule AA-002 is closed after three of four workloads exceeded the 5% spread
+limit in its first unpinned five-sample window. Do not run its second window or
+repeat its 2-second, count-five, unpinned method.
+
+AA-003 keeps the same four 4,096-row workloads, benchmark assertions,
+`GOMAXPROCS=1`, `-cpu=1`, 2-second samples, `8/8` host gate, exact bytes/op and
+allocations/op requirements, and 5% stability threshold. Change the control
+condition by pinning the entire benchmark process to the least-busy allowed CPU
+selected from `/proc/stat`, and collect ten consecutive samples in one process.
+Treat samples 1–5 and 6–10 as two ordered windows. This controls CPU migration
+between samples and avoids a process restart between the two windows while
+retaining ten total samples.
+
+Before setup, require load1 and runnable tasks each at most 8 on the 32-CPU
+host. If the gate fails, skip before invoking the Go runner. For each of the
+four workloads, require exactly ten samples; each five-sample window's
+`(max-min)/median` spread and the two window medians' `(max-min)/median` spread
+must each be at most 5%. Require identical bytes/op and allocations/op across
+all ten samples. The runner must confirm a least-busy CPU pin and removed
+scratch. Record the CPU, gate sample, all raw values, calculated spreads,
+elapsed time, and cleanup audit. Any runner, parity, resource, or stability
+failure closes AA-003; do not repeat it unchanged.
+
+The baseline characterization is recorded at CP3441 and passed on current
+primary before this harness change. Test the parser, schedule, command, host
+gate, and stability evaluator first; no timing may run until those checks pass.
+Candidate timing still requires a passing unchanged-source control and all
+candidate correctness gates registered under AA-001. Preserve the all-fields
+2% ceiling and selected batch/query improvement requirements. Production stays
+unchanged unless every gate passes; roll back any measured regression.
+
+Harness test-first red — 2026-12-15 21:51 SGT: `make -s test-sql-selected-json-projection-aa-harness` failed importing the not-yet-added
+`sql_selected_json_projection_aa` module. This is the expected red before the
+new schedule helper; the Go runner and all timing arms were not invoked. The
+immediate owned-temp audit returned total `0`, and exact scans for
+`/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` were empty. Do not
+repeat this missing-module attempt unchanged; add the helper and rerun the
+focused harness target.
+
+Harness assertion mismatch — 2026-12-15 21:56 SGT: after adding the helper,
+seven of eight cases passed. `test_rejects_resource_changes` confirmed the
+evaluator rejected changed bytes/op, but failed because the rejection text did
+not identify the failure as a resource gate. No Go runner or timing ran; the
+immediate owned-temp audit returned total `0` and exact owned-prefix scans were
+empty. The diagnostic was clarified; do not repeat the old assertion/message
+pair unchanged.
+
+Harness verification — 2026-12-15 21:59 SGT: after clarifying the resource
+failure diagnostic and adding a check for the 32-CPU gate plus rejection of the
+closed count-five override, `make -s test-sql-selected-json-projection-aa-harness`
+passed all 9 cases and its Bash syntax check. The immediate owned-temp audit
+returned total `0`; exact owned-prefix scans were empty. No Go runner or timing
+ran. The target took `0.13s`; Python bytecode was disabled. Production remains
+unchanged.
+
+Supplemental full-suite check — 2026-12-15 22:01 SGT: `make -s
+verify-sql-improvement-goal` invokes `go test ./...` and stopped before running
+tests because Go could not initialize `/home/kyz/.cache/go-build` (`mkdir
+...: file exists`). The immediate owned-temp audit returned total `0` and exact
+owned-prefix scans were empty. The full suite is deferred; this failure does
+not invalidate the focused AA-003 harness result. Do not repeat the target
+unchanged until its cache setup is isolated.
+
 ### SQL-C99-PRIMARY-REBUILD-002 — second A/A invocation deferred at runner gate — 2026-12-09
 
 - Second invocation (2026-12-09 13:47 SGT): `make -s benchmark-sql-correlated-subqueries-aa` reached the cleanup-owning runner but skipped before timing at its fresh host gate (`load1=16.69`, runnable `7`, 32 logical CPUs; limit `16/16`). The Go test process returned `PASS` / `ok ... 0.010s` because the benchmark gate returned early; this is not an A/A sample or stability result.

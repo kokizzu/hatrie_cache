@@ -33419,3 +33419,32 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-sql-columnar-scan` passed (`hat/hatCache`, 0.049s); the isolated test log is `recovery-artifacts/sql-selected-fields-20261209/test-20261215T134004Z.log`.
 - The runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; an exact `/tmp/hatrie-sql-json-selected-fields.*` scan found no paths.
 - The run took about 37 seconds from the evidence timestamp to log completion. It created no remaining task-owned temporary files. No production code, benchmark, or behavior changed.
+
+## SQL selected-JSON AA-003 harness expected red — 2026-12-15 21:51 SGT
+
+- The first `make -s test-sql-selected-json-projection-aa-harness` run failed importing the planned `sql_selected_json_projection_aa` module, which had not yet been added. This was the expected test-first red; no Go runner or timing arm ran.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans found no paths. No temporary files needed deletion.
+- Do not repeat the missing-module attempt unchanged. Implement the helper and rerun the same focused harness target.
+
+## SQL selected-JSON AA-003 resource-diagnostic test failure — 2026-12-15 21:56 SGT
+
+- The first harness rerun passed seven of eight tests. The changed-resource fixture correctly produced an unstable evaluation, but its diagnostic did not contain the category label expected by the test. No Go runner or benchmark timing ran.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans found no paths. No cleanup was needed.
+- Updated only the evaluator's reason text to name the resource gate. Do not repeat the old diagnostic/assertion pair unchanged.
+
+## SQL selected-JSON AA-003 harness verification — 2026-12-15 21:59 SGT
+
+- `make -s test-sql-selected-json-projection-aa-harness` passed all 9 parser, evaluator, 32-CPU host-gate, fixed-command, and closed-schedule-override tests. Its `bash -n` check also passed; target wall time was `0.13s`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans found no paths. Python bytecode was disabled, and the Go runner was not invoked.
+- No task-owned temporary files needed deletion. No benchmark timing or production code ran.
+
+## Supplemental full-suite verifier cache failure — 2026-12-15 22:01 SGT
+
+- `make -s verify-sql-improvement-goal` invokes `go test ./...` and exited before tests while initializing the default cache: `mkdir /home/kyz/.cache/go-build: file exists`. No Go package tests ran.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans found no paths. No temporary files needed deletion.
+- Full-suite verification is deferred until the cache is safely isolated. The focused AA-003 harness passed independently; no production change occurred.
+
+## AA-003 checkpoint Markdown verification — 2026-12-15 22:02 SGT
+
+- `make -s verify-benchmark-md-update` passed after the AA-003 registration and harness outcomes were recorded.
+- The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans found no paths. No cleanup was needed.

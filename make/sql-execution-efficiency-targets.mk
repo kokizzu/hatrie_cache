@@ -20,6 +20,11 @@ benchmark-sql-columnar-scan:
 benchmark-sql-selected-json-projection:
 	bash ./scripts/benchmark-sql-selected-json-projection.sh
 
+.PHONY: test-sql-selected-json-projection-aa-harness
+test-sql-selected-json-projection-aa-harness:
+	bash -n ./scripts/benchmark-sql-selected-json-projection.sh
+	PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s scripts -p 'test_sql_selected_json_projection_aa.py' -v
+
 benchmark-sql-columnar-stream-materialization:
 	sh ./scripts/benchmark-sql-columnar-stream-materialization.sh
 

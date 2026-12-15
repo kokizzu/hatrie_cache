@@ -60454,3 +60454,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the new control only after its fresh host gate; implement the structural-scan candidate only if all stability, correctness, and whole-query performance gates pass, rolling back any measured regression.
 - [ ] Continue screening distinct current-primary candidates and reconcile the source catalogs; the unique eligible candidate count remains unknown.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
+
+## CP3442 — register a pinned SQL selected-JSON control — 2026-12-15
+
+- Re-read the closed AA-002 result before reopening the SQL selected-field candidate. Its unpinned 2-second/count-five window failed the 5% stability limit in three of four workloads; the second window and candidate timing did not run. AA-002 remains closed and must not be repeated.
+- Preregistered `PREREG-SQL-JSON-SELECTED-STRUCTURAL-SCAN-AA-003` in `BENCHMARK.md`: one least-busy-CPU-pinned process, ten 2-second samples per workload split into two five-sample windows, the same four controls, `8/8` gate, exact resource equality, and unchanged 5% stability limits. Any failed gate closes this schedule.
+- The unchanged-source decoder characterization passed in CP3441 before harness edits. No benchmark sample or production change has run under AA-003.
+- Test-first expected red: `make -s test-sql-selected-json-projection-aa-harness` could not import the not-yet-implemented schedule module. No Go runner or timing ran; immediate temp audit returned total `0` and exact owned-prefix scans were empty. The failed attempt and do-not-repeat condition are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- First harness rerun: seven of eight cases passed; the resource-change case found the expected evaluator rejection but exposed a missing resource label in its diagnostic. No Go runner or timing ran; the immediate temp audit and exact prefix scans were empty. The wording-only fix and no-repeat note are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- [x] 2026-12-15 21:59 (0:00) `make -s test-sql-selected-json-projection-aa-harness` passed all 9 evaluator, parser, host-gate and command cases plus the Bash syntax check. The closed count-five override is rejected; immediate temp audit returned total `0`, exact owned-prefix scans were empty, and Python bytecode was disabled. No Go runner or timing ran.
+- Supplemental `make -s verify-sql-improvement-goal` invokes full `go test ./...` and failed before tests at the default Go cache (`mkdir /home/kyz/.cache/go-build: file exists`). Immediate temp audit was zero and exact owned-prefix scans were empty. Full-suite verification remains deferred; no production test result is claimed.
+- [ ] Run AA-003 only after a fresh eligible `8/8` sample on the verified 32-CPU host; require all four workloads stable in both five-sample windows.
+- [ ] Run AA-003 only after the test-first harness passes and a fresh eligible `8/8` sample; candidate timing requires all four workloads stable.
+- [ ] Implement the field-skipping structural scan only if correctness, selected latency/resource, and all-fields cost gates pass; roll back and record any regression.
+- [ ] Continue screening distinct current-primary candidates and reconcile the five source catalogs; unique eligible count remains unknown.
+- [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
