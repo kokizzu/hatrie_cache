@@ -33273,3 +33273,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - A fresh read-only sample was load1/load5/load15 `13.08/12.01/12.16`, 12 runnable on 32 CPUs. All load windows and runnable count exceeded `8/8`, and `ps` found no optimization runner already in progress. The benchmark target was deliberately not invoked; no Go test, timing arm, production change, or new test-owned `/tmp` path was created. The prior TT-024 harness evidence remains unchanged.
 - Markdown validation passed; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+
+## TT-024 / CH-042 / M235 host-gate deferral — 2026-12-15 10:47 SGT
+
+- The fresh read-only gate sample was load1/load5/load15 `6.50/7.52/8.94`, with 8 runnable tasks on 32 CPUs. The gate failed only on load15. No benchmark target, runner, or test ran, and no task-owned `/tmp` path or raw log was created; there was nothing to remove.
+- `make -s verify-benchmark-md-update` passed; Make emitted existing duplicate/overriding-recipe warnings. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No shared `/tmp` paths were inspected for broad cleanup or deleted.

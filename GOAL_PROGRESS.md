@@ -82,6 +82,12 @@
 
 - [x] 2026-12-15 00:04 (0:02) Took a fresh read-only host sample: load1/load5/load15 `13.08/12.01/12.16`, 12 runnable on 32 CPUs. All load windows and runnable count failed the `8/8` gate. No benchmark target, runner, timing arm, or production change ran; the unchanged-source control remains pending until a fresh eligible sample.
 
+## CP3413 — TT-024 / CH-042 / M235 host-gate deferral — 2026-12-15
+
+- Fresh read-only host sample at 10:47 SGT: load1/load5/load15 `6.50/7.52/8.94`, 8 runnable tasks on 32 CPUs. The registered `8/8` gate failed only on load15 (`8.94 > 8`). No optimization runner was active. The benchmark target was not invoked; no setup, test, timing arm, or production change ran, and no task-owned temporary path was created.
+- This is an environment deferral, not a control result or candidate regression. Retry TT-024, CH-042, or M235 only after another fresh eligible sample.
+- [ ] Publish this deferral after Markdown validation and an immediate owned-temp inventory.
+
 ## Historical checkpoint — 2026-12-14 08:30 SGT
 
 - CH-037 paired map-traversal calibration is the current optimization lead. Its script/Makefile harness and 8/8 preflight are published on verified `master` as `9b91b980768fa9856bcd10af409174909ee0ba5d`; the harness publication receipt is `39c2970b95c97dafc3d8e0596c20792122889eaa`, and the first host deferral is `a3431a44455e4d4f35e77536e2b0a31d83b121cb`. The focused parity/setup harness passed; the A/A runner was not invoked at load `16.12/14.78/12.24` with 24 runnable tasks. Read-only diagnostics at 08:05 and 08:07 were respectively `22.64/20.44/15.76` (26 runnable) and `4.86/14.42/15.04` (5 runnable) on 32 CPUs; both fail the registered 8/8 gate and are not benchmark results. A second target preflight at 08:15 also deferred at `19.81/17.91/16.20` with 20 runnable tasks; no runner or timing started. Retry only when the target's fresh gate is eligible. Production is unchanged.
