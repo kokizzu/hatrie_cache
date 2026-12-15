@@ -33461,3 +33461,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Fresh read-only sample: load1/load5/load15 `8.05/8.47/9.42`, 4 runnable tasks, and 32 CPUs. Load1 exceeded the `8/8` limit, so the benchmark target and Go runner did not start; no test, setup, or timing ran.
 - `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned temporary paths were created. No cleanup action was needed.
 - This was an environment deferral, not a timing result or candidate regression. Retry only after a fresh eligible host sample.
+
+## SQL selected-JSON AA-003 host-gate deferral — 2026-12-15 22:28 SGT
+
+- Fresh read-only sample: load1/load5/load15 `8.86/11.38/10.38`, 1 runnable task, 32 CPUs. Load1 exceeded the `8/8` limit; no benchmark, runner, setup, or test ran.
+- No matching benchmark process was present. `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned temporary files were created or needed cleanup.
+- This was an environment deferral, not a candidate result or regression. Retry only after a fresh eligible sample.
