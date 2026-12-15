@@ -33547,3 +33547,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Repaired the existing wrapper to use the isolated `optimization_go_test_runner.py`. The same Make target passed `TestSQLTypedInt64CompositeIndexAcceleratesEqualityPrefixRange` (`0.006s`); runner reported `scratch_removed=True`.
 - Immediate post-test `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No `/tmp` cleanup was needed. Small durable log: `recovery-artifacts/sql-typed-composite-20261216/test-20261215T172453.655731Z.log`.
 - Record the first default-cache initialization failure; do not retry the old direct `go test` wrapper unchanged.
+- The wrapper and evidence were published as `25738ded1b3b13c8a47f01be859f243c5ada0054`; post-push fetch verified the primary branch at zero ahead/behind.
