@@ -33487,3 +33487,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-ch039-after` passed its fresh host gate (`6.05/6.70/7.42`, 3 runnable on 32 CPUs) and completed all four registered workloads with five one-second samples each. Target wall time was about 54 seconds.
 - The isolated runner reported `scratch_removed=True`. The immediately following `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; no test-owned `/tmp` artifacts remain.
 - Raw output: `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/benchmark-20261215T151858.920989Z.log`. Per-workload spreads and resource counts are recorded in `BENCHMARK.md`. No production change occurred.
+
+## CH-039 test-only candidate parity expected-red — 2026-12-15 23:34 SGT
+
+- `make -s test-sql-approximate-aggregates` failed at compile time only for the intentionally missing candidate constructor and state type referenced by the new parity fixture. No test body ran. The isolated runner reported `scratch_removed=true`.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; the exact owned prefixes `hatrie-go-test-values.` and `hatrie-sql-in-` had no remaining paths.
+- The durable failure log is `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261215T153424Z-1343332.log`. No `/tmp` artifacts needed manual deletion. Do not repeat this expected-red missing-helper run.
+
+## CH-039 test-only candidate state parity — 2026-12-15 23:38 SGT
+
+- `make -s test-sql-approximate-aggregates` passed: `ok hatrie_cache/hat/hatSql 0.012s`. The run covered candidate state parity and the existing public aggregate tests, including materialized/streamed behavior. The isolated runner reported `scratch_removed=true`.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; both owned prefixes had no remaining paths. No `/tmp` artifacts needed manual deletion.
+- Durable runner output: `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261215T153752Z-1391044.log`. Production remains unchanged.

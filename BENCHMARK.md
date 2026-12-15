@@ -26489,6 +26489,35 @@ candidate gates remain unchanged: at least 10% faster for low-cardinality
 exact state, no bytes/allocation increase there, and at most 3% latency
 regression with no resource increase after high-cardinality HLL promotion.
 
+#### CH-039 test-only candidate parity expected-red — 2026-12-15 23:34 SGT
+
+The first candidate parity run used `make -s test-sql-approximate-aggregates`
+after adding `hat/hatSql/ch039_auto_distinct_raw_string_candidate_test.go`.
+Compilation failed only because the intentionally test-first candidate
+constructor and state type had not been implemented. No test body or production
+code ran or changed. The isolated runner reported `scratch_removed=true`; the
+immediate temporary-file audit returned `total: 0`, `remaining: []`. The
+expected-red log is
+`recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261215T153424Z-1343332.log`.
+Do not repeat this missing-helper attempt; implement the test-only state and
+rerun the parity suite.
+
+#### CH-039 test-only candidate state parity — 2026-12-15 23:38 SGT
+
+Implemented the raw-string exact-state candidate only in
+`hat/hatSql/ch039_auto_distinct_raw_string_candidate_test.go`. The tests compare
+production and candidate counts, exact canonical keys, HLL registers, and
+errors after each input across duplicate and escaped strings, invalid UTF-8,
+custom JSON collisions and errors, zero-limit HLL, promotion, and separate
+group states. `make -s test-sql-approximate-aggregates` passed with
+`ok hatrie_cache/hat/hatSql 0.012s`; it also reran the unchanged public
+materialized/streamed aggregate parity tests. Production remains unchanged.
+The isolated runner reported `scratch_removed=true`; the immediate temporary
+file audit returned `total: 0`, `remaining: []`. Test output:
+`recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261215T153752Z-1391044.log`.
+The test-only state has not yet been routed through public SQL execution or
+benchmarked; the next step is the registered candidate performance gate.
+
 <a id="ch-016-remote-part-prefetch"></a>
 
 ## Remote-Part Prefetch
