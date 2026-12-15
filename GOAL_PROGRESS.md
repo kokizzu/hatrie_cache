@@ -1,11 +1,11 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-15 23:04 SGT
+## Active checkpoint — 2026-12-15 23:13 SGT
 
-- Current-primary source screen CP3447: `HatTrie.ResolveSQLSource` fully decodes `CACHE` rows; the streaming sampled resolver exists only in test code. The synthetic 8.54x result does not establish a HatTrie production gain. Keep CH042 behind its matched A/A and candidate gates; no test, benchmark, or production change ran in this screen.
+- Current-primary screens CP3447 and CP3448: CH042 still fully decodes `CACHE` rows, and its streaming sampler is test-only; the synthetic 8.54x result does not establish a production gain. The `hat/hatCommand/wire.go` screen found no eligible new candidate: response-size controls failed stability, request-size prepass failed its placement gate, and the exact Content-Type/Accept fast paths are already closed. No wire production change or timing ran.
 - Latest CH-039 gate at 22:56 SGT failed `8/8` (`8.34/8.66/9.34`, 10 runnable on 32 CPUs); no baseline timing or temporary files were produced. Retry only after a fresh eligible sample.
 - Open work remains: CH039 unchanged-source baseline after an eligible gate; CH042 matched HatTrie A/A after an eligible gate; SQL AA-003 after an eligible gate; screen distinct candidates and reconcile all five catalogs; complete the hundreds-of-optimizations objective with correctness first and no contract/behavior changes. The unique eligible candidate count is still unknown.
-- Resume preflight fetched verified `origin/master`; `master`, `FETCH_HEAD`, and `origin/master` matched at `3d6e52fde47aef7438db80b4eef8d5c997dc74f6`, zero ahead/behind. Existing unrelated edits and recovery artifacts remain preserved.
+- Latest resume preflight fetched verified `origin/master`; `master`, `FETCH_HEAD`, and `origin/master` matched at `9e0c89555f5be4d2e7348d1742221880b5b65855`, zero ahead/behind. Existing unrelated edits and recovery artifacts remain preserved.
 - Older checkpoint evidence and unfinished items remain below.
 
 - CH-028 schedule-004 round 1 passed its sustained gate after 14 samples, then closed at the first cell because A-arm spread was 22.54% against a 5% limit. Individual timing values were not retained; no full control or candidate comparison ran. Schedule 004 is closed and must not be retried unchanged. Runner scratch and exact owned-temp scans were clean. See CP3417 below.
@@ -60536,4 +60536,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-15 23:04 (0:02) Screened the production path and recorded why the synthetic result does not qualify as a HatTrie optimization.
 - [ ] Run the CH042 unchanged-source HatTrie A/A control only after a fresh eligible `8/8` host sample; require stable spreads and exact resource equality before candidate timing.
 - [ ] Continue screening distinct current-primary candidates and reconcile the five source catalogs; the unique eligible count remains unknown.
+- [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
+
+## CP3448 — `wire.go` candidate source/history screen — 2026-12-15
+
+- Resume preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `9e0c89555f5be4d2e7348d1742221880b5b65855`, zero ahead/behind. Existing unrelated edits and recovery artifacts remain preserved.
+- Reviewed `writeCommandResponseWire`, `commandRequestBody`, protobuf response pooling/fill/release, Accept and Content-Type parsing, their focused tests, and the exact `BENCHMARK.md` history. The response `proto.Size` prepass failed the unchanged-source 5% stability gate on all four value sizes and stopped before candidate comparison. The request-side size-prepass retry failed its placement gate. The exact Content-Type fast path duplicates the closed CP2603/CP2611 candidate; Accept parsing and adjacent request/release candidates also have closed or held histories. Do not repeat or rename these schedules.
+- The Make-backed source/history report was read-only. No test, benchmark, production edit, or task-owned temporary path was created. No new wire candidate is selected until a materially different measurement rationale or distinct hot-path idea passes source/history screening.
+- [x] 2026-12-15 23:13 (0:05) Screened `wire.go` and its failed-attempt history; confirmed existing direct candidates are closed or held and left production unchanged.
+- [ ] Select and screen a distinct current-primary hot-path candidate from the five optimization sources; inspect exact callers, tests, benchmark, and failed-attempt history before any edit.
+- [ ] Retry registered CH039, CH042, or SQL AA-003 measurements only after each fresh eligible `8/8` gate; do not repeat closed schedules unchanged.
+- [ ] Reconcile and deduplicate the five source catalogs; the unique eligible candidate count remains unknown.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
