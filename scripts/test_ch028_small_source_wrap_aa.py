@@ -17,6 +17,8 @@ from ch028_small_source_wrap_aa import (
     QUERY_CASES,
     ROW_COUNTS,
     SCHEDULE_ID,
+    SUBWINDOW_COUNT,
+    SUBWINDOW_DURATION,
     TEST_RUN,
     WORKER_COUNTS,
     HostSample,
@@ -36,10 +38,12 @@ class CH028SmallSourceWrapAATests(unittest.TestCase):
         self.assertEqual(QUERY_CASES, ("default-eight", "max-threads-eight"))
         self.assertEqual(PAIR_COUNT, 12)
         self.assertEqual(ARM_DURATION, "2s")
-        self.assertEqual(SCHEDULE_ID, "PREREG-CH028-SMALL-SOURCE-WRAP-005")
+        self.assertEqual(SUBWINDOW_COUNT, 5)
+        self.assertEqual(SUBWINDOW_DURATION, "400ms")
+        self.assertEqual(SCHEDULE_ID, "PREREG-CH028-SMALL-SOURCE-WRAP-006")
         self.assertEqual(
             EVIDENCE_DIR,
-            "recovery-artifacts/ch028-small-source-wrap-20261215-r005",
+            "recovery-artifacts/ch028-small-source-wrap-20261215-r006",
         )
         self.assertEqual(HOST_GATE_REQUIRED_SAMPLES, 3)
         self.assertEqual(HOST_GATE_SAMPLE_INTERVAL_SECONDS, 30)
@@ -76,6 +80,8 @@ class CH028SmallSourceWrapAATests(unittest.TestCase):
         arm_times = [100, 140, 105, 130, 110, 135, 102, 138, 108, 125, 115, 132]
         cell["a_ns"] = arm_times
         cell["b_ns"] = list(arm_times)
+        cell["a_subwindow_ns"] = [[value] * 5 for value in arm_times]
+        cell["b_subwindow_ns"] = [[value] * 5 for value in arm_times]
         cell["a_bytes"] = [96] * 12
         cell["b_bytes"] = [96] * 12
         cell["a_allocs"] = [1] * 12
@@ -93,6 +99,8 @@ class CH028SmallSourceWrapAATests(unittest.TestCase):
         cell = result["cells"][0]
         cell["a_ns"] = [100] * 12
         cell["b_ns"] = [100] * 11 + [110]
+        cell["a_subwindow_ns"] = [[100] * 5 for _ in range(12)]
+        cell["b_subwindow_ns"] = [[100] * 5 for _ in range(11)] + [[110] * 5]
         cell["a_bytes"] = [96] * 12
         cell["b_bytes"] = [96] * 12
         cell["a_allocs"] = [1] * 12
@@ -105,18 +113,43 @@ class CH028SmallSourceWrapAATests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "paired spread"):
             validate_round_result(result, 1)
 
+    def test_round_requires_five_subwindows_and_checks_the_reported_median(self) -> None:
+        result = _round(1, 100.0)
+        cell = result["cells"][0]
+        cell["a_subwindow_ns"] = [[100, 105, 110, 115, 120] for _ in range(PAIR_COUNT)]
+        cell["b_subwindow_ns"] = [[100, 105, 110, 115, 120] for _ in range(PAIR_COUNT)]
+        cell["a_ns"] = [110] * PAIR_COUNT
+        cell["b_ns"] = [110] * PAIR_COUNT
+        cell["a_spread"] = 0.0
+        cell["b_spread"] = 0.0
+        cell["paired_spread"] = 0.0
+        self.assertEqual(validate_round_result(result, 1), None)
+
+        cell["a_ns"] = [111] * PAIR_COUNT
+        with self.assertRaisesRegex(ValueError, "subwindow median"):
+            validate_round_result(result, 1)
+
+        cell["a_ns"] = [110] * PAIR_COUNT
+        cell["a_subwindow_ns"][0] = [100, 105, 110, 115]
+        with self.assertRaisesRegex(ValueError, "five subwindow"):
+            validate_round_result(result, 1)
+
     def test_runner_persists_failure_diagnostics_when_round_closes(self) -> None:
         sample = HostSample(3.0, 3.0, 3.0, 2, 32)
         failure_diagnostics = {
             "round": 1,
             "pair_count": PAIR_COUNT,
             "arm_duration": ARM_DURATION,
+            "subwindow_count": SUBWINDOW_COUNT,
+            "subwindow_duration": SUBWINDOW_DURATION,
             "failure": "A sample spread 0.2254 exceeds 5%",
             "cells": [
                 {
                     "name": "wrap_rows_8_workers_0",
                     "a_ns": [100, 130, 110, 125, 105, 140],
                     "b_ns": [101, 102, 103, 104, 105, 106],
+                    "a_subwindow_ns": [[100] * 5 for _ in range(PAIR_COUNT)],
+                    "b_subwindow_ns": [[101] * 5 for _ in range(PAIR_COUNT)],
                     "a_bytes": [1200] * PAIR_COUNT,
                     "b_bytes": [1200] * PAIR_COUNT,
                     "a_allocs": [2] * PAIR_COUNT,
@@ -306,11 +339,15 @@ def _round(number: int, ns: float) -> dict[str, object]:
         "round": number,
         "pair_count": PAIR_COUNT,
         "arm_duration": ARM_DURATION,
+        "subwindow_count": SUBWINDOW_COUNT,
+        "subwindow_duration": SUBWINDOW_DURATION,
         "cells": [
             {
                 "name": name,
                 "a_ns": [ns] * PAIR_COUNT,
                 "b_ns": [ns] * PAIR_COUNT,
+                "a_subwindow_ns": [[ns] * SUBWINDOW_COUNT for _ in range(PAIR_COUNT)],
+                "b_subwindow_ns": [[ns] * SUBWINDOW_COUNT for _ in range(PAIR_COUNT)],
                 "a_bytes": [96] * PAIR_COUNT,
                 "b_bytes": [96] * PAIR_COUNT,
                 "a_allocs": [1] * PAIR_COUNT,

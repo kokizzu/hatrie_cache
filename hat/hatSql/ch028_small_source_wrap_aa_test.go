@@ -8,15 +8,18 @@ import (
 	"os"
 	"reflect"
 	"runtime"
+	"sort"
 	"strconv"
 	"testing"
 	"time"
 )
 
 const (
-	ch028SmallSourceWrapAAPairCount   = 12
-	ch028SmallSourceWrapAAArmDuration = 2 * time.Second
-	ch028SmallSourceWrapAAMaxSpread   = 0.05
+	ch028SmallSourceWrapAAPairCount         = 12
+	ch028SmallSourceWrapAAArmDuration       = 2 * time.Second
+	ch028SmallSourceWrapAASubwindowCount    = 5
+	ch028SmallSourceWrapAASubwindowDuration = 400 * time.Millisecond
+	ch028SmallSourceWrapAAMaxSpread         = 0.05
 )
 
 var ch028SmallSourceWrapAARowCounts = []int{8, 64, 1024, 4096}
@@ -36,6 +39,7 @@ type ch028SmallSourceWrapAAWorkload struct {
 
 type ch028SmallSourceWrapAASample struct {
 	nsPerOp        float64
+	subwindowNS    []float64
 	bytesPerOp     float64
 	allocsPerOp    float64
 	rawBytesPerOp  float64
@@ -44,43 +48,53 @@ type ch028SmallSourceWrapAASample struct {
 }
 
 type ch028SmallSourceWrapAACell struct {
-	Name         string    `json:"name"`
-	ANS          []float64 `json:"a_ns"`
-	BNS          []float64 `json:"b_ns"`
-	ABytes       []float64 `json:"a_bytes"`
-	BBytes       []float64 `json:"b_bytes"`
-	AAllocs      []float64 `json:"a_allocs"`
-	BAllocs      []float64 `json:"b_allocs"`
-	Checksums    []uint64  `json:"checksums"`
-	ASpread      float64   `json:"a_spread"`
-	BSpread      float64   `json:"b_spread"`
-	PairedSpread float64   `json:"paired_spread"`
+	Name         string      `json:"name"`
+	ANS          []float64   `json:"a_ns"`
+	BNS          []float64   `json:"b_ns"`
+	ASubwindowNS [][]float64 `json:"a_subwindow_ns"`
+	BSubwindowNS [][]float64 `json:"b_subwindow_ns"`
+	ABytes       []float64   `json:"a_bytes"`
+	BBytes       []float64   `json:"b_bytes"`
+	AAllocs      []float64   `json:"a_allocs"`
+	BAllocs      []float64   `json:"b_allocs"`
+	Checksums    []uint64    `json:"checksums"`
+	ASpread      float64     `json:"a_spread"`
+	BSpread      float64     `json:"b_spread"`
+	PairedSpread float64     `json:"paired_spread"`
 }
 
 type ch028SmallSourceWrapAAResult struct {
-	Round       int                          `json:"round"`
-	PairCount   int                          `json:"pair_count"`
-	ArmDuration string                       `json:"arm_duration"`
-	Cells       []ch028SmallSourceWrapAACell `json:"cells"`
+	Round             int                          `json:"round"`
+	PairCount         int                          `json:"pair_count"`
+	ArmDuration       string                       `json:"arm_duration"`
+	SubwindowCount    int                          `json:"subwindow_count"`
+	SubwindowDuration string                       `json:"subwindow_duration"`
+	Cells             []ch028SmallSourceWrapAACell `json:"cells"`
 }
 
 type ch028SmallSourceWrapAAFailureRecord struct {
-	Round       int                          `json:"round"`
-	PairCount   int                          `json:"pair_count"`
-	ArmDuration string                       `json:"arm_duration"`
-	Failure     string                       `json:"failure"`
-	Cells       []ch028SmallSourceWrapAACell `json:"cells"`
+	Round             int                          `json:"round"`
+	PairCount         int                          `json:"pair_count"`
+	ArmDuration       string                       `json:"arm_duration"`
+	SubwindowCount    int                          `json:"subwindow_count"`
+	SubwindowDuration string                       `json:"subwindow_duration"`
+	Failure           string                       `json:"failure"`
+	Cells             []ch028SmallSourceWrapAACell `json:"cells"`
 }
 
 func TestCH028SmallSourceWrapAAResultJSONRoundTrip(t *testing.T) {
 	want := ch028SmallSourceWrapAAResult{
-		Round:       1,
-		PairCount:   ch028SmallSourceWrapAAPairCount,
-		ArmDuration: ch028SmallSourceWrapAAArmDuration.String(),
+		Round:             1,
+		PairCount:         ch028SmallSourceWrapAAPairCount,
+		ArmDuration:       ch028SmallSourceWrapAAArmDuration.String(),
+		SubwindowCount:    ch028SmallSourceWrapAASubwindowCount,
+		SubwindowDuration: ch028SmallSourceWrapAASubwindowDuration.String(),
 		Cells: []ch028SmallSourceWrapAACell{{
 			Name:         "wrap_rows_8_workers_0",
 			ANS:          []float64{100},
 			BNS:          []float64{101},
+			ASubwindowNS: [][]float64{{90, 100, 100, 110, 120}},
+			BSubwindowNS: [][]float64{{91, 101, 101, 111, 121}},
 			ABytes:       []float64{96},
 			BBytes:       []float64{96},
 			AAllocs:      []float64{1},
@@ -106,35 +120,41 @@ func TestCH028SmallSourceWrapAAResultJSONRoundTrip(t *testing.T) {
 
 func TestCH028SmallSourceWrapAAFailureRecordPreservesPartialCell(t *testing.T) {
 	result := ch028SmallSourceWrapAAResult{
-		Round:       1,
-		PairCount:   ch028SmallSourceWrapAAPairCount,
-		ArmDuration: ch028SmallSourceWrapAAArmDuration.String(),
+		Round:             1,
+		PairCount:         ch028SmallSourceWrapAAPairCount,
+		ArmDuration:       ch028SmallSourceWrapAAArmDuration.String(),
+		SubwindowCount:    ch028SmallSourceWrapAASubwindowCount,
+		SubwindowDuration: ch028SmallSourceWrapAASubwindowDuration.String(),
 	}
 	cell := ch028SmallSourceWrapAACell{
-		Name:      "wrap_rows_8_workers_0",
-		ANS:       []float64{100, 130, 110, 125, 105, 140},
-		BNS:       []float64{101, 102, 103, 104, 105, 106},
-		ABytes:    []float64{1200, 1200, 1200, 1200, 1200, 1200},
-		BBytes:    []float64{1200, 1200, 1200, 1200, 1200, 1200},
-		AAllocs:   []float64{2, 2, 2, 2, 2, 2},
-		BAllocs:   []float64{2, 2, 2, 2, 2, 2},
-		Checksums: []uint64{123, 123, 123, 123, 123, 123},
+		Name:         "wrap_rows_8_workers_0",
+		ANS:          []float64{100, 130, 110, 125, 105, 140},
+		BNS:          []float64{101, 102, 103, 104, 105, 106},
+		ASubwindowNS: [][]float64{{100, 101, 100, 99, 100}, {130, 131, 130, 129, 130}, {110, 111, 110, 109, 110}, {125, 126, 125, 124, 125}, {105, 106, 105, 104, 105}, {140, 141, 140, 139, 140}},
+		BSubwindowNS: [][]float64{{101, 102, 101, 100, 101}, {102, 103, 102, 101, 102}, {103, 104, 103, 102, 103}, {104, 105, 104, 103, 104}, {105, 106, 105, 104, 105}, {106, 107, 106, 105, 106}},
+		ABytes:       []float64{1200, 1200, 1200, 1200, 1200, 1200},
+		BBytes:       []float64{1200, 1200, 1200, 1200, 1200, 1200},
+		AAllocs:      []float64{2, 2, 2, 2, 2, 2},
+		BAllocs:      []float64{2, 2, 2, 2, 2, 2},
+		Checksums:    []uint64{123, 123, 123, 123, 123, 123},
 	}
 	encoded, err := ch028SmallSourceWrapAAEncodeFailure(result, cell, "A sample spread 0.4000 exceeds 5%")
 	if err != nil {
 		t.Fatalf("encode failed A/A diagnostic: %v", err)
 	}
 	var got struct {
-		Round       int                          `json:"round"`
-		PairCount   int                          `json:"pair_count"`
-		ArmDuration string                       `json:"arm_duration"`
-		Failure     string                       `json:"failure"`
-		Cells       []ch028SmallSourceWrapAACell `json:"cells"`
+		Round             int                          `json:"round"`
+		PairCount         int                          `json:"pair_count"`
+		ArmDuration       string                       `json:"arm_duration"`
+		SubwindowCount    int                          `json:"subwindow_count"`
+		SubwindowDuration string                       `json:"subwindow_duration"`
+		Failure           string                       `json:"failure"`
+		Cells             []ch028SmallSourceWrapAACell `json:"cells"`
 	}
 	if err := json.Unmarshal(encoded, &got); err != nil {
 		t.Fatalf("decode failed A/A diagnostic: %v", err)
 	}
-	if got.Round != result.Round || got.PairCount != result.PairCount || got.ArmDuration != result.ArmDuration {
+	if got.Round != result.Round || got.PairCount != result.PairCount || got.ArmDuration != result.ArmDuration || got.SubwindowCount != result.SubwindowCount || got.SubwindowDuration != result.SubwindowDuration {
 		t.Fatalf("failure diagnostic metadata = %#v", got)
 	}
 	if got.Failure != "A sample spread 0.4000 exceeds 5%" {
@@ -195,6 +215,19 @@ func TestCH028SmallSourceWrapAAResourcePerOpTruncatesToBenchmarkUnits(t *testing
 	}
 }
 
+func TestCH028SmallSourceWrapAASubwindowMedian(t *testing.T) {
+	got, err := ch028SmallSourceWrapAAMedian([]float64{140, 100, 120, 110, 130})
+	if err != nil {
+		t.Fatalf("median of five timing blocks: %v", err)
+	}
+	if got != 120 {
+		t.Fatalf("five-block median = %v, want 120", got)
+	}
+	if _, err := ch028SmallSourceWrapAAMedian([]float64{100, 110, 120, 130}); err == nil {
+		t.Fatal("median accepted a non-five-block arm")
+	}
+}
+
 func TestCH028SmallSourceWrapAASetup(t *testing.T) {
 	if os.Getenv("HATRIE_CH028_SMALL_SOURCE_WRAP_AA_SETUP") != "1" {
 		t.Skip("run only through the focused CH-028 A/A setup target")
@@ -220,9 +253,12 @@ func TestCH028SmallSourceWrapUnchangedSourceAA(t *testing.T) {
 		t.Fatalf("invalid A/A round %q", os.Getenv("HATRIE_CH028_SMALL_SOURCE_WRAP_AA_ROUND"))
 	}
 	result := ch028SmallSourceWrapAAResult{
-		Round: round, PairCount: ch028SmallSourceWrapAAPairCount,
-		ArmDuration: ch028SmallSourceWrapAAArmDuration.String(),
-		Cells:       make([]ch028SmallSourceWrapAACell, 0, len(ch028SmallSourceWrapAARowCounts)*len(ch028SmallSourceWrapAAWorkerCounts)+2),
+		Round:             round,
+		PairCount:         ch028SmallSourceWrapAAPairCount,
+		ArmDuration:       ch028SmallSourceWrapAAArmDuration.String(),
+		SubwindowCount:    ch028SmallSourceWrapAASubwindowCount,
+		SubwindowDuration: ch028SmallSourceWrapAASubwindowDuration.String(),
+		Cells:             make([]ch028SmallSourceWrapAACell, 0, len(ch028SmallSourceWrapAARowCounts)*len(ch028SmallSourceWrapAAWorkerCounts)+2),
 	}
 	for _, workload := range ch028SmallSourceWrapAAWorkloads() {
 		t.Logf("cell=%s round=%d starting", workload.name, round)
@@ -348,14 +384,16 @@ func ch028SmallSourceWrapAARunCell(workload ch028SmallSourceWrapAAWorkload) (ch0
 		}
 	}
 	cell := ch028SmallSourceWrapAACell{
-		Name:      workload.name,
-		ANS:       make([]float64, ch028SmallSourceWrapAAPairCount),
-		BNS:       make([]float64, ch028SmallSourceWrapAAPairCount),
-		ABytes:    make([]float64, ch028SmallSourceWrapAAPairCount),
-		BBytes:    make([]float64, ch028SmallSourceWrapAAPairCount),
-		AAllocs:   make([]float64, ch028SmallSourceWrapAAPairCount),
-		BAllocs:   make([]float64, ch028SmallSourceWrapAAPairCount),
-		Checksums: make([]uint64, ch028SmallSourceWrapAAPairCount),
+		Name:         workload.name,
+		ANS:          make([]float64, ch028SmallSourceWrapAAPairCount),
+		BNS:          make([]float64, ch028SmallSourceWrapAAPairCount),
+		ASubwindowNS: make([][]float64, ch028SmallSourceWrapAAPairCount),
+		BSubwindowNS: make([][]float64, ch028SmallSourceWrapAAPairCount),
+		ABytes:       make([]float64, ch028SmallSourceWrapAAPairCount),
+		BBytes:       make([]float64, ch028SmallSourceWrapAAPairCount),
+		AAllocs:      make([]float64, ch028SmallSourceWrapAAPairCount),
+		BAllocs:      make([]float64, ch028SmallSourceWrapAAPairCount),
+		Checksums:    make([]uint64, ch028SmallSourceWrapAAPairCount),
 	}
 	for pair := 0; pair < ch028SmallSourceWrapAAPairCount; pair++ {
 		var a, b ch028SmallSourceWrapAASample
@@ -372,6 +410,8 @@ func ch028SmallSourceWrapAARunCell(workload ch028SmallSourceWrapAAWorkload) (ch0
 			}
 		}
 		cell.ANS[pair], cell.BNS[pair] = a.nsPerOp, b.nsPerOp
+		cell.ASubwindowNS[pair] = append([]float64(nil), a.subwindowNS...)
+		cell.BSubwindowNS[pair] = append([]float64(nil), b.subwindowNS...)
 		cell.ABytes[pair], cell.BBytes[pair] = a.bytesPerOp, b.bytesPerOp
 		cell.AAllocs[pair], cell.BAllocs[pair] = a.allocsPerOp, b.allocsPerOp
 		cell.Checksums[pair] = a.checksum
@@ -424,11 +464,13 @@ func ch028SmallSourceWrapAAEncodeFailure(result ch028SmallSourceWrapAAResult, ce
 	cells = append(cells, result.Cells...)
 	cells = append(cells, cell)
 	return json.Marshal(ch028SmallSourceWrapAAFailureRecord{
-		Round:       result.Round,
-		PairCount:   result.PairCount,
-		ArmDuration: result.ArmDuration,
-		Failure:     failure,
-		Cells:       cells,
+		Round:             result.Round,
+		PairCount:         result.PairCount,
+		ArmDuration:       result.ArmDuration,
+		SubwindowCount:    result.SubwindowCount,
+		SubwindowDuration: result.SubwindowDuration,
+		Failure:           failure,
+		Cells:             cells,
 	})
 }
 
@@ -436,41 +478,69 @@ func ch028SmallSourceWrapAAMeasure(workload ch028SmallSourceWrapAAWorkload) (ch0
 	runtime.GC()
 	var before, after runtime.MemStats
 	runtime.ReadMemStats(&before)
-	started := time.Now()
 	operations := 0
+	blockNS := make([]float64, 0, ch028SmallSourceWrapAASubwindowCount)
 	var last ch028SmallSourceWrapAAOutput
-	for {
-		for batch := 0; batch < workload.batchSize; batch++ {
-			output, err := workload.run()
-			if err != nil {
-				return ch028SmallSourceWrapAASample{}, err
+	for len(blockNS) < ch028SmallSourceWrapAASubwindowCount {
+		blockStarted := time.Now()
+		blockOperations := 0
+		for {
+			for batch := 0; batch < workload.batchSize; batch++ {
+				output, err := workload.run()
+				if err != nil {
+					return ch028SmallSourceWrapAASample{subwindowNS: blockNS}, err
+				}
+				last = output
+				operations++
+				blockOperations++
 			}
-			last = output
-			operations++
-		}
-		if time.Since(started) >= ch028SmallSourceWrapAAArmDuration {
-			break
+			blockElapsed := time.Since(blockStarted)
+			if blockElapsed >= ch028SmallSourceWrapAASubwindowDuration {
+				if blockOperations == 0 {
+					return ch028SmallSourceWrapAASample{subwindowNS: blockNS}, fmt.Errorf("subwindow %d completed no operations", len(blockNS)+1)
+				}
+				blockNS = append(blockNS, float64(blockElapsed.Nanoseconds())/float64(blockOperations))
+				break
+			}
 		}
 	}
-	elapsed := time.Since(started)
 	runtime.ReadMemStats(&after)
 	if operations == 0 {
-		return ch028SmallSourceWrapAASample{}, fmt.Errorf("arm completed no operations")
+		return ch028SmallSourceWrapAASample{subwindowNS: blockNS}, fmt.Errorf("arm completed no operations")
+	}
+	nsPerOp, err := ch028SmallSourceWrapAAMedian(blockNS)
+	if err != nil {
+		return ch028SmallSourceWrapAASample{subwindowNS: blockNS}, err
 	}
 	allocatedBytes := after.TotalAlloc - before.TotalAlloc
 	allocationCount := after.Mallocs - before.Mallocs
 	checksum, err := workload.verify(last)
 	if err != nil {
-		return ch028SmallSourceWrapAASample{}, err
+		return ch028SmallSourceWrapAASample{subwindowNS: blockNS}, err
 	}
 	return ch028SmallSourceWrapAASample{
-		nsPerOp:        float64(elapsed.Nanoseconds()) / float64(operations),
+		nsPerOp:        nsPerOp,
+		subwindowNS:    blockNS,
 		bytesPerOp:     float64(ch028SmallSourceWrapAAResourcePerOp(allocatedBytes, uint64(operations))),
 		allocsPerOp:    float64(ch028SmallSourceWrapAAResourcePerOp(allocationCount, uint64(operations))),
 		rawBytesPerOp:  float64(allocatedBytes) / float64(operations),
 		rawAllocsPerOp: float64(allocationCount) / float64(operations),
 		checksum:       checksum,
 	}, nil
+}
+
+func ch028SmallSourceWrapAAMedian(values []float64) (float64, error) {
+	if len(values) != ch028SmallSourceWrapAASubwindowCount {
+		return 0, fmt.Errorf("timing arm must contain %d subwindow samples", ch028SmallSourceWrapAASubwindowCount)
+	}
+	sorted := append([]float64(nil), values...)
+	for _, value := range sorted {
+		if value <= 0 || math.IsNaN(value) || math.IsInf(value, 0) {
+			return 0, fmt.Errorf("subwindow timing must be finite and positive")
+		}
+	}
+	sort.Float64s(sorted)
+	return sorted[len(sorted)/2], nil
 }
 
 // Match Go benchmark output by truncating byte and allocation quotients to integer units.

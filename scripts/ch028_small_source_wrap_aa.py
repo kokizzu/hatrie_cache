@@ -21,10 +21,12 @@ from t_u50_benchmark_gate import HostSample, inspect_host_gate
 ROW_COUNTS = (8, 64, 1024, 4096)
 WORKER_COUNTS = (0, 2)
 QUERY_CASES = ("default-eight", "max-threads-eight")
-SCHEDULE_ID = "PREREG-CH028-SMALL-SOURCE-WRAP-005"
+SCHEDULE_ID = "PREREG-CH028-SMALL-SOURCE-WRAP-006"
 PAIR_COUNT = 12
 ARM_DURATION = "2s"
-EVIDENCE_DIR = "recovery-artifacts/ch028-small-source-wrap-20261215-r005"
+SUBWINDOW_COUNT = 5
+SUBWINDOW_DURATION = "400ms"
+EVIDENCE_DIR = "recovery-artifacts/ch028-small-source-wrap-20261215-r006"
 TEST_RUN = r"^TestCH028SmallSourceWrapUnchangedSourceAA$"
 TEST_SETUP_RUN = r"^TestCH028"
 RESULT_MARKER = "CH028_AA_RESULT_JSON="
@@ -122,7 +124,12 @@ def validate_round_result(result: dict[str, object], expected_round: int) -> Non
     """Check the result shape, integer resource units, and within-round stability."""
     if result.get("round") != expected_round:
         raise ValueError(f"expected round {expected_round}, got {result.get('round')!r}")
-    if result.get("pair_count") != PAIR_COUNT or result.get("arm_duration") != ARM_DURATION:
+    if (
+        result.get("pair_count") != PAIR_COUNT
+        or result.get("arm_duration") != ARM_DURATION
+        or result.get("subwindow_count") != SUBWINDOW_COUNT
+        or result.get("subwindow_duration") != SUBWINDOW_DURATION
+    ):
         raise ValueError("A/A result does not match the registered sample schedule")
     for name, cell in _cell_map(result).items():
         arrays: dict[str, list[float]] = {}
@@ -150,6 +157,35 @@ def validate_round_result(result: dict[str, object], expected_round: int) -> Non
         for key in ("a_bytes", "b_bytes", "a_allocs", "b_allocs"):
             if len(set(arrays[key])) != 1:
                 raise ValueError(f"cell {name} {key} resource samples are not stable")
+        for arm in ("a", "b"):
+            key = f"{arm}_subwindow_ns"
+            samples = cell.get(key)
+            if not isinstance(samples, list) or len(samples) != PAIR_COUNT:
+                raise ValueError(f"cell {name} has invalid {key} samples")
+            for pair, values in enumerate(samples):
+                if not isinstance(values, list) or len(values) != SUBWINDOW_COUNT:
+                    raise ValueError(
+                        f"cell {name} {key} pair {pair + 1} must contain five subwindow timings"
+                    )
+                try:
+                    parsed = [float(value) for value in values]
+                except (TypeError, ValueError) as error:
+                    raise ValueError(
+                        f"cell {name} {key} pair {pair + 1} has nonnumeric timings"
+                    ) from error
+                if any(not math.isfinite(value) or value <= 0 for value in parsed):
+                    raise ValueError(
+                        f"cell {name} {key} pair {pair + 1} has invalid timings"
+                    )
+                if not math.isclose(
+                    statistics.median(parsed),
+                    arrays[f"{arm}_ns"][pair],
+                    rel_tol=1e-12,
+                    abs_tol=1e-12,
+                ):
+                    raise ValueError(
+                        f"cell {name} {arm}_ns pair {pair + 1} does not match the subwindow median"
+                    )
         ratios = [a / b for a, b in zip(arrays["a_ns"], arrays["b_ns"])]
         spreads = {
             "a_spread": _spread(arrays["a_ns"]),

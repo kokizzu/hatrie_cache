@@ -33388,3 +33388,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-sql-parameterized-views-aa` deferred at load1/load5/load15 `7.52/7.59/9.10`, 2 runnable tasks on 32 CPUs; load15 exceeded the `8/8` limit. The benchmark runner did not start.
 - The immediate owned-temp audit returned `total: 0`, `remaining: []`; no task-owned temporary file was created, so no cleanup action was needed.
+
+## CH-028 schedule-006 harness — 2026-12-15 19:16–19:29 SGT
+
+- Expected-red Python runs exposed the stale schedule ID and missing subwindow-median validation; logs are `recovery-artifacts/ch028-small-source-wrap-20261215-r006/test-20261215T1916SGT-python-red.log` and `recovery-artifacts/ch028-small-source-wrap-20261215-r006/test-20261215T1918SGT-python-contract-red.log`. Each Make target audited owned temporary paths; both returned total 0.
+- Expected-red Go setup compile reported the new block fields and median helper absent. The runner reported `scratch_removed=True` and its audit returned total 0. Its isolated log landed under the old r005 evidence path because the schedule constant had not yet changed: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/test-20261215T111855.337954Z.log`. It contains no benchmark timing and is retained as the failed harness-attempt record.
+- Green `make -s test-ch028-small-source-wrap-aa-harness` passed 15 Python tests and the focused Go setup/parity suite (`hat/hatSql`, 0.013s); the timing test skipped. The runner reported `scratch_removed=True`, and both immediate audits returned total 0. The exact `/tmp` scan for `hatrie-go-test-values.*`, `hatrie-sql-in-*`, and `ch028-aa-unit-*` found no paths. Full output: `recovery-artifacts/ch028-small-source-wrap-20261215-r006/test-20261215T1926SGT-harness-green.log`.
+- No task-owned temporary files remain. No A/A benchmark or production code ran.

@@ -43915,6 +43915,53 @@ The fresh sustained host gate passed after 19 samples over 9m00s at load1/load5/
 
 The target took 13m20s overall; the Go test body took 96.13s, with the remainder in the sustained host wait and isolated runner setup/cleanup. Persisted arrays and gate samples: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/aa-round-1-state.json`; runner output: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/test-20261215T053639.884946Z.log`; full target log: `recovery-artifacts/ch028-small-source-wrap-20261215-r005/test-20261215T1326SGT-round1-target.log`. Close schedule 005 before candidate timing and do not retry it unchanged. This is an unstable unchanged-source control, not a candidate regression; candidate timing and production edits did not run.
 
+### PREREG-CH028-SMALL-SOURCE-WRAP-006 — preregistered 2026-12-15 19:16 SGT
+
+Schedule 005 is closed. Its second cell's twelve paired ratios ranged from
+`0.972431` to `1.051558` (8.14% max/min spread), so the instability was not
+limited to raw A/B arm drift. Do not retry schedule 005 unchanged.
+
+Schedule 006 keeps its twelve alternating AB/BA pairs, 2-second total duration
+per arm, workload matrix, pinned one-CPU runner, sustained 8/8 host gate, exact
+parity/resource requirements, 5% within-round paired-spread limit, 5%
+cross-round median limits, and all candidate adoption thresholds. Change only
+how each 2-second arm produces its latency estimate: time five contiguous
+400-millisecond subwindows without a GC or state reset between them, record the
+five per-subwindow ns/op values for both arms, and use their median as that
+arm's ns/op value for the existing paired and spread calculations. Continue to
+measure integer B/op and allocs/op across the whole arm and require exact A/B
+equality; retain checksums and all raw subwindow timings in success and failure
+evidence. This gives the fixed 2-second arm a documented within-arm sample
+distribution without trimming pairs or loosening any stability threshold.
+
+Use evidence directory
+`recovery-artifacts/ch028-small-source-wrap-20261215-r006/`. First update and
+test the harness contract; then run only after a fresh sustained 8/8 host gate.
+Any failed host, block, parity, resource, checksum, within-round, or cross-round
+gate closes the schedule. Require two stable unchanged-source rounds before
+candidate timing. No production edit or behavior change is part of this
+measurement schedule.
+
+Harness validation — 2026-12-15: test-first Python red failed the new schedule
+ID and then the missing subwindow-median validation, as expected. The Go red
+compile failed because the five-block fields and median helper were not yet
+implemented; no timing ran. That first Go runner still used schedule 005's
+evidence path, so its isolated compile log is retained at
+`recovery-artifacts/ch028-small-source-wrap-20261215-r005/test-20261215T111855.337954Z.log`;
+the failure was harness-only and did not retry schedule 005. The r006 harness
+then passed all 15 Python tests and the focused Go setup/parity suite
+(`hat/hatSql`, 0.013s); the result/failure JSON and five-block median tests
+passed, all eight wrapper cells and both end-to-end query fixtures validated,
+and the A/A timing test skipped as required. The full target took about 2m15s.
+Runner `scratch_removed=True`, both immediate owned-temp audits returned zero,
+and exact `/tmp` scans for `hatrie-go-test-values.*`, `hatrie-sql-in-*`, and
+`ch028-aa-unit-*` found no paths. Durable outer logs:
+`recovery-artifacts/ch028-small-source-wrap-20261215-r006/test-20261215T1916SGT-python-red.log`,
+`recovery-artifacts/ch028-small-source-wrap-20261215-r006/test-20261215T1918SGT-python-contract-red.log`,
+`recovery-artifacts/ch028-small-source-wrap-20261215-r006/test-20261215T1919SGT-go-red.log`, and
+`recovery-artifacts/ch028-small-source-wrap-20261215-r006/test-20261215T1926SGT-harness-green.log`. No production code or SQL
+behavior changed; no host gate or benchmark timing ran.
+
 ### CH-039 grouped `APPROX_TOP_K` follow-up screen — 2026-12-15
 
 The old proposal `fd86ea92fbaf2de14195b21c9b5c70fca181b1c4` is not a current-primary patch. Its parent `337a2f5d19b0ce7376260d3ec63e5977365e7257` contains grouped approximate-state support and per-group state cloning that are absent from current `master`; that parent is not an ancestor of `HEAD`. Current grouped native aggregate planning accepts only `COUNT`, `SUM`, `AVG`, `MIN`, and `MAX`. The grouped approximate-streaming proposal above remains unrun, so the old branch's Top-K timing compares a larger change set and cannot be attributed to a Top-K-only adaptation on current primary.

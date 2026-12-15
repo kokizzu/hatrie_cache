@@ -1,0 +1,7 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch028_small_source_wrap_aa_test.go:84:4: unknown field ASubwindowNS in struct literal of type ch028SmallSourceWrapAACell
+hat/hatSql/ch028_small_source_wrap_aa_test.go:85:4: unknown field BSubwindowNS in struct literal of type ch028SmallSourceWrapAACell
+hat/hatSql/ch028_small_source_wrap_aa_test.go:201:14: undefined: ch028SmallSourceWrapAAMedian
+hat/hatSql/ch028_small_source_wrap_aa_test.go:208:15: undefined: ch028SmallSourceWrapAAMedian
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL
