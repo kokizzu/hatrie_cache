@@ -1,0 +1,4 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch028_small_source_wrap_aa_test.go:104:11: undefined: ch028SmallSourceWrapAAResourcePerOp
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL

@@ -21,10 +21,10 @@ from t_u50_benchmark_gate import HostSample, inspect_host_gate
 ROW_COUNTS = (8, 64, 1024, 4096)
 WORKER_COUNTS = (0, 2)
 QUERY_CASES = ("default-eight", "max-threads-eight")
-SCHEDULE_ID = "PREREG-CH028-SMALL-SOURCE-WRAP-003"
+SCHEDULE_ID = "PREREG-CH028-SMALL-SOURCE-WRAP-004"
 PAIR_COUNT = 6
 ARM_DURATION = "2s"
-EVIDENCE_DIR = "recovery-artifacts/ch028-small-source-wrap-20261215-r003"
+EVIDENCE_DIR = "recovery-artifacts/ch028-small-source-wrap-20261215-r004"
 TEST_RUN = r"^TestCH028SmallSourceWrapUnchangedSourceAA$"
 TEST_SETUP_RUN = r"^TestCH028"
 RESULT_MARKER = "CH028_AA_RESULT_JSON="
@@ -101,7 +101,7 @@ def _cell_map(result: dict[str, object]) -> dict[str, dict[str, object]]:
 
 
 def validate_round_result(result: dict[str, object], expected_round: int) -> None:
-    """Check the result shape, exact resources, and within-round stability."""
+    """Check the result shape, integer resource units, and within-round stability."""
     if result.get("round") != expected_round:
         raise ValueError(f"expected round {expected_round}, got {result.get('round')!r}")
     if result.get("pair_count") != PAIR_COUNT or result.get("arm_duration") != ARM_DURATION:
@@ -116,6 +116,12 @@ def validate_round_result(result: dict[str, object], expected_round: int) -> Non
                 arrays[key] = [float(value) for value in values]
             except (TypeError, ValueError) as error:
                 raise ValueError(f"cell {name} has nonnumeric {key} samples") from error
+            if key in ("a_bytes", "b_bytes", "a_allocs", "b_allocs") and any(
+                value < 0 or not value.is_integer() for value in arrays[key]
+            ):
+                raise ValueError(
+                    f"cell {name} {key} samples are not integer benchmark resource units"
+                )
         checksums = cell.get("checksums")
         if not isinstance(checksums, list) or len(checksums) != PAIR_COUNT:
             raise ValueError(f"cell {name} has invalid checksum samples")

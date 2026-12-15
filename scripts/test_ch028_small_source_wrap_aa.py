@@ -24,6 +24,7 @@ from ch028_small_source_wrap_aa import (
     build_runner_command,
     parse_round_result,
     validate_round_pair,
+    validate_round_result,
     wait_for_sustained_host_gate,
 )
 
@@ -35,10 +36,10 @@ class CH028SmallSourceWrapAATests(unittest.TestCase):
         self.assertEqual(QUERY_CASES, ("default-eight", "max-threads-eight"))
         self.assertEqual(PAIR_COUNT, 6)
         self.assertEqual(ARM_DURATION, "2s")
-        self.assertEqual(SCHEDULE_ID, "PREREG-CH028-SMALL-SOURCE-WRAP-003")
+        self.assertEqual(SCHEDULE_ID, "PREREG-CH028-SMALL-SOURCE-WRAP-004")
         self.assertEqual(
             EVIDENCE_DIR,
-            "recovery-artifacts/ch028-small-source-wrap-20261215-r003",
+            "recovery-artifacts/ch028-small-source-wrap-20261215-r004",
         )
         self.assertEqual(HOST_GATE_REQUIRED_SAMPLES, 3)
         self.assertEqual(HOST_GATE_SAMPLE_INTERVAL_SECONDS, 30)
@@ -86,6 +87,18 @@ class CH028SmallSourceWrapAATests(unittest.TestCase):
         second["cells"][0]["b_bytes"] = [104] * PAIR_COUNT
         with self.assertRaisesRegex(ValueError, "cross-round resource"):
             validate_round_pair(first, second)
+
+    def test_round_validation_rejects_fractional_benchmark_resource_units(self) -> None:
+        for key in ("a_bytes", "a_allocs"):
+            with self.subTest(key=key):
+                result = _round(1, 100.0)
+                result_key = key.replace("a_", "b_", 1)
+                result["cells"][0][key] = [96.5] * PAIR_COUNT
+                result["cells"][0][result_key] = [96.5] * PAIR_COUNT
+                with self.assertRaisesRegex(
+                    ValueError, "integer benchmark resource units"
+                ):
+                    validate_round_result(result, 1)
 
     def test_cross_round_validation_rejects_checksum_drift(self) -> None:
         first = _round(1, 100.0)

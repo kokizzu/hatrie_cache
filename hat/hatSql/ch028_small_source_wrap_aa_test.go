@@ -35,10 +35,12 @@ type ch028SmallSourceWrapAAWorkload struct {
 }
 
 type ch028SmallSourceWrapAASample struct {
-	nsPerOp     float64
-	bytesPerOp  float64
-	allocsPerOp float64
-	checksum    uint64
+	nsPerOp        float64
+	bytesPerOp     float64
+	allocsPerOp    float64
+	rawBytesPerOp  float64
+	rawAllocsPerOp float64
+	checksum       uint64
 }
 
 type ch028SmallSourceWrapAACell struct {
@@ -85,6 +87,27 @@ func TestCH028SmallSourceWrapAAResultJSONRoundTrip(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("A/A result round-trip = %#v, want %#v", got, want)
+	}
+}
+
+func TestCH028SmallSourceWrapAAResourcePerOpTruncatesToBenchmarkUnits(t *testing.T) {
+	tests := []struct {
+		name       string
+		total      uint64
+		operations uint64
+		want       int64
+	}{
+		{name: "fractional bytes per op", total: 12001, operations: 10, want: 1200},
+		{name: "fractional allocs per op", total: 21, operations: 10, want: 2},
+		{name: "integer boundary crossing", total: 12010, operations: 10, want: 1201},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := ch028SmallSourceWrapAAResourcePerOp(test.total, test.operations)
+			if got != test.want {
+				t.Fatalf("resource per op = %d, want %d", got, test.want)
+			}
+		})
 	}
 }
 
@@ -268,7 +291,7 @@ func ch028SmallSourceWrapAARunCell(workload ch028SmallSourceWrapAAWorkload) (ch0
 			return cell, fmt.Errorf("pair %d checksum differs from expected output: got=%016x want=%016x", pair+1, a.checksum, expectedChecksum)
 		}
 		if a.bytesPerOp != b.bytesPerOp || a.allocsPerOp != b.allocsPerOp {
-			return cell, fmt.Errorf("pair %d resources differ: A=%.2f/%.2f B=%.2f/%.2f B/op and allocs/op", pair+1, a.bytesPerOp, a.allocsPerOp, b.bytesPerOp, b.allocsPerOp)
+			return cell, fmt.Errorf("pair %d resources differ at integer B/op units: A=%.0f/%.0f B=%.0f/%.0f; raw A=%.9f/%.9f B=%.9f/%.9f", pair+1, a.bytesPerOp, a.allocsPerOp, b.bytesPerOp, b.allocsPerOp, a.rawBytesPerOp, a.rawAllocsPerOp, b.rawBytesPerOp, b.rawAllocsPerOp)
 		}
 		cell.ANS[pair], cell.BNS[pair] = a.nsPerOp, b.nsPerOp
 		cell.ABytes[pair], cell.BBytes[pair] = a.bytesPerOp, b.bytesPerOp
@@ -323,16 +346,25 @@ func ch028SmallSourceWrapAAMeasure(workload ch028SmallSourceWrapAAWorkload) (ch0
 	if operations == 0 {
 		return ch028SmallSourceWrapAASample{}, fmt.Errorf("arm completed no operations")
 	}
+	allocatedBytes := after.TotalAlloc - before.TotalAlloc
+	allocationCount := after.Mallocs - before.Mallocs
 	checksum, err := workload.verify(last)
 	if err != nil {
 		return ch028SmallSourceWrapAASample{}, err
 	}
 	return ch028SmallSourceWrapAASample{
-		nsPerOp:     float64(elapsed.Nanoseconds()) / float64(operations),
-		bytesPerOp:  float64(after.TotalAlloc-before.TotalAlloc) / float64(operations),
-		allocsPerOp: float64(after.Mallocs-before.Mallocs) / float64(operations),
-		checksum:    checksum,
+		nsPerOp:        float64(elapsed.Nanoseconds()) / float64(operations),
+		bytesPerOp:     float64(ch028SmallSourceWrapAAResourcePerOp(allocatedBytes, uint64(operations))),
+		allocsPerOp:    float64(ch028SmallSourceWrapAAResourcePerOp(allocationCount, uint64(operations))),
+		rawBytesPerOp:  float64(allocatedBytes) / float64(operations),
+		rawAllocsPerOp: float64(allocationCount) / float64(operations),
+		checksum:       checksum,
 	}, nil
+}
+
+// Match Go benchmark output by truncating byte and allocation quotients to integer units.
+func ch028SmallSourceWrapAAResourcePerOp(total, operations uint64) int64 {
+	return int64(total / operations)
 }
 
 func ch028SmallSourceWrapAASpread(values []float64) float64 {
