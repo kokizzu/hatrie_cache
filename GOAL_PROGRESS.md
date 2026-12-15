@@ -60342,6 +60342,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh post-test sample at 17:49 SGT: load1/load5/load15 `23.25/15.94/12.36`, 7 runnable tasks on 32 CPUs. The timing gate failed on all three load windows; the five-sample unchanged-source benchmark did not start. This is a host deferral, not a candidate regression.
 - `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules; `git diff --check` passed.
 - [x] 2026-12-15 17:49 (0:01) Completed the corrected test-first characterization and immediate temporary cleanup audit; the benchmark remains gated.
+- [x] 2026-12-15 17:56 (0:07) Published CP3430 and its test log as `82e9d9f9e60f0b0d1a0dd7739e319b497513b49f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Run the preregistered unchanged-source five-sample `BenchmarkSQLAutoDistinct` baseline after a fresh eligible `8/8` gate.
 - [ ] Implement only if correctness and baseline gates pass; rerun focused tests and equivalent benchmarks, rolling back any measured regression.
 - [ ] Screen the next distinct current-primary candidate and reconcile the open source catalogs; the global unique eligible count remains unknown.
