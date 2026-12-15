@@ -44210,3 +44210,12 @@ The fresh read-only host sample was load1/load5/load15 `8.21/8.35/8.66`, with
 was invoked. Production remains unchanged. No task-owned temporary path was
 created. This is an environment deferral, not an unchanged-source control
 result or candidate regression; retry only after a later fresh eligible sample.
+
+## CH-039 candidate host-gate recheck — 2026-12-16 00:14 SGT
+
+The fresh read-only host sample was load1/load5/load15 `7.34/7.75/8.25`, with
+5 runnable tasks on 32 CPUs. Load15 exceeded the registered `8/8` limit, so no
+benchmark target, isolated runner, setup, test, or timing was invoked. No
+task-owned temporary path was created. Production remains unchanged. This is
+an environment deferral, not an unchanged-source control result or candidate
+regression; retry only after a later fresh eligible sample.

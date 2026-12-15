@@ -1,12 +1,13 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-16 00:06 SGT
+## Active checkpoint — 2026-12-16 00:15 SGT
 
 - Current-primary screens CP3447 and CP3448: CH042 still fully decodes `CACHE` rows, and its streaming sampler is test-only; the synthetic 8.54x result does not establish a production gain. The `hat/hatCommand/wire.go` screen found no eligible new candidate: response-size controls failed stability, request-size prepass failed its placement gate, and the exact Content-Type/Accept fast paths are already closed. No wire production change or timing ran.
 - CH-039's corrected five-sample unchanged-source baseline passed its fresh `8/8` host gate at `6.05/6.70/7.42`, 3 runnable on 32 CPUs. All four timing spreads were 0.82%–2.15%; the immediate temporary audit returned total `0`. The test-only raw-string candidate passes stepwise state parity and a committed public SQL characterization for materialized/streamed exact results and matching marshaler errors. Both focused runs passed; no production change has run.
 - Open work remains: after a later fresh eligible `8/8` sample, apply the parity-tested CH-039 candidate as a reversible production prototype, rerun focused parity, then compare the registered five-sample benchmark against baseline. Keep the production change only if all correctness, spread, latency, and resource gates pass; otherwise restore and record rejection. Run CH042 HatTrie A/A, M235, and SQL AA-003 only after each fresh eligible gate; screen distinct candidates and reconcile all five catalogs; complete the hundreds-of-optimizations objective with correctness first and no contract/behavior changes. The globally unique eligible candidate count remains unknown.
-- Latest fresh CH-039 candidate gate at 00:05 SGT read load1/load5/load15 `8.21/8.35/8.66`, 5 runnable on 32 CPUs. All three load values exceeded `8/8`; the target and runner were not invoked. No test, setup, timing, or production edit ran, and no task-owned temporary path was created. This is an environment deferral, not a candidate regression; CP3451 records it.
-- Latest publication: `0b6d1297db70d676a2df43b6d3265ab74eff97a4` records CP3451 on primary. Post-push fetch verified `HEAD`, `FETCH_HEAD`, and `origin/master` at that commit with zero ahead/behind. Unrelated source, Makefile, script, and recovery-artifact edits remain preserved.
+- The unchecked Round 2 rows were compared with their existing dispositions. M235 remains the registered current-path performance candidate; other pending rows are already deferred or require new behavior/API. No additional behavior-preserving candidate was selected, and no prior closed calibration was reopened.
+- Latest fresh CH-039 candidate gate at 00:14 SGT read load1/load5/load15 `7.34/7.75/8.25`, 5 runnable on 32 CPUs. Load15 exceeded `8/8`; the target and runner were not invoked. No test, setup, timing, or production edit ran, and no task-owned temporary path was created. This is an environment deferral, not a candidate regression; CP3452 records it.
+- Branch status: work remains on the verified primary `master`; checkpoint commits are pushed normally and post-push fetches verify zero ahead/behind. Unrelated source, Makefile, script, and recovery-artifact edits remain preserved.
 - Older checkpoint evidence and unfinished items remain below.
 
 - CH-028 schedule-004 round 1 passed its sustained gate after 14 samples, then closed at the first cell because A-arm spread was 22.54% against a 5% limit. Individual timing values were not retained; no full control or candidate comparison ran. Schedule 004 is closed and must not be retried unchanged. Runner scratch and exact owned-temp scans were clean. See CP3417 below.
@@ -60582,3 +60583,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Retry the CH-039 candidate comparison only after a fresh eligible `8/8` host sample.
 - [ ] Continue screening distinct current-primary candidates; inspect caller paths, tests, benchmark, and failed-attempt history before selecting one.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
+
+## CP3452 — CH-039 gate deferral and Round 2 open-row inventory — 2026-12-16
+
+- Resume state was synchronized on verified `origin/master` at `9f6a628685f8b27b077ebf2617694b07061f9949`; the index was empty. Existing unrelated source, Makefile, script, and recovery-artifact work remains preserved.
+- Fresh read-only CH-039 host sample at 00:14 SGT: load1/load5/load15 `7.34/7.75/8.25`, 5 runnable tasks on 32 CPUs. Load15 exceeded the registered `8/8` limit, so no benchmark target, runner, setup, test, or timing started. No task-owned temporary path was created.
+- Read the unchecked Round 2 inventory against its recorded statuses. M235 remains the registered current-path performance candidate awaiting stable unchanged-source controls. The other pending entries in that inventory are already deferred for behavior/API changes, absent current paths, correctness issues, or failed/non-comparable measurements. No distinct new behavior-preserving candidate was selected; existing screens were reused and no closed schedule was retried.
+- This is an environment deferral, not a control result or candidate regression.
+- [x] 2026-12-16 00:15 (0:09) Rechecked CH-039 eligibility and reconciled the Round 2 open-row inventory without repeating prior measurements.
