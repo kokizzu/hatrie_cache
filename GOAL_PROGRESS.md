@@ -60386,3 +60386,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-15 18:50 (0:00) Rechecked FTS011 v2 eligibility and recorded the host-gate deferral before runner setup.
 - [ ] Retry FTS011 v2 A/A only after a fresh eligible `8/8` host sample.
 - [ ] Continue the five-source row reconciliation and complete the behavior-preserving optimization goal; unique eligibility remains unknown.
+
+## CP3435 — clarify crosswalk audit coverage — 2026-12-15
+
+- Current source review found that Engine rows such as `CH-004` already have source-to-source review entries even though the audit correctly excludes them from Product Idea Gaps reverse-reference counts. Its old footer said every unreferenced row remained unreviewed, overstating what the counts mean.
+- Test-first expected red: `make -s test-inspiration-crosswalk-audit` failed at the new footer assertion because `coverage_note` was not implemented yet (`NameError`). This was an audit-test failure, not a product or performance regression. The immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- Implemented a precise footer stating that the counts measure Product Idea Gaps crosswalk references only and do not assess source-to-source mappings or implementation status. The self-test passed 4 cases; immediate owned-temp audit again returned `total: 0`, `remaining: []`.
+- Full audit counts are unchanged: Engine Ideas 83/151, Inspiration Backlog 95/163, Round 2 110/154. The 68/68/44 reverse-reference gaps are not implementation or eligibility counts. No production code, tests, performance, contract, or behavior changed.
+- [x] 2026-12-15 19:04 (0:12) Corrected and test-first verified the crosswalk audit footer; no task-owned temporary files remained.
+- [ ] Continue reconciling source rows and select only candidates with current callers, correctness coverage, and representative performance evidence.

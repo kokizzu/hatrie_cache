@@ -33378,3 +33378,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-ch030-dynamic-map-exists-aa` deferred before invoking the runner: load1/load5/load15 `9.58/9.39/11.34`, 2 runnable tasks on 32 CPUs. No setup or timing ran.
 - Immediate `optimization-tmp-current-status` returned `total: 0`, `remaining: []`; the v2 evidence directory was absent. No task-owned temporary files were created, so no cleanup action was needed.
+
+## Crosswalk audit footer test cleanup — 2026-12-15 19:04 SGT
+
+- The test-first `test-inspiration-crosswalk-audit` expected-red failed because the new `coverage_note` helper was not yet present. No temporary path was created; the immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- After adding the helper and changing only the audit's printed scope note, the target passed 4 cases. The immediate owned-temp audit returned `total: 0`, `remaining: []`. The full crosswalk audit was read-only and created no task-owned temporary paths.

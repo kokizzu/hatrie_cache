@@ -201,6 +201,13 @@ def audit_crosswalk_sources(
     return summary, missing, errors
 
 
+def coverage_note() -> str:
+    return (
+        "Counts above are Product Idea Gaps crosswalk references only; "
+        "source-to-source mappings and implementation status are not assessed by these counts."
+    )
+
+
 def run_self_test() -> int:
     engine = """| CH-001 | first | current gap | low |
 | CH-002 | second | current gap | low |
@@ -267,7 +274,12 @@ def run_self_test() -> int:
     _, _, errors = audit_crosswalk_sources(engine, backlog, duplicate, crosswalk)
     assert any("source repeats IDs: C223b" in error for error in errors), errors
 
-    print("Inspiration crosswalk audit self-test: 3 cases passed")
+    assert coverage_note() == (
+        "Counts above are Product Idea Gaps crosswalk references only; "
+        "source-to-source mappings and implementation status are not assessed by these counts."
+    )
+
+    print("Inspiration crosswalk audit self-test: 4 cases passed")
     return 0
 
 
@@ -294,7 +306,7 @@ def main() -> int:
         print(f"error: {error}", file=sys.stderr)
     if errors:
         return 1
-    print("Coverage is by explicit crosswalk reference only; unreferenced rows remain unreviewed.")
+    print(coverage_note())
     return 0
 
 
