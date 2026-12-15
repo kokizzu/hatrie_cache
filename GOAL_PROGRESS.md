@@ -60289,3 +60289,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Implement the raw-string exact-state path only after characterization and baseline pass; rerun correctness and equivalent benchmarks, rolling back any regression.
 - [ ] Continue with the next current-primary candidate and reconcile the remaining source rows; the unique eligible count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, rollback of measured regressions, and incremental publication to primary `master`.
+
+## CP3425 — refresh core crosswalk audit counts — 2026-12-15
+
+- After the M249 crosswalk mapping, `make -s inspect-core-catalog-crosswalk` reported Engine Ideas 83/151, Inspiration Backlog 95/163, and Round 2 110/154 IDs referenced by Product Idea Gaps. The unreferenced ID counts are 68, 68, and 44 (180 total). Engine's 151 and Round 2's 154 audit IDs include supplementary entries; the five primary catalogs still total 648 gross rows. Crosswalk gaps are not unique eligible optimizations.
+- No source implementation, test, benchmark, or behavior changed. The CH-039 test and baseline remain host-gated; no test runner or task-owned temporary path was created by this read-only audit.
+- [x] 2026-12-15 16:33 (0:01) Reconciled the current crosswalk counts; the three-case crosswalk self-test, Markdown validation, scoped diff check, and immediate owned-temp audit passed. No candidate source or benchmark changed.
