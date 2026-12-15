@@ -60259,3 +60259,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Measure the unchanged-source exact and promoted-HLL benchmark baseline under the same host and settings; do not implement unless the baseline is usable and cleanup is verified.
 - [ ] Implement the raw-string exact-state path only if the preregistered correctness gate passes; rerun focused tests and equivalent benchmarks, rolling back any regression.
 - [ ] Continue reconciling the 648 source rows and the full five-source optimization objective; the current eligible unique count remains unknown.
+
+## CP3423 — CH-039 grouped APPROX_TOP_K dependency screen — 2026-12-15
+
+- Resume preflight: verified `origin` as the intended repository, fetched `origin/master`, and confirmed local `master == FETCH_HEAD` with zero ahead/behind. The index was empty. Existing unrelated source/Makefile edits, scripts, and recovery artifacts remain untouched.
+- Rechecked exact commit `fd86ea92fbaf2de14195b21c9b5c70fca181b1c4` and its parent `337a2f5d19b0ce7376260d3ec63e5977365e7257`. The parent contains grouped approximate-state support and per-group state cloning that are absent from current `master` and the parent is not an ancestor of current `HEAD`. Current grouped native aggregate planning accepts only `COUNT`, `SUM`, `AVG`, `MIN`, and `MAX`. Therefore the branch's reported 2.29x speedup and resource reductions do not qualify as a Top-K-only result on current primary.
+- Decision: retain Top-K as a plausible follow-up, blocked on independently validating and publishing grouped approximate-state streaming. Do not cherry-pick or rerun the exact old commit unchanged. Reopen only after the prerequisite is on primary; then run Top-K test-first parity and unchanged-source baseline before implementation. Historical measurements remain unverified and are not counted as wins.
+- No test, benchmark, or runner was started; no task-owned temporary paths were created. No production source changed.
+- [x] 2026-12-15 14:44 (0:14) Completed the current-primary dependency screen and recorded the no-retry boundary in `BENCHMARK.md`; validation and publication are next.
+- [x] 2026-12-15 14:44 (0:01) Validated the Markdown update with `make -s verify-benchmark-md-update` and `git diff --check`; confirmed the diff contains only the two task documentation files. Cleanup audit reported zero task-owned temporary paths.
+- [ ] Commit and push this checkpoint to verified primary `master`, then verify zero ahead/behind.
+- [ ] After a fresh eligible `8/8` host sample, run the CH-039 raw-string exact-state characterization and unchanged-source baseline; do not implement before its correctness and performance gates pass.
+- [ ] Advance the next independent current-primary candidate screen, continue reconciling 648 source rows, and keep the unique eligible optimization count unknown until verified.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, rollback of measured regressions, and incremental publication to primary `master`.
