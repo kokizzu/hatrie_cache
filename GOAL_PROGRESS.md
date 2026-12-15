@@ -60322,3 +60322,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Implement only after correctness and baseline gates pass; rerun focused tests and equivalent benchmarks, rolling back any measured regression.
 - [ ] Screen the next distinct current-primary candidate and reconcile the open source catalogs; keep the global unique eligible count unknown until deduplication is complete.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
+
+## CP3429 — CH-039/CH-042 shared host-gate deferral — 2026-12-15
+
+- Fresh sync preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, `origin/HEAD` as `master`, and `master` tracking `origin/master`. A standalone `git fetch origin master` succeeded; local `master`, `FETCH_HEAD`, and `origin/master` match at `a429bc99b82650bbb5d723c271b582b63e074499`, zero ahead/behind. The index was empty. Existing modified source/Makefile files, scripts, and recovery artifacts were preserved.
+- Fresh shared read-only host sample at 17:37 SGT: load1/load5/load15 `9.88/10.31/10.38`, 6 runnable tasks on 32 CPUs. Both registered `8/8` gates failed on load; CH-039 characterization/baseline and the CH-042 A/A runner did not start. No test-owned temporary files were created.
+- Read-only CH-042 review confirms that the current HatTrie resolver still materializes the full source before sampling. The test-only streaming prototype previously passed parity, but its synthetic 8.54x result is not current HatTrie evidence. Typed `CACHE` full-source validation must remain on the legacy path. Stable matched HatTrie controls and exact output/resource parity are still required before candidate timing or production changes.
+- `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, and `remaining: []`. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules. The scoped `git diff --check` passed.
+- [x] 2026-12-15 17:45 (0:14) Revalidated the primary branch and recorded the shared CH-039/CH-042 host-gate deferral; no tests, benchmarks, or task-owned temporary paths were created.
+- [ ] After a fresh eligible gate, rerun the corrected CH-039 characterization first and verify temporary cleanup immediately.
+- [ ] Run unchanged-source baselines and candidate A/A comparisons only after their correctness suites and host gates pass.
+- [ ] Continue screening distinct current-primary candidates and reconciling the catalogs; unique eligible optimization count remains unknown.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first and no contract or behavior changes.

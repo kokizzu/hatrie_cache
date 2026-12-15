@@ -26409,6 +26409,12 @@ characterization, baseline benchmark, and runner were not invoked. No
 task-owned temporary paths were created; retry only after another fresh
 eligible sample.
 
+At 17:37 SGT the shared CH-039/CH-042 gate sample was load1/load5/load15
+`9.88/10.31/10.38`, with 6 runnable tasks on 32 CPUs. The three load limits
+failed, so the corrected CH-039 characterization, baseline, and runner
+remained unstarted. This is a host deferral, not a correctness failure or
+candidate result.
+
 Raw output from `make benchmark-ch039-after`:
 
 ```text
@@ -38754,6 +38760,13 @@ Load5 exceeded the registered `8/8` limit, so neither
 runner, A/A sample, candidate timing, or task-owned temporary path was created.
 This is an environment deferral, not a control result or performance
 regression; retry each schedule only after a fresh eligible sample.
+
+Shared gate recheck at 2026-12-15 17:37 SGT: load1/load5/load15
+`9.88/10.31/10.38`, 6 runnable tasks on 32 CPUs. The registered `8/8` gate
+failed on all load limits, so the HatTrie A/A target and runner were not
+invoked. No timing or candidate result was collected, and no task-owned
+temporary path was created. Production remains unchanged; retry after a fresh
+eligible sample.
 
 # CH-046: Columnar Wire Compression
 

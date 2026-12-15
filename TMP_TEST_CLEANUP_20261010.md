@@ -33347,3 +33347,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Read-only gate sample: load1/load5/load15 `9.80/10.66/10.81`, 10 runnable tasks on 32 CPUs. The registered `8/8` gate failed; no test, benchmark, runner, or scratch directory started. No cleanup action was needed.
 - `make -s verify-benchmark-md-update` passed. The immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, `remaining: []`; no task-owned temporary paths remain. Make printed pre-existing duplicate-recipe warnings from unrelated modules.
+
+## CH-039 / CH-042 shared host-gate deferral — 2026-12-15 17:37 SGT
+
+- Fresh read-only sample: load1/load5/load15 `9.88/10.31/10.38`, 6 runnable tasks on 32 CPUs. Both candidates require the registered `8/8` load gate, which failed. No test, benchmark, runner, or task-owned scratch directory started; no cleanup action was needed.
+- `make -s verify-benchmark-md-update` passed. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. The successful standalone upstream fetch and read-only source review created no task-owned temporary paths. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules.
