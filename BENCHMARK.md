@@ -26349,9 +26349,11 @@ all public SQL, threshold, NULL, error, grouping, ordering, and result behavior
 must remain unchanged. The same state is used by ordinary and streamed
 AUTO_COUNT_DISTINCT execution.
 
-The valid-UTF-8 restriction preserves json.Marshal equality: Go replaces
-invalid UTF-8 bytes with U+FFFD, so invalid strings must take the existing
-canonical path, including collisions with valid replacement-character text.
+The valid-UTF-8 restriction preserves the bytewise keys produced by
+`json.Marshal`. Invalid UTF-8 is rewritten during encoding and can produce a
+different key from a valid U+FFFD string, even though both decode to the same
+text. Keep invalid input on the existing canonical path; do not normalize its
+encoded key to the raw valid-string key.
 Switching to the canonical map before any non-string also preserves collisions
 between a string and a custom JSON-marshaled value.
 
@@ -26363,18 +26365,33 @@ this raw-string mode appears in the history reviewed for this screen. It is
 distinct from the unrun grouped-stream proposal above.
 
 Test-first characterization must cover exact duplicate and escaped strings,
-invalid UTF-8 replacement collisions, transition to mixed/custom-marshaled
-values, exact-limit promotion, HLL inputs, errors, and ordinary plus streamed
-execution. Run the unchanged-source test and the existing five-sample
-benchmark before implementation. Both baseline and candidate must use the
-same Go version, host, benchmark command, fixture, and settings, with a fresh
-load1/load5/load15 and runnable-task sample all at or below 8 on 32 CPUs.
+the byte-distinct JSON keys for invalid UTF-8 and valid U+FFFD, transition to
+mixed/custom-marshaled values, exact-limit promotion, HLL inputs, errors, and
+ordinary and streamed execution. Run the unchanged-source test and the existing
+five-sample benchmark before implementation. Both baseline and candidate must
+use the same Go version, host, benchmark command, fixture, and settings. Require
+a fresh load1/load5/load15 and runnable-task sample all at or below 8 on 32 CPUs.
 Accept only if the 64-cardinality exact case is at least 10% faster with no
 increase in bytes or allocations, and the 10,000-cardinality promoted case
 does not regress latency by more than 3% or increase bytes or allocations.
 Any correctness or error-shape difference rejects the candidate. If the host
 gate or stability criteria fail, record the deferral or close the exact
 schedule; do not repeat it unchanged.
+
+The first characterization run used the isolated Go runner after the ordinary
+Go cache path failed because its symlink target volume was not mounted. The
+focused Make target failed two assertions in 28.5 seconds: the draft expected
+invalid UTF-8 and valid U+FFFD text to collapse to one key. Current production
+uses the byte strings returned by `json.Marshal`, which preserves four distinct
+keys for that fixture. No production code changed. The runner reported
+`scratch_removed=true`, and the immediate owned-temporary audit returned
+`total: 0`. The test expectation and this preregistration wording were corrected;
+the characterization still needs a passing rerun.
+
+A follow-up fresh gate at 15:14 SGT read load1/load5/load15 `9.12/8.58/7.86`,
+with 1 runnable task on 32 CPUs. It failed the load1/load5 `8/8` limits, so no
+test, benchmark, or runner was started and no temporary path was created. Retry
+the characterization after a fresh eligible sample.
 
 Raw output from `make benchmark-ch039-after`:
 

@@ -1,0 +1,8 @@
+--- FAIL: TestSQLAutoDistinctStatePreservesCanonicalJSONEquality (0.00s)
+    auto_distinct_test.go:45: exact count = 4, want 3 canonical JSON values
+--- FAIL: TestSQLAutoCountDistinctMaterializedAndStreamingParity (0.00s)
+    --- FAIL: TestSQLAutoCountDistinctMaterializedAndStreamingParity/exact_canonical_strings_and_mixed_JSON_values (0.00s)
+        auto_distinct_test.go:142: exact result = 4, want 3
+FAIL
+FAIL	hatrie_cache/hat/hatSql	0.011s
+FAIL
