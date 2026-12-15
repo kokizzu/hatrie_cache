@@ -60491,7 +60491,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Resume preflight fetched `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `00522fc8220b359d9ac3445eabfbd4fb8fd54a7b`, zero ahead/behind. Existing unrelated dirty source, Makefile, script, and recovery-artifact paths remain preserved.
 - Fresh read-only sample at 22:28 SGT: load1/load5/load15 `8.86/11.38/10.38`, 1 runnable task on 32 CPUs. Load1 exceeded the AA-003 limit of 8; no benchmark target, runner, setup, test, or timing started.
 - No matching benchmark process was present. `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; this gate-only check created no task-owned temporary path.
-- [ ] Publish the 22:28 AA-003 host-gate deferral to verified primary `master`; the read-only sample and zero-temp audit are recorded above.
+- [x] 2026-12-15 22:31 (0:03) Published the 22:28 AA-003 deferral as `267042166f72259f4bb43bd9e9c06c067b22ebd9`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - `make -s verify-benchmark-md-update` passed after this checkpoint was added; the immediate owned-temp audit returned total `0`, `remaining: []`.
 - [ ] Retry AA-003 only after a fresh eligible host sample; require all four workloads stable in both five-sample windows.
 - [ ] If AA-003 passes, add a test-only structural-scan candidate and exact parity coverage against current production; do not edit production before parity passes.
