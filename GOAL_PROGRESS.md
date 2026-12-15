@@ -60450,8 +60450,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s test-sql-columnar-scan` passed the current-primary selected/all-fields decoder characterization (`hat/hatCache`, 0.049s). Evidence: `recovery-artifacts/sql-selected-fields-20261209/test-20261215T134004Z.log`.
 - The isolated runner reported `scratch_removed=true`; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; an exact `/tmp/hatrie-sql-json-selected-fields.*` scan found no paths. No production code or behavior changed.
 - [x] 2026-12-15 21:40 (0:00) Revalidated current-primary selected-field decoder characterization and confirmed test-owned temporary cleanup.
-- [ ] Preregister and test a materially different unchanged-source SQL selected-JSON control before any timing; keep the failed recursive token-walker and RawMessage-scratch schedules closed.
-- [ ] Run the new control only after its fresh host gate; implement the structural-scan candidate only if all stability, correctness, and whole-query performance gates pass, rolling back any measured regression.
+- [x] 2026-12-15 21:45 (0:05) Published the characterization and cleanup checkpoint as `32baf657964ad5f47de6bb1f141479635736f085`; post-push fetch verified exact `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+- [x] 2026-12-15 22:05 (0:14) Replaced the generic calibration and implementation task with the specific AA-003 control, test-first harness, and gated candidate steps in CP3442. AA-002 and the failed token-walker/RawMessage-scratch schedules remain closed.
 - [ ] Continue screening distinct current-primary candidates and reconcile the source catalogs; the unique eligible candidate count remains unknown.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
 
@@ -60462,10 +60462,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The unchanged-source decoder characterization passed in CP3441 before harness edits. No benchmark sample or production change has run under AA-003.
 - Test-first expected red: `make -s test-sql-selected-json-projection-aa-harness` could not import the not-yet-implemented schedule module. No Go runner or timing ran; immediate temp audit returned total `0` and exact owned-prefix scans were empty. The failed attempt and do-not-repeat condition are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
 - First harness rerun: seven of eight cases passed; the resource-change case found the expected evaluator rejection but exposed a missing resource label in its diagnostic. No Go runner or timing ran; the immediate temp audit and exact prefix scans were empty. The wording-only fix and no-repeat note are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
-- [x] 2026-12-15 21:59 (0:00) `make -s test-sql-selected-json-projection-aa-harness` passed all 9 evaluator, parser, host-gate and command cases plus the Bash syntax check. The closed count-five override is rejected; immediate temp audit returned total `0`, exact owned-prefix scans were empty, and Python bytecode was disabled. No Go runner or timing ran.
+- [x] 2026-12-15 22:05 (0:14) Published the AA-003 registration and tested harness as `f8620890ddb12229744b336b022eb098fc581e06`; all 9 harness cases and Bash syntax check passed, temp audits were zero, and post-push fetch verified exact refs with zero ahead/behind.
 - Supplemental `make -s verify-sql-improvement-goal` invokes full `go test ./...` and failed before tests at the default Go cache (`mkdir /home/kyz/.cache/go-build: file exists`). Immediate temp audit was zero and exact owned-prefix scans were empty. Full-suite verification remains deferred; no production test result is claimed.
 - [ ] Run AA-003 only after a fresh eligible `8/8` sample on the verified 32-CPU host; require all four workloads stable in both five-sample windows.
-- [ ] Run AA-003 only after the test-first harness passes and a fresh eligible `8/8` sample; candidate timing requires all four workloads stable.
+- [ ] If AA-003 passes, add a test-only structural-scan candidate and exact parity coverage against current production; do not edit production before parity passes.
+- [ ] Benchmark the test-only candidate against current production on the same four workloads; preserve the 5% stability, resource, selected-path, and all-fields cost gates.
 - [ ] Implement the field-skipping structural scan only if correctness, selected latency/resource, and all-fields cost gates pass; roll back and record any regression.
 - [ ] Continue screening distinct current-primary candidates and reconcile the five source catalogs; unique eligible count remains unknown.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
