@@ -33413,3 +33413,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The existing numeric conjunction baseline test then passed (`hat/hatCache`, 0.006s; target wall time about 35s). Evidence: `recovery-artifacts/sql-columnar-numeric-conjunction-20261215/test-20261215T131532Z-192572.log`.
 - Restored the historical NULL/missing/cancellation characterization and reran both focused tests; they passed (`hat/hatCache`, 0.007s; target wall time about 28s). Evidence: `recovery-artifacts/sql-columnar-numeric-conjunction-20261215/test-20261215T131742Z-234384.log`.
 - Both isolated runs reported `scratch_removed=true`; the immediate owned-temp audits returned `total: 0`, `remaining: []`. No production code or benchmark ran, and the rejected scalar prototype was not retried.
+
+## SQL selected-field decoder characterization recheck — 2026-12-15 21:40 SGT
+
+- `make -s test-sql-columnar-scan` passed (`hat/hatCache`, 0.049s); the isolated test log is `recovery-artifacts/sql-selected-fields-20261209/test-20261215T134004Z.log`.
+- The runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; an exact `/tmp/hatrie-sql-json-selected-fields.*` scan found no paths.
+- The run took about 37 seconds from the evidence timestamp to log completion. It created no remaining task-owned temporary files. No production code, benchmark, or behavior changed.

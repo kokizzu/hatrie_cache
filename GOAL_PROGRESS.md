@@ -60443,3 +60443,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No production code, public contract, behavior, or benchmark changed. SQL candidate row 4 remains open for matched whole-query cost qualification; the rejected native-`int64` scalar prototype was not retried.
 - [x] 2026-12-15 21:24 (0:17) Published as `4ccd9ad8bcc628e724f16e5ebfb8519c8475b074`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Continue only with a distinct eligible candidate or a registered cost comparison after its host gates qualify. The complete hundreds-each, five-source optimization objective remains active.
+
+## CP3441 — SQL selected-field decoder characterization recheck — 2026-12-15
+
+- Resume preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git` and `master` as its primary branch. Local `master`, `FETCH_HEAD`, and `origin/master` match at `72396732b11c7c344a66940a0530a35e3e8e3c18`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact changes were preserved.
+- `make -s test-sql-columnar-scan` passed the current-primary selected/all-fields decoder characterization (`hat/hatCache`, 0.049s). Evidence: `recovery-artifacts/sql-selected-fields-20261209/test-20261215T134004Z.log`.
+- The isolated runner reported `scratch_removed=true`; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; an exact `/tmp/hatrie-sql-json-selected-fields.*` scan found no paths. No production code or behavior changed.
+- [x] 2026-12-15 21:40 (0:00) Revalidated current-primary selected-field decoder characterization and confirmed test-owned temporary cleanup.
+- [ ] Preregister and test a materially different unchanged-source SQL selected-JSON control before any timing; keep the failed recursive token-walker and RawMessage-scratch schedules closed.
+- [ ] Run the new control only after its fresh host gate; implement the structural-scan candidate only if all stability, correctness, and whole-query performance gates pass, rolling back any measured regression.
+- [ ] Continue screening distinct current-primary candidates and reconcile the source catalogs; the unique eligible candidate count remains unknown.
+- [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
