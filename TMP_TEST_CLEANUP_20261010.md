@@ -33383,3 +33383,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The test-first `test-inspiration-crosswalk-audit` expected-red failed because the new `coverage_note` helper was not yet present. No temporary path was created; the immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - After adding the helper and changing only the audit's printed scope note, the target passed 4 cases. The immediate owned-temp audit returned `total: 0`, `remaining: []`. The full crosswalk audit was read-only and created no task-owned temporary paths.
+
+## M235 host-gate deferral — 2026-12-15 19:07 SGT
+
+- `make -s benchmark-sql-parameterized-views-aa` deferred at load1/load5/load15 `7.52/7.59/9.10`, 2 runnable tasks on 32 CPUs; load15 exceeded the `8/8` limit. The benchmark runner did not start.
+- The immediate owned-temp audit returned `total: 0`, `remaining: []`; no task-owned temporary file was created, so no cleanup action was needed.

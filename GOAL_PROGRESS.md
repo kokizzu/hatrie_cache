@@ -60395,3 +60395,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Full audit counts are unchanged: Engine Ideas 83/151, Inspiration Backlog 95/163, Round 2 110/154. The 68/68/44 reverse-reference gaps are not implementation or eligibility counts. No production code, tests, performance, contract, or behavior changed.
 - [x] 2026-12-15 19:04 (0:12) Corrected and test-first verified the crosswalk audit footer; no task-owned temporary files remained.
 - [ ] Continue reconciling source rows and select only candidates with current callers, correctness coverage, and representative performance evidence.
+
+## CP3436 — M235 fresh A/A host-gate deferral — 2026-12-15
+
+- Resume preflight verified local `master`, `FETCH_HEAD`, and `origin/master` at `e808f9ef042f0ec42c9a64f4c05f3b447fdb1902`, zero ahead/behind; existing unrelated worktree edits and recovery artifacts were preserved.
+- `make -s benchmark-sql-parameterized-views-aa` returned a host-gate skip at load1/load5/load15 `7.52/7.59/9.10`, runnable `2` on 32 CPUs. Load15 exceeded the registered `8/8` limit. The workload runner, setup, and timing arms were not invoked.
+- Immediate `optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temp or new benchmark log was created. No production change or performance result occurred.
+- [x] 2026-12-15 19:08 (0:02) Rechecked M235's fresh A/A gate and recorded the load15 deferral before runner setup.
+- [ ] Retry unchanged-source M235 A/A only after a fresh eligible `8/8` host sample.
+- [ ] Continue source reconciliation and select candidates only with current callers and representative performance evidence.

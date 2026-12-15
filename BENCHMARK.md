@@ -43425,6 +43425,7 @@ retry that method unchanged on this primary revision.
 - M235 fresh read-only host-gate deferral — 2026-12-14 22:27 SGT: load1/load5/load15 were `5.62/5.69/6.18`, with 48 runnable tasks on 32 CPUs. The registered `8/8` gate failed on runnable count, so `benchmark-sql-parameterized-views-aa` was not invoked. No setup, timing, test, runner scratch, or task-owned temporary path was created. This is an environment deferral, not a control result; retry only after a fresh eligible sample.
 
 - M235 fresh read-only host-gate deferral — 2026-12-15 18:05 SGT: load1/load5/load15 were `9.50/14.29/15.06`, with 2 runnable tasks on 32 CPUs. The registered `8/8` gate failed on load, so no test, benchmark target, runner, workload setup, or timing arm was invoked. No task-owned temporary path was created. This is an environment deferral, not an A/A result or candidate regression; retry only after a fresh eligible sample.
+- M235 fresh A/A host-gate deferral — 2026-12-15 19:07 SGT: `make -s benchmark-sql-parameterized-views-aa` reported load1/load5/load15 `7.52/7.59/9.10`, 2 runnable tasks on 32 CPUs. Load15 exceeded the registered `8/8` limit, so the workload runner was not invoked. No setup, test, unchanged-source timing, candidate timing, or production change ran. The immediate owned-temp audit returned `total: 0`, `remaining: []`. This is an environment deferral, not a control result; retry only after a fresh eligible sample.
 
 ### M236 on-demand refresh: current path already selects changed views
 
