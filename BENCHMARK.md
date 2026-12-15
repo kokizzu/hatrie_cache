@@ -44255,3 +44255,9 @@ regression; retry only after a later fresh eligible sample.
 - Fresh read-only sample: load1/load5/load15 `11.22/8.73/7.88`, 11 runnable tasks on 32 CPUs. Load1, load5, and runnable count exceeded the registered `8/8` gate.
 - No runner, prototype edit, test, or benchmark started; no task-owned temporary path was created. The stable unchanged-source baseline and candidate parity remain valid. Production is unchanged.
 - This is an environment deferral, not a candidate result or regression. Retry only after a fresh eligible sample.
+
+## FTS-011 v2 current-source A/A host-gate deferral — 2026-12-16 01:10 SGT
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax and formatting, then read load1/load5/load15 `13.56/10.51/8.94`, 12 runnable tasks on 32 CPUs. The registered v2 `8/8` gate failed on all four limits, so the isolated Go runner was not invoked; no setup, A/A timing, or candidate timing ran.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the v2 evidence directory was absent. No task-owned temporary file was created or needed cleanup. Production remains unchanged.
+- This is a host deferral, not a control result or candidate regression. Keep the materially revised v2 schedule open for a fresh eligible sample; do not repeat the closed v1 schedule unchanged.

@@ -33534,3 +33534,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The fresh read-only gate sample was load1/load5/load15 `11.22/8.73/7.88`, 11 runnable tasks on 32 CPUs. It failed before invoking the runner, production prototype, test, or benchmark; no task-owned `/tmp` path was created.
 - No cleanup action was needed. This is an environment deferral, not a candidate result or regression; retry only after a fresh eligible `8/8` sample.
+
+## FTS-011 v2 host-gate deferral — 2026-12-16 01:10 SGT
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax, then deferred before the Go runner at load1/load5/load15 `13.56/10.51/8.94`, 12 runnable tasks on 32 CPUs. The registered `8/8` gate failed on all four limits; no workload setup or timing ran.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; `recovery-artifacts/ch030-dynamic-map-exists-20261215-v2` was absent. No temporary files needed deletion.
+- This was an environment deferral, not a control result or candidate regression. Retry v2 only after a fresh eligible sample; do not rerun the closed v1 schedule unchanged.

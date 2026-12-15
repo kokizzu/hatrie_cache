@@ -60619,3 +60619,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No task-owned temporary path was created. The unchanged-source five-sample baseline and test-only parity remain valid; production remains unchanged. This is an environment deferral, not a candidate regression.
 - [x] 2026-12-16 01:02 (0:01) Rechecked the CH-039 gate and recorded the deferral without starting the runner.
 - [ ] Retry the reversible CH-039 prototype and comparison only after a fresh eligible `8/8` sample; restore immediately if correctness or any registered performance/resource gate fails.
+
+## CP3456 — independent FTS-011 v2 control recheck — 2026-12-16
+
+- Resume preflight confirmed local `master`, fetched `FETCH_HEAD`, and `origin/master` all equal `d1cded4b5726d0b180aa7a9a9a552b34a6e0534e`, with zero ahead/behind. Existing unrelated working-tree edits and recovery artifacts remain preserved.
+- The read-only open-idea inventory showed residual feature/integration gaps that would change contracts or behavior; none was selected as a production optimization. FTS-011 remains the existing test-only, parity-covered candidate with a materially revised v2 control schedule; its closed v1 schedule was not repeated.
+- `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax but deferred before runner setup at load1/load5/load15 `13.56/10.51/8.94`, with 12 runnable tasks on 32 CPUs. All four registered `8/8` checks failed. No A/A samples, candidate timing, or production edit occurred.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the v2 evidence directory was absent. This is an environment deferral, not a control result or candidate regression.
+- [x] 2026-12-16 01:10 (0:08) Rechecked the distinct FTS-011 v2 schedule and recorded the host-gate deferral with an empty temporary-file audit.
+- [ ] Retry FTS-011 v2 only after a fresh eligible `8/8` sample; require stable controls before candidate timing and preserve the exact parity/resource gates.
+- [ ] Continue independent candidate screening and five-source owner/caller/test/benchmark/failure reconciliation; unique eligible candidate count remains unknown.
