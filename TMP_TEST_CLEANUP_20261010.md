@@ -33455,3 +33455,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans found no paths. No temporary files were created or needed deletion.
 - This is a host deferral, not a control result or candidate regression. Retry AA-003 only after a fresh eligible sample.
 - After recording the deferral, `make -s verify-benchmark-md-update` passed; its immediate temp audit returned total `0`, `remaining: []`, and exact owned-prefix scans remained empty.
+
+## SQL selected-JSON AA-003 host-gate recheck — 2026-12-15 22:16 SGT
+
+- Fresh read-only sample: load1/load5/load15 `8.05/8.47/9.42`, 4 runnable tasks, and 32 CPUs. Load1 exceeded the `8/8` limit, so the benchmark target and Go runner did not start; no test, setup, or timing ran.
+- `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned temporary paths were created. No cleanup action was needed.
+- This was an environment deferral, not a timing result or candidate regression. Retry only after a fresh eligible host sample.

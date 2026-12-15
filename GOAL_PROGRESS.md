@@ -60471,3 +60471,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Implement the field-skipping structural scan only if correctness, selected latency/resource, and all-fields cost gates pass; roll back and record any regression.
 - [ ] Continue screening distinct current-primary candidates and reconcile the five source catalogs; unique eligible count remains unknown.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
+
+## CP3443 — SQL selected-JSON AA-003 host-gate recheck — 2026-12-15
+
+- Resume preflight fetched `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` match at `40bc94070e8e077ce36539a838f41d34c95d909c`, zero ahead/behind. Existing unrelated dirty source, Makefile, script, and recovery-artifact paths were preserved.
+- Fresh read-only host sample at 22:16 SGT: load1/load5/load15 `8.05/8.47/9.42`, 4 runnable tasks on 32 CPUs. The registered AA-003 gate failed because load1 exceeded 8. The benchmark target and Go runner were not invoked; no setup, test, or timing ran.
+- No matching AA-003/isolated benchmark process was present. `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary path was created.
+- [x] 2026-12-15 22:23 (0:07) Rechecked AA-003 eligibility and recorded the host deferral; Markdown verification and owned-temp audit passed, with no runner or test started.
+- `make -s verify-benchmark-md-update` passed, `git diff --check` passed for the three checkpoint files, and the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
+- [ ] Run AA-003 only after a fresh eligible host sample; require all four workloads stable in both five-sample windows.
+- [ ] If AA-003 passes, add a test-only structural-scan candidate and exact parity coverage against current production; do not edit production before parity passes.
+- [ ] Benchmark the test-only candidate against current production on the same four workloads; preserve the 5% stability, resource, selected-path, and all-fields cost gates.
+- [ ] Implement the field-skipping structural scan only if correctness, selected latency/resource, and all-fields cost gates pass; roll back and record any regression.
+- [ ] Continue screening distinct current-primary candidates and reconcile the five source catalogs; unique eligible count remains unknown.
+- [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
