@@ -1,11 +1,12 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-15 23:53 SGT
+## Active checkpoint — 2026-12-15 23:55 SGT
 
 - Current-primary screens CP3447 and CP3448: CH042 still fully decodes `CACHE` rows, and its streaming sampler is test-only; the synthetic 8.54x result does not establish a production gain. The `hat/hatCommand/wire.go` screen found no eligible new candidate: response-size controls failed stability, request-size prepass failed its placement gate, and the exact Content-Type/Accept fast paths are already closed. No wire production change or timing ran.
 - CH-039's corrected five-sample unchanged-source baseline passed its fresh `8/8` host gate at `6.05/6.70/7.42`, 3 runnable on 32 CPUs. All four timing spreads were 0.82%–2.15%; the immediate temporary audit returned total `0`. The test-only raw-string candidate passes stepwise state parity and a committed public SQL characterization for materialized/streamed exact results and matching marshaler errors. Both focused runs passed; no production change has run.
 - Open work remains: after a fresh eligible `8/8` sample, apply the candidate as a reversible production prototype, rerun focused parity, then compare the registered five-sample benchmark against baseline. Keep the production change only if all correctness, spread, latency, and resource gates pass; otherwise restore and record rejection. Run CH042 HatTrie A/A and SQL AA-003 only after their own eligible gates; screen distinct candidates and reconcile all five catalogs; complete the hundreds-of-optimizations objective with correctness first and no contract/behavior changes. The globally unique eligible candidate count remains unknown.
-- Latest post-push fetch verified `HEAD`, `FETCH_HEAD`, and `origin/master` at `9ea3a03e7d19591f18f8195dd31e60474d0bea50`, zero ahead/behind. CH-039 test/checkpoint paths are clean after publication; unrelated source, Makefile, script, and recovery-artifact edits remain preserved.
+- The first fresh candidate gate at 23:55 SGT read load1/load5/load15 `5.91/7.98/9.00`, 6 runnable on 32 CPUs. Load15 exceeded `8/8`; the target and runner were not invoked. No candidate timing or production edit ran. This is an environment deferral, not a candidate regression; retry only after another fresh eligible sample.
+- Latest post-push fetch verified `HEAD`, `FETCH_HEAD`, and `origin/master` at `5e498588be69b0b2593b3f357236a7faaab794f6`, zero ahead/behind. CH-039 test/checkpoint paths are clean after publication; unrelated source, Makefile, script, and recovery-artifact edits remain preserved.
 - Older checkpoint evidence and unfinished items remain below.
 
 - CH-028 schedule-004 round 1 passed its sustained gate after 14 samples, then closed at the first cell because A-arm spread was 22.54% against a 5% limit. Individual timing values were not retained; no full control or candidate comparison ran. Schedule 004 is closed and must not be retried unchanged. Runner scratch and exact owned-temp scans were clean. See CP3417 below.
@@ -60564,3 +60565,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] If focused tests pass, run the registered five-sample benchmark with the same fixture and settings as baseline; require at least 10% exact-low latency gain with no bytes/alloc increase, stable spreads under 5%, and no more than 3% HLL latency regression or resource increase.
 - [ ] Keep and publish the prototype only if all gates pass; otherwise restore `auto_distinct.go` and record the rejection. Run package/race/vet checks on an accepted candidate.
 - [ ] Continue CH042, SQL AA-003, source-catalog reconciliation, and the full hundreds-of-optimizations objective; the unique eligible candidate count remains unknown.
+
+## CP3450 — CH-039 candidate host-gate deferral — 2026-12-15
+
+- Fresh read-only gate sample at 23:55 SGT: load1/load5/load15 `5.91/7.98/9.00`, 6 runnable tasks on 32 CPUs. Load15 exceeded the registered limit, so no benchmark target, runner, setup, or timing was invoked. Production remained unchanged.
+- No test or benchmark ran and no task-owned temporary path was created. This is an environment deferral, not a candidate regression.
+- [ ] Retry the CH-039 candidate comparison only after a fresh eligible `8/8` host sample.
+- [ ] Continue screening a distinct current-primary candidate while the CH-039 host gate is blocked; inspect caller paths, tests, benchmark, and failure history before selecting one.

@@ -26540,6 +26540,15 @@ with the registered fixture and settings. Keep the prototype only if every
 registered timing, resource, and stability gate passes; otherwise restore the
 production file and record the rejection.
 
+#### CH-039 candidate host-gate deferral — 2026-12-15 23:55 SGT
+
+A fresh read-only sample returned load1/load5/load15 `5.91/7.98/9.00`, with 6
+runnable tasks on 32 CPUs. Load15 exceeded the registered `8/8` limit, so
+`benchmark-ch039-after` and the isolated Go runner were not invoked. No test,
+benchmark, setup, candidate timing, or production edit ran. This is an
+environment deferral, not a candidate result or regression. Retry only after a
+fresh eligible sample; the existing stable baseline remains valid.
+
 <a id="ch-016-remote-part-prefetch"></a>
 
 ## Remote-Part Prefetch

@@ -33505,3 +33505,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-sql-approximate-aggregates` passed against unchanged production (`ok hatrie_cache/hat/hatSql 0.012s`). The new public-query test compared materialized and streamed results for exact strings, invalid UTF-8, a custom JSON collision, and equal marshaler-error text.
 - The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; both owned prefixes were empty. No `/tmp` artifacts needed manual deletion.
 - Durable output: `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261215T154914Z-1503446.log`. No production code changed.
+
+## CH-039 candidate host-gate deferral — 2026-12-15 23:55 SGT
+
+- Fresh read-only sample: load1/load5/load15 `5.91/7.98/9.00`, 6 runnable tasks on 32 CPUs. Load15 exceeded the `8/8` gate; the benchmark target and isolated runner were not invoked.
+- No test, benchmark, or setup ran, so this gate-only check created no task-owned temporary paths. No cleanup action was needed.
+- This is an environment deferral, not a candidate result or regression. Retry only after a fresh eligible sample.
