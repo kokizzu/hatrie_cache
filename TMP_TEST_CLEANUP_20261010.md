@@ -33481,3 +33481,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-ch039-after` sampled load1/load5/load15 `8.34/8.66/9.34`, 10 runnable tasks, and 32 CPUs. The `8/8` gate failed on all three load values and runnable count; the isolated Go runner and benchmark timing did not start.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No task-owned temporary path or benchmark log was created, so no cleanup action was needed.
 - This is an environment deferral, not a control or candidate result. Retry only after a fresh eligible sample.
+
+## CH-039 unchanged-source five-sample baseline — 2026-12-15 23:19 SGT
+
+- `make -s benchmark-ch039-after` passed its fresh host gate (`6.05/6.70/7.42`, 3 runnable on 32 CPUs) and completed all four registered workloads with five one-second samples each. Target wall time was about 54 seconds.
+- The isolated runner reported `scratch_removed=True`. The immediately following `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; no test-owned `/tmp` artifacts remain.
+- Raw output: `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/benchmark-20261215T151858.920989Z.log`. Per-workload spreads and resource counts are recorded in `BENCHMARK.md`. No production change occurred.

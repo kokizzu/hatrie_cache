@@ -1,11 +1,11 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-15 23:13 SGT
+## Active checkpoint — 2026-12-15 23:21 SGT
 
 - Current-primary screens CP3447 and CP3448: CH042 still fully decodes `CACHE` rows, and its streaming sampler is test-only; the synthetic 8.54x result does not establish a production gain. The `hat/hatCommand/wire.go` screen found no eligible new candidate: response-size controls failed stability, request-size prepass failed its placement gate, and the exact Content-Type/Accept fast paths are already closed. No wire production change or timing ran.
-- Latest CH-039 gate at 22:56 SGT failed `8/8` (`8.34/8.66/9.34`, 10 runnable on 32 CPUs); no baseline timing or temporary files were produced. Retry only after a fresh eligible sample.
-- Open work remains: CH039 unchanged-source baseline after an eligible gate; CH042 matched HatTrie A/A after an eligible gate; SQL AA-003 after an eligible gate; screen distinct candidates and reconcile all five catalogs; complete the hundreds-of-optimizations objective with correctness first and no contract/behavior changes. The unique eligible candidate count is still unknown.
-- Latest resume preflight fetched verified `origin/master`; `master`, `FETCH_HEAD`, and `origin/master` matched at `9e0c89555f5be4d2e7348d1742221880b5b65855`, zero ahead/behind. Existing unrelated edits and recovery artifacts remain preserved.
+- CH-039's corrected five-sample unchanged-source baseline passed its fresh `8/8` host gate at `6.05/6.70/7.42`, 3 runnable on 32 CPUs. All four timing spreads were 0.82%–2.15%; the immediate temporary audit returned total `0`. The exact low-cardinality candidate may now proceed to test-only parity, but no candidate or production change has run.
+- Open work remains: test-only CH039 raw-string parity and gated candidate comparison; CH042 matched HatTrie A/A after an eligible gate; SQL AA-003 after an eligible gate; screen distinct candidates and reconcile all five catalogs; complete the hundreds-of-optimizations objective with correctness first and no contract/behavior changes. The unique eligible candidate count is still unknown.
+- Latest resume preflight fetched verified `origin/master`; `master`, `FETCH_HEAD`, and `origin/master` matched at `de6c2c148c035d240a20774b1ddac80a63c3f9f7`, zero ahead/behind. Existing unrelated edits and recovery artifacts remain preserved.
 - Older checkpoint evidence and unfinished items remain below.
 
 - CH-028 schedule-004 round 1 passed its sustained gate after 14 samples, then closed at the first cell because A-arm spread was 22.54% against a 5% limit. Individual timing values were not retained; no full control or candidate comparison ran. Schedule 004 is closed and must not be retried unchanged. Runner scratch and exact owned-temp scans were clean. See CP3417 below.
@@ -60548,3 +60548,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Retry registered CH039, CH042, or SQL AA-003 measurements only after each fresh eligible `8/8` gate; do not repeat closed schedules unchanged.
 - [ ] Reconcile and deduplicate the five source catalogs; the unique eligible candidate count remains unknown.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
+
+## CP3449 — CH-039 unchanged-source baseline passes stability — 2026-12-15
+
+- Resume preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `de6c2c148c035d240a20774b1ddac80a63c3f9f7`, zero ahead/behind. Existing dirty `hat/hatSql/auto_distinct_test.go` and other unrelated work were preserved; `auto_distinct.go` remained unchanged.
+- The prior corrected CH039 characterization passed on unchanged production. With no matching benchmark process active, `make -s benchmark-ch039-after` sampled load1/load5/load15 `6.05/6.70/7.42`, 3 runnable tasks on 32 CPUs, then completed five one-second samples for each registered workload.
+- Per-workload max/min timing spreads were `1.85%` (`approx-low-32`), `0.82%` (`auto-low-exact-32`), `1.49%` (`approx-high-32`), and `2.15%` (`auto-high-hll-32`), all under the 5% stability limit. Medians, exact samples, bytes, allocations, and the runner log are recorded in `BENCHMARK.md`; no test-only candidate or production change ran.
+- The isolated runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. Target wall time was about 54 seconds.
+- [x] 2026-12-15 23:21 (0:03) Captured a stable, gated current-primary baseline for all four CH-039 workloads; candidate and production code remain unchanged.
+- [ ] Test-first add the isolated test-only raw-string exact-state helper and compare exact results/errors for escaped and invalid UTF-8 strings, mixed custom JSON values, promotion boundary, HLL, grouping, and streamed execution.
+- [ ] Run the candidate parity suite and immediate temporary-file audit; leave production unchanged on any difference.
+- [ ] Re-run the registered candidate benchmark after a fresh eligible `8/8` gate; require at least 10% exact-low latency gain with no resource increase, and no more than 3% HLL latency regression or resource increase.
+- [ ] Implement in production only if parity and all candidate gates pass; rerun focused/package/race/vet checks and the same benchmark, rolling back any regression.
+- [ ] Continue CH042, SQL AA-003, source-catalog reconciliation, and the full hundreds-of-optimizations objective; the unique eligible candidate count remains unknown.

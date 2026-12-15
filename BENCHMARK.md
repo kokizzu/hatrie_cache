@@ -26462,6 +26462,33 @@ BenchmarkSQLAutoDistinct/auto-high-hll-32 712 1684963 ns/op 355061 B/op 20042 al
 - Do not use the old unguarded raw-`go test` wrapper again. Retry the corrected wrapper only after a fresh eligible `8/8` sample.
 - Fresh corrected-wrapper gate recheck at 22:56 SGT: load1/load5/load15 `8.34/8.66/9.34`, 10 runnable tasks, 32 CPUs. All four `8/8` values failed; the isolated runner and five-sample baseline did not start, and no new benchmark log or task-owned temporary path was created.
 
+### CH-039 unchanged-source five-sample baseline — 2026-12-15 23:19 SGT
+
+`make -s benchmark-ch039-after` passed its fresh host gate at load1/load5/load15
+`6.05/6.70/7.42`, 3 runnable tasks on 32 CPUs. The corrected isolated runner
+completed the registered `BenchmarkSQLAutoDistinct` command with five 1-second
+samples per workload. Each workload's max/min timing spread remained below the
+5% stability limit, so the unchanged-source baseline is eligible for the
+test-only candidate parity phase. This is a baseline result; no candidate
+comparison or production edit ran.
+
+| Workload | Five ns/op samples | Median ns/op | Max/min spread | B/op samples | Allocs/op |
+| --- | --- | ---: | ---: | --- | ---: |
+| `approx-low-32` | 1,572,618; 1,569,608; 1,565,539; 1,560,363; 1,544,046 | 1,565,539 | 1.85% | 342,465; 342,449; 342,442; 342,443; 342,446 | 20,027 |
+| `auto-low-exact-32` | 1,574,386; 1,561,556; 1,570,230; 1,573,154; 1,566,960 | 1,570,230 | 0.82% | 333,319; 333,319; 333,314; 333,312; 333,314 | 20,037 |
+| `approx-high-32` | 1,599,751; 1,619,245; 1,621,314; 1,623,633; 1,613,652 | 1,619,245 | 1.49% | 342,453; 342,455; 342,456; 342,457; 342,458 | 20,028 |
+| `auto-high-hll-32` | 1,658,789; 1,641,859; 1,677,187; 1,662,559; 1,649,714 | 1,658,789 | 2.15% | 356,333; 356,333; 356,332; 356,327; 356,328 | 20,042 |
+
+Evidence: `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/benchmark-20261215T151858.920989Z.log`.
+The target took about 54 seconds, reported `scratch_removed=True`, and the
+immediate `make -s optimization-tmp-current-status` audit returned
+`total: 0`, `remaining: []`. Retain the current exact result, error, grouping,
+NULL, promotion, and streamed-execution contract; only continue with a
+test-only raw-string helper if the focused parity suite passes. The registered
+candidate gates remain unchanged: at least 10% faster for low-cardinality
+exact state, no bytes/allocation increase there, and at most 3% latency
+regression with no resource increase after high-cardinality HLL promotion.
+
 <a id="ch-016-remote-part-prefetch"></a>
 
 ## Remote-Part Prefetch
