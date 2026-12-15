@@ -26460,6 +26460,7 @@ BenchmarkSQLAutoDistinct/auto-high-hll-32 712 1684963 ns/op 355061 B/op 20042 al
 - Green: `make -s test-ch039-auto-distinct-benchmark-wrapper` passed 3/3 cases for the exact benchmark command, eligible-host execution, and ineligible-host skip. The target ran through the updated wrapper at 22:43 SGT and deferred before runner setup at load1/load5/load15 `14.93/11.54/9.95`, 16 runnable tasks, and 32 CPUs. No baseline timing or candidate result was produced; production is unchanged.
 - The immediate post-test and post-gate `make -s optimization-tmp-current-status` audits each returned `total: 0`, `remaining: []`. The evidence directory still contains only the two earlier characterization logs; this host-gate skip created no log or temporary path.
 - Do not use the old unguarded raw-`go test` wrapper again. Retry the corrected wrapper only after a fresh eligible `8/8` sample.
+- Fresh corrected-wrapper gate recheck at 22:56 SGT: load1/load5/load15 `8.34/8.66/9.34`, 10 runnable tasks, 32 CPUs. All four `8/8` values failed; the isolated runner and five-sample baseline did not start, and no new benchmark log or task-owned temporary path was created.
 
 <a id="ch-016-remote-part-prefetch"></a>
 

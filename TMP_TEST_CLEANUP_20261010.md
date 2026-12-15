@@ -33475,3 +33475,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After implementing the isolated, gated wrapper, the focused target passed 3/3 cases. Its immediate temp audit again returned `total: 0`, `remaining: []`.
 - The corrected `make -s benchmark-ch039-after` sampled load1/load5/load15 `14.93/11.54/9.95`, 16 runnable tasks, 32 CPUs, and skipped before invoking the runner. The immediate temp audit returned `total: 0`, `remaining: []`; no benchmark log or temporary path was created.
 - The expected-red missing-module attempt is closed; do not repeat it unchanged. The old raw benchmark command is replaced and must not be used.
+
+## CH-039 baseline host-gate recheck — 2026-12-15 22:56 SGT
+
+- `make -s benchmark-ch039-after` sampled load1/load5/load15 `8.34/8.66/9.34`, 10 runnable tasks, and 32 CPUs. The `8/8` gate failed on all three load values and runnable count; the isolated Go runner and benchmark timing did not start.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No task-owned temporary path or benchmark log was created, so no cleanup action was needed.
+- This is an environment deferral, not a control or candidate result. Retry only after a fresh eligible sample.

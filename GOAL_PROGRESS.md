@@ -60513,3 +60513,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the CH-039 unchanged-source baseline only after a fresh eligible `8/8` sample; require stable results and record them before considering implementation.
 - [ ] Screen a distinct current-primary candidate and continue reconciling the five source catalogs; the unique eligible candidate count remains unknown.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
+
+## CP3446 — CH-039 baseline host-gate recheck — 2026-12-15
+
+- Resume preflight fetched the verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` match at `82d02bf7c447de0a0e11282da74d56a8700d733e`, zero ahead/behind. Existing unrelated dirty source/Makefile paths and untracked recovery artifacts were preserved; the index was empty.
+- Read-only screening confirmed the SQL numeric conjunction's native-`int64` prototype remains rejected at its recorded 1.6% slowdown, while CH-048 cross-field numeric OR's unchanged-source controls failed stability in all nine cells. Neither closed schedule was retried.
+- `make -s benchmark-ch039-after` ran the corrected wrapper and sampled load1/load5/load15 `8.34/8.66/9.34`, 10 runnable tasks on 32 CPUs. The fresh `8/8` gate deferred before runner setup; no baseline timing or candidate result was produced.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary path or benchmark log was created.
+- `make -s verify-benchmark-md-update` passed after writing the checkpoint; scoped `git diff --check` passed, and the immediate owned-temp audit returned total `0`, `remaining: []`.
+- [x] 2026-12-15 22:56 (0:03) Rechecked the CH-039 baseline gate; the host was still ineligible and the isolated runner did not start.
+- [ ] Publish this deferral and source-screen checkpoint to verified upstream `master` without disturbing unrelated edits.
+- [ ] Run the CH-039 unchanged-source five-sample baseline only after a fresh eligible `8/8` sample; record stability and exact resource counts before any implementation.
+- [ ] Continue with a distinct current-primary candidate from the five source catalogs; do not retry closed timing or correctness schedules unchanged.
