@@ -33523,3 +33523,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-chu48-ranked-output-reuse-identical-aa-contract` passed the callable-identity regression (`0.002s`). The isolated runner pinned CPU 4 and reported `scratch_removed=True`. Durable output: `recovery-artifacts/chu48-ranked-output-reuse-20261216-identical-aa/test-20261215T163642.616181Z.log`.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No test-owned temporary path remained; no manual deletion was needed.
 - This was a focused harness test only. No A/A timing ran.
+
+## CHU48 same-callable schedule-002 benchmark cleanup — 2026-12-16 00:47 SGT
+
+- `make -s benchmark-chu48-ranked-output-reuse-identical-aa` passed both fresh `8/8` host gates and ran all four cells/eight alternating pairs. `go test` reported `162.690s`; measured target wall time was about `3:34`. The schedule failed its unchanged 5% spread gate; candidate timing did not run. Evidence: `recovery-artifacts/chu48-ranked-output-reuse-20261216-identical-aa/benchmark-20261215T164439.875340Z.log`.
+- The runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no test-owned `/tmp` artifact remained and no manual deletion was needed.
+- Preserve the small raw log as the failure evidence. Do not repeat schedule 002 unchanged.

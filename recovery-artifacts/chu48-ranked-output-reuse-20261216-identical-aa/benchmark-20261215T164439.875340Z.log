@@ -1,0 +1,136 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatDataStructure
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl
+    chu48_ranked_output_reuse_candidate_test.go:254: host eligibility: logical_cpus=32 load1=7.83 load5=6.75 load15=6.66 runnable=6 limit=8/8
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_01/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_01/A_live         	    8811	    239961 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_01/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_01/B_same_live    	   10000	    235776 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_02/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_02/B_same_live    	   10000	    229254 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_02/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_02/A_live         	   10000	    227138 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_03/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_03/A_live         	   10000	    242687 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_03/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_03/B_same_live    	    9219	    235952 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_04/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_04/B_same_live    	    9609	    229308 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_04/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_04/A_live         	    9614	    232670 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_05/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_05/A_live         	   10000	    244511 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_05/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_05/B_same_live    	    9866	    234822 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_06/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_06/B_same_live    	    9564	    284368 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_06/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_06/A_live         	    9819	    232637 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_07/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_07/A_live         	   10000	    231328 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_07/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_07/B_same_live    	    9972	    228706 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_08/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_08/B_same_live    	   10000	    232438 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_08/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_nil/pair_08/A_live         	   10000	    233287 ns/op	   15864 B/op	      46 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_01/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_01/A_live      	    9706	    235605 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_01/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_01/B_same_live 	   10000	    231848 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_02/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_02/B_same_live 	    9534	    241743 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_02/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_02/A_live      	   10226	    231374 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_03/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_03/A_live      	   10000	    232055 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_03/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_03/B_same_live 	    9994	    229212 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_04/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_04/B_same_live 	   10000	    240734 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_04/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_04/A_live      	   10000	    233525 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_05/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_05/A_live      	   10000	    231927 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_05/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_05/B_same_live 	   10000	    236334 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_06/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_06/B_same_live 	   10291	    237475 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_06/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_06/A_live      	    9842	    238469 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_07/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_07/A_live      	   10000	    232401 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_07/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_07/B_same_live 	    9913	    235948 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_08/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_08/B_same_live 	    9906	    230523 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_08/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_10_prefix/pair_08/A_live      	   10000	    230383 ns/op	   15704 B/op	      45 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_01/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_01/A_live        	    9432	    248395 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_01/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_01/B_same_live   	    9547	    249926 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_02/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_02/B_same_live   	    9596	    254508 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_02/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_02/A_live        	    9630	    252648 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_03/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_03/A_live        	    9426	    254971 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_03/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_03/B_same_live   	    9115	    254885 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_04/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_04/B_same_live   	    9597	    253043 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_04/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_04/A_live        	    9499	    255761 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_05/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_05/A_live        	    8964	    264870 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_05/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_05/B_same_live   	    8373	    260565 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_06/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_06/B_same_live   	    8758	    262085 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_06/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_06/A_live        	    8536	    255830 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_07/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_07/A_live        	    9178	    263804 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_07/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_07/B_same_live   	    9465	    258136 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_08/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_08/B_same_live   	    9525	    263988 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_08/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_nil/pair_08/A_live        	    8889	    265418 ns/op	   24152 B/op	     139 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_01/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_01/A_live     	    8970	    253801 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_01/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_01/B_same_live         	    9001	    266647 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_02/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_02/B_same_live         	    9182	    261343 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_02/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_02/A_live              	    8493	    264321 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_03/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_03/A_live              	    9610	    250818 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_03/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_03/B_same_live         	    9208	    254964 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_04/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_04/B_same_live         	    9486	    250851 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_04/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_04/A_live              	    8929	    254583 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_05/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_05/A_live              	    9370	    250315 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_05/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_05/B_same_live         	    9447	    250080 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_06/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_06/B_same_live         	    9571	    248097 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_06/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_06/A_live              	    9069	    248108 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_07/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_07/A_live              	    8900	    248126 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_07/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_07/B_same_live         	    9471	    260462 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_08/B_same_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_08/B_same_live         	    9206	    250132 ns/op	   22360 B/op	     138 allocs/op
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_08/A_live
+BenchmarkCHU48RankedOutputReuseAAIdenticalControl/needle_rare_limit_100_prefix/pair_08/A_live              	    9561	    245512 ns/op	   22360 B/op	     138 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	162.690s
