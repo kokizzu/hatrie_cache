@@ -33511,3 +33511,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Fresh read-only sample: load1/load5/load15 `5.91/7.98/9.00`, 6 runnable tasks on 32 CPUs. Load15 exceeded the `8/8` gate; the benchmark target and isolated runner were not invoked.
 - No test, benchmark, or setup ran, so this gate-only check created no task-owned temporary paths. No cleanup action was needed.
 - This is an environment deferral, not a candidate result or regression. Retry only after a fresh eligible sample.
+
+## CHU48 same-callable harness expected-red cleanup — 2026-12-16 00:33 SGT
+
+- `make -s test-chu48-ranked-output-reuse-identical-aa-contract` passed fixture syntax and failed at compilation because the intentionally planned `chu48RankedOutputReuseIdenticalAAArms` helper was not yet present. No test body, A/A setup, or timing ran. The isolated runner pinned CPU 8, reported `scratch_removed=True`, and took about 0:30 wall time. Evidence: `recovery-artifacts/chu48-ranked-output-reuse-20261216-identical-aa/test-20261215T163335.500844Z.log`.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned `/tmp` artifacts remained. No manual cleanup was needed.
+- This expected-red attempt is recorded; do not repeat the missing-helper test unchanged.
+
+## CHU48 same-callable harness green cleanup — 2026-12-16 00:38 SGT
+
+- `make -s test-chu48-ranked-output-reuse-identical-aa-contract` passed the callable-identity regression (`0.002s`). The isolated runner pinned CPU 4 and reported `scratch_removed=True`. Durable output: `recovery-artifacts/chu48-ranked-output-reuse-20261216-identical-aa/test-20261215T163642.616181Z.log`.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No test-owned temporary path remained; no manual deletion was needed.
+- This was a focused harness test only. No A/A timing ran.

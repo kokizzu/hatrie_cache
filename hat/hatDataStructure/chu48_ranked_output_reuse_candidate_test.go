@@ -5,11 +5,25 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"reflect"
 	"sort"
 	"strconv"
 	"strings"
 	"testing"
 )
+
+func TestCHU48RankedOutputReuseIdenticalAAArmsShareCallable(t *testing.T) {
+	arms := chu48RankedOutputReuseIdenticalAAArms()
+	if arms[0].name != "A_live" || arms[1].name != "B_same_live" {
+		t.Fatalf("unexpected identical-source arms: %q, %q", arms[0].name, arms[1].name)
+	}
+	if arms[0].run == nil || arms[1].run == nil {
+		t.Fatal("identical-source control arm has no callable")
+	}
+	if reflect.ValueOf(arms[0].run).Pointer() != reflect.ValueOf(arms[1].run).Pointer() {
+		t.Fatal("unchanged-source A/A arms must use the same callable")
+	}
+}
 
 func TestCHU48RankedOutputReuseCandidateParity(t *testing.T) {
 	documents := ch025BenchmarkDocuments()[:10_000]
@@ -219,11 +233,22 @@ type chu48RankedOutputReuseAAArm struct {
 	run  func(*TokenPostingsIndex, []TokenPostingsRankedRow, string, TokenPostingsRankOptions) ([]TokenPostingsRankedRow, error)
 }
 
+func chu48RankedOutputReuseLiveAAFunction(index *TokenPostingsIndex, dst []TokenPostingsRankedRow, query string, options TokenPostingsRankOptions) ([]TokenPostingsRankedRow, error) {
+	return index.MatchRankedInto(dst, query, options)
+}
+
+func chu48RankedOutputReuseIdenticalAAArms() [2]chu48RankedOutputReuseAAArm {
+	return [2]chu48RankedOutputReuseAAArm{
+		{name: "A_live", run: chu48RankedOutputReuseLiveAAFunction},
+		{name: "B_same_live", run: chu48RankedOutputReuseLiveAAFunction},
+	}
+}
+
 var chu48RankedOutputReuseAABenchmarkSink []TokenPostingsRankedRow
 
-// BenchmarkCHU48RankedOutputReuseAA compares the unchanged live implementation
-// with its frozen equivalent on the preregistered sparse query and destinations.
-func BenchmarkCHU48RankedOutputReuseAA(b *testing.B) {
+// BenchmarkCHU48RankedOutputReuseAAIdenticalControl verifies the same live
+// callable through both alternating unchanged-source control arms.
+func BenchmarkCHU48RankedOutputReuseAAIdenticalControl(b *testing.B) {
 	b.StopTimer()
 	eligible, gate := chu48RankedOutputReuseHostGate()
 	b.Logf("host eligibility: %s", gate)
@@ -244,31 +269,18 @@ func BenchmarkCHU48RankedOutputReuseAA(b *testing.B) {
 		{name: "needle_rare_limit_100_nil", query: "needle rare", limit: 100},
 		{name: "needle_rare_limit_100_prefix", query: "needle rare", limit: 100, withPrefix: true},
 	}
-	arms := [2]chu48RankedOutputReuseAAArm{
-		{
-			name: "A_live",
-			run: func(index *TokenPostingsIndex, dst []TokenPostingsRankedRow, query string, options TokenPostingsRankOptions) ([]TokenPostingsRankedRow, error) {
-				return index.MatchRankedInto(dst, query, options)
-			},
-		},
-		{
-			name: "B_frozen",
-			run: func(index *TokenPostingsIndex, dst []TokenPostingsRankedRow, query string, options TokenPostingsRankOptions) ([]TokenPostingsRankedRow, error) {
-				return chu48RankedExhaustiveReference(index, dst, query, options)
-			},
-		},
-	}
+	arms := chu48RankedOutputReuseIdenticalAAArms()
 	for _, workload := range workloads {
 		workload := workload
 		options := TokenPostingsRankOptions{Limit: workload.limit}
-		productionDst := chu48RankedOutputReuseAABenchmarkDestination(prefix, workload)
-		referenceDst := chu48RankedOutputReuseAABenchmarkDestination(prefix, workload)
-		production, productionErr := index.MatchRankedInto(productionDst, workload.query, options)
-		reference, referenceErr := chu48RankedExhaustiveReference(index, referenceDst, workload.query, options)
-		if !errorsSame(productionErr, referenceErr) || !sameCHU48RankedRows(production, reference) {
-			b.Fatalf("live/frozen baseline mismatch for %s: errors %v/%v, rows equal=%t", workload.name, productionErr, referenceErr, sameCHU48RankedRows(production, reference))
+		first := chu48RankedOutputReuseAABenchmarkDestination(prefix, workload)
+		second := chu48RankedOutputReuseAABenchmarkDestination(prefix, workload)
+		firstRows, firstErr := arms[0].run(index, first, workload.query, options)
+		secondRows, secondErr := arms[1].run(index, second, workload.query, options)
+		if !errorsSame(firstErr, secondErr) || !sameCHU48RankedRows(firstRows, secondRows) {
+			b.Fatalf("same-callable baseline mismatch for %s: errors %v/%v, rows equal=%t", workload.name, firstErr, secondErr, sameCHU48RankedRows(firstRows, secondRows))
 		}
-		expectedRows := len(production)
+		expectedRows := len(firstRows)
 		for pair := 0; pair < 8; pair++ {
 			pairArms := arms
 			if pair%2 == 1 {

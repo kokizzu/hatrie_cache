@@ -372,6 +372,32 @@ test-chu13-two-token-phrase-parity: optimization-chu13-two-token-fixture-syntax
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/chu13-two-token-fastpath-20261206
 
+.PHONY: test-chu48-ranked-output-reuse-identical-aa-contract
+test-chu48-ranked-output-reuse-identical-aa-contract: optimization-chu48-ranked-output-reuse-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestCHU48RankedOutputReuseIdenticalAAArmsShareCallable$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/chu48-ranked-output-reuse-20261216-identical-aa
+
+.PHONY: benchmark-chu48-ranked-output-reuse-identical-aa
+benchmark-chu48-ranked-output-reuse-identical-aa: optimization-chu48-ranked-output-reuse-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode benchmark \
+		--package ./hat/hatDataStructure \
+		--bench '^BenchmarkCHU48RankedOutputReuseAAIdenticalControl$$' \
+		--benchtime 2s \
+		--count 1 \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/chu48-ranked-output-reuse-20261216-identical-aa
+
 .PHONY: optimization-chu48-wand-fixture-syntax test-chu48-wand-parity
 optimization-chu48-wand-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \

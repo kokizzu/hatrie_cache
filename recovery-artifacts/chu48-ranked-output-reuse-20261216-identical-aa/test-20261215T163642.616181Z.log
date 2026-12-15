@@ -1,0 +1,4 @@
+=== RUN   TestCHU48RankedOutputReuseIdenticalAAArmsShareCallable
+--- PASS: TestCHU48RankedOutputReuseIdenticalAAArmsShareCallable (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.002s
