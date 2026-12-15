@@ -60272,3 +60272,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] After a fresh eligible `8/8` host sample, run the CH-039 raw-string exact-state characterization and unchanged-source baseline; do not implement before its correctness and performance gates pass.
 - [ ] Advance the next independent current-primary candidate screen, continue reconciling 648 source rows, and keep the unique eligible optimization count unknown until verified.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, rollback of measured regressions, and incremental publication to primary `master`.
+
+## CP3424 — CH-039 raw-string characterization draft — 2026-12-15
+
+- Resume preflight before the test-only edit: local `master`, `FETCH_HEAD`, and `origin/master` matched at `f80c0ef0d6250ad947b0d66fd155f22348b067a2`, with zero ahead/behind and an empty index. Existing unrelated worktree edits and recovery artifacts were preserved.
+- Added characterization coverage in `hat/hatSql/auto_distinct_test.go` for exact duplicates and escaped strings, invalid-UTF-8 replacement collisions, custom JSON-marshaled equality and failures, exact-limit HLL promotion using canonical JSON keys, and parity between materialized and streamed execution. Extended `scripts/test-sql-approximate-aggregates.sh` so the existing Make test target includes these cases. `gofmt` and scoped `git diff --check` passed. These test-only edits are unverified and remain uncommitted; `hat/hatSql/auto_distinct.go` is unchanged.
+- Fresh host sample at 14:58 SGT: load1/load5/load15 `7.17/6.96/7.00`, 9 runnable tasks on 32 CPUs. The preregistered `8/8` gate failed on runnable tasks; the focused test target and benchmark were not invoked. This is a host deferral, not a test failure or candidate result.
+- No test runner or benchmark started and no test-owned temporary paths were created; no cleanup was needed. The previous `optimization-tmp-current-status` audit reported total `0`, `remaining: []`.
+- [x] 2026-12-15 14:59 (0:01) Validated the progress checkpoint with `make -s verify-benchmark-md-update` and `git diff --check`; the immediate temporary inventory was zero.
+- [ ] Publish this host-gate and test-draft checkpoint to primary `master`; leave the unrun test edits uncommitted.
+- [ ] After a fresh eligible `8/8` sample, run the authored characterization tests against unchanged production and verify temporary cleanup. Keep the draft open until the tests actually pass.
+- [ ] Run the unchanged-source five-sample `BenchmarkSQLAutoDistinct` baseline under its preregistered gate; preserve raw results and cleanup evidence.
+- [ ] Implement the raw-string exact-state path only after characterization and baseline pass; rerun correctness and equivalent benchmarks, rolling back any regression.
+- [ ] Continue with the next current-primary candidate and reconcile the remaining source rows; the unique eligible count remains unknown.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, rollback of measured regressions, and incremental publication to primary `master`.
