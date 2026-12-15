@@ -44201,3 +44201,12 @@ registered parity, resource, spread, and latency requirements. No test,
 benchmark, or production change ran during this read-only source screen, and
 no task-owned temporary path was created. Keep CH042 queued behind those gates;
 do not repeat the closed CP1777 comparison unchanged.
+
+## CH-039 candidate host-gate recheck — 2026-12-16 00:05 SGT
+
+The fresh read-only host sample was load1/load5/load15 `8.21/8.35/8.66`, with
+5 runnable tasks on 32 CPUs. All three load values exceeded the registered
+`8/8` limit, so no benchmark target, isolated runner, setup, test, or timing
+was invoked. Production remains unchanged. No task-owned temporary path was
+created. This is an environment deferral, not an unchanged-source control
+result or candidate regression; retry only after a later fresh eligible sample.

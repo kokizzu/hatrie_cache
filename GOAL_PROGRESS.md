@@ -60572,3 +60572,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No test or benchmark ran and no task-owned temporary path was created. This is an environment deferral, not a candidate regression.
 - [ ] Retry the CH-039 candidate comparison only after a fresh eligible `8/8` host sample.
 - [ ] Continue screening a distinct current-primary candidate while the CH-039 host gate is blocked; inspect caller paths, tests, benchmark, and failure history before selecting one.
+
+## CP3451 — CH-039 fresh host-gate recheck — 2026-12-16
+
+- Resume preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `83fb3afc21ff1d62818d79d75090f63bfbfe50c4`, zero ahead/behind. Existing unrelated working-tree edits and recovery artifacts were preserved; the index was empty.
+- Fresh read-only sample at 00:05 SGT: load1/load5/load15 `8.21/8.35/8.66`, 5 runnable tasks on 32 CPUs. The registered CH-039 `8/8` gate failed on all three load limits. No benchmark target, runner, setup, test, or timing started; production remains unchanged.
+- No task-owned temporary path was created. This is an environment deferral, not a control result or candidate regression. Do not retry until a later fresh eligible sample.
+- [x] 2026-12-16 00:06 (0:04) Rechecked CH-039 eligibility and recorded the host deferral without invoking the benchmark runner.
+- [ ] Retry the CH-039 candidate comparison only after a fresh eligible `8/8` host sample.
+- [ ] Continue screening distinct current-primary candidates; inspect caller paths, tests, benchmark, and failed-attempt history before selecting one.
+- [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
