@@ -41418,6 +41418,20 @@ commands.
 - Disposition: the scalar specialization is not installed on current `master`; production stayed on the existing evaluator and no rollback was needed. Keep SQL ordinal 4 open for durable edge-case characterization and matched whole-query cost qualification. No Go test, benchmark, or production edit ran during this recovery audit.
 - Retry condition: do not retry the three-predicate scalar loop or its schedule unchanged. A distinct SIMD/mask proposal requires a demonstrated remaining native-path gap, test-first exact parity for cancellation, segments, NULL, missing values, aggregates, one predicate, and broad selectivity, stable same-source controls, and a preregistered gain threshold. The 2026-10-22 plan named a 15% minimum; do not lower it without new evidence.
 
+#### Current-primary characterization follow-up — 2026-12-15
+
+Restored `TestSQLColumnarNumericConjunctionPreservesNullMissingAndCancellation`
+from unpublished checkpoint `78d5d9b78`; the old checkpoint is not an ancestor of
+current `master`. The focused test compares the public columnar result with the
+row-materialized executor for explicit NULL and missing fields, verifies the
+`COLUMNAR NUMERIC FILTER` plan, and checks canceled-context errors. The existing
+focused Make target now uses an isolated Go cache and audits its `/tmp` scratch.
+Both focused tests passed; logs are in
+`recovery-artifacts/sql-columnar-numeric-conjunction-20261215/`. This restores
+correctness coverage only: no production code or behavior changed, and the
+matched whole-query cost comparison remains open. The rejected native-`int64`
+prototype and its unchanged retry restriction remain closed.
+
 ### SQL-C99-CORRELATED-LOOKUP-001 — current-primary adoption/provenance hold — 2026-12-09
 
 - Affected goal: SQL candidate row 75, de-correlating eligible scalar correlated subqueries into joins. Current primary `f210bf094` has no correlated scalar lookup plan: `evalSQLScalarSubquery` in `hat/hatSql/subquery.go` calls `executeSQLExpressionSubquery` for each evaluation. Existing public tests cover correlated `EXISTS`, `NOT EXISTS`, and a scalar predicate, not the proposed scalar projection lookup path.

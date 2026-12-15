@@ -60433,3 +60433,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-15 20:06 (0:10) Completed the schedule-006 round-1 host-gate attempt; 21 samples stayed ineligible, the runner was not invoked, and temporary audits were empty.
 - [ ] Retry schedule 006 only after a fresh sustained eligible `8/8` sample; require two stable unchanged-source rounds before candidate timing.
 - [ ] Continue current-caller screening and five-source reconciliation; unique eligible candidate count remains unknown.
+
+## CP3440 — SQL numeric conjunction characterization recovery — 2026-12-15
+
+- Resume preflight verified the repository's sole local branch is `master`; the checked-out source was the verified `origin/master` checkpoint `0783e4b6d0d2b5d963528bd73c7023630ee185c2`. Existing unrelated source edits, Makefile changes, scripts, and recovery artifacts were preserved.
+- The previously recorded `TestSQLColumnarNumericConjunctionPreservesNullMissingAndCancellation` existed in unpublished checkpoint `78d5d9b78` but was absent from current `master`. Restored it to the current test file; it compares the public columnar result to row materialization for explicit NULL and missing fields, verifies the specialized plan, and checks canceled-context errors.
+- The old focused target first failed before running Go tests because the default `/home/kyz/.cache/go-build` path failed initialization. Updated the focused script to use the isolated test runner and audited scratch. The unchanged baseline passed before restoring the missing case; both focused cases passed afterward.
+- The isolated runner reported `scratch_removed=true` on both runs. Immediate owned-temp audits returned `total: 0`, `remaining: []`. Logs: `recovery-artifacts/sql-columnar-numeric-conjunction-20261215/test-20261215T131532Z-192572.log` and `test-20261215T131742Z-234384.log`.
+- No production code, public contract, behavior, or benchmark changed. SQL candidate row 4 remains open for matched whole-query cost qualification; the rejected native-`int64` scalar prototype was not retried.
+- [ ] Publish this focused correctness checkpoint to verified `origin/master`; verify zero ahead/behind.
+- [ ] Continue only with a distinct eligible candidate or a registered cost comparison after its host gates qualify. The complete hundreds-each, five-source optimization objective remains active.

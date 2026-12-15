@@ -33405,3 +33405,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The fixture syntax check and 15 Python harness tests passed. Immediate `optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact `/tmp` scans for `hatrie-go-test-values.*`, `hatrie-sql-in-*`, and `ch028-aa-unit-*` found no paths.
 - The 600-second host gate ended after 21 failed samples and did not invoke the isolated Go runner, so no runner scratch was created. The preserved sample/state record is `recovery-artifacts/ch028-small-source-wrap-20261215-r006/aa-round-1-state.json`.
+
+## SQL numeric conjunction characterization — 2026-12-15 21:15–21:18 SGT
+
+- The first `make -s test-sql-columnar-numeric-conjunction` attempt stopped before Go tests because the default `/home/kyz/.cache/go-build` path failed initialization (`mkdir ...: file exists`). No test ran; the immediate owned-temp audit returned total 0.
+- Updated the focused script to call `scripts/go-test-isolated.sh` with a private `GOCACHE`, `TMPDIR`, and `GOTMPDIR`; its scratch prefix is covered by `optimization-tmp-current-status`.
+- The existing numeric conjunction baseline test then passed (`hat/hatCache`, 0.006s; target wall time about 35s). Evidence: `recovery-artifacts/sql-columnar-numeric-conjunction-20261215/test-20261215T131532Z-192572.log`.
+- Restored the historical NULL/missing/cancellation characterization and reran both focused tests; they passed (`hat/hatCache`, 0.007s; target wall time about 28s). Evidence: `recovery-artifacts/sql-columnar-numeric-conjunction-20261215/test-20261215T131742Z-234384.log`.
+- Both isolated runs reported `scratch_removed=true`; the immediate owned-temp audits returned `total: 0`, `remaining: []`. No production code or benchmark ran, and the rejected scalar prototype was not retried.
