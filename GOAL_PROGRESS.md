@@ -60347,3 +60347,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Implement only if correctness and baseline gates pass; rerun focused tests and equivalent benchmarks, rolling back any measured regression.
 - [ ] Screen the next distinct current-primary candidate and reconcile the open source catalogs; the global unique eligible count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
+
+## CP3431 — M235 fresh host-gate deferral — 2026-12-15
+
+- Resume preflight: verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, with `origin/HEAD` on `master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `9045a0370e367e4031f5a1baf0ccae728f757e7a`, zero ahead/behind. The index remained empty. Existing unrelated source, Makefile, script, and recovery-artifact edits were preserved.
+- Fresh read-only sample at 18:05 SGT: load1/load5/load15 `9.50/14.29/15.06`, 2 runnable tasks on 32 CPUs. M235's registered `8/8` gate failed on load. No test, benchmark target, runner, setup, or timing arm ran; no task-owned temporary path was created.
+- M235's existing test-first parity evidence remains valid; production has no non-test in-tree caller, so any measured gain must remain labeled a synthetic API workload. Its unchanged-source A/A and candidate performance gates remain open.
+- [x] 2026-12-15 18:06 (0:01) Rechecked and recorded M235's host-gate deferral; no test or task-owned temporary path was created.
+- [ ] Retry M235 unchanged-source A/A only after a fresh eligible `8/8` sample.
+- [ ] Continue the catalog/crosswalk reconciliation and behavior-preserving optimization goal; the unique eligible candidate count remains unknown.

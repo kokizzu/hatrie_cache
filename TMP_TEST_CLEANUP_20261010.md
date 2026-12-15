@@ -33358,3 +33358,7 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-sql-approximate-aggregates` passed the focused `hat/hatSql` tests (`0.012s` package time; 45.8 seconds total target wall time). Evidence: `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261215T094750Z-3355449.log`. Production code did not change.
 - The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; an exact `/tmp` scan for `hatrie-go-test-values.*` and `hatrie-sql-in-*` found no paths.
 - Fresh post-test gate at 17:49 SGT: `23.25/15.94/12.36`, 7 runnable tasks on 32 CPUs. All load limits failed; the unchanged-source benchmark did not start. No task-owned temporary files remain.
+
+## M235 host-gate deferral — 2026-12-15 18:05 SGT
+
+- Read-only sample: load1/load5/load15 `9.50/14.29/15.06`, 2 runnable tasks on 32 CPUs. The registered `8/8` gate failed, so no test, benchmark, or runner started and no task-owned temporary path was created. No cleanup action was needed.
