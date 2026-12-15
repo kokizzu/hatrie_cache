@@ -21,10 +21,10 @@ from t_u50_benchmark_gate import HostSample, inspect_host_gate
 ROW_COUNTS = (8, 64, 1024, 4096)
 WORKER_COUNTS = (0, 2)
 QUERY_CASES = ("default-eight", "max-threads-eight")
-SCHEDULE_ID = "PREREG-CH028-SMALL-SOURCE-WRAP-004"
-PAIR_COUNT = 6
+SCHEDULE_ID = "PREREG-CH028-SMALL-SOURCE-WRAP-005"
+PAIR_COUNT = 12
 ARM_DURATION = "2s"
-EVIDENCE_DIR = "recovery-artifacts/ch028-small-source-wrap-20261215-r004"
+EVIDENCE_DIR = "recovery-artifacts/ch028-small-source-wrap-20261215-r005"
 TEST_RUN = r"^TestCH028SmallSourceWrapUnchangedSourceAA$"
 TEST_SETUP_RUN = r"^TestCH028"
 RESULT_MARKER = "CH028_AA_RESULT_JSON="
@@ -151,16 +151,24 @@ def validate_round_result(result: dict[str, object], expected_round: int) -> Non
             if len(set(arrays[key])) != 1:
                 raise ValueError(f"cell {name} {key} resource samples are not stable")
         ratios = [a / b for a, b in zip(arrays["a_ns"], arrays["b_ns"])]
-        for label, values in (
-            ("A", arrays["a_ns"]),
-            ("B", arrays["b_ns"]),
-            ("paired", ratios),
-        ):
-            spread = _spread(values)
-            if spread > MAX_SPREAD:
-                raise ValueError(
-                    f"cell {name} {label} spread {spread:.4f} exceeds 5%; close this schedule"
-                )
+        spreads = {
+            "a_spread": _spread(arrays["a_ns"]),
+            "b_spread": _spread(arrays["b_ns"]),
+            "paired_spread": _spread(ratios),
+        }
+        for key, spread in spreads.items():
+            reported = cell.get(key)
+            if (
+                isinstance(reported, bool)
+                or not isinstance(reported, (int, float))
+                or not math.isfinite(reported)
+                or not math.isclose(reported, spread, rel_tol=1e-12, abs_tol=1e-12)
+            ):
+                raise ValueError(f"cell {name} {key} diagnostic does not match its samples")
+        if spreads["paired_spread"] > MAX_SPREAD:
+            raise ValueError(
+                f"cell {name} paired spread {spreads['paired_spread']:.4f} exceeds 5%; close this schedule"
+            )
 
 
 def validate_round_pair(

@@ -34,12 +34,12 @@ class CH028SmallSourceWrapAATests(unittest.TestCase):
         self.assertEqual(ROW_COUNTS, (8, 64, 1024, 4096))
         self.assertEqual(WORKER_COUNTS, (0, 2))
         self.assertEqual(QUERY_CASES, ("default-eight", "max-threads-eight"))
-        self.assertEqual(PAIR_COUNT, 6)
+        self.assertEqual(PAIR_COUNT, 12)
         self.assertEqual(ARM_DURATION, "2s")
-        self.assertEqual(SCHEDULE_ID, "PREREG-CH028-SMALL-SOURCE-WRAP-004")
+        self.assertEqual(SCHEDULE_ID, "PREREG-CH028-SMALL-SOURCE-WRAP-005")
         self.assertEqual(
             EVIDENCE_DIR,
-            "recovery-artifacts/ch028-small-source-wrap-20261215-r004",
+            "recovery-artifacts/ch028-small-source-wrap-20261215-r005",
         )
         self.assertEqual(HOST_GATE_REQUIRED_SAMPLES, 3)
         self.assertEqual(HOST_GATE_SAMPLE_INTERVAL_SECONDS, 30)
@@ -68,6 +68,42 @@ class CH028SmallSourceWrapAATests(unittest.TestCase):
         self.assertEqual(result, {"round": 1, "cells": []})
         with self.assertRaisesRegex(ValueError, "result marker"):
             parse_round_result("go test passed without timing results")
+
+    def test_round_stability_gates_on_paired_spread_and_keeps_raw_arm_spreads(self) -> None:
+        result = _round(1, 100.0)
+        result["pair_count"] = 12
+        cell = result["cells"][0]
+        arm_times = [100, 140, 105, 130, 110, 135, 102, 138, 108, 125, 115, 132]
+        cell["a_ns"] = arm_times
+        cell["b_ns"] = list(arm_times)
+        cell["a_bytes"] = [96] * 12
+        cell["b_bytes"] = [96] * 12
+        cell["a_allocs"] = [1] * 12
+        cell["b_allocs"] = [1] * 12
+        cell["checksums"] = [123] * 12
+        cell["a_spread"] = 140 / 100 - 1
+        cell["b_spread"] = 140 / 100 - 1
+        cell["paired_spread"] = 0.0
+
+        self.assertEqual(validate_round_result(result, 1), None)
+
+    def test_round_stability_rejects_paired_ratio_spread_over_five_percent(self) -> None:
+        result = _round(1, 100.0)
+        result["pair_count"] = 12
+        cell = result["cells"][0]
+        cell["a_ns"] = [100] * 12
+        cell["b_ns"] = [100] * 11 + [110]
+        cell["a_bytes"] = [96] * 12
+        cell["b_bytes"] = [96] * 12
+        cell["a_allocs"] = [1] * 12
+        cell["b_allocs"] = [1] * 12
+        cell["checksums"] = [123] * 12
+        cell["a_spread"] = 0.0
+        cell["b_spread"] = 0.1
+        cell["paired_spread"] = 0.1
+
+        with self.assertRaisesRegex(ValueError, "paired spread"):
+            validate_round_result(result, 1)
 
     def test_runner_persists_failure_diagnostics_when_round_closes(self) -> None:
         sample = HostSample(3.0, 3.0, 3.0, 2, 32)
@@ -280,6 +316,9 @@ def _round(number: int, ns: float) -> dict[str, object]:
                 "a_allocs": [1] * PAIR_COUNT,
                 "b_allocs": [1] * PAIR_COUNT,
                 "checksums": [123] * PAIR_COUNT,
+                "a_spread": 0.0,
+                "b_spread": 0.0,
+                "paired_spread": 0.0,
             }
             for name in names
         ],

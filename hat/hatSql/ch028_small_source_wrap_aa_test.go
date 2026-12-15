@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	ch028SmallSourceWrapAAPairCount   = 6
+	ch028SmallSourceWrapAAPairCount   = 12
 	ch028SmallSourceWrapAAArmDuration = 2 * time.Second
 	ch028SmallSourceWrapAAMaxSpread   = 0.05
 )
@@ -44,14 +44,17 @@ type ch028SmallSourceWrapAASample struct {
 }
 
 type ch028SmallSourceWrapAACell struct {
-	Name      string    `json:"name"`
-	ANS       []float64 `json:"a_ns"`
-	BNS       []float64 `json:"b_ns"`
-	ABytes    []float64 `json:"a_bytes"`
-	BBytes    []float64 `json:"b_bytes"`
-	AAllocs   []float64 `json:"a_allocs"`
-	BAllocs   []float64 `json:"b_allocs"`
-	Checksums []uint64  `json:"checksums"`
+	Name         string    `json:"name"`
+	ANS          []float64 `json:"a_ns"`
+	BNS          []float64 `json:"b_ns"`
+	ABytes       []float64 `json:"a_bytes"`
+	BBytes       []float64 `json:"b_bytes"`
+	AAllocs      []float64 `json:"a_allocs"`
+	BAllocs      []float64 `json:"b_allocs"`
+	Checksums    []uint64  `json:"checksums"`
+	ASpread      float64   `json:"a_spread"`
+	BSpread      float64   `json:"b_spread"`
+	PairedSpread float64   `json:"paired_spread"`
 }
 
 type ch028SmallSourceWrapAAResult struct {
@@ -75,14 +78,17 @@ func TestCH028SmallSourceWrapAAResultJSONRoundTrip(t *testing.T) {
 		PairCount:   ch028SmallSourceWrapAAPairCount,
 		ArmDuration: ch028SmallSourceWrapAAArmDuration.String(),
 		Cells: []ch028SmallSourceWrapAACell{{
-			Name:      "wrap_rows_8_workers_0",
-			ANS:       []float64{100},
-			BNS:       []float64{101},
-			ABytes:    []float64{96},
-			BBytes:    []float64{96},
-			AAllocs:   []float64{1},
-			BAllocs:   []float64{1},
-			Checksums: []uint64{123},
+			Name:         "wrap_rows_8_workers_0",
+			ANS:          []float64{100},
+			BNS:          []float64{101},
+			ABytes:       []float64{96},
+			BBytes:       []float64{96},
+			AAllocs:      []float64{1},
+			BAllocs:      []float64{1},
+			Checksums:    []uint64{123},
+			ASpread:      0.01,
+			BSpread:      0.02,
+			PairedSpread: 0.005,
 		}},
 	}
 	encoded, err := json.Marshal(want)
@@ -136,6 +142,35 @@ func TestCH028SmallSourceWrapAAFailureRecordPreservesPartialCell(t *testing.T) {
 	}
 	if len(got.Cells) != 1 || !reflect.DeepEqual(got.Cells[0], cell) {
 		t.Fatalf("failure diagnostic cells = %#v, want partial cell %#v", got.Cells, cell)
+	}
+}
+
+func TestCH028SmallSourceWrapAAPairedSpreadGateRetainsRawArmSpreads(t *testing.T) {
+	stable := ch028SmallSourceWrapAACell{
+		Name: "wrap_rows_8_workers_0",
+		ANS:  []float64{100, 140, 105, 130, 110, 135, 102, 138, 108, 125, 115, 132},
+		BNS:  []float64{100, 140, 105, 130, 110, 135, 102, 138, 108, 125, 115, 132},
+	}
+	if err := ch028SmallSourceWrapAAGatePairedSpread(&stable); err != nil {
+		t.Fatalf("common-mode arm variation should pass paired gate: %v", err)
+	}
+	if stable.ASpread <= ch028SmallSourceWrapAAMaxSpread || stable.BSpread <= ch028SmallSourceWrapAAMaxSpread {
+		t.Fatalf("raw arm spreads were not retained: A=%v B=%v", stable.ASpread, stable.BSpread)
+	}
+	if stable.PairedSpread > ch028SmallSourceWrapAAMaxSpread {
+		t.Fatalf("paired spread = %v, want <= %v", stable.PairedSpread, ch028SmallSourceWrapAAMaxSpread)
+	}
+
+	unstable := ch028SmallSourceWrapAACell{
+		Name: "wrap_rows_8_workers_0",
+		ANS:  []float64{100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100},
+		BNS:  []float64{100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 110},
+	}
+	if err := ch028SmallSourceWrapAAGatePairedSpread(&unstable); err == nil {
+		t.Fatal("paired spread above 5% passed the stability gate")
+	}
+	if unstable.PairedSpread <= ch028SmallSourceWrapAAMaxSpread {
+		t.Fatalf("failed paired spread was not retained: %v", unstable.PairedSpread)
 	}
 }
 
@@ -356,24 +391,32 @@ func ch028SmallSourceWrapAARunCell(workload ch028SmallSourceWrapAAWorkload) (ch0
 			return cell, fmt.Errorf("pair %d resource samples are unstable: bytes/op A=%v B=%v allocs/op A=%v B=%v", pair+1, cell.ABytes, cell.BBytes, cell.AAllocs, cell.BAllocs)
 		}
 	}
+	if err := ch028SmallSourceWrapAAGatePairedSpread(&cell); err != nil {
+		return cell, err
+	}
+	return cell, nil
+}
+
+func ch028SmallSourceWrapAAGatePairedSpread(cell *ch028SmallSourceWrapAACell) error {
+	if len(cell.ANS) != ch028SmallSourceWrapAAPairCount || len(cell.BNS) != ch028SmallSourceWrapAAPairCount {
+		return fmt.Errorf("timing samples must contain %d pairs", ch028SmallSourceWrapAAPairCount)
+	}
 	paired := make([]float64, ch028SmallSourceWrapAAPairCount)
 	for pair := range paired {
 		paired[pair] = cell.ANS[pair] / cell.BNS[pair]
 	}
-	for _, sample := range []struct {
-		label  string
-		values []float64
-	}{
-		{label: "A", values: cell.ANS},
-		{label: "B", values: cell.BNS},
-		{label: "paired", values: paired},
-	} {
-		spread := ch028SmallSourceWrapAASpread(sample.values)
-		if spread > ch028SmallSourceWrapAAMaxSpread {
-			return cell, fmt.Errorf("%s sample spread %.4f exceeds 5%%; close this schedule", sample.label, spread)
-		}
+	cell.ASpread = ch028SmallSourceWrapAASpread(cell.ANS)
+	cell.BSpread = ch028SmallSourceWrapAASpread(cell.BNS)
+	cell.PairedSpread = ch028SmallSourceWrapAASpread(paired)
+	if cell.PairedSpread > ch028SmallSourceWrapAAMaxSpread {
+		return fmt.Errorf(
+			"paired sample spread %.4f exceeds 5%%; close this schedule (A spread %.4f, B spread %.4f)",
+			cell.PairedSpread,
+			cell.ASpread,
+			cell.BSpread,
+		)
 	}
-	return cell, nil
+	return nil
 }
 
 func ch028SmallSourceWrapAAEncodeFailure(result ch028SmallSourceWrapAAResult, cell ch028SmallSourceWrapAACell, failure string) ([]byte, error) {

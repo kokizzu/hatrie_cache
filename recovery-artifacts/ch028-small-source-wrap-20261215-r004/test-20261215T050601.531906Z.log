@@ -1,0 +1,14 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch028_small_source_wrap_aa_test.go:148:12: undefined: ch028SmallSourceWrapAAGatePairedSpread
+hat/hatSql/ch028_small_source_wrap_aa_test.go:151:12: stable.ASpread undefined (type ch028SmallSourceWrapAACell has no field or method ASpread)
+hat/hatSql/ch028_small_source_wrap_aa_test.go:151:65: stable.BSpread undefined (type ch028SmallSourceWrapAACell has no field or method BSpread)
+hat/hatSql/ch028_small_source_wrap_aa_test.go:152:67: stable.ASpread undefined (type ch028SmallSourceWrapAACell has no field or method ASpread)
+hat/hatSql/ch028_small_source_wrap_aa_test.go:152:83: stable.BSpread undefined (type ch028SmallSourceWrapAACell has no field or method BSpread)
+hat/hatSql/ch028_small_source_wrap_aa_test.go:154:12: stable.PairedSpread undefined (type ch028SmallSourceWrapAACell has no field or method PairedSpread)
+hat/hatSql/ch028_small_source_wrap_aa_test.go:155:53: stable.PairedSpread undefined (type ch028SmallSourceWrapAACell has no field or method PairedSpread)
+hat/hatSql/ch028_small_source_wrap_aa_test.go:163:12: undefined: ch028SmallSourceWrapAAGatePairedSpread
+hat/hatSql/ch028_small_source_wrap_aa_test.go:166:14: unstable.PairedSpread undefined (type ch028SmallSourceWrapAACell has no field or method PairedSpread)
+hat/hatSql/ch028_small_source_wrap_aa_test.go:167:66: unstable.PairedSpread undefined (type ch028SmallSourceWrapAACell has no field or method PairedSpread)
+hat/hatSql/ch028_small_source_wrap_aa_test.go:167:66: too many errors
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL
