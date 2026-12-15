@@ -26403,6 +26403,12 @@ The load limits failed, so the corrected test, benchmark, and runner were not
 invoked. No task-owned temporary paths were created; retry only after another
 fresh eligible sample.
 
+A fresh sample at 17:08 SGT read `9.80/10.66/10.81`, with 10 runnable tasks on
+32 CPUs. It failed all four registered `8/8` limits, so the corrected
+characterization, baseline benchmark, and runner were not invoked. No
+task-owned temporary paths were created; retry only after another fresh
+eligible sample.
+
 Raw output from `make benchmark-ch039-after`:
 
 ```text

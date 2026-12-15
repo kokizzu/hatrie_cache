@@ -60309,3 +60309,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The first crosswalk placement was incorrectly inside the Materialize Product Idea Gaps table; the audit exposed that and it was moved into the direct source-to-source section. Final `make -s inspect-core-catalog-crosswalk` retained 83/151 Engine Ideas, 95/163 Backlog, and 110/154 Round 2 references (180 reverse-reference gaps, 68/68/44). This mapping adds no Product Idea Gaps row. The five catalogs still have 648 gross overlapping rows; the unique eligible optimization count remains unknown.
 - `make -s test-inspiration-crosswalk-audit` passed 3/3 cases; `make -s verify-benchmark-md-update` passed; `git diff --check` passed. Immediate `optimization-tmp-current-status` audits after the test, Markdown validation, and final source audit each returned `total: 0`.
 - No production or benchmark code changed. [x] 2026-12-15 16:59 (0:21) Reconciled TT-048/T246 ownership, current callers, tests, measurements, and closed calibration history; no current-path optimization qualified.
+
+## CP3428 — CH-039 host-gate deferral; wire screen reconciled — 2026-12-15
+
+- Re-fetched `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` match at `339c42e98f63ba03861d25710734f839458d7e9f`, with zero ahead/behind. Existing unrelated working-tree changes and recovery artifacts remain preserved.
+- Re-inspected the current `hat/hatCommand/wire.go` request, response, and pooling paths against the registered `BENCHMARK.md` history. The reviewed wire proposals are already adopted or closed at their recorded gates; no distinct eligible wire candidate was found, and no wire source or tests changed.
+- Fresh CH-039 host sample at 17:08 SGT: load1/load5/load15 `9.80/10.66/10.81`, runnable `10` on 32 CPUs. All four registered `8/8` limits failed. The corrected characterization, baseline benchmark, and runner did not start; no task-owned temporary files were created.
+- `make -s verify-benchmark-md-update` passed. Its immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, and `remaining: []`. Make printed pre-existing duplicate-recipe warnings from unrelated modules.
+- [x] 2026-12-15 17:08 (0:06) Rechecked the wire candidate history and recorded the fresh CH-039 gate deferral; no test or benchmark ran and no temporary cleanup was needed.
+- [ ] Run the corrected unchanged-production CH-039 characterization after a fresh eligible `8/8` gate; verify temporary cleanup immediately.
+- [ ] Run the preregistered unchanged-source five-sample `BenchmarkSQLAutoDistinct` baseline after characterization passes and a fresh eligible gate.
+- [ ] Implement only after correctness and baseline gates pass; rerun focused tests and equivalent benchmarks, rolling back any measured regression.
+- [ ] Screen the next distinct current-primary candidate and reconcile the open source catalogs; keep the global unique eligible count unknown until deduplication is complete.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
