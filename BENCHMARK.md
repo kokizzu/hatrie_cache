@@ -26453,6 +26453,14 @@ BenchmarkSQLAutoDistinct/auto-high-hll-32 712 1684963 ns/op 355061 B/op 20042 al
 ```
 - Fresh read-only baseline gate — 2026-12-15 18:19 SGT: load1/load5/load15 were `11.33/10.91/12.63`, with 6 runnable tasks on 32 CPUs. The preregistered `8/8` gate failed on load, so `make -s benchmark-ch039-after` and its runner were not invoked. No baseline sample or task-owned temporary path was created. This is an environment deferral, not a candidate result or regression; retry only after a fresh eligible sample.
 
+### CH-039 baseline runner safety repair — 2026-12-15
+
+- Source review found `benchmark-ch039-after.sh` still launched raw `go test`: it had no in-script 8/8 host gate, used the known-problematic default Go cache, and did not clean an isolated cache after the run. The updated entry point uses the shared host-gate parser and `optimization_go_test_runner.py`; it preserves `BenchmarkSQLAutoDistinct`, `-benchmem`, `1s`, five samples, and the existing CPU settings, while removing test-owned `/tmp` scratch after execution.
+- Test-first expected red: the new wrapper test failed to import the not-yet-implemented `ch039_auto_distinct_benchmark` module. No benchmark or Go runner ran; the immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- Green: `make -s test-ch039-auto-distinct-benchmark-wrapper` passed 3/3 cases for the exact benchmark command, eligible-host execution, and ineligible-host skip. The target ran through the updated wrapper at 22:43 SGT and deferred before runner setup at load1/load5/load15 `14.93/11.54/9.95`, 16 runnable tasks, and 32 CPUs. No baseline timing or candidate result was produced; production is unchanged.
+- The immediate post-test and post-gate `make -s optimization-tmp-current-status` audits each returned `total: 0`, `remaining: []`. The evidence directory still contains only the two earlier characterization logs; this host-gate skip created no log or temporary path.
+- Do not use the old unguarded raw-`go test` wrapper again. Retry the corrected wrapper only after a fresh eligible `8/8` sample.
+
 <a id="ch-016-remote-part-prefetch"></a>
 
 ## Remote-Part Prefetch

@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
 set -euo pipefail
-go test ./hat/hatSql -run '^$' -bench '^BenchmarkSQLAutoDistinct$' -benchmem -count=5
+PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/ch039_auto_distinct_benchmark.py

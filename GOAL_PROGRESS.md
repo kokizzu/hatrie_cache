@@ -60499,3 +60499,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Implement the field-skipping structural scan only if correctness, selected latency/resource, and all-fields cost gates pass; roll back and record any regression.
 - [ ] Continue screening distinct current-primary candidates and reconcile the five source catalogs; unique eligible count remains unknown.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
+
+## CP3445 — make CH-039 baseline benchmark safe to resume — 2026-12-15
+
+- Resume preflight verified local `master`, `FETCH_HEAD`, and `origin/master` at `460200aa7205ea9dc5f92dcc6e55e4fd88bf79e2`, zero ahead/behind. The index was empty; existing unrelated source, Makefile, script, and recovery-artifact edits were preserved.
+- Source screening confirmed the CH-039 exact-string candidate is already characterized and preregistered, but its baseline script still bypassed the host gate and isolated Go runner. No unchanged-source timing had been recorded.
+- Test-first expected red: the new focused wrapper test failed to import the not-yet-created module. No Go runner or timing ran. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- The corrected wrapper keeps the registered benchmark, `1s`, five samples, and CPU settings while checking the 8/8, 32-CPU host gate before runner setup and using the isolated runner for scratch cleanup. `make -s test-ch039-auto-distinct-benchmark-wrapper` passed 3/3 cases; the immediate temp audit returned `total: 0`, `remaining: []`.
+- `make -s benchmark-ch039-after` read load1/load5/load15 `14.93/11.54/9.95`, 16 runnable tasks on 32 CPUs and deferred before runner setup. No benchmark timing, candidate result, or production change occurred. The immediate temp audit returned `total: 0`, `remaining: []`.
+- `make -s verify-benchmark-md-update` passed after the checkpoint was written; scoped `git diff --check` passed, and the immediate owned-temp audit returned total `0`, `remaining: []`.
+- [x] 2026-12-15 22:43 (0:09) Fixed and test-first verified the CH-039 benchmark entry point; the fresh host gate deferred without creating test-owned temporary files.
+- [ ] Validate and publish this checkpoint to verified upstream `master`; preserve all unrelated working-tree edits.
+- [ ] Run the CH-039 unchanged-source baseline only after a fresh eligible `8/8` sample; require stable results and record them before considering implementation.
+- [ ] Screen a distinct current-primary candidate and continue reconciling the five source catalogs; the unique eligible candidate count remains unknown.
+- [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.

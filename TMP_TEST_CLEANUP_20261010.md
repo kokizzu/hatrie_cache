@@ -33467,3 +33467,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Fresh read-only sample: load1/load5/load15 `8.86/11.38/10.38`, 1 runnable task, 32 CPUs. Load1 exceeded the `8/8` limit; no benchmark, runner, setup, or test ran.
 - No matching benchmark process was present. `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned temporary files were created or needed cleanup.
 - This was an environment deferral, not a candidate result or regression. Retry only after a fresh eligible sample.
+
+## CH-039 benchmark wrapper test-first run and host-gate deferral — 2026-12-15 22:43 SGT
+
+- Expected red: `make -s test-ch039-auto-distinct-benchmark-wrapper` failed because the planned `ch039_auto_distinct_benchmark` module did not exist yet. No Go runner or benchmark timing ran.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no test-owned temporary files were created or needed deletion.
+- After implementing the isolated, gated wrapper, the focused target passed 3/3 cases. Its immediate temp audit again returned `total: 0`, `remaining: []`.
+- The corrected `make -s benchmark-ch039-after` sampled load1/load5/load15 `14.93/11.54/9.95`, 16 runnable tasks, 32 CPUs, and skipped before invoking the runner. The immediate temp audit returned `total: 0`, `remaining: []`; no benchmark log or temporary path was created.
+- The expected-red missing-module attempt is closed; do not repeat it unchanged. The old raw benchmark command is replaced and must not be used.

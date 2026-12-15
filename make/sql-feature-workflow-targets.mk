@@ -244,6 +244,10 @@ format-sql-approx-aggregates:
 benchmark-sql-approx-aggregates:
 	sh ./scripts/benchmark-sql-approx-aggregates.sh
 
+.PHONY: test-ch039-auto-distinct-benchmark-wrapper
+test-ch039-auto-distinct-benchmark-wrapper:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s scripts -p 'test_ch039_auto_distinct_benchmark.py' -v
+
 verify-sql-approx-feature:
 	sh ./scripts/verify-sql-approx-feature.sh
 
