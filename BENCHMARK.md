@@ -18477,6 +18477,16 @@ active Hatrie Go test or benchmark; `ollama` was using about 15.7 CPU cores at
 the sample time. This is host contention, not a benchmark result or a Hatrie
 temporary-file leak. Retry only after a fresh eligible sample.
 
+Resume status (2026-12-17 02:54 SGT): the resumed target invocation's terminal
+output was truncated. A follow-up process check found no active benchmark or
+Go test, and the evidence directory had no benchmark log; therefore no
+baseline samples are recoverable and this invocation is not counted as a
+measurement. A fresh read-only host sample reported load1/load5/load15
+`9.21/8.62/8.04`, 8 runnable tasks on 32 CPUs. The runnable limit passed, but
+all three load limits failed, so the benchmark runner was not invoked. Retry
+only after a fresh eligible 8/8 sample; do not infer a candidate result from
+this deferral.
+
 ## SQL Constant Folding
 
 Command: `make benchmark-sql-constant-folding`.

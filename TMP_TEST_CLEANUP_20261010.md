@@ -33960,3 +33960,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-rpd011-remote-part-cache-aa` passed its initial host gate, then completed the unchanged-source 1/16/64-victim matrix. The run closed before candidate timing because multiple cell spreads exceeded 5%; its post-run host gate also failed load1. Full result summary and no-repeat note are in `BENCHMARK.md`.
 - The Go command exited `0` in `24.076s`; the target elapsed `167.972s`. The runner reported `scratch_removed=True`. It did not retain a durable raw log, so the sample-summary table is preserved in `BENCHMARK.md`.
 - Immediately after the run, `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Exact `/tmp` scans for `hatrie-rpd011-*`, `hatrie-go-test-values.*`, `hatrie-sql-in-*`, and `hatrie-benchmark-md-test.*` returned no paths. No manual deletion was needed.
+
+## SQL two-level baseline gate check — 2026-12-17 02:54 SGT
+
+- The resumed target invocation's terminal output was truncated. Follow-up process and evidence checks found no active benchmark/Go test and no benchmark log, so no baseline measurement is recorded.
+- The fresh read-only host-gate sample failed the load limits (`9.21/8.62/8.04`, 8 runnable on 32 CPUs); no benchmark runner or Go test was invoked from this check.
+- `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact `/tmp` scans for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` found no paths. No task-owned temporary files required deletion.
