@@ -44675,3 +44675,34 @@ The isolated runner reported `scratch_removed=True`. Immediate
 `hatrie-go-test-values.*`, `hatrie-sql-in-*`,
 `hatrie-benchmark-md-test.*`, or `t-u50-*` directories. No manual cleanup was
 needed.
+
+## RPD-011 remote-part cache multi-victim eviction — preregistered candidate
+
+Candidate ID: `CANDIDATE-RPD011-REMOTE-PART-CACHE-EVICTION-ORDER-001`.
+
+`RemotePartCache.Get` is the public workload. Its miss path reaches
+`RemotePartCache.makeRoomLocked` while holding the cache mutex. The current
+implementation rescans the entire entries map once for every evicted entry.
+The source screen found no in-repository non-test caller of the cache, so this
+is a public-API workload test, not evidence about an application's remote-I/O
+path. Use a deterministic local loader and do not attribute network gains.
+
+Before changing production code, add and pass a characterization test that
+forces three victims and verifies exact surviving keys, priority, least-recent
+ordering, pin protection, bytes, and eviction counts. Benchmark the public
+`Get` miss with a 1 MiB cache prefilled by 128 lower-priority 8 KiB parts; each
+measured operation loads a higher-priority 8 KiB, 128 KiB, or 512 KiB part,
+forcing 1, 16, or 64 victims. Rebuild the fixture while the benchmark timer is
+stopped. Use `GOMAXPROCS=1`, `-cpu=1`, least-busy single-CPU affinity, eight
+200 ms samples per cell, and a fresh host gate of load1/load5/load15 and
+runnable count no greater than `8/8` on a 32-CPU host. Every unchanged-source
+cell must have at most 5% max/min spread before any candidate timing runs.
+
+Keep the public contract and victim ordering unchanged, including pinned
+entries and partial-capacity failure. The candidate may retain a lazily grown
+victim scratch slice only if it is cleared after each call and capped at 4,096
+entry pointers. Accept only if both 16-victim and 64-victim medians improve by
+at least 10%, the one-victim median regresses by no more than 3%, and
+`B/op`/`allocs/op` are unchanged. Otherwise restore production code and record
+the measured rejection here. No implementation or benchmark result exists
+yet.

@@ -110,3 +110,8 @@ benchmark-mz025-active-count-long-aa:
 		--cpu 1 \
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/mz025-active-count-long-window-20261206
+
+# RPD-011 remote-part cache eviction characterization
+.PHONY: test-rpd011-remote-part-cache-eviction-parity
+test-rpd011-remote-part-cache-eviction-parity:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_rpd011_test.py
