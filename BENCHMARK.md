@@ -18493,6 +18493,11 @@ failed, so `benchmark-sql-two-level-long` was not invoked and no new samples or
 temporary files were created. Continue to defer this schedule until a fresh
 eligible 8/8 sample; this check is not an A/A result.
 
+Resume preflight (2026-12-17 03:13 SGT): load1/load5/load15 was
+`12.97/15.86/13.83`, with 7 runnable tasks on 32 CPUs. The SQL baseline's 8/8
+gate failed, so its runner was not invoked. This is another environment
+deferral; it does not change the closed status of prior unstable schedules.
+
 ## SQL Constant Folding
 
 Command: `make benchmark-sql-constant-folding`.
