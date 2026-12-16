@@ -61068,4 +61068,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - A read-only host sample at 19:13 SGT reported load1/load5/load15 `11.36/14.18/12.75`, with 14 runnable tasks on 32 CPUs. All load windows and the runnable limit failed the registered v2 `8/8` gate. The registered `benchmark-ch030-dynamic-map-exists-aa` target and isolated runner were not invoked; no setup, A/A samples, candidate timing, or production edit ran.
 - No task-owned temporary path or benchmark log was created. This is an environment deferral, not a control result or candidate regression. Keep the materially revised v2 schedule open only for a fresh eligible sample; the closed v1 schedule must not be repeated unchanged.
 - [x] 2026-12-16 19:13 (0:02) Read the FTS-011 v2 host gate; it failed all four `8/8` limits before target or runner setup.
-- [ ] Publish CP3495's FTS-011 v2 host-gate deferral note to upstream `master`.
+- [x] 2026-12-16 19:16 (0:03) Published CP3495's FTS-011 v2 host-gate deferral and cleanup note as `3e65816614d737d4a8362bb917fea2f97da283bf`; post-push fetch verified it on upstream `master` at zero ahead/behind.
