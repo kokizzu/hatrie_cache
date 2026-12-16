@@ -61531,6 +61531,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No test, A/A benchmark, candidate timing, or production change ran in this selection/preregistration step. No task-owned temporary file was created.
 - [x] 2026-12-17 07:34 (0:10) Reconciled the closed FTS-011 v2 failure with current source, selected a distinct 10,000-row balanced-block v3 method, and recorded its scope and acceptance gates.
 - [x] 2026-12-17 07:35 (0:01) Validated the v3 BENCHMARK.md preregistration and confirmed the immediate task-owned temp audit was empty.
+- [x] 2026-12-17 07:40 (0:05) Published the preregistration and CP3545 on verified upstream master as `73130986b92466e2ebdf3f61e96e71ebc3d6b1a5`; post-push fetch matched with zero ahead/behind.
 - [ ] Add test-first schedule, block-order, receipt, and closed-v2 refusal coverage; confirm the expected red before implementation.
 - [ ] Implement the v3 wrapper and A/A block harness; run focused coverage, audit and verify test-owned temporary cleanup.
 - [ ] Run v3 unchanged-source A/A only after its harness passes and a fresh eligible `8/8` host gate; close v3 if any result, resource, or stability gate fails.
