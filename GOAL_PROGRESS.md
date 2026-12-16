@@ -61096,4 +61096,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s benchmark-sql-parameterized-views-aa-v2` reported load1/load5/load15 `9.13/10.88/11.09`, 4 runnable tasks on 32 CPUs. The registered `8/8` gate failed, printed `runner_not_invoked`, and started no A/A workload, sample, candidate, benchmark log, or test-owned temporary path.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` were empty. No cleanup was needed. This is a host deferral, not a control result or regression; keep M235 open until a fresh eligible gate.
 - [x] 2026-12-16 20:20 (0:04) Rechecked and recorded the M235 v2 host gate; the runner was skipped and the immediate temporary audit was empty.
-- [ ] Publish the CP3499 host-gate and cleanup note to verified upstream `master`, then record and verify its receipt.
+- [x] 2026-12-16 20:24 (0:04) Published CP3499's M235 v2 host-gate deferral as `5712ae9b42b524a98bc7c1cb076c389aa8e93a89`; post-push fetch verified it on upstream `master` with zero ahead/behind.
