@@ -33808,3 +33808,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Final `make -s test-sql-parameterized-views-aa-harness` passed all selected parser, fixture parity, resource summary/boundary, and public characterization tests (`0.251s`; about 2:53 wall time). Evidence: `test-20261216T113815.043743Z.log`; runner reported `scratch_removed=True`.
 - After each run, `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans returned no paths. No manual deletion was needed. A separate pre-run process check found no matching test runner. No A/A timing, candidate timing, or production edit ran.
 - `make -s verify-benchmark-md-update` passed after the documentation update; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`, and exact `/tmp/hatrie-benchmark-md-test.*` scan was empty.
+
+## M235 v2 read-only host-gate deferral — 2026-12-16 19:52 SGT
+
+- `make -s benchmark-sql-parameterized-views-aa-v2` failed its outer `8/8` gate at load1/load5/load15 `6.96/9.45/10.98`, with 6 runnable tasks on 32 CPUs. It printed `runner_not_invoked`; no A/A test, runner, benchmark log, or task-owned temporary path was created.
+- The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans returned no paths. No cleanup was needed.
