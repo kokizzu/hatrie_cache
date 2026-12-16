@@ -44623,3 +44623,55 @@ Raw output is
 (2,290 bytes). The isolated runner reported `scratch_removed=True`; immediate
 owned-temp status was total `0`, `remaining: []`, and exact scans for
 `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` were empty.
+
+## T-U50 three-second cursor A/A stability closure — 2026-12-17 00:37–00:43 SGT
+
+The registered `3s × 5` `make -s benchmark-t-u50-aa` target passed its fresh
+host gate at load1/load5/load15 `7.13/6.42/6.76`, with 2 runnable tasks on 32
+CPUs. The runner pinned the benchmark to CPU 0, selected from its least-busy
+sample, and completed all 18 workloads with five samples each (90 samples).
+The Go benchmark took `353.832s`; the full target took about `6m23s` from its
+00:37:17 start to the evidence file's 00:43:39 completion timestamp.
+
+The unchanged-source stability gate requires every cell's max/min spread to be
+at most 5%. Spread is `(max - min) / median`; all samples in all cells used
+`640 B/op` and `1 alloc/op`.
+
+| History | Cursor path | Median ns/op | Spread | Gate |
+| ---: | --- | ---: | ---: | --- |
+| 64 | start | 254.2 | 6.41% | fail |
+| 64 | middle | 318.7 | 12.58% | fail |
+| 64 | tail | 345.3 | 5.94% | fail |
+| 64 | prefix-start | 275.7 | 3.37% | pass |
+| 64 | prefix-middle | 333.6 | 2.79% | pass |
+| 64 | prefix-tail | 370.7 | 3.75% | pass |
+| 256 | start | 248.8 | 2.05% | pass |
+| 256 | middle | 487.8 | 3.14% | pass |
+| 256 | tail | 696.4 | 5.27% | fail |
+| 256 | prefix-start | 272.9 | 8.06% | fail |
+| 256 | prefix-middle | 507.9 | 1.44% | pass |
+| 256 | prefix-tail | 722.2 | 3.25% | pass |
+| 4,096 | start | 254.7 | 2.59% | pass |
+| 4,096 | middle | 4,483.0 | 2.21% | pass |
+| 4,096 | tail | 8,835.0 | 9.39% | fail |
+| 4,096 | prefix-start | 298.5 | 5.63% | fail |
+| 4,096 | prefix-middle | 4,285.0 | 18.34% | fail |
+| 4,096 | prefix-tail | 8,033.0 | 2.73% | pass |
+
+Only 10 of 18 cells passed. Close this exact schedule and do not retry it
+unchanged. The failure is control instability, not a candidate regression or
+performance result. Candidate timing did not run; production source and public
+behavior remain unchanged. Reopen only with a materially different,
+preregistered method that addresses the unstable cells and retains exact
+correctness, resource, and latency gates.
+
+Raw evidence is
+`recovery-artifacts/t-u50-config-watch-cursor-aa-3s-20261213/benchmark-20261216T163718.185000Z.log`
+(12,622 bytes; BLAKE2b-512
+`860331ac21f746af5fc841f7da829ce787dd2e9f6cbb38522233c9678d27d756646e7d919b242ff729cba9af1ea8dc706d745946b40514613ffe2c43379f4416`).
+The isolated runner reported `scratch_removed=True`. Immediate
+`make -s optimization-tmp-current-status` returned total `0`,
+`remaining: []`; exact `/tmp` scans found no
+`hatrie-go-test-values.*`, `hatrie-sql-in-*`,
+`hatrie-benchmark-md-test.*`, or `t-u50-*` directories. No manual cleanup was
+needed.

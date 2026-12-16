@@ -33942,3 +33942,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The v3 target passed the outer and in-test 8/8 host gates and completed small, sparse, and fanout. The small and fanout paired timing spreads exceeded 5%; the schedule closed before candidate timing. Raw benchmark output: recovery-artifacts/parameterized-view-invalidation-20261211/benchmark-20261216T161605.761560Z.log. The isolated runner reported scratch_removed=True.
 - Immediately after the target, make -s optimization-tmp-current-status returned total 0, remaining: []. Exact /tmp scans for hatrie-sql-in-*, hatrie-go-test-values.*, and hatrie-benchmark-md-test.* found no paths. No manual cleanup was needed.
+
+## T-U50 three-second cursor A/A — 2026-12-17 00:37–00:43 SGT
+
+- `make -s benchmark-t-u50-aa` completed the registered 90-sample current/current matrix. The isolated runner reported `scratch_removed=True`; its raw benchmark output is `recovery-artifacts/t-u50-config-watch-cursor-aa-3s-20261213/benchmark-20261216T163718.185000Z.log` (12,622 bytes). The Go benchmark took `353.832s`; the full target took about `6m23s`.
+- Immediately afterward, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact `/tmp` scans for `hatrie-go-test-values.*`, `hatrie-sql-in-*`, `hatrie-benchmark-md-test.*`, and `t-u50-*` returned no paths. No manual cleanup was needed.
+- After documenting the result, `make -s verify-benchmark-md-update` passed. The immediate temp audit again returned total `0`, `remaining: []`; exact scans for `hatrie-go-test-values.*`, `hatrie-sql-in-*`, `hatrie-benchmark-md-test.*`, and `t-u50-*` were empty. The task-scoped `git diff --check` passed. Make printed pre-existing duplicate-recipe warnings from preserved unrelated dirty Makefile modules.
