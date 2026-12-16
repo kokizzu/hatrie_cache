@@ -15,7 +15,7 @@ trap 'exit 143' TERM
 mkdir -p "$tmp_dir/cache" "$tmp_dir/gotmp" "$tmp_dir/tmp"
 set +e
 GOCACHE="$tmp_dir/cache" GOTMPDIR="$tmp_dir/gotmp" TMPDIR="$tmp_dir/tmp" \
-	go test ./hat/hatCache -run '^(TestQuerySQLTimeSeriesPrunesConfiguredTimePartitions|TestConfigureSQLTimePartitionsRejectsOverlappingRanges|TestSQLTimePartitionPruningPlanMatchesLinearOracle)$' -count=1
+	go test ./hat/hatCache -run '^(TestQuerySQLTimeSeriesPrunesConfiguredTimePartitions|TestConfigureSQLTimePartitionsRejectsOverlappingRanges|TestSQLTimePartitionPruningPlanMatchesLinearOracle|TestSQLTimePartitionPruningBenchmarkFixturesMatchRegisteredWorkloads|TestSQLTimePartitionPruningBenchmarkHostGateBoundaries|TestSQLTimePartitionPruningBenchmarkArmOrderAlternates)$' -count=1
 result=$?
 set -e
 

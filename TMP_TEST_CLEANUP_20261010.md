@@ -33989,3 +33989,31 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
   exact `/tmp` scan found no
   `hatrie-sql-time-partition-pruning-test.*` directories. No manual cleanup
   was needed; no production source changed.
+
+## SQL time-partition A/A harness test-first and validation — 2026-12-17 04:03–04:23 SGT
+
+- Test-first red baseline: `make -s test-sql-time-partition-pruning-aa-harness`
+  stopped at the expected `ModuleNotFoundError` because the harness module had
+  not yet been implemented (`0.05s`). The focused Go target stopped at the expected
+  compile error for the not-yet-implemented benchmark fixture builder; its
+  total wall time was `24.65s`, and its isolated wrapper reported
+  `scratch_removed=true`. These were expected TDD failures, not product or
+  performance regressions; the incomplete baseline must not be retried
+  unchanged.
+- After implementation, `make -s test-sql-time-partition-pruning-aa-harness`
+  passed all 7 parser, schedule, command, spread, resource, and missing-cell
+  checks (`0.003s` unittest time; `0.3s` target wall time) and used `python3 -B`, so it
+  created no bytecode or Go temp state.
+- `make -s test-sql-time-partition-pruning` passed the focused Go tests,
+  including all six workload fixture shapes, the exact 16,384-key ordering,
+  inclusive and exceeded host gates, and alternating A/B order. Package time
+  was `0.039s`; target wall time was about `31.6s`. The wrapper reported
+  `scratch_removed=true`.
+- Immediately after the Go target and again after the final Python target,
+  `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and
+  `remaining: []`. No test-owned `/tmp` paths needed manual removal. The
+  benchmark target was not invoked, so no A/A schedule marker or benchmark
+  evidence was created. No production source changed.
+- Make emitted the existing duplicate/overriding-recipe warnings from unrelated
+  dirty Makefile modules; both verification targets themselves completed
+  successfully.

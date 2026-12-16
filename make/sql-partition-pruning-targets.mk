@@ -4,6 +4,14 @@ audit-time-series-pruning-seams:
 test-sql-time-partition-pruning:
 	sh ./scripts/test-sql-time-partition-pruning.sh
 
+.PHONY: test-sql-time-partition-pruning-aa-harness
+test-sql-time-partition-pruning-aa-harness:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/test_sql_time_partition_pruning_benchmark.py
+
+.PHONY: benchmark-sql-time-partition-pruning-aa
+benchmark-sql-time-partition-pruning-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/sql_time_partition_pruning_benchmark.py
+
 .PHONY: test-sql-range-partition-pruning
 test-sql-range-partition-pruning:
 	bash ./scripts/test-sql-range-partition-pruning.sh
