@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 04:54 SGT
+## Active checkpoint — 2026-12-17 05:00 SGT
 
 - CP3513's CH-042 per-query unchanged-source A/A passed all host gates and exact checksum/resource parity, then closed because A/B/paired timing spreads were 8.11%/17.93%/22.91%, above 5%. Candidate timing did not run; do not repeat this schedule unchanged.
 - CH-039's raw-string exact-state prototype completed its five-sample comparison and was rejected: the low-cardinality exact path was 71.0% faster, but the promoted HLL path used 2,095 more B/op and 129 more allocations/op, violating the strict resource gate. Only the prototype source was restored; no production change remains. CP3515 diagnosed the post-rollback failure: the Make target invoked the direct-Go wrapper with a similar but different filename. The target now uses the isolated-cache wrapper, its wiring regression and focused SQL characterization pass, and test-owned `/tmp` paths are clear. Do not use the old direct-Go wrapper for this target.
@@ -31,6 +31,7 @@
 - [x] 2026-12-17 04:50 (0:05) Published the candidate screen as `c0bf94e5b800f0b75138d2867b1dc3963b93a90e`; normal push succeeded and post-push fetch verified it on `origin/master` at zero ahead/behind.
 - CP3532 rechecked the registered SQL time-partition A/A after independent source screening. The fresh gate read load1/load5/load15 `4.28/7.74/8.28`, 1 runnable on 32 CPUs; only load15 failed. The target skipped the runner in 0.06s, created no schedule marker/evidence, and left the schedule open; owned-temp audit returned total `0`.
 - [x] 2026-12-17 04:54 (0:04) Rechecked the A/A host gate; load15 exceeded `8/8`, so deferred before runner start and confirmed no marker, evidence directory, active process, or temporary residue.
+- [x] 2026-12-17 05:00 (0:02) Published the CP3532 gate-deferral record as `4f2532ec6fa8a8899a2c6e122b683d904dab8865`; post-push fetch verified it on `origin/master` at zero ahead/behind.
 - Next: recheck SQL time-partition A/A only after a fresh eligible `8/8` gate; the SQL two-level baseline also waits for a fresh eligible gate. Continue focused source reconciliation; global unique eligibility remains unknown.
 
 - Current-primary screens CP3447 and CP3448: CH042 still fully decodes `CACHE` rows, and its streaming sampler is test-only; the synthetic 8.54x result does not establish a production gain. The `hat/hatCommand/wire.go` screen found no eligible new candidate: response-size controls failed stability, request-size prepass failed its placement gate, and the exact Content-Type/Accept fast paths are already closed. No wire production change or timing ran.
@@ -61388,4 +61389,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Pre-existing duplicate/overriding-recipe warnings came from unrelated dirty Makefile modules.
 - Two benchmark-record patch attempts were rejected before mutation: one omitted the required context prefix; the other lacked trailing context. Both had no file effect and were recovered with surrounding context. Do not retry those forms unchanged.
 - [x] 2026-12-17 04:54 (0:04) Rechecked the SQL time-partition A/A gate after independent work; load15 failed, and no runner, marker, evidence directory, or temporary paths remained.
+- [x] 2026-12-17 05:00 (0:02) Published as `4f2532ec6fa8a8899a2c6e122b683d904dab8865`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run `make -s benchmark-sql-time-partition-pruning-aa` only after a fresh eligible `8/8` sample; if the runner starts, preserve its one-shot receipt and do not retry the unchanged schedule.
