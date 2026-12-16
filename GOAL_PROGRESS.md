@@ -60799,3 +60799,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue splitting oversized Makefile modules and reconciling source-catalog rows; the globally unique eligible candidate count remains unknown.
 - [ ] Retry registered candidates only after their own fresh eligible host gates and retain all existing correctness, stability, performance, and memory acceptance thresholds.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3472 — split C223 sketch aggregation workflows from oversized C015 module — 2026-12-16
+
+- Resume preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `71b93eef393e5e44f87d3fcc6567e5cf6c31247e`, zero ahead/behind. `make/c015-simd.mk` was clean before editing; unrelated worktree changes remain preserved.
+- Extracted the contiguous HyperLogLog, Count-Min, and aggregate-envelope C223 targets (110 lines) into `make/sketch-aggregation-c223-targets.mk` (109 lines, 3,448 bytes), with the include at the original definition position. `make/c015-simd.mk` is now 8,742 lines / 243,184 bytes; further splitting remains open.
+- Baseline `make -s makefile-modularization-verify` passed and `make -s test-split-makefile-section` passed 2/2. After extraction, exact reconstruction, modularization verification, and the 2/2 splitter regression passed; 47 representative sketch-merge test, format, package, race, vet, benchmark, check, and delivery dry-run recipes matched byte-for-byte (2,308 bytes). No product code, runtime behavior, Go test, or benchmark changed.
+- Failed bounded-plan attempt — 2026-12-16 12:31 SGT: `makefile-split-bounded-plan` supplied its stale default `test-topk-c222:` end anchor, which is absent from `make/c015-simd.mk`; it exited before creating a plan or changing source. Verified no plan was written, then used the actual `test-topk-merge-c222:` boundary.
+- Immediate post-test Hatrie temp audit returned `total: 0`, `remaining: []`. The exact private scratch `/tmp/hatrie-c015-sketch-merge-split.G6OBau` (5,388 bytes including the reviewed cleanup plan) was removed through `make -s tmp-hatrie-clean` with a one-path plan and verified absent.
+- [ ] Publish the validated C223 Makefile split and cleanup record to primary `master`; preserve unrelated dirty worktree changes.
+- [ ] Continue splitting oversized Makefile modules and reconcile source-catalog rows; the globally unique eligible candidate count remains unknown.
+- [ ] Retry registered candidates only after their own fresh eligible host gates, retaining all correctness, stability, performance, and memory thresholds.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
