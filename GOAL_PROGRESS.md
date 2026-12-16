@@ -60845,6 +60845,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No test, workload setup, A/A timing, candidate timing, production implementation, or task-owned temporary path was created. `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. A broad audit also listed older review-only Go build paths and plan candidates; they were outside this run's ownership and were preserved.
 - Baseline and updated `make -s verify-benchmark-md-update` both passed; the immediate scoped temporary audit after each returned total `0`, `remaining: []`. Loaded Makefiles emitted existing duplicate-recipe warnings, but both validator runs exited successfully.
 - This is an environment deferral, not an A/A result or candidate regression. Retry M235 only after a fresh eligible `8/8` sample; retain its registered parity, stability, resource, create-cost, and retained-memory gates.
+- [x] 2026-12-16 13:18 (0:05) Published the M235 deferral record as `5476941f7cdc21305607ee2a7796ba6f1cf1362a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue splitting oversized Makefile modules and reconcile source-catalog rows; globally unique candidate count remains unknown.
 - [ ] Retry registered candidates only after their own fresh eligible host gates, retaining correctness, stability, performance, resource, and memory thresholds.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
