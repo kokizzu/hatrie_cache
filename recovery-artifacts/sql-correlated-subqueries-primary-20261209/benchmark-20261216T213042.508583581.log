@@ -1,0 +1,27 @@
+host_gate load1=11.74 runnable=10 logical_cpus=32 gomaxprocs=1 eligible=true
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_00/A         	       5	 641570818 ns/op	  40098176 ns/query	        16.00 queries/op	1126072608 B/op	 4366864 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_00/B         	       5	 647040214 ns/op	  40440013 ns/query	        16.00 queries/op	1126072600 B/op	 4366865 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_01/B         	       5	 655262425 ns/op	  40953902 ns/query	        16.00 queries/op	1126072604 B/op	 4366865 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_01/A         	       5	 627749529 ns/op	  39234346 ns/query	        16.00 queries/op	1126072571 B/op	 4366863 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_02/A         	       5	 646575780 ns/op	  40410986 ns/query	        16.00 queries/op	1126072585 B/op	 4366864 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_02/B         	       5	 697464027 ns/op	  43591502 ns/query	        16.00 queries/op	1126072662 B/op	 4366867 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_03/B         	       5	 669111643 ns/op	  41819478 ns/query	        16.00 queries/op	1126072619 B/op	 4366865 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_03/A         	       5	 635223492 ns/op	  39701468 ns/query	        16.00 queries/op	1126072571 B/op	 4366863 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_04/A         	       5	 647150359 ns/op	  40446897 ns/query	        16.00 queries/op	1126072600 B/op	 4366865 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_04/B         	       5	 652392180 ns/op	  40774511 ns/query	        16.00 queries/op	1126072604 B/op	 4366865 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_05/B         	       5	 665878078 ns/op	  41617380 ns/query	        16.00 queries/op	1126072614 B/op	 4366865 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_05/A         	       5	 642673254 ns/op	  40167078 ns/query	        16.00 queries/op	1126072590 B/op	 4366864 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_06/A         	       5	 625581044 ns/op	  39098815 ns/query	        16.00 queries/op	1126072556 B/op	 4366863 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_06/B         	       5	 678605285 ns/op	  42412830 ns/query	        16.00 queries/op	1126072638 B/op	 4366866 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_07/B         	       5	 638854856 ns/op	  39928429 ns/query	        16.00 queries/op	1126072595 B/op	 4366864 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_07/A         	       5	 636182858 ns/op	  39761429 ns/query	        16.00 queries/op	1126072609 B/op	 4366865 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_08/A         	       5	 640651939 ns/op	  40040746 ns/query	        16.00 queries/op	1126072580 B/op	 4366864 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_08/B         	       5	 624256428 ns/op	  39016027 ns/query	        16.00 queries/op	1126072566 B/op	 4366863 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_09/B         	       5	 615912280 ns/op	  38494517 ns/query	        16.00 queries/op	1126072561 B/op	 4366863 allocs/op
+BenchmarkSQLCorrelatedScalarLookupFixedBatchAA/block_09/A         	       5	 643948604 ns/op	  40246788 ns/query	        16.00 queries/op	1126072600 B/op	 4366865 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	130.104s

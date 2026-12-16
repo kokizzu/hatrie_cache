@@ -61411,5 +61411,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No A/A benchmark or production optimization ran. The host gate, stability and exact-resource checks remain required before any candidate timing.
 - [x] 2026-12-17 05:25 (0:04) Implemented and test-compiled the fixed-batch harness and cleanup-owning Make target.
 - [x] 2026-12-17 05:29 (0:04) Published the fixed-batch harness checkpoint as `135b2eb08e53622b5cd501ca8ce690d2b3a35014`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
-- [ ] Run the new fixed-batch A/A target once after a fresh eligible `16/16` host gate; close the schedule if it is unstable or resource counts differ.
-- [ ] Proceed to test-only candidate parity and measurement only if the unchanged-source control passes; leave production untouched on any failed gate.
+- [x] 2026-12-17 05:34 (0:04) Ran fixed-batch schedule 004 after an eligible host gate; its 20 arms failed timing spread and exact-resource gates. Candidate timing and production edits were withheld; evidence is recorded in CP3535.
+- [ ] Proceed to test-only candidate parity and measurement only after a materially new unchanged-source control passes; schedule 004 is closed and must not be retried unchanged.
+
+## CP3535 — SQL C99 fixed-batch A/A control closure — 2026-12-17
+
+- The primary branch was synchronized at `ac1a58cc14bbd3a2c4deec885e89476335bab473` before the one-shot run. Preflight found no active benchmark process or prior fixed-batch output, and `/tmp` had 129 GiB free. The read-only sample was load1/load5/load15 `8.42/8.05/7.60`, 9 runnable, on 32 CPUs. The benchmark's fresh internal gate passed at load1 `11.74`, 10 runnable, 32 CPUs, `GOMAXPROCS=1`.
+- `make -s benchmark-sql-correlated-subqueries-fixed-batch-aa` completed all 20 alternating arms with exact output checks. The Go test returned `PASS`; its elapsed time was `130.104s`. A-arm spread passed at `3.36%`, but B-arm spread was `12.47%` and paired A/B-ratio spread was `12.64%`, above the `5%` limit. Resource equality also failed: per-batch B/op ranged `1,126,072,556–1,126,072,662`, and allocations/op ranged `4,366,863–4,366,867`.
+- The isolated runner reported `scratch_removed=true`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact owned-prefix scans were empty and no benchmark process remained. Raw log: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/benchmark-20261216T213042.508583581.log`.
+- This is control instability, not a candidate regression. No candidate timing or production change occurred. Close SQL-C99 fixed-batch schedule 004 and do not retry it unchanged. Keep row 75 open but parked until a materially different method demonstrates stable controls; continue with another eligible candidate.
+- [x] 2026-12-17 05:34 (0:04) Completed and analyzed the registered fixed-batch A/A control, confirmed its stability/resource failure, and verified test scratch cleanup.
+- [ ] Reconcile the current candidate queue and select the next independent, behavior-preserving optimization; retain SQL row 75 as open/parked with the closed-schedule note.
+- [ ] Resume the existing SQL two-level group-merge baseline only after its fresh registered `8/8` gate passes; do not rerun after a failed gate.

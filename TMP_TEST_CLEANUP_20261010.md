@@ -34057,3 +34057,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After adding the fixed-batch benchmark function and Make target, `make -s test-sql-correlated-subqueries` passed (`hat/hatSql`, 0.007s). Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/test-20261216T212330.676674722.log`; the isolated runner reported `scratch_removed=true`.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact scans for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` found no paths. No manual cleanup was needed.
 - This was a compile/focused-test check only; no timing benchmark or production code ran.
+
+## SQL C99 fixed-batch A/A — 2026-12-17 05:30–05:33 SGT
+
+- `make -s benchmark-sql-correlated-subqueries-fixed-batch-aa` passed its internal load1/runnable `16/16` gate, ran 20 alternating arms with exact-output checks, and ended `PASS` after `130.104s`. The registered A/A spread/resource gates failed; candidate timing and production edits were skipped. Full outcome and raw log are recorded in `BENCHMARK.md` and `GOAL_PROGRESS.md`.
+- The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; an exact `/tmp` scan for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` returned no paths. A post-run process check found no benchmark process. No manual cleanup was needed.
