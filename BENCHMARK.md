@@ -44899,3 +44899,10 @@ returned exit `2` with `host_gate_failed` in `0.080s`, before writing the
 one-shot receipt or starting the runner. No benchmark sample or candidate
 timing exists. The one-shot schedule remains open for a later fresh eligible
 gate; do not make an immediate retry.
+
+`make -s benchmark-rpd011-remote-part-cache-aa-002` was checked again at
+07:04:31 SGT after the wire-screen work. Load1/load5/load15 was `5.70/6.69/8.04`
+with 3 runnable tasks on 32 CPUs. The target exited `2` in `0.059s` because only
+load15 exceeded the `8.00` limit. It stopped before writing the receipt or
+starting the runner; no benchmark sample exists. Keep the one-shot schedule
+open and wait for a later fresh eligible gate.

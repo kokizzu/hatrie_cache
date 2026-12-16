@@ -34121,3 +34121,14 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
   `remaining: []`; exact `/tmp` scans for `hatrie-sql-in-*` found no paths.
   No cleanup was needed. Keep schedule 002 open for a later fresh eligible
   host sample; do not immediately retry.
+
+## RPD-011 schedule 002 second host-gate deferral — 2026-12-17 07:04 SGT
+
+- The fresh target sample at 07:04:31 SGT reported load1/load5/load15
+  `5.70/6.69/8.04`, 3 runnable tasks on 32 CPUs. Load15 alone exceeded the
+  registered `8.00` limit; the target exited `2` in `0.059s` before runner
+  setup, receipt creation, or evidence output.
+- Immediate `make -s optimization-tmp-current-status` returned
+  `total: 0`, `remaining: []`; exact `/tmp` scan for `hatrie-sql-in-*` found no
+  path, and the RPD-011 evidence directory is absent. No cleanup was needed.
+  Keep schedule 002 open and wait for a later eligible sample.
