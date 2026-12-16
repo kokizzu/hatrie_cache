@@ -1,0 +1,8 @@
+=== RUN   TestCH042HatTrieTableSampleMeasurement
+    ch042_hattrie_sampling_test.go:583: host_gate=pass stage=before setup load=7.76/7.30/7.53 runnable=8 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch042_hattrie_sampling_test.go:636: host_gate=pass stage=before pair 1 load=7.76/7.30/7.53 runnable=2 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch042_hattrie_sampling_test.go:657: control resources differ in pair 1: bytes 9126974.00/9126968.50 allocs 132046.88/132046.75
+--- FAIL: TestCH042HatTrieTableSampleMeasurement (2.48s)
+FAIL
+FAIL	hatrie_cache/hat/hatCache	2.485s
+FAIL

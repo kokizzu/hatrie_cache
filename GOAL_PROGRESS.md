@@ -61020,4 +61020,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-16 17:51 (0:01) Rechecked the CH-042 host gate and deferred before runner setup at `7.37/9.07/8.03`, 8 runnable on 32 CPUs; no task-owned temporary path was created.
 - Published the host-gate deferral and cleanup record as `f7a9ac84d594690e003554904e507eb0784243d8`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [x] 2026-12-16 17:54 (0:03) Published CP3490 as `f7a9ac84d594690e003554904e507eb0784243d8`; post-push fetch verified it on upstream `master` at zero ahead/behind.
-- [ ] Run the revised CH-042 unchanged-source A/A only after a fresh eligible `8/8` host sample; preserve the registered parity, resource, stability, and candidate thresholds.
+- [x] 2026-12-16 18:05 SGT: re-ran the revised CH-042 unchanged-source A/A after a fresh eligible host sample; pair 1 still failed exact resource equality, so the schedule closed before stability or candidate timing. See CP3491.
+
+## CP3491 — close CH-042 fixed-batch A/A resource control — 2026-12-16
+
+- Preflight fetched `origin/master`; `master`, `FETCH_HEAD`, and `origin/master` matched at `8dd4fde1ecebe9da8ae77e07cf92c88f67ff48d8`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact changes were preserved.
+- No matching CH-042 benchmark runner was active. The registered `make -s benchmark-ch042-hattrie-sampling-aa` target passed the fresh outer host gate at load1/load5/load15 `6.24/7.10/7.53`, 3 runnable tasks on 32 CPUs. The pinned Go test also passed its pre-setup gate (`7.76/7.30/7.53`, 8 runnable) and pair-1 gate (`7.76/7.30/7.53`, 2 runnable).
+- The first unchanged-source control pair failed the exact fixed-batch resource-equality gate: `9,126,974.00` vs `9,126,968.50` bytes/query and `132,046.88` vs `132,046.75` allocations/query. The test stopped before the full stability schedule; no candidate timing or production change occurred. This closes the exact fixed-16-query resource method; do not repeat it unchanged. Evidence: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T100219.493646Z.log` (Go test `2.485s`; target wall time about `2:28`).
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were empty. No manual temporary cleanup was needed. Existing duplicate-recipe warnings came from preserved unrelated Makefile edits.
+- [x] 2026-12-16 18:05 (0:04) Ran the gated CH-042 unchanged-source control and verified test-owned temporary cleanup; pair 1 failed exact resource equality before candidate timing.
+- [ ] Validate and publish CP3491 documentation and run evidence to upstream `master`; verify the published receipt at zero ahead/behind.
+- [ ] Design and test a materially different CH-042 resource measurement method that demonstrates repeatable same-source resource controls before any new host-gated A/A run. Keep candidate timing blocked and do not retry the fixed-batch method unchanged.

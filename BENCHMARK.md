@@ -44408,3 +44408,22 @@ A/A schedule only after those tests pass and a fresh host gate is eligible.
 - The fresh read-only sample was load1/load5/load15 `7.37/9.07/8.03`, 8 runnable tasks on 32 CPUs. The registered `8/8` host gate failed on load5 and load15; an unrelated automatic sort job was active.
 - The CH-042 target and runner were not invoked. No test setup, A/A timing, candidate timing, or task-owned temporary path was created. This is an environment deferral, not a control failure or candidate regression.
 - Retry the revised fixed-batch A/A only after a fresh eligible `8/8` sample. The old variable-duration resource schedule remains closed; candidate timing requires a complete stable control with exact resource and checksum parity.
+
+## CH-042 fixed-batch A/A resource equality failure — 2026-12-16 18:05 SGT
+
+The registered `make -s benchmark-ch042-hattrie-sampling-aa` target passed its
+fresh outer host gate at load1/load5/load15 `6.24/7.10/7.53`, with 3 runnable
+tasks on 32 CPUs. The pinned Go test passed its pre-setup gate at
+`7.76/7.30/7.53` with 8 runnable tasks, then its pair-1 gate at the same loads
+with 2 runnable tasks.
+
+The first unchanged-source control pair failed the exact fixed-batch resource
+equality check: `9,126,974.00` versus `9,126,968.50` bytes/query and
+`132,046.88` versus `132,046.75` allocations/query. The test stopped before
+the complete stability schedule; no candidate phase ran and production code
+did not change. This closes the fixed 16-query resource method. Do not repeat
+it unchanged; another A/A attempt requires a different, test-first resource
+measurement method with repeatable same-source controls.
+
+Evidence: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T100219.493646Z.log`
+(Go test `2.485s`; target wall time about `2:28`).

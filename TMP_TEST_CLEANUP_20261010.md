@@ -33774,3 +33774,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The fresh `8/8` host sample failed at load1/load5/load15 `7.37/9.07/8.03` with 8 runnable tasks on 32 CPUs. The benchmark target and runner were not invoked, so no test-owned `/tmp` path or evidence log was created; no cleanup was needed.
 - An unrelated automatic sort job was active and left untouched. Retry only after a fresh eligible host sample.
+
+## CH-042 fixed-batch A/A resource equality failure cleanup — 2026-12-16 18:05 SGT
+
+- The registered target passed its fresh outer host gate and ran one unchanged-source control pair, then stopped on exact resource inequality. Its isolated runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Exact scans of `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths. No task-owned temporary files needed manual deletion.
+- The raw failure log is retained as benchmark evidence at `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T100219.493646Z.log`; it is not test scratch.
