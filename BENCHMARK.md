@@ -20964,7 +20964,12 @@ Both benchmark targets must use the isolated Go runner and leave
 or production candidate exists yet. The 2026-12-17 03:58 SGT preflight was
 load1/load5/load15 `4.46/6.80/10.12`, 3 runnable on 32 CPUs; load15 failed the
 `8/8` gate, so no benchmark runner was invoked. This is an environment
-deferral, not a candidate result.
+deferral, not a candidate result. A fresh target preflight at 04:27 SGT read
+`8.65/9.85/8.97`, 4 runnable on 32 CPUs; all three load windows failed. The
+Make target again skipped before runner start. Its one-shot schedule marker is
+still absent, and the immediate temporary-path audit returned total `0` with
+no remaining paths. The A/A schedule remains open for a later fresh eligible
+sample; this is not an unchanged benchmark retry.
 
 ## Partitioned SQL source flattening
 

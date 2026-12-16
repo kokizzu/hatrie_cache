@@ -34017,3 +34017,16 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Make emitted the existing duplicate/overriding-recipe warnings from unrelated
   dirty Makefile modules; both verification targets themselves completed
   successfully.
+
+## SQL time-partition A/A outer gate deferral — 2026-12-17 04:27 SGT
+
+- `make -s benchmark-sql-time-partition-pruning-aa` read load1/load5/load15
+  `8.65/9.85/8.97`, 4 runnable on 32 CPUs. All load windows exceeded the
+  `8/8` limit, so the target reported `runner_not_invoked` and returned `0`
+  without creating a schedule marker or benchmark evidence. Elapsed target
+  wall time was `0.07s`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`,
+  total `0`, `remaining: []`. A direct `test -e` check returned `1`, confirming
+  the one-shot schedule marker is absent. No test-owned temporary paths needed
+  removal; this is an environment deferral and the A/A schedule remains open
+  for a later fresh eligible sample.
