@@ -61097,3 +61097,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` were empty. No cleanup was needed. This is a host deferral, not a control result or regression; keep M235 open until a fresh eligible gate.
 - [x] 2026-12-16 20:20 (0:04) Rechecked and recorded the M235 v2 host gate; the runner was skipped and the immediate temporary audit was empty.
 - [x] 2026-12-16 20:24 (0:04) Published CP3499's M235 v2 host-gate deferral as `5712ae9b42b524a98bc7c1cb076c389aa8e93a89`; post-push fetch verified it on upstream `master` with zero ahead/behind.
+
+## CP3500 — CH-028 schedule-006 read-only host-gate deferral — 2026-12-16
+
+- Preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `e8c426d86df2a101b206b4a8ff635dbbd50f0417`, zero ahead/behind. Existing unrelated worktree edits remain preserved.
+- A fresh read-only `/proc/loadavg` sample at 20:26 SGT was load1/load5/load15 `6.51/7.93/9.67`, with 11 runnable tasks on 32 CPUs. Load15 and runnable count failed the registered `8/8` limits. This was not a sustained eligible window; neither the schedule target nor runner was invoked. No A/A samples or timing results exist.
+- No test or benchmark ran and no task-owned temporary path was created. Keep CH-028 open until a fresh sustained eligible `8/8` window; require both stable unchanged-source rounds before candidate timing.
+- [ ] Publish CP3500's read-only gate deferral to verified upstream `master`, then record and verify its receipt.

@@ -44489,6 +44489,15 @@ target and runner were not invoked, so no A/A samples or timing result were
 produced. This is an environment deferral, not a control result or candidate
 regression. Retry only after a fresh sustained eligible `8/8` sample.
 
+## CH-028 schedule-006 read-only host sample — 2026-12-16 20:26 SGT
+
+A single read-only sample reported load1/load5/load15 `6.51/7.93/9.67`, with
+11 runnable tasks on 32 CPUs. Load15 and runnable count exceeded the registered
+`8/8` limits. This was only an instantaneous sample, not the required sustained
+eligible window; the schedule target and runner were not invoked, so no A/A
+samples or timing result were produced. Retry only after a fresh sustained
+eligible window.
+
 ## FTS-011 v2 read-only host-gate deferral — 2026-12-16 19:13 SGT
 
 A read-only host sample reported load1/load5/load15 `11.36/14.18/12.75`, with

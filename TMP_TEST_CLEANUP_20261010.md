@@ -33833,3 +33833,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-sql-parameterized-views-aa-v2` reported load1/load5/load15 `9.13/10.88/11.09`, with 4 runnable tasks on 32 CPUs. It failed the registered `8/8` gate and printed `runner_not_invoked`; no benchmark or test runner started and no test-owned temporary path was created.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact scans of `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` were empty. No cleanup was needed.
+
+## CH-028 schedule-006 read-only host sample — 2026-12-16 20:26 SGT
+
+- One read-only `/proc/loadavg` sample was `6.51/7.93/9.67`, with 11 runnable tasks on 32 CPUs. Load15 and runnable count failed the registered `8/8` gate. The 10-minute sustained schedule, runner, and A/A work were not started.
+- No test-owned temporary path or benchmark output was created; cleanup was not needed.
