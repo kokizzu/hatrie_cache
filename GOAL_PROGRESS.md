@@ -63,7 +63,7 @@
 - `make -s verify-benchmark-md-update` passed. Loading the current Makefile emitted duplicate/overriding-recipe warnings; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran.
 - This is an environment deferral, not a control result or candidate regression. Recheck either registered schedule only after a fresh eligible `8/8` sample.
 - [x] 2026-12-14 22:39 (0:08) Published the gate and cleanup record as `738d1510d384f6cf4adf34cfdb0278e84e25c258`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Retry CH-042 only after a fresh eligible `8/8` sample; M235's exact A/A schedule is closed after its resource-equality failure.
+- [ ] Retry CH-042 unchanged-source A/A only after a fresh eligible `8/8` sample. The in-test CPU-count mismatch is fixed in CP3483; M235's exact schedule stays closed.
 - [ ] Continue selecting a distinct current-primary candidate and reconciling the 648 primary source rows; keep the globally unique eligible count unknown until deduplicated.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, test first, reject regressions, and clean task-owned temporary paths after every run.
 
@@ -60932,3 +60932,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/benchmark-20261216T070700.487256Z.log` (3,346 bytes). The isolated runner reported `scratch_removed=True`; the immediate Hatrie temporary audit returned total `0`, `remaining: []`, and an exact scan of `/tmp/hatrie-sql-in-*` found no runner scratch.
 - Baseline and post-edit `make -s verify-benchmark-md-update` both passed. The immediate Hatrie temp audit after each returned total `0`, `remaining: []`; both exact benchmark-MD test scratch scans were empty.
 - [x] 2026-12-16 15:25 (0:14) Published the M235 closure notes, benchmark result, cleanup record, and run evidence as `fae572a3f32b0f7aceb449afd0bd28b55c8cd628`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+
+## CP3483 — repair CH-042 pinned-runner host CPU gate — 2026-12-16
+
+- Pre-edit synchronization fetched `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `af40f98fea1ece642c2dd7ba3ac578ce9e65db10`, zero ahead/behind. No CH-042 harness source was dirty. Existing unrelated user edits and recovery artifacts were preserved.
+- Fresh `make -s benchmark-ch042-hattrie-sampling-aa` outer gate passed at `4.62/6.19/6.88`, 3 runnable on 32 CPUs. Its isolated runner pinned to CPU 8, but the Go gate used post-pin `runtime.NumCPU()==1` as the host count and deferred before setup (`5.04/5.69/6.58`, 6 runnable). The Make target exited zero on a skipped Go test; no workload setup or control timing ran. Do not repeat that invocation unchanged. Evidence: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T072752.793830Z.log`.
+- Test first, the new runner CPU-limit tests made `make -s test-ch042-storage-sample` fail compilation on the missing `ch042HatTrieSampleHostCPULimit` helper after the SQL storage tests passed. This was the expected red test, not a production failure. Evidence: `test-20261216T073414.636069Z.log` and `test-20261216T073700.132940Z.log` in the CH-042 evidence directory.
+- The test-only host gate now parses the pre-pin `HATRIE_OPTIMIZATION_HOST_CPU_LIMIT` supplied by `scripts/optimization_go_test_runner.py`, validates it, and confirms the measurement process uses one CPU and `GOMAXPROCS=1`. Added valid/invalid host-limit tests and Python wrapper assertions for both runner settings. No production code or public behavior changed.
+- `make -s test-ch042-hattrie-sampling-aa-gate` passed 6/6. `make -s test-ch042-storage-sample` passed all three SQL storage-sampling cases and CH-042 HatTrie seeded parity, fallback, row-budget, and host-limit tests (`hat/hatCache` `0.013s`); its isolated cold-build wall time was about 6:23. Green evidence: `test-20261216T074147.425683Z.log` and `test-20261216T074520.874449Z.log`.
+- All isolated runners reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and exact `/tmp/hatrie-sql-in-*` scans were empty. Loaded Makefiles emitted existing duplicate-recipe warnings from preserved unrelated changes.
+- [x] 2026-12-16 15:48 (0:21) Repaired and tested the CH-042 in-test host CPU gate; the test-only fix now uses the runner's pre-pin count and passes the focused harness and parity checks.
+- [ ] Validate the CH-042 notes/evidence and publish the harness fix to primary `master`; fetch and verify zero ahead/behind.

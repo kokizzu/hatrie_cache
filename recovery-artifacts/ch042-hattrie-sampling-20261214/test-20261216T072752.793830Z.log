@@ -1,0 +1,6 @@
+=== RUN   TestCH042HatTrieTableSampleMeasurement
+    ch042_hattrie_sampling_test.go:558: host_gate=defer stage=before setup load=5.04/5.69/6.58 runnable=6 cpus=1 failed=cpus
+    ch042_hattrie_sampling_test.go:559: host gate deferred the CH-042 schedule before setup
+--- SKIP: TestCH042HatTrieTableSampleMeasurement (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatCache	0.005s

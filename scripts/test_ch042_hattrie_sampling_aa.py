@@ -34,6 +34,8 @@ class CH042HatTrieSamplingAATests(unittest.TestCase):
         self.assertEqual(command[command.index("--mode") + 1], "test")
         self.assertEqual(command[command.index("--package") + 1], PACKAGE)
         self.assertEqual(command[command.index("--run") + 1], TEST_RUN)
+        self.assertEqual(command[command.index("--cpu") + 1], "1")
+        self.assertEqual(command[command.index("--gomaxprocs") + 1], "1")
         self.assertIn("--pin-one-cpu", command)
 
     def test_host_deferral_does_not_start_runner(self) -> None:

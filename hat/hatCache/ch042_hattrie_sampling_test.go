@@ -480,12 +480,13 @@ func ch042SampleNext(state *uint64) uint64 {
 }
 
 const (
-	ch042HatTrieSamplePhaseEnv    = "HATRIE_CH042_HATTRIE_SAMPLE_PHASE"
-	ch042HatTrieSamplePairs       = 6
-	ch042HatTrieSampleArmDuration = time.Second
-	ch042HatTrieSampleLoadMax     = 8.0
-	ch042HatTrieSampleRunMax      = 8
-	ch042HatTrieSampleCPUs        = 32
+	ch042HatTrieSampleHostCPULimitEnv = "HATRIE_OPTIMIZATION_HOST_CPU_LIMIT"
+	ch042HatTrieSamplePhaseEnv        = "HATRIE_CH042_HATTRIE_SAMPLE_PHASE"
+	ch042HatTrieSamplePairs           = 6
+	ch042HatTrieSampleArmDuration     = time.Second
+	ch042HatTrieSampleLoadMax         = 8.0
+	ch042HatTrieSampleRunMax          = 8
+	ch042HatTrieSampleCPUs            = 32
 )
 
 type ch042HatTrieSampleHost struct {
@@ -544,6 +545,29 @@ func TestCH042HatTrieSamplingGateParsing(t *testing.T) {
 		if _, _, err := ch042HatTrieSampleInspectHost(input, 32); err == nil {
 			t.Errorf("malformed host sample %q was accepted", input)
 		}
+	}
+}
+
+func TestCH042HatTrieSamplingHostCPULimitUsesRunnerValue(t *testing.T) {
+	t.Setenv(ch042HatTrieSampleHostCPULimitEnv, "32")
+
+	got, err := ch042HatTrieSampleHostCPULimit()
+	if err != nil {
+		t.Fatalf("read pre-pin host CPU limit: %v", err)
+	}
+	if got != ch042HatTrieSampleCPUs {
+		t.Fatalf("pre-pin host CPU limit = %d, want %d", got, ch042HatTrieSampleCPUs)
+	}
+}
+
+func TestCH042HatTrieSamplingHostCPULimitRejectsInvalidRunnerValue(t *testing.T) {
+	for _, value := range []string{"", "not-a-number", "0", "-1"} {
+		t.Run(value, func(t *testing.T) {
+			t.Setenv(ch042HatTrieSampleHostCPULimitEnv, value)
+			if got, err := ch042HatTrieSampleHostCPULimit(); err == nil {
+				t.Fatalf("invalid pre-pin host CPU limit %q accepted as %d", value, got)
+			}
+		})
 	}
 }
 
@@ -708,21 +732,43 @@ func ch042HatTrieSampleInspectHost(loadavg string, cpus int) (ch042HatTrieSample
 	return sample, failures, nil
 }
 
+func ch042HatTrieSampleHostCPULimit() (int, error) {
+	value, ok := os.LookupEnv(ch042HatTrieSampleHostCPULimitEnv)
+	if !ok {
+		return 0, fmt.Errorf("missing pre-pin host CPU count from isolated optimization runner")
+	}
+	cpus, err := strconv.Atoi(value)
+	if err != nil {
+		return 0, fmt.Errorf("invalid pre-pin host CPU count %q: %w", value, err)
+	}
+	if cpus < 1 {
+		return 0, fmt.Errorf("invalid pre-pin host CPU count %q: must be positive", value)
+	}
+	return cpus, nil
+}
+
 func ch042HatTrieSampleCheckLiveHost(t *testing.T, stage string) bool {
 	t.Helper()
+	hostCPUs, err := ch042HatTrieSampleHostCPULimit()
+	if err != nil {
+		t.Fatalf("host gate at %s: %v", stage, err)
+	}
+	if runtime.NumCPU() != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatalf("host gate at %s: measurement runner requires one process CPU and GOMAXPROCS=1 (process_cpus=%d gomaxprocs=%d)", stage, runtime.NumCPU(), runtime.GOMAXPROCS(0))
+	}
 	contents, err := os.ReadFile("/proc/loadavg")
 	if err != nil {
 		t.Fatalf("host gate at %s: read /proc/loadavg: %v", stage, err)
 	}
-	sample, failures, err := ch042HatTrieSampleInspectHost(string(contents), runtime.NumCPU())
+	sample, failures, err := ch042HatTrieSampleInspectHost(string(contents), hostCPUs)
 	if err != nil {
 		t.Fatalf("host gate at %s: %v", stage, err)
 	}
 	if len(failures) > 0 {
-		t.Logf("host_gate=defer stage=%s load=%.2f/%.2f/%.2f runnable=%d cpus=%d failed=%s", stage, sample.load1, sample.load5, sample.load15, sample.runnable, sample.cpus, strings.Join(failures, ","))
+		t.Logf("host_gate=defer stage=%s load=%.2f/%.2f/%.2f runnable=%d host_cpus=%d process_cpus=%d gomaxprocs=%d failed=%s", stage, sample.load1, sample.load5, sample.load15, sample.runnable, sample.cpus, runtime.NumCPU(), runtime.GOMAXPROCS(0), strings.Join(failures, ","))
 		return false
 	}
-	t.Logf("host_gate=pass stage=%s load=%.2f/%.2f/%.2f runnable=%d cpus=%d", stage, sample.load1, sample.load5, sample.load15, sample.runnable, sample.cpus)
+	t.Logf("host_gate=pass stage=%s load=%.2f/%.2f/%.2f runnable=%d host_cpus=%d process_cpus=%d gomaxprocs=%d", stage, sample.load1, sample.load5, sample.load15, sample.runnable, sample.cpus, runtime.NumCPU(), runtime.GOMAXPROCS(0))
 	return true
 }
 
