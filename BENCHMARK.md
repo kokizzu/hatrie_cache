@@ -20917,6 +20917,55 @@ to 76,036 ns/op and from 339,665 to 135,504 B/op; allocations were 538 versus
 537 per operation. The full predicate remains authoritative after candidate
 partition selection.
 
+## SQL Time-Partition Plan Lower-Bound Search — preregistered 2026-12-17
+
+Current `HatTrie.SQLTimePartitionPruningPlan` scans all configured time ranges
+for each query. `ConfigureSQLTimePartitions` already sorts and rejects
+overlapping ranges, so interval ends are monotone. The test-only candidate will
+find the first range whose end is after the query start, then retain the exact
+existing half-open overlap predicate while scanning until the query end. This
+changes no configuration, API, result, or key ordering and adds no cached
+metadata.
+
+Before production edits, `TestSQLTimePartitionPruningPlanMatchesLinearOracle`
+passed against the unchanged source: 512 reversed-input ranges, five explicit
+boundary windows, and 2,000 deterministic windows compared every plan field
+and key order with the original linear predicate. The focused target now uses
+private `/tmp` build/temp paths and verifies their removal. October 19 lower-
+bound results in `GOAL_PROGRESS.md` are historical only: their source and raw
+artifacts are absent from the current primary checkout.
+
+Run `make -s benchmark-sql-time-partition-pruning-aa` before any candidate
+timing. On 32 CPUs, each phase requires load1/load5/load15 and runnable count
+at or below `8/8`, pins to the least-busy allowed CPU, and uses
+`GOMAXPROCS=1`. The current/current control alternates A/B order for six
+200 ms rounds in each case; A and B call the same public method. Cases are one
+selective match in an eight-range set; first, middle, and last one-range matches
+in 16,384 ranges; an empty query starting exactly at the last range's end; and
+a full-range query returning all 16,384 keys. Report latency, bytes, and
+allocations per operation. Every control case must have at most 5% max/min
+spread in each arm and in paired ratios, with exact resource equality. If a
+case fails, close this schedule and do not run candidate timing or retry it
+unchanged.
+
+Only after stable controls, use
+`make -s benchmark-sql-time-partition-pruning-candidate` for six alternating
+linear/lower-bound rounds over the identical fixtures. The test-only candidate
+must pass the same exact differential oracle first. Accept only if the
+candidate's own arm and paired-ratio spreads stay within 5%, median latency
+improves by at least 10% in each 16,384-range selective and empty case, the
+eight-range and full-range medians regress by no more than 2%, and bytes/op and
+allocs/op do not increase in any case. Any failed correctness, stability,
+latency, or resource condition leaves production on the current linear path.
+
+Both benchmark targets must use the isolated Go runner and leave
+`/tmp/hatrie-sql-in-*`, `GOCACHE`, and `GOTMPDIR` clean; verify with
+`make -s optimization-tmp-current-status` after each run. No benchmark result
+or production candidate exists yet. The 2026-12-17 03:58 SGT preflight was
+load1/load5/load15 `4.46/6.80/10.12`, 3 runnable on 32 CPUs; load15 failed the
+`8/8` gate, so no benchmark runner was invoked. This is an environment
+deferral, not a candidate result.
+
 ## Partitioned SQL source flattening
 
 The opt-in partitioned SQL source path is benchmarked in
