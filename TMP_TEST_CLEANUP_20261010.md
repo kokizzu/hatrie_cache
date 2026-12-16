@@ -33649,3 +33649,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The immediate post-test `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; the exact `/tmp/hatrie-inspiration-split.AjgNOP` path was 3,689 bytes before cleanup. It contained only the three plans and the two 760-byte recipe snapshots. The path was previewed as the sole cleanup selection, removed through `make -s tmp-hatrie-clean`, and verified absent.
 - The command hook blocked one read-only command using process substitution before execution. The command was retried as a literal `wc | awk` pipeline; no test or temporary output was created by the denied attempt.
 - No Go tests or benchmarks ran, and no task-owned temporary paths remain.
+- Published the split and cleanup record as `ad048741aec3ff48c2d9eab6102ae54403d6a2ec`; post-push fetch verified primary `master` at zero ahead/behind.
