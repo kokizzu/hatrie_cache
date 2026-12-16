@@ -33854,3 +33854,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-ch030-dynamic-map-exists-aa` passed the outer host gate and ran the registered first cell. The 1,024-row, 10%-presence, 2-path unchanged-source control completed eight pairs, then closed as unstable at A/B/paired-ratio spreads `7.03%/15.41%/11.76%` (limit 5%). The target took about 2:17 wall time; the Go test reported 32.033 seconds.
 - The remaining cells and candidate phase did not run. The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact scans for `/tmp/hatrie-go-test-values.*`, `/tmp/hatrie-sql-in-*`, and `/tmp/ch030-dynamic-map-exists-aa.*` found no paths. No manual cleanup was needed. Do not repeat this v2 schedule unchanged.
 - Raw evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261215-v2/test-20261216T132635.607700Z.log` (2,144 bytes).
+
+## M235 v2 host-gate deferral — 2026-12-16 21:41 SGT
+
+- `make -s benchmark-sql-parameterized-views-aa-v2` reported load1/load5/load15 `14.74/8.57/7.10`, with 6 runnable tasks on 32 CPUs. Load1 and load5 failed the registered `8/8` gate; the target printed `runner_not_invoked` and completed in about 0.01 seconds.
+- No runner, A/A samples, benchmark output, or task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact scans for `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` were empty. No deletion or cleanup was needed.
