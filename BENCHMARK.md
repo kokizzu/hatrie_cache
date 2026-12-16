@@ -16293,6 +16293,17 @@ make test-sql-index-snapshots
 make bench-sql-index-snapshots
 ```
 
+### Rejected two-field composite-key staging
+
+A test-only candidate staged exactly two component keys in a `[2]string` and
+used the existing `sqlIndexValueKey` plus the same NUL-delimited `strings.Join`
+encoding. Exact output parity passed for ordinary values, delimiter bytes,
+invalid/unavailable values, and marshal errors. The allocation screen over
+1,000 runs measured `3.00` allocations per key for both production and
+candidate on `{"ready", "active"}`. The expected allocation reduction was
+absent, so the candidate was rejected before timing; no production source
+changed. Do not repeat this exact two-field staging candidate unchanged.
+
 ## SQL Index Source Write Generations
 
 Configured SQL JSON source keys retain a monotonic `uint64` write generation.

@@ -1,0 +1,6 @@
+=== RUN   TestSQLTypedInt64CompositeIndexAcceleratesEqualityPrefixRange
+=== PAUSE TestSQLTypedInt64CompositeIndexAcceleratesEqualityPrefixRange
+=== CONT  TestSQLTypedInt64CompositeIndexAcceleratesEqualityPrefixRange
+--- PASS: TestSQLTypedInt64CompositeIndexAcceleratesEqualityPrefixRange (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatCache	0.007s

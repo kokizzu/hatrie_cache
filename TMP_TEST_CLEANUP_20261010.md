@@ -33548,3 +33548,27 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediate post-test `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No `/tmp` cleanup was needed. Small durable log: `recovery-artifacts/sql-typed-composite-20261216/test-20261215T172453.655731Z.log`.
 - Record the first default-cache initialization failure; do not retry the old direct `go test` wrapper unchanged.
 - The wrapper and evidence were published as `25738ded1b3b13c8a47f01be859f243c5ada0054`; post-push fetch verified the primary branch at zero ahead/behind.
+
+## SQL composite key candidate parity expected red — 2026-12-16 01:42 SGT
+
+- `make -s test-sql-typed-composite` compiled the new test-only parity fixture and failed as expected at compile time: `sqlJSONCompositeIndexValueKeyCandidate` was not defined. No test body, benchmark, or production edit ran. Evidence: `recovery-artifacts/sql-typed-composite-20261216/test-20261215T174230.461555Z.log`.
+- The isolated runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no `/tmp` cleanup was needed.
+- This is the expected-red half of test-first work. Do not repeat the missing-helper attempt; implement the test-only prototype before rerunning.
+
+## SQL composite key candidate parity green — 2026-12-16 08:19 SGT
+
+- `make -s test-sql-typed-composite` passed the exact parity cases for empty, one/two/four fields, mixed scalar values, embedded-NUL inputs, typed nil, nil interface, non-finite float, unsupported values, and marshal errors. The existing public typed-composite query test also passed (`hat/hatCache`, 0.008s).
+- The isolated runner reported `scratch_removed=True`. Immediate post-test `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no `/tmp` cleanup was needed.
+- Evidence: `recovery-artifacts/sql-typed-composite-20261216/test-20261216T001831.355510Z.log`. This test-only result proves key-byte parity; it does not measure a performance improvement. No production source changed.
+
+## SQL composite key candidate allocation gate failed — 2026-12-16 08:22 SGT
+
+- `make -s test-sql-typed-composite` passed the candidate parity and public typed-composite query tests, then failed only the allocation gate: `testing.AllocsPerRun(1000)` measured `production=3.00`, `candidate=3.00` for two string fields. The expected allocation reduction was absent; no timing benchmark or production edit ran. Evidence: `recovery-artifacts/sql-typed-composite-20261216/test-20261216T002208.385744Z.log`.
+- The isolated runner reported `scratch_removed=True`. Immediate post-test `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no `/tmp` cleanup was needed.
+- Reject and remove this exact `[2]string` staging candidate. Do not repeat unchanged. The failed allocation assertion is a design-screen result, not a product-test failure.
+
+## SQL composite key candidate rollback and public-test recheck — 2026-12-16 08:25 SGT
+
+- Removed the test-only key helper, parity fixture, and allocation assertion, then restored the existing Make target's original focused test selection. No production file had been changed.
+- `make -s test-sql-typed-composite` passed `TestSQLTypedInt64CompositeIndexAcceleratesEqualityPrefixRange` (`hat/hatCache`, 0.007s). The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- Evidence: `recovery-artifacts/sql-typed-composite-20261216/test-20261216T002532.590376Z.log`. No `/tmp` cleanup was needed.

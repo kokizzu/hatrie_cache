@@ -1,0 +1,4 @@
+# hatrie_cache/hat/hatCache [hatrie_cache/hat/hatCache.test]
+hat/hatCache/sql_typed_composite_candidate_test.go:38:18: undefined: sqlJSONCompositeIndexValueKeyCandidate
+FAIL	hatrie_cache/hat/hatCache [build failed]
+FAIL
