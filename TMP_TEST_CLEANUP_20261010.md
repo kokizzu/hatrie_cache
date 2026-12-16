@@ -33937,3 +33937,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - After the benchmark diagnostic label changed from v2 to v3, make -s test-sql-parameterized-views-aa-harness passed again. The isolated runner reported scratch_removed=True; Go tests took 0.220s and the complete target took 2:47 wall time. Raw output: recovery-artifacts/parameterized-view-invalidation-20261211/test-20261216T160400.754179Z.log.
 - Immediate make -s optimization-tmp-current-status returned total 0, remaining: []. Exact /tmp scans for hatrie-sql-in-*, hatrie-go-test-values.*, and hatrie-benchmark-md-test.* were empty. No manual cleanup was needed.
+
+## M235 v3 A/A timing-instability closure — 2026-12-17 00:16–00:20 SGT
+
+- The v3 target passed the outer and in-test 8/8 host gates and completed small, sparse, and fanout. The small and fanout paired timing spreads exceeded 5%; the schedule closed before candidate timing. Raw benchmark output: recovery-artifacts/parameterized-view-invalidation-20261211/benchmark-20261216T161605.761560Z.log. The isolated runner reported scratch_removed=True.
+- Immediately after the target, make -s optimization-tmp-current-status returned total 0, remaining: []. Exact /tmp scans for hatrie-sql-in-*, hatrie-go-test-values.*, and hatrie-benchmark-md-test.* found no paths. No manual cleanup was needed.
