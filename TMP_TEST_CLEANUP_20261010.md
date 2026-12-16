@@ -33687,3 +33687,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline and updated `make -s verify-benchmark-md-update` both passed. The immediate scoped `make -s optimization-tmp-current-status` audit after each returned `total: 0`, `remaining: []`; no task-owned temp cleanup was needed.
 - Make invocations emitted existing duplicate-recipe warnings from loaded Makefile modules and exited successfully. No unrelated Makefile edits were changed.
 - Published the deferral record as `5476941f7cdc21305607ee2a7796ba6f1cf1362a`; post-push fetch verified primary `master` at zero ahead/behind.
+
+## C216–C219 index-workflow Makefile split tests and scratch cleanup — 2026-12-16 13:28 SGT
+
+- Baseline `make -s makefile-modularization-verify` passed and `make -s test-split-makefile-section` passed 2/2. After extraction, bounded verification and modularization verification passed; the splitter tests passed 2/2, and all 35 target dry-runs matched the baseline BLAKE2 checksum `6a69d43a3c51e3631777d6839a528e5caf04ef97e55867e009b86f448c05a0be2a6aeb2c850cdf3d24b3ab369c607cdc98443304f66a7bd2f49311e3d0275cba`.
+- The post-test scoped Hatrie temp audit returned `total: 0`, `remaining: []`. The exact private `/tmp/hatrie-c015-index-split.BE9UCK` directory (32 KiB; reviewed split plan and before/after recipe snapshots plus Make warning captures) was the sole cleanup selection, removed through `make -s tmp-hatrie-clean`, and verified absent. A follow-up scoped audit again returned total `0`, `remaining: []`.
+- A read-only inline `awk` inspection was blocked by the command hook before execution; no command body or filesystem change occurred. The inspection was completed with direct `rg`/`sed` commands instead.
+- No Go tests or benchmarks ran. The loaded Makefiles emitted existing duplicate-recipe warnings; no unrelated Makefile edits were changed.
+- Record the publication receipt after push.
