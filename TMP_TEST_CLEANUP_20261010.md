@@ -33694,4 +33694,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The post-test scoped Hatrie temp audit returned `total: 0`, `remaining: []`. The exact private `/tmp/hatrie-c015-index-split.BE9UCK` directory (32 KiB; reviewed split plan and before/after recipe snapshots plus Make warning captures) was the sole cleanup selection, removed through `make -s tmp-hatrie-clean`, and verified absent. A follow-up scoped audit again returned total `0`, `remaining: []`.
 - A read-only inline `awk` inspection was blocked by the command hook before execution; no command body or filesystem change occurred. The inspection was completed with direct `rg`/`sed` commands instead.
 - No Go tests or benchmarks ran. The loaded Makefiles emitted existing duplicate-recipe warnings; no unrelated Makefile edits were changed.
-- Record the publication receipt after push.
+- Published the split and cleanup record as `2f1b4b8a5e8e73fbe134cfb22137ee9168ee9725`; post-push fetch verified primary `master` at zero ahead/behind.
