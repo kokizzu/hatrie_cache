@@ -33624,3 +33624,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The only resulting task logs were `recovery-artifacts/sql6-packed-dense-count-20261209/test-20261216T031119.753005Z.log` (36 bytes) and `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261216T031404.846605Z.log` (0 bytes). Their exact paths, inode/size/hash snapshots were reviewed; a one-off script-backed Make cleanup plan removed only those two files, and exact absence checks passed. The helper scratch was then removed through `make -s tmp-hatrie-clean` using a one-path plan and verified absent. No other recovery artifacts were selected or removed.
 - The final splitter regression's owned `/tmp` audit returned total `0`, `remaining: []`; no test-owned temporary directories were left behind.
 - Published the split and cleanup record as `233deea93323f884ca8636d86c6b6c20ebc3bd60`; post-push fetch verified the primary branch at zero ahead/behind.
+
+## Fresh optimization host-gate read — 2026-12-16 11:32 SGT
+
+- Read `/proc/loadavg` and logical CPU count only: load1/load5/load15 `7.98/9.36/8.39`, runnable `5`, CPUs `32`. The registered `8/8` gate fails load5 and load15, so no candidate test, benchmark, or runner started.
+- Process inspection found one unrelated Go test and no matching candidate benchmark. No task-owned temporary paths were created; there was nothing to clean.
+- This is a host-gate deferral, not a candidate result. Retry timing only after a fresh eligible sample.

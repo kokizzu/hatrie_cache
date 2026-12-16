@@ -60733,3 +60733,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue splitting the remaining oversized Makefile modules and reconcile source-catalog rows, preserving all unrelated working-tree edits.
 - [ ] Retry CH-039, FTS-011 v2, or M235 only after a fresh eligible host sample and keep each candidate's registered parity, stability, resource, and rollback gates.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3466 — fresh host-gate deferral for registered candidates — 2026-12-16
+
+- Resume preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `61abbb3cca3d428b2792d875ad2da62cb0f3fbd1`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact work remains untouched.
+- Fresh read-only sample at 11:32 SGT: `/proc/loadavg` `7.98 9.36 8.39 5/5928`, 32 logical CPUs. The registered `8/8` gate fails load5 and load15. A process inspection found no matching candidate benchmark; one unrelated `go test` process was active. No candidate runner, test, benchmark, production edit, or task-owned temporary path was started.
+- This is an environment deferral, not a control result or candidate regression. Retry CH-039, FTS-011 v2, or M235 only after a fresh eligible sample; do not start timing from this failed sample.
+- [x] 2026-12-16 11:33 (0:01) Screened the current host gate and deferred all registered candidate timing; no runner or task temporary files were created.
+- [ ] Continue row-level owner, caller, test, benchmark, and failure-history reconciliation across the five primary catalogs; unique eligible count remains unknown.
+- [ ] Continue splitting the remaining oversized Makefile modules while preserving unrelated working-tree edits.
+- [ ] Complete the full hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
