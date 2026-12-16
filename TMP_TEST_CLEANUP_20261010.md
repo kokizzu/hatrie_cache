@@ -33922,3 +33922,7 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
   exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were
   empty. Its 36-byte package result is
   `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261216T152252.346785Z.log`.
+- Published the target, isolated wrapper, regression test, cleanup record, and
+  focused test evidence as `68b543adccb1cec3b9b998a78b6071f125085176`. A
+  post-push fetch verified `HEAD == FETCH_HEAD == origin/master` at zero
+  ahead/behind.
