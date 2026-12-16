@@ -34088,3 +34088,25 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - This is an environment deferral, not an A/A result or candidate regression.
   Keep the registered schedule open for a later fresh eligible sample; do not
   make an immediate retry.
+
+## RPD-011 test-first harness expected-red — 2026-12-17 06:42 SGT
+
+- `make -s test-rpd011-benchmark-harness` exited `2` on the intended missing
+  `build_runner_command` import. No test body or assertion ran; this is the
+  expected red before adding the schedule/harness implementation.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`,
+  total `0`, `remaining: []`. Exact `/tmp` scan for
+  `hatrie-rpd011-harness-test.*` returned no paths, and the unittest process
+  was absent. The test failed before creating its temporary fixture; no manual
+  cleanup was needed.
+
+## RPD-011 schedule 002 harness verification — 2026-12-17 06:50 SGT
+
+- `make -s test-rpd011-benchmark-harness` passed all 11 tests. The legacy
+  `make -s benchmark-rpd011-remote-part-cache-aa` entry point exited `2` with
+  `schedule_closed` before host sampling or benchmark setup; no schedule receipt
+  was created. These checks did not run Go tests or benchmarks.
+- The immediate `make -s optimization-tmp-current-status` audit returned
+  `total: 0`, `remaining: []`. Exact `/tmp` scans for
+  `hatrie-rpd011-harness-test.*` and `hatrie-rpd011-*` found no paths. No
+  task-owned temporary files needed manual deletion.

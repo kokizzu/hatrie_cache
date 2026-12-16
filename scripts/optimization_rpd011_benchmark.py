@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
@@ -18,6 +20,7 @@ from pathlib import Path
 CELLS = (1, 16, 64)
 SAMPLES_PER_GROUP = 8
 TOTAL_SAMPLES = SAMPLES_PER_GROUP * 2
+BENCHTIME = "1s"
 MAX_SPREAD_PERCENT = 5.0
 MAX_LOAD = 8.0
 MAX_RUNNABLE = 8
@@ -27,6 +30,85 @@ BENCHMARK_LINE = re.compile(
     r"(?:-\d+)?\s+\d+\s+([0-9.]+)\s+ns/op\s+([0-9.]+)\s+B/op"
     r"\s+([0-9.]+)\s+allocs/op\s*$"
 )
+
+
+@dataclass(frozen=True)
+class BenchmarkSchedule:
+    schedule_id: str
+    benchtime: str
+    samples_per_group: int
+    total_samples: int
+    evidence_directory: Path
+    receipt_name: str
+
+
+def resolve_schedule(schedule_id: str) -> BenchmarkSchedule:
+    if schedule_id == "001":
+        raise ValueError("RPD-011 schedule 001 is closed; use schedule 002")
+    if schedule_id != "002":
+        raise ValueError(f"unsupported RPD-011 benchmark schedule: {schedule_id}")
+    return BenchmarkSchedule(
+        schedule_id="002",
+        benchtime=BENCHTIME,
+        samples_per_group=SAMPLES_PER_GROUP,
+        total_samples=TOTAL_SAMPLES,
+        evidence_directory=Path("recovery-artifacts/rpd011-remote-part-cache-aa-20261217"),
+        receipt_name="aa-schedule-002.json",
+    )
+
+
+def build_runner_command(runner: Path, schedule: BenchmarkSchedule) -> list[str]:
+    return [
+        sys.executable,
+        "-B",
+        str(runner),
+        "--mode",
+        "benchmark",
+        "--package",
+        "./hat/hatStorage",
+        "--bench",
+        "^BenchmarkRemotePartCacheRPD011MultiVictimEviction$",
+        "--benchtime",
+        schedule.benchtime,
+        "--count",
+        str(schedule.total_samples),
+        "--cpu",
+        "1",
+        "--gomaxprocs",
+        "1",
+        "--pin-one-cpu",
+        "--evidence",
+        schedule.evidence_directory.as_posix(),
+    ]
+
+
+def write_json_atomic(path: Path, payload: dict[str, object], *, replace: bool = False) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp", dir=path.parent
+    )
+    temporary_path = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as output:
+            json.dump(payload, output, indent=2, sort_keys=True)
+            output.write("\n")
+            output.flush()
+            os.fsync(output.fileno())
+        if replace:
+            os.replace(temporary_path, path)
+        else:
+            os.link(temporary_path, path)
+        directory_fd = os.open(path.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
+    finally:
+        try:
+            temporary_path.unlink()
+        except FileNotFoundError:
+            pass
 
 
 def evaluate_host_gate(loadavg_text: str, cpu_count: int, affinity_count: int) -> dict[str, object]:
@@ -141,50 +223,36 @@ def _read_host_gate() -> dict[str, object]:
     )
 
 
-def _run() -> tuple[dict[str, object], str, int, float, bool]:
+def _run(schedule: BenchmarkSchedule) -> tuple[dict[str, object], str, int, float, bool]:
     repo = Path(__file__).resolve().parents[1]
     runner = repo / "scripts" / "optimization_go_test_runner.py"
-    with tempfile.TemporaryDirectory(prefix="hatrie-rpd011-bench.", dir="/tmp") as scratch:
-        scratch_path = Path(scratch)
-        evidence = scratch_path / "evidence"
-        command = [
-            sys.executable,
-            "-B",
-            str(runner),
-            "--mode",
-            "benchmark",
-            "--package",
-            "./hat/hatStorage",
-            "--bench",
-            "^BenchmarkRemotePartCacheRPD011MultiVictimEviction$",
-            "--benchtime",
-            "200ms",
-            "--count",
-            str(TOTAL_SAMPLES),
-            "--cpu",
-            "1",
-            "--gomaxprocs",
-            "1",
-            "--pin-one-cpu",
-            "--evidence",
-            str(evidence),
-        ]
-        started = time.monotonic()
-        result = subprocess.run(
-            command,
-            cwd=repo,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            check=False,
-        )
-        elapsed = time.monotonic() - started
-        output = result.stdout
-        runner_scratch_removed = "scratch_removed=True" in output
-    return _read_host_gate(), output, result.returncode, elapsed, runner_scratch_removed and not scratch_path.exists()
+    command = build_runner_command(runner, schedule)
+    started = time.monotonic()
+    result = subprocess.run(
+        command,
+        cwd=repo,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        check=False,
+    )
+    elapsed = time.monotonic() - started
+    output = result.stdout
+    runner_scratch_removed = "scratch_removed=True" in output
+    return _read_host_gate(), output, result.returncode, elapsed, runner_scratch_removed
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--schedule", default="001")
+    arguments = parser.parse_args(argv)
+    try:
+        schedule = resolve_schedule(arguments.schedule)
+    except ValueError as error:
+        status = "schedule_closed" if arguments.schedule == "001" else "schedule_invalid"
+        print(json.dumps({"status": status, "error": str(error)}, indent=2))
+        return 2
+
     try:
         host_gate = _read_host_gate()
     except (OSError, ValueError) as error:
@@ -194,10 +262,45 @@ def main() -> int:
         print(json.dumps({"status": "host_gate_failed", "host_gate": host_gate}, indent=2))
         return 2
 
+    repo = Path(__file__).resolve().parents[1]
+    receipt_path = repo / schedule.evidence_directory / schedule.receipt_name
+    started_receipt = {
+        "schedule_id": schedule.schedule_id,
+        "status": "started",
+        "started_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "host_gate_before_run": host_gate,
+        "benchtime": schedule.benchtime,
+        "samples_per_cell": schedule.total_samples,
+    }
     try:
-        second_gate, output, command_exit, elapsed, scratch_removed = _run()
+        write_json_atomic(receipt_path, started_receipt)
+    except FileExistsError:
+        print(
+            json.dumps(
+                {
+                    "status": "schedule_receipt_exists",
+                    "receipt": schedule.receipt_name,
+                    "schedule_id": schedule.schedule_id,
+                },
+                indent=2,
+            )
+        )
+        return 2
+    except OSError as error:
+        print(json.dumps({"status": "receipt_error", "error": str(error)}, indent=2))
+        return 2
+
+    try:
+        second_gate, output, command_exit, elapsed, scratch_removed = _run(schedule)
     except (OSError, subprocess.SubprocessError) as error:
-        print(json.dumps({"status": "runner_error", "host_gate": host_gate, "error": str(error)}, indent=2))
+        result = {
+            "status": "runner_error",
+            "schedule_id": schedule.schedule_id,
+            "host_gate_before_run": host_gate,
+            "error": str(error),
+        }
+        write_json_atomic(receipt_path, result, replace=True)
+        print(json.dumps(result, indent=2))
         return 2
     samples = parse_samples(output)
     cells = {str(cell): summarize_cell(samples[cell]) for cell in CELLS}
@@ -218,16 +321,13 @@ def main() -> int:
         "runner_metadata": {
             line.split("=", 1)[0]: line.split("=", 1)[1]
             for line in output.splitlines()
-            if line.startswith(("pinned_cpu=", "cpu_pin_selection=", "scratch_removed="))
+            if line.startswith(("evidence=", "pinned_cpu=", "cpu_pin_selection=", "scratch_removed="))
         },
         "cells": cells,
     }
     if not stable:
-        tail = output.splitlines()[-30:]
-        result["runner_output_tail"] = "\n".join(
-            "evidence=<private /tmp>" if line.startswith("evidence=") else line
-            for line in tail
-        )
+        result["runner_output_tail"] = "\n".join(output.splitlines()[-30:])
+    write_json_atomic(receipt_path, result, replace=True)
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if stable else 1
 

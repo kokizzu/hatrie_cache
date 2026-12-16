@@ -44865,6 +44865,8 @@ Schedule 001 is closed and must not be run again unchanged. The planned harness
 change will make the old `benchmark-rpd011-remote-part-cache-aa` target refuse
 that closed schedule; the revised method will use
 `make -s benchmark-rpd011-remote-part-cache-aa-002`.
+The harness change is implemented and verified: all 11 focused tests pass, and
+the old target exits with `schedule_closed` before host sampling or runner setup.
 Keep the same public `RemotePartCache.Get` workloads (1, 16, and 64 victims),
 one CPU, `GOMAXPROCS=1`, least-busy CPU pinning, and exact `B/op`/`allocs/op`
 parity. Require fresh pre-run and post-run 32-CPU host gates with load1/load5/

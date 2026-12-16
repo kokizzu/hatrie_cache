@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 06:38 SGT
+## Active checkpoint — 2026-12-17 06:50 SGT
 
-- CP3541 selected a materially revised RPD-011 A/A method after schedule 001 failed stability. The candidate remains `RemotePartCache.makeRoomLocked` rescanning the entries map for each victim under the cache lock. Schedule 002 is preregistered at `1s × 16` samples per cell (two groups of eight), with the same correctness/resource/acceptance gates, a durable raw log, and a one-shot receipt. The benchmark Markdown validator passed and the immediate temp audit was `total=0`; preregistration is published as `5e5619d7d01d0c85b1ceb3b553eca12b0292527c` on `master` with zero ahead/behind. No test or production code has changed yet.
+- CP3541 selected a materially revised RPD-011 A/A method after schedule 001 failed stability. The candidate remains `RemotePartCache.makeRoomLocked` rescanning the entries map for each victim under the cache lock. Schedule 002 is preregistered at `1s × 16` samples per cell (two groups of eight), with the same correctness/resource/acceptance gates, a durable raw log, and a one-shot receipt. The benchmark Markdown validator passed and the immediate temp audit was `total=0`; preregistration is published as `5e5619d7d01d0c85b1ceb3b553eca12b0292527c` on `master` with zero ahead/behind. The test-first harness implementation now passes all 11 focused tests; the legacy entry point refuses closed schedule 001, and both cleanup audits are empty. No production code has changed.
 
 - CP3539 screened the current queue after CP3538's host-gate deferral. The previously measured priority-queue detached-drain and local-partition task-claim schedules are both closed at unstable unchanged-source controls and were not retried. The unchecked catalogs contain 44 Round 2 rows and 14 original rows, but the scan found no new candidate with a verified live public caller, behavior-preserving scope, and open measurement method. The unique eligible count remains unknown. Its documentation is published as `5677dc98c45bc7e7d3e9e75441db3563b043de0b` on `master`. A later fresh SQL time-partition target gate failed at load5/load15 and runnable count before runner setup; cleanup is empty, and the A/A remains open for another later eligible sample. CP3540's gate-deferral and cleanup record is published as `2b52d69c866d4e47ef6c7b0fb469a1bad5a5b835`; post-push fetch verified zero ahead/behind.
 
@@ -61493,7 +61493,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s verify-benchmark-md-update` passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No Go test, benchmark, or production edit ran in this selection/preregistration step.
 - [x] 2026-12-17 06:36 (0:07) Reconciled RPD-011's current caller/source/history and registered the longer-sample, durable-evidence schedule 002; documentation validation and temp audit passed.
 - [x] 2026-12-17 06:38 (0:02) Published the schedule 002 preregistration as `5e5619d7d01d0c85b1ceb3b553eca12b0292527c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
-- [ ] Add test-first coverage for schedule selection, closed schedule 001 refusal, one-shot receipt, and durable log output; run the expected-red harness check and clean/verify its exact temporary paths.
-- [ ] Implement the revised benchmark runner and Make target; pass its harness tests and cleanup checks before any benchmark run.
+- The new test-first coverage checks schedule selection, closed schedule 001 refusal, runner arguments/durable evidence path, and no-replace receipt writes.
+- `make -s test-rpd011-benchmark-harness` produced the intended red: Python could not import the not-yet-implemented `build_runner_command`, so no test body or assertion ran. Target exit was `2`; no production source changed.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-rpd011-harness-test.*` scan was empty and no test process remained. No manual cleanup was needed.
+- [x] 2026-12-17 06:42 (0:02) Added the test-first schedule/harness coverage, confirmed the expected missing-helper failure, and verified cleanup.
+- [x] 2026-12-17 06:50 (0:08) Implemented the schedule 002 runner and Make target; all 11 harness tests passed, the legacy target refused closed schedule 001, and the immediate temp audit was zero.
+- [ ] Publish the validated harness and checkpoint changes to `origin/master`, verifying the pushed commit and zero ahead/behind.
 - [ ] Run schedule 002 only after a fresh eligible `8/8` gate; do not start candidate timing unless every control and resource gate passes.
 - [ ] Implement the eviction candidate only after stable controls and public-API parity; keep only if all preregistered latency/resource limits pass, otherwise restore and record the rejection.
