@@ -1,0 +1,23 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkM235ParameterizedViewsInvalidateAA
+    parameterized_view_invalidation_aa_test.go:460: host_gate load=7.18/6.90/7.52 runnable=3 host_cpus=32 process_cpus=1 gomaxprocs=1 eligible=true
+BenchmarkM235ParameterizedViewsInvalidateAA/small
+    parameterized_view_invalidation_aa_test.go:518: m235_aa workload=small live_ns/op=[1435.34025023719 1450.1382312124142 1437.0149593252927 1448.1088049212447 1461.6373374843788 1428.961813866355 1422.284008562143 1417.3768117585362] frozen_ns/op=[1439.6447101707995 1429.4650131582146 1433.6097628809816 1450.8469879710353 1434.5361394710303 1437.197771195417 1424.146681382846 1424.2030722823788] paired_live/frozen=[0.9970100540062424 1.0144622063946322 1.0023752603619747 0.9981127003243672 1.0188919590574705 0.9942694335503932 0.9986920779684756 0.9952069612426105] spreads=0.0312/0.0187/0.0248 resources_equal=false live_B/op=304.00 frozen_B/op=304.00 live_allocs/op=3.00 frozen_allocs/op=3.00
+    parameterized_view_invalidation_aa_test.go:523: M235 A/A acceptance failed for small; close this schedule and do not run candidate timing
+--- FAIL: BenchmarkM235ParameterizedViewsInvalidateAA/small
+BenchmarkM235ParameterizedViewsInvalidateAA/sparse
+    parameterized_view_invalidation_aa_test.go:518: m235_aa workload=sparse live_ns/op=[222482.9915461624 229557.07321551527 225249.10923423423 223960.56874160323 224047.65501792115 223961.30317957903 222986.7509476031 225306.4444694751] frozen_ns/op=[222679.31774660433 225011.37885264342 223326.3130861992 224032.041890681 223795.12083240098 223775.11210561646 223011.0994425864 225609.30385743288] paired_live/frozen=[0.9991183455992741 1.0202020643847027 1.008609805631336 0.9996809690771259 1.0011284168510057 1.0008320454951876 0.9998908193581211 0.9986575935354636] spreads=0.0318/0.0132/0.0216 resources_equal=false live_B/op=304.20 frozen_B/op=304.20 live_allocs/op=3.01 frozen_allocs/op=3.01
+    parameterized_view_invalidation_aa_test.go:523: M235 A/A acceptance failed for sparse; close this schedule and do not run candidate timing
+--- FAIL: BenchmarkM235ParameterizedViewsInvalidateAA/sparse
+BenchmarkM235ParameterizedViewsInvalidateAA/fanout
+    parameterized_view_invalidation_aa_test.go:518: m235_aa workload=fanout live_ns/op=[5.385751016129033e+06 5.4161883513513515e+06 5.405050919354838e+06 5.366700518716577e+06 5.34732419680851e+06 5.37401307486631e+06 5.357664689839573e+06 5.350948957219251e+06] frozen_ns/op=[5.385515645161291e+06 5.35037977540107e+06 5.393151311827957e+06 5.454359891304348e+06 5.368146048128342e+06 5.406960940540541e+06 5.383053661290322e+06 5.409837345945946e+06] paired_live/frozen=[1.0000437044441517 1.0122997952879613 1.0022064293840196 0.9839285682766328 0.9961212211565869 0.9939063984303653 0.9952835373659151 0.9891145731450087] spreads=0.0129/0.0194/0.0288 resources_equal=false live_B/op=20499.35 frozen_B/op=20499.35 live_allocs/op=134.58 frozen_allocs/op=134.58
+    parameterized_view_invalidation_aa_test.go:523: M235 A/A acceptance failed for fanout; close this schedule and do not run candidate timing
+--- FAIL: BenchmarkM235ParameterizedViewsInvalidateAA/fanout
+--- FAIL: BenchmarkM235ParameterizedViewsInvalidateAA
+FAIL
+exit status 1
+FAIL	hatrie_cache/hat/hatSql	84.529s
+FAIL

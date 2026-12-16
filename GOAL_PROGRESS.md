@@ -53,7 +53,7 @@
 - [x] 2026-12-14 22:18 (0:03) Published the FTS-011 harness-only resource-comparator repair as `6145334f7bd6eb2a65382f3b90bbec26850e78eb`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [x] 2026-12-14 22:24 (0:06) Closed the corrected FTS-011 A/A schedule after first-cell same-source spreads of 22.55%/25.13%/30.84%; no candidate timing or production edit ran, and temporary cleanup was verified.
 - [x] 2026-12-14 22:28 (0:04) Screened M235's current owner, parity harness, and failure history; its fresh `8/8` preflight deferred on 48 runnable tasks, so no target or runner was invoked and no temporary files were created.
-- [ ] Retry M235 unchanged-source controls only after a fresh eligible `8/8` gate; keep candidate timing gated until every control is stable.
+- [x] 2026-12-16 15:11 (0:08) Executed the eligible M235 unchanged-source A/A retry and closed this exact schedule because the resource-equality gate failed in all three workloads; candidate timing did not run.
 - [x] 2026-12-16 00:23 (0:08) Selected CHU48 ranked-output reuse and preregistered the identical-callable A/A method in CP3453; the prior timing schedule remains closed.
 
 ## CP3409 — shared CH-042/M235 host-gate deferral — 2026-12-14
@@ -63,7 +63,7 @@
 - `make -s verify-benchmark-md-update` passed. Loading the current Makefile emitted duplicate/overriding-recipe warnings; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran.
 - This is an environment deferral, not a control result or candidate regression. Recheck either registered schedule only after a fresh eligible `8/8` sample.
 - [x] 2026-12-14 22:39 (0:08) Published the gate and cleanup record as `738d1510d384f6cf4adf34cfdb0278e84e25c258`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Retry CH-042 or M235 only after each fresh eligible `8/8` sample; require stable unchanged-source controls before candidate timing.
+- [ ] Retry CH-042 only after a fresh eligible `8/8` sample; M235's exact A/A schedule is closed after its resource-equality failure.
 - [ ] Continue selecting a distinct current-primary candidate and reconciling the 648 primary source rows; keep the globally unique eligible count unknown until deduplicated.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, test first, reject regressions, and clean task-owned temporary paths after every run.
 
@@ -90,7 +90,7 @@
 - [x] Published the validated harness checkpoint as `c25ebb14f9239d67cf4c6a0a0eb3fa8537ee8e6c` to verified primary `master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run the unchanged-source control only after a fresh eligible `8/8` gate; run candidate comparison only if all eight controls stabilize.
 - [ ] If a stable candidate misses its registered speed/resource gate, restore the pre-candidate production path and record the rollback; otherwise publish the tested change incrementally.
-- [ ] Retry CH-042/M235 only after fresh eligible `8/8` gates; continue screening candidates only after owner, test, benchmark, and failure-history review.
+- [ ] Retry CH-042 only after a fresh eligible `8/8` gate; M235's exact A/A schedule is closed. Continue screening candidates only after owner, test, benchmark, and failure-history review.
 - [ ] Reconcile the 648 overlapping source rows and complete the five-source objective; global unique eligibility remains unknown. Review the preserved Makefile split without disturbing dirty work.
 
 ## CP3412 — TT-024 / CH-042 / M235 host-gate deferral — 2026-12-15
@@ -180,7 +180,7 @@
 - [x] 2026-12-12 08:30 (0:03) Published M235 test-first characterization as `eef9fe344bc3012cb7c01e8e731a431e4047be57` and publication receipt `7517fdfb96069d67e02b96c67af78e8eaf7e07f0`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Unrelated worktree edits and recovery artifacts remain unstaged.
 - [x] 2026-12-12 08:34 (0:04) Rechecked the M235 unchanged-source A/A host gate. Load averages were `11.15/16.51/17.67`, with 25 runnable tasks on 32 CPUs, above `8/8`; the runner was not invoked. Exact M235 temp-prefix scans were empty and the immediate Hatrie temp audit returned total `0`. No benchmark setup, test, or temporary artifact was created; this is an environment deferral, not a candidate result.
 - [x] 2026-12-12 08:37 (0:03) Published the M235 A/A host-gate deferral as `4e47466aefca29196c45d91b5c1e2ed2dd6b8887`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Test-first qualify the M235 parameterized-view invalidation path: characterize targeted dependency invalidation and every argument cache key, then require stable matched A/A and registry-construction cost evidence before any production change. The exported API has no in-tree non-test caller; keep performance claims scoped to the registered synthetic workload.
+- [ ] Test-first qualify the M235 parameterized-view invalidation path: characterize targeted dependency invalidation and every argument cache key, then require stable matched A/A and registry-construction cost evidence before any production change. The exact registered A/A schedule is closed after its resource-equality failure; any new timing protocol must be materially revised and preregistered. The exported API has no in-tree non-test caller; keep performance claims scoped to a synthetic workload.
 - [x] 2026-12-11 17:13 (0:06) Moved the phony `run` wrapper into the existing `make/application-entrypoints-targets.mk`, preserving the root `.PHONY` declaration. Before/after dry-runs matched exactly (`CMD='true' ./scripts/run.sh`); `makefile-modularization-verify`, `verify-benchmark-md-update`, and scoped diff checks passed. Root Makefile shrank 3 lines / 38 bytes. The Hatrie temp audit returned total `0`; exact patch and cleanup-plan paths are absent. The `run` target was never executed and no Go test or product code ran. Published as `159347b73fbb7fd0670e58f8430a3254e3489288`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Unrelated Makefile include, other edits, and recovery artifacts remain untouched. Projection-selection delivery wrappers, the missing prefix-index inspector, and the allocation-helper candidate remain excluded until their helper paths are coordinated; do not retry unchanged.
 - [x] 2026-12-11 16:30 (0:12) Split the six async HTTP test/benchmark/delivery targets into `make/async-http-workflow-targets.mk` at the original parse position. Baseline and post-split focused tests passed in `hat/hatCache` (`0.022s`) and `cmd/hatrie-cache` (`0.007s`); all six before/after dry-runs matched; `makefile-split-verify` reconstructed the exact pre-split Makefile; modularization verification passed. Root size fell from 584 lines / 16,407 bytes to 562 / 15,927. The first default-cache attempt failed before tests ran because linking could not access `/home/kyz/.cache/go-build`; do not retry without isolated `/tmp` Go cache/temp paths. Both 581 MB test scratch dirs and the 8 KB patch scratch were removed and verified absent; immediate Hatrie temp audits returned total `0`. Published as `f21f1bd794f7ff4a2623232f69e339c2757994eb`; the post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [x] 2026-12-11 16:15 (0:22) Moved the two-week compatibility audit/delivery recipes to `make/compatibility-audit-targets.mk` at their original parse position. The pre-change and post-change dry-runs resolve to the same two scripts; `makefile-modularization-verify` passed. The working root shrank from 590 lines / 16,614 bytes to 584 / 16,407. The audit target runs the full Go test and vet suites, so no Go test ran for this Makefile-only split. Read-only inventory also found other legacy wrappers pointing at missing scripts; those were left untouched. No test-owned temp was created. Published as `706286b0e271f24981b93016c15361974ff27626` to verified `origin/master`; the post-push fetch confirmed `HEAD == FETCH_HEAD` with zero ahead/behind. Reviewed patch scratch `/tmp/hatrie-makefile-patch.otQ36a` was removed using its exact cleanup plan and verified absent.
@@ -60604,7 +60604,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Identify and preregister a materially different stability method before revisiting CHU48 output-reuse; do not repeat schedule 002 unchanged.
 - [ ] Compare the test-only in-place output assembly only after a newly registered control is stable; require exact parity, at least one allocation and corresponding bytes saved in every cell, and no more than 3% median slowdown. Keep production unchanged if any gate fails.
 - [ ] Apply and publish the production output-reuse change only if the candidate passes; rerun focused/package/race/vet verification and roll back on any correctness or performance regression.
-- [ ] Continue CH-039/CH-042/M235/SQL-AA-003 only after their own eligible gates; continue source-catalog reconciliation and the full hundreds-of-optimizations objective.
+- [ ] Continue CH-039/CH-042/SQL-AA-003 only after their own eligible gates; M235's exact A/A schedule is closed. Continue source-catalog reconciliation and the full hundreds-of-optimizations objective.
 
 ## CP3454 — same-callable CHU48 control failed stability — 2026-12-16
 
@@ -60663,7 +60663,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Resume preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `231b62ec144c65826826d9192d182452fbbae650`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain preserved.
 - `make -s benchmark-sql-parameterized-views-aa` completed its fresh host-gate check in about 0.01 seconds and reported load1/load5/load15 `11.81/12.08/10.90`, with 3 runnable tasks on 32 CPUs. All three load values exceeded the registered `8/8` limit; the isolated runner was not invoked. No A/A samples, candidate timing, production change, or run log were produced.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No task-owned temporary path was created or required cleanup. This is an environment deferral, not a control result or candidate regression; retry only after a fresh eligible sample.
-- [ ] Retry M235 unchanged-source A/A only after a fresh eligible `8/8` sample; keep exact parity, stability, resource, and candidate adoption gates unchanged.
+- [x] 2026-12-16 15:11 (0:08) Closed the registered M235 unchanged-source A/A schedule after its resource-equality gate failed in all three workloads; no candidate timing ran.
 - [ ] Continue the full behavior-preserving optimization objective and five-source reconciliation; unique eligible count remains unknown.
 
 ## CP3460 — split oversized optimization review Makefile module — 2026-12-16
@@ -60717,7 +60717,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The current crosswalk audit remains Engine Ideas 83/151, Inspiration Backlog 95/163, and Round 2 110/154 referenced by Product Idea Gaps; these reference counts do not measure implementation status or eligible optimizations. The FTS map still has only its preregistered FTS-011 test-only candidate; Redpanda rows retain their recorded partial overlaps, missing callers, or behavior/API requirements. No distinct new candidate qualified.
 - Fresh read-only host sample at 10:41 SGT: load1/load5/load15 `7.60/11.83/16.12` on 32 CPUs. The load5 and load15 limits exceed the registered `8/8` threshold. No candidate runner, test, benchmark, or production edit was started. No task-owned temporary files were created.
 - [x] 2026-12-16 10:44 (0:03) Reconciled the open source rows and current candidate gates; no eligible new candidate or unchanged retry was found. The checkpoint was published as `066c83593378eb142b7801c7333316c93249fe62` and confirmed on `origin/master` by post-push fetch.
-- [ ] Retry CH-039, FTS-011 v2, or M235 only after a fresh eligible host sample; keep each candidate's registered parity, stability, resource, and rollback gates.
+- [ ] Retry CH-039 and FTS-011 v2 only after their fresh eligible host samples; M235's exact A/A schedule is closed after its resource-equality failure.
 - [ ] Continue row-level owner/caller/test/benchmark/failure reconciliation across the five primary catalogs; the globally unique eligible count remains unknown.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
 
@@ -60731,7 +60731,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Whole-worktree `git diff --check` still reports only the unrelated pre-existing trailing blank line at `make/optimization.mk:144`; that dirty file was left untouched. The scoped check for this split passed.
 - [x] 2026-12-16 11:28 (0:38) Published the validated wire/SQL/TT-024 Makefile split as `233deea93323f884ca8636d86c6b6c20ebc3bd60`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue splitting the remaining oversized Makefile modules and reconcile source-catalog rows, preserving all unrelated working-tree edits.
-- [ ] Retry CH-039, FTS-011 v2, or M235 only after a fresh eligible host sample and keep each candidate's registered parity, stability, resource, and rollback gates.
+- [ ] Retry CH-039 and FTS-011 v2 only after their fresh eligible host samples and keep their registered parity, stability, resource, and rollback gates; M235's exact A/A schedule is closed.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
 
 ## CP3466 — fresh host-gate deferral for registered candidates — 2026-12-16
@@ -60761,7 +60761,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No control, candidate test, benchmark, or production edit was started, and no task-owned temporary path was created. This is an environment deferral, not a candidate or control result. Retry the registered control only after a fresh eligible sample.
 - [x] 2026-12-16 11:50 (0:02) Screened the fresh CH-039 host gate and deferred before runner invocation.
 - [ ] Continue splitting oversized Makefile modules and reconcile source-catalog rows while preserving unrelated worktree changes.
-- [ ] Retry CH-039, FTS-011 v2, or M235 only after a fresh eligible sample and keep each candidate's registered gates.
+- [ ] Retry CH-039 and FTS-011 v2 only after their fresh eligible samples and keep their registered gates; M235's exact A/A schedule is closed.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
 
 ## CP3469 — M235 source review and fresh A/A host-gate deferral — 2026-12-16
@@ -60773,7 +60773,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Failed documentation patches — 2026-12-16 11:55 SGT: two attempts to match a long M235 history line were rejected before changing files because the copied anchor did not match the live document exactly. Reread the current section and used the stable M236 heading for insertion; no changes were lost.
 - [x] 2026-12-16 11:58 (0:04) Published the M235 source/gate checkpoint as `f2b546591fd99800e1887ec7cf41b48e5aa7e3da`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue splitting oversized Makefile modules and reconciling source-catalog rows while preserving unrelated worktree changes.
-- [ ] Retry M235 only after a fresh eligible `8/8` sample and keep all registered acceptance gates.
+- [x] 2026-12-16 15:11 (0:08) Ran M235's eligible unchanged-source control and closed the exact schedule after resource equality failed in all three workloads; do not retry unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
 
 ## CP3470 — split oversized inspiration workflow Makefile module — 2026-12-16
@@ -60922,3 +60922,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - After the Go test, the private `/tmp/hatrie-c015-m065-split.CIXdLj` contained a 523 MB Go cache and only this run's plan and snapshots. The exact one-path cleanup plan removed that directory through `make -s tmp-hatrie-clean`; the cleanup plan was removed through the reviewed Makefile split-plan cleanup targets. All three paths were verified absent and the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
 - This is a Makefile organization change only; no Go production or test source changed. All unrelated worktree changes remain unstaged.
 - [x] 2026-12-16 15:03 (0:13) Published the validated M065 split and cleanup checkpoint as `9cec87c985290874d0605c14c372f1d395704072`; post-push fetch verified primary `master` at zero ahead/behind.
+
+## CP3482 — close M235 unchanged-source A/A schedule after resource-gate failure — 2026-12-16
+
+- Resume preflight had just fetched and verified `origin/master` at `be37259d158deea9c00d26ea595a642d8c3e2df8`, with local `master`, `FETCH_HEAD`, and `origin/master` equal and zero ahead/behind. The current M235 runner/process search was empty before invoking the registered target.
+- `make -s benchmark-sql-parameterized-views-aa` passed its outer `8/8` gate at load1/load5/load15 `5.70/6.58/7.55`, 5 runnable tasks on 32 CPUs. Its in-test gate passed at `7.18/6.90/7.52`, 3 runnable; the runner pinned to CPU 11 with `GOMAXPROCS=1`.
+- The unchanged-source schedule ran eight alternating AB/BA pairs in small, sparse, and fanout cells. Latency spreads were `3.12%/1.87%/2.48%`, `3.18%/1.32%/2.16%`, and `1.29%/1.94%/2.88%`; the exact per-operation resource-equality gate failed in all three despite rounded B/op and allocs/op output matching. The Go benchmark reported 84.529 seconds; runner wall time was about 4:01. The Make target exited 2 after the benchmark failed.
+- The preregistered acceptance rule closes this exact A/A schedule after any resource or stability gate failure. Do not retry it unchanged. No candidate timing, production edit, or performance verdict on the M235 optimization occurred; any future timing attempt needs a materially revised, test-first, preregistered resource-measurement protocol. This closure supersedes older M235-only retry notes; the top-level and latest M235-only retry checklist entries are marked closed.
+- Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/benchmark-20261216T070700.487256Z.log` (3,346 bytes). The isolated runner reported `scratch_removed=True`; the immediate Hatrie temporary audit returned total `0`, `remaining: []`, and an exact scan of `/tmp/hatrie-sql-in-*` found no runner scratch.
+- Baseline and post-edit `make -s verify-benchmark-md-update` both passed. The immediate Hatrie temp audit after each returned total `0`, `remaining: []`; both exact benchmark-MD test scratch scans were empty.
+- [ ] Validate the M235 closure notes and publish the benchmark, progress, and cleanup record to primary `master`; then fetch and verify zero ahead/behind.
