@@ -33745,3 +33745,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The registered target failed its outer gate at load1/load5/load15 `6.36/7.03/8.07`, 5 runnable tasks on 32 CPUs. It printed `runner_not_invoked`; no test runner or benchmark scratch directory was created.
 - The immediate owned-temp audit returned total `0`, `remaining: []`, and the exact `/tmp/hatrie-sql-in-*` prefix scan was empty. No cleanup was needed. Existing Make duplicate-recipe warnings came from preserved unrelated dirty Makefiles.
+
+## CH-039 candidate gate deferral — 2026-12-16 16:08 SGT
+
+- The registered `make -s benchmark-ch039-after` target failed its fresh `8/8` load gate at `8.58/8.32/8.22` (4 runnable tasks, 32 CPUs) and did not invoke the isolated runner. No Go test, benchmark, or test-owned scratch was created.
+- `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`; `find /tmp -maxdepth 1 -name 'hatrie-sql-in-*' -print` returned no paths. No cleanup was needed. Do not retry the candidate timing until another fresh eligible host sample.

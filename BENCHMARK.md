@@ -44324,3 +44324,9 @@ regression; retry only after a later fresh eligible sample.
 - The registered `make -s benchmark-ch042-hattrie-sampling-aa` target reported load1/load5/load15 `6.36/7.03/8.07`, 5 runnable tasks on 32 CPUs. Load15 exceeded the `8/8` limit, so the isolated runner was not invoked. No setup, Go test, A/A timing, or candidate timing ran; this is an environment deferral, not a control result or candidate regression.
 - The fixed in-test gate has not yet been exercised by a post-fix measurement run. Wait for a new eligible `8/8` sample before retrying. The CP1777 schedule remains closed; do not run candidate timing before complete stable controls.
 - `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp/hatrie-sql-in-*` scan was empty. No task-owned temporary path was created. The Makefile emitted the existing duplicate-recipe warnings from preserved dirty Makefile edits.
+
+## CH-039 candidate host-gate deferral — 2026-12-16 16:08 SGT
+
+- `make -s benchmark-ch039-after` read load1/load5/load15 `8.58/8.32/8.22`, with 4 runnable tasks on 32 CPUs. The registered `8/8` gate failed all three load windows and printed `runner_not_invoked`; no isolated runner, test, workload setup, timing, candidate comparison, or benchmark log was produced. The target exited zero for the expected skip, not a control pass or performance result.
+- The scoped temporary audit returned total `0`, `remaining: []`, and an exact `/tmp/hatrie-sql-in-*` scan was empty. No test-owned temporary path was created. Existing Make duplicate-recipe warnings came from preserved unrelated dirty Makefiles.
+- Do not retry until a fresh eligible `8/8` sample; preserve the existing candidate, parity, stability, resource, and rollback gates.
