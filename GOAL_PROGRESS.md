@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-16 16:08 SGT
+## Active checkpoint — 2026-12-16 16:26 SGT
 
 - Current-primary screens CP3447 and CP3448: CH042 still fully decodes `CACHE` rows, and its streaming sampler is test-only; the synthetic 8.54x result does not establish a production gain. The `hat/hatCommand/wire.go` screen found no eligible new candidate: response-size controls failed stability, request-size prepass failed its placement gate, and the exact Content-Type/Accept fast paths are already closed. No wire production change or timing ran.
 - CH-039's corrected five-sample unchanged-source baseline passed its fresh `8/8` host gate at `6.05/6.70/7.42`, 3 runnable on 32 CPUs. All four timing spreads were 0.82%–2.15%; the immediate temporary audit returned total `0`. The test-only raw-string candidate passes stepwise state parity and a committed public SQL characterization for materialized/streamed exact results and matching marshaler errors. Both focused runs passed; no production change has run.
@@ -8,6 +8,7 @@
 - The unchecked Round 2 rows were compared with their existing dispositions. M235 remains the registered current-path candidate there; other pending rows are already deferred or require new behavior/API. Separately selected CHU48 ranked-output reuse: its exact-parity fixture is already green, while the original A/A closure showed only the frozen-reference B arm outside spread in both limit-10 cells. CP3453 registers an identical-callable control; the old schedule remains closed.
 - Latest CH-039 candidate gate at 16:08 SGT read load1/load5/load15 `8.58/8.32/8.22`, 4 runnable on 32 CPUs. All three load windows exceeded the `8/8` limit; `benchmark-ch039-after` deferred before its runner. No test, setup, timing, or task-owned temporary path was created. This is an environment deferral, not a candidate regression; CP3485 records it. The prior stable unchanged-source baseline remains valid.
 - CH-042's 16:01 SGT gate recheck read `6.36/7.03/8.07`, 5 runnable on 32 CPUs. Load15 exceeded `8/8`, so the repaired pinned-runner gate has not yet been exercised; no runner or temporary path was created. See CP3484.
+- TT-024's preregistered 524,288-update control passed its fresh outer `8/8` gate at `5.79/7.19/7.96`, 6 runnable on 32 CPUs, and completed all eight internally gated pairs. Exact resource counts matched at `1,792 B/op` and `34 allocs/op`, but A/B/paired spreads were `16.40%/12.27%/12.14%` versus `5%`. The schedule is closed before candidate timing; no candidate result or production regression was measured. Do not repeat unchanged; see CP3486.
 - Branch status: work remains on the verified primary `master`; checkpoint commits are pushed normally and post-push fetches verify zero ahead/behind. Unrelated source, Makefile, script, and recovery-artifact edits remain preserved.
 - Older checkpoint evidence and unfinished items remain below.
 
@@ -77,9 +78,9 @@
 - Fresh read-only sample at 22:45 SGT met the proposed external gate (`6.23/6.58/6.92`, 4 runnable, 32 CPUs); no calibration target exists yet and no workload or test ran. No task-owned temporary path was created.
 - `make -s verify-benchmark-md-update` passed; Make emitted duplicate/overriding-recipe warnings while loading its current includes. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
 - [x] 2026-12-14 22:55 (0:10) Published the TT-024 screen and changed schedule as `a88792f58ebd091e1eeb6fb95790fe27bfdfd5ed`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Test-first build the replacement A/A harness under the existing TT-024 Makefile module; do not touch production code until its setup/parity tests pass.
-- [ ] Run the new unchanged-source control only after its own fresh `8/8` gate; run candidate comparison only if every control is stable.
-- [ ] If the candidate misses its registered speed/resource gate, restore the pre-candidate production path and record the result; otherwise publish the tested change incrementally.
+- [x] 2026-12-14 23:39 (0:02) Test-first built and validated the replacement one-process TT-024 harness; seven wrapper tests and focused Go setup/parity/gate tests passed. See CP3411 and `BENCHMARK.md`.
+- [x] 2026-12-16 16:24 (0:02) Ran the 524,288-update unchanged-source control after fresh outer and in-process gates; it failed all three stability limits and closed before candidate timing. See CP3486.
+- [ ] Preregister a materially different TT-024 control method before another run; require every unchanged-source stability and resource gate before candidate timing, then apply the existing parity, ≥10% speedup, and no-allocation-increase thresholds or restore the prototype.
 - [ ] Continue reconciling the 648 primary source rows; the globally unique eligible count remains unknown. Continue the five-source objective with correctness first and no contract/behavior changes.
 
 ## CP3411 — test-first TT-024 A/A harness — 2026-12-14
@@ -60961,3 +60962,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Retry the CH-039 candidate comparison only after a new eligible `8/8` sample. Keep the prototype only if all registered exact-parity, stability, resource, allocation, and latency thresholds pass; otherwise restore production and record the rejection.
 - [x] 2026-12-16 16:08 (0:00) Rechecked the CH-039 candidate gate and recorded its environment deferral; no runner or temporary path was created.
 - [x] 2026-12-16 16:11 (0:03) Published the CH-039 host-gate deferral and cleanup receipt as `dfb83d4f4d722af9ddc2ad4d1c6518c59738b6b2`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+
+## CP3486 — close TT-024 524K control at instability before candidate timing — 2026-12-16
+
+- Preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `8674338646882fdc9777d28b5a4b4a07c06fc383`, zero ahead/behind. The existing local TT-024 token-delta prototype and other dirty paths were preserved. Process inspection showed unrelated long-running user jobs; none was stopped, and no duplicate TT-024 run was launched.
+- The existing test-first replacement harness was already implemented and validated in CP3411: seven wrapper tests and the focused Go setup/parity/gate checks passed. The current top-level unchecked harness item was stale and has been reconciled; those tests were not needlessly rerun.
+- `make -s benchmark-tt024-text-index-update-delta-aa` passed its outer host gate at load1/load5/load15 `5.79/7.19/7.96`, 6 runnable tasks on 32 CPUs. The isolated process pinned to one CPU with `GOMAXPROCS=1`; setup and all eight per-pair host gates passed. The eight unchanged-source pairs completed with identical `1,792 B/op` and `34 allocs/op` for both arms.
+- The registered 5% stability gate failed: same-A spread `16.40%`, same-B spread `12.27%`, paired-ratio spread `12.14%`. The Go test reported `116.513s`; it exited before the candidate phase. Evidence: `recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261216T082216.734476Z.log` (3,624 bytes). This closes the exact 524,288-update/eight-pair schedule; do not retry it unchanged. This is control instability, not a candidate result or production regression. No production edit or rollback occurred.
+- The isolated runner reported `scratch_removed=True` and `owned_tmp_audit=pass total=0 remaining=[]`. A second `make -s optimization-tmp-current-status` audit also returned total `0`, `remaining: []`; exact scans for `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths. No manual cleanup was needed. Loaded Makefiles emitted existing duplicate-recipe warnings from preserved dirty Makefile paths.
+- [x] 2026-12-16 16:24 (0:02) Ran the preregistered TT-024 524K unchanged-source control; it failed the stability gate and closed before candidate timing.
+- [x] 2026-12-16 16:26 (0:02) Verified the test-owned temporary inventory and exact runner-prefix scans were empty; retained the raw run evidence.
+- [ ] Preregister a materially different TT-024 control method with a concrete stability rationale before retrying; candidate timing remains closed until all controls pass.
+- [ ] Continue current-primary candidate screening and five-source row reconciliation; the unique eligible optimization count remains unknown.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to `master`.

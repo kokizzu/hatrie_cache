@@ -1,0 +1,31 @@
+=== RUN   TestTT024TextIndexUpdateDeltaCalibration
+    tt024_text_index_update_delta_aa_test.go:135: TT024_AA_HOST_GATE stage=setup pair=0 load=5.74/6.74/7.72 runnable=6 cpus=32
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA_HOST_GATE stage=pair pair=1 load=5.74/6.74/7.72 runnable=5 cpus=32
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=1 side=same_a ns/op=14928.94 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=1 side=same_b ns/op=14315.61 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA_HOST_GATE stage=pair pair=2 load=5.79/6.70/7.69 runnable=8 cpus=32
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=2 side=same_b ns/op=13831.19 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=2 side=same_a ns/op=13267.73 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA_HOST_GATE stage=pair pair=3 load=5.17/6.52/7.61 runnable=3 cpus=32
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=3 side=same_a ns/op=13851.63 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=3 side=same_b ns/op=14041.95 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA_HOST_GATE stage=pair pair=4 load=4.61/6.33/7.53 runnable=1 cpus=32
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=4 side=same_b ns/op=13943.64 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=4 side=same_a ns/op=13398.62 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA_HOST_GATE stage=pair pair=5 load=4.13/6.17/7.47 runnable=2 cpus=32
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=5 side=same_a ns/op=13790.82 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=5 side=same_b ns/op=14002.04 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA_HOST_GATE stage=pair pair=6 load=4.20/6.08/7.42 runnable=6 cpus=32
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=6 side=same_b ns/op=14135.52 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=6 side=same_a ns/op=13094.17 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA_HOST_GATE stage=pair pair=7 load=4.37/6.03/7.38 runnable=1 cpus=32
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=7 side=same_a ns/op=12992.10 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=7 side=same_b ns/op=12600.54 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA_HOST_GATE stage=pair pair=8 load=3.99/5.86/7.30 runnable=4 cpus=32
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=8 side=same_b ns/op=13778.85 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:136: TT024_AA arm phase=control pair=8 side=same_a ns/op=12742.38 B/op=1792 allocs/op=34
+    tt024_text_index_update_delta_aa_test.go:138: TT024 A/A control rejected: same_a spread 16.40% exceeds 5%; same_b spread 12.27% exceeds 5%; paired ratio spread 12.14% exceeds 5%
+--- FAIL: TestTT024TextIndexUpdateDeltaCalibration (116.42s)
+FAIL
+FAIL	hatrie_cache/hat/hatSchema	116.513s
+FAIL

@@ -41953,6 +41953,14 @@ prototype and its unchanged retry restriction remain closed.
 - 2026-12-15 00:04 SGT: a fresh read-only gate sample for TT-024, CH-042, and M235 was load1/load5/load15 `13.08/12.01/12.16`, 12 runnable on 32 CPUs. All load windows and runnable count exceeded `8/8`; no benchmark target or runner was invoked, and no timing result was collected. Retry after a new eligible sample.
 - 2026-12-15 10:47 SGT: a fresh read-only gate sample for TT-024, CH-042, and M235 was load1/load5/load15 `6.50/7.52/8.94`, 8 runnable on 32 CPUs. The `8/8` gate failed only on load15. No optimization runner was active; no benchmark target, test, timing arm, or production change ran. Retry after a new eligible sample.
 
+### RETRY-TT024-UPSERT-TOKEN-DELTA-524K-STRICT-AA-001 — closed at unstable unchanged-source control — 2026-12-16 16:24 SGT
+
+The registered `make -s benchmark-tt024-text-index-update-delta-aa` passed its fresh outer gate at load1/load5/load15 `5.79/7.19/7.96`, with 6 runnable tasks on 32 CPUs. The isolated one-CPU, `GOMAXPROCS=1` test then passed setup and all eight fresh per-pair host gates. All eight unchanged-source pairs completed with exact resource equality: `1,792 B/op` and `34 allocs/op` in both arms.
+
+The control is unstable and closes this exact schedule before candidate timing. Same-A, same-B, and paired-ratio spreads were `16.40%`, `12.27%`, and `12.14%`; each exceeds the registered 5% limit. The Go test took `116.513s`. No candidate arm or performance comparison ran, and production was neither changed nor rolled back. Do not retry this 524,288-update/eight-pair method unchanged. Any future attempt requires a materially different, preregistered control method with a concrete reason to expect stable measurements; preserve the exact parity, resource, candidate speed, and rollback gates.
+
+Evidence: `recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261216T082216.734476Z.log` (3,624 bytes). The runner reported `scratch_removed=True` and `owned_tmp_audit=pass total=0 remaining=[]`; a second scoped audit returned total 0, and exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were empty. Existing duplicate-recipe warnings came from preserved dirty Makefile edits.
+
 ### DEFER-SQL-COLUMNAR-NUMERIC-IN-SMALLSET-001 — closed at unstable controls — 2026-12-05
 
 - Affected code: `hat/hatSql/columnar_numeric_in_predicate.go:sqlColumnarNumericINPredicateKernel.matches`. The candidate was a linear equality scan for at most four distinct set values instead of `sort.Search` per row. No production code was changed.

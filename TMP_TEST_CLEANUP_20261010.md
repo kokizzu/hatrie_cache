@@ -33750,3 +33750,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The registered `make -s benchmark-ch039-after` target failed its fresh `8/8` load gate at `8.58/8.32/8.22` (4 runnable tasks, 32 CPUs) and did not invoke the isolated runner. No Go test, benchmark, or test-owned scratch was created.
 - `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`; `find /tmp -maxdepth 1 -name 'hatrie-sql-in-*' -print` returned no paths. No cleanup was needed. Do not retry the candidate timing until another fresh eligible host sample.
+
+## TT-024 524K control closure cleanup — 2026-12-16 16:26 SGT
+
+- The 524,288-update unchanged-source control completed all eight pairs, then failed its 5% timing stability gate and stopped before candidate timing. The isolated log is `recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261216T082216.734476Z.log` (3,624 bytes); the runner reported `scratch_removed=True` and `owned_tmp_audit=pass total=0 remaining=[]`.
+- A post-run `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. Exact scans of `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths. No task-owned temporary files needed manual deletion. Do not rerun this exact control schedule unchanged.
