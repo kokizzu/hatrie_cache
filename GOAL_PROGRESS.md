@@ -61391,3 +61391,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-17 04:54 (0:04) Rechecked the SQL time-partition A/A gate after independent work; load15 failed, and no runner, marker, evidence directory, or temporary paths remained.
 - [x] 2026-12-17 05:00 (0:02) Published as `4f2532ec6fa8a8899a2c6e122b683d904dab8865`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run `make -s benchmark-sql-time-partition-pruning-aa` only after a fresh eligible `8/8` sample; if the runner starts, preserve its one-shot receipt and do not retry the unchanged schedule.
+
+## CP3533 — SQL C99 current-primary revalidation — 2026-12-17
+
+- Resume preflight verified `master` against fetched `origin/master` at `efb9ef8852384ad2380fa8a33c795cdad42928bd`, zero ahead/behind. Existing unrelated tracked and untracked work remains untouched.
+- `evalSQLScalarSubquery` still calls `executeSQLExpressionSubquery` for each outer row. Historical C99 candidate source/raw logs remain unavailable on current primary. The 100-ms and 2-s unchanged-source A/A schedules both failed stability/resource gates and are closed; neither is to be retried unchanged.
+- `make -s test-sql-correlated-subqueries` passed against current primary (`hat/hatSql`, 0.008s), revalidating public match/miss, repeated-key, NULL, duplicate-cardinality, and fallback behavior. Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/test-20261216T211009.094030423.log`. The isolated runner reported scratch removal. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact owned-prefix scans found no paths.
+- Preregistered `SQL-C99-PRIMARY-REBUILD-AA-FIXED-BATCH-004` in `BENCHMARK.md`: 16 public query calls per measured operation, 3-second arms, 10 AB/BA pairs, identical host/output/stability gates, and exact resource comparison per batch. This is a changed measurement method only; no benchmark or production source ran/changed. Full benchmark target remains pending its test-first harness update.
+- [x] 2026-12-17 05:11 (0:01) Re-ran the focused current-primary SQL characterization and verified the test-owned temporary paths were clean.
+- [ ] Validate and publish the CP3533 checkpoint on verified `origin/master`.
+- [ ] Add and test the fixed-batch unchanged-source A/A harness; preserve the current executor as the only production path until control and parity gates pass.
+- [ ] Run the one-shot fixed-batch A/A only after a fresh eligible `16/16` host gate; close the new schedule if stability or resource equality fails.
+- [ ] Implement and measure a test-only candidate only after stable A/A and internal plan-selection parity; keep production unchanged and record rejection if any gate fails.

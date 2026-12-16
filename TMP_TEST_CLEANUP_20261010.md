@@ -34045,3 +34045,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
   returned `1` (none running). No test-owned `/tmp` paths needed removal.
 - Existing duplicate/overriding-recipe warnings came from unrelated dirty
   Makefile modules.
+
+## SQL C99 current-primary focused revalidation — 2026-12-17 05:10 SGT
+
+- `make -s test-sql-correlated-subqueries` passed on current primary (`hat/hatSql`, 0.008s). Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/test-20261216T211009.094030423.log`; the isolated runner reported `scratch_removed=true`.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. An exact `/tmp` scan for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` returned no paths. No manual cleanup was needed.
+- The target emitted pre-existing duplicate/overriding-recipe warnings from unrelated dirty Makefile modules. No benchmark ran, no task-owned `/tmp` path remains, and no production code changed.
