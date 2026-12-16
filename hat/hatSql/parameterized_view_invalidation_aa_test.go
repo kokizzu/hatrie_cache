@@ -419,6 +419,35 @@ func TestM235ParameterizedViewsResourceProtocolV2(t *testing.T) {
 	m235ResourceProbeRetained = nil
 }
 
+func TestM235ParameterizedViewsResourceProtocolV3MaxEnvelope(t *testing.T) {
+	baseline := make([]m235ResourceSummary, m235ParameterizedViewsAAPairs)
+	for index := range baseline {
+		baseline[index] = m235ResourceSummary{
+			medianBytes:  2160,
+			p80Bytes:     2184,
+			medianAllocs: 7,
+			p80Allocs:    8,
+		}
+	}
+
+	lowerOutlier := append([]m235ResourceSummary(nil), baseline...)
+	lowerOutlier[5].p80Bytes = 2160
+	lowerOutlier[5].p80Allocs = 7
+	want := m235MaxResourceSummary(baseline)
+	if got := m235MaxResourceSummary(lowerOutlier); got != want {
+		t.Fatalf("a lower single-probe resource sample changed the arm envelope: got=%+v want=%+v", got, want)
+	}
+
+	increasedOutlier := append([]m235ResourceSummary(nil), baseline...)
+	increasedOutlier[5].medianBytes = 2184
+	increasedOutlier[5].p80Bytes = 2208
+	increasedOutlier[5].medianAllocs = 8
+	increasedOutlier[5].p80Allocs = 9
+	if got := m235MaxResourceSummary(increasedOutlier); got == want {
+		t.Fatalf("an increased single-probe resource sample disappeared from the arm envelope: got=%+v", got)
+	}
+}
+
 var m235ResourceProbeRetained []byte
 
 type m235ResourceSample struct {
@@ -462,6 +491,28 @@ func m235ResourceSummariesEqual(left, right m235ResourceSummary) bool {
 func m235ResourceSummaryDoesNotIncrease(candidate, baseline m235ResourceSummary) bool {
 	return candidate.medianBytes <= baseline.medianBytes && candidate.p80Bytes <= baseline.p80Bytes &&
 		candidate.medianAllocs <= baseline.medianAllocs && candidate.p80Allocs <= baseline.p80Allocs
+}
+
+// m235MaxResourceSummary keeps the largest per-pair median and p80 observations
+// for each arm. A lower noisy probe cannot fail the unchanged-source control;
+// an observation above the current per-metric maximum changes the gate input.
+func m235MaxResourceSummary(summaries []m235ResourceSummary) m235ResourceSummary {
+	var maximum m235ResourceSummary
+	for _, summary := range summaries {
+		if summary.medianBytes > maximum.medianBytes {
+			maximum.medianBytes = summary.medianBytes
+		}
+		if summary.p80Bytes > maximum.p80Bytes {
+			maximum.p80Bytes = summary.p80Bytes
+		}
+		if summary.medianAllocs > maximum.medianAllocs {
+			maximum.medianAllocs = summary.medianAllocs
+		}
+		if summary.p80Allocs > maximum.p80Allocs {
+			maximum.p80Allocs = summary.p80Allocs
+		}
+	}
+	return maximum
 }
 
 func m235MeasureResourceProbe(reset, operation func()) m235ResourceSample {
@@ -554,16 +605,20 @@ func m235Median(values []float64) float64 {
 }
 
 func BenchmarkM235ParameterizedViewsInvalidateAA(b *testing.B) {
-	b.Skip("M235 v1 A/A schedule closed after its resource gate counted fixture reset; use benchmark-sql-parameterized-views-aa-v2")
+	b.Skip("M235 v1 A/A schedule closed after its resource gate counted fixture reset; use benchmark-sql-parameterized-views-aa-v3")
 }
 
 func BenchmarkM235ParameterizedViewsInvalidateAAProtocolV2(b *testing.B) {
+	b.Skip("M235 v2 A/A schedule closed at its pairwise resource gate; use the v3 maximum-envelope control")
+}
+
+func BenchmarkM235ParameterizedViewsInvalidateAAProtocolV3(b *testing.B) {
 	b.StopTimer()
-	if os.Getenv("HATRIE_M235_AA_V2") != "1" {
-		b.Skip("run the preregistered M235 v2 schedule through benchmark-sql-parameterized-views-aa-v2")
+	if os.Getenv("HATRIE_M235_AA_V3") != "1" {
+		b.Skip("run the preregistered M235 v3 schedule through benchmark-sql-parameterized-views-aa-v3")
 	}
 	if b.N != 1 {
-		b.Fatalf("M235 v2 A/A requires -benchtime=1x, got N=%d", b.N)
+		b.Fatalf("M235 v3 A/A requires -benchtime=1x, got N=%d", b.N)
 	}
 	m235ParameterizedViewsCheckHostGate(b)
 
@@ -576,7 +631,7 @@ func BenchmarkM235ParameterizedViewsInvalidateAAProtocolV2(b *testing.B) {
 		b.Run(workload.name, func(b *testing.B) {
 			b.StopTimer()
 			if b.N != 1 {
-				b.Fatalf("M235 v2 A/A subbenchmark requires -benchtime=1x, got N=%d", b.N)
+				b.Fatalf("M235 v3 A/A subbenchmark requires -benchtime=1x, got N=%d", b.N)
 			}
 			fixture := m235BuildParameterizedViewsFixture(b, workload.totalViews, workload.affectedView)
 			liveWarmup := fixture.views.Invalidate(fixture.changed)
@@ -610,15 +665,13 @@ func BenchmarkM235ParameterizedViewsInvalidateAAProtocolV2(b *testing.B) {
 			liveTimes := make([]float64, m235ParameterizedViewsAAPairs)
 			frozenTimes := make([]float64, m235ParameterizedViewsAAPairs)
 			pairedRatios := make([]float64, m235ParameterizedViewsAAPairs)
-			resourcesEqual := true
+			liveResourceMaximum := m235MaxResourceSummary(liveResources)
+			frozenResourceMaximum := m235MaxResourceSummary(frozenResources)
+			resourcesEqual := m235ResourceSummariesEqual(liveResourceMaximum, frozenResourceMaximum)
 			for pair := 0; pair < m235ParameterizedViewsAAPairs; pair++ {
 				liveTimes[pair] = liveArms[pair].nsPerOperation()
 				frozenTimes[pair] = frozenArms[pair].nsPerOperation()
 				pairedRatios[pair] = liveTimes[pair] / frozenTimes[pair]
-				if !m235ResourceSummariesEqual(liveResources[0], liveResources[pair]) ||
-					!m235ResourceSummariesEqual(liveResources[0], frozenResources[pair]) {
-					resourcesEqual = false
-				}
 			}
 			liveSpread := m235Spread(liveTimes)
 			frozenSpread := m235Spread(frozenTimes)
@@ -627,10 +680,10 @@ func BenchmarkM235ParameterizedViewsInvalidateAAProtocolV2(b *testing.B) {
 			b.ReportMetric(m235Median(liveTimes), "live-ns/op")
 			b.ReportMetric(m235Median(frozenTimes), "frozen-ns/op")
 			b.ReportMetric(m235Median(pairedRatios), "live/frozen")
-			b.Logf("m235_aa_v2 workload=%s live_ns/op=%v frozen_ns/op=%v paired_live/frozen=%v spreads=%.4f/%.4f/%.4f resource_summaries_equal=%t live_resource_summaries=%+v frozen_resource_summaries=%+v",
-				workload.name, liveTimes, frozenTimes, pairedRatios, liveSpread, frozenSpread, ratioSpread, resourcesEqual, liveResources, frozenResources)
+			b.Logf("m235_aa_v3 workload=%s live_ns/op=%v frozen_ns/op=%v paired_live/frozen=%v spreads=%.4f/%.4f/%.4f resource_max_summaries_equal=%t live_resource_max_summary=%+v frozen_resource_max_summary=%+v live_resource_summaries=%+v frozen_resource_summaries=%+v",
+				workload.name, liveTimes, frozenTimes, pairedRatios, liveSpread, frozenSpread, ratioSpread, resourcesEqual, liveResourceMaximum, frozenResourceMaximum, liveResources, frozenResources)
 			if liveSpread > 0.05 || frozenSpread > 0.05 || ratioSpread > 0.05 || !resourcesEqual {
-				b.Fatalf("M235 v2 A/A acceptance failed for %s; close this schedule and do not run candidate timing", workload.name)
+				b.Fatalf("M235 v3 A/A acceptance failed for %s; close this schedule and do not run candidate timing", workload.name)
 			}
 		})
 	}

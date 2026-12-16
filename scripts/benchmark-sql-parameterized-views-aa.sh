@@ -4,15 +4,19 @@ set -euo pipefail
 protocol="${1:-v1}"
 case "$protocol" in
 	v1)
-		printf 'protocol=v1 closed; runner_not_invoked; use benchmark-sql-parameterized-views-aa-v2\n' >&2
+		printf 'protocol=v1 closed; runner_not_invoked; use benchmark-sql-parameterized-views-aa-v3\n' >&2
 		exit 2
 		;;
 	v2)
-		bench_name='^BenchmarkM235ParameterizedViewsInvalidateAAProtocolV2$'
-		bench_env='HATRIE_M235_AA_V2'
+		printf 'protocol=v2 closed; runner_not_invoked; use benchmark-sql-parameterized-views-aa-v3\n' >&2
+		exit 2
+		;;
+	v3)
+		bench_name='^BenchmarkM235ParameterizedViewsInvalidateAAProtocolV3$'
+		bench_env='HATRIE_M235_AA_V3'
 		;;
 	*)
-		printf 'invalid M235 protocol %s; expected v2\n' "$protocol" >&2
+		printf 'invalid M235 protocol %s; expected v3\n' "$protocol" >&2
 		exit 2
 		;;
 esac

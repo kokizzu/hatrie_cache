@@ -33926,3 +33926,14 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
   focused test evidence as `68b543adccb1cec3b9b998a78b6071f125085176`. A
   post-push fetch verified `HEAD == FETCH_HEAD == origin/master` at zero
   ahead/behind.
+
+## M235 v3 harness and closed-v2 refusal — 2026-12-16 23:49–23:57 SGT
+
+- The test-first focused run passed via make -s test-sql-parameterized-views-aa-harness. The final unit-wrapper invocation was not CPU-pinned and took 2:42 wall time; Go tests took 0.213s. The isolated runner reported scratch_removed=True. Raw output: recovery-artifacts/parameterized-view-invalidation-20261211/test-20261216T154958.444462Z.log.
+- Immediately after the test, make -s optimization-tmp-current-status returned total 0, remaining: []. Exact /tmp scans for hatrie-sql-in-*, hatrie-go-test-values.*, and hatrie-benchmark-md-test.* found no paths. No manual cleanup was needed.
+- The closed v2 entrypoint was verified with make -s benchmark-sql-parameterized-views-aa-v2. It exited 2 with protocol=v2 closed; runner_not_invoked. The immediate temp audit returned total 0, remaining: [], and the same exact /tmp scans were empty. No benchmark runner started and no temporary file was created.
+
+## M235 v3 final harness retest — 2026-12-17 00:04–00:06 SGT
+
+- After the benchmark diagnostic label changed from v2 to v3, make -s test-sql-parameterized-views-aa-harness passed again. The isolated runner reported scratch_removed=True; Go tests took 0.220s and the complete target took 2:47 wall time. Raw output: recovery-artifacts/parameterized-view-invalidation-20261211/test-20261216T160400.754179Z.log.
+- Immediate make -s optimization-tmp-current-status returned total 0, remaining: []. Exact /tmp scans for hatrie-sql-in-*, hatrie-go-test-values.*, and hatrie-benchmark-md-test.* were empty. No manual cleanup was needed.

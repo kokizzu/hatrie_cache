@@ -1,0 +1,6 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/parameterized_view_invalidation_aa_test.go:436:10: undefined: m235MaxResourceSummary
+hat/hatSql/parameterized_view_invalidation_aa_test.go:437:12: undefined: m235MaxResourceSummary
+hat/hatSql/parameterized_view_invalidation_aa_test.go:444:12: undefined: m235MaxResourceSummary
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL
