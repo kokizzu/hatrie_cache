@@ -61152,3 +61152,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The current `BENCHMARK.md` history contains existing HashIndex posting work but no retained packed-candidate result. No production code, tests, or benchmarks ran for this documentation screen. `make -s verify-inspiration` passed (432 items), and task-path `git diff --check` passed. Make emitted existing duplicate-recipe warnings from preserved unrelated Makefile edits. The immediate task-owned temporary inventory was total 0.
 - [x] 2026-12-16 21:06 (0:04) Screened T219's current-primary baseline, caller evidence, benchmark history, and prior rejection record; kept the packed candidate open and recorded its no-retry boundary.
 - [x] 2026-12-16 21:11 (0:05) Published CP3506 as `a073cb558f91c85764233d667f1a9c48d374ed0f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Only local branch is `master`.
+
+## CP3507 — M235 v2 fresh host-gate deferral — 2026-12-16
+
+- Preflight verified `master` synchronized with `origin/master` at `61eee2e75fe95b39a6a5a081712cc1769aa4fbab`, zero ahead/behind; only local branch is `master`.
+- At 21:14 SGT, `make -s benchmark-sql-parameterized-views-aa-v2` reported load1/load5/load15 `8.23/7.49/7.47` and 6 runnable tasks on 32 CPUs. Load1 failed the registered `8/8` limit. The target printed `runner_not_invoked` and completed in 0.04 seconds.
+- No test, A/A sample, benchmark log, runner, candidate timing, or production change occurred. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no cleanup was needed. This is an environment deferral, not an A/A result or candidate regression. Keep M235 v2 open and retry only after a fresh eligible `8/8` sample.
+- No production code changed. `make -s verify-inspiration` passed (432 items), `make -s verify-benchmark-md-update` passed, and task-path `git diff --check` passed. The Make invocations emitted pre-existing duplicate-recipe warnings from preserved unrelated dirty Makefile modules. Immediate owned-temp status was total `0`, `remaining: []`; the exact `hatrie-benchmark-md-test.*` scan was empty.
+- [x] 2026-12-16 21:14 (0:00) Rechecked the M235 v2 host gate; load1 narrowly exceeded 8/8, so the runner was skipped and the temp audit remained zero.
+- Publication: pending validation and upstream receipt.
