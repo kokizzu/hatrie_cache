@@ -44509,6 +44509,25 @@ the schedule target and runner were not invoked, so no A/A samples or timing
 result were produced. This is an environment deferral, not a control result or
 candidate regression. Retry only after a fresh sustained eligible window.
 
+## CH-028 schedule-006 round-1 instability closure — 2026-12-16 21:56 SGT
+
+The registered `make -s benchmark-ch028-small-source-wrap-aa CH028_AA_ROUND=1`
+target passed its sustained host gate after three consecutive 30-second samples
+on 32 CPUs. Round 1 stopped in its first cell, `wrap_rows_8_workers_0`, when
+A/B/paired spreads reached `40.10%/22.51%/17.55%`, above the 5% limit. All 12
+pairs had exact resource parity (`1,200 B/op`, `2 allocs/op`) and matching
+checksums. The other nine cells and round 2 did not run. Close schedule 006 and
+do not retry it unchanged; a revisit needs a materially different preregistered
+stability method. This is control instability, not a candidate regression or
+performance result; no production code changed.
+
+The target took 4m27s wall time; the Go test reported 48.087s. Evidence is
+`recovery-artifacts/ch028-small-source-wrap-20261215-r006/test-20261216T135238.774508Z.log`.
+The isolated runner reported `scratch_removed=True`; immediate owned-temp status
+was total `0`, `remaining: []`, and exact `/tmp` scans found no
+`hatrie-go-test-values.*`, `hatrie-sql-in-*`, or `ch028-aa-unit-*` paths. No
+manual cleanup was needed.
+
 ## FTS-011 v2 read-only host-gate deferral — 2026-12-16 19:13 SGT
 
 A read-only host sample reported load1/load5/load15 `11.36/14.18/12.75`, with
