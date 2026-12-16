@@ -33813,3 +33813,18 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-sql-parameterized-views-aa-v2` failed its outer `8/8` gate at load1/load5/load15 `6.96/9.45/10.98`, with 6 runnable tasks on 32 CPUs. It printed `runner_not_invoked`; no A/A test, runner, benchmark log, or task-owned temporary path was created.
 - The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans returned no paths. No cleanup was needed.
+
+## T225 focused-test attempt — 2026-12-16 20:06 SGT
+
+- `make -s test-tr024-covering-index` stopped before Go package tests because `/home/kyz/.cache/go-build` is a broken symlink to `/media/kyz/sshhlashtor/go-build-cache`. The host cache and symlink were left untouched.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; the failed setup created no task-owned temporary files, so no deletion was needed.
+
+## T225 isolated rerun — 2026-12-16 20:10 SGT
+
+- Updated `scripts/test-tr024-covering-index.sh` to use the existing cleanup-owning Go test runner and include the direct SQL-query characterization case. `make -s test-tr024-covering-index` passed (`hat/hatSchema`, 0.006s); evidence is `recovery-artifacts/tr024-covering-index-source-review-20261216T121033Z.log`.
+- The runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`, and the exact `/tmp/hatrie-go-test-values.*` scan was empty.
+
+## T225 original-tag focused rerun — 2026-12-16 20:13 SGT
+
+- The first isolated rerun passed but omitted the original `tr024covering` build tag; a source search found no current declarations for it. Preserved the original tag through `GOFLAGS` and enabled verbose output, then reran `make -s test-tr024-covering-index`; all three intended tests passed. Evidence: `recovery-artifacts/tr024-covering-index-source-review-20261216T121309Z.log`.
+- The isolated runner reported `scratch_removed=true`. Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-go-test-values.*` scan was empty.

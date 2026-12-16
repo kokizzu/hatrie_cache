@@ -166,7 +166,7 @@ operator control remain the preferred deployment model.
 - [ ] T222 Multikey indexes over array-valued fields.
 - [ ] T223 Functional indexes over derived field expressions.
 - [ ] T224 Partial indexes restricted by a validated predicate.
-- [ ] T225 Covering indexes that return projected fields without row fetches.
+- [x] T225 Covering indexes that return projected fields without row fetches. Already implemented as the opt-in `hatSchema.MaterializedSource.BuildCoveringIndex` path, with SQL projection coverage and scan fallback for uncovered fields. The current same-run benchmark reports 3.30x lower latency, 2.00x lower transient bytes, and 1.49x fewer allocations; retained projected-map memory is excluded, so the feature remains opt-in. See [TR-024 guide](TR024_COVERING_INDEX.md), [tests](hat/hatSchema/tr024_covering_index_test.go), and [benchmark](BENCHMARK.md#tr-024-covering-materialized-indexes).
 - [ ] T226 Explicit index hints with planner diagnostics.
 - [ ] T227 Per-field nullability, type, and constraint validation.
 - [ ] T228 Tuple-format schema versions with compatible readers.

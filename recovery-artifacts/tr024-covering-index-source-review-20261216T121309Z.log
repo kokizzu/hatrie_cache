@@ -1,0 +1,8 @@
+=== RUN   TestMaterializedSourceBuildsAndMaintainsCoveringIndex
+--- PASS: TestMaterializedSourceBuildsAndMaintainsCoveringIndex (0.00s)
+=== RUN   TestMaterializedSourceSQLResolverUsesCoveringIndex
+--- PASS: TestMaterializedSourceSQLResolverUsesCoveringIndex (0.00s)
+=== RUN   TestMaterializedSourceSQLQueryUsesCoveringIndex
+--- PASS: TestMaterializedSourceSQLQueryUsesCoveringIndex (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSchema	0.005s
