@@ -33664,3 +33664,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediate post-test `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. The private `/tmp/hatrie-c015-sketch-merge-split.G6OBau` directory held the split plan and two 2,308-byte recipe snapshots (5,388 bytes including the reviewed cleanup plan). The exact directory was the only deletion target, removed through `make -s tmp-hatrie-clean`, and verified absent.
 - The first plan attempt failed on the Make target's stale default end anchor before a plan was written; the real `test-topk-merge-c222:` anchor succeeded. No Go tests or benchmarks ran.
 - Published the split and cleanup record as `5558a330807149a686a14917442f211a290e6883`; post-push fetch verified primary `master` at zero ahead/behind.
+
+## M235 A/A host-gate deferral and Markdown validation — 2026-12-16 12:40 SGT
+
+- No M235 runner was active. `make -s benchmark-sql-parameterized-views-aa` read load1/load5/load15 `2.60/11.78/14.62`, with 3 runnable tasks on 32 CPUs; load5/load15 exceeded `8/8`, so the runner was not invoked. No test, timing, or workload setup ran, and no task-owned temporary path was created.
+- Baseline and updated `make -s verify-benchmark-md-update` both passed. The immediate `make -s optimization-tmp-current-status` audit after each validation returned total `0`, `remaining: []`; no cleanup was needed.
+- The Make invocations emitted existing duplicate-recipe warnings from loaded Makefile modules but exited successfully. No unrelated Makefile edits were changed.

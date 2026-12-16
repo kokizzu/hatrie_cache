@@ -60811,3 +60811,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue splitting oversized Makefile modules and reconcile source-catalog rows; the globally unique eligible candidate count remains unknown.
 - [ ] Retry registered candidates only after their own fresh eligible host gates, retaining all correctness, stability, performance, and memory thresholds.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3473 — M235 unchanged-source A/A host-gate deferral — 2026-12-16
+
+- Resume synchronization fetched verified `origin/master`; local primary `master`, `FETCH_HEAD`, and `origin/master` matched at `b222d37224cfe43d22ebd6422ea57e184fff29b4`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- No matching M235 runner was active. `make -s benchmark-sql-parameterized-views-aa` reported fresh load1/load5/load15 `2.60/11.78/14.62`, 3 runnable tasks on 32 logical CPUs. Load5 and load15 exceeded the registered `8/8` limit; the target skipped before invoking the isolated runner. No workload setup, test, timing arm, candidate implementation, or production change ran.
+- The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. The target created no task-owned benchmark or test scratch. This is an environment deferral, not an A/A result or candidate regression; retry M235 only after a fresh eligible sample and retain all preregistered parity, stability, resource, create-cost, and retained-memory gates.
+- Before editing these notes, `make -s verify-benchmark-md-update` passed against the baseline Markdown; its immediate Hatrie temporary audit also returned total `0`, `remaining: []`.
+- The Make invocations emitted duplicate-recipe warnings in loaded Makefile modules, including the already-dirty `make/safe-test-temporary-cleanup.mk`; both targets exited successfully. Those unrelated Makefile edits remain untouched.
+- Checkpoint placement correction: the first patch matched a repeated completion line and inserted this section beside the older CP3365 notes; its first relocation patch had a stale context and changed nothing. The section was re-read and appended at the file tail before validation or commit.
+- [ ] Publish the validated M235 host-gate deferral and cleanup record to primary `master`.
+- [ ] Continue splitting oversized Makefile modules and reconcile source-catalog rows; the globally unique eligible candidate count remains unknown.
+- [ ] Retry registered candidates only after their own fresh eligible host gates, retaining all correctness, stability, performance, and memory thresholds.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
