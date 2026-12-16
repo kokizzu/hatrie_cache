@@ -33700,3 +33700,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - No test or benchmark ran: the fresh `8/8` load gate failed at `11.10/11.21/15.97` on 32 CPUs, so the CH-039 runner was not invoked. No task-owned temporary path was created.
 - The explicit `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no cleanup was needed. `make -s verify-benchmark-md-update` passed before editing these notes. Its loaded Makefiles emitted existing duplicate-recipe warnings and exited successfully.
+
+## C220–C222 ordered-index Makefile split tests and scratch cleanup — 2026-12-16 14:09 SGT
+
+- Baseline `make -s makefile-modularization-verify` passed and `make -s test-split-makefile-section` passed 2/2; the immediate task-owned temp audit returned total `0`, `remaining: []`. After splitting, bounded reconstruction and modularization verification passed, `make -s test-split-makefile-section` passed 2/2, and all 23 target dry-run recipes matched the before snapshot byte-for-byte. The post-test temp audit again returned total `0`, `remaining: []`.
+- `/tmp/hatrie-c220-c222-split.P1MWBz` held five reviewed artifacts before cleanup: 23-line before/after recipe snapshots (1,013 bytes each), 70-line warning captures (7,416 bytes each), and the private 0600 split plan (733 bytes); the exact cleanup plan added 80 bytes. The reviewed directory was removed through the script-backed `make -s tmp-hatrie-clean` using a one-path plan. The path was verified absent and the follow-up task-owned temp audit returned total `0`, `remaining: []`.
+- No Go test or benchmark ran; this was a Makefile organization change. Loaded Makefiles emitted the existing duplicate-recipe warnings; unrelated edits were preserved.

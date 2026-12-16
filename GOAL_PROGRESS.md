@@ -60873,3 +60873,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Retry CH-039 only after a fresh eligible `8/8` sample; preserve its existing parity, stability, resource, and rollback gates.
 - [ ] Continue reconciling source-catalog rows and screen distinct candidates; globally unique eligible count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3478 — split C220–C222 ordered-index targets from C015 — 2026-12-16
+
+- Preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `bee005023d1da46d77da190063af58f666d6eecc`, zero ahead/behind. `make/c015-simd.mk` and the destination were clean/absent; unrelated root Makefile, cleanup, source, test, and recovery-artifact edits were preserved.
+- Extracted the ordered seek/upsert/append workflow batch for C220–C222 (70 source lines, 23 targets) from `make/c015-simd.mk` into `make/ordered-index-workflow-c220-c222-targets.mk` (69 lines, 1,739 bytes), with the include at the original definition position. C015 decreased from 8,639 lines/240,978 bytes to 8,572 lines/239,332 bytes.
+- Baseline `make -s makefile-modularization-verify` passed and `make -s test-split-makefile-section` passed 2/2. After extraction, bounded verification reconstructed the exact source, modularization verification passed, and the splitter test passed 2/2. All 23 target dry-run recipes matched byte-for-byte (BLAKE2 `a1d17bc70f975e01faecab90cf537c590f793015001830f754f5894b1b05a3b4c64cd9fd4d24e7cb3bfa654f8d40bddbe8f6c86936afba69de4489f50bb6cce0`). Existing duplicate-recipe warning output remained 70 lines/7,416 bytes. No product source, behavior, Go test, or benchmark changed.
+- The splitter tests' immediate temporary audits both returned total `0`, `remaining: []`. The exact task-owned `/tmp/hatrie-c220-c222-split.P1MWBz` scratch contained only its private split plan, before/after recipe and warning snapshots, and cleanup plan (17,671 file bytes). It was previewed as the only cleanup path, removed through `HATRIE_TMP_PLAN_FILE=... make -s tmp-hatrie-clean`, and verified absent; the follow-up temp audit again returned total `0`, `remaining: []`.
+- [ ] Publish the validated C220–C222 split and cleanup record to primary `master`; all structural checks passed and task scratch is clean.
+- [ ] Retry CH-039 only after a fresh eligible `8/8` sample; preserve its existing parity, stability, resource, and rollback gates.
+- [ ] Continue reconciling source-catalog rows and screen distinct candidates; globally unique eligible count remains unknown.
+- [ ] Continue splitting oversized Makefile modules while preserving unrelated worktree edits.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
