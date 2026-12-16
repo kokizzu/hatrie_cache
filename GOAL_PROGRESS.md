@@ -60837,3 +60837,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue splitting oversized Makefile modules and reconcile source-catalog rows; the globally unique eligible candidate count remains unknown.
 - [ ] Retry registered candidates only after their own fresh eligible host gates, retaining correctness, stability, performance, resource, and memory thresholds.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3475 — M235 fresh A/A host-gate deferral — 2026-12-16
+
+- Resume preflight fetched verified `origin/master`; local primary `master`, `FETCH_HEAD`, and `origin/master` matched at `f32d25cd48640ea31c6f886959e4b02a37d15eb2`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact changes remain untouched.
+- Process inspection found no active M235 Go test binary or matching Python optimization runner. `make -s benchmark-sql-parameterized-views-aa` completed its fresh gate check in about 0.5 seconds and reported load1/load5/load15 `24.90/20.67/15.52`, 28 runnable tasks on 32 logical CPUs. The registered `8/8` gate failed every load limit and runnable count; the runner was not invoked.
+- No test, workload setup, A/A timing, candidate timing, production implementation, or task-owned temporary path was created. `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. A broad audit also listed older review-only Go build paths and plan candidates; they were outside this run's ownership and were preserved.
+- Baseline and updated `make -s verify-benchmark-md-update` both passed; the immediate scoped temporary audit after each returned total `0`, `remaining: []`. Loaded Makefiles emitted existing duplicate-recipe warnings, but both validator runs exited successfully.
+- This is an environment deferral, not an A/A result or candidate regression. Retry M235 only after a fresh eligible `8/8` sample; retain its registered parity, stability, resource, create-cost, and retained-memory gates.
+- [ ] Continue splitting oversized Makefile modules and reconcile source-catalog rows; globally unique candidate count remains unknown.
+- [ ] Retry registered candidates only after their own fresh eligible host gates, retaining correctness, stability, performance, resource, and memory thresholds.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

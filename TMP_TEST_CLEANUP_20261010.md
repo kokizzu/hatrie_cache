@@ -33679,3 +33679,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Cleanup preview initially rejected mode `0664` before creating a selection plan. A direct `chmod` attempt was blocked before execution by the command hook; the script-backed Makefile target handled the exact owned plan. No other `/tmp` paths were selected or removed.
 - No task-owned temporary path remains; the split-plan and cleanup-selection paths were both verified absent.
 - Published the split, planner-permission fix, tests, and cleanup record as `f32d25cd48640ea31c6f886959e4b02a37d15eb2`; post-push fetch verified primary `master` at zero ahead/behind.
+
+## M235 repeated A/A host-gate deferral and Markdown validation — 2026-12-16 13:15 SGT
+
+- No matching M235 Go test binary or Python optimization runner was active. `make -s benchmark-sql-parameterized-views-aa` sampled load1/load5/load15 `24.90/20.67/15.52`, 28 runnable tasks on 32 CPUs; all four registered `8/8` limits failed, so the runner was not invoked. No test, workload setup, or timing ran.
+- The scoped `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. The broader audit showed previously existing review-only Go build directories and plan candidates; they were not owned by this run and were left untouched. No cleanup was required.
+- Baseline and updated `make -s verify-benchmark-md-update` both passed. The immediate scoped `make -s optimization-tmp-current-status` audit after each returned `total: 0`, `remaining: []`; no task-owned temp cleanup was needed.
+- Make invocations emitted existing duplicate-recipe warnings from loaded Makefile modules and exited successfully. No unrelated Makefile edits were changed.
