@@ -33966,3 +33966,26 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The resumed target invocation's terminal output was truncated. Follow-up process and evidence checks found no active benchmark/Go test and no benchmark log, so no baseline measurement is recorded.
 - The fresh read-only host-gate sample failed the load limits (`9.21/8.62/8.04`, 8 runnable on 32 CPUs); no benchmark runner or Go test was invoked from this check.
 - `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact `/tmp` scans for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` found no paths. No task-owned temporary files required deletion.
+
+## SQL time-partition current-source characterization — 2026-12-17 03:39–03:49 SGT
+
+- The first `make -s test-sql-time-partition-pruning` attempt exited `2` before
+  package tests. The direct-Go script followed `/home/kyz/.cache/go-build`, a
+  symlink to the missing `/media/kyz/sshhlashtor/go-build-cache`, and failed
+  while initializing the build cache. Do not rerun the original default-cache
+  script unchanged. Immediate `make -s optimization-tmp-current-status`
+  returned total `0`; no test-owned temporary path was created.
+- Repaired the existing script to use a unique
+  `/tmp/hatrie-sql-time-partition-pruning-test.*` directory for `GOCACHE`,
+  `GOTMPDIR`, and `TMPDIR`, with an exit trap and explicit removal check. The
+  pre-existing time-pruning tests then passed (`hat/hatCache`, `0.008s`; target
+  wall time `42.3s`).
+- Added `TestSQLTimePartitionPruningPlanMatchesLinearOracle`: 512 reversed
+  configured ranges, five explicit boundaries, and 2,000 deterministic
+  windows compare every plan field and returned key order against the original
+  linear overlap predicate. The focused target passed (`hat/hatCache`,
+  `0.031s`; target wall time `44.6s`). Both isolated runs reported
+  `scratch_removed=true`. The immediate temp audit returned total `0`, and an
+  exact `/tmp` scan found no
+  `hatrie-sql-time-partition-pruning-test.*` directories. No manual cleanup
+  was needed; no production source changed.
