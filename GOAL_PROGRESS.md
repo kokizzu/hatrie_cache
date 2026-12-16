@@ -60950,4 +60950,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The target exited successfully for the expected environment deferral. This is not a control result or candidate regression. The next check requires a fresh eligible `8/8` sample; the closed CP1777 schedule remains closed.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp/hatrie-sql-in-*` scan was empty. No task-owned temporary path was created or required cleanup. Existing duplicate-recipe warnings came from the preserved dirty Makefile state.
 - [x] 2026-12-16 16:01 (0:01) Rechecked the CH-042 host gate; load15 failed at `8.07` and the runner was not invoked.
-- [ ] Validate and publish the CH-042 host-gate deferral note to primary `master`; fetch and verify zero ahead/behind.
+- [x] 2026-12-16 16:03 (0:02) Published the CH-042 fresh host-gate deferral and cleanup note as `bcb436c4d3870ede03d240190e72c8588ba638de`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
