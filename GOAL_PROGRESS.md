@@ -60657,3 +60657,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The same two-field staging method is closed at the allocation gate. Its timing schedule is cancelled; do not repeat the candidate unchanged. The rejection is recorded in `BENCHMARK.md`.
 - [x] 2026-12-16 08:31 (0:05) Published the CP3458 rejection, rollback, cleanup record, and small test logs as `b5a7bafe32fffb47aedb61b1b13d088ffa71da15`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue the full behavior-preserving optimization objective and five-source reconciliation; unique eligible count remains unknown.
+
+## CP3459 — M235 A/A host-gate deferral — 2026-12-16
+
+- Resume preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `231b62ec144c65826826d9192d182452fbbae650`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain preserved.
+- `make -s benchmark-sql-parameterized-views-aa` completed its fresh host-gate check in about 0.01 seconds and reported load1/load5/load15 `11.81/12.08/10.90`, with 3 runnable tasks on 32 CPUs. All three load values exceeded the registered `8/8` limit; the isolated runner was not invoked. No A/A samples, candidate timing, production change, or run log were produced.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No task-owned temporary path was created or required cleanup. This is an environment deferral, not a control result or candidate regression; retry only after a fresh eligible sample.
+- [ ] Retry M235 unchanged-source A/A only after a fresh eligible `8/8` sample; keep exact parity, stability, resource, and candidate adoption gates unchanged.
+- [ ] Continue the full behavior-preserving optimization objective and five-source reconciliation; unique eligible count remains unknown.

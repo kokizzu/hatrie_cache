@@ -33573,3 +33573,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-sql-typed-composite` passed `TestSQLTypedInt64CompositeIndexAcceleratesEqualityPrefixRange` (`hat/hatCache`, 0.007s). The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - Evidence: `recovery-artifacts/sql-typed-composite-20261216/test-20261216T002532.590376Z.log`. No `/tmp` cleanup was needed.
 - Published the failure and rollback evidence as `b5a7bafe32fffb47aedb61b1b13d088ffa71da15`; post-push fetch verified the primary branch at zero ahead/behind.
+
+## M235 A/A host-gate deferral — 2026-12-16 08:37 SGT
+
+- `make -s benchmark-sql-parameterized-views-aa` deferred before runner setup at load1/load5/load15 `11.81/12.08/10.90`, with 3 runnable tasks on 32 CPUs. The unchanged-source A/A workload and candidate timing did not run; no runner scratch or benchmark log was created.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No test-owned temporary paths were created or needed cleanup.
