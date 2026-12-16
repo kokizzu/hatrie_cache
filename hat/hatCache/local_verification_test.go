@@ -17,31 +17,61 @@ func TestLocalVerificationAndHostedWorkflowPolicy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	benchmarkTargets, err := os.ReadFile("make/benchmark-runner-targets.mk")
+	verificationTargets, err := os.ReadFile("make/local-verification-targets.mk")
 	if err != nil {
 		t.Fatal(err)
+	}
+	benchmarkModulePaths := []string{
+		"make/benchmark-entrypoint-targets.mk",
+		"make/benchmark-persistence-targets.mk",
+		"make/benchmark-data-structure-targets.mk",
+		"make/benchmark-sketch-targets.mk",
+		"make/benchmark-comparison-targets.mk",
+	}
+	var benchmarkTargets strings.Builder
+	runner, err := os.ReadFile("make/benchmark-runner-targets.mk")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range benchmarkModulePaths {
+		if !strings.Contains(string(runner), "include "+path) {
+			t.Fatalf("benchmark runner is missing include %q", path)
+		}
+		module, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		benchmarkTargets.Write(module)
 	}
 	policyTargets, err := os.ReadFile("make/local-verification-policy-targets.mk")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, token := range []string{
-		"verify: verify-local",
-		"verify-local: verify-local-contract verify-go verify-c verify-frontend verify-ops verify-benchmark-md-update",
-		"./scripts/verify-local.sh",
 		"include make/benchmark-runner-targets.mk",
+		"include make/local-verification-targets.mk",
 	} {
 		if !strings.Contains(string(makefile), token) {
 			t.Fatalf("local Makefile verification missing %q", token)
 		}
 	}
 	for _, token := range []string{
+		"verify: verify-local",
+		"verify-local: verify-local-contract verify-go verify-c verify-frontend verify-ops verify-benchmark-md-update",
+		"./scripts/verify-local.sh",
+	} {
+		if !strings.Contains(string(verificationTargets), token) {
+			t.Fatalf("local verification targets missing %q", token)
+		}
+	}
+	for _, token := range []string{
 		"bench-smoke:",
 		"./scripts/benchmark-smoke.sh",
+		"bench-scalar-native-batch:",
 		"benchmark-md:",
 		"./scripts/update-benchmark-md.sh",
 	} {
-		if !strings.Contains(string(benchmarkTargets), token) {
+		if !strings.Contains(benchmarkTargets.String(), token) {
 			t.Fatalf("benchmark Makefile verification missing %q", token)
 		}
 	}
