@@ -33572,3 +33572,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Removed the test-only key helper, parity fixture, and allocation assertion, then restored the existing Make target's original focused test selection. No production file had been changed.
 - `make -s test-sql-typed-composite` passed `TestSQLTypedInt64CompositeIndexAcceleratesEqualityPrefixRange` (`hat/hatCache`, 0.007s). The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - Evidence: `recovery-artifacts/sql-typed-composite-20261216/test-20261216T002532.590376Z.log`. No `/tmp` cleanup was needed.
+- Published the failure and rollback evidence as `b5a7bafe32fffb47aedb61b1b13d088ffa71da15`; post-push fetch verified the primary branch at zero ahead/behind.

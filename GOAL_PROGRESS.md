@@ -60655,5 +60655,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No production optimization or performance claim has been made.
 - Removed the test-only helper and allocation assertion and restored `scripts/test-sql-typed-composite.sh` to its already-published test selection. The focused public test passed again (`hat/hatCache`, 0.007s); runner reported `scratch_removed=True`, and immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Evidence: `recovery-artifacts/sql-typed-composite-20261216/test-20261216T002532.590376Z.log`.
 - The same two-field staging method is closed at the allocation gate. Its timing schedule is cancelled; do not repeat the candidate unchanged. The rejection is recorded in `BENCHMARK.md`.
-- [ ] Publish CP3458's candidate rejection and rollback record to the verified primary branch; confirm zero ahead/behind.
+- [x] 2026-12-16 08:31 (0:05) Published the CP3458 rejection, rollback, cleanup record, and small test logs as `b5a7bafe32fffb47aedb61b1b13d088ffa71da15`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue the full behavior-preserving optimization objective and five-source reconciliation; unique eligible count remains unknown.
