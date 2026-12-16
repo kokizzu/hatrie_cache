@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 02:19 SGT
+## Active checkpoint — 2026-12-17 02:23 SGT
 
 - CP3513's CH-042 per-query unchanged-source A/A passed all host gates and exact checksum/resource parity, then closed because A/B/paired timing spreads were 8.11%/17.93%/22.91%, above 5%. Candidate timing did not run; do not repeat this schedule unchanged.
 - CH-039's raw-string exact-state prototype completed its five-sample comparison and was rejected: the low-cardinality exact path was 71.0% faster, but the promoted HLL path used 2,095 more B/op and 129 more allocations/op, violating the strict resource gate. Only the prototype source was restored; no production change remains. CP3515 diagnosed the post-rollback failure: the Make target invoked the direct-Go wrapper with a similar but different filename. The target now uses the isolated-cache wrapper, its wiring regression and focused SQL characterization pass, and test-owned `/tmp` paths are clear. Do not use the old direct-Go wrapper for this target.
@@ -61300,7 +61300,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-17 01:57 (0:05) Added the three-victim public-`Get` priority/LRU/pin/accounting characterization and a cleanup-safe Make target. The corrected test passed on unchanged production (`go test` 0.006s; target 27.4s); `gofmt -d` was clean, runner scratch removal passed, the Make temp audit returned total `0`, and exact task-prefix scans were empty. The first mistaken LRU assertion is recorded above; no production code changed.
 - [x] 2026-12-17 01:59 (0:02) Published the test-first checkpoint as `aabae795827cd0eb64f96d8118e83898348a7d03`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [x] 2026-12-17 02:19 (0:02) Corrected the benchmark fixture's expected entry count to `128 - victims + 1`; both Go RPD-011 tests passed, the six benchmark-runner unit tests passed, `gofmt -d` and scoped `git diff --check` were clean, and the temp audit returned total `0` with exact RPD-011 and runner prefixes empty. The incorrect fixed-128 assertion is recorded above; production is unchanged.
-- [ ] Publish the validated A/A harness, workload-shape coverage, and refined schedule on master before running any benchmark.
+- [x] 2026-12-17 02:23 (0:04) Published the validated A/A harness, workload-shape coverage, and refined schedule as `f57a3de9eafb28fd13a1cfefe163a82589ef58da`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run the registered current/current public-`Get` benchmark only after a fresh eligible host sample; close the exact schedule without candidate timing if any cell exceeds 5% spread.
 - [ ] Implement only after the unchanged-source controls pass; rerun characterization, package/race coverage, and registered performance cells, rolling back if any acceptance gate fails.
 - [ ] Publish each validated RPD-011 checkpoint and continue source-row reconciliation; the globally unique eligible candidate count remains unknown.
