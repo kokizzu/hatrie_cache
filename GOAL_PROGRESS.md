@@ -61521,3 +61521,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run SQL time-partition pruning A/A only after a later fresh eligible `8/8` host sample; close the schedule if a control gate fails.
 - [ ] Implement the remote-part eviction candidate only after stable controls and public-API parity; keep it only if all preregistered latency/resource limits pass, otherwise restore and record the rejection.
 - [ ] Continue the five-source hundreds-each optimization objective; 847 catalog rows remain open or unverified, and the globally unique eligible count is unknown.
+
+## CP3543 — RPD-011 schedule 002 host-gate deferral — 2026-12-17
+
+- Resume preflight fetched verified upstream `master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `08c2e5fbfed2e1a866a6814573f363b5343f355d`, zero ahead/behind. Existing unrelated edits and recovery artifacts remain untouched.
+- At 07:21:44 SGT the fresh `/proc/loadavg` sample was `6.89/6.19/6.17`, with 51 runnable tasks on 32 CPUs. The load limits passed, but the registered runnable limit of 8 failed. No benchmark target or runner was invoked; this is a host deferral, not an A/A result or candidate regression.
+- No matching RPD-011 runner was active. The schedule-002 receipt and evidence directory were absent. `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`; no test or benchmark scratch was created and no manual cleanup was needed. The target remains open for a later fresh eligible window; do not immediately retry.
+- [x] 2026-12-17 07:22 (0:01) Rechecked RPD-011 schedule 002 after the T209 reconciliation; the runnable-count gate failed before target startup, and the owned-temp audit was empty.
+- [ ] Run RPD-011 schedule 002 only after a later fresh eligible `8/8` gate; require every unchanged-source stability and resource gate before candidate timing.
+- [ ] Run SQL time-partition pruning A/A only after a later fresh eligible `8/8` host sample; close the schedule if a control gate fails.
+- [ ] If SQL controls pass, add the test-only lower-bound parity comparison, then run candidate timing only after exact parity and all registered gates pass.
+- [ ] Implement the remote-part eviction candidate only after stable controls and public-API parity; keep it only if all preregistered latency/resource limits pass, otherwise restore and record the rejection.
+- [ ] Continue the five-source hundreds-each optimization objective; 847 catalog rows remain open or unverified, and the globally unique eligible count is unknown.
