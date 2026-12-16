@@ -6,6 +6,7 @@ import (
 	"os"
 	"reflect"
 	"runtime"
+	"runtime/debug"
 	"sort"
 	"strconv"
 	"strings"
@@ -20,6 +21,7 @@ const (
 	m235ParameterizedViewsAAHostLimit        = 8
 	m235ParameterizedViewsAAExpectedHostCPUs = 32
 	m235ParameterizedViewsAAArgumentsPerView = 2
+	m235ParameterizedViewsResourceSamples    = 16
 )
 
 type m235LoadavgSample struct {
@@ -366,23 +368,136 @@ func TestM235ParameterizedViewsAAFixtures(t *testing.T) {
 	})
 }
 
+func TestM235ParameterizedViewsResourceProtocolV2(t *testing.T) {
+	baseSamples := make([]m235ResourceSample, 16)
+	for index := range baseSamples {
+		baseSamples[index] = m235ResourceSample{bytes: 100, allocations: 4}
+	}
+	baseSamples[0] = m235ResourceSample{bytes: 1000, allocations: 40}
+	baseSamples[1] = m235ResourceSample{bytes: 1200, allocations: 48}
+	base := m235SummarizeResourceSamples(baseSamples)
+	if want := (m235ResourceSummary{medianBytes: 100, p80Bytes: 100, medianAllocs: 4, p80Allocs: 4}); base != want {
+		t.Fatalf("sparse outlier summary = %+v, want %+v", base, want)
+	}
+
+	increasedSamples := make([]m235ResourceSample, 16)
+	for index := range increasedSamples {
+		increasedSamples[index] = m235ResourceSample{bytes: 108, allocations: 5}
+	}
+	increased := m235SummarizeResourceSamples(increasedSamples)
+	if want := (m235ResourceSummary{medianBytes: 108, p80Bytes: 108, medianAllocs: 5, p80Allocs: 5}); increased != want {
+		t.Fatalf("consistent increase summary = %+v, want %+v", increased, want)
+	}
+	if m235ResourceSummariesEqual(base, increased) {
+		t.Fatalf("resource summaries hide a consistent increase: base=%+v increased=%+v", base, increased)
+	}
+	if m235ResourceSummaryDoesNotIncrease(increased, base) {
+		t.Fatalf("candidate resource gate accepted a consistent increase: baseline=%+v candidate=%+v", base, increased)
+	}
+	if !m235ResourceSummaryDoesNotIncrease(base, increased) {
+		t.Fatalf("candidate resource gate rejected a lower summary: baseline=%+v candidate=%+v", increased, base)
+	}
+	if !m235ResourceSummariesEqual(base, base) {
+		t.Fatalf("identical resource summaries compare unequal: %+v", base)
+	}
+
+	m235ResourceProbeRetained = nil
+	reset := func() { m235ResourceProbeRetained = make([]byte, 64*1024) }
+	runtime.GC()
+	var beforeReset, afterReset runtime.MemStats
+	runtime.ReadMemStats(&beforeReset)
+	reset()
+	runtime.ReadMemStats(&afterReset)
+	if afterReset.TotalAlloc-beforeReset.TotalAlloc < 64*1024 {
+		t.Fatalf("fixture reset did not allocate the expected 64 KiB")
+	}
+	probe := m235MeasureResourceProbe(reset, func() {})
+	runtime.KeepAlive(m235ResourceProbeRetained)
+	if probe != (m235ResourceSample{}) {
+		t.Fatalf("resource probe included fixture-reset allocation: %+v", probe)
+	}
+	m235ResourceProbeRetained = nil
+}
+
+var m235ResourceProbeRetained []byte
+
+type m235ResourceSample struct {
+	bytes       uint64
+	allocations uint64
+}
+
+type m235ResourceSummary struct {
+	medianBytes  uint64
+	p80Bytes     uint64
+	medianAllocs uint64
+	p80Allocs    uint64
+}
+
+func m235SummarizeResourceSamples(samples []m235ResourceSample) m235ResourceSummary {
+	if len(samples) == 0 {
+		return m235ResourceSummary{}
+	}
+	bytes := make([]uint64, len(samples))
+	allocations := make([]uint64, len(samples))
+	for index, sample := range samples {
+		bytes[index] = sample.bytes
+		allocations[index] = sample.allocations
+	}
+	sort.Slice(bytes, func(left, right int) bool { return bytes[left] < bytes[right] })
+	sort.Slice(allocations, func(left, right int) bool { return allocations[left] < allocations[right] })
+	medianIndex := len(samples) / 2
+	p80Index := (len(samples)*4+4)/5 - 1
+	return m235ResourceSummary{
+		medianBytes:  bytes[medianIndex],
+		p80Bytes:     bytes[p80Index],
+		medianAllocs: allocations[medianIndex],
+		p80Allocs:    allocations[p80Index],
+	}
+}
+
+func m235ResourceSummariesEqual(left, right m235ResourceSummary) bool {
+	return left == right
+}
+
+func m235ResourceSummaryDoesNotIncrease(candidate, baseline m235ResourceSummary) bool {
+	return candidate.medianBytes <= baseline.medianBytes && candidate.p80Bytes <= baseline.p80Bytes &&
+		candidate.medianAllocs <= baseline.medianAllocs && candidate.p80Allocs <= baseline.p80Allocs
+}
+
+func m235MeasureResourceProbe(reset, operation func()) m235ResourceSample {
+	if reset != nil {
+		reset()
+	}
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	operation()
+	runtime.ReadMemStats(&after)
+	return m235ResourceSample{bytes: after.TotalAlloc - before.TotalAlloc, allocations: after.Mallocs - before.Mallocs}
+}
+
+func m235MeasureParameterizedViewsResourceSummary(tb testing.TB, fixture *m235ParameterizedViewsFixture, invalidate m235ParameterizedViewsInvalidateFunc) m235ResourceSummary {
+	tb.Helper()
+	previousGCPercent := debug.SetGCPercent(-1)
+	defer debug.SetGCPercent(previousGCPercent)
+	runtime.GC()
+	samples := make([]m235ResourceSample, m235ParameterizedViewsResourceSamples)
+	for index := range samples {
+		var got []string
+		samples[index] = m235MeasureResourceProbe(fixture.restoreAffectedCache, func() {
+			got = invalidate(fixture.views, fixture.changed)
+		})
+		m235VerifyParameterizedViewsInvalidation(tb, fixture, fixture.initialCacheEntryCount, got)
+	}
+	return m235SummarizeResourceSamples(samples)
+}
+
 type m235ParameterizedViewsAAArm struct {
-	elapsed        time.Duration
-	operations     int
-	allocatedBytes uint64
-	allocations    uint64
+	elapsed    time.Duration
+	operations int
 }
 
 func (arm m235ParameterizedViewsAAArm) nsPerOperation() float64 {
 	return float64(arm.elapsed) / float64(arm.operations)
-}
-
-func (arm m235ParameterizedViewsAAArm) bytesPerOperation() float64 {
-	return float64(arm.allocatedBytes) / float64(arm.operations)
-}
-
-func (arm m235ParameterizedViewsAAArm) allocationsPerOperation() float64 {
-	return float64(arm.allocations) / float64(arm.operations)
 }
 
 func m235MeasureParameterizedViewsAAArm(b *testing.B, fixture *m235ParameterizedViewsFixture, invalidate m235ParameterizedViewsInvalidateFunc) m235ParameterizedViewsAAArm {
@@ -390,8 +505,6 @@ func m235MeasureParameterizedViewsAAArm(b *testing.B, fixture *m235Parameterized
 	b.StopTimer()
 	runtime.GC()
 	fixture.restoreAffectedCache()
-	var before runtime.MemStats
-	runtime.ReadMemStats(&before)
 	arm := m235ParameterizedViewsAAArm{}
 	for arm.elapsed < m235ParameterizedViewsAAArmDuration {
 		fixture.restoreAffectedCache()
@@ -408,10 +521,6 @@ func m235MeasureParameterizedViewsAAArm(b *testing.B, fixture *m235Parameterized
 		arm.operations++
 		m235VerifyParameterizedViewsInvalidation(b, fixture, cacheEntriesBefore, got)
 	}
-	var after runtime.MemStats
-	runtime.ReadMemStats(&after)
-	arm.allocatedBytes = after.TotalAlloc - before.TotalAlloc
-	arm.allocations = after.Mallocs - before.Mallocs
 	return arm
 }
 
@@ -444,18 +553,17 @@ func m235Median(values []float64) float64 {
 	return ordered[middle]
 }
 
-func m235ParameterizedViewsResourcesEqual(left, right m235ParameterizedViewsAAArm) bool {
-	return left.allocatedBytes*uint64(right.operations) == right.allocatedBytes*uint64(left.operations) &&
-		left.allocations*uint64(right.operations) == right.allocations*uint64(left.operations)
+func BenchmarkM235ParameterizedViewsInvalidateAA(b *testing.B) {
+	b.Skip("M235 v1 A/A schedule closed after its resource gate counted fixture reset; use benchmark-sql-parameterized-views-aa-v2")
 }
 
-func BenchmarkM235ParameterizedViewsInvalidateAA(b *testing.B) {
+func BenchmarkM235ParameterizedViewsInvalidateAAProtocolV2(b *testing.B) {
 	b.StopTimer()
-	if os.Getenv("HATRIE_M235_AA") != "1" {
-		b.Skip("run the preregistered M235 A/A schedule through benchmark-sql-parameterized-views-aa")
+	if os.Getenv("HATRIE_M235_AA_V2") != "1" {
+		b.Skip("run the preregistered M235 v2 schedule through benchmark-sql-parameterized-views-aa-v2")
 	}
 	if b.N != 1 {
-		b.Fatalf("M235 A/A requires -benchtime=1x, got N=%d", b.N)
+		b.Fatalf("M235 v2 A/A requires -benchtime=1x, got N=%d", b.N)
 	}
 	m235ParameterizedViewsCheckHostGate(b)
 
@@ -468,7 +576,7 @@ func BenchmarkM235ParameterizedViewsInvalidateAA(b *testing.B) {
 		b.Run(workload.name, func(b *testing.B) {
 			b.StopTimer()
 			if b.N != 1 {
-				b.Fatalf("M235 A/A subbenchmark requires -benchtime=1x, got N=%d", b.N)
+				b.Fatalf("M235 v2 A/A subbenchmark requires -benchtime=1x, got N=%d", b.N)
 			}
 			fixture := m235BuildParameterizedViewsFixture(b, workload.totalViews, workload.affectedView)
 			liveWarmup := fixture.views.Invalidate(fixture.changed)
@@ -480,12 +588,19 @@ func BenchmarkM235ParameterizedViewsInvalidateAA(b *testing.B) {
 
 			liveArms := make([]m235ParameterizedViewsAAArm, m235ParameterizedViewsAAPairs)
 			frozenArms := make([]m235ParameterizedViewsAAArm, m235ParameterizedViewsAAPairs)
+			liveResources := make([]m235ResourceSummary, m235ParameterizedViewsAAPairs)
+			frozenResources := make([]m235ResourceSummary, m235ParameterizedViewsAAPairs)
 			b.ResetTimer()
 			for pair := 0; pair < m235ParameterizedViewsAAPairs; pair++ {
+				b.StopTimer()
 				if pair%2 == 0 {
+					liveResources[pair] = m235MeasureParameterizedViewsResourceSummary(b, fixture, (*ParameterizedViews).Invalidate)
+					frozenResources[pair] = m235MeasureParameterizedViewsResourceSummary(b, fixture, m235ParameterizedViewsInvalidateFrozenCurrent)
 					liveArms[pair] = m235MeasureParameterizedViewsAAArm(b, fixture, (*ParameterizedViews).Invalidate)
 					frozenArms[pair] = m235MeasureParameterizedViewsAAArm(b, fixture, m235ParameterizedViewsInvalidateFrozenCurrent)
 				} else {
+					frozenResources[pair] = m235MeasureParameterizedViewsResourceSummary(b, fixture, m235ParameterizedViewsInvalidateFrozenCurrent)
+					liveResources[pair] = m235MeasureParameterizedViewsResourceSummary(b, fixture, (*ParameterizedViews).Invalidate)
 					frozenArms[pair] = m235MeasureParameterizedViewsAAArm(b, fixture, m235ParameterizedViewsInvalidateFrozenCurrent)
 					liveArms[pair] = m235MeasureParameterizedViewsAAArm(b, fixture, (*ParameterizedViews).Invalidate)
 				}
@@ -495,32 +610,27 @@ func BenchmarkM235ParameterizedViewsInvalidateAA(b *testing.B) {
 			liveTimes := make([]float64, m235ParameterizedViewsAAPairs)
 			frozenTimes := make([]float64, m235ParameterizedViewsAAPairs)
 			pairedRatios := make([]float64, m235ParameterizedViewsAAPairs)
+			resourcesEqual := true
 			for pair := 0; pair < m235ParameterizedViewsAAPairs; pair++ {
 				liveTimes[pair] = liveArms[pair].nsPerOperation()
 				frozenTimes[pair] = frozenArms[pair].nsPerOperation()
 				pairedRatios[pair] = liveTimes[pair] / frozenTimes[pair]
+				if !m235ResourceSummariesEqual(liveResources[0], liveResources[pair]) ||
+					!m235ResourceSummariesEqual(liveResources[0], frozenResources[pair]) {
+					resourcesEqual = false
+				}
 			}
 			liveSpread := m235Spread(liveTimes)
 			frozenSpread := m235Spread(frozenTimes)
 			ratioSpread := m235Spread(pairedRatios)
-			resourcesEqual := true
-			firstArm := liveArms[0]
-			for pair := 0; pair < m235ParameterizedViewsAAPairs; pair++ {
-				if !m235ParameterizedViewsResourcesEqual(firstArm, liveArms[pair]) ||
-					!m235ParameterizedViewsResourcesEqual(firstArm, frozenArms[pair]) {
-					resourcesEqual = false
-				}
-			}
 
 			b.ReportMetric(m235Median(liveTimes), "live-ns/op")
 			b.ReportMetric(m235Median(frozenTimes), "frozen-ns/op")
 			b.ReportMetric(m235Median(pairedRatios), "live/frozen")
-			b.Logf("m235_aa workload=%s live_ns/op=%v frozen_ns/op=%v paired_live/frozen=%v spreads=%.4f/%.4f/%.4f resources_equal=%t live_B/op=%.2f frozen_B/op=%.2f live_allocs/op=%.2f frozen_allocs/op=%.2f",
-				workload.name, liveTimes, frozenTimes, pairedRatios, liveSpread, frozenSpread, ratioSpread, resourcesEqual,
-				liveArms[0].bytesPerOperation(), frozenArms[0].bytesPerOperation(),
-				liveArms[0].allocationsPerOperation(), frozenArms[0].allocationsPerOperation())
+			b.Logf("m235_aa_v2 workload=%s live_ns/op=%v frozen_ns/op=%v paired_live/frozen=%v spreads=%.4f/%.4f/%.4f resource_summaries_equal=%t live_resource_summaries=%+v frozen_resource_summaries=%+v",
+				workload.name, liveTimes, frozenTimes, pairedRatios, liveSpread, frozenSpread, ratioSpread, resourcesEqual, liveResources, frozenResources)
 			if liveSpread > 0.05 || frozenSpread > 0.05 || ratioSpread > 0.05 || !resourcesEqual {
-				b.Fatalf("M235 A/A acceptance failed for %s; close this schedule and do not run candidate timing", workload.name)
+				b.Fatalf("M235 v2 A/A acceptance failed for %s; close this schedule and do not run candidate timing", workload.name)
 			}
 		})
 	}

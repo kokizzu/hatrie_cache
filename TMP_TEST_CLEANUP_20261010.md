@@ -33800,3 +33800,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 ## FTS-011 v2 read-only host-gate deferral — 2026-12-16 19:13 SGT
 
 - The read-only load sample `11.36/14.18/12.75` and runnable count 14 on 32 CPUs failed the registered v2 `8/8` gate. Neither target nor isolated runner was invoked; no test-owned temporary path or benchmark log was created, so no cleanup was needed.
+
+## M235 v2 resource-protocol helper tests — 2026-12-16 19:26–19:38 SGT
+
+- Expected-red `make -s test-sql-parameterized-views-aa-harness` failed compilation on the new, intentionally undefined resource-sample helpers. Evidence: `recovery-artifacts/parameterized-view-invalidation-20261211/test-20261216T112653.165071Z.log`; runner reported `scratch_removed=True`.
+- First green attempt compiled and ran the focused suite but the protocol test failed because its 64 KiB reset sentinel was stack-eligible, so the allocation-boundary assertion was not exercised. Evidence: `test-20261216T113434.648897Z.log`; runner reported `scratch_removed=True`. The test was fixed to retain the sentinel at package scope; no temporary residue remained.
+- Final `make -s test-sql-parameterized-views-aa-harness` passed all selected parser, fixture parity, resource summary/boundary, and public characterization tests (`0.251s`; about 2:53 wall time). Evidence: `test-20261216T113815.043743Z.log`; runner reported `scratch_removed=True`.
+- After each run, `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans returned no paths. No manual deletion was needed. A separate pre-run process check found no matching test runner. No A/A timing, candidate timing, or production edit ran.
+- `make -s verify-benchmark-md-update` passed after the documentation update; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`, and exact `/tmp/hatrie-benchmark-md-test.*` scan was empty.

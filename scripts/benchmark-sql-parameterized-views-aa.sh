@@ -1,6 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+protocol="${1:-v1}"
+case "$protocol" in
+	v1)
+		printf 'protocol=v1 closed; runner_not_invoked; use benchmark-sql-parameterized-views-aa-v2\n' >&2
+		exit 2
+		;;
+	v2)
+		bench_name='^BenchmarkM235ParameterizedViewsInvalidateAAProtocolV2$'
+		bench_env='HATRIE_M235_AA_V2'
+		;;
+	*)
+		printf 'invalid M235 protocol %s; expected v2\n' "$protocol" >&2
+		exit 2
+		;;
+esac
+
 read -r load1 load5 load15 runnable_field _ < /proc/loadavg
 runnable="${runnable_field%%/*}"
 host_cpus="$(nproc)"
@@ -17,10 +33,10 @@ if [[ "$host_cpus" != 32 ]] || ! awk -v load1="$load1" -v load5="$load5" -v load
 fi
 
 printf 'host_gate=pass load=%s/%s/%s runnable=%s cpus=%s limit=8/8\n' "$load1" "$load5" "$load15" "$runnable" "$host_cpus"
-HATRIE_M235_AA=1 PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+env "$bench_env=1" PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
 	--mode benchmark \
 	--package ./hat/hatSql \
-	--bench '^BenchmarkM235ParameterizedViewsInvalidateAA$' \
+	--bench "$bench_name" \
 	--benchtime 1x \
 	--count 1 \
 	--cpu 1 \

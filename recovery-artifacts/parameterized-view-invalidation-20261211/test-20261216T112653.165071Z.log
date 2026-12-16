@@ -1,0 +1,14 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/parameterized_view_invalidation_aa_test.go:370:24: undefined: m235ResourceSample
+hat/hatSql/parameterized_view_invalidation_aa_test.go:372:24: undefined: m235ResourceSample
+hat/hatSql/parameterized_view_invalidation_aa_test.go:374:19: undefined: m235ResourceSample
+hat/hatSql/parameterized_view_invalidation_aa_test.go:375:19: undefined: m235ResourceSample
+hat/hatSql/parameterized_view_invalidation_aa_test.go:376:10: undefined: m235SummarizeResourceSamples
+hat/hatSql/parameterized_view_invalidation_aa_test.go:377:14: undefined: m235ResourceSummary
+hat/hatSql/parameterized_view_invalidation_aa_test.go:381:29: undefined: m235ResourceSample
+hat/hatSql/parameterized_view_invalidation_aa_test.go:383:29: undefined: m235ResourceSample
+hat/hatSql/parameterized_view_invalidation_aa_test.go:385:15: undefined: m235SummarizeResourceSamples
+hat/hatSql/parameterized_view_invalidation_aa_test.go:386:14: undefined: m235ResourceSummary
+hat/hatSql/parameterized_view_invalidation_aa_test.go:386:14: too many errors
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL
