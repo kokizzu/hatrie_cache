@@ -61522,6 +61522,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Implement the remote-part eviction candidate only after stable controls and public-API parity; keep it only if all preregistered latency/resource limits pass, otherwise restore and record the rejection.
 - [ ] Continue the five-source hundreds-each optimization objective; 847 catalog rows remain open or unverified, and the globally unique eligible count is unknown.
 
+## CP3545 — FTS-011 v2 closure review and v3 method preregistration — 2026-12-17
+
+- Resume preflight verified `origin/master` as the intended primary and fetched local `master`, `FETCH_HEAD`, and `origin/master` at `2407da6228471896715f3e5d0fc7b44aadd2e9ae`, zero ahead/behind. Existing dirty Makefiles, source edits, and recovery artifacts remain untouched; every FTS-011 implementation and test file was clean.
+- Rechecked FTS-011's current owner, test-only candidate, raw v2 samples, and all benchmark history. The v2 schedule remains closed: its first 1,024-row, 10%-presence, two-path A/A cell failed at 7.03%/15.41%/11.76% A/B/paired spreads after host gates passed. The other 11 cells and candidate timing did not run. This is control instability, not a candidate regression; do not replay v2 unchanged.
+- Preregistered a materially changed v3 schedule in `BENCHMARK.md`: only 10,000-row workloads, six density/path cells, eight alternating ABBA/BAAB blocks of one-second arms, per-block means, the same exact result/resource checks, and the 5% stability cap. The claim is limited to 10,000-row SQL map scans. The v2 target must refuse execution; v3 will create a no-replace one-shot receipt only after its external host gate passes.
+- `make -s verify-benchmark-md-update` passed. The immediate `make -s optimization-tmp-current-status` audit reported total `0`, `remaining: []`; no cleanup was needed. `git diff --check` passed. Make emitted the pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- No test, A/A benchmark, candidate timing, or production change ran in this selection/preregistration step. No task-owned temporary file was created.
+- [x] 2026-12-17 07:34 (0:10) Reconciled the closed FTS-011 v2 failure with current source, selected a distinct 10,000-row balanced-block v3 method, and recorded its scope and acceptance gates.
+- [x] 2026-12-17 07:35 (0:01) Validated the v3 BENCHMARK.md preregistration and confirmed the immediate task-owned temp audit was empty.
+- [ ] Add test-first schedule, block-order, receipt, and closed-v2 refusal coverage; confirm the expected red before implementation.
+- [ ] Implement the v3 wrapper and A/A block harness; run focused coverage, audit and verify test-owned temporary cleanup.
+- [ ] Run v3 unchanged-source A/A only after its harness passes and a fresh eligible `8/8` host gate; close v3 if any result, resource, or stability gate fails.
+- [ ] Run test-only candidate timing only after every v3 A/A gate passes; integrate production code only after exact parity and the registered latency/resource gates pass.
+- [ ] Run RPD-011 schedule 002 and SQL time-partition A/A only after later fresh eligible `8/8` gates.
+- [ ] Continue the five-source hundreds-each optimization objective; 847 catalog rows remain open or unverified, and the globally unique eligible count remains unknown.
+
 ## CP3543 — RPD-011 schedule 002 host-gate deferral — 2026-12-17
 
 - Resume preflight fetched verified upstream `master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `08c2e5fbfed2e1a866a6814573f363b5343f355d`, zero ahead/behind. Existing unrelated edits and recovery artifacts remain untouched.

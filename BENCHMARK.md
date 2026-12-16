@@ -44698,6 +44698,44 @@ later v2 A/A closure below.
   `hatrie-go-test-values.*`, `hatrie-sql-in-*`, or
   `ch030-dynamic-map-exists-aa.*` paths. No manual cleanup was needed.
 
+#### FTS-011 v3 balanced-block A/A schedule — preregistered 2026-12-17
+
+Version 2 above is closed and must not be rerun. Its first 1,024-row sparse
+two-path cell had 7.03% A spread, 15.41% B spread, and 11.76% paired-ratio
+spread. The raw control did not time the candidate and did not show a product
+regression.
+
+- Scope is deliberately limited to 10,000-row SQL map scans: 10% and 75%
+  per-path presence, with 2, 8, and 32 top-level paths (six cells). This
+  schedule makes no claim about the 1,024-row workload or smaller inputs.
+- The unchanged-source A/A arms call the current
+  `executeSQLColumnarMapScan` path only. The test-only row-local matcher is not
+  called during controls. Use one pinned CPU, `GOMAXPROCS=1`, and eight blocks
+  per cell. Each block runs four one-second arms in alternating `ABBA` and
+  `BAAB` order; combine each condition's two arms into a two-second block mean
+  and compute the paired ratio from those means. This balances local timing
+  drift while preserving 16 seconds of samples per condition per cell.
+- Before fixture setup and before every block, freshly require 32 logical CPUs
+  and load1/load5/load15 plus runnable count at most 8. A failed gate stops the
+  schedule before further setup or timing. Require exact result row order and
+  checksum for every arm, equality of Go-reported integer B/op and allocs/op
+  between A and B arms, and at most 5% max/min spread for A block means, B
+  block means, and paired ratios in every cell. Any failed gate closes this v3
+  schedule; do not repeat it unchanged.
+- Only after stable controls, compare current execution with the test-only
+  matcher using the same six cells and block order. Require exact SQL result
+  parity, at least 5% lower median latency on the 8- and 32-path workloads, no
+  more than 3% regression on the two-path control, and no increase in bytes or
+  allocations. Production remains unchanged unless every gate passes.
+- Nominal arm time is 192 seconds, before fixture setup, host-gate checks, and
+  runner overhead. The target is
+  `make -s benchmark-ch030-dynamic-map-exists-aa-v3`; the old v2 target is
+  closed. Save durable output under
+  `recovery-artifacts/ch030-dynamic-map-exists-20261217-v3` and create
+  `aa-schedule-v3.json` with no-replace semantics only after the external host
+  gate passes and immediately before invoking the isolated runner. A started
+  run is one-shot even if it fails; preserve its receipt and logs.
+
 ## CH-042 per-query A/A stability closure — 2026-12-16 22:20 SGT
 
 - `make -s benchmark-ch042-hattrie-sampling-aa` passed the fresh outer `8/8`
