@@ -20971,6 +20971,14 @@ still absent, and the immediate temporary-path audit returned total `0` with
 no remaining paths. The A/A schedule remains open for a later fresh eligible
 sample; this is not an unchanged benchmark retry.
 
+The next fresh target preflight completed at 04:54 SGT and read
+load1/load5/load15 `4.28/7.74/8.28`, 1 runnable on 32 CPUs. Only load15
+exceeded the `8/8` limit, so the wrapper returned `runner_not_invoked` in
+0.06s. No A/A sample, candidate timing, receipt marker, evidence directory,
+or production change was created. The immediate temporary audit returned
+total `0`, remaining `[]`; keep the schedule open for a later fresh eligible
+sample.
+
 ## Partitioned SQL source flattening
 
 The opt-in partitioned SQL source path is benchmarked in

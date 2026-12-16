@@ -34030,3 +34030,18 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
   the one-shot schedule marker is absent. No test-owned temporary paths needed
   removal; this is an environment deferral and the A/A schedule remains open
   for a later fresh eligible sample.
+
+## SQL time-partition A/A outer gate deferral — 2026-12-17 04:54 SGT
+
+- `make -s benchmark-sql-time-partition-pruning-aa` read load1/load5/load15
+  `4.28/7.74/8.28`, 1 runnable on 32 CPUs. Only load15 exceeded the `8/8`
+  gate; the target returned `runner_not_invoked` with exit `0` in `0.06s`.
+  No Go runner, timing arm, A/A evidence, receipt marker, or evidence directory
+  was created. This is an environment deferral; the registered schedule stays
+  open for a later fresh eligible sample.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`,
+  total `0`, `remaining: []`. The exact schedule-marker check and evidence-
+  directory check each returned `1` (absent); the targeted process lookup
+  returned `1` (none running). No test-owned `/tmp` paths needed removal.
+- Existing duplicate/overriding-recipe warnings came from unrelated dirty
+  Makefile modules.
