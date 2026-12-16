@@ -44288,3 +44288,9 @@ regression; retry only after a later fresh eligible sample.
 - `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax and formatting, then read load1/load5/load15 `13.56/10.51/8.94`, 12 runnable tasks on 32 CPUs. The registered v2 `8/8` gate failed on all four limits, so the isolated Go runner was not invoked; no setup, A/A timing, or candidate timing ran.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the v2 evidence directory was absent. No task-owned temporary file was created or needed cleanup. Production remains unchanged.
 - This is a host deferral, not a control result or candidate regression. Keep the materially revised v2 schedule open for a fresh eligible sample; do not repeat the closed v1 schedule unchanged.
+
+## CH-039 raw-string candidate host-gate recheck — 2026-12-16 13:51 SGT
+
+- Re-read the selected candidate's saved parity, stable baseline, and registered comparison gates. Fresh read-only host sample: load1/load5/load15 `11.10/11.21/15.97`, 6 runnable tasks on 32 CPUs. The registered `8/8` load gate failed all three load limits.
+- The benchmark target and runner were not invoked. No test, setup, timing, candidate comparison, or production edit ran. This is an environment deferral, not a control result or candidate regression; retry only after a fresh eligible sample.
+- `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No task-owned temporary path was created or required cleanup.

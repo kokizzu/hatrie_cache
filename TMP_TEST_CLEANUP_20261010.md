@@ -33695,3 +33695,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - A read-only inline `awk` inspection was blocked by the command hook before execution; no command body or filesystem change occurred. The inspection was completed with direct `rg`/`sed` commands instead.
 - No Go tests or benchmarks ran. The loaded Makefiles emitted existing duplicate-recipe warnings; no unrelated Makefile edits were changed.
 - Published the split and cleanup record as `2f1b4b8a5e8e73fbe134cfb22137ee9168ee9725`; post-push fetch verified primary `master` at zero ahead/behind.
+
+## CH-039 host-gate recheck and wire review — 2026-12-16 13:51 SGT
+
+- No test or benchmark ran: the fresh `8/8` load gate failed at `11.10/11.21/15.97` on 32 CPUs, so the CH-039 runner was not invoked. No task-owned temporary path was created.
+- The explicit `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no cleanup was needed. `make -s verify-benchmark-md-update` passed before editing these notes. Its loaded Makefiles emitted existing duplicate-recipe warnings and exited successfully.

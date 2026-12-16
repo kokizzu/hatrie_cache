@@ -60862,3 +60862,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue splitting oversized Makefile modules and reconcile source-catalog rows; globally unique candidate count remains unknown.
 - [ ] Retry registered candidates only after their own fresh eligible host gates, retaining correctness, stability, performance, resource, and memory thresholds.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3477 — wire candidate screen and CH-039 host-gate deferral — 2026-12-16
+
+- Resume preflight verified `origin` as `kokizzu/hatrie_cache`, default branch `master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `3cc804c058ba14db1e2df70bee2d2b844bc887b7`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits were preserved.
+- Re-read the relevant `hat/hatCommand/wire.go` functions and registered benchmark history. Accept/content-type shortcuts, request-release fusion, response/request size prepasses, inbound read-buffer reuse, and bounded Pairs-map reuse remain closed or gated by unstable controls; bounded Values reuse and oversized-buffer bypass are already implemented. No distinct wire candidate qualified for an unchanged retry. No test or production edit was made.
+- The already-selected next candidate remains CH-039. Fresh read-only host sample at 13:51 SGT: load1/load5/load15 `11.10/11.21/15.97`, 6 runnable tasks on 32 CPUs. Its registered `8/8` gate fails all three load limits, so the candidate runner was not invoked. No test, benchmark, candidate timing, or task-owned temporary path was created. `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- Baseline `make -s verify-benchmark-md-update` passed before this note. Make emitted existing duplicate-recipe warnings from loaded modules; the validator exited successfully. No unrelated Makefile edits were changed.
+- [x] 2026-12-16 13:54 (0:07) Completed the saved wire review, confirmed no unchanged wire retry qualifies, and deferred CH-039 at its fresh host gate; recorded the state and verified cleanup status.
+- [ ] Retry CH-039 only after a fresh eligible `8/8` sample; preserve its existing parity, stability, resource, and rollback gates.
+- [ ] Continue reconciling source-catalog rows and screen distinct candidates; globally unique eligible count remains unknown.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
