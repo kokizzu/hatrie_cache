@@ -33792,3 +33792,7 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The registered `make -s benchmark-ch042-hattrie-sampling-aa` target deferred at load1/load5/load15 `9.82/9.17/10.25`, with 3 runnable tasks on 32 CPUs. It printed `runner_not_invoked`; no test runner, benchmark log, or task-owned temporary directory was created.
 - The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; exact scans of `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths. No cleanup was needed. Existing duplicate-recipe warnings came from preserved unrelated Makefile changes.
+
+## CH-028 schedule-006 read-only host-gate deferral — 2026-12-16 19:08 SGT
+
+- The read-only load sample `18.57/13.68/11.70` and runnable count 17 on 32 CPUs failed all registered `8/8` thresholds. The schedule target and runner were not invoked; no test-owned temporary path or benchmark log was created, so no cleanup was needed.

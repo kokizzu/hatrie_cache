@@ -44470,3 +44470,12 @@ This is an environment deferral, not an A/A control result or candidate
 regression. Retry the unchanged-source control only after a fresh eligible
 `8/8` sample. Candidate timing remains gated on a full passing control under
 the preregistered per-query median/p80 resource method.
+
+## CH-028 schedule-006 read-only host-gate deferral — 2026-12-16 19:08 SGT
+
+A read-only host sample reported load1/load5/load15 `18.57/13.68/11.70`, with
+17 runnable tasks on 32 CPUs. All three load limits and the runnable-count
+limit in the registered `8/8` host gate failed. The sustained schedule-006
+target and runner were not invoked, so no A/A samples or timing result were
+produced. This is an environment deferral, not a control result or candidate
+regression. Retry only after a fresh sustained eligible `8/8` sample.

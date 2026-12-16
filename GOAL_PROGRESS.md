@@ -60437,7 +60437,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The target deferred with state `pending-host-window`; the isolated Go runner, A/A arms, candidate timing, and production edits did not run. This is a host deferral, not a control-stability result or candidate regression.
 - Immediate owned-temp audit returned total 0; exact `/tmp` scans were empty. Existing unrelated edits and recovery artifacts were preserved.
 - [x] 2026-12-15 20:06 (0:10) Completed the schedule-006 round-1 host-gate attempt; 21 samples stayed ineligible, the runner was not invoked, and temporary audits were empty.
-- [ ] Retry schedule 006 only after a fresh sustained eligible `8/8` sample; require two stable unchanged-source rounds before candidate timing.
+- [ ] Retry schedule 006 only after a fresh sustained eligible `8/8` sample; the latest read-only sample at 19:08 SGT was `18.57/13.68/11.70`, 17 runnable on 32 CPUs, so the target and runner remained uninvoked. Require two stable unchanged-source rounds before candidate timing.
 - [ ] Continue current-caller screening and five-source reconciliation; unique eligible candidate count remains unknown.
 
 ## CP3440 — SQL numeric conjunction characterization recovery — 2026-12-15
@@ -61052,4 +61052,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No benchmark evidence log or task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact scans of `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` were empty. No manual cleanup was needed. Existing duplicate-recipe warnings came from preserved unrelated Makefile edits.
 - This is an environment deferral, not a control result or candidate regression. Keep CH-042 A/A pending until a fresh eligible `8/8` host sample; candidate timing remains blocked until the entire unchanged-source control passes.
 - [x] 2026-12-16 19:02 (0:03) Rechecked the registered CH-042 gate after the per-query protocol publication; deferred before runner setup and verified the immediate owned-temp audit.
-- [ ] Publish CP3493's CH-042 host-gate deferral and cleanup record to upstream `master`.
+- [x] 2026-12-16 19:04 (0:02) Published CP3493's CH-042 host-gate deferral and cleanup record as `716d3bde2573d7cef5f3270ca277f6edacf3b54f`; post-push fetch verified it on upstream `master` at zero ahead/behind.
+
+## CP3494 — CH-028 schedule-006 read-only host-gate deferral — 2026-12-16
+
+- Preflight fetched `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `716d3bde2573d7cef5f3270ca277f6edacf3b54f`, zero ahead/behind. Existing unrelated edits and recovery artifacts remain preserved.
+- A read-only host sample at 19:08 SGT reported load1/load5/load15 `18.57/13.68/11.70`, 17 runnable tasks on 32 CPUs. All three load windows exceeded the registered `8/8` thresholds, and the runnable count exceeded 8; the schedule-006 target and runner were not invoked. No A/A sample, setup, candidate timing, or production edit ran.
+- No test-owned temporary path or evidence log was created. This is a host-gate deferral, not a control result or candidate regression. Retry schedule 006 only after a fresh sustained eligible `8/8` sample; require its two stable unchanged-source rounds before any candidate timing.
+- [x] 2026-12-16 19:08 (0:04) Read the CH-028 schedule-006 host gate; all limits failed, so no target/runner started.
+- [ ] Publish CP3494's CH-028 host-gate deferral note to upstream `master`.
