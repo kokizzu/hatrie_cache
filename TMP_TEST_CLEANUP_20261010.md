@@ -33828,3 +33828,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The first isolated rerun passed but omitted the original `tr024covering` build tag; a source search found no current declarations for it. Preserved the original tag through `GOFLAGS` and enabled verbose output, then reran `make -s test-tr024-covering-index`; all three intended tests passed. Evidence: `recovery-artifacts/tr024-covering-index-source-review-20261216T121309Z.log`.
 - The isolated runner reported `scratch_removed=true`. Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-go-test-values.*` scan was empty.
+
+## M235 v2 host-gate deferral — 2026-12-16 20:20 SGT
+
+- `make -s benchmark-sql-parameterized-views-aa-v2` reported load1/load5/load15 `9.13/10.88/11.09`, with 4 runnable tasks on 32 CPUs. It failed the registered `8/8` gate and printed `runner_not_invoked`; no benchmark or test runner started and no test-owned temporary path was created.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact scans of `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` were empty. No cleanup was needed.

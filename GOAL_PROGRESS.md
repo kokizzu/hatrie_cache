@@ -61089,3 +61089,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The first isolated rerun passed but did not carry forward the old `tr024covering` build tag. No current file declares that tag; the script now preserves it and uses verbose output. The final `make -s test-tr024-covering-index` passed all three focused build/maintenance, resolver, and SQL-query cases (`hat/hatSchema`, 0.005s), with each test name visible. Evidence: `recovery-artifacts/tr024-covering-index-source-review-20261216T121309Z.log`; runner reported `scratch_removed=true`. Immediate owned-temp audit returned total `0`, `remaining: []`, and the exact `/tmp/hatrie-go-test-values.*` scan was empty.
 - T225 is an existing TR-024 implementation, not a new candidate to implement. Its measured retained projected-map memory remains excluded from per-query allocation numbers, so keep it opt-in.
 - [x] 2026-12-16 20:16 (0:21) Published the T225 current-primary reconciliation and focused-test runner repair as `944275a52a022cad145cee3b96e36aa2d5ae096e`; post-push fetch verified it on upstream `master` with zero ahead/behind.
+
+## CP3499 — M235 v2 host-gate deferral — 2026-12-16
+
+- Preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `dbaccc249f65dd816bbe422888b925fb58f3e3f8`, zero ahead/behind. Existing unrelated worktree edits remain preserved.
+- `make -s benchmark-sql-parameterized-views-aa-v2` reported load1/load5/load15 `9.13/10.88/11.09`, 4 runnable tasks on 32 CPUs. The registered `8/8` gate failed, printed `runner_not_invoked`, and started no A/A workload, sample, candidate, benchmark log, or test-owned temporary path.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact scans for `/tmp/hatrie-go-test-values.*` and `/tmp/hatrie-sql-in-*` were empty. No cleanup was needed. This is a host deferral, not a control result or regression; keep M235 open until a fresh eligible gate.
+- [x] 2026-12-16 20:20 (0:04) Rechecked and recorded the M235 v2 host gate; the runner was skipped and the immediate temporary audit was empty.
+- [ ] Publish the CP3499 host-gate and cleanup note to verified upstream `master`, then record and verify its receipt.
