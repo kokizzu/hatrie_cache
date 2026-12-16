@@ -44707,5 +44707,26 @@ victim scratch slice only if it is cleared after each call and capped at 4,096
 entry pointers. Accept only if both 16-victim and 64-victim medians improve by
 at least 10%, the one-victim median regresses by no more than 3%, and
 `B/op`/`allocs/op` are unchanged. Otherwise restore production code and record
-the measured rejection here. No implementation or benchmark result exists
-yet.
+the measured rejection here. No implementation or candidate comparison exists
+yet; see the unchanged-source closure below.
+
+### RPD-011 unchanged-source A/A schedule 001 closure — 2026-12-17
+
+`make -s benchmark-rpd011-remote-part-cache-aa` passed the initial 32-CPU
+host gate at 02:30:13 SGT (load1/load5/load15 `5.63/7.04/7.68`, 4 runnable)
+and pinned to CPU 4. The registered Go benchmark completed all 16 samples per
+cell with unchanged resources within each cell. The 5% stability gate failed:
+
+| Victims | B/op | allocs/op | First-group median ns/op | First spread | Second-group median ns/op | Second spread | Median difference | Result |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 16,656 | 5 | 6,018.5 | 4.77% | 6,126.5 | 7.01% | 1.79% | fail |
+| 16 | 262,416 | 5 | 73,222.0 | 11.29% | 72,901.5 | 31.13% | 0.44% | fail |
+| 64 | 1,048,848 | 5 | 268,339.5 | 5.62% | 289,180.5 | 8.46% | 7.77% | fail |
+
+The post-run gate at 02:33:01 SGT also failed because load1 was `8.57` above
+the `8.00` limit (load5/load15 `7.76/7.85`, 6 runnable). Close this exact
+schedule and do not rerun it unchanged. Candidate timing was withheld; these
+are not candidate measurements or evidence of a production regression. No
+production code changed. The target elapsed `167.972s`; its Go test took
+`24.076s`. The isolated runner reported `scratch_removed=True`. The harness
+did not retain a durable raw log; this table records its emitted summary.

@@ -33954,3 +33954,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-inspiration-crosswalk-audit` passed all four cases; `make -s verify-inspiration` reported 432 items; `make -s verify-benchmark-md-update` passed; and `make -s inspect-core-catalog-crosswalk` retained 83/151 Engine Ideas, 95/163 Inspiration Backlog, and 110/154 Round 2 references.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Exact `/tmp` scans for `hatrie-benchmark-md-test.*`, `hatrie-go-test-values.*`, and `hatrie-sql-in-*` were empty. No manual deletion was needed.
 - Task-scoped `git diff --check` passed. Make printed pre-existing duplicate-recipe warnings from preserved unrelated dirty Makefile modules.
+
+## RPD-011 unchanged-source A/A schedule 001 — 2026-12-17 02:30–02:34 SGT
+
+- `make -s benchmark-rpd011-remote-part-cache-aa` passed its initial host gate, then completed the unchanged-source 1/16/64-victim matrix. The run closed before candidate timing because multiple cell spreads exceeded 5%; its post-run host gate also failed load1. Full result summary and no-repeat note are in `BENCHMARK.md`.
+- The Go command exited `0` in `24.076s`; the target elapsed `167.972s`. The runner reported `scratch_removed=True`. It did not retain a durable raw log, so the sample-summary table is preserved in `BENCHMARK.md`.
+- Immediately after the run, `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Exact `/tmp` scans for `hatrie-rpd011-*`, `hatrie-go-test-values.*`, `hatrie-sql-in-*`, and `hatrie-benchmark-md-test.*` returned no paths. No manual deletion was needed.
