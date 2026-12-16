@@ -1,6 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 06:28 SGT
+## Active checkpoint — 2026-12-17 06:36 SGT
+
+- CP3541 selected a materially revised RPD-011 A/A method after schedule 001 failed stability. The candidate remains `RemotePartCache.makeRoomLocked` rescanning the entries map for each victim under the cache lock. Schedule 002 is preregistered at `1s × 16` samples per cell (two groups of eight), with the same correctness/resource/acceptance gates, a durable raw log, and a one-shot receipt. The benchmark Markdown validator passed and the immediate temp audit was `total=0`; no test or production code has changed yet.
 
 - CP3539 screened the current queue after CP3538's host-gate deferral. The previously measured priority-queue detached-drain and local-partition task-claim schedules are both closed at unstable unchanged-source controls and were not retried. The unchecked catalogs contain 44 Round 2 rows and 14 original rows, but the scan found no new candidate with a verified live public caller, behavior-preserving scope, and open measurement method. The unique eligible count remains unknown. Its documentation is published as `5677dc98c45bc7e7d3e9e75441db3563b043de0b` on `master`. A later fresh SQL time-partition target gate failed at load5/load15 and runnable count before runner setup; cleanup is empty, and the A/A remains open for another later eligible sample. CP3540's gate-deferral and cleanup record is published as `2b52d69c866d4e47ef6c7b0fb469a1bad5a5b835`; post-push fetch verified zero ahead/behind.
 
@@ -61482,3 +61484,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-17 06:25 (0:04) Took one fresh target-gated sample after the independent queue screen, recorded the failed host gate, and verified the exact owned-path cleanup.
 - [x] 2026-12-17 06:28 (0:03) Published the CP3540 gate-deferral and cleanup record as `2b52d69c866d4e47ef6c7b0fb469a1bad5a5b835`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run the one-shot A/A only after a later fresh eligible `8/8` sample; once the runner starts, preserve its result and do not retry that schedule unchanged.
+
+## CP3541 — RPD-011 longer-sample A/A method — 2026-12-17
+
+- Resume preflight verified the repository remote `git@github.com:kokizzu/hatrie_cache.git`, primary `master`, and local `master`, `FETCH_HEAD`, and `origin/master` at `433ca51d957392ea9d30ffa4ddf07b143d169b14` with zero ahead/behind. The RPD-011 source, harness, and benchmark fixtures are clean; unrelated dirty work remains untouched.
+- Reconfirmed the live public workload: `RemotePartCache.Get` reaches `makeRoomLocked`, which rescans the cache map once per victim while holding the mutex. The measured source path is an in-memory public-API workload; no in-repository non-test caller was found, so no remote-I/O claim is allowed.
+- Schedule 001 remains closed: its 200 ms × 16 A/A failed the 5% stability gate in the 16/64-victim cells and the post-run host gate. No raw runner log was retained; those samples are not candidate results. Preregistered schedule 002 in `BENCHMARK.md` with 1 s × 16 per cell, unchanged 8-sample group gates, exact resources, pre/post `8/8` host gates, durable runner output, and a one-shot receipt. The old target must be disabled before any new benchmark run.
+- `make -s verify-benchmark-md-update` passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No Go test, benchmark, or production edit ran in this selection/preregistration step.
+- [x] 2026-12-17 06:36 (0:07) Reconciled RPD-011's current caller/source/history and registered the longer-sample, durable-evidence schedule 002; documentation validation and temp audit passed.
+- [ ] Publish the schedule 002 preregistration and selection checkpoint on verified `origin/master` before harness changes.
+- [ ] Add test-first coverage for schedule selection, closed schedule 001 refusal, one-shot receipt, and durable log output; run the expected-red harness check and clean/verify its exact temporary paths.
+- [ ] Implement the revised benchmark runner and Make target; pass its harness tests and cleanup checks before any benchmark run.
+- [ ] Run schedule 002 only after a fresh eligible `8/8` gate; do not start candidate timing unless every control and resource gate passes.
+- [ ] Implement the eviction candidate only after stable controls and public-API parity; keep only if all preregistered latency/resource limits pass, otherwise restore and record the rejection.

@@ -44856,3 +44856,34 @@ are not candidate measurements or evidence of a production regression. No
 production code changed. The target elapsed `167.972s`; its Go test took
 `24.076s`. The isolated runner reported `scratch_removed=True`. The harness
 did not retain a durable raw log; this table records its emitted summary.
+
+### RPD-011 unchanged-source A/A schedule 002 — preregistered 2026-12-17
+
+Schedule ID: `RPD011-REMOTE-PART-CACHE-AA-002`.
+
+Schedule 001 is closed and must not be run again unchanged. The planned harness
+change will make the old `benchmark-rpd011-remote-part-cache-aa` target refuse
+that closed schedule; the revised method will use
+`make -s benchmark-rpd011-remote-part-cache-aa-002`.
+Keep the same public `RemotePartCache.Get` workloads (1, 16, and 64 victims),
+one CPU, `GOMAXPROCS=1`, least-busy CPU pinning, and exact `B/op`/`allocs/op`
+parity. Require fresh pre-run and post-run 32-CPU host gates with load1/load5/
+load15 and runnable count at most `8/8`.
+
+Change the sample duration from `200ms` to `1s` while keeping 16 samples per
+cell, split into two sequential groups of eight. This gives each sample five
+times more measured operations, retains the original group-size and stability
+checks, and targets timer/scheduling noise seen in the 16- and 64-victim
+controls. Keep the original limits: each group spread and group-median
+difference must be at most 5%; all resources must match exactly. No candidate
+timing is allowed unless all three unchanged-source cells pass.
+
+Persist the Go runner's raw log and the final JSON summary under
+`recovery-artifacts/rpd011-remote-part-cache-aa-20261217/`. Write
+`aa-schedule-002.json` atomically after the host gate passes and before the
+runner starts; it is a one-shot receipt, so a present receipt forbids another
+run even if the process was interrupted. A failed pre-run host gate creates no
+receipt and remains an environment deferral. Preserve the existing candidate
+acceptance limits: both 16- and 64-victim medians improve by at least 10%, the
+one-victim median regresses by no more than 3%, and resources remain unchanged.
+No implementation or candidate comparison exists yet.
