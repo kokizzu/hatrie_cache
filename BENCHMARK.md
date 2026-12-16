@@ -20994,6 +20994,15 @@ or production change was created. The immediate temporary audit returned
 total `0`, remaining `[]`; keep the schedule open for a later fresh eligible
 sample.
 
+A fresh target preflight at 06:06 SGT read load1/load5/load15
+`13.15/9.66/7.71`, with 5 runnable tasks on 32 CPUs. Load1 and load5 failed
+the `8/8` gate; the target returned `runner_not_invoked` in `0.067s`. No Go
+runner, A/A samples, candidate timing, receipt marker, evidence directory, or
+production change was created. Immediate temp audit returned total `0`,
+`remaining: []`; exact `/tmp` scans found no owned paths. This is another host
+deferral, not a control result. The schedule remains open only for a later
+fresh eligible sample.
+
 ## Partitioned SQL source flattening
 
 The opt-in partitioned SQL source path is benchmarked in

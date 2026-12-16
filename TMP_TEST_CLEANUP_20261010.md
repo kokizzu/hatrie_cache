@@ -34068,3 +34068,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Ran `make -s benchmark-sql-two-level-long` once after the external 8/8 host sample passed. The Go benchmark completed in `78.318s` (`~108s` target wall time) and the registered control schedule closed for timing instability and resource variation.
 - Immediately afterward, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact `/tmp` scans for `hatrie-two-level-*`, `hatrie-sql-in-*`, and `hatrie-go-test-values.*` returned no paths, and the process check found no runner. No manual cleanup was needed.
 - Retained benchmark output: `recovery-artifacts/sql-two-level-group-merge-seed-20261214/benchmark-20261216T214634.781556Z.log`. The exact baseline schedule is closed; do not retry it unchanged.
+
+## SQL time-partition A/A host-gate deferral — 2026-12-17 06:06 SGT
+
+- `make -s benchmark-sql-time-partition-pruning-aa` read load1/load5/load15 `13.15/9.66/7.71`, 5 runnable on 32 CPUs. Load1 and load5 failed the `8/8` gate; the runner was not invoked, and no A/A sample, candidate timing, receipt, or evidence directory was created. This is a host deferral, not a control result; the registered schedule remains open for a later fresh eligible sample.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact `/tmp` scans for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` found no paths; the schedule receipt and evidence directory were absent, and no runner process remained. No cleanup was needed.
