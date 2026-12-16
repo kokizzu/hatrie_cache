@@ -44479,3 +44479,13 @@ limit in the registered `8/8` host gate failed. The sustained schedule-006
 target and runner were not invoked, so no A/A samples or timing result were
 produced. This is an environment deferral, not a control result or candidate
 regression. Retry only after a fresh sustained eligible `8/8` sample.
+
+## FTS-011 v2 read-only host-gate deferral — 2026-12-16 19:13 SGT
+
+A read-only host sample reported load1/load5/load15 `11.36/14.18/12.75`, with
+14 runnable tasks on 32 CPUs. All three load windows and the runnable limit
+failed the registered v2 `8/8` gate. The benchmark target and isolated runner
+were not invoked, so no A/A samples or timing result were produced. This is an
+environment deferral, not a control result or candidate regression. Retry the
+revised v2 schedule only after a fresh eligible sample; do not repeat the
+closed v1 schedule unchanged.

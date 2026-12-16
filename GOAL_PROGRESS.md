@@ -60629,7 +60629,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s benchmark-ch030-dynamic-map-exists-aa` passed fixture syntax but deferred before runner setup at load1/load5/load15 `13.56/10.51/8.94`, with 12 runnable tasks on 32 CPUs. All four registered `8/8` checks failed. No A/A samples, candidate timing, or production edit occurred.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the v2 evidence directory was absent. This is an environment deferral, not a control result or candidate regression.
 - [x] 2026-12-16 01:10 (0:08) Rechecked the distinct FTS-011 v2 schedule and recorded the host-gate deferral with an empty temporary-file audit.
-- [ ] Retry FTS-011 v2 only after a fresh eligible `8/8` sample; require stable controls before candidate timing and preserve the exact parity/resource gates.
+- [ ] Retry FTS-011 v2 only after a fresh eligible `8/8` sample; latest read-only gate at 19:13 SGT was `11.36/14.18/12.75`, 14 runnable on 32 CPUs, so the v2 target and runner remained uninvoked. Require stable controls before candidate timing and preserve the exact parity/resource gates.
 - [ ] Continue independent candidate screening and five-source owner/caller/test/benchmark/failure reconciliation; unique eligible candidate count remains unknown.
 
 ## CP3457 — isolate typed composite-index focused test — 2026-12-16
@@ -61060,4 +61060,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - A read-only host sample at 19:08 SGT reported load1/load5/load15 `18.57/13.68/11.70`, 17 runnable tasks on 32 CPUs. All three load windows exceeded the registered `8/8` thresholds, and the runnable count exceeded 8; the schedule-006 target and runner were not invoked. No A/A sample, setup, candidate timing, or production edit ran.
 - No test-owned temporary path or evidence log was created. This is a host-gate deferral, not a control result or candidate regression. Retry schedule 006 only after a fresh sustained eligible `8/8` sample; require its two stable unchanged-source rounds before any candidate timing.
 - [x] 2026-12-16 19:08 (0:04) Read the CH-028 schedule-006 host gate; all limits failed, so no target/runner started.
-- [ ] Publish CP3494's CH-028 host-gate deferral note to upstream `master`.
+- [x] 2026-12-16 19:11 (0:07) Published CP3494's CH-028 host-gate deferral note as `68d303c9f843d799ea4c6d1825f47f6481a958b0`; post-push fetch verified it on upstream `master` at zero ahead/behind.
+
+## CP3495 — FTS-011 v2 read-only host-gate deferral — 2026-12-16
+
+- Preflight fetched `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `68d303c9f843d799ea4c6d1825f47f6481a958b0`, zero ahead/behind. Existing unrelated edits and recovery artifacts remain preserved.
+- A read-only host sample at 19:13 SGT reported load1/load5/load15 `11.36/14.18/12.75`, with 14 runnable tasks on 32 CPUs. All load windows and the runnable limit failed the registered v2 `8/8` gate. The registered `benchmark-ch030-dynamic-map-exists-aa` target and isolated runner were not invoked; no setup, A/A samples, candidate timing, or production edit ran.
+- No task-owned temporary path or benchmark log was created. This is an environment deferral, not a control result or candidate regression. Keep the materially revised v2 schedule open only for a fresh eligible sample; the closed v1 schedule must not be repeated unchanged.
+- [x] 2026-12-16 19:13 (0:02) Read the FTS-011 v2 host gate; it failed all four `8/8` limits before target or runner setup.
+- [ ] Publish CP3495's FTS-011 v2 host-gate deferral note to upstream `master`.
