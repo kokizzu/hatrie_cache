@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 04:45 SGT
+## Active checkpoint — 2026-12-17 04:50 SGT
 
 - CP3513's CH-042 per-query unchanged-source A/A passed all host gates and exact checksum/resource parity, then closed because A/B/paired timing spreads were 8.11%/17.93%/22.91%, above 5%. Candidate timing did not run; do not repeat this schedule unchanged.
 - CH-039's raw-string exact-state prototype completed its five-sample comparison and was rejected: the low-cardinality exact path was 71.0% faster, but the promoted HLL path used 2,095 more B/op and 129 more allocations/op, violating the strict resource gate. Only the prototype source was restored; no production change remains. CP3515 diagnosed the post-rollback failure: the Make target invoked the direct-Go wrapper with a similar but different filename. The target now uses the isolated-cache wrapper, its wiring regression and focused SQL characterization pass, and test-owned `/tmp` paths are clear. Do not use the old direct-Go wrapper for this target.
@@ -28,7 +28,7 @@
 - [x] 2026-12-17 04:32 (0:05) Rechecked the A/A host gate; all load windows failed, so deferred before runner start and verified no marker or temporary residue; published the deferral.
 - CP3531 screened SQL ordinals 59–60 against current transaction/index call paths and existing progress behavior. Neither is qualified as a behavior-preserving optimization: row 59 has no isolated whole-path cost evidence and coalescing must preserve per-write epochs/events; row 60 has queue progress/cancellation but no demonstrated large-collection throttle workload. The broad SQL audit emitted 908 low-signal file matches; do not use it unchanged as a shortlist.
 - [x] 2026-12-17 04:43 (0:11) Screened SQL ordinals 59–60 against current callers, tests, contracts, whole-path cost, and benchmark history; neither currently qualifies.
-- [ ] Validate and publish the CP3531 checkpoint, then record its upstream receipt.
+- [x] 2026-12-17 04:50 (0:05) Published the candidate screen as `c0bf94e5b800f0b75138d2867b1dc3963b93a90e`; normal push succeeded and post-push fetch verified it on `origin/master` at zero ahead/behind.
 - Next: run the unchanged-source SQL time-partition A/A only after a fresh 8/8 sample; the SQL two-level baseline also waits for a fresh eligible gate. Continue focused source reconciliation; global unique eligibility remains unknown.
 
 - Current-primary screens CP3447 and CP3448: CH042 still fully decodes `CACHE` rows, and its streaming sampler is test-only; the synthetic 8.54x result does not establish a production gain. The `hat/hatCommand/wire.go` screen found no eligible new candidate: response-size controls failed stability, request-size prepass failed its placement gate, and the exact Content-Type/Accept fast paths are already closed. No wire production change or timing ran.
@@ -61376,4 +61376,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s audit-next-sql-improvements` was read-only and exited successfully in 0.3s, but printed 908 lines of broad matches plus pre-existing duplicate-recipe warnings. It did not provide a candidate shortlist; use focused caller and history queries instead of retrying that audit unchanged.
 - Two combined multi-hunk documentation patches were rejected by the patch parser before changing files: the unnumbered form and a line-numbered form that produced `NaN`. Both had no file effect. The notes were recovered with smaller single-file hunks; do not retry those combined forms unchanged.
 - No source, tests, or benchmarks changed or ran in this screen. `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`; there are no task-owned temporary files to remove.
-- [ ] Validate and publish this checkpoint on verified upstream `master`, then record the publication receipt.
+- [x] 2026-12-17 04:50 (0:05) Published as `c0bf94e5b800f0b75138d2867b1dc3963b93a90e`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
