@@ -33948,3 +33948,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-t-u50-aa` completed the registered 90-sample current/current matrix. The isolated runner reported `scratch_removed=True`; its raw benchmark output is `recovery-artifacts/t-u50-config-watch-cursor-aa-3s-20261213/benchmark-20261216T163718.185000Z.log` (12,622 bytes). The Go benchmark took `353.832s`; the full target took about `6m23s`.
 - Immediately afterward, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact `/tmp` scans for `hatrie-go-test-values.*`, `hatrie-sql-in-*`, `hatrie-benchmark-md-test.*`, and `t-u50-*` returned no paths. No manual cleanup was needed.
 - After documenting the result, `make -s verify-benchmark-md-update` passed. The immediate temp audit again returned total `0`, `remaining: []`; exact scans for `hatrie-go-test-values.*`, `hatrie-sql-in-*`, `hatrie-benchmark-md-test.*`, and `t-u50-*` were empty. The task-scoped `git diff --check` passed. Make printed pre-existing duplicate-recipe warnings from preserved unrelated dirty Makefile modules.
+
+## CP3518 current-candidate and M206 crosswalk validation — 2026-12-17 01:10 SGT
+
+- `make -s test-inspiration-crosswalk-audit` passed all four cases; `make -s verify-inspiration` reported 432 items; `make -s verify-benchmark-md-update` passed; and `make -s inspect-core-catalog-crosswalk` retained 83/151 Engine Ideas, 95/163 Inspiration Backlog, and 110/154 Round 2 references.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Exact `/tmp` scans for `hatrie-benchmark-md-test.*`, `hatrie-go-test-values.*`, and `hatrie-sql-in-*` were empty. No manual deletion was needed.
+- Task-scoped `git diff --check` passed. Make printed pre-existing duplicate-recipe warnings from preserved unrelated dirty Makefile modules.
