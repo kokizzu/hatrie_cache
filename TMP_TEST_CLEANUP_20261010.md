@@ -33883,3 +33883,27 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
   `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
   Exact `/tmp` scans for `hatrie-go-test-values.*`, `hatrie-sql-in-*`, and
   `ch042-aa-unit-*` found no paths. No manual deletion was needed.
+
+## CH-039 raw-string candidate comparison and rollback — 2026-12-16 22:38 SGT
+
+- The five-sample candidate benchmark passed the fresh outer `8/8` gate. Its
+  low-cardinality exact case was 71.0% faster, but the promoted-HLL case added
+  `2,095 B/op` and `129 allocs/op`, failing the registered no-resource-increase
+  gate. The prototype was reverted; retain the comparison log at
+  `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/benchmark-20261216T143757.534191Z.log`.
+- The benchmark runner reported `scratch_removed=True`. Immediate
+  `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`;
+  exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were
+  empty. No manual cleanup was needed.
+- After rollback, `make -s test-sql-approx-aggregates` exited 2 before package
+  tests and printed `failed to initialize build cache at
+  /home/kyz/.cache/go-build: mkdir /home/kyz/.cache/go-build: file exists`.
+  The cache path is a symlink to the missing
+  `/media/kyz/sshhlashtor/go-build-cache`. The wrapper currently invokes the
+  isolated Python runner, but no new evidence log or runner completion line
+  appeared, so the cache-path discrepancy remains undiagnosed. Do not repeat
+  that invocation unchanged.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`,
+  `remaining: []`; exact `/tmp/hatrie-sql-in-*` and
+  `/tmp/hatrie-go-test-values.*` scans were empty, and no new test evidence log
+  was created. No test-owned temporary file needed removal.

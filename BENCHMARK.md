@@ -44582,3 +44582,33 @@ later v2 A/A closure below.
   (2,535 bytes). The isolated runner reported `scratch_removed=True`; immediate
   `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`,
   and exact CH-042 `/tmp` scans were empty. No manual cleanup was needed.
+
+## CH-039 raw-string candidate comparison and rollback — 2026-12-16 22:38 SGT
+
+`make -s benchmark-ch039-after` passed its fresh outer `8/8` host gate at
+load1/load5/load15 `5.87/5.34/4.96`, with 5 runnable tasks on 32 CPUs. The
+registered unchanged-source baseline was already stable; the candidate's four
+workload spreads also stayed below 5%. The Go benchmark test took `26.152s`;
+the full target wall time was not captured.
+
+| Workload | Candidate five ns/op samples | Median ns/op | Max/min spread | Candidate B/op samples | Allocs/op |
+| --- | --- | ---: | ---: | --- | ---: |
+| `approx-low-32` | 1,533,672; 1,552,578; 1,541,803; 1,550,416; 1,534,924 | 1,541,803 | 1.23% | 342,472; 342,447; 342,449; 342,444; 342,446 | 20,027 |
+| `auto-low-exact-32` | 462,024; 460,176; 447,296; 446,873; 455,460 | 455,460 | 3.39% | 13,154; 13,154; 13,154; 13,154; 13,154 | 37 |
+| `approx-high-32` | 1,624,740; 1,642,525; 1,619,997; 1,633,867; 1,626,737 | 1,626,737 | 1.39% | 342,457; 342,459; 342,454; 342,458; 342,455 | 20,028 |
+| `auto-high-hll-32` | 1,626,258; 1,630,008; 1,637,939; 1,645,465; 1,631,626 | 1,631,626 | 1.18% | 358,427; 358,425; 358,428; 358,427; 358,423 | 20,171 |
+
+The low-cardinality exact case improved from the baseline median `1,570,230` to
+`455,460 ns/op` (71.0% lower), while bytes fell from `333,314` to `13,154`
+and allocations from `20,037` to `37`. The promoted-HLL case improved from
+`1,658,789` to `1,631,626 ns/op` (1.64% lower, within the registered 3% limit),
+but bytes rose from the baseline ordered median `356,332` to `358,427` (+2,095)
+and allocations rose from `20,042` to `20,171` (+129). The strict no-resource-
+increase gate therefore rejects the candidate despite the exact-case speedup.
+No production code remains changed; do not retry this implementation unchanged.
+
+Raw output is
+`recovery-artifacts/ch039-auto-distinct-raw-string-20261215/benchmark-20261216T143757.534191Z.log`
+(2,290 bytes). The isolated runner reported `scratch_removed=True`; immediate
+owned-temp status was total `0`, `remaining: []`, and exact scans for
+`/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` were empty.
