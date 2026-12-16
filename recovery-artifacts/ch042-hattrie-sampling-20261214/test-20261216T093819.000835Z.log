@@ -1,0 +1,79 @@
+=== RUN   TestCH042HatTrieTableSampleMatchesMaterializedResolver
+=== RUN   TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_BERNOULLI_(0)_REPEATABLE_(7)
+=== RUN   TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_BERNOULLI_(1)_REPEATABLE_(0)
+=== RUN   TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_BERNOULLI_(10)_REPEATABLE_(7)
+=== RUN   TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_BERNOULLI_(50)_REPEATABLE_(0)
+=== RUN   TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_BERNOULLI_(99)_REPEATABLE_(123456)
+=== RUN   TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_BERNOULLI_(100)_REPEATABLE_(7)
+=== RUN   TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_RESERVOIR_(1)_REPEATABLE_(0)
+=== RUN   TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_RESERVOIR_(13)_REPEATABLE_(11)
+=== RUN   TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_RESERVOIR_(96)_REPEATABLE_(11)
+=== RUN   TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_RESERVOIR_(97)_REPEATABLE_(11)
+=== RUN   TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_RESERVOIR_(128)_REPEATABLE_(11)
+--- PASS: TestCH042HatTrieTableSampleMatchesMaterializedResolver (0.00s)
+    --- PASS: TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_BERNOULLI_(0)_REPEATABLE_(7) (0.00s)
+    --- PASS: TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_BERNOULLI_(1)_REPEATABLE_(0) (0.00s)
+    --- PASS: TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_BERNOULLI_(10)_REPEATABLE_(7) (0.00s)
+    --- PASS: TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_BERNOULLI_(50)_REPEATABLE_(0) (0.00s)
+    --- PASS: TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_BERNOULLI_(99)_REPEATABLE_(123456) (0.00s)
+    --- PASS: TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_BERNOULLI_(100)_REPEATABLE_(7) (0.00s)
+    --- PASS: TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_RESERVOIR_(1)_REPEATABLE_(0) (0.00s)
+    --- PASS: TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_RESERVOIR_(13)_REPEATABLE_(11) (0.00s)
+    --- PASS: TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_RESERVOIR_(96)_REPEATABLE_(11) (0.00s)
+    --- PASS: TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_RESERVOIR_(97)_REPEATABLE_(11) (0.00s)
+    --- PASS: TestCH042HatTrieTableSampleMatchesMaterializedResolver/SELECT_id_FROM_CACHE('events')_TABLESAMPLE_RESERVOIR_(128)_REPEATABLE_(11) (0.00s)
+=== RUN   TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget
+=== RUN   TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/object_source_fallback
+=== RUN   TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/empty_array
+=== RUN   TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/null_top-level_value
+=== RUN   TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/null_row_and_nested_fields
+=== RUN   TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/malformed_source_fallback
+=== RUN   TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/invalid_array_element_fallback
+=== RUN   TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/overflow_in_unselected_row_fallback
+=== RUN   TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/trailing_JSON_value_fallback
+=== RUN   TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/full_source_row_budget
+--- PASS: TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget (0.00s)
+    --- PASS: TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/object_source_fallback (0.00s)
+    --- PASS: TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/empty_array (0.00s)
+    --- PASS: TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/null_top-level_value (0.00s)
+    --- PASS: TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/null_row_and_nested_fields (0.00s)
+    --- PASS: TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/malformed_source_fallback (0.00s)
+    --- PASS: TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/invalid_array_element_fallback (0.00s)
+    --- PASS: TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/overflow_in_unselected_row_fallback (0.00s)
+    --- PASS: TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/trailing_JSON_value_fallback (0.00s)
+    --- PASS: TestCH042HatTrieTableSamplePreservesFallbackAndRowBudget/full_source_row_budget (0.00s)
+=== RUN   TestCH042HatTrieSampledResolverPrototypeUsesStoragePath
+--- PASS: TestCH042HatTrieSampledResolverPrototypeUsesStoragePath (0.00s)
+=== RUN   TestCH042HatTrieSamplingGateParsing
+--- PASS: TestCH042HatTrieSamplingGateParsing (0.00s)
+=== RUN   TestCH042HatTrieSamplingHostCPULimitUsesRunnerValue
+--- PASS: TestCH042HatTrieSamplingHostCPULimitUsesRunnerValue (0.00s)
+=== RUN   TestCH042HatTrieSamplingHostCPULimitRejectsInvalidRunnerValue
+=== RUN   TestCH042HatTrieSamplingHostCPULimitRejectsInvalidRunnerValue/#00
+=== RUN   TestCH042HatTrieSamplingHostCPULimitRejectsInvalidRunnerValue/not-a-number
+=== RUN   TestCH042HatTrieSamplingHostCPULimitRejectsInvalidRunnerValue/0
+=== RUN   TestCH042HatTrieSamplingHostCPULimitRejectsInvalidRunnerValue/-1
+--- PASS: TestCH042HatTrieSamplingHostCPULimitRejectsInvalidRunnerValue (0.00s)
+    --- PASS: TestCH042HatTrieSamplingHostCPULimitRejectsInvalidRunnerValue/#00 (0.00s)
+    --- PASS: TestCH042HatTrieSamplingHostCPULimitRejectsInvalidRunnerValue/not-a-number (0.00s)
+    --- PASS: TestCH042HatTrieSamplingHostCPULimitRejectsInvalidRunnerValue/0 (0.00s)
+    --- PASS: TestCH042HatTrieSamplingHostCPULimitRejectsInvalidRunnerValue/-1 (0.00s)
+=== RUN   TestCH042HatTrieTableSampleMeasurement
+    ch042_hattrie_sampling_test.go:578: run only through the gated CH-042 HatTrie sampling target
+--- SKIP: TestCH042HatTrieTableSampleMeasurement (0.00s)
+=== RUN   TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs
+=== RUN   TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs/json_float
+=== RUN   TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs/fractional_float
+=== RUN   TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs/large_float
+=== RUN   TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs/non-finite_float
+=== RUN   TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs/string
+--- PASS: TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs (0.00s)
+    --- PASS: TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs/json_float (0.00s)
+    --- PASS: TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs/fractional_float (0.00s)
+    --- PASS: TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs/large_float (0.00s)
+    --- PASS: TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs/non-finite_float (0.00s)
+    --- PASS: TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs/string (0.00s)
+=== RUN   TestCH042HatTrieSampleResourcesUseFixedRepeatableBatch
+--- PASS: TestCH042HatTrieSampleResourcesUseFixedRepeatableBatch (0.01s)
+PASS
+ok  	hatrie_cache/hat/hatCache	0.020s

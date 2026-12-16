@@ -10,6 +10,7 @@ import (
 	"os"
 	"reflect"
 	"runtime"
+	"runtime/debug"
 	"sort"
 	"strconv"
 	"strings"
@@ -773,9 +774,11 @@ func ch042HatTrieSampleCheckLiveHost(t *testing.T, stage string) bool {
 }
 
 func ch042HatTrieSampleRunArm(query string, resolver SQLSourceResolver, expected uint64) (ch042HatTrieSampleArm, error) {
+	bytesPerQuery, allocsPerQuery, err := ch042HatTrieSampleMeasureResources(query, resolver, expected)
+	if err != nil {
+		return ch042HatTrieSampleArm{}, err
+	}
 	runtime.GC()
-	var before, after runtime.MemStats
-	runtime.ReadMemStats(&before)
 	started := time.Now()
 	var queries uint64
 	var lastChecksum uint64
@@ -794,17 +797,41 @@ func ch042HatTrieSampleRunArm(query string, resolver SQLSourceResolver, expected
 		queries++
 	}
 	elapsed := time.Since(started)
-	runtime.ReadMemStats(&after)
 	if queries == 0 {
 		return ch042HatTrieSampleArm{}, fmt.Errorf("arm completed no queries")
 	}
 	return ch042HatTrieSampleArm{
 		nsPerQuery:     float64(elapsed.Nanoseconds()) / float64(queries),
-		bytesPerQuery:  float64(after.TotalAlloc-before.TotalAlloc) / float64(queries),
-		allocsPerQuery: float64(after.Mallocs-before.Mallocs) / float64(queries),
+		bytesPerQuery:  bytesPerQuery,
+		allocsPerQuery: allocsPerQuery,
 		queries:        queries,
 		checksum:       lastChecksum,
 	}, nil
+}
+
+func ch042HatTrieSampleMeasureResources(query string, resolver SQLSourceResolver, expected uint64) (float64, float64, error) {
+	const resourceQueries = 16
+	previousGCPercent := debug.SetGCPercent(-1)
+	defer debug.SetGCPercent(previousGCPercent)
+	runtime.GC()
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	for index := 0; index < resourceQueries; index++ {
+		result, err := ExecuteSQLQuery(query, resolver)
+		if err != nil {
+			return 0, 0, err
+		}
+		checksum, err := ch042HatTrieSampleChecksum(result)
+		if err != nil {
+			return 0, 0, err
+		}
+		if checksum != expected {
+			return 0, 0, fmt.Errorf("resource query checksum %016x differs from expected %016x", checksum, expected)
+		}
+	}
+	runtime.ReadMemStats(&after)
+	return float64(after.TotalAlloc-before.TotalAlloc) / resourceQueries,
+		float64(after.Mallocs-before.Mallocs) / resourceQueries, nil
 }
 
 func ch042HatTrieSampleChecksum(result SQLQueryResult) (uint64, error) {
@@ -865,6 +892,53 @@ func TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs(t *testing.T) {
 				t.Fatalf("checksum = %d, want %d", got, want)
 			}
 		})
+	}
+}
+
+func TestCH042HatTrieSampleResourcesUseFixedRepeatableBatch(t *testing.T) {
+	trie := CreateHatTrie()
+	t.Cleanup(trie.Destroy)
+	rows := make([]map[string]interface{}, 128)
+	for index := range rows {
+		rows[index] = map[string]interface{}{"id": index, "payload": "resource-row"}
+	}
+	data, err := json.Marshal(rows)
+	if err != nil {
+		t.Fatalf("marshal source rows: %v", err)
+	}
+	if err := trie.UpsertBytesChecked("events", data); err != nil {
+		t.Fatalf("store source rows: %v", err)
+	}
+	const query = `SELECT id FROM CACHE('events') TABLESAMPLE BERNOULLI (10) REPEATABLE (7)`
+	resolver := &ch042HatTrieSampleResolver{trie: trie}
+	warmup, err := ExecuteSQLQuery(query, resolver)
+	if err != nil {
+		t.Fatalf("warm-up query: %v", err)
+	}
+	expected, err := ch042HatTrieSampleChecksum(warmup)
+	if err != nil {
+		t.Fatalf("warm-up checksum: %v", err)
+	}
+
+	beforeCalls := resolver.fullCalls
+	firstBytes, firstAllocs, err := ch042HatTrieSampleMeasureResources(query, resolver, expected)
+	if err != nil {
+		t.Fatalf("first fixed resource batch: %v", err)
+	}
+	if got := resolver.fullCalls - beforeCalls; got != 16 {
+		t.Fatalf("first resource batch made %d full-source calls, want 16", got)
+	}
+
+	beforeCalls = resolver.fullCalls
+	secondBytes, secondAllocs, err := ch042HatTrieSampleMeasureResources(query, resolver, expected)
+	if err != nil {
+		t.Fatalf("second fixed resource batch: %v", err)
+	}
+	if got := resolver.fullCalls - beforeCalls; got != 16 {
+		t.Fatalf("second resource batch made %d full-source calls, want 16", got)
+	}
+	if firstBytes != secondBytes || firstAllocs != secondAllocs {
+		t.Fatalf("same-source fixed resource batches differ: bytes %.2f/%.2f allocs %.2f/%.2f", firstBytes, secondBytes, firstAllocs, secondAllocs)
 	}
 }
 

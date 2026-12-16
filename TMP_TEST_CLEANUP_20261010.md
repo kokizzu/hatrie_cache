@@ -33763,3 +33763,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The 524,288-update unchanged-source control completed all eight pairs, then failed its 5% timing stability gate and stopped before candidate timing. The isolated log is `recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261216T082216.734476Z.log` (3,624 bytes); the runner reported `scratch_removed=True` and `owned_tmp_audit=pass total=0 remaining=[]`.
 - A post-run `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. Exact scans of `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths. No task-owned temporary files needed manual deletion. Do not rerun this exact control schedule unchanged.
+
+## CH-042 fixed-batch helper focused tests — 2026-12-16 17:41 SGT
+
+- The expected-red `make -s test-ch042-storage-sample` run produced isolated evidence logs `test-20261216T092349.467077Z.log` and `test-20261216T092639.562741Z.log`; both runners reported `scratch_removed=True`. The SQL package passed and the HatTrie package failed on the intentionally missing fixed-batch helper.
+- The post-implementation target passed both packages in about 5:48 wall time. Green evidence: `test-20261216T093536.944073Z.log` and `test-20261216T093819.000835Z.log`; both runners reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were empty. No manual deletion was needed. Existing duplicate-target warnings came from unrelated dirty Makefile modules.
