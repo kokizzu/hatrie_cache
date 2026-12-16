@@ -44560,3 +44560,25 @@ later v2 A/A closure below.
   status returned total `0`, `remaining: []`, and exact `/tmp` scans found no
   `hatrie-go-test-values.*`, `hatrie-sql-in-*`, or
   `ch030-dynamic-map-exists-aa.*` paths. No manual cleanup was needed.
+
+## CH-042 per-query A/A stability closure — 2026-12-16 22:20 SGT
+
+- `make -s benchmark-ch042-hattrie-sampling-aa` passed the fresh outer `8/8`
+  gate at load1/load5/load15 `2.3/3.45/4.9`, with 5 runnable tasks on 32 CPUs.
+  The isolated runner pinned to CPU 2; its setup and all six pair gates also
+  passed. The unchanged-source control checksum matched at
+  `b7eef64aa6ab7594`.
+- The preregistered per-query resource summaries matched exactly across arms:
+  median and p80 were `9,126,984 B/query` and `132,047 allocs/query`. Timing
+  spreads were `8.11%` for A, `17.93%` for B, and `22.91%` paired, exceeding
+  the `5%` stability limit. Close this schedule and do not repeat it unchanged;
+  revisit only with a materially revised, preregistered stability method.
+  Candidate timing did not run. This is control instability, not a candidate
+  regression or performance result; production code and public behavior are
+  unchanged.
+- The Go test took `14.616s`; the full target took about `2m40s`. Preserve raw
+  evidence at
+  `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T142017.299857Z.log`
+  (2,535 bytes). The isolated runner reported `scratch_removed=True`; immediate
+  `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`,
+  and exact CH-042 `/tmp` scans were empty. No manual cleanup was needed.

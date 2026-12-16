@@ -33869,3 +33869,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The unchanged-source v2 A/A passed its outer and in-process `8/8` gates, then closed at fanout after one frozen resource probe differed from live and the other seven probes (`2,160 B/op` / `7 allocs/op` versus `2,184 B/op` / `8 allocs/op`). Candidate timing did not run. The Go benchmark took 86.412 seconds; total target wall time was about 4 minutes.
 - The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Exact scans for `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` found no paths. No manual deletion was needed. Preserve `recovery-artifacts/parameterized-view-invalidation-20261211/benchmark-20261216T140517.815024Z.log` (6,099 bytes); do not retry v2 unchanged.
+
+## CH-042 per-query A/A timing-instability closure — 2026-12-16 22:20 SGT
+
+- The registered unchanged-source run passed the fresh outer `8/8` gate and
+  all six in-test pair gates, then closed when A/B/paired spreads reached
+  `8.11%/17.93%/22.91%` against the `5%` limit. Checksums and median/p80
+  per-query resource summaries matched exactly. Candidate timing did not run;
+  do not retry this schedule unchanged.
+- Preserve
+  `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T142017.299857Z.log`
+  (2,535 bytes). The isolated runner reported `scratch_removed=True`; immediate
+  `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+  Exact `/tmp` scans for `hatrie-go-test-values.*`, `hatrie-sql-in-*`, and
+  `ch042-aa-unit-*` found no paths. No manual deletion was needed.
