@@ -61043,4 +61043,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-16 18:41 (0:22) Implemented and passed the test-only per-query resource measurement protocol; verified runner-owned temporary cleanup.
 - The CH-042 harness, CP3492 documentation, cleanup record, and four red/green evidence logs were committed as `3575964a3f56f8b2a11c8f7236cfd8dc745c6c47`; the normal push succeeded, and post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [x] 2026-12-16 18:58 (0:09) Published CP3492 and its focused test evidence to upstream `master` as `3575964a3f56f8b2a11c8f7236cfd8dc745c6c47`; verified the remote receipt by fetch.
-- [ ] Run the preregistered CH-042 unchanged-source A/A only after a fresh eligible `8/8` host gate; require exact checksum and median/p80 resource-summary parity plus all existing 5% stability limits before candidate timing.
+- [ ] Run the preregistered CH-042 unchanged-source A/A only after a fresh eligible `8/8` host gate; latest gate at 19:02 SGT deferred at `9.82/9.17/10.25` with 3 runnable tasks on 32 CPUs before runner setup. Require exact checksum and median/p80 resource-summary parity plus all existing 5% stability limits before candidate timing.
+
+## CP3493 — CH-042 A/A host-gate deferral after per-query resource protocol — 2026-12-16
+
+- Preflight fetched `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `62dfbc077860bcc673c3d6db819731e945aefb98`, zero ahead/behind. Existing unrelated edits and recovery artifacts remain preserved.
+- The registered `make -s benchmark-ch042-hattrie-sampling-aa` target reported fresh load1/load5/load15 values `9.82/9.17/10.25`, 3 runnable tasks on 32 CPUs. All three load windows exceeded the `8/8` limits; the target printed `runner_not_invoked`. The command exited zero for the expected gate deferral; no workload setup, A/A control, timing, or candidate phase ran.
+- No benchmark evidence log or task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact scans of `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` were empty. No manual cleanup was needed. Existing duplicate-recipe warnings came from preserved unrelated Makefile edits.
+- This is an environment deferral, not a control result or candidate regression. Keep CH-042 A/A pending until a fresh eligible `8/8` host sample; candidate timing remains blocked until the entire unchanged-source control passes.
+- [x] 2026-12-16 19:02 (0:03) Rechecked the registered CH-042 gate after the per-query protocol publication; deferred before runner setup and verified the immediate owned-temp audit.
+- [ ] Publish CP3493's CH-042 host-gate deferral and cleanup record to upstream `master`.

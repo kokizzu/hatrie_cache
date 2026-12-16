@@ -33787,3 +33787,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After the test-only per-query median/p80 helper was added, `make -s test-ch042-storage-sample` passed both packages in about 5:54 wall time. Evidence: `test-20261216T103319.440191Z.log` and `test-20261216T103713.528523Z.log`. Both isolated runners reported `scratch_removed=True`.
 - The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were empty. No manual cleanup was needed. The baseline `make -s verify-benchmark-md-update` passed before documentation edits. The post-edit validator also passed; its immediate owned-temp audit returned total `0`, and the exact `/tmp/hatrie-benchmark-md-test.*` scan found no leftovers.
 - The full unchanged-source A/A control has not been run with this protocol; candidate timing remains blocked until a fresh eligible host gate and a complete passing control.
+
+## CH-042 per-query A/A host-gate deferral cleanup — 2026-12-16 19:02 SGT
+
+- The registered `make -s benchmark-ch042-hattrie-sampling-aa` target deferred at load1/load5/load15 `9.82/9.17/10.25`, with 3 runnable tasks on 32 CPUs. It printed `runner_not_invoked`; no test runner, benchmark log, or task-owned temporary directory was created.
+- The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; exact scans of `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths. No cleanup was needed. Existing duplicate-recipe warnings came from preserved unrelated Makefile changes.

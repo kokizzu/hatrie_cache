@@ -44456,3 +44456,17 @@ candidate timing may run until a fresh eligible host gate and a complete
 unchanged-source control pass. No production code or public behavior changed.
 Focused expected-red and green logs are recorded in `GOAL_PROGRESS.md` CP3492
 and `TMP_TEST_CLEANUP_20261010.md`; the complete A/A schedule remains pending.
+
+## CH-042 A/A host-gate deferral after per-query resource protocol — 2026-12-16 19:02 SGT
+
+The registered `make -s benchmark-ch042-hattrie-sampling-aa` target sampled
+load1/load5/load15 at `9.82/9.17/10.25`, with 3 runnable tasks on 32 CPUs. All
+three windows exceeded the `8/8` limit, so it printed `runner_not_invoked` and
+did not invoke the isolated control runner. The Make target's zero exit status
+represents the expected host-gate skip; no workload setup or timing result was
+produced.
+
+This is an environment deferral, not an A/A control result or candidate
+regression. Retry the unchanged-source control only after a fresh eligible
+`8/8` sample. Candidate timing remains gated on a full passing control under
+the preregistered per-query median/p80 resource method.
