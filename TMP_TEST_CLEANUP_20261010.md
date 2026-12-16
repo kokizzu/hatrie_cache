@@ -33848,3 +33848,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The read-only `/proc/loadavg` sample was `5.77/6.55/7.08`, with 12 runnable tasks on 32 CPUs. Load windows passed; runnable count exceeded the registered `8/8` limit, so the sustained schedule and runner were not invoked.
 - No A/A test, benchmark output, or task-owned temporary path was created. This was a single host check, not a sustained eligible sample; no cleanup was needed. Retry only after a fresh sustained eligible window.
+
+## FTS-011 v2 A/A schedule closure — 2026-12-16 21:29 SGT
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa` passed the outer host gate and ran the registered first cell. The 1,024-row, 10%-presence, 2-path unchanged-source control completed eight pairs, then closed as unstable at A/B/paired-ratio spreads `7.03%/15.41%/11.76%` (limit 5%). The target took about 2:17 wall time; the Go test reported 32.033 seconds.
+- The remaining cells and candidate phase did not run. The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact scans for `/tmp/hatrie-go-test-values.*`, `/tmp/hatrie-sql-in-*`, and `/tmp/ch030-dynamic-map-exists-aa.*` found no paths. No manual cleanup was needed. Do not repeat this v2 schedule unchanged.
+- Raw evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261215-v2/test-20261216T132635.607700Z.log` (2,144 bytes).

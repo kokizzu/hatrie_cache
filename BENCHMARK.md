@@ -44516,4 +44516,26 @@ failed the registered v2 `8/8` gate. The benchmark target and isolated runner
 were not invoked, so no A/A samples or timing result were produced. This is an
 environment deferral, not a control result or candidate regression. Retry the
 revised v2 schedule only after a fresh eligible sample; do not repeat the
-closed v1 schedule unchanged.
+closed v1 schedule unchanged. At this 19:13 SGT check, v2 had not run; see the
+later v2 A/A closure below.
+
+## FTS-011 v2 unchanged-source A/A closure — 2026-12-16 21:29 SGT
+
+- The registered `make -s benchmark-ch030-dynamic-map-exists-aa` target passed
+  its outer `8/8` gate at load1/load5/load15 `5.46/5.25/6.26`, with 2 runnable
+  tasks on 32 CPUs. In-process host gates passed before setup and before all
+  eight pairs in the first cell.
+- The first cell (1,024 rows, 10% presence, 2 paths) exceeded the preregistered
+  5% unchanged-source stability limit: A spread 7.03%, B spread 15.41%, and
+  paired-ratio spread 11.76%. The test stopped after this cell; the other 11
+  cells and candidate phase did not run. Close this v2 schedule and do not
+  repeat it unchanged. Any revisit needs a materially different preregistered
+  stability method. This is a measurement-instability closure, not a candidate
+  regression or performance result; production remains unchanged.
+- The Make target took about 2:17 wall time; the Go test reported 32.033s.
+  Raw A/B samples and ratios are in
+  `recovery-artifacts/ch030-dynamic-map-exists-20261215-v2/test-20261216T132635.607700Z.log`.
+  The isolated runner reported `scratch_removed=True`; immediate owned-temp
+  status returned total `0`, `remaining: []`, and exact `/tmp` scans found no
+  `hatrie-go-test-values.*`, `hatrie-sql-in-*`, or
+  `ch030-dynamic-map-exists-aa.*` paths. No manual cleanup was needed.
