@@ -33656,3 +33656,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline and post-change `make -s makefile-modularization-verify` passed; `make -s test-split-makefile-section` passed 2/2 both before and after. The 35-target `make -n` snapshot matched byte-for-byte, and the bounded plan verified exact reconstruction.
 - Immediate post-test `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. The task-owned `/tmp/hatrie-tt048-chu-tail-split.LD9FfY` directory contained one split plan and two 1,039-byte recipe snapshots (2,862 bytes including the reviewed cleanup plan). It was selected as the only deletion target, removed using `make -s tmp-hatrie-clean`, and verified absent.
 - No Go tests or benchmarks ran, and no task-owned temporary paths remain.
+- Published the split and cleanup record as `f8be4145dfe1c8005805665226dd458c222a5a80`; post-push fetch verified primary `master` at zero ahead/behind.
