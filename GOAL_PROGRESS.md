@@ -90,9 +90,9 @@
 - Cost: the final isolated Go test target took about 2:33 wall time, dominated by rebuilding the package in its temporary `GOCACHE`; `scratch_removed=True`, and the immediate temporary audit returned `total: 0`, `remaining: []`. Evidence: `recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261214T152738.769344Z.log`.
 - A read-only preflight sample was load1/load5/load15 `5.62/9.11/10.56`, 3 runnable on 32 CPUs. It failed the `8/8` gate on load5/load15, so the benchmark target was not invoked and no temporary path or timing result was created. The production prototype remains unchanged by this harness work.
 - [x] Published the validated harness checkpoint as `c25ebb14f9239d67cf4c6a0a0eb3fa8537ee8e6c` to verified primary `master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
-- [ ] Run the unchanged-source control only after a fresh eligible `8/8` gate; run candidate comparison only if all eight controls stabilize.
+- [x] 2026-12-16 16:24 (0:02) Ran the preregistered unchanged-source control after fresh eligible gates; it failed the registered stability limits, so the exact schedule is closed and candidate timing did not run. See CP3486.
 - [ ] If a stable candidate misses its registered speed/resource gate, restore the pre-candidate production path and record the rollback; otherwise publish the tested change incrementally.
-- [ ] Retry CH-042 only after a fresh eligible `8/8` gate; M235's exact A/A schedule is closed. Continue screening candidates only after owner, test, benchmark, and failure-history review.
+- [x] 2026-12-16 16:38 (0:02) Retried CH-042 after a fresh eligible `8/8` gate; its control warm-up failed on the JSON ID numeric type before timing. See CP3487. M235's exact A/A schedule remains closed; continue screening only after owner, test, benchmark, and failure-history review.
 - [ ] Reconcile the 648 overlapping source rows and complete the five-source objective; global unique eligibility remains unknown. Review the preserved Makefile split without disturbing dirty work.
 
 ## CP3412 — TT-024 / CH-042 / M235 host-gate deferral — 2026-12-15
