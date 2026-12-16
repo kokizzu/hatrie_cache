@@ -60987,5 +60987,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-16 16:47 (0:04) Added the JSON-number checksum regression first and observed its expected red result; the existing SQL sampling cases passed.
 - [x] 2026-12-16 16:54 (0:07) Repaired the test-only checksum conversion and passed the CH-042 SQL/HatTrie focused target, including parity, fallback, gate, and numeric-ID checks.
 - [x] 2026-12-16 16:56 (0:03) Audited cleanup after the green run; owned inventory and exact `/tmp` runner-prefix scans were empty.
-- [ ] Publish the CH-042 test-only checksum repair, failure history, and logs to `master` before the next measurement.
+- [x] 2026-12-16 17:06 (0:09) Published the CH-042 test-only checksum repair, failure history, and logs as `3d749002ea8d6c2bef535178a36e84393cf965d6`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Retry the unchanged-source CH-042 A/A schedule only after a fresh eligible `8/8` sample; candidate timing still requires stable controls and all registered parity/resource/performance gates.
