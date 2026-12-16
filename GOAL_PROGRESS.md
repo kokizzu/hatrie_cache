@@ -61410,6 +61410,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s test-sql-correlated-subqueries` passed after the harness change (`hat/hatSql`, 0.007s), compiling the benchmark and passing focused current behavior tests. Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/test-20261216T212330.676674722.log`; isolated runner `scratch_removed=true`; immediate temporary inventory total `0`, `remaining: []`, and exact owned-prefix scan empty.
 - No A/A benchmark or production optimization ran. The host gate, stability and exact-resource checks remain required before any candidate timing.
 - [x] 2026-12-17 05:25 (0:04) Implemented and test-compiled the fixed-batch harness and cleanup-owning Make target.
-- [ ] Validate and publish CP3534 on verified `origin/master`.
+- [x] 2026-12-17 05:29 (0:04) Published the fixed-batch harness checkpoint as `135b2eb08e53622b5cd501ca8ce690d2b3a35014`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run the new fixed-batch A/A target once after a fresh eligible `16/16` host gate; close the schedule if it is unstable or resource counts differ.
 - [ ] Proceed to test-only candidate parity and measurement only if the unchanged-source control passes; leave production untouched on any failed gate.
