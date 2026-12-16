@@ -60972,6 +60972,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The isolated runner reported `scratch_removed=True` and `owned_tmp_audit=pass total=0 remaining=[]`. A second `make -s optimization-tmp-current-status` audit also returned total `0`, `remaining: []`; exact scans for `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths. No manual cleanup was needed. Loaded Makefiles emitted existing duplicate-recipe warnings from preserved dirty Makefile paths.
 - [x] 2026-12-16 16:24 (0:02) Ran the preregistered TT-024 524K unchanged-source control; it failed the stability gate and closed before candidate timing.
 - [x] 2026-12-16 16:26 (0:02) Verified the test-owned temporary inventory and exact runner-prefix scans were empty; retained the raw run evidence.
+- [x] 2026-12-16 16:33 (0:07) Published the TT-024 control-closure checkpoint as `8f9b02b0213b05288e878c45c6f8f25ceabec1e0`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Preregister a materially different TT-024 control method with a concrete stability rationale before retrying; candidate timing remains closed until all controls pass.
 - [ ] Continue current-primary candidate screening and five-source row reconciliation; the unique eligible optimization count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to `master`.
