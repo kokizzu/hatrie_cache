@@ -44344,10 +44344,38 @@ green logs are in `recovery-artifacts/ch042-hattrie-sampling-20261214/` as
 `test-20261216T085023.270272Z.log`, and
 `test-20261216T085311.456925Z.log`.
 
-The A/A schedule remains open because the prior run never reached timing. Retry
-only after a new eligible `8/8` sample; candidate timing remains gated on stable
-unchanged-source controls, exact parity/resource equality, and its preregistered
-performance threshold.
+At the time of this warm-up repair, the A/A run had not reached timing. The
+later eligible control attempt and resource-gate closure are recorded below.
+
+## CH-042 variable-duration resource gate closure and fixed-batch preregistration — 2026-12-16 17:12 SGT
+
+The fresh `make -s benchmark-ch042-hattrie-sampling-aa` outer gate passed at
+load1/load5/load15 `7.07/7.11/7.31`, with 5 runnable tasks on 32 CPUs. The
+pinned one-CPU Go test passed its pre-setup gate at `7.30/7.30/7.36` with 8
+runnable tasks and its pair-1 gate at the same load values with 3 runnable
+tasks. One unchanged-source control pair then failed exact resource equality:
+`9,127,182.58` vs `9,127,153.21` B/op and `132,049.67` vs `132,049.32`
+allocs/op. The test stopped before completing the A/A schedule; no candidate
+phase or production change occurred. Evidence is
+`recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T091121.897209Z.log`
+(578 bytes). The Go test took `2.052s`; the Make target took about `1:30` wall
+time.
+
+Close this exact resource method; do not repeat it unchanged. The timed arms run
+for one second and divide global `MemStats` deltas by the number of queries
+completed in that duration. The same-source arms can finish different query
+counts, making the per-query resource averages fractional and unequal before a
+full control schedule completes.
+
+Preregister the next test-only resource protocol: for each arm, collect resource
+counts over exactly 16 full query/checksum calls outside the timed interval,
+after explicit GC and with automatic GC disabled only for that fixed batch;
+restore the GC setting before the existing six alternating one-second AB/BA
+timing pairs. Keep exact A/A resource equality, candidate no-allocation/byte
+increase, checksum parity, 5% timing-stability limits, and the `8/8` host gates
+unchanged. This changes measurement only; it does not change production code or
+acceptance thresholds. Test the fixed-batch helper first, and run the revised
+A/A schedule only after those tests pass and a fresh host gate is eligible.
 
 ## CH-042 pinned-runner host CPU gate repair — 2026-12-16
 
