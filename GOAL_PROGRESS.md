@@ -61505,5 +61505,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-17 07:05 (0:01) Rechecked the RPD-011 schedule after the wire screen; at 07:04:31 SGT only load15 (`8.04`) failed the `8.00` gate. Runner, receipt, and evidence were not created; temp audit was zero.
 - [x] 2026-12-17 07:07 (0:02) Published the second schedule 002 host-gate deferral and cleanup as `562b468d71263f5d528b233ef0085538d14c354e`; post-push fetch verified zero ahead/behind.
 - [ ] Run schedule 002 after a later fresh eligible `8/8` gate; do not start candidate timing unless every control and resource gate passes.
-- [ ] Screen the next independent unchecked inspiration item for a live caller, behavior-preserving scope, existing test coverage, and an open benchmark history; do not select a candidate until those checks pass.
+- [x] 2026-12-17 07:15 (0:02) Reconciled the next unchecked Round 2 row, T209, against its prior deferral, current-primary callers, and benchmark history; no new eligible candidate was found (CP3542).
 - [ ] Implement the eviction candidate only after stable controls and public-API parity; keep only if all preregistered latency/resource limits pass, otherwise restore and record the rejection.
+
+## CP3542 — T209 relay backpressure disposition reconciliation — 2026-12-17
+
+- Resume preflight fetched `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `4e2b6a995f8f96901b833222ecf778261cef9ee6`, with zero ahead/behind. Existing user edits and recovery artifacts remain untouched.
+- Round 2 T209 was already deferred in CP1935/CP2047 and its later exact-SHA retry in CP2479; do not retry unchanged. Current `hatReplication.ApplierThrottle` is only constructed in tests/benchmarks, and it paces ordered apply batches rather than changing relay queue admission. The T209 branch proposal adds an opt-in admission contract that may drop non-durable jobs when enabled. It is outside the behavior-preserving optimization scope, not a measured current-path regression.
+- The old CP2047/CP2479 notes cite a T209 entry in `BENCHMARK.md`, but the entry and its identifier are absent from the current file and reachable `BENCHMARK.md` history. The recoverable notes report an 11.8x enabled-versus-legacy microbenchmark only; the current-primary enqueue path was not measured. No raw T209 artifact was found in the retained recovery inventory, so do not reconstruct or claim a current-path result. The prior no-retry disposition remains supported by the saved checkpoint.
+- This screen found zero newly eligible independent implementation candidates. Two registered unchanged-source schedules remain open but gated: RPD-011 schedule 002 and SQL time-partition pruning A/A, each requiring a later fresh eligible host sample. Catalog rows open or unverified are not a unique candidate count; the global eligible count remains unknown.
+- No source, test, or benchmark ran and no task-owned temporary path was created. No cleanup was needed.
+- [x] 2026-12-17 07:15 (0:02) Reconciled T209's saved disposition with current callers and recovered history, recorded the missing benchmark cross-reference, and kept the contract change deferred.
+- [ ] Run RPD-011 schedule 002 only after a later fresh eligible `8/8` gate; require every unchanged-source stability and resource gate before candidate timing.
+- [ ] Run SQL time-partition pruning A/A only after a later fresh eligible `8/8` host sample; close the schedule if a control gate fails.
+- [ ] Implement the remote-part eviction candidate only after stable controls and public-API parity; keep it only if all preregistered latency/resource limits pass, otherwise restore and record the rejection.
+- [ ] Continue the five-source hundreds-each optimization objective; 847 catalog rows remain open or unverified, and the globally unique eligible count is unknown.
