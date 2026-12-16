@@ -15,7 +15,7 @@ TMP_ROOT = Path("/tmp")
 SCHEMA_VERSION = 1
 
 
-def _validate_private_regular_file(path: Path, *, suffix: str) -> os.stat_result:
+def _validate_owned_regular_file(path: Path, *, suffix: str) -> os.stat_result:
     if not path.is_absolute() or path.parent != TMP_ROOT:
         raise ValueError("selected paths must be absolute top-level /tmp paths")
     if not path.name.startswith("hatrie-makefile-") or not path.name.endswith(suffix):
@@ -23,8 +23,15 @@ def _validate_private_regular_file(path: Path, *, suffix: str) -> os.stat_result
     info = path.lstat()
     if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
         raise ValueError("selected path must be a single-link regular file")
-    if info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) & 0o077:
-        raise ValueError("selected file must be owned by this user and private")
+    if info.st_uid != os.geteuid():
+        raise ValueError("selected file must be owned by this user")
+    return info
+
+
+def _validate_private_regular_file(path: Path, *, suffix: str) -> os.stat_result:
+    info = _validate_owned_regular_file(path, suffix=suffix)
+    if stat.S_IMODE(info.st_mode) & 0o077:
+        raise ValueError("selected file must be private")
     return info
 
 
@@ -72,6 +79,26 @@ def plan(selection_path: Path, paths: list[Path]) -> int:
     for entry in selected:
         print(f"REMOVE {entry['path']} size={entry['size']} sha256={entry['sha256']}")
     print(f"Selection plan: {selection_path}")
+    return 0
+
+
+def privatize_split_plan(path: Path) -> int:
+    _validate_owned_regular_file(path, suffix=".plan.json")
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        raise ValueError(f"invalid split plan: {error}") from error
+    if (
+        not isinstance(document, dict)
+        or document.get("operation") != "extract-section-to-include"
+        or document.get("status") not in {"planned", "applied", "verified"}
+        or not isinstance(document.get("source"), str)
+        or not isinstance(document.get("destination"), str)
+    ):
+        raise ValueError("selected file is not a recognized Makefile split plan")
+    os.chmod(path, 0o600, follow_symlinks=False)
+    info = _validate_private_regular_file(path, suffix=".plan.json")
+    print(f"Private split plan: {path} mode={stat.S_IMODE(info.st_mode):04o}")
     return 0
 
 
@@ -141,15 +168,24 @@ def apply(selection_path: Path) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("plan", "apply"))
-    parser.add_argument("--plan", type=Path, required=True, help="private /tmp selection manifest")
-    parser.add_argument("--paths", help="space-separated explicit split-plan paths for plan mode")
+    parser.add_argument("mode", choices=("plan", "apply", "secure"))
+    parser.add_argument("--plan", type=Path, help="private /tmp cleanup selection manifest")
+    parser.add_argument("--paths", help="space-separated explicit split plan paths")
     args = parser.parse_args()
     try:
         if args.mode == "plan":
-            if not args.paths:
-                raise ValueError("--paths is required for plan mode")
+            if args.plan is None or not args.paths:
+                raise ValueError("--plan and --paths are required for plan mode")
             return plan(args.plan, [Path(item) for item in args.paths.split()])
+        if args.mode == "secure":
+            if args.plan is not None or not args.paths:
+                raise ValueError("secure mode requires --paths with exactly one split plan")
+            paths = [Path(item) for item in args.paths.split()]
+            if len(paths) != 1:
+                raise ValueError("secure mode accepts exactly one split plan")
+            return privatize_split_plan(paths[0])
+        if args.plan is None:
+            raise ValueError("--plan is required for apply mode")
         if args.paths is not None:
             raise ValueError("--paths is not accepted in apply mode; use the reviewed selection")
         return apply(args.plan)

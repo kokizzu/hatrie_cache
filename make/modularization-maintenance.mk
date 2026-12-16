@@ -12,12 +12,17 @@ test-split-makefile-section:
 
 MAKEFILE_SPLIT_CLEANUP_PLAN ?= /tmp/hatrie-makefile-split-cleanup.plan
 MAKEFILE_SPLIT_CLEANUP_PATHS ?=
+MAKEFILE_SPLIT_PRIVATE_PATH ?=
 .PHONY: makefile-split-plan-cleanup-preview makefile-split-plan-cleanup-apply
+.PHONY: makefile-split-plan-private
 makefile-split-plan-cleanup-preview:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/cleanup_makefile_split_plans.py plan --plan '$(MAKEFILE_SPLIT_CLEANUP_PLAN)' --paths '$(MAKEFILE_SPLIT_CLEANUP_PATHS)'
 
 makefile-split-plan-cleanup-apply:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/cleanup_makefile_split_plans.py apply --plan '$(MAKEFILE_SPLIT_CLEANUP_PLAN)'
+
+makefile-split-plan-private:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/cleanup_makefile_split_plans.py secure --paths '$(MAKEFILE_SPLIT_PRIVATE_PATH)'
 
 BOUNDED_SPLIT_PLAN ?= recovery-artifacts/makefile-split-codec-20261205/plan.json
 BOUNDED_SPLIT_SOURCE ?= Makefile

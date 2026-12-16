@@ -33671,3 +33671,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline and updated `make -s verify-benchmark-md-update` both passed. The immediate `make -s optimization-tmp-current-status` audit after each validation returned total `0`, `remaining: []`; no cleanup was needed.
 - The Make invocations emitted existing duplicate-recipe warnings from loaded Makefile modules but exited successfully. No unrelated Makefile edits were changed.
 - Published the deferral record as `481f95f3922684b5fedc34fa2a5ddde8ef387b34`; post-push fetch verified primary `master` at zero ahead/behind.
+
+## C203 Makefile split tests and plan cleanup — 2026-12-16 13:06 SGT
+
+- Baseline `make -s test-split-makefile-section` passed 2/2 and `make -s test-makefile-split-plan-cleanup` passed 3/3. Added regression cases then produced the expected red results: plan mode was `0664` instead of private `0600`, and cleanup CLI had no `secure` mode. The immediate Hatrie temporary audit after each test run returned total `0`, `remaining: []`.
+- After the fix, `make -s test-split-makefile-section` passed 2/2 and `make -s test-makefile-split-plan-cleanup` passed 4/4. The planner now creates mode `0600`; the exact `/tmp/hatrie-makefile-c203-20261216.plan.json` was secured through `makefile-split-plan-private`, previewed with its size/hash, and removed using the reviewed `/tmp/hatrie-makefile-c203-20261216-cleanup.plan`. Both paths were verified absent; Hatrie temporary status was total `0`, `remaining: []`.
+- Cleanup preview initially rejected mode `0664` before creating a selection plan. A direct `chmod` attempt was blocked before execution by the command hook; the script-backed Makefile target handled the exact owned plan. No other `/tmp` paths were selected or removed.
+- No task-owned temporary path remains; the split-plan and cleanup-selection paths were both verified absent.

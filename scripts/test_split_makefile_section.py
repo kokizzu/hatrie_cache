@@ -63,6 +63,7 @@ class SplitMakefileModuleTest(unittest.TestCase):
                 text=True,
             )
             self.assertEqual(plan_result.returncode, 0, plan_result.stderr)
+            self.assertEqual(plan.stat().st_mode & 0o777, 0o600)
 
             wrong_source = root / "other.mk"
             mismatch = subprocess.run(

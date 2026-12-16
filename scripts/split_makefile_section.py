@@ -132,7 +132,9 @@ def make_plan(
     if plan_path.exists():
         raise SystemExit(f"refusing to overwrite existing split plan: {plan_path}")
     plan_path.parent.mkdir(parents=True, exist_ok=True)
-    plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    descriptor = os.open(plan_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+        stream.write(json.dumps(plan, indent=2) + "\n")
     names = target_preview(section)
     print(f"planned {ROOT}:{start + 1}-{end} ({end - start} lines)")
     if end_anchor is not None:
