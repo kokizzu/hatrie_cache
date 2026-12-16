@@ -33578,3 +33578,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-sql-parameterized-views-aa` deferred before runner setup at load1/load5/load15 `11.81/12.08/10.90`, with 3 runnable tasks on 32 CPUs. The unchanged-source A/A workload and candidate timing did not run; no runner scratch or benchmark log was created.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No test-owned temporary paths were created or needed cleanup.
+
+## Makefile module split test and scratch cleanup — 2026-12-16 09:11 SGT
+
+- The new `make -s test-split-makefile-section` passed both cases: an explicit included-module source with plan-source inference and mismatch rejection, and the legacy default `Makefile` source. The existing `make -s test-makefile-split-plan-cleanup` passed 3/3 cases.
+- Two initial fixture iterations failed during test authoring (the expected module omitted its heading, and one invocation placed the action after options); both were corrected. The planned included-module split also stopped before mutation when an abbreviated combined `.PHONY` anchor did not match. All split operations then passed exact reconstruction verification.
+- The split comparison used `/tmp/hatrie-makefile-review-split.eXJaEH` (48 KiB: five reviewed split plans and before/after dry-run outputs). The exact directory was listed and reviewed, then removed using `make -s tmp-hatrie-clean` with a one-path plan selecting only that directory. A post-cleanup path check confirmed it absent.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. The splitter tests used `TemporaryDirectory`; no test-owned `/tmp` paths remained. Existing Make duplicate-recipe warnings matched before and after the split.
