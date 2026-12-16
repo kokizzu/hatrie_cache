@@ -115,3 +115,10 @@ benchmark-mz025-active-count-long-aa:
 .PHONY: test-rpd011-remote-part-cache-eviction-parity
 test-rpd011-remote-part-cache-eviction-parity:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_rpd011_test.py
+
+.PHONY: test-rpd011-benchmark-harness benchmark-rpd011-remote-part-cache-aa
+test-rpd011-benchmark-harness:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s scripts -p 'test_optimization_rpd011_benchmark.py' -v
+
+benchmark-rpd011-remote-part-cache-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_rpd011_benchmark.py

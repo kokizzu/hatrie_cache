@@ -44694,9 +44694,12 @@ ordering, pin protection, bytes, and eviction counts. Benchmark the public
 measured operation loads a higher-priority 8 KiB, 128 KiB, or 512 KiB part,
 forcing 1, 16, or 64 victims. Rebuild the fixture while the benchmark timer is
 stopped. Use `GOMAXPROCS=1`, `-cpu=1`, least-busy single-CPU affinity, eight
-200 ms samples per cell, and a fresh host gate of load1/load5/load15 and
-runnable count no greater than `8/8` on a 32-CPU host. Every unchanged-source
-cell must have at most 5% max/min spread before any candidate timing runs.
+200 ms samples per cell in each of two repeated unchanged-source groups (one
+`-count=16` run split into groups of eight), and a fresh host gate with
+load1/load5/load15 and runnable count no greater than `8/8` on a 32-CPU host.
+Every eight-sample cell must have at most 5% max/min spread, the two group
+medians must agree within 5%, and `B/op`/`allocs/op` must match exactly before
+any candidate timing runs.
 
 Keep the public contract and victim ordering unchanged, including pinned
 entries and partial-capacity failure. The candidate may retain a lazily grown

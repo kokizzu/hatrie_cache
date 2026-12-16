@@ -25,7 +25,7 @@ def main() -> int:
             "--package",
             "./hat/hatStorage",
             "--run",
-            "^TestRemotePartCacheRPD011MultiVictimEvictionParity$",
+            "^TestRemotePartCacheRPD011(MultiVictimEvictionParity|BenchmarkWorkloadEvictsExpectedVictims)$",
             "--verbose",
             "--evidence",
             str(evidence),
