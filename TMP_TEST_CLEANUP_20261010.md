@@ -34051,3 +34051,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-sql-correlated-subqueries` passed on current primary (`hat/hatSql`, 0.008s). Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/test-20261216T211009.094030423.log`; the isolated runner reported `scratch_removed=true`.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. An exact `/tmp` scan for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` returned no paths. No manual cleanup was needed.
 - The target emitted pre-existing duplicate/overriding-recipe warnings from unrelated dirty Makefile modules. No benchmark ran, no task-owned `/tmp` path remains, and no production code changed.
+
+## SQL C99 fixed-batch harness compile check — 2026-12-17 05:23 SGT
+
+- After adding the fixed-batch benchmark function and Make target, `make -s test-sql-correlated-subqueries` passed (`hat/hatSql`, 0.007s). Evidence: `recovery-artifacts/sql-correlated-subqueries-primary-20261209/test-20261216T212330.676674722.log`; the isolated runner reported `scratch_removed=true`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact scans for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` found no paths. No manual cleanup was needed.
+- This was a compile/focused-test check only; no timing benchmark or production code ran.

@@ -34,6 +34,27 @@ func BenchmarkSQLCorrelatedScalarLookupAA(b *testing.B) {
 	}
 }
 
+func BenchmarkSQLCorrelatedScalarLookupFixedBatchAA(b *testing.B) {
+	if !sqlC99CorrelatedScalarLookupHostEligible(b) {
+		return
+	}
+	query, want := sqlC99CorrelatedScalarLookupWorkload(512, 256)
+	for block := 0; block < 10; block++ {
+		runArm := func(arm string) {
+			b.Run(fmt.Sprintf("block_%02d/%s", block, arm), func(b *testing.B) {
+				sqlC99RunCorrelatedScalarLookupFixedBatch(b, query, want, 16)
+			})
+		}
+		if block%2 == 0 {
+			runArm("A")
+			runArm("B")
+		} else {
+			runArm("B")
+			runArm("A")
+		}
+	}
+}
+
 func BenchmarkSQLCorrelatedScalarLookupPaired(b *testing.B) {
 	if !sqlC99CorrelatedScalarLookupHostEligible(b) {
 		return
@@ -88,6 +109,34 @@ func sqlC99RunCorrelatedScalarLookupBenchmark(b *testing.B, query string, want [
 	if !reflect.DeepEqual(result.Rows, want) {
 		b.Fatalf("rows differ: got %d, want %d", len(result.Rows), len(want))
 	}
+	correlatedScalarLookupBenchmarkSink = result
+}
+
+func sqlC99RunCorrelatedScalarLookupFixedBatch(b *testing.B, query string, want []SQLRow, batchSize int) {
+	b.Helper()
+	if batchSize <= 0 {
+		b.Fatalf("batch size = %d, want a positive value", batchSize)
+	}
+	b.ReportAllocs()
+	var result SQLQueryResult
+	for iteration := 0; iteration < b.N; iteration++ {
+		for call := 0; call < batchSize; call++ {
+			var err error
+			result, err = ExecuteSQLQueryContext(context.Background(), query, nil, SQLQueryOptions{})
+			if err != nil {
+				b.Fatalf("ExecuteSQLQueryContext() error = %v", err)
+			}
+		}
+	}
+	b.StopTimer()
+	if !reflect.DeepEqual(result.Columns, []string{"label"}) {
+		b.Fatalf("columns = %#v, want [label]", result.Columns)
+	}
+	if !reflect.DeepEqual(result.Rows, want) {
+		b.Fatalf("rows differ: got %d, want %d", len(result.Rows), len(want))
+	}
+	b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(b.N*batchSize), "ns/query")
+	b.ReportMetric(float64(batchSize), "queries/op")
 	correlatedScalarLookupBenchmarkSink = result
 }
 
