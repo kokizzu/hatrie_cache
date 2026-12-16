@@ -33751,6 +33751,12 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The registered `make -s benchmark-ch039-after` target failed its fresh `8/8` load gate at `8.58/8.32/8.22` (4 runnable tasks, 32 CPUs) and did not invoke the isolated runner. No Go test, benchmark, or test-owned scratch was created.
 - `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`; `find /tmp -maxdepth 1 -name 'hatrie-sql-in-*' -print` returned no paths. No cleanup was needed. Do not retry the candidate timing until another fresh eligible host sample.
 
+## CH-042 JSON ID checksum repair cleanup — 2026-12-16 16:56 SGT
+
+- The fresh CH-042 A/A attempt stopped during control warm-up after both host gates passed; the runner reported `scratch_removed=True`. Evidence: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T083750.156076Z.log`.
+- The first `make -s test-ch042-storage-sample` run produced the expected regression failure after its SQL package passed. Both isolated runners reported `scratch_removed=True`; logs are `test-20261216T084342.001219Z.log` and `test-20261216T084628.555168Z.log` in the CH-042 evidence directory. The immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were empty.
+- The post-fix target passed both packages; both isolated runners reported `scratch_removed=True`. Logs are `test-20261216T085023.270272Z.log` and `test-20261216T085311.456925Z.log`. The post-run audit again returned total `0`, `remaining: []`, and exact scans of both runner prefixes found no paths. No task-owned temporary files needed manual deletion.
+
 ## TT-024 524K control closure cleanup — 2026-12-16 16:26 SGT
 
 - The 524,288-update unchanged-source control completed all eight pairs, then failed its 5% timing stability gate and stopped before candidate timing. The isolated log is `recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261216T082216.734476Z.log` (3,624 bytes); the runner reported `scratch_removed=True` and `owned_tmp_audit=pass total=0 remaining=[]`.

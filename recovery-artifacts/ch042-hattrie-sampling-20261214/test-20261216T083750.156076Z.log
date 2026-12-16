@@ -1,0 +1,7 @@
+=== RUN   TestCH042HatTrieTableSampleMeasurement
+    ch042_hattrie_sampling_test.go:582: host_gate=pass stage=before setup load=5.53/4.80/5.43 runnable=2 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch042_hattrie_sampling_test.go:609: control warm-up result: result row 0 id has type float64, want int64
+--- FAIL: TestCH042HatTrieTableSampleMeasurement (0.03s)
+FAIL
+FAIL	hatrie_cache/hat/hatCache	0.035s
+FAIL

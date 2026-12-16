@@ -44319,6 +44319,36 @@ regression; retry only after a later fresh eligible sample.
 - A fresh post-test read-only sample was load1/load5/load15 `16.89/11.72/9.56`, 4 runnable tasks on 32 CPUs. The registered `8/8` load gate failed all three load limits, so `benchmark-ch039-after` and its isolated runner were not invoked. No candidate timing or performance conclusion was produced.
 - Keep this prototype local and uncommitted pending a fresh eligible gate and the registered five-sample comparison. Retain it only if exact behavior, stability, resource, low-cardinality latency/allocation, and high-cardinality regression gates pass; otherwise restore the production file and record the rejection.
 
+## CH-042 control warm-up checksum repair — 2026-12-16 16:38 SGT
+
+The fresh `make -s benchmark-ch042-hattrie-sampling-aa` outer host gate passed at
+load1/load5/load15 `4.08/4.29/5.42`, with 4 runnable tasks on 32 CPUs. The
+isolated Go test's inner gate also passed at `5.53/4.80/5.43`, with 2 runnable
+tasks. The unchanged-source control then stopped during warm-up: the legacy JSON
+query returned an `id` as `float64`, but the test checksum helper required
+`int64`. No control timing or candidate phase ran, so this is a test-harness
+setup failure, not a benchmark result or production regression. Evidence is in
+`recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T083750.156076Z.log`.
+
+Test first, `TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs` reproduced the
+failure on a JSON-decoded `float64` ID. `make -s test-ch042-storage-sample`
+passed the three SQL sampling tests but failed the new `json_float` subtest;
+fractional, out-of-range, non-finite, and string cases were rejected. The
+test-only checksum helper now accepts `int64` or finite integral `float64` IDs
+within the exactly representable `±2^53` range. The same Make target then passed
+all SQL sampling cases and the HatTrie parity, fallback, row-budget, host-gate,
+and checksum cases. No production code or public behavior changed. Red and
+green logs are in `recovery-artifacts/ch042-hattrie-sampling-20261214/` as
+`test-20261216T084342.001219Z.log`,
+`test-20261216T084628.555168Z.log`,
+`test-20261216T085023.270272Z.log`, and
+`test-20261216T085311.456925Z.log`.
+
+The A/A schedule remains open because the prior run never reached timing. Retry
+only after a new eligible `8/8` sample; candidate timing remains gated on stable
+unchanged-source controls, exact parity/resource equality, and its preregistered
+performance threshold.
+
 ## CH-042 pinned-runner host CPU gate repair — 2026-12-16
 
 - The fresh `make -s benchmark-ch042-hattrie-sampling-aa` outer gate passed at load1/load5/load15 `4.62/6.19/6.88`, 3 runnable tasks on 32 CPUs. The isolated runner selected CPU 8 and reported `scratch_removed=True`, but the Go measurement test deferred before setup: its inner gate called `runtime.NumCPU()` after pinning and saw one process CPU, then incorrectly compared that with the required 32 host CPUs. The fresh inner load sample was `5.04/5.69/6.58`, 6 runnable. No workload setup or A/A timing ran; the target's zero exit status only represented a clean skip. Evidence: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T072752.793830Z.log`. Do not repeat this invocation unchanged.

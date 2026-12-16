@@ -813,14 +813,59 @@ func ch042HatTrieSampleChecksum(result SQLQueryResult) (uint64, error) {
 	}
 	checksum := uint64(1469598103934665603)
 	for index, row := range result.Rows {
-		id, ok := row["id"].(int64)
-		if !ok {
-			return 0, fmt.Errorf("result row %d id has type %T, want int64", index, row["id"])
+		var id int64
+		switch value := row["id"].(type) {
+		case int64:
+			id = value
+		case float64:
+			if math.IsNaN(value) || math.IsInf(value, 0) || math.Trunc(value) != value || value < -(1<<53) || value > 1<<53 {
+				return 0, fmt.Errorf("result row %d id %v is not an exact integral number", index, value)
+			}
+			id = int64(value)
+		default:
+			return 0, fmt.Errorf("result row %d id has type %T, want int64 or exact integral float64", index, row["id"])
 		}
 		checksum ^= uint64(id)
 		checksum *= 1099511628211
 	}
 	return checksum, nil
+}
+
+func TestCH042HatTrieSampleChecksumAcceptsJSONNumberIDs(t *testing.T) {
+	int64Result := SQLQueryResult{Columns: []string{"id"}, Rows: []SQLRow{{"id": int64(7)}}}
+	want, err := ch042HatTrieSampleChecksum(int64Result)
+	if err != nil {
+		t.Fatalf("int64 checksum: %v", err)
+	}
+
+	for _, test := range []struct {
+		name    string
+		id      any
+		wantErr bool
+	}{
+		{name: "json float", id: float64(7)},
+		{name: "fractional float", id: float64(7.5), wantErr: true},
+		{name: "large float", id: float64(1<<53) + 2, wantErr: true},
+		{name: "non-finite float", id: math.NaN(), wantErr: true},
+		{name: "string", id: "7", wantErr: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			result := SQLQueryResult{Columns: []string{"id"}, Rows: []SQLRow{{"id": test.id}}}
+			got, err := ch042HatTrieSampleChecksum(result)
+			if test.wantErr {
+				if err == nil {
+					t.Fatalf("checksum accepted id %#v", test.id)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("checksum rejected id %#v: %v", test.id, err)
+			}
+			if got != want {
+				t.Fatalf("checksum = %d, want %d", got, want)
+			}
+		})
+	}
 }
 
 func ch042HatTrieSampleValues(samples []ch042HatTrieSampleArm, metric func(ch042HatTrieSampleArm) float64) []float64 {
