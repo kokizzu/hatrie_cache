@@ -18487,6 +18487,12 @@ all three load limits failed, so the benchmark runner was not invoked. Retry
 only after a fresh eligible 8/8 sample; do not infer a candidate result from
 this deferral.
 
+Later read-only gate recheck (2026-12-17 03:05 SGT): load1/load5/load15 was
+`10.73/14.96/12.12`, with 6 runnable tasks on 32 CPUs. All three load limits
+failed, so `benchmark-sql-two-level-long` was not invoked and no new samples or
+temporary files were created. Continue to defer this schedule until a fresh
+eligible 8/8 sample; this check is not an A/A result.
+
 ## SQL Constant Folding
 
 Command: `make benchmark-sql-constant-folding`.
