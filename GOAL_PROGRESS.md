@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 01:17 SGT
+## Active checkpoint — 2026-12-17 01:20 SGT
 
 - CP3513's CH-042 per-query unchanged-source A/A passed all host gates and exact checksum/resource parity, then closed because A/B/paired timing spreads were 8.11%/17.93%/22.91%, above 5%. Candidate timing did not run; do not repeat this schedule unchanged.
 - CH-039's raw-string exact-state prototype completed its five-sample comparison and was rejected: the low-cardinality exact path was 71.0% faster, but the promoted HLL path used 2,095 more B/op and 129 more allocations/op, violating the strict resource gate. Only the prototype source was restored; no production change remains. CP3515 diagnosed the post-rollback failure: the Make target invoked the direct-Go wrapper with a similar but different filename. The target now uses the isolated-cache wrapper, its wiring regression and focused SQL characterization pass, and test-owned `/tmp` paths are clear. Do not use the old direct-Go wrapper for this target.
@@ -61282,4 +61282,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-17 01:10 (0:13) Re-screened current optimization candidates and mapped M206's owner, adjacent catalog rows, tests, benchmark contract, and lack of an in-repository production caller; no new eligible candidate qualified.
 - [x] 2026-12-17 01:15 (0:05) Added the CP3518 cleanup receipt; reran `make -s verify-benchmark-md-update`, confirmed the owned-temp audit was total `0`, exact task-prefix scans were empty, and scoped `git diff --check` passed.
 - [x] 2026-12-17 01:17 (0:02) Published the CP3518 crosswalk and cleanup documentation as `96db50eb11933c0ba45a351224c36c29ae621083`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+- [x] 2026-12-17 01:18 (0:01) Published the CP3518 publication receipt as `809a24c5a996f78a779508e80eb33b0e20c69967`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Continue source-by-source owner/caller/test/benchmark/failure reconciliation and select the next independent candidate only when a public caller and non-closed measurement gate are evidenced. The unique eligible count remains unknown.
