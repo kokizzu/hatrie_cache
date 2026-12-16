@@ -60820,7 +60820,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Before editing these notes, `make -s verify-benchmark-md-update` passed against the baseline Markdown; its immediate Hatrie temporary audit also returned total `0`, `remaining: []`.
 - The Make invocations emitted duplicate-recipe warnings in loaded Makefile modules, including the already-dirty `make/safe-test-temporary-cleanup.mk`; both targets exited successfully. Those unrelated Makefile edits remain untouched.
 - Checkpoint placement correction: the first patch matched a repeated completion line and inserted this section beside the older CP3365 notes; its first relocation patch had a stale context and changed nothing. The section was re-read and appended at the file tail before validation or commit.
-- [ ] Publish the validated M235 host-gate deferral and cleanup record to primary `master`.
+- [x] 2026-12-16 12:45 (0:06) Published the validated M235 host-gate deferral as `481f95f3922684b5fedc34fa2a5ddde8ef387b34`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue splitting oversized Makefile modules and reconcile source-catalog rows; the globally unique eligible candidate count remains unknown.
 - [ ] Retry registered candidates only after their own fresh eligible host gates, retaining all correctness, stability, performance, and memory thresholds.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
