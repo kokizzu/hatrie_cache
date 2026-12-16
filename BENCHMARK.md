@@ -44427,3 +44427,32 @@ measurement method with repeatable same-source controls.
 
 Evidence: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T100219.493646Z.log`
 (Go test `2.485s`; target wall time about `2:28`).
+
+## CH-042 per-query resource-summary protocol preregistration — 2026-12-16 18:49 SGT
+
+The fixed 16-query aggregate method above was run after an eligible host gate,
+but the first unchanged-source pair differed by 88 total bytes and 2 allocations
+across its 16-query batches (5.5 bytes and 0.125 allocations per query). Close
+that exact method; do not repeat it unchanged. The aggregate difference does not
+establish the cause of the drift.
+
+The next test-only method records `MemStats` deltas around each of 16 individual
+full query-plus-checksum calls per arm, after explicit GC and with automatic GC
+disabled only during this resource batch. It sorts bytes and allocation counts
+independently and records the upper median (index 8) and p80 (`ceil(0.8*n)-1`,
+index 12 for 16 observations). Same-source A/A controls must match both
+statistics exactly; a candidate must not increase either statistic. The test
+fixture confirms that two sparse high samples leave these summaries unchanged
+and that consistent `+8 B/+1 allocation` overhead remains visible. This fixture
+tests the summary rule; it does not establish that all runtime counter noise is
+sparse.
+
+The resource batch stays outside the timed interval. GC is restored before the
+unchanged six alternating one-second AB/BA timing pairs. Existing requirements
+remain: exact output checksum, the unchanged-source resource-summary equality,
+at most 5% spread for each arm and paired ratio, fresh `8/8` host gates, and at
+least 5% candidate median latency gain with no byte/allocation increase. No
+candidate timing may run until a fresh eligible host gate and a complete
+unchanged-source control pass. No production code or public behavior changed.
+Focused expected-red and green logs are recorded in `GOAL_PROGRESS.md` CP3492
+and `TMP_TEST_CLEANUP_20261010.md`; the complete A/A schedule remains pending.

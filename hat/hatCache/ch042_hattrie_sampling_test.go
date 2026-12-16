@@ -484,6 +484,7 @@ const (
 	ch042HatTrieSampleHostCPULimitEnv = "HATRIE_OPTIMIZATION_HOST_CPU_LIMIT"
 	ch042HatTrieSamplePhaseEnv        = "HATRIE_CH042_HATTRIE_SAMPLE_PHASE"
 	ch042HatTrieSamplePairs           = 6
+	ch042HatTrieSampleResourceQueries = 16
 	ch042HatTrieSampleArmDuration     = time.Second
 	ch042HatTrieSampleLoadMax         = 8.0
 	ch042HatTrieSampleRunMax          = 8
@@ -497,11 +498,25 @@ type ch042HatTrieSampleHost struct {
 }
 
 type ch042HatTrieSampleArm struct {
-	nsPerQuery     float64
-	bytesPerQuery  float64
-	allocsPerQuery float64
-	queries        uint64
-	checksum       uint64
+	nsPerQuery        float64
+	bytesPerQuery     float64
+	allocsPerQuery    float64
+	bytesP80PerQuery  float64
+	allocsP80PerQuery float64
+	queries           uint64
+	checksum          uint64
+}
+
+type ch042HatTrieSampleResourceSample struct {
+	bytes  uint64
+	allocs uint64
+}
+
+type ch042HatTrieSampleResourceSummary struct {
+	medianBytes  uint64
+	p80Bytes     uint64
+	medianAllocs uint64
+	p80Allocs    uint64
 }
 
 type ch042HatTrieSampleResolver struct {
@@ -653,8 +668,13 @@ func TestCH042HatTrieTableSampleMeasurement(t *testing.T) {
 		if a[pair].checksum != b[pair].checksum {
 			t.Fatalf("pair %d output checksum differs: A=%016x B=%016x", pair+1, a[pair].checksum, b[pair].checksum)
 		}
-		if phase == "control" && (a[pair].bytesPerQuery != b[pair].bytesPerQuery || a[pair].allocsPerQuery != b[pair].allocsPerQuery) {
-			t.Fatalf("control resources differ in pair %d: bytes %.2f/%.2f allocs %.2f/%.2f", pair+1, a[pair].bytesPerQuery, b[pair].bytesPerQuery, a[pair].allocsPerQuery, b[pair].allocsPerQuery)
+		if phase == "control" && (a[pair].bytesPerQuery != b[pair].bytesPerQuery ||
+			a[pair].allocsPerQuery != b[pair].allocsPerQuery ||
+			a[pair].bytesP80PerQuery != b[pair].bytesP80PerQuery ||
+			a[pair].allocsP80PerQuery != b[pair].allocsP80PerQuery) {
+			t.Fatalf("control resource summaries differ in pair %d: median bytes %.0f/%.0f allocs %.0f/%.0f; p80 bytes %.0f/%.0f allocs %.0f/%.0f",
+				pair+1, a[pair].bytesPerQuery, b[pair].bytesPerQuery, a[pair].allocsPerQuery, b[pair].allocsPerQuery,
+				a[pair].bytesP80PerQuery, b[pair].bytesP80PerQuery, a[pair].allocsP80PerQuery, b[pair].allocsP80PerQuery)
 		}
 	}
 
@@ -666,18 +686,26 @@ func TestCH042HatTrieTableSampleMeasurement(t *testing.T) {
 	}
 	aSpread, bSpread, ratioSpread := ch042HatTrieSampleSpread(aNS), ch042HatTrieSampleSpread(bNS), ch042HatTrieSampleSpread(ratios)
 	t.Logf("phase=%s checksum=%016x ns_per_query A=%v B=%v A_over_B=%v spreads=%.4f/%.4f/%.4f", phase, expectedChecksum, aNS, bNS, ratios, aSpread, bSpread, ratioSpread)
-	t.Logf("phase=%s bytes_per_query A=%v B=%v allocs_per_query A=%v B=%v", phase,
+	t.Logf("phase=%s median_bytes_per_query A=%v B=%v median_allocs_per_query A=%v B=%v", phase,
 		ch042HatTrieSampleValues(a, func(sample ch042HatTrieSampleArm) float64 { return sample.bytesPerQuery }),
 		ch042HatTrieSampleValues(b, func(sample ch042HatTrieSampleArm) float64 { return sample.bytesPerQuery }),
 		ch042HatTrieSampleValues(a, func(sample ch042HatTrieSampleArm) float64 { return sample.allocsPerQuery }),
 		ch042HatTrieSampleValues(b, func(sample ch042HatTrieSampleArm) float64 { return sample.allocsPerQuery }))
+	t.Logf("phase=%s p80_bytes_per_query A=%v B=%v p80_allocs_per_query A=%v B=%v", phase,
+		ch042HatTrieSampleValues(a, func(sample ch042HatTrieSampleArm) float64 { return sample.bytesP80PerQuery }),
+		ch042HatTrieSampleValues(b, func(sample ch042HatTrieSampleArm) float64 { return sample.bytesP80PerQuery }),
+		ch042HatTrieSampleValues(a, func(sample ch042HatTrieSampleArm) float64 { return sample.allocsP80PerQuery }),
+		ch042HatTrieSampleValues(b, func(sample ch042HatTrieSampleArm) float64 { return sample.allocsP80PerQuery }))
 	if aSpread > 0.05 || bSpread > 0.05 || ratioSpread > 0.05 {
 		t.Fatalf("measurement spread exceeded 5%%; close this schedule before using its result")
 	}
 	if phase == "candidate" {
 		for pair := range a {
-			if b[pair].bytesPerQuery > a[pair].bytesPerQuery || b[pair].allocsPerQuery > a[pair].allocsPerQuery {
-				t.Fatalf("candidate resources increased in pair %d: bytes %.2f/%.2f allocs %.2f/%.2f", pair+1, a[pair].bytesPerQuery, b[pair].bytesPerQuery, a[pair].allocsPerQuery, b[pair].allocsPerQuery)
+			if b[pair].bytesPerQuery > a[pair].bytesPerQuery || b[pair].allocsPerQuery > a[pair].allocsPerQuery ||
+				b[pair].bytesP80PerQuery > a[pair].bytesP80PerQuery || b[pair].allocsP80PerQuery > a[pair].allocsP80PerQuery {
+				t.Fatalf("candidate resources increased in pair %d: median bytes %.0f/%.0f allocs %.0f/%.0f; p80 bytes %.0f/%.0f allocs %.0f/%.0f",
+					pair+1, a[pair].bytesPerQuery, b[pair].bytesPerQuery, a[pair].allocsPerQuery, b[pair].allocsPerQuery,
+					a[pair].bytesP80PerQuery, b[pair].bytesP80PerQuery, a[pair].allocsP80PerQuery, b[pair].allocsP80PerQuery)
 			}
 		}
 		if ch042HatTrieSampleMedian(aNS)/ch042HatTrieSampleMedian(bNS) < 1.05 {
@@ -774,7 +802,7 @@ func ch042HatTrieSampleCheckLiveHost(t *testing.T, stage string) bool {
 }
 
 func ch042HatTrieSampleRunArm(query string, resolver SQLSourceResolver, expected uint64) (ch042HatTrieSampleArm, error) {
-	bytesPerQuery, allocsPerQuery, err := ch042HatTrieSampleMeasureResources(query, resolver, expected)
+	resources, err := ch042HatTrieSampleMeasureResources(query, resolver, expected)
 	if err != nil {
 		return ch042HatTrieSampleArm{}, err
 	}
@@ -801,37 +829,64 @@ func ch042HatTrieSampleRunArm(query string, resolver SQLSourceResolver, expected
 		return ch042HatTrieSampleArm{}, fmt.Errorf("arm completed no queries")
 	}
 	return ch042HatTrieSampleArm{
-		nsPerQuery:     float64(elapsed.Nanoseconds()) / float64(queries),
-		bytesPerQuery:  bytesPerQuery,
-		allocsPerQuery: allocsPerQuery,
-		queries:        queries,
-		checksum:       lastChecksum,
+		nsPerQuery:        float64(elapsed.Nanoseconds()) / float64(queries),
+		bytesPerQuery:     float64(resources.medianBytes),
+		allocsPerQuery:    float64(resources.medianAllocs),
+		bytesP80PerQuery:  float64(resources.p80Bytes),
+		allocsP80PerQuery: float64(resources.p80Allocs),
+		queries:           queries,
+		checksum:          lastChecksum,
 	}, nil
 }
 
-func ch042HatTrieSampleMeasureResources(query string, resolver SQLSourceResolver, expected uint64) (float64, float64, error) {
-	const resourceQueries = 16
+func ch042HatTrieSampleMeasureResources(query string, resolver SQLSourceResolver, expected uint64) (ch042HatTrieSampleResourceSummary, error) {
 	previousGCPercent := debug.SetGCPercent(-1)
 	defer debug.SetGCPercent(previousGCPercent)
 	runtime.GC()
-	var before, after runtime.MemStats
-	runtime.ReadMemStats(&before)
-	for index := 0; index < resourceQueries; index++ {
+	samples := make([]ch042HatTrieSampleResourceSample, ch042HatTrieSampleResourceQueries)
+	for index := range samples {
+		var before, after runtime.MemStats
+		runtime.ReadMemStats(&before)
 		result, err := ExecuteSQLQuery(query, resolver)
 		if err != nil {
-			return 0, 0, err
+			return ch042HatTrieSampleResourceSummary{}, err
 		}
 		checksum, err := ch042HatTrieSampleChecksum(result)
 		if err != nil {
-			return 0, 0, err
+			return ch042HatTrieSampleResourceSummary{}, err
 		}
 		if checksum != expected {
-			return 0, 0, fmt.Errorf("resource query checksum %016x differs from expected %016x", checksum, expected)
+			return ch042HatTrieSampleResourceSummary{}, fmt.Errorf("resource query checksum %016x differs from expected %016x", checksum, expected)
+		}
+		runtime.ReadMemStats(&after)
+		samples[index] = ch042HatTrieSampleResourceSample{
+			bytes:  after.TotalAlloc - before.TotalAlloc,
+			allocs: after.Mallocs - before.Mallocs,
 		}
 	}
-	runtime.ReadMemStats(&after)
-	return float64(after.TotalAlloc-before.TotalAlloc) / resourceQueries,
-		float64(after.Mallocs-before.Mallocs) / resourceQueries, nil
+	return ch042HatTrieSampleSummarizeResources(samples), nil
+}
+
+func ch042HatTrieSampleSummarizeResources(samples []ch042HatTrieSampleResourceSample) ch042HatTrieSampleResourceSummary {
+	if len(samples) == 0 {
+		return ch042HatTrieSampleResourceSummary{}
+	}
+	bytesPerQuery := make([]uint64, len(samples))
+	allocsPerQuery := make([]uint64, len(samples))
+	for index, sample := range samples {
+		bytesPerQuery[index] = sample.bytes
+		allocsPerQuery[index] = sample.allocs
+	}
+	sort.Slice(bytesPerQuery, func(left, right int) bool { return bytesPerQuery[left] < bytesPerQuery[right] })
+	sort.Slice(allocsPerQuery, func(left, right int) bool { return allocsPerQuery[left] < allocsPerQuery[right] })
+	medianIndex := len(samples) / 2
+	p80Index := (len(samples)*4+4)/5 - 1
+	return ch042HatTrieSampleResourceSummary{
+		medianBytes:  bytesPerQuery[medianIndex],
+		p80Bytes:     bytesPerQuery[p80Index],
+		medianAllocs: allocsPerQuery[medianIndex],
+		p80Allocs:    allocsPerQuery[p80Index],
+	}
 }
 
 func ch042HatTrieSampleChecksum(result SQLQueryResult) (uint64, error) {
@@ -921,24 +976,49 @@ func TestCH042HatTrieSampleResourcesUseFixedRepeatableBatch(t *testing.T) {
 	}
 
 	beforeCalls := resolver.fullCalls
-	firstBytes, firstAllocs, err := ch042HatTrieSampleMeasureResources(query, resolver, expected)
+	firstSummary, err := ch042HatTrieSampleMeasureResources(query, resolver, expected)
 	if err != nil {
 		t.Fatalf("first fixed resource batch: %v", err)
 	}
-	if got := resolver.fullCalls - beforeCalls; got != 16 {
-		t.Fatalf("first resource batch made %d full-source calls, want 16", got)
+	if got := resolver.fullCalls - beforeCalls; got != ch042HatTrieSampleResourceQueries {
+		t.Fatalf("first resource batch made %d full-source calls, want %d", got, ch042HatTrieSampleResourceQueries)
 	}
 
 	beforeCalls = resolver.fullCalls
-	secondBytes, secondAllocs, err := ch042HatTrieSampleMeasureResources(query, resolver, expected)
+	secondSummary, err := ch042HatTrieSampleMeasureResources(query, resolver, expected)
 	if err != nil {
 		t.Fatalf("second fixed resource batch: %v", err)
 	}
-	if got := resolver.fullCalls - beforeCalls; got != 16 {
-		t.Fatalf("second resource batch made %d full-source calls, want 16", got)
+	if got := resolver.fullCalls - beforeCalls; got != ch042HatTrieSampleResourceQueries {
+		t.Fatalf("second resource batch made %d full-source calls, want %d", got, ch042HatTrieSampleResourceQueries)
 	}
-	if firstBytes != secondBytes || firstAllocs != secondAllocs {
-		t.Fatalf("same-source fixed resource batches differ: bytes %.2f/%.2f allocs %.2f/%.2f", firstBytes, secondBytes, firstAllocs, secondAllocs)
+	if firstSummary != secondSummary {
+		t.Fatalf("same-source resource summaries differ: first=%+v second=%+v", firstSummary, secondSummary)
+	}
+}
+
+func TestCH042HatTrieSampleResourceSummaryRejectsPersistentOverheadButToleratesSparseNoise(t *testing.T) {
+	const sampleCount = ch042HatTrieSampleResourceQueries
+	base := make([]ch042HatTrieSampleResourceSample, sampleCount)
+	for index := range base {
+		base[index] = ch042HatTrieSampleResourceSample{bytes: 1000, allocs: 10}
+	}
+	base[14] = ch042HatTrieSampleResourceSample{bytes: 1088, allocs: 12}
+	base[15] = ch042HatTrieSampleResourceSample{bytes: 1088, allocs: 12}
+
+	got := ch042HatTrieSampleSummarizeResources(base)
+	if got.medianBytes != 1000 || got.p80Bytes != 1000 || got.medianAllocs != 10 || got.p80Allocs != 10 {
+		t.Fatalf("two sparse counter outliers changed resource summary: %+v", got)
+	}
+
+	candidate := make([]ch042HatTrieSampleResourceSample, sampleCount)
+	for index := range candidate {
+		candidate[index] = ch042HatTrieSampleResourceSample{bytes: 1008, allocs: 11}
+	}
+	candidateSummary := ch042HatTrieSampleSummarizeResources(candidate)
+	if candidateSummary.medianBytes <= got.medianBytes || candidateSummary.p80Bytes <= got.p80Bytes ||
+		candidateSummary.medianAllocs <= got.medianAllocs || candidateSummary.p80Allocs <= got.p80Allocs {
+		t.Fatalf("consistent candidate resource overhead was hidden: base=%+v candidate=%+v", got, candidateSummary)
 	}
 }
 

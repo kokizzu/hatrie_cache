@@ -1,0 +1,11 @@
+# hatrie_cache/hat/hatCache [hatrie_cache/hat/hatCache.test]
+hat/hatCache/ch042_hattrie_sampling_test.go:947:17: undefined: ch042HatTrieSampleResourceSample
+hat/hatCache/ch042_hattrie_sampling_test.go:949:17: undefined: ch042HatTrieSampleResourceSample
+hat/hatCache/ch042_hattrie_sampling_test.go:951:13: undefined: ch042HatTrieSampleResourceSample
+hat/hatCache/ch042_hattrie_sampling_test.go:952:13: undefined: ch042HatTrieSampleResourceSample
+hat/hatCache/ch042_hattrie_sampling_test.go:954:9: undefined: ch042HatTrieSampleSummarizeResources
+hat/hatCache/ch042_hattrie_sampling_test.go:959:22: undefined: ch042HatTrieSampleResourceSample
+hat/hatCache/ch042_hattrie_sampling_test.go:961:22: undefined: ch042HatTrieSampleResourceSample
+hat/hatCache/ch042_hattrie_sampling_test.go:963:22: undefined: ch042HatTrieSampleSummarizeResources
+FAIL	hatrie_cache/hat/hatCache [build failed]
+FAIL

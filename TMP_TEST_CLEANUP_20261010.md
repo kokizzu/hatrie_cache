@@ -33780,3 +33780,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The registered target passed its fresh outer host gate and ran one unchanged-source control pair, then stopped on exact resource inequality. Its isolated runner reported `scratch_removed=True`.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Exact scans of `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths. No task-owned temporary files needed manual deletion.
 - The raw failure log is retained as benchmark evidence at `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T100219.493646Z.log`; it is not test scratch.
+
+## CH-042 per-query resource-summary helper tests — 2026-12-16 18:49 SGT
+
+- The expected-red `make -s test-ch042-storage-sample` run passed its SQL package and failed the HatTrie package to compile on the intentionally missing sample type/summarizer. Evidence: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T102443.640157Z.log` and `test-20261216T102742.947265Z.log`.
+- After the test-only per-query median/p80 helper was added, `make -s test-ch042-storage-sample` passed both packages in about 5:54 wall time. Evidence: `test-20261216T103319.440191Z.log` and `test-20261216T103713.528523Z.log`. Both isolated runners reported `scratch_removed=True`.
+- The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were empty. No manual cleanup was needed. The baseline `make -s verify-benchmark-md-update` passed before documentation edits. The post-edit validator also passed; its immediate owned-temp audit returned total `0`, and the exact `/tmp/hatrie-benchmark-md-test.*` scan found no leftovers.
+- The full unchanged-source A/A control has not been run with this protocol; candidate timing remains blocked until a fresh eligible host gate and a complete passing control.
