@@ -33740,3 +33740,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Test-first `make -s test-ch042-storage-sample` ran both isolated package stages; the SQL package passed, and the HatTrie package failed to compile at the intentionally missing host-limit helper. Both runner scratch directories were removed and their evidence logs are `test-20261216T073414.636069Z.log` and `test-20261216T073700.132940Z.log` in the CH-042 evidence directory.
 - After adding the helper and CPU-limit cases, `make -s test-ch042-hattrie-sampling-aa-gate` passed 6/6 and `make -s test-ch042-storage-sample` passed the three SQL storage tests plus the CH-042 HatTrie parity/fallback/row-budget and host-limit tests. Both isolated Go stages reported `scratch_removed=True`; logs are `test-20261216T074147.425683Z.log` and `test-20261216T074520.874449Z.log`. The cold isolated build/test target took about 6:23 wall time.
 - The post-test temporary audit returned total `0`, `remaining: []`; the exact `/tmp/hatrie-sql-in-*` prefix scan was empty. No test-owned temporary path required manual removal. Loaded Makefiles emitted existing duplicate-recipe warnings; unrelated dirty Makefile edits were preserved.
+
+## CH-042 post-repair host-gate deferral — 2026-12-16 16:01 SGT
+
+- The registered target failed its outer gate at load1/load5/load15 `6.36/7.03/8.07`, 5 runnable tasks on 32 CPUs. It printed `runner_not_invoked`; no test runner or benchmark scratch directory was created.
+- The immediate owned-temp audit returned total `0`, `remaining: []`, and the exact `/tmp/hatrie-sql-in-*` prefix scan was empty. No cleanup was needed. Existing Make duplicate-recipe warnings came from preserved unrelated dirty Makefiles.

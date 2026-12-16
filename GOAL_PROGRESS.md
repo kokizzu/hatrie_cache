@@ -63,7 +63,7 @@
 - `make -s verify-benchmark-md-update` passed. Loading the current Makefile emitted duplicate/overriding-recipe warnings; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran.
 - This is an environment deferral, not a control result or candidate regression. Recheck either registered schedule only after a fresh eligible `8/8` sample.
 - [x] 2026-12-14 22:39 (0:08) Published the gate and cleanup record as `738d1510d384f6cf4adf34cfdb0278e84e25c258`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Retry CH-042 unchanged-source A/A only after a fresh eligible `8/8` sample. The in-test CPU-count mismatch is fixed in CP3483; M235's exact schedule stays closed.
+- [ ] Retry CH-042 unchanged-source A/A only after another fresh eligible `8/8` sample; the 16:01 SGT recheck failed load15 at `8.07`. The in-test CPU-count mismatch is fixed in CP3483; M235's exact schedule stays closed.
 - [ ] Continue selecting a distinct current-primary candidate and reconciling the 648 primary source rows; keep the globally unique eligible count unknown until deduplicated.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, test first, reject regressions, and clean task-owned temporary paths after every run.
 
@@ -60943,3 +60943,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - All isolated runners reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and exact `/tmp/hatrie-sql-in-*` scans were empty. Loaded Makefiles emitted existing duplicate-recipe warnings from preserved unrelated changes.
 - [x] 2026-12-16 15:48 (0:21) Repaired and tested the CH-042 in-test host CPU gate; the test-only fix now uses the runner's pre-pin count and passes the focused harness and parity checks.
 - [x] 2026-12-16 15:57 (0:09) Published the CH-042 gate fix, focused tests, evidence, and cleanup notes as `a431dffb69811748c72d3907b8b0cfd3c8b94aa1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+
+## CP3484 — CH-042 host-gate deferral after CPU-count repair — 2026-12-16
+
+- At 16:01 SGT, `make -s benchmark-ch042-hattrie-sampling-aa` read load1/load5/load15 `6.36/7.03/8.07`, 5 runnable tasks on 32 CPUs. Load15 exceeded the registered `8/8` limit; the target printed `runner_not_invoked`, so no Go test, setup, control timing, or candidate timing ran. The host CPU repair was not exercised by this run.
+- The target exited successfully for the expected environment deferral. This is not a control result or candidate regression. The next check requires a fresh eligible `8/8` sample; the closed CP1777 schedule remains closed.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp/hatrie-sql-in-*` scan was empty. No task-owned temporary path was created or required cleanup. Existing duplicate-recipe warnings came from the preserved dirty Makefile state.
+- [x] 2026-12-16 16:01 (0:01) Rechecked the CH-042 host gate; load15 failed at `8.07` and the runner was not invoked.
+- [ ] Validate and publish the CH-042 host-gate deferral note to primary `master`; fetch and verify zero ahead/behind.
