@@ -61169,4 +61169,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No A/A samples, timing result, test, benchmark output, or task-owned temporary path was created. This is an environment deferral, not a control result or candidate regression. Keep schedule 006 open until a fresh sustained eligible window, then require both stable unchanged-source rounds before candidate timing.
 - No production code changed. `make -s verify-benchmark-md-update` passed and task-path `git diff --check` passed. Make emitted pre-existing duplicate-recipe warnings from preserved unrelated dirty Makefile modules. Immediate owned-temp status was total `0`, `remaining: []`; the exact `hatrie-benchmark-md-test.*` scan was empty. No cleanup was needed.
 - [x] 2026-12-16 21:21 (0:00) Read the CH-028 schedule-006 host gate; 12 runnable tasks exceeded the limit, so the sustained target was skipped.
-- Publication: pending validation and upstream receipt.
+- [x] 2026-12-16 21:23 (0:02) Published CP3508 as `d20cc3203f9a5a81977132a570b9a6ddbccd85c6`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Only local branch is `master`.
