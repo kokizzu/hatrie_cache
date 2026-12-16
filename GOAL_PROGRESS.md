@@ -60698,3 +60698,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The five reviewed split plans occupied `/tmp/hatrie-benchmark-modules.J2Xvyc` (24 KiB); the reviewed one-path cleanup plan was applied with `make -s tmp-hatrie-clean`, and the directory is absent. Both private Go caches are also absent. Immediate Hatrie temporary audits returned total `0`, `remaining: []`. `git diff --check` passed for the edited source/test and progress files.
 - [x] 2026-12-16 10:26 (0:28) Published the benchmark runner split as `9b4078da1c336f42cb72b96afe71f678fe620e07`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue splitting remaining oversized Makefile modules and screen the open optimization candidates, preserving unrelated working-tree changes.
+
+## CP3463 — resume wire screen and defer CH-039 at host gate — 2026-12-16
+
+- Resume preflight confirmed local `master`, `FETCH_HEAD`, and `origin/master` matched at `db894eac443bf36b2cba2334503926279a78160a`, zero ahead/behind. Unrelated working-tree edits remain preserved.
+- Read the relevant `wire.go` functions and their `BENCHMARK.md` history. Accept/media, request/release, and exact parser paths are closed; response-size controls failed stability and request-size prepass failed its placement gate. No wire candidate qualified for an unchanged retry.
+- Selected the existing CH-039 raw-string exact-state proposal after reviewing its owner, public callers, stepwise parity tests, public materialized/streamed characterization, and stable four-workload unchanged-source baseline. The proposal still requires a fresh eligible host sample before its reversible production prototype and matched five-sample comparison.
+- Fresh read-only CH-039 sample: load1/load5/load15 `9.20/15.94/19.87`, 6 runnable tasks on 32 CPUs. The three load limits exceed `8/8`; `benchmark-ch039-after` and its runner were not invoked. No test, candidate timing, production edit, or task-owned temporary path occurred. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. This is an environment deferral, not a regression.
+- [x] 2026-12-16 10:32 (0:06) Reconciled the requested wire screen with failed-attempt history, selected the registered CH-039 candidate for the next eligible gate, and recorded its host deferral without starting the runner.
+- [ ] Retry CH-039's reversible prototype and comparison only after a fresh eligible `8/8` sample; preserve exact parity, stability, resource, and rollback gates.
+- [ ] Continue distinct current-primary candidate screening and reconcile the five source catalogs; the globally unique eligible count remains unknown.
+- [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.

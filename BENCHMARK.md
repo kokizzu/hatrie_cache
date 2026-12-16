@@ -26560,6 +26560,17 @@ benchmark, setup, candidate timing, or production edit ran. This is an
 environment deferral, not a candidate result or regression. Retry only after a
 fresh eligible sample; the existing stable baseline remains valid.
 
+#### CH-039 candidate host-gate deferral — 2026-12-16 10:32 SGT
+
+A fresh read-only sample returned load1/load5/load15 `9.20/15.94/19.87`, with
+6 runnable tasks on 32 CPUs. All three load values exceed the registered `8/8`
+limits. No matching CH-039 runner was active. `benchmark-ch039-after` and the
+isolated Go runner were not invoked; no test, benchmark, candidate timing,
+production edit, or task-owned temporary path was created. This is an
+environment deferral, not a candidate result or regression. Recheck only after
+a fresh eligible sample; retain the existing stable baseline and candidate
+parity results.
+
 <a id="ch-016-remote-part-prefetch"></a>
 
 ## Remote-Part Prefetch
