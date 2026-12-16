@@ -33864,3 +33864,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The registered round-1 target passed three sustained `8/8` host samples and ran its first A/A cell for 48.087 seconds. A/B/paired spreads were `40.10%/22.51%/17.55%`, so the unchanged-source schedule closed. The other cells and candidate phase did not run. The full target took 4m27s.
 - The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Exact `/tmp` scans for `hatrie-go-test-values.*`, `hatrie-sql-in-*`, and `ch028-aa-unit-*` found no paths. No manual deletion was needed. Preserve the raw result log at `recovery-artifacts/ch028-small-source-wrap-20261215-r006/test-20261216T135238.774508Z.log` (3,998 bytes); do not retry schedule 006 unchanged.
+
+## M235 v2 A/A resource-gate closure — 2026-12-16 22:05–22:09 SGT
+
+- The unchanged-source v2 A/A passed its outer and in-process `8/8` gates, then closed at fanout after one frozen resource probe differed from live and the other seven probes (`2,160 B/op` / `7 allocs/op` versus `2,184 B/op` / `8 allocs/op`). Candidate timing did not run. The Go benchmark took 86.412 seconds; total target wall time was about 4 minutes.
+- The isolated runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Exact scans for `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` found no paths. No manual deletion was needed. Preserve `recovery-artifacts/parameterized-view-invalidation-20261211/benchmark-20261216T140517.815024Z.log` (6,099 bytes); do not retry v2 unchanged.
