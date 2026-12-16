@@ -33616,3 +33616,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Read-only source/history review confirmed the existing CH-039 parity and stable baseline remain applicable; no matching benchmark process was active. The fresh sample was load1/load5/load15 `9.20/15.94/19.87`, 6 runnable tasks on 32 CPUs, failing all three registered `8/8` load limits. The benchmark target and runner were not invoked.
 - No test, benchmark, or production edit ran and no task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+
+## Wire Makefile split validation and accidental dry-run cleanup — 2026-12-16 11:24 SGT
+
+- After the final relocation of `wire-optimization-candidate-review`, `make -s makefile-modularization-verify` passed; the nine-target pre/post `make -sn` recipe snapshot matched byte-for-byte. `make -s test-split-makefile-section` passed both cases. The immediate task-owned temporary audit returned `total: 0`, `remaining: []`.
+- One recipe-inventory attempt accidentally included the literal `.PHONY` target. GNU Make's `-n` ran recursive `+` recipes: `TestSQL6PackedCountBenchmarkWorkloads` completed successfully and the runner reported `scratch_removed=True`; the ordered-index rekey smoke path was interrupted before producing output, leaving an empty log. Do not repeat the `.PHONY` inventory command or treat the interrupted path as test evidence.
+- The only resulting task logs were `recovery-artifacts/sql6-packed-dense-count-20261209/test-20261216T031119.753005Z.log` (36 bytes) and `recovery-artifacts/ordered-index-rekey-single-shift-20261206/test-20261216T031404.846605Z.log` (0 bytes). Their exact paths, inode/size/hash snapshots were reviewed; a one-off script-backed Make cleanup plan removed only those two files, and exact absence checks passed. The helper scratch was then removed through `make -s tmp-hatrie-clean` using a one-path plan and verified absent. No other recovery artifacts were selected or removed.
+- The final splitter regression's owned `/tmp` audit returned total `0`, `remaining: []`; no test-owned temporary directories were left behind.
