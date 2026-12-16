@@ -60763,3 +60763,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue splitting oversized Makefile modules and reconcile source-catalog rows while preserving unrelated worktree changes.
 - [ ] Retry CH-039, FTS-011 v2, or M235 only after a fresh eligible sample and keep each candidate's registered gates.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
+
+## CP3469 — M235 source review and fresh A/A host-gate deferral — 2026-12-16
+
+- Resume preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `5ae05d52c602caca66aae7b91507a48330ad826d`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact work remains untouched; the index was empty.
+- Fresh read-only sample at 11:54 SGT: `/proc/loadavg` `25.75 20.78 15.06 26/6054`, 32 logical CPUs. M235's registered `8/8` A/A gate fails every load window and the runnable limit. No benchmark target, isolated runner, test, workload setup, or timing arm ran; no task-owned temporary path was created.
+- Source review reconfirmed that `ParameterizedViews.Invalidate` scans every definition and scans the full cache once per affected view under the write lock. The reverse-dependency candidate remains test-only. `rg` found no in-tree non-test caller of this API, so any future measured result is synthetic API workload evidence, not application-wide gain. Keep unchanged-source A/A and candidate gates open; production remains unchanged.
+- This is an environment deferral, not an A/A result or candidate regression. Retry M235 only after a fresh eligible sample; retain the registered parity, stability, resource, create-cost, and retained-memory gates.
+- Failed documentation patches — 2026-12-16 11:55 SGT: two attempts to match a long M235 history line were rejected before changing files because the copied anchor did not match the live document exactly. Reread the current section and used the stable M236 heading for insertion; no changes were lost.
+- [x] 2026-12-16 11:55 (0:01) Rechecked M235's owner/callers and recorded the fresh host deferral; no runner, test, or task temporary path was created.
+- [ ] Continue splitting oversized Makefile modules and reconciling source-catalog rows while preserving unrelated worktree changes.
+- [ ] Retry M235 only after a fresh eligible `8/8` sample and keep all registered acceptance gates.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
