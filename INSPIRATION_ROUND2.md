@@ -164,7 +164,7 @@ operator control remain the preferred deployment model.
 - [ ] T220 RTREE indexes for spatial bounding-box searches.
 - [ ] T221 BITSET indexes for low-cardinality membership predicates.
 - [ ] T222 Multikey indexes over array-valued fields.
-- [ ] T223 Functional indexes over derived field expressions.
+- [x] T223 Functional indexes over derived field expressions. Reconciled to the existing opt-in TR-023 implementation: `MaterializedSource.BuildFunctionalIndex` publishes a generation-checked index and maintains it on inserts; SQL `LOWER(field) = literal` can use it. The recorded five-sample benchmark reports 98.5x faster lookup, with index construction 4.81x slower and 4.51x more build-time bytes, so it remains opt-in for repeated selective queries. See [TR-023 guide](TR023_FUNCTIONAL_INDEX.md), [focused tests](hat/hatSchema/tr023_functional_index_test.go), and [benchmark](BENCHMARK.md#tr-023-functional-indexes).
 - [ ] T224 Partial indexes restricted by a validated predicate.
 - [x] T225 Covering indexes that return projected fields without row fetches. Already implemented as the opt-in `hatSchema.MaterializedSource.BuildCoveringIndex` path, with SQL projection coverage and scan fallback for uncovered fields. The current same-run benchmark reports 3.30x lower latency, 2.00x lower transient bytes, and 1.49x fewer allocations; retained projected-map memory is excluded, so the feature remains opt-in. See [TR-024 guide](TR024_COVERING_INDEX.md), [tests](hat/hatSchema/tr024_covering_index_test.go), and [benchmark](BENCHMARK.md#tr-024-covering-materialized-indexes).
 - [ ] T226 Explicit index hints with planner diagnostics.
