@@ -34073,3 +34073,18 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-sql-time-partition-pruning-aa` read load1/load5/load15 `13.15/9.66/7.71`, 5 runnable on 32 CPUs. Load1 and load5 failed the `8/8` gate; the runner was not invoked, and no A/A sample, candidate timing, receipt, or evidence directory was created. This is a host deferral, not a control result; the registered schedule remains open for a later fresh eligible sample.
 - Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact `/tmp` scans for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` found no paths; the schedule receipt and evidence directory were absent, and no runner process remained. No cleanup was needed.
+
+## SQL time-partition A/A outer gate deferral — 2026-12-17 06:23 SGT
+
+- `make -s benchmark-sql-time-partition-pruning-aa` sampled load1/load5/load15
+  `4.35/8.69/8.15`, with 9 runnable tasks on 32 CPUs. The load5, load15, and
+  runnable limits failed; the target returned `runner_not_invoked` in `0.076s`
+  before starting Go. No benchmark arms or schedule receipt were created.
+- Immediate `make -s optimization-tmp-current-status` returned exit `0`,
+  total `0`, `remaining: []`. Exact `/tmp` scans for
+  `hatrie-sql-time-partition-*`, `hatrie-go-test-values.*`, and
+  `hatrie-sql-in-*` found no paths. The one-shot receipt and evidence directory
+  were absent, and no Go test runner remained. No manual cleanup was needed.
+- This is an environment deferral, not an A/A result or candidate regression.
+  Keep the registered schedule open for a later fresh eligible sample; do not
+  make an immediate retry.

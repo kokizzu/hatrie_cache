@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 06:21 SGT
+## Active checkpoint — 2026-12-17 06:25 SGT
 
-- CP3539 screened the current queue after CP3538's host-gate deferral. The previously measured priority-queue detached-drain and local-partition task-claim schedules are both closed at unstable unchanged-source controls and were not retried. The unchecked catalogs contain 44 Round 2 rows and 14 original rows, but the scan found no new candidate with a verified live public caller, behavior-preserving scope, and open measurement method. The unique eligible count remains unknown. No test, benchmark, source edit, or task-owned temporary output was created. Preserve the registered SQL time-partition A/A for a later fresh eligible host sample.
+- CP3539 screened the current queue after CP3538's host-gate deferral. The previously measured priority-queue detached-drain and local-partition task-claim schedules are both closed at unstable unchanged-source controls and were not retried. The unchecked catalogs contain 44 Round 2 rows and 14 original rows, but the scan found no new candidate with a verified live public caller, behavior-preserving scope, and open measurement method. The unique eligible count remains unknown. Its documentation is published as `5677dc98c45bc7e7d3e9e75441db3563b043de0b` on `master`. A later fresh SQL time-partition target gate failed at load5/load15 and runnable count before runner setup; cleanup is empty, and the A/A remains open for another later eligible sample.
 
 - CP3537 closed the SQL two-level baseline schedule after three timing spreads exceeded 5% and resources varied; no candidate result or production edit. Its benchmark evidence is published on `master`. CP3538 resumed the already-preregistered SQL time-partition A/A after confirming its parity oracle, exact gate history, and absent one-shot receipt; its selection handoff is published as `04be90277eaf08337a479688c78afb8d499cb68c` on `master` with zero ahead/behind. The 06:06 SGT target preflight failed the load1/load5 gate, so the runner did not start. Cleanup was empty, and the deferral is published as `6ccbbef5a07b4a4a0300728b5a4fb9b299bb1966`; the schedule remains open only for a later eligible sample.
 
@@ -61458,8 +61458,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s benchmark-sql-time-partition-pruning-aa` was invoked at 06:06 SGT and deferred before runner setup: load1/load5/load15 `13.15/9.66/7.71`, 5 runnable on 32 CPUs. Immediate temp audit returned total `0`, `remaining: []`; exact `/tmp` prefixes, one-shot receipt, evidence directory, and runner process were all absent. No A/A sample, candidate timing, or production change occurred. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
 - [x] 2026-12-17 06:06 (0:00) Made one fresh target-gated attempt; the load1/load5 gate failed, so no runner started. Confirmed the schedule receipt and all owned temp paths were absent; no manual cleanup was needed.
 - [x] 2026-12-17 06:10 (0:04) Published the target deferral and cleanup record as `6ccbbef5a07b4a4a0300728b5a4fb9b299bb1966`; post-push fetch verified it on `origin/master` with zero ahead/behind.
-- [ ] Screen a fresh independent current-primary candidate with a live owner and an open measurement method while the time-partition schedule awaits a later host-gate pass; preserve every closed-schedule no-retry rule.
-- [ ] Resume the registered A/A only after a later fresh `8/8` sample; do not make an immediate unchanged retry after this host deferral.
+- [x] 2026-12-17 06:21 (0:10) Completed the independent current-primary candidate screen; disposition and no-retry evidence are recorded in CP3539.
+- [ ] Resume the registered A/A only after another later fresh `8/8` sample; the 06:23 SGT target gate failed load5/load15/runnable and invoked no runner.
 - [ ] If the unchanged-source controls pass, add only a test-only lower-bound comparison, then implement only after exact parity and the preregistered per-case latency/resource gates pass.
 
 ## CP3539 — independent candidate queue screen — 2026-12-17
@@ -61468,6 +61468,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Rechecked the current queue and failed-attempt records before selecting another owner. The priority-queue detached-copy drain failed its original-source A/A stability/resource gate; `runLocalPartitionTasks` task-claim chunking also failed its unchanged-source A/A. Neither schedule is eligible for unchanged retry. The source catalogs list 44 unchecked Round 2 rows and 14 unchecked original rows, but those counts do not equal implementation-ready optimizations. No new row in this screen had all of a live public caller, a behavior-preserving mechanism, and an open measurement method; the globally unique eligible count remains unknown.
 - Kept the already-preregistered SQL time-partition lower-bound candidate open after its target deferred at the host gate. No test or benchmark ran in this screen, no production source changed, and no task-owned temporary path was created.
 - [x] 2026-12-17 06:21 (0:10) Screened the current candidate queue and exact retry history, confirmed there was no newly eligible independent measurement, and preserved the existing dirty worktree and no-retry restrictions.
-- [ ] Run the registered SQL time-partition A/A only after a later fresh eligible `8/8` host sample; do not make an immediate unchanged retry after a failed host gate.
+- [x] 2026-12-17 06:23 (0:02) Published the screen as `5677dc98c45bc7e7d3e9e75441db3563b043de0b`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+- [ ] Run the registered SQL time-partition A/A only after another later fresh eligible `8/8` host sample; the 06:23 SGT target gate failed load5/load15/runnable and invoked no runner.
 - [ ] If controls pass, add only a test-only lower-bound comparison, then implement only after exact parity and every preregistered latency/resource gate pass.
 - [ ] Continue the five-source, hundreds-each objective; 847 catalog rows remain open or unverified, and the globally unique eligible count is unknown.
+
+## CP3540 — SQL time-partition target gate deferral — 2026-12-17
+
+- The fresh `make -s benchmark-sql-time-partition-pruning-aa` attempt at 06:23 SGT reported load1/load5/load15 `4.35/8.69/8.15`, 9 runnable tasks on 32 CPUs. Load5, load15, and runnable count failed the registered `8/8` gate. The target returned exit `0` in `0.076s` with `runner_not_invoked`; no Go test, A/A sample, or candidate timing ran.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Exact scans found no `/tmp` paths matching `hatrie-sql-time-partition-*`, `hatrie-go-test-values.*`, or `hatrie-sql-in-*`; the one-shot schedule receipt and evidence directory were absent, and no Go test runner remained. No manual cleanup was needed.
+- Existing duplicate/overriding-recipe warnings came from unrelated dirty Makefile modules. This is a host deferral, not a control result or candidate regression; keep the schedule open for a later fresh eligible sample and do not make an immediate retry.
+- [x] 2026-12-17 06:25 (0:04) Took one fresh target-gated sample after the independent queue screen, recorded the failed host gate, and verified the exact owned-path cleanup.
+- [ ] Run the one-shot A/A only after a later fresh eligible `8/8` sample; once the runner starts, preserve its result and do not retry that schedule unchanged.
