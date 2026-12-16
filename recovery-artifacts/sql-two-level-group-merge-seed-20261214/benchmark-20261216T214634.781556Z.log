@@ -1,0 +1,31 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkSQLColumnarTwoLevelGroupAggregate
+BenchmarkSQLColumnarTwoLevelGroupAggregate/257_groups/single_level
+BenchmarkSQLColumnarTwoLevelGroupAggregate/257_groups/single_level-2         	     790	   4557108 ns/op	 1178696 B/op	   36675 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/257_groups/single_level-2         	     667	   4642770 ns/op	 1178693 B/op	   36675 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/257_groups/single_level-2         	     697	   4599158 ns/op	 1178696 B/op	   36675 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/257_groups/single_level-2         	     784	   4655505 ns/op	 1178694 B/op	   36675 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/257_groups/single_level-2         	     762	   4559789 ns/op	 1178697 B/op	   36675 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/257_groups/workers_2
+BenchmarkSQLColumnarTwoLevelGroupAggregate/257_groups/workers_2-2            	    1023	   3807698 ns/op	 1702948 B/op	   37001 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/257_groups/workers_2-2            	     796	   3843000 ns/op	 1702966 B/op	   37001 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/257_groups/workers_2-2            	     961	   3814131 ns/op	 1702940 B/op	   37001 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/257_groups/workers_2-2            	     978	   3838674 ns/op	 1702941 B/op	   37001 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/257_groups/workers_2-2            	     897	   3624963 ns/op	 1702939 B/op	   37001 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/unique_groups/single_level
+BenchmarkSQLColumnarTwoLevelGroupAggregate/unique_groups/single_level-2      	      45	  79631591 ns/op	86119753 B/op	  524567 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/unique_groups/single_level-2      	      44	  78434706 ns/op	86119741 B/op	  524567 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/unique_groups/single_level-2      	      45	  76892215 ns/op	86119728 B/op	  524567 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/unique_groups/single_level-2      	      49	  74833740 ns/op	86119693 B/op	  524566 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/unique_groups/single_level-2      	      51	  74624129 ns/op	86119721 B/op	  524566 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/unique_groups/workers_2
+BenchmarkSQLColumnarTwoLevelGroupAggregate/unique_groups/workers_2-2         	      44	  77121917 ns/op	99948408 B/op	  524943 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/unique_groups/workers_2-2         	      46	  79002261 ns/op	99948406 B/op	  524943 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/unique_groups/workers_2-2         	      44	  80615362 ns/op	99948419 B/op	  524943 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/unique_groups/workers_2-2         	      44	  81839534 ns/op	99948444 B/op	  524944 allocs/op
+BenchmarkSQLColumnarTwoLevelGroupAggregate/unique_groups/workers_2-2         	      45	  79184156 ns/op	99948463 B/op	  524943 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	78.318s

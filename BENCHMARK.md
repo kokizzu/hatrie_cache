@@ -18498,6 +18498,21 @@ Resume preflight (2026-12-17 03:13 SGT): load1/load5/load15 was
 gate failed, so its runner was not invoked. This is another environment
 deferral; it does not change the closed status of prior unstable schedules.
 
+### CANDIDATE-SQL-TWO-LEVEL-GROUP-MERGE-SEED-001 — first eligible baseline; schedule closed — 2026-12-17
+
+- Pre-run external sample at 05:46 SGT: load1/load5/load15 `3.25/5.21/6.79`, 4 runnable, 32 CPUs. No benchmark process was active and the evidence directory had no prior baseline log. The target proceeded through its internal gate; its exact internal load line was omitted from the retained terminal output, while the external sample and benchmark log are preserved.
+- `make -s benchmark-sql-two-level-long` completed five samples for each of the four registered cells. The Go test passed and took `78.318s` (`~108s` total target wall time). The timing stability gate failed in three cells, and exact resource parity failed in all four:
+
+| Cell | ns/op min / median / max | Spread | B/op range | allocs/op range |
+| --- | ---: | ---: | ---: | ---: |
+| 257 groups, single-level | 4,557,108 / 4,599,158 / 4,655,505 | 2.14% | 1,178,693–1,178,697 | 36,675 |
+| 257 groups, Workers=2 | 3,624,963 / 3,814,131 / 3,843,000 | 5.72% | 1,702,939–1,702,966 | 37,001 |
+| 32K unique groups, single-level | 74,624,129 / 76,892,215 / 79,631,591 | 6.51% | 86,119,693–86,119,753 | 524,566–524,567 |
+| 32K unique groups, Workers=2 | 77,121,917 / 79,184,156 / 81,839,534 | 5.96% | 99,948,406–99,948,463 | 524,943–524,944 |
+
+- Close this exact baseline schedule; do not rerun it unchanged. Candidate timing and production edits were withheld. This is a control stability/resource failure, not evidence that the worker-zero seed candidate regresses. Keep the candidate open only for a materially different measurement method; proceed to other eligible candidates rather than retrying this schedule.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp` scans for `hatrie-two-level-*`, `hatrie-sql-in-*`, and `hatrie-go-test-values.*` found no paths, and no runner remained. Raw Go output: `recovery-artifacts/sql-two-level-group-merge-seed-20261214/benchmark-20261216T214634.781556Z.log`.
+
 ## SQL Constant Folding
 
 Command: `make benchmark-sql-constant-folding`.

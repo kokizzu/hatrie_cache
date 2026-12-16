@@ -34062,3 +34062,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-sql-correlated-subqueries-fixed-batch-aa` passed its internal load1/runnable `16/16` gate, ran 20 alternating arms with exact-output checks, and ended `PASS` after `130.104s`. The registered A/A spread/resource gates failed; candidate timing and production edits were skipped. Full outcome and raw log are recorded in `BENCHMARK.md` and `GOAL_PROGRESS.md`.
 - The isolated runner reported `scratch_removed=true`. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`; an exact `/tmp` scan for `hatrie-sql-in-*`, `hatrie-go-test-values.*`, and `hatrie-benchmark-md-test.*` returned no paths. A post-run process check found no benchmark process. No manual cleanup was needed.
+
+## SQL two-level group-merge baseline — 2026-12-17 05:46–05:48 SGT
+
+- Ran `make -s benchmark-sql-two-level-long` once after the external 8/8 host sample passed. The Go benchmark completed in `78.318s` (`~108s` target wall time) and the registered control schedule closed for timing instability and resource variation.
+- Immediately afterward, `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. Exact `/tmp` scans for `hatrie-two-level-*`, `hatrie-sql-in-*`, and `hatrie-go-test-values.*` returned no paths, and the process check found no runner. No manual cleanup was needed.
+- Retained benchmark output: `recovery-artifacts/sql-two-level-group-merge-seed-20261214/benchmark-20261216T214634.781556Z.log`. The exact baseline schedule is closed; do not retry it unchanged.
