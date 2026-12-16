@@ -33642,3 +33642,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Read `/proc/loadavg` and the logical CPU count only: load1/load5/load15 `18.90/14.94/11.93`, runnable `23`, CPUs `32`. The registered `8/8` gate failed all four load/runnable limits. No matching benchmark process was active.
 - No test, runner, benchmark, or task-owned temporary path was created. No temporary cleanup was needed; retry only after a fresh eligible sample.
+
+## Inspiration workflow Makefile split test and scratch cleanup — 2026-12-16 12:13 SGT
+
+- Before editing, `make -s makefile-modularization-verify` passed and `make -s test-split-makefile-section` passed 2/2. After the three bounded extractions, the same targets passed; the 24-target dry-run recipe snapshot matched byte-for-byte. Each extraction plan verified exact source reconstruction.
+- The immediate post-test `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; the exact `/tmp/hatrie-inspiration-split.AjgNOP` path was 3,689 bytes before cleanup. It contained only the three plans and the two 760-byte recipe snapshots. The path was previewed as the sole cleanup selection, removed through `make -s tmp-hatrie-clean`, and verified absent.
+- The command hook blocked one read-only command using process substitution before execution. The command was retried as a literal `wc | awk` pipeline; no test or temporary output was created by the denied attempt.
+- No Go tests or benchmarks ran, and no task-owned temporary paths remain.

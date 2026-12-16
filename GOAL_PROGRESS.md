@@ -60775,3 +60775,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue splitting oversized Makefile modules and reconciling source-catalog rows while preserving unrelated worktree changes.
 - [ ] Retry M235 only after a fresh eligible `8/8` sample and keep all registered acceptance gates.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3470 — split oversized inspiration workflow Makefile module — 2026-12-16
+
+- Resume preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `9544bd580d7cd3cc46f4e43a3afebcf24ade7b7b`, zero ahead/behind. The edited inspiration module was clean before the split; unrelated dirty files were preserved.
+- Split the 483-line, 8,502-byte `make/inspiration-workflow-targets.mk` into an ordered aggregator (234 lines, 4,038 bytes) plus replication operations (94 lines, 1,617 bytes), recovery workflows (100 lines, 1,619 bytes), and SQL/transaction workflows (58 lines, 1,384 bytes). The include order remains the original target-definition order; every module is below 300 lines and 10 KiB.
+- Baseline before editing: `make -s makefile-modularization-verify` passed and `make -s test-split-makefile-section` passed 2/2. Each of the three bounded split plans verified exact reconstruction immediately after its extraction. After editing, modularization verification passed, the splitter regression passed 2/2 again, and 24 representative `make -n` target recipes matched the saved baseline byte-for-byte (760 bytes). No product source, runtime behavior, or performance claim changed.
+- The first read-only size-filter command used process substitution and was denied by the command hook before execution; no command or filesystem change occurred. Reran the inventory as `wc -l -c make/*.mk | awk '$1 > 300 || $2 > 10240 {print}'`, which completed. Do not retry the process-substitution form.
+- Immediate post-test Hatrie temporary audit returned `total: 0`, `remaining: []`. The exact private scratch directory `/tmp/hatrie-inspiration-split.AjgNOP` (plans and 760-byte before/after recipe snapshots, 3,689 bytes before cleanup) was reviewed, removed through `make -s tmp-hatrie-clean` with a single-path plan, and verified absent.
+- [ ] Publish the validated split and cleanup record to primary `master`; preserve the unrelated dirty worktree files.
+- [ ] Continue splitting oversized Makefile modules and reconciling source-catalog rows; the globally unique eligible candidate count remains unknown.
+- [ ] Retry registered candidates only after their own fresh eligible host gates and retain all existing correctness, stability, performance, and memory acceptance thresholds.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
