@@ -60893,7 +60893,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The baseline `make -s verify-benchmark-md-update` passed before editing; post-edit validation passed again. The scoped temporary audits before and immediately after validation returned total `0`, `remaining: []`. No task-owned temporary path was created or needed cleanup.
 - A whole-worktree `git diff --check` reported only the existing unrelated `make/optimization.mk:144` blank line at EOF. That user edit was left untouched; the scoped whitespace check for these three documents passed.
 - [x] 2026-12-16 14:23 (0:07) Published the validated host-gate deferral as `130e8f0b82defc7ec76a7578bb16e39323a94462`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Retry CH-039 only after a fresh eligible `8/8` sample; preserve its existing parity, stability, resource, and rollback gates.
+- [x] 2026-12-16 14:36 (0:13) Resumed CH-039 after a fresh eligible sample and reran focused parity before the prototype; the post-test host gate deferred candidate timing, now tracked in CP3480.
 - [ ] Continue splitting oversized Makefile modules while preserving unrelated worktree edits.
 - [ ] Continue reconciling source-catalog rows and screen distinct candidates; the globally unique eligible count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3480 — CH-039 raw-string prototype parity and post-test host-gate deferral — 2026-12-16
+
+- Preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `a2985d6b5769cc06fd55e2a8bacf83491f48b5be`, zero ahead/behind. The CH-039 production and test files were clean before editing; unrelated user edits remain untouched.
+- Test first: unchanged production passed `make -s test-sql-approximate-aggregates` (`ok hatrie_cache/hat/hatSql 0.012s`). The isolated run took about 34 seconds wall time, wrote the 36-byte evidence log `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261216T063038Z-1860285.log`, and reported `scratch_removed=true`.
+- Added the local exact-state raw-string fast path in `hat/hatSql/auto_distinct.go`; canonical JSON keys remain in use for non-string/invalid-UTF-8 inputs and HLL promotion. Updated the candidate parity helper to compare canonical keys. Post-change `make -s test-sql-approximate-aggregates` passed (`ok hatrie_cache/hat/hatSql 0.011s`) in about 33 seconds; its 36-byte evidence log is `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261216T063545Z-1928067.log`, and the wrapper reported `scratch_removed=true`.
+- The immediate scoped Hatrie temp audits after both tests returned total `0`, `remaining: []`; both isolated `/tmp` scratch directories were removed by their wrappers.
+- Fresh post-test sample at 14:36 SGT: load1/load5/load15 `16.89/11.72/9.56`, 4 runnable tasks on 32 CPUs. The registered `8/8` gate failed all three load windows, so the CH-039 candidate benchmark and runner did not start. No candidate performance result exists.
+- The final `make -s verify-benchmark-md-update` passed; its immediate scoped temporary audit returned total `0`, `remaining: []`. Existing duplicate-recipe warnings came from loaded Makefiles.
+- Checkpoint-placement correction: the first patch matched an older repeated CH-039 checklist line and placed CP3480 ahead of CP3478/CP3479. Re-read the section boundaries, restored CP3477, and moved CP3480 to the file tail before validation; no source or test files changed.
+- Keep the tested prototype uncommitted pending the next fresh eligible gate. Roll it back only if correctness or registered benchmark/resource gates fail; do not treat a host deferral as a performance regression.
+- [ ] Run the registered CH-039 five-sample candidate comparison after a fresh eligible `8/8` sample; keep the prototype only if every saved correctness, stability, resource, allocation, and latency threshold passes, otherwise restore production and record the rejection.

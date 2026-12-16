@@ -44301,3 +44301,10 @@ regression; retry only after a later fresh eligible sample.
 - The `benchmark-ch039-after` target and isolated runner were not invoked. No setup, test, timing, candidate comparison, or production edit ran. This is an environment deferral, not a control result or candidate regression; retry only after a fresh eligible sample.
 - The scoped `make -s optimization-tmp-current-status` audits returned total `0`, `remaining: []`. No task-owned temporary path was created or needed cleanup.
 - `make -s verify-benchmark-md-update` passed before and after this note; loaded Makefiles emitted their existing duplicate-recipe warnings.
+
+## CH-039 raw-string exact-set prototype parity and host-gate deferral — 2026-12-16 14:36 SGT
+
+- On unchanged production, `make -s test-sql-approximate-aggregates` passed before the prototype (`ok hatrie_cache/hat/hatSql 0.012s`; about 34 seconds wall time with the isolated cache). The existing raw-string candidate state and public-result parity cases are the test-first coverage.
+- The local prototype stores valid UTF-8 strings directly in the exact set, then canonicalizes through the existing JSON-key path when a non-string/invalid string arrives or when the state promotes to HLL. The same focused target passed after the change (`ok hatrie_cache/hat/hatSql 0.011s`; about 33 seconds wall time). Both isolated wrappers reported `scratch_removed=true`; their 36-byte test logs are recorded in the cleanup note.
+- A fresh post-test read-only sample was load1/load5/load15 `16.89/11.72/9.56`, 4 runnable tasks on 32 CPUs. The registered `8/8` load gate failed all three load limits, so `benchmark-ch039-after` and its isolated runner were not invoked. No candidate timing or performance conclusion was produced.
+- Keep this prototype local and uncommitted pending a fresh eligible gate and the registered five-sample comparison. Retain it only if exact behavior, stability, resource, low-cardinality latency/allocation, and high-cardinality regression gates pass; otherwise restore the production file and record the rejection.

@@ -33713,3 +33713,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The scoped `make -s optimization-tmp-current-status` audit before validation and the immediate audit after post-edit `make -s verify-benchmark-md-update` both returned total `0`, `remaining: []`. No task-owned temporary path was created; no cleanup was needed.
 - Baseline and post-edit `make -s verify-benchmark-md-update` both passed. Existing duplicate-recipe warnings were emitted by loaded Makefiles; no unrelated files were changed.
 - Whole-worktree `git diff --check` stopped on the pre-existing unrelated `make/optimization.mk:144` blank line at EOF; that file was preserved. The scoped `git diff --check` for the three checkpoint documents passed.
+
+## CH-039 candidate parity runs and post-test host-gate audit — 2026-12-16 14:36 SGT
+
+- Before prototype edits, `make -s test-sql-approximate-aggregates` passed (`ok hatrie_cache/hat/hatSql 0.012s`) in about 34 seconds wall time. The exact durable 36-byte result is `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261216T063038Z-1860285.log`; the isolated runner reported `scratch_removed=true`.
+- After the local prototype, the same target passed (`ok hatrie_cache/hat/hatSql 0.011s`) in about 33 seconds wall time. Its 36-byte result is `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261216T063545Z-1928067.log`; the isolated runner again reported `scratch_removed=true`.
+- The immediate `make -s optimization-tmp-current-status` audit after each run returned total `0`, `remaining: []`. No test-owned `/tmp` paths remain. The follow-up CH-039 benchmark was not started because its fresh `8/8` gate failed; no benchmark scratch was created.
+- `make -s verify-benchmark-md-update` passed after the checkpoint edits, followed immediately by the scoped temporary audit returning total `0`, `remaining: []`. A repeated-heading patch initially placed CP3480 before older checkpoints; placement was corrected and the final validation passed. No source or test files changed during that correction.
