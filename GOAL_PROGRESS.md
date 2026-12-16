@@ -1,6 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 05:00 SGT
+## Active checkpoint — 2026-12-17 06:04 SGT
+
+- CP3537 closed the SQL two-level baseline schedule after three timing spreads exceeded 5% and resources varied; no candidate result or production edit. Its benchmark evidence is published on `master`. CP3538 resumed the already-preregistered SQL time-partition A/A after confirming its parity oracle, exact gate history, and absent one-shot receipt; the internal fresh `8/8` gate still decides whether it runs.
 
 - CP3513's CH-042 per-query unchanged-source A/A passed all host gates and exact checksum/resource parity, then closed because A/B/paired timing spreads were 8.11%/17.93%/22.91%, above 5%. Candidate timing did not run; do not repeat this schedule unchanged.
 - CH-039's raw-string exact-state prototype completed its five-sample comparison and was rejected: the low-cardinality exact path was 71.0% faster, but the promoted HLL path used 2,095 more B/op and 129 more allocations/op, violating the strict resource gate. Only the prototype source was restored; no production change remains. CP3515 diagnosed the post-rollback failure: the Make target invoked the direct-Go wrapper with a similar but different filename. The target now uses the isolated-cache wrapper, its wiring regression and focused SQL characterization pass, and test-owned `/tmp` paths are clear. Do not use the old direct-Go wrapper for this target.
@@ -61443,4 +61445,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Three cleanup-log patch attempts failed context validation before writing that file. Re-inspection confirmed there was no partial edit; the exact tail was reread and the entry appended using the matching line.
 - [x] 2026-12-17 05:53 (0:07) Analyzed the completed baseline, closed its unstable control schedule, withheld candidate timing, and confirmed task-owned temporary files were removed.
 - [x] 2026-12-17 05:58 (0:05) Published the baseline record as `14a08aed662e13efde8536cabb71b066b9532f81`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
-- [ ] Screen the queue for the next independent, current-primary optimization candidate; preserve row 75 and the two-level seed candidate as parked, with no unchanged-schedule retries.
+- [x] 2026-12-17 06:04 (0:05) Reconciled the saved `wire.go` review and current candidate queue. The wire proposals remain implemented, closed, or gated; resumed the already-preregistered SQL time-partition A/A, whose prior invocations only deferred at the host gate. Preserved row 75 and the two-level seed candidate as parked.
+
+## CP3538 — resume SQL time-partition current-source control — 2026-12-17
+
+- Current `SQLTimePartitionPruningPlan` scans all configured partitions; configuration sorts ranges and rejects overlap. The test-only lower-bound candidate preserves the same half-open predicate and key order. The unchanged-source oracle already compares all plan fields and ordered keys across 512 reversed-input ranges, explicit boundaries, and 2,000 deterministic windows.
+- The registered current/current A/A in `BENCHMARK.md` has six cases, six alternating 200 ms rounds, a fresh `8/8` host gate, 5% per-arm/paired-ratio limits, and exact resource equality. Prior 03:58, 04:27, and 04:54 invocations deferred before the runner and created no schedule receipt or samples; this unchanged schedule remains open for one fresh eligible attempt.
+- Before the marker check, a shell `if` presence-check was blocked by the command hook (`IfClause` requires a verified Make target); it executed nothing. Recovered with standalone `test -e` (exit `1`, receipt absent) and an exact `find` (no evidence files). No test, benchmark, or source edit ran during this screen. Existing unrelated worktree edits remain untouched.
+- [x] 2026-12-17 06:04 (0:05) Re-read the candidate source, exact preregistered history, characterization, runner, gate, and one-shot marker; confirmed no active benchmark or prior schedule receipt.
+- [ ] Run `make -s benchmark-sql-time-partition-pruning-aa` once; proceed only if its fresh internal `8/8` host gate passes. Close the exact schedule on any stability or resource failure and clean/verify test-owned temporary paths immediately.
+- [ ] If the unchanged-source controls pass, add only a test-only lower-bound comparison, then implement only after exact parity and the preregistered per-case latency/resource gates pass.
