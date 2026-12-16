@@ -61161,3 +61161,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No production code changed. `make -s verify-inspiration` passed (432 items), `make -s verify-benchmark-md-update` passed, and task-path `git diff --check` passed. The Make invocations emitted pre-existing duplicate-recipe warnings from preserved unrelated dirty Makefile modules. Immediate owned-temp status was total `0`, `remaining: []`; the exact `hatrie-benchmark-md-test.*` scan was empty.
 - [x] 2026-12-16 21:14 (0:00) Rechecked the M235 v2 host gate; load1 narrowly exceeded 8/8, so the runner was skipped and the temp audit remained zero.
 - [x] 2026-12-16 21:19 (0:05) Published CP3507 as `a4d4dd4123062c50150b02568e8c0506a3d36e5e`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Only local branch is `master`.
+
+## CP3508 — CH-028 schedule-006 fresh host sample — 2026-12-16
+
+- Preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `11bf702f611f0d2cd8a8c533f335ebe053b38f17`, zero ahead/behind. Only local branch is `master`; existing unrelated edits and recovery artifacts remain preserved.
+- At 21:21 SGT, the read-only `/proc/loadavg` sample reported load1/load5/load15 `5.77/6.55/7.08`, with 12 runnable tasks on 32 CPUs (`nproc` returned 32). Load windows passed but runnable count exceeded the registered `8/8` limit. This was not a sustained eligible window; the schedule target and runner were not invoked.
+- No A/A samples, timing result, test, benchmark output, or task-owned temporary path was created. This is an environment deferral, not a control result or candidate regression. Keep schedule 006 open until a fresh sustained eligible window, then require both stable unchanged-source rounds before candidate timing.
+- No production code changed. `make -s verify-benchmark-md-update` passed and task-path `git diff --check` passed. Make emitted pre-existing duplicate-recipe warnings from preserved unrelated dirty Makefile modules. Immediate owned-temp status was total `0`, `remaining: []`; the exact `hatrie-benchmark-md-test.*` scan was empty. No cleanup was needed.
+- [x] 2026-12-16 21:21 (0:00) Read the CH-028 schedule-006 host gate; 12 runnable tasks exceeded the limit, so the sustained target was skipped.
+- Publication: pending validation and upstream receipt.

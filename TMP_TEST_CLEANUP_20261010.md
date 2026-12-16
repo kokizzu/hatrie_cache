@@ -33843,3 +33843,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-sql-parameterized-views-aa-v2` sampled load1/load5/load15 `8.23/7.49/7.47`, with 6 runnable tasks on 32 CPUs. Load1 exceeded the registered `8/8` limit; the target printed `runner_not_invoked` and completed in 0.04 seconds.
 - No runner, A/A sample, benchmark output, or task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No deletion or cleanup was needed. This is a host-gate deferral, not a control result or candidate regression; retry only after a fresh eligible sample.
+
+## CH-028 schedule-006 read-only host sample — 2026-12-16 21:21 SGT
+
+- The read-only `/proc/loadavg` sample was `5.77/6.55/7.08`, with 12 runnable tasks on 32 CPUs. Load windows passed; runnable count exceeded the registered `8/8` limit, so the sustained schedule and runner were not invoked.
+- No A/A test, benchmark output, or task-owned temporary path was created. This was a single host check, not a sustained eligible sample; no cleanup was needed. Retry only after a fresh sustained eligible window.
