@@ -60998,5 +60998,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; exact scans of `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths. The runner reported `scratch_removed=True`; no manual cleanup was needed.
 - [x] 2026-12-16 17:12 (0:02) Closed the first-pair resource failure for the current CH-042 A/A method; no candidate timing ran.
 - [x] 2026-12-16 17:14 (0:02) Verified runner-owned scratch cleanup; the inventory and exact `/tmp` prefix scans were empty.
-- [ ] Publish the CH-042 resource-gate closure and fixed-batch preregistration to `master` before changing the harness.
+- [x] 2026-12-16 17:20 (0:02) Published the CH-042 resource-gate closure and fixed-batch preregistration as `4799874c59d885583b558a0dddc981f80b70724c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Test first: implement and validate the fixed 16-query resource batch, then run a new CH-042 A/A only after a fresh eligible `8/8` gate; candidate timing remains blocked until every control passes.
