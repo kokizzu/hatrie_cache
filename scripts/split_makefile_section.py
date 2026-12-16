@@ -13,7 +13,8 @@ import argparse
 from pathlib import Path
 
 
-ROOT = Path("Makefile")
+DEFAULT_SOURCE = Path("Makefile")
+ROOT = DEFAULT_SOURCE
 DEFAULT_PLAN = Path("recovery-artifacts/makefile-split-c015-20261204/plan.json")
 DEFAULT_HEADING = b"# c015-simd-targets"
 DEFAULT_DESTINATION = Path("make/c015-simd.mk")
@@ -242,8 +243,15 @@ def verify_plan(plan_path: Path) -> None:
 
 
 def main() -> int:
+    global ROOT
+
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices={"plan", "apply", "normalize", "verify"})
+    parser.add_argument(
+        "--source",
+        type=Path,
+        help="Makefile to edit (defaults to Makefile; apply/normalize/verify infer it from the plan)",
+    )
     parser.add_argument("--plan", type=Path, default=DEFAULT_PLAN)
     parser.add_argument("--heading", default=DEFAULT_HEADING.decode())
     parser.add_argument("--end-anchor", default=None)
@@ -253,6 +261,7 @@ def main() -> int:
     args = parser.parse_args()
     action = args.action
     if action == "plan":
+        ROOT = args.source or DEFAULT_SOURCE
         make_plan(
             args.plan,
             args.heading.encode(),
@@ -261,11 +270,19 @@ def main() -> int:
             args.preview_target,
             args.end_anchor.encode() if args.end_anchor else None,
         )
-    elif action == "apply":
+    else:
+        plan_source = Path(str(load_plan(args.plan)["source"]))
+        if args.source is not None and args.source != plan_source:
+            raise SystemExit(
+                f"--source {args.source} does not match the plan source {plan_source}"
+            )
+        ROOT = args.source or plan_source
+
+    if action == "apply":
         apply_plan(args.plan)
     elif action == "normalize":
         normalize_applied(args.plan)
-    else:
+    elif action == "verify":
         verify_plan(args.plan)
     return 0
 

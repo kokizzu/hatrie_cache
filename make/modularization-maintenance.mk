@@ -6,6 +6,10 @@ makefile-modularization-verify:
 test-makefile-split-plan-cleanup:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/test_cleanup_makefile_split_plans.py
 
+.PHONY: test-split-makefile-section
+test-split-makefile-section:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s scripts -p 'test_split_makefile_section.py' -v
+
 MAKEFILE_SPLIT_CLEANUP_PLAN ?= /tmp/hatrie-makefile-split-cleanup.plan
 MAKEFILE_SPLIT_CLEANUP_PATHS ?=
 .PHONY: makefile-split-plan-cleanup-preview makefile-split-plan-cleanup-apply
@@ -16,6 +20,7 @@ makefile-split-plan-cleanup-apply:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/cleanup_makefile_split_plans.py apply --plan '$(MAKEFILE_SPLIT_CLEANUP_PLAN)'
 
 BOUNDED_SPLIT_PLAN ?= recovery-artifacts/makefile-split-codec-20261205/plan.json
+BOUNDED_SPLIT_SOURCE ?= Makefile
 BOUNDED_SPLIT_HEADING ?= \# default-value-suppression-feature
 BOUNDED_SPLIT_END_ANCHOR ?= test-topk-c222:
 BOUNDED_SPLIT_DESTINATION ?= make/codec-feature-targets.mk
@@ -26,6 +31,7 @@ BOUNDED_SPLIT_PREVIEW_TARGET ?= test-codec-default-value-suppression
 makefile-split-bounded-plan:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/split_makefile_section.py plan \
 		--plan '$(BOUNDED_SPLIT_PLAN)' \
+		--source '$(BOUNDED_SPLIT_SOURCE)' \
 		--heading '$(BOUNDED_SPLIT_HEADING)' \
 		--end-anchor '$(BOUNDED_SPLIT_END_ANCHOR)' \
 		--destination '$(BOUNDED_SPLIT_DESTINATION)' \
@@ -33,10 +39,14 @@ makefile-split-bounded-plan:
 		--preview-target '$(BOUNDED_SPLIT_PREVIEW_TARGET)'
 
 makefile-split-bounded-apply:
-	PYTHONDONTWRITEBYTECODE=1 python3 scripts/split_makefile_section.py apply --plan '$(BOUNDED_SPLIT_PLAN)'
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/split_makefile_section.py apply \
+		--plan '$(BOUNDED_SPLIT_PLAN)' \
+		--source '$(BOUNDED_SPLIT_SOURCE)'
 
 makefile-split-bounded-verify:
-	PYTHONDONTWRITEBYTECODE=1 python3 scripts/split_makefile_section.py verify --plan '$(BOUNDED_SPLIT_PLAN)'
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/split_makefile_section.py verify \
+		--plan '$(BOUNDED_SPLIT_PLAN)' \
+		--source '$(BOUNDED_SPLIT_SOURCE)'
 
 .PHONY: makefile-split-codec-publish-check makefile-split-codec-publish-stage
 .PHONY: makefile-split-codec-publish-review makefile-split-codec-publish-commit

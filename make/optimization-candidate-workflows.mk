@@ -1,0 +1,112 @@
+.PHONY: benchmark-command-response-size-aa
+benchmark-command-response-size-aa:
+	GOMAXPROCS=1 \
+	GO_TEST_MODE=bench \
+	GO_TEST_COUNT=8 \
+	GO_TEST_PACKAGE=./hat/hatCommand \
+	GO_TEST_BENCH=BenchmarkCommandResponseMarshalSizeAABaseline \
+	GO_TEST_BENCHTIME=200ms \
+	GO_TEST_EVIDENCE_DIR=recovery-artifacts/wire-response-marshal-aa-20261205 \
+	GO_TEST_SCRATCH_PREFIX=hatrie-go-response-marshal. \
+	GO_TEST_TARGET='make benchmark-command-response-size-aa' \
+	GO_TEST_LABEL='Command response marshal size-pass A/A calibration' \
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
+
+.PHONY: optimization-review-command-response-size-aa
+optimization-review-command-response-size-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_wire_response_aa_report.py
+
+.PHONY: test-mz025-active-count
+test-mz025-active-count:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestTypedTableAggregateArrangementsActiveCountTracksLeases$$' \
+		--evidence recovery-artifacts/mz025-active-count-20261205
+
+.PHONY: benchmark-mz025-active-count-long-aa
+.PHONY: optimization-checkpoint-view
+optimization-checkpoint-view:
+	python3 scripts/optimization_checkpoint_view.py
+
+.PHONY: test-optimization-go-test-runner
+OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG ?= recovery-artifacts/optimization-go-test-runner-20261208/test.log
+test-optimization-go-test-runner:
+	@mkdir -p $(dir $(OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG))
+	@python3 -B -m unittest discover -s scripts -p 'test_optimization_go_test_runner.py' -v > '$(OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG)' 2>&1; status=$$?; cat '$(OPTIMIZATION_GO_TEST_RUNNER_TEST_LOG)'; exit $$status
+
+OPTIMIZATION_SEARCH_TERM ?= TypedTableSortedArrangement
+export OPTIMIZATION_SEARCH_TERM
+
+.PHONY: optimization-search-history
+optimization-search-history:
+	python3 scripts/optimization_checkpoint_view.py --search "$$OPTIMIZATION_SEARCH_TERM"
+
+.PHONY: optimization-roaring-snapshot-single-decode-fixture-syntax test-roaring-snapshot-single-decode-characterization benchmark-roaring-snapshot-single-decode-calibration
+optimization-roaring-snapshot-single-decode-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py --fixture hat/hatDataStructure/roaring_snapshot_single_decode_test.go
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py --fixture hat/hatDataStructure/roaring_snapshot_single_decode_internal_test.go
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py --fixture hat/hatDataStructure/roaring_snapshot_single_decode_calibration_test.go
+
+test-roaring-snapshot-single-decode-characterization: optimization-roaring-snapshot-single-decode-fixture-syntax
+	@python3 -B scripts/optimization_go_test_runner.py --mode test --package ./hat/hatDataStructure --run '^TestRoaring(BitmapSnapshotRestore(Characterization|PreservesValidationErrors|SingleDecodeParity)|SnapshotRestoreCalibrationWorkloadShapes)$$' --verbose --evidence recovery-artifacts/roaring-snapshot-single-decode-20261208
+
+benchmark-roaring-snapshot-single-decode-calibration: optimization-roaring-snapshot-single-decode-fixture-syntax
+	HATRIE_ROARING_SNAPSHOT_AA=1 PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestRoaringBitmapSnapshotRestoreCalibration$$' \
+		--benchtime 200ms \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/roaring-snapshot-single-decode-20261208
+
+OPTIMIZATION_STAGE_PATCH_PATH ?=
+OPTIMIZATION_STAGE_PATCH_PLAN ?= /tmp/hatrie-optimization-stage-patch-cleanup.plan
+.PHONY: optimization-stage-patch-cleanup-preview optimization-stage-patch-cleanup-apply
+optimization-stage-patch-cleanup-preview:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_stage_patch_cleanup.py plan --path '$(OPTIMIZATION_STAGE_PATCH_PATH)' --plan '$(OPTIMIZATION_STAGE_PATCH_PLAN)'
+
+optimization-stage-patch-cleanup-apply:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_stage_patch_cleanup.py apply --path '$(OPTIMIZATION_STAGE_PATCH_PATH)' --plan '$(OPTIMIZATION_STAGE_PATCH_PLAN)'
+
+.PHONY: optimization-candidate-diff
+optimization-candidate-diff:
+	python3 scripts/optimization_candidate_diff.py
+
+.PHONY: stage-mz025-active-count
+stage-mz025-active-count:
+	python3 scripts/optimization_stage_mz025_active_count.py
+
+.PHONY: commit-mz025-active-count
+commit-mz025-active-count:
+	python3 scripts/optimization_stage_mz025_active_count.py commit
+
+.PHONY: push-mz025-active-count
+push-mz025-active-count:
+	python3 scripts/optimization_stage_mz025_active_count.py push
+
+.PHONY: stage-mz025-progress
+stage-mz025-progress:
+	python3 scripts/optimization_stage_mz025_active_count.py stage-progress
+
+.PHONY: commit-mz025-progress
+commit-mz025-progress:
+	python3 scripts/optimization_stage_mz025_active_count.py commit-progress
+
+.PHONY: push-mz025-progress
+push-mz025-progress:
+	python3 scripts/optimization_stage_mz025_active_count.py push-progress
+
+benchmark-mz025-active-count-long-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode benchmark \
+		--package ./hat/hatSql \
+		--bench '^BenchmarkTypedTableAggregateArrangementsActiveCount$$' \
+		--benchtime 1s \
+		--count 8 \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/mz025-active-count-long-window-20261206

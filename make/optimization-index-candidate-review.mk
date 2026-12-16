@@ -1,0 +1,101 @@
+.PHONY: optimization-ordered-index-rekey-fixture-syntax test-ordered-index-rekey-parity
+optimization-ordered-index-rekey-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/ordered_index_rekey_candidate_test.go
+
+test-ordered-index-rekey-parity: optimization-ordered-index-rekey-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestOrderedIndexRekeySingleShiftCandidateParity$$' \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/ordered-index-rekey-single-shift-20261206
+
+.PHONY: optimization-topk-sparse-restore-fixture-syntax test-topk-sparse-restore-parity
+optimization-topk-sparse-restore-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/top_k_restore_candidate_test.go
+
+test-topk-sparse-restore-parity: optimization-topk-sparse-restore-fixture-syntax
+	GOMAXPROCS=1 \
+	GO_TEST_MODE=test \
+	GO_TEST_PACKAGE=./hat/hatDataStructure \
+	GO_TEST_RUN='^TestTopKSparseSnapshotRestoreParity$$' \
+	GO_TEST_EVIDENCE_DIR=recovery-artifacts/topk-sparse-restore-20261206 \
+	GO_TEST_SCRATCH_PREFIX=hatrie-go-topk-restore. \
+	GO_TEST_TARGET='make test-topk-sparse-restore-parity' \
+	GO_TEST_LABEL='Top-K sparse restore test-first parity' \
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_c015_isolated.py
+
+MZ038_RUN_TAG ?= baseline
+
+.PHONY: optimization-mz038-large-page-fixture-syntax test-mz038-large-page-parity
+optimization-mz038-large-page-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatSql/mz038_large_page_snapshot_candidate_test.go
+
+test-mz038-large-page-parity: optimization-mz038-large-page-fixture-syntax
+	GO_TEST_LOG=recovery-artifacts/mz038-large-page-snapshot-20261206/$(MZ038_RUN_TAG)-parity.log \
+	GO_TEST_PACKAGE=./hat/hatSql \
+	GO_TEST_RUN='^(TestMZ038LargePageSnapshotIsolation|TestTypedTableSortedArrangementRowsPageReturnsBoundedIndependentSnapshot)$$' \
+	GO_TEST_SCRATCH_PREFIX=hatrie-go-test-values \
+	GO_TEST_MODE=test \
+	bash ./scripts/go-test-isolated.sh
+
+.PHONY: optimization-tt024-single-token-fixture-syntax test-tt024-single-token-posting-parity
+optimization-tt024-single-token-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatSchema/tt024_single_token_posting_candidate_test.go
+
+test-tt024-single-token-posting-parity: optimization-tt024-single-token-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSchema \
+		--run '^TestTT024SingleTokenPosting(EmitParity|PublicLookupParityAndOwnership)$$' \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/tt024-single-token-fast-path-20261206
+
+.PHONY: optimization-tt024-prefix-single-posting-fixture-syntax test-tt024-prefix-single-posting-parity
+optimization-tt024-prefix-single-posting-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatCache/tt024_prefix_single_posting_candidate_test.go
+
+test-tt024-prefix-single-posting-parity: optimization-tt024-prefix-single-posting-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatCache \
+		--run '^TestTT024PrefixSinglePostingCandidateParity$$' \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/tt024-prefix-single-posting-20261206
+
+.PHONY: optimization-sb-monotonic-append-fixture-syntax test-sb-monotonic-append-parity
+optimization-sb-monotonic-append-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/sparse_bitset_monotonic_append_candidate_test.go
+
+test-sb-monotonic-append-parity: optimization-sb-monotonic-append-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestSparseBitsetMonotonicContainerAppendParity$$' \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/sb-monotonic-container-append-20261206
+
+.PHONY: optimization-sb-monotonic-append-calibration-fixture-syntax
+optimization-sb-monotonic-append-calibration-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/sparse_bitset_monotonic_append_candidate_test.go
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/sparse_bitset_monotonic_append_calibration_test.go
+
+.PHONY: test-sb-monotonic-append-pinned-host-gate
+test-sb-monotonic-append-pinned-host-gate: optimization-sb-monotonic-append-calibration-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestSparseBitsetAppendPinnedHostGateCPULimit$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/sb-monotonic-container-append-20261206
