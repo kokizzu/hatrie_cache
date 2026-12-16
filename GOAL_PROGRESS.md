@@ -60743,3 +60743,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue row-level owner, caller, test, benchmark, and failure-history reconciliation across the five primary catalogs; unique eligible count remains unknown.
 - [ ] Continue splitting the remaining oversized Makefile modules while preserving unrelated working-tree edits.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3467 — split CHU SQL workflows from oversized Makefile module — 2026-12-16
+
+- Resume preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `be989f4a45e9639801d3ede15721fcba9abfa67b`, zero ahead/behind. The target module was clean before the split; unrelated source, Makefile, script, and recovery-artifact changes remain untouched.
+- Split the contiguous CHU-31 through CHU-44 target workflow from the 4,486-line, 119,755-byte `make/tt048-priority-visibility-queue.mk` into `make/sql-chu31-chu44-targets.mk` (295 lines, 5,400 bytes). The original module is now 4,193 lines, 114,440 bytes; further modularization remains open. The include is at the original tail position, preserving target definition order.
+- Before-change baseline: `make -s makefile-modularization-verify` and `make -s test-split-makefile-section` passed; ten representative CHU targets emitted 316 bytes of dry-run recipes. After the split, `makefile-split-bounded-verify` confirmed exact source reconstruction, `makefile-modularization-verify` passed, the same ten recipes matched byte-for-byte, and `make -s test-split-makefile-section` exited 0. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- The private `/tmp/hatrie-tt048-chu-split` directory was reviewed (8 KiB; split plan plus cleanup plan), removed by the existing script-backed `make -s tmp-hatrie-clean` using the exact reviewed directory path, and verified absent. No production source, runtime behavior, benchmark result, or performance claim changed.
+- [ ] Publish the validated CHU SQL Makefile split and checkpoint to `master`; record the receipt after post-push verification.
+- [ ] Continue splitting oversized Makefile modules and reconcile the five source catalogs; preserve unrelated working-tree edits.
+- [ ] Continue the full hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

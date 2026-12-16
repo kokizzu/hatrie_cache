@@ -33630,3 +33630,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Read `/proc/loadavg` and logical CPU count only: load1/load5/load15 `7.98/9.36/8.39`, runnable `5`, CPUs `32`. The registered `8/8` gate fails load5 and load15, so no candidate test, benchmark, or runner started.
 - Process inspection found one unrelated Go test and no matching candidate benchmark. No task-owned temporary paths were created; there was nothing to clean.
 - This is a host-gate deferral, not a candidate result. Retry timing only after a fresh eligible sample.
+
+## CHU Makefile split test and scratch cleanup — 2026-12-16 11:45 SGT
+
+- Baseline `make -s test-split-makefile-section` passed before editing. After extracting the CHU-31 through CHU-44 workflow, `make -s test-split-makefile-section` exited 0 and the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- The exact pre-split section was verified from `/tmp/hatrie-tt048-chu-split/plan.json`; splitter verification confirmed byte-for-byte reconstruction. The private 8 KiB directory was previewed as the sole cleanup target and removed through `make -s tmp-hatrie-clean`; the exact path is absent.
+- No Go tests or benchmarks ran and no task-owned temporary files remain.
