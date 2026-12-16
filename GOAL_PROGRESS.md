@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 06:55 SGT
+## Active checkpoint — 2026-12-17 06:58 SGT
 
 - CP3541 selected a materially revised RPD-011 A/A method after schedule 001 failed stability. The candidate remains `RemotePartCache.makeRoomLocked` rescanning the entries map once per victim under the cache lock. Schedule 002 is preregistered at `1s × 16` samples per cell (two groups of eight), with the same correctness/resource/acceptance gates, a durable raw log, and a one-shot receipt. The benchmark Markdown validator passed and the immediate temp audit was `total=0`; preregistration is published as `5e5619d7d01d0c85b1ceb3b553eca12b0292527c` on `master`. The test-first harness passes all 11 focused tests; the legacy entry point refuses closed schedule 001, and cleanup audits are empty. The harness is published as `a3cf758066c60cf5bd2ed5bc4640abaa41f85721`, verified on `origin/master` with zero ahead/behind. The 06:54:53 SGT schedule 002 gate failed load5/load15 and runnable count before runner setup; no receipt/evidence was created and cleanup was empty. No production code has changed.
 
@@ -61500,5 +61500,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-17 06:50 (0:08) Implemented the schedule 002 runner and Make target; all 11 harness tests passed, the legacy target refused closed schedule 001, and the immediate temp audit was zero.
 - [x] 2026-12-17 06:52 (0:02) Published the validated harness as `a3cf758066c60cf5bd2ed5bc4640abaa41f85721`; post-push fetch verified the commit on `origin/master` with zero ahead/behind.
 - [x] 2026-12-17 06:55 (0:01) Tried the schedule 002 gate at 06:54:53 SGT; load5/load15 `8.01/8.76` and runnable `10` failed before runner setup. Cleanup was empty; keep the schedule open and do not retry immediately.
+- [x] 2026-12-17 06:58 (0:03) Published the schedule 002 host-gate deferral and cleanup record as `9e3922382d1ab016880f32663bc15dfb357debe5`; post-push fetch verified `origin/master` with zero ahead/behind.
+- [ ] Continue the saved read-only screen of `hat/hatCommand/wire.go`; inspect its relevant functions and `BENCHMARK.md` history before selecting another candidate.
 - [ ] Run schedule 002 after a later fresh eligible `8/8` gate; do not start candidate timing unless every control and resource gate passes.
 - [ ] Implement the eviction candidate only after stable controls and public-API parity; keep only if all preregistered latency/resource limits pass, otherwise restore and record the rejection.
