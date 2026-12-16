@@ -60677,3 +60677,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-16 09:11 (0:30) Split and published the optimization candidate review module as `ccbad78991c8210bc61537433c9c29b059a524b7`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue splitting remaining oversized Makefile modules and replay command-hook denial, allowed-command, and prohibited-command workflows while preserving unrelated working-tree edits.
 - [ ] Continue the five-source optimization objective with correctness first, no contract or behavior changes, and the globally unique eligible candidate count unknown until reconciliation is complete.
+
+## CP3461 — split SQL query Makefile workflows — 2026-12-16
+
+- Resume preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `310d4430b1f997f9668b1b64131178a3e4278c1a`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain preserved.
+- Split the clean 367-line, 12,588-byte `make/sql-query-targets.mk` into a 9-line include index and four ordered modules: query planner candidates (124 lines), index/source ownership (60), row materialization (60), and columnar workflows (124). The modules remain well under 300 lines and 10 KiB. The root Makefile's existing include position is unchanged.
+- Before/after validation passed: `make -s makefile-modularization-verify`; `make -s test-split-makefile-section` (2/2); and a 30-target `make -sn` comparison with identical recipe output and all 70 normalized duplicate-recipe warnings unchanged. The final extraction's exact reconstruction passed; after moving the source-ownership inspection target into its adjacent module, the modularization audit and dry-run comparison still matched. `git diff --check` passed.
+- Three plan safeguards stopped before changing source: the first destination already existed as a different tracked module, the initial row boundary included an ownership target in the wrong group, and the columnar plan inherited an unrelated default end anchor. The destination and row boundary were corrected; the final section explicitly cleared the end anchor. No Make target recipe or behavior changed.
+- No production Go code, API contract, runtime behavior, or performance claim changed. `BENCHMARK.md` remains untouched because this was a build-file organization change.
+- [ ] Publish the validated SQL query Makefile split and these records to the verified `master`; close this item only after post-push fetch confirms the upstream receipt.
+- [ ] Continue splitting remaining oversized Makefile modules and screen the open optimization candidates, preserving unrelated working-tree changes.
