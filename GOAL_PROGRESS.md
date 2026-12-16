@@ -60787,3 +60787,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue splitting oversized Makefile modules and reconciling source-catalog rows; the globally unique eligible candidate count remains unknown.
 - [ ] Retry registered candidates only after their own fresh eligible host gates and retain all existing correctness, stability, performance, and memory acceptance thresholds.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3471 — split additional CHU workflows from TT-048 Makefile module — 2026-12-16
+
+- Resume preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `966d3b25844306123bb26ac702316bbdac1d5b46`, zero ahead/behind. The TT-048 module was clean before editing; unrelated worktree changes remain untouched.
+- Extracted the contiguous CHU42/43/24/26/28 target workflow (128 lines) to `make/sql-chu24-28-42-43-targets.mk` (127 lines, 2,257 bytes), inserting the include at the original position before `inspect-test-tmp`. The remaining `make/tt048-priority-visibility-queue.mk` is 4,067 lines / 112,226 bytes; further splitting remains open.
+- Baseline `make -s makefile-modularization-verify` passed; `make -s test-split-makefile-section` passed 2/2 before editing. After extraction, the bounded verifier confirmed exact reconstruction; modularization verification passed; the same 35 selected CHU test, package, format, benchmark, race, vet, and commit dry-run recipes matched byte-for-byte (1,039 bytes); the splitter regression passed 2/2. No product source, runtime behavior, Go test, or benchmark changed.
+- Immediate post-test Hatrie temporary audit returned `total: 0`, `remaining: []`. The private `/tmp/hatrie-tt048-chu-tail-split.LD9FfY` scratch (2,862 bytes including its reviewed cleanup plan) was removed via `make -s tmp-hatrie-clean` using its exact one-path plan and verified absent.
+- Failed checkpoint-placement patch — 2026-12-16 12:21 SGT: a repeated completion-line anchor inserted CP3471 beside the older CP3365 section. Staged-diff review caught the ordering issue before commit; the section is now relocated to the file tail. No source, test, or Git publication state was affected.
+- [ ] Publish the validated CHU workflow split and cleanup record to primary `master`, preserving unrelated worktree changes.
+- [ ] Continue splitting oversized Makefile modules and reconciling source-catalog rows; the globally unique eligible candidate count remains unknown.
+- [ ] Retry registered candidates only after their own fresh eligible host gates and retain all existing correctness, stability, performance, and memory acceptance thresholds.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
