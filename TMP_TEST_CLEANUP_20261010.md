@@ -33769,3 +33769,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The expected-red `make -s test-ch042-storage-sample` run produced isolated evidence logs `test-20261216T092349.467077Z.log` and `test-20261216T092639.562741Z.log`; both runners reported `scratch_removed=True`. The SQL package passed and the HatTrie package failed on the intentionally missing fixed-batch helper.
 - The post-implementation target passed both packages in about 5:48 wall time. Green evidence: `test-20261216T093536.944073Z.log` and `test-20261216T093819.000835Z.log`; both runners reported `scratch_removed=True`.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were empty. No manual deletion was needed. Existing duplicate-target warnings came from unrelated dirty Makefile modules.
+
+## CH-042 fixed-batch A/A host-gate deferral — 2026-12-16 17:51 SGT
+
+- The fresh `8/8` host sample failed at load1/load5/load15 `7.37/9.07/8.03` with 8 runnable tasks on 32 CPUs. The benchmark target and runner were not invoked, so no test-owned `/tmp` path or evidence log was created; no cleanup was needed.
+- An unrelated automatic sort job was active and left untouched. Retry only after a fresh eligible host sample.

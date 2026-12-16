@@ -61011,3 +61011,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Published the test-harness fix, checkpoint, cleanup record, and four expected-red/green evidence logs as `58634b6fdad60c2e6fb1e510bdd36363d6babca3`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. The commit contains only the eight reviewed CH-042 paths.
 - [x] 2026-12-16 17:45 (0:04) Published CP3489 as `58634b6fdad60c2e6fb1e510bdd36363d6babca3`; post-push fetch verified it on upstream `master` at zero ahead/behind.
 - [ ] Run the revised CH-042 unchanged-source A/A only after a fresh eligible `8/8` host sample; require exact resource equality, checksum parity, and all registered 5% stability gates before any candidate timing. Production remains unchanged.
+
+## CP3490 — CH-042 host-gate deferral after fixed-batch helper — 2026-12-16
+
+- Preflight confirmed local `master`, `origin/master`, and the latest fetched upstream matched at `959911e6fb6306f14b05e1a09724c10b9fc68367`, zero ahead/behind; only local `master` exists. Existing unrelated worktree edits and recovery artifacts remain preserved.
+- Fresh read-only host sample at 17:51 SGT: load1/load5/load15 `7.37/9.07/8.03`, 8 runnable tasks on 32 CPUs. The registered `8/8` gate failed on load5 and load15. An unrelated automatic sort job was active. The CH-042 benchmark target and runner were not invoked; no workload setup, test, timing, or task-owned temporary path was created.
+- This is an environment deferral, not a control result or candidate regression. Retry the revised unchanged-source A/A only after a fresh eligible `8/8` sample. Candidate timing remains blocked until the full control schedule passes exact resource equality, checksum, and stability gates.
+- [x] 2026-12-16 17:51 (0:01) Rechecked the CH-042 host gate and deferred before runner setup at `7.37/9.07/8.03`, 8 runnable on 32 CPUs; no task-owned temporary path was created.
+- [ ] Run the revised CH-042 unchanged-source A/A only after a fresh eligible `8/8` host sample; preserve the registered parity, resource, stability, and candidate thresholds.

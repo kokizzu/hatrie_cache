@@ -44402,3 +44402,9 @@ A/A schedule only after those tests pass and a fresh host gate is eligible.
 - The variable-duration resource measurement schedule remains closed under CP3488. Test first, the added fixed-batch repeatability test failed compilation because its measurement helper was not yet implemented; the SQL sampling package passed. Expected-red logs: `recovery-artifacts/ch042-hattrie-sampling-20261214/test-20261216T092349.467077Z.log` and `test-20261216T092639.562741Z.log`.
 - Implemented the preregistered test-only resource method: 16 full query/checksum calls per arm, explicit GC, automatic GC disabled only around the batch and restored before unchanged timed pairs. The test asserts exactly 16 full-source calls per batch, checksum parity, and identical same-source bytes/allocations. The focused SQL/HatTrie Make target passed; green logs: `test-20261216T093536.944073Z.log` and `test-20261216T093819.000835Z.log`.
 - This is measurement-harness work only. No A/A timing, candidate timing, production edit, contract change, or acceptance-threshold change occurred. The next A/A attempt still requires a fresh eligible `8/8` host gate and the existing exact-resource, checksum, stability, and candidate gates.
+
+## CH-042 fixed-batch A/A host-gate deferral — 2026-12-16 17:51 SGT
+
+- The fresh read-only sample was load1/load5/load15 `7.37/9.07/8.03`, 8 runnable tasks on 32 CPUs. The registered `8/8` host gate failed on load5 and load15; an unrelated automatic sort job was active.
+- The CH-042 target and runner were not invoked. No test setup, A/A timing, candidate timing, or task-owned temporary path was created. This is an environment deferral, not a control failure or candidate regression.
+- Retry the revised fixed-batch A/A only after a fresh eligible `8/8` sample. The old variable-duration resource schedule remains closed; candidate timing requires a complete stable control with exact resource and checksum parity.
