@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 00:52 SGT
+## Active checkpoint — 2026-12-17 00:56 SGT
 
 - CP3513's CH-042 per-query unchanged-source A/A passed all host gates and exact checksum/resource parity, then closed because A/B/paired timing spreads were 8.11%/17.93%/22.91%, above 5%. Candidate timing did not run; do not repeat this schedule unchanged.
 - CH-039's raw-string exact-state prototype completed its five-sample comparison and was rejected: the low-cardinality exact path was 71.0% faster, but the promoted HLL path used 2,095 more B/op and 129 more allocations/op, violating the strict resource gate. Only the prototype source was restored; no production change remains. CP3515 diagnosed the post-rollback failure: the Make target invoked the direct-Go wrapper with a similar but different filename. The target now uses the isolated-cache wrapper, its wiring regression and focused SQL characterization pass, and test-owned `/tmp` paths are clear. Do not use the old direct-Go wrapper for this target.
@@ -61267,5 +61267,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Full staged `git diff --cached --check` reports only padded trailing whitespace on the raw log's CPU model line. Keep the Go output byte-identical; scoped staged whitespace checks for the three Markdown files pass.
 - Three documentation patch attempts were rejected atomically: two used stale EOF anchors, and one named `GOAL_PROGRESS.md` twice in a single patch. No tracked files changed. After rereading the live file endings and consolidating each file into one update operation, this entry was appended at the actual EOF. Do not retry those failed patch forms.
 - [x] 2026-12-17 00:43 (0:06) Ran and closed the registered T-U50 three-second current-source A/A schedule after 10/18 cells met the 5% gate; no candidate timing or production change occurred.
+- [x] 2026-12-17 00:56 (0:02) Published the CP3517 evidence as `f3ef69bd2ec8f69f9e5d16e8f17fd9c685f065ac`; normal push succeeded, and post-push fetch verified `HEAD == FETCH_HEAD == origin/master` at zero ahead/behind.
 - After documentation edits, `make -s verify-benchmark-md-update` passed; its immediate audit was total `0`, `remaining: []`, exact `/tmp` scans were empty, and task-scoped `git diff --check` passed. Existing duplicate-recipe warnings are from preserved unrelated dirty Makefile modules.
 - [ ] Select the next independent current-primary candidate with a real public workload and no binding retry restriction; continue the five-source owner/caller/test/benchmark/failure reconciliation. The globally unique eligible candidate count remains unknown.
