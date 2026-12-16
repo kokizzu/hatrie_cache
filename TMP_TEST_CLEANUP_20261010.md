@@ -34110,3 +34110,14 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
   `total: 0`, `remaining: []`. Exact `/tmp` scans for
   `hatrie-rpd011-harness-test.*` and `hatrie-rpd011-*` found no paths. No
   task-owned temporary files needed manual deletion.
+
+## RPD-011 schedule 002 host-gate deferral — 2026-12-17 06:54 SGT
+
+- The target sampled load1/load5/load15 `7.31/8.01/8.76`, 10 runnable tasks,
+  on 32 CPUs. It exited `2` with `host_gate_failed` in `0.080s`; load5, load15,
+  and runnable count failed before runner setup. There is no one-shot receipt
+  or evidence directory and no benchmark ran.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`,
+  `remaining: []`; exact `/tmp` scans for `hatrie-sql-in-*` found no paths.
+  No cleanup was needed. Keep schedule 002 open for a later fresh eligible
+  host sample; do not immediately retry.

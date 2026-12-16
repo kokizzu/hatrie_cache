@@ -44889,3 +44889,13 @@ receipt and remains an environment deferral. Preserve the existing candidate
 acceptance limits: both 16- and 64-victim medians improve by at least 10%, the
 one-victim median regresses by no more than 3%, and resources remain unchanged.
 No implementation or candidate comparison exists yet.
+
+### RPD-011 schedule 002 host-gate deferral — 2026-12-17
+
+`make -s benchmark-rpd011-remote-part-cache-aa-002` sampled load1/load5/
+load15 `7.31/8.01/8.76`, 10 runnable tasks, on 32 CPUs at 06:54:53 SGT.
+Load5, load15, and runnable count exceeded the `8/8` limits, so the target
+returned exit `2` with `host_gate_failed` in `0.080s`, before writing the
+one-shot receipt or starting the runner. No benchmark sample or candidate
+timing exists. The one-shot schedule remains open for a later fresh eligible
+gate; do not make an immediate retry.
