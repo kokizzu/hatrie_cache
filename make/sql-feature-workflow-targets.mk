@@ -236,7 +236,7 @@ show-sql-approx-engine:
 	sh ./scripts/show-sql-approx-engine.sh
 
 test-sql-approx-aggregates:
-	sh ./scripts/test-sql-approx-aggregates.sh
+	sh ./scripts/test-sql-approximate-aggregates.sh
 
 format-sql-approx-aggregates:
 	sh ./scripts/format-sql-approx-aggregates.sh

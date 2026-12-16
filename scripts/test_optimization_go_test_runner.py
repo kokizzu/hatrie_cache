@@ -63,5 +63,24 @@ class EvidencePathTests(unittest.TestCase):
         )
 
 
+class TargetWiringTests(unittest.TestCase):
+    def test_sql_approx_aggregate_target_uses_isolated_cache_runner(self) -> None:
+        repo = RUNNER_PATH.parents[1]
+        make_targets = (repo / "make" / "sql-feature-workflow-targets.mk").read_text(
+            encoding="utf-8"
+        )
+        target_lines = make_targets.splitlines()
+        target_line = target_lines.index("test-sql-approx-aggregates:")
+        self.assertEqual(
+            target_lines[target_line + 1],
+            "\tsh ./scripts/test-sql-approximate-aggregates.sh",
+        )
+
+        wrapper = (repo / "scripts" / "test-sql-approximate-aggregates.sh").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("scripts/optimization_go_test_runner.py", wrapper)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -33895,15 +33895,30 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
   `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`;
   exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were
   empty. No manual cleanup was needed.
-- After rollback, `make -s test-sql-approx-aggregates` exited 2 before package
-  tests and printed `failed to initialize build cache at
+- After rollback, the first `make -s test-sql-approx-aggregates` attempt exited
+  2 before package tests and printed `failed to initialize build cache at
   /home/kyz/.cache/go-build: mkdir /home/kyz/.cache/go-build: file exists`.
   The cache path is a symlink to the missing
-  `/media/kyz/sshhlashtor/go-build-cache`. The wrapper currently invokes the
-  isolated Python runner, but no new evidence log or runner completion line
-  appeared, so the cache-path discrepancy remains undiagnosed. Do not repeat
-  that invocation unchanged.
+  `/media/kyz/sshhlashtor/go-build-cache`. CP3515 found the target-name mismatch:
+  the Make recipe invoked the direct-Go `test-sql-approx-aggregates.sh` while
+  the isolated runner was in `test-sql-approximate-aggregates.sh`. Do not use
+  the old direct-Go wrapper for this target.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`,
   `remaining: []`; exact `/tmp/hatrie-sql-in-*` and
   `/tmp/hatrie-go-test-values.*` scans were empty, and no new test evidence log
   was created. No test-owned temporary file needed removal.
+
+## CH-039 post-rollback test target wiring — 2026-12-16 23:24 SGT
+
+- The new Make-target wiring regression failed first on the mismatched recipe,
+  then passed after the target was changed to the isolated-cache wrapper. The
+  8-test runner suite passed; logs are
+  `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/runner-wiring-red-20261216.log`
+  and `runner-wiring-green-20261216.log`.
+- The corrected `make -s test-sql-approx-aggregates` passed after rollback
+  (`ok hatrie_cache/hat/hatSql 0.011s`; target wall time about 30 seconds).
+  The isolated runner reported `scratch_removed=True`. Immediate
+  `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`;
+  exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were
+  empty. Its 36-byte package result is
+  `recovery-artifacts/ch039-auto-distinct-raw-string-20261215/test-20261216T152252.346785Z.log`.
