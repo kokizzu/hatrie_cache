@@ -60753,3 +60753,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-16 11:48 (0:15) Published the CHU SQL Makefile split as `0bf97739b7fedcc5b4e07a8390d8a30978002c09`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue splitting oversized Makefile modules and reconcile the five source catalogs; preserve unrelated working-tree edits.
 - [ ] Continue the full hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3468 — host-gate deferral before CH-039 control — 2026-12-16
+
+- Resume preflight fetched verified `origin/master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `24569a6a0943301f3a1fb4ccb524c698fc74dc62`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- Fresh read-only sample at 11:50 SGT: `/proc/loadavg` `18.90 14.94 11.93 23/6073`, 32 logical CPUs. The registered `8/8` gate fails load1, load5, load15, and runnable count. Process inspection found no matching CH-039 benchmark runner.
+- No control, candidate test, benchmark, or production edit was started, and no task-owned temporary path was created. This is an environment deferral, not a candidate or control result. Retry the registered control only after a fresh eligible sample.
+- [x] 2026-12-16 11:50 (0:02) Screened the fresh CH-039 host gate and deferred before runner invocation.
+- [ ] Continue splitting oversized Makefile modules and reconcile source-catalog rows while preserving unrelated worktree changes.
+- [ ] Retry CH-039, FTS-011 v2, or M235 only after a fresh eligible sample and keep each candidate's registered gates.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first and no contract or behavior changes.

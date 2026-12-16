@@ -33637,3 +33637,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The exact pre-split section was verified from `/tmp/hatrie-tt048-chu-split/plan.json`; splitter verification confirmed byte-for-byte reconstruction. The private 8 KiB directory was previewed as the sole cleanup target and removed through `make -s tmp-hatrie-clean`; the exact path is absent.
 - No Go tests or benchmarks ran and no task-owned temporary files remain.
 - Published the split and cleanup record as `0bf97739b7fedcc5b4e07a8390d8a30978002c09`; post-push fetch verified the primary branch at zero ahead/behind.
+
+## CH-039 current host-gate deferral — 2026-12-16 11:50 SGT
+
+- Read `/proc/loadavg` and the logical CPU count only: load1/load5/load15 `18.90/14.94/11.93`, runnable `23`, CPUs `32`. The registered `8/8` gate failed all four load/runnable limits. No matching benchmark process was active.
+- No test, runner, benchmark, or task-owned temporary path was created. No temporary cleanup was needed; retry only after a fresh eligible sample.
