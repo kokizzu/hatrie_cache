@@ -61179,4 +61179,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The target took about 2:17 wall time; the Go test reported 32.033s. Raw evidence is `recovery-artifacts/ch030-dynamic-map-exists-20261215-v2/test-20261216T132635.607700Z.log`. The isolated runner reported `scratch_removed=True`; immediate owned-temp status returned total `0`, `remaining: []`; exact task-prefix scans found no paths. No cleanup was needed.
 - No production code changed. `make -s verify-benchmark-md-update` and task-path `git diff --check` will be recorded after validation. Makefile duplicate-recipe warnings come from preserved unrelated dirty modules.
 - [x] 2026-12-16 21:29 (0:03) Ran FTS-011 v2 unchanged-source A/A through the registered target; the first cell exceeded stability limits, so the preregistered schedule closed before candidate timing.
-- Publication: pending validation and upstream receipt.
+- [x] 2026-12-16 21:34 (0:05) Published CP3509 as `e0b41c85349b5bc272971ae95f756a691f041aa2`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Only local branch is `master`.
