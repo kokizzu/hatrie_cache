@@ -44294,3 +44294,10 @@ regression; retry only after a later fresh eligible sample.
 - Re-read the selected candidate's saved parity, stable baseline, and registered comparison gates. Fresh read-only host sample: load1/load5/load15 `11.10/11.21/15.97`, 6 runnable tasks on 32 CPUs. The registered `8/8` load gate failed all three load limits.
 - The benchmark target and runner were not invoked. No test, setup, timing, candidate comparison, or production edit ran. This is an environment deferral, not a control result or candidate regression; retry only after a fresh eligible sample.
 - `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No task-owned temporary path was created or required cleanup.
+
+## CH-039 raw-string candidate host-gate recheck — 2026-12-16 14:15 SGT
+
+- Fresh read-only host sample: load1/load5/load15 `9.79/7.89/8.59`, 4 runnable tasks on 32 CPUs. The registered `8/8` gate failed on load1 and load15.
+- The `benchmark-ch039-after` target and isolated runner were not invoked. No setup, test, timing, candidate comparison, or production edit ran. This is an environment deferral, not a control result or candidate regression; retry only after a fresh eligible sample.
+- The scoped `make -s optimization-tmp-current-status` audits returned total `0`, `remaining: []`. No task-owned temporary path was created or needed cleanup.
+- `make -s verify-benchmark-md-update` passed before and after this note; loaded Makefiles emitted their existing duplicate-recipe warnings.

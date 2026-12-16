@@ -60885,3 +60885,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue reconciling source-catalog rows and screen distinct candidates; globally unique eligible count remains unknown.
 - [ ] Continue splitting oversized Makefile modules while preserving unrelated worktree edits.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
+
+## CP3479 — CH-039 fresh host-gate deferral — 2026-12-16
+
+- Preflight fetched the verified upstream primary; local `master`, `FETCH_HEAD`, and `origin/master` matched at `a6116c84af5cadf752d7a9864481f492ac3673cb`, zero ahead/behind. The index was clean; existing unrelated unstaged source, Makefile, test, script, and recovery-artifact work was preserved.
+- Fresh read-only CH-039 sample at 14:15 SGT: load1/load5/load15 `9.79/7.89/8.59`, 4 runnable tasks on 32 CPUs. Load1 and load15 exceeded the registered `8/8` gate, so the benchmark target and runner did not start. No test, benchmark, setup, comparison, or production edit ran; this is an environment deferral, not a candidate result or regression.
+- The baseline `make -s verify-benchmark-md-update` passed before editing; post-edit validation passed again. The scoped temporary audits before and immediately after validation returned total `0`, `remaining: []`. No task-owned temporary path was created or needed cleanup.
+- A whole-worktree `git diff --check` reported only the existing unrelated `make/optimization.mk:144` blank line at EOF. That user edit was left untouched; the scoped whitespace check for these three documents passed.
+- [ ] Publish this documented host-gate deferral to upstream `master` and verify the receipt.
+- [ ] Retry CH-039 only after a fresh eligible `8/8` sample; preserve its existing parity, stability, resource, and rollback gates.
+- [ ] Continue splitting oversized Makefile modules while preserving unrelated worktree edits.
+- [ ] Continue reconciling source-catalog rows and screen distinct candidates; the globally unique eligible count remains unknown.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.

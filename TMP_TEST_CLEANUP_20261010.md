@@ -33706,3 +33706,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline `make -s makefile-modularization-verify` passed and `make -s test-split-makefile-section` passed 2/2; the immediate task-owned temp audit returned total `0`, `remaining: []`. After splitting, bounded reconstruction and modularization verification passed, `make -s test-split-makefile-section` passed 2/2, and all 23 target dry-run recipes matched the before snapshot byte-for-byte. The post-test temp audit again returned total `0`, `remaining: []`.
 - `/tmp/hatrie-c220-c222-split.P1MWBz` held five reviewed artifacts before cleanup: 23-line before/after recipe snapshots (1,013 bytes each), 70-line warning captures (7,416 bytes each), and the private 0600 split plan (733 bytes); the exact cleanup plan added 80 bytes. The reviewed directory was removed through the script-backed `make -s tmp-hatrie-clean` using a one-path plan. The path was verified absent and the follow-up task-owned temp audit returned total `0`, `remaining: []`.
 - No Go test or benchmark ran; this was a Makefile organization change. Loaded Makefiles emitted the existing duplicate-recipe warnings; unrelated edits were preserved.
+
+## CH-039 host-gate deferral and Markdown validation — 2026-12-16 14:20 SGT
+
+- No test or benchmark ran: the fresh 14:15 SGT `8/8` sample failed at load1/load5/load15 `9.79/7.89/8.59`, with 4 runnable tasks on 32 CPUs. The CH-039 target and runner were not invoked.
+- The scoped `make -s optimization-tmp-current-status` audit before validation and the immediate audit after post-edit `make -s verify-benchmark-md-update` both returned total `0`, `remaining: []`. No task-owned temporary path was created; no cleanup was needed.
+- Baseline and post-edit `make -s verify-benchmark-md-update` both passed. Existing duplicate-recipe warnings were emitted by loaded Makefiles; no unrelated files were changed.
+- Whole-worktree `git diff --check` stopped on the pre-existing unrelated `make/optimization.mk:144` blank line at EOF; that file was preserved. The scoped `git diff --check` for the three checkpoint documents passed.
