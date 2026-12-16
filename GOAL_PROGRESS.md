@@ -60709,3 +60709,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Retry CH-039's reversible prototype and comparison only after a fresh eligible `8/8` sample; preserve exact parity, stability, resource, and rollback gates.
 - [ ] Continue distinct current-primary candidate screening and reconcile the five source catalogs; the globally unique eligible count remains unknown.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
+
+## CP3464 — reconcile open inspiration rows and screen current candidates — 2026-12-16
+
+- Resume preflight fetched the verified primary; local `master`, `FETCH_HEAD`, and `origin/master` matched at `e93ddfd859b99c979838b13cb136acc507c3d1c8`, with zero ahead/behind. Existing unrelated worktree edits and recovery artifacts remain preserved.
+- Rechecked the open source queues. Round 2 has 48 unchecked rows; its prior CP3452 screen leaves M235 as the registered current-path performance candidate, while the others are already deferred or require behavior/API additions. `INSPIRATION.md` has 14 unchecked rows already screened in CP3346; M065j and T042 remain closed. The backlog has only TR-39 unchecked; T-U32's fiber-local overlap has no non-test `NewLocal` caller or matched `sync.Pool` comparison, and scheduler-plus-local setup was measured 1.48x slower with 1,216 additional bytes. No unchanged retry is justified.
+- The current crosswalk audit remains Engine Ideas 83/151, Inspiration Backlog 95/163, and Round 2 110/154 referenced by Product Idea Gaps; these reference counts do not measure implementation status or eligible optimizations. The FTS map still has only its preregistered FTS-011 test-only candidate; Redpanda rows retain their recorded partial overlaps, missing callers, or behavior/API requirements. No distinct new candidate qualified.
+- Fresh read-only host sample at 10:41 SGT: load1/load5/load15 `7.60/11.83/16.12` on 32 CPUs. The load5 and load15 limits exceed the registered `8/8` threshold. No candidate runner, test, benchmark, or production edit was started. No task-owned temporary files were created.
+- [x] 2026-12-16 10:44 (0:03) Reconciled the open source rows and current candidate gates; no eligible new candidate or unchanged retry was found.
+- [ ] Retry CH-039, FTS-011 v2, or M235 only after a fresh eligible host sample; keep each candidate's registered parity, stability, resource, and rollback gates.
+- [ ] Continue row-level owner/caller/test/benchmark/failure reconciliation across the five primary catalogs; the globally unique eligible count remains unknown.
+- [ ] Complete the full hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to primary `master`.
