@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 10:06 SGT
+## Active checkpoint — 2026-12-17 10:12 SGT
 
 - FTS-011 v4 is closed after its first unchanged-source cell failed integer-reported resource parity; no candidate timing or production edit occurred. Its consumed receipt and failure record are documented under CP3555 and in `BENCHMARK.md`; do not retry v4 unchanged.
 - RPD-011 schedule 002 passed both fresh host gates, but failed the 5% stability gate in all three cells. Candidate timing was withheld; schedule 002 is now closed, with raw runner log, final JSON summary, and cleanup results recorded under CP3556 and in `BENCHMARK.md`. Do not repeat it unchanged.
@@ -61520,7 +61520,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No source, test, or benchmark ran and no task-owned temporary path was created. No cleanup was needed.
 - [x] 2026-12-17 07:15 (0:02) Reconciled T209's saved disposition with current callers and recovered history, recorded the missing benchmark cross-reference, and kept the contract change deferred.
 - [x] 2026-12-17 07:19 (0:04) Published the CP3542 reconciliation as `08ac1d39cba176067207b4ec791ba87a6a7cfafd`; post-push fetch verified it on `origin/master` with zero ahead/behind.
-- [ ] Run RPD-011 schedule 002 only after a later fresh eligible `8/8` gate; require every unchanged-source stability and resource gate before candidate timing.
+- [x] 2026-12-17 10:12 (0:16) Ran RPD-011 schedule 002 once after fresh pre/post host gates; all three controls exceeded a 5% within-group spread, so candidate timing was withheld. Published the closure and evidence as `0a1d9e6c339cdfe4f9c06ea6f87de23ab919fc5c`; post-push fetch verified zero ahead/behind. Do not rerun unchanged.
 - [ ] Run SQL time-partition pruning A/A only after a later fresh eligible `8/8` host sample; close the schedule if a control gate fails.
 - [ ] Implement the remote-part eviction candidate only after stable controls and public-API parity; keep it only if all preregistered latency/resource limits pass, otherwise restore and record the rejection.
 - [ ] Continue the five-source hundreds-each optimization objective; 847 catalog rows remain open or unverified, and the globally unique eligible count is unknown.
@@ -61673,3 +61673,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Schedule 002's pre-run gate passed at 10:00:48 SGT (load1/load5/load15 `3.65/3.61/4.19`, 5 runnable on 32 CPUs); the post-run gate passed at 10:04:56 (load `4.14/3.65/4.05`, 3 runnable). The isolated runner pinned to CPU 8 and the Go test exited 0 after `110.768s`; the complete target took `248.353s`.
 - All three cells failed at least one 5% within-group stability check: first-group spreads were `10.62%`, `6.34%`, and `17.60%` for 1, 16, and 64 victims; the 64-victim second-group spread was `7.31%`. Group-median differences were `0.86%`, `1.32%`, and `1.96%`; B/op and allocs/op matched exactly in each cell. The wrapper closed before candidate timing. This is control instability, not a candidate result or production regression; production is unchanged.
 - Evidence: `recovery-artifacts/rpd011-remote-part-cache-aa-20261217/aa-schedule-002.json` and `recovery-artifacts/rpd011-remote-part-cache-aa-20261217/benchmark-20261217T020048.560638Z.log`. The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and the exact `/tmp/hatrie-rpd011-*` scan was empty. Do not repeat schedule 002 unchanged.
+- Published the closure, one-shot summary, and raw runner log as `0a1d9e6c339cdfe4f9c06ea6f87de23ab919fc5c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
