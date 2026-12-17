@@ -1,12 +1,14 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 04:19 SGT
+## Active checkpoint — 2026-12-18 04:27 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645/3646, and the CP3647 host-gate record (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
 - Fresh read-only sample at 04:00:57 SGT was load1/load5/load15 `17.84/14.25/13.89`, with 20 runnable tasks on 32 logical CPUs. The `8/8` gate failed; unrelated `bench-run-hardware` and qBittorrent-title work were active. No MZ-035 test or benchmark process was active. Do not reuse this sample or start matched timing until a fresh eligible gate.
 - The TT-024 token-delta prototype remains local and unmeasured; the registered 524,288-update/eight-pair control closed at 16.40%/12.27%/12.14% spread before candidate timing. Do not retry it unchanged; no materially different control method is preregistered.
 - The MZ-047 Engine row is now mapped to its owner, non-test caller search, tests, benchmark, source overlaps, and C252 history. It is an opt-in capability with no in-tree caller and a scheduler-neutral 0.97x comparison, so it is not an eligible current-path optimization.
+- MZ-048 is now mapped to Product Idea Gaps M-U20, with Backlog MZ-19 marked adjacent and no exact Round 2, FTS, or Redpanda owner found. Its opt-in connector rotator has no in-tree integration caller; the 150.0 vs. 29.31 ns/op pause/resume comparison is non-equivalent. CP1750 already rejects the exact branch attempt; MZ-048 is not an eligible behavior-preserving optimization.
+- MZ-048 crosswalk validation passed: self-test 4/4; Product Idea Gaps crosswalk 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool. Each test was followed immediately by an owned-temp audit returning total `0`, `remaining: []`.
 - Catalog disposition remains partial: Round 2 has 110 checked, 43 unchecked, and one deferred row, with all unchecked rows annotated; TR-39 is parked without a production caller and a matched scheduler workload. Product Idea reverse-link counts (85/151, 95/163, 111/154) are not candidate counts. The remaining work is the source-to-source owner/caller/test/benchmark/failure reconciliation and unique eligible-candidate count.
 - Fresh host-gate recheck at 04:16:18 SGT failed all three `8/8` load limits (`20.12/17.51/15.48`, 12 runnable tasks on 32 CPUs). No MZ-035 test or benchmark ran. The catalog-crosswalk audit still reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea references; these counts do not establish source coverage or optimization eligibility.
 - The global hundreds-of-optimizations goal remains open. Continue with a fresh MZ-035 gate when eligible and source mapping while timing is gated; retain correctness-first parity and rollback requirements.
@@ -20,6 +22,18 @@
 - [x] 2026-12-18 04:16 (0:01) Rechecked MZ-035's host gate and ran the core catalog crosswalk audit; timing was deferred and no test or benchmark ran.
 - [x] 2026-12-18 04:19 (0:03) Published CP3647 as `d508a01f4`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Continue source-to-source mapping and derive the unique eligible optimization count.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 04:16:18 sample.
+
+## CP3648 — MZ-048 source-to-source mapping — 2026-12-18
+
+- The Engine MZ-048 row was missing from the source-to-source owner map. Added its direct Product Idea Gaps M-U20 handoff, adjacent Backlog MZ-19 pause/resume lifecycle, absent exact Round 2/FTS/Redpanda counterpart, and current owner/caller/test/benchmark disposition.
+- `hatPipeline.ConnectorCredentialRotator` and `ConnectorRegistry.RotateCredentials` are opt-in API definitions; a non-test Go search found no in-repository integration to `hatAuth.ResourceRegistry.RotateSecret`. Existing tests cover running-state handoff, version/size validation, cancellation, and unsupported connectors.
+- Existing five-sample benchmark medians are 150.0 ns/op for pause+resume and 29.31 ns/op for in-place rotation with identical zero B/op and zero allocations, but the operations are not equivalent and there is no current integrated caller. CP1750 already rejected exact branch SHA `def8c15d5e88297e66d667f1b82ce54bb0b4e82a` from the behavior-preserving optimization scope. Do not retry it unchanged; this row does not qualify as an optimization.
+- Test-first crosswalk audit self-test passed 4 cases before editing. Its immediate owned-temp audit returned total `0`, `remaining: []`.
+- After editing, `make -s test-inspiration-crosswalk-audit` passed 4/4 cases; its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. `make -s verify-product-idea-crosswalk` passed ClickHouse 50/50, Materialize 50/50, and Tarantool 53/53; its immediate owned-temp audit also returned total `0`, `remaining: []`. `make -s inspect-core-catalog-crosswalk` completed with counts unchanged at 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 references. Scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
+- [x] 2026-12-18 04:27 (0:05) Added and validated the MZ-048 source-to-source disposition; the candidate is excluded from the behavior-preserving optimization count and test-owned temporary inventory is empty.
+- [ ] Publish CP3648 on upstream `master`, preserving unrelated working-tree paths.
+- [ ] Continue remaining source-to-source mapping and derive the unique eligible optimization count.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 04:16:18 sample.
 
 ## Previous checkpoint rollup — 2026-12-17 22:26 SGT
