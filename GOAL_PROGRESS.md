@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 20:51 SGT
+## Active checkpoint — 2026-12-17 20:55 SGT
 
-- Verified primary is `master` at `362edefa3a6f1d94dc79cef3dfd01736b7fc010f`, equal to freshly fetched `origin/master`; zero ahead/behind. Existing unrelated working-tree edits and recovery artifacts remain preserved.
+- Verified primary is `master` at `3fab53ed8d2225511d41f0aaddf79744beee2ca7`, equal to freshly fetched `origin/master`; zero ahead/behind. Existing unrelated working-tree edits and recovery artifacts remain preserved.
 - The current CH-048 full-query null-bitmap scan candidate is unmeasured and has no production change. Its latest fresh host sample at 20:45 SGT was load1/load5/load15 `6.45/9.21/10.13`, 1 runnable task on 32 CPUs; load5 and load15 failed the registered `8/8` gate. No benchmark ran. Recheck only after a later fresh eligible sample; keep the earlier CH-048 numeric-OR schedule closed.
 - Grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A remain gated on their own fresh eligible `8/8` samples. Preserve all recorded closed schedules and do not reuse failed samples.
 - Refreshed current-source counts: Product Idea Gaps crosswalk references 85/151 Engine rows, 95/163 Backlog rows, and 111/154 Round 2 rows. The original `INSPIRATION.md` checklist has 636 checked and 14 unchecked of 650; those 14 were already screened in CP3346. The 66/68/43 unreferenced crosswalk rows are mapping gaps, not implementation or candidate counts. The old `847` figure is stale; the globally unique eligible optimization count remains unknown.
@@ -62279,7 +62279,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s inspect-core-catalog-crosswalk` reported 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 rows referenced by Product Idea Gaps. The corresponding 66/68/43 unreferenced rows are crosswalk-reference gaps, not unimplemented ideas or eligible candidates. The old 847 open-or-unverified figure is stale; globally unique eligibility remains unknown.
 - No new candidate was selected from these audits. The next source review must reconcile an exact owner, non-test caller, tests, benchmark, and failed-attempt history before counting any optimization as eligible.
 - Test-first documentation baseline `make -s verify-benchmark-md-update` passed. Its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no Go tests, benchmarks, or production edits ran.
-- [ ] Publish the refreshed active summary and source counts after Markdown validation.
+- [x] 2026-12-17 20:55 (0:05) Published the refreshed active summary and source counts as `3fab53ed8`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue source-owner reconciliation across cross-catalog reference gaps; do not infer eligibility from row counts.
 - [ ] Evaluate the distinct full-query null-bitmap scan only after a later fresh eligible `8/8` sample; prove parity first and reject latency/resource regressions.
 - [ ] Run grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A only after their own fresh eligible `8/8` samples; do not retry closed schedules unchanged.
