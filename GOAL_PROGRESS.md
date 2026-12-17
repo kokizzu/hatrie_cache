@@ -62338,3 +62338,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - This additive, opt-in placement API is excluded from the behavior-preserving optimization count. Reopen only with a named current join workload, exact result parity, and matched end-to-end controls that account for routing and rehydration cost. No production code, test, benchmark, or task-owned temporary path changed in this screen.
 - Documentation validation passed: `make -s test-inspiration-crosswalk-audit` (4 cases), `make -s verify-product-idea-crosswalk` (50/50, 50/50, 53/53), and `make -s verify-benchmark-md-update`; each test was immediately followed by an owned-temp audit reporting total `0`, `remaining: []`. `make -s inspect-core-catalog-crosswalk` still reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 rows linked from Product Idea Gaps; MZ-031 is one of 66 Engine reverse-link gaps, not an eligibility count. No Go tests or benchmarks ran.
 - [x] 2026-12-17 21:58 (0:07) Published the owner/retry disposition as `3cb9bc511`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. No production optimization qualified.
+
+## CP3614 — CH-048 full-query null-bitmap host-gate recheck — 2026-12-17
+
+- Resume preflight verified primary `master`, remote `origin` (`git@github.com:kokizzu/hatrie_cache.git`), and `HEAD == FETCH_HEAD == origin/master` at `a7db790cec263e2ff4ee46bb27e1c62f867ad576`, zero ahead/behind. Existing unrelated edits remain preserved.
+- The fresh 22:00 SGT read-only sample was load1/load5/load15 `7.67/8.38/8.46`, 6 runnable tasks on 32 CPUs. A timestamped recheck at 22:01:59 SGT was `7.48/8.26/8.42`, 8 runnable on 32 CPUs. Both fail the load5/load15 limit of 8; the unchanged-source full-query control and candidate runner did not start.
+- No Go process was active during the checks. No Go test, benchmark, candidate timing, production edit, or task-owned temporary path was created. These are host-gate deferrals, not candidate results; do not reuse either sample. Retry only after a later fresh eligible 8/8 sample.
+- `make -s verify-benchmark-md-update` passed after the note was added; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
+- [ ] Publish these deferrals to verified `master`, then record the receipt.

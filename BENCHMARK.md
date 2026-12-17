@@ -45299,6 +45299,11 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - A fresh read-only sample from `/proc/loadavg` reported load1/load5/load15 `5.61/6.18/6.88`, with 16 runnable tasks on 32 logical CPUs (`nproc --all`). All load limits pass, but runnable exceeds the registered maximum of 8, so the unchanged-source full-query control and candidate runner were not invoked.
 - No test, benchmark, candidate timing, or production edit ran; this read-only sample created no task-owned temporary path. This is an environment deferral, not a candidate result. Recheck only after another fresh eligible sample.
 
+### CH048 full-query null-bitmap scan — later host-gate rechecks — 2026-12-17 22:00–22:01 SGT
+
+- The fresh 22:00 SGT sample reported load1/load5/load15 `7.67/8.38/8.46`, 6 runnable tasks, and 32 logical CPUs. A timestamped fresh recheck at 22:01:59 SGT reported `7.48/8.26/8.42`, 8 runnable tasks, and 32 CPUs. Both samples failed the load5 and load15 limits of 8; the unchanged-source control and candidate runner did not start.
+- No test, benchmark, candidate timing, production edit, or task-owned temporary path was created by either read-only check. These are environment deferrals, not candidate results; do not reuse either sample. Recheck only after another fresh eligible sample.
+
 ### CH-037 nested-map ARRAY JOIN schedule 003 — fresh host-gate deferral — 2026-12-17 21:16 SGT
 
 - `make -s benchmark-ch037-nested-map-array-join-paired-aa-v3` passed fixture syntax/format validation. Its fresh sample reported load1/load5/load15 `8.53/8.11/8.18`, 8 runnable tasks, and 32 logical CPUs. All three load values exceeded the registered `8/8` limit; the wrapper returned `runner_not_invoked` before the Go runner.
