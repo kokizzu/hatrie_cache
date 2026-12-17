@@ -1,12 +1,16 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 07:04 SGT
+## Active checkpoint — 2026-12-18 07:16 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - CP3659 `3502f996f` and its receipt `c7d1492ef` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. `master` remains the only local branch.
 - CP3660 source mapping `5655bc94f` and receipt `993e886b1` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - CP3661 MZ-043 screen `f1f5223a5` and receipt `c119b5eb2` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
-- CP3662 MZ-044 source screen `74888e14c` is verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. This checkpoint records that receipt.
+- CP3662 MZ-044 source screen `74888e14c` and receipt `e34834cd4` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
+- CP3663 screened MZ-045 and found one behavior-preserving current-path optimization already on primary: EXPLAIN workload reuse improves the recorded three-join path 1.87x, with 28.3% fewer bytes and 49.2% fewer allocations. No production code changed.
+- MZ-045's canonical compiled-plan and versioned arrangement-metadata caches are separate opt-in APIs with no non-test in-repository setup. The later clean metadata-cache result is 1.10x; M214's 1.55x result is a separate two-plan workload. Do not count either cache as a default current-path optimization.
+- The CP1783/CP1852 missing-base deferrals for exact commit `06a065cc4` are superseded: that measured workload-reuse change is now on `master`. Exact recommendation-cache SHA `4ccbc7121c66a2977155c0b2ac55c34e7170ebbe` was deferred before tests; do not retry it unchanged because its branch-only cache-hit result does not measure an in-tree caller or current path.
+- MZ-045 crosswalk self-test passed 4/4; the core catalog audit exited 0 with 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 references. Each test/audit was followed immediately by an owned-temp audit returning total `0`, `remaining: []`. Make emitted duplicate-recipe warnings from unrelated dirty modules.
 - CP3662 screened MZ-044: its current-primary `EXPLAIN COST` pass is an opt-in diagnostic capability, with recorded overhead confined to the explicit explain mode. It is not a behavior-preserving performance optimization; no production code changed.
 - MZ-044 cross-source matches are M-U13 cardinality input, M-U12/MZ-024/MZ-32/M238 related planner output, and C237 projection/I/O explain estimates. C211 reorders joins at execution; TT-050 supplies planner statistics; FTS-002 orders posting intersections by estimated cost. No exact Redpanda explain-cost owner was found. Backlog MZ-44 (snapshot tokens) and Engine CH-045 (map subcolumn pruning) are numeric collisions.
 - The MZ-044 fixture's opt-in cost explain is 11,226 vs. 10,090 ns/op (+11%), +978 B/op and +8 allocations; ordinary `EXPLAIN` retains its allocation profile. No exact MZ-044 failed performance attempt was found in the checked benchmark/progress history. CH-G45's additive `EXPLAIN ESTIMATE` alias was separately deferred at CP1788 for no existing-path gain; do not retry that alias unchanged.
@@ -33,6 +37,20 @@
 - Fresh MZ-035 gate at 04:32:36 SGT also failed all three limits (`17.23/16.19/16.23`, 17 runnable tasks on 32 CPUs). No MZ-035 test or benchmark ran; no matching `make`, `go`, `bash`, or `hatSql.test` process was listed. Do not reuse this sample.
 - The global hundreds-of-optimizations goal remains open. Continue with a fresh MZ-035 gate when eligible and source mapping while timing is gated; retain correctness-first parity and rollback requirements.
 
+## CP3663 — MZ-045 plan-equivalence source reconciliation — 2026-12-18
+
+- Resume preflight confirmed `HEAD == FETCH_HEAD == origin/master == e34834cd4d25516f43385fae977de6ad0f93d746`, zero ahead/behind, and only local `master`. `GOAL_PROGRESS.md` and `INSPIRATION_CROSSWALK.md` were clean before this item; unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- Current primary already contains one behavior-preserving MZ-045 optimization in the ordinary EXPLAIN path: `sqlAppendExplainStepsWithArrangementPlanCache` computes `SQLArrangementWorkload` once per query recursion and reuses it for the scan and joins. The five-sample three-join EXPLAIN median is 12,109 to 6,476 ns/op (1.87x), 6,864 to 4,920 B/op, and 122 to 62 allocations; the plan shape remains covered by `TestMZ045ExplainWorkloadPreservesMultiJoinPlan`. This is one measured current-path optimization already on primary as `06a065cc4`; no code change was needed.
+- MZ-045 also includes the opt-in canonical `SQLCompiledQueryCache` and versioned `SQLArrangementPlanCache`; a non-test in-repository construction/configuration of either was not found. The latest clean same-query arrangement-cache comparison in `BENCHMARK.md` is 4,697 vs. 4,261 ns/op (1.10x), while M214's two-plan comparison is a separate opt-in workload (1.55x). These API cache results do not establish a default current-path gain; automatic physical planner rewrites remain open.
+- Cross-source mapping: Round 2 C213 is the bounded compiled-handle cache, and M214 extends arrangement metadata reuse across compatible plans. Product CH-U41 persists versioned prepared SQL templates. M-U11/M-U12/M-U45, MZ-024/MZ-025, MZ-32/MZ-33, and M238 cover related advice, sharing, scoring, and explain metadata with distinct owners. Redpanda RPD-007 concerns cold segment metadata. No exact FTS or Tarantool plan-cache row was found; FTS-002 orders posting intersections by estimated cost, while TT-050 supplies planner statistics.
+- Retry/history screen: CP1783 and CP1852 deferred exact commit `06a065cc4` when its base was absent; that commit is now reachable from `master` and supplies the current local workload reuse, so do not re-review it as a pending branch. Exact branch SHA `4ccbc7121c66a2977155c0b2ac55c34e7170ebbe` was deferred before tests because its base was absent. Its branch-only 642.5-to-197.3 ns/op cache-hit result is not a current-path comparison; no candidate code or tests were run and no regression was established. Do not retry that SHA unchanged; revisit only with an actual in-tree caller and a matched end-to-end workload.
+- Test-first documentation baseline `make -s test-inspiration-crosswalk-audit` passed 4/4; immediate owned-temp audit returned total `0`, `remaining: []`. After the crosswalk edit, the same self-test passed 4/4 and `make -s inspect-core-catalog-crosswalk` exited 0 (85/151 Engine, 95/163 Backlog, 111/154 Round 2 references); each command was followed immediately by an owned-temp audit returning total `0`, `remaining: []`. Scoped `git diff --check -- INSPIRATION_CROSSWALK.md` passed. No production tests or benchmarks ran because this was a documentation-only reconciliation; saved results were reused. Make emitted existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-18 07:16 (0:10) Screened MZ-045: counted its one measured current-path EXPLAIN reuse optimization, separated it from the opt-in cache APIs, and recorded superseded no-retry history.
+- [ ] Publish CP3663's crosswalk and progress checkpoint to verified upstream `master` and confirm the commit.
+- [ ] Record CP3663's verified publication receipt.
+- [ ] Continue source mapping from MZ-046 and derive the unique eligible-optimization count.
+- [ ] Recheck MZ-035 only after a fresh eligible `8/8` sample; do not reuse the failed 06:14:53 sample.
+
 ## CP3662 — MZ-044 costed EXPLAIN source reconciliation — 2026-12-18
 
 - Resume inspection found the prior CP3661 receipt on upstream `master`; the active checkout remains on the only local branch, `master`, with no ahead/behind commits. `GOAL_PROGRESS.md` and `INSPIRATION_CROSSWALK.md` were clean before this item; unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
@@ -44,7 +62,7 @@
 - [x] 2026-12-18 06:58 (0:07) Screened MZ-044 as an already-implemented opt-in explain diagnostic, documented its expected overhead and nearest source matches, and excluded it from the behavior-preserving optimization tally.
 - [x] 2026-12-18 07:03 (0:05) Published CP3662 as `74888e14c` and verified it on upstream `master`.
 - [x] 2026-12-18 07:04 (0:01) Recorded CP3662's verified publication receipt for source commit `74888e14c`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
-- [ ] Continue source mapping from MZ-045 and derive the unique eligible-optimization count.
+- [x] 2026-12-18 07:16 (0:10) Screened MZ-045; unique eligible-optimization counting remains open and continues from MZ-046.
 - [ ] Recheck MZ-035 only after a fresh eligible `8/8` sample; do not reuse the failed 06:14:53 sample.
 
 ## CP3661 — MZ-043 transactional DDL dependency screen — 2026-12-18
@@ -58,7 +76,7 @@
 - [x] 2026-12-18 06:48 (0:08) Screened MZ-043 as an unimplemented DDL contract addition with no qualified existing-path performance gain; left it open and out of the optimization tally.
 - [x] 2026-12-18 06:50 (0:02) Published CP3661 as `f1f5223a5` and verified it on upstream `master`.
 - [x] 2026-12-18 06:50 (0:01) Recorded CP3661's verified publication receipt in this checkpoint.
-- [ ] Continue source mapping from MZ-045 and derive the unique eligible-optimization count.
+- [x] 2026-12-18 07:16 (0:10) Screened MZ-045; unique eligible-optimization counting remains open and continues from MZ-046.
 - [ ] Recheck MZ-035 only after a fresh eligible `8/8` sample; do not reuse the failed 06:14:53 sample.
 
 ## CP3660 — MZ-042 materialized-view dependency invalidation source reconciliation — 2026-12-18
