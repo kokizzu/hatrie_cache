@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 04:39 SGT
+## Active checkpoint — 2026-12-18 04:41 SGT
 
-- `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3649 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
 - Fresh read-only sample at 04:00:57 SGT was load1/load5/load15 `17.84/14.25/13.89`, with 20 runnable tasks on 32 logical CPUs. The `8/8` gate failed; unrelated `bench-run-hardware` and qBittorrent-title work were active. No MZ-035 test or benchmark process was active. Do not reuse this sample or start matched timing until a fresh eligible gate.
 - The TT-024 token-delta prototype remains local and unmeasured; the registered 524,288-update/eight-pair control closed at 16.40%/12.27%/12.14% spread before candidate timing. Do not retry it unchanged; no materially different control method is preregistered.
@@ -57,7 +57,7 @@
 - Test-first crosswalk audit self-test passed 4 cases before editing; immediate owned-temp audit returned total `0`, `remaining: []`.
 - After editing, `make -s test-inspiration-crosswalk-audit` passed 4/4 cases and `make -s verify-product-idea-crosswalk` passed ClickHouse 50/50, Materialize 50/50, and Tarantool 53/53. Each test's immediate owned-temp audit returned total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
 - [x] 2026-12-18 04:39 (0:04) Added and validated the MZ-049 source-to-source disposition; excluded this durability-costed opt-in API from the behavior-preserving optimization count and verified test-owned cleanup.
-- [ ] Publish CP3650 on upstream `master`, preserving unrelated working-tree paths.
+- [x] 2026-12-18 04:41 (0:02) Published CP3650 as `5526e2fee`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Continue bounded source-to-source mapping and derive the unique eligible optimization count.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` gate; do not reuse the failed 04:32:36 sample.
 
