@@ -23561,6 +23561,13 @@ A second fresh read-only sample at 17:55 SGT was load1/load5/load15
 limit, so the test and benchmark targets were not invoked; no task-owned
 temporary path was created. Retry only after a fresh eligible sample.
 
+A fresh read-only sample at 18:19 SGT on 2026-12-17 was load1/load5/load15
+`15.51/11.43/9.59`, with 15 runnable tasks on 32 CPUs. All four values exceeded
+the proposed 8/8 limit. No candidate test fixture or benchmark was invoked and
+no task-owned temporary path was created. The grouped-stream candidate remains
+unmeasured; retry its baseline and test-first fixture only after a fresh
+eligible sample.
+
 ## CH-041 grouping branch plan sharing
 
 The pre-change comparison used commit `4855231c`; the post-change samples used

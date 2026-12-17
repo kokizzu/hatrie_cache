@@ -62075,3 +62075,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3592 — CH-039 grouped-stream candidate screen and host-gate deferral — 2026-12-17
+
+- Resume preflight kept the existing checkout on verified primary `master`; `HEAD` and freshly fetched `FETCH_HEAD` matched at `b7546541b`, zero ahead/behind. Existing unrelated tracked edits and untracked recovery artifacts were preserved.
+- Source review confirms `sqlGlobalStreamAggregates` excludes grouped queries, `sqlOrderedGroupProjections` currently accepts only COUNT/SUM/AVG/MIN/MAX, and the hash-group stream retains the established materialized fallback for unsupported aggregate shapes. Existing approximate sketch state already supports source-row updates. This leaves grouped approximate distinct/percentile streaming as the next plausible narrow candidate; do not retry the rejected CH-039 raw-string prototype or the historical grouped Top-K branch patch unchanged.
+- Fresh read-only host sample at 18:19 SGT: load1/load5/load15 `15.51/11.43/9.59`, 15 runnable tasks on 32 CPUs. It failed the registered 8/8 limits, so no baseline test, test-first candidate fixture, benchmark, or production edit ran. This is an environment deferral, not a candidate result. The immediate owned-temp audit returned `total: 0`, `remaining: []`; the read-only screen created no task-owned temporary paths.
+- Test-first documentation baseline `make -s verify-benchmark-md-update` passed before this update; its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. The checkpoint and failed host sample are recorded in `BENCHMARK.md` and this progress file.
+- [ ] Run grouped approximate-stream characterization and its unchanged-source baseline only after a fresh eligible 8/8 host sample; preserve exact result/error/order/resource parity and existing materialized fallbacks.
+- [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse its failed sample.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Continue source-owner and evidence reconciliation; the unique eligible optimization count remains unknown.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
