@@ -530,12 +530,12 @@ any eligible count.
   unreferenced by Product Idea Gaps because that audit counts links from
   Product Idea Gaps only. Exact Product Idea Gaps row coverage remains 153/153
   (CP3243).
-- Re-run on 2026-12-17 returned the same reverse-reference counts first audited
-  on 2026-12-15 after the M249 update: 83/151 Engine Ideas, 95/163 Backlog,
-  and 110/154 Round 2 audit IDs referenced by Product Idea Gaps. The audit
-  lists 68, 68, and 44 unreferenced IDs, respectively (180 total). The
-  source-to-source T246/TT-048 review below adds no Product Idea Gaps mapping
-  and does not change these reverse-reference counts. These audit
+- Re-run on 2026-12-17 after linking Engine `CH-024` to `M-U38`: 84/151 Engine
+  Ideas, 95/163 Backlog, and 110/154 Round 2 audit IDs are referenced by
+  Product Idea Gaps. The audit lists 67, 68, and 44 unreferenced IDs,
+  respectively (179 total). The source-to-source T246/TT-048 review below adds
+  no Product Idea Gaps mapping and does not change these reverse-reference
+  counts. These audit
   IDs include supplementary entries:
   Engine Ideas has 150 primary rows
   plus `CH-014b`, and Round 2 has 150 primary rows plus `C223a`–`C223d`. These
@@ -650,7 +650,7 @@ replacement.
 | `M-U21` | `TT-038` | `TR-47` | `T241` | Role hierarchy, namespace ownership, and inherited membership are related to object-grant authorization and per-space RBAC. The scoped object grants do not replace parent-role inheritance or namespace lifecycle. |
 | `M-U25` | `CH-031` | `CH-04` | `C234`, `C235` | Durable redacted query history directly overlaps retained query-log rows. Stage and task profilers are adjacent observability, not persistent query-history storage. |
 | `M-U32` | — | — | `C214` | UDF purity metadata is adjacent to resource-bounded WebAssembly UDF execution. Determinism/purity eligibility and sandbox resource limits are independent safety properties. |
-| `M-U38` | `MZ-001` | `MZ-01`, `MZ-05` | `M225`, `M226` | The part catalog, durable persist shards, persisted collections, and sealed runs share immutable durable-state storage. `M-U38` tracks active/quarantined part metadata and checksums; shard leases, consensus, and run lookup have separate ownership and recovery requirements. M225 is already implemented by `hatStorage.PersistentShardLease`; its only non-test internal use is the node-epoch wrapper, with no direct data-plane caller, so it is not a current-path speedup. Current-primary caller review found no non-test call sites for `PartCatalog` or `SpillableArrangement`, so these are capability matches rather than current-path speedups; the redundant M-U38 proposal remains closed at CP1802/CP2101. |
+| `M-U38` | `MZ-001`, `CH-024` | `MZ-01`, `MZ-05` | `M225`, `M226` | Engine `CH-024` and `M-U38` share the current `hatMerkle.PartCatalog` owner: CH-024 covers verified attach/detach/quarantine lifecycle, while M-U38 covers persisted immutable-part catalog state. These are overlapping capabilities with distinct scope. No non-test in-repository application caller invokes the PartCatalog API. `VerifyImmutablePartFile` streams checksum reads; its 1 MiB component benchmark is about 2x faster and 67x lower in transient bytes than the read-all helper, but is not a current application-path gain. The six-transition catalog lifecycle is about 2.4x slower than a plain map because it adds bounded state, verification, locking, and generation tracking; do not count that as a hot-path optimization. M-U38's redundant catalog proposal remains closed at CP1802/CP2101. Durable persist shards, persisted collections, sealed runs, shard leases, consensus, and run lookup share adjacent storage themes but have separate ownership and recovery requirements. M225 is already implemented by `hatStorage.PersistentShardLease`; its only non-test internal use is the node-epoch wrapper, with no direct data-plane caller, so it is not a current-path speedup. `SpillableArrangement` likewise has no non-test caller; these are capability matches rather than current-path speedups. See [CH-024](CH024_DETACH_ATTACH_PARTS.md) and [its benchmark](BENCHMARK.md#ch-024-detach-and-attach-parts). |
 | `M-U39` | `MZ-024`, `MZ-025` | `MZ-32`, `MZ-33` | `M238` | Partition/order declarations inform source-side pruning and explain output. Arrangement key scoring, sharing, and index recommendations are related physical-planning advice, not source adapter declarations or automatic pruning. |
 | `M-U41` | `MZ-013`, `MZ-014`, `MZ-015`, `MZ-016` | `CH-10`, `MZ-16` | `C204`, `M228` | Webhook payload-fingerprint deduplication is related to mutation tokens, source offsets, and idempotency-token propagation. TTL conflict detection and payload privacy differ from transaction offset checkpoints and downstream token propagation. |
 | `M-U44` | `MZ-012`, `MZ-043` | `MZ-45` | `M231`, `M232` | A common visibility version across dataflows is related to sink transactions and transactional DDL dependencies. Cross-dataflow read visibility is not the same as atomic source-to-sink publication or catalog mutation. |
