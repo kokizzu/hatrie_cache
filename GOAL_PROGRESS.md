@@ -62114,3 +62114,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse its failed sample.
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3595 — CH-050 source-owner crosswalk reconciliation — 2026-12-17
+
+- Resume preflight fetched verified primary `master`; `HEAD == FETCH_HEAD == origin/master` at `4940a7793`, zero ahead/behind. Existing unrelated edits were preserved.
+- Added the missing Engine CH-050 owner row. Backlog `CH-01` is a direct match for inherited, validated named settings profiles. Product Idea Gaps `T-U05` is adjacent session-transaction settings; `CH-U26` profiles query-memory measurements. Round 2 `C234` is query profiling, not configuration; no exact Redpanda or FTS counterpart was found.
+- Current owner is the opt-in `hat/hatSql.SQLNamedSettingsRegistry`: bounded immutable snapshots, revision compare-and-swap, caller validation, and optional parent inheritance. Focused tests cover inheritance/validation and invalid parent graphs; no non-test in-repository caller was found. Saved measurements show raw map lookup 6.82 ns/op versus registry `LookupValue` 20.65 ns/op (3.03x slower, both zero allocations), with expected copies/allocations for full lookups and updates. This is an adopted configuration capability, not a behavior-preserving performance win or current application-path gain.
+- Test-first baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed before the edit (4 self-test cases; exact coverage 50/50, 50/50, 53/53); immediate temp audit returned total `0`, remaining `[]`.
+- Post-edit `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed (4 cases, exact coverage, 432 inspiration items, benchmark Markdown check). Product Idea Gaps reference counts stayed `85/151`, `95/163`, `111/154`; the inspector does not count the separate source-owner rows. Immediate temp audit returned total `0`, remaining `[]`; no Go test or benchmark was rerun.
+- [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
+- [ ] Run grouped approximate-stream characterization and its unchanged-source baseline only after a fresh eligible 8/8 host sample.
+- [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse its failed sample.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
