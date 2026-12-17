@@ -61860,6 +61860,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - Selected the existing CH-030 multi-path `JSON_EXISTS` current path and its test-only row-local matcher as a candidate worth a materially revised calibration. The FTS-011 v4 one-shot closed on a same-source integer resource mismatch before any A/A or candidate timing; v3/v4 must not be retried unchanged. The proposed v5 isolates fixed-work raw `TotalAlloc`/`Mallocs` probes from timing arms, directly addressing the v4 failure. Production code remains unchanged.
 - Preregistered the six-cell matrix, pre-pin CPU/load gates, exact-result checks, raw-counter resource rules, paired timing/spread limits, candidate acceptance gates, one-shot receipt, evidence directory, and cleanup path in `BENCHMARK.md`.
+- [x] 2026-12-17 14:17 (0:10) Preregistered and published FTS-011 v5 as 5929991e8; benchmark Markdown verification and scoped diff check passed, the immediate temp audit returned total 0, and post-push fetch verified zero ahead/behind.
 - [ ] Add v5 harness and complete-executor parity tests first; preserve the existing candidate tests and v3/v4 closures.
 - [ ] Implement only the test/measurement harness after the expected-red checks; pass focused tests and cleanup audits before any one-shot run.
 - [ ] Run the v5 one-shot only after all harness tests and a fresh eligible host gate. Record and close any resource, host, or timing failure; do not change production on a failed gate.
