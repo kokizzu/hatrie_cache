@@ -61775,3 +61775,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue row-by-row implementation and failed-attempt reconciliation across the five source catalogs; unique eligible optimization count remains unknown.
 - [ ] Run SQL time-partition A/A only after a later fresh eligible `8/8` host gate; do not repeat a closed or unrecorded run without a fresh sample.
 - [ ] Reconsider CH-023 filtered-snapshot staging, RPD-011 eviction, and FTS-011 candidate timing only with materially revised, newly preregistered unchanged-source controls; their prior schedules are closed.
+
+## CP3566 — resume reconciliation and SQL time-partition gate — 2026-12-17
+
+- CP3565 was published as `e1ed37b66bf5fb69bd75eb7d123aefa8598f4d9d`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. `git ls-remote --heads origin` returned only `refs/heads/master`; local branch enumeration likewise contains only `master`. No live non-primary branch refs remain to merge or delete. The dirty and untracked worktree items remain preserved and untouched.
+- A resumed SQL A/A target invocation had output truncated by the execution interface. Follow-up checks found no active runner, `aa-schedule-001.json`, evidence directory, or owned temp path; exact host-gate values are unrecoverable. Record no A/A sample or pass/fail result.
+- The later read-only host sample at 12:10:58 SGT read load1/load5/load15 `9.20/8.48/8.40`, 4 runnable tasks, 32 CPUs. The load gate failed, so the registered target was not invoked; no receipt, evidence, timing, or production change occurred. This is an environment deferral.
+- Test-first documentation baseline `make -s verify-benchmark-md-update` passed. After the edit, `make -s verify-benchmark-md-update` and scoped `git diff --check -- BENCHMARK.md GOAL_PROGRESS.md` passed. The immediate owned-temp audit returned `total: 0`, `remaining: []`; this read-only gate created no task-owned files.
+- [x] 2026-12-17 12:13 (0:05) Verified that local and upstream contain only the primary `master` branch; recorded the truncated SQL invocation as no result and the later load-gate failure. Documentation validation and temp audit passed.
+- [ ] Continue row-by-row implementation and failed-attempt reconciliation across the five source catalogs; unique eligible optimization count remains unknown.
+- [ ] Run SQL time-partition A/A only after a later fresh eligible `8/8` host gate; do not treat the truncated invocation as a sample.
+- [ ] Reconsider CH-023 filtered-snapshot staging, RPD-011 eviction, and FTS-011 candidate timing only with materially revised, newly preregistered unchanged-source controls; their prior schedules are closed.

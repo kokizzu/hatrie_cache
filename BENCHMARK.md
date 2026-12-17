@@ -21037,6 +21037,18 @@ candidate timing, or production change occurred. The immediate
 and the schedule receipt/evidence directory remained absent. Keep the schedule
 open for a later fresh eligible sample; do not immediately retry.
 
+An earlier resumed `make -s benchmark-sql-time-partition-pruning-aa` invocation
+returned output truncated by the execution interface. Follow-up checks found no
+active runner, schedule receipt, evidence directory, or owned temporary path;
+the host-gate values could not be recovered. This is not an A/A sample and is
+not evidence that the control passed or failed. Do not infer a result from it.
+
+Later read-only host sample at 12:10:58 SGT: load1/load5/load15 was
+`9.20/8.48/8.40`, with 4 runnable tasks on 32 CPUs. The load gate failed, so
+the benchmark target was not invoked. No A/A sample, receipt, evidence, or
+candidate timing was created. Keep schedule 001 open for a later fresh
+eligible `8/8` sample; do not immediately retry.
+
 ## Partitioned SQL source flattening
 
 The opt-in partitioned SQL source path is benchmarked in
