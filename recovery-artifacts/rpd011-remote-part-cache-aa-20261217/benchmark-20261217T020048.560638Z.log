@@ -1,0 +1,54 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatStorage
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  205768	      5577 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  207609	      5728 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  208327	      5709 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  206445	      5687 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  209682	      5960 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  210555	      5600 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  210794	      5759 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  203218	      6169 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  207828	      5642 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  212650	      5683 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  206785	      5770 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  195060	      5656 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  209727	      5551 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  210008	      5774 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  208948	      5633 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=1         	  206211	      5731 ns/op	   16656 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   16380	     74002 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   16167	     75696 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   16453	     72713 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   16472	     73188 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   15892	     75779 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   15718	     76701 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   15927	     77325 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   15751	     76262 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   15543	     76419 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   15602	     76821 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   15792	     76276 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   15628	     77159 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   15885	     76661 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   15616	     76916 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   15547	     78559 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        	   15261	     76324 ns/op	  262416 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    4359	    282724 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    3876	    327897 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    4266	    292559 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    4318	    281431 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    4258	    278822 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    3516	    297299 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    3894	    293545 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    4411	    296849 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    4130	    298360 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    4362	    292067 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    4366	    290293 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    3968	    302446 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    4270	    299033 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    4154	    299792 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    4318	    311500 ns/op	 1048848 B/op	       5 allocs/op
+BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        	    4208	    298567 ns/op	 1048848 B/op	       5 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatStorage	110.768s

@@ -1,0 +1,381 @@
+{
+  "candidate_timing_allowed": false,
+  "cells": {
+    "1": {
+      "allocs_per_op": 5.0,
+      "bytes_per_op": 16656.0,
+      "first_group_median_ns_per_op": 5718.5,
+      "first_group_spread_percent": 10.615025999641384,
+      "group_median_difference_percent": 0.8642737454802011,
+      "issues": [
+        "first eight-sample spread is 10.62%"
+      ],
+      "sample_count": 16,
+      "samples": [
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5577.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5728.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5709.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5687.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5960.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5600.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5759.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 6169.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5642.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5683.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5770.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5656.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5551.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5774.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5633.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 16656.0,
+          "ns_per_op": 5731.0
+        }
+      ],
+      "samples_ns_per_op": [
+        5577.0,
+        5728.0,
+        5709.0,
+        5687.0,
+        5960.0,
+        5600.0,
+        5759.0,
+        6169.0,
+        5642.0,
+        5683.0,
+        5770.0,
+        5656.0,
+        5551.0,
+        5774.0,
+        5633.0,
+        5731.0
+      ],
+      "second_group_median_ns_per_op": 5669.5,
+      "second_group_spread_percent": 4.017294181228608,
+      "stable": false
+    },
+    "16": {
+      "allocs_per_op": 5.0,
+      "bytes_per_op": 262416.0,
+      "first_group_median_ns_per_op": 75737.5,
+      "first_group_spread_percent": 6.342744763659868,
+      "group_median_difference_percent": 1.3249711173460967,
+      "issues": [
+        "first eight-sample spread is 6.34%"
+      ],
+      "sample_count": 16,
+      "samples": [
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 74002.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 75696.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 72713.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 73188.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 75779.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 76701.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 77325.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 76262.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 76419.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 76821.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 76276.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 77159.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 76661.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 76916.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 78559.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 262416.0,
+          "ns_per_op": 76324.0
+        }
+      ],
+      "samples_ns_per_op": [
+        74002.0,
+        75696.0,
+        72713.0,
+        73188.0,
+        75779.0,
+        76701.0,
+        77325.0,
+        76262.0,
+        76419.0,
+        76821.0,
+        76276.0,
+        77159.0,
+        76661.0,
+        76916.0,
+        78559.0,
+        76324.0
+      ],
+      "second_group_median_ns_per_op": 76741.0,
+      "second_group_spread_percent": 2.993077770202947,
+      "stable": false
+    },
+    "64": {
+      "allocs_per_op": 5.0,
+      "bytes_per_op": 1048848.0,
+      "first_group_median_ns_per_op": 293052.0,
+      "first_group_spread_percent": 17.600834941288706,
+      "group_median_difference_percent": 1.9614266410056918,
+      "issues": [
+        "first eight-sample spread is 17.60%",
+        "second eight-sample spread is 7.31%"
+      ],
+      "sample_count": 16,
+      "samples": [
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 282724.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 327897.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 292559.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 281431.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 278822.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 297299.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 293545.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 296849.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 298360.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 292067.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 290293.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 302446.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 299033.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 299792.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 311500.0
+        },
+        {
+          "allocs_per_op": 5.0,
+          "bytes_per_op": 1048848.0,
+          "ns_per_op": 298567.0
+        }
+      ],
+      "samples_ns_per_op": [
+        282724.0,
+        327897.0,
+        292559.0,
+        281431.0,
+        278822.0,
+        297299.0,
+        293545.0,
+        296849.0,
+        298360.0,
+        292067.0,
+        290293.0,
+        302446.0,
+        299033.0,
+        299792.0,
+        311500.0,
+        298567.0
+      ],
+      "second_group_median_ns_per_op": 298800.0,
+      "second_group_spread_percent": 7.305377670147059,
+      "stable": false
+    }
+  },
+  "command_exit": 0,
+  "elapsed_seconds": 248.353,
+  "host_gate_after_run": {
+    "affinity_count": 32,
+    "cpu_count": 32,
+    "eligible": true,
+    "failures": [],
+    "load1": 4.14,
+    "load15": 4.05,
+    "load5": 3.65,
+    "runnable": 3,
+    "sampled_at": "2026-12-17T10:04:56+08:00"
+  },
+  "host_gate_before_run": {
+    "affinity_count": 32,
+    "cpu_count": 32,
+    "eligible": true,
+    "failures": [],
+    "load1": 3.65,
+    "load15": 4.19,
+    "load5": 3.61,
+    "runnable": 5,
+    "sampled_at": "2026-12-17T10:00:48+08:00"
+  },
+  "runner_metadata": {
+    "cpu_pin_selection": "least-busy-sample",
+    "evidence": "recovery-artifacts/rpd011-remote-part-cache-aa-20261217/benchmark-20261217T020048.560638Z.log",
+    "pinned_cpu": "8",
+    "scratch_removed": "True"
+  },
+  "runner_output_tail": "BenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        \t   15892\t     75779 ns/op\t  262416 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        \t   15718\t     76701 ns/op\t  262416 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        \t   15927\t     77325 ns/op\t  262416 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        \t   15751\t     76262 ns/op\t  262416 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        \t   15543\t     76419 ns/op\t  262416 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        \t   15602\t     76821 ns/op\t  262416 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        \t   15792\t     76276 ns/op\t  262416 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        \t   15628\t     77159 ns/op\t  262416 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        \t   15885\t     76661 ns/op\t  262416 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        \t   15616\t     76916 ns/op\t  262416 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        \t   15547\t     78559 ns/op\t  262416 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=16        \t   15261\t     76324 ns/op\t  262416 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    4359\t    282724 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    3876\t    327897 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    4266\t    292559 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    4318\t    281431 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    4258\t    278822 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    3516\t    297299 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    3894\t    293545 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    4411\t    296849 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    4130\t    298360 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    4362\t    292067 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    4366\t    290293 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    3968\t    302446 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    4270\t    299033 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    4154\t    299792 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    4318\t    311500 ns/op\t 1048848 B/op\t       5 allocs/op\nBenchmarkRemotePartCacheRPD011MultiVictimEviction/victims=64        \t    4208\t    298567 ns/op\t 1048848 B/op\t       5 allocs/op\nPASS\nok  \thatrie_cache/hat/hatStorage\t110.768s",
+  "status": "closed_before_candidate_timing",
+  "task_and_runner_scratch_removed": true
+}

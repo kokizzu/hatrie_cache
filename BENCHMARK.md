@@ -45038,3 +45038,32 @@ with 3 runnable tasks on 32 CPUs. The target exited `2` in `0.059s` because only
 load15 exceeded the `8.00` limit. It stopped before writing the receipt or
 starting the runner; no benchmark sample exists. Keep the one-shot schedule
 open and wait for a later fresh eligible gate.
+
+### RPD-011 schedule 002 stability closure — 2026-12-17 10:05 SGT
+
+`make -s benchmark-rpd011-remote-part-cache-aa-002` passed its fresh pre-run
+gate at 10:00:48 SGT (load1/load5/load15 `3.65/3.61/4.19`, 5 runnable tasks on
+32 CPUs) and post-run gate at 10:04:56 (load `4.14/3.65/4.05`, 3 runnable). The
+isolated runner pinned to CPU 8. All three unchanged-source cells failed at
+least one 5% within-group spread limit:
+
+| Victims | B/op | allocs/op | First-group median ns/op | First spread | Second-group median ns/op | Second spread | Median difference | Result |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 16,656 | 5 | 5,718.5 | 10.62% | 5,669.5 | 4.02% | 0.86% | fail |
+| 16 | 262,416 | 5 | 75,737.5 | 6.34% | 76,741.0 | 2.99% | 1.32% | fail |
+| 64 | 1,048,848 | 5 | 293,052.0 | 17.60% | 298,800.0 | 7.31% | 1.96% | fail |
+
+Resources matched exactly within each cell. The isolated Go test exited `0`
+after `110.768s`; the complete target took `248.353s`. Its final summary status
+was `closed_before_candidate_timing`, and no candidate timing ran. This is
+control instability, not a candidate performance result or production
+regression. No production code changed. Close schedule 002 and do not repeat
+it unchanged.
+
+Persisted evidence is
+`recovery-artifacts/rpd011-remote-part-cache-aa-20261217/aa-schedule-002.json`
+and
+`recovery-artifacts/rpd011-remote-part-cache-aa-20261217/benchmark-20261217T020048.560638Z.log`.
+The runner reported `scratch_removed=True`; immediate
+`make -s optimization-tmp-current-status` returned total `0`, `remaining: []`,
+and the exact `/tmp/hatrie-rpd011-*` scan was empty.
