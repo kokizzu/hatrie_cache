@@ -62212,3 +62212,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse failed samples.
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3602 — MZ-021 replica-hot-handoff source-owner reconciliation — 2026-12-17
+
+- Reconciled Engine `MZ-021` with current primary and the other source catalogs. No exact Product Idea Gaps match exists. Backlog `MZ-21` is a numeric collision for sink idempotency tokens; `TR-03` is an adjacent promotion progress barrier with a different operation. Round 2 `M222` covers replicated maintained-index workers, not replacement-replica handoff; no exact Redpanda row was found.
+- Historical CP2221 deferred exact commit `99093b6a6d3ccb2b3fee12777fabe060de806a00` before tests because it added public HA behavior. Read-only ancestry verification now confirms that exact commit is on `master`. Current owner is `hatSql.ReplicaHotHandoff`; the exported constructor has no non-test in-repository caller. Focused tests cover snapshot installation, sequence gaps, readiness, cancellation, fencing, and promotion.
+- The saved five-sample warm-tail median changed from 20,444 to 9,024 ns/op after redundant-copy removal, with 1.99x lower bytes and one fewer allocation. That compares revisions of an additive API; its direct callback control omits snapshot transfer and lifecycle checks. It is not an existing-path optimization. Do not replay the historical branch commit.
+- Test-first documentation baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed (4 audit self-tests; exact coverage 50/50, 50/50, 53/53); immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- Post-edit `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed: 4 audit cases; exact crosswalk coverage 50/50, 50/50, 53/53; 432 inspiration items; catalog references 85/151, 95/163, 111/154. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Existing duplicate-recipe warnings are from unrelated dirty Makefile modules. No Go test or benchmark is needed for this source-owner documentation update; no production code changed.
+- [ ] Publish the MZ-021 crosswalk/checkpoint to verified `master`, add the receipt, and verify zero ahead/behind.
+- [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
+- [ ] Run grouped approximate-stream characterization and its unchanged-source baseline only after a later fresh eligible `8/8` host sample; preserve exact result/error/order/resource parity and existing materialized fallbacks.
+- [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse failed samples.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
