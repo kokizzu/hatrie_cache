@@ -62403,5 +62403,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-17 23:36 (0:04) Passed the focused MZ-035 vet check and verified cleanup.
 - [x] 2026-12-17 23:40 (0:01) Passed the normal-worker package suite with only the two separately passing runner-metadata assertions skipped; verified task-temp cleanup.
 - [x] 2026-12-17 23:50 (0:03) Published the package-runner and CP3618 progress checkpoint as `ac5a4d9b3`; post-push fetch verified HEAD == FETCH_HEAD == origin/master, zero ahead/behind.
-- [ ] Run the matched post-change benchmark only after a fresh eligible 8/8 sample; latest 23:52:42 loads `19.53/18.85/20.86`, runnable `23/8`, fail the gate.
-- [ ] Record the outcome, update source crosswalk and benchmark history, then publish the validated checkpoint to verified `master` and record its receipt.
+- [ ] Superseded by CP3619 for current gate status; the 23:52:42 sample (`19.53/18.85/20.86`, runnable `23/8`) is historical and must not be reused. The matched post-change run still requires a fresh eligible 8/8 sample.
+- [ ] Superseded by CP3619's result/publication item below; retain this historical task entry and complete its active version there.
+
+## CP3619 — MZ-035 fresh performance-gate recheck — 2026-12-18
+
+- Resume preflight fetched `origin master` and verified `HEAD == FETCH_HEAD == origin/master` at `ce1b1bdc18d064a0310d75575cc53b3e49b8a8d3`, zero ahead/behind. `master` is the only local branch; unrelated working-tree edits and recovery artifacts remain untouched.
+- Fresh read-only host sample at 00:01:15 SGT was load1/load5/load15 `16.16/16.95/18.93`, runnable `7`, on 32 logical CPUs. All three load values exceed the MZ-035 8/8 limit. No matched post-change benchmark or candidate timing ran.
+- Test-first `make -s verify-benchmark-md-update` passed before this checkpoint edit. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no test-owned temporary files were created.
+- [x] 2026-12-18 00:05 (0:04) Recorded the fresh host-gate deferral and reconciled the superseded checkpoint tasks; post-edit Markdown validation passed and the immediate owned-temp audit returned total `0`, `remaining: []`.
+- [ ] Publish the CP3619 deferral checkpoint to verified `master`; verify the pushed receipt.
+- [ ] Run the matched post-change MZ-035 benchmark only after a fresh eligible 8/8 sample. Do not reuse the 00:01:15 sample.
+- [ ] Record the matched result, roll back the candidate if it regresses, update benchmark history and source crosswalk, and publish the decision to verified `master`.
