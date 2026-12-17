@@ -13,13 +13,14 @@ import (
 )
 
 const (
-	ch030DynamicMapExistsAAPairCount     = 8
-	ch030DynamicMapExistsAAArmDuration   = 2 * time.Second
-	ch030DynamicMapExistsAAV3BlockCount  = 8
-	ch030DynamicMapExistsAAV3ArmDuration = time.Second
-	ch030DynamicMapExistsAALoadLimit     = 8.0
-	ch030DynamicMapExistsAARunnable      = 8
-	ch030DynamicMapExistsAACPUCount      = 32
+	ch030DynamicMapExistsAAHostCPULimitEnv = "HATRIE_OPTIMIZATION_HOST_CPU_LIMIT"
+	ch030DynamicMapExistsAAPairCount       = 8
+	ch030DynamicMapExistsAAArmDuration     = 2 * time.Second
+	ch030DynamicMapExistsAAV3BlockCount    = 8
+	ch030DynamicMapExistsAAV3ArmDuration   = time.Second
+	ch030DynamicMapExistsAALoadLimit       = 8.0
+	ch030DynamicMapExistsAARunnable        = 8
+	ch030DynamicMapExistsAACPUCount        = 32
 )
 
 var (
@@ -438,20 +439,42 @@ func ch030DynamicMapExistsAAInspectHostGate(loadavg string, cpus int) (ch030Dyna
 
 func ch030DynamicMapExistsAACheckLiveHost(t *testing.T, stage string) bool {
 	t.Helper()
+	hostCPUs, err := ch030DynamicMapExistsAAHostCPULimit()
+	if err != nil {
+		t.Fatalf("host gate at %s: %v", stage, err)
+	}
+	if runtime.NumCPU() != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatalf("host gate at %s: measurement runner requires one process CPU and GOMAXPROCS=1 (process_cpus=%d gomaxprocs=%d)", stage, runtime.NumCPU(), runtime.GOMAXPROCS(0))
+	}
 	contents, err := os.ReadFile("/proc/loadavg")
 	if err != nil {
 		t.Fatalf("host gate at %s: read /proc/loadavg: %v", stage, err)
 	}
-	sample, failures, err := ch030DynamicMapExistsAAInspectHostGate(string(contents), runtime.NumCPU())
+	sample, failures, err := ch030DynamicMapExistsAAInspectHostGate(string(contents), hostCPUs)
 	if err != nil {
 		t.Fatalf("host gate at %s: %v", stage, err)
 	}
 	if len(failures) > 0 {
-		t.Logf("host_gate=defer stage=%s load=%.2f/%.2f/%.2f runnable=%d cpus=%d failed=%s", stage, sample.load1, sample.load5, sample.load15, sample.runnable, sample.cpus, strings.Join(failures, ","))
+		t.Logf("host_gate=defer stage=%s load=%.2f/%.2f/%.2f runnable=%d host_cpus=%d process_cpus=%d gomaxprocs=%d failed=%s", stage, sample.load1, sample.load5, sample.load15, sample.runnable, sample.cpus, runtime.NumCPU(), runtime.GOMAXPROCS(0), strings.Join(failures, ","))
 		return false
 	}
-	t.Logf("host_gate=pass stage=%s load=%.2f/%.2f/%.2f runnable=%d cpus=%d", stage, sample.load1, sample.load5, sample.load15, sample.runnable, sample.cpus)
+	t.Logf("host_gate=pass stage=%s load=%.2f/%.2f/%.2f runnable=%d host_cpus=%d process_cpus=%d gomaxprocs=%d", stage, sample.load1, sample.load5, sample.load15, sample.runnable, sample.cpus, runtime.NumCPU(), runtime.GOMAXPROCS(0))
 	return true
+}
+
+func ch030DynamicMapExistsAAHostCPULimit() (int, error) {
+	value, ok := os.LookupEnv(ch030DynamicMapExistsAAHostCPULimitEnv)
+	if !ok {
+		return 0, fmt.Errorf("missing pre-pin host CPU count from isolated optimization runner")
+	}
+	cpus, err := strconv.Atoi(value)
+	if err != nil {
+		return 0, fmt.Errorf("invalid pre-pin host CPU count %q: %w", value, err)
+	}
+	if cpus < 1 {
+		return 0, fmt.Errorf("invalid pre-pin host CPU count %q: must be positive", value)
+	}
+	return cpus, nil
 }
 
 func newCH030DynamicMapExistsAAWorkload(rowCount, presence, pathCount int) (ch030DynamicMapExistsAAWorkload, error) {
@@ -732,5 +755,32 @@ func TestCH030DynamicMapExistsAAV3BlockMeans(t *testing.T) {
 	unequalResources[2].bytesPerScan++
 	if _, _, _, err := ch030DynamicMapExistsAAV3BlockMeans(0, unequalResources); err == nil {
 		t.Fatal("block means accepted unequal integer-reported resources")
+	}
+}
+
+func TestCH030DynamicMapExistsAAHostCPULimitUsesRunnerValue(t *testing.T) {
+	t.Setenv("HATRIE_OPTIMIZATION_HOST_CPU_LIMIT", "32")
+
+	got, err := ch030DynamicMapExistsAAHostCPULimit()
+	if err != nil {
+		t.Fatalf("read pre-pin host CPU limit: %v", err)
+	}
+	if got != ch030DynamicMapExistsAACPUCount {
+		t.Fatalf("pre-pin host CPU limit = %d, want %d", got, ch030DynamicMapExistsAACPUCount)
+	}
+	if runtime.NumCPU() != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatalf("test runner was not pinned to one process CPU (runtime.NumCPU=%d GOMAXPROCS=%d)", runtime.NumCPU(), runtime.GOMAXPROCS(0))
+	}
+	t.Logf("FTS011_HOST_CPU_LIMIT pre_pin=%d runtime_num_cpu=%d", got, runtime.NumCPU())
+}
+
+func TestCH030DynamicMapExistsAAHostCPULimitRejectsInvalidRunnerValue(t *testing.T) {
+	for _, value := range []string{"", "not-a-number", "0", "-1"} {
+		t.Run(value, func(t *testing.T) {
+			t.Setenv("HATRIE_OPTIMIZATION_HOST_CPU_LIMIT", value)
+			if got, err := ch030DynamicMapExistsAAHostCPULimit(); err == nil {
+				t.Fatalf("invalid pre-pin host CPU limit %q accepted as %d", value, got)
+			}
+		})
 	}
 }

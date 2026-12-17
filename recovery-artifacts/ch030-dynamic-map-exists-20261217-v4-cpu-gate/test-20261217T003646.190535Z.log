@@ -1,0 +1,15 @@
+=== RUN   TestCH030DynamicMapExistsAAHostCPULimitUsesRunnerValue
+    ch030_dynamic_map_exists_aa_test.go:774: FTS011_HOST_CPU_LIMIT pre_pin=32 runtime_num_cpu=1
+--- PASS: TestCH030DynamicMapExistsAAHostCPULimitUsesRunnerValue (0.00s)
+=== RUN   TestCH030DynamicMapExistsAAHostCPULimitRejectsInvalidRunnerValue
+=== RUN   TestCH030DynamicMapExistsAAHostCPULimitRejectsInvalidRunnerValue/#00
+=== RUN   TestCH030DynamicMapExistsAAHostCPULimitRejectsInvalidRunnerValue/not-a-number
+=== RUN   TestCH030DynamicMapExistsAAHostCPULimitRejectsInvalidRunnerValue/0
+=== RUN   TestCH030DynamicMapExistsAAHostCPULimitRejectsInvalidRunnerValue/-1
+--- PASS: TestCH030DynamicMapExistsAAHostCPULimitRejectsInvalidRunnerValue (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAHostCPULimitRejectsInvalidRunnerValue/#00 (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAHostCPULimitRejectsInvalidRunnerValue/not-a-number (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAHostCPULimitRejectsInvalidRunnerValue/0 (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAHostCPULimitRejectsInvalidRunnerValue/-1 (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.006s

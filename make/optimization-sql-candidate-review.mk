@@ -18,7 +18,7 @@ test-ch030-dynamic-map-exists-parity:
 		--verbose \
 		--evidence recovery-artifacts/ch030-dynamic-map-exists-20261213
 
-.PHONY: optimization-ch030-dynamic-map-exists-aa-fixture-syntax test-ch030-dynamic-map-exists-aa-gate test-ch030-dynamic-map-exists-aa-harness benchmark-ch030-dynamic-map-exists-aa test-ch030-dynamic-map-exists-aa-v3-gate test-ch030-dynamic-map-exists-aa-v3-go benchmark-ch030-dynamic-map-exists-aa-v3
+.PHONY: optimization-ch030-dynamic-map-exists-aa-fixture-syntax test-ch030-dynamic-map-exists-aa-gate test-ch030-dynamic-map-exists-aa-harness benchmark-ch030-dynamic-map-exists-aa test-ch030-dynamic-map-exists-aa-v3-gate test-ch030-dynamic-map-exists-aa-v3-go test-ch030-dynamic-map-exists-aa-host-cpu-limit benchmark-ch030-dynamic-map-exists-aa-v3
 optimization-ch030-dynamic-map-exists-aa-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py \
 		--fixture hat/hatSql/ch030_dynamic_map_exists_aa_test.go
@@ -50,6 +50,22 @@ test-ch030-dynamic-map-exists-aa-v3-go:
 		--gomaxprocs 1 \
 		--verbose \
 		--evidence recovery-artifacts/ch030-dynamic-map-exists-20261217-v3; \
+		status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit=$$?; \
+		if [ $$status -ne 0 ]; then exit $$status; fi; \
+		exit $$audit
+
+test-ch030-dynamic-map-exists-aa-host-cpu-limit:
+	@PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestCH030DynamicMapExistsAAHostCPULimit' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/ch030-dynamic-map-exists-20261217-v4-cpu-gate; \
 		status=$$?; \
 		$(MAKE) -s optimization-tmp-current-status; \
 		audit=$$?; \

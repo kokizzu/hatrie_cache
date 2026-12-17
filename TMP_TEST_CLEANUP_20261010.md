@@ -34149,3 +34149,29 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
   sampling or runner startup. The follow-up temp status also returned total
   `0`, `remaining: []`; process inspection found no active runner. No manual
   cleanup was needed.
+
+## FTS-011 v4 CPU-limit regression expected red — 2026-12-17 08:34 SGT
+
+- `make -s test-ch030-dynamic-map-exists-aa-host-cpu-limit` produced the
+  expected compile-time failure for the not-yet-implemented
+  `ch030DynamicMapExistsAAHostCPULimit` helper. The isolated runner selected
+  one CPU and reported `scratch_removed=True`. Evidence:
+  `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4-cpu-gate/test-20261217T003242.288568Z.log`.
+- The target immediately ran `make -s optimization-tmp-current-status`, which
+  returned total `0`, `remaining: []`. Exact `/tmp/hatrie-sql-in-*` scan was
+  empty. No manual cleanup was needed; no A/A schedule ran.
+
+## FTS-011 v4 CPU-limit regression green — 2026-12-17 08:39 SGT
+
+- `make -s test-ch030-dynamic-map-exists-aa-host-cpu-limit` passed both focused
+  tests. The pinned Go process reported `runtime.NumCPU()=1` while the runner's
+  captured host limit was `32`; empty, nonnumeric, zero, and negative values
+  were rejected. Evidence:
+  `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4-cpu-gate/test-20261217T003646.190535Z.log`.
+- The isolated runner reported `scratch_removed=True`. The target's immediate
+  `make -s optimization-tmp-current-status` audit returned total `0`,
+  `remaining: []`, and exact `/tmp/hatrie-sql-in-*` scan was empty. No manual
+  cleanup was needed; no A/A workload ran.
+- The expected-red target took 2:12 wall and the passing target took 2:56 wall;
+  Go test execution itself took 0.006s in the passing run. The elapsed time was
+  isolated-cache startup/build cost, not workload timing.

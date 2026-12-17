@@ -1,0 +1,5 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch030_dynamic_map_exists_aa_test.go:741:14: undefined: ch030DynamicMapExistsAAHostCPULimit
+hat/hatSql/ch030_dynamic_map_exists_aa_test.go:758:19: undefined: ch030DynamicMapExistsAAHostCPULimit
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL
