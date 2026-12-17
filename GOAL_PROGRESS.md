@@ -1,6 +1,14 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 22:26 SGT
+## Active checkpoint — 2026-12-18 00:22 SGT
+
+- `master` is the only local branch. The latest pre-edit fetch verified `HEAD == FETCH_HEAD == origin/master` at `40f1249d375f910a1263389119ad2bea1c4b732d`, zero ahead/behind. CP3621's gate-deferral commit `df62cb902` and publication-receipt commit `40f1249d3` are verified upstream.
+- MZ-035's matched post-change benchmark remains unrun. The fresh 00:22:02 SGT read-only sample was load1/load5/load15 `22.61/15.37/17.17`, runnable `8`, on 32 logical CPUs; the load gate failed, so no candidate timing was collected. Do not reuse this sample.
+- The bounded small-batch candidate and its tests/runner remain uncommitted local work from CP3618; its focused tests, race check, package suite, and vet passed, but its matched post-change performance result is still pending. Preserve all unrelated dirty paths and recovery artifacts.
+- The latest owned-temp audit returned total `0`, `remaining: []`. The source crosswalk currently reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 references; these are not eligibility counts. The unique eligible idea count remains unknown across the five-source objective.
+- Current MZ-035 work: record and publish the 00:22 gate failure, then run the matched benchmark only after a fresh eligible 8/8 sample; retain the candidate only if correctness, latency, and resource gates pass, otherwise roll it back.
+
+## Previous checkpoint rollup — 2026-12-17 22:26 SGT
 
 - CP3614's host-gate deferral commit `0b7e3b675d1ee23f62c2ecad7b600fc90774165b` is verified on upstream `master` with zero ahead/behind; this receipt update follows that publication. Existing unrelated working-tree edits and recovery artifacts remain preserved.
 - CH-048's distinct full-query null-bitmap scan remains unmeasured. Its latest fresh sample at 22:01:59 SGT was load1/load5/load15 `7.48/8.26/8.42`, with 8 runnable tasks on 32 CPUs; load5 and load15 failed the limit of 8, so no control or candidate runner started. Do not reuse this or the 22:00 sample, or the closed numeric-OR schedule.
@@ -444,7 +452,7 @@
 - [ ] Continue splitting the root Makefile at separately reviewed cohesive boundaries; preserve the existing unrelated edits and recovery artifacts.
 - [ ] Continue the full objective: hundreds of behavior-preserving optimizations inspired by ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; correctness first, with no contract or behavior changes. The 847 open/unverified count in the Nov 21 checkpoint is historical, not a current global total.
 
-## Active checkpoint — 2026-12-09 07:09 SGT
+## Historical checkpoint rollup — 2026-12-09 07:09 SGT
 
 Resumed on the verified upstream primary branch after reading the user-provided `AGENTS.md` instructions, `GOAL_PROGRESS.md`, `BENCHMARK.md` failed-attempt register/history, and `TMP_TEST_CLEANUP_20261010.md`. The checkout has no repository-root `AGENTS.md`; the supplied instructions were followed. The initial resume fetch found local `master`, `FETCH_HEAD`, and `origin/master` at `628bb1858f27f185ecb424c75e9adae841224095`; subsequent verified checkpoints include test-first `e8c1d877f`, receipt `197bb2a64`, documentation/evidence `441263741`, SQL ordinal 13 reconciliation `137809867` and receipt `40116c610`, SQL ordinal 14 `54b1ad905`, SQL row 15 `edc16a7e4`, SIMD row 20 `c85d2e2c7`, SQL row 33 test-first `55e553627`, deferral record `8869b671c`, progress receipt `a2f8f1153`, SQL row 1 reconciliation `ed586c612`, its receipt `67413656b`, SQL row 3 recovery reconciliation `68206caf1`, SQL row 3 progress receipt `6cb322bba`, SQL row 2 reconciliation `dff8822e9`, its progress receipt `b52af4c29`, and SQL row 4 reconciliation `71b7b2280`. The row 4 post-push fetch confirmed local `master`, `FETCH_HEAD`, and `origin/master` at `71b7b2280` with zero ahead/behind. `origin` is `git@github.com:kokizzu/hatrie_cache.git`, its default is `master`, and `master` is the only local branch. Pre-existing Makefile edits, branch-review scripts, and recovery artifacts remain untouched.
 
@@ -62434,4 +62442,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-18 00:16 (0:01) Recorded the fresh gate deferral and superseded CP3620's stale gate items; post-edit Markdown validation passed and the immediate owned-temp audit returned total `0`, `remaining: []`.
 - [x] 2026-12-18 00:18 (0:01) Published CP3621 as `df62cb902`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master` present.
 - [ ] Run the matched post-change benchmark only after a fresh eligible 8/8 sample; do not reuse the 00:15:31 sample.
+- [ ] Record the matched result, roll back the candidate if it regresses, update benchmark history and source crosswalk, and publish the decision to verified `master`.
+
+## CP3622 — MZ-035 later performance-gate recheck — 2026-12-18
+
+- Resume preflight fetched `origin master` and verified `HEAD == FETCH_HEAD == origin/master` at `40f1249d375f910a1263389119ad2bea1c4b732d`, zero ahead/behind. `master` remains the only local branch; unrelated working-tree edits and recovery artifacts remain untouched.
+- Fresh read-only host sample at 00:22:02 SGT was load1/load5/load15 `22.61/15.37/17.17`, runnable `8`, on 32 logical CPUs. All three load values exceed the MZ-035 8/8 gate. The matched post-change benchmark did not start; no candidate timing exists for this sample.
+- Test-first `make -s verify-benchmark-md-update` passed before this checkpoint edit. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no test-owned temporary files were created.
+- [x] 2026-12-18 00:24 (0:02) Recorded the fresh gate deferral and refreshed the active checkpoint summary; post-edit Markdown validation passed and the immediate owned-temp audit returned total `0`, `remaining: []`.
+- [ ] Publish the CP3622 deferral checkpoint to verified `master` and record the receipt.
+- [ ] Run the matched post-change benchmark only after a fresh eligible 8/8 sample; do not reuse the 00:22:02 sample.
 - [ ] Record the matched result, roll back the candidate if it regresses, update benchmark history and source crosswalk, and publish the decision to verified `master`.
