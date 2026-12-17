@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 03:46 SGT
+## Active checkpoint — 2026-12-18 03:49 SGT
 
-- `master` is the only local branch. The verified upstream primary and local `HEAD` are both `f68360d12ac3ef6a5a37d7e8965f04b31b5f52ca`; the latest fetch reported zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- `master` is the only local branch. CP3643's progress checkpoint `4c218e800cacf45734cd81ff6c90408f1eb12d3` is verified on upstream `master`; its post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
 - Fresh read-only sample at 03:45:44 SGT was load1/load5/load15 `20.39/16.33/14.21`, with 4 runnable tasks on 32 logical CPUs. The `8/8` gate failed; unrelated `bench-diagnose-correctness`, data-sync, and qBittorrent-title work were active. No MZ-035 benchmark process was active. Do not reuse this sample or start matched timing until a fresh eligible gate.
 - The TT-024 token-delta prototype remains local and unmeasured; the registered 524,288-update/eight-pair control closed at 16.40%/12.27%/12.14% spread before candidate timing. Do not retry it unchanged; no materially different control method is preregistered.
@@ -62658,8 +62658,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s test-mz035-multiset` passed (`hat/hatSql`, 0.015s) against the current mixed-key small-batch dispatch and its existing exact/randomized parity and error-atomicity cases. The wrapper reported `scratch_removed=true` for `/tmp/hatrie-mz035-go.eSc8i6`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and exact path verification confirmed the directory was absent. Make emitted existing duplicate-recipe warnings from unrelated dirty Makefile modules.
 - A fresh read-only host sample at 03:45:44 SGT was load1/load5/load15 `20.39/16.33/14.21`, 4 runnable tasks on 32 CPUs. The `8/8` gate failed on all load windows. Unrelated Make/Go/qBittorrent-title jobs were active; no MZ-035 test or benchmark runner was active. No performance benchmark ran; this is a host deferral, not a candidate result. Do not reuse this sample.
 - No production or benchmark source changed in this checkpoint. The separate TT-024 524,288-update/eight-pair control remains closed after its recorded 5% stability-gate failure; no unchanged retry was made.
+- Scoped Markdown `git diff --check` passed; the checkpoint commit changed only `GOAL_PROGRESS.md`.
 - [x] 2026-12-18 03:44 (0:00) Re-ran focused MZ-035 correctness tests and verified runner-owned temporary cleanup.
 - [x] 2026-12-18 03:45 (0:00) Deferred matched MZ-035 timing on a fresh failed `8/8` host gate; no benchmark or scratch was created.
-- [ ] Validate and publish the CP3643 progress checkpoint on upstream `master`.
+- [x] 2026-12-18 03:49 (0:03) Published the CP3643 checkpoint as `4c218e800`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 03:45:44 sample.
 - [ ] Complete source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
