@@ -525,11 +525,11 @@ any eligible count.
 
 - Map every remaining row in Engine Ideas, Inspiration Backlog, and Inspiration
   Round 2 to current implementation owners, tests, benchmark evidence, prior
-  failures, and overlapping IDs. Engine `CH-018`, `CH-019`, and `CH-022` are now
-  screened in the engine-only table below; these rows remain unreferenced by
-  Product Idea Gaps because that audit counts links from Product Idea Gaps
-  only. Exact Product
-  Idea Gaps row coverage remains 153/153 (CP3243).
+  failures, and overlapping IDs. Engine `CH-018`, `CH-019`, `CH-022`, and
+  `CH-023` are now screened in the engine-only table below; these rows remain
+  unreferenced by Product Idea Gaps because that audit counts links from
+  Product Idea Gaps only. Exact Product Idea Gaps row coverage remains 153/153
+  (CP3243).
 - Re-run on 2026-12-17 returned the same reverse-reference counts first audited
   on 2026-12-15 after the M249 update: 83/151 Engine Ideas, 95/163 Backlog,
   and 110/154 Round 2 audit IDs referenced by Product Idea Gaps. The audit
@@ -541,8 +541,8 @@ any eligible count.
   plus `CH-014b`, and Round 2 has 150 primary rows plus `C223a`–`C223d`. These
   are coverage IDs, not additional primary source rows. These unreferenced IDs
   are reverse-link gaps, not counts of unimplemented or eligible optimizations.
-  The `CH-018`, `CH-019`, and `CH-022` engine-only semantic row maps below do not change
-  the Product Idea Gaps reverse-reference total.
+  The `CH-018`, `CH-019`, `CH-022`, and `CH-023` engine-only semantic row maps
+  below do not change the Product Idea Gaps reverse-reference total.
   The corrected parser reads both
   inline labeled references and the Materialize table's dedicated catalog
   columns; the CP3243–CP3247 totals omitted those columns.
@@ -594,6 +594,7 @@ Gaps item onto these rows.
 
 | `CH-019` replicated-part checks | No exact Product Idea Gaps row; `CH-U30` remote-part prefetch is adjacent | Backlog `CH-08` whole-part caching and `CH-16` tier-aware prefetch are adjacent read paths, not repair planning | Round 2 `C244` shares `PartManifest` checksum metadata and the `Equal` helper, but validates local cache reuse rather than planning replica repair; `C243` is remote read-through | Redpanda `RPD-008`/`RPD-010` concern archived metadata and byte-range reads, not replica consistency repair | `hatReplication.BuildReplicaPartRepairPlan` compares bounded verified inventories, sorts them, and emits deterministic generation-fenced copy/replace/quarantine actions; no non-test in-repository caller was found. `hat/hatReplication/ch019_replica_part_repair_test.go` covers determinism, input immutability, replacement, detached action metadata, and bounds. The component benchmark is 154,595 vs. 317,670 ns/op, 213,360 vs. 524,449 B/op, and 8 vs. 10 allocs against a map baseline; it excludes checksum I/O and has no production caller. The preregistered column-copy candidate is closed before candidate timing: equal-column and replacement-column controls spread 5.78% and 5.85%, exceeding 5%, so do not retry unchanged. No production change or candidate result exists. See [CH019 guide](CH019_REPLICA_PART_CHECKS.md), [benchmark](BENCHMARK.md#ch-019-replica-part-consistency-planning), and [CP3339](GOAL_PROGRESS.md#L59360). |
 | `CH-022` incremental part backup | No exact Product Idea Gaps row; `CH-U50` shares manifest checksums and backup boundaries, while `T-U36` adds complementary rotation policy | Backlog `TR-09` directly overlaps incremental snapshot chains; `TR-11` shares consistent file-set manifests; `MZ-06` covers adjacent retention-safe orphan-object cleanup | Round 2 `C241` shares content-addressed deduplication at chunk granularity; `C240` read-only backup attachment and `C242` bounded parallel restore are adjacent | None exact. Redpanda `RPD-002` is adjacent remote upload parallelism, not a current backup optimization | `hatBackup.ObjectStoreTarget.Backup` and optional `BackupManifestCatalog` implement this capability, but repository search found no non-test in-repository caller. The five-sample, 32-part in-memory-store benchmark is workload-dependent: unchanged content-addressed backup is 1.79x faster with 24.26x fewer bytes and no payload puts than path fallback, while all-new content-addressed backup is 1.37x slower with 1.03x more bytes; neither measures network cost or an existing application call. The distinct catalog-refresh ownership candidate is closed at its first `8/8` host gate (`27.74/40.43/42.51`, 24 runnable on 32 CPUs); no A/A sample, candidate timing, or production edit exists. `RPD-002` likewise lacks an in-repository caller/remote-latency workload, and parallel upload could change failure order. Treat CH-022 as an opt-in backup capability and workload tradeoff, not a current-path speedup or new eligible optimization; do not retry the closed schedule unchanged. See [CH022 guide](CH022_INCREMENTAL_PART_BACKUP.md), [benchmark](BENCHMARK.md#ch-022-incremental-part-backup), and [candidate history](BENCHMARK.md#candidate-ch022-catalog-refresh-ownership-001). |
+| `CH-023` selective partition restore | No exact Product Idea Gaps row; `CH-U50` and `T-U08` bind backup/WAL integrity boundaries, while `M-U03`/`M-U04` cover external-source snapshots rather than key filtering | Backlog `TR-10` shares verified atomic restore publication and `TR-11` shares consistent backup file sets; neither selects key prefixes | Round 2 `C242` parallelizes independent-part restore, a related restore path but not subset filtering; `C240` read-only attachment and `C241` chunk deduplication are adjacent | Redpanda `RPD-019` has bounded partition-local restore work, but focuses on skew scheduling rather than key selection | The supplementary FTS map has no exact restore row; `FTS-017` concerns index-segment writing. `hatCache.RestoreBackupBundle` is used by the CLI and invokes `filterRestoredSnapshotByPartitionAtSequence`; the opt-in selected path loads the full snapshot into a private trie, replays eligible selected-key journal entries, then atomically rewrites selected prefixes. Focused tests cover excluded invalid bytes, duplicate active keys, journal markers/tails, and rejected modes. Existing selected-versus-full measurements produce different outputs: selected JSON is 1.10x slower and binary 1.17x slower while using 1.70x/1.29x the heap for a 2x smaller snapshot, so they are tradeoff measurements, not a like-for-like candidate result. `CANDIDATE-CH023-FILTERED-SNAPSHOT-STAGING-001` proposes retaining selected keys during the same full validation; schedule 001 closed before the runner at load1/load5/load15 `24.43/24.09/30.64` with 27 runnable tasks on 32 CPUs. No A/A samples, candidate timing, or production edit exist; do not retry unchanged. See [CH-064 measurements](BENCHMARK.md#ch-064-selective-partition-restore), [candidate history](BENCHMARK.md#candidate-ch023-filtered-snapshot-staging-001), and [CP3312](GOAL_PROGRESS.md#cp3312--screen-ch-023-selective-snapshot-restore-staging--2026-12-13). |
 
 ## Materialize cross-catalog links — first pass
 

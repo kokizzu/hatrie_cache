@@ -34193,3 +34193,11 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline and post-edit validation used `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk`; the audit covered 4 self-test cases and exact Product Idea Gaps coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53).
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp/hatrie-inspiration-crosswalk-*` scan found no paths. No manual cleanup was needed.
 - [x] No test-owned temporary paths, caches, or binaries remain from this documentation validation.
+
+## 2026-12-17 — CH-023 focused restore baseline
+
+- The first `make -s test-selective-restore-c224` attempt failed before the Go test started: default `/home/kyz/.cache/go-build` is a dangling symlink to a missing mounted-volume target, and Go could not create the cache directory. No test-owned temporary output was produced; do not retry with this default cache until its target exists.
+- Retrying with `GOCACHE=/tmp/hatrie-ch023-gocache.Ku647J/cache make -s test-selective-restore-c224` passed (`ok hatrie_cache/hat/hatCache 0.118s`; about 33 seconds wall time). The isolated cache grew to 550 MB.
+- The first cleanup invocation used `HATRIE_TMP_PLAN_FILE`, which the active script does not read; it reported a missing plan and deleted nothing. The exact plan contained only `/tmp/hatrie-ch023-gocache.Ku647J`. `HATRIE_TMP_CLEANUP_PLAN=/tmp/hatrie-ch023-gocache-cleanup.plan make -s cleanup-hatrie-tmp-apply` removed that one path. Do not repeat the wrong variable name.
+- Verification confirmed both the cache directory and cleanup plan absent; the exact `/tmp/hatrie-ch023-gocache*` scan was empty, and `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No unrelated temporary paths were selected.
+- [x] No test-owned temporary paths, caches, or plans remain from this CH-023 baseline run.
