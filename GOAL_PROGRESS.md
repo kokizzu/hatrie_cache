@@ -61885,3 +61885,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Implement the production row-local scan only if v5 meets every correctness, resource, stability, and latency threshold; test afterward and roll back any regression.
 - [ ] Continue owner/caller/test/benchmark/failure/semantic-overlap reconciliation across the five source catalogs; unique eligible optimization count remains unknown.
 - [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
+
+## CP3574 — M235 Round 2 row reconciled to closed v3 control — 2026-12-17
+
+- Corrected the M235 row in `INSPIRATION_ROUND2.md` to match the v3 evidence in `BENCHMARK.md`: host and resource gates passed, but paired timing spreads exceeded the 5% stability cap in small (7.26%) and fanout (6.45%). Candidate timing did not run and no production change occurred. Do not repeat v3 unchanged; any reopening needs a materially revised, preregistered stability method.
+- `make -s verify-inspiration` passed before and after the row edit (432 items); `make -s verify-benchmark-md-update` and scoped `git diff --check -- INSPIRATION_ROUND2.md` passed. The immediate owned-temp audit returned total `0`, remaining `[]`. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules. No Go tests or benchmark ran for this docs-only correction.
+- [ ] Publish the M235 catalog correction and this checkpoint to verified upstream `master`, then record the upstream receipt.
