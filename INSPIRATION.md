@@ -410,7 +410,18 @@ Materialize's Timely/Differential Dataflow runtime.
   keeps exact value multiplicities, suppresses duplicate-only changes, and
   emits only visible count transitions; see
   [DIFFERENTIAL_GROUP_BY.md](DIFFERENTIAL_GROUP_BY.md).
-- [ ] M038 Generic multiset duplicate preservation across all operators.
+- [ ] M038 Generic multiset duplicate preservation across all operators. The
+  current-primary `hatSql.IncrementalMultiset` is a narrower opt-in keyed owner;
+  source search found no non-test caller under `hat` or `cmd`, and its 1,199x
+  component result compares full relation consolidation with one single-key
+  update, not equivalent work. The separate bounded mixed-key `Apply` candidate
+  has differential parity coverage, but its matched timing remains pending a
+  fresh `8/8` host gate. Keep M038 open; do not treat the API or component
+  benchmark as an accepted current-path optimization. Historical branch
+  deferrals and no-retry boundaries are in
+  [BENCHMARK.md](BENCHMARK.md#defer-mz035-incremental-multiset-new-api-001),
+  [the same-key deferral](BENCHMARK.md#defer-mz035-same-key-batch-unwired-001),
+  and [the engine crosswalk](INSPIRATION_CROSSWALK.md#mz-035-multiset-preservation-everywhere).
 - [x] M038a Duplicate multiplicity retained as signed diff weights.
 - [x] M038b Multiset-preserving expansion, union, and weighted join composition; see [DIFFERENTIAL_OPERATORS.md](DIFFERENTIAL_OPERATORS.md).
 - [x] M038c Weighted duplicate-preserving differential SUM maintenance for callback-defined groups; see [DIFFERENTIAL_GROUP_BY.md](DIFFERENTIAL_GROUP_BY.md).

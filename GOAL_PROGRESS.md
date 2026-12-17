@@ -62598,3 +62598,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-18 02:31 (0:02) Published CP3636 as `f51ab1f9ca50fa25d40bba197fd8556f88686f53`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` gate; do not reuse the 02:29:16 sample.
 - [ ] Continue source-catalog reconciliation and derive the unique eligible optimization count.
+
+## CP3637 — M038 source status and wire candidate screen — 2026-12-18
+
+- Resume preflight fetched the verified primary at `1d85bf6424b5855ae5a4a226442d7c0190612c13`; `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- Updated the still-open M038 source row to distinguish the narrower opt-in `hatSql.IncrementalMultiset` owner from generic duplicate preservation across operators. It records the absent in-repository non-test caller, the non-equivalent 1,199x component comparison, the mixed-key candidate's parity-only status and pending matched timing, and links the historical no-retry records. M038 remains unchecked and no optimization is accepted by this note.
+- Re-read the `hat/hatCommand/wire.go` request/response conversion, bounded-reader, parser, and pool paths against their `BENCHMARK.md` history before candidate selection. Size prepasses, decoder-buffer reuse, Accept/Content-Type shortcuts, release fusion, and `Pairs` reuse remain closed at their recorded gates; bounded `Values` reuse and oversized-buffer bypass are already implemented. No new wire candidate qualified; no Go test, benchmark, or production edit ran.
+- Current raw source-checklist counts are 14 unchecked rows in `INSPIRATION.md`, 44 in `INSPIRATION_ROUND2.md` (21 with explicit screen/defer language; 23 without), and one in `INSPIRATION_BACKLOG.md` (`TR-39`). These are open/status counts, not eligible optimization counts. Product Idea Gaps reverse-reference coverage remains 85/151 Engine, 95/163 Backlog, and 111/154 Round 2; the unique eligible count remains unknown.
+- `make -s verify-inspiration` passed (432 items) and `make -s verify-benchmark-md-update` passed; each immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check` passed. Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- [x] 2026-12-18 02:42 (0:06) Recorded M038's current evidence without marking it implemented, completed the requested wire history screen, and validated the documentation with empty immediate temp audits.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` gate; do not reuse the failed 02:29:16 sample.
+- [ ] Reconcile the 23 Round 2 rows lacking explicit deferral notes and derive the unique eligible optimization count.
