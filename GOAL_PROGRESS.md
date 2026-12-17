@@ -62044,8 +62044,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The separate plain-map nested lookup remains unmeasured: earlier timing controls were unstable, paired v2 stopped on resource-count noise, and fixed-resource schedule 003 has not passed a fresh eligible `8/8` gate. No production code, tests, or benchmark ran. Do not retry closed schedules unchanged.
 - Test-first documentation baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed before the edit (4 audit self-tests; exact coverage 50/50, 50/50, 53/53); immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - Post-edit `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed (4 self-tests, exact coverage, 432 inspiration items, and benchmark Markdown validation). The immediate temp audit returned `total: 0`, `remaining: []`. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules. No Go tests or benchmarks were needed for this documentation-only reconciliation.
-- [x] 2026-12-17 17:49 (0:14) Published the CH-037 crosswalk as `66cce07c7`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- [x] 2026-12-17 17:49 (0:14) Published the CH-037 crosswalk as `66cce07c7` (receipt `e994b4139`); post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse the failed sample.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3590 — CH-037 v3 fresh host-gate deferral — 2026-12-17
+
+- At 2026-12-17 17:52 SGT, `make -s benchmark-ch037-nested-map-array-join-paired-aa-v3` passed fixture syntax/format validation, then the fresh host gate measured load1/load5/load15 `8.90/8.83/8.49`, 4 runnable tasks, and 32 CPUs. All three load limits exceeded the `8/8` threshold; the wrapper returned `runner_not_invoked` in 0.096s.
+- No Go runner, A/A workload, new evidence log or receipt, candidate timing, production edit, or task-owned temporary path was created. The evidence directory still contains only the earlier harness-validation logs. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact `/tmp` scans for `hatrie-sql-in-*` and `hatrie-go-test-values.*` were empty. Do not reuse this failed sample.
+- Test-first `make -s verify-benchmark-md-update` passed before this entry; its immediate temp audit returned `total: 0`, `remaining: []`.
+- [ ] Publish this CH-037 gate deferral after post-edit Markdown validation and upstream verification.
+- [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse its failed sample.
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
