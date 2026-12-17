@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 04:28 SGT
+## Active checkpoint — 2026-12-18 04:33 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3648 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
@@ -11,6 +11,7 @@
 - MZ-048 crosswalk validation passed: self-test 4/4; Product Idea Gaps crosswalk 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool. Each test was followed immediately by an owned-temp audit returning total `0`, `remaining: []`.
 - Catalog disposition remains partial: Round 2 has 110 checked, 43 unchecked, and one deferred row, with all unchecked rows annotated; TR-39 is parked without a production caller and a matched scheduler workload. Product Idea reverse-link counts (85/151, 95/163, 111/154) are not candidate counts. The remaining work is the source-to-source owner/caller/test/benchmark/failure reconciliation and unique eligible-candidate count.
 - Fresh host-gate recheck at 04:16:18 SGT failed all three `8/8` load limits (`20.12/17.51/15.48`, 12 runnable tasks on 32 CPUs). No MZ-035 test or benchmark ran. The catalog-crosswalk audit still reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea references; these counts do not establish source coverage or optimization eligibility.
+- Fresh MZ-035 gate at 04:32:36 SGT also failed all three limits (`17.23/16.19/16.23`, 17 runnable tasks on 32 CPUs). No MZ-035 test or benchmark ran; no matching `make`, `go`, `bash`, or `hatSql.test` process was listed. Do not reuse this sample.
 - The global hundreds-of-optimizations goal remains open. Continue with a fresh MZ-035 gate when eligible and source mapping while timing is gated; retain correctness-first parity and rollback requirements.
 
 ## CP3647 — MZ-035 host-gate deferral and catalog audit — 2026-12-18
@@ -35,6 +36,15 @@
 - [x] 2026-12-18 04:28 (0:01) Published CP3648 as `ceb1a50b0`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Continue remaining source-to-source mapping and derive the unique eligible optimization count.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 04:16:18 sample.
+
+## CP3649 — MZ-035 host-gate deferral — 2026-12-18
+
+- Fresh read-only sample at 04:32:36 SGT reported load1/load5/load15 `17.23/16.19/16.23`, with 17 runnable tasks on 32 logical CPUs. Every threshold in the MZ-035 `8/8` gate failed, so no test, baseline, candidate timing, or benchmark runner started. The process-name check found no matching `make`, `go`, `bash`, or `hatSql.test` process; other system load remained high.
+- The sample created no task-owned temporary path and is not reusable. Keep the candidate unchanged and wait for a fresh eligible gate before matched timing.
+- The existing `make -s audit-next-engine-idea` completed but emitted a broad hard-coded scan (1,336 total output lines), not a bounded current-source candidate ranking. The only row checked in detail in this pass, CH-004, already has a current-source disposition at CP3301. Do not use this script unchanged as an eligibility counter or shortlist.
+- [x] 2026-12-18 04:32 (0:00) Deferred MZ-035 timing on the fresh failed `8/8` gate without running tests or benchmarks.
+- [ ] Continue source-to-source mapping with a bounded owner/caller/test/benchmark audit and derive the unique eligible optimization count.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` gate; do not reuse the failed 04:32:36 sample.
 
 ## Previous checkpoint rollup — 2026-12-17 22:26 SGT
 
