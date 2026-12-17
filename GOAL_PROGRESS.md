@@ -1,11 +1,12 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 04:01 SGT
+## Active checkpoint — 2026-12-18 04:08 SGT
 
-- `master` is the only local branch. CP3643 and CP3644 checkpoint/receipt commits (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- `master` is the only local branch. CP3643/3644 checkpoint and receipt commits plus CP3645 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
 - Fresh read-only sample at 04:00:57 SGT was load1/load5/load15 `17.84/14.25/13.89`, with 20 runnable tasks on 32 logical CPUs. The `8/8` gate failed; unrelated `bench-run-hardware` and qBittorrent-title work were active. No MZ-035 test or benchmark process was active. Do not reuse this sample or start matched timing until a fresh eligible gate.
 - The TT-024 token-delta prototype remains local and unmeasured; the registered 524,288-update/eight-pair control closed at 16.40%/12.27%/12.14% spread before candidate timing. Do not retry it unchanged; no materially different control method is preregistered.
+- The MZ-047 Engine row is now mapped to its owner, non-test caller search, tests, benchmark, source overlaps, and C252 history. It is an opt-in capability with no in-tree caller and a scheduler-neutral 0.97x comparison, so it is not an eligible current-path optimization.
 - Catalog disposition remains partial: Round 2 has 110 checked, 43 unchecked, and one deferred row, with all unchecked rows annotated; TR-39 is parked without a production caller and a matched scheduler workload. Product Idea reverse-link counts (85/151, 95/163, 111/154) are not candidate counts. The remaining work is the source-to-source owner/caller/test/benchmark/failure reconciliation and unique eligible-candidate count.
 - The global hundreds-of-optimizations goal remains open. Continue with a fresh MZ-035 gate when eligible and source mapping while timing is gated; retain correctness-first parity and rollback requirements.
 
@@ -62682,3 +62683,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-18 04:00 (0:00) Deferred matched MZ-035 timing on a fresh failed `8/8` host gate without starting a test or benchmark.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 04:00:57 sample.
 - [ ] Complete source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
+
+## CP3646 — MZ-047 owner, caller, and benchmark crosswalk — 2026-12-18
+
+- Preflight confirmed local `master`, `FETCH_HEAD`, and `origin/master` matched at `ca425d1b9b2e4e489fd71ced29ade8fafbd74f9e`, zero ahead/behind. Existing unrelated working-tree changes were preserved.
+- Added the missing Engine MZ-047 source-to-source mapping in `INSPIRATION_CROSSWALK.md`: M-U23/M-U24 and Round 2 M221 are adjacent admission/policy owners, Backlog MZ-47 is a numeric collision, RPD-020 is only a broad scheduling analogy, and no exact FTS/Redpanda row exists.
+- Current owner is opt-in `hatSql.SQLQueryManagerOptions.ComputeClusters` plus `QueryOptions.ComputeCluster`; a non-test Go search found no in-repository caller. Focused tests cover routing/result parity, default execution, invalid/unknown names, and manager close. Five 500 ms benchmark samples show named routing at 8,399 ns/op versus the existing managed pool at 8,671 ns/op, with identical 5,800 B/op and 30 allocations; the 0.97x result is neutral within scheduler noise, not a current-path optimization.
+- Historical C252 branch work was deferred before source application; the old full-package current-primary baseline failed unrelated SUM allocation-budget and merge-join-plan assertions. No MZ-047-specific candidate regression is recorded; do not repeat that branch schedule unchanged.
+- No production code, tests, or benchmark ran in this documentation-only mapping pass.
+- [x] 2026-12-18 04:08 (0:07) Mapped MZ-047's current owner, caller status, tests, matched benchmark, cross-source overlaps, and failed branch history; excluded it from the eligible optimization count.
+- [ ] Validate and publish the CP3646 crosswalk checkpoint on upstream `master`.
+- [ ] Recheck MZ-035 timing only after a fresh eligible `8/8` host sample; do not reuse the failed 04:00:57 sample.
+- [ ] Complete the remaining source-to-source mapping and derive the unique eligible optimization count.
