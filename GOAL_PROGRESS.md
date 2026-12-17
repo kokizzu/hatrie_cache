@@ -1,10 +1,10 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 01:18 SGT
+## Active checkpoint — 2026-12-18 01:24 SGT
 
-- `master` is the only local branch. CP3628's gate checkpoint `c71f4712e`, CP3627's gate checkpoint `300c04c10`, and CP3626's gate checkpoint `7b8bf7b02` are verified on `origin/master`; post-push fetches showed zero ahead/behind. CP3625's gate checkpoint `a2492b948` and CP3624's queue-screen checkpoint `de16684a6` remain verified upstream.
+- `master` is the only local branch. CP3629's mixed-state characterization checkpoint `16f550495`, CP3628's gate checkpoint `c71f4712e`, CP3627's gate checkpoint `300c04c10`, and CP3626's gate checkpoint `7b8bf7b02` are verified on `origin/master`; post-push fetches showed zero ahead/behind. CP3625's gate checkpoint `a2492b948` and CP3624's queue-screen checkpoint `de16684a6` remain verified upstream.
 - MZ-035's matched post-change benchmark remains unrun. The latest fresh 01:09:59 SGT sample was load1/load5/load15 `15.64/12.02/11.28`, runnable `6`, on 32 logical CPUs; all load values exceeded the limit of `8`, so no candidate timing was collected. Do not reuse this sample. Earlier 00:59:33, 00:51:55, and 00:43:48 samples are also historical.
-- The bounded small-batch production candidate and benchmark runner remain uncommitted local work. CP3629 adds and publishes focused mixed-state parity coverage; the candidate's matched post-change performance result remains pending. Earlier focused tests, race check, package suite, and vet passed. Preserve all unrelated dirty paths and recovery artifacts.
+- The bounded small-batch production candidate and benchmark runner remain uncommitted local work. CP3629's focused mixed-state parity coverage is published as `16f550495`; the candidate's matched post-change performance result remains pending. Earlier focused tests, race check, package suite, and vet passed. Preserve all unrelated dirty paths and recovery artifacts.
 - `make -s inspect-open-ideas` returned 17 partial/open Engine Idea rows; this is not an eligibility count. CH-037's direct columnar ARRAY JOIN fast path is already shipped and measured at 7.01x faster than its generic fallback, while physical nested-column execution remains open. Its v3 fixed-resource A/A calibration is preregistered but unrun; the older v1/v2 schedules are closed and must not be repeated unchanged. Revisit this only after the current MZ-035 decision.
 - One broad `rg` source-search pattern failed with `unclosed character class` due to an unescaped `[]`; no files changed. Follow-up exact-symbol searches succeeded; do not repeat the malformed pattern.
 - The latest owned-temp audit returned total `0`, `remaining: []`. The source crosswalk currently reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 references; these are not eligibility counts. The unique eligible idea count remains unknown across the five-source objective.
@@ -62526,6 +62526,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Added a mixed-key comparison from populated state covering nil-row retractions, a zero-net key update, a zero-diff row, and timestamp updates. After the test addition, `make -s test-mz035-multiset` passed (`hat/hatSql` 0.006s); the runner reported `scratch_removed=true`, and the immediate owned-temp audit again returned total `0`, `remaining: []`.
 - This was test-only; no production code or benchmark changed.
 - [x] 2026-12-18 01:18 (0:02) Added and verified the mixed-state generic-versus-dispatch characterization; pre/post focused tests passed and owned-temp audits were empty.
-- [ ] Publish the characterization test and this checkpoint to verified `master`, then record the receipt.
+- [x] 2026-12-18 01:20 (0:02) Published CP3629's characterization test and checkpoint as `16f550495`; a fresh post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [ ] Run the matched MZ-035 benchmark only after a fresh eligible 8/8 host sample; do not reuse the failed 01:09:59 sample.
 - [ ] Record the matched result, roll back if it regresses, update benchmark history and source crosswalk, and publish the decision.
