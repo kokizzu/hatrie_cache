@@ -61973,3 +61973,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run FTS-011 v5 only after all harness checks and a fresh eligible `8/8` host gate; do not reuse failed samples.
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after their fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3584 — Engine CH-033 distributed-query crosswalk — 2026-12-17
+
+- Added the missing CH-033 cross-catalog row. Product Idea Gaps `T-U14` is bucket migration, Backlog `CH-45` is small-input broadcast planning, Round 2 `M240` is diagnostic exchange topology, and Redpanda `RPD-029` coalesces identical remote-part reads; each is adjacent with distinct semantics or ownership.
+- The existing owner is `hatSql.ExecuteSQLDistributedQuery`; both its implementation (`8450f895dce34b3b20161a6f78102bbc186243dd`) and the CH-035 pruning extension (`d625623e432aa949ce4c07972701054bf72c8433`) are already ancestors of verified `master`. Search found no non-test application caller. The API is opt-in, keeps default SQL execution unchanged, and adds coordinator allocation cost.
+- Existing synthetic benchmark evidence is 8,576,363 vs. 1,180,500 ns/op for eight independent resolvers sleeping 1 ms, a 7.27x latency reduction with +4,649 B/op and +25 allocs/op. This workload does not establish an integrated application gain. The feature is not counted as a behavior-preserving optimization.
+- Preserve CP2200's disposition: the exact CH-033 commit was deferred before candidate tests because it had no current caller and its benchmark was synthetic. No candidate timing or code change resulted from that review. Do not retry the unchanged API as an optimization.
+- Test-first documentation baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed (4 self-test cases; exact Product Idea Gaps coverage 50/50, 50/50, 53/53). The immediate owned-temp audit returned total `0`, remaining `[]`. No Go tests or benchmarks ran; production code and tests are unchanged.
+- [ ] Publish the validated CH-033 crosswalk and checkpoint to verified `origin/master`; verify the post-push fetch.
+- [ ] Run FTS-011 v5 only after all harness checks and a fresh eligible `8/8` host gate; do not reuse failed samples.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after their fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
+- [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
