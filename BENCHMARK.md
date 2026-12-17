@@ -28998,6 +28998,13 @@ BenchmarkGlobalTimestampOracle/leased_next: 2.295, 2.249, 2.294, 2.281, 2.322 ns
 BenchmarkTimestampOracleNext: 2.109, 2.112, 2.110, 2.105, 2.022 ns/op
 ```
 
+### MZ-033 current-primary owner and retry disposition — 2026-12-17
+
+- The current owners are `hatReplication.TimestampOracle` and `hatReplication.GlobalTimestampOracle`/`GlobalTimestampLease`. A repository-wide Go source search found only their definitions and methods outside tests; there is no non-test in-repository caller. The related `hatSql.SQLLogicalTimestampOracle` from M033 is also opt-in with no non-test caller. It shares local range allocation, but not the global coordinator's term, node-epoch, retry, or snapshot contract; count it as related component work, not a second current-path gain.
+- The saved MZ-033 five-sample results are 54.73 ns/op for a one-value global reservation, 57.95 ns/op for a 1,024-value reservation call, 2.294 ns/op for leased local consumption, and 2.109 ns/op for `TimestampOracle.Next`; all arms report zero allocations. The earlier M033b run reports 55.19 ns/op for one global grant, 54.79 ns/op for a 1,024-value grant, and 2.276 ns/op for lease consumption versus 2.275 ns/op for the local allocator. These in-process component comparisons include no network or consensus latency. Global ordering is an additive correctness capability, not an optimization to a current caller.
+- Historical M033c binary codec/file-store and transport proposals, M033d snapshot persistence, M033e `GlobalTimestampLeasePool`, and M033f durable-coordinator proposals were rejected or deferred because they add serialization, persistence, transport, or lease-pool contracts without speeding a current-primary caller. Do not reapply their reviewed variants unchanged. The M033f branch's reported 50,000–68,000x cost compares durable operations with an in-memory allocation and is not equivalent-work regression evidence. See [branch dispositions](GOAL_PROGRESS.md) and [M033b measurements](BENCHMARK.md#m033b-consensus-bound-global-timestamp-ranges).
+- No MZ-033-specific current-primary implementation failure or rollback was found in `OPTIMIZATION_RECOVERY.md`. Keep the component measurements as historical evidence; do not rerun them unchanged or count the opt-in oracle APIs toward the behavior-preserving optimization total. Reopen only if a named existing caller and matched workload establish a same-contract optimization without adding behavior.
+
 ## MZ-034 Generic Negative-Diff Operators
 
 MZ-034 was already substantially present in `hat/hatSql`; this benchmark
