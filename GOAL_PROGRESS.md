@@ -62423,5 +62423,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Test-first `make -s verify-benchmark-md-update` passed before this checkpoint edit. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no test-owned temporary files were created.
 - [x] 2026-12-18 00:12 (0:02) Recorded the fresh gate deferral and superseded CP3619's stale gate items; post-edit Markdown validation passed and the immediate owned-temp audit returned total `0`, `remaining: []`.
 - [x] 2026-12-18 00:13 (0:02) Published CP3620 as `523ab626a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master` present.
-- [ ] Run the matched post-change benchmark only after a fresh eligible 8/8 sample; do not reuse the 00:10:34 sample.
+- [ ] Superseded by CP3621 for current gate status; CP3620's 00:10:34 sample is historical and must not be reused.
+- [ ] Superseded by CP3621's active result/publication item below; retain this historical task entry.
+
+## CP3621 — MZ-035 subsequent performance-gate recheck — 2026-12-18
+
+- Resume preflight fetched `origin master` and verified `HEAD == FETCH_HEAD == origin/master` at `1cfcd722094d434bd537e0e6e542525412ba2862`, zero ahead/behind. `master` remains the only local branch; unrelated working-tree edits and recovery artifacts remain untouched.
+- Fresh read-only host sample at 00:15:31 SGT was load1/load5/load15 `10.92/16.79/18.99`, runnable `7`, on 32 logical CPUs. All three load values exceed the 8/8 gate. The matched post-change benchmark did not start; no candidate timing exists for this sample.
+- Test-first `make -s verify-benchmark-md-update` passed before this checkpoint edit. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no test-owned temporary files were created.
+- [x] 2026-12-18 00:16 (0:01) Recorded the fresh gate deferral and superseded CP3620's stale gate items; post-edit Markdown validation passed and the immediate owned-temp audit returned total `0`, `remaining: []`.
+- [ ] Publish the CP3621 deferral checkpoint to verified `master` and record the receipt.
+- [ ] Run the matched post-change benchmark only after a fresh eligible 8/8 sample; do not reuse the 00:15:31 sample.
 - [ ] Record the matched result, roll back the candidate if it regresses, update benchmark history and source crosswalk, and publish the decision to verified `master`.
