@@ -29027,6 +29027,31 @@ Command: `make benchmark-mz034-c203`
 Raw samples and interpretation are in
 [MZ034_GENERIC_NEGATIVE_DIFF.md](MZ034_GENERIC_NEGATIVE_DIFF.md).
 
+### MZ-034 current-path owner and retry disposition — 2026-12-17
+
+The generic signed `FILTER`, `MAP`, `FLAT MAP`, `UNION`, `JOIN`, `NEGATE`,
+`EXCEPT`, grouped aggregate functions, and `NewDifferentialIntersect` appear
+only at their definitions in non-test Go source. `NewDifferentialTemporalJoin`
+is called by the opt-in M250 alignment adapter, but no SQL planner or ordinary
+query-execution caller was found. The saved EXCEPT and INTERSECT comparisons
+therefore measure component implementations, not an existing query-path gain.
+The INTERSECT path also uses 2,837 allocations versus 1,796 for rebuild
+(1.58x more), despite its saved CPU and memory reductions. Keep that tradeoff
+and workload boundary visible; do not treat the measurements as a universal
+replacement for one-shot execution.
+
+Three reviewed commits on `codex/inspiration-next-10` —
+`6903dd3eb882e59e0586d9d7bc057b4e6fc0d813` (SQL filter compiler),
+`9be0eb90e3f191fa43fe0e47f8bb445267937308` (SQL projection compiler), and
+`eeb876864c732cb6da221891d5789d69ee4cbff5` (group aggregate compiler) — were
+deferred because they add public SQL-to-differential APIs without improving an
+existing primary query path. Their reviews ran no candidate tests or
+benchmarks; this is a scope deferral, not a measured performance failure.
+`OPTIMIZATION_RECOVERY.md` has no MZ-034-specific implementation rollback.
+Do not replay or benchmark these reviewed forms unchanged. Reopen only after a
+named current SQL caller, exact result parity, and a matched end-to-end workload
+show a behavior-preserving gain.
+
 ## TR-044 Selective Compact Peer Payload Compression
 
 The opt-in compact peer adapter now compresses payloads at or above
