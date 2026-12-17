@@ -23587,6 +23587,11 @@ the proposed 8/8 limit. No Go runner, baseline test, or test-first fixture was
 invoked; no task-owned temporary path was created. The candidate remains
 unmeasured; retry only after a later fresh eligible sample.
 
+A fresh read-only host sample at 20:00 SGT on 2026-12-17 was load1/load5/load15
+`5.95/7.29/8.16`, with 9 runnable tasks on 32 CPUs. Load15 and runnable count
+exceeded the proposed 8/8 limit. No registered benchmark was started based on
+this sample; do not reuse it for a later timing run.
+
 ## CH-041 grouping branch plan sharing
 
 The pre-change comparison used commit `4855231c`; the post-change samples used
@@ -43143,6 +43148,7 @@ The first post-retirement fixture syntax check failed only because of a trailing
 - Evidence and cleanup: `recovery-artifacts/ch048-cross-field-numeric-or-20261207/test-20261207T053632.864895Z.log`; runner reported `scratch_removed=True`, and immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - Retry restriction: do not repeat this 12-pair, one-second schedule unchanged. The host passed its eligibility gate while all nine cells remained unstable. Reconsider only with a materially different, preregistered measurement method and concrete evidence that addresses the observed variability, while retaining all nine workloads and the 5% arm/paired-ratio gates. Until then this candidate remains unverified; no candidate comparison or production edit is authorized.
 - Next gate: continue with an independent candidate or the pending Bloom unchanged-source A/A after a fresh eligible host sample. Do not compare this CH-048 candidate or change production based on these unstable controls.
+- Accidental package-wide replay (2026-12-17): `make -s test-ch048-null-package` was used as a baseline, but it runs the entire `hatSql` package and invoked this already-closed A/A schedule. Its internal gate admitted load1/runnable samples `24.66/14` and `24.05/12` on 32 CPUs. The 2-field/2%-selectivity cell failed its timing-spread gates at `51.17%/18.82%/51.89%`; the full test took `227.047s` and the package also failed unrelated CH-030/CH-037 CPU-pinning assertions. This is an accidental unchanged replay, not candidate evidence; do not rerun the package-wide target for focused null checks. The A/A test now skips by default unless `HATRIE_CH048_NUMERIC_OR_AA_RUN=1` is explicitly supplied. The focused null wrapper now uses `GO_TEST_RUN` and removes its per-run evidence directory.
 
 ### CANDIDATE-BLOOM-FUSED-FNV-DUAL-HASH-BYTES-001 — A/A closed at unstable unchanged-source controls — 2026-12-07
 

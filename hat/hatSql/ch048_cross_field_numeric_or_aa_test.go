@@ -83,6 +83,9 @@ type ch048NumericORAAArmSample struct {
 }
 
 func TestCH048CrossFieldNumericORUnchangedSourceAA(t *testing.T) {
+	if os.Getenv("HATRIE_CH048_NUMERIC_OR_AA_RUN") != "1" {
+		t.Skip("unchanged-source A/A schedule is closed; register a materially revised schedule before running")
+	}
 	if !ch048NumericORAAHostEligible(t) {
 		return
 	}
