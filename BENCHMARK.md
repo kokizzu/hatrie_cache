@@ -28966,6 +28966,13 @@ BenchmarkMZ032BinarySourceLookup: 43.12, 40.77, 44.64, 44.52, 44.41 ns/op
 BenchmarkMZ032LinearProcessingLookup: 974.4, 1042, 1145, 1069, 1134 ns/op
 BenchmarkMZ032BinaryProcessingLookup: 37.73, 42.70, 38.74, 41.98, 38.60 ns/op
 ```
+
+### MZ-032 current-primary owner and retry disposition — 2026-12-17
+
+- `hatPipeline.LateDataReclock` is the active owner. A current-source search found the constructor only at its definition, with no non-test in-repository caller. Focused tests cover monotone frontiers, late/held assignment, compaction, bounded history, snapshot restore and CRC integrity, and atomic rejection.
+- The saved five-sample 4,096-binding lookup comparison reports 13.53x/27.59x speedups over linear scans for source/processing frontier lookups, with zero allocations in both arms. These are component results for an opt-in sidecar, not current SQL/connector path evidence.
+- No MZ-032-specific failed implementation or rollback was found. Do not rerun the same comparison or count this additive sidecar as a behavior-preserving current-path optimization. Reopen only when a named production caller exists and matched end-to-end measurements prove identical output and a real workload gain.
+
 ## MZ-033 Timestamp Oracle
 
 MZ-033 was already present in `hat/hatReplication`; this benchmark records the
