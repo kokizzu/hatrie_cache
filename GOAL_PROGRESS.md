@@ -61994,7 +61994,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Existing synthetic measurements are 33,901,239 vs. 4,297,946 ns/op for 32 independent 1 ms range reads, a 7.89x latency reduction with +5,528 B/op and +29 allocs/op. The fixture does not establish an integrated workload gain; the additive coordinator remains opt-in and is not counted as a behavior-preserving optimization.
 - Preserve CP2201's no-retry disposition for the unchanged API. That review deferred the branch SHA before candidate tests due the unresolved helper and missing caller; the helper is now present, but no current-path opportunity or candidate timing was established. No source code or tests changed in this screen.
 - Test-first documentation baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed (4 self-test cases; exact Product Idea Gaps coverage 50/50, 50/50, 53/53). The immediate owned-temp audit returned total `0`, remaining `[]`. No Go tests or benchmarks ran for this documentation-only reconciliation.
-- [ ] Publish the validated CH-034 crosswalk and checkpoint to verified `origin/master`; verify the post-push fetch.
+- [x] 2026-12-17 17:01 (0:05) Published the CH-034 crosswalk as `b5dfbfa8d65dee3ac9de6e4ec724b43570657cc7`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Run FTS-011 v5 only after all harness checks and a fresh eligible `8/8` host gate; do not reuse failed samples.
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after their fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
