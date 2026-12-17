@@ -44795,8 +44795,10 @@ the already-tested v3 entry point remains closed.
   and 32-path workloads, no more than 3% regression on the two-path control,
   and no increase in bytes or allocations. Production remains unchanged unless
   every gate passes.
-- Nominal A/A arm time is 192 seconds, before fixture, host-gate, and runner
-  overhead. The entry point is
+- Before invoking the one-shot, require
+  `make -s test-ch030-dynamic-map-exists-aa-v4-harness` to pass. The benchmark
+  entry point also checks fixture syntax. Nominal A/A arm time is 192 seconds,
+  before fixture, host-gate, and runner overhead. The entry point is
   `make -s benchmark-ch030-dynamic-map-exists-aa-v4`. Create the no-replace
   receipt `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/aa-schedule-v4.json`
   only after the outer host gate passes and immediately before invoking the

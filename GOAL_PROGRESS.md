@@ -61616,8 +61616,37 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s verify-benchmark-md-update` passed at 08:51 SGT. GNU make printed existing duplicate-target recipe warnings from other dirty Makefile modules; the validator ended with `verify-benchmark-md-update: ok`. `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no `hatrie-benchmark-md-test.*` path remained in `/tmp`; `git diff --check -- BENCHMARK.md` passed.
 - [x] 2026-12-17 08:51 (0:07) Wrote and validated the FTS-011 v4 preregistration with a new one-shot receipt path; v3 remains closed.
 - [x] 2026-12-17 08:56 (0:12) Published the validated v4 preregistration as `7e44850921cd3315e40a18d870b659052236c095`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Add focused v4 wrapper acceptance tests and confirm an expected red before implementation.
-- [ ] Implement the v4 one-shot entry point and Make target, then pass focused tests and audit task-owned temporary files before any benchmark run.
+- [x] 2026-12-17 09:10 (0:02) Added focused v4 wrapper acceptance tests and confirmed the expected missing-module red before implementation; the test target audited temporary paths.
+- [x] 2026-12-17 09:35 (0:15) Added the guarded v4 Go control and focused schedule/opt-in checks through shared balanced-block logic; v3 remains a closed stub. The focused harness passed and temporary audits were zero.
+- [x] 2026-12-17 09:35 (0:15) Added the v4 benchmark Make target and test harness; fixture syntax, 11 Python tests, two focused Go tests, and Markdown validation passed. The target query found the phony target; temporary paths were clear.
+- [ ] Publish the validated v4 wrapper, Go harness, focused tests, protocol note, and evidence to verified `master`; verify the upstream receipt before the A/A one-shot.
 - [ ] Run v4 unchanged-source A/A only after a fresh outer `8/8` gate and all pinned inner host/resource gates pass.
 - [ ] Run candidate timing only after all six controls pass exact parity, resource, and stability gates.
 - [ ] Continue the five-source optimization review; 847 catalog rows remain open or unverified, and the globally unique eligible count is unknown.
+
+## CP3550 — FTS-011 v4 wrapper acceptance red — 2026-12-17
+
+- Test-first run: `make -s test-ch030-dynamic-map-exists-aa-v4-gate` exited `2` after the Python suite failed to import the intentionally not-yet-implemented `ch030_dynamic_map_exists_aa_v4` module. This is the expected red; no A/A runner or product code ran. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/test-20261217T010817Z-wrapper-red.log` (16,189 bytes); elapsed test-target wall time was 0.27 seconds.
+- The target's immediate `optimization-tmp-current-status` audit returned total `0`, `remaining: []`; an exact `/tmp/hatrie-sql-in-ch030-v4-*` scan was empty. The Python fixtures use that registered cleanup prefix. Existing duplicate-target Make warnings were emitted by other dirty Makefile modules.
+- An initial read-only inspection chain was blocked before execution because it used an inline shell `if` clause without a verified Make target. Direct `ls` and `find` retries confirmed the v4 evidence directory and owned `/tmp` paths were absent before setup. No repository state changed from the blocked command.
+- Completion: added v4 wrapper acceptance coverage and its Make target, then captured the expected ImportError red with zero owned temporary paths remaining at 09:10 SGT.
+
+## CP3551 — FTS-011 v4 wrapper behavior and Go selector red — 2026-12-17
+
+- Implemented the Python v4 schedule wrapper with the preregistered six cells, alternating block order, fresh host gate, no-replace receipt, and isolated pinned runner command. After adding a source guard for the runner's Go test selector, `make -s test-ch030-dynamic-map-exists-aa-v4-gate` ran 10 tests: 9 passed and the guard failed because `TestCH030DynamicMapExistsUnchangedSourceAAV4` is not implemented yet. This is the expected Go-harness red, not an A/A result. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/test-20261217T011557Z-wrapper-go-target-red.log` (54,113 bytes); target wall time was 0.28 seconds.
+- The target's immediate cleanup audit returned total `0`, `remaining: []`; the exact `/tmp/hatrie-sql-in-ch030-v4-*` scan was empty. No A/A runner or product code ran. Existing duplicate-target Make warnings came from other dirty Makefile modules.
+- The first source assertion included the full Go source in its diagnostic. The assertions now use concise failure messages; the original 54,113-byte log is retained as the initial red record.
+- [x] 2026-12-17 09:16 (0:06) Added the Go runner-selector acceptance check and confirmed the expected missing-test red while the wrapper schedule/gate/receipt tests passed.
+
+## CP3552 — FTS-011 v4 Go harness acceptance red — 2026-12-17
+
+- Expanded the source guard to require both the opt-in `TestCH030DynamicMapExistsUnchangedSourceAAV4` control and `TestCH030DynamicMapExistsAAV4Schedule`. Before adding either Go test, `make -s test-ch030-dynamic-map-exists-aa-v4-gate` ran 11 tests: 9 passed and the two absent Go tests failed as expected. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/test-20261217T012047Z-go-schedule-red.log` (18,692 bytes); target wall time was 0.46 seconds.
+- The immediate cleanup audit returned total `0`, `remaining: []`; the exact `/tmp/hatrie-sql-in-ch030-v4-*` scan was empty. No Go A/A test, benchmark runner, or product code ran.
+- [x] 2026-12-17 09:20 (0:04) Added Go schedule/control presence checks and verified the expected pre-implementation red; task-owned temporary paths remained clear.
+
+## CP3553 — FTS-011 v4 focused harness green — 2026-12-17
+
+- `make -s test-ch030-dynamic-map-exists-aa-v4-harness` passed: fixture syntax, all 11 Python wrapper tests, and Go `TestCH030DynamicMapExistsAAV4OptInGate` plus `TestCH030DynamicMapExistsAAV4Schedule`. The isolated Go test itself took 0.006 seconds; the complete harness took about 2:32 wall time with a cold isolated cache.
+- Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/test-20261217T012728Z-v4-harness-green.log` (25,466 bytes) and `test-20261217T012743.411827Z.log` (251 bytes). Both test targets reported cleanup total `0`; exact `/tmp` scans found no `hatrie-sql-in-*` or `hatrie-go-test-values.*` paths.
+- `make -s verify-benchmark-md-update` passed after documenting the required test-first command. `make -sq benchmark-ch030-dynamic-map-exists-aa-v4` returned `1` as expected for a phony target that is always out of date; it parsed the root Make entry point without running the one-shot. Existing duplicate-target recipe warnings remain in unrelated dirty Makefile modules.
+- No v4 receipt or A/A timing was produced. Only test/harness code and Markdown changed; product behavior remains unchanged. The next one-shot must pass a fresh outer and pinned inner host gate before fixture setup or timing.

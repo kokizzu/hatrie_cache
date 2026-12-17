@@ -1,0 +1,6 @@
+=== RUN   TestCH030DynamicMapExistsAAV4OptInGate
+--- PASS: TestCH030DynamicMapExistsAAV4OptInGate (0.00s)
+=== RUN   TestCH030DynamicMapExistsAAV4Schedule
+--- PASS: TestCH030DynamicMapExistsAAV4Schedule (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.006s

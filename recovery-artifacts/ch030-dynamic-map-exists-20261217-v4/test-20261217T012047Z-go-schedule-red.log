@@ -1,0 +1,186 @@
+make/sql-chu02-05-targets.mk:124: warning: overriding recipe for target 'format-chu02-c242'
+make/sql-chu02-05-targets.mk:85: warning: ignoring old recipe for target 'format-chu02-c242'
+make/sql-chu02-05-targets.mk:128: warning: overriding recipe for target 'test-chu02-c242'
+make/sql-chu02-05-targets.mk:89: warning: ignoring old recipe for target 'test-chu02-c242'
+make/sql-chu02-05-targets.mk:132: warning: overriding recipe for target 'benchmark-chu02-c242'
+make/sql-chu02-05-targets.mk:93: warning: ignoring old recipe for target 'benchmark-chu02-c242'
+make/sql-chu02-05-targets.mk:136: warning: overriding recipe for target 'test-chu02-package-c242'
+make/sql-chu02-05-targets.mk:97: warning: ignoring old recipe for target 'test-chu02-package-c242'
+make/sql-chu02-05-targets.mk:140: warning: overriding recipe for target 'race-chu02-c242'
+make/sql-chu02-05-targets.mk:101: warning: ignoring old recipe for target 'race-chu02-c242'
+make/sql-chu02-05-targets.mk:144: warning: overriding recipe for target 'vet-chu02-c242'
+make/sql-chu02-05-targets.mk:105: warning: ignoring old recipe for target 'vet-chu02-c242'
+make/sql-chu02-05-targets.mk:148: warning: overriding recipe for target 'memory-chu02-c242'
+make/sql-chu02-05-targets.mk:109: warning: ignoring old recipe for target 'memory-chu02-c242'
+make/sql-chu02-05-targets.mk:152: warning: overriding recipe for target 'stage-chu02-c242'
+make/sql-chu02-05-targets.mk:113: warning: ignoring old recipe for target 'stage-chu02-c242'
+make/sql-chu02-05-targets.mk:156: warning: overriding recipe for target 'commit-chu02-c242'
+make/sql-chu02-05-targets.mk:117: warning: ignoring old recipe for target 'commit-chu02-c242'
+make/sql-chu02-05-targets.mk:160: warning: overriding recipe for target 'push-chu02-c242'
+make/sql-chu02-05-targets.mk:121: warning: ignoring old recipe for target 'push-chu02-c242'
+make/sql-cache-workflow-targets.mk:47: warning: overriding recipe for target 'test-sql-result-cache'
+make/sql-cache-workflow-targets.mk:8: warning: ignoring old recipe for target 'test-sql-result-cache'
+make/sql-cache-workflow-targets.mk:53: warning: overriding recipe for target 'benchmark-sql-result-cache'
+make/sql-cache-workflow-targets.mk:11: warning: ignoring old recipe for target 'benchmark-sql-result-cache'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:47: warning: overriding recipe for target 'benchmark-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:31: warning: ignoring old recipe for target 'benchmark-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:51: warning: overriding recipe for target 'deliver-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:35: warning: ignoring old recipe for target 'deliver-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:55: warning: overriding recipe for target 'commit-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:39: warning: ignoring old recipe for target 'commit-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:59: warning: overriding recipe for target 'push-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:43: warning: ignoring old recipe for target 'push-sql-row-binary-codec-accounting'
+make/safe-test-temporary-cleanup.mk:4: warning: overriding recipe for target 'cleanup-test-tmp-preview'
+make/cleanup-test-tmp-targets.mk:4: warning: ignoring old recipe for target 'cleanup-test-tmp-preview'
+make/safe-test-temporary-cleanup.mk:8: warning: overriding recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/tt048-priority-visibility-queue.mk:3907: warning: ignoring old recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/safe-test-temporary-cleanup.mk:194: warning: overriding recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:188: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:197: warning: overriding recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:191: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:200: warning: overriding recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:194: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:203: warning: overriding recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:197: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:221: warning: overriding recipe for target 'test'
+make/safe-test-temporary-cleanup.mk:19: warning: ignoring old recipe for target 'test'
+make/safe-test-temporary-cleanup.mk:2141: warning: overriding recipe for target 'audit-hatrie-tmp'
+make/safe-test-temporary-cleanup.mk:1540: warning: ignoring old recipe for target 'audit-hatrie-tmp'
+make/safe-test-temporary-cleanup.mk:3822: warning: overriding recipe for target 'inspect-open-ideas'
+make/safe-test-temporary-cleanup.mk:2863: warning: ignoring old recipe for target 'inspect-open-ideas'
+make/safe-test-temporary-cleanup.mk:3839: warning: overriding recipe for target 'audit-next-engine-idea'
+make/c015-simd.mk:1886: warning: ignoring old recipe for target 'audit-next-engine-idea'
+make/safe-test-temporary-cleanup.mk:3849: warning: overriding recipe for target 'test-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2551: warning: ignoring old recipe for target 'test-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3852: warning: overriding recipe for target 'format-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2571: warning: ignoring old recipe for target 'format-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3858: warning: overriding recipe for target 'race-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2555: warning: ignoring old recipe for target 'race-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3867: warning: overriding recipe for target 'stage-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2579: warning: ignoring old recipe for target 'stage-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3870: warning: overriding recipe for target 'commit-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2583: warning: ignoring old recipe for target 'commit-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3873: warning: overriding recipe for target 'push-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2587: warning: ignoring old recipe for target 'push-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:5185: warning: overriding recipe for target 'stage-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2501: warning: ignoring old recipe for target 'stage-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:5187: warning: overriding recipe for target 'commit-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2505: warning: ignoring old recipe for target 'commit-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:5189: warning: overriding recipe for target 'push-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2509: warning: ignoring old recipe for target 'push-ledger-corrections'
+test_block_order_alternates_and_rejects_out_of_range (test_ch030_dynamic_map_exists_aa_v4.CH030DynamicMapExistsAAV4Tests.test_block_order_alternates_and_rejects_out_of_range) ... ok
+test_existing_receipt_refuses_before_host_gate_or_runner (test_ch030_dynamic_map_exists_aa_v4.CH030DynamicMapExistsAAV4Tests.test_existing_receipt_refuses_before_host_gate_or_runner) ... schedule=closed receipt_exists=recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/aa-schedule-v4.json; runner_not_invoked
+ok
+test_go_schedule_has_a_focused_non_benchmark_test (test_ch030_dynamic_map_exists_aa_v4.CH030DynamicMapExistsAAV4Tests.test_go_schedule_has_a_focused_non_benchmark_test) ... FAIL
+test_host_gate_deferral_does_not_create_receipt_or_run (test_ch030_dynamic_map_exists_aa_v4.CH030DynamicMapExistsAAV4Tests.test_host_gate_deferral_does_not_create_receipt_or_run) ... host_gate=defer load=9/1/1 runnable=1 cpus=32 limit=8/8 on 32 CPUs failed=load1; runner_not_invoked
+ok
+test_host_gate_error_does_not_create_receipt_or_run (test_ch030_dynamic_map_exists_aa_v4.CH030DynamicMapExistsAAV4Tests.test_host_gate_error_does_not_create_receipt_or_run) ... host_gate=error reason=fixture host unavailable; runner_not_invoked
+ok
+test_main_runs_the_v4_schedule (test_ch030_dynamic_map_exists_aa_v4.CH030DynamicMapExistsAAV4Tests.test_main_runs_the_v4_schedule) ... ok
+test_passing_gate_writes_receipt_immediately_before_runner (test_ch030_dynamic_map_exists_aa_v4.CH030DynamicMapExistsAAV4Tests.test_passing_gate_writes_receipt_immediately_before_runner) ... host_gate=pass load=1/1/1 runnable=1 cpus=32 limit=8/8
+ok
+test_receipt_is_durable_and_never_overwritten (test_ch030_dynamic_map_exists_aa_v4.CH030DynamicMapExistsAAV4Tests.test_receipt_is_durable_and_never_overwritten) ... ok
+test_runner_selection_exists_as_a_guarded_go_test (test_ch030_dynamic_map_exists_aa_v4.CH030DynamicMapExistsAAV4Tests.test_runner_selection_exists_as_a_guarded_go_test) ... FAIL
+test_runner_uses_the_isolated_pinned_v4_test (test_ch030_dynamic_map_exists_aa_v4.CH030DynamicMapExistsAAV4Tests.test_runner_uses_the_isolated_pinned_v4_test) ... ok
+test_schedule_matches_the_preregistration (test_ch030_dynamic_map_exists_aa_v4.CH030DynamicMapExistsAAV4Tests.test_schedule_matches_the_preregistration) ... ok
+
+======================================================================
+FAIL: test_go_schedule_has_a_focused_non_benchmark_test (test_ch030_dynamic_map_exists_aa_v4.CH030DynamicMapExistsAAV4Tests.test_go_schedule_has_a_focused_non_benchmark_test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kyz/go/src/hatrie_cache/scripts/test_ch030_dynamic_map_exists_aa_v4.py", line 81, in test_go_schedule_has_a_focused_non_benchmark_test
+    self.assertTrue(
+AssertionError: False is not true : v4 schedule has no focused Go verification test
+
+======================================================================
+FAIL: test_runner_selection_exists_as_a_guarded_go_test (test_ch030_dynamic_map_exists_aa_v4.CH030DynamicMapExistsAAV4Tests.test_runner_selection_exists_as_a_guarded_go_test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kyz/go/src/hatrie_cache/scripts/test_ch030_dynamic_map_exists_aa_v4.py", line 66, in test_runner_selection_exists_as_a_guarded_go_test
+    self.assertTrue(
+AssertionError: False is not true : runner selector has no matching v4 Go test
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.179s
+
+FAILED (failures=2)
+make/sql-chu02-05-targets.mk:124: warning: overriding recipe for target 'format-chu02-c242'
+make/sql-chu02-05-targets.mk:85: warning: ignoring old recipe for target 'format-chu02-c242'
+make/sql-chu02-05-targets.mk:128: warning: overriding recipe for target 'test-chu02-c242'
+make/sql-chu02-05-targets.mk:89: warning: ignoring old recipe for target 'test-chu02-c242'
+make/sql-chu02-05-targets.mk:132: warning: overriding recipe for target 'benchmark-chu02-c242'
+make/sql-chu02-05-targets.mk:93: warning: ignoring old recipe for target 'benchmark-chu02-c242'
+make/sql-chu02-05-targets.mk:136: warning: overriding recipe for target 'test-chu02-package-c242'
+make/sql-chu02-05-targets.mk:97: warning: ignoring old recipe for target 'test-chu02-package-c242'
+make/sql-chu02-05-targets.mk:140: warning: overriding recipe for target 'race-chu02-c242'
+make/sql-chu02-05-targets.mk:101: warning: ignoring old recipe for target 'race-chu02-c242'
+make/sql-chu02-05-targets.mk:144: warning: overriding recipe for target 'vet-chu02-c242'
+make/sql-chu02-05-targets.mk:105: warning: ignoring old recipe for target 'vet-chu02-c242'
+make/sql-chu02-05-targets.mk:148: warning: overriding recipe for target 'memory-chu02-c242'
+make/sql-chu02-05-targets.mk:109: warning: ignoring old recipe for target 'memory-chu02-c242'
+make/sql-chu02-05-targets.mk:152: warning: overriding recipe for target 'stage-chu02-c242'
+make/sql-chu02-05-targets.mk:113: warning: ignoring old recipe for target 'stage-chu02-c242'
+make/sql-chu02-05-targets.mk:156: warning: overriding recipe for target 'commit-chu02-c242'
+make/sql-chu02-05-targets.mk:117: warning: ignoring old recipe for target 'commit-chu02-c242'
+make/sql-chu02-05-targets.mk:160: warning: overriding recipe for target 'push-chu02-c242'
+make/sql-chu02-05-targets.mk:121: warning: ignoring old recipe for target 'push-chu02-c242'
+make/sql-cache-workflow-targets.mk:47: warning: overriding recipe for target 'test-sql-result-cache'
+make/sql-cache-workflow-targets.mk:8: warning: ignoring old recipe for target 'test-sql-result-cache'
+make/sql-cache-workflow-targets.mk:53: warning: overriding recipe for target 'benchmark-sql-result-cache'
+make/sql-cache-workflow-targets.mk:11: warning: ignoring old recipe for target 'benchmark-sql-result-cache'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:47: warning: overriding recipe for target 'benchmark-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:31: warning: ignoring old recipe for target 'benchmark-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:51: warning: overriding recipe for target 'deliver-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:35: warning: ignoring old recipe for target 'deliver-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:55: warning: overriding recipe for target 'commit-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:39: warning: ignoring old recipe for target 'commit-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:59: warning: overriding recipe for target 'push-sql-row-binary-codec-accounting'
+make/sql-row-binary-stats-pruning-adaptive-targets.mk:43: warning: ignoring old recipe for target 'push-sql-row-binary-codec-accounting'
+make/safe-test-temporary-cleanup.mk:4: warning: overriding recipe for target 'cleanup-test-tmp-preview'
+make/cleanup-test-tmp-targets.mk:4: warning: ignoring old recipe for target 'cleanup-test-tmp-preview'
+make/safe-test-temporary-cleanup.mk:8: warning: overriding recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/tt048-priority-visibility-queue.mk:3907: warning: ignoring old recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/safe-test-temporary-cleanup.mk:194: warning: overriding recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:188: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:197: warning: overriding recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:191: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:200: warning: overriding recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:194: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+make/safe-test-temporary-cleanup.mk:203: warning: overriding recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:197: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+make/safe-test-temporary-cleanup.mk:221: warning: overriding recipe for target 'test'
+make/safe-test-temporary-cleanup.mk:19: warning: ignoring old recipe for target 'test'
+make/safe-test-temporary-cleanup.mk:2141: warning: overriding recipe for target 'audit-hatrie-tmp'
+make/safe-test-temporary-cleanup.mk:1540: warning: ignoring old recipe for target 'audit-hatrie-tmp'
+make/safe-test-temporary-cleanup.mk:3822: warning: overriding recipe for target 'inspect-open-ideas'
+make/safe-test-temporary-cleanup.mk:2863: warning: ignoring old recipe for target 'inspect-open-ideas'
+make/safe-test-temporary-cleanup.mk:3839: warning: overriding recipe for target 'audit-next-engine-idea'
+make/c015-simd.mk:1886: warning: ignoring old recipe for target 'audit-next-engine-idea'
+make/safe-test-temporary-cleanup.mk:3849: warning: overriding recipe for target 'test-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2551: warning: ignoring old recipe for target 'test-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3852: warning: overriding recipe for target 'format-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2571: warning: ignoring old recipe for target 'format-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3858: warning: overriding recipe for target 'race-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2555: warning: ignoring old recipe for target 'race-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3867: warning: overriding recipe for target 'stage-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2579: warning: ignoring old recipe for target 'stage-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3870: warning: overriding recipe for target 'commit-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2583: warning: ignoring old recipe for target 'commit-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:3873: warning: overriding recipe for target 'push-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:2587: warning: ignoring old recipe for target 'push-mz028-adaptive-arrangement'
+make/safe-test-temporary-cleanup.mk:5185: warning: overriding recipe for target 'stage-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2501: warning: ignoring old recipe for target 'stage-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:5187: warning: overriding recipe for target 'commit-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2505: warning: ignoring old recipe for target 'commit-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:5189: warning: overriding recipe for target 'push-ledger-corrections'
+make/safe-test-temporary-cleanup.mk:2509: warning: ignoring old recipe for target 'push-ledger-corrections'
+{
+  "owned_prefix": "hatrie-go-test-values.",
+  "owned_prefixes": [
+    "hatrie-go-test-values.",
+    "hatrie-sql-in-"
+  ],
+  "remaining": [],
+  "total": 0
+}
+make: *** [make/optimization-sql-candidate-review.mk:45: test-ch030-dynamic-map-exists-aa-v4-gate] Error 1
