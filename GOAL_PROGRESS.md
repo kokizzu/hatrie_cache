@@ -62102,3 +62102,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse its failed sample.
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3594 — CH-039 grouped-stream fresh host-gate deferral — 2026-12-17
+
+- Resume preflight stayed on verified primary `master` at `c028aa2e4`; `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Process inspection found no matching CH-039 benchmark or Go test runner; unrelated worktree edits remain untouched.
+- Fresh read-only host sample around 18:36 SGT: load1/load5/load15 `10.00/10.33/10.15`, 5 runnable tasks on 32 CPUs. All three load windows exceeded the registered 8/8 limit. No unchanged-source baseline test, test-first candidate fixture, benchmark, or production edit ran. This is an environment deferral, not a candidate result. No task-owned temporary path was created.
+- Test-first documentation baseline `make -s verify-benchmark-md-update` passed before this update; its immediate `make -s optimization-tmp-current-status` audit returned total `0`, remaining `[]`. The new sample is recorded in `BENCHMARK.md`.
+- [ ] Run grouped approximate-stream characterization and its unchanged-source baseline only after a fresh eligible 8/8 host sample; preserve exact result/error/order/resource parity and existing materialized fallbacks.
+- [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
+- [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse its failed sample.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.

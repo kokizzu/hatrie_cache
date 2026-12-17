@@ -23568,6 +23568,12 @@ no task-owned temporary path was created. The grouped-stream candidate remains
 unmeasured; retry its baseline and test-first fixture only after a fresh
 eligible sample.
 
+A fresh read-only host sample around 18:36 SGT on 2026-12-17 was load1/load5/load15
+`10.00/10.33/10.15`, with 5 runnable tasks on 32 CPUs. All three load windows
+exceeded the proposed 8/8 limit. No baseline test, candidate fixture, or
+benchmark was invoked, and no task-owned temporary path was created. Retry
+only after a new eligible sample.
+
 ## CH-041 grouping branch plan sharing
 
 The pre-change comparison used commit `4855231c`; the post-change samples used
