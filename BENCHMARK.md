@@ -21049,6 +21049,16 @@ the benchmark target was not invoked. No A/A sample, receipt, evidence, or
 candidate timing was created. Keep schedule 001 open for a later fresh
 eligible `8/8` sample; do not immediately retry.
 
+A fresh `make -s benchmark-sql-time-partition-pruning-aa` preflight at 12:48
+SGT read load1/load5/load15 `10.22/8.99/9.33`, with 6 runnable tasks on 32
+CPUs. All three load windows exceeded the registered `8/8` gate, so the target
+returned `runner_not_invoked` in `0.082s` before writing the one-shot receipt
+or starting the isolated Go runner. No A/A sample, candidate timing, or
+production change occurred. The immediate owned-temp audit returned total
+`0`, `remaining: []`; an exact `/tmp/hatrie-sql-time-partition-*` scan was
+empty. Keep schedule 001 open for a later fresh eligible sample; do not
+immediately retry.
+
 ## Partitioned SQL source flattening
 
 The opt-in partitioned SQL source path is benchmarked in

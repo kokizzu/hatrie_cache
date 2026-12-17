@@ -34188,6 +34188,20 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - [x] No test-owned temporary paths, caches, or binaries remain from this
   deferred benchmark attempt.
 
+## SQL time-partition A/A host-gate deferral cleanup — 2026-12-17 12:48 SGT
+
+- `make -s benchmark-sql-time-partition-pruning-aa` returned
+  `runner_not_invoked` in 0.082s at the fresh host gate; no isolated Go runner,
+  A/A workload, or task-owned temporary path was created.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`,
+  `remaining: []`. The exact SQL-prefix scan returned no paths. The one-shot receipt
+  was absent before the invocation and remains absent; no manual cleanup
+  was needed.
+- Test-first `make -s verify-benchmark-md-update` passed before the Markdown
+  update. The post-edit validation and cleanup audit are recorded in CP3569.
+- [x] No test-owned temporary paths, caches, or binaries remain from this
+  deferred benchmark attempt.
+
 ## 2026-12-17 — CH-022 crosswalk audit validation
 
 - Baseline and post-edit validation used `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk`; the audit covered 4 self-test cases and exact Product Idea Gaps coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53).

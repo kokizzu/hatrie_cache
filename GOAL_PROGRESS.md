@@ -1,6 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 10:18 SGT
+## Active checkpoint — 2026-12-17 12:48 SGT
+
+- The SQL time-partition A/A remains open only for a later fresh eligible `8/8` sample. Its 12:48 SGT target gate read load1/load5/load15 `10.22/8.99/9.33`, with 6 runnable tasks on 32 CPUs; all load windows failed. It returned `runner_not_invoked` in 0.082s, with no receipt, sample, candidate timing, or production change. Immediate owned-temp audit: total `0`; exact SQL-prefix scan: empty. Do not retry immediately.
 
 - FTS-011 v4 is closed after its first unchanged-source cell failed integer-reported resource parity; no candidate timing or production edit occurred. Its consumed receipt and failure record are documented under CP3555 and in `BENCHMARK.md`; do not retry v4 unchanged.
 - RPD-011 schedule 002 passed both fresh host gates, but failed the 5% stability gate in all three cells. Candidate timing was withheld; schedule 002 is now closed, with raw runner log, final JSON summary, and cleanup results recorded under CP3556 and in `BENCHMARK.md`. Do not repeat it unchanged.
@@ -61808,6 +61810,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - FTS-011's dynamic-map `JSON_EXISTS` candidate is separate despite the shared numeric suffix: its v4 unchanged-source schedule closed on a B/op or allocs/op mismatch before accepting an A/A sample. It produced no candidate timing; do not rerun v4 unchanged. Evidence remains in CP3555 and the candidate history.
 - Test-first documentation baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed (4 crosswalk audit cases; exact coverage 50/50, 50/50, 53/53); immediate owned-temp audit returned total `0`, `remaining: []`. After the edit, `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed (4 cases, exact coverage 50/50, 50/50, 53/53, 432 inspiration items, Markdown validation; reverse references 85/151 Engine, 95/163 Backlog, 110/154 Round 2, 178 unreferenced rows in this PIG-only audit). The first final `git diff --check` caught one extra blank line at EOF after checkpoint reordering; I removed it and the scoped check passed. The immediate owned-temp audit returned `total: 0`, `remaining: []`. Existing duplicate-target warnings came from unrelated dirty Makefile modules.
 - [x] 2026-12-17 12:40 (0:13) Published the CH-030 cross-catalog screen as `c309075e9`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. The unrelated dirty worktree remains untouched and FTS-011 v4 stays closed.
+- [ ] Continue row-by-row implementation and failed-attempt reconciliation across the five source catalogs; eligible optimization count remains unknown.
+- [ ] Run SQL time-partition A/A only after a later fresh eligible `8/8` host gate.
+- [ ] Reconsider CH-023, RPD-011, or FTS-011 candidates only with materially revised, newly preregistered controls; their prior schedules are closed.
+
+## CP3569 — SQL time-partition A/A host-gate deferral — 2026-12-17
+
+- After confirming the one-shot receipt was absent and no matching runner was active, the fresh `make -s benchmark-sql-time-partition-pruning-aa` preflight at 12:48 SGT read load1/load5/load15 `10.22/8.99/9.33`, with 6 runnable tasks on 32 CPUs. All three load windows exceeded the registered `8/8` limit. The target returned `runner_not_invoked` in `0.082s`; it created no receipt, evidence, A/A sample, candidate timing, or production change.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `find /tmp -maxdepth 1 -name 'hatrie-sql-time-partition-*' -print` returned no paths. The schedule remains open for a later fresh eligible gate; do not immediately retry.
+- Test-first documentation baseline `make -s verify-benchmark-md-update` passed before the note. After editing, `make -s verify-benchmark-md-update` passed; `git diff --check -- GOAL_PROGRESS.md BENCHMARK.md TMP_TEST_CLEANUP_20261010.md` passed; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; and the exact SQL-prefix scan was empty. Existing duplicate-target warnings came from unrelated dirty Makefile modules.
+- [ ] Publish this deferral and cleanup record to verified upstream `master`.
 - [ ] Continue row-by-row implementation and failed-attempt reconciliation across the five source catalogs; eligible optimization count remains unknown.
 - [ ] Run SQL time-partition A/A only after a later fresh eligible `8/8` host gate.
 - [ ] Reconsider CH-023, RPD-011, or FTS-011 candidates only with materially revised, newly preregistered controls; their prior schedules are closed.
