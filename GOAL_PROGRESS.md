@@ -1,13 +1,13 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 03:28 SGT
+## Active checkpoint — 2026-12-18 03:32 SGT
 
-- `master` is the only local branch. CP3638 catalog reconciliation (`af23d108`), its publication receipt (`7f179e4`), CP3639 MZ-035 gate deferral (`a645a0d`), and CP3640 Round 2 crosswalk correction (`877a8e9`) are verified on upstream `master`; latest `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
-- MZ-035's matched post-change benchmark remains unrun. The latest fresh sample at 03:17 SGT was load1/load5/load15 `25.96/17.37/13.46`, 61 runnable tasks on 32 logical CPUs, with unrelated benchmark jobs active. No candidate timing started; do not reuse this sample. Run only after a fresh eligible `8/8` gate.
+- `master` is the only local branch. CP3638 catalog reconciliation (`af23d108`), its publication receipt (`7f179e4`), CP3639 MZ-035 gate deferral (`a645a0d`), CP3640 Round 2 crosswalk correction (`877a8e9`), and CP3641 active-summary refresh (`1414df7`) are verified on upstream `master`; at this checkpoint `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+- MZ-035's matched post-change benchmark remains unrun. The latest fresh sample at 03:32 SGT was load1/load5/load15 `14.32/12.70/12.91`, 8 runnable tasks on 32 logical CPUs, with unrelated Make/Go work active. No candidate timing started; do not reuse this sample. Run only after a fresh eligible `8/8` gate.
 - The bounded small-batch MZ-035 production candidate and runner remain uncommitted local work. CP3629 mixed-state characterization and CP3631 randomized mixed-batch/error-atomicity coverage are published and passed focused tests. Preserve the candidate and all unrelated dirty source, Makefile, script, and recovery-artifact paths; roll back if matched timing fails the performance/resource gates.
 - `make -s inspect-open-ideas` returned 17 partial/open Engine Idea rows, not an eligibility count. CH-037's direct columnar ARRAY JOIN fast path is shipped and measured at 7.01x faster than the generic fallback. Physical nested-column execution remains queued after the MZ-035 decision; its v3 fixed-resource A/A is preregistered but unrun, and older v1/v2 schedules remain closed to unchanged retries. The `wire.go` screen found no new candidate.
 - Round 2 now has 110 checked, 43 unchecked, and one deferred row; all remaining unchecked rows have explicit status notes. `M222`–`M237` have individual screening evidence: `M225` is implemented, 15 remain unchecked. The Product Idea crosswalk validator passes 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows. Core reverse-reference counts are 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 (177 gaps); these are not optimization eligibility counts.
-- The latest owned-temp audit returned total `0`, `remaining: []`. No tests or benchmarks ran during CP3639/CP3640; their documentation checks passed. Make still prints pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- The latest owned-temp audit returned total `0`, `remaining: []`. No tests or benchmarks ran during CP3639–CP3642; the documentation checks passed. Make still prints pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
 - The remaining work is to finish source-to-source owner/caller/test/benchmark/failure reconciliation, derive the unique eligible optimization count, and resume matched MZ-035 timing only after a fresh eligible host gate. The global hundreds-of-optimizations goal remains open.
 
 ## Previous checkpoint rollup — 2026-12-17 22:26 SGT
@@ -62644,3 +62644,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-18 03:30 (0:01) Refreshed the top-level checkpoint so a resume starts from the current primary and pending items.
 - [ ] Complete the remaining source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 03:17 sample.
+
+## CP3642 — MZ-035 fresh host-gate deferral — 2026-12-18
+
+- Fresh read-only sample at 03:32 SGT was load1/load5/load15 `14.32/12.70/12.91`, with 8 runnable tasks on 32 logical CPUs. All three load averages exceeded the `8/8` MZ-035 gate. Unrelated work included `make -s bench-diagnose-correctness`, `make -s verify-collection-player-flow`, and a data-sync Go process; no MZ-035 runner was active.
+- No MZ-035 test or benchmark started. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Do not reuse this sample.
+- [x] 2026-12-18 03:33 (0:02) Deferred matched MZ-035 timing because the fresh load gate failed; no test, benchmark, or task-owned scratch was created.
+- [ ] Complete remaining source-to-source mapping and derive the unique eligible optimization count.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 03:32 sample.
