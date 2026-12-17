@@ -62055,7 +62055,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - At 2026-12-17 17:52 SGT, `make -s benchmark-ch037-nested-map-array-join-paired-aa-v3` passed fixture syntax/format validation, then the fresh host gate measured load1/load5/load15 `8.90/8.83/8.49`, 4 runnable tasks, and 32 CPUs. All three load limits exceeded the `8/8` threshold; the wrapper returned `runner_not_invoked` in 0.096s.
 - No Go runner, A/A workload, new evidence log or receipt, candidate timing, production edit, or task-owned temporary path was created. The evidence directory still contains only the earlier harness-validation logs. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact `/tmp` scans for `hatrie-sql-in-*` and `hatrie-go-test-values.*` were empty. Do not reuse this failed sample.
 - Test-first `make -s verify-benchmark-md-update` passed before this entry; its immediate temp audit returned `total: 0`, `remaining: []`.
-- [ ] Publish this CH-037 gate deferral after post-edit Markdown validation and upstream verification.
+- [x] 2026-12-17 17:57 (0:05) Published the CH-037 gate deferral as `6b5ddd6c5`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse its failed sample.
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
