@@ -62412,6 +62412,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only host sample at 00:01:15 SGT was load1/load5/load15 `16.16/16.95/18.93`, runnable `7`, on 32 logical CPUs. All three load values exceed the MZ-035 8/8 limit. No matched post-change benchmark or candidate timing ran.
 - Test-first `make -s verify-benchmark-md-update` passed before this checkpoint edit. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no test-owned temporary files were created.
 - [x] 2026-12-18 00:05 (0:04) Recorded the fresh host-gate deferral and reconciled the superseded checkpoint tasks; post-edit Markdown validation passed and the immediate owned-temp audit returned total `0`, `remaining: []`.
-- [ ] Publish the CP3619 deferral checkpoint to verified `master`; verify the pushed receipt.
+- [x] 2026-12-18 00:08 (0:03) Published the CP3619 deferral checkpoint as `bb6fe87c6`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master` present.
 - [ ] Run the matched post-change MZ-035 benchmark only after a fresh eligible 8/8 sample. Do not reuse the 00:01:15 sample.
 - [ ] Record the matched result, roll back the candidate if it regresses, update benchmark history and source crosswalk, and publish the decision to verified `master`.
