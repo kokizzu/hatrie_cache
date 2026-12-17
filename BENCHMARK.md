@@ -44941,6 +44941,22 @@ arms, following the independently validated CH-037 v3 harness design.
   `/tmp` scans were empty. Wait for a later fresh eligible sample; do not reuse
   this host sample.
 
+#### FTS-011 v5 outer host-gate deferral — 2026-12-17 17:29 SGT
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa-v5` reran the Python harness
+  suite (10 tests passed in 0.007s) and the isolated Go harness (all selected
+  tests passed in 1.272s, pinned to CPU 10). The six 10,000-row exact-result
+  parity cells passed. The full target took about 3 minutes wall time.
+- The fresh outer host sample was load1/load5/load15 `9.29/8.59/7.61`, with 8
+  runnable tasks on 32 CPUs. Load1 and load5 exceeded the `8/8` gate; the
+  wrapper returned `runner_not_invoked`.
+- No receipt, unchanged-source A/A workload, or candidate timing was created.
+  The one-shot remains unconsumed; production code is unchanged. Evidence:
+  `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/test-20261217T092623.273793Z.log`.
+  The runner reported `scratch_removed=True`; the immediate owned-temp audit
+  returned total `0`, and an exact `/tmp` scan for both test prefixes was empty.
+  Wait for a later fresh eligible sample; do not reuse this host sample.
+
 ## CH-042 per-query A/A stability closure — 2026-12-16 22:20 SGT
 
 - `make -s benchmark-ch042-hattrie-sampling-aa` passed the fresh outer `8/8`

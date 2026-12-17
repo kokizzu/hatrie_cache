@@ -62024,3 +62024,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
 - [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3588 — FTS-011 v5 fresh host-gate deferral — 2026-12-17
+
+- The registered `make -s benchmark-ch030-dynamic-map-exists-aa-v5` target reran the Python harness (10/10 in 0.007s) and isolated Go harness (all selected tests passed in 1.272s on pinned CPU 10); all six 10,000-row exact-result parity cells passed. The full target took about 3 minutes wall time.
+- The fresh outer sample was load1/load5/load15 `9.29/8.59/7.61`, with 8 runnable tasks on 32 CPUs. Load1 and load5 exceeded the `8/8` limit, so the wrapper returned `runner_not_invoked`. The one-shot receipt remains absent; no A/A workload, candidate timing, or production edit occurred. Do not reuse this sample.
+- Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/test-20261217T092623.273793Z.log`; the runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`; an exact `/tmp` scan for both test prefixes was empty.
+- Test-first `make -s verify-benchmark-md-update` passed before this entry. Post-edit `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed (4 crosswalk tests; exact Product Idea Gaps coverage 50/50, 50/50, 53/53; 432 inspiration items; source reference counts 85/151 Engine, 95/163 Backlog, 111/154 Round 2). The immediate temp audit returned total `0`, remaining `[]`. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules. No source code or tests changed.
+- [ ] Publish this FTS-011 v5 gate deferral and verify fetched `origin/master` is zero ahead/behind.
+- [ ] Run the v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse this sample.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
+- [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
