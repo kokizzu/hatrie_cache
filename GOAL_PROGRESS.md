@@ -1,10 +1,10 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 01:30 SGT
+## Active checkpoint — 2026-12-18 01:37 SGT
 
-- `master` is the only local branch. CP3629's mixed-state characterization checkpoint `16f550495` and receipt update `2b18efd02`, CP3628's gate checkpoint `c71f4712e`, CP3627's gate checkpoint `300c04c10`, and CP3626's gate checkpoint `7b8bf7b02` are verified on `origin/master`; post-push fetches showed zero ahead/behind. CP3625's gate checkpoint `a2492b948` and CP3624's queue-screen checkpoint `de16684a6` remain verified upstream.
+- `master` is the only local branch. CP3630's gate deferral `150e00b4c`, CP3629's mixed-state characterization checkpoint `16f550495` and receipt update `2b18efd02`, CP3628's gate checkpoint `c71f4712e`, and CP3627's gate checkpoint `300c04c10` are verified on `origin/master`; post-push fetches showed zero ahead/behind. CP3626's gate checkpoint `7b8bf7b02`, CP3625's gate checkpoint `a2492b948`, and CP3624's queue-screen checkpoint `de16684a6` remain verified upstream.
 - MZ-035's matched post-change benchmark remains unrun. The latest fresh sample at 01:26:47 SGT was load1/load5/load15 `7.70/12.29/12.65`, runnable `2`, on 32 logical CPUs; load5 and load15 exceeded the limit of `8`, so no candidate timing was collected. Do not reuse this sample. Earlier 01:09:59, 00:59:33, 00:51:55, and 00:43:48 samples are also historical.
-- The bounded small-batch production candidate and benchmark runner remain uncommitted local work. CP3629's focused mixed-state parity coverage is published as `16f550495`; the candidate's matched post-change performance result remains pending. Earlier focused tests, race check, package suite, and vet passed. Preserve all unrelated dirty paths and recovery artifacts.
+- The bounded small-batch production candidate and benchmark runner remain uncommitted local work. CP3629's mixed-state characterization is published as `16f550495`; CP3631 adds deterministic randomized mixed-batch/error-atomicity coverage, which passed the focused target. The candidate's matched post-change performance result remains pending. Earlier focused tests, race check, package suite, and vet passed. Preserve all unrelated dirty paths and recovery artifacts.
 - `make -s inspect-open-ideas` returned 17 partial/open Engine Idea rows; this is not an eligibility count. CH-037's direct columnar ARRAY JOIN fast path is already shipped and measured at 7.01x faster than its generic fallback, while physical nested-column execution remains open. Its v3 fixed-resource A/A calibration is preregistered but unrun; the older v1/v2 schedules are closed and must not be repeated unchanged. Revisit this only after the current MZ-035 decision.
 - One broad `rg` source-search pattern failed with `unclosed character class` due to an unescaped `[]`; no files changed. Follow-up exact-symbol searches succeeded; do not repeat the malformed pattern.
 - The latest owned-temp audit returned total `0`, `remaining: []`. The source crosswalk currently reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 references; these are not eligibility counts. The unique eligible idea count remains unknown across the five-source objective.
@@ -62538,6 +62538,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No test or benchmark ran and this read-only gate sample created no task-owned temporary path. The latest owned-temp audit remained total `0`, `remaining: []`.
 - [x] 2026-12-18 01:26 (0:06) Reconciled CP3629's publication receipt in `GOAL_PROGRESS.md` and published it as `2b18efd02`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [x] 2026-12-18 01:27 (0:01) Took a fresh MZ-035 host sample and skipped benchmark timing because load5 and load15 failed the 8/8 gate; no scratch was created.
+- [ ] Superseded by CP3631: the randomized mixed-batch differential test passed; use CP3631 for the result and remaining benchmark work.
+- [ ] Superseded by CP3631: use its active matched-benchmark item and fresh-gate requirement.
+- [ ] Superseded by CP3631: use its active benchmark-result item for the matched result, rollback decision, benchmark history, source crosswalk, and publication.
+
+## CP3631 — MZ-035 randomized small-batch parity — 2026-12-18
+
+- Added a fixed-seed differential test over 512 batches of 2–8 mixed-key updates from populated state. It varies signed/zero diffs, timestamps, nil/matching/conflicting rows, and invalid keys; it compares errors, emitted changes, snapshots, and error-path atomicity against `applyGenericBatch`.
+- The test-only change did not modify production code. `make -s test-mz035-multiset` passed (`hat/hatSql`, 0.015s; about 0:25 wall). The runner reported `scratch_removed=true` for `/tmp/hatrie-mz035-go.p4F18f`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and an exact path check confirmed the scratch was absent.
+- [x] 2026-12-18 01:36 (0:05) Added and passed the randomized mixed-batch differential test; verified the test-owned scratch was removed.
+- [ ] Publish the test and checkpoint to verified `master`, then record the post-push receipt.
 - [ ] Run the matched MZ-035 benchmark only after a fresh eligible 8/8 sample; do not reuse the failed 01:26:47 sample.
-- [ ] Add deterministic small-batch differential coverage for randomized mixed updates and error atomicity; compare dispatched Apply results and snapshots against the generic path.
 - [ ] Record the matched benchmark result, roll back if it regresses, update benchmark history and source crosswalk, and publish the decision.

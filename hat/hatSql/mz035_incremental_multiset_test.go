@@ -3,6 +3,7 @@ package hatSql
 import (
 	"errors"
 	"math"
+	"math/rand"
 	"reflect"
 	"testing"
 )
@@ -185,6 +186,80 @@ func TestMZ035IncrementalMultisetSmallBatchesMatchGenericFromExistingState(t *te
 	}
 	if !reflect.DeepEqual(dispatched.Snapshot(), generic.Snapshot()) {
 		t.Fatalf("dispatched state = %#v, want %#v", dispatched.Snapshot(), generic.Snapshot())
+	}
+}
+
+func TestMZ035IncrementalMultisetSmallBatchesMatchGenericRandomized(t *testing.T) {
+	random := rand.New(rand.NewSource(35035))
+	keys := []string{"", "a", "b", "c", "d"}
+
+	for iteration := 0; iteration < 512; iteration++ {
+		generic := NewIncrementalMultiset()
+		dispatched := NewIncrementalMultiset()
+		seed := []DifferentialRow{
+			{Key: "a", Time: 1, Diff: 3, Row: Row{"id": int64(1)}},
+			{Key: "b", Time: 2, Diff: 2, Row: Row{"id": int64(2)}},
+		}
+		if _, err := generic.applyGenericBatch(seed); err != nil {
+			t.Fatalf("iteration %d generic seed error = %v", iteration, err)
+		}
+		if _, err := dispatched.Apply(seed); err != nil {
+			t.Fatalf("iteration %d dispatched seed error = %v", iteration, err)
+		}
+
+		updateCount := 2 + random.Intn(incrementalMultisetSmallBatchLimit-1)
+		updates := make([]DifferentialRow, updateCount)
+		for index := range updates {
+			key := keys[random.Intn(len(keys))]
+			if index == 0 {
+				key = "a"
+			} else if index == 1 {
+				key = "b"
+			}
+
+			var row Row
+			switch random.Intn(3) {
+			case 1:
+				var id int64
+				switch key {
+				case "a":
+					id = 1
+				case "b":
+					id = 2
+				case "c":
+					id = 3
+				case "d":
+					id = 4
+				}
+				row = Row{"id": id}
+			case 2:
+				row = Row{"id": "conflicting"}
+			}
+
+			updates[index] = DifferentialRow{
+				Key:  key,
+				Time: uint64(random.Intn(8)),
+				Diff: int64(random.Intn(7) - 3),
+				Row:  row,
+			}
+		}
+
+		beforeGeneric := generic.Snapshot()
+		beforeDispatched := dispatched.Snapshot()
+		want, wantErr := generic.applyGenericBatch(updates)
+		got, gotErr := dispatched.Apply(updates)
+		if gotErr != wantErr {
+			t.Fatalf("iteration %d error = %v, want %v; updates=%#v", iteration, gotErr, wantErr, updates)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("iteration %d changes = %#v, want %#v; updates=%#v", iteration, got, want, updates)
+		}
+		if gotErr != nil && (!reflect.DeepEqual(generic.Snapshot(), beforeGeneric) || !reflect.DeepEqual(dispatched.Snapshot(), beforeDispatched)) {
+			t.Fatalf("iteration %d rejected batch changed state: generic %#v -> %#v, dispatched %#v -> %#v", iteration, beforeGeneric, generic.Snapshot(), beforeDispatched, dispatched.Snapshot())
+		}
+		if !reflect.DeepEqual(dispatched.Snapshot(), generic.Snapshot()) {
+			t.Fatalf("iteration %d state = %#v, want %#v; updates=%#v", iteration, dispatched.Snapshot(), generic.Snapshot(), updates)
+		}
 	}
 }
 
