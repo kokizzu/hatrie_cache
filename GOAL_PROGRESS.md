@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 12:48 SGT
+## Active checkpoint — 2026-12-17 12:56 SGT
 
 - The SQL time-partition A/A remains open only for a later fresh eligible `8/8` sample. Its 12:48 SGT target gate read load1/load5/load15 `10.22/8.99/9.33`, with 6 runnable tasks on 32 CPUs; all load windows failed. It returned `runner_not_invoked` in 0.082s, with no receipt, sample, candidate timing, or production change. Immediate owned-temp audit: total `0`; exact SQL-prefix scan: empty. Do not retry immediately.
 
@@ -61819,7 +61819,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - After confirming the one-shot receipt was absent and no matching runner was active, the fresh `make -s benchmark-sql-time-partition-pruning-aa` preflight at 12:48 SGT read load1/load5/load15 `10.22/8.99/9.33`, with 6 runnable tasks on 32 CPUs. All three load windows exceeded the registered `8/8` limit. The target returned `runner_not_invoked` in `0.082s`; it created no receipt, evidence, A/A sample, candidate timing, or production change.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `find /tmp -maxdepth 1 -name 'hatrie-sql-time-partition-*' -print` returned no paths. The schedule remains open for a later fresh eligible gate; do not immediately retry.
 - Test-first documentation baseline `make -s verify-benchmark-md-update` passed before the note. After editing, `make -s verify-benchmark-md-update` passed; `git diff --check -- GOAL_PROGRESS.md BENCHMARK.md TMP_TEST_CLEANUP_20261010.md` passed; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; and the exact SQL-prefix scan was empty. Existing duplicate-target warnings came from unrelated dirty Makefile modules.
-- [ ] Publish this deferral and cleanup record to verified upstream `master`.
+- [x] 2026-12-17 12:56 (0:09) Published the SQL A/A gate deferral and cleanup record as `2e1fd9327`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue row-by-row implementation and failed-attempt reconciliation across the five source catalogs; eligible optimization count remains unknown.
 - [ ] Run SQL time-partition A/A only after a later fresh eligible `8/8` host gate.
 - [ ] Reconsider CH-023, RPD-011, or FTS-011 candidates only with materially revised, newly preregistered controls; their prior schedules are closed.
