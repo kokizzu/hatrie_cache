@@ -62171,3 +62171,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse failed samples.
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3599 — MZ-018 compute/storage source-owner reconciliation — 2026-12-17
+
+- Reconciled Engine `MZ-018` with current primary and the other source catalogs. There is no exact Product Idea Gaps match; Backlog `MZ-18` is a numeric collision for source-freshness wait/reject behavior, `M222` adds replicated compute workers for maintained-index availability, and Redpanda `RPD-019` concerns skew-aware partition work.
+- Current owner is `hatSql.SQLQueryManagerWithOptions` plus `hatPipeline.WorkStealingPool`. The option bounds workers and queue capacity; zero preserves caller-goroutine execution, and `Close` drains admitted work. Public API aliases expose the option, but no non-test in-repository caller configures it. Focused tests cover admission, cancellation, queue bounds, and shutdown.
+- Saved concurrent measurements are legacy 3,597 ns/op, 3,506 B/op, 23 allocs versus four workers at 3,982 ns/op, 4,419 B/op, 30 allocs (1.11x slower, 1.26x bytes, 1.30x allocations); isolated worker configurations are slower still. This additive resource-control capability is not an existing-path optimization. No MZ-018 compute-pool failure record was found; the separately numbered Backlog source-frontier-wait idea is unrelated.
+- Test-first documentation baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed (4 audit self-tests; exact coverage 50/50, 50/50, 53/53); immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- Post-edit `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed: 4 audit cases; exact crosswalk coverage 50/50, 50/50, 53/53; 432 inspiration items; catalog references 85/151, 95/163, 111/154. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Existing duplicate-recipe warnings are from unrelated dirty Makefile modules. No Go test or benchmark is needed for this source-owner documentation update; no production optimization was selected.
+- [ ] Publish the MZ-018 crosswalk/checkpoint to verified `master`, add the receipt, and verify zero ahead/behind.
+- [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
+- [ ] Run grouped approximate-stream characterization and its unchanged-source baseline only after a fresh eligible `8/8` host sample; preserve exact result/error/order/resource parity and existing materialized fallbacks.
+- [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse failed samples.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
