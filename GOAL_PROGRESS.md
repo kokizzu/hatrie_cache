@@ -61708,6 +61708,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Reconsider FTS-011 candidate timing only after a new preregistered unchanged-source control passes all gates; v4 closed on resource parity.
 - [ ] Update the private checklist mirror when its path is writable; the current sandbox rejects writes there as read-only, so use this project checkpoint meanwhile.
 
+## CP3563 — Engine CH-022 incremental part backup semantic mapping — 2026-12-17
+
+- Added the Engine `CH-022` row to the engine-only crosswalk. `CH-U50` shares manifest and checksum boundaries, `T-U36` adds rotation policy, Backlog `TR-09` is the direct incremental-chain overlap, and `TR-11`/`MZ-06` cover adjacent consistency and retention-cleanup concerns. Round 2 `C241` shares chunk-level deduplication; `C240` and `C242` cover read-only attachment and restore. No exact FTS or Redpanda backup row exists; `RPD-002` is adjacent but lacks a current in-repository caller and representative remote-latency workload.
+- Current owner is `hatBackup.ObjectStoreTarget.Backup` plus optional `BackupManifestCatalog`; repository search found no non-test caller. The existing five-sample, 32-part in-memory-store measurement is workload-dependent: unchanged content-addressed backup is 1.79x faster and allocates 24.26x fewer bytes than path fallback with no payload puts, while all-new content-addressed backup is 1.37x slower with 1.03x more bytes. This does not establish a current application-path gain.
+- Reconciled `CANDIDATE-CH022-CATALOG-REFRESH-OWNERSHIP-001`: its unchanged-source schedule closed at the first fresh host gate (`27.74/40.43/42.51`, 24 runnable tasks on 32 CPUs), before any sample or candidate timing. No production edit was made; do not retry that schedule unchanged. The copy reduction is a low-frequency catalog refresh, and there is no non-test backup caller, so it is not selected as a current optimization.
+- Test-first documentation baseline: `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed (4 audit cases; exact Product Idea Gaps coverage 50/50, 50/50, 53/53); the immediate owned-temp audit returned total `0`, `remaining: []`.
+- [x] 2026-12-17 11:27 (0:08) Completed the CH-022 source-row and failed-attempt screen; the mapped row records the absent caller, workload-dependent existing benchmark, and closed no-retry boundary. No production or test code changed.
+- [ ] Continue semantic row-by-row implementation, test, benchmark, and failed-attempt reconciliation across the five source catalogs before deriving a unique eligible count.
+- [ ] Run SQL time-partition A/A only after a later fresh eligible `8/8` host gate; the 10:15, 10:37, and 11:14 attempts deferred before runner setup.
+- [ ] Reconsider RPD-011 only with a materially revised unchanged-source method; schedule 002 closed on instability.
+- [ ] Reconsider FTS-011 candidate timing only after a new preregistered unchanged-source control passes all gates; v4 closed on resource parity.
+- [ ] Update the private checklist mirror when its path is writable; the current sandbox rejects writes there as read-only, so use this project checkpoint meanwhile.
+
 ## CP3560 — Engine CH-018 quorum semantic mapping — 2026-12-17
 
 - Added the first source-row disposition in the Engine-only crosswalk table for `CH-018`. `TR-02` directly overlaps the current public `WriteQuorum`/`ReplicateCommandWithQuorum` path; Product Idea Gaps `T-U10` and Round 2 `T201` share quorum concepts but use journal sequence/fence and per-space policy contracts. No Redpanda row matches.

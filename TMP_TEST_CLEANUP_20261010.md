@@ -34187,3 +34187,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
   absent; no manual cleanup was needed.
 - [x] No test-owned temporary paths, caches, or binaries remain from this
   deferred benchmark attempt.
+
+## 2026-12-17 — CH-022 crosswalk audit validation
+
+- Baseline and post-edit validation used `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk`; the audit covered 4 self-test cases and exact Product Idea Gaps coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53).
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp/hatrie-inspiration-crosswalk-*` scan found no paths. No manual cleanup was needed.
+- [x] No test-owned temporary paths, caches, or binaries remain from this documentation validation.
