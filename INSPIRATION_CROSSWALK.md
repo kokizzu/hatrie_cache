@@ -676,6 +676,14 @@ with branch-reported 1.97x refresh CPU and 2.00x bytes/allocations on its
 256-row workload. It is an HA feature with a measured compute cost, not a
 behavior-preserving optimization candidate; see the [M222 benchmark screen](BENCHMARK.md#m222-replicated-compute-workers-screen).
 
+### Engine owner detail: MZ-036 recursive fixpoint scheduler
+
+Product Idea Gaps `M-U29` is the direct general recursive-dataflow match. Backlog `MZ-41` covers mutable recursive-reachability retractions, a related operator rather than a generic scheduler. Round 2 `M215` covers stateful incremental joins, not fixpoint execution. No exact FTS or Redpanda owner was found; `RPD-019` concerns partition-work skew, not recursive semantics.
+
+Current primary implements opt-in `hatPipeline.RunFixpoint` as a serial bounded FIFO worklist with duplicate pending-key coalescing, cancellation, and `MaxSteps`/`MaxPending` limits. The non-test Go search found only its definition; call sites appear only in tests and benchmarks, so no in-repository production consumer exists. Focused tests cover deterministic work order, coalescing, explicit limits, cancellation, callback errors, and bounded termination. Five 200 ms samples on a 2,048-node reverse chain report full-scan at 3,506,413 ns/op, 2,048 B/op, 1 allocation and the scheduler at 73,230 ns/op, 392 B/op, 6 allocations (47.89x for this sparse-frontier algorithm). This is an opt-in algorithm comparison without a current caller, not a behavior-preserving optimization to an existing path; exclude it from the eligible optimization count.
+
+Do not conflate this API with M064's earlier SQL-wide fixpoint experiment: that candidate was rolled back after measuring 1.05x slower execution, 1.27x bytes, and 1.12x allocations on its graph workload. The exact standalone branch SHA `f7ec598cd906a2bc3792c15d9904ca1565fa391a` was separately deferred at CP2199 before candidate tests; do not retry that proposal unchanged. See [MZ-036 scheduler contract and measurements](MZ036_FIXPOINT_SCHEDULER.md), [benchmark history](BENCHMARK.md#mz-036-bounded-fixpoint-scheduler), [M064 rollback](BENCHMARK.md#m064-recursive-fixpoint-evaluation-rejected), and [CP2199](GOAL_PROGRESS.md#active-review-cp2199--defer-mz036-standalone-fixpoint-api--2026-11-18).
+
 ## Materialize cross-catalog links — remaining rows
 
 This second pass covers the other 12 Product Idea Gaps Materialize rows. These
