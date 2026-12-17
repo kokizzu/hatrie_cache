@@ -2,7 +2,7 @@
 
 ## Active checkpoint — 2026-12-18 00:43 SGT
 
-- `master` is the only local branch. CP3624's queue-screen checkpoint `de16684a6` and CP3623's gate checkpoint `cadeeb441` are verified on `origin/master`; their post-push fetches showed zero ahead/behind. CP3622's checkpoint `a80739c0b` and receipt `199a206c1` remain verified upstream.
+- `master` is the only local branch. CP3625's gate checkpoint `a2492b948`, CP3624's queue-screen checkpoint `de16684a6`, and CP3623's gate checkpoint `cadeeb441` are verified on `origin/master`; post-push fetches showed zero ahead/behind. CP3622's checkpoint `a80739c0b` and receipt `199a206c1` remain verified upstream.
 - MZ-035's matched post-change benchmark remains unrun. The latest fresh 00:43:48 SGT sample was load1/load5/load15 `10.50/10.01/12.71`, runnable `19`, on 32 logical CPUs; all three load values and the runnable count exceeded the gate, so no candidate timing was collected. Do not reuse this sample.
 - The bounded small-batch candidate and its tests/runner remain uncommitted local work from CP3618; its focused tests, race check, package suite, and vet passed, but its matched post-change performance result is still pending. Preserve all unrelated dirty paths and recovery artifacts.
 - `make -s inspect-open-ideas` returned 17 partial/open Engine Idea rows; this is not an eligibility count. CH-037's direct columnar ARRAY JOIN fast path is already shipped and measured at 7.01x faster than its generic fallback, while physical nested-column execution remains open. Its v3 fixed-resource A/A calibration is preregistered but unrun; the older v1/v2 schedules are closed and must not be repeated unchanged. Revisit this only after the current MZ-035 decision.
@@ -62485,6 +62485,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only host sample at 00:43:48 SGT was load1/load5/load15 `10.50/10.01/12.71`, runnable `19`, on 32 logical CPUs. All four MZ-035 8/8 gate conditions failed; no benchmark runner or candidate timing started.
 - Test-first `make -s verify-benchmark-md-update` passed before this checkpoint edit. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no test-owned temporary files were created.
 - [x] 2026-12-18 00:45 (0:01) Recorded the fresh gate deferral; post-edit Markdown validation passed and the immediate owned-temp audit returned total `0`, `remaining: []`.
-- [ ] Publish the CP3625 deferral checkpoint to verified `master` and record the receipt.
+- [x] 2026-12-18 00:46 (0:01) Published CP3625 as `a2492b948`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master` present.
 - [ ] Run the matched MZ-035 post-change benchmark only after a fresh eligible 8/8 sample; do not reuse 00:43:48.
 - [ ] Record the matched result, roll back if it regresses, update benchmark history and source crosswalk, and publish the decision.
