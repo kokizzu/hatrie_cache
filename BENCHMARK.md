@@ -28762,6 +28762,26 @@ because it keeps both source indexes and rows available for future deltas.
 For a small update against a large maintained join, the measured work and
 transient allocation are much lower; complete snapshots remain proportional
 to the full joined result.
+<a id="mz030-m215-retry-disposition-cp3611"></a>
+#### MZ-030/M215 owner and retry disposition (CP3611)
+
+The exact implementation commit `e1f04b886329b349e080293e72c19e9c4423122e`
+is already an ancestor of the current primary branch. The old CP2346 review
+deferred it when the review state said the base API was absent; CP2145/CP2146
+had already recorded that same commit as contained in `origin/master`. Current
+ancestry verification resolves the stale state: do not replay or reapply this
+commit.
+
+`NewIncrementalJoin` and `ApplyConsolidated` have no non-test in-repository
+callers outside their definitions. MZ-030's reported 2,444.9x compares a
+10,000-result full rebuild with a two-record replacement that returns only
+affected deltas. M215's 1,877.1x compares `Apply` producing 147,456
+intermediate rows with `ApplyConsolidated` producing zero rows for net-zero
+churn. Neither comparison establishes a behavior-preserving gain on a current
+application path. MZ-030 and M215 share the same `hatSql.IncrementalJoin`
+owner; treat them as one opt-in API, not separate optimizations. Reconsider
+only with a named existing caller, exact output parity, and a matched workload.
+
 <a id="mz-029-incremental-interval-join"></a>
 ## Materialize MZ-29 Incremental Interval Join
 
