@@ -61897,4 +61897,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The read-only `/proc/loadavg` sample at 15:40 SGT was `9.42/8.59/8.50`, with 7 runnable tasks on 32 CPUs. Load1 exceeded the registered `8/8` limit, so the host gate was ineligible.
 - No matching v5 runner was active and `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/aa-schedule-v5.json` remains absent. No harness, test, benchmark, workload, or timing arm ran; the one-shot remains unconsumed and no task-owned temporary files were created. This is a host deferral, not candidate performance evidence.
 - Retry only after a later fresh eligible host sample; do not reuse this sample.
-- [ ] Publish this gate deferral to verified upstream `master`, then record the upstream receipt.
+- [x] 2026-12-17 15:42 (0:02) Published this host-gate deferral as d51f2f68da87efd8cee4859f60fcc742e9a34fdc; post-push fetch verified HEAD == FETCH_HEAD == origin/master at zero ahead/behind.
