@@ -1,11 +1,12 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 06:58 SGT
+## Active checkpoint — 2026-12-18 07:04 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - CP3659 `3502f996f` and its receipt `c7d1492ef` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. `master` remains the only local branch.
 - CP3660 source mapping `5655bc94f` and receipt `993e886b1` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - CP3661 MZ-043 screen `f1f5223a5` and receipt `c119b5eb2` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
+- CP3662 MZ-044 source screen `74888e14c` is verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. This checkpoint records that receipt.
 - CP3662 screened MZ-044: its current-primary `EXPLAIN COST` pass is an opt-in diagnostic capability, with recorded overhead confined to the explicit explain mode. It is not a behavior-preserving performance optimization; no production code changed.
 - MZ-044 cross-source matches are M-U13 cardinality input, M-U12/MZ-024/MZ-32/M238 related planner output, and C237 projection/I/O explain estimates. C211 reorders joins at execution; TT-050 supplies planner statistics; FTS-002 orders posting intersections by estimated cost. No exact Redpanda explain-cost owner was found. Backlog MZ-44 (snapshot tokens) and Engine CH-045 (map subcolumn pruning) are numeric collisions.
 - The MZ-044 fixture's opt-in cost explain is 11,226 vs. 10,090 ns/op (+11%), +978 B/op and +8 allocations; ordinary `EXPLAIN` retains its allocation profile. No exact MZ-044 failed performance attempt was found in the checked benchmark/progress history. CH-G45's additive `EXPLAIN ESTIMATE` alias was separately deferred at CP1788 for no existing-path gain; do not retry that alias unchanged.
@@ -41,8 +42,8 @@
 - Failed-attempt screen found no MZ-044-specific rejected performance implementation in the checked `BENCHMARK.md`/`GOAL_PROGRESS.md` history. The related CH-G45 `EXPLAIN ESTIMATE` syntax alias was separately deferred at CP1788 because it adds syntax without an existing-path gain; do not retry that alias unchanged. This is not an MZ-044 measured regression or rollback.
 - Test-first documentation baseline `make -s test-inspiration-crosswalk-audit` passed 4/4; immediate owned-temp audit returned total `0`, `remaining: []`. After the crosswalk edit, that self-test passed 4/4 and `make -s inspect-core-catalog-crosswalk` exited 0 (85/151 Engine, 95/163 Backlog, 111/154 Round 2 references); each command was followed immediately by an owned-temp audit returning total `0`, `remaining: []`. Scoped `git diff --check -- INSPIRATION_CROSSWALK.md` passed. No production tests or benchmarks ran because this was a documentation-only classification. Make emitted existing duplicate-recipe warnings from unrelated dirty modules.
 - [x] 2026-12-18 06:58 (0:07) Screened MZ-044 as an already-implemented opt-in explain diagnostic, documented its expected overhead and nearest source matches, and excluded it from the behavior-preserving optimization tally.
-- [ ] Publish the CP3662 crosswalk and progress checkpoint to verified upstream `master` and confirm the published commit.
-- [ ] Record CP3662's verified publication receipt in the progress checkpoint.
+- [x] 2026-12-18 07:03 (0:05) Published CP3662 as `74888e14c` and verified it on upstream `master`.
+- [x] 2026-12-18 07:04 (0:01) Recorded CP3662's verified publication receipt for source commit `74888e14c`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - [ ] Continue source mapping from MZ-045 and derive the unique eligible-optimization count.
 - [ ] Recheck MZ-035 only after a fresh eligible `8/8` sample; do not reuse the failed 06:14:53 sample.
 
