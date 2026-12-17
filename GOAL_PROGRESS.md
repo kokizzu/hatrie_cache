@@ -61919,3 +61919,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The opt-in `StorageTierReader` dispatches between local files and `RemotePartCache.Get`; repository search found no non-test constructor caller. Existing tests cover local/object reads, cache reuse, and unsafe/incomplete inputs. Its 64 KiB measurements show local tiered reads at 23.10 vs 21.57 us/op (+64 B, +1 allocation) and remote cache hits at 75.12 vs 63.14 ns/op (allocations unchanged). This is wrapper overhead for a partial storage capability, not a speedup or a behavior-preserving optimization candidate.
 - Test-first documentation baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed (4 parser cases; Product Idea Gaps 50/50, 50/50, 53/53). After editing, `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration verify-benchmark-md-update` passed (4 parser cases, exact Product Idea Gaps coverage, 432 checklist items, Markdown validation). Scoped `git diff --check` passed; immediate owned-temp audit returned total `0`, remaining `[]`. No Go tests or benchmarks ran for this docs-only reconciliation; Make emitted existing duplicate-recipe warnings from unrelated dirty modules.
 - [x] 2026-12-17 15:59 (0:04) Published the CH-021 source map as c0c7b39e53870dd921ce8a186c9c7b3a12f0ba82; post-push fetch verified HEAD == FETCH_HEAD == origin/master at zero ahead/behind.
+
+## CP3579 — FTS-011 v5 fresh host-gate deferral — 2026-12-17
+
+- A new read-only `/proc/loadavg` sample at 16:00 SGT was `6.10/7.53/8.14`, with 9 runnable tasks on 32 CPUs. Load15 and runnable count exceeded the registered `8/8` gate.
+- No matching v5 runner was active and the one-shot receipt remains absent. No harness, test, benchmark, workload, or timing arm ran; no task-owned temporary files were created. This is a host deferral, not a candidate result.
+- Do not reuse this sample; keep the one-shot unconsumed until a later fresh eligible gate.
+- [ ] Publish this gate deferral to verified upstream `master`, then record the upstream receipt.
