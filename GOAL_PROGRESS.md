@@ -61872,3 +61872,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Implement the production row-local scan only if v5 meets every correctness, resource, stability, and latency threshold; run focused and broader relevant tests afterward and roll back any regression.
 - [ ] Continue owner/caller/test/benchmark/failure/semantic-overlap reconciliation across the five primary catalogs; unique eligible optimization count remains unknown.
 - [ ] Continue the full hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3573 — fresh host preflight and candidate status reconciliation — 2026-12-17
+
+- A fresh read-only `/proc/loadavg` sample at 15:20 SGT was `10.83/10.13/9.04`, with 7 runnable tasks on 32 CPUs. The registered `8/8` host gate is ineligible; no benchmark target or runner was invoked. This precheck is not a benchmark result.
+- Before the sample, no matching v5 runner was active and `aa-schedule-v5.json` was absent, so the one-shot remains unconsumed. No test, workload, or timing arm ran. `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned temporary files were created.
+- Rechecked the current candidate dispositions: RPD-011 schedule 002 closed at unstable unchanged-source controls, and M235 v3 closed at its timing-stability gate. Do not repeat either exact schedule. The `wire.go` screen remains complete under CP3448. The five-catalog eligible optimization count remains unknown.
+- Resume the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate. Continue independent source reconciliation while the host is ineligible; preserve correctness, existing behavior/contracts, primary-branch-only publication, and rollback on any measured regression.
+- Test-first documentation baseline `make -s verify-benchmark-md-update` passed before this note. The post-edit Markdown verification and scoped diff check must pass before publication; no Go test or benchmark is needed for this checkpoint.
+- [x] 2026-12-17 15:26 (0:05) Recorded the fresh host-gate deferral; Markdown verification passed and the immediate temp audit was empty.
+- [ ] Run the FTS-011 v5 one-shot only after all harness tests and a fresh eligible `8/8` host gate.
+- [ ] Implement the production row-local scan only if v5 meets every correctness, resource, stability, and latency threshold; test afterward and roll back any regression.
+- [ ] Continue owner/caller/test/benchmark/failure/semantic-overlap reconciliation across the five source catalogs; unique eligible optimization count remains unknown.
+- [ ] Complete the full hundreds-of-optimizations objective with correctness first and no contract or behavior changes.
