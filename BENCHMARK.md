@@ -21003,6 +21003,17 @@ production change was created. Immediate temp audit returned total `0`,
 deferral, not a control result. The schedule remains open only for a later
 fresh eligible sample.
 
+The fresh target preflight at 10:15 SGT read load1/load5/load15
+`11.89/9.45/7.00`, with 5 runnable tasks on 32 CPUs. Load1 and load5 exceeded
+the `8/8` limits, so the target returned `runner_not_invoked` with exit `0`
+before writing the one-shot receipt or starting the Go runner. No A/A sample,
+candidate timing, or production change occurred. The immediate
+`make -s optimization-tmp-current-status` audit returned total `0`,
+`remaining: []`; the exact `/tmp/hatrie-sql-time-partition-*` scan was empty,
+the receipt/evidence directory remained absent, and no matching Python or Go
+runner remained. This is an environment deferral; keep the schedule open and
+do not immediately retry.
+
 ## Partitioned SQL source flattening
 
 The opt-in partitioned SQL source path is benchmarked in
