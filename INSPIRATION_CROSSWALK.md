@@ -716,6 +716,14 @@ Cross-catalog links are adjacent, not interchangeable: CH-039 and Product Idea C
 
 The exact branch SHA `733fa7afa529f86d8b84cd3babb74b584a04449e` was deferred in CP1834 and reviewed again in CP2120 while the current primary lacked the operator and any caller. It ran no candidate tests or measurements and was not a measured regression. The exact SHA remains closed; primary now has a separately documented API and its two internal fast paths, but still has no in-tree caller. Do not retry the SHA or use the 111.5x API-versus-sort result as a current SQL-path speedup. See the [historical deferral and retry decision](GOAL_PROGRESS.md#checkpoint-cp1834--mz040-deferred-for-no-current-primary-caller--2026-11-16).
 
+### Engine owner detail: MZ-041 view freshness SLA
+
+Primary implements the Materialize-style view freshness SLA as optional `ManagedRefreshTaskOptions.MaxStaleness` with `ManagedRefreshScheduler.Status`, `StatusAt`, and `StatusesAt`. The zero value keeps stale reporting disabled; it does not change refresh scheduling or query admission. Focused tests cover stale-before-first-success, the exact threshold boundary, and retention of the last successful time after a failed refresh. A non-test search found only the API definitions and no in-repository scheduler or status caller.
+
+The saved `make benchmark-mz041-refresh-freshness` sample reports 129.4 ns/op, 144 B/op, and one allocation for `StatusesAt` with one registered task. This is a new control-plane status-read cost, with no before/after scheduler comparison; it is not an optimization to the existing refresh or SQL paths. The feature is documented in [MANAGED_REFRESH_FRESHNESS.md](MANAGED_REFRESH_FRESHNESS.md), benchmarked in [BENCHMARK.md](BENCHMARK.md#managed-refresh-freshness-status), and was introduced on primary by `f9da29abab189ef123762a89e221be1ed868de30`.
+
+The closest catalog links are adjacent: Product Idea M-U15 reports source lifecycle/frontier status, not a materialized-view freshness SLA; Backlog CH-18 reports incremental-projection refresh lag/failure state, while MZ-18 adds source-frontier query rejection/wait and MZ-43 covers per-operator frontier-lag metrics. Round 2 C204 tracks idempotency metadata through refreshed-view status, not a scheduler freshness threshold. Backlog MZ-41 is a numeric collision for recursive negative differential propagation. No exact FTS or Redpanda owner was found. No MZ-041-specific failed or rolled-back performance attempt was found in the benchmark or goal history; the single saved benchmark measures the new API only.
+
 ## Materialize cross-catalog links — remaining rows
 
 This second pass covers the other 12 Product Idea Gaps Materialize rows. These
