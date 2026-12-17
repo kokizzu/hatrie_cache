@@ -61986,3 +61986,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after their fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
 - [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3585 — Engine CH-034 parallel-replica crosswalk — 2026-12-17
+
+- Added the missing CH-034 cross-catalog row. `T-U14` bucket migration, Backlog `TR-04`/`TR-05` replication writes, Round 2 `T202` leader election, and Redpanda `RPD-010` remote-object byte ranges are adjacent ideas with different owners and semantics.
+- The exact implementation commit (`a76a3c83debeb5b0595959d0b3118c307c945e7b`) is already an ancestor of verified `master`. CP2201's missing-normalizer finding is historical: `normalizeParallelReplicaNodes` now exists in `parallel_replica_read.go`. Search found no non-test application caller for `ExecuteParallelReplicaRangeRead`.
+- Existing synthetic measurements are 33,901,239 vs. 4,297,946 ns/op for 32 independent 1 ms range reads, a 7.89x latency reduction with +5,528 B/op and +29 allocs/op. The fixture does not establish an integrated workload gain; the additive coordinator remains opt-in and is not counted as a behavior-preserving optimization.
+- Preserve CP2201's no-retry disposition for the unchanged API. That review deferred the branch SHA before candidate tests due the unresolved helper and missing caller; the helper is now present, but no current-path opportunity or candidate timing was established. No source code or tests changed in this screen.
+- Test-first documentation baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed (4 self-test cases; exact Product Idea Gaps coverage 50/50, 50/50, 53/53). The immediate owned-temp audit returned total `0`, remaining `[]`. No Go tests or benchmarks ran for this documentation-only reconciliation.
+- [ ] Publish the validated CH-034 crosswalk and checkpoint to verified `origin/master`; verify the post-push fetch.
+- [ ] Run FTS-011 v5 only after all harness checks and a fresh eligible `8/8` host gate; do not reuse failed samples.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after their fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
+- [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
