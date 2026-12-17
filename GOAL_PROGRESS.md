@@ -62319,3 +62319,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Test-first documentation baselines passed: `make -s test-inspiration-crosswalk-audit` (4 cases), `make -s verify-product-idea-crosswalk` (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53), and `make -s verify-benchmark-md-update`. Each run was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`. Existing unrelated Makefile duplicate-recipe warnings remain. No Go test, benchmark, or production edit ran.
 - Updated the Engine source-owner crosswalk and added this current-primary/no-retry reconciliation to the benchmark history. The docs-only changes preserve contracts and behavior.
 - [x] 2026-12-17 21:38 (0:14) Published the MZ-030 reconciliation as `fbb10eb92`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP3612 — CH-048 full-query null-bitmap host-gate recheck — 2026-12-17
+
+- Resume preflight verified `master`, `origin/master`, and remote identity `git@github.com:kokizzu/hatrie_cache.git`; standalone fetch found `HEAD == FETCH_HEAD == origin/master` at `5498050dbf45a9c95f23bf8cedf7ae19ff84dbf1`, zero ahead/behind. Existing unrelated working-tree files remain untouched.
+- Fresh read-only sample at 21:41 SGT: load1/load5/load15 `5.61/6.18/6.88`, 16 runnable tasks, and 32 logical CPUs. The three load limits pass, but runnable exceeds the registered maximum of 8. The unchanged-source full-query control and candidate runner did not start.
+- No Go test, benchmark, candidate timing, production edit, or task-owned temporary path was created. This is a host-gate deferral, not a performance result; do not reuse this sample. The distinct full-query null-bitmap scan remains pending a later fresh eligible 8/8 sample, with exact-result parity required before any candidate comparison.
+- Test-first documentation baseline `make -s verify-benchmark-md-update` exited successfully; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The new note is documentation-only; no Go tests or benchmarks ran.
+- [ ] Publish this host-gate deferral as an explicit-path documentation commit to verified `master`; then record and verify the receipt.
