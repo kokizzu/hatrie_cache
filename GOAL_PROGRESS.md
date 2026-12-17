@@ -1,9 +1,9 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 20:55 SGT
+## Active checkpoint — 2026-12-17 21:04 SGT
 
-- Verified primary is `master` at `3fab53ed8d2225511d41f0aaddf79744beee2ca7`, equal to freshly fetched `origin/master`; zero ahead/behind. Existing unrelated working-tree edits and recovery artifacts remain preserved.
-- The current CH-048 full-query null-bitmap scan candidate is unmeasured and has no production change. Its latest fresh host sample at 20:45 SGT was load1/load5/load15 `6.45/9.21/10.13`, 1 runnable task on 32 CPUs; load5 and load15 failed the registered `8/8` gate. No benchmark ran. Recheck only after a later fresh eligible sample; keep the earlier CH-048 numeric-OR schedule closed.
+- Verified primary is `master` at `ac8d04c14d6917d08df71ae114f6979a39ff4659`, equal to freshly fetched `origin/master`; zero ahead/behind. Existing unrelated working-tree edits and recovery artifacts remain preserved.
+- The current CH-048 full-query null-bitmap scan candidate is unmeasured and has no production change. Its latest fresh host sample at 20:56 SGT was load1/load5/load15 `7.88/8.13/8.57`, 8 runnable tasks on 32 CPUs; load5 and load15 failed the registered `8/8` gate. No benchmark ran. Recheck only after a later fresh eligible sample; keep the earlier CH-048 numeric-OR schedule closed.
 - Grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A remain gated on their own fresh eligible `8/8` samples. Preserve all recorded closed schedules and do not reuse failed samples.
 - Refreshed current-source counts: Product Idea Gaps crosswalk references 85/151 Engine rows, 95/163 Backlog rows, and 111/154 Round 2 rows. The original `INSPIRATION.md` checklist has 636 checked and 14 unchecked of 650; those 14 were already screened in CP3346. The 66/68/43 unreferenced crosswalk rows are mapping gaps, not implementation or candidate counts. The old `847` figure is stale; the globally unique eligible optimization count remains unknown.
 - Latest task-owned temporary audit reports total `0`, remaining `[]`. No Go test, benchmark, or production edit ran after CP3604. Production behavior remains unchanged.
@@ -62284,3 +62284,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Evaluate the distinct full-query null-bitmap scan only after a later fresh eligible `8/8` sample; prove parity first and reject latency/resource regressions.
 - [ ] Run grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A only after their own fresh eligible `8/8` samples; do not retry closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3608 — CH048 fresh full-query host-gate deferral — 2026-12-17
+
+- Resume preflight remains on verified primary `master`; the post-CP3607 fetch found local `HEAD == FETCH_HEAD == origin/master` at `ac8d04c14d6917d08df71ae114f6979a39ff4659`, zero ahead/behind. Existing unrelated work remains untouched.
+- A fresh read-only sample at 20:56 SGT reported load1/load5/load15 `7.88/8.13/8.57`, 8 runnable tasks, and 32 logical CPUs. Load5 and load15 exceeded the registered `8/8` limit; no Go runner, unchanged-source control, benchmark, or candidate timing was invoked.
+- Test-first documentation baseline `make -s verify-benchmark-md-update` passed. Its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no Go test or production edit ran.
+- [ ] Publish this fresh host-gate deferral and preserve the CH048 candidate for a later eligible sample; do not retry the failed gate immediately.
