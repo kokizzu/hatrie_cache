@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 04:12 SGT
+## Active checkpoint — 2026-12-18 04:17 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits plus CP3645 and CP3646 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
@@ -8,7 +8,19 @@
 - The TT-024 token-delta prototype remains local and unmeasured; the registered 524,288-update/eight-pair control closed at 16.40%/12.27%/12.14% spread before candidate timing. Do not retry it unchanged; no materially different control method is preregistered.
 - The MZ-047 Engine row is now mapped to its owner, non-test caller search, tests, benchmark, source overlaps, and C252 history. It is an opt-in capability with no in-tree caller and a scheduler-neutral 0.97x comparison, so it is not an eligible current-path optimization.
 - Catalog disposition remains partial: Round 2 has 110 checked, 43 unchecked, and one deferred row, with all unchecked rows annotated; TR-39 is parked without a production caller and a matched scheduler workload. Product Idea reverse-link counts (85/151, 95/163, 111/154) are not candidate counts. The remaining work is the source-to-source owner/caller/test/benchmark/failure reconciliation and unique eligible-candidate count.
+- Fresh host-gate recheck at 04:16:18 SGT failed all three `8/8` load limits (`20.12/17.51/15.48`, 12 runnable tasks on 32 CPUs). No MZ-035 test or benchmark ran. The catalog-crosswalk audit still reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea references; these counts do not establish source coverage or optimization eligibility.
 - The global hundreds-of-optimizations goal remains open. Continue with a fresh MZ-035 gate when eligible and source mapping while timing is gated; retain correctness-first parity and rollback requirements.
+
+## CP3647 — MZ-035 host-gate deferral and catalog audit — 2026-12-18
+
+- Resume preflight fetched the verified upstream `origin/master`; local `HEAD`, `FETCH_HEAD`, and `origin/master` matched at `1ecf06397a8d77ce7cda85d0b863384b127bb1e9`, with zero ahead/behind. Only local `master` exists. Existing source, Makefile, script, and recovery-artifact changes remain untouched.
+- A fresh read-only host sample at 04:16:18 SGT reported load1/load5/load15 `20.12/17.51/15.48`, with 12 runnable tasks on 32 logical CPUs. All load limits exceeded the MZ-035 `8/8` gate. The sample is not reusable; no MZ-035 benchmark or test ran.
+- `make -s inspect-core-catalog-crosswalk` completed. It reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 rows referenced by Product Idea Gaps. These are reference counts only; the audit explicitly does not assess source-to-source mapping or implementation status. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
+- No production/test source or benchmark artifacts changed, and this read-only gate/audit created no test-owned temporary path. Continue source reconciliation while the host is gated; run matched MZ-035 timing only after a fresh eligible gate.
+- [x] 2026-12-18 04:16 (0:01) Rechecked MZ-035's host gate and ran the core catalog crosswalk audit; timing was deferred and no test or benchmark ran.
+- [ ] Validate and publish CP3647 on upstream `master`, preserving the unrelated working-tree paths.
+- [ ] Continue source-to-source mapping and derive the unique eligible optimization count.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 04:16:18 sample.
 
 ## Previous checkpoint rollup — 2026-12-17 22:26 SGT
 
