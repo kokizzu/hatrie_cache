@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 21:17 SGT
+## Active checkpoint — 2026-12-17 21:19 SGT
 
-- Verified primary is `master` at `c76479084afae414a415a1938a4ef10b4411af4d`, equal to freshly fetched `origin/master`; zero ahead/behind. Existing unrelated working-tree edits and recovery artifacts remain preserved.
+- Verified primary is `master` at `2bd73e46863adda684ebe20c2558ac509a434ed2`, equal to freshly fetched `origin/master`; zero ahead/behind. Existing unrelated working-tree edits and recovery artifacts remain preserved.
 - The current CH-048 full-query null-bitmap scan candidate is unmeasured and has no production change. Its latest fresh host sample at 20:56 SGT was load1/load5/load15 `7.88/8.13/8.57`, 8 runnable tasks on 32 CPUs; load5 and load15 failed the registered `8/8` gate. No benchmark ran. Recheck only after a later fresh eligible sample; keep the earlier CH-048 numeric-OR schedule closed.
 - CH-037 schedule 003 remains unmeasured. Its latest fresh host sample at 21:16 SGT was load1/load5/load15 `8.53/8.11/8.18`, 8 runnable tasks on 32 CPUs; the three load limits failed before the Go runner. Do not reuse the sample.
 - Grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A remain gated on their own fresh eligible `8/8` samples. Preserve all recorded closed schedules and do not reuse failed samples.
@@ -62308,4 +62308,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s benchmark-ch037-nested-map-array-join-paired-aa-v3` passed fixture syntax/format validation. Its fresh sample at 21:16 SGT reported load1/load5/load15 `8.53/8.11/8.18`, 8 runnable tasks, and 32 logical CPUs; all three load values exceeded the `8/8` limit. The wrapper returned `runner_not_invoked` before the Go runner.
 - No test, A/A workload, candidate timing, or production edit ran. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp` scans for `hatrie-sql-in-*` and `hatrie-go-test-values.*` were empty.
 - Test-first documentation baseline `make -s verify-benchmark-md-update` passed. Its immediate temp audit returned total `0`, `remaining: []`.
-- [ ] Publish this deferral; keep schedule 003 open only for a later fresh eligible gate and do not reuse the failed sample.
+- [x] 2026-12-17 21:19 (0:03) Published this deferral as `2bd73e468`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Keep schedule 003 open only for a later fresh eligible gate; do not reuse the failed sample.
