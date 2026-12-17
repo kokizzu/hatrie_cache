@@ -62262,3 +62262,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
 - [ ] Run grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A only after fresh eligible 8/8 samples; do not retry closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3606 — CH048 later full-query host-gate recheck — 2026-12-17
+
+- A later fresh read-only sample at 20:45 SGT reported load1/load5/load15 `6.45/9.21/10.13`, 1 runnable task, and 32 logical CPUs. Load5 and load15 exceeded the registered `8/8` limit; the unchanged-source control and candidate runner did not start.
+- No test, benchmark, or production edit ran. The prior 20:33 sample was not reused. Immediate pre-edit Markdown validation passed and the owned-temp audit returned total `0`, `remaining: []`.
+- [ ] Publish this deferral record after Markdown validation.
+- [ ] Evaluate the materially different full-query null-bitmap scan only after a fresh eligible 8/8 sample; prove parity first and reject latency/resource regressions.
+- [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
+- [ ] Run grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A only after fresh eligible 8/8 samples; do not retry closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.

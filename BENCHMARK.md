@@ -45256,3 +45256,8 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 
 - A fresh read-only sample reported load1/load5/load15 `12.72/11.03/11.23`, 6 runnable tasks, and 32 logical CPUs. Each load average exceeded the registered `8/8` limit, so the unchanged-source full-query control and candidate runner were not invoked.
 - No Go test, benchmark, or candidate timing ran; no receipt or task-owned temporary path was created, and production remains unchanged. This is an environment deferral, not a candidate result. Recheck only after a later fresh eligible sample.
+
+### CH048 full-query null-bitmap scan — later host-gate recheck — 2026-12-17 20:45 SGT
+
+- A fresh read-only sample reported load1/load5/load15 `6.45/9.21/10.13`, 1 runnable task, and 32 logical CPUs. Load5 and load15 exceeded the registered `8/8` limit, so the unchanged-source full-query control and candidate runner were not invoked.
+- No test, benchmark, candidate timing, receipt, or task-owned temporary path was created. Production remains unchanged. Recheck only after another fresh eligible sample; this is not a candidate performance result.
