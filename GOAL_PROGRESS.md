@@ -2,11 +2,11 @@
 
 ## Active checkpoint — 2026-12-18 00:22 SGT
 
-- `master` is the only local branch. CP3622's pre-edit fetch verified `HEAD == FETCH_HEAD == origin/master` at `40f1249d375f910a1263389119ad2bea1c4b732d`; its published checkpoint `a80739c0b` now matches `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. CP3621's gate-deferral commit `df62cb902` and receipt `40f1249d3` remain verified in history.
+- `master` is the only local branch. CP3622's pre-edit fetch verified `HEAD == FETCH_HEAD == origin/master` at `40f1249d375f910a1263389119ad2bea1c4b732d`; its checkpoint `a80739c0b` and receipt `199a206c1` are verified upstream. The receipt's post-push fetch showed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. CP3621's deferral commit `df62cb902` and receipt `40f1249d3` remain verified in history.
 - MZ-035's matched post-change benchmark remains unrun. The fresh 00:22:02 SGT read-only sample was load1/load5/load15 `22.61/15.37/17.17`, runnable `8`, on 32 logical CPUs; the load gate failed, so no candidate timing was collected. Do not reuse this sample.
 - The bounded small-batch candidate and its tests/runner remain uncommitted local work from CP3618; its focused tests, race check, package suite, and vet passed, but its matched post-change performance result is still pending. Preserve all unrelated dirty paths and recovery artifacts.
 - The latest owned-temp audit returned total `0`, `remaining: []`. The source crosswalk currently reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 references; these are not eligibility counts. The unique eligible idea count remains unknown across the five-source objective.
-- Current MZ-035 work: record and publish the 00:22 gate failure, then run the matched benchmark only after a fresh eligible 8/8 sample; retain the candidate only if correctness, latency, and resource gates pass, otherwise roll it back.
+- Current MZ-035 work: run the matched benchmark only after a fresh eligible 8/8 sample; retain the candidate only if correctness, latency, and resource gates pass, otherwise roll it back and publish the benchmark/crosswalk decision.
 
 ## Previous checkpoint rollup — 2026-12-17 22:26 SGT
 
@@ -62450,6 +62450,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only host sample at 00:22:02 SGT was load1/load5/load15 `22.61/15.37/17.17`, runnable `8`, on 32 logical CPUs. All three load values exceed the MZ-035 8/8 gate. The matched post-change benchmark did not start; no candidate timing exists for this sample.
 - Test-first `make -s verify-benchmark-md-update` passed before this checkpoint edit. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no test-owned temporary files were created.
 - [x] 2026-12-18 00:24 (0:02) Recorded the fresh gate deferral and refreshed the active checkpoint summary; post-edit Markdown validation passed and the immediate owned-temp audit returned total `0`, `remaining: []`.
-- [x] 2026-12-18 00:26 (0:02) Published CP3622 as `a80739c0b`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master` present.
+- [x] 2026-12-18 00:26 (0:02) Published CP3622 as `a80739c0b`; receipt `199a206c1` is on `origin/master`, and its post-push fetch verified zero ahead/behind with only local `master` present.
 - [ ] Run the matched post-change benchmark only after a fresh eligible 8/8 sample; do not reuse the 00:22:02 sample.
 - [ ] Record the matched result, roll back the candidate if it regresses, update benchmark history and source crosswalk, and publish the decision to verified `master`.
