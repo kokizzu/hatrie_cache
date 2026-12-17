@@ -61937,3 +61937,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after their fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Continue source-owner, caller, test, benchmark, failure, and semantic-overlap reconciliation across the five catalogs; the unique eligible optimization count remains unknown.
 - [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3581 — FTS-011 v5 fresh host-gate preflight — 2026-12-17
+
+- A fresh read-only host sample at 16:26 SGT was load1/load5/load15 `13.29/9.61/8.26`, with 8 runnable tasks on 32 CPUs. All three load windows exceeded the registered `8/8` limit. No matching runner was active and the one-shot receipt was absent.
+- The benchmark target and harness were not invoked; no workload, timing arm, candidate result, or production edit occurred. The one-shot remains unconsumed, and no task-owned temporary file was created. This is a host deferral, not a candidate result.
+- Do not reuse this sample; retry only after a later fresh eligible host gate.
+- Test-first documentation baseline `make -s verify-benchmark-md-update` passed before this note. Immediate owned-temp audit returned total `0`, remaining `[]`.
+- [ ] Publish this host-gate deferral and checkpoint on verified `origin/master`; verify the post-push fetch before continuing.
+- [ ] Run the FTS-011 v5 one-shot only after all harness checks and a fresh eligible `8/8` host gate.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after their fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Continue source-owner, caller, test, benchmark, failure, and semantic-overlap reconciliation across the five catalogs; the unique eligible optimization count remains unknown.
+- [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
