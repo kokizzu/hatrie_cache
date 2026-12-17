@@ -62622,3 +62622,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-18 03:15 (0:03) Published CP3638 as `af23d108fee659f98df1a7476a548eb7f9f54f1f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 02:29:16 sample.
 - [ ] Complete the remaining source-to-source mapping and derive the unique eligible optimization count; Round 2's 21 previously unannotated rows are reconciled, but 177 reverse-reference gaps remain and are not an eligibility count.
+
+## CP3639 — MZ-035 fresh host-gate deferral — 2026-12-18
+
+- Fresh read-only host sample at 03:17 SGT was load1/load5/load15 `25.96/17.37/13.46`, with 61 runnable tasks on 32 logical CPUs; all three load windows exceeded the `8/8` MZ-035 gate. Concurrent unrelated work included `make -s bench-run-hardware`, `make benchmark-compare`, and a data-sync Go process. No MZ-035 test or benchmark process was active.
+- No test or benchmark started and the read-only gate created no task-owned temporary files. Do not reuse this sample.
+- [x] 2026-12-18 03:19 (0:02) Deferred matched MZ-035 timing on the failed load gate; no test, benchmark, or scratch was created.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 03:17 sample.
+- [ ] Complete the remaining source-to-source mapping and derive the unique eligible optimization count; Round 2's 21 previously unannotated rows are reconciled, but 177 reverse-reference gaps remain and are not an eligibility count.
