@@ -1,9 +1,9 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 02:01 SGT
+## Active checkpoint — 2026-12-18 02:08 SGT
 
-- `master` is the only local branch. CP3632 host-gate checkpoint `b1654d5f3` and receipt `51f947746`, CP3631 randomized parity checkpoint `d735cc21d` and receipt `ae43a24c8`, CP3630 gate deferral `150e00b4c`, CP3629 mixed-state characterization `16f550495` and receipt update `2b18efd02`, and CP3628 gate checkpoint `c71f4712e` are verified on upstream `master` with zero ahead/behind. CP3627 `300c04c10`, CP3626 `7b8bf7b02`, CP3625 `a2492b948`, and CP3624 `de16684a6` also remain verified upstream.
-- MZ-035's matched post-change benchmark remains unrun. The latest fresh sample at 02:00:35 SGT was load1/load5/load15 `9.69/9.67/10.00` on 32 logical CPUs; load1, load5, and load15 exceeded the limit of `8`, so no candidate timing was collected. Do not reuse this sample. Earlier 01:26:47, 01:09:59, 00:59:33, 00:51:55, and 00:43:48 samples are also historical.
+- `master` is the only local branch. CP3633 host-gate checkpoint `6d56d2636`, CP3632 host-gate checkpoint `b1654d5f3` and receipt `51f947746`, CP3631 randomized parity checkpoint `d735cc21d` and receipt `ae43a24c8`, CP3630 gate deferral `150e00b4c`, CP3629 mixed-state characterization `16f550495` and receipt update `2b18efd02`, and CP3628 gate checkpoint `c71f4712e` are verified on upstream `master` with zero ahead/behind. CP3627 `300c04c10`, CP3626 `7b8bf7b02`, CP3625 `a2492b948`, and CP3624 `de16684a6` also remain verified upstream.
+- MZ-035's matched post-change benchmark remains unrun. The latest fresh sample at 02:08:56 SGT was load1/load5/load15 `9.44/10.02/10.05` on 32 logical CPUs; all exceeded the limit of `8`, and the unrelated hardware benchmark and inventory scan remained active, so no candidate timing was collected. Do not reuse this sample. Earlier 02:00:35, 01:47:26, 01:26:47, 01:09:59, 00:59:33, 00:51:55, and 00:43:48 samples are historical.
 - The bounded small-batch production candidate and benchmark runner remain uncommitted local work. CP3629's mixed-state characterization is published as `16f550495`; CP3631 adds deterministic randomized mixed-batch/error-atomicity coverage, which passed the focused target. The candidate's matched post-change performance result remains pending. Earlier focused tests, race check, package suite, and vet passed. Preserve all unrelated dirty paths and recovery artifacts.
 - `make -s inspect-open-ideas` returned 17 partial/open Engine Idea rows; this is not an eligibility count. CH-037's direct columnar ARRAY JOIN fast path is already shipped and measured at 7.01x faster than its generic fallback, while physical nested-column execution remains open. Its v3 fixed-resource A/A calibration is preregistered but unrun; the older v1/v2 schedules are closed and must not be repeated unchanged. Revisit this only after the current MZ-035 decision.
 - One broad `rg` source-search pattern failed with `unclosed character class` due to an unescaped `[]`; no files changed. Follow-up exact-symbol searches succeeded; do not repeat the malformed pattern.
@@ -62569,4 +62569,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No Go test or benchmark ran. The pre-edit `make -s verify-benchmark-md-update` passed, followed immediately by an owned-temp audit returning total `0`, `remaining: []`.
 - [x] 2026-12-18 02:00 (0:01) Took a fresh MZ-035 host sample and deferred timing because all three load averages exceeded the 8/8 gate.
 - [ ] Run the matched MZ-035 benchmark only after a fresh eligible 8/8 sample; do not reuse the failed 02:00:35 sample.
+- [ ] Reconcile the remaining catalog rows and determine the unique eligible optimization count.
+
+## CP3634 — MZ-035 fresh host-gate recheck — 2026-12-18
+
+- Fresh read-only sample at 02:08:56 SGT was load1/load5/load15 `9.44/10.02/10.05` on 32 logical CPUs. All three exceeded the 8/8 limit. The unrelated `bench-run-hardware` job and inventory scan remained active; no MZ-035 test process was found. No candidate timing started; do not reuse this sample.
+- No Go test or benchmark ran, and the read-only sample created no task-owned temporary path.
+- [x] 2026-12-18 02:08 (0:01) Took a fresh MZ-035 host sample and deferred timing because all three load averages exceeded the 8/8 gate.
+- [ ] Run the matched MZ-035 benchmark only after a fresh eligible 8/8 sample; do not reuse the failed 02:08:56 sample.
 - [ ] Reconcile the remaining catalog rows and determine the unique eligible optimization count.
