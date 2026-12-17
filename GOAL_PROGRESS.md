@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 05:25 SGT
+## Active checkpoint — 2026-12-18 05:26 SGT
 
-- `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, and CP3654 (`6327efba2`, receipt `fdb042b7d`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), and CP3655 `00a6fcfa1` are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
 - Latest fresh read-only sample at 05:13:23 SGT was load1/load5/load15 `23.39/18.94/17.30` on 32 logical CPUs, with one runnable task. All three `8/8` load limits failed; no MZ-035 test or benchmark was started. Do not reuse this sample or start matched timing until a fresh eligible gate.
 - The TT-024 token-delta prototype remains local and unmeasured; the registered 524,288-update/eight-pair control closed at 16.40%/12.27%/12.14% spread before candidate timing. Do not retry it unchanged; no materially different control method is preregistered.
@@ -26,7 +26,7 @@
 - The same-path five-sample benchmark reports 2,575 to 2,033 ns/op (1.27x faster), 1,222 to 579 transient B/op (2.11x lower), and 7 to 5 allocs/op (1.40x fewer); two full buffers retain up to about 128 KiB on 64-bit. This is implemented API-level evidence, not a production SQL path result. Historical CP1833/CP2118 no-base deferrals predate the current primary state; no measured failure of this scratch-reuse change was found.
 - Test-first `make -s test-inspiration-crosswalk-audit` passed 4/4 before the documentation edit (0.086s) and 4/4 afterward (0.044s). `make -s inspect-core-catalog-crosswalk` completed without ID errors (85/151 Engine, 95/163 Backlog, 111/154 Round 2 references). Each run was followed immediately by the owned-temp audit: total `0`, `remaining: []`. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
 - [x] 2026-12-18 05:24 (0:08) Reconciled MZ-037's direct and adjacent source links, current primary implementation, no-caller status, test/benchmark evidence, bounded retention cost, and superseded historical deferral; no unchanged SHA retry is needed.
-- [ ] Publish the CP3655 crosswalk and source-mapping checkpoint to verified upstream `master`.
+- [x] 2026-12-18 05:26 (0:01) Published CP3655 as `00a6fcfa1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Continue remaining source-to-source mapping and derive the unique eligible optimization count.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host sample; do not reuse the failed 05:13:23 sample.
 
