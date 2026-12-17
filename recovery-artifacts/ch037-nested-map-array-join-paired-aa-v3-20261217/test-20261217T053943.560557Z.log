@@ -1,0 +1,16 @@
+=== RUN   TestCH037NestedMapArrayJoinPairedAAV3FixedResourceArm
+--- PASS: TestCH037NestedMapArrayJoinPairedAAV3FixedResourceArm (0.00s)
+=== RUN   TestCH037NestedMapArrayJoinPairedAAV3FixedResourceArmRejectsInvalidCount
+=== RUN   TestCH037NestedMapArrayJoinPairedAAV3FixedResourceArmRejectsInvalidCount/zero
+=== RUN   TestCH037NestedMapArrayJoinPairedAAV3FixedResourceArmRejectsInvalidCount/negative
+--- PASS: TestCH037NestedMapArrayJoinPairedAAV3FixedResourceArmRejectsInvalidCount (0.00s)
+    --- PASS: TestCH037NestedMapArrayJoinPairedAAV3FixedResourceArmRejectsInvalidCount/zero (0.00s)
+    --- PASS: TestCH037NestedMapArrayJoinPairedAAV3FixedResourceArmRejectsInvalidCount/negative (0.00s)
+=== RUN   TestCH037NestedMapArrayJoinPairedAAV3FixedResourceArmRestoresRuntimeSettings
+--- PASS: TestCH037NestedMapArrayJoinPairedAAV3FixedResourceArmRestoresRuntimeSettings (0.01s)
+=== RUN   TestCH037NestedMapArrayJoinPairedAAV3FixedResourceArmRestoresSettingsOnQueryError
+--- PASS: TestCH037NestedMapArrayJoinPairedAAV3FixedResourceArmRestoresSettingsOnQueryError (0.00s)
+=== RUN   TestCH037NestedMapArrayJoinPairedAAV3Setup
+--- PASS: TestCH037NestedMapArrayJoinPairedAAV3Setup (0.12s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.211s

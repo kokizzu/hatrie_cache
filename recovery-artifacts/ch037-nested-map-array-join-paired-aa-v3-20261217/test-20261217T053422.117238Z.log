@@ -1,0 +1,7 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch037_nested_map_array_join_paired_aa_v3_test.go:24:17: undefined: ch037NestedMapArrayJoinAARunFixedResourceArm
+hat/hatSql/ch037_nested_map_array_join_paired_aa_v3_test.go:54:17: undefined: ch037NestedMapArrayJoinAARunFixedResourceArm
+hat/hatSql/ch037_nested_map_array_join_paired_aa_v3_test.go:77:15: undefined: ch037NestedMapArrayJoinAARunFixedResourceArm
+hat/hatSql/ch037_nested_map_array_join_paired_aa_v3_test.go:109:15: undefined: ch037NestedMapArrayJoinAARunFixedResourceArm
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL
