@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 01:09 SGT
+## Active checkpoint — 2026-12-18 01:12 SGT
 
-- `master` is the only local branch. CP3627's gate checkpoint `300c04c10`, CP3626's gate checkpoint `7b8bf7b02`, and CP3625's gate checkpoint `a2492b948` are verified on `origin/master`; post-push fetches showed zero ahead/behind. CP3624's queue-screen checkpoint `de16684a6` and CP3623's checkpoint `cadeeb441` remain verified upstream.
+- `master` is the only local branch. CP3628's gate checkpoint `c71f4712e`, CP3627's gate checkpoint `300c04c10`, and CP3626's gate checkpoint `7b8bf7b02` are verified on `origin/master`; post-push fetches showed zero ahead/behind. CP3625's gate checkpoint `a2492b948` and CP3624's queue-screen checkpoint `de16684a6` remain verified upstream.
 - MZ-035's matched post-change benchmark remains unrun. The latest fresh 01:09:59 SGT sample was load1/load5/load15 `15.64/12.02/11.28`, runnable `6`, on 32 logical CPUs; all load values exceeded the limit of `8`, so no candidate timing was collected. Do not reuse this sample. Earlier 00:59:33, 00:51:55, and 00:43:48 samples are also historical.
 - The bounded small-batch candidate and its tests/runner remain uncommitted local work from CP3618; its focused tests, race check, package suite, and vet passed, but its matched post-change performance result is still pending. Preserve all unrelated dirty paths and recovery artifacts.
 - `make -s inspect-open-ideas` returned 17 partial/open Engine Idea rows; this is not an eligibility count. CH-037's direct columnar ARRAY JOIN fast path is already shipped and measured at 7.01x faster than its generic fallback, while physical nested-column execution remains open. Its v3 fixed-resource A/A calibration is preregistered but unrun; the older v1/v2 schedules are closed and must not be repeated unchanged. Revisit this only after the current MZ-035 decision.
@@ -62515,5 +62515,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only host sample at 01:09:59 SGT was load1/load5/load15 `15.64/12.02/11.28`, runnable `6`, on 32 logical CPUs. All three load values exceeded the MZ-035 8/8 limit; no MZ-035 runner was active at preflight, and no benchmark runner or candidate timing started. Do not reuse this sample.
 - No test or benchmark ran. Test-first `make -s verify-benchmark-md-update` passed before this checkpoint edit; its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
 - [x] 2026-12-18 01:11 (0:01) Recorded the fresh gate deferral; post-edit Markdown validation passed and the immediate owned-temp audit returned total `0`, `remaining: []`.
+- [x] 2026-12-18 01:12 (0:01) Published CP3628 as `c71f4712e`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master` present.
 - [ ] Run the matched MZ-035 post-change benchmark only after a fresh eligible 8/8 sample; do not retry the failed 01:09:59 sample.
 - [ ] Record the matched result, roll back if it regresses, update benchmark history and source crosswalk, and publish the decision.
