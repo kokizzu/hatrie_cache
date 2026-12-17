@@ -1,0 +1,13 @@
+=== RUN   TestCH030DynamicMapExistsUnchangedSourceAAV4
+    ch030_dynamic_map_exists_aa_test.go:305: host_gate=pass stage=v4 before fixture setup load=4.44/5.23/5.15 runnable=3 host_cpus=32 process_cpus=1 gomaxprocs=1
+=== RUN   TestCH030DynamicMapExistsUnchangedSourceAAV4/rows_10000_presence_10_paths_2
+    ch030_dynamic_map_exists_aa_test.go:351: host_gate=pass stage=v4 before workload setup load=4.44/5.23/5.15 runnable=2 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch030_dynamic_map_exists_aa_test.go:387: host_gate=pass stage=v4 before block 1 load=4.44/5.23/5.15 runnable=2 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch030_dynamic_map_exists_aa_test.go:403: rows=10000 presence=10 paths=2 block=1: arm 2 has different integer-reported resources
+=== NAME  TestCH030DynamicMapExistsUnchangedSourceAAV4
+    ch030_dynamic_map_exists_aa_test.go:305: v4 cell rows_10000_presence_10_paths_2 failed; stop the one-shot schedule
+--- FAIL: TestCH030DynamicMapExistsUnchangedSourceAAV4 (4.06s)
+    --- FAIL: TestCH030DynamicMapExistsUnchangedSourceAAV4/rows_10000_presence_10_paths_2 (4.06s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	4.066s
+FAIL

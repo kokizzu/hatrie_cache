@@ -1,0 +1,68 @@
+{
+  "arm_duration": "1s",
+  "block_orders": [
+    [
+      "A",
+      "B",
+      "B",
+      "A"
+    ],
+    [
+      "B",
+      "A",
+      "A",
+      "B"
+    ],
+    [
+      "A",
+      "B",
+      "B",
+      "A"
+    ],
+    [
+      "B",
+      "A",
+      "A",
+      "B"
+    ],
+    [
+      "A",
+      "B",
+      "B",
+      "A"
+    ],
+    [
+      "B",
+      "A",
+      "A",
+      "B"
+    ],
+    [
+      "A",
+      "B",
+      "B",
+      "A"
+    ],
+    [
+      "B",
+      "A",
+      "A",
+      "B"
+    ]
+  ],
+  "blocks_per_cell": 8,
+  "path_counts": [
+    2,
+    8,
+    32
+  ],
+  "presence_percentages": [
+    10,
+    75
+  ],
+  "rows": [
+    10000
+  ],
+  "schedule": "FTS-011-v4",
+  "started_at": "2026-12-17T01:47:54Z"
+}

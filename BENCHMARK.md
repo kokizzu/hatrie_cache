@@ -44806,6 +44806,30 @@ the already-tested v3 entry point remains closed.
   `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/`. Any started run is
   one-shot even if it fails; keep v3 closed.
 
+## FTS-011 v4 one-shot closure — 2026-12-17 09:51 SGT
+
+The one-shot `make -s benchmark-ch030-dynamic-map-exists-aa-v4` passed its
+fresh outer gate at load1/load5/load15 `3.43/5.59/5.24`, with 4 runnable tasks
+on 32 CPUs. The isolated runner pinned to CPU 2. Its pinned inner host gates
+passed before fixture setup, workload setup, and block 1 at load
+`4.44/5.23/5.15`, 32 pre-pin host CPUs, one process CPU, `GOMAXPROCS=1`, and
+2–3 runnable tasks.
+
+The first unchanged-source cell (10,000 rows, 10% presence, 2 paths) stopped
+in block 1, arm 2: its integer-reported B/op or allocs/op differed from the
+other arms. The Go test failed after `4.066s`; the full target took `198.5s`
+(3m18s). No A/A result was accepted, candidate timing did not run, and no
+production code changed. This closes FTS-011 v4; do not retry the consumed
+schedule. A new control attempt requires a separately preregistered method.
+
+The one-shot receipt is
+`recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/aa-schedule-v4.json`;
+the failure log is
+`recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/test-20261217T014754.769449Z.log`.
+The runner reported `scratch_removed=True`; the immediate
+`make -s optimization-tmp-current-status` audit returned total `0`,
+`remaining: []`, and the exact `/tmp/hatrie-sql-in-ch030-v4-*` scan was empty.
+
 ## CH-042 per-query A/A stability closure — 2026-12-16 22:20 SGT
 
 - `make -s benchmark-ch042-hattrie-sampling-aa` passed the fresh outer `8/8`

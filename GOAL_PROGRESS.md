@@ -61620,8 +61620,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-17 09:35 (0:15) Added the guarded v4 Go control and focused schedule/opt-in checks through shared balanced-block logic; v3 remains a closed stub. The focused harness passed and temporary audits were zero.
 - [x] 2026-12-17 09:35 (0:15) Added the v4 benchmark Make target and test harness; fixture syntax, 11 Python tests, two focused Go tests, and Markdown validation passed. The target query found the phony target; temporary paths were clear.
 - [x] 2026-12-17 09:44 (0:06) Published the validated v4 wrapper, Go harness, focused tests, protocol note, and evidence as `5c9ad95503a5c8877cd072ce92051d3a73586b42`; post-push fetch verified it on `origin/master` at zero ahead/behind.
-- [ ] Run v4 unchanged-source A/A only after a fresh outer `8/8` gate and all pinned inner host/resource gates pass.
-- [ ] Run candidate timing only after all six controls pass exact parity, resource, and stability gates.
+- [x] 2026-12-17 09:51 (0:03) Consumed and closed the v4 A/A one-shot: outer and pinned inner host gates passed, but first-cell block 1 arm 2 had a different integer-reported resource count. No candidate timing ran; the receipt prevents reruns, and temp audits were zero.
+- [ ] Run candidate timing only after a new preregistered unchanged-source control passes all six exact-result, resource, and stability gates; blocked for FTS-011 because v4 closed on an integer-resource mismatch.
 - [ ] Continue the five-source optimization review; 847 catalog rows remain open or unverified, and the globally unique eligible count is unknown.
 
 ## CP3550 — FTS-011 v4 wrapper acceptance red — 2026-12-17
@@ -61649,9 +61649,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s test-ch030-dynamic-map-exists-aa-v4-harness` passed: fixture syntax, all 11 Python wrapper tests, and Go `TestCH030DynamicMapExistsAAV4OptInGate` plus `TestCH030DynamicMapExistsAAV4Schedule`. The isolated Go test itself took 0.006 seconds; the complete harness took about 2:32 wall time with a cold isolated cache.
 - Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/test-20261217T012728Z-v4-harness-green.log` (25,466 bytes) and `test-20261217T012743.411827Z.log` (251 bytes). Both test targets reported cleanup total `0`; exact `/tmp` scans found no `hatrie-sql-in-*` or `hatrie-go-test-values.*` paths.
 - `make -s verify-benchmark-md-update` passed after documenting the required test-first command. `make -sq benchmark-ch030-dynamic-map-exists-aa-v4` returned `1` as expected for a phony target that is always out of date; it parsed the root Make entry point without running the one-shot. Existing duplicate-target recipe warnings remain in unrelated dirty Makefile modules.
-- No v4 receipt or A/A timing was produced. Only test/harness code and Markdown changed; product behavior remains unchanged. The next one-shot must pass a fresh outer and pinned inner host gate before fixture setup or timing.
+- At this focused-harness checkpoint no v4 receipt or A/A timing had been produced. Only test/harness code and Markdown had changed; product behavior remained unchanged. The subsequent one-shot result is recorded in CP3555 below.
 
 ## CP3554 — FTS-011 v4 harness publication — 2026-12-17
 
 - Published commit `5c9ad95503a5c8877cd072ce92051d3a73586b42` to verified upstream `origin/master`. The post-push fetch returned `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. The commit contains only the reviewed v4 harness, tests, protocol/progress notes, and test evidence; unrelated working-tree edits remain unstaged and untouched.
-- No v4 receipt or A/A run exists yet. Continue only after the documented harness and a fresh host gate; candidate timing remains closed.
+- At this publication checkpoint no v4 receipt or A/A run existed yet. The later one-shot and its closure are recorded in CP3555 below; candidate timing remains closed.
+
+## CP3555 — FTS-011 v4 one-shot closure — 2026-12-17
+
+- The outer gate passed at load `3.43/5.59/5.24`, runnable `4/32`; the pinned runner selected CPU 2 and its inner host gates passed. The first cell (10,000 rows, 10% presence, 2 paths), block 1, arm 2 stopped because integer-reported B/op or allocs/op differed. The Go test took `4.066s`; full target wall time was `198.5s` (3m18s).
+- The one-shot receipt and evidence are `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/aa-schedule-v4.json` and `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/test-20261217T014754.769449Z.log`. No A/A result or candidate timing was accepted; production code is unchanged. The consumed receipt closes v4 against a repeat.
+- The runner reported `scratch_removed=True`; `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and the exact task-owned `/tmp` scan was empty.
