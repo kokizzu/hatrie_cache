@@ -1,13 +1,12 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 12:56 SGT
+## Active checkpoint — 2026-12-17 20:51 SGT
 
-- The SQL time-partition A/A remains open only for a later fresh eligible `8/8` sample. Its 12:48 SGT target gate read load1/load5/load15 `10.22/8.99/9.33`, with 6 runnable tasks on 32 CPUs; all load windows failed. It returned `runner_not_invoked` in 0.082s, with no receipt, sample, candidate timing, or production change. Immediate owned-temp audit: total `0`; exact SQL-prefix scan: empty. Do not retry immediately.
-
-- FTS-011 v4 is closed after its first unchanged-source cell failed integer-reported resource parity; no candidate timing or production edit occurred. Its consumed receipt and failure record are documented under CP3555 and in `BENCHMARK.md`; do not retry v4 unchanged.
-- RPD-011 schedule 002 passed both fresh host gates, but failed the 5% stability gate in all three cells. Candidate timing was withheld; schedule 002 is now closed, with raw runner log, final JSON summary, and cleanup results recorded under CP3556 and in `BENCHMARK.md`. Do not repeat it unchanged.
-- The preregistered SQL time-partition pruning A/A remains the next independent measurement, gated on a later fresh eligible `8/8` host sample. Its 10:15 SGT preflight failed load1/load5 before runner setup; the deferral is published as `544c4af6dc6c73f5200cbe3bf1dd1960c205cd84`, with no receipt, sample, or temp path. Do not immediately retry. The completed `hat/hatCommand/wire.go` screen found no untried candidate; its direct paths are implemented, closed, unstable, or held at recorded gates.
-- The historical `847` open-or-unverified catalog-row figure is stale; refresh row dispositions before reporting current counts. The globally unique eligible optimization count remains unknown. Production behavior is unchanged, and unrelated working-tree changes remain preserved.
+- Verified primary is `master` at `362edefa3a6f1d94dc79cef3dfd01736b7fc010f`, equal to freshly fetched `origin/master`; zero ahead/behind. Existing unrelated working-tree edits and recovery artifacts remain preserved.
+- The current CH-048 full-query null-bitmap scan candidate is unmeasured and has no production change. Its latest fresh host sample at 20:45 SGT was load1/load5/load15 `6.45/9.21/10.13`, 1 runnable task on 32 CPUs; load5 and load15 failed the registered `8/8` gate. No benchmark ran. Recheck only after a later fresh eligible sample; keep the earlier CH-048 numeric-OR schedule closed.
+- Grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A remain gated on their own fresh eligible `8/8` samples. Preserve all recorded closed schedules and do not reuse failed samples.
+- Refreshed current-source counts: Product Idea Gaps crosswalk references 85/151 Engine rows, 95/163 Backlog rows, and 111/154 Round 2 rows. The original `INSPIRATION.md` checklist has 636 checked and 14 unchecked of 650; those 14 were already screened in CP3346. The 66/68/43 unreferenced crosswalk rows are mapping gaps, not implementation or candidate counts. The old `847` figure is stale; the globally unique eligible optimization count remains unknown.
+- Latest task-owned temporary audit reports total `0`, remaining `[]`. No Go test, benchmark, or production edit ran after CP3604. Production behavior remains unchanged.
 
 - CP3539 screened the current queue after CP3538's host-gate deferral. The previously measured priority-queue detached-drain and local-partition task-claim schedules are both closed at unstable unchanged-source controls and were not retried. The unchecked catalogs contain 44 Round 2 rows and 14 original rows, but the scan found no new candidate with a verified live public caller, behavior-preserving scope, and open measurement method. The unique eligible count remains unknown. Its documentation is published as `5677dc98c45bc7e7d3e9e75441db3563b043de0b` on `master`. A later fresh SQL time-partition target gate failed at load5/load15 and runnable count before runner setup; cleanup is empty, and the A/A remains open for another later eligible sample. CP3540's gate-deferral and cleanup record is published as `2b52d69c866d4e47ef6c7b0fb469a1bad5a5b835`; post-push fetch verified zero ahead/behind.
 
@@ -62271,4 +62270,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Evaluate the materially different full-query null-bitmap scan only after a fresh eligible 8/8 sample; prove parity first and reject latency/resource regressions.
 - [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
 - [ ] Run grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A only after fresh eligible 8/8 samples; do not retry closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3607 — refresh active optimization state and source-reference counts — 2026-12-17
+
+- Resume preflight verified local `master`, freshly fetched `FETCH_HEAD`, and `origin/master` at `362edefa3a6f1d94dc79cef3dfd01736b7fc010f`, zero ahead/behind. Existing unrelated tracked edits and untracked recovery artifacts remain preserved.
+- `make -s audit-inspiration-state` reported 636 checked, 14 unchecked, 650 total. The 14 original unchecked entries were already screened in CP3346; this checklist count is not an optimization count.
+- `make -s inspect-core-catalog-crosswalk` reported 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 rows referenced by Product Idea Gaps. The corresponding 66/68/43 unreferenced rows are crosswalk-reference gaps, not unimplemented ideas or eligible candidates. The old 847 open-or-unverified figure is stale; globally unique eligibility remains unknown.
+- No new candidate was selected from these audits. The next source review must reconcile an exact owner, non-test caller, tests, benchmark, and failed-attempt history before counting any optimization as eligible.
+- Test-first documentation baseline `make -s verify-benchmark-md-update` passed. Its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no Go tests, benchmarks, or production edits ran.
+- [ ] Publish the refreshed active summary and source counts after Markdown validation.
+- [ ] Continue source-owner reconciliation across cross-catalog reference gaps; do not infer eligibility from row counts.
+- [ ] Evaluate the distinct full-query null-bitmap scan only after a later fresh eligible `8/8` sample; prove parity first and reject latency/resource regressions.
+- [ ] Run grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A only after their own fresh eligible `8/8` samples; do not retry closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
