@@ -62198,3 +62198,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse failed samples.
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3601 — MZ-020 resizable-scheduler source-owner reconciliation — 2026-12-17
+
+- Reconciled Engine `MZ-020` with current primary and the other source catalogs. No exact Product Idea Gaps match exists. Backlog `MZ-20` is a numeric collision for two-phase sink checkpoints; `MZ-38` is adjacent dynamic pipeline scaling with a different owner. Round 2 `M222` concerns replicated compute availability, while Redpanda `RPD-028` concerns movable workers for blocking maintenance.
+- Current owner is `hatPipeline.ResizableScheduler`; it bounds queued work and changes worker count online while preserving queued work and letting active tasks finish before retirement. Focused tests cover queued work, scale-up/down, validation/errors, and close behavior. The public constructor has no non-test in-repository caller.
+- The saved five-sample synthetic benchmark reports fixed 66,694 ns/op, 2,951 B/op, 12 allocs versus resizable 67,594 ns/op, 2,959 B/op, 12 allocs (1.013x CPU, 8 more bytes, equal allocations); it is not a paired A/A or an application workload. The earlier lock-based worker loop was 7.6% slower than the final atomic-count/cached-wake version; do not revive it. This opt-in resource-control API is not an existing-path behavior-preserving optimization.
+- Test-first documentation baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed (4 audit self-tests; exact coverage 50/50, 50/50, 53/53); immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- Post-edit `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed: 4 audit cases; exact crosswalk coverage 50/50, 50/50, 53/53; 432 inspiration items; catalog references 85/151, 95/163, 111/154. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Existing duplicate-recipe warnings are from unrelated dirty Makefile modules. No Go test or benchmark is needed for this source-owner documentation update; no production code changed.
+- [ ] Publish the MZ-020 crosswalk/checkpoint to verified `master`, add the receipt, and verify zero ahead/behind.
+- [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
+- [ ] Run grouped approximate-stream characterization and its unchanged-source baseline only after a later fresh eligible `8/8` host sample; preserve exact result/error/order/resource parity and existing materialized fallbacks.
+- [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse failed samples.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
