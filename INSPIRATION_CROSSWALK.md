@@ -527,11 +527,12 @@ any eligible count.
   current implementation owners, tests, benchmark evidence, prior failures,
   and overlapping IDs. The Product Idea Gaps catalog already has exact
   153/153 row coverage (CP3243).
-- Fresh audit on 2026-12-15 after the M249 update reports 83/151 Engine Ideas,
-  95/163 Backlog, and 110/154 Round 2 audit IDs referenced by Product Idea
-  Gaps. The audit lists 68, 68, and 44 unreferenced IDs, respectively (180
-  total). The source-to-source T246/TT-048 review below adds no Product Idea
-  Gaps mapping and does not change these reverse-reference counts. These audit
+- Re-run on 2026-12-17 returned the same reverse-reference counts first audited
+  on 2026-12-15 after the M249 update: 83/151 Engine Ideas, 95/163 Backlog,
+  and 110/154 Round 2 audit IDs referenced by Product Idea Gaps. The audit
+  lists 68, 68, and 44 unreferenced IDs, respectively (180 total). The
+  source-to-source T246/TT-048 review below adds no Product Idea Gaps mapping
+  and does not change these reverse-reference counts. These audit
   IDs include supplementary entries:
   Engine Ideas has 150 primary rows
   plus `CH-014b`, and Round 2 has 150 primary rows plus `C223a`–`C223d`. These

@@ -147,6 +147,8 @@ cost, but the enabled resume path is about 1.4% slower in these samples. It is
 a caller-owned resume-contract feature, not a behavior-preserving optimization.
 The current repository has no non-test caller of either validator method.
 
+<a id="m248-maintained-result-sharing-deferred"></a>
+
 ## M248 Maintained Result Sharing Deferred
 
 Two retired M248 candidates are preserved here as branch-reported evidence;
