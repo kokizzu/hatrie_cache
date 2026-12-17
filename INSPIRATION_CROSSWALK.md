@@ -684,6 +684,14 @@ Current primary implements opt-in `hatPipeline.RunFixpoint` as a serial bounded 
 
 Do not conflate this API with M064's earlier SQL-wide fixpoint experiment: that candidate was rolled back after measuring 1.05x slower execution, 1.27x bytes, and 1.12x allocations on its graph workload. The exact standalone branch SHA `f7ec598cd906a2bc3792c15d9904ca1565fa391a` was separately deferred at CP2199 before candidate tests; do not retry that proposal unchanged. See [MZ-036 scheduler contract and measurements](MZ036_FIXPOINT_SCHEDULER.md), [benchmark history](BENCHMARK.md#mz-036-bounded-fixpoint-scheduler), [M064 rollback](BENCHMARK.md#m064-recursive-fixpoint-evaluation-rejected), and [CP2199](GOAL_PROGRESS.md#active-review-cp2199--defer-mz036-standalone-fixpoint-api--2026-11-18).
 
+### Engine owner detail: MZ-037 incremental Top-K selection scratch
+
+Product Idea Gaps `M-U30`, Backlog `MZ-31`, and Round 2 `M216` directly describe the same bounded incremental Top-K maintenance family. FTS-001's WAND work is adjacent ranked retrieval: it prunes static postings for search scores rather than maintaining signed row retractions. No Redpanda row for this query-ranking operator was found.
+
+Current primary contains the exact scratch-reuse commit `e73092b89fad63008f7f7afd863296d90ec5f83c` in `hat/hatSql/c213_incremental_top_k.go`. `Apply` reuses two private selection buffers, and the buffers retain at most 4,096 entries each; transition rows and rank changes remain detached from the scratch. Focused tests cover signed updates, atomic errors, randomized rebuild parity, returned-result ownership, and the retention bound. A non-test Go search found no in-repository caller of `NewIncrementalTopK`, so the API is opt-in and is not wired into the default SQL planner or arrangement path.
+
+The same-path five-sample before/after measurement reports 2,575 to 2,033 ns/op (1.27x faster), 1,222 to 579 transient B/op (2.11x lower), and 7 to 5 allocations (1.40x fewer). The bounded scratch retains up to about 128 KiB on a 64-bit process. This is an implemented API-level optimization; it does not establish a gain on a current SQL query path. Historical CP1833/CP2118 deferrals recorded that this API was absent before it landed; they are superseded by its presence on primary. Do not replay the same SHA or count it as an open merge candidate. See [implementation and contracts](MZ037_INCREMENTAL_TOP_K.md), [scratch retention and matched results](MZ037_TOPK_SCRATCH_REUSE.md), [benchmark history](BENCHMARK.md#mz-037-incremental-top-k-selection-scratch), and [historical deferrals](GOAL_PROGRESS.md#checkpoint-cp1833--smallest-refs-retired-mz037-held-for-missing-primary-path).
+
 ## Materialize cross-catalog links — remaining rows
 
 This second pass covers the other 12 Product Idea Gaps Materialize rows. These
