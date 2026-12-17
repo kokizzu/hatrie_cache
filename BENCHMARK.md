@@ -44970,6 +44970,17 @@ arms, following the independently validated CH-037 v3 harness design.
   returned total `0`, and an exact `/tmp` scan for both test prefixes was empty.
   Wait for a later fresh eligible sample; do not reuse this host sample.
 
+#### FTS-011 v5 read-only outer host-gate deferral — 2026-12-17 19:09 SGT
+
+- A fresh read-only sample of `/proc/loadavg` was `6.92/8.84/10.76`, with 3
+  runnable tasks on 32 logical CPUs. The 5- and 15-minute loads exceed the
+  registered `8/8` limit, so the one-shot target was not invoked.
+- The v5 no-replace receipt `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/aa-schedule-v5.json`
+  remains absent. No harness rerun, A/A workload, candidate timing, or
+  production edit occurred; the previously verified v5 harness files are
+  unchanged. This is an environment deferral, not a candidate result. Wait for
+  a later fresh eligible sample and do not reuse this one.
+
 ## CH-042 per-query A/A stability closure — 2026-12-16 22:20 SGT
 
 - `make -s benchmark-ch042-hattrie-sampling-aa` passed the fresh outer `8/8`
