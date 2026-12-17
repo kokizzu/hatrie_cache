@@ -28938,6 +28938,13 @@ BenchmarkMZ031SkewAwareJoinExchange-32
 
 This is opt-in: it spends routing CPU to reduce hot-key worker skew. The
 generation fence and rehydration remain caller-owned.
+
+### MZ-031 current-primary owner and retry disposition — 2026-12-17
+
+- `hatSql.SkewAwareJoinExchange` is the current owner. The current-source Go search found its constructor only at the definition, with no non-test in-repository caller. Focused tests cover hot-key promotion, generation-fenced rebalance acknowledgement, validation, stable cold routes, and synthetic worker-load reduction; they do not execute or compare join results.
+- The five-sample benchmark processes 100,000 events on four workers (80,000 for one hot key and 20,000 across 1,000 cold keys). It reduces maximum worker load from 85,000 to 25,000, but routing time rises from 351,651 to 4,019,681 ns per workload (11.4x); both arms report zero allocations. This is a routing-versus-skew tradeoff, not an end-to-end SQL or current-path optimization result.
+- No MZ-031-specific failed implementation or rollback was found in the saved goal and benchmark history. Do not rerun the route-only comparison as a candidate benchmark or count this opt-in capability as a behavior-preserving optimization. Reopen only after a named current join caller exists and equivalent-output end-to-end controls show that reduced worker skew offsets routing and rehydration costs.
+
 ## MZ-032 Late-Data Reclock
 
 The public remap lookup uses binary search over a sorted binding slice instead
