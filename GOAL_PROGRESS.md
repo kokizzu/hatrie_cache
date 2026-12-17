@@ -62250,3 +62250,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
 - [ ] Run grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A only after fresh eligible 8/8 samples; do not retry closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3605 — CH048 full-query null-bitmap host-gate deferral — 2026-12-17
+
+- Rechecked the current null-predicate owner in `hat/hatSql/columnar_null_predicate.go` and its full-query consumer in `executeSQLColumnarScan`. The proposed word-level sparse-validity scan remains distinct from the installed per-row bitmap matcher; the old broader fast-path failure still has missing source provenance and remains closed to unchanged retries.
+- A fresh read-only sample at 20:33 SGT reported load1/load5/load15 `12.72/11.03/11.23`, 6 runnable tasks, and 32 logical CPUs. The three load averages exceeded the registered `8/8` limit. No Go runner, unchanged-source full-query control, candidate timing, receipt, or production edit started.
+- Test-first documentation baseline `make -s verify-benchmark-md-update` passed. Its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no test-owned temporary path was created by this read-only gate check.
+- The next full-query comparison remains pending a later fresh eligible gate. Preserve the closed CH048 numeric-OR schedule and do not repeat the 20:33 sample.
+- [ ] Publish this gate deferral and no-retry note after Markdown validation.
+- [ ] Evaluate the materially different full-query null-bitmap scan only after a fresh eligible 8/8 sample; prove parity first and reject latency/resource regressions.
+- [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
+- [ ] Run grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A only after fresh eligible 8/8 samples; do not retry closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
