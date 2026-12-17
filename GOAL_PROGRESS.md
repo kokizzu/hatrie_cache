@@ -61726,3 +61726,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - After updating the Engine-only row and remaining-work note, `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration verify-benchmark-md-update` passed (4 parser cases, exact Product Idea Gaps coverage, 432 inspiration checklist items, Markdown validation). Scoped `git diff --check` passed; reverse-reference counts remain 83/151, 95/163, and 110/154 because the Product Idea Gaps table itself is unchanged. Existing duplicate-target warnings came from unrelated dirty Makefile modules.
 - Post-check cleanup returned total `0`, `remaining: []`; the exact registered test-owned `/tmp` scan was empty. A broader scan found only the same two older paths recorded under CP3560; neither was created by this run, and both remain preserved.
 - [x] 2026-12-17 11:10 (0:05) Published the CH-019 semantic mapping as `262655e6ebb496360eb1b3d205e766691415a185`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only branch `master`.
+
+## CP3562 — SQL time-partition A/A host-gate deferral — 2026-12-17
+
+- The fresh `make -s benchmark-sql-time-partition-pruning-aa` preflight at 11:14 SGT read load1/load5/load15 `10.38/10.28/9.81`, with 7 runnable tasks on 32 CPUs. All three load windows exceeded the registered `8/8` threshold, so it returned `runner_not_invoked` before writing the one-shot receipt or starting the Go runner. No A/A sample, candidate timing, or production change occurred; this is an environment deferral, not a benchmark result.
+- Post-run `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/hatrie-sql-time-partition-*` scan was empty; and `aa-schedule-001.json` plus the evidence directory remained absent. A scoped process review found no SQL time-partition runner. No manual cleanup was needed.
+- Test-first documentation baseline: `make -s verify-benchmark-md-update` passed before this note; the immediate owned-temp audit returned total `0`, `remaining: []`.
+- [x] 2026-12-17 11:15 (0:03) Recorded the third SQL time-partition host-gate deferral. Keep schedule 001 open for a later fresh eligible `8/8` gate; do not retry until a later host sample passes.
+- [ ] Continue semantic row-by-row implementation, test, benchmark, and failed-attempt reconciliation across all five source catalogs before deriving a unique eligible count.
+- [ ] Run SQL time-partition A/A only after a later fresh eligible `8/8` host gate; the 10:15, 10:37, and 11:14 attempts deferred before runner setup.
+- [ ] Reconsider RPD-011 only with a materially revised unchanged-source method; schedule 002 closed on instability.
+- [ ] Reconsider FTS-011 candidate timing only after a new preregistered unchanged-source control passes all gates; v4 closed on resource parity.
+- [ ] Update the private checklist mirror when its path is writable; the current sandbox rejects writes there as read-only, so use this project checkpoint meanwhile.

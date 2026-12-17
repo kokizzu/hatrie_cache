@@ -34175,3 +34175,15 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The expected-red target took 2:12 wall and the passing target took 2:56 wall;
   Go test execution itself took 0.006s in the passing run. The elapsed time was
   isolated-cache startup/build cost, not workload timing.
+
+## SQL time-partition A/A host-gate deferral cleanup — 2026-12-17 11:14 SGT
+
+- `make -s benchmark-sql-time-partition-pruning-aa` returned
+  `runner_not_invoked` at the fresh host gate; no isolated Go runner or test
+  workload started and no task-owned temporary path was created.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`,
+  `remaining: []`. An exact `/tmp/hatrie-sql-time-partition-*` scan found no
+  paths. The `aa-schedule-001.json` receipt and its evidence directory remain
+  absent; no manual cleanup was needed.
+- [x] No test-owned temporary paths, caches, or binaries remain from this
+  deferred benchmark attempt.

@@ -21027,6 +21027,16 @@ empty, the receipt/evidence directory remained absent, and no matching Python
 or Go runner remained. This is an environment deferral; keep the schedule open
 for a later fresh eligible sample and do not immediately retry.
 
+The next fresh target preflight at 11:14 SGT read load1/load5/load15
+`10.38/10.28/9.81`, with 7 runnable tasks on 32 CPUs. All three load windows
+exceeded the registered `8/8` gate. The target returned `runner_not_invoked`
+before writing `aa-schedule-001.json` or starting the Go runner; no A/A sample,
+candidate timing, or production change occurred. The immediate
+`make -s optimization-tmp-current-status` audit returned total `0`,
+`remaining: []`; the exact `/tmp/hatrie-sql-time-partition-*` scan was empty,
+and the schedule receipt/evidence directory remained absent. Keep the schedule
+open for a later fresh eligible sample; do not immediately retry.
+
 ## Partitioned SQL source flattening
 
 The opt-in partitioned SQL source path is benchmarked in
