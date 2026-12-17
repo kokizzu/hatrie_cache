@@ -1,8 +1,9 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 06:20 SGT
+## Active checkpoint — 2026-12-18 06:22 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- CP3659 `3502f996f` is also verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. `master` remains the only local branch.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
 - Latest fresh read-only sample at 06:14:53 SGT was load1/load5/load15 `10.74/13.58/14.00` on 32 logical CPUs. All three `8/8` load limits failed while `bench-run-hardware`, `web-build`, and `test-internals` jobs were active; no MZ-035 test or benchmark was started. Do not reuse this sample; retry only with a fresh eligible gate.
 - The TT-024 token-delta prototype remains local and unmeasured; the registered 524,288-update/eight-pair control closed at 16.40%/12.27%/12.14% spread before candidate timing. Do not retry it unchanged; no materially different control method is preregistered.
@@ -33,7 +34,8 @@
 - Fresh host gate at 06:14:53 SGT failed all three `8/8` limits (`10.74/13.58/14.00`, 32 logical CPUs); hardware benchmark, web build, and internal-test jobs were active. No MZ-035 test or benchmark ran.
 - Post-edit `make -s test-inspiration-crosswalk-audit` passed 4/4; `make -s inspect-core-catalog-crosswalk` exited 0 with no ID errors (85/151 Engine, 95/163 Backlog, 111/154 Round 2 references). Each audit was followed immediately by an owned-temp inventory returning total `0`, `remaining: []`; scoped `git diff --check` passed.
 - [x] 2026-12-18 06:20 (0:05) Completed MZ-041 source reconciliation and classified the freshness API as an implemented diagnostic capability, not an eligible current-path performance optimization.
-- [ ] Publish CP3659 to verified upstream `master`.
+- [x] 2026-12-18 06:21 (0:01) Published CP3659 as `3502f996f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+- [x] 2026-12-18 06:22 (0:01) Recorded CP3659's verified primary publication in this durable checkpoint.
 - [ ] Continue remaining source-to-source mapping and derive the unique eligible optimization count.
 - [ ] Retry MZ-035 only after a fresh eligible `8/8` sample; do not reuse the failed 06:14:53 sample.
 
