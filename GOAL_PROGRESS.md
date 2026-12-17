@@ -61999,3 +61999,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after their fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
 - [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3586 — Engine CH-035 remote-shard crosswalk — 2026-12-17
+
+- Added the missing CH-035 source map. Product Idea Gaps `CH-U18` is local primary-mark pruning and `T-U14` is bucket migration; Backlog `CH-45` is broadcast planning and `TR-55` is the single-replica fast path; Round 2 `M240`/`C202` cover explain topology and async-insert writes; Redpanda `RPD-010` fetches remote-object byte ranges. These are adjacent ideas with different owners or semantics.
+- The exact CH-035 commit (`d625623e432aa949ce4c07972701054bf72c8433`) and required CH-033 base are already ancestors of verified `master`. The predicate adapter is opt-in and repository search found no non-test application caller. Safe missing-metadata and unsupported-shape fallbacks preserve the existing fan-out.
+- Existing synthetic benchmark evidence reports 4,574,994 vs. 1,096,408 ns/op when seven of eight 1 ms shards are pruned; allocated bytes fall 4.50x and allocations 5.05x. The no-pruner control moves from 1,283,275 to 1,274,169 ns/op with unchanged 152 allocations, which the source note treats as within noise. Neither result establishes an application caller's gain.
+- Preserve CP2202: the prior branch review deferred this dependent API before candidate tests because CH-033 was absent from its base. That dependency is now on `master`, but there is still no current application caller; do not retry this feature as an existing-path optimization. The FTS-024 shard benchmark is generic and does not establish an integrated FTS constant-keyword path.
+- Test-first documentation baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed (4 self-test cases; exact Product Idea Gaps coverage 50/50, 50/50, 53/53). The immediate owned-temp audit returned total `0`, remaining `[]`. No Go tests or benchmarks ran for this documentation-only reconciliation.
+- [ ] Publish the validated CH-035 crosswalk and checkpoint to verified `origin/master`; verify the post-push fetch.
+- [ ] Run FTS-011 v5 only after all harness checks and a fresh eligible `8/8` host gate; do not reuse failed samples.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after their fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
+- [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
