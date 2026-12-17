@@ -44886,6 +44886,48 @@ The runner reported `scratch_removed=True`; the immediate
 `make -s optimization-tmp-current-status` audit returned total `0`,
 `remaining: []`, and the exact `/tmp/hatrie-sql-in-ch030-v4-*` scan was empty.
 
+#### FTS-011 v5 fixed-work resource protocol — preregistered 2026-12-17
+
+Version 4 is closed after its first same-source cell disagreed on
+integer-reported B/op or allocs/op before accepting an A/A sample. Do not repeat
+v4. Version 5 changes the measurement method to address that exact failure:
+resource probes use fixed work and raw counters in a separate phase from timed
+arms, following the independently validated CH-037 v3 harness design.
+
+- Keep the six 10,000-row cells: 10% and 75% per-path presence crossed with 2,
+  8, and 32 top-level `JSON_EXISTS` paths. The control is the unchanged
+  `executeSQLColumnarMapScan`; the candidate is a test-only complete scan using
+  the existing row-local sorted-key matcher, with the same SQL result columns,
+  row order, projection, and exact expected IDs.
+- Keep the pinned one-CPU process, `GOMAXPROCS=1`, 32 pre-pin host CPUs, and the
+  fresh load1/load5/load15/runnable `8/8` gates before fixture setup, each cell,
+  and each timed block. Any failed gate closes this one-shot before further
+  timing.
+- For resource checks, warm each path once, force GC, disable GC only during a
+  fixed batch of four identical queries, and record raw `uint64` deltas for
+  `TotalAlloc` and `Mallocs` plus the exact query count. Force GC after the
+  batch and restore the prior GC setting. Compare raw totals for two
+  unchanged-source arms before timing; do not divide or round per-query values.
+  For candidate checks, require no increase in either raw total at equal work.
+- Run timing only after the resource phase passes. Use eight alternating
+  `ABBA`/`BAAB` blocks of four one-second arms per cell, ordinary GC, and no
+  `MemStats` reads inside timed arms. Verify exact SQL output after each arm.
+  Require at most 5% spread for each arm's block means and paired ratios.
+- Only after every unchanged-source cell passes, compare the current path with
+  the test-only candidate under the same matrix and schedule. Require at least
+  5% lower median latency on the 8- and 32-path workloads, no more than 3%
+  regression on the two-path control, exact results, stable timing, and no raw
+  allocation or byte increase. Production remains unchanged unless every gate
+  passes.
+- Before the one-shot, require
+  `make -s test-ch030-dynamic-map-exists-aa-v5-harness` to pass. The entry point
+  is `make -s benchmark-ch030-dynamic-map-exists-aa-v5`; create a no-replace
+  receipt at
+  `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/aa-schedule-v5.json`
+  only after the outer host gate passes. Preserve logs under the same v5
+  directory. Nominal timing is 384 seconds, excluding the fixed-work resource
+  probes and setup. Any started run is one-shot; keep v3 and v4 closed.
+
 ## CH-042 per-query A/A stability closure — 2026-12-16 22:20 SGT
 
 - `make -s benchmark-ch042-hattrie-sampling-aa` passed the fresh outer `8/8`

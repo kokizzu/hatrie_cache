@@ -61855,3 +61855,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run SQL time-partition A/A only after a later fresh eligible `8/8` host gate.
 - [ ] Reconsider CH-023, RPD-011, or FTS-011 only with materially revised, newly preregistered controls; do not retry closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3572 — FTS-011 v5 measurement redesign — 2026-12-17
+
+- Selected the existing CH-030 multi-path `JSON_EXISTS` current path and its test-only row-local matcher as a candidate worth a materially revised calibration. The FTS-011 v4 one-shot closed on a same-source integer resource mismatch before any A/A or candidate timing; v3/v4 must not be retried unchanged. The proposed v5 isolates fixed-work raw `TotalAlloc`/`Mallocs` probes from timing arms, directly addressing the v4 failure. Production code remains unchanged.
+- Preregistered the six-cell matrix, pre-pin CPU/load gates, exact-result checks, raw-counter resource rules, paired timing/spread limits, candidate acceptance gates, one-shot receipt, evidence directory, and cleanup path in `BENCHMARK.md`.
+- [ ] Add v5 harness and complete-executor parity tests first; preserve the existing candidate tests and v3/v4 closures.
+- [ ] Implement only the test/measurement harness after the expected-red checks; pass focused tests and cleanup audits before any one-shot run.
+- [ ] Run the v5 one-shot only after all harness tests and a fresh eligible host gate. Record and close any resource, host, or timing failure; do not change production on a failed gate.
+- [ ] Implement the production row-local scan only if v5 meets every correctness, resource, stability, and latency threshold; run focused and broader relevant tests afterward and roll back any regression.
+- [ ] Continue owner/caller/test/benchmark/failure/semantic-overlap reconciliation across the five primary catalogs; unique eligible optimization count remains unknown.
+- [ ] Continue the full hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
