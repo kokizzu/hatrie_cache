@@ -61706,3 +61706,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the registered SQL time-partition A/A only after a later fresh eligible `8/8` host gate; the 10:15 and 10:37 attempts deferred before runner setup.
 - [ ] Reconsider RPD-011 only with a materially revised unchanged-source method; schedule 002 closed on instability.
 - [ ] Reconsider FTS-011 candidate timing only after a new preregistered unchanged-source control passes all gates; v4 closed on resource parity.
+- [ ] Update the private checklist mirror when its path is writable; the current sandbox rejects writes there as read-only, so use this project checkpoint meanwhile.
