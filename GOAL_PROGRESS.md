@@ -62590,3 +62590,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-18 02:26 (0:01) Published CP3635 as `468beaf211b438413536a177c79bea6a587af5b3`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [ ] Run the matched MZ-035 benchmark only after a fresh eligible `8/8` sample; do not reuse the failed 02:08:56 gate.
 - [ ] Reconcile the remaining source-catalog rows and derive the unique eligible optimization count.
+
+## CP3636 — MZ-035 host-load deferral — 2026-12-18
+
+- A fresh read-only host snapshot at 02:29:16 SGT reported load1/load5/load15 `21.38/24.16/19.39` on 32 CPUs. The unrelated `bench-run-hardware` job and manga inventory scan were still active; process inspection found no MZ-035 test or benchmark runner. The load windows exceed the `8/8` threshold, so no benchmark target, test, or candidate timing was started. The sample created no task-owned temporary files; do not reuse it.
+- [x] 2026-12-18 02:29 (0:01) Deferred MZ-035 timing on the fresh high-load sample without starting a test or benchmark.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` gate; do not reuse the 02:29:16 sample.
+- [ ] Continue source-catalog reconciliation and derive the unique eligible optimization count.
