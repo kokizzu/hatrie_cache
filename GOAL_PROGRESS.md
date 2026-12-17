@@ -61949,3 +61949,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after their fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Continue source-owner, caller, test, benchmark, failure, and semantic-overlap reconciliation across the five catalogs; the unique eligible optimization count remains unknown.
 - [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3582 — FTS-011 v5 second fresh host-gate preflight — 2026-12-17
+
+- A fresh read-only host sample at 16:32 SGT was load1/load5/load15 `7.03/9.72/8.98`, with 4 runnable tasks on 32 CPUs. Load5 and load15 exceeded the registered `8/8` limits.
+- No matching runner was active. The benchmark target and harness were not invoked; no one-shot receipt, workload, timing arm, candidate result, or production edit was created. No task-owned temporary file was created. This is a host deferral, not a candidate result.
+- Do not reuse this sample. Continue independent source reconciliation while waiting for a later eligible FTS gate.
+- Test-first documentation baseline `make -s verify-benchmark-md-update` passed before this note. Immediate owned-temp audit returned total `0`, remaining `[]`.
+- [ ] Publish this host-gate deferral and checkpoint on verified `origin/master`; verify the post-push fetch.
+- [ ] Reconcile the Engine CH-032 query-profiler row against its current callers, benchmarks, and overlaps; count it as an optimization only if evidence supports that classification.
+- [ ] Run the FTS-011 v5 one-shot only after all harness checks and a fresh eligible `8/8` host gate.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after their fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
