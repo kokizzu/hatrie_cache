@@ -34267,3 +34267,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After correcting the BAAB fixture order, `make -s test-ch030-dynamic-map-exists-aa-v5-harness` passed the fixture syntax check, all 10 Python acceptance tests, all selected Go schedule/resource tests, and six 10,000-row exact-result parity cells. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/test-20261217T064929.669133Z.log`; Go package tests took `1.203s`, isolated target wall time about `1:50`, runner reported `scratch_removed=True`.
 - The target's immediate cleanup audits returned `total: 0`, `remaining: []`. Exact `/tmp/hatrie-sql-in-ch030-v5-*` and `/tmp/hatrie-go-test-values.*` scans were empty; no runner remained. No benchmark schedule or production code ran.
 - [x] No test-owned temporary paths, caches, or binaries remain from the passing v5 harness.
+
+## 2026-12-17 — FTS-011 v5 outer host-gate deferral
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa-v5` reran the focused harness successfully, then deferred at the fresh outer gate: load1/load5/load15 `8.79/7.99/8.34`, 2 runnable tasks, 32 CPUs; load1 and load15 exceeded the preregistered `8/8` limit. The target returned `runner_not_invoked`; no receipt, isolated benchmark runner, A/A workload, or candidate timing started. The prerequisite Go harness log is `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/test-20261217T070346.310053Z.log`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Exact `/tmp/hatrie-sql-in-ch030-v5-*` and `/tmp/hatrie-go-test-values.*` scans were empty; no runner remained. The no-replace schedule receipt remains absent. No manual cleanup was needed.
+- [x] 2026-12-17 15:06 (0:03) Recorded the v5 host-gate deferral and verified no task-owned temporary paths were left.

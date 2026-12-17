@@ -44928,6 +44928,19 @@ arms, following the independently validated CH-037 v3 harness design.
   directory. Nominal timing is 384 seconds, excluding the fixed-work resource
   probes and setup. Any started run is one-shot; keep v3 and v4 closed.
 
+#### FTS-011 v5 outer host-gate deferral — 2026-12-17 15:05 SGT
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa-v5` reran the focused harness
+  successfully, then the fresh outer host sample was load1/load5/load15
+  `8.79/7.99/8.34`, with 2 runnable tasks on 32 CPUs. Load1 and load15 exceeded
+  the `8/8` gate; the wrapper returned `runner_not_invoked`.
+- No receipt, isolated measurement runner, A/A workload, or candidate timing
+  started. The Go prerequisite log is
+  `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/test-20261217T070346.310053Z.log`.
+  The immediate owned-temp audit returned total `0`; exact v5 and Go-runner
+  `/tmp` scans were empty. Wait for a later fresh eligible sample; do not reuse
+  this host sample.
+
 ## CH-042 per-query A/A stability closure — 2026-12-16 22:20 SGT
 
 - `make -s benchmark-ch042-hattrie-sampling-aa` passed the fresh outer `8/8`
