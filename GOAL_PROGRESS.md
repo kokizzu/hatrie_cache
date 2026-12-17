@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 04:08 SGT
+## Active checkpoint — 2026-12-18 04:12 SGT
 
-- `master` is the only local branch. CP3643/3644 checkpoint and receipt commits plus CP3645 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- `master` is the only local branch. CP3643/3644 checkpoint and receipt commits plus CP3645 and CP3646 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
 - Fresh read-only sample at 04:00:57 SGT was load1/load5/load15 `17.84/14.25/13.89`, with 20 runnable tasks on 32 logical CPUs. The `8/8` gate failed; unrelated `bench-run-hardware` and qBittorrent-title work were active. No MZ-035 test or benchmark process was active. Do not reuse this sample or start matched timing until a fresh eligible gate.
 - The TT-024 token-delta prototype remains local and unmeasured; the registered 524,288-update/eight-pair control closed at 16.40%/12.27%/12.14% spread before candidate timing. Do not retry it unchanged; no materially different control method is preregistered.
@@ -62692,6 +62692,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Historical C252 branch work was deferred before source application; the old full-package current-primary baseline failed unrelated SUM allocation-budget and merge-join-plan assertions. No MZ-047-specific candidate regression is recorded; do not repeat that branch schedule unchanged.
 - No production code, tests, or benchmark ran in this documentation-only mapping pass.
 - [x] 2026-12-18 04:08 (0:07) Mapped MZ-047's current owner, caller status, tests, matched benchmark, cross-source overlaps, and failed branch history; excluded it from the eligible optimization count.
-- [ ] Validate and publish the CP3646 crosswalk checkpoint on upstream `master`.
+- [x] 2026-12-18 04:12 (0:04) Published CP3646 as `fdc671b89`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Recheck MZ-035 timing only after a fresh eligible `8/8` host sample; do not reuse the failed 04:00:57 sample.
 - [ ] Complete the remaining source-to-source mapping and derive the unique eligible optimization count.
