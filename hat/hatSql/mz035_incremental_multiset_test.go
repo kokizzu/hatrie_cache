@@ -2,6 +2,7 @@ package hatSql
 
 import (
 	"errors"
+	"math"
 	"reflect"
 	"testing"
 )
@@ -104,5 +105,129 @@ func TestMZ035IncrementalMultisetRejectsInvalidKeysAndTreatsZeroDiffAsNoOp(t *te
 	}
 	if count, ok := multiset.Count("ignored"); ok || count != 0 {
 		t.Fatalf("zero-diff count = %d, %v; want 0, false", count, ok)
+	}
+}
+
+func TestMZ035IncrementalMultisetSmallBatchesMatchGeneric(t *testing.T) {
+	for _, shape := range []struct {
+		name      string
+		keyCount  int
+		batchSize int
+	}{
+		{name: "two_updates", keyCount: 2, batchSize: 2},
+		{name: "four_updates", keyCount: 2, batchSize: 4},
+		{name: "eight_updates", keyCount: 8, batchSize: 8},
+		{name: "nine_updates_fallback", keyCount: 9, batchSize: 9},
+	} {
+		updates := make([]DifferentialRow, shape.batchSize)
+		for index := range updates {
+			keyIndex := index % shape.keyCount
+			key := string(rune('a' + keyIndex))
+			updates[index] = DifferentialRow{
+				Key:  key,
+				Time: uint64(index + 1),
+				Diff: 1,
+				Row:  Row{"id": int64(keyIndex)},
+			}
+		}
+
+		generic := NewIncrementalMultiset()
+		dispatched := NewIncrementalMultiset()
+		want, err := generic.applyGenericBatch(updates)
+		if err != nil {
+			t.Fatalf("%s generic apply error = %v", shape.name, err)
+		}
+		got, err := dispatched.Apply(updates)
+		if err != nil {
+			t.Fatalf("%s Apply error = %v", shape.name, err)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s Apply changes = %#v, want %#v", shape.name, got, want)
+		}
+		if !reflect.DeepEqual(dispatched.Snapshot(), generic.Snapshot()) {
+			t.Fatalf("%s Apply state = %#v, want %#v", shape.name, dispatched.Snapshot(), generic.Snapshot())
+		}
+	}
+}
+
+func TestMZ035IncrementalMultisetSmallBatchesMatchGenericFromExistingState(t *testing.T) {
+	generic := NewIncrementalMultiset()
+	dispatched := NewIncrementalMultiset()
+	seed := []DifferentialRow{
+		{Key: "a", Time: 5, Diff: 3, Row: Row{"id": int64(1), "value": "alpha"}},
+		{Key: "b", Time: 7, Diff: 2, Row: Row{"id": int64(2), "value": "beta"}},
+	}
+	if _, err := generic.applyGenericBatch(seed); err != nil {
+		t.Fatalf("generic seed error = %v", err)
+	}
+	if _, err := dispatched.Apply(seed); err != nil {
+		t.Fatalf("dispatched seed error = %v", err)
+	}
+
+	updates := []DifferentialRow{
+		{Key: "b", Time: 8, Diff: -1},
+		{Key: "c", Time: 9, Diff: 2, Row: Row{"id": int64(3), "value": "gamma"}},
+		{Key: "a", Diff: -2},
+		{Key: "d", Time: 10, Diff: 0},
+		{Key: "b", Time: 11, Diff: 1},
+		{Key: "a", Time: 12, Diff: 1, Row: Row{"id": int64(1), "value": "alpha"}},
+	}
+	want, err := generic.applyGenericBatch(updates)
+	if err != nil {
+		t.Fatalf("generic update error = %v", err)
+	}
+	got, err := dispatched.Apply(updates)
+	if err != nil {
+		t.Fatalf("dispatched update error = %v", err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("dispatched changes = %#v, want %#v", got, want)
+	}
+	if !reflect.DeepEqual(dispatched.Snapshot(), generic.Snapshot()) {
+		t.Fatalf("dispatched state = %#v, want %#v", dispatched.Snapshot(), generic.Snapshot())
+	}
+}
+
+func TestMZ035IncrementalMultisetSmallBatchesStayAtomicAndCloneRows(t *testing.T) {
+	multiset := NewIncrementalMultiset()
+	first := Row{"id": int64(1), "value": "alpha"}
+	second := Row{"id": int64(2), "value": "beta"}
+	if _, err := multiset.Apply([]DifferentialRow{
+		{Key: "b", Diff: 1, Row: first},
+		{Key: "a", Diff: 1, Row: second},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	first["value"] = "changed"
+	second["value"] = "changed"
+	if snapshot := multiset.Snapshot(); snapshot[0].Row["value"] != "beta" || snapshot[1].Row["value"] != "alpha" {
+		t.Fatalf("small-batch retained caller rows: %#v", snapshot)
+	}
+
+	before := multiset.Snapshot()
+	_, err := multiset.Apply([]DifferentialRow{
+		{Key: "a", Diff: -100, Row: Row{"id": int64(2), "value": "beta"}},
+		{Key: "b", Diff: 1, Row: Row{"id": int64(1), "value": "alpha"}},
+	})
+	if !errors.Is(err, ErrIncrementalMultisetNegativeMultiplicity) {
+		t.Fatalf("invalid small-batch error = %v, want negative multiplicity", err)
+	}
+	if after := multiset.Snapshot(); !reflect.DeepEqual(after, before) {
+		t.Fatalf("rejected small batch changed state: %#v -> %#v", before, after)
+	}
+
+	multiset.counts["c"] = math.MaxInt64
+	multiset.rows["c"] = Row{"id": int64(3), "value": "gamma"}
+	multiset.times["c"] = 3
+	before = multiset.Snapshot()
+	_, err = multiset.Apply([]DifferentialRow{
+		{Key: "c", Diff: 1, Row: Row{"id": int64(3), "value": "gamma"}},
+		{Key: "a", Diff: 1, Row: Row{"id": int64(2), "value": "beta"}},
+	})
+	if !errors.Is(err, ErrIncrementalMultisetOverflow) {
+		t.Fatalf("overflow small-batch error = %v, want overflow", err)
+	}
+	if after := multiset.Snapshot(); !reflect.DeepEqual(after, before) {
+		t.Fatalf("overflow rejection changed state: %#v -> %#v", before, after)
 	}
 }
