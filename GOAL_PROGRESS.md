@@ -61956,7 +61956,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No matching runner was active. The benchmark target and harness were not invoked; no one-shot receipt, workload, timing arm, candidate result, or production edit was created. No task-owned temporary file was created. This is a host deferral, not a candidate result.
 - Do not reuse this sample. Continue independent source reconciliation while waiting for a later eligible FTS gate.
 - Test-first documentation baseline `make -s verify-benchmark-md-update` passed before this note. Immediate owned-temp audit returned total `0`, remaining `[]`.
-- [ ] Publish this host-gate deferral and checkpoint on verified `origin/master`; verify the post-push fetch.
+- [x] 2026-12-17 16:34 (0:02) Published this host-gate deferral as `1b20391e293302e822abf5f369856103dddd5063`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Reconcile the Engine CH-032 query-profiler row against its current callers, benchmarks, and overlaps; count it as an optimization only if evidence supports that classification.
 - [ ] Run the FTS-011 v5 one-shot only after all harness checks and a fresh eligible `8/8` host gate.
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after their fresh eligible `8/8` gates; do not retry closed schedules unchanged.
