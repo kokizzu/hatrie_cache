@@ -62396,11 +62396,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh 23:36:42 SGT read-only host sample was load1/load5/load15 `24.58/24.88/25.01`, runnable `5`, on 32 logical CPUs. The 8/8 benchmark gate failed on load averages; no candidate timing ran. Recheck only after a fresh sample is within the registered gate.
 - Fresh 23:41:37 SGT host sample was load1/load5/load15 `17.44/23.05/24.12`, runnable `14`, on 32 logical CPUs. The 8/8 gate still failed on the 5/15-minute loads and runnable count; no benchmark ran.
 - Fresh 23:45:36 SGT host sample was load1/load5/load15 `15.80/19.48/22.41`, runnable `7`, on 32 logical CPUs. The 8/8 gate still failed on all load averages; no candidate benchmark ran.
+- Fresh 23:52:42 SGT host sample was load1/load5/load15 `19.53/18.85/20.86`, runnable `23`, on 32 logical CPUs. All 8/8 gate conditions failed; no benchmark ran.
 - [x] 2026-12-17 23:03 (0:09) Captured and audited the current-primary behavior and multi-key benchmark baselines before implementation.
 - [x] 2026-12-17 23:15 (0:03) Passed the post-change focused race check and verified its task-owned temporary files were removed.
 - [x] 2026-12-17 23:31 (0:13) Diagnosed and recorded the package-wide test-runner conflict; neither incompatible run mode will be retried unchanged.
 - [x] 2026-12-17 23:36 (0:04) Passed the focused MZ-035 vet check and verified cleanup.
 - [x] 2026-12-17 23:40 (0:01) Passed the normal-worker package suite with only the two separately passing runner-metadata assertions skipped; verified task-temp cleanup.
 - [x] 2026-12-17 23:50 (0:03) Published the package-runner and CP3618 progress checkpoint as `ac5a4d9b3`; post-push fetch verified HEAD == FETCH_HEAD == origin/master, zero ahead/behind.
-- [ ] Run the matched post-change benchmark only after a fresh eligible 8/8 sample; latest 23:45:36 loads `15.80/19.48/22.41`, runnable `7/8`, still fail the load gate.
+- [ ] Run the matched post-change benchmark only after a fresh eligible 8/8 sample; latest 23:52:42 loads `19.53/18.85/20.86`, runnable `23/8`, fail the gate.
 - [ ] Record the outcome, update source crosswalk and benchmark history, then publish the validated checkpoint to verified `master` and record its receipt.
