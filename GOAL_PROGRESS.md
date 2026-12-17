@@ -62232,7 +62232,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only host sample at 19:50 SGT: load1/load5/load15 `7.10/8.59/8.99`, with 8 runnable tasks on 32 logical CPUs. Load5 and load15 exceeded the proposed 8/8 limit. No Go runner, baseline test, or test-first fixture was invoked; no task-owned temporary path was created. No production change was made.
 - Test-first `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
 - Post-edit `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Existing duplicate-recipe warnings are from unrelated dirty Makefile modules. No Go test or benchmark ran.
-- [ ] Publish this deferral and checkpoint to verified `master`; preserve unrelated dirty worktree paths.
+- [x] 2026-12-17 19:58 (0:08) Published the deferral/checkpoint as `bf7283547`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Resume grouped-stream characterization and its unchanged-source baseline only after a later fresh eligible 8/8 host sample.
 - [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
 - [ ] Run FTS-011 v5 and CH-037 schedule 003 / SQL time-partition A/A only after later fresh eligible 8/8 samples; do not reuse failed gates.
