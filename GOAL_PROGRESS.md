@@ -61608,3 +61608,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Preregister FTS-011 v4 with a new one-shot receipt/evidence path before any A/A run; keep the v3 receipt and schedule closed.
 - [ ] Run v4 unchanged-source A/A only after its fresh `8/8` outer gate and all pinned inner host/resource gates pass.
 - [ ] Run candidate timing only after v4 controls pass exact parity, resource, and stability gates; continue the five-source hundreds-each review.
+
+## CP3549 — FTS-011 v4 schedule preregistration — 2026-12-17
+
+- Added the distinct v4 preregistration to `BENCHMARK.md`. It keeps the six 10,000-row path/presence cells and balanced ABBA/BAAB blocks because v3 stopped before fixture setup and produced no timing data. It uses the corrected pre-pin host CPU count, separately requires the pinned process to report one CPU and `GOMAXPROCS=1`, and retains the registered load, runnable-task, exact-result, resource, and 5% stability gates. Candidate timing stays closed until all six controls pass.
+- The one-shot receipt is `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/aa-schedule-v4.json`; the evidence directory is `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/`. No v4 runner, receipt, A/A run, candidate timing, or production change has occurred.
+- `make -s verify-benchmark-md-update` passed at 08:51 SGT. GNU make printed existing duplicate-target recipe warnings from other dirty Makefile modules; the validator ended with `verify-benchmark-md-update: ok`. `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no `hatrie-benchmark-md-test.*` path remained in `/tmp`; `git diff --check -- BENCHMARK.md` passed.
+- [x] 2026-12-17 08:51 (0:07) Wrote and validated the FTS-011 v4 preregistration with a new one-shot receipt path; v3 remains closed.
+- [ ] Publish the validated preregistration on verified `origin/master` and verify zero ahead/behind.
+- [ ] Implement the v4 one-shot entry point and focused tests; finish tests before any benchmark run.
+- [ ] Run v4 unchanged-source A/A only after a fresh outer `8/8` gate and all pinned inner host/resource gates pass.
+- [ ] Run candidate timing only after all six controls pass exact parity, resource, and stability gates.
+- [ ] Continue the five-source optimization review; 847 catalog rows remain open or unverified, and the globally unique eligible count is unknown.

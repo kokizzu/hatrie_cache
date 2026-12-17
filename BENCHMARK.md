@@ -44761,6 +44761,49 @@ regression.
   captures that count in `HATRIE_OPTIMIZATION_HOST_CPU_LIMIT`. Add regression
   coverage for the pinned-one-CPU case before another A/A run.
 
+#### FTS-011 v4 corrected pinned-host gate — preregistered 2026-12-17
+
+Version 3 is closed after its in-process gate used `runtime.NumCPU()` after the
+runner pinned the Go process to one CPU. It stopped before fixture setup, so it
+produced no A/A control sample, candidate timing, or product result. The focused
+CPU-limit regression now passes with the runner's pre-pin host value `32` while
+`runtime.NumCPU()` is `1`. Version 4 uses that corrected gate and a new receipt;
+the already-tested v3 entry point remains closed.
+
+- Scope remains limited to 10,000-row SQL map scans: 10% and 75% per-path
+  presence crossed with 2, 8, and 32 top-level `JSON_EXISTS` paths (six cells).
+  Since v3 never reached fixture setup, this reuses its balanced-block timing
+  method; the only measurement-method change is the corrected host CPU
+  denominator and explicit one-process-CPU check.
+- Unchanged-source controls call the current `executeSQLColumnarMapScan` path;
+  the test-only row-local matcher is excluded until every control cell passes.
+  Use one pinned CPU and `GOMAXPROCS=1`. Before fixture setup, before each
+  workload, and before every block, require a 32-CPU pre-pin host count from
+  `HATRIE_OPTIMIZATION_HOST_CPU_LIMIT`, process `runtime.NumCPU() == 1`,
+  `GOMAXPROCS == 1`, load1/load5/load15 at most 8, and at most 8 runnable tasks.
+  Any failed gate stops the one-shot before further setup or timing.
+- Each cell has eight blocks of four one-second arms in alternating `ABBA` and
+  `BAAB` order. Combine each condition's two arms into a two-second block mean
+  and compute paired ratios from those means. Require exact expected result
+  row order and checksum for every arm, equal Go-reported integer B/op and
+  allocs/op between conditions, and at most 5% max/min spread in A block means,
+  B block means, and paired ratios for every cell. Any failure closes v4; do
+  not repeat it unchanged.
+- Only after all six unchanged-source controls pass, compare the current path
+  with the test-only row-local matcher using the same cells and block order.
+  Require exact SQL result parity, at least 5% lower median latency on the 8-
+  and 32-path workloads, no more than 3% regression on the two-path control,
+  and no increase in bytes or allocations. Production remains unchanged unless
+  every gate passes.
+- Nominal A/A arm time is 192 seconds, before fixture, host-gate, and runner
+  overhead. The entry point is
+  `make -s benchmark-ch030-dynamic-map-exists-aa-v4`. Create the no-replace
+  receipt `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/aa-schedule-v4.json`
+  only after the outer host gate passes and immediately before invoking the
+  pinned runner. Preserve logs under
+  `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/`. Any started run is
+  one-shot even if it fails; keep v3 closed.
+
 ## CH-042 per-query A/A stability closure — 2026-12-16 22:20 SGT
 
 - `make -s benchmark-ch042-hattrie-sampling-aa` passed the fresh outer `8/8`
