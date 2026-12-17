@@ -1,10 +1,10 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 04:41 SGT
+## Active checkpoint — 2026-12-18 04:47 SGT
 
-- `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), and the CP3650 receipt commit `599e019b4` are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
-- Fresh read-only sample at 04:00:57 SGT was load1/load5/load15 `17.84/14.25/13.89`, with 20 runnable tasks on 32 logical CPUs. The `8/8` gate failed; unrelated `bench-run-hardware` and qBittorrent-title work were active. No MZ-035 test or benchmark process was active. Do not reuse this sample or start matched timing until a fresh eligible gate.
+- Latest fresh read-only sample at 04:46:50 SGT was load1/load5/load15 `14.48/15.07/15.70` on 32 logical CPUs. All three `8/8` limits failed; no MZ-035 test or benchmark was started. Do not reuse this sample or start matched timing until a fresh eligible gate.
 - The TT-024 token-delta prototype remains local and unmeasured; the registered 524,288-update/eight-pair control closed at 16.40%/12.27%/12.14% spread before candidate timing. Do not retry it unchanged; no materially different control method is preregistered.
 - The MZ-047 Engine row is now mapped to its owner, non-test caller search, tests, benchmark, source overlaps, and C252 history. It is an opt-in capability with no in-tree caller and a scheduler-neutral 0.97x comparison, so it is not an eligible current-path optimization.
 - MZ-048 is now mapped to Product Idea Gaps M-U20, with Backlog MZ-19 marked adjacent and no exact Round 2, FTS, or Redpanda owner found. Its opt-in connector rotator has no in-tree integration caller; the 150.0 vs. 29.31 ns/op pause/resume comparison is non-equivalent. CP1750 already rejects the exact branch attempt; MZ-048 is not an eligible behavior-preserving optimization.
@@ -15,6 +15,14 @@
 - Fresh host-gate recheck at 04:16:18 SGT failed all three `8/8` load limits (`20.12/17.51/15.48`, 12 runnable tasks on 32 CPUs). No MZ-035 test or benchmark ran. The catalog-crosswalk audit still reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea references; these counts do not establish source coverage or optimization eligibility.
 - Fresh MZ-035 gate at 04:32:36 SGT also failed all three limits (`17.23/16.19/16.23`, 17 runnable tasks on 32 CPUs). No MZ-035 test or benchmark ran; no matching `make`, `go`, `bash`, or `hatSql.test` process was listed. Do not reuse this sample.
 - The global hundreds-of-optimizations goal remains open. Continue with a fresh MZ-035 gate when eligible and source mapping while timing is gated; retain correctness-first parity and rollback requirements.
+
+## CP3651 — MZ-035 host-gate deferral and command-wire screen — 2026-12-18
+
+- Re-read `hat/hatCommand/wire.go` and the related `BENCHMARK.md` history before candidate selection. The direct parser, response-size, inbound-buffer, request-release, and Pairs-map candidates are already implemented or closed/deferred at their recorded gates. No distinct eligible wire optimization was found; no wire tests or benchmarks were run.
+- A fresh read-only host sample at 04:46:50 SGT reported load1/load5/load15 `14.48/15.07/15.70` on 32 logical CPUs. The MZ-035 `8/8` gate failed on all three load windows, so no test, baseline, candidate timing, or benchmark runner started. This read-only check created no task-owned temporary path; do not reuse the sample.
+- [x] 2026-12-18 04:47 (0:03) Reconciled the saved command-wire screen and deferred MZ-035 timing on the fresh failed `8/8` host gate.
+- [ ] Complete the remaining source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 04:46:50 sample.
 
 ## CP3647 — MZ-035 host-gate deferral and catalog audit — 2026-12-18
 
