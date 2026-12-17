@@ -62630,3 +62630,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-18 03:19 (0:02) Deferred matched MZ-035 timing on the failed load gate; no test, benchmark, or scratch was created.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 03:17 sample.
 - [ ] Complete the remaining source-to-source mapping and derive the unique eligible optimization count; Round 2's 21 previously unannotated rows are reconciled, but 177 reverse-reference gaps remain and are not an eligibility count.
+
+## CP3640 — Round 2 crosswalk status correction — 2026-12-18
+
+- Corrected the stale crosswalk paragraph for Round 2 `M222`–`M237`: `M225` is implemented on primary and the other 15 rows remain unchecked after individual screens; CP3638 had already reconciled their status notes. The source rows and their related catalog links do not by themselves establish eligible behavior-preserving optimizations. The global owner/caller/test/benchmark/failure map and unique eligible count remain open.
+- `make -s verify-product-idea-crosswalk` passed with 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No tests, benchmarks, or production edits ran. Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- [x] 2026-12-18 03:26 (0:06) Corrected the crosswalk status summary, validated Product Idea row coverage, and verified the task-owned temp audit was empty.
+- [ ] Complete the remaining source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 03:17 sample.

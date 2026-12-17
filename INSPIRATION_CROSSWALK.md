@@ -655,11 +655,13 @@ identical scope.
 | `M-U30` | `MZ-037` | `MZ-31` | `M216` | The weighted incremental Top-K operator is the shared implementation family. Its planner/arrangement wiring remains open and is not implied by the operator or the checked catalog rows. |
 | `M-U06`, `M-U07`, `M-U28`, `M-U29`, `M-U31` | `MZ-034`–`MZ-036`, `MZ-039`, `MZ-040` | `MZ-28`, `MZ-29`, `MZ-40`, `MZ-41` | `M215` | Differential windows, late-data policy, monotonicity proofs, recursive maintenance, and retractable aggregates share signed-update and incremental-maintenance concepts. `M215` links only the join-maintenance portion; temporal joins, generic negative diffs, recursive fixpoints, and delta joins remain distinct operator semantics. |
 
-Round 2 `M222`–`M237` remain open in their source checklist; their related
-Product Idea Gaps or Engine Ideas entries do not close them. This first pass
-classifies links, not implementation eligibility. Source checkbox reconciliation
-and exact owner/test/benchmark review are still required before counting unique
-eligible behavior-preserving optimizations.
+Round 2 `M222`–`M237` remain source rows; `M225` is implemented, while 15 rows
+remain unchecked after individual screening. CP3638 reconciled their status
+notes and the remaining unchecked rows now carry explicit dispositions.
+Related Product Idea Gaps or Engine Ideas entries do not close those independent
+contracts. This crosswalk is not a count of eligible optimizations: the global
+owner, caller, test, matched-benchmark, and failure reconciliation remains
+incomplete, so the unique eligible count is still unknown.
 
 Round 2 M222 is screened but remains unchecked: current-primary
 `ReplicaHotHandoff` installs and catches up one replacement replica; it does
