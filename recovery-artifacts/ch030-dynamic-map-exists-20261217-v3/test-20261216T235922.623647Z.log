@@ -1,0 +1,10 @@
+=== RUN   TestCH030DynamicMapExistsAAV3Schedule
+--- PASS: TestCH030DynamicMapExistsAAV3Schedule (0.00s)
+=== RUN   TestCH030DynamicMapExistsAAV3BlockMeans
+=== RUN   TestCH030DynamicMapExistsAAV3BlockMeans/ABBA
+=== RUN   TestCH030DynamicMapExistsAAV3BlockMeans/BAAB
+--- PASS: TestCH030DynamicMapExistsAAV3BlockMeans (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAV3BlockMeans/ABBA (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAV3BlockMeans/BAAB (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.006s

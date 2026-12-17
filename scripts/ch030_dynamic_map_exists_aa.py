@@ -52,32 +52,12 @@ def inspect_current_host() -> tuple[HostSample, tuple[str, ...]]:
 
 
 def main() -> int:
-    repo = Path(__file__).resolve().parents[1]
-    try:
-        sample, failures = inspect_current_host()
-    except (OSError, subprocess.CalledProcessError, ValueError) as error:
-        print(f"host_gate=error reason={error}; runner_not_invoked", file=sys.stderr)
-        return 1
-
-    if failures:
-        print(
-            f"host_gate=defer load={sample.load_text} runnable={sample.runnable} "
-            f"cpus={sample.cpus} limit=8/8 on 32 CPUs "
-            f"failed={','.join(failures)}; runner_not_invoked",
-            flush=True,
-        )
-        return 0
-
     print(
-        f"host_gate=pass load={sample.load_text} runnable={sample.runnable} "
-        f"cpus={sample.cpus} limit=8/8",
-        flush=True,
+        "CH-030 FTS-011 v2 schedule is closed; use "
+        "benchmark-ch030-dynamic-map-exists-aa-v3",
+        file=sys.stderr,
     )
-    environment = os.environ.copy()
-    environment["HATRIE_CH030_DYNAMIC_MAP_EXISTS_AA"] = "1"
-    return subprocess.run(
-        build_runner_command(repo), cwd=repo, env=environment, check=False
-    ).returncode
+    return 2
 
 
 if __name__ == "__main__":

@@ -34132,3 +34132,20 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
   `total: 0`, `remaining: []`; exact `/tmp` scan for `hatrie-sql-in-*` found no
   path, and the RPD-011 evidence directory is absent. No cleanup was needed.
   Keep schedule 002 open and wait for a later eligible sample.
+
+## FTS-011 v3 one-shot closure and cleanup audit — 2026-12-17 08:18 SGT
+
+- The v3 Python gate passed 8 tests. The focused Go schedule/order/mean tests
+  passed; earlier expected-red Python and Go checks are preserved in
+  `GOAL_PROGRESS.md` and the v3 evidence directory. Each focused test target's
+  immediate owned-temp audit returned total `0`, `remaining: []`.
+- The single registered v3 A/A run passed its external host gate, then stopped
+  before fixture setup because the pinned Go process reported one CPU. The
+  isolated runner reported `scratch_removed=True`; its immediate owned-temp
+  audit returned total `0`, `remaining: []`, and exact `/tmp` scans for
+  `hatrie-sql-in-*` and `hatrie-ch030-v3-*` found no paths.
+- After v3 was permanently closed, the ordinary Make entry point passed its
+  fixture syntax check and exited `2` at the closed-schedule guard before host
+  sampling or runner startup. The follow-up temp status also returned total
+  `0`, `remaining: []`; process inspection found no active runner. No manual
+  cleanup was needed.

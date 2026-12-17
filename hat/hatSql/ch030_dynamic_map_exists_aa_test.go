@@ -13,17 +13,20 @@ import (
 )
 
 const (
-	ch030DynamicMapExistsAAPairCount   = 8
-	ch030DynamicMapExistsAAArmDuration = 2 * time.Second
-	ch030DynamicMapExistsAALoadLimit   = 8.0
-	ch030DynamicMapExistsAARunnable    = 8
-	ch030DynamicMapExistsAACPUCount    = 32
+	ch030DynamicMapExistsAAPairCount     = 8
+	ch030DynamicMapExistsAAArmDuration   = 2 * time.Second
+	ch030DynamicMapExistsAAV3BlockCount  = 8
+	ch030DynamicMapExistsAAV3ArmDuration = time.Second
+	ch030DynamicMapExistsAALoadLimit     = 8.0
+	ch030DynamicMapExistsAARunnable      = 8
+	ch030DynamicMapExistsAACPUCount      = 32
 )
 
 var (
 	ch030DynamicMapExistsAARowCounts           = []int{1024, 10_000}
 	ch030DynamicMapExistsAAPresencePercentages = []int{10, 75}
 	ch030DynamicMapExistsAAPathCounts          = []int{2, 8, 32}
+	ch030DynamicMapExistsAAV3RowCounts         = []int{10_000}
 )
 
 type ch030DynamicMapExistsAAHostSample struct {
@@ -183,8 +186,9 @@ func TestCH030DynamicMapExistsAASetup(t *testing.T) {
 
 func TestCH030DynamicMapExistsUnchangedSourceAA(t *testing.T) {
 	if os.Getenv("HATRIE_CH030_DYNAMIC_MAP_EXISTS_AA") != "1" {
-		t.Skip("run only through the gated CH-030 A/A target")
+		t.Skip("closed FTS-011 v2 schedule")
 	}
+	t.Fatal("FTS-011 v2 schedule is closed; use the separately preregistered v3 target")
 	if !ch030DynamicMapExistsAACheckLiveHost(t, "before setup") {
 		t.Skip("host gate deferred the A/A schedule before setup")
 	}
@@ -279,6 +283,108 @@ func TestCH030DynamicMapExistsUnchangedSourceAA(t *testing.T) {
 		t.Logf("cell rows=%d presence=%d paths=%d result_rows=%d checksum=%016x", cell.rows, cell.presence, cell.paths, cell.resultRows, cell.checksum)
 		t.Logf("ns_per_scan A=%v B=%v ratio=%v spreads=%.4f/%.4f/%.4f", ch030DynamicMapExistsAAValues(cell.a, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.nsPerScan }), ch030DynamicMapExistsAAValues(cell.b, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.nsPerScan }), cell.ratios, cell.aSpread, cell.bSpread, cell.ratioSpread)
 		t.Logf("bytes_per_scan A=%v B=%v allocs_per_scan A=%v B=%v", ch030DynamicMapExistsAAValues(cell.a, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.bytesPerScan }), ch030DynamicMapExistsAAValues(cell.b, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.bytesPerScan }), ch030DynamicMapExistsAAValues(cell.a, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.allocsPerScan }), ch030DynamicMapExistsAAValues(cell.b, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.allocsPerScan }))
+	}
+}
+
+func TestCH030DynamicMapExistsUnchangedSourceAAV3(t *testing.T) {
+	if os.Getenv("HATRIE_CH030_DYNAMIC_MAP_EXISTS_AA_V3") != "1" {
+		t.Skip("closed FTS-011 v3 schedule")
+	}
+	t.Fatal("FTS-011 v3 schedule is closed after its pinned-CPU host gate mismatch")
+	if !ch030DynamicMapExistsAACheckLiveHost(t, "v3 before fixture setup") {
+		t.Fatalf("host gate failed after v3 start; close this one-shot schedule")
+	}
+	cellResults := make([]ch030DynamicMapExistsAACellResult, 0, len(ch030DynamicMapExistsAAV3RowCounts)*len(ch030DynamicMapExistsAAPresencePercentages)*len(ch030DynamicMapExistsAAPathCounts))
+
+	for _, rowCount := range ch030DynamicMapExistsAAV3RowCounts {
+		for _, presence := range ch030DynamicMapExistsAAPresencePercentages {
+			for _, pathCount := range ch030DynamicMapExistsAAPathCounts {
+				name := fmt.Sprintf("rows_%d_presence_%d_paths_%d", rowCount, presence, pathCount)
+				if !t.Run(name, func(t *testing.T) {
+					if !ch030DynamicMapExistsAACheckLiveHost(t, "v3 before workload setup") {
+						t.Fatalf("host gate failed before fixture setup; close this one-shot schedule")
+					}
+					workload, err := newCH030DynamicMapExistsAAWorkload(rowCount, presence, pathCount)
+					if err != nil {
+						t.Fatalf("build rows=%d presence=%d paths=%d workload: %v", rowCount, presence, pathCount, err)
+					}
+					current := func() (SQLQueryResult, error) {
+						result, handled, err := executeSQLColumnarMapScan(workload.query, workload.resolver, nil, nil, nil)
+						if err != nil {
+							return SQLQueryResult{}, err
+						}
+						if !handled {
+							return SQLQueryResult{}, fmt.Errorf("current columnar map scan declined the registered query")
+						}
+						return result, nil
+					}
+					initialResult, err := current()
+					if err != nil {
+						t.Fatalf("initial rows=%d presence=%d paths=%d scan: %v", rowCount, presence, pathCount, err)
+					}
+					if err := ch030DynamicMapExistsAACheckExpectedRows(initialResult, workload.expectedIDs); err != nil {
+						t.Fatalf("initial rows=%d presence=%d paths=%d result: %v", rowCount, presence, pathCount, err)
+					}
+					initialChecksum, err := ch030DynamicMapExistsAAResultChecksum(initialResult)
+					if err != nil {
+						t.Fatalf("initial rows=%d presence=%d paths=%d checksum: %v", rowCount, presence, pathCount, err)
+					}
+
+					validateRows := func(result SQLQueryResult) error {
+						return ch030DynamicMapExistsAACheckExpectedRows(result, workload.expectedIDs)
+					}
+					aMeans := make([]ch030DynamicMapExistsAAArmSample, ch030DynamicMapExistsAAV3BlockCount)
+					bMeans := make([]ch030DynamicMapExistsAAArmSample, ch030DynamicMapExistsAAV3BlockCount)
+					ratios := make([]float64, ch030DynamicMapExistsAAV3BlockCount)
+					for block := 0; block < ch030DynamicMapExistsAAV3BlockCount; block++ {
+						if !ch030DynamicMapExistsAACheckLiveHost(t, fmt.Sprintf("v3 before block %d", block+1)) {
+							t.Fatalf("host gate failed before block %d; close this one-shot schedule", block+1)
+						}
+						order := ch030DynamicMapExistsAAV3BlockOrder(block)
+						var arms [4]ch030DynamicMapExistsAAArmSample
+						for armIndex := range order {
+							arms[armIndex], err = ch030DynamicMapExistsAAArmFor(current, ch030DynamicMapExistsAAV3ArmDuration, validateRows)
+							if err != nil {
+								t.Fatalf("rows=%d presence=%d paths=%d block=%d arm=%d %c: %v", rowCount, presence, pathCount, block+1, armIndex+1, order[armIndex], err)
+							}
+							if arms[armIndex].checksum != initialChecksum {
+								t.Fatalf("rows=%d presence=%d paths=%d block=%d arm=%d result checksum=%016x, want %016x", rowCount, presence, pathCount, block+1, armIndex+1, arms[armIndex].checksum, initialChecksum)
+							}
+						}
+						aNS, bNS, ratio, err := ch030DynamicMapExistsAAV3BlockMeans(block, arms)
+						if err != nil {
+							t.Fatalf("rows=%d presence=%d paths=%d block=%d: %v", rowCount, presence, pathCount, block+1, err)
+						}
+						aMeans[block] = ch030DynamicMapExistsAAArmSample{nsPerScan: aNS, bytesPerScan: arms[0].bytesPerScan, allocsPerScan: arms[0].allocsPerScan, scans: 1, checksum: initialChecksum}
+						bMeans[block] = ch030DynamicMapExistsAAArmSample{nsPerScan: bNS, bytesPerScan: arms[0].bytesPerScan, allocsPerScan: arms[0].allocsPerScan, scans: 1, checksum: initialChecksum}
+						ratios[block] = ratio
+					}
+
+					aNS := ch030DynamicMapExistsAAValues(aMeans, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.nsPerScan })
+					bNS := ch030DynamicMapExistsAAValues(bMeans, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.nsPerScan })
+					aSpread := ch030DynamicMapExistsAASpread(aNS)
+					bSpread := ch030DynamicMapExistsAASpread(bNS)
+					ratioSpread := ch030DynamicMapExistsAASpread(ratios)
+					if aSpread > 0.05 || bSpread > 0.05 || ratioSpread > 0.05 {
+						t.Logf("closed unstable v3 cell rows=%d presence=%d paths=%d A block means=%v B block means=%v paired ratios=%v spreads=%.4f/%.4f/%.4f", rowCount, presence, pathCount, aNS, bNS, ratios, aSpread, bSpread, ratioSpread)
+						t.Fatalf("v3 A/A stability spread exceeded 5%%; close this one-shot schedule before candidate timing")
+					}
+					cellResults = append(cellResults, ch030DynamicMapExistsAACellResult{
+						rows: rowCount, presence: presence, paths: pathCount,
+						resultRows: len(workload.expectedIDs), checksum: initialChecksum,
+						a: aMeans, b: bMeans, ratios: ratios,
+						aSpread: aSpread, bSpread: bSpread, ratioSpread: ratioSpread,
+					})
+				}) {
+					t.Fatalf("v3 cell %s failed; stop the one-shot schedule", name)
+				}
+			}
+		}
+	}
+	for _, cell := range cellResults {
+		t.Logf("v3 cell rows=%d presence=%d paths=%d result_rows=%d checksum=%016x", cell.rows, cell.presence, cell.paths, cell.resultRows, cell.checksum)
+		t.Logf("v3 ns_per_scan A_block_means=%v B_block_means=%v paired_ratio=%v spreads=%.4f/%.4f/%.4f", ch030DynamicMapExistsAAValues(cell.a, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.nsPerScan }), ch030DynamicMapExistsAAValues(cell.b, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.nsPerScan }), cell.ratios, cell.aSpread, cell.bSpread, cell.ratioSpread)
+		t.Logf("v3 bytes_per_scan A_block_means=%v B_block_means=%v allocs_per_scan A_block_means=%v B_block_means=%v", ch030DynamicMapExistsAAValues(cell.a, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.bytesPerScan }), ch030DynamicMapExistsAAValues(cell.b, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.bytesPerScan }), ch030DynamicMapExistsAAValues(cell.a, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.allocsPerScan }), ch030DynamicMapExistsAAValues(cell.b, func(sample ch030DynamicMapExistsAAArmSample) float64 { return sample.allocsPerScan }))
 	}
 }
 
@@ -434,13 +540,20 @@ func ch030DynamicMapExistsAAResultChecksum(result SQLQueryResult) (uint64, error
 }
 
 func ch030DynamicMapExistsAAArm(run func() (SQLQueryResult, error)) (ch030DynamicMapExistsAAArmSample, error) {
+	return ch030DynamicMapExistsAAArmFor(run, ch030DynamicMapExistsAAArmDuration, nil)
+}
+
+func ch030DynamicMapExistsAAArmFor(run func() (SQLQueryResult, error), duration time.Duration, validate func(SQLQueryResult) error) (ch030DynamicMapExistsAAArmSample, error) {
+	if duration <= 0 {
+		return ch030DynamicMapExistsAAArmSample{}, fmt.Errorf("arm duration must be positive")
+	}
 	runtime.GC()
 	var before, after runtime.MemStats
 	runtime.ReadMemStats(&before)
 	started := time.Now()
 	var scans uint64
 	var lastResult SQLQueryResult
-	for time.Since(started) < ch030DynamicMapExistsAAArmDuration {
+	for time.Since(started) < duration {
 		result, err := run()
 		if err != nil {
 			return ch030DynamicMapExistsAAArmSample{}, err
@@ -452,6 +565,11 @@ func ch030DynamicMapExistsAAArm(run func() (SQLQueryResult, error)) (ch030Dynami
 	runtime.ReadMemStats(&after)
 	if scans == 0 {
 		return ch030DynamicMapExistsAAArmSample{}, fmt.Errorf("arm completed no scans")
+	}
+	if validate != nil {
+		if err := validate(lastResult); err != nil {
+			return ch030DynamicMapExistsAAArmSample{}, fmt.Errorf("validate final arm result: %w", err)
+		}
 	}
 	checksum, err := ch030DynamicMapExistsAAResultChecksum(lastResult)
 	if err != nil {
@@ -498,4 +616,121 @@ func ch030DynamicMapExistsAASpread(values []float64) float64 {
 		return math.Inf(1)
 	}
 	return maximum/minimum - 1
+}
+
+func TestCH030DynamicMapExistsAAV3Schedule(t *testing.T) {
+	if !reflect.DeepEqual(ch030DynamicMapExistsAAV3RowCounts, []int{10_000}) {
+		t.Fatalf("v3 row counts = %v, want [10000]", ch030DynamicMapExistsAAV3RowCounts)
+	}
+	if ch030DynamicMapExistsAAV3BlockCount != 8 {
+		t.Fatalf("v3 block count = %d, want 8", ch030DynamicMapExistsAAV3BlockCount)
+	}
+	if ch030DynamicMapExistsAAV3ArmDuration != time.Second {
+		t.Fatalf("v3 arm duration = %s, want 1s", ch030DynamicMapExistsAAV3ArmDuration)
+	}
+	want := [][4]byte{
+		{'A', 'B', 'B', 'A'},
+		{'B', 'A', 'A', 'B'},
+		{'A', 'B', 'B', 'A'},
+		{'B', 'A', 'A', 'B'},
+		{'A', 'B', 'B', 'A'},
+		{'B', 'A', 'A', 'B'},
+		{'A', 'B', 'B', 'A'},
+		{'B', 'A', 'A', 'B'},
+	}
+	for block, expected := range want {
+		if got := ch030DynamicMapExistsAAV3BlockOrder(block); got != expected {
+			t.Errorf("block %d order = %q, want %q", block, got, expected)
+		}
+	}
+}
+
+func ch030DynamicMapExistsAAV3BlockOrder(block int) [4]byte {
+	if block%2 == 0 {
+		return [4]byte{'A', 'B', 'B', 'A'}
+	}
+	return [4]byte{'B', 'A', 'A', 'B'}
+}
+
+func ch030DynamicMapExistsAAV3BlockMeans(block int, arms [4]ch030DynamicMapExistsAAArmSample) (float64, float64, float64, error) {
+	if block < 0 || block >= ch030DynamicMapExistsAAV3BlockCount {
+		return 0, 0, 0, fmt.Errorf("block index %d is outside the v3 schedule", block)
+	}
+	for index, sample := range arms {
+		if !ch030DynamicMapExistsAAResourcesEqual(arms[0], sample) {
+			return 0, 0, 0, fmt.Errorf("arm %d has different integer-reported resources", index+1)
+		}
+		if sample.checksum != arms[0].checksum {
+			return 0, 0, 0, fmt.Errorf("arm %d has a different result checksum", index+1)
+		}
+		if sample.nsPerScan <= 0 || math.IsNaN(sample.nsPerScan) || math.IsInf(sample.nsPerScan, 0) {
+			return 0, 0, 0, fmt.Errorf("arm %d has invalid ns/op %.4f", index+1, sample.nsPerScan)
+		}
+	}
+
+	var aSum, bSum float64
+	var aCount, bCount int
+	for index, condition := range ch030DynamicMapExistsAAV3BlockOrder(block) {
+		switch condition {
+		case 'A':
+			aSum += arms[index].nsPerScan
+			aCount++
+		case 'B':
+			bSum += arms[index].nsPerScan
+			bCount++
+		default:
+			return 0, 0, 0, fmt.Errorf("block %d has invalid arm label %q", block, condition)
+		}
+	}
+	if aCount != 2 || bCount != 2 {
+		return 0, 0, 0, fmt.Errorf("block %d has %d A and %d B arms, want two each", block, aCount, bCount)
+	}
+	aMean, bMean := aSum/float64(aCount), bSum/float64(bCount)
+	return aMean, bMean, aMean / bMean, nil
+}
+
+func TestCH030DynamicMapExistsAAV3BlockMeans(t *testing.T) {
+	tests := []struct {
+		name  string
+		block int
+		arms  [4]ch030DynamicMapExistsAAArmSample
+	}{
+		{
+			name:  "ABBA",
+			block: 0,
+			arms: [4]ch030DynamicMapExistsAAArmSample{
+				{nsPerScan: 100, bytesPerScan: 1000, allocsPerScan: 10, scans: 10},
+				{nsPerScan: 200, bytesPerScan: 1000, allocsPerScan: 10, scans: 10},
+				{nsPerScan: 220, bytesPerScan: 1000, allocsPerScan: 10, scans: 10},
+				{nsPerScan: 120, bytesPerScan: 1000, allocsPerScan: 10, scans: 10},
+			},
+		},
+		{
+			name:  "BAAB",
+			block: 1,
+			arms: [4]ch030DynamicMapExistsAAArmSample{
+				{nsPerScan: 200, bytesPerScan: 1000, allocsPerScan: 10, scans: 10},
+				{nsPerScan: 100, bytesPerScan: 1000, allocsPerScan: 10, scans: 10},
+				{nsPerScan: 120, bytesPerScan: 1000, allocsPerScan: 10, scans: 10},
+				{nsPerScan: 220, bytesPerScan: 1000, allocsPerScan: 10, scans: 10},
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			aMean, bMean, ratio, err := ch030DynamicMapExistsAAV3BlockMeans(test.block, test.arms)
+			if err != nil {
+				t.Fatalf("block means: %v", err)
+			}
+			if aMean != 110 || bMean != 210 || math.Abs(ratio-110.0/210.0) > 1e-12 {
+				t.Fatalf("block means = A %.2f, B %.2f, ratio %.12f; want A 110, B 210, ratio %.12f", aMean, bMean, ratio, 110.0/210.0)
+			}
+		})
+	}
+
+	unequalResources := tests[0].arms
+	unequalResources[2].bytesPerScan++
+	if _, _, _, err := ch030DynamicMapExistsAAV3BlockMeans(0, unequalResources); err == nil {
+		t.Fatal("block means accepted unequal integer-reported resources")
+	}
 }

@@ -44736,6 +44736,31 @@ regression.
   gate passes and immediately before invoking the isolated runner. A started
   run is one-shot even if it fails; preserve its receipt and logs.
 
+#### FTS-011 v3 one-shot outcome — closed 2026-12-17 08:06 SGT
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa-v3` passed its external gate
+  at load1/load5/load15 `3.3/5.38/5.06`, 6 runnable tasks, and 32 CPUs. It
+  created the v3 receipt at 08:03:07 SGT and invoked the isolated runner pinned
+  to CPU 2.
+- Before fixture setup, the Go gate read load `4.81/4.84/4.89`, 3 runnable,
+  but `runtime.NumCPU()` returned `1` after the runner pinned itself. The
+  schedule failed the CPU-count gate before workload construction: no fixture,
+  A/A arm, control result, or candidate timing ran. This is a harness gate
+  defect, not a product result. Close v3 and never rerun it.
+- Preserve receipt
+  `recovery-artifacts/ch030-dynamic-map-exists-20261217-v3/aa-schedule-v3.json`
+  and runner log
+  `recovery-artifacts/ch030-dynamic-map-exists-20261217-v3/test-20261217T000307.521829Z.log`.
+  The isolated runner reported `scratch_removed=True`; immediate
+  `make -s optimization-tmp-current-status` returned total `0`,
+  `remaining: []`, and the exact `/tmp/hatrie-sql-in-*` scan was empty.
+- The v3 entry point and Go test now refuse the consumed schedule even when the
+  receipt is absent from another checkout. Python coverage verifies this
+  refusal. Any continuation requires a separately preregistered v4 with a new
+  receipt/evidence path and a pre-pin host CPU count; the runner already
+  captures that count in `HATRIE_OPTIMIZATION_HOST_CPU_LIMIT`. Add regression
+  coverage for the pinned-one-CPU case before another A/A run.
+
 ## CH-042 per-query A/A stability closure — 2026-12-16 22:20 SGT
 
 - `make -s benchmark-ch042-hattrie-sampling-aa` passed the fresh outer `8/8`

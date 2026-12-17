@@ -61532,10 +61532,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-17 07:34 (0:10) Reconciled the closed FTS-011 v2 failure with current source, selected a distinct 10,000-row balanced-block v3 method, and recorded its scope and acceptance gates.
 - [x] 2026-12-17 07:35 (0:01) Validated the v3 BENCHMARK.md preregistration and confirmed the immediate task-owned temp audit was empty.
 - [x] 2026-12-17 07:41 (0:06) Published the preregistration and CP3545 on verified upstream master as `73130986b92466e2ebdf3f61e96e71ebc3d6b1a5`; post-push fetch matched with zero ahead/behind.
-- [ ] Add test-first schedule, block-order, receipt, and closed-v2 refusal coverage; confirm the expected red before implementation.
-- [ ] Implement the v3 wrapper and A/A block harness; run focused coverage, audit and verify test-owned temporary cleanup.
-- [ ] Run v3 unchanged-source A/A only after its harness passes and a fresh eligible `8/8` host gate; close v3 if any result, resource, or stability gate fails.
-- [ ] Run test-only candidate timing only after every v3 A/A gate passes; integrate production code only after exact parity and the registered latency/resource gates pass.
+- [x] 2026-12-17 07:51 (0:09) Added v3 schedule/block-order/receipt tests and closed-v2 refusal coverage; the Python and Go checks produced the expected pre-implementation reds, with task-owned temp cleanup verified.
+- [x] 2026-12-17 08:08 (0:17) Implemented the v3 wrapper and balanced Go harness; all eight Python contract tests and the focused Go order/mean tests passed, and normal closed-schedule entries refuse. Temp audits were zero.
+- [x] 2026-12-17 08:06 (0:03) Started the v3 one-shot after an eligible outer gate; the pinned process reported `runtime.NumCPU() == 1`, so the inner gate closed before fixture setup. No A/A arm or candidate timing ran; receipt/log preserved and scratch audit was zero.
+- [ ] Run candidate timing only after a separately preregistered schedule passes stable controls; v3 is closed before fixture setup, so candidate timing is blocked pending v4.
+- [ ] Run RPD-011 schedule 002 and SQL time-partition A/A only after later fresh eligible `8/8` gates.
+- [ ] Continue the five-source hundreds-each optimization objective; 847 catalog rows remain open or unverified, and the globally unique eligible count remains unknown.
+
+## CP3546 — FTS-011 v3 harness test-first contract — 2026-12-17
+
+- Added Python contract tests for the six-cell 10k-row schedule, alternating ABBA/BAAB order, isolated pinned runner command, no-replace receipt, pre-run receipt refusal, host-gate deferral, receipt-before-runner ordering, and closed-v2 refusal. Added Go characterization tests for v3 row count, eight one-second blocks, ABBA/BAAB order, per-condition two-arm means, ratios, and integer-reported resource equality. Added Make targets that run the focused tests and audit test-owned temporary paths.
+- Expected red results before implementation: `make -s test-ch030-dynamic-map-exists-aa-gate` exited `2` because the current v2 `main` still sampled the host, triggering the test's assertion before any runner call. `make -s test-ch030-dynamic-map-exists-aa-v3-gate` exited `2` with `ModuleNotFoundError: ch030_dynamic_map_exists_aa_v3`. The focused Go target exited `1` at compile time on the intentionally missing v3 constants/helpers. These are expected TDD failures; no production source changed.
+- The Go runner took 1m41s, retained its compiler-error log at `recovery-artifacts/ch030-dynamic-map-exists-20261217-v3/test-20261216T234907.923393Z.log`, and reported `scratch_removed=True`. Each Python target's immediate `optimization-tmp-current-status` audit reported total `0`, `remaining: []`; the Go target audit also reported total `0`, `remaining: []`. Exact `/tmp` scans found no `hatrie-sql-in-*` or `hatrie-ch030-v3-*` paths. No manual cleanup was needed.
+- One read-only search also named nonexistent `scripts/optimization-tmp-current-status.py` and exited `2`; no files changed. The actual status entry point is `make -s optimization-tmp-current-status`; do not retry the guessed path.
+- Existing duplicate/overriding-recipe warnings came from unrelated dirty Makefile modules. Preserve those changes. The current v2 schedule remains closed; its target must refuse before host sampling or runner startup.
+- [x] 2026-12-17 07:51 (0:09) Confirmed the v3 contracts fail for the expected missing implementation and verified the runner scratch and exact task-owned `/tmp` prefixes were cleaned.
+- [x] 2026-12-17 08:08 (0:17) Implemented the v3 wrapper and balanced Go harness; all eight Python contract tests and the focused Go order/mean tests passed, and normal closed-schedule entries refuse. Temp audits were zero.
+- [x] 2026-12-17 08:06 (0:03) Started the v3 one-shot after an eligible outer gate; the pinned process reported `runtime.NumCPU() == 1`, so the inner gate closed before fixture setup. No A/A arm or candidate timing ran; receipt/log preserved and scratch audit was zero.
+- [ ] Run candidate timing only after a separately preregistered schedule passes stable controls; v3 is closed before fixture setup, so candidate timing is blocked pending v4.
 - [ ] Run RPD-011 schedule 002 and SQL time-partition A/A only after later fresh eligible `8/8` gates.
 - [ ] Continue the five-source hundreds-each optimization objective; 847 catalog rows remain open or unverified, and the globally unique eligible count remains unknown.
 
@@ -61562,4 +61576,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] If SQL controls pass, add the test-only lower-bound parity comparison, then run candidate timing only after exact parity and all registered gates pass.
 - [ ] Run RPD-011 schedule 002 only after a later fresh eligible `8/8` gate; require every unchanged-source stability and resource gate before candidate timing.
 - [ ] Implement the remote-part eviction candidate only after stable controls and public-API parity; keep it only if all preregistered latency/resource limits pass, otherwise restore and record the rejection.
+- [ ] Continue the five-source hundreds-each optimization objective; 847 catalog rows remain open or unverified, and the globally unique eligible count is unknown.
+
+## CP3547 — FTS-011 v3 one-shot CPU-gate failure and closure — 2026-12-17
+
+- Resume preflight fetched `origin master`; local `master`, `FETCH_HEAD`, and `origin/master` match at `03492899a7a8ffc65d796ccaecaffbe213738ce5`, zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact changes remain untouched.
+- FTS-011 v3's one-shot external gate passed at load1/load5/load15 `3.3/5.38/5.06`, 6 runnable tasks on 32 CPUs. Its receipt was created at 08:03:07 SGT and the runner pinned itself to CPU 2. Before fixture setup, Go observed `4.81/4.84/4.89` load and 3 runnable tasks, but `runtime.NumCPU()` returned 1 under that affinity. The registered CPU gate failed; no fixture, A/A arm, candidate timing, or production change occurred. Close v3 permanently and do not retry it.
+- Evidence is retained at `recovery-artifacts/ch030-dynamic-map-exists-20261217-v3/aa-schedule-v3.json` and `test-20261217T000307.521829Z.log`. The expected-red compile log and green Go helper-test log are also retained in that directory. The v3 Python gate passed 8 tests; focused Go schedule/order/mean tests passed before the one-shot; the normal v3 Make target now passes fixture syntax and refuses with exit 2. The earlier v2 entrypoint also refuses before host sampling.
+- Root cause and correction target: the isolated runner captures the allowed CPU count before pinning in `HATRIE_OPTIMIZATION_HOST_CPU_LIMIT`; the Go gate must use that pre-pin value when present. Add regression coverage and a distinct, preregistered v4 with a new receipt/evidence path before any new A/A run.
+- Expected test-first reds were the missing v3 module/helpers; they are preserved as expected-red evidence. A broad-context Go edit temporarily misplaced a test closure and `gofmt` caught the syntax error; exact test scopes were corrected and formatting passed. Two stale documentation patch anchors failed before writing; the files were reread and the v3 outcome was recorded. Do not retry those stale anchors.
+- Latest `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`; the exact `/tmp/hatrie-sql-in-*` scan was empty, and process inspection found no runner. No cleanup was needed.
+- [x] 2026-12-17 08:18 (0:12) Closed and documented the consumed FTS-011 v3 one-shot after its pinned-CPU gate failure; retained receipts/logs and confirmed task-owned temporary paths are clear.
+- [ ] Test and implement the pre-pin CPU-count gate fix, then preregister an independent FTS-011 v4 before any new A/A run; v3 must remain closed.
+- [ ] Run FTS-011 candidate timing only after a separately preregistered version passes stable unchanged-source controls and all parity/resource gates.
 - [ ] Continue the five-source hundreds-each optimization objective; 847 catalog rows remain open or unverified, and the globally unique eligible count is unknown.

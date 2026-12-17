@@ -1,0 +1,12 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch030_dynamic_map_exists_aa_test.go:504:24: undefined: ch030DynamicMapExistsAAV3RowCounts
+hat/hatSql/ch030_dynamic_map_exists_aa_test.go:505:48: undefined: ch030DynamicMapExistsAAV3RowCounts
+hat/hatSql/ch030_dynamic_map_exists_aa_test.go:507:5: undefined: ch030DynamicMapExistsAAV3BlockCount
+hat/hatSql/ch030_dynamic_map_exists_aa_test.go:508:43: undefined: ch030DynamicMapExistsAAV3BlockCount
+hat/hatSql/ch030_dynamic_map_exists_aa_test.go:510:5: undefined: ch030DynamicMapExistsAAV3ArmDuration
+hat/hatSql/ch030_dynamic_map_exists_aa_test.go:511:45: undefined: ch030DynamicMapExistsAAV3ArmDuration
+hat/hatSql/ch030_dynamic_map_exists_aa_test.go:524:13: undefined: ch030DynamicMapExistsAAV3BlockOrder
+hat/hatSql/ch030_dynamic_map_exists_aa_test.go:559:32: undefined: ch030DynamicMapExistsAAV3BlockMeans
+hat/hatSql/ch030_dynamic_map_exists_aa_test.go:571:21: undefined: ch030DynamicMapExistsAAV3BlockMeans
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL

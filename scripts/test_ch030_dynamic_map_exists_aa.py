@@ -1,45 +1,24 @@
-"""Test the registered CH-030 unchanged-source A/A schedule wrapper."""
+"""Test that the closed CH-030 v2 A/A entry point cannot be replayed."""
 
-from pathlib import Path
-import sys
+import io
 import unittest
+from unittest.mock import patch
 
-from ch030_dynamic_map_exists_aa import (
-    ARM_DURATION,
-    EVIDENCE_DIR,
-    PAIR_COUNT,
-    PATH_COUNTS,
-    PRESENCE_PERCENTAGES,
-    ROW_COUNTS,
-    TEST_RUN,
-    build_runner_command,
-)
+import ch030_dynamic_map_exists_aa as v2
 
 
 class CH030DynamicMapExistsAATests(unittest.TestCase):
-    def test_schedule_matches_preregistration(self) -> None:
-        self.assertEqual(ROW_COUNTS, (1024, 10_000))
-        self.assertEqual(PRESENCE_PERCENTAGES, (10, 75))
-        self.assertEqual(PATH_COUNTS, (2, 8, 32))
-        self.assertEqual(PAIR_COUNT, 8)
-        self.assertEqual(ARM_DURATION, "2s")
-        self.assertEqual(
-            EVIDENCE_DIR,
-            "recovery-artifacts/ch030-dynamic-map-exists-20261215-v2",
-        )
+    def test_closed_v2_refuses_before_host_sampling_or_runner(self) -> None:
+        with (
+            patch.object(v2, "inspect_current_host", side_effect=AssertionError("host sampled")) as host,
+            patch.object(v2.subprocess, "run") as runner,
+            patch("sys.stderr", new_callable=io.StringIO) as stderr,
+        ):
+            self.assertEqual(v2.main(), 2)
 
-    def test_runner_uses_the_isolated_one_cpu_test_path(self) -> None:
-        root = Path("/repo")
-        command = build_runner_command(root)
-
-        self.assertEqual(command[0], sys.executable)
-        self.assertIn(str(root / "scripts/optimization_go_test_runner.py"), command)
-        self.assertEqual(command[command.index("--mode") + 1], "test")
-        self.assertEqual(command[command.index("--package") + 1], "./hat/hatSql")
-        self.assertEqual(command[command.index("--run") + 1], TEST_RUN)
-        self.assertEqual(command[command.index("--cpu") + 1], "1")
-        self.assertEqual(command[command.index("--gomaxprocs") + 1], "1")
-        self.assertEqual(command[command.index("--evidence") + 1], EVIDENCE_DIR)
+        host.assert_not_called()
+        runner.assert_not_called()
+        self.assertIn("closed", stderr.getvalue().lower())
 
 
 if __name__ == "__main__":
