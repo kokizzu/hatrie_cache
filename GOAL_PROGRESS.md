@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 21:58 SGT
+## Active checkpoint — 2026-12-17 22:04 SGT
 
-- CP3613 source-review commit `3cb9bc511c712d913dcd00eba015acfdb9cbb78d` is verified on upstream `master` with zero ahead/behind; this receipt update follows that publication. Existing unrelated working-tree edits and recovery artifacts remain preserved.
-- CH-048's distinct full-query null-bitmap scan remains unmeasured. Its latest fresh sample at 21:41 SGT was load1/load5/load15 `5.61/6.18/6.88`, with 16 runnable tasks on 32 CPUs; the runnable limit of 8 failed, so no control or candidate runner started. Do not reuse this sample or the closed numeric-OR schedule.
+- CP3614's host-gate deferral commit `0b7e3b675d1ee23f62c2ecad7b600fc90774165b` is verified on upstream `master` with zero ahead/behind; this receipt update follows that publication. Existing unrelated working-tree edits and recovery artifacts remain preserved.
+- CH-048's distinct full-query null-bitmap scan remains unmeasured. Its latest fresh sample at 22:01:59 SGT was load1/load5/load15 `7.48/8.26/8.42`, with 8 runnable tasks on 32 CPUs; load5 and load15 failed the limit of 8, so no control or candidate runner started. Do not reuse this or the 22:00 sample, or the closed numeric-OR schedule.
 - CH-037 schedule 003 remains unmeasured. Its latest fresh sample at 21:16 SGT was `8.53/8.11/8.18`, with 8 runnable tasks on 32 CPUs; all load limits failed before the Go runner. Do not reuse the sample.
 - CP3613 reconciled Engine MZ-031: no non-test join caller exists, and the route-only measurement is 11.4x slower CPU for lower maximum worker load. It is not a current-path optimization and is excluded from the eligible count.
 - Grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A remain gated on their own fresh eligible `8/8` samples. Preserve closed schedules and do not reuse failed samples.
 - The refreshed reverse-reference audit still reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 rows linked from Product Idea Gaps. These are crosswalk counts, not implementation or eligibility totals; the unique eligible optimization count remains unknown.
-- The latest owned-temp audit reports total `0`, remaining `[]`. No Go tests, candidate benchmarks, or production edits ran in CP3612/CP3613; production behavior remains unchanged.
+- The latest owned-temp audit reports total `0`, remaining `[]`. No Go tests, candidate benchmarks, or production edits ran in CP3612/CP3613/CP3614; production behavior remains unchanged.
 
 - CP3539 screened the current queue after CP3538's host-gate deferral. The previously measured priority-queue detached-drain and local-partition task-claim schedules are both closed at unstable unchanged-source controls and were not retried. The unchecked catalogs contain 44 Round 2 rows and 14 original rows, but the scan found no new candidate with a verified live public caller, behavior-preserving scope, and open measurement method. The unique eligible count remains unknown. Its documentation is published as `5677dc98c45bc7e7d3e9e75441db3563b043de0b` on `master`. A later fresh SQL time-partition target gate failed at load5/load15 and runnable count before runner setup; cleanup is empty, and the A/A remains open for another later eligible sample. CP3540's gate-deferral and cleanup record is published as `2b52d69c866d4e47ef6c7b0fb469a1bad5a5b835`; post-push fetch verified zero ahead/behind.
 
@@ -62345,4 +62345,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The fresh 22:00 SGT read-only sample was load1/load5/load15 `7.67/8.38/8.46`, 6 runnable tasks on 32 CPUs. A timestamped recheck at 22:01:59 SGT was `7.48/8.26/8.42`, 8 runnable on 32 CPUs. Both fail the load5/load15 limit of 8; the unchanged-source full-query control and candidate runner did not start.
 - No Go process was active during the checks. No Go test, benchmark, candidate timing, production edit, or task-owned temporary path was created. These are host-gate deferrals, not candidate results; do not reuse either sample. Retry only after a later fresh eligible 8/8 sample.
 - `make -s verify-benchmark-md-update` passed after the note was added; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
-- [ ] Publish these deferrals to verified `master`, then record the receipt.
+- [x] 2026-12-17 22:04 (0:04) Published the two-sample CH-048 host-gate deferral as `0b7e3b675`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. No test or candidate timing ran.
