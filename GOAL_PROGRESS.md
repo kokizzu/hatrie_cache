@@ -2,7 +2,7 @@
 
 ## Active checkpoint — 2026-12-18 00:30 SGT
 
-- `master` is the only local branch. CP3622's checkpoint `a80739c0b` and receipt `199a206c1` are verified upstream. The latest pre-edit fetch verified `HEAD == FETCH_HEAD == origin/master` at `c76c364c4dfce7f66cec5850b1176dc13c55482a`, zero ahead/behind.
+- `master` is the only local branch. CP3623's checkpoint `cadeeb441` is verified on `origin/master`; its post-push fetch showed zero ahead/behind. CP3622's checkpoint `a80739c0b` and receipt `199a206c1` remain verified upstream.
 - MZ-035's matched post-change benchmark remains unrun. The fresh 00:30:28 SGT read-only sample was load1/load5/load15 `11.33/14.74/16.47`, runnable `30`, on 32 logical CPUs; all three load values and the runnable count exceeded the gate, so no candidate timing was collected. Do not reuse this sample.
 - The bounded small-batch candidate and its tests/runner remain uncommitted local work from CP3618; its focused tests, race check, package suite, and vet passed, but its matched post-change performance result is still pending. Preserve all unrelated dirty paths and recovery artifacts.
 - The latest owned-temp audit returned total `0`, `remaining: []`. The source crosswalk currently reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 references; these are not eligibility counts. The unique eligible idea count remains unknown across the five-source objective.
@@ -62460,6 +62460,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only host sample at 00:30:28 SGT was load1/load5/load15 `11.33/14.74/16.47`, runnable `30`, on 32 logical CPUs. All four gate conditions failed; no MZ-035 benchmark runner or candidate timing started.
 - Test-first `make -s verify-benchmark-md-update` passed before this checkpoint edit. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no test-owned temporary files were created.
 - [x] 2026-12-18 00:32 (0:02) Recorded the fresh gate deferral; post-edit Markdown validation passed and the immediate owned-temp audit returned total `0`, `remaining: []`.
-- [ ] Publish the CP3623 deferral checkpoint to verified `master` and record the receipt.
+- [x] 2026-12-18 00:33 (0:01) Published CP3623 as `cadeeb441`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master` present.
 - [ ] Run the matched post-change benchmark only after a fresh eligible 8/8 sample; do not reuse the 00:30:28 sample.
 - [ ] Record the matched result, roll back the candidate if it regresses, update benchmark history and source crosswalk, and publish the decision to verified `master`.
