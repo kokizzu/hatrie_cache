@@ -1,6 +1,6 @@
 # Inspiration Catalog Crosswalk
 
-Crosswalk revalidated: 2026-12-15. This is a working, evidence-backed
+Crosswalk revalidated: 2026-12-17. This is a working, evidence-backed
 crosswalk for the optimization goal. Source rows overlap; the gross row sum is
 not a count of unique, unimplemented, or eligible optimizations.
 
@@ -523,10 +523,12 @@ any eligible count.
 
 ## Remaining crosswalk work
 
-- Map every row in Engine Ideas, Inspiration Backlog, and Inspiration Round 2 to
-  current implementation owners, tests, benchmark evidence, prior failures,
-  and overlapping IDs. The Product Idea Gaps catalog already has exact
-  153/153 row coverage (CP3243).
+- Map every remaining row in Engine Ideas, Inspiration Backlog, and Inspiration
+  Round 2 to current implementation owners, tests, benchmark evidence, prior
+  failures, and overlapping IDs. Engine `CH-018` is now screened in the
+  engine-only table below; it remains unreferenced by Product Idea Gaps because
+  that audit counts links from Product Idea Gaps only. Exact Product Idea Gaps
+  row coverage remains 153/153 (CP3243).
 - Re-run on 2026-12-17 returned the same reverse-reference counts first audited
   on 2026-12-15 after the M249 update: 83/151 Engine Ideas, 95/163 Backlog,
   and 110/154 Round 2 audit IDs referenced by Product Idea Gaps. The audit
@@ -538,6 +540,8 @@ any eligible count.
   plus `CH-014b`, and Round 2 has 150 primary rows plus `C223a`–`C223d`. These
   are coverage IDs, not additional primary source rows. These unreferenced IDs
   are reverse-link gaps, not counts of unimplemented or eligible optimizations.
+  The `CH-018` engine-only semantic row map below does not change the Product
+  Idea Gaps reverse-reference total.
   The corrected parser reads both
   inline labeled references and the Materialize table's dedicated catalog
   columns; the CP3243–CP3247 totals omitted those columns.
@@ -585,6 +589,7 @@ Gaps item onto these rows.
 | `CH-013` query condition cache | None exact; `CH-U08`/`CH-U09` cache complete results (adjacent) | None exact | `C207` is the same bounded source-version predicate-match cache | None exact | `SQLQueryConditionCache` is opt-in, keys bounded row-position matches by source version, predicate, collation, and row count, and bypasses missing or drifting versions. Focused tests cover reuse, invalidation, streaming, LRU capacity, and exact matched rows. No non-test constructor caller was found. The 2026-12-13 screen measured 355.27 us uncached, 11.21 us warm, and 441.37 us cold; the separate C207 five-sample run is unpaired, so do not infer a regression or improvement from differing medians ([benchmark](BENCHMARK.md#versioned-columnar-condition-cache), [C207 record](C207_QUERY_CONDITION_CACHE.md)). FTS-030 deduplicates to this owner and bars another cache without an immutable segment owner and measured repeated-query caller workload. No CH-013-specific rejected implementation was found. |
 | `CH-014` uncompressed hot-data cache | None exact; `CH-U08`/`CH-U09` cache complete SQL results and `CH-U30` caches whole remote parts (adjacent, different owners) | `CH-07` decompressed column block cache with admission control is the exact feature. Backlog `CH-14` and benchmark anchor `#ch-014-resumable-mutation-dependency-graph` refer to the distinct mutation dependency graph (`CH-014b`). | None exact; `C207` caches predicate-match positions, not decoded scalar blocks | None exact; RPD-008/RPD-010 concern whole remote parts and byte-range reads | `TypedTableColumnarCacheOptions.DecompressedBlockCache` is default-off and requires compressed batches; decoded values are bounded per cached layout and invalidated with its immutable layout. Focused tests cover value/NULL parity, admission, byte budget, concurrent lookups, large block sizes, default-off behavior, and uncompressed input. No non-test in-repository configuration was found. The recorded 65,536-row repeated full-range projection is 1.17x faster than the disabled path and halves allocations, at a retained cost of 1,073,152 bytes per layout; a selective equality probe is explicitly not counted as a win because pruning leaves too little repeated decode to recover cache overhead ([CH-007 benchmark](BENCHMARK.md#ch-007-decompressed-column-block-cache-with-admission), [feature notes](TYPED_TABLE_DECOMPRESSED_BLOCK_CACHE.md)). No CH-014-specific rejected implementation was found; CP1761 was only a historical ledger-row deferral, and the current primary ledger row is already present. |
 | `CH-041` `GROUPING SETS`/`ROLLUP`/`CUBE` | None exact | None exact | None exact | None exact | The public SQL query path in `hat/hatSql` shares immutable grouping branch plans and selects `sqlGroupingSetsOnePassEligible` for eligible simple aggregates; joins, CTEs, `HAVING`, `ORDER BY`, limits, windows, `DISTINCT`, samples, custom functions, and configured group-memory tracking retain the established fallback. Tests compare one-pass CUBE/ROLLUP output to expanded execution and cover multi-argument `GROUPING_ID` validation/masks. Historical benchmarks report 9.03x faster branch construction, 1.05x on three-set and 16-set query cases, and 2.95x for native one-pass versus expanded branches on a four-row/four-dimension CUBE (40.5% fewer bytes, 3.03x fewer allocations); these are synthetic measurements, not an application workload. The earlier CP1853 branch review correctly deferred additive `GROUPING_ID` at the time; current primary already implements it, so do not replay that commit. No new behavior-preserving candidate is selected. See [implementation and limitations](CH041_GROUPING_PLAN_SHARING.md) and [benchmark history](BENCHMARK.md#ch-041-native-one-pass-grouping-sets). |
+| `CH-018` insert quorum | No exact ClickHouse Product Idea Gaps row; `T-U10` is a related journal-wide quorum that binds sequence and fence token | Backlog `TR-02` directly overlaps the current `WriteQuorum`/`ReplicateCommandWithQuorum` path and request-level `InsertQuorum` | Round 2 `T201` reuses `JournalWriteQuorum` with per-space selection, a related policy rather than the same server/request-level owner | None identified | Current owners are `MonitoringOptions.WriteQuorum`, `CacheGRPCOptions.WriteQuorum`, `hatCommand.Request.InsertQuorum`, and `ReplicateCommandWithQuorum`. Defaults remain off; a request can raise but not weaken the server quorum, is limited to an eligible single public mutation, and does not roll back a local write after a remote quorum failure. Batch and internal requests reject request-level quorum. Tests in `hat/hatCache/insert_quorum_test.go`, `replication_quorum_test.go`, and `hat/hatCommand/insert_quorum_wire_test.go` cover the policy and HTTP/gRPC/JSON/protobuf paths. The five-sample benchmark records feature-off at 371.6 ns/op, 0 B/op, 0 allocs versus the 367.2 ns/op parent (1.01x); enabled server quorum is 138.822 us/op, 14,686 B/op, 161 allocs versus 130.595 us/op, 14,565 B/op, 161 allocs on the parent; request quorum is 125.082 us/op, 14,481 B/op, 161 allocs. The default delta is within short-run variance, while enabled latency is intentional acknowledgment work; these measurements do not establish an optimization. CP3309 held simplification of the validation order because it lacks isolated evidence and could alter error precedence. This is an opt-in durability capability, not a speedup; see [CH-011 measurements](BENCHMARK.md#ch-011-client-insert-quorum), [contract](CH011_INSERT_QUORUM.md), and [CP3309](GOAL_PROGRESS.md#cp3309--screen-engine-ch-018-insert-quorum--2026-12-13). |
 
 ## Materialize cross-catalog links — first pass
 
