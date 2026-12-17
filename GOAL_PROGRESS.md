@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 04:35 SGT
+## Active checkpoint — 2026-12-18 04:39 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3649 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
@@ -9,6 +9,8 @@
 - The MZ-047 Engine row is now mapped to its owner, non-test caller search, tests, benchmark, source overlaps, and C252 history. It is an opt-in capability with no in-tree caller and a scheduler-neutral 0.97x comparison, so it is not an eligible current-path optimization.
 - MZ-048 is now mapped to Product Idea Gaps M-U20, with Backlog MZ-19 marked adjacent and no exact Round 2, FTS, or Redpanda owner found. Its opt-in connector rotator has no in-tree integration caller; the 150.0 vs. 29.31 ns/op pause/resume comparison is non-equivalent. CP1750 already rejects the exact branch attempt; MZ-048 is not an eligible behavior-preserving optimization.
 - MZ-048 crosswalk validation passed: self-test 4/4; Product Idea Gaps crosswalk 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool. Each test was followed immediately by an owned-temp audit returning total `0`, `remaining: []`.
+- MZ-049 is now mapped to Product Idea Gaps M-U46 and the related MZ-26/M202/M227 snapshot boundaries. Its opt-in journal exporter has no in-tree caller; current direct-versus-resumable samples show 1.75 vs. 7.07 ms and 141,328 vs. 324,472 B/op for different durability/retry work. CP1728's repeat branch SHA is already rejected; MZ-049 is not an eligible optimization.
+- MZ-049 crosswalk validation passed: self-test 4/4; Product Idea Gaps crosswalk 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool. Each test was followed immediately by an owned-temp audit returning total `0`, `remaining: []`.
 - Catalog disposition remains partial: Round 2 has 110 checked, 43 unchecked, and one deferred row, with all unchecked rows annotated; TR-39 is parked without a production caller and a matched scheduler workload. Product Idea reverse-link counts (85/151, 95/163, 111/154) are not candidate counts. The remaining work is the source-to-source owner/caller/test/benchmark/failure reconciliation and unique eligible-candidate count.
 - Fresh host-gate recheck at 04:16:18 SGT failed all three `8/8` load limits (`20.12/17.51/15.48`, 12 runnable tasks on 32 CPUs). No MZ-035 test or benchmark ran. The catalog-crosswalk audit still reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea references; these counts do not establish source coverage or optimization eligibility.
 - Fresh MZ-035 gate at 04:32:36 SGT also failed all three limits (`17.23/16.19/16.23`, 17 runnable tasks on 32 CPUs). No MZ-035 test or benchmark ran; no matching `make`, `go`, `bash`, or `hatSql.test` process was listed. Do not reuse this sample.
@@ -45,6 +47,18 @@
 - [x] 2026-12-18 04:32 (0:00) Deferred MZ-035 timing on the fresh failed `8/8` gate without running tests or benchmarks.
 - [x] 2026-12-18 04:35 (0:03) Published CP3649 as `719854c7c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Continue source-to-source mapping with a bounded owner/caller/test/benchmark audit and derive the unique eligible optimization count.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` gate; do not reuse the failed 04:32:36 sample.
+
+## CP3650 — MZ-049 source-to-source mapping — 2026-12-18
+
+- The Engine MZ-049 row was missing from the source-to-source owner map. Added the M-U46 relation, separate exact-frontier subscription snapshot owner (Backlog MZ-26), related Round 2 M202/M227 boundaries, and adjacent FTS-017/Redpanda RPD-004 ideas.
+- `CommandJournal.WriteSnapshotWithResumableExport` is opt-in; a non-test search found only its definition. Tests cover resume without duplicate bytes, fresh atomic publication and sidecar cleanup, and symlinked partial rejection.
+- Current benchmark medians are 1.75 ms / 141,328 B/op / 795 allocs / 10,504 payload-I/O bytes for direct atomic export and 7.07 ms / 324,472 B/op / 1,957 allocs / 21,008 bytes for resumable export. This is an intentional durability/retry cost for an additive API, not a same-semantics optimization comparison. CP1728 rejected repeat branch SHA `aeebabb24ea25f2925c0dab1b63411f6a40ba6bf` due its duplicate compile failure and loss of date/timestamp recovery; do not retry unchanged.
+- Test-first crosswalk audit self-test passed 4 cases before editing; immediate owned-temp audit returned total `0`, `remaining: []`.
+- After editing, `make -s test-inspiration-crosswalk-audit` passed 4/4 cases and `make -s verify-product-idea-crosswalk` passed ClickHouse 50/50, Materialize 50/50, and Tarantool 53/53. Each test's immediate owned-temp audit returned total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
+- [x] 2026-12-18 04:39 (0:04) Added and validated the MZ-049 source-to-source disposition; excluded this durability-costed opt-in API from the behavior-preserving optimization count and verified test-owned cleanup.
+- [ ] Publish CP3650 on upstream `master`, preserving unrelated working-tree paths.
+- [ ] Continue bounded source-to-source mapping and derive the unique eligible optimization count.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` gate; do not reuse the failed 04:32:36 sample.
 
 ## Previous checkpoint rollup — 2026-12-17 22:26 SGT
