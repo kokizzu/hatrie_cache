@@ -61926,3 +61926,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No matching v5 runner was active and the one-shot receipt remains absent. No harness, test, benchmark, workload, or timing arm ran; no task-owned temporary files were created. This is a host deferral, not a candidate result.
 - Do not reuse this sample; keep the one-shot unconsumed until a later fresh eligible gate.
 - [x] 2026-12-17 16:02 (0:02) Published this FTS-011 host deferral as b865bfc77db29dab9260ed80e55842bae4f5ab4a; post-push fetch verified HEAD == FETCH_HEAD == origin/master at zero ahead/behind.
+
+## CP3580 — Engine CH-031 persistent query-log crosswalk — 2026-12-17
+
+- Added a detailed Engine crosswalk row for persistent SQL query logging. Product Idea Gaps `M-U25` is the direct durable-history overlap; `CH-U38` is query-log sampling, `CH-U36`/`CH-U37` are adjacent catalogs, Backlog `CH-04` covers rotation, and Round 2 `C234`/`C235` are adjacent profilers. No exact Redpanda row was found.
+- `SQLQueryManagerOptions.QueryLog` is opt-in and no non-test in-repository caller configures it. The default manager benchmark changed from 3,611 to 3,576 ns/op with identical 3,968 B/op and 29 allocations; this is not paired speedup evidence. Buffered and sync-on-append persistence cost 2,349 ns/op and 646,927 ns/op respectively. This feature is not counted as a behavior-preserving optimization; no production or test code changed. CH-022 remains ineligible and its closed schedule was not retried.
+- Test-first baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed (4 audit cases; exact Product Idea Gaps coverage 50/50, 50/50, 53/53). After the row edit, `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed (4 cases, exact coverage, 432 inspiration items; reverse-reference counts 85/151 Engine, 95/163 Backlog, 110/154 Round 2). Immediate owned-temp audits returned total `0`, remaining `[]`. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules. No Go test or benchmark ran for this documentation-only crosswalk.
+- [ ] Publish the validated crosswalk and checkpoint on verified `origin/master`; verify the post-push fetch before continuing.
+- [ ] Run the FTS-011 v5 one-shot only after all harness checks and a fresh eligible `8/8` host gate; record and close any failed gate without candidate timing.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after their fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Continue source-owner, caller, test, benchmark, failure, and semantic-overlap reconciliation across the five catalogs; the unique eligible optimization count remains unknown.
+- [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
