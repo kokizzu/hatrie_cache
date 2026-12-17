@@ -61911,4 +61911,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - A new read-only `/proc/loadavg` sample at 15:53 SGT was `11.92/9.70/8.73`, with 10 runnable tasks on 32 CPUs. All load windows and the runnable count exceeded the registered `8/8` gate.
 - No matching v5 runner was active and the one-shot receipt remains absent. No harness, test, benchmark, workload, or timing arm ran; no task-owned temporary files were created. This is another host deferral, not a candidate result. The one-shot remains available for a later fresh eligible gate.
 - Do not reuse this host sample or consume the receipt on an ineligible gate.
-- [ ] Publish this gate deferral to verified upstream `master`, then record the upstream receipt.
+- [x] 2026-12-17 15:54 (0:01) Published this FTS-011 host deferral as cedc7226333d3802f4f0cd72a531ff161e2ad606; post-push fetch verified HEAD == FETCH_HEAD == origin/master at zero ahead/behind.
