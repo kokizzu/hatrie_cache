@@ -1,10 +1,10 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 03:59 SGT
+## Active checkpoint — 2026-12-18 04:01 SGT
 
-- `master` is the only local branch. CP3643's checkpoint and receipt commits (`4c218e800`, `8b411c7c3`) and CP3644 audit commit `aa13604f4` are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- `master` is the only local branch. CP3643 and CP3644 checkpoint/receipt commits (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
-- Fresh read-only sample at 03:45:44 SGT was load1/load5/load15 `20.39/16.33/14.21`, with 4 runnable tasks on 32 logical CPUs. The `8/8` gate failed; unrelated `bench-diagnose-correctness`, data-sync, and qBittorrent-title work were active. No MZ-035 benchmark process was active. Do not reuse this sample or start matched timing until a fresh eligible gate.
+- Fresh read-only sample at 04:00:57 SGT was load1/load5/load15 `17.84/14.25/13.89`, with 20 runnable tasks on 32 logical CPUs. The `8/8` gate failed; unrelated `bench-run-hardware` and qBittorrent-title work were active. No MZ-035 test or benchmark process was active. Do not reuse this sample or start matched timing until a fresh eligible gate.
 - The TT-024 token-delta prototype remains local and unmeasured; the registered 524,288-update/eight-pair control closed at 16.40%/12.27%/12.14% spread before candidate timing. Do not retry it unchanged; no materially different control method is preregistered.
 - Catalog disposition remains partial: Round 2 has 110 checked, 43 unchecked, and one deferred row, with all unchecked rows annotated; TR-39 is parked without a production caller and a matched scheduler workload. Product Idea reverse-link counts (85/151, 95/163, 111/154) are not candidate counts. The remaining work is the source-to-source owner/caller/test/benchmark/failure reconciliation and unique eligible-candidate count.
 - The global hundreds-of-optimizations goal remains open. Continue with a fresh MZ-035 gate when eligible and source mapping while timing is gated; retain correctness-first parity and rollback requirements.
@@ -62673,4 +62673,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-18 03:56 (0:07) Resolved the apparent RPD-022 coverage gap to the existing compact exclusion range; recorded the false-positive audit cause and avoided duplicating a complete mapping.
 - [x] 2026-12-18 03:59 (0:02) Published CP3644 as `aa13604f4`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 03:45:44 sample.
+- [ ] Complete source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
+
+## CP3645 — MZ-035 fresh host-gate deferral — 2026-12-18
+
+- A fresh read-only host sample at 04:00:57 SGT was load1/load5/load15 `17.84/14.25/13.89`, with 20 runnable tasks on 32 logical CPUs. All load windows exceeded the `8/8` gate. Unrelated `make -s bench-run-hardware` and qBittorrent-title work were active; no MZ-035 test or benchmark runner was active.
+- No test, benchmark, candidate timing, production edit, or task-owned temporary path was created. Do not reuse this sample; the matched MZ-035 benchmark remains pending a fresh eligible gate.
+- [x] 2026-12-18 04:00 (0:00) Deferred matched MZ-035 timing on a fresh failed `8/8` host gate without starting a test or benchmark.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 04:00:57 sample.
 - [ ] Complete source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
