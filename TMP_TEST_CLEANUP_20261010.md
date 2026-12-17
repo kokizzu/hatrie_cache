@@ -34230,3 +34230,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After switching the v3 in-test gate to the runner-provided `HATRIE_OPTIMIZATION_HOST_CPU_LIMIT`, the final `make -s test-ch037-nested-map-array-join-paired-aa-v3-go-harness` passed 6 focused Go tests, including the actual pinned-runner count. Evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-v3-20261217/test-20261217T055125.670945Z.log`. The runner pinned CPU 10, reported `scratch_removed=True`, and the immediate audit returned total `0`, `remaining: []`; the exact temp scan was empty. The Go package tests took `0.108s`; the isolated compile/target took about `2:20` wall.
 - The final Python gate rerun passed 3/3 tests in `0.001s`; immediate owned-temp audit returned total `0`, `remaining: []`, and exact `/tmp/hatrie-sql-in-*` scan was empty. No A/A schedule or candidate timing ran; these were harness tests only. The small recovery-artifact logs are retained as red/green verification evidence; no `/tmp` cache, test bytecode, or other scratch was retained.
 - [x] No test-owned temporary paths, caches, or binaries remain from the expected-red or green harness checks.
+
+## 2026-12-17 — CH-037 v3 host-gate deferral
+
+- `make -s benchmark-ch037-nested-map-array-join-paired-aa-v3` passed fixture syntax/format validation and deferred at the fresh host gate (`7.69/10.73/13.46`, 10 runnable tasks, 32 CPUs; failed load5/load15/runnable). The wrapper returned `runner_not_invoked`; no Go runner, benchmark workload, evidence log, or receipt was created.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` scan found no paths. No manual cleanup was needed.
+- [x] No test-owned temporary paths, caches, or binaries remain from this deferred gate.

@@ -61842,3 +61842,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run SQL time-partition A/A only after a later fresh eligible `8/8` host gate.
 - [ ] Reconsider CH-023, RPD-011, or FTS-011 only with materially revised, newly preregistered controls; do not retry closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3571 — CH-037 v3 host-gate deferral — 2026-12-17
+
+- Resume preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`; local `master`, `FETCH_HEAD`, and upstream primary matched at `144cca0ca4cda14c1fb955d9a78a827af36e0700`, zero ahead/behind. Existing unrelated unstaged and untracked work was preserved.
+- No v3 runner or receipt was active before the attempt. The registered `make -s benchmark-ch037-nested-map-array-join-paired-aa-v3` target passed fixture syntax/format checks, then its fresh host gate read load1/load5/load15 `7.69/10.73/13.46`, 10 runnable tasks, 32 CPUs. Load5, load15, and runnable limits failed; the wrapper reported `runner_not_invoked` in `0.131s`. No A/A arm, Go test, resource sample, benchmark evidence, or production change occurred.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact `find /tmp -maxdepth 1 -name 'hatrie-sql-in-*' -print` returned no paths. No manual cleanup was needed.
+- [x] 2026-12-17 13:59 (0:03) Checked the registered v3 host gate and recorded its deferral; no workload ran and task-owned temp remained empty.
+- [ ] Run schedule 003 only after a later fresh eligible `8/8` host gate; close it without retry if the fixed-work resources or timing are unstable.
+- [ ] Consider the production candidate only after stable controls and exact output parity; reject any correctness or performance regression.
+- [ ] Continue row-by-row owner, caller, test, benchmark, failure, and semantic-overlap reconciliation across the five source catalogs; unique eligible optimization count remains unknown.
+- [ ] Run SQL time-partition A/A only after a later fresh eligible `8/8` host gate.
+- [ ] Reconsider CH-023, RPD-011, or FTS-011 only with materially revised, newly preregistered controls; do not retry closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
