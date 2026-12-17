@@ -62044,7 +62044,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The separate plain-map nested lookup remains unmeasured: earlier timing controls were unstable, paired v2 stopped on resource-count noise, and fixed-resource schedule 003 has not passed a fresh eligible `8/8` gate. No production code, tests, or benchmark ran. Do not retry closed schedules unchanged.
 - Test-first documentation baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed before the edit (4 audit self-tests; exact coverage 50/50, 50/50, 53/53); immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - Post-edit `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed (4 self-tests, exact coverage, 432 inspiration items, and benchmark Markdown validation). The immediate temp audit returned `total: 0`, `remaining: []`. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules. No Go tests or benchmarks were needed for this documentation-only reconciliation.
-- [ ] Publish the CH-037 crosswalk after post-edit validation and upstream verification.
+- [x] 2026-12-17 17:49 (0:14) Published the CH-037 crosswalk as `66cce07c7`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse the failed sample.
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
