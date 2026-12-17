@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 05:09 SGT
+## Active checkpoint — 2026-12-18 05:11 SGT
 
-- `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), and CP3652 (`b946f109a`, receipt `a1e32beac`) are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), and CP3653 `47b80becb` are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
 - Latest fresh read-only sample at 04:46:50 SGT was load1/load5/load15 `14.48/15.07/15.70` on 32 logical CPUs. All three `8/8` limits failed; no MZ-035 test or benchmark was started. Do not reuse this sample or start matched timing until a fresh eligible gate.
 - The TT-024 token-delta prototype remains local and unmeasured; the registered 524,288-update/eight-pair control closed at 16.40%/12.27%/12.14% spread before candidate timing. Do not retry it unchanged; no materially different control method is preregistered.
@@ -24,7 +24,7 @@
 - The current opt-in `hatPipeline.RunFixpoint` has no non-test production caller. Its 47.89x sparse-chain result uses a different algorithm/workload and is not a gain on an existing path. M064's earlier SQL-wide experiment was separately rolled back at 1.05x slower / 1.27x bytes / 1.12x allocations; do not retry it. CP2199 deferred exact SHA `f7ec598cd906a2bc3792c15d9904ca1565fa391a` before candidate tests; do not retry that proposal unchanged.
 - Test-first `make -s test-inspiration-crosswalk-audit` passed 4/4 before editing; immediate owned-temp audit returned total `0`, `remaining: []`. After editing, the audit passed 4/4, `make -s verify-product-idea-crosswalk` passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool, and `make -s verify-inspiration` reported 432 items. Each validation was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Only existing duplicate-recipe warnings from unrelated dirty Makefile modules appeared.
 - [x] 2026-12-18 05:09 (0:07) Mapped Engine MZ-036's direct and adjacent source owners, production-caller status, benchmark scope, and no-retry history; excluded it from the eligible optimization count.
-- [ ] Publish CP3653 on verified upstream `master`, preserving unrelated working-tree paths.
+- [x] 2026-12-18 05:11 (0:02) Published CP3653 as `47b80becb`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Complete the remaining source-to-source mapping and derive the unique eligible optimization count.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 04:46:50 sample.
 
