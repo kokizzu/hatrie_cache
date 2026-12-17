@@ -61590,7 +61590,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `make -s verify-benchmark-md-update` passed and `git diff --check` passed. The staged paths were limited to the FTS-011 harness, its records and evidence; no secret or database paths were included. Existing unrelated dirty changes remain untouched.
 - [x] 2026-12-17 08:25 (0:07) Published CP3547 and the FTS-011 v3 harness/closure as `35cfc372dad03ec54aece207c90ee65138fe3c4a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Only local branch is `master`.
 - The matching-thread checklist at `/home/kyz/.local/state/codex/checklists/01a23f59-8c73-7883-9fe1-ac0f9102181c__hatrie_cache.md` is read-only under this runtime. An ordinary atomic `sed -i` update failed before changing it. Do not retry that path unchanged; keep this repository progress file as the writable durable checkpoint.
-- [ ] Test and implement the pre-pin CPU-count gate fix, then preregister an independent FTS-011 v4 before any new A/A run; v3 must remain closed.
+- [x] 2026-12-17 08:56 (0:12) Completed and published the pre-pin CPU-count fix and independent FTS-011 v4 preregistration; v3 remains closed.
 - [ ] Run FTS-011 candidate timing only after a separately preregistered version passes stable unchanged-source controls and all parity/resource gates.
 - [ ] Continue the five-source hundreds-each optimization objective; 847 catalog rows remain open or unverified, and the globally unique eligible count is unknown.
 
@@ -61605,7 +61605,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-17 08:34 (0:02) Added the pinned-runner CPU-limit regression first and confirmed the expected compile-time red; retained the log and verified task-owned temp cleanup.
 - [x] 2026-12-17 08:39 (0:05) Implemented strict pre-pin CPU-count handling and passed the pinned regression with `pre_pin=32` and `runtime.NumCPU()=1`; invalid values were rejected and temp audits were zero.
 - [x] 2026-12-17 08:44 (0:05) Published the CPU-limit helper, focused regression, expected-red/green evidence, and cleanup record as `871996e324d07e1cf8d870792233d4f7547c0795`; post-push fetch verified it on `origin/master` at zero ahead/behind. Only local branch is `master`.
-- [ ] Preregister FTS-011 v4 with a new one-shot receipt/evidence path before any A/A run; keep the v3 receipt and schedule closed.
+- [x] 2026-12-17 08:56 (0:12) Preregistered FTS-011 v4 with a new one-shot receipt/evidence path before any A/A run; the v3 receipt and schedule remain closed.
 - [ ] Run v4 unchanged-source A/A only after its fresh `8/8` outer gate and all pinned inner host/resource gates pass.
 - [ ] Run candidate timing only after v4 controls pass exact parity, resource, and stability gates; continue the five-source hundreds-each review.
 
@@ -61615,7 +61615,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The one-shot receipt is `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/aa-schedule-v4.json`; the evidence directory is `recovery-artifacts/ch030-dynamic-map-exists-20261217-v4/`. No v4 runner, receipt, A/A run, candidate timing, or production change has occurred.
 - `make -s verify-benchmark-md-update` passed at 08:51 SGT. GNU make printed existing duplicate-target recipe warnings from other dirty Makefile modules; the validator ended with `verify-benchmark-md-update: ok`. `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no `hatrie-benchmark-md-test.*` path remained in `/tmp`; `git diff --check -- BENCHMARK.md` passed.
 - [x] 2026-12-17 08:51 (0:07) Wrote and validated the FTS-011 v4 preregistration with a new one-shot receipt path; v3 remains closed.
-- [ ] Publish the validated preregistration on verified `origin/master` and verify zero ahead/behind.
+- [x] 2026-12-17 08:56 (0:12) Published the validated v4 preregistration as `7e44850921cd3315e40a18d870b659052236c095`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Implement the v4 one-shot entry point and focused tests; finish tests before any benchmark run.
 - [ ] Run v4 unchanged-source A/A only after a fresh outer `8/8` gate and all pinned inner host/resource gates pass.
 - [ ] Run candidate timing only after all six controls pass exact parity, resource, and stability gates.
