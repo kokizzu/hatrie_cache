@@ -1,14 +1,15 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 01:42 SGT
+## Active checkpoint — 2026-12-18 01:48 SGT
 
-- `master` is the only local branch. CP3631's randomized parity checkpoint `d735cc21d`, CP3630's gate deferral `150e00b4c`, CP3629's mixed-state characterization checkpoint `16f550495` and receipt update `2b18efd02`, and CP3628's gate checkpoint `c71f4712e` are verified on `origin/master`; post-push fetches showed zero ahead/behind. CP3627's gate checkpoint `300c04c10`, CP3626's gate checkpoint `7b8bf7b02`, CP3625's gate checkpoint `a2492b948`, and CP3624's queue-screen checkpoint `de16684a6` remain verified upstream.
-- MZ-035's matched post-change benchmark remains unrun. The latest fresh sample at 01:26:47 SGT was load1/load5/load15 `7.70/12.29/12.65`, runnable `2`, on 32 logical CPUs; load5 and load15 exceeded the limit of `8`, so no candidate timing was collected. Do not reuse this sample. Earlier 01:09:59, 00:59:33, 00:51:55, and 00:43:48 samples are also historical.
+- `master` is the only local branch. CP3631's randomized parity checkpoint `d735cc21d` and receipt `ae43a24c8`, CP3630's gate deferral `150e00b4c`, CP3629's mixed-state characterization checkpoint `16f550495` and receipt update `2b18efd02`, and CP3628's gate checkpoint `c71f4712e` are verified on `origin/master`; post-push fetches showed zero ahead/behind. CP3627's gate checkpoint `300c04c10`, CP3626's gate checkpoint `7b8bf7b02`, CP3625's gate checkpoint `a2492b948`, and CP3624's queue-screen checkpoint `de16684a6` remain verified upstream.
+- MZ-035's matched post-change benchmark remains unrun. The latest fresh sample at 01:47:26 SGT was load1/load5/load15 `5.68/7.59/10.98`, runnable `3`, on 32 logical CPUs; load15 exceeded the limit of `8`, so no candidate timing was collected. Do not reuse this sample. Earlier 01:26:47, 01:09:59, 00:59:33, 00:51:55, and 00:43:48 samples are also historical.
 - The bounded small-batch production candidate and benchmark runner remain uncommitted local work. CP3629's mixed-state characterization is published as `16f550495`; CP3631 adds deterministic randomized mixed-batch/error-atomicity coverage, which passed the focused target. The candidate's matched post-change performance result remains pending. Earlier focused tests, race check, package suite, and vet passed. Preserve all unrelated dirty paths and recovery artifacts.
 - `make -s inspect-open-ideas` returned 17 partial/open Engine Idea rows; this is not an eligibility count. CH-037's direct columnar ARRAY JOIN fast path is already shipped and measured at 7.01x faster than its generic fallback, while physical nested-column execution remains open. Its v3 fixed-resource A/A calibration is preregistered but unrun; the older v1/v2 schedules are closed and must not be repeated unchanged. Revisit this only after the current MZ-035 decision.
 - One broad `rg` source-search pattern failed with `unclosed character class` due to an unescaped `[]`; no files changed. Follow-up exact-symbol searches succeeded; do not repeat the malformed pattern.
 - The latest owned-temp audit returned total `0`, `remaining: []`. The source crosswalk currently reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 references; these are not eligibility counts. The unique eligible idea count remains unknown across the five-source objective.
 - `make -s verify-benchmark-md-update` passed. A repo-wide `git diff --check` also reported an unrelated pre-existing trailing blank line at `make/optimization.mk:144`; the task-specific `GOAL_PROGRESS.md` diff check passed, and that dirty Makefile was preserved. Make printed existing duplicate-target recipe warnings from the include graph.
+- The private checklist at `/home/kyz/.local/state/codex/checklists/01a1152d-d3ba-7cc1-abd4-a9b79b3ba4d2__hatrie_cache.md` still has the old CP3064 state: `sed -i` could not create its atomic temporary file because that mount is read-only; no retry-without-sandbox action was offered and inspection found no leftover temp file. Keep this writable, published checkpoint as the current progress source.
 - Current MZ-035 work: run the matched benchmark only after a fresh eligible 8/8 sample; retain the candidate only if correctness, latency, and resource gates pass, otherwise roll it back and publish the benchmark/crosswalk decision.
 
 ## Previous checkpoint rollup — 2026-12-17 22:26 SGT
@@ -62541,6 +62542,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Superseded by CP3631: the randomized mixed-batch differential test passed; use CP3631 for the result and remaining benchmark work.
 - [ ] Superseded by CP3631: use its active matched-benchmark item and fresh-gate requirement.
 - [ ] Superseded by CP3631: use its active benchmark-result item for the matched result, rollback decision, benchmark history, source crosswalk, and publication.
+
+## CP3632 — MZ-035 fresh host-gate recheck — 2026-12-18
+
+- Fresh read-only sample at 01:47:26 SGT was load1/load5/load15 `5.68/7.59/10.98`, runnable `3` of `6,401` tasks, on 32 logical CPUs. Load15 exceeded the 8/8 limit; no benchmark runner or candidate timing started. Do not reuse this sample.
+- The first process-inspection chain stopped when `ps -C go` returned the expected no-match status; its later commands were skipped. Separate process-name-only checks found no `make`, `hatSql.test`, or `bash` process. No MZ-035 runner was active.
+- No test or benchmark ran and this read-only gate sample created no task-owned temporary path. The latest owned-temp audit returned total `0`, `remaining: []`.
+- [x] 2026-12-18 01:47 (0:01) Took a fresh MZ-035 host sample and skipped timing because load15 exceeded the 8/8 gate; no scratch was created.
+- [ ] Run the matched MZ-035 benchmark only after a fresh eligible 8/8 sample; do not reuse the failed 01:47:26 sample.
+- [ ] Record the matched result, roll back any regression, update benchmark history and source crosswalk, and publish the decision.
+- [ ] Reconcile source-catalog references and count unique eligible optimization candidates while MZ-035 waits for a fresh host gate.
 
 ## CP3631 — MZ-035 randomized small-batch parity — 2026-12-18
 
