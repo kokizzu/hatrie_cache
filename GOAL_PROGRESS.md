@@ -62150,7 +62150,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only host sample at 19:09 SGT: load1/load5/load15 `6.92/8.84/10.76`, 3 runnable tasks, 32 logical CPUs. The 5- and 15-minute loads exceed the registered `8/8` gate. The one-shot target and harness were not rerun, the receipt was not consumed, and no A/A workload, candidate timing, or production edit occurred. This is an environment deferral, not a candidate result; do not reuse this sample.
 - Test-first `make -s verify-benchmark-md-update` passed before the documentation edit; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
 - Post-edit `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Make printed existing duplicate-recipe warnings from unrelated dirty modules. No Go test or benchmark ran, and the read-only host sample created no task-owned temporary files.
-- [ ] Publish the host-gate deferral and checkpoint to verified `master`, add the receipt, and verify zero ahead/behind.
+- [x] 2026-12-17 19:12 (0:03) Published the host-gate deferral/checkpoint as `c06469693`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
 - [ ] Run grouped approximate-stream characterization and its unchanged-source baseline only after a fresh eligible 8/8 host sample; preserve exact result/error/order/resource parity and existing materialized fallbacks.
 - [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse failed samples.
