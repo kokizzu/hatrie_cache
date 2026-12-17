@@ -23581,6 +23581,12 @@ candidate fixture, or benchmark runner was invoked; no task-owned temporary path
 was created. The grouped-stream candidate remains unmeasured. Retry only after a
 later fresh eligible sample.
 
+A fresh read-only host sample at 19:50 SGT on 2026-12-17 was load1/load5/load15
+`7.10/8.59/8.99`, with 8 runnable tasks on 32 CPUs. Load5 and load15 exceeded
+the proposed 8/8 limit. No Go runner, baseline test, or test-first fixture was
+invoked; no task-owned temporary path was created. The candidate remains
+unmeasured; retry only after a later fresh eligible sample.
+
 ## CH-041 grouping branch plan sharing
 
 The pre-change comparison used commit `4855231c`; the post-change samples used

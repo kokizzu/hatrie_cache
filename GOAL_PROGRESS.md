@@ -62226,3 +62226,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse failed samples.
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3603 — grouped-stream fresh host-gate deferral — 2026-12-17
+
+- Fresh read-only host sample at 19:50 SGT: load1/load5/load15 `7.10/8.59/8.99`, with 8 runnable tasks on 32 logical CPUs. Load5 and load15 exceeded the proposed 8/8 limit. No Go runner, baseline test, or test-first fixture was invoked; no task-owned temporary path was created. No production change was made.
+- Test-first `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- Post-edit `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Existing duplicate-recipe warnings are from unrelated dirty Makefile modules. No Go test or benchmark ran.
+- [ ] Publish this deferral and checkpoint to verified `master`; preserve unrelated dirty worktree paths.
+- [ ] Resume grouped-stream characterization and its unchanged-source baseline only after a later fresh eligible 8/8 host sample.
+- [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
+- [ ] Run FTS-011 v5 and CH-037 schedule 003 / SQL time-partition A/A only after later fresh eligible 8/8 samples; do not reuse failed gates.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
