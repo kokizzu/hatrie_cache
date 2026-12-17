@@ -62578,3 +62578,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-18 02:08 (0:01) Took a fresh MZ-035 host sample and deferred timing because all three load averages exceeded the 8/8 gate.
 - [ ] Run the matched MZ-035 benchmark only after a fresh eligible 8/8 sample; do not reuse the failed 02:08:56 sample.
 - [ ] Reconcile the remaining catalog rows and determine the unique eligible optimization count.
+
+## CP3635 — MZ-035 historical disposition and source crosswalk — 2026-12-18
+
+- Resume preflight fetched the verified upstream `master` and confirmed `HEAD == FETCH_HEAD == origin/master` at `0e75a018870baf92723c0cdbfed8b1466d076d67`, zero ahead/behind. The only local branch is `master`; unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- Added the MZ-035 engine-only crosswalk row. It records no exact Product Idea Gaps or Redpanda mapping, distinguishes the direct Round 2 `M208` overlap from adjacent `M213`/`M215`, and keeps the 85/151, 95/163, and 111/154 Product Idea Gaps reverse-reference counts separate from implementation and eligibility counts (177 unreferenced IDs, not 177 open optimizations).
+- Recovered and recorded two historical no-retry boundaries in `BENCHMARK.md`: CP2197 / `98331d9019dbb93343837eebd904c49baecbb12f` deferred the standalone API for lack of an in-repository caller and equivalent-work evidence; CP2384 / `14bd0379c9744b270a6349cbf5dc41f73befa7f2` deferred the same-key branch path because its base API was absent from primary and the caller was unverified. Both are scope/evidence deferrals, not measured regressions. Do not reuse those patches or branch-only measurements unchanged.
+- The current bounded mixed-key `Apply` dispatch remains a separate primary-source candidate: parity is covered, but no non-test caller was found and candidate timing is still pending a fresh eligible `8/8` host gate. No production code or behavior changed.
+- `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s verify-product-idea-crosswalk` passed ClickHouse 50/50, Materialize 50/50, and Tarantool 53/53; `make -s verify-benchmark-md-update` passed. Each was followed immediately by `make -s optimization-tmp-current-status`, which returned total `0`, `remaining: []`. `git diff --check` passed for the task docs. Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- [x] 2026-12-18 02:25 (0:04) Reconciled MZ-035's source overlaps and historical deferrals, validated the docs, and confirmed each immediate owned-temp audit was empty.
+- [ ] Run the matched MZ-035 benchmark only after a fresh eligible `8/8` sample; do not reuse the failed 02:08:56 gate.
+- [ ] Reconcile the remaining source-catalog rows and derive the unique eligible optimization count.

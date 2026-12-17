@@ -525,24 +525,24 @@ any eligible count.
 
 - Map every remaining row in Engine Ideas, Inspiration Backlog, and Inspiration
   Round 2 to current implementation owners, tests, benchmark evidence, prior
-  failures, and overlapping IDs. Engine `CH-018`, `CH-019`, `CH-020`, `CH-021`, `CH-022`, and
-  `CH-023` are now screened in the engine-only table below; these rows remain
+  failures, and overlapping IDs. Engine rows `CH-018` through `CH-023`, along
+  with `MZ-035`, are now screened in the engine-only table below; these rows remain
   unreferenced by Product Idea Gaps because that audit counts links from
   Product Idea Gaps only. Exact Product Idea Gaps row coverage remains 153/153
   (CP3243).
-- Re-run on 2026-12-17 after linking Engine `CH-024` to `M-U38`: 84/151 Engine
-  Ideas, 95/163 Backlog, and 110/154 Round 2 audit IDs are referenced by
-  Product Idea Gaps. The audit lists 67, 68, and 44 unreferenced IDs,
-  respectively (179 total). The source-to-source T246/TT-048 review below adds
-  no Product Idea Gaps mapping and does not change these reverse-reference
+- Re-run on 2026-12-18 after linking Engine `CH-024` to `M-U38` and screening `MZ-035`: 85/151 Engine
+  Ideas, 95/163 Backlog, and 111/154 Round 2 audit IDs are referenced by
+  Product Idea Gaps. The audit lists 66, 68, and 43 unreferenced IDs,
+  respectively (177 total). The MZ-035 and source-to-source T246/TT-048 reviews below add
+  no Product Idea Gaps mappings and do not change these reverse-reference
   counts. These audit
   IDs include supplementary entries:
   Engine Ideas has 150 primary rows
   plus `CH-014b`, and Round 2 has 150 primary rows plus `C223a`–`C223d`. These
   are coverage IDs, not additional primary source rows. These unreferenced IDs
   are reverse-link gaps, not counts of unimplemented or eligible optimizations.
-  The `CH-018`, `CH-019`, `CH-020`, `CH-021`, `CH-022`, and `CH-023` engine-only semantic row maps
-  below do not change the Product Idea Gaps reverse-reference total.
+  The engine-only semantic mappings below for Engine Ideas `CH-018` through
+  `CH-023` and `MZ-035` do not change the Product Idea Gaps reverse-reference total.
   The corrected parser reads both
   inline labeled references and the Materialize table's dedicated catalog
   columns; the CP3243–CP3247 totals omitted those columns.
@@ -626,6 +626,7 @@ Gaps item onto these rows.
 | `MZ-032` late-data reclocking | Product Idea Gaps `M-U07` (late-data correction policy) and `T-U53` (logical-time progress) are adjacent, but neither maps source time to a processing timeline. | Backlog `MZ-08` antichain compaction and `MZ-11` partition offset frontiers are adjacent; Backlog `MZ-32` is the numeric-collision arrangement cost model. | No exact row; `M209` covers monotone logical frontiers for reads/subscriptions and `M245` reports progress metrics, both with different owners. | None direct. | `hatPipeline.LateDataReclock` is an opt-in bounded remap sidecar. Current-source search found no non-test constructor caller. Tests cover monotone frontiers, late/held assignment, compaction, bounded history, snapshot restore/integrity, and atomic rejection. Its five-sample 4,096-binding lookup benchmark reports 13.53x faster source-frontier and 27.59x faster processing-frontier lookup than linear scans, with zero allocations in both arms. This is a component result for an additive API, not a current SQL/connector path gain. No MZ-032-specific failed implementation or rollback was found. Do not repeat the same lookup comparison or count the sidecar as a current-path optimization; reopen only with a named caller and matched end-to-end workload/output evidence. See [MZ-032 benchmark and disposition](BENCHMARK.md#mz-032-late-data-reclock), [CP3615](GOAL_PROGRESS.md#cp3615--engine-mz-032-late-data-reclocking-owner-reconciliation--2026-12-17). |
 | `MZ-033` timestamp oracle | No exact row; Product Idea Gaps `M-U09` durable frontier snapshots and `T-U53` logical-time progress are adjacent, but neither allocates globally ordered write timestamps. | Backlog `MZ-09` timestamp-domain leases concern independent source clocks; `MZ-33` is the numeric-collision dataflow index advisor. | `M209` monotone read/stream frontiers and `M245` progress metrics are adjacent, not timestamp allocation. | `RPD-026` is virtual-clock test methodology, not a runtime timestamp oracle. | Current owners are `hatReplication.TimestampOracle` and `GlobalTimestampOracle`/`GlobalTimestampLease`; repository-wide source search found no non-test caller. The related `hatSql.SQLLogicalTimestampOracle` (M033) is a separate opt-in local batch allocator with no non-test caller. Existing microbenchmarks measure components only: the global grant includes no network/consensus, and local lease cost is near the process-local allocator. Historical M033c codec/transport, M033d persistence, M033e lease-pool, and M033f durable-coordinator variants add public contracts without speeding a current path; do not retry their reviewed forms unchanged. See [MZ-033 benchmark and retry disposition](BENCHMARK.md#mz-033-timestamp-oracle), [M033b measurements](BENCHMARK.md#m033b-consensus-bound-global-timestamp-ranges), and [CP3616](GOAL_PROGRESS.md#cp3616--engine-mz-033-timestamp-oracle-owner-and-retry-reconciliation--2026-12-17). |
 | `MZ-034` generic negative-diff operators | No exact Product Idea Gaps row; family-level `M-U06`, `M-U07`, `M-U28`, `M-U29`, and `M-U31` are related signed-update or incremental-maintenance concepts, not a one-to-one match for this owner. | The adjacent family mapping groups `MZ-28`, `MZ-29`, `MZ-40`, and `MZ-41`; it is thematic only and does not establish the same code owner. | `M215` overlaps only with the stateful `IncrementalJoin` owner (MZ-030), not stateless batch `JoinDifferentialRows`. | No direct Redpanda counterpart found. | The generic MZ-034 row-transform, difference, grouped-aggregate, and `DifferentialIntersect` APIs have no non-test callers in current source; `DifferentialTemporalJoin` is used only by the opt-in M250 alignment adapter, with no SQL planner path found. The recorded EXCEPT/INTERSECT results compare component algorithms and the INTERSECT path uses 1.58x more allocations; neither establishes a current-query gain. MZ-035's retained `IncrementalMultiset` remains a separate owner. See [MZ-034 benchmark and retry disposition](BENCHMARK.md#mz-034-current-path-owner-and-retry-disposition), [MZ-034 guide](MZ034_GENERIC_NEGATIVE_DIFF.md), and [CP3617](GOAL_PROGRESS.md#cp3617--engine-mz-034-generic-negative-diff-owner-and-retry-reconciliation--2026-12-17). |
+| `MZ-035` multiset preservation everywhere | No exact Product Idea Gaps row; `M-U06`, `M-U07`, `M-U29`, `M-U31`, and `M-U46` cover related window, late-data, recursive, retractable-aggregate, and checkpoint semantics, not this general keyed multiset owner. | Backlog `MZ-35` is arrangement shard locality (numeric collision); `MZ-41` covers recursive reachability retractions, a related but narrower stateful operator. | `M208` directly matches differential multiplicity folding; `M213` consolidates equal updates before forwarding (adjacent net-delta emission); `M215` is stateful incremental join, not multiset state. The combined `INSPIRATION.md` `M038` row is the broadest match; `M038a`–`M038g` are narrower slices, and the combined checklist is not an additional source catalog. | None exact. | `hatSql.IncrementalMultiset` maintains exact signed counts with atomic batches and deterministic full-count snapshots. Focused and randomized differential tests cover retractions, conflicts, overflow, row cloning, and mixed-batch parity. A source search found no non-test caller under `hat` or `cmd`; external use is unverified. The existing 1,199x benchmark compares full 1,024-row consolidation with a single-key incremental update, so the work is not equivalent and does not establish a current-path gain. The current bounded mixed-key `Apply` dispatch passes parity, but candidate timing remains pending a fresh 8/8 gate. See the [historical API deferral](BENCHMARK.md#defer-mz035-incremental-multiset-new-api-001) and [same-key branch deferral](BENCHMARK.md#defer-mz035-same-key-batch-unwired-001); do not use their branch results as current measurements. The current candidate is not yet accepted as an optimization. |
 
 ## Materialize cross-catalog links — first pass
 

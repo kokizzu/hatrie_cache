@@ -45347,3 +45347,17 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 
 - `make -s benchmark-ch037-nested-map-array-join-paired-aa-v3` passed fixture syntax/format validation. Its fresh sample reported load1/load5/load15 `8.53/8.11/8.18`, 8 runnable tasks, and 32 logical CPUs. All three load values exceeded the registered `8/8` limit; the wrapper returned `runner_not_invoked` before the Go runner.
 - No A/A workload, test, candidate timing, or production edit ran. The immediate owned-temp audit returned total `0`, `remaining: []`; the exact `/tmp` scan for `hatrie-sql-in-*` and `hatrie-go-test-values.*` was empty. Do not reuse this sample; recheck only after a later fresh eligible gate.
+
+<a id="defer-mz035-incremental-multiset-new-api-001"></a>
+### DEFER-MZ035-INCREMENTAL-MULTISET-NEW-API-001 — recovered historical deferral (CP2197, 2026-11-18)
+
+- Provenance: exact branch commit `98331d9019dbb93343837eebd904c49baecbb12f` added a standalone public `IncrementalMultiset` API. CP2197 deferred it before candidate tests because no existing production caller was found.
+- Evidence limit: its branch benchmark compared rebuilding a 1,024-row relation through `ConsolidateDifferentialRows` with one stateful single-key update. The operations and outputs are not equivalent, so the reported ratio is not evidence of a current-path gain. This was an evidence/scope deferral, not a measured regression; no candidate source or test was applied to primary.
+- Retry rule: do not reuse that branch comparison or exact patch unchanged. Current primary now contains the API, but repository search still finds no non-test caller under `hat` or `cmd`. Reconsider only with exact parity and a same-operation before/after workload; keep the caller limitation explicit.
+
+<a id="defer-mz035-same-key-batch-unwired-001"></a>
+### DEFER-MZ035-SAME-KEY-BATCH-UNWIRED-001 — recovered historical deferral (CP2384, 2026-11-29)
+
+- Provenance: exact branch commit `14bd0379c9744b270a6349cbf5dc41f73befa7f2` proposed a same-key small-slice batch path against the branch-local multiset API. It was deferred because the base API was absent from primary and no production caller was found.
+- Evidence limit: the branch reported three microbenchmarks with lower time, bytes, and allocations, but no candidate code or tests were applied and the measurements do not compare a current-primary caller. This was not a measured performance regression.
+- Retry rule: do not reapply the same-key patch or reuse its branch-only measurements unchanged. The current bounded mixed-key `Apply` dispatch is a distinct primary-source candidate with separate parity tests and a same-input generic-map control; its timing remains pending a fresh eligible `8/8` host gate.
