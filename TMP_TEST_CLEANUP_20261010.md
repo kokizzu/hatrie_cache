@@ -34236,3 +34236,34 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-ch037-nested-map-array-join-paired-aa-v3` passed fixture syntax/format validation and deferred at the fresh host gate (`7.69/10.73/13.46`, 10 runnable tasks, 32 CPUs; failed load5/load15/runnable). The wrapper returned `runner_not_invoked`; no Go runner, benchmark workload, evidence log, or receipt was created.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` scan found no paths. No manual cleanup was needed.
 - [x] No test-owned temporary paths, caches, or binaries remain from this deferred gate.
+
+## 2026-12-17 — FTS-011 v5 expected-red parity/resource tests
+
+- Fixture syntax passed with `make -s optimization-ch030-dynamic-map-exists-aa-v5-fixture-syntax`; no benchmark ran.
+- `make -s test-ch030-dynamic-map-exists-aa-v5-go` failed as expected during isolated compilation because the v5 raw-resource sample/runner and complete candidate executor had not been implemented yet. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/test-20261217T062318.399800Z.log`. The target took about `1:02` wall, the runner reported `scratch_removed=True`, and the immediate owned-temp audit returned total `0`, `remaining: []`.
+- Exact `find /tmp -maxdepth 1 -name 'hatrie-sql-in-ch030-v5-*' -print` and `/tmp/hatrie-go-test-values.*` scans were empty. No manual cleanup was needed; no production code or candidate timing ran.
+- [x] The expected-red harness test left no test-owned temporary paths, caches, or binaries.
+
+## 2026-12-17 — FTS-011 v5 sampler and executor parity
+
+- After implementing the v5 fixed-work sampler and test-only complete executor, `make -s test-ch030-dynamic-map-exists-aa-v5-go` passed the raw resource checks and all six 10,000-row parity cases (2/8/32 paths crossed with 10%/75% presence). The Go tests took `1.200s`; the isolated target took about `1:38`, pinned CPU 8, and reported `scratch_removed=True`. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/test-20261217T062827.796928Z.log`.
+- The immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-ch030-v5-*` and `/tmp/hatrie-go-test-values.*` scans found no paths. No manual cleanup was needed. No A/A timing or production code ran.
+- [x] The first green sampler/executor parity run left no test-owned temporary paths, caches, or binaries.
+
+## 2026-12-17 — FTS-011 v5 Python wrapper expected-red
+
+- Added the Python acceptance tests before the wrapper implementation. `make -s test-ch030-dynamic-map-exists-aa-v5-gate` failed at import because `ch030_dynamic_map_exists_aa_v5` did not exist yet; the target returned nonzero as expected.
+- The target's immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-ch030-v5-*` and `/tmp/hatrie-go-test-values.*` scans were empty. `PYTHONDONTWRITEBYTECODE=1` prevented bytecode caches. No manual cleanup was needed, and no Go runner or benchmark started.
+- [x] The expected-red Python wrapper test left no task-owned temporary paths, caches, or binaries.
+
+## 2026-12-17 — FTS-011 v5 integrated harness attempt
+
+- `make -s test-ch030-dynamic-map-exists-aa-v5-harness` failed only in the new BAAB block-means unit test: its fixture reused the ABBA arm values, so the implementation correctly calculated a different mean. The six 10,000-row parity cells and remaining selected Go helper tests passed. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/test-20261217T064519.062664Z.log`; isolated target wall time about 1:51; runner reported `scratch_removed=True`.
+- The target's immediate `optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No manual cleanup was needed; exact v5 scratch and Go runner scratch scans were empty. No one-shot schedule or candidate timing ran.
+- [x] 2026-12-17 14:51 (0:02) Corrected the BAAB fixture and reran the focused v5 harness successfully; isolated target wall time about `1:50`, runner scratch removed, immediate audit and exact `/tmp` scans empty.
+
+## 2026-12-17 — FTS-011 v5 harness passed
+
+- After correcting the BAAB fixture order, `make -s test-ch030-dynamic-map-exists-aa-v5-harness` passed the fixture syntax check, all 10 Python acceptance tests, all selected Go schedule/resource tests, and six 10,000-row exact-result parity cells. Evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/test-20261217T064929.669133Z.log`; Go package tests took `1.203s`, isolated target wall time about `1:50`, runner reported `scratch_removed=True`.
+- The target's immediate cleanup audits returned `total: 0`, `remaining: []`. Exact `/tmp/hatrie-sql-in-ch030-v5-*` and `/tmp/hatrie-go-test-values.*` scans were empty; no runner remained. No benchmark schedule or production code ran.
+- [x] No test-owned temporary paths, caches, or binaries remain from the passing v5 harness.

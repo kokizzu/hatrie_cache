@@ -1,0 +1,14 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch030_dynamic_map_exists_aa_v5_test.go:19:23: undefined: ch030DynamicMapExistsAAV5RunFixedResourceArm
+hat/hatSql/ch030_dynamic_map_exists_aa_v5_test.go:36:17: undefined: ch030DynamicMapExistsAAV5RunFixedResourceArm
+hat/hatSql/ch030_dynamic_map_exists_aa_v5_test.go:53:8: undefined: ch030DynamicMapExistsAAV5ResourceSample
+hat/hatSql/ch030_dynamic_map_exists_aa_v5_test.go:54:8: undefined: ch030DynamicMapExistsAAV5ResourceSample
+hat/hatSql/ch030_dynamic_map_exists_aa_v5_test.go:59:10: undefined: ch030DynamicMapExistsAAV5ResourceSample
+hat/hatSql/ch030_dynamic_map_exists_aa_v5_test.go:60:10: undefined: ch030DynamicMapExistsAAV5ResourceSample
+hat/hatSql/ch030_dynamic_map_exists_aa_v5_test.go:65:10: undefined: ch030DynamicMapExistsAAV5ResourceSample
+hat/hatSql/ch030_dynamic_map_exists_aa_v5_test.go:66:10: undefined: ch030DynamicMapExistsAAV5ResourceSample
+hat/hatSql/ch030_dynamic_map_exists_aa_v5_test.go:71:10: undefined: ch030DynamicMapExistsAAV5ResourceSample
+hat/hatSql/ch030_dynamic_map_exists_aa_v5_test.go:72:10: undefined: ch030DynamicMapExistsAAV5ResourceSample
+hat/hatSql/ch030_dynamic_map_exists_aa_v5_test.go:72:10: too many errors
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL

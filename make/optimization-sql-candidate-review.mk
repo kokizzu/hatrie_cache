@@ -118,6 +118,42 @@ benchmark-ch030-dynamic-map-exists-aa-v3: optimization-ch030-dynamic-map-exists-
 benchmark-ch030-dynamic-map-exists-aa-v4: optimization-ch030-dynamic-map-exists-aa-fixture-syntax
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/ch030_dynamic_map_exists_aa_v4.py
 
+.PHONY: optimization-ch030-dynamic-map-exists-aa-v5-fixture-syntax test-ch030-dynamic-map-exists-aa-v5-go test-ch030-dynamic-map-exists-aa-v5-gate test-ch030-dynamic-map-exists-aa-v5-harness benchmark-ch030-dynamic-map-exists-aa-v5
+optimization-ch030-dynamic-map-exists-aa-v5-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatSql/ch030_dynamic_map_exists_aa_v5_test.go
+
+test-ch030-dynamic-map-exists-aa-v5-go:
+	@PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestCH030DynamicMapExistsAAV5(FixedResourceArm|ResourcesEqual|CompleteExecutorParity|Schedule|OptInGate|BlockMeans|Median|CandidateResourcesNoWorse|TimedArm)$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/ch030-dynamic-map-exists-20261217-v5; \
+		status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit=$$?; \
+		if [ $$status -ne 0 ]; then exit $$status; fi; \
+		exit $$audit
+
+test-ch030-dynamic-map-exists-aa-v5-harness: optimization-ch030-dynamic-map-exists-aa-v5-fixture-syntax test-ch030-dynamic-map-exists-aa-v5-gate test-ch030-dynamic-map-exists-aa-v5-go
+
+# The v5 schedule is one-shot; its harness is a prerequisite to enforce preregistration.
+benchmark-ch030-dynamic-map-exists-aa-v5: test-ch030-dynamic-map-exists-aa-v5-harness
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/ch030_dynamic_map_exists_aa_v5.py
+
+test-ch030-dynamic-map-exists-aa-v5-gate:
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
+		-s scripts -p 'test_ch030_dynamic_map_exists_aa_v5.py' -v; \
+		status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit=$$?; \
+		if [ $$status -ne 0 ]; then exit $$status; fi; \
+		exit $$audit
+
 .PHONY: test-ch037-nested-map-array-join-paired-aa-gate
 test-ch037-nested-map-array-join-paired-aa-gate:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
