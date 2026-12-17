@@ -23574,6 +23574,13 @@ exceeded the proposed 8/8 limit. No baseline test, candidate fixture, or
 benchmark was invoked, and no task-owned temporary path was created. Retry
 only after a new eligible sample.
 
+A fresh read-only host sample around 19:33 SGT on 2026-12-17 was load1/load5/load15
+`13.99/9.94/9.09`, with 13 runnable tasks on 32 CPUs. All three load windows and
+the runnable-task count exceeded the proposed 8/8 limit. No baseline test,
+candidate fixture, or benchmark runner was invoked; no task-owned temporary path
+was created. The grouped-stream candidate remains unmeasured. Retry only after a
+later fresh eligible sample.
+
 ## CH-041 grouping branch plan sharing
 
 The pre-change comparison used commit `4855231c`; the post-change samples used

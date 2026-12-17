@@ -62185,3 +62185,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse failed samples.
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3600 — grouped approximate-stream fresh host-gate deferral — 2026-12-17
+
+- A fresh read-only host sample around 19:33 SGT reported load1/load5/load15 `13.99/9.94/9.09` and 13 runnable tasks on 32 CPUs. The registered `8/8` gate requires all four values at or below 8; it failed. No baseline test, test-first fixture, benchmark target, or candidate timing ran. This is an environment deferral, not a candidate result; the grouped-stream candidate remains unmeasured.
+- No production files or task-owned temporary paths were created. The previous owned-temp audit was empty; this read-only diagnostic requires no cleanup.
+- Test-first documentation baseline `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- Post-edit `make -s verify-benchmark-md-update` is pending, followed immediately by the owned-temp audit. No Go test or benchmark ran.
+- [ ] Publish the fresh grouped-stream host-gate deferral to verified `master`, add the receipt, and verify zero ahead/behind.
+- [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
+- [ ] Run grouped approximate-stream characterization and its unchanged-source baseline only after a later fresh eligible `8/8` host sample; preserve exact result/error/order/resource parity and existing materialized fallbacks.
+- [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse failed samples.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
