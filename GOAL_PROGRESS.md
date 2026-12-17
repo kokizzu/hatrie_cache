@@ -61604,6 +61604,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The target's immediate `optimization-tmp-current-status` audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` scan found no paths. No manual cleanup was needed.
 - [x] 2026-12-17 08:34 (0:02) Added the pinned-runner CPU-limit regression first and confirmed the expected compile-time red; retained the log and verified task-owned temp cleanup.
 - [x] 2026-12-17 08:39 (0:05) Implemented strict pre-pin CPU-count handling and passed the pinned regression with `pre_pin=32` and `runtime.NumCPU()=1`; invalid values were rejected and temp audits were zero.
+- [x] 2026-12-17 08:44 (0:05) Published the CPU-limit helper, focused regression, expected-red/green evidence, and cleanup record as `871996e324d07e1cf8d870792233d4f7547c0795`; post-push fetch verified it on `origin/master` at zero ahead/behind. Only local branch is `master`.
 - [ ] Preregister FTS-011 v4 with a new one-shot receipt/evidence path before any A/A run; keep the v3 receipt and schedule closed.
 - [ ] Run v4 unchanged-source A/A only after its fresh `8/8` outer gate and all pinned inner host/resource gates pass.
 - [ ] Run candidate timing only after v4 controls pass exact parity, resource, and stability gates; continue the five-source hundreds-each review.
