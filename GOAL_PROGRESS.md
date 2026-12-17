@@ -61891,3 +61891,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Corrected the M235 row in `INSPIRATION_ROUND2.md` to match the v3 evidence in `BENCHMARK.md`: host and resource gates passed, but paired timing spreads exceeded the 5% stability cap in small (7.26%) and fanout (6.45%). Candidate timing did not run and no production change occurred. Do not repeat v3 unchanged; any reopening needs a materially revised, preregistered stability method.
 - `make -s verify-inspiration` passed before and after the row edit (432 items); `make -s verify-benchmark-md-update` and scoped `git diff --check -- INSPIRATION_ROUND2.md` passed. The immediate owned-temp audit returned total `0`, remaining `[]`. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules. No Go tests or benchmark ran for this docs-only correction.
 - [x] 2026-12-17 15:38 (0:04) Published the M235 catalog correction as 0fad711c687eedb2d31a78396fb94d172903fdae; post-push fetch verified HEAD == FETCH_HEAD == origin/master at zero ahead/behind.
+
+## CP3575 — FTS-011 v5 fresh host-gate deferral — 2026-12-17
+
+- The read-only `/proc/loadavg` sample at 15:40 SGT was `9.42/8.59/8.50`, with 7 runnable tasks on 32 CPUs. Load1 exceeded the registered `8/8` limit, so the host gate was ineligible.
+- No matching v5 runner was active and `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/aa-schedule-v5.json` remains absent. No harness, test, benchmark, workload, or timing arm ran; the one-shot remains unconsumed and no task-owned temporary files were created. This is a host deferral, not candidate performance evidence.
+- Retry only after a later fresh eligible host sample; do not reuse this sample.
+- [ ] Publish this gate deferral to verified upstream `master`, then record the upstream receipt.
