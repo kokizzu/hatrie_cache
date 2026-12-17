@@ -61832,7 +61832,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The CH-037 v2 resource-count method remains closed under CP3400; do not retry it unchanged. No v3 schedule has been run or preregistered yet.
 - [x] 2026-12-17 13:15 (0:03) Ran and cleaned the unchanged-source CH-037 harness baseline; Python and focused Go checks passed, with no benchmark or production change.
 - Published this documentation checkpoint as `7f4f3bd2febdac83560fab3d5034f743a22d434b`; post-push fetch verified the same commit on upstream primary, zero ahead/behind.
-- [ ] Preregister a materially different CH-037 resource-measurement method before editing or running a v3 schedule; keep the exact v2 no-retry boundary.
+- [x] 2026-12-17 13:27 (0:07) Preregistered fixed-work resource sampling and separate paired timing for CH-037 schedule 003 in BENCHMARK.md; the Markdown verifier passed and no code or benchmark ran.
 - [ ] Add test-first coverage for the new fixed-work resource sampler and its wrapper, then validate and clean every test run.
 - [ ] Run a new unchanged-source control only if its revised method passes focused tests and a fresh host gate; close it if resources or timing remain unstable.
 - [ ] Consider the CH-037 production candidate only after stable controls; preserve exact query output and reject/roll back any correctness or performance regression.
