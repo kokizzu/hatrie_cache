@@ -62267,7 +62267,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - A later fresh read-only sample at 20:45 SGT reported load1/load5/load15 `6.45/9.21/10.13`, 1 runnable task, and 32 logical CPUs. Load5 and load15 exceeded the registered `8/8` limit; the unchanged-source control and candidate runner did not start.
 - No test, benchmark, or production edit ran. The prior 20:33 sample was not reused. Immediate pre-edit Markdown validation passed and the owned-temp audit returned total `0`, `remaining: []`.
-- [ ] Publish this deferral record after Markdown validation.
+- [x] 2026-12-17 20:46 (0:01) Published this deferral record as `cdc4056fc`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Evaluate the materially different full-query null-bitmap scan only after a fresh eligible 8/8 sample; prove parity first and reject latency/resource regressions.
 - [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
 - [ ] Run grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A only after fresh eligible 8/8 samples; do not retry closed schedules unchanged.
