@@ -45266,3 +45266,8 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 
 - A fresh read-only sample reported load1/load5/load15 `7.88/8.13/8.57`, 8 runnable tasks, and 32 logical CPUs. Load5 and load15 exceeded the registered `8/8` limit, so the unchanged-source full-query control and candidate runner were not invoked.
 - No test, benchmark, candidate timing, or production edit ran; no task-owned temporary path was created. Production remains unchanged. Recheck only after a later fresh eligible sample; this is not a candidate result.
+
+### CH-037 nested-map ARRAY JOIN schedule 003 — fresh host-gate deferral — 2026-12-17 21:16 SGT
+
+- `make -s benchmark-ch037-nested-map-array-join-paired-aa-v3` passed fixture syntax/format validation. Its fresh sample reported load1/load5/load15 `8.53/8.11/8.18`, 8 runnable tasks, and 32 logical CPUs. All three load values exceeded the registered `8/8` limit; the wrapper returned `runner_not_invoked` before the Go runner.
+- No A/A workload, test, candidate timing, or production edit ran. The immediate owned-temp audit returned total `0`, `remaining: []`; the exact `/tmp` scan for `hatrie-sql-in-*` and `hatrie-go-test-values.*` was empty. Do not reuse this sample; recheck only after a later fresh eligible gate.

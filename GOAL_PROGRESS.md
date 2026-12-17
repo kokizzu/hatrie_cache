@@ -1,9 +1,10 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-17 21:14 SGT
+## Active checkpoint — 2026-12-17 21:17 SGT
 
-- Verified primary is `master` at `4d45ae707e153ef3f7c8207296e4974380a6ca9e`, equal to freshly fetched `origin/master`; zero ahead/behind. Existing unrelated working-tree edits and recovery artifacts remain preserved.
+- Verified primary is `master` at `c76479084afae414a415a1938a4ef10b4411af4d`, equal to freshly fetched `origin/master`; zero ahead/behind. Existing unrelated working-tree edits and recovery artifacts remain preserved.
 - The current CH-048 full-query null-bitmap scan candidate is unmeasured and has no production change. Its latest fresh host sample at 20:56 SGT was load1/load5/load15 `7.88/8.13/8.57`, 8 runnable tasks on 32 CPUs; load5 and load15 failed the registered `8/8` gate. No benchmark ran. Recheck only after a later fresh eligible sample; keep the earlier CH-048 numeric-OR schedule closed.
+- CH-037 schedule 003 remains unmeasured. Its latest fresh host sample at 21:16 SGT was load1/load5/load15 `8.53/8.11/8.18`, 8 runnable tasks on 32 CPUs; the three load limits failed before the Go runner. Do not reuse the sample.
 - Grouped-stream characterization, FTS-011 v5, CH-037 schedule 003, and SQL time-partition A/A remain gated on their own fresh eligible `8/8` samples. Preserve all recorded closed schedules and do not reuse failed samples.
 - Refreshed current-source counts: Product Idea Gaps crosswalk references 85/151 Engine rows, 95/163 Backlog rows, and 111/154 Round 2 rows. The original `INSPIRATION.md` checklist has 636 checked and 14 unchecked of 650; those 14 were already screened in CP3346. The 66/68/43 unreferenced crosswalk rows are mapping gaps, not implementation or candidate counts. The old `847` figure is stale; the globally unique eligible optimization count remains unknown.
 - Latest task-owned temporary audit reports total `0`, remaining `[]`. No Go test, benchmark, or production edit ran after CP3604. Production behavior remains unchanged.
@@ -62300,3 +62301,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Existing focused tests cover cached-row parity, single and batched insertion, deletions, and fallback. The accepted current-primary measurements are 1.79x faster for one-group insertion after a read and 1.34x faster for a 128-group batch, with one additional allocation on the latter. The initial 200 ms A/A was unstable; the materially longer 2 s paired confirmation passed. The implementation is already on `master` as `a6ee30f66`; do not repeat the old schedule or reapply it. The memory/update-rate feedback policy remains unmeasured and has no in-repository caller.
 - Test-first baselines `make -s test-inspiration-crosswalk-audit` and `make -s verify-benchmark-md-update` passed; each was followed immediately by `make -s optimization-tmp-current-status`, reporting total `0`, `remaining: []`. This is a source-owner/crosswalk reconciliation, not a new optimization; no production code or Go tests changed.
 - [x] 2026-12-17 21:14 (0:08) Published the MZ-028 source-owner reconciliation and supplementary crosswalk row as `4d45ae707`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. MZ-028 remains excluded from the new eligible-candidate count.
+
+## CP3610 — CH-037 schedule 003 fresh host-gate deferral — 2026-12-17
+
+- Resume preflight remains on verified primary `master`; local `HEAD` and the post-CP3609 upstream fetch matched at `c76479084afae414a415a1938a4ef10b4411af4d`, zero ahead/behind. Existing unrelated work remains untouched.
+- `make -s benchmark-ch037-nested-map-array-join-paired-aa-v3` passed fixture syntax/format validation. Its fresh sample at 21:16 SGT reported load1/load5/load15 `8.53/8.11/8.18`, 8 runnable tasks, and 32 logical CPUs; all three load values exceeded the `8/8` limit. The wrapper returned `runner_not_invoked` before the Go runner.
+- No test, A/A workload, candidate timing, or production edit ran. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp` scans for `hatrie-sql-in-*` and `hatrie-go-test-values.*` were empty.
+- Test-first documentation baseline `make -s verify-benchmark-md-update` passed. Its immediate temp audit returned total `0`, `remaining: []`.
+- [ ] Publish this deferral; keep schedule 003 open only for a later fresh eligible gate and do not reuse the failed sample.
