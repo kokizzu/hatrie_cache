@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 03:56 SGT
+## Active checkpoint — 2026-12-18 03:59 SGT
 
-- `master` is the only local branch. CP3643's progress checkpoint `4c218e800cacf45734cd81ff6c90408f1eb12d3` and receipt commit `8b411c7c3728c7bd24c5798ad773242d8eefd638` are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- `master` is the only local branch. CP3643's checkpoint and receipt commits (`4c218e800`, `8b411c7c3`) and CP3644 audit commit `aa13604f4` are verified on upstream `master`; the latest post-push fetch showed zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
 - Fresh read-only sample at 03:45:44 SGT was load1/load5/load15 `20.39/16.33/14.21`, with 4 runnable tasks on 32 logical CPUs. The `8/8` gate failed; unrelated `bench-diagnose-correctness`, data-sync, and qBittorrent-title work were active. No MZ-035 benchmark process was active. Do not reuse this sample or start matched timing until a fresh eligible gate.
 - The TT-024 token-delta prototype remains local and unmeasured; the registered 524,288-update/eight-pair control closed at 16.40%/12.27%/12.14% spread before candidate timing. Do not retry it unchanged; no materially different control method is preregistered.
@@ -62671,6 +62671,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `REDPANDA_IDEAS.md` states the specific reason: early acknowledgement changes durability and acknowledgement timing, so it is excluded under the no-contract/no-behavior-change requirement. The existing crosswalk range is accurate; no source mapping edit is needed. Fix the audit method to expand compact ID ranges before treating an ID as missing.
 - This was a read-only mapping audit. No source, tests, benchmarks, or temporary files changed.
 - [x] 2026-12-18 03:56 (0:07) Resolved the apparent RPD-022 coverage gap to the existing compact exclusion range; recorded the false-positive audit cause and avoided duplicating a complete mapping.
-- [ ] Publish the CP3644 audit correction on upstream `master`.
+- [x] 2026-12-18 03:59 (0:02) Published CP3644 as `aa13604f4`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 03:45:44 sample.
 - [ ] Complete source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
