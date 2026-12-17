@@ -62036,3 +62036,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
 - [ ] Continue the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3589 — CH-037 ARRAY JOIN crosswalk and evidence screen — 2026-12-17
+
+- Added the missing Engine CH-037 source map. Product Idea Gaps `T-U23` is an adjacent Tarantool multikey nested-array feature, not SQL row expansion; Backlog `CH-37` is the unrelated argMin/argMax row-number collision. No exact Round 2 or Redpanda entry was found.
+- Confirmed current owners, direct and reflective nested-field paths, focused tests, and the narrow columnar benchmark. Its 7.01x fallback result is an existing synthetic fast path for 2,048 rows × 4 tags; it does not establish a broader query-workload gain or a new candidate.
+- The separate plain-map nested lookup remains unmeasured: earlier timing controls were unstable, paired v2 stopped on resource-count noise, and fixed-resource schedule 003 has not passed a fresh eligible `8/8` gate. No production code, tests, or benchmark ran. Do not retry closed schedules unchanged.
+- Test-first documentation baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed before the edit (4 audit self-tests; exact coverage 50/50, 50/50, 53/53); immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- Post-edit `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed (4 self-tests, exact coverage, 432 inspiration items, and benchmark Markdown validation). The immediate temp audit returned `total: 0`, `remaining: []`. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules. No Go tests or benchmarks were needed for this documentation-only reconciliation.
+- [ ] Publish the CH-037 crosswalk after post-edit validation and upstream verification.
+- [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse the failed sample.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Continue source-owner and evidence reconciliation across the catalogs; the unique eligible optimization count remains unknown.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
