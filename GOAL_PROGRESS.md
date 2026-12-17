@@ -1,8 +1,8 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 05:56 SGT
+## Active checkpoint — 2026-12-18 06:00 SGT
 
-- `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), and CP3656 (`067ab987f`, receipt `c553e7230`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. CP3657 MZ-039 source reconciliation is validated locally and awaiting publication. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), and CP3657 `9c7a51587` are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - `make -s test-mz035-multiset` passed against the bounded small-batch candidate (`hat/hatSql`, 0.015s). The isolated runner removed `/tmp/hatrie-mz035-go.eSc8i6`; the immediate owned-temp inventory returned total `0`, `remaining: []`, and the exact runner path is absent.
 - Latest fresh read-only sample at 05:13:23 SGT was load1/load5/load15 `23.39/18.94/17.30` on 32 logical CPUs, with one runnable task. All three `8/8` load limits failed; no MZ-035 test or benchmark was started. Do not reuse this sample or start matched timing until a fresh eligible gate.
 - The TT-024 token-delta prototype remains local and unmeasured; the registered 524,288-update/eight-pair control closed at 16.40%/12.27%/12.14% spread before candidate timing. Do not retry it unchanged; no materially different control method is preregistered.
@@ -30,7 +30,8 @@
 - Test-first baseline `make -s test-inspiration-crosswalk-audit` passed 4/4 before editing; its immediate owned-temp audit returned total `0`, `remaining: []`.
 - Post-edit `make -s test-inspiration-crosswalk-audit` passed 4/4; `make -s inspect-core-catalog-crosswalk` exited 0 with no ID errors (85/151 Engine, 95/163 Backlog, 111/154 Round 2 references). Each target was followed immediately by the owned-temp audit, which returned total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate Make recipe warnings are from unrelated dirty Makefile modules.
 - [x] 2026-12-18 05:56 (0:07) Completed MZ-039 source reconciliation and preserved the distinct-set/API boundary and all exact-SHA no-retry decisions.
-- [ ] Publish CP3657 to verified upstream `master`.
+- [x] 2026-12-18 05:59 (0:03) Published CP3657 as `9c7a51587`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- [x] 2026-12-18 06:00 (0:01) Recorded CP3657's verified primary publication in the durable progress checkpoint.
 - [ ] Continue remaining source-to-source mapping and derive the unique eligible optimization count.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host sample; do not reuse the failed 05:13:23 sample.
 
