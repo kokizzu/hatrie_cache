@@ -62088,3 +62088,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
 - [ ] Continue source-owner and evidence reconciliation; the unique eligible optimization count remains unknown.
 - [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
+
+## CP3593 — CH-042 source-owner crosswalk reconciliation — 2026-12-17
+
+- Resume preflight remained on verified primary `master` at `e60d139a4`; no task files were dirty before this edit. Existing unrelated worktree changes were left untouched.
+- The read-only core crosswalk report showed `85/151` Engine, `95/163` Backlog, and `111/154` Round 2 rows referenced by Product Idea Gaps links. Those counts intentionally do not assess the separate source-owner table. That table lacked Engine `CH-042`; searches found no exact SQL sampling-key/TABLESAMPLE counterpart in Product Idea Gaps, Backlog, Round 2, Redpanda, or the supplementary FTS map.
+- Added CH-042's current owner, caller, test, benchmark scope, and failed-attempt boundary to `INSPIRATION_CROSSWALK.md`: HatTrie still materializes the full cache value; the 8.54x result is synthetic; its unchanged-source A/A control failed the saved timing-spread cap despite resource equality, so candidate timing never ran. Do not retry CP1777 or the closed A/A schedule unchanged; reopen only with a materially revised preregistered stability method. No production optimization was selected.
+- Test-first baseline `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk` passed before the edit (4 self-test cases; exact coverage 50/50, 50/50, 53/53); immediate temp audit returned total `0`, remaining `[]`.
+- Post-edit `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed (4 cases, exact coverage, 432 inspiration items, benchmark Markdown check). Source-reference counts stayed `85/151`, `95/163`, `111/154` because the inspector counts Product Idea Gaps cross-references only. Immediate temp audit returned total `0`, remaining `[]`; duplicate Make recipe warnings came from preserved unrelated edits. No Go test or benchmark was needed.
+- [ ] Continue source-owner and evidence reconciliation across unmatched catalog rows; the unique eligible optimization count remains unknown.
+- [ ] Run grouped approximate-stream characterization and its unchanged-source baseline only after a fresh eligible 8/8 host sample.
+- [ ] Run the FTS-011 v5 one-shot only after a later fresh eligible `8/8` gate; do not reuse its failed sample.
+- [ ] Run CH-037 schedule 003 and SQL time-partition A/A only after later fresh eligible `8/8` gates; do not retry closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.
