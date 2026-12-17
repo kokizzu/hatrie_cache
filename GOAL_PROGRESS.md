@@ -61823,3 +61823,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue row-by-row implementation and failed-attempt reconciliation across the five source catalogs; eligible optimization count remains unknown.
 - [ ] Run SQL time-partition A/A only after a later fresh eligible `8/8` host gate.
 - [ ] Reconsider CH-023, RPD-011, or FTS-011 candidates only with materially revised, newly preregistered controls; their prior schedules are closed.
+
+## CP3570 — CH-037 harness baseline before measurement redesign — 2026-12-17
+
+- Resume preflight confirmed `origin` is `git@github.com:kokizzu/hatrie_cache.git`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `4fb066ddb1ace14605caad46c940d3bd293fca06`, zero ahead/behind. Existing unrelated unstaged and untracked work remains preserved and untouched.
+- The unchanged-source baseline `make -s test-ch037-nested-map-array-join-paired-aa-harness` passed. Its Python gate suite passed 3/3 cases; focused Go CH-037 parity, resource-metric helper, and setup tests passed. Evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261217T051133.770441Z.log`. The isolated Go runner took about 2:40 wall including fresh package compilation and reported `scratch_removed=True`. This was harness validation only: no A/A timing arms or candidate measurements ran, and production is unchanged.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact `find /tmp -maxdepth 1 -name 'hatrie-sql-in-*' -print` returned no paths. No manual cleanup was needed. The pre-edit documentation baseline `make -s verify-benchmark-md-update` passed.
+- The CH-037 v2 resource-count method remains closed under CP3400; do not retry it unchanged. No v3 schedule has been run or preregistered yet.
+- [x] 2026-12-17 13:15 (0:03) Ran and cleaned the unchanged-source CH-037 harness baseline; Python and focused Go checks passed, with no benchmark or production change.
+- [ ] Preregister a materially different CH-037 resource-measurement method before editing or running a v3 schedule; keep the exact v2 no-retry boundary.
+- [ ] Add test-first coverage for the new fixed-work resource sampler and its wrapper, then validate and clean every test run.
+- [ ] Run a new unchanged-source control only if its revised method passes focused tests and a fresh host gate; close it if resources or timing remain unstable.
+- [ ] Consider the CH-037 production candidate only after stable controls; preserve exact query output and reject/roll back any correctness or performance regression.
+- [ ] Continue row-by-row owner, caller, test, benchmark, failure, and semantic-overlap reconciliation across the five source catalogs; unique eligible optimization count remains unknown.
+- [ ] Run SQL time-partition A/A only after a later fresh eligible `8/8` host gate.
+- [ ] Reconsider CH-023, RPD-011, or FTS-011 only with materially revised, newly preregistered controls; do not retry closed schedules unchanged.
+- [ ] Complete the hundreds-of-optimizations objective with correctness first, no contract or behavior changes, and incremental publication to verified `master`.

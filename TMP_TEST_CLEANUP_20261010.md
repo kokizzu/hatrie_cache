@@ -34215,3 +34215,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The first cleanup invocation used `HATRIE_TMP_PLAN_FILE`, which the active script does not read; it reported a missing plan and deleted nothing. The exact plan contained only `/tmp/hatrie-ch023-gocache.Ku647J`. `HATRIE_TMP_CLEANUP_PLAN=/tmp/hatrie-ch023-gocache-cleanup.plan make -s cleanup-hatrie-tmp-apply` removed that one path. Do not repeat the wrong variable name.
 - Verification confirmed both the cache directory and cleanup plan absent; the exact `/tmp/hatrie-ch023-gocache*` scan was empty, and `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No unrelated temporary paths were selected.
 - [x] No test-owned temporary paths, caches, or plans remain from this CH-023 baseline run.
+
+## 2026-12-17 — CH-037 unchanged-source harness baseline
+
+- `make -s test-ch037-nested-map-array-join-paired-aa-harness` passed the Python gate suite (3/3) and focused Go CH-037 parity/helper/setup tests. The isolated runner wrote `recovery-artifacts/ch037-nested-map-array-join-paired-aa-20261214/test-20261217T051133.770441Z.log`, used its private Go scratch/cache, and reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/hatrie-sql-in-*` scan returned no paths. No manual cleanup was needed. This harness check ran no A/A timing arms and created no candidate result.
+- [x] No test-owned temporary paths, caches, or binaries remain from this baseline run.
