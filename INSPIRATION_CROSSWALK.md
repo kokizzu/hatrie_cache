@@ -1,6 +1,6 @@
 # Inspiration Catalog Crosswalk
 
-Crosswalk revalidated: 2026-12-17. This is a working, evidence-backed
+Crosswalk revalidated: 2026-12-18. This is a working, evidence-backed
 crosswalk for the optimization goal. Source rows overlap; the gross row sum is
 not a count of unique, unimplemented, or eligible optimizations.
 
@@ -11,10 +11,11 @@ not a count of unique, unimplemented, or eligible optimizations.
 | [Product Idea Gaps](PRODUCT_IDEA_GAPS.md) | 153 | 50 ClickHouse, 50 Materialize, 53 Tarantool | Row-level semantic deduplication remains open. |
 | [Engine Ideas](ENGINE_IDEAS.md) | 150 | 50 each for ClickHouse, Materialize, and Tarantool numbered ideas; `CH-014b` is a supplementary status note, not a numbered idea row. | Row-level semantic deduplication remains open. |
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | `verify-inspiration-backlog`: 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. | Its checkboxes record adoption, not unique eligibility across catalogs. |
-| [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 | 100 `[x]`, 49 `[ ]`, one `[-]` among primary ID rows. | Row-level semantic deduplication remains open. |
+| [Inspiration Round 2](INSPIRATION_ROUND2.md) | 154 | 110 `[x]`, 43 `[ ]`, one `[-]` among source ID rows. | Row-level semantic deduplication remains open. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 32 | 23 first-pass rows, five November 2026 R2 patterns, and four current-documentation patterns. | Needs exact owner/test/failure mapping and substantial expansion for the broader goal. |
 
-The five source counts total 648 raw rows. They contain duplicate ideas and
+The five source counts total 652 raw rows when Engine Ideas counts only its
+150 numbered rows (the supplementary `CH-014b` note is excluded). They contain duplicate ideas and
 different levels of granularity, so no deduplicated open or eligible count is
 claimed yet. `INSPIRATION.md` is a separate combined checklist, not another
 source catalog: its audit reports 636 checked, 14 unchecked, and seven
@@ -25,14 +26,14 @@ The repository has no primary Tantivy idea catalog. The supplementary
 [full-text search product map](FTS_PRODUCT_IDEAS.md) records 30 first-pass
 patterns from Tantivy, Lucene, Elastic, Typesense, and Meilisearch. Those
 patterns overlap the primary catalogs and one another; they are not added to
-the core 648 row total and do not change the unknown unique eligible count.
+the core 652 row total and do not change the unknown unique eligible count.
 Tantivy's WAND-family top-K pruning is one implementation candidate within
 ranked retrieval, not a separate product feature row.
 
-After the Redpanda fourth pass, the five gross row totals are (153, 150, 163,
-150, 32), for 648 source rows. `INSPIRATION.md`, the combined checklist rather
+After the Redpanda fifth pass, the five gross row totals are (153, 150, 163,
+154, 32), for 652 source rows. `INSPIRATION.md`, the combined checklist rather
 than a sixth source catalog, reports 636 checked, 14 unchecked, and seven
-deferred markers. Round 2 remains 100 checked, 49 unchecked, and one deferred;
+deferred markers. Round 2 now has 110 checked, 43 unchecked, and one deferred;
 the Redpanda catalog now has 32 rows. These are source-local counts. The row-level
 crosswalk remains incomplete, so no current unique eligible count is claimed;
 the historical 847 open-or-unverified figure is not a fresh count.
@@ -804,7 +805,8 @@ production optimizations.
 | `T-U54` sparse primary-key marks | Engine `CH-002` (existing sparse mark/range pruning, direct capability overlap but different owner); Backlog `CH-06` (mark metadata cache, adjacent); no matching Round 2 or Redpanda row | The generic `SparsePrimaryIndex` API is already on primary but has no non-test caller; SQL's typed-columnar sparse marks use a separate implementation. Its historical index build was 2.06x slower than full-key copying for 32x less memory, while the 1.17x block-location result omitted row scanning. A test-first local correction now makes lower-bound windows include the first duplicate block across anchors; its performance comparison remains gated, and no production speedup is claimed. Do not reapply the old source commit or treat its stage-only result as end-to-end evidence. See [T-U54 result and pending correctness fix](BENCHMARK.md#rej-tu54-sparse-window-cross-anchor-duplicates-001) and [history reconciliation](GOAL_PROGRESS.md). |
 | `T-U55` min/max zone-map data skipping | Engine `CH-002` (physical sparse-mark/part pruning, adjacent); Backlog `CH-06` (sparse-mark cache, adjacent); no matching Round 2 or Redpanda row | The generic `ZoneMapIndex` source is already on primary, but has no non-test caller. SQL numeric `ColumnarNumericSegments` already uses segment minima and maxima for production range pruning, so the generic index is not integrated with that path. Historical generic API measurements range from 10.7x faster for clustered equality to 4.13x slower for raw-value-copy build; candidates still require row verification. Do not reapply the old source commit or count these microbenchmarks as an end-to-end production gain. See [benchmark and disposition](BENCHMARK.md#rej-tu55-zone-map-unintegrated-new-api-001) and [history reconciliation](GOAL_PROGRESS.md). |
 
-The row map now covers **53 of 53** Tarantool entries. The catalogs contain 648
-gross records with known overlap; owner, caller, test, benchmark, failure, and
+The row map now covers **53 of 53** Tarantool entries. The five catalogs contain
+652 primary rows (653 audit IDs when supplementary Engine `CH-014b` is included).
+They overlap; owner, caller, test, benchmark, failure, and
 deduplication reconciliation across all five catalogs remains open. No fresh
 unique eligible-optimization count is claimed.
