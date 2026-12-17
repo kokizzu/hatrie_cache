@@ -62422,6 +62422,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fresh read-only host sample at 00:10:34 SGT was load1/load5/load15 `25.65/22.65/20.79`, runnable `11`, on 32 logical CPUs. All three load values and the runnable count exceed the 8/8 gate. The matched post-change benchmark did not start; no candidate timing exists for this sample.
 - Test-first `make -s verify-benchmark-md-update` passed before this checkpoint edit. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no test-owned temporary files were created.
 - [x] 2026-12-18 00:12 (0:02) Recorded the fresh gate deferral and superseded CP3619's stale gate items; post-edit Markdown validation passed and the immediate owned-temp audit returned total `0`, `remaining: []`.
-- [ ] Publish the CP3620 deferral checkpoint to verified `master` and record the receipt.
+- [x] 2026-12-18 00:13 (0:02) Published CP3620 as `523ab626a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master` present.
 - [ ] Run the matched post-change benchmark only after a fresh eligible 8/8 sample; do not reuse the 00:10:34 sample.
 - [ ] Record the matched result, roll back the candidate if it regresses, update benchmark history and source crosswalk, and publish the decision to verified `master`.
