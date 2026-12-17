@@ -736,6 +736,16 @@ Cross-catalog neighbors have different owners: ClickHouse CH-U08/CH-U09 validate
 
 No MZ-042-specific failed or rolled-back performance attempt was found in the current benchmark or goal history. M217's separate unguarded point-index maintenance attempt made no-index refresh 2.3% slower; its empty-index guard belongs to a different index and was adopted later. Keep that failure distinct from the MZ-042 reverse source-to-view index. Count MZ-042 as one measured current-path refresh optimization, with its retained-index and lifecycle costs still unmeasured.
 
+### Engine owner detail: MZ-043 transactional DDL dependencies
+
+Engine MZ-043 remains open: its proposed unit would atomically create or alter a source, view, index, and dependent sink plan. Primary has no SQL catalog transaction spanning those object types. The nearest Materialize owner is M-U16's `SQLSession.ApplyViewChanges`, which atomically publishes session-local views only; the batch API has no in-repository non-test caller, and durable catalogs, source/index DDL, sink plans, and cross-session query isolation remain caller-owned. Existing SQL `CREATE VIEW` continues through the compatible one-view `CreateView` path. M-U14's `information_schema.objects` and `information_schema.dependencies` report dependency state but do not publish DDL mutations atomically.
+
+Tarantool TT-030's `hatSchema.SpaceCatalog.ApplyAtomic` publishes named-space upserts and deletes as one validated in-memory catalog state, but row mutation, physical index work, persistence, and distributed coordination remain caller-owned; TT-044 validates a schema copy without publishing it. Backlog MZ-46 is a prepare/acknowledge/commit dataflow schema barrier, a separate coordination contract. Neither supplies MZ-043's cross-object SQL DDL transaction.
+
+The closest measured work is M-U16, not an MZ-043 candidate. Its five-sample one-view `CreateView` median is 2,174 ns/op before to 2,121 ns/op after (1.02x, 12 allocations unchanged, +16 B/session); the sample ranges overlap, so this does not establish a repeatable hot-path gain. Two-view batch and replacement medians are 5,317 ns/op / 5,320 B / 22 allocations and 8,910 ns/op / 10,432 B / 41 allocations respectively; these are new operations with no equivalent baseline. The separate `MZ-043` benchmark heading measures Backlog MZ-43 per-operator frontier-lag metrics, not transactional DDL.
+
+Cross-catalog analogues remain distinct: ClickHouse CH-U08/CH-U09 own query-result caches, Round 2 M235/M236 cover dependency invalidation and selective refresh, and Redpanda RPD-006 orders immutable object publication. None defines atomic SQL source/view/index/sink mutation; no exact FTS or Redpanda owner was found. Backlog MZ-43's frontier-lag metrics are a numeric collision, not DDL. No MZ-043 transactional-DDL performance rejection or rollback was found in the benchmark or goal history; do not treat M-U16's near-parity single-view sample or the unrelated MZ-43 metrics benchmark as evidence for it. Because implementing the proposed multi-object transaction changes the DDL contract and the existing-path sample shows no robust gain, leave MZ-043 open and exclude it from the behavior-preserving optimization tally.
+
 ## Materialize cross-catalog links — remaining rows
 
 This second pass covers the other 12 Product Idea Gaps Materialize rows. These
