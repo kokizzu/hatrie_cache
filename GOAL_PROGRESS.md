@@ -7,7 +7,7 @@
 - The saved eight-upsert benchmark is 3,324 ns/op, 3,784 B/op, 31 allocations for sequential `Upsert`, versus 3,172 ns/op, 3,832 B/op, 32 allocations for `ApplyAtomic`. It is an opt-in API comparison with +48 B and +1 allocation, not an existing-path gain. Exact SHA `946a48c9e689652bda901aba0388d096a71d551e` from CP2203 is already an ancestor of `master`; this is a scope deferral, not a failed performance attempt. Do not replay it or count TT-030 as an optimization.
 - Baseline and post-edit crosswalk self-tests passed 4 cases; benchmark Markdown verification passed before and after; core crosswalk counts remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Every immediate owned-temp audit returned total `0`, `remaining: []`. Make emitted existing duplicate-recipe warnings from unrelated dirty modules. No product tests or benchmarks ran.
 - [x] 2026-12-19 02:18 (0:08) Screened TT-030 owner, caller, tests, saved benchmark, source overlaps, and retry history; documented the scope deferral and no-retry decision.
-- [ ] Publish CP3732's TT-030 scope/retry disposition and verify the receipt on upstream `master`.
+- [x] 2026-12-19 02:22 (0:04) Published CP3732 as `0bce611f6a19f09acc7f709cc889ffa1fe2a7740`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
@@ -21,7 +21,7 @@
 - Exact SHA `946a48c9e689652bda901aba0388d096a71d551e` was deferred at CP2203 before tests, is now an ancestor of `master`, and must not be replayed unchanged. No failed TT-030 performance attempt was found; the benchmark tradeoff remains recorded.
 - Added the missing source-to-source row and explicit benchmark retry disposition. Baseline and post-edit documentation checks passed as listed above. This was documentation-only; no source, test, or benchmark code changed.
 - [x] 2026-12-19 02:18 (0:08) Screened TT-030 and recorded its current-path scope, measured tradeoff, overlaps, and no-retry rule.
-- [ ] Publish CP3732's crosswalk, benchmark, and progress update to upstream `master`.
+- [x] 2026-12-19 02:22 (0:04) Published CP3732 as `0bce611f6a19f09acc7f709cc889ffa1fe2a7740`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
