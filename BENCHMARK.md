@@ -41846,6 +41846,15 @@ commands.
 - Disposition: deferred from the behavior-preserving optimization pass; current `Run` remains unchanged. No branch source, tests, or candidate benchmark was applied to primary for these SHAs.
 - Retry rule: do not retry these exact patches unchanged or interpret synthetic checkpoint/control results as a current-path speedup. Reconsider only for an explicit rollout requirement with a real transport caller, unchanged legacy path, exact phase/failure parity, and matched end-to-end measurements. See [CP2422](GOAL_PROGRESS.md#cp2422--c154g-durable-rolling-schema-runner-review--2026-11-29) and the exact deferrals in [GOAL_PROGRESS.md](GOAL_PROGRESS.md#L54929).
 
+<a id="defer-m032-cross-source-snapshot-query-semantics-001"></a>
+### DEFER-M032-CROSS-SOURCE-SNAPSHOT-QUERY-SEMANTICS-001 — semantic change without material gain (CP2407, 2026-11-29)
+
+- Provenance: exact branch SHA `e1caf619ca0933c04dd028cbeec81f23bdd59661` adds `BeginSQLSnapshot` to `SQLMultiSourceSnapshotCoordinator`, pinning one published immutable view for every source resolution in a SQL query.
+- Evidence: five branch samples report median live resolve at 228.9 ns/op, begin-and-resolve at 229.3 ns/op, and repeated pinned resolve at 221.7 ns/op; all paths use 344 B/op and 3 allocs/op. The repeated pinned case is a different workload from the live one-shot and is only about 3% faster; it does not show a material steady-state gain for current SQL execution.
+- Current-primary distinction: the multi-source coordinator now exists as M-U04 and publishes immutable views, but this exact `BeginSQLSnapshot` method is absent. Current `SQLSnapshotProvider` has no concrete in-repo non-test implementation, and the distributed M032 coordinator has no non-test constructor or snapshot caller. No default SQL path was changed by this commit.
+- Disposition: rejected from the behavior-preserving optimization merge because it changes query snapshot consistency semantics while providing no material performance gain. The historical review changed no primary source; no current-primary test or benchmark was run for the exact SHA.
+- Retry rule: do not cherry-pick this SHA or reuse its branch timings as an optimization result. Reconsider only under an explicit consistency requirement with a named resolver caller, exact query-level correctness coverage, and matched end-to-end measurements; it is outside the current no-contract-change optimization count. See [CP2407](GOAL_PROGRESS.md#checkpoint-cp2407--m032-cross-source-snapshot-change-rejected-from-optimization-merge--2026-11-29).
+
 ### SQL-COLUMNAR-NULL-FASTPATH-REJ-001 — recovered failure summary; source and evidence unavailable — 2026-12-09
 
 - Provenance: the recovered SQL candidate ledger row 3 names an earlier direct vector/dictionary/nullable-bitmap/interface fast path for `IS NULL` and `IS NOT NULL`. The original candidate diff, source revision, raw benchmark logs, and rollback record are absent from current `BENCHMARK.md`, `OPTIMIZATION_RECOVERY.md`, and the inspected recovery artifacts. Treat this as an unverified historical summary, not a replayable result.
