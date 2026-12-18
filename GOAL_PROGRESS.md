@@ -1,6 +1,22 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3751 TT-046 per-structure memory accounting scope screen — 2026-12-19
+## Active checkpoint — CP3752 TT-047 cross-catalog mapping addendum — 2026-12-19
+
+- CP3284 already screened Engine TT-047's deadline-aware cleaner and the hierarchical timing-wheel hypothesis. This pass fills the missing source-to-source crosswalk row; it does not repeat the old cleaner benchmark or retry the rejected global-registry prototype.
+- The current owner is opt-in `HatTrie.StartExpirationCleaner`/`StartExpirationCleanerContext`. It waits on the indexed min-heap's earliest deadline, wakes for a newly earlier deadline, and observes deadlines in local partitions. A non-test search found only API declarations, with no in-repository caller. Existing tests cover the current/earlier deadline, partition wakeup, stop, context cancellation, destroy, and invalid interval.
+- The saved five-sample cleaner benchmark is not a timing-wheel comparison: TTL updates without the cleaner were 129.4 ns/op before and 123.8 after (within variance); with the cleaner, 118.0 became 135.5 ns/op (1.15x slower); with two partitions, 148.3 became 159.9 ns/op (1.08x slower). All variants were 0 B/op and 0 allocs/op. The global-registry prototype reached about 800 ns/op, roughly 6.8x the active-TTL baseline, and was replaced by per-trie wake signals. Do not retry it unchanged.
+- Adjacent ideas are Product `T-U18` lazy expiry in a separate volatile cache and `CH-U29` TTL tier movement; Backlog `CH-15` tier movement; Round 2 `C245` vertical TTL deletion, `C246` TTL-driven recompression, and `C215` dictionary refresh expiry. These do not schedule HAT-trie key cleanup. No exact Redpanda or FTS timing-wheel owner was found. The hierarchical wheel remains unqualified without a representative mass-expiration/churn workload and exact semantic/recovery checks; it is excluded from the eligible optimization count.
+- `INSPIRATION_CROSSWALK.md` now records the prior screen, current callers/tests, saved measurements, failed prototype, and overlaps. No production code, test, or benchmark changed or reran.
+- Crosswalk self-test passed 4 cases; Product Idea coverage passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse references remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; FTS audit passed 38 rows. Each validator was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
+- [x] 2026-12-19 06:15 (0:06) Added TT-047's missing source-to-source crosswalk entry from the prior CP3284 screen and passed all four crosswalk validators.
+- [ ] Publish the CP3752 TT-047 mapping and verify it reached `origin/master`.
+- [ ] Continue source mapping from TT-048, then map remaining Engine, Backlog, and Round 2 rows.
+- [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
+- [ ] Run TT-011 only after a fresh passing `8/8` host gate.
+- [ ] Run MZ-035 only after a fresh passing `8/8` host gate.
+- [ ] Run revised M052ae only after a fresh passing `8/8` host gate.
+
+## Previous checkpoint — CP3751 TT-046 per-structure memory accounting scope screen — 2026-12-19
 
 - TT-046 exposes read-only estimates for native trie bytes and 26 backing-storage families through `HatTrie.MemoryAccounting()`, `/api/memory/structures`, and `/metrics`. The detailed report is used only by the explicit memory endpoint and metrics scrape; cache reads, writes, and compaction do not call it. No cache hot-path optimization emerged from this screen.
 - Existing tests cover backing-total consistency, partition aggregation, the HTTP report, Prometheus fields, and OpenAPI. No Go test or benchmark reran for this documentation-only screen.
@@ -10,7 +26,7 @@
 - Crosswalk self-test passed 4 cases; Product Idea coverage passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse references remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; FTS audit passed with 38 rows. Each validator was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
 - [x] 2026-12-19 06:04 (0:09) Screened TT-046: identified its monitoring-only callsites, confirmed the existing path stayed unchanged, recorded the slower reuse attempt, mapped adjacent source rows, and passed all crosswalk validators.
 - [x] 2026-12-19 06:08 (0:04) Published the CP3751 TT-046 screen as `76bcc64ce392b50aff7f252480b8313c1f2686ba`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
-- [ ] Continue source mapping from TT-047, then map remaining Engine, Backlog, and Round 2 rows.
+- [ ] Continue source mapping from TT-048, then map remaining Engine, Backlog, and Round 2 rows.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 only after a fresh passing `8/8` host gate.
 - [ ] Run MZ-035 only after a fresh passing `8/8` host gate.
