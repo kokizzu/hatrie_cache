@@ -73,7 +73,7 @@ def validate_document(markdown: str, document: Path) -> list[str]:
 
     required_phrases = (
         "supplementary seed",
-        "not added to the core 648 row total",
+        "not added to the core 652 row total",
         "no unique eligible count",
         "Tantivy",
         "Lucene",
@@ -295,7 +295,19 @@ def run_self_test() -> int:
     _, errors = validate_catalog_crosswalk(malformed_crosswalk_row)
     assert any("eight table cells" in error for error in errors)
 
-    print("FTS idea audit self-test: 13 cases passed")
+    primary_scope = (
+        "Supplementary seed, not added to the core 652 row total. "
+        "No unique eligible count. Tantivy Lucene Elastic Typesense Meilisearch. "
+        "docs.rs lucene.apache.org elastic.co typesense.org meilisearch.com\n"
+        + "\n".join(
+            f"| FTS-{number:03d} | source | pattern | screened |"
+            for number in range(1, 21)
+        )
+    )
+    errors = validate_document(primary_scope, ROOT / "FTS_PRODUCT_IDEAS.md")
+    assert not errors, errors
+
+    print("FTS idea audit self-test: 14 cases passed")
     return 0
 
 
