@@ -7,7 +7,7 @@
 - Added TT-034's owner/caller/test/benchmark/failure/overlap row to `INSPIRATION_CROSSWALK.md` and corrected TT-033's direct relationship to T-U30. Reverse-reference counts remain 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; the unique eligible count remains unknown.
 - Baseline and post-edit crosswalk self-tests passed 4 cases. Product Idea coverage remained exact at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reference counts were unchanged. Every Make run was followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go test, benchmark, or production edit ran.
 - [x] 2026-12-19 03:29 (0:05) Screened TT-034, corrected TT-033's T-U30 mapping, and validated the updated crosswalk.
-- [ ] Publish CP3738 to upstream `master` and verify its receipt.
+- [x] 2026-12-19 03:32 (0:03) Published CP3738 as `b4246e7f2bd2e29a07ca7701a24ee184528d62a3`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
@@ -22,7 +22,7 @@
 - Exact branch SHA `466aa74ae12061ed2871c60e7843a356e0477b21` was deferred before tests because it changed existing `New`, `Run`, and `Close` paths without a current-primary caller. The opt-in cancellation/drain contract is not a behavior-preserving optimization of an existing caller.
 - Baseline/post `make -s test-inspiration-crosswalk-audit` passed 4 cases. Post-edit `make -s verify-product-idea-crosswalk` passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; `make -s inspect-core-catalog-crosswalk` retained 87/151, 95/163, and 111/154 reverse references. Each Make run was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Pre-existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go tests, benchmarks, or production edits ran.
 - [x] 2026-12-19 03:29 (0:05) Screened TT-034 and verified the updated crosswalk, no-retry disposition, and cleanup status.
-- [ ] Publish CP3738 and verify it on upstream `master`.
+- [x] 2026-12-19 03:32 (0:03) Published CP3738 as `b4246e7f2bd2e29a07ca7701a24ee184528d62a3`; post-push fetch verified it on upstream `master` with zero ahead/behind.
 
 ## Checkpoint CP3737 — TT-033 fiber scheduler quota screen — 2026-12-19
 
