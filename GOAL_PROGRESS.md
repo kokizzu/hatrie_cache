@@ -1,6 +1,22 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3750 TT-045 tuple-level compression scope screen — 2026-12-19
+## Active checkpoint — CP3751 TT-046 per-structure memory accounting scope screen — 2026-12-19
+
+- TT-046 exposes read-only estimates for native trie bytes and 26 backing-storage families through `HatTrie.MemoryAccounting()`, `/api/memory/structures`, and `/metrics`. The detailed report is used only by the explicit memory endpoint and metrics scrape; cache reads, writes, and compaction do not call it. No cache hot-path optimization emerged from this screen.
+- Existing tests cover backing-total consistency, partition aggregation, the HTTP report, Prometheus fields, and OpenAPI. No Go test or benchmark reran for this documentation-only screen.
+- Saved measurements on the same 256-string fixture: direct backing total is 20.55 ns/op, 0 B, 0 alloc before the feature and 20.46 ns/op, 0 B, 0 alloc in the final implementation. The on-demand detailed report is 5,302 ns/op, 640 B, 1 allocation. Reusing the detailed row calculation in the old helper measured 26.30 ns/op versus 20.55 ns/op (+28%) and was removed; do not retry unchanged.
+- Adjacent ideas are Product `T-U44` process-wide fragmentation metrics and `CH-U26` caller-supplied operator memory profiles; Backlog `TR-15` filter telemetry and `TR-17` tuple allocation; Round 2 `M243` arrangement accounting and `C231` workload admission; Redpanda `RPD-016` allocator size classes and `RPD-025` memory-bandwidth profiling. These have different owners or goals. FTS-038 concerns nested aggregation bucket accounting, for which Hatrie has no corresponding path. No exact FTS or Redpanda owner was found.
+- `INSPIRATION_CROSSWALK.md` records the callsites, costs, failed attempt, and overlaps. No production code changed; this diagnostic is excluded from the behavior-preserving optimization count.
+- Crosswalk self-test passed 4 cases; Product Idea coverage passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse references remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; FTS audit passed with 38 rows. Each validator was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- [x] 2026-12-19 06:04 (0:09) Screened TT-046: identified its monitoring-only callsites, confirmed the existing path stayed unchanged, recorded the slower reuse attempt, mapped adjacent source rows, and passed all crosswalk validators.
+- [ ] Publish the CP3751 TT-046 screen and verify it reached `origin/master`.
+- [ ] Continue source mapping from TT-047, then map remaining Engine, Backlog, and Round 2 rows.
+- [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
+- [ ] Run TT-011 only after a fresh passing `8/8` host gate.
+- [ ] Run MZ-035 only after a fresh passing `8/8` host gate.
+- [ ] Run revised M052ae only after a fresh passing `8/8` host gate.
+
+## Previous checkpoint — CP3750 TT-045 tuple-level compression scope screen — 2026-12-19
 
 - TT-045 provides the opt-in `hatDataStructure.TupleCompressor` and self-describing `HTC1` frames. No in-repository persistence or peer-wire default uses it. A non-test search found no storage or transport consumer; `RecompressIfDue` remains an importable helper with no non-test caller.
 - Existing tests cover round trip and adaptive fallback, frame validation and bounds, concurrent reuse, explicit raw mode, entropy admission, and scratch reuse. No Go test or benchmark was rerun for this documentation-only screen.
