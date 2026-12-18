@@ -51,8 +51,9 @@ the existing regular-index or full-scan path is used.
 - Projected row maps are retained for every indexed row. Values are shallow
   references, but the map and posting metadata add resident memory. This is the
   main cost and is why the feature is not enabled automatically.
-- The current source is insert-only; callers that add update/delete semantics
-  must rebuild or extend the maintenance contract before using this path.
+- `Insert` and conflict-handling `Upsert` maintain the covering index. There is
+  no general delete API; future delete support must extend index maintenance
+  before using that path.
 - Only simple CACHE equality predicates with direct field projections use the
   covering path. Other query shapes retain their existing planner behavior.
 

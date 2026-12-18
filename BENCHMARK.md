@@ -34923,6 +34923,21 @@ transient bytes, and `1.49x` fewer allocations. The query-path figures do not
 include the covering index's retained projected maps; that resident-memory
 tradeoff is why the feature remains opt-in.
 
+### Historical review and no-retry boundary
+
+The docs-only commits `4b78ef046b6cf14bae704977775c4124409a53cf` and
+`44993bb13e7780dd5a722fb4019a5c8a2d60a917` were rejected or deferred before
+tests in CP1954, CP2063, and CP2210. At those review points, the documented
+`MaterializedSource.BuildCoveringIndex` implementation and cleanup-safe
+verification targets were absent from primary, and the branch-reported speedup
+did not have a matching current-primary fixture or retained-memory accounting.
+Their wrappers also included a direct `origin HEAD` push. Do not replay those
+exact documentation/wrapper commits unchanged. This historical no-retry record
+does not reject the later implementation: the API, focused tests, and same-run
+current-primary measurements above now exist. No implementation was rejected
+for measured performance; the remaining concerns are retained projected-map
+memory and the lack of a non-test in-repository builder caller.
+
 <a id="mz-044-costed-sql-explain"></a>
 ## MZ-044: Costed SQL EXPLAIN
 
