@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## M052ae LEFT JOIN test-first rerun — 2026-12-18 19:36 SGT
+
+- `make -s test-m052aa-native-join` ran the restored LEFT JOIN cases. Duplicate matches, unmatched and NULL-key rows, left/right order, null extension, matched NULL values, post-join `WHERE`, and automatic-versus-forced-fallback parity all matched their expected results. The expected-red assertions failed only because the current selector still emitted `HASH JOIN` instead of `NATIVE DATAFLOW`; no production code changed.
+- Go reported `hat/hatSql` in 0.011 seconds; total target wall time was about 32.3 seconds with a cold private Go cache. The script's exit trap removed `/tmp/hatrie-go-test-m052aa.*`; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`, and an exact `/tmp` scan found no cache path. No manual cleanup or recovery artifact was needed.
+
 ## M052ae paired-control preregistration documentation check — 2026-12-18 19:28 SGT
 
 - `make -s verify-benchmark-md-update` passed after adding the changed paired LEFT-join calibration method and its fail-closed gates.
