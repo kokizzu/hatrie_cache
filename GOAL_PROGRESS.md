@@ -8,7 +8,7 @@
 - Baseline and post-edit crosswalk self-tests passed 4 cases; Product Idea coverage passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool. Core reverse-reference counts were identical before/after. Each Make run was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Make printed existing duplicate-recipe warnings from unrelated dirty modules. No Go test, benchmark, or production edit ran.
 - Two initial multi-hunk patch applications were rejected on stale context before changing files. After re-reading the exact source lines, narrower patches succeeded; do not retry either rejected patch text.
 - [x] 2026-12-19 02:51 (0:17) Screened TT-031, recorded its cross-catalog scope and existing accepted/rolled-back receive-reuse evidence, and validated the updated crosswalk.
-- [ ] Publish CP3734 to upstream `master` and verify its receipt.
+- [x] 2026-12-19 02:53 (0:02) Published CP3734 as `eb089afb3f29049bf4ae2cb9d254947f16f481fa`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
@@ -24,7 +24,7 @@
 - Baseline/post `make -s test-inspiration-crosswalk-audit` passed 4 cases; baseline/post `make -s verify-product-idea-crosswalk` passed exact coverage (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); baseline/post `make -s inspect-core-catalog-crosswalk` retained the same reverse-reference counts. Each target was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; `git diff --check -- INSPIRATION_CROSSWALK.md` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go tests, benchmarks, or production edits ran.
 - Two initial multi-hunk patch attempts failed before mutation because the context did not match; after inspection, narrow corrected patches applied. No benchmark or product attempt was repeated.
 - [x] 2026-12-19 02:51 (0:17) Reconciled TT-031 and validated its crosswalk row and current reference counts.
-- [ ] Publish CP3734 and verify it on upstream `master`.
+- [x] 2026-12-19 02:53 (0:02) Published CP3734 as `eb089afb3f29049bf4ae2cb9d254947f16f481fa`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 
 ## Checkpoint CP3733 — shared host-gate deferral and stale queue reconciliation — 2026-12-19
 
