@@ -1,19 +1,32 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3739 shared host-gate recheck — 2026-12-19
+## Active checkpoint — CP3740 TT-035 request-deadline scope screen — 2026-12-19
 
 - The five primary inspiration catalogs contain 652 gross rows; the supplementary FTS map contains 38 patterns. These totals overlap and are not a unique eligible-optimization count. Round 2 M222–M237 were already screened and are not being repeated.
-- Fresh host sample at 03:36:11 SGT reported load1/load5/load15 `4.50/6.60/9.45`, 1 runnable task, and 32 logical CPUs; the strict `8/8` gate failed only at load15. No candidate runner, test, benchmark, or production edit started, and no task-owned temporary path was created. Do not reuse this sample.
-- The unique eligible count remains unknown. TT-011, MZ-035, and M052ae remain open only after a new fresh passing `8/8` host sample; FTS-011 remains closed.
+- TT-035's shared request timeout is an additive, opt-in contract. The default helper returns the original context with zero allocations; enabled timeouts add a timer/context cost, and the HTTP before/after timing was within run-to-run noise. Exclude TT-035 from the behavior-preserving optimization count; exact branch commit `16142921db744536ee9fe5ad7505b10d24383580` removed nine root API forwarding files and must not be retried unchanged.
+- Added the TT-035 owner/test/benchmark/overlap/no-retry row to `INSPIRATION_CROSSWALK.md`. Product Idea coverage remains exact at 50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool; reverse-reference counts remain 87/151 Engine, 95/163 Backlog, 111/154 Round 2. The unique eligible count remains unknown.
+- Post-edit crosswalk self-test passed 4 cases; Product Idea and core crosswalk audits passed with the counts above. Every Make run was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go test, benchmark, or production edit ran.
 - [x] 2026-12-19 03:29 (0:05) Screened TT-034, corrected TT-033's T-U30 mapping, and validated the updated crosswalk.
 - [x] 2026-12-19 03:32 (0:03) Published CP3738 as `b4246e7f2bd2e29a07ca7701a24ee184528d62a3`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
 - [x] 2026-12-19 03:36 (0:04) Rechecked the host gate, recorded the load15 deferral, and confirmed no candidate work or temporary files started.
 - [x] 2026-12-19 03:38 (0:02) Published CP3739 as `719b14c35357b2988a874b1aa3d7ff5b9cb82cd9`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
+- [x] 2026-12-19 03:48 (0:10) Screened TT-035, recorded its opt-in cost and exact no-retry history, and validated the crosswalk.
+- [ ] Publish CP3740 to upstream `master` and verify its receipt.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
 - [ ] Run matched MZ-035 timing only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
 - [ ] Run the revised M052ae control only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
+
+## Checkpoint CP3740 — TT-035 request-deadline scope screen — 2026-12-19
+
+- Preflight verified primary `master` and upstream `origin/master` at `5313629196ddb935d5b7e5d0ea8648198eebaec0`; the index was empty and unrelated working-tree edits were preserved.
+- `hatCommand.WithRequestTimeout` is wired through the `hatrie-cache` CLI option to HTTP/gRPC unary commands and refreshes the timeout budget for each stream message. Tests cover disabled context identity, negative timeout rejection, earlier parent deadline, expiry, server configuration, and per-message refresh. The helper benchmark is 7.063 ns/op, 0 B, 0 allocs disabled versus 420.4 ns/op, 272 B, 4 allocs enabled. The HTTP before/after medians of 1,062,474 and 799,647 ns/op retain 58 allocations and are recorded as run-to-run noise.
+- Backlog `TR-40` and Round 2 `T240` cover related cancellation/deadline propagation, while Product Idea `T-U47` covers peer-call lifecycle contexts. Redpanda `RPD-003` pipelines ordered replication and is not deadline policy; no exact FTS row was found. The additive timeout behavior is excluded from behavior-preserving optimization work.
+- Exact branch commit `16142921db744536ee9fe5ad7505b10d24383580` was rejected before application because it removed nine root-package API forwarding files. Do not retry unchanged. Initial crosswalk and checkpoint patches failed context verification before mutation; after inspecting the exact lines, narrower corrections were applied. No production or test files changed.
+- `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s verify-product-idea-crosswalk` passed 50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool; `make -s inspect-core-catalog-crosswalk` retained 87/151, 95/163, 111/154. Immediate owned-temp audits returned total `0`, `remaining: []`; pre-existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
+- [x] 2026-12-19 03:48 (0:10) Screened TT-035, added the source crosswalk row, recorded the no-retry disposition, and verified catalog coverage and temp cleanup.
+- [ ] Publish CP3740 and verify it on upstream `master`.
 
 ## Checkpoint CP3739 — shared host-gate recheck — 2026-12-19
 
