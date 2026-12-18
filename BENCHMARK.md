@@ -40664,6 +40664,29 @@ sequential path calls the existing `Upsert` method eight times.
 The one-allocation/48-byte staging cost is the measured tradeoff for atomic
 catalog publication. See [TT030_TRANSACTIONAL_DDL.md](TT030_TRANSACTIONAL_DDL.md)
 for raw samples and scope.
+
+<a id="tt-030-scope-and-retry-disposition"></a>
+### TT-030 scope and retry disposition
+
+Exact SHA `946a48c9e689652bda901aba0388d096a71d551e` was deferred at CP2203
+before candidate tests because it adds an opt-in catalog batch contract with
+no production caller. The exact commit is now an ancestor of `master`, and
+`SpaceCatalog.ApplyAtomic` is already present; do not replay or cherry-pick it.
+
+The saved eight-upsert-plus-`List` comparison reports sequential `Upsert` at
+3,324 ns/op, 3,784 B/op, and 31 allocations, versus `ApplyAtomic` at 3,172
+ns/op, 3,832 B/op, and 32 allocations. The 1.05x CPU result comes with +48
+B/op and one extra allocation, and was not reproduced on current `master`.
+A non-test source search found no `ApplyAtomic` caller, so this does not show
+an improvement to an existing path.
+
+TT-030 changes the available API contract and remains outside the
+behavior-preserving optimization count. CP2203 is a scope deferral, not a
+failed performance experiment. Keep the saved tradeoff visible and do not
+retry the exact branch change unchanged. Reconsider only if a current caller
+has an equivalent sequential update path and a matched end-to-end comparison
+shows a gain without a material memory or allocation regression.
+
 <a id="ch-005-compact-delete-bitmap-snapshots"></a>
 ## CH-005 Compact Delete-Bitmap Snapshots
 

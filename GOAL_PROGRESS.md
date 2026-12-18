@@ -1,15 +1,31 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3731 TT-011 fresh host-gate deferral — 2026-12-19
+## Active checkpoint — CP3732 TT-030 source-row screen — 2026-12-19
 
-- CP3730's TT-029 scope disposition is published and verified on upstream `master`. Its opt-in BEFORE callbacks have no non-test registration/caller and do not qualify as existing-path optimizations.
-- Fresh host sample at 02:07:21 SGT: load1/load5/load15 `10.04/10.84/8.64`, 1 runnable task on 32 CPUs. The runnable limit passed, but all load windows exceeded the `8/8` threshold. No candidate test or benchmark was started; the visible process scan showed only the shell and inspection utilities. `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`.
-- [x] 2026-12-19 02:07 (0:02) Deferred the TT-011 metadata-reader run on the failed fresh host gate; do not reuse the 02:07:21 sample. It also blocks the other host-gated measurements below.
-- [x] 2026-12-19 02:10 (0:03) Published CP3731 as `619ef3e678c55b0841524eb1d88580c3ff36a72d`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- CP3731's failed host gate is recorded at 02:07:21 SGT; the host-gated measurements remain open until a new `8/8` sample passes.
+- TT-030's current owner is opt-in `hatSchema.SpaceCatalog.ApplyAtomic`. It clones definitions, applies ordered changes, and publishes once after validation; a non-test source search found no caller. Product `T-U15` shares the named catalog owner but not atomic batch semantics. Backlog `MZ-48`, `MZ-46`, and `TR-46` address persisted manifests, dataflow barriers, and capability discovery; none executes a catalog batch. Round 2 `T228`, Redpanda `RPD-006`, and FTS catalog rows are adjacent or absent, not exact matches.
+- The saved eight-upsert benchmark is 3,324 ns/op, 3,784 B/op, 31 allocations for sequential `Upsert`, versus 3,172 ns/op, 3,832 B/op, 32 allocations for `ApplyAtomic`. It is an opt-in API comparison with +48 B and +1 allocation, not an existing-path gain. Exact SHA `946a48c9e689652bda901aba0388d096a71d551e` from CP2203 is already an ancestor of `master`; this is a scope deferral, not a failed performance attempt. Do not replay it or count TT-030 as an optimization.
+- Baseline and post-edit crosswalk self-tests passed 4 cases; benchmark Markdown verification passed before and after; core crosswalk counts remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Every immediate owned-temp audit returned total `0`, `remaining: []`. Make emitted existing duplicate-recipe warnings from unrelated dirty modules. No product tests or benchmarks ran.
+- [x] 2026-12-19 02:18 (0:08) Screened TT-030 owner, caller, tests, saved benchmark, source overlaps, and retry history; documented the scope deferral and no-retry decision.
+- [ ] Publish CP3732's TT-030 scope/retry disposition and verify the receipt on upstream `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
 - [ ] Run the FTS-011 v5 one-shot only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
+- [ ] Reconcile remaining source rows and derive the unique eligible optimization count.
+
+## Checkpoint CP3732 — TT-030 atomic catalog DDL scope screen — 2026-12-19
+
+- Preflight fetched verified upstream `master`; local `HEAD == FETCH_HEAD == origin/master` at `59c1165781b328871a9df18800afa9539d626934`, zero ahead/behind, with only local `master`. Existing unrelated edits were preserved.
+- `SpaceCatalog.ApplyAtomic` remains an opt-in, additive in-memory batch API with no non-test caller. Its four focused tests cover all-or-nothing publication, rollback after invalid definitions, invalid change kinds, and idempotent deletion of missing names. The saved comparison reports 1.05x CPU improvement over eight sequential upserts, at the cost of +48 B/op and +1 allocation; this is not a current-path result.
+- Exact SHA `946a48c9e689652bda901aba0388d096a71d551e` was deferred at CP2203 before tests, is now an ancestor of `master`, and must not be replayed unchanged. No failed TT-030 performance attempt was found; the benchmark tradeoff remains recorded.
+- Added the missing source-to-source row and explicit benchmark retry disposition. Baseline and post-edit documentation checks passed as listed above. This was documentation-only; no source, test, or benchmark code changed.
+- [x] 2026-12-19 02:18 (0:08) Screened TT-030 and recorded its current-path scope, measured tradeoff, overlaps, and no-retry rule.
+- [ ] Publish CP3732's crosswalk, benchmark, and progress update to upstream `master`.
+- [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
+- [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
+- [ ] Run the FTS-011 v5 one-shot only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
 - [ ] Reconcile remaining source rows and derive the unique eligible optimization count.
 
 ## Checkpoint CP3730 — TT-029 trigger scope and retry reconciliation — 2026-12-19
@@ -48931,7 +48947,7 @@ CP2079 — reject M213 automatic differential consolidation — 2026-11-18
 - [x] Selected exact SHA `946a48c9e689652bda901aba0388d096a71d551e` from `codex/chg05-with-totals`.
 - [x] Searched `BENCHMARK.md` for prior TT-030/catalog-batch failures and retry restrictions; none were recorded.
 - [x] Reviewed the exact diff. `SpaceCatalog.ApplyAtomic` provides an additive in-memory batch contract but has no production caller and no persistence, physical index, or distributed-DDL integration. Its branch-reported result is 1.05x faster for eight empty-catalog upserts while using 1.01x bytes and 1.03x allocations; it was not reproduced.
-- [x] Deferred exact SHA `946a48c9e689652bda901aba0388d096a71d551e` before candidate tests under the behavior-preserving optimization objective. No candidate source or test was applied/run and `/tmp` was untouched. The six target additions go into the oversized root Makefile; the requested Makefile split is still pending. See `BENCHMARK.md` under `DEFER-TT030-ATOMIC-CATALOG-BATCH-API-LOW-LIFT-001`.
+- [x] Deferred exact SHA `946a48c9e689652bda901aba0388d096a71d551e` before candidate tests under the behavior-preserving optimization objective. No candidate source or test was applied/run and `/tmp` was untouched. The six target additions go into the oversized root Makefile; the requested Makefile split is still pending. See the [TT-030 benchmark and retry disposition](BENCHMARK.md#tt-030-scope-and-retry-disposition).
 - [x] Refreshed the selector after committing CP2203; exact SHA `243073c326401128928420ebcbde899c3244d575` is on `codex/chg05-with-totals` and proposes compact patch-state snapshots. Census remains 412 recorded retirements / 93 unique topic branches; no topic branch was retired in this review session.
 
 ## Active review CP2204 — defer CH005 snapshot v2 with missing branch-only base — 2026-11-18
