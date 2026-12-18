@@ -1,11 +1,12 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3742 TT-037 audit-redaction scope screen — 2026-12-19
+## Active checkpoint — CP3743 TT-038 command roles and grants scope screen — 2026-12-19
 
 - The five primary inspiration catalogs contain 652 gross rows; the supplementary FTS map contains 38 patterns. These totals overlap and are not a unique eligible-optimization count. Round 2 M222–M237 were already screened and are not being repeated.
-- TT-037 redaction is an opt-in security feature already on primary. No non-test in-repository caller enables it; saved logger medians are 160.6 ns/op unredacted and 171.9 ns/op redacted (1.07x CPU, unchanged 32 B and one allocation). Exclude it from the behavior-preserving optimization count.
-- Added TT-037's owner/test/benchmark/overlap row to `INSPIRATION_CROSSWALK.md`. Product Idea coverage remains exact at 50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool; reverse-reference counts remain 87/151 Engine, 95/163 Backlog, 111/154 Round 2. The unique eligible count remains unknown.
-- `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s verify-product-idea-crosswalk` passed exact coverage (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); `make -s inspect-core-catalog-crosswalk` retained 87/151, 95/163, and 111/154. Each target was followed by `make -s optimization-tmp-current-status`, reporting total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- TT-038 is the opt-in command/object RBAC policy loaded through `--rbac-policy` and wired to monitoring HTTP and gRPC. Its authorization semantics are a security contract, not a behavior-preserving optimization; related object-grant measurements show added CPU with zero allocations.
+- The 2026-11-21 behavior-preserving map-bypass attempt closed before candidate timing because its disabled-policy A/A was unstable and one-role authorization already allocated zero. Do not repeat that harness unchanged. The separate trim-before-validation attempt was reverted after it accepted `alice\n` as `alice`; keep strict validation.
+- Added TT-038's owner/test/benchmark/overlap row to `INSPIRATION_CROSSWALK.md`. Product Idea coverage remains exact at 50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool; reverse-reference counts remain 87/151 Engine, 95/163 Backlog, 111/154 Round 2. The unique eligible count remains unknown.
+- `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s verify-product-idea-crosswalk` passed exact coverage (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); `make -s inspect-core-catalog-crosswalk` retained 87/151, 95/163, and 111/154. Each target was followed by `make -s optimization-tmp-current-status`, reporting total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings come from unrelated Makefile modules.
 - No Go test, new benchmark, or production edit was run for this documentation-only screen.
 - [x] 2026-12-19 03:29 (0:05) Screened TT-034, corrected TT-033's T-U30 mapping, and validated the updated crosswalk.
 - [x] 2026-12-19 03:32 (0:03) Published CP3738 as `b4246e7f2bd2e29a07ca7701a24ee184528d62a3`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
@@ -17,11 +18,24 @@
 - [x] 2026-12-19 03:59 (0:03) Published CP3741 as `cbbb310b48bcb49068f923319c2181239e80c918`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
 - [x] 2026-12-19 04:10 (0:05) Screened TT-037, recorded the opt-in redaction cost and related no-retry boundaries, and verified the crosswalk and temp cleanup.
 - [x] 2026-12-19 04:14 (0:04) Published CP3742 as `aace624b05cc614784ddcc03de68f0fe0cfa65fa`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
+- [x] 2026-12-19 04:23 (0:09) Screened TT-038, recorded the closed RBAC calibration and strict-validation regression, and verified the crosswalk and temp cleanup.
+- [ ] Publish CP3743 on `master` and verify its receipt.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
 - [ ] Run matched MZ-035 timing only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
 - [ ] Run the revised M052ae control only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
+
+## Checkpoint CP3743 — TT-038 command roles and grants scope screen — 2026-12-19
+
+- Preflight verified `master`, an empty index, clean task paths, and fetched upstream at `6f477569252bcbcd6fdeb74f45d3363ae5a6c9fb` with zero ahead/behind. Existing unrelated edits remain untouched.
+- `cmd/hatrie-cache --rbac-policy` loads an optional JSON `hatAuth.Policy`; `hatCache` wires its `Authorize`/`AuthorizeObject` checks to monitoring HTTP and gRPC commands, and the flag requires monitoring authentication. Existing tests cover scoped rules, command grants, object/source grants, and missing-object denial.
+- Related saved `TR-047` object-grant component medians are 97.96 vs. 81.25 ns/op for command object checks (1.21x) and 85.66 vs. 81.25 ns/op for SQL source/object checks (1.05x), all zero allocations; they are not full request-path comparisons. The richer `M-U21` RoleCatalog result is 176.6 vs. 81.43 ns/op (2.17x slower, zero allocations) and does different work.
+- Prior no-retry evidence: the 2026-11-21 single-role map-bypass A/A failed calibration (disabled-policy median ratio 1.075, 3.13% spread) before candidate timing, and one-role authorization already had zero allocations. Do not repeat its harness unchanged. The separate trim-before-validation attempt was reverted after a regression accepted `alice\n` as `alice`; retain strict validation. Round 2 T241's exact request-authorization SHA is separately deferred as a new security contract with mismatched benchmark arms; do not retry it unchanged.
+- `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s verify-product-idea-crosswalk` passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; `make -s inspect-core-catalog-crosswalk` retained 87/151, 95/163, and 111/154. Each target was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated Makefile modules.
+- No Go tests or benchmarks reran; no production code changed.
+- [x] 2026-12-19 04:23 (0:09) Validated TT-038 crosswalk coverage and confirmed task-owned temporary files are absent.
+- [ ] 2026-12-19 (pending) Publish CP3743 and verify its publication receipt on upstream `master`.
 
 ## Checkpoint CP3742 — TT-037 audit-log metadata redaction scope screen — 2026-12-19
 
