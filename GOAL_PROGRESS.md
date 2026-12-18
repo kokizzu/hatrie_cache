@@ -1,18 +1,27 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3738 TT-034 cancellation scope screen — 2026-12-19
+## Active checkpoint — CP3739 shared host-gate recheck — 2026-12-19
 
 - The five primary inspiration catalogs contain 652 gross rows; the supplementary FTS map contains 38 patterns. These totals overlap and are not a unique eligible-optimization count. Round 2 M222–M237 were already screened and are not being repeated.
-- TT-034 extends Product Idea `T-U30`'s existing scheduler with opt-in scheduler-wide cancellation and bounded draining; no non-test application caller was found. The default 256-fiber path shows no consistent speedup, and the first per-callback context-polling variant was 6.7% slower; do not retry it unchanged. The exact add-on branch was deferred before tests because it changed `New`, `Run`, and `Close` without a current caller.
-- Added TT-034's owner/caller/test/benchmark/failure/overlap row to `INSPIRATION_CROSSWALK.md` and corrected TT-033's direct relationship to T-U30. Reverse-reference counts remain 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; the unique eligible count remains unknown.
-- Baseline and post-edit crosswalk self-tests passed 4 cases. Product Idea coverage remained exact at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reference counts were unchanged. Every Make run was followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go test, benchmark, or production edit ran.
+- Fresh host sample at 03:36:11 SGT reported load1/load5/load15 `4.50/6.60/9.45`, 1 runnable task, and 32 logical CPUs; the strict `8/8` gate failed only at load15. No candidate runner, test, benchmark, or production edit started, and no task-owned temporary path was created. Do not reuse this sample.
+- The unique eligible count remains unknown. TT-011, MZ-035, and M052ae remain open only after a new fresh passing `8/8` host sample; FTS-011 remains closed.
 - [x] 2026-12-19 03:29 (0:05) Screened TT-034, corrected TT-033's T-U30 mapping, and validated the updated crosswalk.
 - [x] 2026-12-19 03:32 (0:03) Published CP3738 as `b4246e7f2bd2e29a07ca7701a24ee184528d62a3`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
+- [x] 2026-12-19 03:36 (0:04) Rechecked the host gate, recorded the load15 deferral, and confirmed no candidate work or temporary files started.
+- [ ] Publish CP3739's host-gate record to upstream `master` and verify its receipt.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
-- [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
-- [ ] Run matched MZ-035 timing only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
-- [ ] Run the revised M052ae control only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
+- [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
+- [ ] Run matched MZ-035 timing only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
+- [ ] Run the revised M052ae control only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
+
+## Checkpoint CP3739 — shared host-gate recheck — 2026-12-19
+
+- Preflight had verified primary `master` and upstream `origin/master` at `c626b2f721aedf32dd964f93ebb051beb06753b9`; unrelated working-tree edits remain preserved.
+- A fresh read-only host sample at 03:36:11 SGT reported load1/load5/load15 `4.50/6.60/9.45`, with 1 runnable task and 32 logical CPUs. The strict `8/8` gate failed only on load15; no TT-011, MZ-035, or M052ae runner was active.
+- No test, benchmark, candidate timing, setup, candidate edit, production edit, or task-owned temporary path started. This is an environment deferral, not a candidate result; the sample is not reusable. FTS-011 remains closed and excluded.
+- [x] 2026-12-19 03:36 (0:04) Recorded the fresh host-gate failure and confirmed no candidate process or temp artifact started.
+- [ ] Publish CP3739 and verify it on upstream `master`.
 
 ## Checkpoint CP3738 — TT-034 cooperative task cancellation screen — 2026-12-19
 

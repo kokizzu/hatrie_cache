@@ -45851,3 +45851,9 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - A fresh read-only sample at 03:04:17 SGT reported load1/load5/load15 `20.86/14.34/13.88`, with 32 runnable tasks on 32 logical CPUs. All three load windows exceeded the strict limit of 8, and runnable tasks exceeded the limit of 8. The CPU-count requirement passed.
 - Process lookup found no matching Go test, benchmark, TT-011, MZ-035, or M052ae runner. No candidate runner, test, benchmark, setup, candidate edit, or production edit started; this sample created no task-owned temporary path.
 - This is an environment deferral, not a candidate result. Do not reuse the sample. Retry the three still-open measurements only after a later fresh eligible sample. FTS-011 remains excluded because both one-shots are consumed and closed.
+
+## Shared host-gate deferral for remaining candidate measurements — 2026-12-19 03:36 SGT
+
+- A fresh read-only sample at 03:36:11 SGT reported load1/load5/load15 `4.50/6.60/9.45`, with 1 runnable task on 32 logical CPUs. The strict `8/8` load gate failed only at the 15-minute window; the runnable-count and CPU-count requirements passed.
+- Process inspection showed only the active shell and inspection utilities. No TT-011, MZ-035, or M052ae runner, test, benchmark, setup, candidate edit, or production edit started; no task-owned temporary path was created.
+- This is an environment deferral, not a candidate result. Do not reuse this sample. Retry the three still-open measurements only after a later fresh eligible sample. FTS-011 remains excluded because both one-shots are consumed and closed.
