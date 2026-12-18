@@ -23,6 +23,7 @@
 - CP3671 gate-deferral commit `a256a463a8f309a970aa4e2e5e2bc96a8f3177f1` is verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - CP3672's fresh FTS-011 v5 gate at 11:05:48 SGT failed all three load limits (`8.30/9.45/8.42`, 4 runnable on 32 CPUs); no FTS harness, test, or benchmark started. Do not reuse this sample.
 - CP3672 FTS-011 gate-deferral commit `1e66f176db59a0c5eb492c9041852365710c4bef` is verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
+- CP3672 publication receipt commit `e34ab6bfb23975f5eddaba05d9122814169052fc` is verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - CP3663 screened MZ-045 and found one behavior-preserving current-path optimization already on primary: EXPLAIN workload reuse improves the recorded three-join path 1.87x, with 28.3% fewer bytes and 49.2% fewer allocations. No production code changed.
 - MZ-045's canonical compiled-plan and versioned arrangement-metadata caches are separate opt-in APIs with no non-test in-repository setup. The later clean metadata-cache result is 1.10x; M214's 1.55x result is a separate two-plan workload. Do not count either cache as a default current-path optimization.
 - The CP1783/CP1852 missing-base deferrals for exact commit `06a065cc4` are superseded: that measured workload-reuse change is now on `master`. Exact recommendation-cache SHA `4ccbc7121c66a2977155c0b2ac55c34e7170ebbe` was deferred before tests; do not retry it unchanged because its branch-only cache-hit result does not measure an in-tree caller or current path.
@@ -138,6 +139,7 @@
 - No FTS-011 harness, test, benchmark, candidate timing, or task-owned temporary path was created. Do not reuse this sample.
 - [x] 2026-12-18 11:06 (0:00) Deferred the FTS-011 v5 one-shot at the failed fresh `8/8` load gate; no test, benchmark, or scratch was created.
 - [x] 2026-12-18 11:07 (0:01) Published CP3672 as `1e66f176d`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+- [x] 2026-12-18 11:08 (0:01) Recorded CP3672's publication receipt as `e34ab6bfb`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run FTS-011 v5 only after a fresh eligible `8/8` host sample.
 - [ ] Continue source-to-source mapping and derive the unique eligible-optimization count.
 
