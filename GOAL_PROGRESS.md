@@ -13,7 +13,7 @@
 - [x] 2026-12-19 03:48 (0:10) Screened TT-035, recorded its opt-in cost and exact no-retry history, and validated the crosswalk.
 - [x] 2026-12-19 03:52 (0:04) Published CP3740 as `9f9e5701f8d9c932da67927c327410a0be2c5490`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
 - [x] 2026-12-19 03:56 (0:04) Screened TT-036, recorded its current caller and benchmark limits, and validated the crosswalk.
-- [ ] Publish CP3741 to upstream `master` and verify its receipt.
+- [x] 2026-12-19 03:59 (0:03) Published CP3741 as `cbbb310b48bcb49068f923319c2181239e80c918`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
@@ -27,7 +27,7 @@
 - `T-U45`/`T-U46`, `CH-U36`–`CH-U38`, Backlog `MZ-43`, and Round 2 `M243`/`M244` are adjacent statistics/observability owners with different data or lifecycle scopes. Redpanda `RPD-016` concerns allocator size classes, not scheduler stats; FTS-036 covers search metric lanes, not scheduler statistics. TT-036 is an additive observability feature, not an eligible behavior-preserving optimization.
 - `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s verify-product-idea-crosswalk` passed 50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool; `make -s inspect-core-catalog-crosswalk` retained 87/151, 95/163, and 111/154. The immediate owned-temp audit returned total `0`, `remaining: []`; pre-existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go tests, new benchmarks, or production edits ran.
 - [x] 2026-12-19 03:56 (0:04) Screened TT-036 and verified the crosswalk and temporary-file cleanup.
-- [ ] Publish CP3741 and verify it on upstream `master`.
+- [x] 2026-12-19 03:59 (0:03) Published CP3741 as `cbbb310b48bcb49068f923319c2181239e80c918`; post-push fetch verified it on upstream `master` with zero ahead/behind.
 
 ## Checkpoint CP3740 — TT-035 request-deadline scope screen — 2026-12-19
 
