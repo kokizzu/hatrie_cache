@@ -1,7 +1,9 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 22:47 SGT
+## Active checkpoint — 2026-12-18 22:51 SGT
 
+- CP3714 shared fresh host sample around 22:50 SGT was load1/load5/load15 `8.01/8.91/9.15`, with 5 runnable tasks on 32 CPUs. All three load limits failed the strict `8/8` gate for TT-011, MZ-035, and M052ae; process inspection found no matching candidate runner. No test, benchmark, candidate edit, or task-owned temporary path started. Immediate owned-temp audit returned total `0`, `remaining: []`. Do not reuse this sample; take a later fresh sample.
+- [x] 2026-12-18 22:51 (0:03) Rechecked the shared TT-011/MZ-035/M052ae gate; all three timing runs deferred before execution and the owned-temp audit was empty.
 - CP3713 mapped Engine `TT-013` to the opt-in `hatDataStructure.RangeTupleCache`; repository search found no non-test caller. The guide's five-sample 16-row repeat reports 113.5 ns/op for the existing `OrderedIndex.Range` scan and 23.98 ns/op for a warm cache hit (4.73x, both 0 B/op and 0 allocs), but excludes admission copying, version management, retained bytes, and caller-level workload. Earlier matched CP833 results were 2,390 ns/op direct scan, 753.5 ns/op hit, and 2,810 ns/op cold miss (1.18x slower, 24,576 B/op, one allocation).
 - `T-U18`, Backlog `CH-08`, Redpanda `RPD-005`/`RPD-010`/`RPD-015`/`RPD-018`, and FTS-030/C207/CH-013 are adjacent cache or range-I/O ideas with different owners/keys; no exact source counterpart exists. Exact duplicate-cache SHA `2326e01c7c9787a423e958b547de2524bbf96f7e` was deferred at CP2186 for a missing caller; do not retry unchanged. A historical benchmark harness using nonexistent `OrderedIndex.Range` was corrected to `Seek`/`Next`; no Go test or benchmark was rerun for this documentation-only mapping.
 - The TT-013 row passed the four-case crosswalk self-test and the core catalog audit (87/151 Engine, 95/163 Backlog, 111/154 Round 2); TT-013 remains outside Product Idea Gaps-only reference counts. The six-column row has seven pipe delimiters, scoped `git diff --check` passed, and immediate owned-temp audits returned total `0`, `remaining: []`. Existing duplicate Make recipe warnings remain.
@@ -58,9 +60,9 @@
 - A first CP3712 receipt patch missed the current checkpoint context and made no changes; the exact lines were reread before this narrower update.
 - [x] 2026-12-18 22:10 (0:16) Published the TT-011 source crosswalk and screen record as `37d372e8f5d2378c8332cb95cc99f2478e4469a0`; a fresh fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [x] 2026-12-18 22:20 (0:09) Published the 22:14 TT-011/MZ-035/M052ae host-gate deferral note as `d7975964b9fd07cc0f7985f16d4119a52014ece6`; post-push fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
-- [ ] Test-first and measure the TT-011 metadata-reader substitution only after a fresh strict `8/8` host gate; preserve full snapshot validation and restore semantics, and roll back if the matched result is slower or materially increases resources.
-- [ ] Run MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 22:14, 20:59, 19:40, 19:22, 17:26, 16:55, or earlier samples.
-- [ ] Run the revised M052ae control only through its one-shot target after a fresh eligible strict `8/8` sample; do not reuse the failed 22:14 or 20:31 samples or repeat the closed five-sample calibration.
+- [ ] Test-first and measure the TT-011 metadata-reader substitution only after a fresh strict `8/8` host gate (blocked: the 22:50 sample was `8.01/8.91/9.15`; take a later fresh sample); preserve full snapshot validation and restore semantics.
+- [ ] Run MZ-035 timing only after a fresh eligible `8/8` sample (blocked: the 22:50 sample was `8.01/8.91/9.15`; do not reuse it or earlier samples).
+- [ ] Run the revised M052ae control only through its one-shot target after a fresh eligible strict `8/8` sample (blocked: the 22:50 sample was `8.01/8.91/9.15`; do not reuse it or repeat the closed five-sample calibration).
 - [ ] Keep the expected-red M052ae selector test pending; implement the native LEFT path only if stable controls and all exact-parity/performance adoption gates pass.
 - [ ] Complete source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
 - [x] 2026-12-18 22:47 (0:10) Mapped TT-013's owner, caller, tests, benchmark limits, and no-retry history; crosswalk validation passed and commit `5b3a65bb632dded2a6f51d62a4eca3ebfe99bd9e` is verified on upstream `master` with zero ahead/behind.
