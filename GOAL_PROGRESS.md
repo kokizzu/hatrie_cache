@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 10:20 SGT
+## Active checkpoint — 2026-12-18 10:22 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - CP3659 `3502f996f` and its receipt `c7d1492ef` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. `master` remains the only local branch.
@@ -10,6 +10,7 @@
 - CP3663 MZ-045 source checkpoint `2dc97910e` is verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. This checkpoint records that receipt.
 - CP3664 MZ-046 reconciliation commit `78f68ae94` and receipt commit `764067e8b` are verified on upstream `master`; `HEAD == FETCH_HEAD == origin/master == 764067e8bcbaf1e9a6d22a86b2b33b6bad723e35` with zero ahead/behind. The pre-edit fetch also matched at `0d05450b8632790306517904bee0631606a3ecaa`. Existing unrelated working-tree and recovery-artifact edits remain untouched.
 - CP3665 MZ-035 deferral commit `a63b67f17` is verified on upstream `master`; its fresh 10:15 SGT host sample failed the `8/8` gate on load1 (`8.35/7.11/4.80`, 4 runnable on 32 CPUs). No test or benchmark runner was started. Do not reuse this sample.
+- CP3666 source-queue reconciliation found `MZ-050` is the final Engine Ideas MZ row; there is no MZ-051, and MZ-047 through MZ-050 were already screened. The next recorded action is the earlier read-only `hat/hatCommand/wire.go` review and its `BENCHMARK.md` history.
 - CP3663 screened MZ-045 and found one behavior-preserving current-path optimization already on primary: EXPLAIN workload reuse improves the recorded three-join path 1.87x, with 28.3% fewer bytes and 49.2% fewer allocations. No production code changed.
 - MZ-045's canonical compiled-plan and versioned arrangement-metadata caches are separate opt-in APIs with no non-test in-repository setup. The later clean metadata-cache result is 1.10x; M214's 1.55x result is a separate two-plan workload. Do not count either cache as a default current-path optimization.
 - The CP1783/CP1852 missing-base deferrals for exact commit `06a065cc4` are superseded: that measured workload-reuse change is now on `master`. Exact recommendation-cache SHA `4ccbc7121c66a2977155c0b2ac55c34e7170ebbe` was deferred before tests; do not retry it unchanged because its branch-only cache-hit result does not measure an in-tree caller or current path.
@@ -51,7 +52,7 @@
 - [x] 2026-12-18 10:08 (2:45) Screened MZ-046 as an opt-in helper without an in-tree caller, corrected its benchmark median, mapped adjacent source rows, and recorded the rejected SHA and failed-overlay no-retry notes.
 - [x] 2026-12-18 10:10 (0:02) Published CP3664 as `78f68ae94`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - [x] 2026-12-18 10:13 (0:03) Recorded CP3664's verified publication receipt for source commit `78f68ae94` in receipt commit `764067e8b`; both are on upstream `master` with zero ahead/behind.
-- [ ] Continue source mapping from the next unresolved Engine row and derive the unique eligible-optimization count; MZ-047 was already mapped in the earlier checkpoint above.
+- [ ] Continue source mapping after the `hat/hatCommand/wire.go` review and derive the unique eligible-optimization count; MZ-047 through MZ-050 are already mapped.
 - [ ] Recheck MZ-035 only after a fresh eligible `8/8` sample; do not reuse the failed 06:14:53 or 10:15 samples.
 
 ## CP3665 — MZ-035 host-gate recheck — 2026-12-18
@@ -61,8 +62,16 @@
 - MZ-047's owner, non-test caller, tests, benchmark, overlaps, and C252 history were already mapped in the active checkpoint above. Do not screen MZ-047 unchanged; continue from the next unresolved source-queue row.
 - [x] 2026-12-18 10:15 (0:02) Rechecked the MZ-035 host gate; load1 `8.35` deferred all test and benchmark work.
 - [x] 2026-12-18 10:20 (0:05) Published CP3665 as `a63b67f17`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
-- [ ] Reconcile the current source queue and select the next unresolved, eligible Engine row without repeating MZ-047.
+- [x] 2026-12-18 10:22 (0:02) Reconciled the Engine Ideas queue: MZ-050 is its final MZ row, MZ-047 through MZ-050 were already mapped, and the next explicit screen is `hat/hatCommand/wire.go` plus its benchmark history.
 - [ ] Recheck MZ-035 only after a fresh eligible `8/8` sample.
+
+## CP3666 — source queue reconciliation — 2026-12-18
+
+- `ENGINE_IDEAS.md` ends its Materialize sequence at MZ-050; no MZ-051 row exists. Existing progress already maps MZ-047, MZ-048, MZ-049, and MZ-050, so do not repeat those screens unchanged.
+- The next explicit task from the saved objective is to inspect the already-started read-only screen of `hat/hatCommand/wire.go`, review its relevant functions and `BENCHMARK.md` history, and only then select a behavior-preserving candidate. No implementation or test ran during queue reconciliation.
+- [x] 2026-12-18 10:22 (0:02) Reconciled the current source queue and carried forward the explicit `wire.go` read-only review.
+- [ ] Inspect `hat/hatCommand/wire.go` and matching benchmark/failure history before selecting a candidate.
+- [ ] Derive the unique eligible-optimization count from the reconciled catalogs and current-path evidence.
 
 ## CP3663 — MZ-045 plan-equivalence source reconciliation — 2026-12-18
 
