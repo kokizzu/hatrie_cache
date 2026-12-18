@@ -1,18 +1,30 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3733 shared host-gate deferral — 2026-12-19
+## Active checkpoint — CP3734 TT-031 gRPC stream scope screen — 2026-12-19
 
-- A fresh read-only sample at 02:24:46 SGT reported load1/load5/load15 `11.48/13.16/12.84`, 1 runnable task, and 32 logical CPUs. All three load limits failed the strict `8/8` gate; the runnable count passed. Process inspection showed only the current shell and inspection utilities. No candidate runner, test, benchmark, setup, or source edit started.
-- The immediate owned-temp audit returned total `0`, `remaining: []`. The failed sample is recorded in `BENCHMARK.md`; do not reuse it. TT-011, MZ-035, and M052ae remain gated on a later fresh eligible sample.
-- FTS-011 v5 and v6 are already closed with consumed one-shot receipts in `BENCHMARK.md`; retire the stale v5 queue entry and do not retry either schedule unchanged.
-- Baseline and post-edit `make -s verify-benchmark-md-update` passed; each immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check` passed. Make emitted existing duplicate-recipe warnings from unrelated dirty modules. No product tests or benchmarks ran.
-- [x] 2026-12-19 02:24 (0:00) Rechecked the shared `8/8` host gate; the load windows failed, no candidate runner started, and the immediate temp audit was empty.
-- [x] 2026-12-19 02:30 (0:05) Recorded the shared host-gate deferral and retired the stale FTS-011 v5 queue entry; the benchmark Markdown verifier passed after the edit and the immediate temp audit was empty.
-- [x] 2026-12-19 02:32 (0:02) Published CP3733 as `f38f782e3289a4dd473fea025af6584574c6824f`; the post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- The five primary inspiration catalogs contain 652 gross rows; the supplementary FTS map contains 38 patterns. These totals overlap and are not a unique eligible-optimization count. Round 2 M222–M237 were already screened and are not being repeated.
+- TT-031's public `CommandStream`/`CommandBatchStream` APIs are additive transport contracts, not behavior-preserving optimizations. The non-test in-repository search found no client call. The ordered stream already has a separate accepted receive-envelope reuse optimization on primary (1.0067x/1.0302x paired CPU medians, 1,000/1,003 fewer allocations, 1.151x/1.165x lower cumulative heap); do not count it twice. Structured and generic batch receive-envelope variants were rolled back after slower complete-stream CPU results; do not retry unchanged.
+- Added the TT-031 owner/caller/test/benchmark/overlap row to `INSPIRATION_CROSSWALK.md` and refreshed its Product Idea reverse-reference snapshot to 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Those counts describe links from Product Idea Gaps only, not eligibility.
+- Baseline and post-edit crosswalk self-tests passed 4 cases; Product Idea coverage passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool. Core reverse-reference counts were identical before/after. Each Make run was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Make printed existing duplicate-recipe warnings from unrelated dirty modules. No Go test, benchmark, or production edit ran.
+- Two initial multi-hunk patch applications were rejected on stale context before changing files. After re-reading the exact source lines, narrower patches succeeded; do not retry either rejected patch text.
+- [x] 2026-12-19 02:51 (0:17) Screened TT-031, recorded its cross-catalog scope and existing accepted/rolled-back receive-reuse evidence, and validated the updated crosswalk.
+- [ ] Publish CP3734 to upstream `master` and verify its receipt.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
-- [ ] Reconcile remaining source rows and derive the unique eligible optimization count.
+- [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
+- [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
+
+## Checkpoint CP3734 — TT-031 stream API and current-path reuse screen — 2026-12-19
+
+- Preflight fetched verified `origin/master`; local `HEAD == FETCH_HEAD == origin/master` at `402c128d2058ead3bc66655bd1c6e4bc049290a3`, zero ahead/behind, with only local `master`. Existing unrelated source, Makefile, scripts, and recovery artifacts remain untouched.
+- Engine TT-031 provides public gRPC `CommandStream` and `CommandBatchStream`. In-tree client-call search found only public type aliases and server implementations outside tests. Existing tests cover ordered stream and batch responses, authentication, write protection, command errors, audit redaction, request-ID multiplexing, and worker normalization. `T-U29`, Backlog `MZ-17`, Round 2 `T240`, and Redpanda `RPD-003` are related but have distinct recovery, transaction, cancellation, or replication owners; no exact FTS transport row was found.
+- The persistent-stream benchmark's 3.96x sequential and 18.94x pipelined comparisons use a new transport contract; the 2.27x native batch comparison changes message shape. They do not establish a behavior-preserving optimization of an existing in-repository client path. The accepted ordered-stream receive-envelope reuse is separately supported by 11 paired frozen-binary runs and correctness/race repetitions; the structured and generic batch reuse variants remain rolled back at their recorded slower complete-stream results.
+- Added TT-031 to the Engine crosswalk table. The primary source inventory remains 652 gross rows, plus 38 supplementary FTS patterns; unique eligibility remains unknown. The fresh reverse-reference audit is 87/151 Engine, 95/163 Backlog, 111/154 Round 2, unchanged by this source-to-source row.
+- Baseline/post `make -s test-inspiration-crosswalk-audit` passed 4 cases; baseline/post `make -s verify-product-idea-crosswalk` passed exact coverage (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); baseline/post `make -s inspect-core-catalog-crosswalk` retained the same reverse-reference counts. Each target was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; `git diff --check -- INSPIRATION_CROSSWALK.md` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go tests, benchmarks, or production edits ran.
+- Two initial multi-hunk patch attempts failed before mutation because the context did not match; after inspection, narrow corrected patches applied. No benchmark or product attempt was repeated.
+- [x] 2026-12-19 02:51 (0:17) Reconciled TT-031 and validated its crosswalk row and current reference counts.
+- [ ] Publish CP3734 and verify it on upstream `master`.
 
 ## Checkpoint CP3733 — shared host-gate deferral and stale queue reconciliation — 2026-12-19
 

@@ -526,15 +526,15 @@ any eligible count.
 
 - Map every remaining row in Engine Ideas, Inspiration Backlog, and Inspiration
   Round 2 to current implementation owners, tests, benchmark evidence, prior
-  failures, and overlapping IDs. Engine rows `CH-018` through `CH-023`, along
-  with `MZ-035`, are now screened in the engine-only table below; these rows remain
-  unreferenced by Product Idea Gaps because that audit counts links from
-  Product Idea Gaps only. Exact Product Idea Gaps row coverage remains 153/153
-  (CP3243).
-- Re-run on 2026-12-18 after linking Engine `CH-024` to `M-U38` and screening `MZ-035`: 86/151 Engine
+  failures, and overlapping IDs. Engine rows `CH-018` through `CH-023` and
+  `MZ-035` have earlier engine-only screens; `TT-029` through `TT-031` are now
+  screened in the table below. These source-to-source screens do not alter the
+  reverse-reference count, which tracks links from Product Idea Gaps only. Exact
+  Product Idea Gaps row coverage remains 153/153 (CP3243).
+- Re-run on 2026-12-19 before adding the TT-031 source mapping: 87/151 Engine
   Ideas, 95/163 Backlog, and 111/154 Round 2 audit IDs are referenced by
-  Product Idea Gaps. The audit lists 65, 68, and 43 unreferenced IDs,
-  respectively (176 total). The MZ-035 and source-to-source T246/TT-048 reviews below add
+  Product Idea Gaps. The audit lists 64, 68, and 43 unreferenced IDs,
+  respectively (175 total). The TT-029 through TT-031, MZ-035, and source-to-source T246/TT-048 reviews below add
   no Product Idea Gaps mappings and do not change these reverse-reference
   counts. These audit
   IDs include supplementary entries:
@@ -543,7 +543,7 @@ any eligible count.
   are coverage IDs, not additional primary source rows. These unreferenced IDs
   are reverse-link gaps, not counts of unimplemented or eligible optimizations.
   The engine-only semantic mappings below for Engine Ideas `CH-018` through
-  `CH-023` and `MZ-035` do not change the Product Idea Gaps reverse-reference total.
+  `CH-023`, `MZ-035`, and `TT-029` through `TT-031` do not change the Product Idea Gaps reverse-reference total.
   The corrected parser reads both
   inline labeled references and the Materialize table's dedicated catalog
   columns; the CP3243–CP3247 totals omitted those columns.
@@ -718,6 +718,8 @@ an eligible current-path optimization. See [T219's source status](INSPIRATION_RO
 | `MZ-049` exactly-once snapshot export | Product Idea Gaps `M-U46` shares snapshot/delta export and atomic frontier application, but HDF1 differential transfer and full journal snapshot export have different formats and recovery boundaries. | Backlog `MZ-26` exports subscription snapshots at an exact query frontier; this is a related but separate owner. | `M202` durable subscription resume and `M227` snapshot-offset/live-frontier cutover are adjacent source-recovery boundaries, not command-journal file export. | FTS-017 concerns text-index segment copies/flushes, not command journals. Redpanda RPD-004 is a missing L0/L1 object-store run lifecycle, not resumable journal snapshot export. | `CommandJournal.WriteSnapshotWithResumableExport` is opt-in and a non-test search found only its definition, with no in-repository caller. Tests cover resuming without duplicate bytes, fresh publication/sidecar cleanup, and symlinked-partial rejection. The current benchmark compares direct atomic export (1.75 ms, 141,328 B/op, 795 allocs, 10,504 payload-I/O bytes) with resumable export (7.07 ms, 324,472 B/op, 1,957 allocs, 21,008 payload-I/O bytes); the latter deliberately adds durability/retry work and is not an equivalent-path speedup. CP1728 rejected repeat branch SHA `aeebabb24ea25f2925c0dab1b63411f6a40ba6bf` after its duplicate compile failure and loss of date/timestamp recovery; do not retry unchanged. MZ-049 is not a behavior-preserving optimization candidate. See [MZ049 guide](MZ049_SNAPSHOT_EXPORT.md), [benchmark](BENCHMARK.md#mz-049-exactly-once-snapshot-export), and [CP1728](GOAL_PROGRESS.md#checkpoint-cp1728--c248-resumable-snapshot-export-rejected--2026-11-16). |
 
 | `MZ-050` timeline branching and replay | No exact Product Idea Gaps row; `T-U08` snapshot plus exact WAL coordinate is adjacent recovery metadata, not what-if branching. | Backlog `MZ-50` is SQL plan snapshots (numeric collision; different owner). | No exact Round 2 row; `M239` is an explain-plan temporal snapshot, and `M228` is source-offset restart/replay, not command-journal branching. | No exact FTS or Redpanda owner; `RPD-003` is live-request pipelining and `RPD-019` is partition-skew scheduling, not timeline simulation. | `hatCache.CommandJournal.BranchAt` and `CommandJournalBranch.ReplayInto` are opt-in and have no non-test caller. Tests cover source isolation, later live writes, future-sequence rejection, and closed lifecycle. In the saved 128-command comparison, `BranchAt` is 431,629 ns/op, 42,890 B/op, 664 allocs versus manual replay at 393,878 ns/op, 42,826 B/op, 663 allocs; `ReplayInto` is 364,972 ns/op, 43,050 B/op, 664 allocs versus manual branch replay plus a hypothetical command at 435,949 ns/op, 42,826 B/op, 663 allocs. These opt-in feature measurements do not optimize an existing caller path. `Execute` retains each successful request until `Close`, with no request-count cap. CP1740 accepted this additive feature. The earlier full `hat/hatCache` run had unrelated SQL cache-stat assertion failures without a pre-change package baseline (CP1739); do not repeat that suite unchanged as MZ-050 evidence. Exclude MZ-050 from the eligible optimization count. See [guide](MZ050_TIMELINE_BRANCH.md), [benchmark](BENCHMARK.md#mz-050-timeline-branching-and-replay), and [CP1740](GOAL_PROGRESS.md#checkpoint-cp1740--c250-timeline-adaptation-accepted--2026-11-16). |
+
+| `TT-031` stream API | No exact Product Idea Gaps row. `T-U29` covers durable stream transaction recovery, a neighboring recovery API rather than command transport and ordered responses. | Backlog `MZ-17` groups source transaction envelopes and commit markers; related transaction boundaries, not gRPC command streaming. | Round 2 `T240` adds request-cancellation and deadline propagation, an adjacent stream control. | Redpanda `RPD-003` pipelines live replication requests within its ordered acknowledgement window; related gRPC transport, but a different replication owner and journal contract. No exact FTS product row. | Owner: `CacheGRPCServer.CommandStream` and `CommandBatchStream` in `hat/hatCache/grpc.go`, with nonzero-request-ID workers in `grpc_command_stream.go`. Public client aliases exist, but a non-test search found no in-repository client call. Tests cover ordered responses, native batches, authentication, write protection, error continuation, audit redaction, multiplexed response correlation, and worker normalization. The persistent-stream benchmark is 3.96x faster than unary sequential and 18.94x faster when pipelined; 16-command native batches are 2.27x faster than one request per stream message. These comparisons use an additive transport/batch contract, so exclude TT-031 itself from the behavior-preserving optimization count. Separately, primary already contains behavior-preserving ordered-stream receive-envelope reuse: serial/pipelined paired CPU medians are 1.0067x/1.0302x faster, with 1,000/1,003 fewer allocations and 1.151x/1.165x lower cumulative heap; do not count that same implementation twice. Structured and generic batch receive-envelope reuse were rolled back after slower complete-stream CPU results; do not retry those patterns unchanged. See [stream comparison](BENCHMARK.md#persistent-grpc-command-stream), [accepted receive reuse](BENCHMARK.md#reused-command-stream-receive-envelope), and the [structured](BENCHMARK.md#structured-stream-receive-envelope-rollback) and [generic batch](BENCHMARK.md#generic-batch-stream-receive-envelope-rollback) rollbacks. |
 
 ## Materialize cross-catalog links — first pass
 
