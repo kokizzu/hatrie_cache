@@ -16,6 +16,7 @@
 - CP3668's fresh MZ-035 gate at 10:35 SGT failed load5 (`7.66/8.87/7.45`, 6 runnable on 32 CPUs); no MZ-035 test or benchmark started and no task-owned temporary path was created. Do not reuse this sample.
 - CP3668 MZ-035 gate-deferral commit `d02ba299d` and receipt `8d41a6239` are verified on upstream `master`; post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - CP3669's fresh FTS-011 gate at 10:46 SGT failed the runnable-count limit (`5.24/7.71/7.57`, 42 runnable on 32 CPUs). No harness or one-shot ran; the v5 schedule receipt remains absent. Do not reuse this sample.
+- CP3669 FTS-011 gate-deferral commit `611255cf2` is verified on upstream `master`; post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - CP3663 screened MZ-045 and found one behavior-preserving current-path optimization already on primary: EXPLAIN workload reuse improves the recorded three-join path 1.87x, with 28.3% fewer bytes and 49.2% fewer allocations. No production code changed.
 - MZ-045's canonical compiled-plan and versioned arrangement-metadata caches are separate opt-in APIs with no non-test in-repository setup. The later clean metadata-cache result is 1.10x; M214's 1.55x result is a separate two-plan workload. Do not count either cache as a default current-path optimization.
 - The CP1783/CP1852 missing-base deferrals for exact commit `06a065cc4` are superseded: that measured workload-reuse change is now on `master`. Exact recommendation-cache SHA `4ccbc7121c66a2977155c0b2ac55c34e7170ebbe` was deferred before tests; do not retry it unchanged because its branch-only cache-hit result does not measure an in-tree caller or current path.
@@ -103,6 +104,7 @@
 - Fresh read-only sample at 10:46 SGT reported load1/load5/load15 `5.24/7.71/7.57`, with 42 runnable tasks on 32 logical CPUs. The runnable count failed the preregistered `8/8` gate; no matching FTS-011 runner or Go test was active.
 - No test, harness, one-shot A/A workload, candidate timing, or production edit ran. No task-owned temporary path was created. The v5 no-replace schedule receipt remains absent; the previously verified harness result is still applicable. Do not reuse this host sample.
 - [x] 2026-12-18 10:46 (0:00) Deferred the FTS-011 v5 one-shot at the failed runnable-count gate.
+- [x] 2026-12-18 10:52 (0:06) Published CP3669 as `611255cf2`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [ ] Run FTS-011 v5 only after a fresh eligible `8/8` host sample.
 - [ ] Continue source-to-source mapping and derive the unique eligible-optimization count.
 
