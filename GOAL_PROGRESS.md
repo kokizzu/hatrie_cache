@@ -19,7 +19,7 @@
 - [x] 2026-12-19 04:10 (0:05) Screened TT-037, recorded the opt-in redaction cost and related no-retry boundaries, and verified the crosswalk and temp cleanup.
 - [x] 2026-12-19 04:14 (0:04) Published CP3742 as `aace624b05cc614784ddcc03de68f0fe0cfa65fa`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
 - [x] 2026-12-19 04:23 (0:09) Screened TT-038, recorded the closed RBAC calibration and strict-validation regression, and verified the crosswalk and temp cleanup.
-- [ ] Publish CP3743 on `master` and verify its receipt.
+- [x] 2026-12-19 04:25 (0:02) Published CP3743 as `a1437bf4e11070e3228cecac898a39d217d2bce1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
@@ -35,7 +35,7 @@
 - `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s verify-product-idea-crosswalk` passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; `make -s inspect-core-catalog-crosswalk` retained 87/151, 95/163, and 111/154. Each target was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated Makefile modules.
 - No Go tests or benchmarks reran; no production code changed.
 - [x] 2026-12-19 04:23 (0:09) Validated TT-038 crosswalk coverage and confirmed task-owned temporary files are absent.
-- [ ] 2026-12-19 (pending) Publish CP3743 and verify its publication receipt on upstream `master`.
+- [x] 2026-12-19 04:25 (0:02) Published CP3743 as `a1437bf4e11070e3228cecac898a39d217d2bce1`; post-push fetch verified it on upstream `master` with zero ahead/behind.
 
 ## Checkpoint CP3742 — TT-037 audit-log metadata redaction scope screen — 2026-12-19
 
