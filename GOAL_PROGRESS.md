@@ -7,7 +7,7 @@
 - The TT-011 metadata read, MZ-035 matched timing, and revised M052ae control remain blocked until a later fresh passing sample; do not reuse 03:04:17. Continue independent source mapping and Redpanda/FTS coverage meanwhile. The unique eligible optimization count remains unknown.
 - A combined two-file documentation patch failed context verification before mutation; no file changed. The edits were split by file; do not retry the rejected combined patch text.
 - [x] 2026-12-19 03:07 (0:05) Collected and recorded the shared host-gate deferral; all three candidate measurements remained unstarted and no owned temporary paths were created.
-- [ ] Publish CP3736 to upstream `master` and verify its receipt.
+- [x] 2026-12-19 03:08 (0:01) Published CP3736 as `fb69327baf0ae01e7b671cf022257099e9f4147d`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
@@ -21,7 +21,7 @@
 - `make -s verify-benchmark-md-update` passed. The immediate `make -s optimization-tmp-current-status` audit reported total `0`, `remaining: []`; an exact `/tmp/hatrie-benchmark-md-test.*` scan was empty. `git diff --check` passed. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
 - One combined documentation patch failed context verification before mutation; no files changed. The edits were split by file; do not retry that combined patch text.
 - [x] 2026-12-19 03:07 (0:05) Rechecked the host gate, recorded the shared deferral, and verified documentation plus temporary-file cleanup.
-- [ ] Publish CP3736 and verify it on upstream `master`.
+- [x] 2026-12-19 03:08 (0:01) Published CP3736 as `fb69327baf0ae01e7b671cf022257099e9f4147d`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 
 ## Checkpoint CP3735 — TT-032 IProto-style multiplexing screen — 2026-12-19
 
