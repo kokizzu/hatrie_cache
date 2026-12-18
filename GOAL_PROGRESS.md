@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 10:24 SGT
+## Active checkpoint — 2026-12-18 10:30 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - CP3659 `3502f996f` and its receipt `c7d1492ef` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. `master` remains the only local branch.
@@ -10,7 +10,8 @@
 - CP3663 MZ-045 source checkpoint `2dc97910e` is verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. This checkpoint records that receipt.
 - CP3664 MZ-046 reconciliation commit `78f68ae94` and receipt commit `764067e8b` are verified on upstream `master`; `HEAD == FETCH_HEAD == origin/master == 764067e8bcbaf1e9a6d22a86b2b33b6bad723e35` with zero ahead/behind. The pre-edit fetch also matched at `0d05450b8632790306517904bee0631606a3ecaa`. Existing unrelated working-tree and recovery-artifact edits remain untouched.
 - CP3665 MZ-035 deferral commit `a63b67f17` is verified on upstream `master`; its fresh 10:15 SGT host sample failed the `8/8` gate on load1 (`8.35/7.11/4.80`, 4 runnable on 32 CPUs). No test or benchmark runner was started. Do not reuse this sample.
-- CP3666 source-queue reconciliation commit `e96ef8a25` is verified on upstream `master`; `HEAD == FETCH_HEAD == origin/master == e96ef8a254506d39af533d81938b3bf7a68c0325` with zero ahead/behind. `MZ-050` is the final Engine Ideas MZ row, and MZ-047 through MZ-050 were already screened. The next recorded action is the earlier read-only `hat/hatCommand/wire.go` review and its `BENCHMARK.md` history.
+- CP3666 source-queue reconciliation commit `e96ef8a25` is verified on upstream `master`; `HEAD == FETCH_HEAD == origin/master == e96ef8a254506d39af533d81938b3bf7a68c0325` with zero ahead/behind. `MZ-050` is the final Engine Ideas MZ row, and MZ-047 through MZ-050 were already screened. CP3666 queued the read-only `hat/hatCommand/wire.go` review; CP3667 records its completion.
+- CP3667 completed that wire screen against the current 795-line source and exact benchmark history. Existing bounded `Values` reuse and oversized-buffer bypass are already on primary; response/request size prepasses, inbound read-buffer reuse, Accept/content-type shortcuts, release-loop fusion, and bounded `Pairs` reuse remain closed at their recorded gates. No new eligible current-path candidate was selected, and no test, benchmark, production edit, or task-owned temporary path was created.
 - CP3663 screened MZ-045 and found one behavior-preserving current-path optimization already on primary: EXPLAIN workload reuse improves the recorded three-join path 1.87x, with 28.3% fewer bytes and 49.2% fewer allocations. No production code changed.
 - MZ-045's canonical compiled-plan and versioned arrangement-metadata caches are separate opt-in APIs with no non-test in-repository setup. The later clean metadata-cache result is 1.10x; M214's 1.55x result is a separate two-plan workload. Do not count either cache as a default current-path optimization.
 - The CP1783/CP1852 missing-base deferrals for exact commit `06a065cc4` are superseded: that measured workload-reuse change is now on `master`. Exact recommendation-cache SHA `4ccbc7121c66a2977155c0b2ac55c34e7170ebbe` was deferred before tests; do not retry it unchanged because its branch-only cache-hit result does not measure an in-tree caller or current path.
@@ -68,9 +69,17 @@
 ## CP3666 — source queue reconciliation — 2026-12-18
 
 - `ENGINE_IDEAS.md` ends its Materialize sequence at MZ-050; no MZ-051 row exists. Existing progress already maps MZ-047, MZ-048, MZ-049, and MZ-050, so do not repeat those screens unchanged.
-- The next explicit task from the saved objective is to inspect the already-started read-only screen of `hat/hatCommand/wire.go`, review its relevant functions and `BENCHMARK.md` history, and only then select a behavior-preserving candidate. No implementation or test ran during queue reconciliation.
+- The next explicit task from the saved objective was to inspect the already-started read-only screen of `hat/hatCommand/wire.go`, review its relevant functions and `BENCHMARK.md` history, and only then select a behavior-preserving candidate. CP3667 records that screen; no implementation or test ran during queue reconciliation.
 - [x] 2026-12-18 10:24 (0:02) Published CP3666 as `e96ef8a25`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
-- [ ] Inspect `hat/hatCommand/wire.go` and matching benchmark/failure history before selecting a candidate.
+- [x] 2026-12-18 10:30 (0:06) Inspected `hat/hatCommand/wire.go` and matching benchmark/failure history before selecting a candidate; no fresh candidate qualified and closed schedules were not retried.
+- [ ] Derive the unique eligible-optimization count from the reconciled catalogs and current-path evidence.
+
+## CP3667 — command wire current-source and benchmark-history screen — 2026-12-18
+
+- Re-read the current `hat/hatCommand/wire.go` request/response serialization, bounded-read, content negotiation, protobuf conversion, and pool release paths, then matched them to `BENCHMARK.md` and cleanup history. Current source is clean on primary; prior accepted bounded request `Values` reuse and oversized-buffer bypass are already implemented.
+- No new wire candidate qualified. Response size-prepass A/A was closed with 12.6%–154.7% spreads; inbound read-buffer reuse failed stability on all nine controls; request size-prepass was closed at its placement gate; Accept preference and exact-media shortcuts were closed at unstable A/A; request-release fusion and bounded `Pairs` map reuse were also closed at their recorded gates. Keep all unchanged schedules closed; their existing retry conditions require a materially different, preregistered measurement method or controlled runtime.
+- This was inspection-only. No Go test, benchmark, production edit, or task-owned temporary file ran or was created. Existing unrelated working-tree changes remain untouched.
+- [x] 2026-12-18 10:30 (0:06) Completed the requested wire source and no-retry history screen; no new candidate was selected.
 - [ ] Derive the unique eligible-optimization count from the reconciled catalogs and current-path evidence.
 
 ## CP3663 — MZ-045 plan-equivalence source reconciliation — 2026-12-18
