@@ -41830,6 +41830,22 @@ commands.
 - Current-primary distinction: later C153 pieces now provide standalone consensus evaluation, optional vote authentication, a bounded fetch collector, snapshots, and a wire codec under different APIs. A source search finds no non-test `hat`/`cmd` integration caller. The parent C153 row remains open for transport and automatic control-plane integration. The separate C153f synthetic seven-voter/50-microsecond-fetch benchmark is 6.93x lower latency with 4.25x more bytes and 7.64x more allocations; it does not measure an existing production path.
 - Retry rule: do not cherry-pick this SHA or reuse its branch result as an optimization. The API adds topology-consensus behavior outside the current no-contract-change goal. Revisit only for a concrete transport/control-plane consumer with a separately reviewed integration and matched caller-level evidence. See [CP678](GOAL_PROGRESS.md#checkpoint-cp678--2026-11-10).
 
+<a id="defer-c154f-schema-barrier-missing-base-001"></a>
+### DEFER-C154F-SCHEMA-BARRIER-MISSING-BASE-001 — historical base absent (CP2225, 2026-11-18)
+
+- Provenance: exact branch SHA `8ac1ce9f7222d8d9bab1b4f87dbe99890d8c36f1` adds binary snapshot/restore methods for `hatPipeline.SchemaMigrationBarrier`.
+- Failure: the selected historical primary had no `SchemaMigrationBarrier` type or caller. The feature therefore had no existing operation to optimize; candidate tests and current-path benchmarks were not run. The branch's 32-barrier JSON/binary comparison (16,144/7,852 ns/op snapshot and 90,742/18,070 ns/op restore) measures a new persistence format against JSON, not an existing primary path.
+- Disposition: deferred before applying source. Current primary later gained the opt-in MZ-046 barrier and C154f snapshot codec, but no non-test constructor caller exists.
+- Retry rule: do not restore the old base through this child or reuse its branch-only codec ratios as optimization evidence. Reconsider only with a named in-tree schema-migration caller and a matched current-primary workload; the durable snapshot API remains outside the no-contract-change optimization count. See [CP2225](GOAL_PROGRESS.md#active-review-cp2225--defer-c154f-schema-snapshot-on-missing-base--2026-11-18).
+
+<a id="defer-c154g-replication-rollout-contract-001"></a>
+### DEFER-C154G-REPLICATION-ROLLOUT-CONTRACT-001 — additive rollout APIs without a caller (CP2422, 2026-11-29)
+
+- Provenance: exact SHAs `57216e12ec69cca7e1be9bd44a90bc784557de1a` and `74d37298adc3e192016f63d27e38525b47933ebe` add durable checkpoint/resume and replication-rollout APIs. Exact SHA `30b677bac80d527423b338c94c5860c802d921b2` changes only the deferred feature's delivery-wrapper cleanup trap and static check; it is not an independent runtime change.
+- Evidence: the first branch reports legacy `Run` at 3,377 ns/op, 7,636 B/op, and 30 allocs versus checkpointed `RunWithCheckpoint` with a no-op persistence callback at 4,316 ns/op, 8,404 B/op, and 38 allocs. This adds checkpoint work and is not an equivalent-path regression measurement. The later replication-rollout branch reports a 2.3% slower control, but that branch result is unverified. No current-primary caller or matched caller-level gain was found.
+- Disposition: deferred from the behavior-preserving optimization pass; current `Run` remains unchanged. No branch source, tests, or candidate benchmark was applied to primary for these SHAs.
+- Retry rule: do not retry these exact patches unchanged or interpret synthetic checkpoint/control results as a current-path speedup. Reconsider only for an explicit rollout requirement with a real transport caller, unchanged legacy path, exact phase/failure parity, and matched end-to-end measurements. See [CP2422](GOAL_PROGRESS.md#cp2422--c154g-durable-rolling-schema-runner-review--2026-11-29) and the exact deferrals in [GOAL_PROGRESS.md](GOAL_PROGRESS.md#L54929).
+
 ### SQL-COLUMNAR-NULL-FASTPATH-REJ-001 — recovered failure summary; source and evidence unavailable — 2026-12-09
 
 - Provenance: the recovered SQL candidate ledger row 3 names an earlier direct vector/dictionary/nullable-bitmap/interface fast path for `IS NULL` and `IS NOT NULL`. The original candidate diff, source revision, raw benchmark logs, and rollback record are absent from current `BENCHMARK.md`, `OPTIMIZATION_RECOVERY.md`, and the inspected recovery artifacts. Treat this as an unverified historical summary, not a replayable result.
