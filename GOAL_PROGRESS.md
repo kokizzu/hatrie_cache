@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 22:57 SGT
+## Active checkpoint — 2026-12-18 22:59 SGT
 
 - CP3714 shared fresh host sample around 22:50 SGT was load1/load5/load15 `8.01/8.91/9.15`, with 5 runnable tasks on 32 CPUs. All three load limits failed the strict `8/8` gate for TT-011, MZ-035, and M052ae; process inspection found no matching candidate runner. No test, benchmark, candidate edit, or task-owned temporary path started. Immediate owned-temp audit returned total `0`, `remaining: []`. Do not reuse this sample; take a later fresh sample.
 - CP3715 screened TT-014's opt-in `CompactionControllerOptions.MaxPendingBytes`. `NewCompactionController` has no non-test caller; default-off means no current-path effect. Tests cover exact-bound pending-plus-running estimates, rejection without queue mutation, recovery, and disabled-by-default behavior. Five samples report 35,290 ns/op with the byte cap off and 33,641 ns/op on, with identical 36,120 B/op and 183 allocs; the small timing difference is within short-run noise, not a current-path improvement. Fixed scheduler I/O pacing, TR-13 debt scheduling, CH-U27/28/35, RPD-014/031/032, and T216 have adjacent but distinct owners or controls.
@@ -69,7 +69,8 @@
 - [ ] Run the revised M052ae control only through its one-shot target after a fresh eligible strict `8/8` sample (blocked: the 22:50 sample was `8.01/8.91/9.15`; do not reuse it or repeat the closed five-sample calibration).
 - [ ] Keep the expected-red M052ae selector test pending; implement the native LEFT path only if stable controls and all exact-parity/performance adoption gates pass.
 - [ ] Complete source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
-- [ ] Map TT-014's owner, caller, tests, benchmark limits, and exact no-retry history in the source crosswalk.
+- [x] 2026-12-18 22:59 (0:08) Mapped TT-014's owner, caller, tests, benchmark limits, and exact no-retry history; crosswalk validation passed and commit `0f7362d10304776bcdde4dba85f26e53b3287794` is verified on upstream `master` with zero ahead/behind.
+- A first TT-014 completion patch used a long validation sentence as context and made no changes; the current checkpoint lines were reread before using the shorter checklist anchor. Do not retry the unmatched context.
 - [x] 2026-12-18 22:47 (0:10) Mapped TT-013's owner, caller, tests, benchmark limits, and no-retry history; crosswalk validation passed and commit `5b3a65bb632dded2a6f51d62a4eca3ebfe99bd9e` is verified on upstream `master` with zero ahead/behind.
 - A first TT-013 crosswalk insertion patch used an explanatory heading that is absent in the current file; it made no changes. The exact table header was reread before retrying with a narrower anchor. Do not retry the unmatched context.
 - A first TT-013 receipt patch confused the diff marker with the checklist bullet and changed nothing; the current source lines were reread before applying a corrected update. Do not retry that malformed patch.
