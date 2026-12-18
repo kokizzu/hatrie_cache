@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 18:26 SGT
+## Active checkpoint — 2026-12-18 18:28 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - CP3659 `3502f996f` and its receipt `c7d1492ef` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. `master` remains the only local branch.
@@ -99,7 +99,8 @@
 - CP3696 mapped the open `INSPIRATION.md` M033 parent to Engine MZ-033 and its existing local/global timestamp implementations. The SQL `Reserve(1024)` sample is an opt-in allocator-only result; all three oracle constructors have no non-test in-repository caller. Global grant timings exclude consensus and transport. The historical audit's checked M033 refers only to the local API; the main catalog parent remains open for integrated global ordering. Existing M033c–f contract additions stay closed to unchanged retries.
 - Validation: crosswalk self-test passed 4/4 before and after the edit; `verify-inspiration` found 652 primary IDs; Product Idea Gaps coverage remained 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core catalog audit exited 0; benchmark Markdown verifier passed. Every test/audit was immediately followed by an owned-temp audit with total `0`, `remaining: []`. No Go tests, benchmark, or production edit ran.
 - [x] 2026-12-18 18:26 (0:08) Mapped M033 and reconciled its current owners, caller status, measurements, and no-retry history; documentation checks passed and owned-temp audits were empty.
-- [ ] Publish CP3696's M033 crosswalk and progress record to upstream `master`, then verify the receipt.
+- CP3696 mapping commit `a8940bbd6171069e1036f1328a40ed0f18eafac1` is verified on upstream `master`; the post-push fetch matched `HEAD == FETCH_HEAD == origin/master == a8940bbd6171069e1036f1328a40ed0f18eafac1`, with zero ahead/behind and only local `master`.
+- [x] 2026-12-18 18:28 (0:02) Published CP3696's M033 crosswalk and progress record as `a8940bbd6`; the fetched upstream receipt matched exactly.
 - [ ] Reconcile remaining source, owner, caller, test, benchmark, failure, and overlap mappings; derive the unique eligible optimization count.
 - [ ] Recheck MZ-035 matched timing only after a fresh eligible `8/8` host gate; do not reuse the failed 17:26, 16:55, or earlier samples.
 - [ ] Select and test the next candidate from the reconciled queue; preserve behavior, clean task-owned temporary files, and roll back any performance regression. Keep FTS-011 v5 and v6 closed unless a materially changed method is preregistered.
