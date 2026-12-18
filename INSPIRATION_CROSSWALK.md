@@ -576,6 +576,32 @@ Gaps item onto these rows.
 | `M241` optimizer-rule trace | Engine `MZ-045` arrangement-plan reuse is adjacent only; it does not retain optimizer-rule history | Backlog `TR-31` explains index selection and fallback alternatives, but does not record bounded ordered rule transitions | None exact; Product Idea Gaps `M-U12` arrangement annotations and `M-U13` cardinality estimates are adjacent EXPLAIN data, not rule traces | The exact implementation commit `d8636eeb16f90e4afe9091fbe94a7067bd4969d0` is already an ancestor of current `master`. `hat/hatSql/optimizer_trace.go`, `SQLQueryOptions.OptimizerTrace`, and `SQLQueryResult.OptimizerTrace` implement this opt-in public diagnostic; focused tests cover rule capture/final hint, errors and bounds, default-off behavior, cache bypass, and attached alternatives/notices. No non-test in-repository caller enabling the option was found. The checked-in five-sample same-query benchmark reports 8,304 ns/op, 8,506 B/op, 42 allocs without tracing versus 8,704 ns/op, 9,386 B/op, 44 allocs with tracing (+5% CPU, +10% bytes, +2 allocs); it measures diagnostic overhead, not an optimization. CP2368's 2026-11-29 rejection records an earlier branch-review state; the exact commit is now on primary, so do not treat it as a pending merge or count it toward behavior-preserving optimizations. Do not retry it as an optimization. See [M241 trace notes](M241_OPTIMIZER_TRACE.md), [benchmark](BENCHMARK.md#m241-optimizer-trace), and the [historical branch review](GOAL_PROGRESS.md#checkpoint-cp2368-bounded-m241-optimizer-trace-rejected-2026-11-29). |
 | `T246` priority-queue starvation bounds | `TT-048` queue/priority primitive (same `PriorityVisibilityQueue` owner) | No exact row; `TR-05` replication fanout and `TR-49` partition ownership are separate queue uses | No exact row; `CH-U12` index-rebuild queue and `CH-U27` priority merge scheduler are adjacent, narrower owners | `hat/hatDataStructure/priority_visibility_queue.go` is an importable queue with tests in `priority_visibility_queue_test.go` and `t246_starvation_queue_test.go`; a search outside its owner and test files found no non-test call sites under `hat` or `cmd`. Its lease/token cycle is 128.2 ns/op, 0 B/op, 0 allocs versus 100.1 ns/op for the simpler `VisibilityQueue`; the semantics differ, so this is context, not an A/B speedup. T246's optional fairness costs 375.4 versus 273.4 ns/op at 1,024 ready items (1.37x) and changes queue order; it is disabled by default. The separate AckToken fusion candidate closed at unstable unchanged-source controls before candidate timing. These are queue capabilities, not current-path optimization evidence; exclude them from the eligible optimization count. See [queue semantics and benchmark](PRIORITY_VISIBILITY_QUEUE.md), [T246 fairness](T246_PRIORITY_QUEUE_STARVATION.md), and [benchmark/rejection history](BENCHMARK.md). |
 
+### Round 2 standalone hash-index idea: T219
+
+`T219` has no exact Product Idea Gaps or Engine Ideas row. Backlog `TR-58`
+covers sparse-container lower-bound search in `RoaringBitmap`, which is a
+different index owner; no exact Redpanda counterpart was found.
+
+The current owner is the public `hatDataStructure.HashIndex[T,K]`. A repository
+search found no non-test constructor caller; external use is unknown. Existing
+tests cover the mutable index contract, and
+`TestHashIndexLookupCapacityCandidateParity` compares the live result against
+the test-only exact-capacity variant across unique and non-unique indexes,
+misses, updates, deletes, clear/reinsert, output ordering, and destination reuse.
+That test-first parity passed before measurement. The saved 10,000-entry
+baseline reports unique lookup at 34.14–36.29 ns/op with zero allocations and
+non-unique lookup neutral versus `FunctionalIndex`.
+
+Two separate candidates remain deferred: the branch-only immutable
+`PackedHashIndex` lacks a current snapshot consumer and matched rebuild
+measurements; the behavior-preserving `LookupInto` exact-capacity variant had
+no candidate timing because five of six unchanged-source A/A controls exceeded
+the stability limit. Do not repeat the closed eight-pair, one-second schedule.
+Reopen only with a materially revised preregistered method, a fresh eligible
+host gate, and exact caller-relevant results. Neither candidate is counted as
+an eligible current-path optimization. See [T219's source status](INSPIRATION_ROUND2.md),
+[benchmark history](BENCHMARK.md), and [prior disposition](GOAL_PROGRESS.md).
+
 ### Backlog rows screened without a Product Idea Gaps counterpart
 
 | Inspiration Backlog row | Engine Ideas | Round 2 | Owner, caller, tests, benchmark, and disposition |
