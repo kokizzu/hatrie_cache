@@ -10,7 +10,7 @@
 - The first FTS catalog audit found that the existing FTS-025 crosswalk linked to the TT-003 benchmark heading without the explicit anchor required by the validator. Added the missing anchor in `BENCHMARK.md`; rerun passed with 38 rows mapped, followed immediately by a zero-owned-temp audit. Do not retry the pre-fix state unchanged.
 - No production code changed.
 - [x] 2026-12-19 05:39 (0:13) Screened TT-044 and recorded its caller gap, historical benchmark limits, adjacent owners, and the repaired FTS audit anchor.
-- [ ] Publish the CP3749 TT-044 crosswalk and progress screen on verified `master`, then verify its upstream receipt.
+- [x] 2026-12-19 05:43 (0:04) Published the CP3749 TT-044 crosswalk and progress screen as `93ab202f870fc1e19e88c5645c1e30168c1d1b59`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
 - [ ] Continue source mapping from TT-045, then map remaining Engine, Backlog, and Round 2 rows.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 only after a fresh passing `8/8` host gate.
