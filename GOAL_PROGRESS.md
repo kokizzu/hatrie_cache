@@ -1,6 +1,22 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3746 TT-041 crash-safe index resume scope screen — 2026-12-19
+## Active checkpoint — CP3747 TT-042 restore resume checkpoints scope screen — 2026-12-19
+
+- TT-042 is the opt-in `Resume` path for bundle and incremental repository restore, exposed through the Go API and `hatrie-cli restore --resume`. It reuses deterministic sibling staging only when files match size and SHA-256, while continuing to read and validate the full sequential archive. Source/target/plan-bound phase checkpoints are synced before publication; `Resume:false` remains the default.
+- Existing focused tests cover staging reuse, bundle and repository recovery, stale and unsafe entries, checkpoint persistence on failure, and plan-mismatch rejection. No Go test or benchmark was rerun for this documentation-only screen.
+- Saved 2,048-key extraction medians: fresh 853,533 ns/op, 82,551 B, 82 allocs; resumed 834,838 ns/op, 118,491 B, 112 allocs (1.02x faster but 1.44x bytes and 1.37x allocations). The complete restore with durable checkpoints is 8,012,567 ns/op versus 4,599,784 ns/op fresh (1.74x slower), 1.07x bytes, and 1.55x allocations. These are recovery tradeoffs, not a general speedup.
+- Engine `MZ-003` is the broader same-owner hydration/resume family; Backlog `TR-10` already covers manifests and staged/resumable atomic restore, so TT-042 is not a separate optimization count. `TR-11` covers backup-source consistency. Product `CH-U09`/`M-U09` checkpoint different state; Round 2 `C242` adds restore concurrency and `M202` resumes a changefeed frontier. No exact Redpanda or FTS restore owner and no TT-042-specific failed optimization attempt were found. Do not rerun the saved comparison unchanged as generic speedup evidence.
+- Crosswalk self-test passed 4 cases; Product Idea coverage passed at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reference counts stayed 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Every validator was immediately followed by an owned-temp audit returning total `0`, `remaining: []`. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- `INSPIRATION_CROSSWALK.md` records the source overlaps, owners, tests, saved measurements, and no-speedup limit. No production code changed.
+- [x] 2026-12-19 05:14 (0:05) Screened TT-042 and documented the recovery-only scope, benchmark costs, and direct source overlaps.
+- [ ] Publish the CP3747 TT-042 crosswalk and progress screen on verified `master`, then verify the upstream receipt.
+- [ ] Continue source mapping from TT-043, then map remaining Engine, Backlog, and Round 2 rows.
+- [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
+- [ ] Run TT-011 only after a fresh passing `8/8` host gate.
+- [ ] Run MZ-035 only after a fresh passing `8/8` host gate.
+- [ ] Run revised M052ae only after a fresh passing `8/8` host gate.
+
+## Previous checkpoint — CP3746 TT-041 crash-safe index resume scope screen — 2026-12-19
 
 - TT-041 is the opt-in `FileSQLJSONIndexRebuildCheckpointStore` attached through `SetSQLJSONIndexRebuildCheckpointStore`. `WaitSQLJSONIndexReady` uses the existing rebuild scheduler, but no in-repository non-test caller configures durable checkpoints. The file persists whole-index `(key, field)` requests; it is not a row cursor.
 - Focused existing tests cover restart recovery, retaining the checkpoint on cancellation, rolling back when scheduling persistence fails, attaching before index configuration, and rejecting invalid file formats and paths. No Go test or benchmark was rerun for this documentation-only screen.
