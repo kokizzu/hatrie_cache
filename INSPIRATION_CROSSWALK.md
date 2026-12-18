@@ -527,14 +527,14 @@ any eligible count.
 - Map every remaining row in Engine Ideas, Inspiration Backlog, and Inspiration
   Round 2 to current implementation owners, tests, benchmark evidence, prior
   failures, and overlapping IDs. Engine rows `CH-018` through `CH-023` and
-  `MZ-035` have earlier engine-only screens; `TT-029` through `TT-035` are now
+  `MZ-035` have earlier engine-only screens; `TT-029` through `TT-036` are now
   screened in the table below. These source-to-source screens do not alter the
   reverse-reference count, which tracks links from Product Idea Gaps only. Exact
   Product Idea Gaps row coverage remains 153/153 (CP3243).
-- Re-run on 2026-12-19 after adding the TT-035 source mapping: 87/151 Engine
+- Re-run on 2026-12-19 after adding the TT-036 source mapping: 87/151 Engine
   Ideas, 95/163 Backlog, and 111/154 Round 2 audit IDs are referenced by
   Product Idea Gaps. The audit lists 64, 68, and 43 unreferenced IDs,
-  respectively (175 total). The TT-029 through TT-035, MZ-035, and source-to-source T246/TT-048 reviews below add
+  respectively (175 total). The TT-029 through TT-036, MZ-035, and source-to-source T246/TT-048 reviews below add
   no Product Idea Gaps mappings and do not change these reverse-reference
   counts. These audit
   IDs include supplementary entries:
@@ -543,7 +543,7 @@ any eligible count.
   are coverage IDs, not additional primary source rows. These unreferenced IDs
   are reverse-link gaps, not counts of unimplemented or eligible optimizations.
   The engine-only semantic mappings below for Engine Ideas `CH-018` through
-  `CH-023`, `MZ-035`, and `TT-029` through `TT-035` do not change the Product Idea Gaps reverse-reference total.
+  `CH-023`, `MZ-035`, and `TT-029` through `TT-036` do not change the Product Idea Gaps reverse-reference total.
   The corrected parser reads both
   inline labeled references and the Materialize table's dedicated catalog
   columns; the CP3243–CP3247 totals omitted those columns.
@@ -728,6 +728,8 @@ an eligible current-path optimization. See [T219's source status](INSPIRATION_RO
 | `TT-034` cooperative task cancellation | Product Idea Gaps `T-U30` is the same base `hatFiber.Scheduler` owner; TT-034 adds scheduler-wide cancellation and bounded drain/reap lifecycle, beyond the existing per-fiber cancellation contract. | Backlog `TR-54` runs a one-task compaction callback synchronously; it does not cancel or drain scheduler fibers. | Round 2 `T240` covers request/stream cancellation and deadlines at the transport boundary; it is adjacent, not scheduler-wide drain. `T235` proposes a separate worker-pool API and has no caller; do not retry its slower branch unchanged. | Redpanda `RPD-014` bounds background reconciliation concurrency and `RPD-019` addresses partition skew; neither defines fiber cancellation or draining. No FTS cancellation row. | Owner: `hatFiber.Scheduler.Context`, `DrainState`, and bounded `Drain` in `hat/hatFiber/tt034_task_cancellation.go`; no non-test application caller was found. Focused tests cover scheduler token/drain, waiting-fiber cancellation without callback resumption, caller cancellation/resume, and close from a callback. The existing 256-fiber/eight-step path measured 22,384 ns/op baseline and 22,620 ns/op final (1.1% slower within run spread; both zero bytes and allocations). A first implementation polling `context.Err()` after every callback measured 23,878 ns/op (6.7% slower) and was removed; do not retry that check unchanged. This is an additive lifecycle contract, not a behavior-preserving optimization of a current caller. Exact branch SHA `466aa74ae12061ed2871c60e7843a356e0477b21` was deferred before tests because no current-primary caller existed and it changed `New`, `Run`, and `Close`. See [TT-034 guide](TT034_TASK_CANCELLATION.md), [benchmark](BENCHMARK.md#tt-034-cooperative-task-cancellation), and [defer record](GOAL_PROGRESS.md#L49100). |
 
 | `TT-035` per-request deadlines | Product Idea Gaps `T-U47` covers peer-call lifecycle context and cancellation, a related context boundary. | Backlog `TR-40` propagates cancellation and deadlines through fiber peer calls and compact sessions; the transport paths differ. | Round 2 `T240` directly covers cancellation/deadline propagation through compact-peer protocol requests; it does not own the shared HTTP/gRPC command timeout. | No exact Redpanda or FTS request-deadline row. Redpanda `RPD-003` is ordered replication pipelining, not timeout policy. | Owner: `hatCommand.WithRequestTimeout`, wired through the `hatrie-cache` `-command-request-timeout` option to HTTP/gRPC unary commands and a fresh budget per gRPC stream message. Focused tests cover disabled identity, negative values, earlier caller deadline, expiry, server configuration, and per-message refresh. The default-disabled helper is 7.063 ns/op, 0 B, 0 allocations; enabled costs 420.4 ns/op, 272 B, 4 allocations. The before/after HTTP medians (1,062,474 vs. 799,647 ns/op) are run-to-run noise with 58 allocations on each path; no current-path speedup is established. This additive timeout contract is excluded from the behavior-preserving optimization count. Exact branch commit `16142921db744536ee9fe5ad7505b10d24383580` was rejected before application because it removed nine root-package API forwarding files; do not retry it unchanged. See [TT-035 guide](TT035_REQUEST_DEADLINES.md), [benchmark](BENCHMARK.md#tt-035-request-deadlines), and [rejection record](GOAL_PROGRESS.md#checkpoint-cp1757--tt-035-exact-commit-rejected-for-api-removal--2026-11-16). |
+
+| `TT-036` storage `box.stat` equivalent | Product Idea `CH-U36`–`CH-U38` covers system-part, system-mutation, and sampled query-log observability; `T-U45`/`T-U46` cover operation and index statistics. These are adjacent reporting surfaces, not compaction-scheduler queue/outcome stats. | Backlog `MZ-43` measures per-operator frontier lag, a different source of staleness; no exact Tarantool scheduler-statistics row was found. | Round 2 `M243` reports SQL arrangement memory by key/value/trace, and `M244` reports logical-frontier compaction debt. `M244` is adjacent maintenance visibility but neither row owns the `hatStorage.CompactionScheduler` queue and outcome counters. | Redpanda `RPD-016` considers explicit allocator size classes; that is not scheduler observability. FTS-036 covers search metric lanes, not scheduler statistics. | Owner: `hatStorage.CompactionScheduler.Stats()` in `hat/hatStorage/compaction_scheduler_stats.go`. Tests cover pending/running work, outcomes, retry state, and age; no non-test caller under `hat` or `cmd` was found. `BenchmarkCompactionSchedulerStats` reads a 64-task queue at a median 13.24 ns/op with 0 B/op and 0 allocs/op. Adding the counters changed the existing 64-task drain from 25,364 to 25,320 ns/op (within noise), with +16 B fixed scheduler state and unchanged 35 allocations. This is an opt-in observability feature, not a demonstrated behavior-preserving optimization; exclude it from the eligible count. See [TT-036 benchmark](BENCHMARK.md#tt-036-ch-027-compaction-scheduler-statistics). |
 
 ## Materialize cross-catalog links — first pass
 
