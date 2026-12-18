@@ -3426,6 +3426,7 @@ tree.
 
 | Rejected candidate | Measured attraction | Disqualifying result | Final state / detail |
 | --- | --- | --- | --- |
+| T228 compatible tuple readers | Read stored tuples written under older schema versions | Adds a new compatibility-read contract without optimizing an existing unpack path; exact-shape reads were reported 0.5% slower with unchanged bytes/allocations, but the branch result is unreproduced and no raw receipt exists | Rejected before application/tests; migration has no equivalent current operation. Do not retry unchanged as a performance optimization; see [REJ-T228-COMPATIBILITY-READER-OUT-OF-SCOPE-001](#rej-t228-compatibility-reader-out-of-scope-001). |
 | T227 per-field validation contract | Add early type, nullability, and constraint validation | Rejected shapes/enums previously accepted and changed the `NotNull` error path; branch-authored valid-row validation rose from 194.1 to 214.2 ns/op (+10.4%), without retained raw receipts, so the result is unverified | Rejected before tests or application; no candidate source or test scratch was created. Do not retry unchanged; see [REJ-T227-VALIDATION-CONTRACT-AND-COST-001](#rej-t227-validation-contract-and-cost-001). |
 | Schema-bound SQL `FINAL` registry adapter | Resolve replacing/collapsing options from registered schema metadata | No non-test caller; the first branch report was 26,962 versus 26,675 ns/op (1.1% slower) with identical 25,984 B/op and 138 allocs/op. A repeat reported a near-neutral one-key case and a 1.12x slower two-key case with 1.05x bytes. | Rejected as no existing-path gain; these branch reports were not reproduced on a current-primary application caller. Do not retry the adapter unchanged; see [REJ-CH004-SCHEMA-FINAL-REGISTRY-NO-EXISTING-PATH-GAIN-001](#rej-ch004-schema-final-registry-no-existing-path-gain-001). |
 | Comparison-tree JSON digit counter | Replaced repeated decimal division during queue/reservoir/Top-K JSON capacity planning | Top-K 16-item exact reads regressed from 1,387 to 1,451 ns, or 1.046x slower; priority-queue reads were neutral and reservoir improved only in the sequential run | Removed; the compact loop avoids inlined code growth on the Top-K command path |
@@ -34233,6 +34234,24 @@ Validation remains allocation-free and adds only the opt-in version check.
 Marshal and unmarshal are explicit boundary operations; the legacy tuple cache
 path is not changed. See [TR020_VERSIONED_TUPLE.md](TR020_VERSIONED_TUPLE.md) for
 the wire format, limits, and compatibility guidance.
+
+<a id="tr-20-scope-and-retry-disposition"></a>
+### TR-20 scope and retry disposition
+
+`VersionedTuple` and HTV1 are additive public API and wire-format contracts.
+A non-test source search found no in-repository caller. The versioned
+validation median is 1.03x the unversioned median, which is within benchmark
+noise. Marshal and unmarshal have no previous equivalent. Keep the existing
+unversioned path unchanged and exclude this opt-in feature from the
+behavior-preserving optimization count.
+
+<a id="rej-t228-compatibility-reader-out-of-scope-001"></a>
+### REJ-T228-COMPATIBILITY-READER-OUT-OF-SCOPE-001 — no-retry disposition
+
+- Provenance: exact branch commit `f934ec441c0efb05ad3cbd59efbbee24e0a65f2e`, reviewed at CP2066.
+- Scope: the proposal adds a new compatibility-read contract for older tuple versions without optimizing an existing unpack operation.
+- Performance evidence: the branch reported an exact-shape read 0.5% slower with unchanged bytes and allocations. No raw receipt was retained, so this is unreproduced branch evidence, not a primary measurement; migration has no equivalent current operation.
+- Disposition: rejected before application and tests. The accompanying wrappers lacked guaranteed cleanup and included an unsafe `git push`; no candidate files or temporary artifacts were created. Do not retry this compatibility API as a performance optimization.
 ## TR-49: Queue partition ownership and online migration
 
 Final benchmark, Linux/amd64 on an AMD Ryzen 9 5950X. Each result is the

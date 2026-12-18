@@ -1,6 +1,20 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-19 01:01 SGT
+## Active checkpoint — 2026-12-19 01:12 SGT
+
+- CP3726 maps Engine `TT-026` to the existing opt-in `TR-20` `VersionedTuple`/HTV1 boundary. It is an additive public API with no non-test in-repository caller, not an optimization of an existing path. Versioned validation is 1.03x slower than the unversioned check within benchmark noise, with zero allocations; the HTV1 marshal/unmarshal measurements have no previous equivalent.
+- `T-U40` physical-format negotiation and `T-U20` row migration are adjacent but distinct. Recovered the missing `BENCHMARK.md` no-retry entry for Round 2 `T228`: exact branch SHA `f934ec441c0efb05ad3cbd59efbbee24e0a65f2e` adds compatible reads without an existing operation, and its branch-only exact-shape read was reported 0.5% slower without raw receipts. It was rejected before application/tests. Do not retry unchanged.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s verify-benchmark-md-update` passed before and after the edits. `make -s inspect-core-catalog-crosswalk` remains at 87/151 Engine Ideas, 95/163 Backlog, and 111/154 Round 2 rows referenced by Product Idea Gaps. All immediate owned-temp audits were total `0`, `remaining: []`; scoped Markdown `git diff --check` passed. No Go tests, benchmarks, production edits, or behavior changes were made.
+- [ ] Publish the TT-026 mapping, recovered T228 no-retry record, and CP3726 checkpoint to `master`; fetch and verify the upstream receipt.
+- After linking the Round 2 T228 row to the restored failure record, `make -s verify-inspiration` passed (652 primary IDs); the immediate owned-temp audit returned total `0`, `remaining: []`.
+- [ ] Screen TT-027 against its current owner, callers, tests, benchmark, catalog overlap, and failure history.
+- [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate.
+- [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; keep the selector test pending until stable controls pass.
+- [ ] Run the FTS-011 v5 one-shot only after a fresh eligible `8/8` host gate.
+- [ ] Reconcile remaining source rows and derive the unique eligible optimization count.
+
+## Checkpoint CP3725 — 2026-12-19 01:01 SGT
 
 - CP3725 maps Engine `TT-025` as an opt-in uniqueness API, not a behavior-preserving optimization. The current `BuildUniqueIndex` method has no non-test in-repository caller; focused tests cover duplicate-build rejection/atomicity and multiple `NULL` values. The matched five-sample benchmark shows no build speedup claim and a 1.11x slower unique indexed insert (+23 B/op, +1 allocation).
 - Cross-source mapping distinguishes Tarantool `T-U22` multi-index admission, Backlog `TR-23`/`TR-31`, Round 2 `T227`, and the absence of exact Redpanda/FTS matches. Recovered a missing `BENCHMARK.md` no-retry record for T227: its exact branch commit changed accepted value/error behavior and claimed 10.4% slower validation without raw receipts; rejected before tests/application. The historical TT-025 commit was deferred at CP1768 but is now an ancestor of primary `master`; do not replay it or count this API as an optimization.
