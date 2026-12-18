@@ -8,7 +8,7 @@
 - Baseline and post-edit `make -s verify-benchmark-md-update` passed; each immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check` passed. Make emitted existing duplicate-recipe warnings from unrelated dirty modules. No product tests or benchmarks ran.
 - [x] 2026-12-19 02:24 (0:00) Rechecked the shared `8/8` host gate; the load windows failed, no candidate runner started, and the immediate temp audit was empty.
 - [x] 2026-12-19 02:30 (0:05) Recorded the shared host-gate deferral and retired the stale FTS-011 v5 queue entry; the benchmark Markdown verifier passed after the edit and the immediate temp audit was empty.
-- [ ] Publish the CP3733 host-gate and stale-queue reconciliation checkpoint to upstream `master` and verify the pushed receipt.
+- [x] 2026-12-19 02:32 (0:02) Published CP3733 as `f38f782e3289a4dd473fea025af6584574c6824f`; the post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
@@ -22,7 +22,7 @@
 - Baseline and post-edit `make -s verify-benchmark-md-update` passed, each immediately followed by an owned-temp audit returning total `0`, `remaining: []`. Scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No product tests, benchmark, or production edit ran.
 - [x] 2026-12-19 02:24 (0:00) Collected and recorded the fresh shared host-gate result; no candidate run began and no owned temporary files remained.
 - [x] 2026-12-19 02:30 (0:05) Documented the stale queue correction and host-gate evidence in both Markdown files; post-edit verification and cleanup passed.
-- [ ] Publish CP3733 and verify it on upstream `master`.
+- [x] 2026-12-19 02:32 (0:02) Published CP3733 as `f38f782e3289a4dd473fea025af6584574c6824f`; the post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 
 ## Checkpoint CP3732 — TT-030 atomic catalog DDL scope screen — 2026-12-19
 
