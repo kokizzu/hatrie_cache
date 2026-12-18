@@ -1,11 +1,12 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3741 TT-036 compaction-statistics scope screen — 2026-12-19
+## Active checkpoint — CP3742 TT-037 audit-redaction scope screen — 2026-12-19
 
 - The five primary inspiration catalogs contain 652 gross rows; the supplementary FTS map contains 38 patterns. These totals overlap and are not a unique eligible-optimization count. Round 2 M222–M237 were already screened and are not being repeated.
-- TT-036's `CompactionScheduler.Stats()` is an opt-in observability feature, not a current-path optimization: no non-test caller was found, direct reads measure 13.24 ns/op with zero allocations, and the existing 64-task drain is unchanged within noise (+16 B fixed scheduler state). Exclude it from the behavior-preserving optimization count.
-- Added TT-036's owner/test/benchmark/overlap row to `INSPIRATION_CROSSWALK.md`. Product Idea coverage remains exact at 50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool; reverse-reference counts remain 87/151 Engine, 95/163 Backlog, 111/154 Round 2. The unique eligible count remains unknown.
-- Post-edit crosswalk self-test passed 4 cases; Product Idea and core crosswalk audits passed with the counts above. The Make run was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go test, new benchmark, or production edit ran.
+- TT-037 redaction is an opt-in security feature already on primary. No non-test in-repository caller enables it; saved logger medians are 160.6 ns/op unredacted and 171.9 ns/op redacted (1.07x CPU, unchanged 32 B and one allocation). Exclude it from the behavior-preserving optimization count.
+- Added TT-037's owner/test/benchmark/overlap row to `INSPIRATION_CROSSWALK.md`. Product Idea coverage remains exact at 50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool; reverse-reference counts remain 87/151 Engine, 95/163 Backlog, 111/154 Round 2. The unique eligible count remains unknown.
+- `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s verify-product-idea-crosswalk` passed exact coverage (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); `make -s inspect-core-catalog-crosswalk` retained 87/151, 95/163, and 111/154. Each target was followed by `make -s optimization-tmp-current-status`, reporting total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- No Go test, new benchmark, or production edit was run for this documentation-only screen.
 - [x] 2026-12-19 03:29 (0:05) Screened TT-034, corrected TT-033's T-U30 mapping, and validated the updated crosswalk.
 - [x] 2026-12-19 03:32 (0:03) Published CP3738 as `b4246e7f2bd2e29a07ca7701a24ee184528d62a3`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
 - [x] 2026-12-19 03:36 (0:04) Rechecked the host gate, recorded the load15 deferral, and confirmed no candidate work or temporary files started.
@@ -14,11 +15,24 @@
 - [x] 2026-12-19 03:52 (0:04) Published CP3740 as `9f9e5701f8d9c932da67927c327410a0be2c5490`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
 - [x] 2026-12-19 03:56 (0:04) Screened TT-036, recorded its current caller and benchmark limits, and validated the crosswalk.
 - [x] 2026-12-19 03:59 (0:03) Published CP3741 as `cbbb310b48bcb49068f923319c2181239e80c918`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
+- [x] 2026-12-19 04:10 (0:05) Screened TT-037, recorded the opt-in redaction cost and related no-retry boundaries, and verified the crosswalk and temp cleanup.
+- [ ] Publish CP3742 on verified upstream `master` and record its receipt.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
 - [ ] Run matched MZ-035 timing only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
 - [ ] Run the revised M052ae control only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
+
+## Checkpoint CP3742 — TT-037 audit-log metadata redaction scope screen — 2026-12-19
+
+- Preflight verified primary `master`, empty index, and fetched `origin/master` at `373656b8278348a99e13e69f396bc04a3d84faf0` with zero ahead/behind. Unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- Current implementation is `hatAudit.AuditLoggerOptions.RedactSensitive`, `NewRedactedAuditLogger`, and `OpenRedactedAuditLogger`; it redacts command key/message values, URL query/fragment data, and arbitrary details before recent retention, JSONL persistence, or synchronous sink export. Focused tests cover writer/sink/recent parity, default lossless metadata, input immutability, and idempotence. A non-test source search found no caller enabling redaction.
+- Saved five-sample medians are 160.6 ns/op, 32 B/op, 1 allocation for the existing logger and 171.9 ns/op, 32 B/op, 1 allocation for redaction (1.07x CPU). This opt-in behavior adds cost and does not optimize an existing call path.
+- Product Idea `CH-U37`, `CH-U38`, `M-U20`, `M-U25`, and `T-U33`, Backlog `TR-48`/`MZ-23`, and Round 2 `T242` have related privacy, logging, or export scope but do not replace the generic metadata-redaction policy. No exact Redpanda or FTS owner was found; FTS-036 search metric lanes are unrelated. The older Round78 SHA `52b153bb63fcf61451794ec483ee13f3792ecc2c` remains rejected as a new feature outside this optimization goal with unverified branch-authored measurements. T242's distinct context-hook SHA remains deferred; do not retry it unchanged as an optimization.
+- `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s verify-product-idea-crosswalk` passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; `make -s inspect-core-catalog-crosswalk` retained 87/151, 95/163, and 111/154. Each target was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
+- No Go tests or benchmarks reran; no production code changed.
+- [x] 2026-12-19 04:10 (0:05) Validated TT-037 crosswalk mapping and confirmed task-owned temporary files are absent.
+- [ ] Publish CP3742 and verify its publication receipt on upstream `master`.
 
 ## Checkpoint CP3741 — TT-036 compaction statistics scope screen — 2026-12-19
 
