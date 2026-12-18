@@ -19,6 +19,7 @@
 - CP3669 FTS-011 gate-deferral commit `611255cf2` is verified on upstream `master`; post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - CP3670's fresh MZ-035 gate at 10:53 SGT failed load1 (`9.61/7.20/7.20`, 4 runnable on 32 CPUs); no matching test or benchmark ran. Do not reuse this sample.
 - CP3670 MZ-035 gate-deferral commit `45911967e` is verified on upstream `master`; post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
+- CP3671's fresh shared MZ-035/FTS-011 host gate at 11:00:18 SGT failed load1/load5 and runnable-count (`9.88/8.51/7.72`, 9 runnable on 32 CPUs); no test or benchmark started. Do not reuse this sample.
 - CP3663 screened MZ-045 and found one behavior-preserving current-path optimization already on primary: EXPLAIN workload reuse improves the recorded three-join path 1.87x, with 28.3% fewer bytes and 49.2% fewer allocations. No production code changed.
 - MZ-045's canonical compiled-plan and versioned arrangement-metadata caches are separate opt-in APIs with no non-test in-repository setup. The later clean metadata-cache result is 1.10x; M214's 1.55x result is a separate two-plan workload. Do not count either cache as a default current-path optimization.
 - The CP1783/CP1852 missing-base deferrals for exact commit `06a065cc4` are superseded: that measured workload-reuse change is now on `master`. Exact recommendation-cache SHA `4ccbc7121c66a2977155c0b2ac55c34e7170ebbe` was deferred before tests; do not retry it unchanged because its branch-only cache-hit result does not measure an in-tree caller or current path.
@@ -117,6 +118,14 @@
 - [x] 2026-12-18 10:53 (0:00) Deferred MZ-035 timing at the failed load1 gate.
 - [x] 2026-12-18 10:56 (0:03) Published CP3670 as `45911967e`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [ ] Recheck MZ-035 timing only after a fresh eligible `8/8` host sample.
+- [ ] Continue source-to-source mapping and derive the unique eligible-optimization count.
+
+## CP3671 — shared MZ-035 and FTS-011 host-gate deferral — 2026-12-18
+
+- Fresh read-only sample at 11:00:18 SGT reported load1/load5/load15 `9.88/8.51/7.72`, with 9 runnable tasks on 32 logical CPUs. The `8/8` gate failed load1, load5, and runnable count; the process snapshot showed no active test or benchmark job.
+- No MZ-035 or FTS-011 test, benchmark, harness setup, candidate timing, or task-owned temporary path was created. Do not reuse this sample for either candidate.
+- [x] 2026-12-18 11:01 (0:00) Deferred MZ-035 and FTS-011 timing on the failed fresh `8/8` host gate; no test, benchmark, or scratch was created.
+- [ ] Recheck MZ-035 or FTS-011 only after a fresh eligible `8/8` host sample.
 - [ ] Continue source-to-source mapping and derive the unique eligible-optimization count.
 
 ## CP3663 — MZ-045 plan-equivalence source reconciliation — 2026-12-18
