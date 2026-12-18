@@ -1,6 +1,20 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3745 TT-040 space changefeed scope screen — 2026-12-19
+## Active checkpoint — CP3746 TT-041 crash-safe index resume scope screen — 2026-12-19
+
+- TT-041 is the opt-in `FileSQLJSONIndexRebuildCheckpointStore` attached through `SetSQLJSONIndexRebuildCheckpointStore`. `WaitSQLJSONIndexReady` uses the existing rebuild scheduler, but no in-repository non-test caller configures durable checkpoints. The file persists whole-index `(key, field)` requests; it is not a row cursor.
+- Focused existing tests cover restart recovery, retaining the checkpoint on cancellation, rolling back when scheduling persistence fails, attaching before index configuration, and rejecting invalid file formats and paths. No Go test or benchmark was rerun for this documentation-only screen.
+- The saved single-row schedule/rebuild benchmark medians are 1,306 ns/op, 57 B, 1 alloc with persistence disabled; 2,360 ns/op, 1,037 B, 14 allocs for memory persistence; and 2,820,546 ns/op, 12,323 B, 58 allocs for the fsyncing file store. The file cost is the explicit opt-in durability operation. The separate legacy progress path moved from 2,443 to 2,466 ns/op with 1,184 B and 23 allocs unchanged, within benchmark variance.
+- Crosswalked adjacent owners: Product `CH-U12` schedules skip-index rebuilds and Backlog `TR-22` verifies completed secondary-index rebuilds; Round 2 `M202` persists a changefeed frontier and `M247` validates subscription frontiers. No exact Redpanda or FTS owner and no TT-041-specific failed optimization attempt were found. TT-041 is recovery behavior, not an eligible behavior-preserving speedup; do not use the saved legacy delta as a gain or rerun this feature benchmark as speedup evidence.
+- Crosswalk self-test passed 4 cases; Product Idea coverage passed at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reference counts were 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Each validator was followed immediately by an owned-temp audit returning total `0`, `remaining: []`. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- `INSPIRATION_CROSSWALK.md` now records the owner, tests, saved measurements, nearest source overlaps, and performance limits. No Go test, new benchmark, or production code change was made.
+- [x] 2026-12-19 05:04 (0:05) Screened TT-041 and documented the recovery-only scope, benchmark costs, owners, and overlaps.
+- [ ] Publish the CP3746 TT-041 crosswalk and progress screen on verified `master`, then verify the upstream receipt.
+- [ ] Continue source mapping from TT-042, then map remaining Engine, Backlog, and Round 2 rows.
+- [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
+- [ ] Run TT-011, MZ-035, and revised M052ae only after fresh passing `8/8` host gates; do not reuse prior failed samples.
+
+## Previous checkpoint — CP3745 TT-040 space changefeed scope screen — 2026-12-19
 
 - TT-040 is the opt-in `CommandJournal.SubscribeSpace` replay/live feed for one exact key, retaining global journal sequences. A source search found only the method declaration and no in-repository production caller.
 - The saved comparison drains 100 unfiltered records versus 50 filtered records: 83,259 vs. 68,699 ns/op, 69,789 vs. 49,305 B/op, both 521 allocations. Because the filtered arm does half the output work, this is not equivalent-work speedup evidence. The prior page-based prototype was about 1.3x slower and used 3.6x allocated bytes; do not retry unchanged.
