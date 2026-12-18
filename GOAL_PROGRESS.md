@@ -1,17 +1,14 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3730 TT-029 trigger scope screen — 2026-12-19
+## Active checkpoint — CP3731 TT-011 fresh host-gate deferral — 2026-12-19
 
-- CP3729's `TT-028` scope checkpoint remains published and verified at upstream `master`. The current screen reconciles Engine `TT-029`: the existing trigger transaction API is opt-in, and no non-test BEFORE callback registration/caller was found.
-- Existing `T108`/`T120` trigger support is related current infrastructure; Product `T-U28` covers pool/session lifecycle notifications, Round 2 `T229` has a different branch-only `MemtxTable` owner, and no exact Redpanda or FTS source row was found. The saved TT-029 benchmark shows AFTER-only at 2,578/2,551 ns/op before/after with 25 allocations both times; opt-in BEFORE transformation measures 2,932 ns/op, +688 B/op and +4 allocations. This adds behavior and does not establish an existing-path optimization.
-- CP2185 deferred exact SHA `274510c1fd0c5324826fd5b9f5c0d4ac083b6440` before tests due missing prerequisites; the commit is now an ancestor of `master` and the API is present. Record this as a scope deferral, not a failed performance attempt; do not replay it or count TT-029 as an optimization.
-- Baseline and post-edit crosswalk self-tests passed 4 cases; benchmark Markdown verification passed before and after; core crosswalk inspection passed at 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 reverse references. Each immediate owned-temp audit returned total `0`, `remaining: []`. Existing duplicate-recipe Make warnings came from unrelated dirty modules. No Go tests or benchmarks ran; this was a documentation-only scope screen.
-- [x] 2026-12-19 02:00 (0:10) Screened TT-029 owner, callers, benchmark, catalog overlaps, and retry history; recorded the scope deferral and no-retry disposition.
-- [x] 2026-12-19 02:05 (0:05) Published CP3730 as `9769caff98f9bab67b17f9538c973a2c84aacb45`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
-- [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
-- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
-- [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
-- [ ] Run the FTS-011 v5 one-shot only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
+- CP3730's TT-029 scope disposition is published and verified on upstream `master`. Its opt-in BEFORE callbacks have no non-test registration/caller and do not qualify as existing-path optimizations.
+- Fresh host sample at 02:07:21 SGT: load1/load5/load15 `10.04/10.84/8.64`, 1 runnable task on 32 CPUs. The runnable limit passed, but all load windows exceeded the `8/8` threshold. No candidate test or benchmark was started; the visible process scan showed only the shell and inspection utilities. `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`.
+- [x] 2026-12-19 02:07 (0:02) Deferred the TT-011 metadata-reader run on the failed fresh host gate; do not reuse the 02:07:21 sample. It also blocks the other host-gated measurements below.
+- [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
+- [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
+- [ ] Run the FTS-011 v5 one-shot only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
 - [ ] Reconcile remaining source rows and derive the unique eligible optimization count.
 
 ## Checkpoint CP3730 — TT-029 trigger scope and retry reconciliation — 2026-12-19
@@ -27,6 +24,19 @@
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
 - [ ] Run the FTS-011 v5 one-shot only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
+- [ ] Reconcile remaining source rows and derive the unique eligible optimization count.
+
+## Checkpoint CP3731 — TT-011 fresh host-gate deferral — 2026-12-19
+
+- Preflight fetched verified upstream `master`; local `HEAD == FETCH_HEAD == origin/master` at `3c01433bafe20b8fef8a67afe52269d6c4fa14de`, zero ahead/behind, with only local `master`. Existing unrelated edits and recovery artifacts were preserved.
+- Fresh read-only host sample at 02:07:21 SGT was load1/load5/load15 `10.04/10.84/8.64`, with 1 runnable task on 32 CPUs. The load limits failed despite the runnable count passing. Visible process inspection showed only the current shell and read-only inspection commands; no candidate test or benchmark ran.
+- `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. This host sample is not reusable; all host-gated measurements below need a new eligible sample.
+- [x] 2026-12-19 02:07 (0:02) Deferred TT-011 timing on the failed `8/8` load gate; no test, benchmark, or candidate scratch was created.
+- [ ] Publish CP3731's host-gate deferral and verify the receipt on upstream `master`.
+- [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
+- [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
+- [ ] Run the FTS-011 v5 one-shot only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
 - [ ] Reconcile remaining source rows and derive the unique eligible optimization count.
 
 ## Checkpoint CP3728 — TT-011 host-gate deferral — 2026-12-19
