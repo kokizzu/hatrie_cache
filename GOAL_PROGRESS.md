@@ -1,6 +1,19 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3743 TT-038 command roles and grants scope screen — 2026-12-19
+## Active checkpoint — CP3744 TT-039 transparent credential rotation scope screen — 2026-12-19
+
+- TT-039 is implemented as opt-in current/previous bearer-token acceptance with explicit previous-token expiry for monitoring, gRPC, and replication. The overlap window is caller-configured; this is security behavior, not a behavior-preserving optimization.
+- `GRPC-AUTH-TOKEN-SET-REUSE-001` failed unchanged-source A/A calibration twice. The first six-cell schedule exceeded every preregistered spread limit; the later same-function schedule failed all six 3% spread gates and the require-current ratio gate. Candidate timing and production edits were skipped. Do not rerun either schedule unchanged; see both closed schedules recorded in `GOAL_PROGRESS.md`.
+- Added the TT-039 owner/test/benchmark/overlap row to `INSPIRATION_CROSSWALK.md`. The unique eligible optimization count remains unknown; reverse-reference coverage is unchanged.
+- The crosswalk self-test, Product Idea audit, and core catalog audit passed. Each validator was followed by an owned-temp audit returning total `0`, `remaining: []`; task-path `git diff --check` passed. Existing duplicate-recipe warnings originate in unrelated dirty Makefile modules.
+- No Go test, new benchmark, or production edit ran for this documentation-only screen.
+- [x] 2026-12-19 04:38 (0:10) Screened TT-039, documented both calibration failures and current source overlaps, and passed the crosswalk validators with empty owned-temp audits.
+- [ ] Publish CP3744's TT-039 scope record and verify its receipt on upstream `master`.
+- [ ] Continue mapping the remaining Engine, Backlog, and Round 2 rows, then derive the unique eligible optimization count.
+- [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
+- [ ] Run TT-011, MZ-035, and revised M052ae only after fresh passing `8/8` host gates; do not reuse prior failed samples.
+
+## Previous checkpoint — CP3743 TT-038 command roles and grants scope screen — 2026-12-19
 
 - The five primary inspiration catalogs contain 652 gross rows; the supplementary FTS map contains 38 patterns. These totals overlap and are not a unique eligible-optimization count. Round 2 M222–M237 were already screened and are not being repeated.
 - TT-038 is the opt-in command/object RBAC policy loaded through `--rbac-policy` and wired to monitoring HTTP and gRPC. Its authorization semantics are a security contract, not a behavior-preserving optimization; related object-grant measurements show added CPU with zero allocations.
@@ -25,6 +38,17 @@
 - [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
 - [ ] Run matched MZ-035 timing only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
 - [ ] Run the revised M052ae control only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
+
+## Checkpoint CP3744 — TT-039 transparent credential rotation scope screen — 2026-12-19
+
+- Resume preflight fetched verified `origin/master` at `0e482ba800324c70dcba78bdeeafe8b751ea19ae`; local `master`, `FETCH_HEAD`, and upstream matched with zero ahead/behind. The index was empty, task documentation paths were clean before edits, and unrelated working-tree changes remain untouched.
+- `hatAuth.TokenSet.NewTokenSet`/`Matches` accept the configured current bearer token and an optional previous token only until its explicit expiry. CLI options wire previous-token settings to monitoring, gRPC, and replication authorization. Focused tests cover current/previous/expired matching, HTTP and gRPC expiry, replication expiry, and configuration validation/redaction.
+- Cross-catalog neighbors have different owners: Engine MZ-048 rotates connector credentials; Backlog TR-28 authenticates SQL keyset cursors and MZ-48 is a numeric collision; Product M-U20 rotates named secret resources; Round 2 T243 rotates mutual-TLS server certificates. No exact Redpanda or FTS bearer-token rotation owner or direct TT-039 performance benchmark was found.
+- No-retry record: `GRPC-AUTH-TOKEN-SET-REUSE-001` first failed all six original-source A/A spread gates before candidate timing. Its later same-function A/A also failed all six 3% spread gates and missed the require-current ratio interval (0.95876 versus the 0.985 lower bound). Both attempts skipped candidate timing and production edits; do not rerun unchanged. Token-set reuse is a distinct implementation optimization, not the TT-039 security contract.
+- The pre-edit crosswalk self-test passed. After the edit, the crosswalk self-test passed 4 cases; Product Idea coverage was exact at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse-reference counts remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Each validator was immediately followed by an owned-temp audit returning total `0`, `remaining: []`. Scoped `git diff --check` passed. Duplicate-recipe warnings came from unrelated dirty Makefile modules.
+- No Go tests or benchmarks ran and no production code changed.
+- [x] 2026-12-19 04:38 (0:10) Screened TT-039 and recorded its implementation, test coverage, cross-catalog relationships, benchmark limits, and both closed calibration attempts.
+- [ ] Publish CP3744's TT-039 scope record and verify its receipt on upstream `master`.
 
 ## Checkpoint CP3743 — TT-038 command roles and grants scope screen — 2026-12-19
 
