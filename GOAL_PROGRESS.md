@@ -1,18 +1,28 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3737 TT-033 quota scope screen — 2026-12-19
+## Active checkpoint — CP3738 TT-034 cancellation scope screen — 2026-12-19
 
 - The five primary inspiration catalogs contain 652 gross rows; the supplementary FTS map contains 38 patterns. These totals overlap and are not a unique eligible-optimization count. Round 2 M222–M237 were already screened and are not being repeated.
-- TT-033 is already adopted as an opt-in `hatFiber.Scheduler` quota API, but no non-test application caller was found. Its saved default-path samples show no consistent speedup, while configured quota timings include setup and new admission behavior; exclude it from the behavior-preserving optimization count. Earlier exact quota commit `3cbae0797a72e37255d1c685d00e513395908394` failed existing scheduler cancellation tests and was not applied; do not retry it unchanged.
-- Added the TT-033 owner/caller/test/benchmark/failure/overlap row to `INSPIRATION_CROSSWALK.md`. Product Idea reverse-reference counts remain 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; the unique eligible count remains unknown.
+- TT-034 extends Product Idea `T-U30`'s existing scheduler with opt-in scheduler-wide cancellation and bounded draining; no non-test application caller was found. The default 256-fiber path shows no consistent speedup, and the first per-callback context-polling variant was 6.7% slower; do not retry it unchanged. The exact add-on branch was deferred before tests because it changed `New`, `Run`, and `Close` without a current caller.
+- Added TT-034's owner/caller/test/benchmark/failure/overlap row to `INSPIRATION_CROSSWALK.md` and corrected TT-033's direct relationship to T-U30. Reverse-reference counts remain 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; the unique eligible count remains unknown.
 - Baseline and post-edit crosswalk self-tests passed 4 cases. Product Idea coverage remained exact at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reference counts were unchanged. Every Make run was followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go test, benchmark, or production edit ran.
-- [x] 2026-12-19 03:21 (0:09) Screened TT-033, recorded the no-retry history and cross-catalog scope, and validated the updated crosswalk.
-- [x] 2026-12-19 03:23 (0:02) Published CP3737 as `6fc107bb80c7cf881f469907c58aec3d6554e0fb`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- [x] 2026-12-19 03:29 (0:05) Screened TT-034, corrected TT-033's T-U30 mapping, and validated the updated crosswalk.
+- [ ] Publish CP3738 to upstream `master` and verify its receipt.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
 - [ ] Run matched MZ-035 timing only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
 - [ ] Run the revised M052ae control only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
+
+## Checkpoint CP3738 — TT-034 cooperative task cancellation screen — 2026-12-19
+
+- Preflight verified primary `master` and `origin/master` at `39d0758681aa79ae6703c68bde13061a762cca94`; unrelated working-tree edits and the index were preserved.
+- Product Idea `T-U30` is the base `hatFiber.Scheduler` owner. TT-034 adds scheduler-wide `Context`, `DrainState`, and bounded `Drain`; no non-test application caller to these APIs was found. `TR-54` is a one-callback compaction fast path, `T240` is transport-level cancellation/deadline handling, and Redpanda `RPD-014`/`RPD-019` are maintenance-concurrency/skew controls, not scheduler draining. No FTS cancellation owner was found.
+- Tests in `hat/hatFiber/tt034_task_cancellation_test.go` cover token/drain, waiting-fiber cancellation without callback resumption, caller cancellation/resume, and close from a callback. The 256-fiber/eight-step default path measured 22,384 ns/op baseline and 22,620 ns/op final (1.1% slower within the five-run spread, both zero bytes and allocations). The first implementation that polled `context.Err()` after every callback measured 23,878 ns/op (6.7% slower) and was removed; do not retry that implementation unchanged.
+- Exact branch SHA `466aa74ae12061ed2871c60e7843a356e0477b21` was deferred before tests because it changed existing `New`, `Run`, and `Close` paths without a current-primary caller. The opt-in cancellation/drain contract is not a behavior-preserving optimization of an existing caller.
+- Baseline/post `make -s test-inspiration-crosswalk-audit` passed 4 cases. Post-edit `make -s verify-product-idea-crosswalk` passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; `make -s inspect-core-catalog-crosswalk` retained 87/151, 95/163, and 111/154 reverse references. Each Make run was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Pre-existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go tests, benchmarks, or production edits ran.
+- [x] 2026-12-19 03:29 (0:05) Screened TT-034 and verified the updated crosswalk, no-retry disposition, and cleanup status.
+- [ ] Publish CP3738 and verify it on upstream `master`.
 
 ## Checkpoint CP3737 — TT-033 fiber scheduler quota screen — 2026-12-19
 
