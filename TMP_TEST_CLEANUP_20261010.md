@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## M052ae paired-control preregistration documentation check — 2026-12-18 19:28 SGT
+
+- `make -s verify-benchmark-md-update` passed after adding the changed paired LEFT-join calibration method and its fail-closed gates.
+- The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; the exact `/tmp/hatrie-benchmark-md-test.*` scan found no paths. No manual cleanup was needed.
+- This was a documentation check only: no Go test, benchmark, candidate timing, or production edit ran.
+
 ## M052ae LEFT JOIN test-first check — 2026-12-18 19:02 SGT
 
 - The first `make -s test-m052p-auto-native-dataflow` attempt failed before Go tests started because `/home/kyz/.cache/go-build` was unusable (`mkdir ...: file exists`). No Go process ran. The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. Do not retry this target unchanged; it needs an isolated Go cache.

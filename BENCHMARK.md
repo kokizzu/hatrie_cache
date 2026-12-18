@@ -40886,6 +40886,40 @@ Reopen only with a materially different paired-control method preregistered
 before new timing. No INNER guardrail conclusion is drawn from this unstable
 run.
 
+### PREREG-M052AE-LEFT-PAIRED-AA-002 — changed calibration method — 2026-12-18
+
+The five-sample, separately reported LEFT arms above are closed and must not be
+repeated unchanged. This preregistration changes the control method before any
+new timing: measure only the LEFT workload in one dedicated process, with the
+same compiled query and resolver for both arms, `GOMAXPROCS=1`, and 16 adjacent
+pairs of fixed 32-execution windows. Alternate automatic-then-fallback and
+fallback-then-automatic order by pair. Record every window, both arm medians,
+the paired ratios, bytes, allocations, and the result-equality check. The
+fixture remains 4,096 left rows, 128 right rows, 256 integer keys, and 2,048
+matched plus 2,048 unmatched left rows. The adjacent-pair schedule is intended
+to reduce time drift between arms; it is not yet validated.
+
+Before timing, require a fresh `8/8` host gate (load1/load5/load15 each below
+8.0 and at most 8 runnable tasks on 32 logical CPUs), with no concurrent
+candidate runner. Require exact automatic/fallback row parity and equal
+allocation bytes/counts while production still selects the existing fallback.
+Each arm and the paired ratios must have max/min spread at most 5%. If any
+gate fails, close this schedule before candidate comparison and production
+edits; do not repeat this exact paired schedule unchanged.
+
+Only after stable controls, compare a test-only native LEFT implementation
+against the forced materialized fallback under the same alternating schedule.
+Require exact row, order, NULL-key, duplicate-match, null-extension, and
+post-join `WHERE` parity; at least 10% lower median time; and fewer bytes and
+allocations, with paired-ratio spread still at most 5%. After adoption, rerun
+focused and package correctness checks, race, vet, and the same end-to-end
+workload. Roll back if parity fails, median time regresses by more than 5%, or
+bytes/allocations increase. The previously closed
+`CANDIDATE-M052AA-JOIN-FRAME-REUSE-001` schedule is separate and remains
+closed. At preregistration time, the fresh host sample at 19:22 SGT was
+11.62/11.61/10.18 with 10 runnable tasks on 32 CPUs; it failed the new gate, so
+no timing or temporary benchmark setup ran.
+
 <a id="m052ad-automatic-native-conditional-aggregates"></a>
 ## M052ad: Automatic Native Conditional Aggregates
 
