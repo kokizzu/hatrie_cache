@@ -1,13 +1,13 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-19 01:46 SGT
+## Active checkpoint — 2026-12-19 01:49 SGT
 
 - CP3729 maps Engine `TT-028`: `hatSchema.MaterializedSource.Upsert` is an opt-in conflict-handler API with no non-test in-repository caller. Tests cover merges, maintained ordinary/covering/functional indexes, handler-error atomicity, and conflict-key immutability.
 - The saved five-sample benchmark's 93.01x result compares the indexed API with synthetic full-row copy/scan/merge on 1,024 rows; it does not establish an existing-path gain. Product `T-U22`, Backlog `TR-06`, Round 2 `T210`/`T227`, and FTS-029 have adjacent but different owners; combined-list `T127`/`T128` are separate SQL mutation APIs. No exact Redpanda or FTS conflict-handler owner was found.
 - CP1779 deferred exact commit `86f43f3b230b2aa10de98d39905d96689184f366` before application; it is now an ancestor of `master` and the API exists. Do not replay it. This is a scope deferral, not a failed performance experiment; exclude TT-028 from the eligible optimization count.
 - Baseline and post-edit crosswalk self-tests passed 4 cases; benchmark Markdown verification passed before and after. Core Product Idea Gaps reference counts remain 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; they do not count source-to-source mappings or establish eligibility. Each immediate owned-temp audit returned total `0`, `remaining: []`. No Go test, benchmark, production change, or behavior change was made.
 - [x] 2026-12-19 01:46 (0:08) Screened TT-028 owner, callers, tests, benchmark, cross-catalog overlap, and failure history; documented the current no-caller scope and no-replay decision.
-- [ ] Publish CP3729 crosswalk and scope-disposition notes to upstream `master`, then verify the fetched receipt.
+- [x] 2026-12-19 01:49 (0:03) Published CP3729 as `da0ec6acdb249260ceabfc73414a94693d331bd4`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
