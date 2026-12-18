@@ -40831,7 +40831,7 @@ typed-source, and richer query shapes keep their established execution path.
 `DisableNativeDataflow` remains the explicit fallback switch. See
 [M052AA_NATIVE_HASH_JOIN.md](M052AA_NATIVE_HASH_JOIN.md).
 
-### M052ae preregistration — automatic native LEFT equality hash join
+### M052ae — automatic native LEFT equality hash join (closed before implementation)
 
 The proposed extension is limited to one plain `LEFT` equality join over
 ordinary `CACHE`/`KEYS` row resolvers. It must preserve left-row order,
@@ -40839,26 +40839,52 @@ right-side duplicate order, NULL-key non-matching, null extension for unmatched
 left rows, and `WHERE` evaluation after null extension. Unsupported shapes keep
 the existing executor.
 
-Test-first coverage now compares these cases with the forced materialized
-fallback. The pre-change run passed result parity and failed only the assertion
-that the native operator was selected, as expected. Its isolated Go cache was
-removed and the immediate owned-temp audit was empty.
+Test-first coverage compared these cases with the forced materialized fallback.
+The pre-change run passed result parity and failed only the assertion that the
+native operator was selected. Its isolated Go cache was removed and the
+immediate owned-temp audit was empty.
 
-Before production changes, run `make benchmark-m052aa-native-join` unchanged.
-The LEFT fixture contains 4,096 left rows, 128 right rows, and 256 integer
-keys, giving 2,048 matched and 2,048 unmatched left rows. In this pre-change
-calibration, automatic and forced-fallback LEFT runs both use the existing
-materialized path. Require each five-sample arm's max/min time spread to be at
-most 5% and the arm medians to be within 5%; otherwise close this schedule
-before implementation and do not repeat it unchanged.
+The preregistered pre-change command was `make -s benchmark-m052aa-native-join`.
+The LEFT fixture contained 4,096 left rows, 128 right rows, and 256 integer
+keys, giving 2,048 matched and 2,048 unmatched left rows. Both LEFT arms used
+the existing materialized path. Five 1-second samples per benchmark ran on
+Linux/amd64, AMD Ryzen 9 5950X; `go test` reported 37.495 seconds and the full
+target took about 63 seconds.
 
-After a stable calibration, rerun the same target and settings. Adopt only if
-the automatic result exactly matches fallback and selects `NATIVE DATAFLOW`,
-its median CPU time is at least 10% lower, and bytes/op and allocs/op do not
-increase. Keep the existing INNER join benchmark as a guardrail: its automatic
-median must remain within 5% of fallback with no increase in bytes/op or
-allocs/op. Any correctness or performance failure requires rollback and an
-exact no-retry record.
+Raw LEFT samples (`ns/op / B/op / allocs/op`):
+
+```text
+forced fallback:
+5349644 / 8406752 / 49716
+5350560 / 8406751 / 49716
+5513773 / 8406751 / 49716
+5415272 / 8406753 / 49716
+5579118 / 8406754 / 49716
+
+automatic (still fallback before implementation):
+5622092 / 8406753 / 49716
+5377415 / 8406750 / 49716
+5396136 / 8406752 / 49716
+5545547 / 8406777 / 49716
+5316689 / 8406752 / 49716
+```
+
+The fallback median was 5.415 ms/op with a 4.29% max/min spread. The automatic
+median was 5.396 ms/op, 0.35% from fallback, but its spread was 5.74%, above
+the 5% stability limit. Median allocations were 49,716/op and median bytes
+were 8,406,752/op on both arms. The same invocation's existing INNER controls
+were also unstable: fallback ranged 8.586–11.490 ms/op and automatic ranged
+5.908–12.596 ms/op. The host sample at 19:08:56 SGT was load1/load5/load15
+`6.50/7.96/8.37`; no Go or Make job was active at the process check.
+
+Decision: close M052ae before implementation because the automatic LEFT arm
+failed the preregistered spread gate. The near-equal medians do not establish a
+performance result. No production change, candidate comparison, or rollback
+occurred; the test and benchmark fixture edits were reverted. Do not repeat the
+exact five-sample `make -s benchmark-m052aa-native-join` schedule unchanged.
+Reopen only with a materially different paired-control method preregistered
+before new timing. No INNER guardrail conclusion is drawn from this unstable
+run.
 
 <a id="m052ad-automatic-native-conditional-aggregates"></a>
 ## M052ad: Automatic Native Conditional Aggregates

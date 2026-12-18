@@ -8,6 +8,12 @@
 - The failed test target removed its script-owned cache. The immediate owned-temp audit returned total `0`, `remaining: []`; the exact `/tmp/hatrie-go-test-m052aa.*` scan was empty. No recovery artifact or raw test log was created. No benchmark or production code ran.
 - `make -s verify-benchmark-md-update` passed after the M052ae preregistration; its immediate owned-temp audit returned total `0`, `remaining: []`.
 
+## M052ae pre-change LEFT A/A calibration — 2026-12-18 19:11 SGT
+
+- `make -s benchmark-m052aa-native-join` completed. The `hat/hatSql` Go benchmark reported 37.495 seconds; elapsed wall time from the command stages was about 63 seconds. The target's isolated `/tmp/hatrie-go-bench-m052aa.*` cache was removed by its exit trap.
+- The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; the exact `/tmp/hatrie-go-bench-m052aa.*` scan returned no paths. No manual cleanup was needed, and no recovery artifact or raw log was created.
+- The preregistered LEFT A/A spread gate failed (automatic arm 5.74%, limit 5%). M052ae was closed before production edits; the test/benchmark fixtures were reverted, and the exact no-retry schedule and samples are recorded in `BENCHMARK.md`.
+
 ## CH-031 Go harness compile smoke and host-gate skip — 2026-12-14 12:10 SGT
 
 - `make -s format-ch031-automatic-json-subcolumns` completed. The first `make -s test-ch031-promoted-batch-control-v2` run passed its 10 Python tests and compiled the isolated Go harness, but the Go host-sample parser test compared an empty non-nil slice with `nil` and failed. This was a test expectation defect; no production code ran. The immediate temp audit returned `total: 0`, `remaining: []`, and `git worktree list` showed only the checkout and two pre-existing retained worktrees. Corrected the assertion to compare ordered gate contents.

@@ -1,10 +1,10 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 19:07 SGT
+## Active checkpoint — 2026-12-18 19:11 SGT
 
 - CP3699 selected M052ae, automatic native equality `LEFT JOIN`, as the next behavior-preserving SQL optimization. Test-first cases confirmed fallback parity for unmatched rows, duplicate right matches, NULL keys, left-row order, and `WHERE` after null extension; the expected-red failure was only that the native operator was not selected. The M052aa isolated-cache test target removed its `/tmp` cache, and the immediate owned-temp audit returned total `0`, `remaining: []`.
 - A separate pre-change M052p test attempt stopped before Go because `/home/kyz/.cache/go-build` is unusable (`mkdir ...: file exists`); no Go test ran and the immediate owned-temp audit was empty. Do not retry that target unchanged; use a private Go cache.
-- M052ae's benchmark plan is preregistered in `BENCHMARK.md`: five samples per arm, each arm spread at most 5%, and automatic/fallback medians within 5% before implementation. The post-change acceptance gate requires exact parity and native operator selection, at least 10% lower median time, and no increase in bytes or allocations; the existing INNER path is a guardrail. No timing has run yet.
+- CP3700 closed M052ae before implementation: the automatic LEFT A/A arm spread was 5.74% versus the preregistered 5% limit; the pre-change arm medians differed by 0.35%. Go benchmark time was 37.495 seconds (about 63 seconds wall). The uncommitted test/benchmark fixtures and script edits were reverted; no production code changed. Exact samples and the no-retry rule are in `BENCHMARK.md`; the script removed its cache and the immediate owned-temp audit was empty.
 - CP3699 documentation commit `abce0328d252ef6dbcbdbd4acb1b952e5efa9515` is verified on upstream `master`; the post-push fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - Only local branch is `master`; the last pre-edit fetch matched `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Existing MZ035, index, text-index, Makefile, script, and recovery-artifact edits remain untouched.
 
@@ -118,11 +118,11 @@
 - [x] 2026-12-18 18:40 (0:02) Published CP3698's MZ-035 host-gate deferral note as `171c69627`; the fetched upstream receipt matched exactly.
 - [x] 2026-12-18 19:02 (0:18) Added M052ae LEFT JOIN parity coverage and preregistered its fallback baseline and rollback gates; the expected-red confirmed unchanged fallback semantics, and owned-temp audits were empty.
 - [x] 2026-12-18 19:06 (0:04) Published CP3699's test-first and benchmark-gate checkpoint as `abce0328d`; a fresh post-push fetch verified zero ahead/behind and only local `master`.
-- [ ] Run M052ae's preregistered pre-change five-sample A/A benchmark; close without implementation if the 5% spread/median gates fail.
-- [ ] Implement native equality LEFT JOIN only if baseline is stable; rerun parity and benchmark, rolling back any correctness or performance regression.
-- [ ] Reconcile remaining source, owner, caller, test, benchmark, failure, and overlap mappings; derive the unique eligible optimization count.
+- [x] 2026-12-18 19:10 (0:01) Closed M052ae before implementation after its automatic LEFT A/A arm spread reached 5.74%, exceeding the 5% gate; reverted the uncommitted fixture and found no task-owned temp files.
+- [ ] Resume source, owner, caller, test, benchmark, failure, and overlap mapping at open M052; derive the unique eligible optimization count and next candidate.
 - [ ] Recheck MZ-035 matched timing only after a fresh eligible `8/8` host gate; do not reuse the failed 17:26, 16:55, or earlier samples.
-- [ ] Continue selecting candidates from the reconciled queue; preserve behavior, clean task-owned temporary files, and roll back performance regressions. Keep FTS-011 v5 and v6 closed unless a materially changed method is preregistered.
+- [ ] Select and test the next behavior-preserving candidate with a preregistered stable baseline; roll back regressions and record exact no-retry evidence. Keep FTS-011 v5 and v6 closed unless a materially changed method is preregistered.
+- [ ] Complete the source mapping and unique eligible-candidate count before final goal closeout.
 - CP3663 screened MZ-045 and found one behavior-preserving current-path optimization already on primary: EXPLAIN workload reuse improves the recorded three-join path 1.87x, with 28.3% fewer bytes and 49.2% fewer allocations. No production code changed.
 - MZ-045's canonical compiled-plan and versioned arrangement-metadata caches are separate opt-in APIs with no non-test in-repository setup. The later clean metadata-cache result is 1.10x; M214's 1.55x result is a separate two-plan workload. Do not count either cache as a default current-path optimization.
 - The CP1783/CP1852 missing-base deferrals for exact commit `06a065cc4` are superseded: that measured workload-reuse change is now on `master`. Exact recommendation-cache SHA `4ccbc7121c66a2977155c0b2ac55c34e7170ebbe` was deferred before tests; do not retry it unchanged because its branch-only cache-hit result does not measure an in-tree caller or current path.
