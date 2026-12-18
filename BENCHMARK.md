@@ -3426,6 +3426,7 @@ tree.
 
 | Rejected candidate | Measured attraction | Disqualifying result | Final state / detail |
 | --- | --- | --- | --- |
+| T227 per-field validation contract | Add early type, nullability, and constraint validation | Rejected shapes/enums previously accepted and changed the `NotNull` error path; branch-authored valid-row validation rose from 194.1 to 214.2 ns/op (+10.4%), without retained raw receipts, so the result is unverified | Rejected before tests or application; no candidate source or test scratch was created. Do not retry unchanged; see [REJ-T227-VALIDATION-CONTRACT-AND-COST-001](#rej-t227-validation-contract-and-cost-001). |
 | Schema-bound SQL `FINAL` registry adapter | Resolve replacing/collapsing options from registered schema metadata | No non-test caller; the first branch report was 26,962 versus 26,675 ns/op (1.1% slower) with identical 25,984 B/op and 138 allocs/op. A repeat reported a near-neutral one-key case and a 1.12x slower two-key case with 1.05x bytes. | Rejected as no existing-path gain; these branch reports were not reproduced on a current-primary application caller. Do not retry the adapter unchanged; see [REJ-CH004-SCHEMA-FINAL-REGISTRY-NO-EXISTING-PATH-GAIN-001](#rej-ch004-schema-final-registry-no-existing-path-gain-001). |
 | Comparison-tree JSON digit counter | Replaced repeated decimal division during queue/reservoir/Top-K JSON capacity planning | Top-K 16-item exact reads regressed from 1,387 to 1,451 ns, or 1.046x slower; priority-queue reads were neutral and reservoir improved only in the sequential run | Removed; the compact loop avoids inlined code growth on the Top-K command path |
 | Empty compact-map constant JSON | Returning the literal `{}` removed the empty compact-map encoder's one 8-byte allocation | The added length branch regressed the ordinary one-field `MapGet` control from 139.6 to 142.4 ns, or 1.020x slower; it remained 24 B and one allocation | Removed; the empty state is uncommon and does not justify slowing nonempty compact-map reads |
@@ -38576,6 +38577,28 @@ The ordinary 10k-row control from the same command measured 2,256,655 ns/op,
 write cost is intentional and opt-in; the feature's value is correctness and
 online validation, not a query-speed optimization. See
 [TT025_ONLINE_UNIQUENESS.md](TT025_ONLINE_UNIQUENESS.md).
+
+<a id="tt-025-scope-and-retry-disposition"></a>
+### TT-025 scope and retry disposition
+
+The exact branch commit `ae30f91c3e8969ae9d617029ba3e3ec6524763a2` was
+deferred at CP1768 before application because `BuildUniqueIndex` and its
+duplicate/`NULL` semantics add a public contract outside the behavior-preserving
+optimization goal. Git history now confirms that exact commit is an ancestor of
+primary `master`; the opt-in API already exists. Do not replay or cherry-pick
+the branch patch, and do not count the API as a completed optimization. Preserve
+the current published API. The matched build measurement above does not establish
+a speedup; unique indexed inserts cost 1.11x the ordinary indexed path, with
+23 additional bytes and one additional allocation per operation. This is an
+opt-in feature cost, not a regression to the default insert path.
+
+<a id="rej-t227-validation-contract-and-cost-001"></a>
+### Related rejected proposal: T227 per-field validation
+
+- Provenance: exact branch commit `1d2a497f95578a9b797ed06cf829899b25d4361d`, reviewed at CP2065.
+- Disqualifying behavior: the candidate rejects value shapes and enum values that primary previously accepted and changes the `NotNull` error path.
+- Performance evidence: the branch-authored valid-row result rises from 194.1 to 214.2 ns/op (+10.4%). Raw receipts were not retained, so this result is unverified and is not a primary measurement.
+- Disposition: rejected before application and tests. No candidate source or task-owned test scratch was created. Do not retry this patch unchanged as a behavior-preserving optimization.
 
 <a id="ch-024-detach-and-attach-parts"></a>
 ## CH-024 Detach/Attach Parts

@@ -1,6 +1,21 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-19 00:39 SGT
+## Active checkpoint — 2026-12-19 00:58 SGT
+
+- CP3725 maps Engine `TT-025` as an opt-in uniqueness API, not a behavior-preserving optimization. The current `BuildUniqueIndex` method has no non-test in-repository caller; focused tests cover duplicate-build rejection/atomicity and multiple `NULL` values. The matched five-sample benchmark shows no build speedup claim and a 1.11x slower unique indexed insert (+23 B/op, +1 allocation).
+- Cross-source mapping distinguishes Tarantool `T-U22` multi-index admission, Backlog `TR-23`/`TR-31`, Round 2 `T227`, and the absence of exact Redpanda/FTS matches. Recovered a missing `BENCHMARK.md` no-retry record for T227: its exact branch commit changed accepted value/error behavior and claimed 10.4% slower validation without raw receipts; rejected before tests/application. The historical TT-025 commit was deferred at CP1768 but is now an ancestor of primary `master`; do not replay it or count this API as an optimization.
+- Baseline `make -s test-inspiration-crosswalk-audit` passed 4 cases, `make -s verify-benchmark-md-update` passed, and core catalog-reference inspection completed. Immediate owned-temp audits after each target returned total `0`, `remaining: []`. No Go test, benchmark, production edit, or behavior change was made in this documentation-only screen.
+- [ ] Publish the TT-025 source mapping, recovered T227 no-retry record, and CP3725 checkpoint to `master`; fetch and verify the upstream receipt.
+- Post-edit: crosswalk self-test 4/4, `verify-benchmark-md-update: ok`, and core reference counts 87/151 Engine Ideas, 95/163 Backlog, 111/154 Round 2. All immediate owned-temp audits were total `0`, `remaining: []`; scoped Markdown diff check passed.
+- An unscoped `git diff --check` surfaced a pre-existing trailing blank line at `make/optimization.mk:144`; this unrelated dirty file was left untouched.
+- [ ] Screen TT-026 against its current owner, callers, tests, benchmark, catalog overlap, and failure history.
+- [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse its prior failed sample.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate.
+- [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; keep its selector test pending until stable controls pass.
+- [ ] Run the FTS-011 v5 one-shot only after a fresh eligible `8/8` host gate.
+- [ ] Reconcile remaining source rows and derive the unique eligible optimization count.
+
+## Checkpoint CP3724 — 2026-12-19 00:39 SGT
 
 - CP3724 confirms Engine `TT-024` is already mapped in the full-text overlap section and FTS-001–038 crosswalk: positional postings/phrase behavior, `HTI1` snapshots, same-field `OR`, the opt-in token-prefix sidecar, and the remaining mixed-boolean/cross-field planner work are distinguished. No duplicate engine row was added. Its test-only streaming-prefix A/A is already closed: all three unchanged-source workloads exceeded the 5% spread gate (paired spreads 22.51%, 11.96%, 12.98%); candidate timing never ran, production stayed unchanged, and the timing harness was retired. Preserve the no-retry restriction for that eight-pair, 300 ms schedule. This was read-only; no tests or temporary files were created.
 - [x] 2026-12-19 00:39 (0:05) Confirmed TT-024's crosswalk coverage and preserved the closed streaming-prefix no-retry boundary; published the checkpoint as `0b52b5a0a3138b1b4e01108ae2457b893db7c212`. The post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
