@@ -1,0 +1,7 @@
+=== RUN   TestCH030DynamicMapExistsUnchangedSourceAAV6
+    ch030_dynamic_map_exists_aa_v6_test.go:328: host_gate=defer stage=v6 before fixture setup load=6.15/6.66/7.33 runnable=9 host_cpus=32 process_cpus=1 gomaxprocs=1 failed=runnable
+    ch030_dynamic_map_exists_aa_v6_test.go:329: host gate failed before v6 starts; close this one-shot schedule
+--- FAIL: TestCH030DynamicMapExistsUnchangedSourceAAV6 (0.00s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	0.006s
+FAIL

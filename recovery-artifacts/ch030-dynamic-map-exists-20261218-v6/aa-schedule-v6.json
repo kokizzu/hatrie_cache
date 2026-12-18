@@ -1,0 +1,75 @@
+{
+  "arm_duration": "1s",
+  "block_orders": [
+    [
+      "A",
+      "B",
+      "B",
+      "A"
+    ],
+    [
+      "B",
+      "A",
+      "A",
+      "B"
+    ],
+    [
+      "A",
+      "B",
+      "B",
+      "A"
+    ],
+    [
+      "B",
+      "A",
+      "A",
+      "B"
+    ],
+    [
+      "A",
+      "B",
+      "B",
+      "A"
+    ],
+    [
+      "B",
+      "A",
+      "A",
+      "B"
+    ],
+    [
+      "A",
+      "B",
+      "B",
+      "A"
+    ],
+    [
+      "B",
+      "A",
+      "A",
+      "B"
+    ]
+  ],
+  "blocks_per_cell": 8,
+  "candidate_resource_gate": "median-p80-and-maximum-bytes-and-allocations-no-worse",
+  "control_resource_gate": "exact-upper-median-and-p80-per-arm",
+  "path_counts": [
+    2,
+    8,
+    32
+  ],
+  "presence_percentages": [
+    10,
+    75
+  ],
+  "resource_method": "eight-fixed-work-samples-of-four-queries-gc-disabled-per-sample",
+  "resource_queries": 4,
+  "resource_samples": 8,
+  "resource_summary": "upper-median-nearest-rank-p80-and-maximum",
+  "rows": [
+    10000
+  ],
+  "schedule": "FTS-011-v6",
+  "started_at": "2026-12-18T07:35:36Z",
+  "timing_method": "separate-ordinary-gc-abba-baab-blocks"
+}

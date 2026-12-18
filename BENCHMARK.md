@@ -45186,8 +45186,33 @@ fixed-work distributions while keeping candidate resource use bounded.
   temp audits. The corrected run is
   recovery-artifacts/ch030-dynamic-map-exists-20261218-v6/test-20261218T072158.964694Z.log.
   This run supersedes the earlier combined harness result for schedule
-  readiness. The receipt remains absent; no v6 A/A arms, candidate timing, or
-  production edit ran.
+  readiness. At publication, the receipt was absent; the later one-shot
+  disposition is recorded below. No v6 A/A resource arms or candidate timings
+  ran in the harness, and production code is unchanged.
+
+#### FTS-011 v6 one-shot closure — 2026-12-18 15:35 SGT
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa-v6` reran fixture syntax,
+  all 10 Python wrapper tests, the focused Go harness, and all six
+  exact-result parity cells; the harness passed and its isolated runner
+  reported `scratch_removed=True`. The target's measured wall time was about
+  3m30s before the one-shot closed.
+- The fresh outer gate passed at load1/load5/load15 `7.37/6.91/7.51`, with 5
+  runnable tasks on 32 CPUs. The wrapper wrote the no-replace receipt at
+  `2026-12-18T07:35:36Z`; the runner's internal gate, before fixture setup,
+  then observed `6.15/6.66/7.33` load and 9 runnable tasks on 32 host CPUs
+  (process CPU 1, GOMAXPROCS=1). It deferred on runnable count and closed the
+  one-shot immediately.
+- No fixture, resource arm, timing block, candidate measurement, or production
+  edit ran. The receipt is consumed and preserved; do not retry FTS-011 v6
+  unchanged. Harness evidence is
+  `recovery-artifacts/ch030-dynamic-map-exists-20261218-v6/test-20261218T073254.905537Z.log`;
+  closure evidence is
+  `recovery-artifacts/ch030-dynamic-map-exists-20261218-v6/test-20261218T073537.466294Z.log`.
+  The runner reported `scratch_removed=True`; the immediate
+  `make -s optimization-tmp-current-status` audit exited 0 with total `0`,
+  `remaining: []`. Existing duplicate-recipe Make warnings came from unrelated
+  dirty modules.
 
 ## CH-042 per-query A/A stability closure — 2026-12-16 22:20 SGT
 
