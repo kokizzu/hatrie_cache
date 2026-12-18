@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 12:06 SGT
+## Active checkpoint — 2026-12-18 13:58 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - CP3659 `3502f996f` and its receipt `c7d1492ef` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. `master` remains the only local branch.
@@ -36,6 +36,8 @@
 - [x] 2026-12-18 12:10 (0:04) Rechecked the shared candidate gate and recorded the fresh deferral; the benchmark Markdown verifier passed before and after this update, and immediate owned-temp audits were empty.
 - CP3679 checkpoint `5ea21a2bc` is verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - [x] 2026-12-18 12:12 (0:02) Published CP3679 on `master` and verified its upstream receipt with a post-push fetch.
+- CP3680's fresh FTS-011 v5 read-only host sample around 13:57 SGT reported load1/load5/load15 `11.97/8.84/7.94`, with 9 runnable tasks on 32 CPUs. Load1, load5, and runnable count exceeded the `8/8` gate. Two unrelated Capturys make targets were active; the v5 harness and one-shot were not invoked, its no-replace receipt remains absent, and no task-owned temporary path was created. Do not reuse this sample.
+- [ ] Publish the CP3680 gate deferral to `master` and verify the post-push receipt.
 - CP3663 screened MZ-045 and found one behavior-preserving current-path optimization already on primary: EXPLAIN workload reuse improves the recorded three-join path 1.87x, with 28.3% fewer bytes and 49.2% fewer allocations. No production code changed.
 - MZ-045's canonical compiled-plan and versioned arrangement-metadata caches are separate opt-in APIs with no non-test in-repository setup. The later clean metadata-cache result is 1.10x; M214's 1.55x result is a separate two-plan workload. Do not count either cache as a default current-path optimization.
 - The CP1783/CP1852 missing-base deferrals for exact commit `06a065cc4` are superseded: that measured workload-reuse change is now on `master`. Exact recommendation-cache SHA `4ccbc7121c66a2977155c0b2ac55c34e7170ebbe` was deferred before tests; do not retry it unchanged because its branch-only cache-hit result does not measure an in-tree caller or current path.
