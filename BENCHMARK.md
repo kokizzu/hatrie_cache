@@ -40831,6 +40831,35 @@ typed-source, and richer query shapes keep their established execution path.
 `DisableNativeDataflow` remains the explicit fallback switch. See
 [M052AA_NATIVE_HASH_JOIN.md](M052AA_NATIVE_HASH_JOIN.md).
 
+### M052ae preregistration — automatic native LEFT equality hash join
+
+The proposed extension is limited to one plain `LEFT` equality join over
+ordinary `CACHE`/`KEYS` row resolvers. It must preserve left-row order,
+right-side duplicate order, NULL-key non-matching, null extension for unmatched
+left rows, and `WHERE` evaluation after null extension. Unsupported shapes keep
+the existing executor.
+
+Test-first coverage now compares these cases with the forced materialized
+fallback. The pre-change run passed result parity and failed only the assertion
+that the native operator was selected, as expected. Its isolated Go cache was
+removed and the immediate owned-temp audit was empty.
+
+Before production changes, run `make benchmark-m052aa-native-join` unchanged.
+The LEFT fixture contains 4,096 left rows, 128 right rows, and 256 integer
+keys, giving 2,048 matched and 2,048 unmatched left rows. In this pre-change
+calibration, automatic and forced-fallback LEFT runs both use the existing
+materialized path. Require each five-sample arm's max/min time spread to be at
+most 5% and the arm medians to be within 5%; otherwise close this schedule
+before implementation and do not repeat it unchanged.
+
+After a stable calibration, rerun the same target and settings. Adopt only if
+the automatic result exactly matches fallback and selects `NATIVE DATAFLOW`,
+its median CPU time is at least 10% lower, and bytes/op and allocs/op do not
+increase. Keep the existing INNER join benchmark as a guardrail: its automatic
+median must remain within 5% of fallback with no increase in bytes/op or
+allocs/op. Any correctness or performance failure requires rollback and an
+exact no-retry record.
+
 <a id="m052ad-automatic-native-conditional-aggregates"></a>
 ## M052ad: Automatic Native Conditional Aggregates
 

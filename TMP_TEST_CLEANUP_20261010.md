@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## M052ae LEFT JOIN test-first check — 2026-12-18 19:02 SGT
+
+- The first `make -s test-m052p-auto-native-dataflow` attempt failed before Go tests started because `/home/kyz/.cache/go-build` was unusable (`mkdir ...: file exists`). No Go process ran. The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. Do not retry this target unchanged; it needs an isolated Go cache.
+- The unchanged `make -s test-m052aa-native-join` baseline passed (`hat/hatSql`, 0.007s). Its script-owned `/tmp/hatrie-go-test-m052aa.*` cache was removed by the exit trap; the immediate owned-temp audit returned total `0`, `remaining: []`, and the exact-prefix scan found no path.
+- Added LEFT JOIN parity cases for matched duplicates, unmatched and NULL-key left rows, source order, and a `WHERE r.value IS NULL` predicate after null extension. The test-first rerun failed only because the default selector still chose the existing `HASH JOIN`/`FILTER`/`PROJECT` fallback instead of `NATIVE DATAFLOW`; automatic and forced-fallback columns and rows matched the exact expected results. This is the expected pre-implementation red, not a correctness failure.
+- The failed test target removed its script-owned cache. The immediate owned-temp audit returned total `0`, `remaining: []`; the exact `/tmp/hatrie-go-test-m052aa.*` scan was empty. No recovery artifact or raw test log was created. No benchmark or production code ran.
+- `make -s verify-benchmark-md-update` passed after the M052ae preregistration; its immediate owned-temp audit returned total `0`, `remaining: []`.
+
 ## CH-031 Go harness compile smoke and host-gate skip — 2026-12-14 12:10 SGT
 
 - `make -s format-ch031-automatic-json-subcolumns` completed. The first `make -s test-ch031-promoted-batch-control-v2` run passed its 10 Python tests and compiled the isolated Go harness, but the Go host-sample parser test compared an empty non-nil slice with `nil` and failed. This was a test expectation defect; no production code ran. The immediate temp audit returned `total: 0`, `remaining: []`, and `git worktree list` showed only the checkout and two pre-existing retained worktrees. Corrected the assertion to compare ordered gate contents.
