@@ -1,0 +1,4 @@
+=== RUN   TestCH030DynamicMapExistsAAV6ResourceSummary
+--- PASS: TestCH030DynamicMapExistsAAV6ResourceSummary (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.006s

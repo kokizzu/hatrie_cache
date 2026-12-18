@@ -1,0 +1,8 @@
+=== RUN   TestCH030DynamicMapExistsAAV6ResourceSummary
+--- PASS: TestCH030DynamicMapExistsAAV6ResourceSummary (0.00s)
+=== RUN   TestCH030DynamicMapExistsAAV6ControlResourcesStable
+--- PASS: TestCH030DynamicMapExistsAAV6ControlResourcesStable (0.00s)
+=== RUN   TestCH030DynamicMapExistsAAV6CandidateResourcesNoWorse
+--- PASS: TestCH030DynamicMapExistsAAV6CandidateResourcesNoWorse (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.008s

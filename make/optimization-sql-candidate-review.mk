@@ -154,6 +154,43 @@ test-ch030-dynamic-map-exists-aa-v5-gate:
 		if [ $$status -ne 0 ]; then exit $$status; fi; \
 		exit $$audit
 
+.PHONY: test-ch030-dynamic-map-exists-aa-v6-go
+test-ch030-dynamic-map-exists-aa-v6-go:
+	@PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestCH030DynamicMapExistsAAV6' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/ch030-dynamic-map-exists-20261218-v6; \
+		status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit=$$?; \
+		if [ $$status -ne 0 ]; then exit $$status; fi; \
+		exit $$audit
+
+.PHONY: optimization-ch030-dynamic-map-exists-aa-v6-fixture-syntax test-ch030-dynamic-map-exists-aa-v6-gate test-ch030-dynamic-map-exists-aa-v6-harness benchmark-ch030-dynamic-map-exists-aa-v6
+optimization-ch030-dynamic-map-exists-aa-v6-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatSql/ch030_dynamic_map_exists_aa_v6_test.go
+
+test-ch030-dynamic-map-exists-aa-v6-gate:
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
+		-s scripts -p 'test_ch030_dynamic_map_exists_aa_v6.py' -v; \
+		status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit=$$?; \
+		if [ $$status -ne 0 ]; then exit $$status; fi; \
+		exit $$audit
+
+test-ch030-dynamic-map-exists-aa-v6-harness: optimization-ch030-dynamic-map-exists-aa-v6-fixture-syntax test-ch030-dynamic-map-exists-aa-v6-gate test-ch030-dynamic-map-exists-aa-v6-go
+
+# The v6 schedule is one-shot; validation is required before its receipt can be consumed.
+benchmark-ch030-dynamic-map-exists-aa-v6: test-ch030-dynamic-map-exists-aa-v6-harness
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/ch030_dynamic_map_exists_aa_v6.py
+
 .PHONY: test-ch037-nested-map-array-join-paired-aa-gate
 test-ch037-nested-map-array-join-paired-aa-gate:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \

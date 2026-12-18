@@ -45117,6 +45117,78 @@ arms, following the independently validated CH-037 v3 harness design.
   `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/test-20261218T061319.524175Z.log`
   (one-shot failure, 753 bytes).
 
+#### FTS-011 v6 quantile resource protocol — preregistered 2026-12-18
+
+Version 5 is closed: its first same-source cell differed by 24 raw bytes and
+one allocation across two four-query arms. Do not retry v5 or its raw-equality
+resource check unchanged. Version 6 changes the resource control to compare
+fixed-work distributions while keeping candidate resource use bounded.
+
+- Keep the six 10,000-row cells: 10% and 75% per-path presence crossed with 2,
+  8, and 32 top-level JSON_EXISTS paths. Compare the unchanged
+  executeSQLColumnarMapScan with the same test-only complete-scan candidate
+  from v5; preserve exact selected columns, row order, projection, and expected
+  IDs. No production code is part of this calibration.
+- Keep the isolated process pinned to one CPU, GOMAXPROCS=1, and the fresh
+  load1/load5/load15/runnable 8/8 gate on 32 host CPUs before fixture setup,
+  every cell, and every timing block. A failed gate stops the one-shot.
+- For each resource arm, warm the path, then collect eight independent samples
+  of exactly four identical queries. The fixed-work sampler forces GC before
+  each sample, disables GC only during that four-query batch, records raw
+  uint64 TotalAlloc and Mallocs deltas and the exact query count, then restores
+  GC and collects again. Keep bytes and allocations separate.
+- Summarize each arm by upper median (the fifth of eight sorted samples),
+  nearest-rank p80 (the seventh of eight), and maximum. Unchanged-source A/A
+  must match query/sample counts and exactly match both median and p80 for
+  bytes and allocations. A different single-sample maximum is permitted by
+  this control rule; it is not evidence of a candidate improvement.
+- Candidate resource samples must not exceed the unchanged-source envelope in
+  median, p80, or maximum bytes or allocations. The envelope keeps the
+  identical A/A medians and p80s and uses the greater maximum from the two
+  control arms, avoiding a false rejection from one isolated control outlier.
+- Only after resource controls pass, use eight alternating ABBA/BAAB blocks of
+  four one-second arms per cell under ordinary GC. Check the exact result after
+  every arm and require no more than 5% spread for A, B, and paired ratios.
+  After all unchanged-source cells pass, require the candidate to improve the
+  median latency by at least 5% on 8- and 32-path cells and regress by no more
+  than 3% on 2-path cells. Candidate timing must also satisfy the 5% spread
+  checks.
+- Before attempting this one-shot, run
+  make -s test-ch030-dynamic-map-exists-aa-v6-harness. The preregistered entry
+  point is make -s benchmark-ch030-dynamic-map-exists-aa-v6. Only after the
+  outer host gate passes may the wrapper create the no-replace receipt
+  recovery-artifacts/ch030-dynamic-map-exists-20261218-v6/aa-schedule-v6.json.
+  Preserve logs in the same v6 evidence directory. Nominal timing is 384
+  seconds, excluding fixed-work resource probes and setup. Any started run is
+  one-shot; do not rerun it unchanged.
+- Test-first harness history: the first resource-helper test failed to compile
+  on the intentionally absent v6 helpers; the first green target selected only
+  the summary test due to an overly narrow regex. The target was widened and
+  all three helper tests passed. Later Python wrapper tests first failed because
+  the v6 wrapper module was intentionally absent; the focused Go harness first
+  failed on the not-yet-implemented collector and control-envelope helpers.
+  The completed v6 fixture-syntax/Python/Go Make harness then passed, including
+  all six current-vs-candidate exact-result parity cells. Its isolated Go runner
+  reported scratch_removed=True and the target-owned plus immediate temp audits
+  returned total 0, remaining []. Evidence is
+  recovery-artifacts/ch030-dynamic-map-exists-20261218-v6/test-20261218T065931.573052Z.log
+  (expected-red Go compile), test-20261218T064829.636157Z.log (resource-helper
+  tests), and test-20261218T070956.841792Z.log (final Go harness). No v6 A/A
+  arms or candidate timing have run; the receipt is absent and production code
+  remains unchanged.
+- Final review of that first green run found its unchanged-source B resource
+  arm lacked its own warmup. No A/A schedule ran. The test-first correction
+  added a resource-arm helper that warms and validates independently before
+  every current A/B arm and candidate arm; its expected-red compile is
+  recovery-artifacts/ch030-dynamic-map-exists-20261218-v6/test-20261218T071816.385455Z.log.
+  The corrected combined Make harness passed again, including the two new
+  warmup tests and all six parity cells, with empty target-owned and immediate
+  temp audits. The corrected run is
+  recovery-artifacts/ch030-dynamic-map-exists-20261218-v6/test-20261218T072158.964694Z.log.
+  This run supersedes the earlier combined harness result for schedule
+  readiness. The receipt remains absent; no v6 A/A arms, candidate timing, or
+  production edit ran.
+
 ## CH-042 per-query A/A stability closure — 2026-12-16 22:20 SGT
 
 - `make -s benchmark-ch042-hattrie-sampling-aa` passed the fresh outer `8/8`

@@ -1,0 +1,8 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch030_dynamic_map_exists_aa_v6_test.go:172:24: undefined: ch030DynamicMapExistsAAV6CollectResources
+hat/hatSql/ch030_dynamic_map_exists_aa_v6_test.go:194:18: undefined: ch030DynamicMapExistsAAV6CollectResources
+hat/hatSql/ch030_dynamic_map_exists_aa_v6_test.go:198:15: undefined: ch030DynamicMapExistsAAV6CollectResources
+hat/hatSql/ch030_dynamic_map_exists_aa_v6_test.go:221:19: undefined: ch030DynamicMapExistsAAV6ControlEnvelope
+hat/hatSql/ch030_dynamic_map_exists_aa_v6_test.go:231:15: undefined: ch030DynamicMapExistsAAV6ControlEnvelope
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL

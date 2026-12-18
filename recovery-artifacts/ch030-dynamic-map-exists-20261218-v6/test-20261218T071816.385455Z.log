@@ -1,0 +1,5 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch030_dynamic_map_exists_aa_v6_test.go:234:33: undefined: ch030DynamicMapExistsAAV6RunResourceArm
+hat/hatSql/ch030_dynamic_map_exists_aa_v6_test.go:254:18: undefined: ch030DynamicMapExistsAAV6RunResourceArm
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL
