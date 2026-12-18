@@ -26,6 +26,7 @@
 - [x] 2026-12-18 20:49 (0:02) Published the M052ae one-process runner, preregistration, cleanup notes, and test evidence to upstream `master`; the fetched commit matched exactly.
 - CP3706's fresh 20:59:17 SGT MZ-035 host sample was load1/load5/load15 `9.16/9.91/10.85`, with 1 runnable task on 32 CPUs; the three load limits failed. Process inspection found no MZ-035 or M052ae runner. No test or benchmark setup ran and no task-owned temporary path was created. The deferral is recorded in `BENCHMARK.md`; `make -s verify-benchmark-md-update` passed and the immediate temp audit returned total `0`, `remaining: []`. Do not reuse this sample.
 - [x] 2026-12-18 20:59 (0:01) Rechecked MZ-035's fresh `8/8` gate; all three load windows failed, so timing did not start, Markdown validation passed, and no temporary files remained.
+- CP3706 deferral commit `d8f7b5bce63a36f6b2a7da343b3d4536a962ab86` is verified on upstream `master`; post-push fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 20:59, 19:40, 19:22, 17:26, 16:55, or earlier samples.
 - [ ] Run the revised M052ae control only through its one-shot target after a fresh eligible strict `8/8` sample; do not reuse the failed 20:31 sample or repeat the closed five-sample calibration.
 - [ ] Keep the expected-red M052ae selector test pending; implement the native LEFT path only if stable controls and all exact-parity/performance adoption gates pass.
