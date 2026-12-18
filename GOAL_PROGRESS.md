@@ -1,13 +1,27 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-19 01:49 SGT
+## Active checkpoint — CP3730 TT-029 trigger scope screen — 2026-12-19
 
-- CP3729 maps Engine `TT-028`: `hatSchema.MaterializedSource.Upsert` is an opt-in conflict-handler API with no non-test in-repository caller. Tests cover merges, maintained ordinary/covering/functional indexes, handler-error atomicity, and conflict-key immutability.
-- The saved five-sample benchmark's 93.01x result compares the indexed API with synthetic full-row copy/scan/merge on 1,024 rows; it does not establish an existing-path gain. Product `T-U22`, Backlog `TR-06`, Round 2 `T210`/`T227`, and FTS-029 have adjacent but different owners; combined-list `T127`/`T128` are separate SQL mutation APIs. No exact Redpanda or FTS conflict-handler owner was found.
-- CP1779 deferred exact commit `86f43f3b230b2aa10de98d39905d96689184f366` before application; it is now an ancestor of `master` and the API exists. Do not replay it. This is a scope deferral, not a failed performance experiment; exclude TT-028 from the eligible optimization count.
-- Baseline and post-edit crosswalk self-tests passed 4 cases; benchmark Markdown verification passed before and after. Core Product Idea Gaps reference counts remain 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; they do not count source-to-source mappings or establish eligibility. Each immediate owned-temp audit returned total `0`, `remaining: []`. No Go test, benchmark, production change, or behavior change was made.
-- [x] 2026-12-19 01:46 (0:08) Screened TT-028 owner, callers, tests, benchmark, cross-catalog overlap, and failure history; documented the current no-caller scope and no-replay decision.
-- [x] 2026-12-19 01:49 (0:03) Published CP3729 as `da0ec6acdb249260ceabfc73414a94693d331bd4`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- CP3729's `TT-028` scope checkpoint remains published and verified at upstream `master`. The current screen reconciles Engine `TT-029`: the existing trigger transaction API is opt-in, and no non-test BEFORE callback registration/caller was found.
+- Existing `T108`/`T120` trigger support is related current infrastructure; Product `T-U28` covers pool/session lifecycle notifications, Round 2 `T229` has a different branch-only `MemtxTable` owner, and no exact Redpanda or FTS source row was found. The saved TT-029 benchmark shows AFTER-only at 2,578/2,551 ns/op before/after with 25 allocations both times; opt-in BEFORE transformation measures 2,932 ns/op, +688 B/op and +4 allocations. This adds behavior and does not establish an existing-path optimization.
+- CP2185 deferred exact SHA `274510c1fd0c5324826fd5b9f5c0d4ac083b6440` before tests due missing prerequisites; the commit is now an ancestor of `master` and the API is present. Record this as a scope deferral, not a failed performance attempt; do not replay it or count TT-029 as an optimization.
+- Baseline and post-edit crosswalk self-tests passed 4 cases; benchmark Markdown verification passed before and after; core crosswalk inspection passed at 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 reverse references. Each immediate owned-temp audit returned total `0`, `remaining: []`. Existing duplicate-recipe Make warnings came from unrelated dirty modules. No Go tests or benchmarks ran; this was a documentation-only scope screen.
+- [ ] Publish the TT-029 scope/retry disposition after post-edit validation.
+- [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
+- [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
+- [ ] Run the FTS-011 v5 one-shot only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
+- [ ] Reconcile remaining source rows and derive the unique eligible optimization count.
+
+## Checkpoint CP3730 — TT-029 trigger scope and retry reconciliation — 2026-12-19
+
+- Fresh synchronization fetched `origin/master`; `HEAD == FETCH_HEAD == origin/master` at `72ddb069652b22a5f6bc7101d8cf5d54ed1afdb8`, zero ahead/behind, with only local `master`. Unrelated dirty code, Makefile, scripts, and recovery artifacts were preserved.
+- Current owner is the opt-in `hatSql.SQLTriggerRegistry` BEFORE row transform/rejection API. The existing SQL mutation adapter is `hatCache.executeSQLMutationWithTriggers`; a non-test source search found no BEFORE registration/callback caller. Existing `T108`/`T120` trigger support is adjacent infrastructure, Product `T-U28` is pool/session lifecycle notification, and Round 2 `T229` is a separate branch-only `MemtxTable` owner. No exact Redpanda/FTS owner was found; `RPD-011` concerns cache trimming.
+- Saved five-sample measurements are AFTER-only 2,578 ns/op, 3,696 B/op, 25 allocations before and 2,551 ns/op, 3,712 B/op, 25 allocations after; the opt-in transform is 2,932 ns/op, 4,384 B/op, 29 allocations. This adds behavior, has no existing-path gain, and is excluded from the eligible behavior-preserving optimization count.
+- Exact SHA `274510c1fd0c5324826fd5b9f5c0d4ac083b6440` was deferred at CP2185 before candidate tests because prerequisites were absent at that base; it is now an ancestor of `master` and the API is present. This is a scope deferral, not a failed performance experiment. Do not replay it unchanged.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases; baseline and post-edit `make -s verify-benchmark-md-update` passed; `make -s inspect-core-catalog-crosswalk` remained 87/151 Engine, 95/163 Backlog, 111/154 Round 2. Each immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No implementation/test/benchmark changes were made.
+- [x] 2026-12-19 02:00 (0:10) Screened TT-029 owner, callers, benchmark, catalog overlaps, and retry history; recorded the scope deferral and no-retry disposition.
+- [ ] Publish the TT-029 scope/retry documentation and verify the receipt on upstream `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.

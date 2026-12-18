@@ -429,6 +429,34 @@ TT-028-specific failed performance experiment was found; CP1779 is a scope
 deferral, not a measured regression. Reconsider only with a production caller
 and a matched end-to-end comparison against its existing equivalent behavior.
 
+<a id="tt-029-scope-and-retry-disposition"></a>
+### TT-029 scope and retry disposition
+
+Exact SHA `274510c1fd0c5324826fd5b9f5c0d4ac083b6440` was deferred before
+candidate tests at CP2185 because the BEFORE-trigger API depended on trigger
+and transaction prerequisites absent from that primary base. The commit is
+now an ancestor of `master`, and the API is already present; do not replay or
+cherry-pick it.
+
+The existing SQL trigger integration is opt-in through
+`hatCache.executeSQLMutationWithTriggers`. A non-test source search found no
+caller that registers a BEFORE callback. The saved five-sample measurements
+in [the TT-029 guide](TT029_BEFORE_TRIGGERS.md) show the existing AFTER-only
+path at 2,578 ns/op, 3,696 B/op, and 25 allocations before the change, then
+2,551 ns/op, 3,712 B/op, and 25 allocations afterward. The opt-in BEFORE
+transform measured 2,932 ns/op, 4,384 B/op, and 29 allocations. The AFTER-only
+change is within sample variance; the transformed path adds 688 B/op and four
+allocations compared with AFTER-only. These results do not show a speedup to
+an existing caller path.
+
+TT-029 adds new row-transform/rejection behavior and remains outside the
+behavior-preserving optimization count. CP2185 is a scope deferral, not a
+failed performance experiment; no TT-029-specific failed candidate result was
+found. Round 2 `T229` is a separate `MemtxTable` callback API whose branch-only
+measurements must not be attributed to this implementation. Do not retry the
+old commit unchanged. Reconsider only if a real current-primary caller exists
+and a matched end-to-end workload demonstrates a behavior-preserving gain.
+
 ## CH-037 Left Array Join
 
 Exact 2,048-row `hatSql` benchmark, five `-benchmem` samples per path. The
