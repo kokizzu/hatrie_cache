@@ -1,8 +1,22 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-19 01:38 SGT
+## Active checkpoint — 2026-12-19 01:46 SGT
 
-- TT-027 checkpoint CP3727 was published as `be81b7dda9a3fa6039b1e1a520f28e51aaeaf2ad`; the receipt update `3545b1e6fd138e80f47382c610f73eca01da3e03` is verified at upstream `master` with zero ahead/behind and only local `master`.
+- CP3729 maps Engine `TT-028`: `hatSchema.MaterializedSource.Upsert` is an opt-in conflict-handler API with no non-test in-repository caller. Tests cover merges, maintained ordinary/covering/functional indexes, handler-error atomicity, and conflict-key immutability.
+- The saved five-sample benchmark's 93.01x result compares the indexed API with synthetic full-row copy/scan/merge on 1,024 rows; it does not establish an existing-path gain. Product `T-U22`, Backlog `TR-06`, Round 2 `T210`/`T227`, and FTS-029 have adjacent but different owners; combined-list `T127`/`T128` are separate SQL mutation APIs. No exact Redpanda or FTS conflict-handler owner was found.
+- CP1779 deferred exact commit `86f43f3b230b2aa10de98d39905d96689184f366` before application; it is now an ancestor of `master` and the API exists. Do not replay it. This is a scope deferral, not a failed performance experiment; exclude TT-028 from the eligible optimization count.
+- Baseline and post-edit crosswalk self-tests passed 4 cases; benchmark Markdown verification passed before and after. Core Product Idea Gaps reference counts remain 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; they do not count source-to-source mappings or establish eligibility. Each immediate owned-temp audit returned total `0`, `remaining: []`. No Go test, benchmark, production change, or behavior change was made.
+- [x] 2026-12-19 01:46 (0:08) Screened TT-028 owner, callers, tests, benchmark, cross-catalog overlap, and failure history; documented the current no-caller scope and no-replay decision.
+- [ ] Publish CP3729 crosswalk and scope-disposition notes to upstream `master`, then verify the fetched receipt.
+- [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
+- [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
+- [ ] Run the FTS-011 v5 one-shot only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
+- [ ] Reconcile remaining source rows and derive the unique eligible optimization count.
+
+## Checkpoint CP3728 — TT-011 host-gate deferral — 2026-12-19
+
+- CP3727 was published as `be81b7dda9a3fa6039b1e1a520f28e51aaeaf2ad`; its receipt update `3545b1e6fd138e80f47382c610f73eca01da3e03` is verified at upstream `master` with zero ahead/behind and only local `master`.
 - Fresh shared host sample at 01:33:50 SGT: load1/load5/load15 `6.21/7.61/7.81`, 10 runnable tasks on 32 CPUs. Load limits passed but the strict runnable limit of 8 failed. Unrelated media-sort, PostgreSQL parity, and PostgreSQL integration jobs were active. No test, benchmark, or task-owned temporary path was started.
 - [x] 2026-12-19 01:34 (0:00) Deferred the TT-011 metadata-reader run on this fresh failed `8/8` gate; the same sample blocks the other host-gated measurements. Do not reuse it.
 - [x] 2026-12-19 01:38 (0:03) Published CP3728 as `39ddd18efdd9dbd6d4000977d49b2c237eea4d3b`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.

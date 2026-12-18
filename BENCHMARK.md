@@ -410,6 +410,25 @@ indexes in place.
 The new path is about 139x lower in bytes/op and 85x lower in allocations/op
 than the same-run control. The raw command is `make benchmark-tt028-upsert`.
 
+<a id="tt-028-scope-and-retry-disposition"></a>
+### TT-028 scope and retry disposition
+
+The exact branch commit `86f43f3b230b2aa10de98d39905d96689184f366` was
+deferred at CP1779 before application because its tests and benchmark depended
+on `BuildUniqueIndex`, which was absent from that primary base, and the new
+public conflict-handler contract had no current caller. Git history now confirms
+that exact commit is an ancestor of `master` and the API is already present; do
+not replay or cherry-pick it.
+
+The saved 93.01x result compares indexed `Upsert` with synthetic code that
+copies and scans all 1,024 rows. A non-test source search found no caller of
+`MaterializedSource.Upsert`, so the measurement does not establish an
+improvement to an existing repository path. `Upsert` adds an opt-in merge
+contract and remains outside the behavior-preserving optimization count. No
+TT-028-specific failed performance experiment was found; CP1779 is a scope
+deferral, not a measured regression. Reconsider only with a production caller
+and a matched end-to-end comparison against its existing equivalent behavior.
+
 ## CH-037 Left Array Join
 
 Exact 2,048-row `hatSql` benchmark, five `-benchmem` samples per path. The
