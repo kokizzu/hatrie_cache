@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 20:59 SGT
+## Active checkpoint — 2026-12-18 21:11 SGT
 
 - CP3699 selected M052ae, automatic native equality `LEFT JOIN`, as the next behavior-preserving SQL optimization. Test-first cases confirmed fallback parity for unmatched rows, duplicate right matches, NULL keys, left-row order, and `WHERE` after null extension; the expected-red failure was only that the native operator was not selected. The M052aa isolated-cache test target removed its `/tmp` cache, and the immediate owned-temp audit returned total `0`, `remaining: []`.
 - A separate pre-change M052p test attempt stopped before Go because `/home/kyz/.cache/go-build` is unusable (`mkdir ...: file exists`); no Go test ran and the immediate owned-temp audit was empty. Do not retry that target unchanged; use a private Go cache.
@@ -27,6 +27,9 @@
 - CP3706's fresh 20:59:17 SGT MZ-035 host sample was load1/load5/load15 `9.16/9.91/10.85`, with 1 runnable task on 32 CPUs; the three load limits failed. Process inspection found no MZ-035 or M052ae runner. No test or benchmark setup ran and no task-owned temporary path was created. The deferral is recorded in `BENCHMARK.md`; `make -s verify-benchmark-md-update` passed and the immediate temp audit returned total `0`, `remaining: []`. Do not reuse this sample.
 - [x] 2026-12-18 20:59 (0:01) Rechecked MZ-035's fresh `8/8` gate; all three load windows failed, so timing did not start, Markdown validation passed, and no temporary files remained.
 - CP3706 deferral commit `d8f7b5bce63a36f6b2a7da343b3d4536a962ab86` is verified on upstream `master`; post-push fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- CP3707 mapped Engine `CH-028`'s `max_threads` setting to Round 2 `C231` as an adjacent workload-admission idea; no exact Product Idea Gaps, Backlog, FTS, or Redpanda owner was found. The setting is an opt-in execution control, while the proposed small-source worker threshold has no candidate timing: schedule 003 stopped at resource comparison, and schedules 004–006 closed on unstable controls. Latest schedule 006 paired spread was 17.55%; do not retry it unchanged. No candidate regression or production edit is claimed. The source crosswalk self-test passed 4/4, reference counts stayed 86/151 Engine, 95/163 Backlog, and 111/154 Round 2, scoped `git diff --check` passed, and the immediate temporary audit returned total `0`, `remaining: []`.
+- Two documentation-edit invocations failed before mutation: the multiline direct `sed` command was rejected by the shell hook as invalid Bash syntax, and a numeric zero-context `apply_patch` hunk did not match. Neither changed files; do not retry those exact forms. The row was added with a supported header-context patch.
+- [x] 2026-12-18 21:11 (0:08) Mapped CH-028's owner, adjacent sources, callers, tests, measurements, and closed-control boundary; no candidate timing or production change ran.
 - [ ] Run MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 20:59, 19:40, 19:22, 17:26, 16:55, or earlier samples.
 - [ ] Run the revised M052ae control only through its one-shot target after a fresh eligible strict `8/8` sample; do not reuse the failed 20:31 sample or repeat the closed five-sample calibration.
 - [ ] Keep the expected-red M052ae selector test pending; implement the native LEFT path only if stable controls and all exact-parity/performance adoption gates pass.
