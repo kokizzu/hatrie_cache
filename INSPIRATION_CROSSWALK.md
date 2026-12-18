@@ -11,7 +11,7 @@ not a count of unique, unimplemented, or eligible optimizations.
 | [Product Idea Gaps](PRODUCT_IDEA_GAPS.md) | 153 | 50 ClickHouse, 50 Materialize, 53 Tarantool | Row-level semantic deduplication remains open. |
 | [Engine Ideas](ENGINE_IDEAS.md) | 150 | 50 each for ClickHouse, Materialize, and Tarantool numbered ideas; `CH-014b` is a supplementary status note, not a numbered idea row. | Row-level semantic deduplication remains open. |
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | `verify-inspiration-backlog`: 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. | Its checkboxes record adoption, not unique eligibility across catalogs. |
-| [Inspiration Round 2](INSPIRATION_ROUND2.md) | 154 | 110 `[x]`, 43 `[ ]`, one `[-]` among source ID rows. | Row-level semantic deduplication remains open. |
+| [Inspiration Round 2](INSPIRATION_ROUND2.md) | 154 | 111 `[x]`, 42 `[ ]`, one `[-]` among source ID rows. | Row-level semantic deduplication remains open. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 32 | 23 first-pass rows, five November 2026 R2 patterns, and four current-documentation patterns. | Needs exact owner/test/failure mapping and substantial expansion for the broader goal. |
 
 The five source counts total 652 raw rows when Engine Ideas counts only its
@@ -33,7 +33,7 @@ ranked retrieval, not a separate product feature row.
 After the Redpanda fifth pass, the five gross row totals are (153, 150, 163,
 154, 32), for 652 source rows. `INSPIRATION.md`, the combined checklist rather
 than a sixth source catalog, reports 636 checked, 14 unchecked, and seven
-deferred markers. Round 2 now has 110 checked, 43 unchecked, and one deferred;
+deferred markers. Round 2 now has 111 checked, 42 unchecked, and one deferred;
 the Redpanda catalog now has 32 rows. These are source-local counts. The row-level
 crosswalk remains incomplete, so no current unique eligible count is claimed;
 the historical 847 open-or-unverified figure is not a fresh count.
@@ -575,6 +575,33 @@ Gaps item onto these rows.
 | `M240` raw dataflow explain with exchange topology | Engine `MZ-042` is a reverse source-to-view invalidation index, not an explain graph | Backlog `MZ-42` is adjacent bounded dependency-graph introspection; it does not supply SQL exchange metadata | Product Idea Gaps `M-U14`/`M-U16` are adjacent dependency-catalog and invalidation-impact ideas, not exchange topology | `hatSql.ExplainDataflowGraph` derives only `pipeline` and `subplan` edges from indented explain steps. The separate `hatPipeline.DataflowGraph` stores bounded generic dependency nodes, while `Pipeline.Describe()` reports stages, workers, queues, and stage edges. Existing tests cover plan structure/deep copies and generic graph bounds, not distributed exchanges. The MZ-042 benchmark measures opt-in dependency-graph inspection, not exchange rendering. Exact SHA `e394a718fc2abbcc9343e5e3b99c462e2ce8ffa0` remains deferred: it changes the versioned graph JSON/DOT shape, its stage-inequality heuristic lacks metadata proof and can misclassify subplans, and its benchmark runner is not reproducible from the stated parent/cache setup. Do not treat its branch-reported resource deltas as current-primary results or retry that implementation unchanged. M240 is still pending and is not a behavior-preserving optimization. See [MZ-42 graph guide](MZ042_DATAFLOW_GRAPH.md), [MZ-042 benchmark](BENCHMARK.md#mz-042-dataflow-dependency-graph), and the [prior M240 rejection review](GOAL_PROGRESS.md#checkpoint-cp2367-m240-catalog-claim-rejected-2026-11-29). |
 | `M241` optimizer-rule trace | Engine `MZ-045` arrangement-plan reuse is adjacent only; it does not retain optimizer-rule history | Backlog `TR-31` explains index selection and fallback alternatives, but does not record bounded ordered rule transitions | None exact; Product Idea Gaps `M-U12` arrangement annotations and `M-U13` cardinality estimates are adjacent EXPLAIN data, not rule traces | The exact implementation commit `d8636eeb16f90e4afe9091fbe94a7067bd4969d0` is already an ancestor of current `master`. `hat/hatSql/optimizer_trace.go`, `SQLQueryOptions.OptimizerTrace`, and `SQLQueryResult.OptimizerTrace` implement this opt-in public diagnostic; focused tests cover rule capture/final hint, errors and bounds, default-off behavior, cache bypass, and attached alternatives/notices. No non-test in-repository caller enabling the option was found. The checked-in five-sample same-query benchmark reports 8,304 ns/op, 8,506 B/op, 42 allocs without tracing versus 8,704 ns/op, 9,386 B/op, 44 allocs with tracing (+5% CPU, +10% bytes, +2 allocs); it measures diagnostic overhead, not an optimization. CP2368's 2026-11-29 rejection records an earlier branch-review state; the exact commit is now on primary, so do not treat it as a pending merge or count it toward behavior-preserving optimizations. Do not retry it as an optimization. See [M241 trace notes](M241_OPTIMIZER_TRACE.md), [benchmark](BENCHMARK.md#m241-optimizer-trace), and the [historical branch review](GOAL_PROGRESS.md#checkpoint-cp2368-bounded-m241-optimizer-trace-rejected-2026-11-29). |
 | `T246` priority-queue starvation bounds | `TT-048` queue/priority primitive (same `PriorityVisibilityQueue` owner) | No exact row; `TR-05` replication fanout and `TR-49` partition ownership are separate queue uses | No exact row; `CH-U12` index-rebuild queue and `CH-U27` priority merge scheduler are adjacent, narrower owners | `hat/hatDataStructure/priority_visibility_queue.go` is an importable queue with tests in `priority_visibility_queue_test.go` and `t246_starvation_queue_test.go`; a search outside its owner and test files found no non-test call sites under `hat` or `cmd`. Its lease/token cycle is 128.2 ns/op, 0 B/op, 0 allocs versus 100.1 ns/op for the simpler `VisibilityQueue`; the semantics differ, so this is context, not an A/B speedup. T246's optional fairness costs 375.4 versus 273.4 ns/op at 1,024 ready items (1.37x) and changes queue order; it is disabled by default. The separate AckToken fusion candidate closed at unstable unchanged-source controls before candidate timing. These are queue capabilities, not current-path optimization evidence; exclude them from the eligible optimization count. See [queue semantics and benchmark](PRIORITY_VISIBILITY_QUEUE.md), [T246 fairness](T246_PRIORITY_QUEUE_STARVATION.md), and [benchmark/rejection history](BENCHMARK.md). |
+
+### Round 2 multi-part TREE idea: T218
+
+`T218` is implemented by Engine `TT-020`'s public
+`hatDataStructure.OrderedIndex.Range`; callers can bound a composite-key
+prefix with the smallest and largest suffix. It has no exact Product Idea Gaps
+row. Backlog `TR-25` is related but distinct: its SQL `SQLIndexInt64` resolver
+handles equality prefixes plus one range predicate in the SQL planner. Product
+Idea `CH-U18` prunes ordered primary marks, while `CH-23` recommends prefix
+layouts; neither is the generic in-memory TREE range owner. No direct FTS or
+Redpanda match was found.
+
+Focused `TT-020` tests cover composite inclusive bounds, equal bounds with
+duplicate keys, matching and missing tail keys, and inverted ranges. Its
+100,000-entry middle-range benchmark reports a 44,680 ns/op median versus
+56,991 ns/op for `Seek` plus caller-side filtering, with zero allocations in
+both paths. A non-test repository search found no `NewOrderedIndex` caller, so
+this is an existing public-API microbenchmark, not evidence of an application
+path gain. The CP2056 branch `OrderedIndex.Upsert` edit was not measured and its
+prefix-versus-scan comparison omitted index build/rebuild costs. The separate
+`CANDIDATE-TT020-RANGE-UPPER-BOUND-SUFFIX-001` follow-up passed parity tests but
+closed before candidate timing: unchanged-source control spreads were 14.37%,
+6.56%, and 44.65% against a 5% limit. Do not repeat that schedule unchanged;
+the T218 API capability is already present and adds no new eligible
+current-path optimization. See [Round 2 T218](INSPIRATION_ROUND2.md),
+[TT-020 benchmark and closure](BENCHMARK.md#tt-020-generic-multi-part-ordered-ranges),
+and [history](GOAL_PROGRESS.md).
 
 ### Round 2 standalone hash-index idea: T219
 
