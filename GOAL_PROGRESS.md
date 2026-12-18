@@ -8,7 +8,7 @@
 - [x] 2026-12-19 03:29 (0:05) Screened TT-034, corrected TT-033's T-U30 mapping, and validated the updated crosswalk.
 - [x] 2026-12-19 03:32 (0:03) Published CP3738 as `b4246e7f2bd2e29a07ca7701a24ee184528d62a3`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
 - [x] 2026-12-19 03:36 (0:04) Rechecked the host gate, recorded the load15 deferral, and confirmed no candidate work or temporary files started.
-- [ ] Publish CP3739's host-gate record to upstream `master` and verify its receipt.
+- [x] 2026-12-19 03:38 (0:02) Published CP3739 as `719b14c35357b2988a874b1aa3d7ff5b9cb82cd9`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
@@ -21,7 +21,7 @@
 - A fresh read-only host sample at 03:36:11 SGT reported load1/load5/load15 `4.50/6.60/9.45`, with 1 runnable task and 32 logical CPUs. The strict `8/8` gate failed only on load15; no TT-011, MZ-035, or M052ae runner was active.
 - No test, benchmark, candidate timing, setup, candidate edit, production edit, or task-owned temporary path started. This is an environment deferral, not a candidate result; the sample is not reusable. FTS-011 remains closed and excluded.
 - [x] 2026-12-19 03:36 (0:04) Recorded the fresh host-gate failure and confirmed no candidate process or temp artifact started.
-- [ ] Publish CP3739 and verify it on upstream `master`.
+- [x] 2026-12-19 03:38 (0:02) Published CP3739 as `719b14c35357b2988a874b1aa3d7ff5b9cb82cd9`; post-push fetch verified it on upstream `master` with zero ahead/behind.
 
 ## Checkpoint CP3738 — TT-034 cooperative task cancellation screen — 2026-12-19
 
