@@ -1,18 +1,28 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3736 shared host-gate recheck — 2026-12-19
+## Active checkpoint — CP3737 TT-033 quota scope screen — 2026-12-19
 
 - The five primary inspiration catalogs contain 652 gross rows; the supplementary FTS map contains 38 patterns. These totals overlap and are not a unique eligible-optimization count. Round 2 M222–M237 were already screened and are not being repeated.
-- A fresh read-only host sample at 03:04:17 SGT reported load1/load5/load15 `20.86/14.34/13.88`, 32 runnable tasks, and 32 logical CPUs. All three load checks and the runnable check failed the strict `8/8` gate. No TT-011, MZ-035, or M052ae runner was active; no candidate runner, test, benchmark, setup, or temporary path was started.
-- The TT-011 metadata read, MZ-035 matched timing, and revised M052ae control remain blocked until a later fresh passing sample; do not reuse 03:04:17. Continue independent source mapping and Redpanda/FTS coverage meanwhile. The unique eligible optimization count remains unknown.
-- A combined two-file documentation patch failed context verification before mutation; no file changed. The edits were split by file; do not retry the rejected combined patch text.
-- [x] 2026-12-19 03:07 (0:05) Collected and recorded the shared host-gate deferral; all three candidate measurements remained unstarted and no owned temporary paths were created.
-- [x] 2026-12-19 03:10 (0:02) Published CP3736 as `fb69327baf0ae01e7b671cf022257099e9f4147d`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- TT-033 is already adopted as an opt-in `hatFiber.Scheduler` quota API, but no non-test application caller was found. Its saved default-path samples show no consistent speedup, while configured quota timings include setup and new admission behavior; exclude it from the behavior-preserving optimization count. Earlier exact quota commit `3cbae0797a72e37255d1c685d00e513395908394` failed existing scheduler cancellation tests and was not applied; do not retry it unchanged.
+- Added the TT-033 owner/caller/test/benchmark/failure/overlap row to `INSPIRATION_CROSSWALK.md`. Product Idea reverse-reference counts remain 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; the unique eligible count remains unknown.
+- Baseline and post-edit crosswalk self-tests passed 4 cases. Product Idea coverage remained exact at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reference counts were unchanged. Every Make run was followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go test, benchmark, or production edit ran.
+- [x] 2026-12-19 03:21 (0:09) Screened TT-033, recorded the no-retry history and cross-catalog scope, and validated the updated crosswalk.
+- [ ] Publish CP3737 to upstream `master` and verify its receipt.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
 - [ ] Run matched MZ-035 timing only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
 - [ ] Run the revised M052ae control only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
+
+## Checkpoint CP3737 — TT-033 fiber scheduler quota screen — 2026-12-19
+
+- Preflight verified primary `master` and `origin/master` at `712af6510494e65612339f8ddc9de4103cd936b1`; the working tree and index were preserved.
+- TT-033 is an adopted opt-in API on `hatFiber.Scheduler`: `SpawnForTenant` caps retained fibers and `MaxStepsPerRun` bounds callbacks; ordinary unconfigured `Spawn` remains unchanged. A non-test search found no application call to `SpawnForTenant` or tenant-quota configuration.
+- Tests in `hat/hatFiber/tt033_tenant_quota_test.go` cover quota rejection/reuse, fairness, cancellation/reap, and invalid configuration. The guide's five-sample default medians are 1,152 ns/op before and 1,170 ns/op after (1.02x, both zero bytes/allocations); later matched samples overlap and show no consistent speedup. Configured quota timings include scheduler and map setup, admission, execution, and reaping, so they are not comparable current-path gains.
+- `CH-U27`, `T-U43`, Backlog `TR-54`, Redpanda `RPD-014`/`RPD-019`, and Round 2 `T235` are adjacent but have different resource or scheduling contracts; no matching FTS quota owner was found. `T235`'s standalone pool claim is inconsistent with its displayed slower timings and remains a no-retry item. The earlier TT-033 quota commit failed existing close-during-callback tests and was not applied; its exact history is retained at `GOAL_PROGRESS.md#L4433`.
+- Baseline/post `make -s test-inspiration-crosswalk-audit` passed 4 cases. Post-edit `make -s verify-product-idea-crosswalk` passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; `make -s inspect-core-catalog-crosswalk` retained 87/151, 95/163, and 111/154 reverse references. Each Make run was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Pre-existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go tests, benchmarks, or production edits ran.
+- [x] 2026-12-19 03:21 (0:09) Screened TT-033 and verified its crosswalk, scope classification, and cleanup status.
+- [ ] Publish CP3737 and verify it on upstream `master`.
 
 ## Checkpoint CP3736 — shared host-gate recheck — 2026-12-19
 
