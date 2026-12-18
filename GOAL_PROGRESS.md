@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 21:29 SGT
+## Active checkpoint — 2026-12-18 21:31 SGT
 
 - CP3699 selected M052ae, automatic native equality `LEFT JOIN`, as the next behavior-preserving SQL optimization. Test-first cases confirmed fallback parity for unmatched rows, duplicate right matches, NULL keys, left-row order, and `WHERE` after null extension; the expected-red failure was only that the native operator was not selected. The M052aa isolated-cache test target removed its `/tmp` cache, and the immediate owned-temp audit returned total `0`, `remaining: []`.
 - A separate pre-change M052p test attempt stopped before Go because `/home/kyz/.cache/go-build` is unusable (`mkdir ...: file exists`); no Go test ran and the immediate owned-temp audit was empty. Do not retry that target unchanged; use a private Go cache.
@@ -36,6 +36,8 @@
 - CP3708 mapping commit `eae5857e3aa88fb11f713664b4a5c1fb9cfbb924` is verified on upstream `master`; post-push fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [x] 2026-12-18 21:23 (0:10) Mapped TT-001 to the T-U14 VShard migration owner, recorded its caller/test/benchmark limits and no-retry overlap, validated the crosswalk, and published commit `eae5857e3` to upstream `master`.
 - CP3709 mapped `TT-003` as adjacent to the T-U12 failover workflow and FTS-025 warm-cache affinity, not as the same capability. The current bounded `hatReplication.FailoverRouteCache` has no non-test in-repository caller; its focused tests cover stable-key lookup, failure/cooldown invalidation, and bounds. Five-sample median lookup is 12.35 ns/op versus 7.868 ns/op for a static scan (1.57x slower, both zero allocations), so it is not a current-path optimization. Preserve CP1752's no-retry decision for exact commit `b22f5c5dba9af4c6f1f8347a0680dd86041f21fc`; do not retry the older unbounded Round67 cache, which was ~225x slower than raw selection and rolled back. `make -s test-inspiration-crosswalk-audit` passed 4/4; `make -s inspect-core-catalog-crosswalk` remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 reverse references. Immediate owned-temp audits returned total `0`, `remaining: []`; scoped crosswalk whitespace check passed. Existing duplicate Make recipe warnings remained; no production changes or benchmark reruns occurred.
+- CP3709 mapping commit `f7441ceceaa80709d037463246c0af6f7a7f2c3f` is verified on upstream `master`; post-push fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- [x] 2026-12-18 21:31 (0:08) Mapped TT-003 to T-U12 and FTS-025 as an adjacent owner, recorded its no-caller/slower-path evidence and prior no-retry decisions, validated the crosswalk, and published commit `f7441cece` to upstream `master`.
 - [ ] Run MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 20:59, 19:40, 19:22, 17:26, 16:55, or earlier samples.
 - [ ] Run the revised M052ae control only through its one-shot target after a fresh eligible strict `8/8` sample; do not reuse the failed 20:31 sample or repeat the closed five-sample calibration.
 - [ ] Keep the expected-red M052ae selector test pending; implement the native LEFT path only if stable controls and all exact-parity/performance adoption gates pass.
