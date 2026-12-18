@@ -1,18 +1,27 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3735 TT-032 multiplexing scope screen — 2026-12-19
+## Active checkpoint — CP3736 shared host-gate recheck — 2026-12-19
 
 - The five primary inspiration catalogs contain 652 gross rows; the supplementary FTS map contains 38 patterns. These totals overlap and are not a unique eligible-optimization count. Round 2 M222–M237 were already screened and are not being repeated.
-- TT-032 multiplexing is opt-in through nonzero request IDs and bounded `CommandStreamWorkers`; default zero-ID streams preserve serialized ordering. No non-test in-repository client call or configuration was found. The existing 32-missing-key benchmark is 1.19x slower, with 1.46x the bytes and 1.07x the allocations; this is an additive feature tradeoff, not an optimization of the default path. Do not retry that microbenchmark unchanged.
-- Added TT-032's owner/caller/test/benchmark/overlap row to `INSPIRATION_CROSSWALK.md`. Product Idea reverse-reference counts remain 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; these counts do not measure eligibility. The unique eligible count remains unknown.
-- Baseline and post-edit crosswalk self-tests passed 4 cases; Product Idea coverage passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool. Core reverse-reference counts stayed unchanged. Each Make run was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Make printed existing duplicate-recipe warnings from unrelated dirty modules. No Go test, benchmark, or production edit ran.
-- [x] 2026-12-19 02:57 (0:04) Screened TT-032, recorded its cross-source disposition and saved slowdown, and validated the updated crosswalk.
-- [x] 2026-12-19 03:01 (0:03) Published CP3735 as `98cd7d1c58deeedc6fc148359261150e159b4bac`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
-- [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
-- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
-- [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
+- A fresh read-only host sample at 03:04:17 SGT reported load1/load5/load15 `20.86/14.34/13.88`, 32 runnable tasks, and 32 logical CPUs. All three load checks and the runnable check failed the strict `8/8` gate. No TT-011, MZ-035, or M052ae runner was active; no candidate runner, test, benchmark, setup, or temporary path was started.
+- The TT-011 metadata read, MZ-035 matched timing, and revised M052ae control remain blocked until a later fresh passing sample; do not reuse 03:04:17. Continue independent source mapping and Redpanda/FTS coverage meanwhile. The unique eligible optimization count remains unknown.
+- A combined two-file documentation patch failed context verification before mutation; no file changed. The edits were split by file; do not retry the rejected combined patch text.
+- [x] 2026-12-19 03:07 (0:05) Collected and recorded the shared host-gate deferral; all three candidate measurements remained unstarted and no owned temporary paths were created.
+- [ ] Publish CP3736 to upstream `master` and verify its receipt.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
+- [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
+- [ ] Run matched MZ-035 timing only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
+- [ ] Run the revised M052ae control only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 sample.
+
+## Checkpoint CP3736 — shared host-gate recheck — 2026-12-19
+
+- Preflight verified primary `master` and `origin/master` at `5ed63089f4795995f9dd791523b8186098a6dc08`; unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
+- The fresh read-only sample at 03:04:17 SGT was load1/load5/load15 `20.86/14.34/13.88`, 32 runnable tasks, and 32 logical CPUs. All three load windows and the runnable limit failed; CPU count passed. Process lookup found no candidate runners. TT-011, MZ-035, and M052ae did not start; no task-owned temporary paths were created.
+- `make -s verify-benchmark-md-update` passed. The immediate `make -s optimization-tmp-current-status` audit reported total `0`, `remaining: []`; an exact `/tmp/hatrie-benchmark-md-test.*` scan was empty. `git diff --check` passed. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- One combined documentation patch failed context verification before mutation; no files changed. The edits were split by file; do not retry that combined patch text.
+- [x] 2026-12-19 03:07 (0:05) Rechecked the host gate, recorded the shared deferral, and verified documentation plus temporary-file cleanup.
+- [ ] Publish CP3736 and verify it on upstream `master`.
 
 ## Checkpoint CP3735 — TT-032 IProto-style multiplexing screen — 2026-12-19
 
