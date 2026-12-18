@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 18:35 SGT
+## Active checkpoint — 2026-12-18 18:38 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - CP3659 `3502f996f` and its receipt `c7d1492ef` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. `master` remains the only local branch.
@@ -106,6 +106,9 @@
 - [x] 2026-12-18 18:33 (0:05) Mapped M037, preserving its exact rollback/no-retry evidence; docs checks passed and task-owned temporary-file audits were empty.
 - CP3697 mapping commit `776001a12df815475ddc5bfadc75169a413975f7` is verified on upstream `master`; the post-push fetch matched `HEAD == FETCH_HEAD == origin/master == 776001a12df815475ddc5bfadc75169a413975f7`, with zero ahead/behind and only local `master`.
 - [x] 2026-12-18 18:35 (0:02) Published CP3697's M037 crosswalk and progress record as `776001a12`; the fetched upstream receipt matched exactly.
+- CP3698 fresh MZ-035 host sample at 18:38 SGT failed the `8/8` gate: load1/load5/load15 `10.05/9.57/9.33`, 10 runnable tasks on 32 CPUs. The process scan found no MZ-035 runner; no test or benchmark started. The owned-temp audit returned total `0`, `remaining: []`. Do not reuse this sample.
+- [x] 2026-12-18 18:38 (0:03) Deferred matched MZ-035 timing because the fresh host gate failed; no candidate runner or task-owned scratch was created.
+- [ ] Publish CP3698's MZ-035 host-gate deferral note to upstream `master`, then verify the receipt.
 - [ ] Reconcile remaining source, owner, caller, test, benchmark, failure, and overlap mappings; derive the unique eligible optimization count.
 - [ ] Recheck MZ-035 matched timing only after a fresh eligible `8/8` host gate; do not reuse the failed 17:26, 16:55, or earlier samples.
 - [ ] Select and test the next candidate from the reconciled queue; preserve behavior, clean task-owned temporary files, and roll back any performance regression. Keep FTS-011 v5 and v6 closed unless a materially changed method is preregistered.
