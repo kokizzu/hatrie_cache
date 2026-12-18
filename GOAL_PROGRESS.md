@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 22:05 SGT
+## Active checkpoint — 2026-12-18 22:10 SGT
 
 - CP3699 selected M052ae, automatic native equality `LEFT JOIN`, as the next behavior-preserving SQL optimization. Test-first cases confirmed fallback parity for unmatched rows, duplicate right matches, NULL keys, left-row order, and `WHERE` after null extension; the expected-red failure was only that the native operator was not selected. The M052aa isolated-cache test target removed its `/tmp` cache, and the immediate owned-temp audit returned total `0`, `remaining: []`.
 - A separate pre-change M052p test attempt stopped before Go because `/home/kyz/.cache/go-build` is unusable (`mkdir ...: file exists`); no Go test ran and the immediate owned-temp audit was empty. Do not retry that target unchanged; use a private Go cache.
@@ -49,13 +49,13 @@
 - TT-011 benchmark gate deferral: at 21:58 SGT load averages were `11.77/9.31/8.50`; a fresh 22:00 sample was `8.75/8.55/8.31`, with 7 runnable tasks on 32 CPUs. The strict `8/8` load gate still failed. No baseline A/A, candidate timing, or production edit ran; no candidate temporary path was created. Do not reuse either sample.
 - The crosswalk self-test passed 4/4, core counts remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2, and the TT-011 row has six cells. TT-011 remains unreferenced by the Product Idea Gaps-only counts because it has no exact Product Idea Gaps counterpart; the source-to-source mapping is in the dedicated no-counterpart table. Immediate owned-temp audits after both Make checks returned total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate Make recipe warnings remain.
 - Two crosswalk patch attempts missed the long table-row context and changed no files. Shorter T-U08 and section-header patches applied; do not retry the broad multi-row forms.
-- [ ] Publish the TT-011 source crosswalk and its screen record on upstream `master`; documentation validation and publication remain pending.
+- [x] 2026-12-18 22:10 (0:16) Published the TT-011 source crosswalk and screen record as `37d372e8f5d2378c8332cb95cc99f2478e4469a0`; a fresh fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [ ] Test-first and measure the TT-011 metadata-reader substitution only after a fresh strict `8/8` host gate; preserve full snapshot validation and restore semantics, and roll back if the matched result is slower or materially increases resources.
 - [ ] Run MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 20:59, 19:40, 19:22, 17:26, 16:55, or earlier samples.
 - [ ] Run the revised M052ae control only through its one-shot target after a fresh eligible strict `8/8` sample; do not reuse the failed 20:31 sample or repeat the closed five-sample calibration.
 - [ ] Keep the expected-red M052ae selector test pending; implement the native LEFT path only if stable controls and all exact-parity/performance adoption gates pass.
 - [ ] Complete source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
-- Only local branch is `master`; the post-publication fetch matched `HEAD == FETCH_HEAD == origin/master == 62c822f4581fa9395e62f20eca6f1df46e414835`, zero ahead/behind. Existing MZ035, index, text-index, Makefile, script, and recovery-artifact edits remain untouched.
+- Only local branch is `master`; the post-publication fetch matched `HEAD == FETCH_HEAD == origin/master == 37d372e8f5d2378c8332cb95cc99f2478e4469a0`, zero ahead/behind. Existing MZ035, index, text-index, Makefile, script, and recovery-artifact edits remain untouched.
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - CP3659 `3502f996f` and its receipt `c7d1492ef` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. `master` remains the only local branch.
