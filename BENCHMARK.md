@@ -45676,3 +45676,8 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - Provenance: exact branch commit `14bd0379c9744b270a6349cbf5dc41f73befa7f2` proposed a same-key small-slice batch path against the branch-local multiset API. It was deferred because the base API was absent from primary and no production caller was found.
 - Evidence limit: the branch reported three microbenchmarks with lower time, bytes, and allocations, but no candidate code or tests were applied and the measurements do not compare a current-primary caller. This was not a measured performance regression.
 - Retry rule: do not reapply the same-key patch or reuse its branch-only measurements unchanged. The current bounded mixed-key `Apply` dispatch is a distinct primary-source candidate with separate parity tests and a same-input generic-map control; its timing remains pending a fresh eligible `8/8` host gate.
+
+### MZ-035 bounded mixed-key small-batch timing — fresh host-gate deferral — 2026-12-18 20:59 SGT
+
+- A fresh read-only host sample at 20:59:17 SGT reported load1/load5/load15 `9.16/9.91/10.85`, with 1 runnable task on 32 logical CPUs. The registered `8/8` load gate failed on all three windows, so no MZ-035 test or benchmark runner was invoked. Process inspection found no MZ-035 or M052ae runner.
+- No benchmark setup, timing arm, production edit, or task-owned temporary path was created. This is an environment deferral, not a candidate result; do not reuse the sample. Run the same-input generic-map/Apply comparison only after a later fresh eligible host sample.

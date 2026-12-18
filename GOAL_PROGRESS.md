@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 20:49 SGT
+## Active checkpoint — 2026-12-18 20:59 SGT
 
 - CP3699 selected M052ae, automatic native equality `LEFT JOIN`, as the next behavior-preserving SQL optimization. Test-first cases confirmed fallback parity for unmatched rows, duplicate right matches, NULL keys, left-row order, and `WHERE` after null extension; the expected-red failure was only that the native operator was not selected. The M052aa isolated-cache test target removed its `/tmp` cache, and the immediate owned-temp audit returned total `0`, `remaining: []`.
 - A separate pre-change M052p test attempt stopped before Go because `/home/kyz/.cache/go-build` is unusable (`mkdir ...: file exists`); no Go test ran and the immediate owned-temp audit was empty. Do not retry that target unchanged; use a private Go cache.
@@ -24,7 +24,9 @@
 - [x] 2026-12-18 20:47 (0:07) Revalidated final controller receipt handling and benchmark documentation; 4 Python checks and the Markdown verifier passed, with no temporary files left.
 - CP3705 runner commit `62c822f4581fa9395e62f20eca6f1df46e414835` is verified on upstream `master`; the post-push fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [x] 2026-12-18 20:49 (0:02) Published the M052ae one-process runner, preregistration, cleanup notes, and test evidence to upstream `master`; the fetched commit matched exactly.
-- [ ] Run MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 19:40, 19:22, 17:26, 16:55, or earlier samples.
+- CP3706's fresh 20:59:17 SGT MZ-035 host sample was load1/load5/load15 `9.16/9.91/10.85`, with 1 runnable task on 32 CPUs; the three load limits failed. Process inspection found no MZ-035 or M052ae runner. No test or benchmark setup ran and no task-owned temporary path was created. The deferral is recorded in `BENCHMARK.md`; `make -s verify-benchmark-md-update` passed and the immediate temp audit returned total `0`, `remaining: []`. Do not reuse this sample.
+- [x] 2026-12-18 20:59 (0:01) Rechecked MZ-035's fresh `8/8` gate; all three load windows failed, so timing did not start, Markdown validation passed, and no temporary files remained.
+- [ ] Run MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 20:59, 19:40, 19:22, 17:26, 16:55, or earlier samples.
 - [ ] Run the revised M052ae control only through its one-shot target after a fresh eligible strict `8/8` sample; do not reuse the failed 20:31 sample or repeat the closed five-sample calibration.
 - [ ] Keep the expected-red M052ae selector test pending; implement the native LEFT path only if stable controls and all exact-parity/performance adoption gates pass.
 - [ ] Complete source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
