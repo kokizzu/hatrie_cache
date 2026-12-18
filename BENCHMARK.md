@@ -41804,6 +41804,24 @@ commands.
 
 ## Failed optimization attempt register
 
+<a id="defer-t241-role-space-auth-new-behavior-001"></a>
+### DEFER-T241-ROLE-SPACE-AUTH-NEW-BEHAVIOR-001 — recovered scope and evidence deferral (CP1969, 2026-11-17)
+
+- Provenance: exact branch SHA `b2db092a5f8ecd5665bd93802d3618a05412ff7e` adds role/command/space authorization behavior and a request-path callback to compact peer calls. That is a new security contract, not a behavior-preserving optimization.
+- Evidence limit: the branch's role-match arm reports 12.45 ns/op while its empty-callback arm reports 0.2698 ns/op (46.1x, both zero allocations). They perform different work and do not measure the existing peer request path; no matched current-primary before/after result exists. This is not a measured regression.
+- Current-primary distinction: `hatAuth.RoleCatalog`, `Policy.AuthorizeObject`, and the mandatory `CompactPeerListenerOptions.Authorize` connection callback now exist, but no non-test listener caller wires role/namespace policy into per-request space authorization. These separate capabilities do not make the exact branch patch an optimization.
+- Disposition: no candidate source, tests, benchmark, or scratch was applied/run. Keep T241 unchecked as an unfinished behavior feature outside this optimization pass.
+- Retry rule: do not reapply the exact SHA or reuse its role-match/empty-callback ratio as performance evidence. Reconsider only under an explicit authorization requirement with a real request-path caller and behavior/security coverage; it does not qualify for the current no-contract-change optimization goal. See [CP1969](GOAL_PROGRESS.md#cp1969--2026-11-17-t241-role-based-authorization-review).
+
+<a id="defer-t242-audit-context-hook-new-behavior-001"></a>
+### DEFER-T242-AUDIT-CONTEXT-HOOK-NEW-BEHAVIOR-001 — recovered scope and evidence deferral (CP1970, 2026-11-17)
+
+- Provenance: exact branch SHA `bb256d0e55f7cf88a8aaf14ac80b3bc59459393c` adds append-only audit behavior and a context lookup/type assertion to the existing `auditHTTP` path before checking whether an audit logger is configured. It changes the default request path and audit behavior.
+- Evidence limit: the branch's disabled/enabled `/api/health` arms report 2,778 ns/op, 1,412 B/op, 16 allocs/op and 5,324 ns/op, 2,712 B/op, 24 allocs/op, respectively. `/api/health` does not exercise `auditHTTP`; the added context lookup's default-path cost and a current-primary before/after comparison were not measured. This is not a measured regression.
+- Current-primary distinction: optional append-only JSONL `hatAudit.AuditLogger` persistence and `MonitoringHandler.auditHTTP` call sites now cover configured SQL, command, and administrative events. That existing logger does not establish the exact context/actor extension or a T242 performance gain.
+- Disposition: no candidate source, tests, benchmark, or scratch was applied/run. The core logger is represented; keep the broader T242 row unchecked and outside the current optimization pass.
+- Retry rule: do not reapply the exact SHA or treat its `/api/health` comparison as audit-path evidence. A materially different audit proposal would need an explicit product requirement, exact event semantics, caller coverage, and focused measurement; it cannot be counted as a behavior-preserving optimization. See [CP1970](GOAL_PROGRESS.md#cp1970--2026-11-17-t242-append-only-monitoring-audit-review).
+
 ### SQL-COLUMNAR-NULL-FASTPATH-REJ-001 — recovered failure summary; source and evidence unavailable — 2026-12-09
 
 - Provenance: the recovered SQL candidate ledger row 3 names an earlier direct vector/dictionary/nullable-bitmap/interface fast path for `IS NULL` and `IS NOT NULL`. The original candidate diff, source revision, raw benchmark logs, and rollback record are absent from current `BENCHMARK.md`, `OPTIMIZATION_RECOVERY.md`, and the inspected recovery artifacts. Treat this as an unverified historical summary, not a replayable result.

@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 16:59 SGT
+## Active checkpoint — 2026-12-18 17:20 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - CP3659 `3502f996f` and its receipt `c7d1492ef` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. `master` remains the only local branch.
@@ -74,6 +74,9 @@
 - [x] 2026-12-18 16:53 (0:00) Re-ran the focused MZ-035 correctness test and verified runner-owned temporary cleanup.
 - [x] 2026-12-18 16:55 (0:00) Deferred matched MZ-035 timing after a fresh failed `8/8` host gate; no benchmark or scratch was created.
 - [x] 2026-12-18 17:02 (0:03) Published CP3690 as `ee8490f98` and verified it on upstream `master` with zero ahead/behind.
+- CP3691 maps Round 2 T241/T242 owners, current callers, test/benchmark coverage, overlaps, and failure history. Exact branch SHAs and explicit unchanged-retry prohibitions are now recorded in `BENCHMARK.md`; both ideas remain unchecked and outside the no-contract-change optimization goal. No source code or candidate benchmark changed or ran.
+- Post-edit checks passed: benchmark Markdown verifier; inspiration crosswalk self-test (4/4); inspiration catalog (652 primary IDs); Product Idea Gaps coverage (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); crosswalk reference counts remain 86/151, 95/163, and 111/154. Each check was followed immediately by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. No Go test or performance benchmark ran for this documentation-only mapping.
+- [ ] Publish the validated CP3691 T241/T242 mapping and no-retry records to upstream `master`.
 - [ ] Reconcile remaining source, owner, caller, test, benchmark, failure, and overlap mappings; derive the unique eligible optimization count.
 - [ ] Recheck MZ-035 matched timing only after a fresh eligible `8/8` host gate; do not reuse the failed 16:55 sample or earlier samples.
 - [ ] Select and test the next candidate from the reconciled queue; preserve behavior, clean task-owned temporary files, and roll back any performance regression. Keep FTS-011 v5 and v6 closed unless a materially changed method is preregistered.
