@@ -249,3 +249,21 @@ test-m052ae-left-paired-control:
 	GO_TEST_EVIDENCE_DIR='recovery-artifacts/m052ae-left-paired-aa-20261218' \
 	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-m052ae-left.' \
 	python3 scripts/test_c015_isolated.py
+
+.PHONY: test-m052ae-left-paired-aa-controller
+test-m052ae-left-paired-aa-controller:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_m052ae_left_paired_aa.py
+
+.PHONY: test-m052ae-left-paired-aa-harness
+test-m052ae-left-paired-aa-harness: test-m052ae-left-paired-aa-controller
+	GO_TEST_PACKAGE=./hat/hatSql \
+	GO_TEST_RUN='^TestM052AELeftPairedAA' \
+	GO_TEST_TARGET='make test-m052ae-left-paired-aa-harness' \
+	GO_TEST_LABEL='M052ae paired LEFT A/A runner harness' \
+	GO_TEST_EVIDENCE_DIR='recovery-artifacts/m052ae-left-paired-aa-20261218' \
+	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-m052ae-left.' \
+	python3 scripts/test_c015_isolated.py
+
+.PHONY: benchmark-m052ae-left-paired-aa
+benchmark-m052ae-left-paired-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/m052ae_left_paired_aa.py

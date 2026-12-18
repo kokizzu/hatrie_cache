@@ -1,5 +1,16 @@
 # Temporary test cleanup — 2026-10-10
 
+## M052ae one-process paired LEFT runner — 2026-12-18 20:34 SGT
+
+- Test-first `make -s test-m052ae-left-paired-aa-harness` initially exited `2` because the new fixture and measured-window helpers did not exist yet. This was the expected red phase; the exact compiler errors are in `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797596462339470995.log`. The isolated runner removed its scratch, and its immediate temporary audit returned total `0`. Do not repeat that pre-implementation state.
+- After implementing the fixture, bounded one-process window runner, strict host-gate parser, and per-window expected-result checks, the same target passed: `hat/hatSql` reported `0.038s`, and the full isolated target took about 34 seconds. The runner reported `scratch_removed=true`; the immediate audit returned total `0`. Evidence: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797596908967484406.log`.
+- `make -s test-m052ae-left-paired-aa-controller` passed all 4 Python cases for gate boundaries, pinned runner arguments, concurrent-runner detection, and receipt retry rules. Its `TemporaryDirectory` was closed; the immediate owned-temp audit returned total `0`, and exact scans found no `/tmp/hatrie-m052ae-controller-test.*`, `/tmp/hatrie-go-test-m052ae-left.*`, or `/tmp/hatrie-sql-in-*` paths.
+- `make -s benchmark-m052ae-left-paired-aa` sampled load1/load5/load15 `10.47/10.68/10.03`, 10 runnable tasks, and 32 CPUs. It failed the fresh strict `8/8` gate and reported `runner_not_invoked` in 0.124 seconds. No timing schedule, Go runner, receipt, or benchmark scratch was created. This is an environment deferral; use only a new eligible sample.
+- After adding the executable-runner and host-deferral notes to `BENCHMARK.md`, `make -s verify-benchmark-md-update` passed. Its immediate temporary audit returned total `0`; an exact `/tmp/hatrie-benchmark-md-test.*` scan found no paths. No Go code or timing workload ran in that documentation check.
+- A follow-up Go harness run after adding summary-helper coverage failed because the tiny two-row smoke query produced a 24-byte automatic/fallback delta across 32 calls (1,953 allocations each). This does not represent the registered 4,096-row A/A workload; the smoke test was incorrectly asserting the benchmark's exact resource gate. The failure is recorded in `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797597404536498234.log`; scratch was removed, the immediate audit returned total `0`, and the exact scratch-prefix scan was empty. The assertion was corrected and the final harness rerun passed. No paired timing schedule ran.
+- After correcting that smoke assertion, `make -s test-m052ae-left-paired-aa-harness` passed again: all 4 controller tests passed and `hat/hatSql` reported `0.041s` (about 35 seconds total isolated wall time). The measured windows recorded 32 executions and nonzero counters for each arm; exact resource equality remains enforced only on the full registered workload. The runner reported `scratch_removed=true`, its immediate audit returned total `0`, and exact scans found no matching `/tmp` paths. Evidence: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797597578797095867.log`.
+- Final controller review added fail-closed handling for malformed receipts and a direct assertion that its atomic receipt temp file is removed. `make -s test-m052ae-left-paired-aa-controller` passed 4/4; the immediate owned-temp audit returned total `0`, and the exact controller-test prefix scan was empty. After documenting the receipt's `retryable_error` disposition, `make -s verify-benchmark-md-update` passed; its immediate audit returned total `0`, and `/tmp/hatrie-benchmark-md-test.*` was empty.
+
 ## M052ae LEFT JOIN test-first rerun — 2026-12-18 19:36 SGT
 
 - `make -s test-m052aa-native-join` ran the restored LEFT JOIN cases. Duplicate matches, unmatched and NULL-key rows, left/right order, null extension, matched NULL values, post-join `WHERE`, and automatic-versus-forced-fallback parity all matched their expected results. The expected-red assertions failed only because the current selector still emitted `HASH JOIN` instead of `NATIVE DATAFLOW`; no production code changed.
@@ -34318,4 +34329,32 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Test target: `make test-m052ae-left-paired-control`; isolated Go package test `./hat/hatSql` with mode `test`.
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797595574847121404.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M052ae paired LEFT A/A runner harness cleanup — go-test-1797596462339470995
+
+- Test target: `make test-m052ae-left-paired-aa-harness`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797596462339470995.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M052ae paired LEFT A/A runner harness cleanup — go-test-1797596908967484406
+
+- Test target: `make test-m052ae-left-paired-aa-harness`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797596908967484406.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M052ae paired LEFT A/A runner harness cleanup — go-test-1797597404536498234
+
+- Test target: `make test-m052ae-left-paired-aa-harness`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797597404536498234.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M052ae paired LEFT A/A runner harness cleanup — go-test-1797597578797095867
+
+- Test target: `make test-m052ae-left-paired-aa-harness`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797597578797095867.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

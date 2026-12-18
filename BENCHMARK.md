@@ -40920,6 +40920,33 @@ closed. At preregistration time, the fresh host sample at 19:22 SGT was
 11.62/11.61/10.18 with 10 runnable tasks on 32 CPUs; it failed the new gate, so
 no timing or temporary benchmark setup ran.
 
+The executable harness is `make -s test-m052ae-left-paired-aa-harness`; it
+checks the 4,096-row fixture, exact automatic/fallback results, fixed-work
+window accounting, host-gate boundaries, and controller command/receipt rules.
+After it passes, the one-shot timing entry point is
+`make -s benchmark-m052ae-left-paired-aa`. Its controller requires all three
+loads strictly below 8.0, at most eight runnable tasks, 32 logical CPUs, and no
+other same-checkout Go test runner before starting Go. The isolated runner pins
+one CPU and sets `GOMAXPROCS=1`; the Go test rechecks a fresh host sample after
+compilation and runs the complete paired schedule in one process with one
+compiled query and resolver. Each measured window verifies the final result
+against the full expected LEFT output after the timer stops.
+
+Before starting a schedule, the controller atomically writes
+`recovery-artifacts/m052ae-left-paired-aa-20261218/paired-aa-control-receipt.json`
+as `running`, then records `passed`, `closed`, or `deferred`. A started schedule
+cannot be replayed by invoking the same target again. A pre-run or in-test host
+deferral creates no timing samples and may be reconsidered only after a fresh
+eligible host sample; a runner failure before a schedule starts is recorded as
+`retryable_error`.
+
+At 2026-12-18 20:31 SGT, the one-shot target sampled loads `10.47/10.68/10.03`,
+10 runnable tasks, and 32 logical CPUs. All load windows and the runnable limit
+failed; it printed `runner_not_invoked` in 0.124 seconds. No Go runner, schedule,
+receipt, or task-owned temporary path was created. Do not reuse this host
+sample; the changed paired schedule remains unmeasured and open for a later
+fresh eligible gate.
+
 <a id="m052ad-automatic-native-conditional-aggregates"></a>
 ## M052ad: Automatic Native Conditional Aggregates
 
