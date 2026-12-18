@@ -7,7 +7,7 @@
 - Added TT-032's owner/caller/test/benchmark/overlap row to `INSPIRATION_CROSSWALK.md`. Product Idea reverse-reference counts remain 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; these counts do not measure eligibility. The unique eligible count remains unknown.
 - Baseline and post-edit crosswalk self-tests passed 4 cases; Product Idea coverage passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool. Core reverse-reference counts stayed unchanged. Each Make run was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Make printed existing duplicate-recipe warnings from unrelated dirty modules. No Go test, benchmark, or production edit ran.
 - [x] 2026-12-19 02:57 (0:04) Screened TT-032, recorded its cross-source disposition and saved slowdown, and validated the updated crosswalk.
-- [ ] Publish CP3735 to upstream `master` and verify its receipt.
+- [x] 2026-12-19 03:01 (0:03) Published CP3735 as `98cd7d1c58deeedc6fc148359261150e159b4bac`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
@@ -22,7 +22,7 @@
 - `T-U29`, Backlog `MZ-17`, Round 2 `T240`, and Redpanda `RPD-003` are neighboring recovery, transaction, cancellation, or replication owners; no exact FTS transport row was found. Added TT-032 to the Engine crosswalk without changing Product Idea reverse-reference counts (87/151, 95/163, 111/154).
 - Baseline/post `make -s test-inspiration-crosswalk-audit` passed 4 cases; baseline/post `make -s verify-product-idea-crosswalk` passed exact coverage (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); `make -s inspect-core-catalog-crosswalk` retained the same reverse-reference counts. Each target was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go tests, benchmarks, or production edits ran.
 - [x] 2026-12-19 02:57 (0:04) Reconciled TT-032 and verified the updated source crosswalk and cleanup status.
-- [ ] Publish CP3735 and verify it on upstream `master`.
+- [x] 2026-12-19 03:01 (0:03) Published CP3735 as `98cd7d1c58deeedc6fc148359261150e159b4bac`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 
 ## Checkpoint CP3734 — TT-031 stream API and current-path reuse screen — 2026-12-19
 
