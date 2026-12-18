@@ -531,10 +531,10 @@ any eligible count.
   unreferenced by Product Idea Gaps because that audit counts links from
   Product Idea Gaps only. Exact Product Idea Gaps row coverage remains 153/153
   (CP3243).
-- Re-run on 2026-12-18 after linking Engine `CH-024` to `M-U38` and screening `MZ-035`: 85/151 Engine
+- Re-run on 2026-12-18 after linking Engine `CH-024` to `M-U38` and screening `MZ-035`: 86/151 Engine
   Ideas, 95/163 Backlog, and 111/154 Round 2 audit IDs are referenced by
-  Product Idea Gaps. The audit lists 66, 68, and 43 unreferenced IDs,
-  respectively (177 total). The MZ-035 and source-to-source T246/TT-048 reviews below add
+  Product Idea Gaps. The audit lists 65, 68, and 43 unreferenced IDs,
+  respectively (176 total). The MZ-035 and source-to-source T246/TT-048 reviews below add
   no Product Idea Gaps mappings and do not change these reverse-reference
   counts. These audit
   IDs include supplementary entries:
