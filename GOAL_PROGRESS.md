@@ -9,7 +9,7 @@
 - Crosswalk self-test passed 4 cases; Product Idea coverage passed at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reference counts were 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Each validator was followed immediately by an owned-temp audit returning total `0`, `remaining: []`. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
 - `INSPIRATION_CROSSWALK.md` now records the owner, tests, saved measurements, nearest source overlaps, and performance limits. No Go test, new benchmark, or production code change was made.
 - [x] 2026-12-19 05:04 (0:05) Screened TT-041 and documented the recovery-only scope, benchmark costs, owners, and overlaps.
-- [ ] Publish the CP3746 TT-041 crosswalk and progress screen on verified `master`, then verify the upstream receipt.
+- [x] 2026-12-19 05:08 (0:04) Published the CP3746 TT-041 crosswalk and progress screen as `32caa548a813f292f2bc855b2e7cb5e3d51a4b1b`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
 - [ ] Continue source mapping from TT-042, then map remaining Engine, Backlog, and Round 2 rows.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011, MZ-035, and revised M052ae only after fresh passing `8/8` host gates; do not reuse prior failed samples.
