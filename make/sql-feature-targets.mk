@@ -239,3 +239,13 @@ test-m052aa-join-frame-parity: optimization-m052aa-join-frame-fixture-syntax
 	GO_TEST_EVIDENCE_DIR='recovery-artifacts/m052aa-join-frame-reuse-20261206' \
 	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-m052aa-join-frame.' \
 	python3 scripts/test_c015_isolated.py
+
+.PHONY: test-m052ae-left-paired-control
+test-m052ae-left-paired-control:
+	GO_TEST_PACKAGE=./hat/hatSql \
+	GO_TEST_RUN='^TestM052AELeftPairedControl' \
+	GO_TEST_TARGET='make test-m052ae-left-paired-control' \
+	GO_TEST_LABEL='M052ae paired LEFT control harness' \
+	GO_TEST_EVIDENCE_DIR='recovery-artifacts/m052ae-left-paired-aa-20261218' \
+	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-m052ae-left.' \
+	python3 scripts/test_c015_isolated.py

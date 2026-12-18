@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 19:50 SGT
+## Active checkpoint — 2026-12-18 20:07 SGT
 
 - CP3699 selected M052ae, automatic native equality `LEFT JOIN`, as the next behavior-preserving SQL optimization. Test-first cases confirmed fallback parity for unmatched rows, duplicate right matches, NULL keys, left-row order, and `WHERE` after null extension; the expected-red failure was only that the native operator was not selected. The M052aa isolated-cache test target removed its `/tmp` cache, and the immediate owned-temp audit returned total `0`, `remaining: []`.
 - A separate pre-change M052p test attempt stopped before Go because `/home/kyz/.cache/go-build` is unusable (`mkdir ...: file exists`); no Go test ran and the immediate owned-temp audit was empty. Do not retry that target unchanged; use a private Go cache.
@@ -12,8 +12,11 @@
 - CP3703 fresh MZ-035 host sample around 19:40 SGT was load1/load5/load15 `10.27/11.38/10.77`, with 12 runnable tasks on 32 CPUs; all load windows and the runnable count failed the `8/8` gate. Process inspection found unrelated Go and Make workloads and no MZ-035 runner. No test, benchmark, candidate timing, or task-owned temporary path was started. This is an environment deferral, not a performance result; do not reuse the sample.
 - [x] 2026-12-18 19:45 (0:00) Recorded the fresh MZ-035 host-gate deferral; no test or benchmark ran and no task-owned temporary files were created.
 - [x] 2026-12-18 19:50 (0:05) Published CP3703 as `6c3ec9d34`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- CP3704 added a test-only M052ae paired-control harness for the preregistered 16 alternating AB/BA pairs of fixed 32-query windows. Test-first expected-red compilation failed only because the schedule, spread, paired-ratio, and exact-resource helpers were absent; after adding them, `make -s test-m052ae-left-paired-control` passed (`hat/hatSql` 0.007s, about 30s wall). Evidence: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797595491077895678.log` (expected red) and `go-test-1797595574847121404.log` (green). Both isolated runners reported `scratch_removed=true`; immediate and follow-up owned-temp audits returned total `0`, and the exact `/tmp/hatrie-go-test-m052ae-left.*` scan was empty. No A/A benchmark, candidate timing, or production change ran.
+- [x] 2026-12-18 20:07 (0:14) Added and test-first validated the M052ae control-schedule helpers; the expected-red failure matched the missing helpers, the focused harness passed after implementation, and task-owned temporary files were removed.
 - [ ] Run MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse the failed 19:40, 19:22, 17:26, 16:55, or earlier samples.
 - [ ] Run the revised M052ae paired LEFT JOIN control only after a fresh eligible `8/8` sample; do not repeat the closed five-sample calibration.
+- [ ] Keep the expected-red M052ae selector test pending; implement the native LEFT path only if stable controls and all exact-parity/performance adoption gates pass.
 - [ ] Complete source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
 - Only local branch is `master`; the last pre-edit fetch matched `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Existing MZ035, index, text-index, Makefile, script, and recovery-artifact edits remain untouched.
 

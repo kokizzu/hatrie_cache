@@ -34305,3 +34305,17 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Updated `scripts/test-ch038-or-null-columnar.sh` to use the isolated Go test runner, with runner scratch and evidence under a task-owned `/tmp/hatrie-ch038-or-null.*` directory removed by its exit trap. The rerun passed `TestCH038OrNullColumnarGroupUsesVectorPlanAndPreservesNulls` (`0.006s`; about `43s` wall including the isolated compile). The runner reported `scratch_removed=True`; the wrapper printed and removed `/tmp/hatrie-ch038-or-null.tMINqj`.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-ch038-or-null.*`, `/tmp/hatrie-sql-in-*`, and `/tmp/hatrie-go-test-values.*` scans were empty. A pre/post snapshot showed 33 generic `/tmp/go-build*` directories before the test; one transient additional name overlapped a separate active `go test ./W2` and was gone at inspection. No generic directory was deleted and no test-owned path remains.
 - [x] 2026-12-17 18:07 (0:44) Verified no CH-038 test-owned temporary paths, caches, evidence logs, or binaries remain.
+
+## M052ae paired LEFT control harness cleanup — go-test-1797595491077895678
+
+- Test target: `make test-m052ae-left-paired-control`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797595491077895678.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M052ae paired LEFT control harness cleanup — go-test-1797595574847121404
+
+- Test target: `make test-m052ae-left-paired-control`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797595574847121404.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
