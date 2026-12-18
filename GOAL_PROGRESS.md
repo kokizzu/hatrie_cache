@@ -11,7 +11,7 @@
 - [x] 2026-12-19 03:36 (0:04) Rechecked the host gate, recorded the load15 deferral, and confirmed no candidate work or temporary files started.
 - [x] 2026-12-19 03:38 (0:02) Published CP3739 as `719b14c35357b2988a874b1aa3d7ff5b9cb82cd9`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
 - [x] 2026-12-19 03:48 (0:10) Screened TT-035, recorded its opt-in cost and exact no-retry history, and validated the crosswalk.
-- [ ] Publish CP3740 to upstream `master` and verify its receipt.
+- [x] 2026-12-19 03:52 (0:04) Published CP3740 as `9f9e5701f8d9c932da67927c327410a0be2c5490`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind on `master`.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
@@ -26,7 +26,7 @@
 - Exact branch commit `16142921db744536ee9fe5ad7505b10d24383580` was rejected before application because it removed nine root-package API forwarding files. Do not retry unchanged. Initial crosswalk and checkpoint patches failed context verification before mutation; after inspecting the exact lines, narrower corrections were applied. No production or test files changed.
 - `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s verify-product-idea-crosswalk` passed 50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool; `make -s inspect-core-catalog-crosswalk` retained 87/151, 95/163, 111/154. Immediate owned-temp audits returned total `0`, `remaining: []`; pre-existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
 - [x] 2026-12-19 03:48 (0:10) Screened TT-035, added the source crosswalk row, recorded the no-retry disposition, and verified catalog coverage and temp cleanup.
-- [ ] Publish CP3740 and verify it on upstream `master`.
+- [x] 2026-12-19 03:52 (0:04) Published CP3740 as `9f9e5701f8d9c932da67927c327410a0be2c5490`; post-push fetch verified it on upstream `master` with zero ahead/behind.
 
 ## Checkpoint CP3739 — shared host-gate recheck — 2026-12-19
 
