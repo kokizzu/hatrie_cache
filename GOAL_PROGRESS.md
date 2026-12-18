@@ -67,11 +67,13 @@
 - [x] 2026-12-18 16:49 (0:09) Mapped T244–T245 owners, current integration, tradeoffs, and no-retry history; no implementation changed.
 - [x] 2026-12-18 16:50 (0:01) Published CP3689 as `850fc8d92`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == 850fc8d92e7b004c881ddbbb283fc5f28f4184d6`, zero ahead/behind, and only local `master`.
 - CP3689 publication receipt `dea540a54` was already verified on `origin/master`; this resume re-fetched `origin master` and confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- CP3690 checkpoint commit `ee8490f98` is verified on upstream `master`; the post-push fetch matched `HEAD == FETCH_HEAD == origin/master == ee8490f98d03eee613c5a57c6ec4b39af3c1dead`, zero ahead/behind, with only local `master`.
 - `make -s test-mz035-multiset` passed at 16:53 SGT (`hat/hatSql`, 0.014s). The isolated runner reported `scratch_removed=true` for `/tmp/hatrie-mz035-go.PaiLDp`; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`, and an exact path check confirmed the scratch was absent.
 - Fresh read-only MZ-035 host sample at 16:55 SGT was load1/load5/load15 `13.47/8.45/6.88`, with 5 runnable tasks on 32 CPUs. The `8/8` gate failed on load1/load5. An unrelated reaper-layout verification Make job was active; no MZ-035 runner was active. No matched timing started; do not reuse this sample. This is an environment deferral, not a performance result. No production or benchmark source changed.
 - `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. Existing duplicate-recipe warnings are from unrelated dirty Makefile modules. Scoped `git diff --check -- GOAL_PROGRESS.md` passed.
 - [x] 2026-12-18 16:53 (0:00) Re-ran the focused MZ-035 correctness test and verified runner-owned temporary cleanup.
 - [x] 2026-12-18 16:55 (0:00) Deferred matched MZ-035 timing after a fresh failed `8/8` host gate; no benchmark or scratch was created.
+- [x] 2026-12-18 17:02 (0:03) Published CP3690 as `ee8490f98` and verified it on upstream `master` with zero ahead/behind.
 - [ ] Reconcile remaining source, owner, caller, test, benchmark, failure, and overlap mappings; derive the unique eligible optimization count.
 - [ ] Recheck MZ-035 matched timing only after a fresh eligible `8/8` host gate; do not reuse the failed 16:55 sample or earlier samples.
 - [ ] Select and test the next candidate from the reconciled queue; preserve behavior, clean task-owned temporary files, and roll back any performance regression. Keep FTS-011 v5 and v6 closed unless a materially changed method is preregistered.
