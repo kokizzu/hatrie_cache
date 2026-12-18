@@ -1,6 +1,22 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3747 TT-042 restore resume checkpoints scope screen — 2026-12-19
+## Active checkpoint — CP3748 TT-043 maintenance read-only scope screen — 2026-12-19
+
+- TT-043 is a default-off public write-admission gate wired to HTTP and gRPC through the library options, `hatrie-cache --maintenance-read-only`, and JSON config. It blocks public journaled commands and SQL RowBinary import while preserving reads, snapshots, backup operations, replication/replay, restore, and direct in-process calls. `WriteProtected` behavior is separate and unchanged.
+- Existing tests cover HTTP/gRPC reads and writes, mixed-batch atomic rejection, command streams, RowBinary import, snapshots, backup, default-off behavior, config parsing, and the exposed metric. No Go test or benchmark was rerun for this documentation-only screen.
+- Saved predicate-only medians were 20.59 ns/op for the legacy journaled-command classifier, 20.35 ns/op with maintenance disabled, and 20.11 ns/op enabled; all used 0 B and 0 allocs. The default-off result is within noise; this is not endpoint throughput or a speedup.
+- Product `T-U06` is adjacent replica-wide write enforcement with different replication exceptions and operator fencing; `T-U05` and Backlog `TR-36` gate session/transaction writes. Round 2 `C240` and `C249` are read-only backup/offset inspection, not node write admission. No exact Redpanda or FTS owner or TT-043-specific failed optimization attempt was found. The mode intentionally changes write behavior when enabled, so exclude it from the behavior-preserving optimization count and do not reuse its predicate benchmark as speedup evidence.
+- Crosswalk self-test passed 4 cases; Product Idea coverage passed at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse references remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Every validator was immediately followed by an owned-temp audit returning total `0`, `remaining: []`. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- `INSPIRATION_CROSSWALK.md` records the exact gate scope, adjacent owners, tests, predicate measurements, and limits. No production code changed.
+- [x] 2026-12-19 05:21 (0:03) Screened TT-043 and documented its default-off safety scope, test coverage, and non-optimization result.
+- [ ] Publish the CP3748 TT-043 crosswalk and progress screen on verified `master`, then verify the upstream receipt.
+- [ ] Continue source mapping from TT-044, then map remaining Engine, Backlog, and Round 2 rows.
+- [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
+- [ ] Run TT-011 only after a fresh passing `8/8` host gate.
+- [ ] Run MZ-035 only after a fresh passing `8/8` host gate.
+- [ ] Run revised M052ae only after a fresh passing `8/8` host gate.
+
+## Previous checkpoint — CP3747 TT-042 restore resume checkpoints scope screen — 2026-12-19
 
 - TT-042 is the opt-in `Resume` path for bundle and incremental repository restore, exposed through the Go API and `hatrie-cli restore --resume`. It reuses deterministic sibling staging only when files match size and SHA-256, while continuing to read and validate the full sequential archive. Source/target/plan-bound phase checkpoints are synced before publication; `Resume:false` remains the default.
 - Existing focused tests cover staging reuse, bundle and repository recovery, stale and unsafe entries, checkpoint persistence on failure, and plan-mismatch rejection. No Go test or benchmark was rerun for this documentation-only screen.
@@ -12,9 +28,7 @@
 - [x] 2026-12-19 05:17 (0:03) Published the CP3747 TT-042 crosswalk and progress screen as `e3c312e1b8a36f80c020ad899076b0679aba50d4`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
 - [ ] Continue source mapping from TT-043, then map remaining Engine, Backlog, and Round 2 rows.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
-- [ ] Run TT-011 only after a fresh passing `8/8` host gate.
-- [ ] Run MZ-035 only after a fresh passing `8/8` host gate.
-- [ ] Run revised M052ae only after a fresh passing `8/8` host gate.
+- [ ] Run TT-011, MZ-035, and revised M052ae only after fresh passing `8/8` host gates; do not reuse prior failed samples.
 
 ## Previous checkpoint — CP3746 TT-041 crash-safe index resume scope screen — 2026-12-19
 
