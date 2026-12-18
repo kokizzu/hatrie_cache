@@ -34358,3 +34358,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797597578797095867.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## TT-011 point-in-time restore baseline test — 2026-12-18
+
+- First `make -s test-tt011-point-in-time-restore-c291` stopped before Go because the shared `/home/kyz/.cache/go-build` path is a file; no test ran. The runner's EXIT trap removed its private archive; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`. Do not retry this shared-cache invocation unchanged.
+- The test and benchmark scripts were updated to put `GOCACHE` inside their own `mktemp -d` archive so the existing EXIT trap removes the cache with the archive.
+- Retried `make -s test-tt011-point-in-time-restore-c291`: exit `0`; JSON and binary journal restores, snapshot-checkpoint restore, sequence-bound failures, and CLI flag forwarding passed. The script trap removed the private archive and cache. Immediate `make -s optimization-tmp-current-status` returned exit `0`, `remaining: []`, total `0`.
+- The current TT-011 benchmark did not run: fresh load averages exceeded the strict `8/8` gate. No benchmark-owned temporary path was created.
