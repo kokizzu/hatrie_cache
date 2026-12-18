@@ -1,11 +1,11 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-19 01:34 SGT
+## Active checkpoint — 2026-12-19 01:38 SGT
 
 - TT-027 checkpoint CP3727 was published as `be81b7dda9a3fa6039b1e1a520f28e51aaeaf2ad`; the receipt update `3545b1e6fd138e80f47382c610f73eca01da3e03` is verified at upstream `master` with zero ahead/behind and only local `master`.
 - Fresh shared host sample at 01:33:50 SGT: load1/load5/load15 `6.21/7.61/7.81`, 10 runnable tasks on 32 CPUs. Load limits passed but the strict runnable limit of 8 failed. Unrelated media-sort, PostgreSQL parity, and PostgreSQL integration jobs were active. No test, benchmark, or task-owned temporary path was started.
 - [x] 2026-12-19 01:34 (0:00) Deferred the TT-011 metadata-reader run on this fresh failed `8/8` gate; the same sample blocks the other host-gated measurements. Do not reuse it.
-- [ ] Publish CP3728 host-gate deferral and verify its fetched upstream receipt.
+- [x] 2026-12-19 01:38 (0:03) Published CP3728 as `39ddd18efdd9dbd6d4000977d49b2c237eea4d3b`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
