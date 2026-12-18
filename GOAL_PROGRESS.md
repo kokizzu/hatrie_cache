@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-19 01:23 SGT
+## Active checkpoint — 2026-12-19 01:30 SGT
 
 - CP3727 screens Engine `TT-027`: current owner is opt-in `hatSchema.NewValidatedMaterializedSource`; no non-test caller exists. Its tests cover dependency order, invalid/duplicate dependencies, cycles, atomic failure, and the legacy declaration-order path.
 - The combined Tarantool checklist's `T130` and Engine `CH-010` cover the same broad generated-column capability under the separate `hatSql.TypedTable` owner; neither calls this constructor. Product Idea Gaps has no exact row, Backlog `CH-18` and Round 2 `T224` are adjacent, and no exact Redpanda or FTS owner was found.
@@ -8,7 +8,7 @@
 - CP2182 deferred exact commit `25f52fa89b2a5c2302ea840918bc1ed99e1f3db4` before application; it is already an ancestor of `master` and its opt-in API is present. Record this as a scope deferral, not a failed performance experiment. Do not replay it; reopen only with a real caller and an end-to-end existing-path workload.
 - Baseline and post-edit crosswalk audit passed 4 cases; benchmark Markdown verification passed before and after. Core Product Idea Gaps reference counts remain 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; they do not count source-to-source mappings or establish optimization eligibility. Each immediate owned-temp audit returned total `0`, `remaining: []`. No Go test, benchmark, production change, or behavior change was made. See the [TT-027 crosswalk](INSPIRATION_CROSSWALK.md#engine-rows-without-a-product-idea-gaps-counterpart) and [scope record](BENCHMARK.md#tt-027-scope-and-retry-disposition).
 - [x] 2026-12-19 01:23 (0:09) Screened TT-027 owner, callers, tests, benchmarks, catalog overlap, and history; recorded the scope deferral and no-replay rule.
-- [ ] Publish the validated TT-027 crosswalk and scope disposition to upstream `master`, then verify the fetched receipt.
+- [x] 2026-12-19 01:30 (0:07) Published CP3727 as `be81b7dda9a3fa6039b1e1a520f28e51aaeaf2ad`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; keep the selector test pending until stable controls pass.
