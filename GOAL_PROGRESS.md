@@ -1,6 +1,22 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3749 TT-044 schema migration dry-run scope screen — 2026-12-19
+## Active checkpoint — CP3750 TT-045 tuple-level compression scope screen — 2026-12-19
+
+- TT-045 provides the opt-in `hatDataStructure.TupleCompressor` and self-describing `HTC1` frames. No in-repository persistence or peer-wire default uses it. A non-test search found no storage or transport consumer; `RecompressIfDue` remains an importable helper with no non-test caller.
+- Existing tests cover round trip and adaptive fallback, frame validation and bounds, concurrent reuse, explicit raw mode, entropy admission, and scratch reuse. No Go test or benchmark was rerun for this documentation-only screen.
+- The saved 96 KiB repeated-input medians are 21,259 ns/op, 276 B/op, 1 allocation, and a 98 B frame; raw copy is 12,854 ns/op. Decompression is 43,610 ns/op (3.39x raw-copy CPU), while random fallback is 14,006 ns/op (1.09x) with a 20 B frame header. Reusable scratch improved repeated compression from 31,038 ns/op, about 98.6 KiB/op, 2 allocations to 21,259 ns/op, 276 B/op, 1 allocation without changing the frame contract. This is an internal gain within an opt-in API, not an existing application-path gain.
+- The C246 recompression helper measured 18,961 ns/op against 19,984 ns/op for manual rewrite, with about 32.9 KiB and 2 allocations in both; the difference is within noise and no durable storage saving was measured. CP1694's earlier pre-application rejection for a missing compressor prerequisite is superseded: TT-045 and exact C246 commit `576430e87c2f05e15fe515577a395e57c638b045` are now on primary. That rejection was not a performance failure; do not replay it unchanged. Revisit only with a named storage owner and matched end-to-end size, CPU, and correctness evidence.
+- Adjacent ideas are Product `CH-U17`'s specialized `IN`-set layout, Backlog `TR-44`/`TR-51` transport compression, and Round 2 `C246`/`C247` TTL/numeric codecs. No exact Redpanda or FTS tuple-compression owner was found; FTS-017 describes segment writes, for which Hatrie has no segment writer. `INSPIRATION_CROSSWALK.md` records the owner, callsites, tradeoffs, tests, and no-retry history. No production code changed.
+- Crosswalk self-test passed 4 cases; Product Idea coverage passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse references remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; FTS audit passed with 38 mapped rows. Every Make validator was immediately followed by an owned-temp audit returning total `0`, `remaining: []`. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- [x] 2026-12-19 05:53 (0:10) Screened TT-045 and recorded the optional-path measurements, caller gap, and resolved C246 prerequisite rejection.
+- [ ] Publish the CP3750 TT-045 crosswalk and progress screen on verified `master`, then verify its upstream receipt.
+- [ ] Continue source mapping from TT-046, then map remaining Engine, Backlog, and Round 2 rows.
+- [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
+- [ ] Run TT-011 only after a fresh passing `8/8` host gate.
+- [ ] Run MZ-035 only after a fresh passing `8/8` host gate.
+- [ ] Run revised M052ae only after a fresh passing `8/8` host gate.
+
+## Previous checkpoint — CP3749 TT-044 schema migration dry-run scope screen — 2026-12-19
 
 - TT-044 adds `hatSchema.Preview`, which validates a sequential migration on a deep schema copy and returns the candidate without publishing the input; `hatSchema.Apply` publishes only after preview succeeds. A current-primary non-test search found no in-repository caller of `Preview` or `Apply` beyond `Apply` calling `Preview`, so this is not on an active cache request path.
 - Existing tests cover input immutability and independent mutable backing on success, plus rejection of a skipped migration version without mutation. No Go test or benchmark was rerun for this documentation-only screen.
@@ -11,7 +27,7 @@
 - No production code changed.
 - [x] 2026-12-19 05:39 (0:13) Screened TT-044 and recorded its caller gap, historical benchmark limits, adjacent owners, and the repaired FTS audit anchor.
 - [x] 2026-12-19 05:43 (0:04) Published the CP3749 TT-044 crosswalk and progress screen as `93ab202f870fc1e19e88c5645c1e30168c1d1b59`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
-- [ ] Continue source mapping from TT-045, then map remaining Engine, Backlog, and Round 2 rows.
+- [ ] Continue source mapping from TT-046, then map remaining Engine, Backlog, and Round 2 rows.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 only after a fresh passing `8/8` host gate.
 - [ ] Run MZ-035 only after a fresh passing `8/8` host gate.
