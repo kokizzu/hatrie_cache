@@ -38506,6 +38506,7 @@ BenchmarkMZ048InPlaceRotation      39126038  29.97 ns/op  0 B/op  0 allocs/op
 The measured control-plane operation is about 5.1x faster with no allocation
 increase. Connector network/authentication work is outside this microbenchmark;
 see [MZ048_CONNECTOR_SECRET_ROTATION.md](MZ048_CONNECTOR_SECRET_ROTATION.md).
+<a id="tt-003-failover-route-cache"></a>
 ## TT-003 failover route cache
 
 Command: `make benchmark-tt003-route-cache-baseline` and

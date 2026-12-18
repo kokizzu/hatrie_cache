@@ -1,6 +1,23 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3748 TT-043 maintenance read-only scope screen — 2026-12-19
+## Active checkpoint — CP3749 TT-044 schema migration dry-run scope screen — 2026-12-19
+
+- TT-044 adds `hatSchema.Preview`, which validates a sequential migration on a deep schema copy and returns the candidate without publishing the input; `hatSchema.Apply` publishes only after preview succeeds. A current-primary non-test search found no in-repository caller of `Preview` or `Apply` beyond `Apply` calling `Preview`, so this is not on an active cache request path.
+- Existing tests cover input immutability and independent mutable backing on success, plus rejection of a skipped migration version without mutation. No Go test or benchmark was rerun for this documentation-only screen.
+- The saved initial one-source add-column benchmark is 375.6 ns/op, 880 B, and 4 allocs median across five one-second samples. Later schema metadata changes expanded `cloneSource`; treat the old sample as historical small-schema cost, not a current-primary comparison or speedup. The dry-run feature does not improve an existing runtime path and is excluded from the behavior-preserving optimization count. No TT-044-specific failed optimization attempt was found.
+- Adjacent ideas are Product `T-U20`/`T-U21`, Backlog `MZ-46`/`MZ-48`/`TR-46`, and Round 2 `M229`/`T228`; none is the same side-effect-free schema-copy preview. No exact Redpanda or FTS owner was found. `INSPIRATION_CROSSWALK.md` records caller, tests, measurement limits, and overlaps.
+- Crosswalk self-test passed 4 cases; Product Idea coverage passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse references remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Each validator was immediately followed by an owned-temp audit returning total `0`, `remaining: []`. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- The first FTS catalog audit found that the existing FTS-025 crosswalk linked to the TT-003 benchmark heading without the explicit anchor required by the validator. Added the missing anchor in `BENCHMARK.md`; rerun passed with 38 rows mapped, followed immediately by a zero-owned-temp audit. Do not retry the pre-fix state unchanged.
+- No production code changed.
+- [x] 2026-12-19 05:39 (0:13) Screened TT-044 and recorded its caller gap, historical benchmark limits, adjacent owners, and the repaired FTS audit anchor.
+- [ ] Publish the CP3749 TT-044 crosswalk and progress screen on verified `master`, then verify its upstream receipt.
+- [ ] Continue source mapping from TT-045, then map remaining Engine, Backlog, and Round 2 rows.
+- [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
+- [ ] Run TT-011 only after a fresh passing `8/8` host gate.
+- [ ] Run MZ-035 only after a fresh passing `8/8` host gate.
+- [ ] Run revised M052ae only after a fresh passing `8/8` host gate.
+
+## Previous checkpoint — CP3748 TT-043 maintenance read-only scope screen — 2026-12-19
 
 - TT-043 is a default-off public write-admission gate wired to HTTP and gRPC through the library options, `hatrie-cache --maintenance-read-only`, and JSON config. It blocks public journaled commands and SQL RowBinary import while preserving reads, snapshots, backup operations, replication/replay, restore, and direct in-process calls. `WriteProtected` behavior is separate and unchanged.
 - Existing tests cover HTTP/gRPC reads and writes, mixed-batch atomic rejection, command streams, RowBinary import, snapshots, backup, default-off behavior, config parsing, and the exposed metric. No Go test or benchmark was rerun for this documentation-only screen.
@@ -10,7 +27,7 @@
 - `INSPIRATION_CROSSWALK.md` records the exact gate scope, adjacent owners, tests, predicate measurements, and limits. No production code changed.
 - [x] 2026-12-19 05:21 (0:03) Screened TT-043 and documented its default-off safety scope, test coverage, and non-optimization result.
 - [x] 2026-12-19 05:25 (0:04) Published the CP3748 TT-043 crosswalk and progress screen as `25bba256a3aaf5c4a6c845fe0ee94cddd9299013`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
-- [ ] Continue source mapping from TT-044, then map remaining Engine, Backlog, and Round 2 rows.
+- [ ] Continue source mapping from TT-045, then map remaining Engine, Backlog, and Round 2 rows.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 only after a fresh passing `8/8` host gate.
 - [ ] Run MZ-035 only after a fresh passing `8/8` host gate.
