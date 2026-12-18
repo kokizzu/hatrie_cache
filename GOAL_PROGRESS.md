@@ -1,6 +1,19 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3744 TT-039 transparent credential rotation scope screen — 2026-12-19
+## Active checkpoint — CP3745 TT-040 space changefeed scope screen — 2026-12-19
+
+- TT-040 is the opt-in `CommandJournal.SubscribeSpace` replay/live feed for one exact key, retaining global journal sequences. A source search found only the method declaration and no in-repository production caller.
+- The saved comparison drains 100 unfiltered records versus 50 filtered records: 83,259 vs. 68,699 ns/op, 69,789 vs. 49,305 B/op, both 521 allocations. Because the filtered arm does half the output work, this is not equivalent-work speedup evidence. The prior page-based prototype was about 1.3x slower and used 3.6x allocated bytes; do not retry unchanged.
+- Recorded the source overlaps and no-retry history in `INSPIRATION_CROSSWALK.md`: MZ-010/TR-42 are adjacent, T-U39 is a distinct typed feed, M230 adds a deferred backpressure contract, and an exact duplicate wrapper SHA was rejected before application for no caller and mismatched benchmark work. No exact Redpanda/FTS owner was found.
+- Crosswalk self-test passed 4 cases; Product Idea coverage remained exact at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse-reference counts remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Every validator was followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- No Go test or benchmark ran; no production code changed. TT-040 is an optional feature, not an eligible behavior-preserving optimization.
+- [x] 2026-12-19 04:53 (0:05) Screened TT-040 and recorded its current owner, caller gap, non-equivalent benchmark, overlapping sources, and closed attempts.
+- [ ] Publish CP3745's TT-040 scope record and verify its receipt on upstream `master`.
+- [ ] Continue source mapping from TT-041, then map remaining Engine, Backlog, and Round 2 rows.
+- [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
+- [ ] Run TT-011, MZ-035, and revised M052ae only after fresh passing `8/8` host gates; do not reuse prior failed samples.
+
+## Previous checkpoint — CP3744 TT-039 transparent credential rotation scope screen — 2026-12-19
 
 - TT-039 is implemented as opt-in current/previous bearer-token acceptance with explicit previous-token expiry for monitoring, gRPC, and replication. The overlap window is caller-configured; this is security behavior, not a behavior-preserving optimization.
 - `GRPC-AUTH-TOKEN-SET-REUSE-001` failed unchanged-source A/A calibration twice. The first six-cell schedule exceeded every preregistered spread limit; the later same-function schedule failed all six 3% spread gates and the require-current ratio gate. Candidate timing and production edits were skipped. Do not rerun either schedule unchanged; see both closed schedules recorded in `GOAL_PROGRESS.md`.
@@ -38,6 +51,18 @@
 - [ ] Run TT-011 metadata reading only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
 - [ ] Run matched MZ-035 timing only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
 - [ ] Run the revised M052ae control only after a fresh passing `8/8` host gate; do not reuse the failed 03:04:17 or 03:36:11 samples.
+
+## Checkpoint CP3745 — TT-040 space changefeed scope screen — 2026-12-19
+
+- Resume preflight fetched verified `origin/master` at `966d3860a441de93852f259b80e7ff5ebfafd94a`; local `master`, `FETCH_HEAD`, and upstream matched with zero ahead/behind. The index was empty, target documentation paths were clean before edits, and unrelated working-tree changes remain untouched.
+- Current owner is `hatCache.CommandJournal.SubscribeSpace`, which replays and follows records for one exact key while preserving global journal sequence numbers. Focused tests cover matching history/live records, skipped unrelated sequence gaps, empty-space rejection, matching-record replay limits, and buffered delivery after journal close. A non-test search found no caller beyond the method definition.
+- Saved five-sample comparison: unfiltered replay drains 100 records at median 83,259 ns/op and 69,789 B/op; space replay drains only 50 matching records at median 68,699 ns/op and 49,305 B/op. Both use 521 allocations. Since the arms process different record counts, this is filtering evidence, not an equivalent-work speedup or current-path gain.
+- Related rows are MZ-010 journal tail/SQL subscriptions, TR-42 ordered streaming cursors, and Product T-U39's separate typed feed with schema identity/checkpoints. Round 2 M230 is a separate proposed `SpaceChangefeed` backpressure contract; exact SHA `d10337583cf226dbf24261438a079dbbf3feed50` remains deferred because `MaxLag: 0` rejects the first fresh-subscriber event ([M230](BENCHMARK.md#defer-m230-space-changefeed-frontier-backpressure-zero-lag-001)). No exact Redpanda or FTS owner was found.
+- No-retry: the first TT-040 page-based prototype was about 1.3x slower and used 3.6x allocated bytes; do not retry unchanged. Exact duplicate-feature SHA `326186dd92761d0a09d2724cb2c46c4c004be000` was rejected before application because it duplicates the existing standalone wrapper without an integrated caller and compares `Next`+`Ack` against a bare receive. This was not a measured regression; see [CP1157](GOAL_PROGRESS.md#checkpoint-cp1157--2026-11-14).
+- Crosswalk self-test passed 4 cases; Product Idea coverage was exact at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse-reference coverage remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Every validator was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Duplicate-recipe warnings came from unrelated dirty Makefile modules.
+- No Go tests or benchmarks ran, and no production code changed. The existing saved TT-040 benchmark was reviewed but not rerun.
+- [x] 2026-12-19 04:53 (0:05) Screened and documented TT-040's implementation, caller status, benchmark limits, source overlaps, and failed-attempt boundaries.
+- [ ] Publish CP3745's TT-040 scope record and verify its receipt on upstream `master`.
 
 ## Checkpoint CP3744 — TT-039 transparent credential rotation scope screen — 2026-12-19
 
