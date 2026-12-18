@@ -41822,6 +41822,14 @@ commands.
 - Disposition: no candidate source, tests, benchmark, or scratch was applied/run. The core logger is represented; keep the broader T242 row unchecked and outside the current optimization pass.
 - Retry rule: do not reapply the exact SHA or treat its `/api/health` comparison as audit-path evidence. A materially different audit proposal would need an explicit product requirement, exact event semantics, caller coverage, and focused measurement; it cannot be counted as a behavior-preserving optimization. See [CP1970](GOAL_PROGRESS.md#cp1970--2026-11-17-t242-append-only-monitoring-audit-review).
 
+<a id="defer-c153-exact-quorum-collector-sha-001"></a>
+### DEFER-C153-EXACT-QUORUM-COLLECTOR-SHA-001 — recovered compile failure and scope deferral (CP678, 2026-11-10)
+
+- Provenance: exact branch SHA `e0b54c1a7ade77514f8c1ed80de2a5159cc8f529` adds a reusable `PartitionOwnershipConsensusCollector` API for topology quorum votes.
+- Failure: against historical primary `f032a4b2ede6`, baseline ownership tests passed, but the candidate compile failed before any candidate test body because `TopologyConsensusPolicy`, `PartitionOwnershipConsensusVote`, `PartitionOwnershipConsensusDecision`, and evaluator helpers were absent. Candidate race and benchmark stages were skipped. The exact candidate paths were rolled back and runner-owned scratch cleanup passed. Its branch C153f numbers are retained only as synthetic delayed-fetch context, not a matched current-primary result.
+- Current-primary distinction: later C153 pieces now provide standalone consensus evaluation, optional vote authentication, a bounded fetch collector, snapshots, and a wire codec under different APIs. A source search finds no non-test `hat`/`cmd` integration caller. The parent C153 row remains open for transport and automatic control-plane integration. The separate C153f synthetic seven-voter/50-microsecond-fetch benchmark is 6.93x lower latency with 4.25x more bytes and 7.64x more allocations; it does not measure an existing production path.
+- Retry rule: do not cherry-pick this SHA or reuse its branch result as an optimization. The API adds topology-consensus behavior outside the current no-contract-change goal. Revisit only for a concrete transport/control-plane consumer with a separately reviewed integration and matched caller-level evidence. See [CP678](GOAL_PROGRESS.md#checkpoint-cp678--2026-11-10).
+
 ### SQL-COLUMNAR-NULL-FASTPATH-REJ-001 — recovered failure summary; source and evidence unavailable — 2026-12-09
 
 - Provenance: the recovered SQL candidate ledger row 3 names an earlier direct vector/dictionary/nullable-bitmap/interface fast path for `IS NULL` and `IS NOT NULL`. The original candidate diff, source revision, raw benchmark logs, and rollback record are absent from current `BENCHMARK.md`, `OPTIMIZATION_RECOVERY.md`, and the inspected recovery artifacts. Treat this as an unverified historical summary, not a replayable result.
