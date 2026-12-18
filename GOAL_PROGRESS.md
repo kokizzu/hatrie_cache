@@ -1,18 +1,28 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3732 TT-030 source-row screen — 2026-12-19
+## Active checkpoint — CP3733 shared host-gate deferral — 2026-12-19
 
-- CP3731's failed host gate is recorded at 02:07:21 SGT; the host-gated measurements remain open until a new `8/8` sample passes.
-- TT-030's current owner is opt-in `hatSchema.SpaceCatalog.ApplyAtomic`. It clones definitions, applies ordered changes, and publishes once after validation; a non-test source search found no caller. Product `T-U15` shares the named catalog owner but not atomic batch semantics. Backlog `MZ-48`, `MZ-46`, and `TR-46` address persisted manifests, dataflow barriers, and capability discovery; none executes a catalog batch. Round 2 `T228`, Redpanda `RPD-006`, and FTS catalog rows are adjacent or absent, not exact matches.
-- The saved eight-upsert benchmark is 3,324 ns/op, 3,784 B/op, 31 allocations for sequential `Upsert`, versus 3,172 ns/op, 3,832 B/op, 32 allocations for `ApplyAtomic`. It is an opt-in API comparison with +48 B and +1 allocation, not an existing-path gain. Exact SHA `946a48c9e689652bda901aba0388d096a71d551e` from CP2203 is already an ancestor of `master`; this is a scope deferral, not a failed performance attempt. Do not replay it or count TT-030 as an optimization.
-- Baseline and post-edit crosswalk self-tests passed 4 cases; benchmark Markdown verification passed before and after; core crosswalk counts remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Every immediate owned-temp audit returned total `0`, `remaining: []`. Make emitted existing duplicate-recipe warnings from unrelated dirty modules. No product tests or benchmarks ran.
-- [x] 2026-12-19 02:18 (0:08) Screened TT-030 owner, caller, tests, saved benchmark, source overlaps, and retry history; documented the scope deferral and no-retry decision.
-- [x] 2026-12-19 02:22 (0:04) Published CP3732 as `0bce611f6a19f09acc7f709cc889ffa1fe2a7740`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
-- [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
-- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
-- [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
-- [ ] Run the FTS-011 v5 one-shot only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
+- A fresh read-only sample at 02:24:46 SGT reported load1/load5/load15 `11.48/13.16/12.84`, 1 runnable task, and 32 logical CPUs. All three load limits failed the strict `8/8` gate; the runnable count passed. Process inspection showed only the current shell and inspection utilities. No candidate runner, test, benchmark, setup, or source edit started.
+- The immediate owned-temp audit returned total `0`, `remaining: []`. The failed sample is recorded in `BENCHMARK.md`; do not reuse it. TT-011, MZ-035, and M052ae remain gated on a later fresh eligible sample.
+- FTS-011 v5 and v6 are already closed with consumed one-shot receipts in `BENCHMARK.md`; retire the stale v5 queue entry and do not retry either schedule unchanged.
+- Baseline and post-edit `make -s verify-benchmark-md-update` passed; each immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check` passed. Make emitted existing duplicate-recipe warnings from unrelated dirty modules. No product tests or benchmarks ran.
+- [x] 2026-12-19 02:24 (0:00) Rechecked the shared `8/8` host gate; the load windows failed, no candidate runner started, and the immediate temp audit was empty.
+- [x] 2026-12-19 02:30 (0:05) Recorded the shared host-gate deferral and retired the stale FTS-011 v5 queue entry; the benchmark Markdown verifier passed after the edit and the immediate temp audit was empty.
+- [ ] Publish the CP3733 host-gate and stale-queue reconciliation checkpoint to upstream `master` and verify the pushed receipt.
+- [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
+- [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
+- [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
 - [ ] Reconcile remaining source rows and derive the unique eligible optimization count.
+
+## Checkpoint CP3733 — shared host-gate deferral and stale queue reconciliation — 2026-12-19
+
+- Preflight fetched verified `origin/master`; local `HEAD == FETCH_HEAD == origin/master` at `5172865c0aa7d0931b40cfddbca1c7814c54366e`, zero ahead/behind, with only local `master`. Existing unrelated unstaged source, Makefile, script, and recovery-artifact changes were preserved; the index was empty.
+- The fresh 02:24:46 SGT sample reported load1/load5/load15 `11.48/13.16/12.84`, 1 runnable task on 32 logical CPUs. The strict `8/8` load gate failed; runnable count passed. No candidate runner or test/benchmark command ran, and no task-owned temporary path was created.
+- The active queue's FTS-011 v5 entry was stale: `BENCHMARK.md` records the v5 one-shot consumed and closed on a 24-byte/one-allocation A/A mismatch, then the v6 one-shot consumed and closed by its inner runnable-count gate. Neither may be retried unchanged. This fresh host sample applies only to the still-open TT-011, MZ-035, and M052ae measurements.
+- Baseline and post-edit `make -s verify-benchmark-md-update` passed, each immediately followed by an owned-temp audit returning total `0`, `remaining: []`. Scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No product tests, benchmark, or production edit ran.
+- [x] 2026-12-19 02:24 (0:00) Collected and recorded the fresh shared host-gate result; no candidate run began and no owned temporary files remained.
+- [x] 2026-12-19 02:30 (0:05) Documented the stale queue correction and host-gate evidence in both Markdown files; post-edit verification and cleanup passed.
+- [ ] Publish CP3733 and verify it on upstream `master`.
 
 ## Checkpoint CP3732 — TT-030 atomic catalog DDL scope screen — 2026-12-19
 
