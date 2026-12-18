@@ -627,12 +627,16 @@ failure are recorded in `GOAL_PROGRESS.md` and `TMP_TEST_CLEANUP_20261010.md`.
   review/stage/commit/push helper commit also became an ancestor. Those
   wrappers are not used in this workflow. Continue to use the verified
   primary-branch Git procedure and explicit paths; do not invoke the helpers.
-- `REJ-C247-PAGE-INDEX-RESIDENCY-OVERHEAD-NO-CALLER-001` (CP1727) is a
-  separate proposal and is not an ancestor of `master`. Its bounded-LRU hit
+- `REJ-C247-PAGE-INDEX-RESIDENCY-OVERHEAD-NO-CALLER-001` (CP1727) recorded
+  that the separate proposal was rejected before application and was not then
+  an ancestor of `master`. Current Git now confirms that the exact SHA
+  `67a1e9b3b3115f5581e7cbde49a7520c5e166121` is an ancestor of `master`, so
+  `PageIndexResidency` is already a published opt-in API. Its bounded-LRU hit
   was 3.57x slower than the raw map, filling 1,024 entries was 2.38x slower
   with 1.89x the cumulative allocation, and no over-capacity retention saving
-  or current caller was demonstrated. Do not retry that API or workload
-  unchanged; this rejection does not apply to the C247 numeric codecs.
+  or current caller was demonstrated. Preserve the historical rejection, but
+  do not replay or re-add the unchanged API/workload; this note does not apply
+  to the C247 numeric codecs.
 
 ## C249 Kafka-Style Offset Inspection
 
