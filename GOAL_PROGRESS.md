@@ -1,19 +1,28 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3734 TT-031 gRPC stream scope screen — 2026-12-19
+## Active checkpoint — CP3735 TT-032 multiplexing scope screen — 2026-12-19
 
 - The five primary inspiration catalogs contain 652 gross rows; the supplementary FTS map contains 38 patterns. These totals overlap and are not a unique eligible-optimization count. Round 2 M222–M237 were already screened and are not being repeated.
-- TT-031's public `CommandStream`/`CommandBatchStream` APIs are additive transport contracts, not behavior-preserving optimizations. The non-test in-repository search found no client call. The ordered stream already has a separate accepted receive-envelope reuse optimization on primary (1.0067x/1.0302x paired CPU medians, 1,000/1,003 fewer allocations, 1.151x/1.165x lower cumulative heap); do not count it twice. Structured and generic batch receive-envelope variants were rolled back after slower complete-stream CPU results; do not retry unchanged.
-- Added the TT-031 owner/caller/test/benchmark/overlap row to `INSPIRATION_CROSSWALK.md` and refreshed its Product Idea reverse-reference snapshot to 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Those counts describe links from Product Idea Gaps only, not eligibility.
-- Baseline and post-edit crosswalk self-tests passed 4 cases; Product Idea coverage passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool. Core reverse-reference counts were identical before/after. Each Make run was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Make printed existing duplicate-recipe warnings from unrelated dirty modules. No Go test, benchmark, or production edit ran.
-- Two initial multi-hunk patch applications were rejected on stale context before changing files. After re-reading the exact source lines, narrower patches succeeded; do not retry either rejected patch text.
-- [x] 2026-12-19 02:51 (0:17) Screened TT-031, recorded its cross-catalog scope and existing accepted/rolled-back receive-reuse evidence, and validated the updated crosswalk.
-- [x] 2026-12-19 02:53 (0:02) Published CP3734 as `eb089afb3f29049bf4ae2cb9d254947f16f481fa`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- TT-032 multiplexing is opt-in through nonzero request IDs and bounded `CommandStreamWorkers`; default zero-ID streams preserve serialized ordering. No non-test in-repository client call or configuration was found. The existing 32-missing-key benchmark is 1.19x slower, with 1.46x the bytes and 1.07x the allocations; this is an additive feature tradeoff, not an optimization of the default path. Do not retry that microbenchmark unchanged.
+- Added TT-032's owner/caller/test/benchmark/overlap row to `INSPIRATION_CROSSWALK.md`. Product Idea reverse-reference counts remain 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; these counts do not measure eligibility. The unique eligible count remains unknown.
+- Baseline and post-edit crosswalk self-tests passed 4 cases; Product Idea coverage passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool. Core reverse-reference counts stayed unchanged. Each Make run was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Make printed existing duplicate-recipe warnings from unrelated dirty modules. No Go test, benchmark, or production edit ran.
+- [x] 2026-12-19 02:57 (0:04) Screened TT-032, recorded its cross-source disposition and saved slowdown, and validated the updated crosswalk.
+- [ ] Publish CP3735 to upstream `master` and verify its receipt.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 02:24:46 sample.
 - [ ] Map remaining Engine, Backlog, and Round 2 rows to current owners/evidence, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
+
+## Checkpoint CP3735 — TT-032 IProto-style multiplexing screen — 2026-12-19
+
+- Preflight fetched verified `origin/master`; local `HEAD == FETCH_HEAD == origin/master` at `08da5ef0f749cfe781a15ae88e05a71e55a1f341`, zero ahead/behind, with only local `master`. Existing unrelated source, Makefile, scripts, and recovery artifacts remain untouched.
+- Current owner is opt-in `CacheGRPCOptions.CommandStreamWorkers` plus `CacheGRPCServer.commandStreamMultiplexed`. Nonzero request IDs enable bounded worker concurrency and response correlation; zero-ID requests retain the ordered legacy path. A non-test search found no in-repository client caller or multiplexing configuration. Focused tests cover correlation, rejection of mixed ID modes, and worker normalization.
+- The saved five-sample 32-request missing-key benchmark reports legacy ordered at 106,548 ns/op, 40,317 B/op, 857 allocs versus multiplexed four-worker at 127,010 ns/op, 48,953 B/op, 914 allocs. This is a slower small local workload; the benchmark documents that latency hiding for long-running independent commands is the feature's separate intended value. It changes request-ID/concurrency semantics when opted in and adds configuration, so TT-032 is excluded from behavior-preserving optimization count. Do not repeat the same microbenchmark as a throughput win.
+- `T-U29`, Backlog `MZ-17`, Round 2 `T240`, and Redpanda `RPD-003` are neighboring recovery, transaction, cancellation, or replication owners; no exact FTS transport row was found. Added TT-032 to the Engine crosswalk without changing Product Idea reverse-reference counts (87/151, 95/163, 111/154).
+- Baseline/post `make -s test-inspiration-crosswalk-audit` passed 4 cases; baseline/post `make -s verify-product-idea-crosswalk` passed exact coverage (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); `make -s inspect-core-catalog-crosswalk` retained the same reverse-reference counts. Each target was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go tests, benchmarks, or production edits ran.
+- [x] 2026-12-19 02:57 (0:04) Reconciled TT-032 and verified the updated source crosswalk and cleanup status.
+- [ ] Publish CP3735 and verify it on upstream `master`.
 
 ## Checkpoint CP3734 — TT-031 stream API and current-path reuse screen — 2026-12-19
 
