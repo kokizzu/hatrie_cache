@@ -8,7 +8,7 @@
 - The crosswalk self-test, Product Idea audit, and core catalog audit passed. Each validator was followed by an owned-temp audit returning total `0`, `remaining: []`; task-path `git diff --check` passed. Existing duplicate-recipe warnings originate in unrelated dirty Makefile modules.
 - No Go test, new benchmark, or production edit ran for this documentation-only screen.
 - [x] 2026-12-19 04:38 (0:10) Screened TT-039, documented both calibration failures and current source overlaps, and passed the crosswalk validators with empty owned-temp audits.
-- [ ] Publish CP3744's TT-039 scope record and verify its receipt on upstream `master`.
+- [x] 2026-12-19 04:45 (0:07) Published CP3744's TT-039 scope screen as `beca540c45401422a8fd77874b18fb7cc3b50b17`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
 - [ ] Continue mapping the remaining Engine, Backlog, and Round 2 rows, then derive the unique eligible optimization count.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011, MZ-035, and revised M052ae only after fresh passing `8/8` host gates; do not reuse prior failed samples.
@@ -48,7 +48,7 @@
 - The pre-edit crosswalk self-test passed. After the edit, the crosswalk self-test passed 4 cases; Product Idea coverage was exact at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse-reference counts remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Each validator was immediately followed by an owned-temp audit returning total `0`, `remaining: []`. Scoped `git diff --check` passed. Duplicate-recipe warnings came from unrelated dirty Makefile modules.
 - No Go tests or benchmarks ran and no production code changed.
 - [x] 2026-12-19 04:38 (0:10) Screened TT-039 and recorded its implementation, test coverage, cross-catalog relationships, benchmark limits, and both closed calibration attempts.
-- [ ] Publish CP3744's TT-039 scope record and verify its receipt on upstream `master`.
+- [x] 2026-12-19 04:45 (0:07) Published the CP3744 scope record as `beca540c45401422a8fd77874b18fb7cc3b50b17`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
 
 ## Checkpoint CP3743 — TT-038 command roles and grants scope screen — 2026-12-19
 
