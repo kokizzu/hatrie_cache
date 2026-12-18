@@ -6,7 +6,8 @@
 - Existing `T108`/`T120` trigger support is related current infrastructure; Product `T-U28` covers pool/session lifecycle notifications, Round 2 `T229` has a different branch-only `MemtxTable` owner, and no exact Redpanda or FTS source row was found. The saved TT-029 benchmark shows AFTER-only at 2,578/2,551 ns/op before/after with 25 allocations both times; opt-in BEFORE transformation measures 2,932 ns/op, +688 B/op and +4 allocations. This adds behavior and does not establish an existing-path optimization.
 - CP2185 deferred exact SHA `274510c1fd0c5324826fd5b9f5c0d4ac083b6440` before tests due missing prerequisites; the commit is now an ancestor of `master` and the API is present. Record this as a scope deferral, not a failed performance attempt; do not replay it or count TT-029 as an optimization.
 - Baseline and post-edit crosswalk self-tests passed 4 cases; benchmark Markdown verification passed before and after; core crosswalk inspection passed at 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 reverse references. Each immediate owned-temp audit returned total `0`, `remaining: []`. Existing duplicate-recipe Make warnings came from unrelated dirty modules. No Go tests or benchmarks ran; this was a documentation-only scope screen.
-- [ ] Publish the TT-029 scope/retry disposition after post-edit validation.
+- [x] 2026-12-19 02:00 (0:10) Screened TT-029 owner, callers, benchmark, catalog overlaps, and retry history; recorded the scope deferral and no-retry disposition.
+- [x] 2026-12-19 02:05 (0:05) Published CP3730 as `9769caff98f9bab67b17f9538c973a2c84aacb45`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
@@ -21,7 +22,7 @@
 - Exact SHA `274510c1fd0c5324826fd5b9f5c0d4ac083b6440` was deferred at CP2185 before candidate tests because prerequisites were absent at that base; it is now an ancestor of `master` and the API is present. This is a scope deferral, not a failed performance experiment. Do not replay it unchanged.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases; baseline and post-edit `make -s verify-benchmark-md-update` passed; `make -s inspect-core-catalog-crosswalk` remained 87/151 Engine, 95/163 Backlog, 111/154 Round 2. Each immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No implementation/test/benchmark changes were made.
 - [x] 2026-12-19 02:00 (0:10) Screened TT-029 owner, callers, benchmark, catalog overlaps, and retry history; recorded the scope deferral and no-retry disposition.
-- [ ] Publish the TT-029 scope/retry documentation and verify the receipt on upstream `master`.
+- [x] Published the TT-029 scope/retry documentation as `9769caff98f9bab67b17f9538c973a2c84aacb45`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 01:33:50 sample.
