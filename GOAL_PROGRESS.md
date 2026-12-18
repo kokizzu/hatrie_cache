@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 15:40 SGT
+## Active checkpoint — 2026-12-18 15:44 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - CP3659 `3502f996f` and its receipt `c7d1492ef` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. `master` remains the only local branch.
@@ -49,6 +49,7 @@
 - [x] 2026-12-18 15:30 (0:05) Published CP3683 as `3638a0707`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - CP3684's FTS-011 v6 one-shot passed its fresh outer gate (`7.37/6.91/7.51`, 5 runnable on 32 CPUs), then consumed its receipt and closed before fixture setup when the internal gate found 9 runnable tasks (`6.15/6.66/7.33`). No resource or timing arm ran and no production code changed. The runner reported `scratch_removed=True`; the immediate temp audit returned total `0`, `remaining: []`. Target wall time was about 3m30s. Preserve receipt and failure log; do not retry v6 unchanged. See the closure in `BENCHMARK.md`.
 - [x] 2026-12-18 15:40 (0:09) Closed FTS-011 v6 at its internal pre-fixture runnable-count gate; preserved the one-shot receipt and logs and verified task-owned temporary cleanup.
+- [x] 2026-12-18 15:44 (0:04) Published CP3684 closure commit `32f5253db`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - Current queue: reconcile the remaining source, owner, caller, test, benchmark, and failure mappings to derive the unique eligible optimization count; then select the next candidate from that reconciled queue. Recheck MZ-035 timing only after a fresh eligible 8/8 host gate. FTS-011 v5 and v6 remain closed and must not be retried unchanged.
 - CP3663 screened MZ-045 and found one behavior-preserving current-path optimization already on primary: EXPLAIN workload reuse improves the recorded three-join path 1.87x, with 28.3% fewer bytes and 49.2% fewer allocations. No production code changed.
 - MZ-045's canonical compiled-plan and versioned arrangement-metadata caches are separate opt-in APIs with no non-test in-repository setup. The later clean metadata-cache result is 1.10x; M214's 1.55x result is a separate two-plan workload. Do not count either cache as a default current-path optimization.
