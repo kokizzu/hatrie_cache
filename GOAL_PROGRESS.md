@@ -1,11 +1,12 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 19:11 SGT
+## Active checkpoint — 2026-12-18 19:16 SGT
 
 - CP3699 selected M052ae, automatic native equality `LEFT JOIN`, as the next behavior-preserving SQL optimization. Test-first cases confirmed fallback parity for unmatched rows, duplicate right matches, NULL keys, left-row order, and `WHERE` after null extension; the expected-red failure was only that the native operator was not selected. The M052aa isolated-cache test target removed its `/tmp` cache, and the immediate owned-temp audit returned total `0`, `remaining: []`.
 - A separate pre-change M052p test attempt stopped before Go because `/home/kyz/.cache/go-build` is unusable (`mkdir ...: file exists`); no Go test ran and the immediate owned-temp audit was empty. Do not retry that target unchanged; use a private Go cache.
 - CP3700 closed M052ae before implementation: the automatic LEFT A/A arm spread was 5.74% versus the preregistered 5% limit; the pre-change arm medians differed by 0.35%. Go benchmark time was 37.495 seconds (about 63 seconds wall). The uncommitted test/benchmark fixtures and script edits were reverted; no production code changed. Exact samples and the no-retry rule are in `BENCHMARK.md`; the script removed its cache and the immediate owned-temp audit was empty.
 - CP3699 documentation commit `abce0328d252ef6dbcbdbd4acb1b952e5efa9515` is verified on upstream `master`; the post-push fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- CP3700 closure commit `67dc05e5228b5db682cd2e793a2e0f1aa22c03d5` is verified on upstream `master`; the post-push fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - Only local branch is `master`; the last pre-edit fetch matched `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Existing MZ035, index, text-index, Makefile, script, and recovery-artifact edits remain untouched.
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
@@ -119,6 +120,7 @@
 - [x] 2026-12-18 19:02 (0:18) Added M052ae LEFT JOIN parity coverage and preregistered its fallback baseline and rollback gates; the expected-red confirmed unchanged fallback semantics, and owned-temp audits were empty.
 - [x] 2026-12-18 19:06 (0:04) Published CP3699's test-first and benchmark-gate checkpoint as `abce0328d`; a fresh post-push fetch verified zero ahead/behind and only local `master`.
 - [x] 2026-12-18 19:10 (0:01) Closed M052ae before implementation after its automatic LEFT A/A arm spread reached 5.74%, exceeding the 5% gate; reverted the uncommitted fixture and found no task-owned temp files.
+- [x] 2026-12-18 19:16 (0:06) Published CP3700's exact M052ae instability measurements and no-retry note as `67dc05e52`; post-push verification found zero ahead/behind and only local `master`.
 - [ ] Resume source, owner, caller, test, benchmark, failure, and overlap mapping at open M052; derive the unique eligible optimization count and next candidate.
 - [ ] Recheck MZ-035 matched timing only after a fresh eligible `8/8` host gate; do not reuse the failed 17:26, 16:55, or earlier samples.
 - [ ] Select and test the next behavior-preserving candidate with a preregistered stable baseline; roll back regressions and record exact no-retry evidence. Keep FTS-011 v5 and v6 closed unless a materially changed method is preregistered.
