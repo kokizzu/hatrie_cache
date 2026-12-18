@@ -8,7 +8,7 @@
 - Crosswalk self-test passed 4 cases; Product Idea coverage remained exact at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse-reference counts remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Every validator was followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
 - No Go test or benchmark ran; no production code changed. TT-040 is an optional feature, not an eligible behavior-preserving optimization.
 - [x] 2026-12-19 04:53 (0:05) Screened TT-040 and recorded its current owner, caller gap, non-equivalent benchmark, overlapping sources, and closed attempts.
-- [ ] Publish CP3745's TT-040 scope record and verify its receipt on upstream `master`.
+- [x] 2026-12-19 04:55 (0:03) Published CP3745's TT-040 scope screen as `59df1f2648a88e106e278e27e15239b0de799874`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
 - [ ] Continue source mapping from TT-041, then map remaining Engine, Backlog, and Round 2 rows.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011, MZ-035, and revised M052ae only after fresh passing `8/8` host gates; do not reuse prior failed samples.
@@ -62,7 +62,7 @@
 - Crosswalk self-test passed 4 cases; Product Idea coverage was exact at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse-reference coverage remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Every validator was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. Duplicate-recipe warnings came from unrelated dirty Makefile modules.
 - No Go tests or benchmarks ran, and no production code changed. The existing saved TT-040 benchmark was reviewed but not rerun.
 - [x] 2026-12-19 04:53 (0:05) Screened and documented TT-040's implementation, caller status, benchmark limits, source overlaps, and failed-attempt boundaries.
-- [ ] Publish CP3745's TT-040 scope record and verify its receipt on upstream `master`.
+- [x] 2026-12-19 04:55 (0:03) Published the CP3745 scope record as `59df1f2648a88e106e278e27e15239b0de799874`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
 
 ## Checkpoint CP3744 — TT-039 transparent credential rotation scope screen — 2026-12-19
 
