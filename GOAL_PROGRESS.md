@@ -5,6 +5,7 @@
 - CP3730's TT-029 scope disposition is published and verified on upstream `master`. Its opt-in BEFORE callbacks have no non-test registration/caller and do not qualify as existing-path optimizations.
 - Fresh host sample at 02:07:21 SGT: load1/load5/load15 `10.04/10.84/8.64`, 1 runnable task on 32 CPUs. The runnable limit passed, but all load windows exceeded the `8/8` threshold. No candidate test or benchmark was started; the visible process scan showed only the shell and inspection utilities. `make -s optimization-tmp-current-status` reported total `0`, `remaining: []`.
 - [x] 2026-12-19 02:07 (0:02) Deferred the TT-011 metadata-reader run on the failed fresh host gate; do not reuse the 02:07:21 sample. It also blocks the other host-gated measurements below.
+- [x] 2026-12-19 02:10 (0:03) Published CP3731 as `619ef3e678c55b0841524eb1d88580c3ff36a72d`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse the failed 02:07:21 sample.
@@ -32,7 +33,7 @@
 - Fresh read-only host sample at 02:07:21 SGT was load1/load5/load15 `10.04/10.84/8.64`, with 1 runnable task on 32 CPUs. The load limits failed despite the runnable count passing. Visible process inspection showed only the current shell and read-only inspection commands; no candidate test or benchmark ran.
 - `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. This host sample is not reusable; all host-gated measurements below need a new eligible sample.
 - [x] 2026-12-19 02:07 (0:02) Deferred TT-011 timing on the failed `8/8` load gate; no test, benchmark, or candidate scratch was created.
-- [ ] Publish CP3731's host-gate deferral and verify the receipt on upstream `master`.
+- [x] Published CP3731's host-gate deferral as `619ef3e678c55b0841524eb1d88580c3ff36a72d`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; do not reuse 02:07:21.
