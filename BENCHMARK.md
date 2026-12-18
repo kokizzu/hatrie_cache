@@ -38611,6 +38611,26 @@ a speedup; unique indexed inserts cost 1.11x the ordinary indexed path, with
 23 additional bytes and one additional allocation per operation. This is an
 opt-in feature cost, not a regression to the default insert path.
 
+<a id="tt-027-scope-and-retry-disposition"></a>
+### TT-027 scope and retry disposition
+
+The exact branch commit `25f52fa89b2a5c2302ea840918bc1ed99e1f3db4` was
+deferred at CP2182 before application because the checked constructor adds an
+opt-in dependency-validation contract and had no current-primary caller. Git
+history now confirms that exact commit is an ancestor of `master`, and the API
+is already present; do not replay or cherry-pick it. The legacy
+`NewMaterializedSource` declaration-order behavior remains unchanged.
+
+The saved five-sample comparison in [the TT-027 guide](TT027_GENERATED_COLUMNS.md)
+reports 704.5 vs. 697.7 ns/op for legacy and validated materialization (1.01x,
+with the same 1,032 B/op and 8 allocs/op), while the validated constructor is
+5.46x slower and uses 3.97x the bytes and 13x the allocations. The measured
+materialization excludes constructor setup. With no non-test caller and no
+existing path improved, this is a scope deferral rather than a failed
+performance experiment; exclude TT-027 from the eligible optimization count.
+Reconsider only with a real in-repository caller and an end-to-end workload that
+can establish an existing-path gain while preserving behavior.
+
 <a id="rej-t227-validation-contract-and-cost-001"></a>
 ### Related rejected proposal: T227 per-field validation
 
