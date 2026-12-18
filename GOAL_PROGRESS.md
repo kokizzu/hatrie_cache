@@ -1,11 +1,11 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-19 00:58 SGT
+## Active checkpoint — 2026-12-19 01:01 SGT
 
 - CP3725 maps Engine `TT-025` as an opt-in uniqueness API, not a behavior-preserving optimization. The current `BuildUniqueIndex` method has no non-test in-repository caller; focused tests cover duplicate-build rejection/atomicity and multiple `NULL` values. The matched five-sample benchmark shows no build speedup claim and a 1.11x slower unique indexed insert (+23 B/op, +1 allocation).
 - Cross-source mapping distinguishes Tarantool `T-U22` multi-index admission, Backlog `TR-23`/`TR-31`, Round 2 `T227`, and the absence of exact Redpanda/FTS matches. Recovered a missing `BENCHMARK.md` no-retry record for T227: its exact branch commit changed accepted value/error behavior and claimed 10.4% slower validation without raw receipts; rejected before tests/application. The historical TT-025 commit was deferred at CP1768 but is now an ancestor of primary `master`; do not replay it or count this API as an optimization.
 - Baseline `make -s test-inspiration-crosswalk-audit` passed 4 cases, `make -s verify-benchmark-md-update` passed, and core catalog-reference inspection completed. Immediate owned-temp audits after each target returned total `0`, `remaining: []`. No Go test, benchmark, production edit, or behavior change was made in this documentation-only screen.
-- [ ] Publish the TT-025 source mapping, recovered T227 no-retry record, and CP3725 checkpoint to `master`; fetch and verify the upstream receipt.
+- [x] 2026-12-19 01:01 (0:15) Published CP3725 as `bf9a19fbe38a0c0aba0229be20fa83f1f5f79e6f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - Post-edit: crosswalk self-test 4/4, `verify-benchmark-md-update: ok`, and core reference counts 87/151 Engine Ideas, 95/163 Backlog, 111/154 Round 2. All immediate owned-temp audits were total `0`, `remaining: []`; scoped Markdown diff check passed.
 - An unscoped `git diff --check` surfaced a pre-existing trailing blank line at `make/optimization.mk:144`; this unrelated dirty file was left untouched.
 - [ ] Screen TT-026 against its current owner, callers, tests, benchmark, catalog overlap, and failure history.
