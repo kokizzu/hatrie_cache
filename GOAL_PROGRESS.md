@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 10:56 SGT
+## Active checkpoint — 2026-12-18 11:35 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - CP3659 `3502f996f` and its receipt `c7d1492ef` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. `master` remains the only local branch.
@@ -29,6 +29,7 @@
 - CP3674 mapped Round 2 T219's generic `HashIndex` owner and caller status, distinguished it from the separate `PackedHashIndex` proposal, and recorded the closed `LookupInto` exact-capacity A/A schedule. The parity test passed before timing; five of six controls were unstable, so no candidate measurement or production edit exists. The catalog-wide unique eligible count remains unknown.
 - CP3674 mapping commit `b617bcb1ff6074dba74fec7d414098c8fa49eaee` is verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - CP3675's fresh shared MZ-035/FTS-011 gate at 11:27:41 SGT failed all three load limits (`9.27/8.95/8.56`, 2 runnable on 32 CPUs); neither candidate ran. Do not reuse this sample.
+- CP3676's fresh shared MZ-035/FTS-011 sample at 11:34:51 SGT failed all load limits (`8.56/8.70/8.54`, 1 runnable on 32 CPUs). No candidate runner was active; no test, benchmark, or harness started. The immediate owned-temp audit returned total `0`, `remaining: []`. Do not reuse this sample.
 - CP3663 screened MZ-045 and found one behavior-preserving current-path optimization already on primary: EXPLAIN workload reuse improves the recorded three-join path 1.87x, with 28.3% fewer bytes and 49.2% fewer allocations. No production code changed.
 - MZ-045's canonical compiled-plan and versioned arrangement-metadata caches are separate opt-in APIs with no non-test in-repository setup. The later clean metadata-cache result is 1.10x; M214's 1.55x result is a separate two-plan workload. Do not count either cache as a default current-path optimization.
 - The CP1783/CP1852 missing-base deferrals for exact commit `06a065cc4` are superseded: that measured workload-reuse change is now on `master`. Exact recommendation-cache SHA `4ccbc7121c66a2977155c0b2ac55c34e7170ebbe` was deferred before tests; do not retry it unchanged because its branch-only cache-hit result does not measure an in-tree caller or current path.
@@ -175,6 +176,14 @@
 - Fresh read-only sample at 11:27:41 SGT reported load1/load5/load15 `9.27/8.95/8.56`, with 2 runnable tasks on 32 logical CPUs. All load windows exceeded the registered `8/8` limit; process inspection found no candidate test or benchmark job.
 - No MZ-035 or FTS-011 test, benchmark, harness setup, candidate timing, or task-owned temporary path was created. Do not reuse this sample for either candidate.
 - [x] 2026-12-18 11:28 (0:00) Deferred MZ-035 and FTS-011 timing at the failed fresh `8/8` gate; no test, benchmark, or scratch was created.
+- [ ] Recheck either candidate only after a later fresh eligible `8/8` host sample.
+- [ ] Continue source-to-source mapping and derive the unique eligible-optimization count.
+
+## CP3676 — shared MZ-035 and FTS-011 host-gate deferral — 2026-12-18
+
+- Fresh read-only sample at 11:34:51 SGT reported load1/load5/load15 `8.56/8.70/8.54`, with 1 runnable task on 32 logical CPUs. All three load windows exceeded the registered `8/8` limit. Process inspection found no candidate test or benchmark job.
+- No MZ-035 or FTS-011 test, benchmark, harness setup, candidate timing, production edit, or task-owned temporary path was created. The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. Make printed the existing duplicate-recipe warnings from unrelated dirty modules. Do not reuse this sample.
+- [x] 2026-12-18 11:35 (0:00) Rechecked the shared candidate gate; deferred both runs on load, confirmed no active runner, and verified the owned-temp inventory was empty.
 - [ ] Recheck either candidate only after a later fresh eligible `8/8` host sample.
 - [ ] Continue source-to-source mapping and derive the unique eligible-optimization count.
 
