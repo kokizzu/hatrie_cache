@@ -30826,6 +30826,13 @@ BenchmarkTT011RestorePointInTime-32    10  3684296 ns/op  422128 B/op  1616 allo
 BenchmarkTT011RestorePointInTime-32    10  3713752 ns/op  422147 B/op  1618 allocs/op
 BenchmarkTT011RestorePointInTime-32    10  3689795 ns/op  425501 B/op  1617 allocs/op
 ```
+
+The metadata-reader substitution remains unmeasured. A fresh host sample around
+22:14 SGT on 2026-12-18 read load averages `10.65/9.44/8.89`, 9 runnable tasks,
+and 32 logical CPUs, failing the strict `8/8` gate. No TT-011, MZ-035, or M052ae
+runner was active; no benchmark, test, candidate edit, or task-owned temporary
+path started. Do not reuse this sample; take a later fresh sample before timing.
+
 <a id="mz-07-frontier-aware-source-backpressure"></a>
 ## MZ-07 Frontier-Aware Source Backpressure
 
