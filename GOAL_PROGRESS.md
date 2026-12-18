@@ -1,10 +1,11 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 19:03 SGT
+## Active checkpoint — 2026-12-18 19:07 SGT
 
 - CP3699 selected M052ae, automatic native equality `LEFT JOIN`, as the next behavior-preserving SQL optimization. Test-first cases confirmed fallback parity for unmatched rows, duplicate right matches, NULL keys, left-row order, and `WHERE` after null extension; the expected-red failure was only that the native operator was not selected. The M052aa isolated-cache test target removed its `/tmp` cache, and the immediate owned-temp audit returned total `0`, `remaining: []`.
 - A separate pre-change M052p test attempt stopped before Go because `/home/kyz/.cache/go-build` is unusable (`mkdir ...: file exists`); no Go test ran and the immediate owned-temp audit was empty. Do not retry that target unchanged; use a private Go cache.
 - M052ae's benchmark plan is preregistered in `BENCHMARK.md`: five samples per arm, each arm spread at most 5%, and automatic/fallback medians within 5% before implementation. The post-change acceptance gate requires exact parity and native operator selection, at least 10% lower median time, and no increase in bytes or allocations; the existing INNER path is a guardrail. No timing has run yet.
+- CP3699 documentation commit `abce0328d252ef6dbcbdbd4acb1b952e5efa9515` is verified on upstream `master`; the post-push fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - Only local branch is `master`; the last pre-edit fetch matched `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Existing MZ035, index, text-index, Makefile, script, and recovery-artifact edits remain untouched.
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
@@ -116,6 +117,7 @@
 - CP3698 deferral commit `171c69627b581ef5034284b17837ff047a6309db` is verified on upstream `master`; the post-push fetch matched `HEAD == FETCH_HEAD == origin/master == 171c69627b581ef5034284b17837ff047a6309db`, with zero ahead/behind and only local `master`.
 - [x] 2026-12-18 18:40 (0:02) Published CP3698's MZ-035 host-gate deferral note as `171c69627`; the fetched upstream receipt matched exactly.
 - [x] 2026-12-18 19:02 (0:18) Added M052ae LEFT JOIN parity coverage and preregistered its fallback baseline and rollback gates; the expected-red confirmed unchanged fallback semantics, and owned-temp audits were empty.
+- [x] 2026-12-18 19:06 (0:04) Published CP3699's test-first and benchmark-gate checkpoint as `abce0328d`; a fresh post-push fetch verified zero ahead/behind and only local `master`.
 - [ ] Run M052ae's preregistered pre-change five-sample A/A benchmark; close without implementation if the 5% spread/median gates fail.
 - [ ] Implement native equality LEFT JOIN only if baseline is stable; rerun parity and benchmark, rolling back any correctness or performance regression.
 - [ ] Reconcile remaining source, owner, caller, test, benchmark, failure, and overlap mappings; derive the unique eligible optimization count.
