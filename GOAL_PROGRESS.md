@@ -1,11 +1,11 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-19 01:12 SGT
+## Active checkpoint — 2026-12-19 01:14 SGT
 
 - CP3726 maps Engine `TT-026` to the existing opt-in `TR-20` `VersionedTuple`/HTV1 boundary. It is an additive public API with no non-test in-repository caller, not an optimization of an existing path. Versioned validation is 1.03x slower than the unversioned check within benchmark noise, with zero allocations; the HTV1 marshal/unmarshal measurements have no previous equivalent.
 - `T-U40` physical-format negotiation and `T-U20` row migration are adjacent but distinct. Recovered the missing `BENCHMARK.md` no-retry entry for Round 2 `T228`: exact branch SHA `f934ec441c0efb05ad3cbd59efbbee24e0a65f2e` adds compatible reads without an existing operation, and its branch-only exact-shape read was reported 0.5% slower without raw receipts. It was rejected before application/tests. Do not retry unchanged.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s verify-benchmark-md-update` passed before and after the edits. `make -s inspect-core-catalog-crosswalk` remains at 87/151 Engine Ideas, 95/163 Backlog, and 111/154 Round 2 rows referenced by Product Idea Gaps. All immediate owned-temp audits were total `0`, `remaining: []`; scoped Markdown `git diff --check` passed. No Go tests, benchmarks, production edits, or behavior changes were made.
-- [ ] Publish the TT-026 mapping, recovered T228 no-retry record, and CP3726 checkpoint to `master`; fetch and verify the upstream receipt.
+- [x] 2026-12-19 01:14 (0:13) Published CP3726 as `53099ba1f4c91ee478f323e68246a474f56f3c06`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - After linking the Round 2 T228 row to the restored failure record, `make -s verify-inspiration` passed (652 primary IDs); the immediate owned-temp audit returned total `0`, `remaining: []`.
 - [ ] Screen TT-027 against its current owner, callers, tests, benchmark, catalog overlap, and failure history.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate.
