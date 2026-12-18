@@ -753,6 +753,36 @@ are direct or adjacent links only; where the catalogs have no exact counterpart,
 the note preserves the distinction rather than treating a related row as a
 replacement.
 
+### Engine owner detail: MZ-046 frontier-aware cancellation
+
+Engine MZ-046 is implemented on primary as `hatPipeline.NewFrontierCancellation`,
+an opt-in context canceled when one named `FrontierRegistry` lower frontier
+reaches a target. A repository-wide non-test caller search found no production
+construction or use; query and pipeline wiring remain caller-owned. The matched
+current-primary sample is 6.7% slower than manual cause-aware `WaitUntil`, so
+this is a control capability rather than a measured current-path optimization.
+See the [API notes](MZ046_FRONTIER_CANCELLATION.md) and
+[benchmark reconciliation](BENCHMARK.md#mz-046-frontier-aware-cancellation).
+
+The nearest cross-catalog rows are Materialize M-U17 (backfill/frontier
+handoff), M-U43 (sink backpressure with cancellable waits), and M-U48
+(source-health retry/backoff/cancellation); Tarantool T-U53 provides a
+separate scalar logical frontier with cancellation-aware waits; Round 2 M209
+covers monotone logical frontiers, while M230 proposes a different source
+backpressure publish contract. These are adjacent capabilities with distinct
+owners and caller contracts. There is no exact FTS or Redpanda counterpart.
+Backlog MZ-46 is a schema migration barrier and is a numeric collision, not a
+frontier-cancellation equivalent.
+
+Retry history: exact branch commit
+`5b83eb6e4a4654875ff45a74b83aadc3bb996511` was rolled back because it added an
+uncalled API without measured end-to-end work saved; do not retry that SHA
+unchanged. The later adaptation is already on primary as
+`1a990f0a20a706619aceffbb51c7317cdf5797de`, but still has no in-tree caller or
+qualified current-path gain. The first baseline overlay benchmark failed to
+compile after including candidate-only benchmark code; the dedicated baseline
+fixture passed, so do not repeat that overlay unchanged.
+
 | Product Idea Gaps row | Related Engine Ideas rows | Related Backlog rows | Related Round 2 rows | Crosswalk note |
 | --- | --- | --- | --- | --- |
 | `M-U15` | `MZ-007`, `MZ-010` | `MZ-18`, `MZ-25`, `MZ-43` | `M201`, `M202`, `M242`, `M245` | The source-status catalog reports readiness, frontier, lag, and bounded error state. Freshness rejection, subscription progress, and operator metrics consume or expose related state but do not provide the same one-call source-status contract. |
@@ -878,7 +908,7 @@ production optimizations.
 | --- | --- | --- |
 | `T-U50` cluster-wide configuration watch | `T-U27` (same `ConfigWatchLog` owner); Engine `MZ-010` (query/command subscription, adjacent); Backlog `TR-40` and Round 2 `T240` (cancellation, adjacent); no direct Redpanda match | `hatTopology.ConfigWatchLog` already provides an authenticated bounded version log, but has no non-test constructor caller and still scans retained events from the ring start. Prefix filtering from T-U27 and whole-stream cursor seeking are distinct read operations on the same owner. The prior indexed cursor object `bb59a7a3b740ee32d9c0b0a2da8c36161f2ba7e3` is absent from current primary, predates prefix reads, and is not safe to apply unchanged. `benchmark-t-u50` remains the broad ungated benchmark. New `benchmark-t-u50-aa` adds the `8/8` host gate and focused cursor controls, but its first `1s × 5` A/A failed stability in 11 of 18 workloads, so candidate timing remains closed. See [T-U50 history](BENCHMARK.md) and [T-U50 progress](GOAL_PROGRESS.md). |
 | `T-U52` per-peer adaptive breaker policy | Engine `TT-003` (route-cache cooldown, adjacent); Backlog `TR-45` (related breaker with different compact-session/replication owners); no matching Round 2 or Redpanda row | Current primary already has opt-in adaptive cooldown in `hatPeer.ConnectionPool`, but no non-test constructor caller was found. Its synthetic failing-dial benchmark reports 430.1 vs. 452.7 ns/op for adaptive versus fixed cooldown, with 224 B/op and 4 allocations in both; reduced probes trade off slower recovery detection. A different rejected `hatReplication` branch policy cost 6.20x for admission and 1.70x for failure recording, without allocation savings; do not reoffer it. See [current breaker measurements](BENCHMARK.md#adaptive-peer-circuit-breaker), [rejected branch policy](BENCHMARK.md#rej-tu52-adaptive-breaker-hot-path-cost-001), and [review history](GOAL_PROGRESS.md#L32317). |
-| `T-U53` logical-time progress frontiers | Round 2 `M209` (same broad monotone logical-frontier idea, query/subscription owner); Engine `MZ-006` and Backlog `MZ-08` (multidimensional antichains, adjacent); no direct Redpanda match | `hatDataStructure.LogicalFrontier` already exists on primary, but has no non-test caller. Its 64-source advance comparison is 26.33 vs. 33.45 ns/op and allocation-free; a deterministic 64-source snapshot is 6,994 ns/op, 1,888 B, and 4 allocations. These primitive measurements do not establish a caller-level gain. The old exact source commit is already on primary; do not reapply it. See [benchmark and disposition](BENCHMARK.md#rej-tu53-logical-frontier-new-api-001) and [history reconciliation](GOAL_PROGRESS.md). |
+| `T-U53` logical-time progress frontiers | Round 2 `M209` (same broad monotone logical-frontier idea, query/subscription owner); Engine `MZ-006` and `MZ-046` (adjacent frontier/cancellation controls) and Backlog `MZ-08` (multidimensional antichains); no direct Redpanda match | `hatDataStructure.LogicalFrontier` already exists on primary, but has no non-test caller. MZ-046 is a separate context-cancellation helper over `FrontierRegistry`, also without a non-test caller; its matched active-path sample is 6.7% slower. The T-U53 64-source advance comparison is 26.33 vs. 33.45 ns/op and allocation-free; a deterministic 64-source snapshot is 6,994 ns/op, 1,888 B, and 4 allocations. These primitive measurements do not establish a caller-level gain. The old exact T-U53 source commit is already on primary; do not reapply it. See [MZ-046 disposition](GOAL_PROGRESS.md), [T-U53 benchmark and disposition](BENCHMARK.md#rej-tu53-logical-frontier-new-api-001), and [T-U53 history reconciliation](GOAL_PROGRESS.md). |
 | `T-U54` sparse primary-key marks | Engine `CH-002` (existing sparse mark/range pruning, direct capability overlap but different owner); Backlog `CH-06` (mark metadata cache, adjacent); no matching Round 2 or Redpanda row | The generic `SparsePrimaryIndex` API is already on primary but has no non-test caller; SQL's typed-columnar sparse marks use a separate implementation. Its historical index build was 2.06x slower than full-key copying for 32x less memory, while the 1.17x block-location result omitted row scanning. A test-first local correction now makes lower-bound windows include the first duplicate block across anchors; its performance comparison remains gated, and no production speedup is claimed. Do not reapply the old source commit or treat its stage-only result as end-to-end evidence. See [T-U54 result and pending correctness fix](BENCHMARK.md#rej-tu54-sparse-window-cross-anchor-duplicates-001) and [history reconciliation](GOAL_PROGRESS.md). |
 | `T-U55` min/max zone-map data skipping | Engine `CH-002` (physical sparse-mark/part pruning, adjacent); Backlog `CH-06` (sparse-mark cache, adjacent); no matching Round 2 or Redpanda row | The generic `ZoneMapIndex` source is already on primary, but has no non-test caller. SQL numeric `ColumnarNumericSegments` already uses segment minima and maxima for production range pruning, so the generic index is not integrated with that path. Historical generic API measurements range from 10.7x faster for clustered equality to 4.13x slower for raw-value-copy build; candidates still require row verification. Do not reapply the old source commit or count these microbenchmarks as an end-to-end production gain. See [benchmark and disposition](BENCHMARK.md#rej-tu55-zone-map-unintegrated-new-api-001) and [history reconciliation](GOAL_PROGRESS.md). |
 

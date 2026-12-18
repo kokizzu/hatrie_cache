@@ -38318,13 +38318,37 @@ Median comparison:
 | Path | Median time | Memory | Allocations | Relative CPU |
 | --- | ---: | ---: | ---: | ---: |
 | Manual `WaitUntil` + cause-aware context | 976.2 ns/op | 680 B/op | 12 | 1.00x |
-| `FrontierCancellation` | 1,064 ns/op | 672 B/op | 9 | 1.09x |
+| `FrontierCancellation` | 1,165 ns/op | 672 B/op | 9 | 1.19x |
 | Already-reached fast path | 238.3 ns/op | 160 B/op | 3 | n/a |
 
-The active watcher costs 9% CPU in this controlled microbenchmark, reduces
-allocation bytes by 1.2%, and reduces allocations by 25%. It is opt-in because
-an active watcher uses one goroutine per guarded operation; callers should
-close it when the operation finishes before the frontier does. See
+The original summary table had an incorrect `FrontierCancellation` median
+(`1,064 ns/op`) and ratio (`1.09x`). Recomputing from the five raw samples
+above gives a median of `1,165 ns/op`, or 1.19x the cause-aware manual-wait
+median. That run is historical evidence and is superseded for the current
+primary implementation by the later matched comparison below.
+
+### Current-primary matched comparison — CP1743
+
+The later same-run comparison recorded in [GOAL_PROGRESS.md](GOAL_PROGRESS.md)
+measured cause-aware manual `WaitUntil` at 802.6 ns/op, 680 B/op, and 12
+allocations, versus `FrontierCancellation` at 856.3 ns/op, 672 B/op, and 9
+allocations. The active helper was 6.7% slower, despite 8 fewer bytes and 3
+fewer allocations. Its already-reached path measured 198.3 ns/op without a
+matched manual control. The helper has no non-test in-repository caller, so it
+is an opt-in capability and not a measured current-path optimization.
+
+The exact original branch commit
+`5b83eb6e4a4654875ff45a74b83aadc3bb996511` was rejected and rolled back because
+it added an API without an in-tree caller or measured end-to-end work saved.
+Do not retry that SHA unchanged. Its later adaptation is already on `master` as
+`1a990f0a20a706619aceffbb51c7317cdf5797de`; the current-primary comparison
+still does not qualify it as a performance optimization. The first baseline
+overlay benchmark also failed to compile because it included candidate-only
+benchmark code; use the dedicated baseline fixture and do not repeat that
+overlay unchanged. Focused tests and the dedicated baseline passed in CP1743.
+
+The active watcher uses one goroutine per guarded operation; callers must close
+it when work finishes before the frontier does. See
 [MZ046_FRONTIER_CANCELLATION.md](MZ046_FRONTIER_CANCELLATION.md).
 
 ## MZ-047 Session Compute Routing

@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — 2026-12-18 07:23 SGT
+## Active checkpoint — 2026-12-18 10:08 SGT
 
 - `master` is the only local branch. CP3643/3644 checkpoint and receipt commits, CP3645–3650 (`4c218e800`, `8b411c7c3`, `aa13604f4`, `515a1135e`, `ca425d1b9`, `fdc671b89`, `d508a01f4`, `ceb1a50b0`, `719854c7c`, `5526e2fee`), CP3650 receipt `599e019b4`, CP3651 (`8029fb604`, receipt `cb99e0e36`), CP3652 (`b946f109a`, receipt `a1e32beac`), CP3653 `47b80becb`, CP3654 (`6327efba2`, receipt `fdb042b7d`), CP3655 (`00a6fcfa1`, receipt `c59aae30d`), CP3656 (`067ab987f`, receipt `c553e7230`), CP3657 `9c7a51587`, and CP3658 (`9ee2f6b12`, receipt `70fec708b`) are verified on upstream `master`; the latest post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. Existing unrelated source, Makefile, script, and recovery-artifact edits remain untouched.
 - CP3659 `3502f996f` and its receipt `c7d1492ef` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. `master` remains the only local branch.
@@ -8,6 +8,7 @@
 - CP3661 MZ-043 screen `f1f5223a5` and receipt `c119b5eb2` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - CP3662 MZ-044 source screen `74888e14c` and receipt `e34834cd4` are verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind.
 - CP3663 MZ-045 source checkpoint `2dc97910e` is verified on upstream `master`; the post-push fetch matched `HEAD`, `FETCH_HEAD`, and `origin/master` with zero ahead/behind. This checkpoint records that receipt.
+- CP3664 MZ-046 source reconciliation is prepared for publication on the verified primary; pre-edit fetch matched `HEAD == FETCH_HEAD == origin/master == 0d05450b8632790306517904bee0631606a3ecaa`, with zero ahead/behind. Existing unrelated working-tree and recovery-artifact edits remain untouched.
 - CP3663 screened MZ-045 and found one behavior-preserving current-path optimization already on primary: EXPLAIN workload reuse improves the recorded three-join path 1.87x, with 28.3% fewer bytes and 49.2% fewer allocations. No production code changed.
 - MZ-045's canonical compiled-plan and versioned arrangement-metadata caches are separate opt-in APIs with no non-test in-repository setup. The later clean metadata-cache result is 1.10x; M214's 1.55x result is a separate two-plan workload. Do not count either cache as a default current-path optimization.
 - The CP1783/CP1852 missing-base deferrals for exact commit `06a065cc4` are superseded: that measured workload-reuse change is now on `master`. Exact recommendation-cache SHA `4ccbc7121c66a2977155c0b2ac55c34e7170ebbe` was deferred before tests; do not retry it unchanged because its branch-only cache-hit result does not measure an in-tree caller or current path.
@@ -37,6 +38,19 @@
 - Fresh host-gate recheck at 04:16:18 SGT failed all three `8/8` load limits (`20.12/17.51/15.48`, 12 runnable tasks on 32 CPUs). No MZ-035 test or benchmark ran. The catalog-crosswalk audit still reports 85/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea references; these counts do not establish source coverage or optimization eligibility.
 - Fresh MZ-035 gate at 04:32:36 SGT also failed all three limits (`17.23/16.19/16.23`, 17 runnable tasks on 32 CPUs). No MZ-035 test or benchmark ran; no matching `make`, `go`, `bash`, or `hatSql.test` process was listed. Do not reuse this sample.
 - The global hundreds-of-optimizations goal remains open. Continue with a fresh MZ-035 gate when eligible and source mapping while timing is gated; retain correctness-first parity and rollback requirements.
+
+## CP3664 — MZ-046 frontier-aware cancellation source reconciliation — 2026-12-18
+
+- Engine MZ-046 is present on primary as opt-in `hatPipeline.NewFrontierCancellation` (source commit `1a990f0a20a706619aceffbb51c7317cdf5797de`). A repository-wide non-test Go search found no construction or caller; query/pipeline wiring remains caller-owned, so this is not an eligible current-path performance optimization.
+- CP1743's matched current-primary run records manual cause-aware `WaitUntil` at 802.6 ns/op, 680 B/op, 12 allocations and `FrontierCancellation` at 856.3 ns/op, 672 B/op, 9 allocations: 6.7% slower, 8 fewer bytes, and 3 fewer allocations. The already-reached path is 198.3 ns/op without a matched control. No current-path gain is counted.
+- Corrected `BENCHMARK.md`'s older raw-sample table: its `FrontierCancellation` median is 1,165 ns/op, not 1,064; compared with the cause-aware baseline median of 976.2 ns/op, this historical run is 1.19x slower. The newer same-run primary comparison is used for disposition.
+- Cross-source screen: Materialize M-U17, M-U43, and M-U48 are adjacent but have different handoff/backpressure/health-policy owners; Tarantool T-U53 is a distinct scalar logical frontier with cancellation-aware waits; Round 2 M209 covers monotone logical frontiers and M230 has a separate source publish/backpressure contract. No exact FTS or Redpanda counterpart was found. Backlog MZ-46 is the unrelated schema migration barrier numeric collision.
+- No-retry history: exact Round69 SHA `5b83eb6e4a4654875ff45a74b83aadc3bb996511` was rejected and rolled back for adding an uncalled API without end-to-end work saved. The later adaptation is already on primary and still has no caller; do not retry the old SHA unchanged. The first baseline overlay benchmark failed to compile with candidate-only benchmark code; its dedicated baseline fixture passed, so do not repeat the broken overlay unchanged. Prior focused, race, and package tests passed in CP1743; no production code or tests changed in this docs-only screen.
+- Test-first documentation baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4/4; post-edit `make -s inspect-core-catalog-crosswalk` exited 0 with 86/151 Engine, 95/163 Backlog, and 111/154 Round 2 references; `make -s verify-benchmark-md-update` passed; `make -s verify-inspiration` passed with 432 items. Each test/audit was followed immediately by `make -s optimization-tmp-current-status`, exit 0 with total `0`, `remaining: []`. `git diff --check` passed. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules. No production test or benchmark was rerun because no implementation changed.
+- [x] 2026-12-18 10:08 (2:45) Screened MZ-046 as an opt-in helper without an in-tree caller, corrected its benchmark median, mapped adjacent source rows, and recorded the rejected SHA and failed-overlay no-retry notes.
+- [ ] Publish CP3664 after the documentation validators pass, then fetch and verify its receipt on upstream `master`.
+- [ ] Continue source mapping from MZ-047 and derive the unique eligible-optimization count.
+- [ ] Recheck MZ-035 only after a fresh eligible `8/8` sample; do not reuse the failed 06:14:53 sample.
 
 ## CP3663 — MZ-045 plan-equivalence source reconciliation — 2026-12-18
 

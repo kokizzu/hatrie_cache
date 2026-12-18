@@ -27,19 +27,21 @@ replication, or default query behavior.
 
 ## Measurements
 
-Five 500 ms samples on Linux/amd64, AMD Ryzen 9 5950X with `-cpu=1`. The
-active-path comparison creates a registry, waits for one frontier advancement,
-and then waits for cancellation. The baseline uses `context.WithCancelCause`
-so the cancellation-cause work is included on both sides.
+The later matched current-primary run recorded in CP1743 compares the active
+helper with manual `WaitUntil`, including `context.WithCancelCause` on both
+sides. The original sample set and its corrected raw median are retained in
+[BENCHMARK.md](BENCHMARK.md#mz-046-frontier-aware-cancellation).
 
 | Path | Median time | Memory | Allocations | Relative CPU |
 | --- | ---: | ---: | ---: | ---: |
-| Manual `WaitUntil` + cause-aware context | 976.2 ns/op | 680 B/op | 12 | 1.00x |
-| `FrontierCancellation` | 1,064 ns/op | 672 B/op | 9 | 1.09x |
-| Already-reached fast path | 238.3 ns/op | 160 B/op | 3 | n/a |
+| Manual `WaitUntil` + cause-aware context | 802.6 ns/op | 680 B/op | 12 | 1.00x |
+| `FrontierCancellation` | 856.3 ns/op | 672 B/op | 9 | 1.07x |
+| Already-reached fast path | 198.3 ns/op | 160 B/op | 3 | n/a |
 
-The active watcher costs 9% CPU in this controlled microbenchmark, reduces
-allocation bytes by 1.2%, and reduces allocations by 25%. It is opt-in because
-an active watcher intentionally uses one goroutine per guarded operation;
-callers should always call `Close` when the operation finishes before the
-frontier does.
+The active path is 6.7% slower, while using 8 fewer bytes and 3 fewer
+allocations. The already-reached path has no matched manual control. The helper
+has no non-test in-repository caller, so these results do not qualify it as an
+existing-path optimization. It remains opt-in and uses one goroutine per active
+guard; callers should always call `Close` when the operation finishes before
+the frontier does. The original branch SHA was rolled back for adding an
+uncalled API without measured end-to-end work saved; do not retry it unchanged.
