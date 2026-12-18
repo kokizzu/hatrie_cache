@@ -45090,6 +45090,33 @@ arms, following the independently validated CH-037 v3 harness design.
   unchanged. This is an environment deferral, not a candidate result. Wait for
   a later fresh eligible sample and do not reuse this one.
 
+#### FTS-011 v5 one-shot closure — 2026-12-18 14:16 SGT
+
+- `make -s benchmark-ch030-dynamic-map-exists-aa-v5` reran the preregistered
+  harness successfully: all six 10,000-row exact-result parity cells passed
+  (`hat/hatSql`, 1.214s), and the prerequisite's immediate temporary-path audit
+  returned total `0`, `remaining: []`.
+- The fresh outer gate passed at load1/load5/load15 `5.49/5.73/6.80`, with 5
+  runnable tasks on 32 CPUs. The isolated runner pinned to CPU 0; its inner
+  gates passed before fixture setup and before the first control cell.
+- The first unchanged-source control cell (10,000 rows, 10% per-path presence,
+  2 paths) failed the exact raw resource comparison across four fixed-work
+  queries: arm A reported 28,591,376 bytes and 381,110 allocations; arm B
+  reported 28,591,352 bytes and 381,109 allocations. The 24-byte/one-allocation
+  mismatch closed the one-shot before any timed block or candidate phase. This
+  is control instability, not a candidate regression or performance result.
+- The schedule receipt was consumed at
+  `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/aa-schedule-v5.json`.
+  The runner reported `scratch_removed=True`; the immediate post-runner
+  `make -s optimization-tmp-current-status` audit returned total `0`,
+  `remaining: []`. The complete target took 2m43s; the failing Go test took
+  0.117s. Preserve this outcome and do not retry v5 unchanged. Any further
+  calibration needs a materially revised, preregistered resource protocol.
+- Raw evidence: `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/test-20261218T061042.777497Z.log`
+  (harness, 3,775 bytes) and
+  `recovery-artifacts/ch030-dynamic-map-exists-20261217-v5/test-20261218T061319.524175Z.log`
+  (one-shot failure, 753 bytes).
+
 ## CH-042 per-query A/A stability closure — 2026-12-16 22:20 SGT
 
 - `make -s benchmark-ch042-hattrie-sampling-aa` passed the fresh outer `8/8`

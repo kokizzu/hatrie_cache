@@ -1,0 +1,8 @@
+=== RUN   TestCH030DynamicMapExistsUnchangedSourceAAV5
+    ch030_dynamic_map_exists_aa_v5_test.go:415: host_gate=pass stage=v5 before fixture setup load=5.96/6.08/6.77 runnable=5 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch030_dynamic_map_exists_aa_v5_test.go:424: host_gate=pass stage=v5 before control cell setup load=5.96/6.08/6.77 runnable=4 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch030_dynamic_map_exists_aa_v5_test.go:426: control cell rows=10000 presence=10 paths=2: unchanged-source raw resource totals differ: A={queries:4 bytes:28591376 allocs:381110} B={queries:4 bytes:28591352 allocs:381109}; close this one-shot schedule
+--- FAIL: TestCH030DynamicMapExistsUnchangedSourceAAV5 (0.11s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	0.117s
+FAIL
