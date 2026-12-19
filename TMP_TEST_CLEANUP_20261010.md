@@ -18,6 +18,7 @@
 - `make -s test-m052aa-join-frame-aa-controller` passed 4/4 Python tests (0.003s): strict host-gate boundaries, pinned runner command, same-checkout runner detection, and atomic receipt/retry behavior.
 - The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; an exact `/tmp/hatrie-m052aa-controller-test.*` scan was empty. No Go runner, timing, or production edit ran.
 - After documenting the test result, `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- After recording the upstream publication receipt, `make -s verify-benchmark-md-update` passed again and its immediate owned-temp audit returned `total: 0`, `remaining: []`.
 
 ## M052ae one-process paired LEFT runner — 2026-12-18 20:34 SGT
 

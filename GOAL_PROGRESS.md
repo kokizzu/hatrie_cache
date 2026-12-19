@@ -11,6 +11,7 @@
 - The first `make -s test-m052aa-join-frame-aa-controller` run failed as expected with `ModuleNotFoundError` because its controller was not yet implemented. This is the TDD red phase, not a product failure. No Go runner or timing started; immediate owned-temp audit was total `0`, and the exact test-temp prefix scan was empty. The failure and no-unchanged-retry note are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
 - [x] 2026-12-19 14:54 (0:02) Added the controller tests and Make target first, observed the expected missing-module failure, and verified immediate `/tmp` cleanup.
 - [x] 2026-12-19 15:24 (0:30) Implemented the one-shot controller; all four controller tests passed and the immediate owned-temp audit and exact-prefix scan were empty. No Go test or timing ran, and production remains unchanged.
+- [x] 2026-12-19 15:29 (0:05) Published the revised M052aa preregistration, test-first controller, tests, and Make entry point as `e61130e1752b99e015d4022065261cfcf1a69a1a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind on `master`.
 - [ ] Add the revised Go A/A and candidate timing harness and validate focused parity and fixture syntax before any timing run.
 - [ ] Run the revised unchanged-source M052aa A/A only after a fresh eligible host sample; candidate timing is allowed only if all A/A controls pass.
 - [ ] Continue row-level owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
