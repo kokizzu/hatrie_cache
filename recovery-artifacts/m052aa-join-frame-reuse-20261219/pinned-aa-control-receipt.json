@@ -1,0 +1,19 @@
+{
+  "cleanup_elapsed_seconds": 0.163,
+  "cleanup_exact_leftovers": [],
+  "cleanup_exit_code": 0,
+  "cleanup_scratch_removed": true,
+  "cleanup_tmp_status_total": 0,
+  "evidence_dir": "recovery-artifacts/m052aa-join-frame-reuse-20261219",
+  "finished_at_utc": "2026-12-19T08:57:21.031754+00:00",
+  "host_load": "5.2/6.62/7.2",
+  "host_logical_cpus": 32,
+  "host_runnable": 6,
+  "outer_host_gate": "pass",
+  "runner_elapsed_seconds": 165.625,
+  "runner_exit_code": 0,
+  "schedule": "CANDIDATE-M052AA-JOIN-FRAME-REUSE-001-revised-pinned-control",
+  "schedule_started": false,
+  "started_at_utc": "2026-12-19T08:54:35.241423+00:00",
+  "status": "deferred"
+}

@@ -1,0 +1,6 @@
+=== RUN   TestM052AAJoinFramePinnedCalibration
+m052aa_host_gate=defer stage=in-test load=5.93/6.30/6.98 runnable=9 cpus=32 failed=runnable measurement_not_started
+    m052aa_join_frame_calibration_helpers_test.go:385: fresh in-test strict 8/8 host gate failed
+--- SKIP: TestM052AAJoinFramePinnedCalibration (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.006s
