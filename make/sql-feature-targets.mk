@@ -244,6 +244,27 @@ test-m052aa-join-frame-parity: optimization-m052aa-join-frame-fixture-syntax
 test-m052aa-join-frame-aa-controller:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_m052aa_join_frame_aa.py
 
+.PHONY: optimization-m052aa-join-frame-aa-fixture-syntax
+optimization-m052aa-join-frame-aa-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py --fixture hat/hatSql/m052aa_join_frame_calibration_test.go
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py --fixture hat/hatSql/m052aa_join_frame_calibration_helpers_test.go
+
+.PHONY: test-m052aa-join-frame-aa-harness
+test-m052aa-join-frame-aa-harness: optimization-m052aa-join-frame-aa-fixture-syntax
+	python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSql \
+		--run '^TestM052AA(ReusableJoinFrameMatchesMergeSQLRows|NativeJoinReusableFrameMatchesFallback|JoinFramePinnedHarness.*)$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/m052aa-join-frame-reuse-20261219
+
+.PHONY: benchmark-m052aa-join-frame-pinned-aa
+benchmark-m052aa-join-frame-pinned-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/m052aa_join_frame_aa.py
+
 .PHONY: test-m052ae-left-paired-control
 test-m052ae-left-paired-control:
 	GO_TEST_PACKAGE=./hat/hatSql \

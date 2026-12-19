@@ -1,0 +1,50 @@
+=== RUN   TestM052AAReusableJoinFrameMatchesMergeSQLRows
+=== RUN   TestM052AAReusableJoinFrameMatchesMergeSQLRows/single_sources_with_duplicate_fields
+=== RUN   TestM052AAReusableJoinFrameMatchesMergeSQLRows/nil_and_empty_source_rows
+=== RUN   TestM052AAReusableJoinFrameMatchesMergeSQLRows/merged_sources_and_inherited_environment
+=== RUN   TestM052AAReusableJoinFrameMatchesMergeSQLRows/duplicate_aliases_preserve_right_map_and_ordinal
+=== RUN   TestM052AAReusableJoinFrameMatchesMergeSQLRows/reuse_clears_stale_aliases_and_fields
+--- PASS: TestM052AAReusableJoinFrameMatchesMergeSQLRows (0.00s)
+    --- PASS: TestM052AAReusableJoinFrameMatchesMergeSQLRows/single_sources_with_duplicate_fields (0.00s)
+    --- PASS: TestM052AAReusableJoinFrameMatchesMergeSQLRows/nil_and_empty_source_rows (0.00s)
+    --- PASS: TestM052AAReusableJoinFrameMatchesMergeSQLRows/merged_sources_and_inherited_environment (0.00s)
+    --- PASS: TestM052AAReusableJoinFrameMatchesMergeSQLRows/duplicate_aliases_preserve_right_map_and_ordinal (0.00s)
+    --- PASS: TestM052AAReusableJoinFrameMatchesMergeSQLRows/reuse_clears_stale_aliases_and_fields (0.00s)
+=== RUN   TestM052AANativeJoinReusableFrameMatchesFallback
+--- PASS: TestM052AANativeJoinReusableFrameMatchesFallback (0.00s)
+=== RUN   TestM052AAJoinFramePinnedHarnessFixture
+--- PASS: TestM052AAJoinFramePinnedHarnessFixture (0.02s)
+=== RUN   TestM052AAJoinFramePinnedHarnessHostGate
+=== RUN   TestM052AAJoinFramePinnedHarnessHostGate/load1_boundary
+=== RUN   TestM052AAJoinFramePinnedHarnessHostGate/load5_boundary
+=== RUN   TestM052AAJoinFramePinnedHarnessHostGate/load15_boundary
+=== RUN   TestM052AAJoinFramePinnedHarnessHostGate/runnable_boundary
+=== RUN   TestM052AAJoinFramePinnedHarnessHostGate/cpu_count
+--- PASS: TestM052AAJoinFramePinnedHarnessHostGate (0.00s)
+    --- PASS: TestM052AAJoinFramePinnedHarnessHostGate/load1_boundary (0.00s)
+    --- PASS: TestM052AAJoinFramePinnedHarnessHostGate/load5_boundary (0.00s)
+    --- PASS: TestM052AAJoinFramePinnedHarnessHostGate/load15_boundary (0.00s)
+    --- PASS: TestM052AAJoinFramePinnedHarnessHostGate/runnable_boundary (0.00s)
+    --- PASS: TestM052AAJoinFramePinnedHarnessHostGate/cpu_count (0.00s)
+=== RUN   TestM052AAJoinFramePinnedHarnessResourceNoiseLimit
+--- PASS: TestM052AAJoinFramePinnedHarnessResourceNoiseLimit (0.00s)
+=== RUN   TestM052AAJoinFramePinnedHarnessTimingGateMath
+--- PASS: TestM052AAJoinFramePinnedHarnessTimingGateMath (0.00s)
+=== RUN   TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection
+=== RUN   TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection/go_test_from_package_subdirectory
+=== RUN   TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection/isolated_runner_in_checkout
+=== RUN   TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection/go_test_binary_in_checkout
+=== RUN   TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection/unrelated_checkout
+=== RUN   TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection/non-test_Go_command
+=== RUN   TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection/current_runner_ancestor
+--- PASS: TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection (0.00s)
+    --- PASS: TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection/go_test_from_package_subdirectory (0.00s)
+    --- PASS: TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection/isolated_runner_in_checkout (0.00s)
+    --- PASS: TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection/go_test_binary_in_checkout (0.00s)
+    --- PASS: TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection/unrelated_checkout (0.00s)
+    --- PASS: TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection/non-test_Go_command (0.00s)
+    --- PASS: TestM052AAJoinFramePinnedHarnessConcurrentRunnerDetection/current_runner_ancestor (0.00s)
+=== RUN   TestM052AAJoinFramePinnedHarnessLiveProcessScan
+--- PASS: TestM052AAJoinFramePinnedHarnessLiveProcessScan (0.01s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.036s

@@ -53,6 +53,11 @@ class M052AAJoinFrameAAControllerTests(unittest.TestCase):
             )
         )
         self.assertTrue(is_candidate_process("go test ./hat/hatSql", Path("/repo"), repo))
+        self.assertTrue(
+            is_candidate_process(
+                "go test ./hat/hatSql", Path("/repo/hat/hatSql"), repo
+            )
+        )
         self.assertFalse(is_candidate_process("go test ./hat/hatSql", Path("/other"), repo))
         self.assertFalse(is_candidate_process("make test", Path("/repo"), repo))
 

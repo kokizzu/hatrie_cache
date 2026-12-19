@@ -61,7 +61,11 @@ def build_runner_command(repo: Path) -> list[str]:
 
 def is_candidate_process(command: str, process_cwd: Path | None, repo: Path) -> bool:
     """Recognize an active Go test/benchmark runner for this checkout."""
-    if process_cwd is None or process_cwd.resolve() != repo.resolve():
+    if process_cwd is None:
+        return False
+    try:
+        process_cwd.resolve().relative_to(repo.resolve())
+    except ValueError:
         return False
     normalized = command.lower()
     return (

@@ -5,6 +5,7 @@
 - `make -s verify-benchmark-md-update` passed before and after the `BENCHMARK.md`/`GOAL_PROGRESS.md` edit (`verify-benchmark-md-update: ok`). Immediately after each run, `make -s optimization-tmp-current-status` exited `0` with `total: 0` and `remaining: []`.
 - A final validator run after updating the CP3758 checkpoint text and checklist count also passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - No Go test, benchmark, timing arm, or candidate comparison ran; no task-owned temporary files were created. Existing Make duplicate-recipe warnings came from unrelated dirty Makefile modules.
+- After correcting the A/A counter tolerance from the saved raw samples, `make -s verify-benchmark-md-update` passed and its immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go timing ran.
 
 ## CP3758 M052aa controller expected-red test — 2026-12-19
 
@@ -19,6 +20,26 @@
 - The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; an exact `/tmp/hatrie-m052aa-controller-test.*` scan was empty. No Go runner, timing, or production edit ran.
 - After documenting the test result, `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - After recording the upstream publication receipt, `make -s verify-benchmark-md-update` passed again and its immediate owned-temp audit returned `total: 0`, `remaining: []`.
+
+## CP3758 M052aa Go harness expected-red — 2026-12-19 15:39 SGT
+
+- `make -s test-m052aa-join-frame-aa-harness` exited `2` at Go package compilation because the test-first fixture's schedule, pair, host-gate, and resource-tolerance helpers were intentionally still undefined. This is the planned red phase, not a production regression. Evidence: `recovery-artifacts/m052aa-join-frame-reuse-20261219/test-20261219T073724.828909Z.log`; elapsed wall time 1:58.
+- The isolated runner reported `scratch_removed=True`. The immediate `make -s optimization-tmp-current-status` audit exited `0`, `total: 0`, `remaining: []`; no test-owned `/tmp` paths remained. No benchmark, timing arm, or production code ran.
+- Do not repeat the target unchanged; implement the helper definitions, then rerun the focused harness and audit its cleanup immediately.
+
+## CP3758 M052aa Go fixture and parity tests — 2026-12-19 15:49 SGT
+
+- After implementing only test helpers, `make -s test-m052aa-join-frame-aa-harness` passed the fixture shape and strict gate tests, reusable-frame parity, and native/fallback parity. The isolated target took 2:46 wall time; evidence: `recovery-artifacts/m052aa-join-frame-reuse-20261219/test-20261219T074602.263921Z.log`.
+- The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. No timing, candidate comparison, or production code ran.
+
+## CP3758 M052aa host-sample parser hardening rerun — 2026-12-19 15:55 SGT
+
+- After adding adversarial host-sample cases for NaN/negative loads and impossible runnable counts, the same focused target passed again: `hat/hatSql` reported 0.024s, elapsed isolated wall time was 2:45, and pinned CPU was 14. Evidence: `recovery-artifacts/m052aa-join-frame-reuse-20261219/test-20261219T075224.795808Z.log`. The runner reported `scratch_removed=True`; the immediate temp audit returned total `0`, `remaining: []`. No timing ran.
+
+## CP3758 M052aa paired schedule focused harness — 2026-12-19 16:07 SGT
+
+- `make -s test-m052aa-join-frame-aa-harness` passed syntax/format validation for both test files and the focused fixture, host-gate, counter/timing math, and parity tests. The isolated target took 3:00 wall time and pinned CPU 0. Evidence: `recovery-artifacts/m052aa-join-frame-reuse-20261219/test-20261219T080401.417041Z.log`.
+- The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`. The calibration schedule was excluded and did not run.
 
 ## M052ae one-process paired LEFT runner — 2026-12-18 20:34 SGT
 
@@ -34386,3 +34407,12 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Retried `make -s test-tt011-point-in-time-restore-c291`: exit `0`; JSON and binary journal restores, snapshot-checkpoint restore, sequence-bound failures, and CLI flag forwarding passed. The script trap removed the private archive and cache. Immediate `make -s optimization-tmp-current-status` returned exit `0`, `remaining: []`, total `0`.
 - The current TT-011 benchmark did not run: fresh load averages exceeded the strict `8/8` gate. No benchmark-owned temporary path was created.
 - On the 2026-12-18 22:15 SGT gate-deferral documentation update, `make -s verify-benchmark-md-update` passed. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`, and an exact `/tmp/hatrie-benchmark-md-test.*` scan found no paths. No Go test or benchmark ran.
+
+## M052aa same-checkout process gate test runs — 2026-12-19
+
+- `make -s test-m052aa-join-frame-aa-controller` first failed its new nested-checkout case because the controller only recognized a process whose working directory exactly equaled the repository root. The same-checkout path check was widened to include package subdirectories; the controller suite then passed 4/4 in 0.07s. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-m052aa-controller-test.*` scan was empty.
+- `make -s test-m052aa-join-frame-aa-harness` expected-red compile run: exit `2` on the intentionally undefined process helper; evidence `recovery-artifacts/m052aa-join-frame-reuse-20261219/test-20261219T081840.836544Z.log`; elapsed 2:03; runner reported `scratch_removed=True`; immediate inventory was total `0`, `remaining: []`.
+- After implementing the pure matcher, the focused target passed the synthetic process cases and existing parity/gate coverage; evidence `recovery-artifacts/m052aa-join-frame-reuse-20261219/test-20261219T082625.750228Z.log`; elapsed 2:51; scratch removal and immediate inventory were clean. The live `/proc` scan test was added afterward.
+- First live scanner run: exit `2` because it read cwd for every `/proc` entry and encountered permission denied for unrelated PID 10768. Evidence `recovery-artifacts/m052aa-join-frame-reuse-20261219/test-20261219T083008.975706Z.log`; elapsed 2:46; runner scratch was removed and the immediate inventory was zero. No schedule or timing started. Do not retry this broad scan unchanged.
+- Corrected scanner filters Go-test-like command lines before reading cwd. Final `make -s test-m052aa-join-frame-aa-harness` passed, including the live process scan; evidence `recovery-artifacts/m052aa-join-frame-reuse-20261219/test-20261219T083332.771587Z.log`; elapsed 2:41; runner reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and exact `/tmp/hatrie-sql-in-*` scan was empty. No A/A schedule, candidate timing, or production edit ran.
+- Final review limited the live `/proc` integration test to Linux so ordinary package tests remain portable. The rerun `make -s test-m052aa-join-frame-aa-harness` passed; evidence `recovery-artifacts/m052aa-join-frame-reuse-20261219/test-20261219T084231.122658Z.log`; elapsed 2:37; runner scratch removed; immediate temp inventory total `0`, `remaining: []`.
