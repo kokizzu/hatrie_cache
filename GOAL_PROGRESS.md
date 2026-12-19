@@ -9,7 +9,7 @@
 - [x] 2026-12-19 20:01 (0:07) Screened the saved wire source and dynamic `BETWEEN` owner, callers, tests, history, and no-retry boundaries.
 - [x] 2026-12-19 20:02 (0:30) Ran the unchanged CH-048 focused baseline and verified temporary cleanup.
 - [x] 2026-12-19 20:11 (0:09) Added the test-first scan eligibility regression; it fails only at the current dynamic-bound rejection, and immediate temp inventories are empty.
-- [ ] Validate and publish the benchmark preregistration on verified `master`.
+- [x] 2026-12-19 20:20 (0:09) Validated and published the preregistration as `651d58db57ba68f1fb7e166575ff8394d4304fa5`; the post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, only local `master`.
 - [ ] Build the unchanged-source full-query A/A fixture, then run it only after a fresh 8/8 host gate; stop on instability.
 - [ ] Implement only if A/A is stable, then run focused and package correctness checks and the preregistered candidate comparison; record or roll back.
 - [ ] Record cleanup and disposition, update the checkpoint, and publish validated work on verified `master`.
