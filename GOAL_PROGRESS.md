@@ -7,7 +7,8 @@
 - The read-only runner process scan found no matching Go test or benchmark runner. Immediate `make -s optimization-tmp-current-status` returned total `0`; exact FTS-011 and CH-042 temporary scans were empty. No cleanup was needed.
 - [x] 2026-12-19 17:49 (0:04) Reconciled the stale FTS-011 item against its consumed v5/v6 closures and the explicit benchmark exclusion; kept both schedules closed.
 - [x] 2026-12-19 17:49 (0:04) Reconciled the stale CH-042 item against the recorded unstable per-query A/A closure; kept the unchanged schedule closed.
-- [ ] Publish the validated CP3762 checkpoint on verified `master`, record its receipt, and verify the post-push fetch before starting another item.
+- [x] 2026-12-19 17:51 (0:02) `make -s verify-benchmark-md-update`, scoped `git diff --check`, and the immediate temp audit passed; the owned inventory and exact FTS/CH-042 scans were empty. No Go test or benchmark ran.
+- [x] 2026-12-19 17:51 (0:02) Published the validated CP3762 notes as `d0d0ec1e93c5aebbc3fb4adec15236e219525813`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, with only local `master`.
 - [ ] Continue the five-source owner/caller/test/benchmark/failure mapping and screen a distinct current-caller candidate; keep the unique eligible optimization count open.
 
 ## Active checkpoint — CP3761 CH-028 closed-schedule queue reconciliation — 2026-12-19 17:41 SGT
