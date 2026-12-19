@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3762 FTS-011 and CH-042 closed-schedule queue reconciliation — 2026-12-19 17:49 SGT
+
+- The private checklist still marked FTS-011 for reassessment after v2 instability. `BENCHMARK.md` records that v5 closed on 2026-12-18 at its first unchanged-source cell after a 24-byte/one-allocation mismatch, before timed blocks; v6 consumed its one-shot at the inner host gate with 9 runnable tasks, before fixture setup or timing. Neither schedule produced candidate timing or a production edit, and the benchmark history explicitly excludes FTS-011 from the active pending set. Do not rerun v2, v5, or v6 unchanged.
+- The checklist also still proposed running CH-042's real-cache control after a future host gate. Its exact per-query A/A schedule closed on 2026-12-16 at 8.11%/17.93%/22.91% A/B/paired spreads, over the 5% limit; resource summaries matched, but candidate timing did not run. Do not repeat this schedule unchanged. No new test, benchmark, or runner was started for either queue correction.
+- The read-only runner process scan found no matching Go test or benchmark runner. Immediate `make -s optimization-tmp-current-status` returned total `0`; exact FTS-011 and CH-042 temporary scans were empty. No cleanup was needed.
+- [x] 2026-12-19 17:49 (0:04) Reconciled the stale FTS-011 item against its consumed v5/v6 closures and the explicit benchmark exclusion; kept both schedules closed.
+- [x] 2026-12-19 17:49 (0:04) Reconciled the stale CH-042 item against the recorded unstable per-query A/A closure; kept the unchanged schedule closed.
+- [ ] Publish the validated CP3762 checkpoint on verified `master`, record its receipt, and verify the post-push fetch before starting another item.
+- [ ] Continue the five-source owner/caller/test/benchmark/failure mapping and screen a distinct current-caller candidate; keep the unique eligible optimization count open.
+
 ## Active checkpoint — CP3761 CH-028 closed-schedule queue reconciliation — 2026-12-19 17:41 SGT
 
 - The checklist still called for CH-028 schedule-006 A/A after a future host gate, but CP3511 and `BENCHMARK.md` show that exact schedule closed on 2026-12-16. Round 1 stopped in its first cell after 12 pairs at A/B/paired spreads `40.10%/22.51%/17.55%`, over the 5% stability limit. Resources (`1,200 B/op`, `2 allocs/op`) and checksums matched; the other nine cells and round 2 did not run. This was control instability, not a candidate result or regression. No candidate timing or production edit occurred. Do not retry schedule-006 unchanged; a revisit requires a materially different preregistered stability method.

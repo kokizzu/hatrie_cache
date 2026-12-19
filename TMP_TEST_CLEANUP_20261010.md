@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3762 FTS-011 and CH-042 closed-schedule queue reconciliation — 2026-12-19 17:49 SGT
+
+- Reconciled stale pending entries against existing benchmark closures: FTS-011 v5 closed on a 24-byte/one-allocation resource mismatch, and v6 closed at its inner host gate before fixture setup; CH-042's per-query schedule closed on 8.11%/17.93%/22.91% timing spreads. No test, benchmark target, timing arm, or runner was invoked for this queue correction. Do not retry any listed schedule unchanged.
+- The read-only runner scan found no matching process. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-go-test-values.*`, `/tmp/hatrie-sql-in-*`, `/tmp/ch030-dynamic-map-exists-aa.*`, and `/tmp/ch042-*` scans were empty. No cleanup was needed.
+- No new performance result or regression was produced. FTS-011 remains excluded from the active pending set; any future calibration would need a materially revised, preregistered method.
+
 ## CP3761 CH-028 closed-schedule queue reconciliation — 2026-12-19 17:41 SGT
 
 - Reconciled a stale checklist item that proposed rerunning schedule-006 after a fresh host gate. The recorded 2026-12-16 round-1 control stopped at the first cell after 12 pairs with `40.10%/22.51%/17.55%` A/B/paired spreads; schedule-006 is closed and must not be retried unchanged. No test, benchmark target, timing arm, or runner was started for this reconciliation.
