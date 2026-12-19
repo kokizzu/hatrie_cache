@@ -1,0 +1,25 @@
+=== RUN   TestM052AAJoinFramePinnedCalibration
+m052aa_host_gate=pass stage=in-test load=5.31/5.31/6.21 runnable=6 cpus=32 process_cpus=1 gomaxprocs=1
+m052aa_schedule_started=true pairs=16 passes=256 left=4096 right=256 keys=128 envelopes=8192
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=01 order=AB arm_a_ns=690125307 arm_a_bytes=1140851592 arm_a_allocs=10485796 arm_b_ns=724393770 arm_b_bytes=1140851552 arm_b_allocs=10485796 ratio_a_over_b=0.952694
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=02 order=BA arm_a_ns=687153346 arm_a_bytes=1140851528 arm_a_allocs=10485795 arm_b_ns=701085325 arm_b_bytes=1140851552 arm_b_allocs=10485796 ratio_a_over_b=0.980128
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=03 order=AB arm_a_ns=700392406 arm_a_bytes=1140851576 arm_a_allocs=10485797 arm_b_ns=688182784 arm_b_bytes=1140851552 arm_b_allocs=10485796 ratio_a_over_b=1.017742
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=04 order=BA arm_a_ns=672932929 arm_a_bytes=1140851528 arm_a_allocs=10485795 arm_b_ns=687516806 arm_b_bytes=1140851504 arm_b_allocs=10485794 ratio_a_over_b=0.978788
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=05 order=AB arm_a_ns=684234156 arm_a_bytes=1140851504 arm_a_allocs=10485794 arm_b_ns=667325886 arm_b_bytes=1140851504 arm_b_allocs=10485794 ratio_a_over_b=1.025337
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=06 order=BA arm_a_ns=658106585 arm_a_bytes=1140851480 arm_a_allocs=10485793 arm_b_ns=647532378 arm_b_bytes=1140851480 arm_b_allocs=10485793 ratio_a_over_b=1.016330
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=07 order=AB arm_a_ns=683710032 arm_a_bytes=1140851528 arm_a_allocs=10485795 arm_b_ns=674265405 arm_b_bytes=1140851480 arm_b_allocs=10485793 ratio_a_over_b=1.014007
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=08 order=BA arm_a_ns=696929662 arm_a_bytes=1140851504 arm_a_allocs=10485794 arm_b_ns=679693043 arm_b_bytes=1140851528 arm_b_allocs=10485795 ratio_a_over_b=1.025359
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=09 order=AB arm_a_ns=690008794 arm_a_bytes=1140851528 arm_a_allocs=10485795 arm_b_ns=647903038 arm_b_bytes=1140851432 arm_b_allocs=10485791 ratio_a_over_b=1.064988
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=10 order=BA arm_a_ns=655089283 arm_a_bytes=1140851480 arm_a_allocs=10485793 arm_b_ns=652742339 arm_b_bytes=1140851504 arm_b_allocs=10485794 ratio_a_over_b=1.003596
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=11 order=AB arm_a_ns=669854585 arm_a_bytes=1140851528 arm_a_allocs=10485795 arm_b_ns=659886874 arm_b_bytes=1140851456 arm_b_allocs=10485792 ratio_a_over_b=1.015105
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=12 order=BA arm_a_ns=656628085 arm_a_bytes=1140851480 arm_a_allocs=10485793 arm_b_ns=669406983 arm_b_bytes=1140851528 arm_b_allocs=10485795 ratio_a_over_b=0.980910
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=13 order=AB arm_a_ns=677400180 arm_a_bytes=1140851576 arm_a_allocs=10485797 arm_b_ns=681445151 arm_b_bytes=1140851480 arm_b_allocs=10485793 ratio_a_over_b=0.994064
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=14 order=BA arm_a_ns=692978164 arm_a_bytes=1140851504 arm_a_allocs=10485794 arm_b_ns=674862612 arm_b_bytes=1140851504 arm_b_allocs=10485794 ratio_a_over_b=1.026843
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=15 order=AB arm_a_ns=663955525 arm_a_bytes=1140851480 arm_a_allocs=10485793 arm_b_ns=683316611 arm_b_bytes=1140851528 arm_b_allocs=10485795 ratio_a_over_b=0.971666
+    m052aa_join_frame_calibration_helpers_test.go:416: m052aa_aa_pair=16 order=BA arm_a_ns=688133282 arm_a_bytes=1140851528 arm_a_allocs=10485795 arm_b_ns=708928519 arm_b_bytes=1140851576 arm_b_allocs=10485797 ratio_a_over_b=0.970667
+    m052aa_join_frame_calibration_helpers_test.go:417: m052aa_aa_summary arm_a_spread=0.069156 arm_b_spread=0.118699 paired_ratio_spread=0.117870 limit=0.05 resource_tolerance=0.0001
+    m052aa_join_frame_calibration_helpers_test.go:418: unchanged-source A/A stability failed: arm A 6.92%, arm B 11.87%, paired ratio 11.79%; limit 5%
+--- FAIL: TestM052AAJoinFramePinnedCalibration (21.81s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	21.821s
+FAIL

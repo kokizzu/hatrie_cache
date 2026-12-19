@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3759 M052aa revised pinned-control closure — 2026-12-19 17:09 SGT
+
+- Resume preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, the upstream default branch as `master`, and the only local branch as `master`. After a standalone fetch, `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` all matched at `8d9fc3c37259df6dc722e316c134daba705b48dc`; ahead/behind was `0/0`. The index is clean; unrelated tracked edits and recovery artifacts remain untouched.
+- The revised one-shot M052aa run passed both fresh host gates: outer load `5.63/5.76/6.52`, 6 runnable tasks, 32 CPUs; in-test load `5.31/5.31/6.21`, 6 runnable tasks, 32 CPUs, process CPU and `GOMAXPROCS` both 1. The 16-pair/256-pass unchanged-source A/A then failed its registered 5% timing-stability limit: arm A spread 6.92%, arm B 11.87%, paired-ratio spread 11.79%. Resource-counter tolerances passed. The one-shot receipt is now `closed` with `schedule_started=true`; candidate timing did not run, and production code was not changed.
+- The runner took 182.327 seconds overall; the Go test body took 21.821 seconds. Runner scratch was removed; both the controller receipt and immediate `make -s optimization-tmp-current-status` report total `0`, `remaining: []`, and the exact `/tmp/hatrie-sql-in-*` scan was empty. Raw output: `recovery-artifacts/m052aa-join-frame-reuse-20261219/test-20261219T090249.723098Z.log`. Do not rerun this unchanged schedule.
+- Result: the revised M052aa A/A completed at 17:05 SGT and closed at the timing-stability gate; candidate timing and production edits were skipped, with zero task-owned temp paths.
+- [x] 2026-12-19 17:09 (0:00) Validated the checkpoint with `make -s verify-benchmark-md-update`, `git diff --check`, and immediate temp audits; both the owned inventory and exact `/tmp` scans were empty.
+- [ ] Continue source-to-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count. The current unique count remains unknown.
+- [ ] Run TT-011, MZ-035, and revised M052ae only after fresh eligible `8/8` host gates; preserve all recorded no-retry boundaries.
+- [ ] Expand Redpanda and FTS source coverage and map each new row before counting it.
+
 ## Active checkpoint — CP3758 M052aa revised control preregistration — 2026-12-19
 
 - Resume preflight fetched verified `origin master`; local `master`, `FETCH_HEAD`, and `origin/master` match at `63085c0d6ddec152d0412dc30e7da40ae83d7473`, zero ahead/behind, with only local `master`. All unrelated tracked edits and recovery artifacts remain preserved.
@@ -20,7 +31,7 @@
 - [x] 2026-12-19 16:45 (0:09) Limited the live `/proc` integration check to Linux and reran the focused Go harness successfully; immediate runner scratch and task-owned temp inventory were empty.
 - [x] 2026-12-19 16:51 (0:06) Published the validated test-only M052aa schedule harness, docs, and evidence as `2f6c974f36c7015932f56dbbf1e9a1e0f4182069`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind on `master`. The separate user LEFT-join parity edit remains unstaged.
 - `make -s benchmark-m052aa-join-frame-pinned-aa` passed its 16:54:35 SGT outer gate (`5.2/6.62/7.2`, 6 runnable tasks, 32 CPUs). The post-compile sample at 16:57:20 had 9 runnable tasks (`5.93/6.30/6.98` on 32 CPUs), so the in-test gate deferred before timing. Receipt `pinned-aa-control-receipt.json` records `status=deferred` and `schedule_started=false`; runner wall time was 165.625s, mostly isolated cold compilation, while the skipped test body took 0.006s. Evidence is `recovery-artifacts/m052aa-join-frame-reuse-20261219/test-20261219T085435.532126Z.log`. Runner scratch was removed, and immediate temp audits returned total `0`, `remaining: []`; no exact `/tmp/hatrie-sql-in-*` paths remained. No A/A measurement, candidate timing, or production edit ran. Do not reuse the sample; retry only after a later fresh eligible outer gate and another passing in-test gate.
-- [ ] Run the revised unchanged-source M052aa A/A only through the one-shot controller after a fresh eligible outer host gate; the latest attempt deferred after compilation because runnable count reached 9. Candidate timing runs only if all in-test A/A controls pass.
+- [x] 2026-12-19 17:05 (0:03) Ran the revised unchanged-source M052aa A/A through the one-shot controller; both host gates passed, but timing spreads of 6.92%/11.87%/11.79% exceeded the 5% limit. The controller closed the schedule before candidate timing; production remains unchanged and the temp audit was zero.
 - [ ] Continue row-level owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
 - [ ] Run TT-011, MZ-035, and revised M052ae only after fresh eligible `8/8` host gates; do not reuse failed samples or closed schedules.
 - [ ] Expand Redpanda and FTS source coverage and map new rows before counting them.

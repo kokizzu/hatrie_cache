@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3759 M052aa revised pinned A/A closure — 2026-12-19 17:05 SGT
+
+- `make -s benchmark-m052aa-join-frame-pinned-aa` passed the outer and post-compile host gates and ran the preregistered 16-pair/256-pass unchanged-source A/A. The timing spreads failed the 5% stability limit (6.92% arm A, 11.87% arm B, 11.79% paired ratio); resource-counter checks passed. The receipt is `closed` with `schedule_started=true`, runner exit `1`, and elapsed time `182.327s` (test body `21.821s`). Candidate timing and production edits did not run.
+- Raw log: `recovery-artifacts/m052aa-join-frame-reuse-20261219/test-20261219T090249.723098Z.log`; receipt: `recovery-artifacts/m052aa-join-frame-reuse-20261219/pinned-aa-control-receipt.json`. Controller cleanup reported scratch removed and zero temp paths. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` inspection found no leftovers.
+- `make -s verify-benchmark-md-update` passed (`verify-benchmark-md-update: ok`). Its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-benchmark-md-test.*` and `/tmp/hatrie-sql-in-*` scans were empty. Scoped `git diff --check` passed.
+- Do not repeat this unchanged schedule. No manual deletion was needed.
+
 ## CP3758 M052aa revised preregistration documentation — 2026-12-19
 
 - `make -s verify-benchmark-md-update` passed before and after the `BENCHMARK.md`/`GOAL_PROGRESS.md` edit (`verify-benchmark-md-update: ok`). Immediately after each run, `make -s optimization-tmp-current-status` exited `0` with `total: 0` and `remaining: []`.
