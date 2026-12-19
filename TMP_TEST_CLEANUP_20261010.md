@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3766 CH-048 dynamic numeric BETWEEN full-query parity — 2026-12-19 20:46 SGT
+
+- `CH048_BETWEEN_TEST_PATTERN='^TestCH048DynamicBetween(FullQueryParity|MixedNumericTypes)$' make -s test-ch048-between` passed (`hat/hatSql`, 0.018s; wrapper about 0:30). The harness used a fresh execution control for each query; no production code or benchmark timing ran.
+- Immediately after the run, `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Exact `/tmp/hatrie-cache-ch048-between-test.*` and `/tmp/hatrie-sql-in-*` scans were empty; no manual cleanup was needed.
+
 ## CP3764 TT-024 missing-posting parity recheck — 2026-12-19 18:22 SGT
 
 - The exact pre-run /tmp/hatrie-sql-in-* scan was empty. make -s test-tt024-text-index-update-delta-aa-go-harness passed all four harness tests plus the focused TT-024 parity, public Upsert, and insert/Upsert tests. The Go test body took 0.042s; the isolated run took about 1:37 wall time.

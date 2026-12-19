@@ -1,22 +1,23 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3766 CH-048 dynamic numeric BETWEEN field bounds — 2026-12-19 20:39 SGT
+## Active checkpoint — CP3766 CH-048 dynamic numeric BETWEEN field bounds — 2026-12-19 20:46 SGT
 
-- Resume preflight fetched `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` match at `de21061b57db3de6808245e6383c83f1229b6fba`, zero ahead/behind, with only local `master`. Existing unrelated dirty source, Makefile, scripts, and recovery artifacts remain preserved.
+- Resume preflight fetched `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` match at `6966021f10f60951438ac4477ba5131669e0c46a`, zero ahead/behind, with only local `master`. Existing unrelated dirty source, Makefile, scripts, and recovery artifacts remain preserved.
 - The saved `hat/hatCommand/wire.go` screen had no unexamined behavior-preserving wire candidate. Selected a distinct SQL candidate: direct positive numeric `BETWEEN` with same-source field bounds, currently excluded from packed scan eligibility. The literal `NOT BETWEEN` A/A remains closed and is not reused.
 - The unchanged CH-048 baseline passed before new test code. The test-first eligibility case now fails at runtime because `sqlColumnarPredicateFields` rejects direct field bounds after collecting only the value field; wrong-source, computed, and `NOT BETWEEN` shapes remain rejected. The first test draft referenced an undefined test helper and failed compilation; corrected it to exercise the existing scan gate. Neither attempt changed production. Both isolated runs were followed by an immediate temp audit showing total `0`, and the exact CH-048 `/tmp` prefix scan was empty.
 - The first selected full-query parity fixture run then panicked at `query.go:12026`: the harness called `executeSQLQueryWithMetricsOuter` with a nil execution control. No production change or A/A timing occurred. The target's isolated cache was removed; the immediate owned-temp audit returned total `0`, and exact test/cache prefix scans were empty. Do not retry this nil-control harness; the correction is a fresh `newSQLExecutionControl` per query to prevent control-owned source-cache reuse.
+- Corrected the harness to create a fresh execution control per query. `CH048_BETWEEN_TEST_PATTERN='^TestCH048DynamicBetween(FullQueryParity|MixedNumericTypes)$' make -s test-ch048-between` passed (`hat/hatSql`, 0.018s; wrapper about 0:30). The full-query row-only and hybrid paths matched complete ordered results with `LIMIT`/`OFFSET`; mixed int64/float64 parity passed. `gofmt -d` was clean. Make emitted existing duplicate-target recipe warnings, but the focused tests passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact CH-048 test-cache and `/tmp/hatrie-sql-in-*` scans were empty. No production code or timing changed.
 - Registered the dynamic-bound scope, comparator semantics, unchanged-source full-query A/A schedule, fresh 8/8 host gate, 5% stability rule, candidate thresholds, rollback rule, and cleanup path in `BENCHMARK.md`. `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and the exact validator temp-prefix scan was empty. The current SQL comparator's NaN and NULL behavior must be characterized and preserved exactly.
 - [x] 2026-12-19 20:01 (0:07) Screened the saved wire source and dynamic `BETWEEN` owner, callers, tests, history, and no-retry boundaries.
 - [x] 2026-12-19 20:02 (0:30) Ran the unchanged CH-048 focused baseline and verified temporary cleanup.
 - [x] 2026-12-19 20:11 (0:09) Added the test-first scan eligibility regression; it fails only at the current dynamic-bound rejection, and immediate temp inventories are empty.
 - [x] 2026-12-19 20:20 (0:09) Validated and published the preregistration as content `651d58db57ba68f1fb7e166575ff8394d4304fa5` with receipt `cce35029fc228f7fba1882be5f148bafedaf7595`; the post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, only local `master`.
 - [x] 2026-12-19 20:39 (0:03) Recorded the nil-control full-query fixture failure and no-retry correction; `make -s verify-benchmark-md-update` passed, the immediate temp inventory was zero, and note commit `15be3fc87fd1b6c3e9746c5a232844581bdfeba4` is verified on `origin/master` at zero ahead/behind.
-- [ ] Correct and pass the full-query parity fixture using a fresh execution control per call.
+- [x] 2026-12-19 20:46 (0:04) Corrected the nil-control harness and passed full-query parity and mixed-numeric tests; immediate task-owned temp audits were empty.
 - [ ] Run A/A only after a fresh 8/8 host gate; stop on instability.
 - [ ] Implement only if A/A is stable, then run focused and package correctness checks and the preregistered candidate comparison; record or roll back.
 - [ ] Record cleanup and disposition, update the checkpoint, and publish validated work on verified `master`.
-- Current raw checklist count: 249 completed, 121 unfinished. The unique eligible optimization count remains unknown.
+- Current raw checklist count: 250 completed, 120 unfinished. The unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3765 TT-024 thread-CPU timing preregistration — 2026-12-19 18:48 SGT
 
