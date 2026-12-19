@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3761 CH-028 closed-schedule queue reconciliation — 2026-12-19 17:41 SGT
+
+- Reconciled a stale checklist item that proposed rerunning schedule-006 after a fresh host gate. The recorded 2026-12-16 round-1 control stopped at the first cell after 12 pairs with `40.10%/22.51%/17.55%` A/B/paired spreads; schedule-006 is closed and must not be retried unchanged. No test, benchmark target, timing arm, or runner was started for this reconciliation.
+- The read-only crosswalk audit completed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-go-test-values.*`, `/tmp/hatrie-sql-in-*`, and `/tmp/ch028-aa-unit-*` scans were empty. No cleanup was needed.
+- Any future CH-028 work requires a materially different preregistered stability method. This correction records prior control instability, not a candidate regression or performance result.
+
 ## CP3760 M235 closed-schedule queue reconciliation — 2026-12-19 17:21 SGT
 
 - Reconciled the stale checklist item that called for M235 v2 after a fresh host gate. `BENCHMARK.md` records the v1 and v2 A/A closures and the materially revised v3 A/A closure on 2026-12-17; do not retry any of those schedules unchanged. No benchmark target, test, or runner was invoked in this checkpoint.

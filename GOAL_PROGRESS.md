@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3761 CH-028 closed-schedule queue reconciliation — 2026-12-19 17:41 SGT
+
+- The checklist still called for CH-028 schedule-006 A/A after a future host gate, but CP3511 and `BENCHMARK.md` show that exact schedule closed on 2026-12-16. Round 1 stopped in its first cell after 12 pairs at A/B/paired spreads `40.10%/22.51%/17.55%`, over the 5% stability limit. Resources (`1,200 B/op`, `2 allocs/op`) and checksums matched; the other nine cells and round 2 did not run. This was control instability, not a candidate result or regression. No candidate timing or production edit occurred. Do not retry schedule-006 unchanged; a revisit requires a materially different preregistered stability method.
+- The read-only `make -s inspect-core-catalog-crosswalk` audit reports 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 rows referenced by the Product Idea Gaps crosswalk. These reference counts do not represent unique eligible optimizations. Immediate `make -s optimization-tmp-current-status` returned total `0`; exact CH-028 temp scans were empty. No benchmark, test, or runner was invoked in this queue reconciliation.
+- [x] 2026-12-19 17:41 (0:09) Reconciled the stale CH-028 schedule-006 pending item against its recorded closure; kept the unchanged schedule closed and verified zero task-owned temporary paths.
+- [ ] Publish the validated CP3761 checkpoint on verified `master`, record its receipt, and verify the post-push fetch before starting another item.
+- [ ] Reconsider CH-028 only if a materially different preregistered stability method addresses the first-cell instability; do not rerun schedule-006 unchanged.
+- [ ] Continue the five-source owner/caller/test/benchmark/failure mapping and screen a distinct current-caller candidate; keep the unique eligible optimization count open.
+
 ## Active checkpoint — CP3760 M235 closed-schedule queue reconciliation — 2026-12-19 17:21 SGT
 
 - Resume preflight remains on verified `master` at `fa6630a99a5e44556ce559b06235cffcd85836be`, with the post-push fetch at zero ahead/behind; unrelated working-tree edits remain preserved.
