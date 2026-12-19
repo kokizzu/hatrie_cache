@@ -1,6 +1,24 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3752 TT-047 cross-catalog mapping addendum — 2026-12-19
+## Active checkpoint — CP3753 TT-049 SQL row-lock source screen — 2026-12-19
+
+- The prior progress pointer named TT-048, but CP3427 had already mapped it to Round 2 T246 and the same `PriorityVisibilityQueue` owner. No repeat screen was needed; this pass advances to TT-049.
+- TT-049 is the importable, bounded, process-local `hatSql.SQLRowLockManager`. It exposes per-key acquire/try-acquire leases, cancellation, capacity limits, idle-key reclamation, and optional owner-aware deadlock detection; SQL grammar and transaction-lifetime wiring are absent. A non-test search found no in-repository caller outside the primitive itself.
+- Existing tests cover same-key serialization, try-acquire/capacity, cancellation cleanup, invalid inputs, public importability, wait-graph cycle detection, wait cancellation, owner validation, and graph bounds. No Go test or benchmark reran for this documentation-only screen.
+- The saved TT-049 lease benchmark is 237.9 ns/op, 176 B, 3 allocs; a single uncontended `sync.Mutex` is 4.49 ns/op, zero bytes/allocations and is not equivalent work. The related opt-in TR-037 deadlock path measured 504.5 ns/op, 448 B, 5 allocs versus 345.6 ns/op, 224 B, 3 allocs by default (1.46x, +224 B, +2 allocs); contended `TryAcquireOwned` refusal is 24.12 ns/op, zero allocation and a distinct operation. These primitive costs do not establish an SQL-path gain. No TT-049-specific failed implementation attempt was found.
+- Backlog `TR-37` is the direct wait-for-graph extension on this manager. No exact Product or Round 2 row exists; Round 2 `T210` conflict hooks are semantically different. Redpanda `RPD-020` is a general thread-per-core/lock-avoidance lens, not row-level leases; no exact FTS or Redpanda owner was found. This opt-in safety primitive is not a behavior-preserving optimization of an existing SQL path and is excluded from the eligible optimization count.
+- `INSPIRATION_CROSSWALK.md` now records the TT-049 owner, caller status, tests, costs, and overlaps. No production code, tests, or benchmark results changed.
+- Crosswalk self-test passed 4 cases; Product Idea coverage passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse references remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; FTS audit passed 38 rows. Each validator was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. No Go tests or benchmarks reran. Existing duplicate Make recipe warnings came from unrelated dirty Makefile modules.
+- [x] 2026-12-19 06:27 (0:06) Screened TT-049 and recorded current callers, test coverage, saved costs, failure history, and catalog overlaps.
+- [x] 2026-12-19 06:28 (0:01) Validated the TT-049 source mapping with all four crosswalk audits and empty immediate temp inventories.
+- [ ] Publish CP3753 and verify it reached `origin/master`.
+- [ ] Continue source mapping from TT-050, then map remaining Engine, Backlog, and Round 2 rows.
+- [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
+- [ ] Run TT-011 only after a fresh passing `8/8` host gate.
+- [ ] Run MZ-035 only after a fresh passing `8/8` host gate.
+- [ ] Run revised M052ae only after a fresh passing `8/8` host gate.
+
+## Previous checkpoint — CP3752 TT-047 cross-catalog mapping addendum — 2026-12-19
 
 - CP3284 already screened Engine TT-047's deadline-aware cleaner and the hierarchical timing-wheel hypothesis. This pass fills the missing source-to-source crosswalk row; it does not repeat the old cleaner benchmark or retry the rejected global-registry prototype.
 - The current owner is opt-in `HatTrie.StartExpirationCleaner`/`StartExpirationCleanerContext`. It waits on the indexed min-heap's earliest deadline, wakes for a newly earlier deadline, and observes deadlines in local partitions. A non-test search found only API declarations, with no in-repository caller. Existing tests cover the current/earlier deadline, partition wakeup, stop, context cancellation, destroy, and invalid interval.
