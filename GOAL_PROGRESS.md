@@ -7,7 +7,7 @@
 - The crosswalk audit reports 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 rows linked from Product Idea Gaps. The 175 reverse-link gaps are not eligible-optimization counts; the unique behavior-preserving optimization count remains unknown. Do not add forced links that imply false semantic equivalence.
 - `make -s verify-benchmark-md-update` passed before and after the update; each immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check -- BENCHMARK.md GOAL_PROGRESS.md` passed. No Go test or benchmark ran.
 - [x] 2026-12-19 11:16 (0:02) Recorded the failed fresh host gate and confirmed the documentation validator and immediate temp audit passed.
-- [ ] Publish this checkpoint on `master` and verify the fetched upstream receipt.
+- [x] 2026-12-19 11:18 (0:02) Published CP3757 as `b51ac44433a6239717a4440c528a6094ed60e83e`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run the still-open TT-011, MZ-035, and revised M052ae checks only after fresh eligible `8/8` samples; do not reuse prior samples or closed schedules.
 - [ ] Continue row-level source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
 
