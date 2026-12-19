@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3760 M235 closed-schedule queue reconciliation — 2026-12-19 17:21 SGT
+
+- Reconciled the stale checklist item that called for M235 v2 after a fresh host gate. `BENCHMARK.md` records the v1 and v2 A/A closures and the materially revised v3 A/A closure on 2026-12-17; do not retry any of those schedules unchanged. No benchmark target, test, or runner was invoked in this checkpoint.
+- Read-only host sample: load1/load5/load15 `10.15/6.83/6.08`, 7 runnable tasks on 32 logical CPUs. Load1 fails the `8/8` gate. Process inspection found no Go test or benchmark runner. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` scans were empty. No cleanup was needed.
+- This is a queue correction and host observation, not an A/A result or candidate regression. Any future M235 run requires a materially different preregistered protocol and a concrete current caller.
+
 ## CP3759 M052aa revised pinned A/A closure — 2026-12-19 17:05 SGT
 
 - `make -s benchmark-m052aa-join-frame-pinned-aa` passed the outer and post-compile host gates and ran the preregistered 16-pair/256-pass unchanged-source A/A. The timing spreads failed the 5% stability limit (6.92% arm A, 11.87% arm B, 11.79% paired ratio); resource-counter checks passed. The receipt is `closed` with `schedule_started=true`, runner exit `1`, and elapsed time `182.327s` (test body `21.821s`). Candidate timing and production edits did not run.

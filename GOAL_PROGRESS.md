@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3760 M235 closed-schedule queue reconciliation — 2026-12-19 17:21 SGT
+
+- Resume preflight remains on verified `master` at `fa6630a99a5e44556ce559b06235cffcd85836be`, with the post-push fetch at zero ahead/behind; unrelated working-tree edits remain preserved.
+- The private checklist still listed M235 v2 as a pending host-gated A/A, but `BENCHMARK.md` shows the v1 and v2 schedules closed and the materially revised v3 A/A also closed at its timing-stability gate on 2026-12-17 00:20 SGT. No unchanged M235 schedule is eligible for another run. The synthetic API has no in-repository non-test caller, and candidate timing or production edits never ran. Any future M235 work needs a materially different, test-first, preregistered measurement design and a concrete current caller.
+- A read-only host sample at 17:21 SGT was load1/load5/load15 `10.15/6.83/6.08`, 7 runnable tasks, 32 logical CPUs. Load1 failed the `8/8` limit. No benchmark target or runner was invoked; process inspection found no Go test/benchmark runner. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact M235 scratch scans were empty. This is only a host observation, not a benchmark attempt or result.
+- [x] 2026-12-19 17:21 (0:00) Reconciled the stale M235 v2 queue entry against the recorded v1/v2/v3 closures; kept all unchanged schedules closed and verified that no runner or owned temporary path started.
+- [x] 2026-12-19 17:26 (0:05) `make -s verify-benchmark-md-update` passed after the checkpoint edit; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, and exact M235 temporary-path scans were empty. No Go test or benchmark ran.
+- [ ] Publish the validated CP3760 checkpoint on verified `master`, record its receipt, and verify the post-push fetch before starting another item.
+- [ ] Continue the five-source owner/caller/test/benchmark/failure mapping and screen a distinct current-caller candidate; keep the unique eligible optimization count open.
+- [ ] Reconsider M235 only after a materially revised protocol is test-first and preregistered and a concrete in-repository production caller is identified; do not rerun v1, v2, or v3 unchanged.
+
 ## Active checkpoint — CP3759 M052aa revised pinned-control closure — 2026-12-19 17:09 SGT
 
 - Resume preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, the upstream default branch as `master`, and the only local branch as `master`. After a standalone fetch, `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` all matched at `8d9fc3c37259df6dc722e316c134daba705b48dc`; ahead/behind was `0/0`. The index is clean; unrelated tracked edits and recovery artifacts remain untouched.
