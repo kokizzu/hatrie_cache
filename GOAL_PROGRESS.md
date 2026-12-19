@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3766 CH-048 dynamic numeric BETWEEN field bounds — 2026-12-19 20:36 SGT
+## Active checkpoint — CP3766 CH-048 dynamic numeric BETWEEN field bounds — 2026-12-19 20:39 SGT
 
 - Resume preflight fetched `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` match at `de21061b57db3de6808245e6383c83f1229b6fba`, zero ahead/behind, with only local `master`. Existing unrelated dirty source, Makefile, scripts, and recovery artifacts remain preserved.
 - The saved `hat/hatCommand/wire.go` screen had no unexamined behavior-preserving wire candidate. Selected a distinct SQL candidate: direct positive numeric `BETWEEN` with same-source field bounds, currently excluded from packed scan eligibility. The literal `NOT BETWEEN` A/A remains closed and is not reused.
@@ -11,10 +11,12 @@
 - [x] 2026-12-19 20:02 (0:30) Ran the unchanged CH-048 focused baseline and verified temporary cleanup.
 - [x] 2026-12-19 20:11 (0:09) Added the test-first scan eligibility regression; it fails only at the current dynamic-bound rejection, and immediate temp inventories are empty.
 - [x] 2026-12-19 20:20 (0:09) Validated and published the preregistration as content `651d58db57ba68f1fb7e166575ff8394d4304fa5` with receipt `cce35029fc228f7fba1882be5f148bafedaf7595`; the post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, only local `master`.
-- [ ] Correct and pass the full-query parity fixture using a fresh execution control per call; then run A/A only after a fresh 8/8 host gate and stop on instability.
+- [x] 2026-12-19 20:39 (0:03) Recorded the nil-control full-query fixture failure and no-retry correction; `make -s verify-benchmark-md-update` passed, the immediate temp inventory was zero, and note commit `15be3fc87fd1b6c3e9746c5a232844581bdfeba4` is verified on `origin/master` at zero ahead/behind.
+- [ ] Correct and pass the full-query parity fixture using a fresh execution control per call.
+- [ ] Run A/A only after a fresh 8/8 host gate; stop on instability.
 - [ ] Implement only if A/A is stable, then run focused and package correctness checks and the preregistered candidate comparison; record or roll back.
 - [ ] Record cleanup and disposition, update the checkpoint, and publish validated work on verified `master`.
-- Current raw checklist count: 248 completed, 120 unfinished. The unique eligible optimization count remains unknown.
+- Current raw checklist count: 249 completed, 121 unfinished. The unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3765 TT-024 thread-CPU timing preregistration — 2026-12-19 18:48 SGT
 
