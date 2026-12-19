@@ -9,7 +9,7 @@
 - [x] 2026-12-19 18:21 (0:02) Ran the focused TT-024 parity and harness target; all selected tests passed.
 - [x] 2026-12-19 18:22 (0:00) Verified runner scratch removal and immediate owned-temp inventory total 0.
 - [x] 2026-12-19 18:27 (0:00) Validated the CP3764 Markdown checkpoint; immediate owned-temp audit and exact MZ/TT test and Markdown-validator scans were empty.
-- [ ] Publish the validated CP3764 documentation and small test log on master; keep TT-024 production/test files unstaged.
+- [x] 2026-12-19 18:31 (0:04) Published CP3764 documentation and the focused test log as `1de5227a373516b5b61a77b8d2920893cfdda257`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD` at zero ahead/behind with only local `master`. TT-024 source/test changes remain unstaged.
 
 ## Previous checkpoint — CP3763 MZ-035 correctness recheck and post-test gate deferral — 2026-12-19 18:02 SGT
 
