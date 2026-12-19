@@ -1,5 +1,23 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3758 M052aa revised control preregistration — 2026-12-19
+
+- Resume preflight fetched verified `origin master`; local `master`, `FETCH_HEAD`, and `origin/master` match at `9c24327a4146b310a9cac3484fefced1fb92e5cc`, zero ahead/behind, with only local `master`. All unrelated tracked edits and recovery artifacts remain preserved.
+- Reopened the M052aa join-frame investigation only with a materially changed control design. `BENCHMARK.md` records the prior unstable 12-pair/32-pass result and the new pinned-one-CPU, `GOMAXPROCS=1`, 16-pair/256-pass schedule, including the exact 8,192-envelope workload, all old parity controls, strict outer and in-test host gates, A/A/candidate/adoption criteria, one-shot receipt, rollback, and cleanup steps.
+- `make -s verify-benchmark-md-update` passed before and after the preregistration edit; each immediate owned-temp audit returned total `0`, `remaining: []`. No Go test, benchmark, timing arm, candidate comparison, or production edit has run for the revised schedule. The existing M052aa focused parity result remains historical evidence from 2026-12-06; the current worktree's separate user LEFT-join parity edit is untouched.
+- The 11:14 SGT shared-gate sample remains closed; obtain fresh eligible samples before any timing. Existing CP3757 open items remain: TT-011/MZ-035/revised M052ae after fresh `8/8`, and row-level source mapping toward a deduplicated eligible count. The current unique eligible optimization count is unknown.
+- [x] 2026-12-19 11:35 (0:05) Reconciled CP3757 into the private checklist and verified the synchronized primary branch while preserving dirty work.
+- [x] 2026-12-19 11:40 (0:05) Preregistered the revised M052aa control before test work; `verify-benchmark-md-update` passed before and after the edit, and each immediate temp audit returned total `0`.
+- The first `make -s test-m052aa-join-frame-aa-controller` run failed as expected with `ModuleNotFoundError` because its controller was not yet implemented. This is the TDD red phase, not a product failure. No Go runner or timing started; immediate owned-temp audit was total `0`, and the exact test-temp prefix scan was empty. The failure and no-unchanged-retry note are recorded in `BENCHMARK.md` and `TMP_TEST_CLEANUP_20261010.md`.
+- [x] 2026-12-19 14:54 (0:02) Added the controller tests and Make target first, observed the expected missing-module failure, and verified immediate `/tmp` cleanup.
+- [x] 2026-12-19 15:24 (0:30) Implemented the one-shot controller; all four controller tests passed and the immediate owned-temp audit and exact-prefix scan were empty. No Go test or timing ran, and production remains unchanged.
+- [ ] Add the revised Go A/A and candidate timing harness and validate focused parity and fixture syntax before any timing run.
+- [ ] Run the revised unchanged-source M052aa A/A only after a fresh eligible host sample; candidate timing is allowed only if all A/A controls pass.
+- [ ] Continue row-level owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
+- [ ] Run TT-011, MZ-035, and revised M052ae only after fresh eligible `8/8` host gates; do not reuse failed samples or closed schedules.
+- [ ] Expand Redpanda and FTS source coverage and map new rows before counting them.
+- Current crosswalk reverse references remain 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; this is not a count of unique eligible optimizations.
+
 ## Active checkpoint — CP3757 shared host-gate deferral — 2026-12-19
 
 - Resume preflight fetched the verified upstream primary; local `master`, `FETCH_HEAD`, and `origin/master` match at `f26eda818c20f5927d187e8abc6943b799eb1ad2`, with zero ahead/behind and only local `master`. Unrelated tracked and untracked work remains preserved.

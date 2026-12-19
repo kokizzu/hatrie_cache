@@ -1,5 +1,24 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3758 M052aa revised preregistration documentation — 2026-12-19
+
+- `make -s verify-benchmark-md-update` passed before and after the `BENCHMARK.md`/`GOAL_PROGRESS.md` edit (`verify-benchmark-md-update: ok`). Immediately after each run, `make -s optimization-tmp-current-status` exited `0` with `total: 0` and `remaining: []`.
+- A final validator run after updating the CP3758 checkpoint text and checklist count also passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- No Go test, benchmark, timing arm, or candidate comparison ran; no task-owned temporary files were created. Existing Make duplicate-recipe warnings came from unrelated dirty Makefile modules.
+
+## CP3758 M052aa controller expected-red test — 2026-12-19
+
+- `make -s test-m052aa-join-frame-aa-controller` exited `2` with the expected missing controller import (`ModuleNotFoundError: No module named 'm052aa_join_frame_aa'`); this confirms the new test target is wired before implementation. No Go test, benchmark, or production code ran.
+- Immediate `make -s optimization-tmp-current-status` exited `0`, `total: 0`, `remaining: []`; exact `/tmp/hatrie-m052aa-controller-test.*` scan found no paths. Retry only after implementing the controller.
+- After recording the expected-red result, `make -s verify-benchmark-md-update` passed and its immediate owned-temp audit again returned `total: 0`, `remaining: []`.
+- The final checkpoint edit splitting controller and Go-harness work into separate pending steps was followed by another successful benchmark Markdown validation and immediate zero-temp audit.
+
+## CP3758 M052aa controller unit tests — 2026-12-19
+
+- `make -s test-m052aa-join-frame-aa-controller` passed 4/4 Python tests (0.003s): strict host-gate boundaries, pinned runner command, same-checkout runner detection, and atomic receipt/retry behavior.
+- The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; an exact `/tmp/hatrie-m052aa-controller-test.*` scan was empty. No Go runner, timing, or production edit ran.
+- After documenting the test result, `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
+
 ## M052ae one-process paired LEFT runner — 2026-12-18 20:34 SGT
 
 - Test-first `make -s test-m052ae-left-paired-aa-harness` initially exited `2` because the new fixture and measured-window helpers did not exist yet. This was the expected red phase; the exact compiler errors are in `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797596462339470995.log`. The isolated runner removed its scratch, and its immediate temporary audit returned total `0`. Do not repeat that pre-implementation state.

@@ -240,6 +240,10 @@ test-m052aa-join-frame-parity: optimization-m052aa-join-frame-fixture-syntax
 	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-m052aa-join-frame.' \
 	python3 scripts/test_c015_isolated.py
 
+.PHONY: test-m052aa-join-frame-aa-controller
+test-m052aa-join-frame-aa-controller:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_m052aa_join_frame_aa.py
+
 .PHONY: test-m052ae-left-paired-control
 test-m052ae-left-paired-control:
 	GO_TEST_PACKAGE=./hat/hatSql \
