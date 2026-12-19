@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3763 MZ-035 correctness recheck and post-test gate deferral — 2026-12-19 18:02 SGT
+
+- Resume preflight fetched the verified upstream primary. HEAD, FETCH_HEAD, origin/master, and origin/HEAD match at c40ca7f3ab200081c985e995565b7397be30a6e5, ahead/behind is 0/0, and the only local branch is master. The index is clean; pre-existing source, Makefile, script, and recovery-artifact edits remain preserved.
+- The existing bounded mixed-key small-batch dispatch candidate was not edited in this checkpoint. A search found no non-test caller for IncrementalMultiset; any benchmark result would be API-component evidence, not a measured current-path production gain.
+- make -s test-mz035-multiset passed the focused exact and randomized parity suite (hat/hatSql Go test body 0.014s; wrapper wall time about 0:16). The private runner removed /tmp/hatrie-mz035-go.z2uPki; immediate make -s optimization-tmp-current-status returned total 0, remaining: [], and the exact /tmp/hatrie-mz035-go.* scan was empty.
+- The pre-test read-only sample (3.82/5.28/5.57, 8 runnable, 32 CPUs) met the 8/8 gate, but the fresh post-test sample at 18:02 SGT was load1/load5/load15 13.47/8.52/6.70, 4 runnable on 32 CPUs. Load1 and load5 failed. No matching runner was active; benchmark-mz035-multiset-after was not invoked, so no candidate timing or performance result exists. Do not reuse either sample.
+- [x] 2026-12-19 18:02 (0:16) Re-ran make -s test-mz035-multiset; the focused correctness suite passed and the runner reported scratch_removed=true.
+- [x] 2026-12-19 18:02 (0:01) Rechecked the fresh post-test 8/8 gate; it failed load1/load5, so candidate timing remained closed. The immediate owned-temp audit was zero.
+- [x] 2026-12-19 18:07 (0:00) Validated the CP3763 Markdown notes with make -s verify-benchmark-md-update; the immediate owned-temp audit returned total 0, and the exact MZ-035 and benchmark-validator temp scans were empty.
+- [ ] Run the same-input GenericMap/ApplyDispatch comparison only after a fresh post-test eligible 8/8 sample. Preserve exact semantic parity and registered timing/resource gates; keep component-only evidence separate from production-path gains unless a caller is found.
+- [ ] Continue five-source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
+
 ## Active checkpoint — CP3762 FTS-011 and CH-042 closed-schedule queue reconciliation — 2026-12-19 17:49 SGT
 
 - The private checklist still marked FTS-011 for reassessment after v2 instability. `BENCHMARK.md` records that v5 closed on 2026-12-18 at its first unchanged-source cell after a 24-byte/one-allocation mismatch, before timed blocks; v6 consumed its one-shot at the inner host gate with 9 runnable tasks, before fixture setup or timing. Neither schedule produced candidate timing or a production edit, and the benchmark history explicitly excludes FTS-011 from the active pending set. Do not rerun v2, v5, or v6 unchanged.

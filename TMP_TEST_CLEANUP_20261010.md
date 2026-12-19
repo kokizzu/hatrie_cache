@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3763 MZ-035 focused parity recheck and post-test host-gate deferral — 2026-12-19 18:02 SGT
+
+- Before the target ran, an exact /tmp/hatrie-mz035-go.* scan found no existing scratch directories. make -s test-mz035-multiset passed (hat/hatSql Go test body 0.014s; wrapper wall time about 0:16).
+- The isolated runner created /tmp/hatrie-mz035-go.z2uPki, printed its path, removed that exact path in its exit trap, and reported scratch_removed=true. Immediate make -s optimization-tmp-current-status returned total 0, remaining: []; a post-run exact-prefix scan was empty.
+- The post-test host sample failed the registered gate; no benchmark runner, timing arm, candidate edit, or production edit ran. There are no CP3763 task-owned temporary paths to delete.
+
 ## CP3762 FTS-011 and CH-042 closed-schedule queue reconciliation — 2026-12-19 17:49 SGT
 
 - Reconciled stale pending entries against existing benchmark closures: FTS-011 v5 closed on a 24-byte/one-allocation resource mismatch, and v6 closed at its inner host gate before fixture setup; CH-042's per-query schedule closed on 8.11%/17.93%/22.91% timing spreads. No test, benchmark target, timing arm, or runner was invoked for this queue correction. Do not retry any listed schedule unchanged.

@@ -45940,3 +45940,11 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 
 - A fresh read-only sample at 11:14:27 SGT reported load1/load5/load15 `13.39/12.86/12.19`, with 15 runnable tasks on 32 logical CPUs. All three load windows and the runnable count exceeded the strict `8/8` limit.
 - No TT-011, MZ-035, or M052ae test or benchmark was started. No setup, timing arm, candidate edit, or task-owned temporary path was created. This is an environment deferral, not a candidate result; do not reuse this sample. FTS-011 remains excluded because its one-shots are consumed and closed.
+
+## MZ-035 bounded mixed-key small-batch timing — post-test host-gate deferral — 2026-12-19 18:02 SGT
+
+- The existing working-tree candidate dispatches batches of at most eight mixed-key updates through a bounded stack-backed consolidation path. It was not changed in this checkpoint. A repository search found no non-test caller of IncrementalMultiset, so component measurements cannot be counted as a production-path optimization without caller evidence.
+- make -s test-mz035-multiset passed the focused exact, stateful, randomized, atomicity, and row-cloning parity tests. The Go test body took 0.014s; the isolated private-cache wrapper took about 16s overall. Its scratch path was /tmp/hatrie-mz035-go.z2uPki; the runner reported scratch_removed=true.
+- The pre-test sample (3.82/5.28/5.57, 8 runnable tasks, 32 CPUs) met the 8/8 host gate. A fresh post-test sample at 18:02 SGT reported load1/load5/load15 13.47/8.52/6.70, 4 runnable tasks, 32 CPUs; load1 and load5 failed. The benchmark target was not invoked, and no candidate timing or performance result was collected. Do not reuse either host sample.
+- Immediate make -s optimization-tmp-current-status returned total 0, remaining: []; an exact /tmp/hatrie-mz035-go.* scan was empty. No manual cleanup was needed and no production code changed.
+- Retry the same-input GenericMap/ApplyDispatch measurement only after a fresh eligible post-test 8/8 gate. Require the registered per-shape parity and timing/resource criteria; retain the no-caller limitation in any result.
