@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3757 shared host-gate deferral — 2026-12-19
+
+- Resume preflight fetched the verified upstream primary; local `master`, `FETCH_HEAD`, and `origin/master` match at `f26eda818c20f5927d187e8abc6943b799eb1ad2`, with zero ahead/behind and only local `master`. Unrelated tracked and untracked work remains preserved.
+- A fresh read-only sample at 11:14:27 SGT reported load1/load5/load15 `13.39/12.86/12.19`, 15 runnable tasks, and 32 logical CPUs. The strict `8/8` gate failed on all three loads and runnable count, so no TT-011, MZ-035, or M052ae test/benchmark runner was started. No setup, timing arm, candidate edit, or task-owned temporary path was created. This is an environment deferral; do not reuse the sample. FTS-011 remains closed.
+- The crosswalk audit reports 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 rows linked from Product Idea Gaps. The 175 reverse-link gaps are not eligible-optimization counts; the unique behavior-preserving optimization count remains unknown. Do not add forced links that imply false semantic equivalence.
+- `make -s verify-benchmark-md-update` passed before and after the update; each immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check -- BENCHMARK.md GOAL_PROGRESS.md` passed. No Go test or benchmark ran.
+- [x] 2026-12-19 11:16 (0:02) Recorded the failed fresh host gate and confirmed the documentation validator and immediate temp audit passed.
+- [ ] Publish this checkpoint on `master` and verify the fetched upstream receipt.
+- [ ] Run the still-open TT-011, MZ-035, and revised M052ae checks only after fresh eligible `8/8` samples; do not reuse prior samples or closed schedules.
+- [ ] Continue row-level source owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
+
 ## Active checkpoint — CP3756 MZ-035 fresh host-gate deferral — 2026-12-19
 
 - Resume preflight fetched verified `origin/master`; before this documentation update, local `master`, `FETCH_HEAD`, and `origin/master` matched at `66a1a9ba1b66b517bf038f0b5b603730884dc1ab`, zero ahead/behind, with only local `master`.
