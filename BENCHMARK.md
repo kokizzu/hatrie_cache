@@ -45948,3 +45948,9 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - The pre-test sample (3.82/5.28/5.57, 8 runnable tasks, 32 CPUs) met the 8/8 host gate. A fresh post-test sample at 18:02 SGT reported load1/load5/load15 13.47/8.52/6.70, 4 runnable tasks, 32 CPUs; load1 and load5 failed. The benchmark target was not invoked, and no candidate timing or performance result was collected. Do not reuse either host sample.
 - Immediate make -s optimization-tmp-current-status returned total 0, remaining: []; an exact /tmp/hatrie-mz035-go.* scan was empty. No manual cleanup was needed and no production code changed.
 - Retry the same-input GenericMap/ApplyDispatch measurement only after a fresh eligible post-test 8/8 gate. Require the registered per-shape parity and timing/resource criteria; retain the no-caller limitation in any result.
+
+## TT-024 missing-posting correctness recheck — 2026-12-19 18:21 SGT
+
+- The TT-024 source and test changes were already present in the working tree and were not changed in this checkpoint. The focused Make target passed all four update-delta harness cases, including the missing-unchanged-posting regression, plus public Upsert parity and insert/Upsert maintenance tests. The Go test body took 0.042s; the isolated runner took about 1:37 wall time.
+- Evidence: recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261219T101956.241845Z.log. The runner reported scratch_removed=True, and the immediate owned-temp audit plus exact /tmp/hatrie-sql-in-* scan were empty.
+- The previous 524,288-update/eight-pair unchanged-source control already closed on timing instability before candidate timing; do not retry that schedule unchanged. No benchmark, candidate timing, or production edit ran in this recheck. The local TT-024 source/test edits remain uncommitted, and this correctness result is not performance evidence.

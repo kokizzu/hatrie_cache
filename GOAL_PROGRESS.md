@@ -1,6 +1,17 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3763 MZ-035 correctness recheck and post-test gate deferral — 2026-12-19 18:02 SGT
+## Active checkpoint — CP3764 TT-024 missing-posting parity recheck — 2026-12-19 18:22 SGT
+
+- Resume preflight fetched the verified upstream primary; HEAD, FETCH_HEAD, origin/master, and origin/HEAD matched at 18c35d14f5cc133ea1efd0ff3366bf4051a1c34c, zero ahead/behind, with only local master. The index was empty. Existing TT-024 source/test edits and all other dirty paths remain preserved.
+- The existing TT-024 source and test diffs were inspected but not changed. make -s test-tt024-text-index-update-delta-aa-go-harness passed all four harness tests plus the missing-posting regression, public Upsert parity, and insert/Upsert maintenance tests. The package test body took 0.042s; the isolated run took about 1:37 wall time. Evidence: recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261219T101956.241845Z.log.
+- The runner reported scratch_removed=True. Immediate make -s optimization-tmp-current-status returned total 0, remaining: []; an exact /tmp/hatrie-sql-in-* scan was empty. No manual cleanup was needed.
+- No benchmark, candidate timing, production edit, or rollback occurred. The prior 524,288-update/eight-pair TT-024 unchanged-source control is already closed on timing instability; do not retry it unchanged. This correctness-only recheck does not establish a performance result.
+- [x] 2026-12-19 18:21 (0:02) Ran the focused TT-024 parity and harness target; all selected tests passed.
+- [x] 2026-12-19 18:22 (0:00) Verified runner scratch removal and immediate owned-temp inventory total 0.
+- [x] 2026-12-19 18:27 (0:00) Validated the CP3764 Markdown checkpoint; immediate owned-temp audit and exact MZ/TT test and Markdown-validator scans were empty.
+- [ ] Publish the validated CP3764 documentation and small test log on master; keep TT-024 production/test files unstaged.
+
+## Previous checkpoint — CP3763 MZ-035 correctness recheck and post-test gate deferral — 2026-12-19 18:02 SGT
 
 - Resume preflight fetched the verified upstream primary. HEAD, FETCH_HEAD, origin/master, and origin/HEAD match at c40ca7f3ab200081c985e995565b7397be30a6e5, ahead/behind is 0/0, and the only local branch is master. The index is clean; pre-existing source, Makefile, script, and recovery-artifact edits remain preserved.
 - The existing bounded mixed-key small-batch dispatch candidate was not edited in this checkpoint. A search found no non-test caller for IncrementalMultiset; any benchmark result would be API-component evidence, not a measured current-path production gain.

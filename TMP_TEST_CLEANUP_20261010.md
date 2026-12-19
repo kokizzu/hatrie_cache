@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3764 TT-024 missing-posting parity recheck — 2026-12-19 18:22 SGT
+
+- The exact pre-run /tmp/hatrie-sql-in-* scan was empty. make -s test-tt024-text-index-update-delta-aa-go-harness passed all four harness tests plus the focused TT-024 parity, public Upsert, and insert/Upsert tests. The Go test body took 0.042s; the isolated run took about 1:37 wall time.
+- Evidence is recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261219T101956.241845Z.log (1,026 bytes). The runner reported scratch_removed=True; immediate make -s optimization-tmp-current-status returned total 0, remaining: []; a post-run exact /tmp/hatrie-sql-in-* scan was empty. No manual cleanup was needed.
+- The existing 524,288-update calibration is closed and was not rerun. No benchmark timing or production edit occurred; no CP3764 temporary path remains.
+
 ## CP3763 MZ-035 focused parity recheck and post-test host-gate deferral — 2026-12-19 18:02 SGT
 
 - Before the target ran, an exact /tmp/hatrie-mz035-go.* scan found no existing scratch directories. make -s test-mz035-multiset passed (hat/hatSql Go test body 0.014s; wrapper wall time about 0:16).
