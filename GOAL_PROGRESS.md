@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3755 M065 window-maintenance source screen — 2026-12-19
+
+- Resume preflight fetched verified `origin/master`; before edits, local `master`, `FETCH_HEAD`, and `origin/master` matched at `5888d0092843276c60d1309e5ef7cc31d40c9c61`, with zero ahead/behind and no other local branch. The `GOAL_PROGRESS.md` and `INSPIRATION_CROSSWALK.md` paths were clean before this task; unrelated tracked changes and untracked recovery artifacts remain untouched.
+- Screened the combined-checklist M065 window-maintenance family. Round 2 C225 covers the bounded append-only frame subset M065d; Materialize M-U06 owns the separate signed/retracting `DifferentialWindow`; ClickHouse CH-U05 handles external-source stream windows and C220 is post-window `QUALIFY`. Redpanda's RPD-002/RPD-003/RPD-023 bounded in-flight work is not SQL window state. No exact Tarantool or FTS SQL-window row was found.
+- A non-test Go search found M065 and `DifferentialWindow` owners only in implementation files/internal helpers; no SQL planner or materialized-view caller surfaced. The M065d component comparison rebuilds 1,025 outputs versus one append after a 1,024-row seed, so it is not matched current-query evidence. Keep M065 open and do not count the API benchmark as a current-path optimization. M065j's 4.4% time reduction with 6.2% more transient bytes was rolled back; M065m's unchanged-source A/A closed on unstable controls. Do not retry either unchanged.
+- `INSPIRATION_CROSSWALK.md` now carries this combined-checklist mapping and no-retry note. No production code, tests, or benchmark results changed. The crosswalk self-test passed 4 cases; Product Idea coverage stayed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse references stayed 87/151 Engine, 95/163 Backlog, and 111/154 Round 2. Each post-edit validator was immediately followed by `make -s optimization-tmp-current-status`, which returned total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate Make recipe warnings come from unrelated dirty Makefile modules.
+- [x] 2026-12-19 10:51 (0:12) Screened M065, mapped its related rows and no-retry boundaries, and passed the crosswalk validations.
+- [ ] Publish the CP3755 source-mapping checkpoint and verify it on upstream `master`.
+- [ ] Continue row-level owner/caller/test/benchmark/failure mapping; keep the unique eligible-optimization count open.
+- [ ] Run MZ-035 matched timing only after a fresh passing `8/8` host gate.
+
 ## Active checkpoint — CP3754 TT-050 prior-screen reconciliation — 2026-12-19
 
 - Resume preflight fetched verified `origin/master`; `HEAD == FETCH_HEAD == origin/master == 27aea83f883ac2a170db92883457e8fe6c2ae480`, zero ahead/behind. The index was empty; unrelated tracked and untracked work remains untouched.

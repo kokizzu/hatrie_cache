@@ -38,6 +38,31 @@ the Redpanda catalog now has 32 rows. These are source-local counts. The row-lev
 crosswalk remains incomplete, so no current unique eligible count is claimed;
 the historical 847 open-or-unverified figure is not a fresh count.
 
+### Combined checklist M065 — incremental window maintenance
+
+`INSPIRATION.md` M065 is an umbrella in the combined checklist, not an
+additional source-catalog row. Its specialized `hatSql` window operators are
+opt-in APIs. Round 2 C225 covers the bounded append-only frame subset (M065d);
+Materialize M-U06 owns a distinct signed, retracting `ROWS`/`RANGE`
+`DifferentialWindow`. ClickHouse CH-U05 streams bounded window state from direct
+`EXTERNAL` sources, while C220 filters already-computed window rows with
+`QUALIFY`; these are separate execution stages. Redpanda RPD-002/RPD-003/RPD-023
+use “window” for bounded object-store or replication work, not SQL frames. No
+exact Tarantool or FTS SQL-window owner was found.
+
+A non-test Go search in the primary checkout found the M065 and
+`DifferentialWindow` owners only in implementation files and internal helpers;
+there is no SQL planner or materialized-view callsite. The M065d component
+benchmark compares rebuilding 1,025 outputs with one append after a 1,024-row
+seed, so it is not matched evidence for a current query path. Keep the broad
+M065 row open and do not count its API-level benchmark as a production-query
+optimization. Do not retry the M065j adaptive distinct slice unchanged: it was
+rolled back after 4.4% lower time came with 6.2% more transient bytes. The
+separate M065m unchanged-source A/A schedule closed on unstable controls; do
+not retry it unchanged. See the [M065d benchmark](BENCHMARK.md#m065d-incremental-frame-windows),
+[M065j rollback](BENCHMARK.md#rejected-m065j-small-cardinality-distinct-arrangement),
+and [M065m A/A closure](BENCHMARK.md#defer-m065m-one-value-inline-distinct-001).
+
 ## Full-text search overlap
 
 | Source rows | Current implementation evidence | Remaining work and deduplication |
