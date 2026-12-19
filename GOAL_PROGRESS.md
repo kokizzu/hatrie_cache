@@ -7,7 +7,7 @@
 - A read-only host sample at 17:21 SGT was load1/load5/load15 `10.15/6.83/6.08`, 7 runnable tasks, 32 logical CPUs. Load1 failed the `8/8` limit. No benchmark target or runner was invoked; process inspection found no Go test/benchmark runner. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact M235 scratch scans were empty. This is only a host observation, not a benchmark attempt or result.
 - [x] 2026-12-19 17:21 (0:00) Reconciled the stale M235 v2 queue entry against the recorded v1/v2/v3 closures; kept all unchanged schedules closed and verified that no runner or owned temporary path started.
 - [x] 2026-12-19 17:26 (0:05) `make -s verify-benchmark-md-update` passed after the checkpoint edit; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, and exact M235 temporary-path scans were empty. No Go test or benchmark ran.
-- [ ] Publish the validated CP3760 checkpoint on verified `master`, record its receipt, and verify the post-push fetch before starting another item.
+- [x] 2026-12-19 17:29 (0:08) Published the validated CP3760 notes as `e1cf94f6abb38e6c8075653bcd0045f6540c620e`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, with only local `master`.
 - [ ] Continue the five-source owner/caller/test/benchmark/failure mapping and screen a distinct current-caller candidate; keep the unique eligible optimization count open.
 - [ ] Reconsider M235 only after a materially revised protocol is test-first and preregistered and a concrete in-repository production caller is identified; do not rerun v1, v2, or v3 unchanged.
 
