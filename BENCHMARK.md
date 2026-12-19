@@ -33858,6 +33858,13 @@ BenchmarkMZ035ArrangementRecommendationWithLocality-32     302514  505.3 ns/op  
 BenchmarkMZ035ArrangementRecommendationWithLocality-32     187356  592.9 ns/op  80 B/op  4 allocs/op
 BenchmarkMZ035ArrangementRecommendationWithLocality-32     244080  524.5 ns/op  80 B/op  4 allocs/op
 ```
+
+### Mixed-key small-batch dispatch — fresh host-gate deferral — 2026-12-19 10:57 SGT
+
+- The current worktree candidate dispatches batches of at most eight mixed-key updates through fixed stack arrays. Exact and randomized parity tests passed at CP3643. `BenchmarkMZ035SmallBatchConsolidation` compares the generic-map path and `Apply` dispatch with the same update inputs; the older rebuild-versus-single-update numbers above are not equivalent-work evidence for this candidate.
+- The fresh 10:57:29 SGT sample was load1/load5/load15 `9.77/11.77/10.58`, with 13 runnable tasks on 32 logical CPUs. It failed the strict `8/8` load and runnable limits; the CPU-count requirement passed. The process snapshot showed no Go, compiler, test, Make, or shell runner.
+- `make benchmark-mz035-multiset-after` does not enforce the host gate itself. It was not invoked. No test, benchmark, setup, timing arm, or task-owned scratch was created; `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. This is an environment deferral, not a candidate result. Do not reuse this sample; run timing only after a new eligible `8/8` sample.
+
 <a id="mz-036-dataflow-operator-placement"></a>
 ## MZ-036 Dataflow Operator Placement
 
