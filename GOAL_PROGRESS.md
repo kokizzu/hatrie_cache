@@ -7,7 +7,7 @@
 - The 4,096-update, 65,536-update, and 524,288-update wall-clock controls are closed. The latest 524,288/eight-pair A/A failed before candidate timing at 16.40%/12.27%/12.14% same-A/same-B/paired-ratio spreads. Do not retry the closed schedules unchanged.
 - Preregistered a materially different Linux measurement method in `BENCHMARK.md`: 131,072 updates per arm, eight AB/BA pairs, and pinned `RUSAGE_THREAD` user-plus-system CPU time as the primary clock, with wall time retained as an adoption guard. Exact parity, resource equality, fresh strict `8/8` host gates, 5% control stability, a 10% CPU-time gain, and no more than 5% worse median wall time are required. No production change or new timing run occurred.
 - [x] 2026-12-19 18:48 (0:10) Reconciled TT-024 owner, caller scope, passing parity, closed calibration history, and the no-retry boundary; selected a thread-CPU clock for a materially different preregistered control.
-- [ ] Publish the CP3765 benchmark and progress preregistration on verified `master` before adding the harness.
+- [x] 2026-12-19 18:55 (0:07) Published the benchmark and progress preregistration as `31e867716b649d297e513e43dfbfcb93d366f7ab`; the post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, with only local `master`.
 
 ## Previous checkpoint — CP3764 TT-024 missing-posting parity recheck — 2026-12-19 18:22 SGT
 
