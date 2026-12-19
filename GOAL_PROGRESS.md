@@ -7,7 +7,7 @@
 - A fresh sample at 10:57:29 SGT was load1/load5/load15 `9.77/11.77/10.58`, with 13 runnable tasks on 32 logical CPUs. The strict `8/8` load and runnable limits failed; CPU count passed. Process inspection showed no Go, compiler, test, Make, or shell runner. `benchmark-mz035-multiset-after` has no internal host gate and was not invoked. No test, benchmark, setup, timing arm, or task-owned scratch started; the post-sample temp audit returned total `0`, `remaining: []`. Do not reuse this sample.
 - `make -s verify-benchmark-md-update` passed before and after the documentation update; the immediate owned-temp audit after each returned total `0`, `remaining: []`. Scoped `git diff --check` passed. No Go test or benchmark ran.
 - [x] 2026-12-19 11:00 (0:03) Recorded the failed fresh host gate and confirmed no runner or task-owned temporary paths were created.
-- [ ] Publish CP3756's benchmark deferral and verify it on upstream `master`.
+- [x] 2026-12-19 11:01 (0:02) Published CP3756 content as `3d0ac9383ea42fb413845ddcff8195e74eb557cd`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
 - [ ] Run the same-input MZ-035 benchmark only after a new eligible `8/8` sample; do not reuse the 10:57:29 sample.
 - [ ] Continue row-level owner/caller/test/benchmark/failure mapping and keep the unique eligible count open.
 
