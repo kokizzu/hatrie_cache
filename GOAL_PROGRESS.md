@@ -8,7 +8,7 @@
 - The TT-050 full cost model remains open. This is a prior-evidence reconciliation, not a new optimization attempt; no production code, tests, benchmarks, or crosswalk rows changed.
 - Current raw unchecked source rows are 14 in `INSPIRATION.md`, 1 in `INSPIRATION_BACKLOG.md`, and 42 in `INSPIRATION_ROUND2.md`. These are queue counts, not counts of eligible optimizations; the unique eligible total remains unknown.
 - [x] 2026-12-19 10:29 (0:07) Reconciled TT-050 against current callers, saved measurements, and the existing T-U46/C209/C210 crosswalk; confirmed no unchanged benchmark or implementation retry is justified.
-- [ ] Publish CP3754 and verify it reached `origin/master`.
+- [x] 2026-12-19 10:34 (0:05) Published CP3754 as `4f494054cb57daa15826f5a4fcf1ab3589d43635`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`.
 - [ ] Continue row-level owner/caller/test/benchmark/failure mapping for the remaining Engine Ideas, Backlog, and Round 2 rows; filter for current callers and behavior-preserving workloads.
 - [ ] Expand Redpanda and FTS source coverage, mapping any added rows before counting them.
 - [ ] Run TT-011, MZ-035, and revised M052ae only after fresh passing `8/8` host gates.
