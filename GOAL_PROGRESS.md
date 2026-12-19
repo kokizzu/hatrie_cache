@@ -1,6 +1,15 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3764 TT-024 missing-posting parity recheck — 2026-12-19 18:22 SGT
+## Active checkpoint — CP3765 TT-024 thread-CPU timing preregistration — 2026-12-19 18:48 SGT
+
+- Resume preflight fetched verified upstream `master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `5935ab71d315b58d324e70631dbb926e4749940d`, zero ahead/behind, with only local `master`. Existing dirty source, Makefile, script, and recovery-artifact work remains preserved.
+- Reviewed the existing TT-024 token-delta prototype and full `BENCHMARK.md` attempt history. The focused parity suite passed in CP3764, including missing-posting repair. The prototype is reached through the public `MaterializedSource.Upsert` path, but no non-test in-repository constructor caller was found; measurements must remain labeled API-level.
+- The 4,096-update, 65,536-update, and 524,288-update wall-clock controls are closed. The latest 524,288/eight-pair A/A failed before candidate timing at 16.40%/12.27%/12.14% same-A/same-B/paired-ratio spreads. Do not retry the closed schedules unchanged.
+- Preregistered a materially different Linux measurement method in `BENCHMARK.md`: 131,072 updates per arm, eight AB/BA pairs, and pinned `RUSAGE_THREAD` user-plus-system CPU time as the primary clock, with wall time retained as an adoption guard. Exact parity, resource equality, fresh strict `8/8` host gates, 5% control stability, a 10% CPU-time gain, and no more than 5% worse median wall time are required. No production change or new timing run occurred.
+- [x] 2026-12-19 18:48 (0:10) Reconciled TT-024 owner, caller scope, passing parity, closed calibration history, and the no-retry boundary; selected a thread-CPU clock for a materially different preregistered control.
+- [ ] Publish the CP3765 benchmark and progress preregistration on verified `master` before adding the harness.
+
+## Previous checkpoint — CP3764 TT-024 missing-posting parity recheck — 2026-12-19 18:22 SGT
 
 - Resume preflight fetched the verified upstream primary; HEAD, FETCH_HEAD, origin/master, and origin/HEAD matched at 18c35d14f5cc133ea1efd0ff3366bf4051a1c34c, zero ahead/behind, with only local master. The index was empty. Existing TT-024 source/test edits and all other dirty paths remain preserved.
 - The existing TT-024 source and test diffs were inspected but not changed. make -s test-tt024-text-index-update-delta-aa-go-harness passed all four harness tests plus the missing-posting regression, public Upsert parity, and insert/Upsert maintenance tests. The package test body took 0.042s; the isolated run took about 1:37 wall time. Evidence: recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261219T101956.241845Z.log.
