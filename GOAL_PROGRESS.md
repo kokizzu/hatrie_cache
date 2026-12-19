@@ -1,5 +1,18 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3754 TT-050 prior-screen reconciliation — 2026-12-19
+
+- Resume preflight fetched verified `origin/master`; `HEAD == FETCH_HEAD == origin/master == 27aea83f883ac2a170db92883457e8fe6c2ae480`, zero ahead/behind. The index was empty; unrelated tracked and untracked work remains untouched.
+- TT-050 was screened at CP3184 and reconciled with Round 2 C209/C210 at CP3246/CP3247. The Tarantool T-U46 crosswalk row already links TT-050 and C209/C210 and distinguishes their owners. Current planner-statistics, index-statistics, and typed-table-statistics source files have no commits since 2026-12-12.
+- Current non-test SQLJSONIndexStats consumers include exact indexed-join planning, indexed equality estimates, and M-U13 explain cardinality estimates. The saved `BENCHMARK.md` M-U13 result is 11,865 vs. 11,912 ns/op (within noise), with +64 B and +6 allocations for optional explain estimates. Existing TT-050 `ANALYZE`/HPS1 results measure an explicit, opt-in what-if path; C209/C210 typed-table snapshot results are method-level and their methods have no non-test caller. None establishes a high-cost repeated production workload or a behavior-preserving current-path speedup. Do not replay the unchanged benchmarks or count these API/diagnostic results as eligible optimizations.
+- The TT-050 full cost model remains open. This is a prior-evidence reconciliation, not a new optimization attempt; no production code, tests, benchmarks, or crosswalk rows changed.
+- Current raw unchecked source rows are 14 in `INSPIRATION.md`, 1 in `INSPIRATION_BACKLOG.md`, and 42 in `INSPIRATION_ROUND2.md`. These are queue counts, not counts of eligible optimizations; the unique eligible total remains unknown.
+- [x] 2026-12-19 10:29 (0:07) Reconciled TT-050 against current callers, saved measurements, and the existing T-U46/C209/C210 crosswalk; confirmed no unchanged benchmark or implementation retry is justified.
+- [ ] Publish CP3754 and verify it reached `origin/master`.
+- [ ] Continue row-level owner/caller/test/benchmark/failure mapping for the remaining Engine Ideas, Backlog, and Round 2 rows; filter for current callers and behavior-preserving workloads.
+- [ ] Expand Redpanda and FTS source coverage, mapping any added rows before counting them.
+- [ ] Run TT-011, MZ-035, and revised M052ae only after fresh passing `8/8` host gates.
+
 ## Active checkpoint — CP3753 TT-049 SQL row-lock source screen — 2026-12-19
 
 - The prior progress pointer named TT-048, but CP3427 had already mapped it to Round 2 T246 and the same `PriorityVisibilityQueue` owner. No repeat screen was needed; this pass advances to TT-049.
