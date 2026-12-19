@@ -11,7 +11,8 @@
 - Crosswalk self-test passed 4 cases; Product Idea coverage passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; core reverse references remained 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; FTS audit passed 38 rows. Each validator was immediately followed by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. No Go tests or benchmarks reran. Existing duplicate Make recipe warnings came from unrelated dirty Makefile modules.
 - [x] 2026-12-19 06:27 (0:06) Screened TT-049 and recorded current callers, test coverage, saved costs, failure history, and catalog overlaps.
 - [x] 2026-12-19 06:28 (0:01) Validated the TT-049 source mapping with all four crosswalk audits and empty immediate temp inventories.
-- [ ] Publish CP3753 and verify it reached `origin/master`.
+- CP3753 content commit `81c4f39c9ba543b12675826666323ac62a3e8c96` was published; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind on `master`. The publication receipt remains to be committed.
+- [ ] Commit the CP3753 publication receipt and verify it reached `origin/master`.
 - [ ] Continue source mapping from TT-050, then map remaining Engine, Backlog, and Round 2 rows.
 - [ ] Expand Redpanda and FTS source coverage; map any added rows before counting them.
 - [ ] Run TT-011 only after a fresh passing `8/8` host gate.
