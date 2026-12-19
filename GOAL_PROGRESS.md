@@ -18,7 +18,7 @@
 - [x] 2026-12-19 16:07 (0:12) Implemented the fixed-pair A/A/candidate schedule, fail-closed checks, and raw per-pair reporting in test-only code; both-fixture syntax and focused parity/math tests passed. Immediate temp audit was zero; no timing schedule ran.
 - [x] 2026-12-19 16:36 (0:29) Added and tested the post-compile same-checkout process gate, including package-subdirectory paths; documented both expected-red/failure findings, and verified immediate task-owned `/tmp` cleanup. No timing or production edit ran.
 - [x] 2026-12-19 16:45 (0:09) Limited the live `/proc` integration check to Linux and reran the focused Go harness successfully; immediate runner scratch and task-owned temp inventory were empty.
-- [ ] Publish the validated test-only schedule harness and its exact evidence/doc checkpoint to verified `master`, preserving unrelated dirty work.
+- [x] 2026-12-19 16:51 (0:06) Published the validated test-only M052aa schedule harness, docs, and evidence as `2f6c974f36c7015932f56dbbf1e9a1e0f4182069`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind on `master`. The separate user LEFT-join parity edit remains unstaged.
 - [ ] Run the revised unchanged-source M052aa A/A only through the one-shot controller after a fresh eligible outer host gate; candidate timing runs only if all in-test A/A controls pass.
 - [ ] Continue row-level owner/caller/test/benchmark/failure mapping and derive the unique eligible optimization count.
 - [ ] Run TT-011, MZ-035, and revised M052ae only after fresh eligible `8/8` host gates; do not reuse failed samples or closed schedules.
