@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3769 shared candidate gate and branch inventory — 2026-12-20 19:54 SGT
+
+- Resume preflight verified `origin` at `git@github.com:kokizzu/hatrie_cache.git`, default branch `master`, and local/remote `HEAD == FETCH_HEAD == origin/master` at `3d76a642c45e402552dc12d76f839c827f647386`, zero ahead/behind. Existing mixed worktree edits remain untouched.
+- Fresh read-only host sample at 19:54:06 SGT was load1/load5/load15 `9.31/9.52/8.99`, with 15 runnable tasks and 32 logical CPUs. Every strict `8/8` gate value failed. No candidate target, test, benchmark setup, timing, or production edit was started.
+- The candidate-temp audit returned total `0`, `remaining: []`; exact `/tmp` scans for SQL, MZ-035, M052ae, and Go-test prefixes were empty. No cleanup was needed.
+- Live branch inventory found only local `master` and remote `origin/master`; there are no other branches left to merge or delete.
+- [x] 2026-12-20 19:57 (0:03) Rechecked the shared strict host gate; all three load windows and runnable count failed before any candidate work started, with empty task-owned temp inventory.
+- [x] 2026-12-20 19:57 (0:02) Verified the local and live remote branch lists contain only `master`.
+- [ ] Run the still-open TT-011, MZ-035, and revised M052ae measurements only after a later fresh eligible `8/8` sample; do not reuse the 19:54 sample or any closed schedule.
+- [ ] Continue source-owner, caller, test, benchmark, and failure mapping to select a distinct current-path behavior-preserving candidate.
+- Current raw checklist count: 260 completed, 118 unfinished. The unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3768 CH-037 schedule 003 fresh host-gate deferral — 2026-12-20 19:45 SGT
 
 - Resume preflight fetched verified `origin master`; local `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` match at `685699a8e2a8de144886b192b3d52f173a81d039`, with zero ahead/behind and only local `master`. Existing mixed worktree changes remain preserved.

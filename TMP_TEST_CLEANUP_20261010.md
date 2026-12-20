@@ -34482,3 +34482,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Fresh read-only sample at 19:45:20 SGT: load1/load5/load15 `10.26/8.97/8.41`, 9 runnable tasks, 32 logical CPUs. The registered `8/8` host gate failed on every value, and no matching Go test or CH-037 runner was active.
 - The benchmark target, test, compile, fixture setup, A/A timing, candidate timing, and evidence receipt were not started. `df -h .` showed 21 GB available; no task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no cleanup was required.
 - This is an environment deferral, not a result. Do not reuse the sample; recheck only after a later fresh eligible gate.
+
+## Shared candidate host-gate deferral — 2026-12-20 19:54 SGT
+
+- Fresh read-only sample: load1/load5/load15 `9.31/9.52/8.99`, 15 runnable tasks, 32 logical CPUs. The strict `8/8` gate failed on all three loads and runnable count.
+- No candidate test, benchmark, setup, timing arm, or production edit ran. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp` scans for SQL, MZ-035, M052ae, and Go-test prefixes were empty. No cleanup was required.
+- This is an environment deferral, not a performance result. Do not reuse the sample; the open measurements need a later fresh eligible gate.

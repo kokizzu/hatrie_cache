@@ -45961,6 +45961,12 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - A fresh read-only sample at 11:14:27 SGT reported load1/load5/load15 `13.39/12.86/12.19`, with 15 runnable tasks on 32 logical CPUs. All three load windows and the runnable count exceeded the strict `8/8` limit.
 - No TT-011, MZ-035, or M052ae test or benchmark was started. No setup, timing arm, candidate edit, or task-owned temporary path was created. This is an environment deferral, not a candidate result; do not reuse this sample. FTS-011 remains excluded because its one-shots are consumed and closed.
 
+## Shared host-gate deferral for pending candidate measurements — 2026-12-20 19:54 SGT
+
+- Fresh read-only sample at 19:54:06 SGT reported load1/load5/load15 `9.31/9.52/8.99`, with 15 runnable tasks on 32 logical CPUs. All three load windows and the runnable count exceeded the strict `8/8` limit.
+- No TT-011 metadata test, MZ-035 matched benchmark, revised M052ae paired-control runner, workload setup, timing arm, or production edit started. This is an environment deferral, not a candidate result. Do not reuse the sample; the still-open schedules require a later fresh eligible sample. FTS-011 remains excluded because its one-shots are consumed and closed.
+- The immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp` scans for SQL, MZ-035, M052ae, and Go-test prefixes were empty. No cleanup was needed.
+
 ## MZ-035 bounded mixed-key small-batch timing — post-test host-gate deferral — 2026-12-19 18:02 SGT
 
 - The existing working-tree candidate dispatches batches of at most eight mixed-key updates through a bounded stack-backed consolidation path. It was not changed in this checkpoint. A repository search found no non-test caller of IncrementalMultiset, so component measurements cannot be counted as a production-path optimization without caller evidence.
