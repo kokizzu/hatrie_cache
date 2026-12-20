@@ -34558,3 +34558,13 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-before-tt011-point-in-time-restore-c291` took a fresh sample at 22:03:15 SGT: load1/load5/load15 `8.85/8.87/8.86`, 5 runnable tasks, 32 CPUs. All load windows failed the strict gate, and the target reported `runner_not_invoked` before scratch creation.
 - No baseline or candidate benchmark ran and no task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`; no cleanup was needed.
 - Output is preserved at `recovery-artifacts/tt011-metadata-reader-20261220/baseline.log`. This is an environment deferral, not a performance result; do not reuse the sample.
+
+## Redpanda/FTS crosswalk documentation checks — 2026-12-20 22:18 SGT
+
+- `make -s test-redpanda-ideas-audit` passed 7 cases; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- `make -s verify-redpanda-ideas` verified 32 rows and local links; immediate temp inventory was total `0`, `remaining: []`.
+- `make -s test-inspiration-crosswalk-audit` passed 4 cases; immediate temp inventory was total `0`, `remaining: []`.
+- `make -s inspect-core-catalog-crosswalk` reported Product Idea reverse references only (87/151 Engine, 95/163 Backlog, 111/154 Round 2); immediate temp inventory was total `0`, `remaining: []`.
+- `make -s verify-fts-product-ideas` verified 38 rows; `make -s verify-fts-catalog-crosswalk` verified 38 mapped rows; each immediate temp inventory was total `0`, `remaining: []`.
+- `make -s verify-product-idea-crosswalk` verified 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows; immediate temp inventory was total `0`, `remaining: []`.
+- All checks exited successfully. Make printed pre-existing duplicate-target warnings from unrelated dirty modules. No task-owned temporary files remained, and no manual cleanup was required.

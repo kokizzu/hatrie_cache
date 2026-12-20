@@ -1,5 +1,19 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3784 Redpanda compaction-source reconciliation — 2026-12-20 22:18 SGT
+
+- Resume preflight fetched verified `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `45e475168d36d98af9aab5ecda10801c50d8b526`, with zero ahead/behind and only local `master`. Existing mixed working-tree edits and recovery artifacts remain untouched.
+- Continued the saved inspiration screen against current Redpanda documentation. The current compaction properties refine RPD-032's existing policy: per-shard backlog targets and proportional/integral/derivative CPU-share controls. They do not warrant another source row.
+- Reconciled RPD-032 against `hatStorage.CompactionScheduler`, CH-025, CH-026, and the separate TR-013 debt scheduler. Existing explicit priority, size/time selection, and estimated-I/O pacing are caller-driven; no dirty-ratio input or adaptive CPU-share control is present. No non-test application caller was found (`NewCompactionController` composes the scheduler internally but has no application caller). No RPD-032-specific failed implementation is recorded.
+- The saved CH-U27 64-task no-op benchmark is 33,495 ns/op, 17,704 B/op, 96 allocs for default scheduling and 45,077 ns/op, 20,376 B/op, 98 allocs with explicit priorities (1.35x CPU). This is generic control-plane overhead, not a compaction-throughput comparison. RPD-032 remains parked pending a production multi-job caller, per-job dirty-ratio/backlog evidence, and an explicit fairness/order contract; no runtime, API, contract, or behavior changed.
+- `make -s test-redpanda-ideas-audit` passed 7 cases; `make -s verify-redpanda-ideas` verified all 32 rows and local links. `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea reverse references. `make -s verify-fts-product-ideas` and `make -s verify-fts-catalog-crosswalk` each verified 38 rows; `make -s verify-product-idea-crosswalk` verified 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows. Every validator/audit was immediately followed by `make -s optimization-tmp-current-status`, which reported total `0`, remaining `[]`. `git diff --check` passed. Make emitted pre-existing duplicate-target warnings from unrelated dirty Makefile modules.
+- The Redpanda source catalog remains 32 rows: zero implementation-ready, nineteen existing/partial overlaps, ten conditional/parked, and three exclusions. The FTS catalog remains 38 rows. This pass added no catalog rows and does not change the global eligible count; the latest queue remains 269 complete, 117 unfinished, with unique eligibility unknown.
+- [x] 2026-12-20 22:18 (0:12) Refined RPD-032's current-source owner, benchmark cost, and no-caller boundary; validated Redpanda, FTS, and crosswalk catalogs and confirmed every immediate task-owned temp audit was empty.
+- [ ] Publish the CP3784 source-map and checkpoint changes on verified `master`; fetch and verify zero ahead/behind.
+- [ ] Reconcile older open source rows against current evidence, then continue owner/caller/test/benchmark/failure mapping without repeating completed screens.
+- [ ] Expand Redpanda and FTS source coverage from current official documentation; map each added row before counting it.
+- [ ] Run TT-011, MZ-035, and revised M052ae only after fresh eligible `8/8` host gates; keep each failed or closed schedule's no-retry boundary.
+
 ## Active checkpoint — CP3783 TT-011 fresh baseline gate deferral — 2026-12-20 22:03 SGT
 
 - The requested read-only `hat/hatCommand/wire.go` screen is already complete at CP3667; its recorded wire candidates are adopted, closed, or gated, and no closed wire schedule was retried. TT-011 remains the distinct current-path candidate in `hat/hatCache/backup_restore.go`; its correctness tests passed before this measurement.
