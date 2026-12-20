@@ -7,8 +7,9 @@
 - After the change, `make -s test-tt011-point-in-time-restore-c291` passed the JSON/binary journal restore cases, checkpoint boundary, invalid sequence bounds, and CLI propagation. Go test bodies reported 0.091s, 0.033s, and 0.016s; wrapper wall time was about 0:47. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - Fresh sample at 20:25:38 SGT was load1/load5/load15 `12.11/13.24/11.43`, 4 runnable tasks, 32 logical CPUs. The strict `8/8` gate failed on all three load averages; no baseline or candidate benchmark ran. Do not reuse this sample.
 - [x] 2026-12-20 20:25 (0:00) Replaced temporary trie materialization with metadata-only snapshot validation and reran the focused restore/CLI tests; all passed and owned temp inventory was empty.
+- [x] 2026-12-20 20:27 (0:02) Published the CP3772 correctness and gate record as `d24465381`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - The TT-011 performance item remains open. Measure the original `HEAD` source and the candidate with equivalent settings after fresh eligible gates; keep the source edit only if performance improves without semantic or resource regressions.
-- Current raw checklist count: 265 completed, 118 unfinished. The unique eligible optimization count remains unknown.
+- Current raw checklist count: 267 completed, 118 unfinished. The unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3771 TT-011 metadata-reader candidate pre-change verification — 2026-12-20 20:15 SGT
 
@@ -17,8 +18,9 @@
 - Before any source edit, `make -s test-tt011-point-in-time-restore-c291` passed the JSON and binary journal restore cases, snapshot checkpoint boundary, invalid sequence bounds, and CLI propagation. Go test bodies reported 0.067s, 0.033s, and 0.013s; wrapper wall time was about 0:40. The runner's EXIT trap removed its private directory. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - Fresh host sample at 20:15:34 SGT was load1/load5/load15 `11.43/12.36/10.84`, 1 runnable task, 32 logical CPUs. The strict `8/8` gate failed on all three load averages. No baseline or candidate benchmark started. Do not reuse this sample.
 - [x] 2026-12-20 20:15 (0:00) Ran the pre-change focused TT-011 restore and CLI checks; all passed and the immediate task-owned temp audit was empty.
+- [x] 2026-12-20 20:18 (0:03) Published the CP3771 pre-change verification and gate record as `e58a3fc7e`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - The existing TT-011 metadata-reader measurement item remains open; its next action is a fresh eligible baseline/control gate.
-- Current raw checklist count: 264 completed, 118 unfinished. The unique eligible optimization count remains unknown.
+- Current raw checklist count: 265 completed, 118 unfinished. The unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3770 M052ae one-shot host-gate deferral — 2026-12-20 20:03 SGT
 
