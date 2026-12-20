@@ -1,5 +1,20 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3791 ClickHouse parallel gzip mapped to snapshot writers — 2026-12-20 23:54 SGT
+
+- The [ClickHouse 26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/) now writes gzip output on all CPU cores while retaining a standard gzip stream. Its reported example is 7.2 GB of TSV in 34.2 seconds on 26.11 versus 3.7 seconds on a 96-core machine in 26.12. This is source-project evidence, not a Hatrie result.
+- Hatrie's current owner is snapshot serialization: `writeStreamSnapshotGzipBinary` and `writeStreamSnapshotGzipJSON` feed each complete stream through one `compress/gzip.Writer`; captured-snapshot writers use the same serial approach. The default snapshot format is gzip-best-binary and uses the pooled Go gzip writer at `BestCompression`. Compression runs after point-in-time capture, outside the trie lock.
+- Existing correctness coverage round-trips all six snapshot encodings. Snapshot manifests hash the emitted bytes, so any new stream must report and verify its actual output digest and size. The saved 100,000-key snapshot benchmarks measure capture plus write and show 561,312,675 ns, 72,075,424 B, and 1,304,616 allocations for one gzip-best-binary snapshot; they do not isolate compression or compare a parallel writer. Earlier gzip JSON versus binary measurements also do not isolate parallelism.
+- Candidate: parallelize only the default gzip-best-binary snapshot writer first. Before production changes, add a test-first reference/candidate check proving identical decoded binary payload, successful restore, standard gzip reader interoperability, journal sequence and manifest correctness, and write-error propagation. Then require matched input and concurrency settings across elapsed time, compressed bytes, bytes/allocations, and peak retained memory. Preserve serial output unless correctness passes and an eligible fresh benchmark gate shows a useful win without a material resource tradeoff.
+- The older RP045 gzip note concerns gRPC transport buffer/admission costs and is a different owner. Do not treat it as this snapshot candidate's result or repeat its unchanged rejected designs. This screen did not run a test, benchmark, or production edit; the last strict `8/8` sample remains failed and must not be reused.
+- `make -s verify-product-idea-crosswalk` passed with 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows; `make -s test-inspiration-crosswalk-audit` passed all 4 cases. Each immediate `make -s optimization-tmp-current-status` audit returned total 0 and `remaining: []`; scoped `git diff --check` passed. Make printed existing duplicate-target warnings from unrelated dirty modules.
+- [x] 2026-12-20 23:54 (0:11) Mapped ClickHouse parallel gzip to Hatrie's serial snapshot writer and recorded the compatibility, benchmark, and resource gates.
+- [x] 2026-12-20 23:55 (0:02) Validated the crosswalk and documentation checks; immediate owned-temp audits were empty.
+- [ ] Publish the CP3791 documentation checkpoint to verified `master` and verify the upstream receipt.
+- [ ] Add test-first snapshot gzip parity coverage and run the unchanged-source/candidate measurements only after a later fresh eligible `8/8` gate.
+- [ ] Reconcile older open source rows and continue independent candidate screening without repeating closed schedules.
+- Optimization queue count remains 269 complete, 117 unfinished; unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3790 ClickHouse 26.12 ordered LIMIT BY screen and focused-test cache repair — 2026-12-20 23:38 SGT
 
 - Resume preflight fetched the verified `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `336674a8d5f383200464821130ca59a0dc024377`, zero ahead/behind, and only local `master`. Existing unrelated staged/unstaged edits and recovery artifacts remain untouched.

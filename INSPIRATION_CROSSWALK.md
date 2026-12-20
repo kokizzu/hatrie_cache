@@ -564,6 +564,16 @@ cases on existing execution until exact parity is proven. This candidate is
 unimplemented and its performance is unmeasured; see CP3790 in
 [`GOAL_PROGRESS.md`](GOAL_PROGRESS.md).
 
+The same release also parallelizes gzip output while retaining a standard gzip
+stream. Hatrie's default gzip-best-binary snapshot format is written serially
+after the point-in-time capture, outside the trie lock. Existing snapshot
+measurements combine capture and output, so they do not establish a compression
+gain. Treat this as a separate candidate from the prior gRPC gzip transport
+buffer work. Check decoded payload, restore, reader interoperability, journal
+sequence, manifest, and error parity before comparing matched elapsed time,
+compressed size, allocations, and peak memory. It remains unimplemented and
+unmeasured; see CP3791 in [`GOAL_PROGRESS.md`](GOAL_PROGRESS.md).
+
 All 50 ClickHouse Product Idea Gaps rows now have an explicit entry, including
 rows with no direct counterpart. A link can indicate direct overlap or only an
 adjacent family; it is not evidence that two ideas are duplicates or equally
