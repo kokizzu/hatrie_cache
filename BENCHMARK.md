@@ -30901,6 +30901,14 @@ benchmark started. Preserve the attempt log at
 `recovery-artifacts/tt011-metadata-reader-20261220/baseline.log`; compare the
 original `HEAD` source and candidate only after a later fresh eligible gate.
 
+The next guarded baseline attempt at 23:13:47 SGT on 2026-12-20 read load
+averages `7.52/7.26/8.25`, 10 runnable tasks, and 32 logical CPUs. Load15 and
+runnable count failed the strict `8/8` gate; the target reported
+`runner_not_invoked` before scratch creation. No baseline or candidate timing
+ran. Immediate `make -s optimization-tmp-current-status` returned total `0`,
+`remaining: []`. Do not reuse this sample; keep the candidate open for a later
+fresh eligible gate.
+
 <a id="mz-07-frontier-aware-source-backpressure"></a>
 ## MZ-07 Frontier-Aware Source Backpressure
 

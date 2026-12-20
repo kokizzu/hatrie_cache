@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3789 TT-011 fresh baseline host-gate deferral — 2026-12-20 23:14 SGT
+
+- Resume preflight fetched verified `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `2cdd63a756b35314d17d986550a4b26a522d2270`, with zero ahead/behind and only local `master`.
+- The pre-run process lookup found no matching Go test, TT-011, or benchmark runner. `make -s benchmark-before-tt011-point-in-time-restore-c291` sampled 23:13:47 SGT: load1/load5/load15 `7.52/7.26/8.25`, 10 runnable tasks, 32 logical CPUs. Load15 and runnable count failed the strict `8/8` gate; output reported `runner_not_invoked` before scratch setup.
+- No test, baseline timing, candidate timing, or benchmark setup ran. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no cleanup was needed. This is an environment deferral, not a candidate result; do not reuse this sample.
+- The metadata-reader candidate remains unmeasured and unchanged. Its focused pre-change and post-change restore/CLI tests previously passed; only run the matched baseline and candidate measurements after a later fresh eligible gate.
+- [x] 2026-12-20 23:13 (0:00) Took the fresh TT-011 baseline gate; load15 and runnable count failed before setup and the immediate task-owned temp inventory was empty.
+- [ ] Reconcile older open source rows and continue the next independent candidate screen without repeating completed or closed schedules.
+- [ ] Run the TT-011 matched baseline and candidate benchmarks only after a later fresh eligible `8/8` gate; never reuse a failed sample.
+- Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3788 current FTS-source reconciliation — 2026-12-20 23:04 SGT
 
 - Resume preflight fetched verified `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `5c3e914373a10f1772220fb40f089eba890aa0f0`. Only local `master` exists, with zero ahead/behind. Existing mixed working-tree edits and recovery artifacts were preserved.
