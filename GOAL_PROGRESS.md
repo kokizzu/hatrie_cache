@@ -6,7 +6,7 @@
 - `make -s benchmark-before-tt011-point-in-time-restore-c291` returned exit `2` at 20:42:50 SGT. The fresh sample was load1/load5/load15 `11.06/8.76/9.19`, 9 runnable tasks, 32 CPUs; the strict `8/8` gate failed and explicitly reported `runner_not_invoked`. No benchmark setup or Go process ran.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no cleanup was needed. The Makefile emitted pre-existing duplicate-target warnings before both target results.
 - `make -s verify-benchmark-md-update` and scoped `git diff --check` passed; the post-validation temporary inventory was still empty.
-- [x] 2026-12-20 20:43 (0:00) Rechecked the guarded TT-011 baseline gate, recorded its environment deferral, and confirmed the owned temporary-file inventory remained empty.
+- [x] 2026-12-20 20:46 (0:06) Rechecked the guarded TT-011 baseline gate, recorded its environment deferral, confirmed the owned temporary-file inventory remained empty, and verified the gate/tooling checkpoint on upstream as `5bd6fb058`.
 - Current optimization queue count remains 268 completed, 118 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3773 TT-011 equivalent benchmark gate and baseline setup — 2026-12-20 20:40 SGT
