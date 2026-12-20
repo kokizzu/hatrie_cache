@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/mz-incremental-operator-workflow-targets.mk",
+  "source_sha256": "256b104fdb833566f1247f08d4aa11cc5bdeb61c91e3df4dad91b682642473f5",
+  "source_line_count": 266,
+  "start_line": 1,
+  "end_line": 60,
+  "end_anchor": ".PHONY: test-mz030-incremental-join benchmark-mz030-incremental-join format-mz030-incremental-join race-mz030-incremental-join vet-mz030-incremental-join review-mz030-incremental-join verify-mz030-incremental-join commit-mz030-incremental-join push-mz030-incremental-join",
+  "section_sha256": "0d1489853ef3042418141a08e46064c8f8073ea33e9c036baa4bbfbd695c7eda",
+  "section_line_count": 60,
+  "module_sha256": "b653d375fdb116875c5993e729091cd706526a3dd96648279c3eb75ec13c0a3c",
+  "module_line_count": 59,
+  "separator_newlines": 1,
+  "destination": "make/mz-incremental-aggregation-targets.mk",
+  "include_line": "include make/mz-incremental-aggregation-targets.mk"
+}

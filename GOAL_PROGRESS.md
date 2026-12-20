@@ -1,5 +1,22 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3780 MZ workflow module size refinement — 2026-12-20 21:50 SGT
+
+- The first extraction produced a 266-line, 10,645-byte module, slightly over the 10 KiB module guideline. Split the top-k, distinct, and percentile targets into `make/mz-incremental-aggregation-targets.mk` and kept the join, arrangement, exchange, and timestamp targets in `make/mz-incremental-operator-workflow-targets.mk`.
+- Final module sizes are 59 lines / 3,086 bytes and 208 lines / 7,610 bytes. The first plan's module SHA matches the second plan's source SHA; the second verifier reconstructed that pre-refinement module exactly, chaining the two plans back to the original C015 block.
+- After refinement, `make -s makefile-modularization-verify` passed and `make -s test-split-makefile-section` passed 2/2. Each test was followed immediately by an owned-temp audit reporting total `0`, remaining `[]`. A dry-run of `test-mz037-incremental-top-k` and `test-mz030-incremental-join` showed their original script recipes are still selected. Pre-existing duplicate-target warnings remain from unrelated modules.
+- [x] 2026-12-20 21:50 (0:03) Split the oversized MZ workflow extraction into two cohesive modules under 10 KiB each; exact reconstruction, Makefile checks, and target dry-run passed.
+- Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown.
+
+## Active checkpoint — CP3779 MZ incremental workflow target split — 2026-12-20 21:46 SGT
+
+- Applied the reviewed plan `recovery-artifacts/makefile-split-mz-incremental-20261220/plan.json`: extracted the 268-line MZ incremental workflow block from `make/c015-simd.mk` into `make/mz-incremental-operator-workflow-targets.mk`, replacing it with an include at the original parse position.
+- The split verifier reconstructed the exact pre-split `make/c015-simd.mk`. Before and after the change, `make -s makefile-modularization-verify` passed; before and after, `make -s test-split-makefile-section` passed 2/2. `git diff --check -- make/c015-simd.mk` passed. Each test was followed immediately by `make -s optimization-tmp-current-status`, which reported total `0`, remaining `[]`.
+- Make continued to print pre-existing duplicate-target warnings from unrelated modules. No unrelated working-tree paths were changed by this split.
+- The validated source change and checkpoint still need a commit and normal push to the verified primary; the split now has two cohesive modules under the size guideline.
+- Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown. The Makefile split is tracked separately from optimization rows.
+- [ ] Commit and push the validated MZ split, both reviewed plans, and checkpoint to the verified `origin/master`, then verify zero ahead/behind.
+
 ## Active checkpoint — CP3778 C015 split and next module inventory — 2026-12-20 21:40 SGT
 
 - Extracted the 130 C207–C211 fast-path targets from `make/c015-simd.mk` into `make/c207-c211-fastpath-targets.mk`, keeping the include at the original parse position. The saved plan is `recovery-artifacts/makefile-split-c015-c207-c211-20261220/plan.json`.
@@ -10,7 +27,7 @@
 - The broad C203-labelled range in `make/c015-simd.mk` was rejected as a split candidate after inspection showed it mixes C203, TR, MZ, and SQL target families. No source changed from that exploration. The next cohesive block is the contiguous MZ incremental workflow target range at lines 7180–7447, ending before `test-ch007-row-ttl-c203:`; planned destination: `make/mz-incremental-operator-workflow-targets.mk`.
 - [x] 2026-12-20 21:25 (0:14) Published the validated split and progress/cleanup records as `f0ee7fc3f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [x] 2026-12-20 21:40 (0:15) Inventoried remaining oversized modules and selected the 268-line MZ incremental workflow block; no source files were changed during selection.
-- [ ] Extract and validate the selected MZ incremental workflow block from `make/c015-simd.mk`, preserving the original include position and all unrelated working-tree changes.
+- [x] 2026-12-20 21:46 (0:06) Extracted and validated the selected MZ incremental workflow block as `make/mz-incremental-operator-workflow-targets.mk`; exact reconstruction passed and immediate temporary audits were empty.
 - Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown. This Makefile task is tracked separately from optimization rows.
 
 ## Active checkpoint — CP3777 TT-011 baseline fresh-gate deferral — 2026-12-20 21:01 SGT

@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "c14ba94c3567fe165569976687aca1250ba9bd2c2071891d7f2f1b996963aa30",
+  "source_line_count": 8189,
+  "start_line": 7180,
+  "end_line": 7447,
+  "end_anchor": ".PHONY: test-ch007-row-ttl-c203",
+  "section_sha256": "df5f83b26e590e8499f7f00246bc486328193be20c120708c2a08d05c2bb12c5",
+  "section_line_count": 268,
+  "module_sha256": "256b104fdb833566f1247f08d4aa11cc5bdeb61c91e3df4dad91b682642473f5",
+  "module_line_count": 266,
+  "separator_newlines": 2,
+  "destination": "make/mz-incremental-operator-workflow-targets.mk",
+  "include_line": "include make/mz-incremental-operator-workflow-targets.mk"
+}
