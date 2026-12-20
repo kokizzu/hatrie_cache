@@ -63,6 +63,11 @@ benchmark-roaring-snapshot-single-decode-calibration: optimization-roaring-snaps
 		--verbose \
 		--evidence recovery-artifacts/roaring-snapshot-single-decode-20261208
 
+# Snapshot serialization and compression compatibility checks.
+.PHONY: test-snapshot-gzip-compatibility
+test-snapshot-gzip-compatibility:
+	sh ./scripts/test-snapshot-gzip-compatibility.sh
+
 OPTIMIZATION_STAGE_PATCH_PATH ?=
 OPTIMIZATION_STAGE_PATCH_PLAN ?= /tmp/hatrie-optimization-stage-patch-cleanup.plan
 .PHONY: optimization-stage-patch-cleanup-preview optimization-stage-patch-cleanup-apply

@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3792 gzip compatibility test — 2026-12-21 00:09 SGT
+
+- `make -s test-snapshot-gzip-compatibility` passed (`hat/hatCache`, 0.013s; wrapper wall time about 0:34). The isolated Go runner reported `scratch_removed=True`.
+- The wrapper removed its exact task-owned `/tmp/hatrie-snapshot-gzip-compatibility.*` evidence directory and verified it was absent. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; a follow-up exact-prefix scan returned no paths.
+- No benchmark or production change ran.
+
 ## C015 C207 isolated test source-list failure — 2026-12-20 21:14 SGT
 
 - `make -s test-compaction-fastpath-c207` reached the isolated Go runner but failed compilation before the test ran: the script supplied only `compaction_scheduler.go` and its fast-path test file, omitting package definitions such as `CompactionPriorityPolicy` and `compactionSchedulerIOState`.

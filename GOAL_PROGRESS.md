@@ -1,5 +1,18 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3792 snapshot gzip compatibility acceptance test — 2026-12-21 00:10 SGT
+
+- Resume preflight fetched verified `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `70410c3caa5baaa7e226c85b2ea43b57ca72878c`, zero ahead/behind, and only local `master`. Existing unrelated working-tree edits and recovery artifacts remain untouched.
+- Added `TestSnapshotGzipBestBinaryCompatibility` and the `test-snapshot-gzip-compatibility` Make target. The test compares the decoded standard gzip stream to the binary snapshot payload, checks journal sequence and restore, validates the emitted gzip manifest size/digest, and proves output errors propagate. No production code changed.
+- `make -s test-snapshot-gzip-compatibility` passed (`hat/hatCache`, 0.013s; wrapper wall time about 0:34). The isolated runner reported `scratch_removed=True`; the wrapper removed and verified its exact `/tmp/hatrie-snapshot-gzip-compatibility.*` evidence directory. The immediate owned-temp audit returned total 0 and `remaining: []`; a follow-up exact-prefix scan found no directory.
+- `make -s test-inspiration-crosswalk-audit` passed all 4 cases and `make -s verify-product-idea-crosswalk` verified 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows. Each immediate temp audit returned total 0 and `remaining: []`; scoped whitespace validation passed. Make printed the existing duplicate-target warnings from unrelated dirty modules.
+- No compression benchmark or production candidate ran. The failed 23:36:23 SGT `8/8` sample is stale and was not reused; a new eligible sample is required before matched performance measurements.
+- [x] 2026-12-21 00:09 (0:34) Added and ran the gzip compatibility acceptance test through its Make target; it passed and all test-owned temp paths were removed.
+- [x] 2026-12-21 00:12 (0:02) Validated the crosswalk and scoped documentation; both immediate task-owned temp inventories were empty.
+- [ ] Design and measure a test-only parallel gzip candidate after a later fresh eligible `8/8` gate; keep production unchanged unless parity passes and measurements show a useful win without a material resource tradeoff.
+- [ ] Publish the CP3792 test and cleanup checkpoint to verified `master` and verify the upstream receipt.
+- Optimization queue count remains 269 complete, 117 unfinished; unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3791 ClickHouse parallel gzip mapped to snapshot writers — 2026-12-20 23:54 SGT
 
 - The [ClickHouse 26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/) now writes gzip output on all CPU cores while retaining a standard gzip stream. Its reported example is 7.2 GB of TSV in 34.2 seconds on 26.11 versus 3.7 seconds on a 96-core machine in 26.12. This is source-project evidence, not a Hatrie result.

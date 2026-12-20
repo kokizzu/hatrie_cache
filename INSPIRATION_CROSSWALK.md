@@ -572,7 +572,9 @@ gain. Treat this as a separate candidate from the prior gRPC gzip transport
 buffer work. Check decoded payload, restore, reader interoperability, journal
 sequence, manifest, and error parity before comparing matched elapsed time,
 compressed size, allocations, and peak memory. It remains unimplemented and
-unmeasured; see CP3791 in [`GOAL_PROGRESS.md`](GOAL_PROGRESS.md).
+unmeasured. The baseline gzip compatibility acceptance test now passes; it is
+not a parallel-writer result. See CP3791 and CP3792 in
+[`GOAL_PROGRESS.md`](GOAL_PROGRESS.md).
 
 All 50 ClickHouse Product Idea Gaps rows now have an explicit entry, including
 rows with no direct counterpart. A link can indicate direct overlap or only an
