@@ -45967,6 +45967,12 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - No TT-011 metadata test, MZ-035 matched benchmark, revised M052ae paired-control runner, workload setup, timing arm, or production edit started. This is an environment deferral, not a candidate result. Do not reuse the sample; the still-open schedules require a later fresh eligible sample. FTS-011 remains excluded because its one-shots are consumed and closed.
 - The immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp` scans for SQL, MZ-035, M052ae, and Go-test prefixes were empty. No cleanup was needed.
 
+## M052ae paired-control one-shot host-gate deferral — 2026-12-20 20:03 SGT
+
+- `make -s benchmark-m052ae-left-paired-aa` sampled load1/load5/load15 `7.81/8.39/8.79`, with 5 runnable tasks on 32 logical CPUs. Load5 and load15 failed the strict `<8/8` gate. The controller returned `runner_not_invoked` in 0.046s.
+- No Go runner, test, fixture setup, A/A window, candidate timing, or production edit started. The paired-control receipt remains absent, so the one-shot schedule is unconsumed and can be reconsidered only after a later fresh eligible sample.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp` scans for SQL, MZ-035, M052ae, and Go-test prefixes were empty. No cleanup was needed. This is an environment deferral, not a control result.
+
 ## MZ-035 bounded mixed-key small-batch timing — post-test host-gate deferral — 2026-12-19 18:02 SGT
 
 - The existing working-tree candidate dispatches batches of at most eight mixed-key updates through a bounded stack-backed consolidation path. It was not changed in this checkpoint. A repository search found no non-test caller of IncrementalMultiset, so component measurements cannot be counted as a production-path optimization without caller evidence.

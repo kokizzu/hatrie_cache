@@ -34488,3 +34488,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Fresh read-only sample: load1/load5/load15 `9.31/9.52/8.99`, 15 runnable tasks, 32 logical CPUs. The strict `8/8` gate failed on all three loads and runnable count.
 - No candidate test, benchmark, setup, timing arm, or production edit ran. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp` scans for SQL, MZ-035, M052ae, and Go-test prefixes were empty. No cleanup was required.
 - This is an environment deferral, not a performance result. Do not reuse the sample; the open measurements need a later fresh eligible gate.
+
+## M052ae one-shot gate deferral — 2026-12-20 20:03 SGT
+
+- `make -s benchmark-m052ae-left-paired-aa` returned `runner_not_invoked` after load5/load15 failed at `8.39/8.79`; load1 was `7.81`, runnable count 5, CPUs 32. The target took 0.046s.
+- No test, runner, setup, timing arm, or production edit started. The one-shot receipt is absent. Immediate owned-temp audit returned total `0`, `remaining: []`; exact SQL/MZ-035/M052ae/Go-test prefix scans were empty. No cleanup was needed.
+- The pre-run deferral leaves the schedule unconsumed. Recheck only after a later fresh eligible sample.
