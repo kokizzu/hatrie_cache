@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3767 CH-037 schedule 003 fresh host-gate deferral — 2026-12-20 19:30 SGT
+
+- Resume preflight fetched verified `origin master`; local `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` match at `e5b17b5579cb47266b709ae74b554b9026cf167c`, with zero ahead/behind and only local `master`. Existing mixed worktree edits remain preserved.
+- Corrected the candidate distinction: CH-037 schedule 003 is the nested-map `ARRAY JOIN` lookup control. It does not measure the separate physical nested-column expansion prototype. The existing schedule remains measurement-only and candidate timing remains gated on a complete stable A/A.
+- A fresh read-only sample at 19:30:13 SGT was load1/load5/load15 `8.98/7.47/7.78`, 11 runnable tasks, and 32 CPUs. Load1 and runnable count failed the `8/8` gate, so the benchmark target and Go runner were not invoked. No fixture setup, A/A timing, candidate timing, or production edit occurred.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No task-owned temporary path was created. This is an environment deferral, not a calibration result or performance regression; do not reuse this sample.
+- [x] 2026-12-20 19:33 (0:13) Reconciled the CH-037 schedule scope, checked its prior deferrals, captured the fresh failed host gate, and verified the owned temporary inventory was empty.
+- [ ] Publish the gate deferral to verified `master` and confirm the upstream receipt.
+- Current raw checklist count: 253 completed, 119 unfinished. The unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3766 CH-048 dynamic numeric BETWEEN field bounds — 2026-12-20 19:13 SGT
 
 - Resume preflight fetched `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` match at `6966021f10f60951438ac4477ba5131669e0c46a`, zero ahead/behind, with only local `master`. Existing unrelated dirty source, Makefile, scripts, and recovery artifacts remain preserved.
@@ -18,7 +28,7 @@
 - [x] 2026-12-19 20:46 (0:04) Corrected the nil-control harness and passed full-query parity and mixed-numeric tests; immediate task-owned temp audits were empty.
 - [x] 2026-12-20 06:59 (0:02) Validated and published the CP3766 parity/cleanup checkpoint as `596a55593c281a2c65e6ccf407d29c036b48bd4b`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, with only local `master`.
 - [x] 2026-12-20 19:13 (0:04) Ran the registered dynamic BETWEEN unchanged-source A/A after a fresh passing 8/8 gate; timing spreads exceeded 5%, so the schedule closed before candidate timing. Logged the failure and verified runner and temporary cleanup.
-- [ ] Hold this candidate after the unstable control; consider it again only with a materially different preregistered measurement method. Continue independent source-to-source owner/caller/test/benchmark/failure screening meanwhile.
+- [ ] Hold this candidate after the unstable control; consider it again only with a materially different preregistered measurement method. Continue independent source-to-source owner/caller/test/benchmark/failure screening meanwhile, including CH-037 schedule 003 only after a later fresh eligible gate.
 - [ ] Implement a candidate only after stable controls, then run focused and package correctness checks and the preregistered comparison; record or roll back any regression.
 - Current raw checklist count: 252 completed, 118 unfinished. The unique eligible optimization count remains unknown.
 

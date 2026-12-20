@@ -34470,3 +34470,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-m052aa-join-frame-pinned-aa` passed its outer sample (`5.2/6.62/7.2`, 6 runnable on 32 CPUs), compiled in the isolated runner, then deferred in-test when runnable count reached 9 (`5.93/6.30/6.98`, 32 CPUs). No measurement window started. Receipt status is `deferred` with `schedule_started=false`; runner elapsed `165.625s`, and the skipped Go test body took 0.006s.
 - Raw test log: `recovery-artifacts/m052aa-join-frame-reuse-20261219/test-20261219T085435.532126Z.log`; receipt: `recovery-artifacts/m052aa-join-frame-reuse-20261219/pinned-aa-control-receipt.json`. The runner reported `scratch_removed=True`; controller and immediate `make -s optimization-tmp-current-status` audits returned total `0`, `remaining: []`; exact `/tmp/hatrie-sql-in-*` scans were empty.
 - Do not reuse the 16:54 SGT host sample. Retry the one-shot only after a later fresh eligible outer gate and require the post-compile in-test gate again.
+
+## CH-037 nested-map ARRAY JOIN schedule 003 host-gate deferral — 2026-12-20 19:30 SGT
+
+- Fresh read-only sample at 19:30:13 SGT: load1/load5/load15 `8.98/7.47/7.78`, 11 runnable tasks, 32 logical CPUs. The `8/8` gate failed on load1 and runnable count; the benchmark target and Go runner were not invoked.
+- No test, fixture setup, A/A timing, candidate timing, evidence receipt, or task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no manual cleanup was needed.
+- Schedule 003 is the nested-map lookup control, not physical nested-column expansion. This is an environment deferral, not a calibration result or regression. Do not reuse this sample; retry only after a later fresh eligible gate.
