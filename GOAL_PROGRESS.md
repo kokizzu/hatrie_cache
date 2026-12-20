@@ -7,6 +7,7 @@
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/hatrie-mz035-go.*` scan was empty. No cleanup was needed.
 - This is an environment deferral, not a candidate result. Keep the same-input comparison open for a later fresh eligible `8/8` sample.
 - [x] 2026-12-20 22:46 (0:00) Took a fresh post-test MZ-035 host sample; the gate failed before benchmark setup and the owned-temp inventory was empty.
+- [x] 2026-12-20 22:50 (0:04) Published CP3787 as `0fbcd0eaa6da7b0c632d334fa61f028ab285b121`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, and only local `master`.
 - [ ] Run the registered same-input GenericMap/ApplyDispatch measurement only after a later fresh eligible post-test `8/8` sample; do not reuse this failed sample.
 - Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown.
 
