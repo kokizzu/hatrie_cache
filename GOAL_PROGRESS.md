@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3786 MZ-035 small-batch correctness recheck — 2026-12-20 22:40 SGT
+
+- Re-ran `make -s test-mz035-multiset` against the current working-tree candidate. The focused `hat/hatSql` package passed in 0.015s; the isolated private-cache wrapper took about 0:30 wall time. Existing coverage includes exact generic-map parity, existing state, randomized small batches, failure atomicity, and row cloning.
+- The runner reported `scratch_removed=true` for `/tmp/hatrie-mz035-go.HUofxe`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp/hatrie-mz035-go.*` scan was empty. No manual cleanup was needed.
+- The first private-checklist patch used the previous CP3785 heading and failed atomically; no file changed. The live heading was re-read before applying the corrected update.
+- No source, benchmark, or test file changed in this recheck. No timing ran. The MZ-035 mixed-key candidate remains an existing working-tree change; its same-input measurement still requires a later fresh eligible `8/8` host sample. Do not reuse prior failed samples.
+- Make emitted existing duplicate-target warnings from unrelated dirty Makefile modules.
+- [x] 2026-12-20 22:40 (0:30) Re-ran the focused MZ-035 correctness suite and immediately verified runner-owned scratch cleanup.
+- [ ] Take a fresh MZ-035 post-test `8/8` host sample; run the registered same-input GenericMap/ApplyDispatch measurement only if eligible.
+- Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3785 TT-011 fresh baseline gate deferral — 2026-12-20 22:27 SGT
 
 - No matching TT-011 benchmark process was active. `make -s benchmark-before-tt011-point-in-time-restore-c291` took a fresh host sample at 22:27:23 SGT: load1/load5/load15 `8.34/8.87/9.48`, 10 runnable tasks, 32 CPUs. All three load windows and runnable count failed the strict `8/8` gate; output reported `runner_not_invoked`.
