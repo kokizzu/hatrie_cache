@@ -6,7 +6,7 @@
 - No benchmark setup, Go process, baseline/candidate timing, or task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`. The captured command output is `recovery-artifacts/tt011-metadata-reader-20261220/baseline-20261220T2227SGT.log`.
 - This is a pre-run environment deferral, not a performance result. Keep the TT-011 candidate open and wait for a later fresh eligible gate; do not reuse the 22:27 sample. Continue independent candidate/source screening without repolling this closed sample.
 - [x] 2026-12-20 22:27 (0:00) Rechecked the TT-011 baseline gate; it failed before runner invocation and the immediate owned-temp inventory was empty.
-- [ ] Publish CP3785's gate log and progress/cleanup record to verified `master`; then fetch and verify zero ahead/behind.
+- [x] 2026-12-20 22:30 (0:03) Published CP3785's gate log and progress/cleanup record as `6d2427a840847d51bbb0ea316d76c3f04546ead7`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, and only local `master`.
 - [ ] Reconcile older open source rows against current evidence and continue the next independent candidate screen without repeating completed or closed schedules.
 - [ ] Run TT-011, MZ-035, and revised M052ae only after later fresh eligible `8/8` host gates; never reuse failed samples.
 - Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown.
