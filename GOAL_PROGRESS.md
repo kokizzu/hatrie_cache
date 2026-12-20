@@ -1,13 +1,16 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3778 C015 C207–C211 Makefile split — 2026-12-20 21:25 SGT
+## Active checkpoint — CP3778 C015 split and next module inventory — 2026-12-20 21:40 SGT
 
 - Extracted the 130 C207–C211 fast-path targets from `make/c015-simd.mk` into `make/c207-c211-fastpath-targets.mk`, keeping the include at the original parse position. The saved plan is `recovery-artifacts/makefile-split-c015-c207-c211-20261220/plan.json`.
 - The first focused C207 test invocation failed to compile because its file-list form omitted package definitions. Recorded the failure and changed the wrapper to test the complete `./hat/hatStorage` package with the same focused test name. `make -s test-compaction-fastpath-c207` then passed (0.009s; runner wall time about 0:21; `scratch_removed=true`). The immediate temp audit returned total `0`, `remaining: []`.
 - The first split-verifier invocation omitted `SPLIT_PLAN` and selected the wrong default plan; this failed before changing files and is recorded in `TMP_TEST_CLEANUP_20261010.md`. Passing the saved plan explicitly verified exact pre-split reconstruction. `make -s makefile-modularization-verify` passed with zero oversized root sections and an exact include check; `make -s test-split-makefile-section` passed 2/2. Each test was followed immediately by an owned-temp audit reporting `total: 0`, `remaining: []`.
 - Existing duplicate-target warnings are from unrelated dirty Makefile modules. No other working-tree changes were included in this split.
+- Current module inventory: root `Makefile` is 275 lines; `make/c015-simd.mk` is 8,189 lines, `make/safe-test-temporary-cleanup.mk` is 5,997 lines, and `make/tt048-priority-visibility-queue.mk` is 3,912 lines. The safe-test module has unrelated local blank-line edits, so it remains untouched. Older whole-root recovery plans are not reusable for these current included modules.
+- The broad C203-labelled range in `make/c015-simd.mk` was rejected as a split candidate after inspection showed it mixes C203, TR, MZ, and SQL target families. No source changed from that exploration. The next cohesive block is the contiguous MZ incremental workflow target range at lines 7180–7447, ending before `test-ch007-row-ttl-c203:`; planned destination: `make/mz-incremental-operator-workflow-targets.mk`.
 - [x] 2026-12-20 21:25 (0:14) Published the validated split and progress/cleanup records as `f0ee7fc3f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
-- [ ] Inventory the remaining oversized Makefile modules and select the next cohesive split while preserving target order, defaults, and unrelated working-tree changes.
+- [x] 2026-12-20 21:40 (0:15) Inventoried remaining oversized modules and selected the 268-line MZ incremental workflow block; no source files were changed during selection.
+- [ ] Extract and validate the selected MZ incremental workflow block from `make/c015-simd.mk`, preserving the original include position and all unrelated working-tree changes.
 - Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown. This Makefile task is tracked separately from optimization rows.
 
 ## Active checkpoint — CP3777 TT-011 baseline fresh-gate deferral — 2026-12-20 21:01 SGT

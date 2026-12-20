@@ -12,6 +12,11 @@
 - `make -s makefile-split-verify` without `SPLIT_PLAN` selected the splitter script's unrelated default plan and failed with `included module does not match the reviewed source section`. The current module was byte-identical to the 130-line section in `HEAD:make/c015-simd.mk`; no split content was changed by this failed check.
 - Do not repeat the unparameterized command for this custom split. Use `make -s SPLIT_PLAN=recovery-artifacts/makefile-split-c015-c207-c211-20261220/plan.json makefile-split-verify`; that explicit-plan verification passed and reconstructed the exact pre-split file. Immediate owned-temp audit returned total `0`, `remaining: []`.
 
+## C015 target inventory command hook denial — 2026-12-20 21:29 SGT
+
+- A combined read-only boundary inspection used two `sed` readers, an inline `awk` range count, and a final `sed`. The command hook denied stage 3/4 (`awk`) because that executable/option was outside the direct-command allowlist; the first two readers may have run, and the `awk` plus final reader did not return. No files changed.
+- Do not repeat the combined form unchanged. Separate `sed` and `rg` reads verified the boundaries without `awk`; no temporary files were created.
+
 ## TT-011 baseline benchmark fourth host-gate deferral — 2026-12-20 21:00 SGT
 
 - `make -s benchmark-before-tt011-point-in-time-restore-c291` exited `2` after a fresh sample read load1/load5/load15 `7.40/8.13/8.87`, 3 runnable tasks, and 32 CPUs. Load5 and load15 failed the strict gate and the runner reported `runner_not_invoked` before creating scratch or starting Go.
