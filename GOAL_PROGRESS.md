@@ -1,5 +1,12 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3775 TT-011 baseline fresh-gate deferral — 2026-12-20 20:54 SGT
+
+- `make -s benchmark-before-tt011-point-in-time-restore-c291` returned exit `2` at 20:54:05 SGT. The fresh sample was load1/load5/load15 `6.14/8.60/9.22`, 4 runnable tasks, 32 CPUs. Load5 and load15 failed the strict `8/8` gate; output reported `runner_not_invoked`, before benchmark setup or Go execution.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no temporary cleanup was needed. Make again printed pre-existing duplicate-target warnings.
+- [x] 2026-12-20 20:54 (0:00) Rechecked the TT-011 baseline with a fresh gate, recorded the load5/load15 deferral, and verified the owned temp inventory remained empty.
+- Current optimization queue count remains 268 completed, 118 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3774 TT-011 baseline fresh-gate deferral — 2026-12-20 20:43 SGT
 
 - Rechecked fetched primary immediately before continuing: local `master`, `FETCH_HEAD`, and `origin/master` were all `c31669561111bedc970f67cfad1692687fd03d58`, with zero ahead/behind. No other local or remote branch exists.
