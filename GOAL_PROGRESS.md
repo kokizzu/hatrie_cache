@@ -9,10 +9,11 @@
 - `make -s test-redpanda-ideas-audit` passed 7 cases; `make -s verify-redpanda-ideas` verified all 32 rows and local links. `make -s test-inspiration-crosswalk-audit` passed 4 cases; `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea reverse references. `make -s verify-fts-product-ideas` and `make -s verify-fts-catalog-crosswalk` each verified 38 rows; `make -s verify-product-idea-crosswalk` verified 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows. Every validator/audit was immediately followed by `make -s optimization-tmp-current-status`, which reported total `0`, remaining `[]`. `git diff --check` passed. Make emitted pre-existing duplicate-target warnings from unrelated dirty Makefile modules.
 - The Redpanda source catalog remains 32 rows: zero implementation-ready, nineteen existing/partial overlaps, ten conditional/parked, and three exclusions. The FTS catalog remains 38 rows. This pass added no catalog rows and does not change the global eligible count; the latest queue remains 269 complete, 117 unfinished, with unique eligibility unknown.
 - [x] 2026-12-20 22:18 (0:12) Refined RPD-032's current-source owner, benchmark cost, and no-caller boundary; validated Redpanda, FTS, and crosswalk catalogs and confirmed every immediate task-owned temp audit was empty.
-- [ ] Publish the CP3784 source-map and checkpoint changes on verified `master`; fetch and verify zero ahead/behind.
+- [x] 2026-12-20 22:24 (0:06) Published the CP3784 source-map and checkpoint changes as `4a3a1adcd69c499444a8a50d00bba856ee4a0de0`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, and only local `master`.
 - [ ] Reconcile older open source rows against current evidence, then continue owner/caller/test/benchmark/failure mapping without repeating completed screens.
 - [ ] Expand Redpanda and FTS source coverage from current official documentation; map each added row before counting it.
 - [ ] Run TT-011, MZ-035, and revised M052ae only after fresh eligible `8/8` host gates; keep each failed or closed schedule's no-retry boundary.
+- Publication receipt: `4a3a1adcd69c499444a8a50d00bba856ee4a0de0` (`docs: refine Redpanda compaction mapping`) is verified on `origin/master`.
 
 ## Active checkpoint — CP3783 TT-011 fresh baseline gate deferral — 2026-12-20 22:03 SGT
 
