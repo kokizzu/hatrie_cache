@@ -6,11 +6,12 @@
 - Added `TestSnapshotGzipBestBinaryCompatibility` and the `test-snapshot-gzip-compatibility` Make target. The test compares the decoded standard gzip stream to the binary snapshot payload, checks journal sequence and restore, validates the emitted gzip manifest size/digest, and proves output errors propagate. No production code changed.
 - `make -s test-snapshot-gzip-compatibility` passed (`hat/hatCache`, 0.013s; wrapper wall time about 0:34). The isolated runner reported `scratch_removed=True`; the wrapper removed and verified its exact `/tmp/hatrie-snapshot-gzip-compatibility.*` evidence directory. The immediate owned-temp audit returned total 0 and `remaining: []`; a follow-up exact-prefix scan found no directory.
 - `make -s test-inspiration-crosswalk-audit` passed all 4 cases and `make -s verify-product-idea-crosswalk` verified 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows. Each immediate temp audit returned total 0 and `remaining: []`; scoped whitespace validation passed. Make printed the existing duplicate-target warnings from unrelated dirty modules.
+- CP3792 content commit `40e435b7e074bdef710a299ad7e475d7307f4d17` is published. Post-push standalone fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, with only remote `master`; all six scoped files are clean.
 - No compression benchmark or production candidate ran. The failed 23:36:23 SGT `8/8` sample is stale and was not reused; a new eligible sample is required before matched performance measurements.
 - [x] 2026-12-21 00:09 (0:34) Added and ran the gzip compatibility acceptance test through its Make target; it passed and all test-owned temp paths were removed.
 - [x] 2026-12-21 00:12 (0:02) Validated the crosswalk and scoped documentation; both immediate task-owned temp inventories were empty.
 - [ ] Design and measure a test-only parallel gzip candidate after a later fresh eligible `8/8` gate; keep production unchanged unless parity passes and measurements show a useful win without a material resource tradeoff.
-- [ ] Publish the CP3792 test and cleanup checkpoint to verified `master` and verify the upstream receipt.
+- [x] 2026-12-21 00:14 (0:02) Published CP3792 as `40e435b7e074bdef710a299ad7e475d7307f4d17`; post-push fetch verified zero ahead/behind and only remote `master`.
 - Optimization queue count remains 269 complete, 117 unfinished; unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3791 ClickHouse parallel gzip mapped to snapshot writers — 2026-12-20 23:54 SGT
