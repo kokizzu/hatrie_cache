@@ -1,5 +1,12 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3776 current-path candidate mapping reconciliation — 2026-12-20 20:58 SGT
+
+- `make -s inspect-core-catalog-crosswalk` passed. Its 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 counts are Product Idea reverse-reference coverage only; they do not count eligible optimizations. The subsequent owned-temp inventory reported total `0`, `remaining: []`.
+- Reconciled existing source, caller, test, benchmark, and failure evidence for the pending current-path candidates. TT-011 remains the next candidate: its crosswalk names the CLI restore caller and focused JSON/binary/CLI tests; the focused tests passed, while three fresh baseline gates deferred before runner invocation. MZ-035 still has no non-test caller and lacks equivalent-work timing. CH-048 and CH-037 remain behind unstable/unfinished controls; M052ae remains unrun after gate failures; TT-024's one-shot method remains closed.
+- No new crosswalk row or implementation was warranted by this reconciliation; the existing mappings already support the candidate order. The TT-011 baseline measurement remains open.
+- Current optimization queue count: 269 completed, 117 unfinished. The unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3775 TT-011 baseline fresh-gate deferral — 2026-12-20 20:54 SGT
 
 - `make -s benchmark-before-tt011-point-in-time-restore-c291` returned exit `2` at 20:54:05 SGT. The fresh sample was load1/load5/load15 `6.14/8.60/9.22`, 4 runnable tasks, 32 CPUs. Load5 and load15 failed the strict `8/8` gate; output reported `runner_not_invoked`, before benchmark setup or Go execution.
@@ -67,7 +74,7 @@
 - [x] 2026-12-20 19:57 (0:02) Verified the local and live remote branch lists contain only `master`.
 - [x] 2026-12-20 19:59 (0:05) Published the host-gate and branch-inventory checkpoint as `55177511a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Run the still-open TT-011, MZ-035, and revised M052ae measurements only after a later fresh eligible `8/8` sample; do not reuse the 19:54 sample or any closed schedule.
-- [ ] Continue source-owner, caller, test, benchmark, and failure mapping to select a distinct current-path behavior-preserving candidate.
+- [x] 2026-12-20 20:58 (0:11) Reconciled existing source/caller/test/benchmark/failure screens and selected TT-011 as the next eligible current-path candidate; confirmed MZ-035 lacks a non-test caller and the other candidates still need new/stable evidence.
 - Current raw checklist count: 261 completed, 118 unfinished. The unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3768 CH-037 schedule 003 fresh host-gate deferral — 2026-12-20 19:45 SGT
