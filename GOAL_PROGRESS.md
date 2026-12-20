@@ -7,8 +7,8 @@
 - No test, fixture setup, compile, A/A arm, candidate timing, evidence receipt, or production edit occurred. `df -h .` reported 21 GB available on the 469 GB `/home` filesystem (96% used). Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned temporary path was created.
 - This is an environment deferral, not a calibration or performance result. Do not reuse the sample; keep schedule 003 open only for a later fresh eligible gate.
 - [x] 2026-12-20 19:47 (0:02) Rechecked CH-037 schedule 003 with a fresh host sample; the `8/8` gate failed before any test or benchmark runner, and the owned temp inventory was empty.
-- [ ] Publish the fresh gate deferral to verified `master` and confirm the upstream receipt.
-- Current raw checklist count: 257 completed, 119 unfinished. The unique eligible optimization count remains unknown.
+- [x] 2026-12-20 19:49 (0:04) Published the fresh gate deferral as `b80e1b38c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- Current raw checklist count: 258 completed, 118 unfinished. The unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3767 CH-037 gate and separate nested-join candidate screen — 2026-12-20 19:30 SGT
 
