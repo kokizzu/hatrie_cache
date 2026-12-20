@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3768 CH-037 schedule 003 fresh host-gate deferral — 2026-12-20 19:45 SGT
+
+- Resume preflight fetched verified `origin master`; local `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` match at `685699a8e2a8de144886b192b3d52f173a81d039`, with zero ahead/behind and only local `master`. Existing mixed worktree changes remain preserved.
+- The exact process scan found no active Go test, optimization runner, or CH-037 schedule 003 process. The fresh read-only sample at 19:45:20 SGT was load1/load5/load15 `10.26/8.97/8.41`, with 9 runnable tasks on 32 CPUs. All four `8/8` gate values failed, so the benchmark target and Go runner were not invoked.
+- No test, fixture setup, compile, A/A arm, candidate timing, evidence receipt, or production edit occurred. `df -h .` reported 21 GB available on the 469 GB `/home` filesystem (96% used). Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned temporary path was created.
+- This is an environment deferral, not a calibration or performance result. Do not reuse the sample; keep schedule 003 open only for a later fresh eligible gate.
+- [x] 2026-12-20 19:47 (0:02) Rechecked CH-037 schedule 003 with a fresh host sample; the `8/8` gate failed before any test or benchmark runner, and the owned temp inventory was empty.
+- [ ] Publish the fresh gate deferral to verified `master` and confirm the upstream receipt.
+- Current raw checklist count: 257 completed, 119 unfinished. The unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3767 CH-037 gate and separate nested-join candidate screen — 2026-12-20 19:30 SGT
 
 - Resume preflight fetched verified `origin master`; local `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` match at `e5b17b5579cb47266b709ae74b554b9026cf167c`, with zero ahead/behind and only local `master`. Existing mixed worktree edits remain preserved.

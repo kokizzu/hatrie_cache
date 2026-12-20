@@ -34476,3 +34476,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Fresh read-only sample at 19:30:13 SGT: load1/load5/load15 `8.98/7.47/7.78`, 11 runnable tasks, 32 logical CPUs. The `8/8` gate failed on load1 and runnable count; the benchmark target and Go runner were not invoked.
 - No test, fixture setup, A/A timing, candidate timing, evidence receipt, or task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no manual cleanup was needed.
 - Schedule 003 is the nested-map lookup control, not physical nested-column expansion. This is an environment deferral, not a calibration result or regression. Do not reuse this sample; retry only after a later fresh eligible gate.
+
+## CH-037 nested-map ARRAY JOIN schedule 003 host-gate deferral — 2026-12-20 19:45 SGT
+
+- Fresh read-only sample at 19:45:20 SGT: load1/load5/load15 `10.26/8.97/8.41`, 9 runnable tasks, 32 logical CPUs. The registered `8/8` host gate failed on every value, and no matching Go test or CH-037 runner was active.
+- The benchmark target, test, compile, fixture setup, A/A timing, candidate timing, and evidence receipt were not started. `df -h .` showed 21 GB available; no task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no cleanup was required.
+- This is an environment deferral, not a result. Do not reuse the sample; recheck only after a later fresh eligible gate.
