@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3766 CH-048 dynamic numeric BETWEEN unchanged-source A/A — 2026-12-20 19:13 SGT
+
+- A fresh gate passed at load1/load5/load15 `7.93/7.46/7.66`, with 4 runnable tasks on 32 CPUs. The benchmark pinned CPU 30 and completed the 256-row and 4,096-row control schedule; no candidate timing or production edit ran.
+- Evidence: `recovery-artifacts/ch048-dynamic-numeric-between-20261219/benchmark-20261220T110849.775761Z.log`. The Go benchmark body took 23.733s and the target wall time was 4:14. Runner reported `scratch_removed=True`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Exact `/tmp/hatrie-sql-in-*`, `/tmp/hatrie-cache-ch048-between-bench.*`, and runner-owned temp scans were empty. No manual cleanup was needed; the durable evidence log is retained.
+
 ## CP3766 CH-048 dynamic numeric BETWEEN full-query parity — 2026-12-19 20:46 SGT
 
 - `CH048_BETWEEN_TEST_PATTERN='^TestCH048DynamicBetween(FullQueryParity|MixedNumericTypes)$' make -s test-ch048-between` passed (`hat/hatSql`, 0.018s; wrapper about 0:30). The harness used a fresh execution control for each query; no production code or benchmark timing ran.

@@ -1,0 +1,71 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkCH048DynamicNumericBetweenFullQueryAA
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_01/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_01/arm_A         	    3908	    147588 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_01/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_01/arm_B         	    3943	    147817 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_02/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_02/arm_B         	    3898	    148900 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_02/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_02/arm_A         	    4052	    148046 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_03/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_03/arm_A         	    3979	    148339 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_03/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_03/arm_B         	    3985	    147209 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_04/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_04/arm_B         	    3902	    148623 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_04/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_04/arm_A         	    3820	    149799 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_05/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_05/arm_A         	    3914	    150277 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_05/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_05/arm_B         	    3951	    154034 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_06/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_06/arm_B         	    3945	    154005 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_06/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_06/arm_A         	    4003	    156664 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_07/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_07/arm_A         	    3880	    152605 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_07/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_07/arm_B         	    3813	    149399 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_08/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_08/arm_B         	    3896	    148367 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_08/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_256/pair_08/arm_A         	    3879	    145914 ns/op	       256.0 rows/op	  165224 B/op	     830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_01/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_01/arm_A        	     237	   2463027 ns/op	      4096 rows/op	 2500219 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_01/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_01/arm_B        	     237	   2570841 ns/op	      4096 rows/op	 2500219 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_02/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_02/arm_B        	     214	   2646442 ns/op	      4096 rows/op	 2500219 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_02/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_02/arm_A        	     235	   2435148 ns/op	      4096 rows/op	 2500219 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_03/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_03/arm_A        	     238	   2520617 ns/op	      4096 rows/op	 2500219 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_03/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_03/arm_B        	     240	   2410821 ns/op	      4096 rows/op	 2500218 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_04/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_04/arm_B        	     214	   2484694 ns/op	      4096 rows/op	 2500219 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_04/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_04/arm_A        	     230	   2578705 ns/op	      4096 rows/op	 2500219 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_05/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_05/arm_A        	     235	   2525280 ns/op	      4096 rows/op	 2500219 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_05/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_05/arm_B        	     244	   2374428 ns/op	      4096 rows/op	 2500218 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_06/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_06/arm_B        	     241	   2422332 ns/op	      4096 rows/op	 2500218 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_06/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_06/arm_A        	     238	   2534748 ns/op	      4096 rows/op	 2500219 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_07/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_07/arm_A        	     211	   2647546 ns/op	      4096 rows/op	 2500219 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_07/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_07/arm_B        	     223	   2509640 ns/op	      4096 rows/op	 2500219 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_08/arm_B
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_08/arm_B        	     237	   2572269 ns/op	      4096 rows/op	 2500219 B/op	   12830 allocs/op
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_08/arm_A
+BenchmarkCH048DynamicNumericBetweenFullQueryAA/rows_4096/pair_08/arm_A        	     224	   2458432 ns/op	      4096 rows/op	 2500219 B/op	   12830 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	23.733s
