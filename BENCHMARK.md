@@ -30831,12 +30831,14 @@ JSON snapshot and binary-safe restore workflow. The correctness tests separately
 cover JSON and binary command journals, journal replay, the snapshot checkpoint
 boundary, invalid ranges, and the CLI flag.
 
-The clean baseline is the pre-feature `HEAD`, measured with
-`make benchmark-before-tt011-point-in-time-restore-c291`. The after run is
-`make benchmark-tt011-point-in-time-restore-c291`; both use a clean archive,
-`-benchmem -benchtime=10x -count=5`, and an AMD Ryzen 9 5950X on Linux/amd64.
-The table reports medians of five samples. `x` is after divided by baseline;
-values above `1.00x` are slower or larger.
+The table below retains the original pre-feature `HEAD` comparison recorded on
+2026-12-18. For the metadata-reader candidate, the baseline target now archives
+current `HEAD` and runs both default and point-in-time restore benchmarks; the
+candidate target copies the working-tree restore source and runs the same two
+benchmarks. Both use `-benchmem -benchtime=10x -count=5`, a private Go build
+cache, and a fresh strict host gate before runner setup. Append that comparison
+separately from the historical feature table. Values above `1.00x` are slower
+or larger.
 
 | Workload | Baseline median | After median | Relative result |
 | --- | ---: | ---: | --- |
@@ -30885,11 +30887,12 @@ post-change `make -s test-tt011-point-in-time-restore-c291` runs both passed the
 point-in-time restore and CLI checks; these correctness results are not timing
 evidence. The candidate replaces temporary trie materialization with
 `ReadSnapshotMetadata` while retaining the later full snapshot verification.
-The latest fresh host sample at 20:25:38 SGT on 2026-12-20 read load averages
-`12.11/13.24/11.43`, 4 runnable tasks, and 32 logical CPUs, failing the strict
-`8/8` gate. No baseline or candidate benchmark started. Do not reuse either
-failed sample; compare the original `HEAD` source and candidate only after later
-fresh eligible gates.
+The latest fresh host sample at 20:42:50 SGT on 2026-12-20 read load averages
+`11.06/8.76/9.19`, 9 runnable tasks, and 32 logical CPUs. The strict `8/8`
+gate failed and the guarded baseline target reported `runner_not_invoked`
+before creating scratch. No baseline or candidate benchmark started. Do not
+reuse this or earlier failed samples; compare the original `HEAD` source and
+candidate only after later fresh eligible gates.
 
 <a id="mz-07-frontier-aware-source-backpressure"></a>
 ## MZ-07 Frontier-Aware Source Backpressure

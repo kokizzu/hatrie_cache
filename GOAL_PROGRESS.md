@@ -1,5 +1,23 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3774 TT-011 baseline fresh-gate deferral — 2026-12-20 20:43 SGT
+
+- Rechecked fetched primary immediately before continuing: local `master`, `FETCH_HEAD`, and `origin/master` were all `c31669561111bedc970f67cfad1692687fd03d58`, with zero ahead/behind. No other local or remote branch exists.
+- `make -s benchmark-before-tt011-point-in-time-restore-c291` returned exit `2` at 20:42:50 SGT. The fresh sample was load1/load5/load15 `11.06/8.76/9.19`, 9 runnable tasks, 32 CPUs; the strict `8/8` gate failed and explicitly reported `runner_not_invoked`. No benchmark setup or Go process ran.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no cleanup was needed. The Makefile emitted pre-existing duplicate-target warnings before both target results.
+- `make -s verify-benchmark-md-update` and scoped `git diff --check` passed; the post-validation temporary inventory was still empty.
+- [x] 2026-12-20 20:43 (0:00) Rechecked the guarded TT-011 baseline gate, recorded its environment deferral, and confirmed the owned temporary-file inventory remained empty.
+- Current optimization queue count remains 268 completed, 118 unfinished; the unique eligible optimization count remains unknown.
+
+## Active checkpoint — CP3773 TT-011 equivalent benchmark gate and baseline setup — 2026-12-20 20:40 SGT
+
+- The TT-011 comparison now has matching before/after workload selection. The baseline target archives current `HEAD`; the candidate target copies the preserved working-tree source. Both run `BenchmarkTT011RestoreDefault` and `BenchmarkTT011RestorePointInTime` with `-benchtime=10x -benchmem -count=5`, use a private `GOCACHE`, and apply the strict fresh host gate before creating scratch or invoking Go.
+- `make -s run CMD='bash -n scripts/tt011_restore_benchmark_gate.sh && bash -n scripts/benchmark-before-tt011-point-in-time-restore-c291.sh && bash -n scripts/benchmark-tt011-point-in-time-restore-c291.sh'` passed.
+- `make -s benchmark-before-tt011-point-in-time-restore-c291` returned exit 2 at 20:38:29 SGT: load1/load5/load15 `6.02/7.02/9.04`, 4 runnable tasks, 32 CPUs. Load15 failed the strict gate; output explicitly reported `runner_not_invoked`. No Go benchmark or setup ran. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- [x] 2026-12-20 20:38 (0:02) Added the shared strict gate and matched TT-011 baseline workload to the candidate target; verified all three scripts' syntax, and confirmed the failed gate stopped before runner or scratch creation.
+- The TT-011 production candidate remains uncommitted pending stable before/after measurements under fresh eligible gates.
+- Current raw checklist count: 268 completed, 118 unfinished. The unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3772 TT-011 metadata-reader candidate implementation and correctness recheck — 2026-12-20 20:25 SGT
 
 - Primary remains the sole local and remote `master`; the last verified publication is `e58a3fc7e`. The candidate source edit is intentionally preserved in the working tree and is not published until representative performance comparison passes.

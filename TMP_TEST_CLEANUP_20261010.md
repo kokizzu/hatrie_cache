@@ -1,5 +1,17 @@
 # Temporary test cleanup — 2026-10-10
 
+## TT-011 baseline benchmark second host-gate deferral — 2026-12-20 20:42 SGT
+
+- `make -s benchmark-before-tt011-point-in-time-restore-c291` exited `2` after its fresh sample read load1/load5/load15 `11.06/8.76/9.19`, 9 runnable tasks, and 32 CPUs. The strict gate rejected the host and reported `runner_not_invoked`; the benchmark runner did not create its temporary directory or start Go.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No task-owned temporary files needed removal.
+- This is an environment deferral, not benchmark evidence. Do not reuse the sample.
+
+## TT-011 baseline benchmark host-gate deferral — 2026-12-20 20:38 SGT
+
+- `make -s benchmark-before-tt011-point-in-time-restore-c291` returned exit `2` after load15 failed at `9.04`; load1/load5 were `6.02/7.02`, runnable count was `4`, and CPUs were `32`. The guarded target reported `runner_not_invoked` before creating its private temp directory or starting Go.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no cleanup was needed.
+- This is an environment deferral, not a baseline or candidate result. Do not reuse the sample.
+
 ## TT-011 metadata-reader candidate post-change tests — 2026-12-20 20:25 SGT
 
 - `make -s test-tt011-point-in-time-restore-c291` passed the JSON and binary journal restore cases, snapshot checkpoint boundary, invalid sequence bounds, and CLI propagation. Wrapper wall time was about 0:47.

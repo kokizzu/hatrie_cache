@@ -2,6 +2,8 @@
 set -euo pipefail
 
 repo_dir=$(pwd)
+source "$repo_dir/scripts/tt011_restore_benchmark_gate.sh"
+tt011_restore_benchmark_host_gate
 tmp_dir=$(mktemp -d)
 trap 'rm -rf "$tmp_dir"' EXIT
 export GOCACHE="$tmp_dir/go-cache"
