@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## TT-011 metadata-reader candidate pre-change tests — 2026-12-20 20:15 SGT
+
+- `make -s test-tt011-point-in-time-restore-c291` passed the JSON and binary journal restore cases, snapshot checkpoint boundary, invalid sequence bounds, and CLI propagation. Wrapper wall time was about 0:40.
+- The script uses a private `mktemp -d` directory and removes it through its EXIT trap. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned temporary path remained and no manual cleanup was needed.
+- No benchmark or production edit ran. The later candidate measurement remains gated on a fresh eligible host sample.
+
 ## CP3766 CH-048 dynamic numeric BETWEEN unchanged-source A/A — 2026-12-20 19:13 SGT
 
 - A fresh gate passed at load1/load5/load15 `7.93/7.46/7.66`, with 4 runnable tasks on 32 CPUs. The benchmark pinned CPU 30 and completed the 256-row and 4,096-row control schedule; no candidate timing or production edit ran.
