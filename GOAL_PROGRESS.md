@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3778 C015 C207–C211 Makefile split — 2026-12-20 21:19 SGT
+
+- Extracted the 130 C207–C211 fast-path targets from `make/c015-simd.mk` into `make/c207-c211-fastpath-targets.mk`, keeping the include at the original parse position. The saved plan is `recovery-artifacts/makefile-split-c015-c207-c211-20261220/plan.json`.
+- The first focused C207 test invocation failed to compile because its file-list form omitted package definitions. Recorded the failure and changed the wrapper to test the complete `./hat/hatStorage` package with the same focused test name. `make -s test-compaction-fastpath-c207` then passed (0.009s; runner wall time about 0:21; `scratch_removed=true`). The immediate temp audit returned total `0`, `remaining: []`.
+- The first split-verifier invocation omitted `SPLIT_PLAN` and selected the wrong default plan; this failed before changing files and is recorded in `TMP_TEST_CLEANUP_20261010.md`. Passing the saved plan explicitly verified exact pre-split reconstruction. `make -s makefile-modularization-verify` passed with zero oversized root sections and an exact include check; `make -s test-split-makefile-section` passed 2/2. Each test was followed immediately by an owned-temp audit reporting `total: 0`, `remaining: []`.
+- Existing duplicate-target warnings are from unrelated dirty Makefile modules. No other working-tree changes were included in this split.
+- [ ] Publish this validated split and its progress/cleanup records to verified `origin/master`, staging only the split files and the one relevant `make/maintenance.mk` hunk.
+- Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown. This Makefile task is tracked separately from optimization rows.
+
 ## Active checkpoint — CP3777 TT-011 baseline fresh-gate deferral — 2026-12-20 21:01 SGT
 
 - `make -s benchmark-before-tt011-point-in-time-restore-c291` returned exit `2` at 21:00:53 SGT. The fresh sample was load1/load5/load15 `7.40/8.13/8.87`, 3 runnable tasks, 32 CPUs. Load5 and load15 failed the strict `8/8` gate; output reported `runner_not_invoked`, before scratch setup or Go execution.

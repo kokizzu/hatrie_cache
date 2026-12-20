@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "ce8a0eaec68969e5fad05ce7d3eccc2aa6e15a6ed5add064bcad6500b030abbf",
+  "source_line_count": 8318,
+  "start_line": 8044,
+  "end_line": 8173,
+  "end_anchor": "test-connection-pool-c212:",
+  "section_sha256": "70c674b27e61b065d88844b09946ee3ef67536d96504ec9c26c144c5e22c016c",
+  "section_line_count": 130,
+  "module_sha256": "70c674b27e61b065d88844b09946ee3ef67536d96504ec9c26c144c5e22c016c",
+  "module_line_count": 130,
+  "separator_newlines": 0,
+  "destination": "make/c207-c211-fastpath-targets.mk",
+  "include_line": "include make/c207-c211-fastpath-targets.mk"
+}

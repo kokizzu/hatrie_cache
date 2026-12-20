@@ -13,6 +13,7 @@ makefile-split-inventory:
 
 makefile-split-plan:
 	python3 scripts/split_makefile_section.py plan \
+		$(if $(SPLIT_SOURCE),--source '$(SPLIT_SOURCE)') \
 		$(if $(SPLIT_PLAN),--plan '$(SPLIT_PLAN)') \
 		$(if $(SPLIT_HEADING),--heading '$(SPLIT_HEADING)') \
 		$(if $(SPLIT_END_ANCHOR),--end-anchor '$(SPLIT_END_ANCHOR)') \

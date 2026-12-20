@@ -1,0 +1,14 @@
+# command-line-arguments [command-line-arguments.test]
+hat/hatStorage/compaction_scheduler.go:49:23: undefined: CompactionPriorityPolicy
+hat/hatStorage/compaction_scheduler.go:86:24: undefined: CompactionPriorityPolicy
+hat/hatStorage/compaction_scheduler.go:99:25: undefined: compactionSchedulerIOState
+hat/hatStorage/compaction_scheduler.go:108:21: undefined: CompactionPriorityPolicy
+hat/hatStorage/compaction_scheduler.go:128:26: undefined: newCompactionSchedulerIOState
+hat/hatStorage/compaction_scheduler.go:135:88: undefined: CompactionPriorityMetrics
+hat/hatStorage/compaction_scheduler.go:140:17: undefined: ErrCompactionPriorityPolicyDisabled
+hat/hatStorage/compaction_scheduler.go:143:17: undefined: ErrCompactionPriorityMetricsInvalid
+hat/hatStorage/compaction_scheduler.go:178:30: undefined: saturatingCompactionBytes
+hat/hatStorage/compaction_scheduler.go:194:28: undefined: saturatingCompactionBytes
+hat/hatStorage/compaction_scheduler.go:194:28: too many errors
+FAIL	command-line-arguments [build failed]
+FAIL
