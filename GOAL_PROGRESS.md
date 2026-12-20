@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3783 TT-011 fresh baseline gate deferral — 2026-12-20 22:03 SGT
+
+- The requested read-only `hat/hatCommand/wire.go` screen is already complete at CP3667; its recorded wire candidates are adopted, closed, or gated, and no closed wire schedule was retried. TT-011 remains the distinct current-path candidate in `hat/hatCache/backup_restore.go`; its correctness tests passed before this measurement.
+- `make -s benchmark-before-tt011-point-in-time-restore-c291` exited `2` at 22:03:15 SGT. The fresh sample was load1/load5/load15 `8.85/8.87/8.86`, 5 runnable tasks, 32 CPUs. The strict `8/8` gate failed all load windows and reported `runner_not_invoked`.
+- No benchmark setup, Go process, baseline measurement, candidate measurement, or task-owned temporary path was created. The command output is preserved at `recovery-artifacts/tt011-metadata-reader-20261220/baseline.log`; immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`.
+- This is a pre-run environment deferral, not a performance result. Keep TT-011 open and wait for a later fresh eligible gate; do not reuse the 22:03 sample.
+- [x] 2026-12-20 22:03 (0:00) Rechecked the matched TT-011 baseline gate; all load windows failed before runner invocation and immediate owned-temp audit was empty.
+- Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3782 MZ split scratch cleanup — 2026-12-20 21:57 SGT
 
 - Reviewed task-owned `/tmp/hatrie-c015-maintenance.patch` (333 bytes, SHA-256 `16a8b31a5d6e02fd96125d785b056a8f110239c545f83239b63fce795848f812`) and removed it with the existing explicit patch-cleanup preview/apply targets. The exact selection plan was removed by apply; checks confirmed both paths are absent.
@@ -124,7 +133,7 @@
 - [x] 2026-12-20 19:57 (0:03) Rechecked the shared strict host gate; all three load windows and runnable count failed before any candidate work started, with empty task-owned temp inventory.
 - [x] 2026-12-20 19:57 (0:02) Verified the local and live remote branch lists contain only `master`.
 - [x] 2026-12-20 19:59 (0:05) Published the host-gate and branch-inventory checkpoint as `55177511a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Run the still-open TT-011, MZ-035, and revised M052ae measurements only after a later fresh eligible `8/8` sample; the latest TT-011 sample at 21:00:53 still failed load5/load15, so do not reuse it or any closed schedule.
+- [ ] Run the still-open TT-011, MZ-035, and revised M052ae measurements only after a later fresh eligible `8/8` sample; the latest TT-011 sample at 22:03:15 failed all load windows, so do not reuse it or any closed schedule.
 - [x] 2026-12-20 20:58 (0:11) Reconciled existing source/caller/test/benchmark/failure screens and selected TT-011 as the next eligible current-path candidate; confirmed MZ-035 lacks a non-test caller and the other candidates still need new/stable evidence.
 - Current raw checklist count: 261 completed, 118 unfinished. The unique eligible optimization count remains unknown.
 

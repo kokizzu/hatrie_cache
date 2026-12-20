@@ -34552,3 +34552,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Reviewed `/tmp/hatrie-c015-maintenance.patch` (333 bytes; SHA-256 `16a8b31a5d6e02fd96125d785b056a8f110239c545f83239b63fce795848f812`) with the existing explicit patch-cleanup preview target. The preview selected only that path and recorded its device, inode, size, modification time, and hash.
 - Applied the same selection through `optimization-stage-patch-cleanup-apply`. The target removed the patch and its selection plan `/tmp/hatrie-c015-maintenance-cleanup.plan`; follow-up checks confirmed both paths are absent. No other `/tmp` paths were selected or touched.
+
+## TT-011 baseline pre-run gate deferral — 2026-12-20 22:03 SGT
+
+- `make -s benchmark-before-tt011-point-in-time-restore-c291` took a fresh sample at 22:03:15 SGT: load1/load5/load15 `8.85/8.87/8.86`, 5 runnable tasks, 32 CPUs. All load windows failed the strict gate, and the target reported `runner_not_invoked` before scratch creation.
+- No baseline or candidate benchmark ran and no task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`; no cleanup was needed.
+- Output is preserved at `recovery-artifacts/tt011-metadata-reader-20261220/baseline.log`. This is an environment deferral, not a performance result; do not reuse the sample.

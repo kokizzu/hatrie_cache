@@ -30887,12 +30887,19 @@ post-change `make -s test-tt011-point-in-time-restore-c291` runs both passed the
 point-in-time restore and CLI checks; these correctness results are not timing
 evidence. The candidate replaces temporary trie materialization with
 `ReadSnapshotMetadata` while retaining the later full snapshot verification.
-The latest fresh host sample at 21:00:53 SGT on 2026-12-20 read load averages
+The fresh host sample at 21:00:53 SGT on 2026-12-20 read load averages
 `7.40/8.13/8.87`, 3 runnable tasks, and 32 logical CPUs. Load5 and load15
 failed the strict `8/8` gate, and the guarded baseline target reported
 `runner_not_invoked` before creating scratch. No baseline or candidate
-benchmark started. Do not reuse this or earlier failed samples; compare the
-original `HEAD` source and candidate only after later fresh eligible gates.
+benchmark started. Do not reuse that or earlier failed samples.
+
+The next guarded baseline attempt at 22:03:15 SGT on 2026-12-20 read load
+averages `8.85/8.87/8.86`, 5 runnable tasks, and 32 logical CPUs. All three
+load windows failed the strict `8/8` gate; the target reported
+`runner_not_invoked` before scratch creation. No baseline or candidate
+benchmark started. Preserve the attempt log at
+`recovery-artifacts/tt011-metadata-reader-20261220/baseline.log`; compare the
+original `HEAD` source and candidate only after a later fresh eligible gate.
 
 <a id="mz-07-frontier-aware-source-backpressure"></a>
 ## MZ-07 Frontier-Aware Source Backpressure
