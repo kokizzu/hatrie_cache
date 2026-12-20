@@ -34547,3 +34547,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-m052ae-left-paired-aa` returned `runner_not_invoked` after load5/load15 failed at `8.39/8.79`; load1 was `7.81`, runnable count 5, CPUs 32. The target took 0.046s.
 - No test, runner, setup, timing arm, or production edit started. The one-shot receipt is absent. Immediate owned-temp audit returned total `0`, `remaining: []`; exact SQL/MZ-035/M052ae/Go-test prefix scans were empty. No cleanup was needed.
 - The pre-run deferral leaves the schedule unconsumed. Recheck only after a later fresh eligible sample.
+
+## C015 split reviewed scratch cleanup — 2026-12-20 21:57 SGT
+
+- Reviewed `/tmp/hatrie-c015-maintenance.patch` (333 bytes; SHA-256 `16a8b31a5d6e02fd96125d785b056a8f110239c545f83239b63fce795848f812`) with the existing explicit patch-cleanup preview target. The preview selected only that path and recorded its device, inode, size, modification time, and hash.
+- Applied the same selection through `optimization-stage-patch-cleanup-apply`. The target removed the patch and its selection plan `/tmp/hatrie-c015-maintenance-cleanup.plan`; follow-up checks confirmed both paths are absent. No other `/tmp` paths were selected or touched.

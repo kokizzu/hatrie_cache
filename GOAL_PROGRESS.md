@@ -1,5 +1,12 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3782 MZ split scratch cleanup — 2026-12-20 21:57 SGT
+
+- Reviewed task-owned `/tmp/hatrie-c015-maintenance.patch` (333 bytes, SHA-256 `16a8b31a5d6e02fd96125d785b056a8f110239c545f83239b63fce795848f812`) and removed it with the existing explicit patch-cleanup preview/apply targets. The exact selection plan was removed by apply; checks confirmed both paths are absent.
+- The cleanup receipt is in `TMP_TEST_CLEANUP_20261010.md`. No other `/tmp` paths were selected or touched.
+- [x] 2026-12-20 21:57 (0:04) Removed and verified the reviewed task-owned patch and its selection plan.
+- Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3781 MZ split publication receipt — 2026-12-20 21:53 SGT
 
 - Published `aca97e4b8c1fff99763781c64eb8b2f3b3b4448c` to `origin/master` with a normal push. A post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, and only local `master` plus `origin/master`.
