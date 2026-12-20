@@ -541,6 +541,29 @@ acceptance gates; consult each source row before counting it as adopted.
 | `CH-U48` ranked full-text search | Engine `TT-024` (positional text index; no ranked owner); Backlog `CH-25`, `CH-26` (postings and phrase search, not ranked top-K); Round 2 `C222` aggregate Top-K and `M216` incremental arrangement Top-K are adjacent, different owners. | `NewRankedTokenPostingsIndex` is opt-in and has no non-test FTS caller. The [ranked baseline](BENCHMARK.md#chu48-ranked-full-text) measures synthetic ranking; both WAND unchanged-source schedules closed at unstable controls before candidate timing ([original](BENCHMARK.md#defer-chu48-bm25-wand-exact-topk-001), [expanded](BENCHMARK.md#defer-chu48-bm25-wand-expanded-aa-001)). Keep those closures and the ranked path distinct from phrase indexing. |
 | `CH-U50` part/WAL-consistent backup manifest | Engine `TT-008`, `TT-009`; Backlog `TR-09`–`TR-11`; Round 2 `C240`–`C242` (adjacent) | Direct manifest/checksum overlap with `TT-009` and `TR-11`; incremental chains and chunk deduplication are related, while `C240` attaches a read-only backup. `C242` parallelizes verified copies during fresh restore, adjacent to CH-U50's restore-integrity boundary but not its snapshot/WAL consistency or manifest-creation work. Its default remains serial; gzip and resume restores remain serial. The feature note reports 1.96x, while CP1714 reports 2.34x and its cited raw receipt is absent, so the exact gain is unresolved; do not repeat the benchmark unchanged. Keep exact part/WAL boundary binding and restore compatibility with the owning manifest implementation. |
 
+### Current ClickHouse release screen — 26.12
+
+The [26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/)
+describes three relevant execution changes. Ordered `GROUP BY` parallelizes
+key ranges and avoids a final merge; Hatrie's current ordered group stream
+accepts one group/order field and has no partitioned worker-stream interface.
+Multiway merge JOIN reads commonly sorted INNER inputs together; Hatrie's
+current reordered path materializes source rows and applies successive hash
+joins, then restores stable source order. A safe equivalent needs a current
+multi-input ordered source and explicit duplicate, Cartesian-product, and
+ordering parity evidence.
+
+The closest current owner is ordered `LIMIT BY`: Hatrie supports the operator,
+and the callback API serves HTTP query paths, but the current dispatcher sends
+queries with `LIMIT BY` through materialized execution before its indexed-order
+stream path. A narrow candidate can reuse the existing per-key state for direct
+binary field keys and stop after a positive global `LIMIT` plus `OFFSET` has
+been satisfied from one indexed order stream. Keep expression projections,
+`WHERE`, non-binary collations, `WITH TIES`, `WITH FILL`, and unavailable-index
+cases on existing execution until exact parity is proven. This candidate is
+unimplemented and its performance is unmeasured; see CP3790 in
+[`GOAL_PROGRESS.md`](GOAL_PROGRESS.md).
+
 All 50 ClickHouse Product Idea Gaps rows now have an explicit entry, including
 rows with no direct counterpart. A link can indicate direct overlap or only an
 adjacent family; it is not evidence that two ideas are duplicates or equally
