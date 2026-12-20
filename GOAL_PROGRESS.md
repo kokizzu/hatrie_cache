@@ -8,6 +8,7 @@
 - No source, benchmark, or test file changed in this recheck. No timing ran. The MZ-035 mixed-key candidate remains an existing working-tree change; its same-input measurement still requires a later fresh eligible `8/8` host sample. Do not reuse prior failed samples.
 - Make emitted existing duplicate-target warnings from unrelated dirty Makefile modules.
 - [x] 2026-12-20 22:40 (0:30) Re-ran the focused MZ-035 correctness suite and immediately verified runner-owned scratch cleanup.
+- [x] 2026-12-20 22:44 (0:04) Published CP3786's correctness and cleanup record as `34cb1b3c11a23b643a4983512192bdf55536b667`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, and only local `master`.
 - [ ] Take a fresh MZ-035 post-test `8/8` host sample; run the registered same-input GenericMap/ApplyDispatch measurement only if eligible.
 - Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown.
 
