@@ -34579,3 +34579,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s test-mz035-multiset` passed (`hat/hatSql`, 0.015s); isolated private-cache wrapper wall time was about 0:30. Runner scratch `/tmp/hatrie-mz035-go.HUofxe` was reported removed.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-mz035-go.*` scan was empty. No manual cleanup was needed. No benchmark timing ran.
+
+## MZ-035 fresh post-test host-gate deferral — 2026-12-20 22:46 SGT
+
+- The 22:46:47 SGT sample failed the `8/8` gate at load1/load5/load15 `7.92/9.32/9.67`, 10 runnable tasks, 32 CPUs. The benchmark runner was not invoked and no task-owned path was created.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-mz035-go.*` scan was empty. No cleanup was required.

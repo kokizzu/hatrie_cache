@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3787 MZ-035 post-test host-gate deferral — 2026-12-20 22:46 SGT
+
+- A fresh post-test host sample at 22:46:47 SGT reported load1/load5/load15 `7.92/9.32/9.67`, 10 runnable tasks, and 32 logical CPUs. Load5, load15, and runnable count failed the strict `8/8` limit; load1 passed. The same-input GenericMap/ApplyDispatch benchmark was not invoked. Do not reuse this sample.
+- The first `pgrep -af` pattern matched its enclosing command text; that was a false positive. The self-excluding lookup returned no matching Go test, MZ-035 benchmark, or M052ae runner. No setup, benchmark, timing arm, candidate edit, or production edit started.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/hatrie-mz035-go.*` scan was empty. No cleanup was needed.
+- This is an environment deferral, not a candidate result. Keep the same-input comparison open for a later fresh eligible `8/8` sample.
+- [x] 2026-12-20 22:46 (0:00) Took a fresh post-test MZ-035 host sample; the gate failed before benchmark setup and the owned-temp inventory was empty.
+- [ ] Run the registered same-input GenericMap/ApplyDispatch measurement only after a later fresh eligible post-test `8/8` sample; do not reuse this failed sample.
+- Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3786 MZ-035 small-batch correctness recheck — 2026-12-20 22:40 SGT
 
 - Re-ran `make -s test-mz035-multiset` against the current working-tree candidate. The focused `hat/hatSql` package passed in 0.015s; the isolated private-cache wrapper took about 0:30 wall time. Existing coverage includes exact generic-map parity, existing state, randomized small batches, failure atomicity, and row cloning.
