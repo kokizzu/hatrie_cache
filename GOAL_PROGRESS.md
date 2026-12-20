@@ -12,8 +12,8 @@
 - [x] 2026-12-20 19:33 (0:13) Reconciled the CH-037 schedule scope, checked its prior deferrals, captured the fresh failed host gate, and verified the owned temporary inventory was empty.
 - [x] 2026-12-20 19:35 (0:02) Published the gate-deferral checkpoint as `b58fc709f50e7c9017945ae524d72848896dd070`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, with only local `master`.
 - [x] 2026-12-20 19:40 (0:05) Screened the separate two-stage nested-array candidate and reconciled its exact parity, unstable A/A, retired harness, and no-retry boundary without changing production.
-- [ ] Publish the candidate-screen correction to verified `master` and confirm the upstream receipt.
-- Current raw checklist count: 255 completed, 119 unfinished. The unique eligible optimization count remains unknown.
+- [x] 2026-12-20 19:42 (0:02) Published the candidate-screen correction as `760457d07aec277dc1d7f29061e242a99867c9b2`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, with only local `master`.
+- Current raw checklist count: 256 completed, 118 unfinished. The unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3766 CH-048 dynamic numeric BETWEEN field bounds — 2026-12-20 19:13 SGT
 
