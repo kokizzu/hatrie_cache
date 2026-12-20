@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## TT-011 metadata-reader candidate post-change tests — 2026-12-20 20:25 SGT
+
+- `make -s test-tt011-point-in-time-restore-c291` passed the JSON and binary journal restore cases, snapshot checkpoint boundary, invalid sequence bounds, and CLI propagation. Wrapper wall time was about 0:47.
+- The isolated test script removed its private `mktemp -d` directory through the EXIT trap. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned temporary path remained and no manual cleanup was needed.
+- No benchmark ran because the fresh `20:25:38` host sample failed the strict gate. The unmeasured candidate source remains in the working tree pending comparative timing.
+
 ## TT-011 metadata-reader candidate pre-change tests — 2026-12-20 20:15 SGT
 
 - `make -s test-tt011-point-in-time-restore-c291` passed the JSON and binary journal restore cases, snapshot checkpoint boundary, invalid sequence bounds, and CLI propagation. Wrapper wall time was about 0:40.

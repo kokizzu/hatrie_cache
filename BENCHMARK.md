@@ -30880,13 +30880,16 @@ BenchmarkTT011RestorePointInTime-32    10  3713752 ns/op  422147 B/op  1618 allo
 BenchmarkTT011RestorePointInTime-32    10  3689795 ns/op  425501 B/op  1617 allocs/op
 ```
 
-The metadata-reader substitution remains unmeasured. A fresh host sample at
-20:15:34 SGT on 2026-12-20 read load averages `11.43/12.36/10.84`, 1 runnable
-task, and 32 logical CPUs, failing the strict `8/8` gate. No baseline or
-candidate benchmark started. The pre-change `make -s
-test-tt011-point-in-time-restore-c291` run passed its point-in-time restore and
-CLI checks; this correctness result is not timing evidence. Do not reuse the
-sample; take a later fresh sample before timing.
+The metadata-reader substitution remains unmeasured. Its pre-change and
+post-change `make -s test-tt011-point-in-time-restore-c291` runs both passed the
+point-in-time restore and CLI checks; these correctness results are not timing
+evidence. The candidate replaces temporary trie materialization with
+`ReadSnapshotMetadata` while retaining the later full snapshot verification.
+The latest fresh host sample at 20:25:38 SGT on 2026-12-20 read load averages
+`12.11/13.24/11.43`, 4 runnable tasks, and 32 logical CPUs, failing the strict
+`8/8` gate. No baseline or candidate benchmark started. Do not reuse either
+failed sample; compare the original `HEAD` source and candidate only after later
+fresh eligible gates.
 
 <a id="mz-07-frontier-aware-source-backpressure"></a>
 ## MZ-07 Frontier-Aware Source Backpressure

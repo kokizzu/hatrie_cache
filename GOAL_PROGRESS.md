@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3772 TT-011 metadata-reader candidate implementation and correctness recheck — 2026-12-20 20:25 SGT
+
+- Primary remains the sole local and remote `master`; the last verified publication is `e58a3fc7e`. The candidate source edit is intentionally preserved in the working tree and is not published until representative performance comparison passes.
+- Replaced the temporary trie load/destroy used only to obtain `JournalSequence` with `ReadSnapshotMetadata` in the opt-in point-in-time restore path. That reader validates the complete snapshot; the later `verifySnapshotBackupRoot` check remains in place.
+- After the change, `make -s test-tt011-point-in-time-restore-c291` passed the JSON/binary journal restore cases, checkpoint boundary, invalid sequence bounds, and CLI propagation. Go test bodies reported 0.091s, 0.033s, and 0.016s; wrapper wall time was about 0:47. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- Fresh sample at 20:25:38 SGT was load1/load5/load15 `12.11/13.24/11.43`, 4 runnable tasks, 32 logical CPUs. The strict `8/8` gate failed on all three load averages; no baseline or candidate benchmark ran. Do not reuse this sample.
+- [x] 2026-12-20 20:25 (0:00) Replaced temporary trie materialization with metadata-only snapshot validation and reran the focused restore/CLI tests; all passed and owned temp inventory was empty.
+- The TT-011 performance item remains open. Measure the original `HEAD` source and the candidate with equivalent settings after fresh eligible gates; keep the source edit only if performance improves without semantic or resource regressions.
+- Current raw checklist count: 265 completed, 118 unfinished. The unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3771 TT-011 metadata-reader candidate pre-change verification — 2026-12-20 20:15 SGT
 
 - Resume preflight fetched `origin master`; remote identity is `git@github.com:kokizzu/hatrie_cache.git`, default branch is `master`, and `HEAD == FETCH_HEAD == origin/master` at `c4b077f031847234d438b31e42c61d180c50770b` with zero ahead/behind. Only local `master` and remote `origin/master` exist. Existing mixed worktree changes remain preserved.
@@ -727,7 +737,7 @@
 - A first CP3712 receipt patch missed the current checkpoint context and made no changes; the exact lines were reread before this narrower update.
 - [x] 2026-12-18 22:10 (0:16) Published the TT-011 source crosswalk and screen record as `37d372e8f5d2378c8332cb95cc99f2478e4469a0`; a fresh fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [x] 2026-12-18 22:20 (0:09) Published the 22:14 TT-011/MZ-035/M052ae host-gate deferral note as `d7975964b9fd07cc0f7985f16d4119a52014ece6`; post-push fetch matched `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
-- [ ] Measure the TT-011 metadata-reader substitution only after a fresh strict `8/8` host gate; the pre-change focused tests passed at 20:15 SGT, but the latest fresh sample at 20:15:34 was `11.43/12.36/10.84` with 1 runnable task on 32 CPUs. Preserve full snapshot validation and restore semantics; do not reuse the failed sample.
+- [ ] Measure the TT-011 metadata-reader substitution only after a fresh strict `8/8` host gate; the candidate source is in the working tree and its focused post-change tests passed at 20:25 SGT, but the latest fresh sample at 20:25:38 was `12.11/13.24/11.43` with 4 runnable tasks on 32 CPUs. Preserve full snapshot validation and restore semantics; do not reuse either failed sample.
 - [ ] Run MZ-035 timing only after a fresh eligible `8/8` sample (blocked: the 23:14 sample failed on load5/load15 and runnable count; do not reuse it or earlier samples).
 - [ ] Run the revised M052ae control only through its one-shot target after a fresh eligible strict `8/8` sample (blocked: the 23:14 sample failed on load5/load15 and runnable count; do not reuse it or repeat the closed five-sample calibration).
 - [ ] Keep the expected-red M052ae selector test pending; implement the native LEFT path only if stable controls and all exact-parity/performance adoption gates pass.
