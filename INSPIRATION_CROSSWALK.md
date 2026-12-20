@@ -23,10 +23,11 @@ deferred entries. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption evidence;
 it is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 30 first-pass
-patterns from Tantivy, Lucene, Elastic, Typesense, and Meilisearch. Those
-patterns overlap the primary catalogs and one another; they are not added to
-the core 652 row total and do not change the unknown unique eligible count.
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 38 patterns from
+Tantivy, Lucene, Elastic, Typesense, and Meilisearch. Those patterns overlap
+the primary catalogs and one another; they are not added to the core 652 row
+total and do not change the unknown unique eligible count. The 2026-12-20
+current-source screen found no additional behavior-preserving owner match.
 Tantivy's WAND-family top-K pruning is one implementation candidate within
 ranked retrieval, not a separate product feature row.
 

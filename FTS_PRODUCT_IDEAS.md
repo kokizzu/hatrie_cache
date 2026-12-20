@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map, first-pass local screen, 2026-12-13.
+Status: supplementary seed map; 38 patterns screened as of 2026-12-20.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -61,6 +61,30 @@ preregistered posting-scratch experiment with a changed method still gated,
 and many ideas that have no matching owner or would alter query semantics. It
 does not select a production change. Reconcile these patterns against the 652
 core rows before claiming any unique or eligible total.
+
+## 2026-12-20 current-source screen
+
+The current documentation check did not add a source row or implementation
+candidate:
+
+- Tantivy's [sorted-ordinal lookup change](https://github.com/quickwit-oss/tantivy/blob/main/CHANGELOG.md)
+  avoids repeating an SSTable index binary search for ordinals in the same
+  block. Hatrie's `TokenPostingsIndex` resolves term strings through a map;
+  `LowCardinalityStringColumn.LookupCode` performs one value-to-code binary
+  search. Neither has the source's per-ordinal SSTable lookup loop, so there is
+  no matching owner to optimize.
+- Meilisearch's [v1.58 word-position setting](https://www.meilisearch.com/blog/november-2026-updates)
+  skips position work, but also skips the `wordPosition` ranking rule and makes
+  `attribute` and `exactness` ranking less precise. That changes search
+  behavior and is excluded under this goal.
+- Typesense's [v30.0 transliterator pool](https://github.com/typesense/typesense/releases)
+  targets Cyrillic and Chinese transliteration. Hatrie's tokenizers split on
+  Unicode letters and digits and lowercase tokens; they do not transliterate.
+  Adding transliteration would change token matching, so there is no equivalent
+  behavior-preserving pooling candidate.
+
+The 38-row catalog remains the source-screen count. These are screened
+exclusions and owner mismatches, not additional eligible optimization counts.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

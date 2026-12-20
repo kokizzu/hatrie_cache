@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3788 current FTS-source reconciliation — 2026-12-20 23:04 SGT
+
+- Resume preflight fetched verified `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `5c3e914373a10f1772220fb40f089eba890aa0f0`. Only local `master` exists, with zero ahead/behind. Existing mixed working-tree edits and recovery artifacts were preserved.
+- Reviewed current official source details from Tantivy, Meilisearch, and Typesense against local FTS owners. Tantivy #2933 has no Hatrie per-ordinal SSTable-index loop (`TokenPostingsIndex` uses a term map; low-cardinality lookup searches once by value). Meilisearch v1.58 position disabling changes ranking precision and is excluded. Typesense v30.0 transliteration pooling has no equivalent Hatrie transliterator and would change token matching.
+- No new FTS row or implementation candidate was justified. The supplementary catalog remains at 38 rows; its cross-catalog prose now states the current count. The unique eligible optimization count remains unknown.
+- Baseline documentation self-tests passed before edits: `make -s test-fts-product-ideas-audit` (14 cases) and `make -s test-inspiration-crosswalk-audit` (4 cases). Immediate `make -s optimization-tmp-current-status` after each reported total `0`, `remaining: []`. Make emitted existing duplicate-target warnings from unrelated dirty Makefile modules.
+- [x] 2026-12-20 23:04 (0:06) Screened current FTS source changes against their Hatrie owners and recorded the no-owner/behavior-change findings; no production code or API changed.
+- [ ] Publish the validated CP3788 documentation checkpoint to `origin/master`, then record and publish the verified receipt.
+- [ ] Reconcile older open source rows and continue the next independent candidate screen without repeating closed schedules.
+- [ ] Run TT-011, MZ-035, and revised M052ae only after later fresh eligible `8/8` host gates; never reuse failed samples.
+- Current optimization queue count remains 269 complete, 117 unfinished; the distinct eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3787 MZ-035 post-test host-gate deferral — 2026-12-20 22:46 SGT
 
 - A fresh post-test host sample at 22:46:47 SGT reported load1/load5/load15 `7.92/9.32/9.67`, 10 runnable tasks, and 32 logical CPUs. Load5, load15, and runnable count failed the strict `8/8` limit; load1 passed. The same-input GenericMap/ApplyDispatch benchmark was not invoked. Do not reuse this sample.
