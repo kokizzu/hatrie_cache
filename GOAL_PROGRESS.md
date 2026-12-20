@@ -1,5 +1,12 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3781 MZ split publication receipt — 2026-12-20 21:53 SGT
+
+- Published `aca97e4b8c1fff99763781c64eb8b2f3b3b4448c` to `origin/master` with a normal push. A post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, and only local `master` plus `origin/master`.
+- The commit contains the MZ C015 extraction, the two cohesive modules, both reviewed plans, and the progress checkpoint. Unrelated dirty working-tree paths remain untouched.
+- [x] 2026-12-20 21:53 (0:07) Published and verified the MZ split on `origin/master`; post-push fetch reported zero ahead/behind.
+- Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3780 MZ workflow module size refinement — 2026-12-20 21:50 SGT
 
 - The first extraction produced a 266-line, 10,645-byte module, slightly over the 10 KiB module guideline. Split the top-k, distinct, and percentile targets into `make/mz-incremental-aggregation-targets.mk` and kept the join, arrangement, exchange, and timestamp targets in `make/mz-incremental-operator-workflow-targets.mk`.
@@ -13,9 +20,9 @@
 - Applied the reviewed plan `recovery-artifacts/makefile-split-mz-incremental-20261220/plan.json`: extracted the 268-line MZ incremental workflow block from `make/c015-simd.mk` into `make/mz-incremental-operator-workflow-targets.mk`, replacing it with an include at the original parse position.
 - The split verifier reconstructed the exact pre-split `make/c015-simd.mk`. Before and after the change, `make -s makefile-modularization-verify` passed; before and after, `make -s test-split-makefile-section` passed 2/2. `git diff --check -- make/c015-simd.mk` passed. Each test was followed immediately by `make -s optimization-tmp-current-status`, which reported total `0`, remaining `[]`.
 - Make continued to print pre-existing duplicate-target warnings from unrelated modules. No unrelated working-tree paths were changed by this split.
-- The validated source change and checkpoint still need a commit and normal push to the verified primary; the split now has two cohesive modules under the size guideline.
+- The split now has two cohesive modules under the size guideline and is published in `aca97e4b8c1fff99763781c64eb8b2f3b3b4448c`.
 - Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown. The Makefile split is tracked separately from optimization rows.
-- [ ] Commit and push the validated MZ split, both reviewed plans, and checkpoint to the verified `origin/master`, then verify zero ahead/behind.
+- [x] 2026-12-20 21:53 (0:07) Committed and pushed the validated MZ split, both reviewed plans, and checkpoint; post-push fetch verified zero ahead/behind.
 
 ## Active checkpoint — CP3778 C015 split and next module inventory — 2026-12-20 21:40 SGT
 
