@@ -30887,8 +30887,8 @@ post-change `make -s test-tt011-point-in-time-restore-c291` runs both passed the
 point-in-time restore and CLI checks; these correctness results are not timing
 evidence. The candidate replaces temporary trie materialization with
 `ReadSnapshotMetadata` while retaining the later full snapshot verification.
-The latest fresh host sample at 20:54:05 SGT on 2026-12-20 read load averages
-`6.14/8.60/9.22`, 4 runnable tasks, and 32 logical CPUs. Load5 and load15
+The latest fresh host sample at 21:00:53 SGT on 2026-12-20 read load averages
+`7.40/8.13/8.87`, 3 runnable tasks, and 32 logical CPUs. Load5 and load15
 failed the strict `8/8` gate, and the guarded baseline target reported
 `runner_not_invoked` before creating scratch. No baseline or candidate
 benchmark started. Do not reuse this or earlier failed samples; compare the

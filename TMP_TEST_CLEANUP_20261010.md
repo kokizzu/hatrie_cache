@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## TT-011 baseline benchmark fourth host-gate deferral — 2026-12-20 21:00 SGT
+
+- `make -s benchmark-before-tt011-point-in-time-restore-c291` exited `2` after a fresh sample read load1/load5/load15 `7.40/8.13/8.87`, 3 runnable tasks, and 32 CPUs. Load5 and load15 failed the strict gate and the runner reported `runner_not_invoked` before creating scratch or starting Go.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned temporary files needed removal.
+- This is an environment deferral, not benchmark evidence. Do not reuse the sample.
+
 ## TT-011 baseline benchmark third host-gate deferral — 2026-12-20 20:54 SGT
 
 - `make -s benchmark-before-tt011-point-in-time-restore-c291` exited `2` after a fresh sample read load1/load5/load15 `6.14/8.60/9.22`, 4 runnable tasks, and 32 CPUs. Load5 and load15 failed the strict gate and the runner reported `runner_not_invoked` before creating scratch or starting Go.

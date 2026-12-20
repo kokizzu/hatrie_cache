@@ -1,5 +1,12 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3777 TT-011 baseline fresh-gate deferral — 2026-12-20 21:01 SGT
+
+- `make -s benchmark-before-tt011-point-in-time-restore-c291` returned exit `2` at 21:00:53 SGT. The fresh sample was load1/load5/load15 `7.40/8.13/8.87`, 3 runnable tasks, 32 CPUs. Load5 and load15 failed the strict `8/8` gate; output reported `runner_not_invoked`, before scratch setup or Go execution.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no temporary cleanup was needed.
+- [x] 2026-12-20 21:01 (0:00) Rechecked the TT-011 baseline gate, recorded the load5/load15 deferral, and confirmed the owned temp inventory was empty.
+- Current optimization queue count remains 269 completed, 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3776 current-path candidate mapping reconciliation — 2026-12-20 20:58 SGT
 
 - `make -s inspect-core-catalog-crosswalk` passed. Its 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 counts are Product Idea reverse-reference coverage only; they do not count eligible optimizations. The subsequent owned-temp inventory reported total `0`, `remaining: []`.
@@ -73,7 +80,7 @@
 - [x] 2026-12-20 19:57 (0:03) Rechecked the shared strict host gate; all three load windows and runnable count failed before any candidate work started, with empty task-owned temp inventory.
 - [x] 2026-12-20 19:57 (0:02) Verified the local and live remote branch lists contain only `master`.
 - [x] 2026-12-20 19:59 (0:05) Published the host-gate and branch-inventory checkpoint as `55177511a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Run the still-open TT-011, MZ-035, and revised M052ae measurements only after a later fresh eligible `8/8` sample; do not reuse the 19:54 sample or any closed schedule.
+- [ ] Run the still-open TT-011, MZ-035, and revised M052ae measurements only after a later fresh eligible `8/8` sample; the latest TT-011 sample at 21:00:53 still failed load5/load15, so do not reuse it or any closed schedule.
 - [x] 2026-12-20 20:58 (0:11) Reconciled existing source/caller/test/benchmark/failure screens and selected TT-011 as the next eligible current-path candidate; confirmed MZ-035 lacks a non-test caller and the other candidates still need new/stable evidence.
 - Current raw checklist count: 261 completed, 118 unfinished. The unique eligible optimization count remains unknown.
 
