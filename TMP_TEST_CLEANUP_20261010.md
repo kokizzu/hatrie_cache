@@ -34568,3 +34568,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s verify-fts-product-ideas` verified 38 rows; `make -s verify-fts-catalog-crosswalk` verified 38 mapped rows; each immediate temp inventory was total `0`, `remaining: []`.
 - `make -s verify-product-idea-crosswalk` verified 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows; immediate temp inventory was total `0`, `remaining: []`.
 - All checks exited successfully. Make printed pre-existing duplicate-target warnings from unrelated dirty modules. No task-owned temporary files remained, and no manual cleanup was required.
+
+## TT-011 baseline pre-run gate deferral — 2026-12-20 22:27 SGT
+
+- `make -s benchmark-before-tt011-point-in-time-restore-c291` took a fresh sample at 22:27:23 SGT: load1/load5/load15 `8.34/8.87/9.48`, 10 runnable tasks, 32 CPUs. The strict `8/8` gate failed and reported `runner_not_invoked`.
+- No test, benchmark setup, Go process, or task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no cleanup was required.
+- Output is preserved at `recovery-artifacts/tt011-metadata-reader-20261220/baseline-20261220T2227SGT.log`. This is an environment deferral, not a performance result; do not reuse the sample.

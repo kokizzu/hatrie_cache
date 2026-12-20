@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3785 TT-011 fresh baseline gate deferral — 2026-12-20 22:27 SGT
+
+- No matching TT-011 benchmark process was active. `make -s benchmark-before-tt011-point-in-time-restore-c291` took a fresh host sample at 22:27:23 SGT: load1/load5/load15 `8.34/8.87/9.48`, 10 runnable tasks, 32 CPUs. All three load windows and runnable count failed the strict `8/8` gate; output reported `runner_not_invoked`.
+- No benchmark setup, Go process, baseline/candidate timing, or task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`. The captured command output is `recovery-artifacts/tt011-metadata-reader-20261220/baseline-20261220T2227SGT.log`.
+- This is a pre-run environment deferral, not a performance result. Keep the TT-011 candidate open and wait for a later fresh eligible gate; do not reuse the 22:27 sample. Continue independent candidate/source screening without repolling this closed sample.
+- [x] 2026-12-20 22:27 (0:00) Rechecked the TT-011 baseline gate; it failed before runner invocation and the immediate owned-temp inventory was empty.
+- [ ] Publish CP3785's gate log and progress/cleanup record to verified `master`; then fetch and verify zero ahead/behind.
+- [ ] Reconcile older open source rows against current evidence and continue the next independent candidate screen without repeating completed or closed schedules.
+- [ ] Run TT-011, MZ-035, and revised M052ae only after later fresh eligible `8/8` host gates; never reuse failed samples.
+- Current optimization queue count remains 269 complete, 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3784 Redpanda compaction-source reconciliation — 2026-12-20 22:18 SGT
 
 - Resume preflight fetched verified `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `45e475168d36d98af9aab5ecda10801c50d8b526`, with zero ahead/behind and only local `master`. Existing mixed working-tree edits and recovery artifacts remain untouched.
