@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3766 CH-048 dynamic numeric BETWEEN field bounds — 2026-12-19 20:46 SGT
+## Active checkpoint — CP3766 CH-048 dynamic numeric BETWEEN field bounds — 2026-12-20 06:59 SGT
 
 - Resume preflight fetched `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` match at `6966021f10f60951438ac4477ba5131669e0c46a`, zero ahead/behind, with only local `master`. Existing unrelated dirty source, Makefile, scripts, and recovery artifacts remain preserved.
 - The saved `hat/hatCommand/wire.go` screen had no unexamined behavior-preserving wire candidate. Selected a distinct SQL candidate: direct positive numeric `BETWEEN` with same-source field bounds, currently excluded from packed scan eligibility. The literal `NOT BETWEEN` A/A remains closed and is not reused.
@@ -14,10 +14,10 @@
 - [x] 2026-12-19 20:20 (0:09) Validated and published the preregistration as content `651d58db57ba68f1fb7e166575ff8394d4304fa5` with receipt `cce35029fc228f7fba1882be5f148bafedaf7595`; the post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, only local `master`.
 - [x] 2026-12-19 20:39 (0:03) Recorded the nil-control full-query fixture failure and no-retry correction; `make -s verify-benchmark-md-update` passed, the immediate temp inventory was zero, and note commit `15be3fc87fd1b6c3e9746c5a232844581bdfeba4` is verified on `origin/master` at zero ahead/behind.
 - [x] 2026-12-19 20:46 (0:04) Corrected the nil-control harness and passed full-query parity and mixed-numeric tests; immediate task-owned temp audits were empty.
+- [x] 2026-12-20 06:59 (0:02) Validated and published the CP3766 parity/cleanup checkpoint as `596a55593c281a2c65e6ccf407d29c036b48bd4b`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, with only local `master`.
 - [ ] Run A/A only after a fresh 8/8 host gate; stop on instability.
 - [ ] Implement only if A/A is stable, then run focused and package correctness checks and the preregistered candidate comparison; record or roll back.
-- [ ] Record cleanup and disposition, update the checkpoint, and publish validated work on verified `master`.
-- Current raw checklist count: 250 completed, 120 unfinished. The unique eligible optimization count remains unknown.
+- Current raw checklist count: 251 completed, 119 unfinished. The unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3765 TT-024 thread-CPU timing preregistration — 2026-12-19 18:48 SGT
 
