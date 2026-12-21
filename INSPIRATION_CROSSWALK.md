@@ -66,6 +66,48 @@ not retry it unchanged. See the [M065d benchmark](BENCHMARK.md#m065d-incremental
 [M065j rollback](BENCHMARK.md#rejected-m065j-small-cardinality-distinct-arrangement),
 and [M065m A/A closure](BENCHMARK.md#defer-m065m-one-value-inline-distinct-001).
 
+### Combined checklist M052 — reusable SQL dataflow fragments
+
+`INSPIRATION.md` M052 is an open umbrella, not an additional source-catalog
+row. Its checked M052a/M052b items add reusable lowered-plan and caller-owned
+fragment APIs; later items add built-in scalar, aggregate, grouping, distinct,
+ordered, set-operation, and join operators. Narrow automatic selection is
+already wired through `executeSQLAutoNativeDataflow` in the ordinary SQL
+executor. It preserves the general executor as the fallback, including for
+specialized resolvers, richer plans, and unsupported runtime values;
+`DisableNativeDataflow` explicitly selects that fallback. The dispatch is
+reached through `ExecuteSQLQueryParameters` and its package callers, including
+SQL sessions, pgwire, distributed-query workers, cache monitoring, and the
+`hatCache` query wrapper.
+
+The nearest cross-catalog rows are adjacent cache or planning owners, not the
+same execution path: Product Idea Gaps CH-U41 persists schema-versioned
+prepared templates; Round 2 C213 caches compiled SQL plan handles; Engine
+MZ-045 caches workload and arrangement metadata for plan-equivalence/EXPLAIN.
+No exact Inspiration Backlog, Tarantool, FTS, or Redpanda row was found. Keep
+those plan-cache and advisor capabilities separate from automatic operator
+execution.
+
+Focused `hat/hatSql/m052*_test.go` coverage checks plan and fragment
+validation, automatic-versus-fallback parity, supported and rejected shapes,
+and query result ordering and ownership. The current-primary M052aa automatic
+INNER equality join measured 5.478 versus 8.331 ms/op, 7,870,950 versus
+14,338,191 B/op, and 57,618 versus 70,711 allocations on the recorded
+4,096-by-256 fixture. The M052aa join-frame reuse follow-up closed before
+candidate timing because its revised unchanged-source A/A spreads were
+6.92%/11.87%/11.79%; do not retry that schedule unchanged. The first M052ae
+LEFT-join calibration also closed before implementation at 5.74% spread. Its
+materially changed paired controller is still waiting for a fresh strict
+`8/8` gate; the last recorded run deferred before setup, so it has no candidate
+result. The stack-backed M052i key-scratch attempt was measured and reverted;
+do not retry it unchanged. These histories and exact controls remain in
+[BENCHMARK.md](BENCHMARK.md).
+
+M052 stays open for additional built-in operator shapes. Count an extension
+as a current-path optimization only after exact fallback parity and a stable,
+equivalent-work improvement; do not count the opt-in fragment API or component
+microbenchmarks as default-path gains.
+
 ### Combined checklist M090 — independent compute and storage scaling
 
 `INSPIRATION.md` M090 remains unchecked and is an umbrella, not another source

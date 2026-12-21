@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3821 M052 cross-catalog owner and attempt map — 2026-12-21 15:40 SGT
+
+- Added the missing combined-checklist M052 section to `INSPIRATION_CROSSWALK.md`. It records that M052 is an open umbrella rather than a new source row, separates the compiled-plan/fragment APIs from narrow automatic execution, and identifies the ordinary query dispatcher plus representative SQL-session, pgwire, distributed-query, and cache-monitoring callers.
+- Mapped the nearest CH-U41, C213, and MZ-045 cache/planning rows as adjacent owners, not duplicate execution ideas. Recorded the current M052aa INNER-join result (1.52x faster, 1.82x fewer bytes, 1.23x fewer allocations), the closed unstable join-frame A/A, the closed first LEFT-join schedule, the pending changed paired M052ae control, and the reverted M052i scratch attempt.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4/4 cases. Baseline and post-edit `make -s verify-product-idea-crosswalk` passed exact coverage for ClickHouse 50/50, Materialize 50/50, and Tarantool 53/53 rows. Immediate owned-temp audits after every run returned total `0`, `remaining: []`. Scoped `git diff --check` passed; no Go test or benchmark ran. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- [x] 2026-12-21 15:40 (0:07) Mapped M052 owners, callers, parity coverage, benchmark evidence, adjacent catalog rows, and closed/deferred attempts; both crosswalk validators passed and temp audits were empty.
+- Current raw task checklist count: 342 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3820 snapshot-gzip process preflight — 2026-12-21 15:32 SGT
 
 - The read-only process preflight found an unrelated active Go process in a separate HakuNeko workflow. Left it running and did not invoke the snapshot-gzip benchmark target; no runner, compile, timing, evidence, or benchmark scratch started. The exact evidence path `recovery-artifacts/snapshot-gzip-parallel-candidate-20261221` is absent.
