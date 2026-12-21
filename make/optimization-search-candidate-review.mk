@@ -151,3 +151,17 @@ test-chu13-matchany-pinned-host-gate: optimization-chu13-matchany-pairwise-union
 		--pin-one-cpu \
 		--verbose \
 		--evidence recovery-artifacts/chu13-matchany-pairwise-union-20261208
+
+.PHONY: optimization-ch025-matchany-density-fixture-syntax test-ch025-matchany-density-parity
+optimization-ch025-matchany-density-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/ch025_matchany_density_candidate_test.go
+
+test-ch025-matchany-density-parity: optimization-ch025-matchany-density-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestCH025MatchAnyDensityCandidateParity$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--evidence recovery-artifacts/ch025-matchany-density-20261222
