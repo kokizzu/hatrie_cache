@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3815 CH-051 Makefile split checks and gzip gate deferrals — 2026-12-21 14:39 SGT
+
+- The gzip benchmark target stopped twice at its active-Go-process guard before invoking the runner. It created no benchmark evidence or `/tmp` scratch; the exact snapshot-gzip evidence path was absent on verification.
+- Before the Makefile edit, `make -s test-split-makefile-section` passed 2/2 and `make -s makefile-modularization-verify` passed. After the edit, exact split reconstruction passed, modularization verification passed, and `make -s test-split-makefile-section` again passed 2/2. The pre/post `make -n -s` recipes for `test-ch051-c203` and `benchmark-ch051-build-c203` matched.
+- Each verification/test run was immediately followed by `make -s optimization-tmp-current-status`; every audit returned total `0`, `remaining: []`. The split test runner removed its isolated fixture; no manual `/tmp` cleanup was needed.
+
 ## CP3809 SQL aggregation Makefile split verification — 2026-12-21 13:30 SGT
 
 - Baseline and post-split `make -s test-split-makefile-section` passed 2/2; post-split exact-reconstruction and modularization checks passed, and four representative Top-K/t-digest test and benchmark dry-runs resolved to the same recipes.
