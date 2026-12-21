@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3812 ordered-index and compact-postings Makefile split — 2026-12-21 14:06 SGT
+## Active checkpoint — CP3812 ordered-index and compact-postings Makefile split — 2026-12-21 14:10 SGT
 
 - Preflight verified the intended remote `origin` as `git@github.com:kokizzu/hatrie_cache.git`, primary branch `master`, and local `HEAD == FETCH_HEAD == origin/master` at `4a4c41285010fdbf3418bfe606046e998cfe4460`, zero ahead/behind. The worktree contains unrelated active edits and recovery artifacts; they were left untouched.
 - Extracted the C203 ordered-index and C204 compact-postings target block from `make/c015-simd.mk` into `make/sql-index-c203-c204-targets.mk` at the original include position. The saved plan identifies the exact 63-line section and exact pre-split source hash `b952d912079d9f9f6a1725773557d7b58d67418de64e5d754e269c2d7a3cf28e`; the destination module contains 62 lines. The root `Makefile` was not changed by this split.
 - Before the edit, `makefile-modularization-verify` and `test-split-makefile-section` passed. After the edit, `makefile-split-verify` reconstructed the exact pre-split source; modularization verification passed; `test-split-makefile-section` passed 2/2; and four representative C203/C204 target dry-runs retained the exact script recipes. Each post-test immediate `optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go tests or benchmarks ran because this is a Makefile-only extraction.
 - Existing duplicate-recipe warnings come from unrelated dirty Makefile modules. The unrelated dirty root include and all other working-tree changes remain preserved. The exact local split plan remains at `recovery-artifacts/makefile-split-c203-c204-20261221/plan.json` as recovery evidence.
 - [x] 2026-12-21 14:06 (0:05) Applied and validated the C203/C204 target split with exact reconstruction, modularization verification, 2/2 splitter tests, representative dry-runs, and zero owned temporary files.
-- [ ] Publish the validated split to primary `master` and verify the upstream receipt.
-- Current raw task checklist count: 323 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 14:10 (0:09) Published the split as `3a3964f2da9d744805732304ab697ee4a1914072`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current raw task checklist count: 324 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3811 snapshot gzip fresh host-gate deferral — 2026-12-21 13:52 SGT
 
