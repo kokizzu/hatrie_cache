@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3808 snapshot gzip benchmark host-gate deferral — 2026-12-21 13:08 SGT
+
+- `make -s benchmark-snapshot-gzip-parallel-candidate` returned `host_gate=skip` at 13:07:47 SGT because an existing Go process was active. The runner was not invoked; there was no compile, timing, private scratch, or benchmark evidence.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; `recovery-artifacts/snapshot-gzip-parallel-candidate-20261221` is absent. No process was stopped and no manual cleanup was needed.
+
 ## CP3807 Materialize source-mapping validation — 2026-12-21 12:59 SGT
 
 - `make -s test-inspiration-crosswalk-audit` passed all 4 cases; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
