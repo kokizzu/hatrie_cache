@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3837 MVCC snapshot row-copy candidate — 2026-12-21 18:43 SGT
+
+- Candidate screen: private `TypedTableSnapshot.valuesAt` clones scalar-only `TypedTableValue` slices before `Rows` and `ResolveSQLColumnarSource` materialize independent outputs. Version nodes are immutable after publication; output maps/column slices contain scalar values. Existing saved 1,000-row measurements are plain `Rows` 297 us/op, 462,147 B/op, 4,745 allocs versus MVCC snapshot `Rows` 328 us/op, 462,594 B/op, 4,749 allocs; this is not a matched candidate comparison. Keep the hypothesis unaccepted until focused characterization and equivalent baseline/candidate measurements.
+- Baseline `make -s test-sql-typed-table-mvcc` exited `2` before Go tests started: the default `/home/kyz/.cache/go-build` is a dangling symlink to `/media/kyz/sshhlashtor/go-build-cache`, whose target is absent. The immediate owned-temp audit returned total `0`, `remaining: []`; no test or candidate source changed. Do not retry with the same broken cache path; use a scoped private per-run cache with an exit cleanup trap.
+- Updated the existing test script to reuse a writable Go cache when present and otherwise use private `GOCACHE`, `GOTMPDIR`, and `TMPDIR` under `/tmp`, guarded by an exact `mktemp` prefix and exit cleanup. The retried `make -s test-sql-typed-table-mvcc` passed (`hat/hatSql`, 0.009s; about 0:30 wall including first compile). The script reported `scratch_removed=true` for `/tmp/hatrie-sql-typed-table-mvcc.SgKpPy`; the immediate owned-temp audit returned total `0`, `remaining: []`, and exact path checks confirmed it was absent. This establishes baseline correctness only; the `valuesAt` candidate is unchanged.
+- A fresh read-only host check found `go run ./cmd/admin` PID `735808` still active and load1/load5/load15 `4.11/5.49/6.68`. Do not stop the service or collect performance timings while a Go process is active. Correctness tests may proceed with the private cache; defer the benchmark until a fresh process-idle gate.
+- [x] 2026-12-21 18:49 (0:08) Repaired the MVCC focused-test runner for a missing default Go cache, reran its baseline test successfully, and verified removal of its exact private `/tmp` scratch.
+- Current raw task checklist count: 362 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3836 TR-43 compact-peer source mapping — 2026-12-21 18:35 SGT
 
 - Mapped Backlog `TR-43`, `TR-43a`, and `TR-43b` separately. Response-schema negotiation is an opt-in wire/API extension with no application caller and was deferred before candidate tests; its frame marshal is 1.11x slower, the end-to-end result is within `net.Pipe` variance, and it adds two bytes per round trip. Do not retry exact SHA `0a676789605539437b20667da41bddab596e91d5` unchanged.
