@@ -399,12 +399,19 @@ or partial overlaps, ten conditional or parked patterns, and three exclusions.
   caller and sorts by frequency/recency/size/key, so it is not a drop-in for
   the cache's priority/LRU rule. Existing tests
   cover priority eviction and pins, but not sustained high occupancy, multi-
-  victim scan cost, or a headroom threshold. CH-008 measures warm hits and C245
-  measures cold admission (about 9.5% slower with `MinAccesses: 2`); neither is
-  an eviction/headroom comparison. No RPD-011-specific failed attempt or
-  matched high-occupancy workload was found. Keep the residual open only for a
-  measured workload that shows scan cost or transient-memory pressure, while
-  preserving victim order and avoiding a new public contract. See
+  victim scan cost, or a headroom threshold. The preregistered public-API
+  `Get` workload ran two unchanged-source A/A schedules for 1, 16, and 64
+  victims. Schedule 001 used 200 ms samples; schedule 002 extended them to
+  1 second. The source screen found no in-tree non-test cache caller. Both
+  schedules closed at the 5% stability gate; candidate timing never ran and
+  production stayed unchanged. Do not retry either schedule
+  unchanged. Reopen only with a materially different preregistered control
+  method and a representative high-occupancy workload. CH-008 measures warm
+  hits and C245 measures cold admission (about 9.5% slower with
+  `MinAccesses: 2`); neither is an eviction/headroom candidate comparison.
+  Keep the residual open only for a measured workload that shows scan cost or
+  transient-memory pressure, while preserving victim order and avoiding a new
+  public contract. See
   [Remote-Part Cache](REMOTE_PART_CACHE.md) and [benchmark history](BENCHMARK.md).
 - `RPD-012` is parked pending a real partition-aware upload/archive owner.
   `UploadRemotePartMultipart` has no non-test caller and processes one object
