@@ -6,13 +6,13 @@
 - Updated `INSPIRATION_CROSSWALK.md` to refine MIO-001, not add a duplicate row. Hatrie's closest owners remain MZ-029 `SpillableArrangement` and MZ-017 hydration workers; MZ-029 has no non-test caller, and its existing cold-read measurement is a 10.4x latency tradeoff. Materialize's results are not Hatrie measurements, and MIO-001 still requires new residency/caller semantics, so it remains outside behavior-preserving current-path optimizations and the 652 primary rows.
 - `make -s test-inspiration-crosswalk-audit` passed 4 cases. `make -s verify-product-idea-crosswalk` passed exact coverage at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool. Each target was immediately followed by `make -s optimization-tmp-current-status`, which returned total `0`, `remaining: []`; scoped `git diff --check -- INSPIRATION_CROSSWALK.md` passed. No Go test, benchmark, or production edit ran. Existing duplicate-target Make warnings came from unrelated dirty modules.
 - [x] 2026-12-21 13:00 (0:05) Refined MIO-001 with the current Materialize release, preserved its out-of-scope disposition, validated crosswalk coverage, and verified both immediate owned-temp audits were empty.
-- [ ] Publish this validated crosswalk update on the verified primary branch and confirm zero ahead/behind after push.
+- [x] 2026-12-21 13:05 (0:05) Published as `0330c2e1d5b065d682d2f898874084e522b6fa7e`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [ ] Run the matched gzip benchmark after a fresh eligible `8/8` host gate; no timing result exists yet.
 - [ ] Run the TT-011 baseline/candidate comparison after a fresh eligible gate.
 - [ ] Continue independent source-catalog owner/caller/test/benchmark/failure mapping and candidate screening.
 - [ ] Run LIMIT BY v3 after a fresh eligible gate and stable unchanged-source A/A.
 - [ ] Continue splitting oversized Makefile modules.
-- Current raw task checklist count: 314 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 315 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3806 snapshot gzip candidate benchmark harness — 2026-12-21 12:24 SGT
 
