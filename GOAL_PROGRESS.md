@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3802 LIMIT BY v3 host-gate deferral — 2026-12-21 11:23 SGT
+
+- Resume preflight fetched the verified `origin master`; before the attempt, `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `1d889055e4ffe94f6113f4a1301dda114d7593b7`, with zero ahead/behind and only local `master`. Existing working-tree changes were preserved.
+- The registered `make -s benchmark-sql-limit-by-indexed-callback-aa` target found no matching SQL test/benchmark process and no v3 evidence, then sampled the host at 11:23:56 SGT: load1/load5/load15 `16.15/17.47/15.92`, 21 runnable tasks, 32 CPUs. All four strict `8/8` checks failed before compilation; the runner was not invoked for any timing arm. Target exit was 2.
+- The runner created private `/tmp` scratch before the gate and removed it on exit. Its immediate `make -s optimization-tmp-current-status` audit took 0.191s and returned total `0`, `remaining: []`; no v3 evidence or task-owned path remains. Existing duplicate-target Make warnings were emitted from unrelated included modules.
+- `make -s verify-benchmark-md-update` passed after recording the deferral; scoped `git diff --check` passed. The immediate post-validator temp audit again returned total `0`, `remaining: []`.
+- [x] 2026-12-21 11:23 (0:00) Took the fresh LIMIT BY v3 pre-compile gate; it failed all four `8/8` checks, started no compile or timing, and verified zero owned temporary files.
+- [ ] Run LIMIT BY v3 only after a later fresh eligible `8/8` gate; require stable unchanged-source A/A before candidate timing and reject unstable or worse tradeoffs.
+- [ ] Continue independent source-catalog mapping and candidate screening without retrying closed schedules.
+- Current raw task checklist count: 299 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3801 RPD-019 current-docs reconciliation — 2026-12-21 11:16 SGT
 
 - Preflight started from verified `master` at `ba818748f37f68df442873bb3c5d49985010bd56`; the previous post-push fetch reported zero ahead/behind and only `master` plus `origin/master`. Existing unrelated worktree edits were preserved.

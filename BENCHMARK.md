@@ -2673,6 +2673,11 @@ controls before candidate timing. Do not compare its candidate against the old
   SGT measured load1/load5/load15 `16.46/16.99/17.10`, 11 runnable tasks, and
   32 CPUs. All four `8/8` limits failed. The Make target returned 2 with
   `runner_not_invoked`; no compilation or timing arm started.
+- A later fresh attempt through `make -s benchmark-sql-limit-by-indexed-callback-aa`
+  at 11:23:56 SGT measured load1/load5/load15 `16.15/17.47/15.92`, 21 runnable
+  tasks, and 32 CPUs. All four `8/8` limits failed before compilation; the
+  target returned 2 without invoking a benchmark arm. The v3 evidence path was
+  still absent. No candidate timing or result exists.
 - The runner removed its private scratch and its immediate
   `make -s optimization-tmp-current-status` audit returned `total: 0`,
   `remaining: []`. No v3 evidence directory or candidate result was created.
