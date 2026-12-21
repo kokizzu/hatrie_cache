@@ -6,7 +6,7 @@
 - `make -s test-inspiration-crosswalk-audit` passed all 4 cases after correction. Make printed existing duplicate-target warnings from unrelated dirty Makefile includes. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; scoped `git diff --check -- INSPIRATION_CROSSWALK.md` passed.
 - Existing dirty Makefile, source, test, script, and recovery-artifact paths were preserved. This corrects CP3796's documentation result and does not change the optimization queue counts.
 - [x] 2026-12-21 10:26 (0:05) Removed the duplicate FTS-011 row, reran the crosswalk audit, verified exactly one row, and confirmed the test-owned temporary inventory was empty.
-- [ ] Publish the crosswalk and checkpoint correction to verified upstream `master`; then verify the pushed commit and zero ahead/behind.
+- [x] 2026-12-21 10:28 (0:02) Published the correction as `60948e2879dfc7f65449a1476fd297747c071544`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, only local `master`, and only remote `master`.
 - [ ] Run the indexed LIMIT BY unchanged-source A/A and matched candidate benchmark only after a later fresh eligible `8/8` host gate; reject unstable or worse tradeoffs.
 - [ ] Continue independent source-catalog mapping and candidate screening without retrying closed schedules.
 - Current raw task checklist count remains 294 completed, 132 unfinished. Optimization queue count remains 269 complete, 117 unfinished; unique eligible optimization count remains unknown.
