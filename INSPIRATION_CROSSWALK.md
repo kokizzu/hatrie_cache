@@ -30,8 +30,8 @@ total and do not change the unknown unique eligible count. The 2026-12-20
 current-source screen found no additional behavior-preserving owner match.
 Tantivy's WAND-family top-K pruning is one implementation candidate within
 ranked retrieval, not a separate product feature row. The supplementary
-Materialize I/O screen below records one out-of-core pattern outside the core
-source-row total; it also does not change the unknown unique eligible count.
+Materialize I/O screen below records two patterns outside the core source-row
+total; they do not change the unknown unique eligible count.
 
 After the Redpanda fifth pass, the five gross row totals are (153, 150, 163,
 154, 32), for 652 source rows. `INSPIRATION.md`, the combined checklist rather
@@ -1142,6 +1142,14 @@ The closest existing owners are Engine MZ-029 and MZ-017. `SpillableArrangement`
 The later [Materialize v26.55.0 release notes](https://materialize.com/docs/releases/#v26-55-0), published to Cloud on 2026-12-17 and Self-Managed on 2026-12-18, report the buffer pool for materialized views that spill to disk. The Cloud-only TPC-H `lineitem` scale-factor-150 workload is about 900 million rows; the release reports first-hydration time reductions of 35–58% and rehydration reductions of 62–75%, while in-memory views hydrate at about the same speed. The pool also adapts its memory budget to cluster pressure; a well-compressing upsert source used 5–14% more peak memory in the reported tests. These are Materialize measurements, not Hatrie results. They strengthen the source evidence for MIO-001 and expose a memory tradeoff, but do not create a second row or make Hatrie's opt-in `SpillableArrangement` a current-path optimization.
 
 Adding a general buffer pool or completion-based lookup interface would introduce new residency and caller semantics. It is therefore ineligible for the current behavior-preserving optimization scope. Keep MIO-001 as one supplementary source idea for a future explicit out-of-core feature; do not count it among the five primary catalogs, the 652 core source rows, or eligible current-path optimizations. Do not retry the existing disk-resident MZ-029 index branch unchanged; its missing-base and 15.1x slower repeated-read disposition is recorded in `GOAL_PROGRESS.md` and `BENCHMARK.md`.
+
+### MIO-002 — parallel initial-source snapshots across independent partitions
+
+The current [Materialize ingestion documentation](https://materialize.com/docs/ingest-data/) describes initial snapshots as an atomic write to storage at one ingestion timestamp. It parallelizes PostgreSQL and MySQL snapshots by table, further partitioning eligible tables, and Kafka snapshots by topic partition; SQL Server snapshots remain single-worker. This is a distinct I/O pattern from MIO-001's managed hot/cold residency.
+
+Hatrie already has the nearest behavior in `HatTrie.applyPartitionedSnapshotFile` and its partitioned persistence restore path: records are routed by deterministic local partition through a bounded worker pool, and a failed load rolls back before the staged generation is published. `SnapshotRestoreWorkers` defaults to automatic sizing from `GOMAXPROCS`, clamped to the partition count. Coverage includes worker configuration, snapshot atomicity, and rejected-stage rollback in [`snapshot_restore_workers_test.go`](hat/hatCache/snapshot_restore_workers_test.go) and [`snapshot_test.go`](hat/hatCache/snapshot_test.go); the representative benchmark is [`BenchmarkLocalPartitionRestore100k`](hat/hatCache/local_partition_restore_benchmark_test.go) with results recorded under [MZ-017](BENCHMARK.md#mz-017-bounded-partition-restore-workers).
+
+The 100,000-value, 16-partition benchmark's three unpaired samples have medians of 112.64 ms for automatic sizing and 100.52 ms for one worker; two workers measured 125.25 ms, four 113.20 ms, eight 118.87 ms, and sixteen 114.83 ms. The results are storage- and host-dependent and do not establish a stable default change. Because the bounded partitioned restore path already exists, MIO-002 is deduplicated under MZ-017 and adds no new implementation candidate or eligible optimization. Keep the current default and exact rollback/publication behavior; do not infer a gain from Materialize's external-source snapshot topology.
 
 ## Tarantool cross-catalog links — first pass
 
