@@ -10,7 +10,16 @@
 - [x] 2026-12-21 19:26 (0:00) Fixed the MVCC benchmark runner's missing-cache path, collected the five-sample pre-candidate baseline, and verified exact scratch cleanup.
 - [x] 2026-12-21 19:30 (0:00) Applied the minimal immutable-slice candidate after prior characterization, passed the focused MVCC suite, and verified exact scratch cleanup.
 - [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the candidate if the matched result is slower or unstable.
-- Current raw task checklist count: 366 completed, 129 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 368 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
+## Active checkpoint — CP3842 FTS Boolean-union density screen — 2026-12-21 19:42 SGT
+
+- Added FTS-039 from open Tantivy PR #3224, which proposes choosing Boolean-union strategies using estimated match density. It is recorded as an unmerged, unmeasured proposal, not an optimization result. Hatrie's current owner is `TokenPostingsIndex.MatchAnyInto`; its current benchmark is synthetic and two-token, and no non-test caller was found. The related exact-two pairwise-union test candidate remains closed before candidate timing because unchanged-source A/A controls exceeded the 5% stability limit (24.86%/16.84%/20.78%); the new row explicitly prohibits retrying that schedule unchanged and describes only a distinct multi-posting strategy for future screening.
+- Completed the five-catalog FTS crosswalk row, including numeric collision `Engine CH-025` (compaction priority), the same Backlog `CH-25` postings owner, and adjacent `CH-U13`/`CH-U48` phrase/ranking owners. No new eligible optimization was counted.
+- `make -s verify-fts-product-ideas` passed: 39 sequential rows and local links resolved. The first `make -s verify-fts-catalog-crosswalk` attempt found an older FTS-011 row missing its eighth disposition cell; this was a documentation validation failure, not a candidate test. Added its missing no-retry/fallback disposition, then reran the crosswalk verifier successfully with 39 mapped rows. Immediate `make -s optimization-tmp-current-status` after each target returned total `0`, `remaining: []`. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules. No Go test, benchmark, or production source ran or changed.
+- [x] 2026-12-21 19:48 (0:06) Published the validated FTS-039 screen and FTS-011 crosswalk repair as `3399c79d9`; post-push fetch verified `HEAD == FETCH_HEAD` at `3399c79d92a0d251b4351508958e50c169b8e48a`, zero ahead/behind.
+- [ ] Run the post-change MVCC benchmark only after a fresh strict `8/8` gate; roll back the `valuesAt` candidate if the matched result is slower or unstable.
+- Current raw task checklist count: 369 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3840 MVCC candidate host-gate deferral — 2026-12-21 19:16 SGT
 
