@@ -2653,6 +2653,32 @@ An immediate `make -s optimization-tmp-current-status` also returned
 calibration needs a materially different preregistered method; meanwhile no
 candidate comparison is qualified.
 
+<a id="sql-limit-by-indexed-callback-aa"></a>
+### Indexed ordered callback candidate — v3 host-gate deferrals
+
+This is a separate candidate schedule from the unstable general callback
+calibrations above. It compares the unchanged materialized callback path with
+the indexed ordered `LIMIT BY` path, and requires stable unchanged-source A/A
+controls before candidate timing. Do not compare its candidate against the old
+2.25x-drift callback samples.
+
+- Schedule v1 closed after its first control window because the output parser
+  did not accept Go's `-test.cpu=1` label and the five control samples had an
+  8.26% timing spread. No control-B or candidate timing ran.
+- Schedule v2 compiled in 35.712 s, then its fresh post-compile gate failed at
+  load1/load5/load15 `11.18/7.37/6.93`; no benchmark arm ran. These schedules
+  are closed to unchanged retries.
+- Schedule v3 limits compile parallelism and `GOMAXPROCS` to 2 and uses a
+  separate evidence path. Its fresh pre-compile gate at 2026-12-21 10:41:31
+  SGT measured load1/load5/load15 `16.46/16.99/17.10`, 11 runnable tasks, and
+  32 CPUs. All four `8/8` limits failed. The Make target returned 2 with
+  `runner_not_invoked`; no compilation or timing arm started.
+- The runner removed its private scratch and its immediate
+  `make -s optimization-tmp-current-status` audit returned `total: 0`,
+  `remaining: []`. No v3 evidence directory or candidate result was created.
+  This is a host deferral, not a candidate performance result. Do not reuse
+  this sample; retry v3 only after a later fresh eligible gate.
+
 ## CH-030 GROUP BY Key Limit
 
 The focused benchmark grouped 4,096 in-memory rows into 256 keys on an AMD

@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3799 LIMIT BY v3 host-gate deferral — 2026-12-21 10:43 SGT
+
+- Re-fetched the verified upstream `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `a6e4ace0d1395ed51d190a9b578d182fb86aeaab`, zero ahead/behind. Only local `master` exists; existing working-tree changes were preserved.
+- Ran the registered `make -s benchmark-sql-limit-by-indexed-callback-aa` target. Its fresh pre-compile gate at 10:41:31 SGT measured load1/load5/load15 `16.46/16.99/17.10`, 11 runnable tasks, and 32 CPUs; load, runnable-count, and combined `8/8` limits failed. The runner returned before compilation or any benchmark arm (Make exit 2).
+- v1 remains closed on parser plus 8.26% control spread; v2 remains closed after its post-compile gate failed. v3 is still unconsumed: no evidence directory or benchmark result was created. Do not compare against old 2.25x-drift callback controls or retry closed schedules unchanged. See [BENCHMARK.md](BENCHMARK.md#sql-limit-by-indexed-callback-aa).
+- The runner's immediate temp audit returned total `0`, `remaining: []`; a subsequent exact-prefix scan found no benchmark-test scratch. No production source changed in this checkpoint.
+- `make -s verify-benchmark-md-update` passed before and after the documentation edit. The post-edit exact `/tmp/hatrie-benchmark-md-test.*` scan was empty, and the immediate owned-temp audit returned total `0`, `remaining: []`.
+- [x] 2026-12-21 10:43 (0:02) Took a fresh v3 gate sample, deferred before compile on all four `8/8` checks, and verified no benchmark or task-owned temporary output was created.
+- [ ] Run LIMIT BY v3 only after a later fresh eligible `8/8` gate; require stable unchanged-source A/A before candidate timing and reject unstable or worse tradeoffs.
+- [ ] Continue independent source-catalog mapping and candidate screening without retrying closed schedules.
+- Current raw task checklist count: 296 completed, 132 unfinished. Optimization queue count remains 269 complete, 117 unfinished; unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3798 LIMIT BY benchmark host-gate deferral — 2026-12-21 10:32 SGT
 
 - Re-read the LIMIT BY benchmark history before timing. The existing materialized Top-N comparison is a separate operator measurement. Callback calibration still has a 2.25x unchanged-source drift and a later 15.48% within-window spread; neither is a valid candidate baseline. The new v1 schedule also closed on parser plus 8.26% control-spread failures. Do not compare against or retry those schedules unchanged; v3 remains unrun.
