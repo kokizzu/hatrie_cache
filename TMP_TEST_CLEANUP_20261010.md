@@ -3,7 +3,7 @@
 ## CP3849 Redpanda adaptive scheduler source mapping — 2026-12-21 22:16 SGT
 
 - Baseline `make -s verify-redpanda-ideas` passed with 32 sequential rows. The post-edit run passed with the same 32 rows and resolved local links; its immediate owned-temp audit returned total `0`, `remaining: []`.
-- Baseline `make -s test-inspiration-crosswalk-audit` passed all four self-test cases. Post-edit `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 IDs referenced from Product Idea Gaps; these link counts do not measure implementation or eligibility. Its immediate owned-temp audit returned total `0`, `remaining: []`.
+- Baseline `make -s test-inspiration-crosswalk-audit` passed all four self-test cases; its immediate owned-temp audit returned total `0`, `remaining: []`. Post-edit `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 IDs referenced from Product Idea Gaps; these link counts do not measure implementation or eligibility. Its immediate owned-temp audit returned total `0`, `remaining: []`.
 - No Go test, benchmark, or candidate runner ran for this documentation mapping. No task-owned temporary path was created, so no deletion was needed.
 
 ## CP3848 CH-048 schedule-002 host deferral — 2026-12-21 21:53 SGT
