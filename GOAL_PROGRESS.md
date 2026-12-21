@@ -8,8 +8,8 @@
 - Test first: baseline `make -s test-split-makefile-section` passed 2/2 and `make -s makefile-modularization-verify` passed; dry-runs for `test-tr044-c203` and `benchmark-tr044-c203` recorded the existing recipes. After extraction, the split plan reconstructed the exact source; modularization verification passed; splitter tests passed 2/2; the same dry-runs were unchanged; and scoped `git diff --check` passed. Immediate owned-temp audits after each test returned total `0`, `remaining: []`. No Go test or benchmark ran. Existing duplicate-recipe warnings come from unrelated dirty modules. Local plan: `recovery-artifacts/makefile-split-tr044-c203-20261221/plan.json`.
 - [x] 2026-12-21 14:57 (0:00) Took a fresh gzip benchmark gate; the active-Go guard stopped before runner invocation and the temp/evidence checks were empty.
 - [x] 2026-12-21 15:01 (0:03) Applied and validated the TR-044 target split with exact reconstruction, modularization verification, 2/2 splitter tests, unchanged representative recipes, and zero owned temporary files.
-- [ ] Publish the validated TR-044 target split and checkpoint on `master`, then verify the upstream commit.
-- Current raw task checklist count: 334 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 15:06 (0:05) Published the validated TR-044 split as `23b4659eda94d081d2b25a4ae96ba32a7f6dbaaf`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current raw task checklist count: 335 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3816 compact-peer workflow target split — 2026-12-21 14:56 SGT
 
