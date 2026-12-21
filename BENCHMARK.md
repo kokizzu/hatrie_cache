@@ -46194,3 +46194,9 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - A read-only sample at 23:43:09 SGT reported load1/load5/load15 `7.04/7.60/9.35`, with 6 runnable tasks on 32 CPUs. Load15 failed the strict `8/8` gate; active `make` and `go` processes were present.
 - No guarded CH-048 target, test, compile, setup, control, or candidate timing was invoked after this failed sample. No task-owned temporary path was created.
 - This is an environment deferral, not a control or candidate result. Do not reuse the sample; recheck only after a later fresh eligible gate.
+
+## CH-048 dynamic BETWEEN schedule 002 — fresh host-gate deferral — 2026-12-22 00:27 SGT
+
+- A fresh read-only sample at 00:27:46 SGT reported load1/load5/load15 `6.25/7.93/8.75`, with 5 runnable tasks on 32 CPUs. Load15 failed the strict `8/8` gate.
+- Active `make -s admin-server` and `go run ./cmd/admin` processes were confirmed in the unrelated `/home/kyz/go/src/idxstock` checkout. No CH-048 target, test, compile, setup, control, candidate timing, or task-owned temporary path started.
+- This is an environment deferral, not a candidate result. Do not reuse the sample; retry only after a later fresh eligible gate.

@@ -1,5 +1,18 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3856 CH-048 schedule-002 gate deferral — 2026-12-22 00:27 SGT
+
+- A fresh read-only sample at 00:27:46 SGT reported load1/load5/load15 `6.25/7.93/8.75`, 5 runnable tasks, and 32 CPUs. The strict `8/8` gate failed on load15. The active `make -s admin-server` and `go run ./cmd/admin` processes were confirmed in `/home/kyz/go/src/idxstock`, not this repository.
+- No CH-048 target, test, compile, setup, control, or candidate timing was invoked. No new task-owned test temporary path was created. This is an environment deferral, not a candidate result; do not reuse this sample.
+- [x] 2026-12-22 00:27 (0:01) Captured the fresh failed CH-048 gate, identified unrelated active jobs, and left the runner unopened.
+- [ ] Run CH-048 schedule 002 only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- [ ] Reconcile remaining inspiration-source rows and deduplicate overlapping proposals before counting eligible optimizations.
+- [ ] Continue splitting oversized Makefile modules; the CH-048 base split is published, but the broad split remains open.
+- Current raw task checklist count: 396 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3855 CH-048 Makefile target extraction — 2026-12-22 00:05 SGT
 
 - Extracted the contiguous 73-line CH-048 working-tree target block from `make/safe-test-temporary-cleanup.mk:5967-6039` into `make/sql-ch048-between-targets.mk` at the same position, before the existing `include make/sql-feature-targets.mk`. The generic cleanup module is now 5,969 lines; the working-tree CH-048 module is 72 lines. For publication, only the 38-line base block already present on `HEAD` is staged; the uncommitted thread-CPU targets remain unstaged with their candidate harness pending its own checkpoint. No product code, runtime behavior, contract, or benchmark result changed.
