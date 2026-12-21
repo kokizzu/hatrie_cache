@@ -1,5 +1,12 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3820 snapshot-gzip process preflight — 2026-12-21 15:32 SGT
+
+- The read-only process preflight found an unrelated active Go process in a separate HakuNeko workflow. Left it running and did not invoke the snapshot-gzip benchmark target; no runner, compile, timing, evidence, or benchmark scratch started. The exact evidence path `recovery-artifacts/snapshot-gzip-parallel-candidate-20261221` is absent.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Retry the benchmark only after the process exits and a new target-run strict `8/8` gate passes.
+- [x] 2026-12-21 15:32 (0:02) Deferred the gzip benchmark preflight on the active-process guard; no benchmark work or temporary files were started.
+- Current raw task checklist count: 341 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3819 CH-022 incremental-backup target split — 2026-12-21 15:25 SGT
 
 - Preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, primary `master`, and `HEAD == FETCH_HEAD == origin/master` at `6ce79f59acb4c36b995855e9647d4e183f2633b4`, zero ahead/behind; only local `master` exists. Existing unrelated dirty work remains untouched.
