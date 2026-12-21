@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3824 TT-011 host-gate deferral — 2026-12-21 16:28 SGT
+
+- Rechecked the benchmark gate after the earlier HakuNeko scan exited. The fresh read-only sample at 16:27:52 SGT was load1/load5/load15 `11.90/12.79/12.25`, with 16 runnable tasks on 32 CPUs. All three load windows and the runnable count failed the strict `8/8` gate, so no TT-011 runner or scratch was started.
+- Added the sample and no-retry guidance to the TT-011 section in `BENCHMARK.md`. Baseline `make -s verify-benchmark-md-update` passed before the edit; its immediate owned-temp audit returned total `0`, `remaining: []`. The same validator and immediate audit passed after the edit. A first patch used an outdated surrounding context and made no file changes; the section boundary was reread before applying the update.
+- The metadata-reader candidate remains unmeasured and uncommitted. Continue with its matched baseline/candidate comparison only after a fresh strict `8/8` sample; do not reuse this failed host sample.
+- [x] 2026-12-21 16:30 (0:06) Recorded the TT-011 host-gate deferral in `BENCHMARK.md`, passed the documentation validator before and after, and verified owned-temp inventories were empty.
+- [ ] Publish CP3824's two documentation files to verified upstream `master` and confirm the published commit before starting another candidate.
+- Current raw task checklist count: 345 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3823 TT-011 metadata-reader behavior parity — 2026-12-21 16:08 SGT
 
 - The read-only source comparison found that `ReadSnapshotMetadata` checked duplicate keys before applying the loader's expiration rule. A normal point-in-time restore with two already-expired entries under the same key therefore failed with `snapshot contains duplicate active key`, although `LoadSnapshotWithMetadata` skips expired entries before validation and accepts the same snapshot.

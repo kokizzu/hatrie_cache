@@ -31005,6 +31005,14 @@ benchmark. Immediate `make -s optimization-tmp-current-status` returned total
 `0`, `remaining: []`. Do not reuse this sample; keep the metadata-reader
 candidate open for a later fresh eligible gate.
 
+A fresh read-only host sample at 16:27:52 SGT on 2026-12-21 read load
+averages `11.90/12.79/12.25`, 16 runnable tasks, and 32 logical CPUs. All
+three load windows and the runnable-task count failed the strict `8/8` gate.
+No TT-011 runner or scratch was started. The immediate
+`make -s optimization-tmp-current-status` audit returned total `0`,
+`remaining: []`. This is a host-gate deferral, not candidate timing; do not
+reuse this sample.
+
 <a id="mz-07-frontier-aware-source-backpressure"></a>
 ## MZ-07 Frontier-Aware Source Backpressure
 
