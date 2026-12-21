@@ -9058,6 +9058,14 @@ benchmark evidence or scratch; the immediate owned-temp audit returned total
 `0`, `remaining: []`. This is a host-process deferral, not a candidate result.
 Retry only after Go processes are idle and a new strict `8/8` gate passes.
 
+Follow-up gate attempt at 12:48:55 SGT on 2026-12-21: the benchmark script
+found an active Go process after the preceding process lookup and exited with
+`existing_go_process_active; runner_not_invoked`. No compile, timing, benchmark
+evidence directory, or scratch setup ran. The immediate owned-temp audit at
+12:49 SGT returned total `0`, `remaining: []`, and the exact evidence path was
+absent. This is another process deferral, not a benchmark result. Recheck the
+process state before the next fresh `8/8` attempt.
+
 <a id="selective-snapshot-mutation-maps"></a>
 #### Selective Snapshot Mutation Maps
 

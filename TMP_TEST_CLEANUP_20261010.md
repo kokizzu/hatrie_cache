@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3806 gzip benchmark process deferral — 2026-12-21 12:48 SGT
+
+- `make -s benchmark-snapshot-gzip-parallel-candidate` exited `2` at its pre-run process guard because a Go process was active. The benchmark runner was not invoked; no compile, timing, private scratch, or benchmark evidence path was created.
+- The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. The exact path `recovery-artifacts/snapshot-gzip-parallel-candidate-20261221` was absent. No manual deletion was needed.
+- This is an environment deferral, not a benchmark result. Retry only after Go processes are idle and the target takes a fresh eligible strict `8/8` host sample.
+
 ## CP3800 C212–C215 Makefile split verification — 2026-12-21 10:58 SGT
 
 - Before extraction, `make -s makefile-modularization-verify` passed and `make -s test-split-makefile-section` passed 2/2. The selected C212–C215 target dry runs were recorded for post-split comparison.
