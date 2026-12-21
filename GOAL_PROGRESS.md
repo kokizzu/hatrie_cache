@@ -1,5 +1,38 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3853 Materialize I/O mapping and host-gate deferral — 2026-12-21 23:34 SGT
+
+- A fresh read-only sample at 23:29:50 SGT was load1/load5/load15 `7.60/10.51/11.63` on 32 CPUs. The strict `8/8` candidate gate failed on load5/load15, and a Go/Make process was active at the sample. No candidate target, test, or benchmark was started; do not reuse this sample.
+- Added supplementary Materialize I/O row MIO-002 for parallel initial-source snapshots. The current Materialize ingestion docs describe atomic snapshot writes and table/topic-partition parallelism. Hatrie's existing `MZ-017` partitioned restore worker pool is the closest owner; its exact tests and unpaired worker-count measurements are recorded, and the overlap is deduplicated without changing the default or claiming a new eligible optimization.
+- `make -s test-inspiration-crosswalk-audit` passed all 4 self-test cases before and after the edit. `make -s inspect-core-catalog-crosswalk` completed with reference counts 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; these are Product Idea Gaps references, not source-to-source coverage or eligible-optimization counts. The immediate owned-temp audit after each target returned total `0`, `remaining: []`. Make printed pre-existing duplicate-recipe warnings from unrelated modules.
+- Scoped `git diff --check -- INSPIRATION_CROSSWALK.md GOAL_PROGRESS.md` passed. No production code or Go tests changed in this checkpoint; the materialized-source parallelism is already represented by MZ-017.
+- [x] 2026-12-21 23:29 (0:01) Captured a fresh failed `8/8` host sample and left all benchmark schedules unopened; no runner or scratch started.
+- [x] 2026-12-21 23:34 (0:05) Mapped Materialize MIO-002 to the existing MZ-017 restore worker path, added the source evidence and exact benchmark limits, validated the crosswalk before and after, and verified immediate temp cleanup.
+- [x] 2026-12-21 23:39 (0:05) Published the MIO-002 crosswalk as `4f783c0c24fcb2512a4b0ce0ef190148a00d4bbb`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [ ] Run CH-048 schedule 002 only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- [ ] Reconcile remaining inspiration-source rows and deduplicate overlapping proposals before counting eligible optimizations.
+- Current raw task checklist count: 393 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
+## Active checkpoint — CP3852 CH-048 schedule-002 host-gate deferral — 2026-12-21 22:52 SGT
+
+- `make -s benchmark-ch048-between-thread-cpu` returned `runner_not_invoked` after a fresh gate sampled load1/load5/load15 `6.61/9.11/9.86`, 5 runnable tasks, and 32 CPUs. Load5 and load15 failed the strict `8/8` limits. No control, candidate timing, setup, or test ran.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp` scan for `hatrie-cache-ch048-between-thread-cpu.*` and `hatrie-sql-in-*` returned no paths. No cleanup deletion was needed.
+- Repository-wide `git diff --check` reported only the pre-existing unrelated `make/optimization.mk:144` blank line at EOF. The three checkpoint documents pass a scoped diff check; the Makefile change was preserved untouched.
+- This is an environment deferral, not a candidate result. Do not reuse the sample; CH-048 schedule 002 remains open for a later fresh eligible gate.
+- [x] 2026-12-21 22:57 (0:05) Rechecked the guarded CH-048 schedule, recorded its fresh failed gate, and verified both the owned-temp audit and exact temporary prefixes were empty.
+- [ ] Run CH-048 schedule 002 only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- [ ] Reconcile remaining inspiration-source rows and deduplicate overlapping proposals before counting eligible optimizations.
+- [x] 2026-12-21 23:09 (0:12) Audited the 110 MB recovery-artifact tree and removed the clean 53 MB CHU16 retained copy at rejected, fully dispositioned `ea851bc4d`. The exact `git clean -nff` preview named only that path; post-delete verification found it absent and retained the MU51 copy with its untracked test. The tree is now 58 MB.
+- [x] 2026-12-21 23:17 (0:03) Removed the detached 53 MB MU51 checkout. Its only untracked file was a test for the already rejected behavior-changing TAIL options proposal; all tracked contents were clean at fully dispositioned `ea851bc4d`. The exact `git clean -nff` preview named only that directory, the matching `git clean -ff` removed it, and post-delete checks confirmed it absent; the broader artifact audit remained open for the 5.3 MB remainder.
+- [x] 2026-12-21 23:23 (0:09) Completed the remaining artifact audit and removed the now-empty retained-worktrees parent. Exact `git clean -nff` preview and matching `git clean -ff` removed only that parent. The remaining evidence is 5.3 MB across 636 files, with the largest file 54,113 bytes; no compiled test binaries, Go build caches, databases, or archives matched the artifact extension scan. Active, unreviewed, or evidence-backed files were retained.
+- Current raw task checklist count: 390 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3851 FTS-011 stale disposition correction — 2026-12-21 22:37 SGT
 
 - Reconciled `FTS_PRODUCT_IDEAS.md` against the exact FTS-011 v5/v6 records in `BENCHMARK.md` and the current source crosswalk. The row now records v5's 24-byte/one-allocation unchanged-source mismatch and v6's consumed one-shot deferral before fixture setup; neither produced candidate timing or a production edit.
@@ -59,6 +92,21 @@
 - [ ] Run TT-011 baseline timing only after a fresh strict 8/8 gate; reject the restore candidate if matched performance is worse.
 - [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
 - Current raw task checklist count: 381 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
+## Active checkpoint — CP3846 CH-048 thread-CPU harness and host gate — 2026-12-21 21:15 SGT
+
+- Added test-first Python controller coverage. Its initial expected-red run failed because `benchmark_ch048_thread_cpu` had not been implemented; the Make target immediately reported owned-temp total `0`, `remaining: []`. After implementation, all nine controller tests passed. They check registered batch sizes and pair count, pinned runner arguments, 8/8 boundaries, outer/inner deferrals, control-before-candidate receipts, and cleanup failures; the immediate temp audit returned total `0`.
+- Added Linux Go helper tests for thread CPU accounting, fixed query counts and AB/BA order, host-gate parsing, stability decisions, and CPU/wall/resource rejection. The first focused Go attempt failed as expected on missing helpers; evidence is `recovery-artifacts/ch048-dynamic-numeric-between-thread-cpu-20261221/test-20261221T125931.152986Z.log`. The isolated runner reported `scratch_removed=True`, and immediate owned-temp audit returned total `0`.
+- Implemented the Go accounting, gates, fixed-work timing, result parity, resource measurements, and control/candidate evaluators. `make -s test-ch048-between-thread-cpu-go-harness` passed all three focused `hat/hatSql` helper tests (`0.006s`); evidence is `recovery-artifacts/ch048-dynamic-numeric-between-thread-cpu-20261221/test-20261221T130851.321508Z.log`. The runner removed its scratch and the immediate audit returned total `0`. The opt-in full calibration was not run.
+- Simplified runner staging before any timing: control and candidate now execute sequentially within one isolated, pinned Go test process, avoiding a second full SQL package compile. The candidate still cannot start unless the complete control passes. `BENCHMARK.md` records this adjustment.
+- Fresh read-only gate at 21:13 SGT was load1/load5/load15 `9.49/8.63/8.79`, 11 runnable tasks, 32 CPUs. All load and runnable limits failed; `go run ./cmd/admin` was active. The guarded benchmark target was not invoked and no timing or scratch was created.
+- [x] 2026-12-21 21:15 (0:24) Completed test-first controller and Go helper coverage, recorded the missing-helper expected-red runs, passed nine Python and three Go helper tests, and verified immediate cleanup; the opt-in calibration did not run.
+- [x] 2026-12-21 21:13 (0:00) Deferred CH-048 schedule 002 on the fresh failed 8/8 host gate; no runner or timing started.
+- [ ] Run CH-048 schedule 002 through the guarded Make target only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- Current raw task checklist count: 380 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3845 CH-048 thread-CPU control preregistration — 2026-12-21 20:48 SGT
 
