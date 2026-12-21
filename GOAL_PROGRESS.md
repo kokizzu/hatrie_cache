@@ -5,8 +5,8 @@
 - Added Backlog `TR-19` to the source-ID crosswalk. The code, tests, and saved benchmark show an existing opt-in mixed-layout field-offset cache; no non-test in-repository configuration enables it. It is not a new production-path candidate and is counted once as existing public API evidence. Kept `TR-19a` plain-only dispatch distinct.
 - Corrected a stale sentence in `TR019_COLUMNAR_VALUE_FASTPATH.md` that still called TR-19's larger schema-aware cache open. `ColumnarBatch.PrepareFieldOffsets` is already implemented for reused mixed layouts, while the separate dynamic-map `SQLRow` path remains uncached. No code, public contract, or runtime behavior changed.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4/4; both immediate owned-temp audits returned total `0`, `remaining: []`. `make -s verify-product-idea-crosswalk` passed exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53), and `make -s verify-inspiration` passed with 652 primary IDs; each immediate owned-temp audit was empty. Scoped `git diff --check` passed. Existing duplicate-target Make warnings came from unrelated dirty Makefile modules. No Go test ran because the change is documentation-only.
-- [ ] Publish the TR-19 mapping and stale-note correction after all post-edit validators pass.
-- Current raw task checklist count: 351 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 17:10 (0:10) Published the TR-19 mapping and stale-note correction as `6635df202`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind, on the sole local `master` branch.
+- Current raw task checklist count: 352 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3826 snapshot gzip host-gate deferral — 2026-12-21 17:00 SGT
 
