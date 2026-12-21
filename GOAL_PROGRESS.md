@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3809 SQL aggregation Makefile split — 2026-12-21 13:30 SGT
+
+- `make/c015-simd.mk` started at 7,848 lines / 211,725 bytes. Its trailing 61-line C222 Top-K merge and C223 t-digest workflow block was still outside the included Make modules for those neighboring aggregate workflows. Extracted the exact block into `make/sql-aggregate-c222-c223-targets.mk` and saved the reviewed reconstruction plan at `recovery-artifacts/makefile-split-c222-c223-20261221/plan.json`. The old module is now 7,788 lines / 209,785 bytes; the extracted block remains 61 lines / 1,988 bytes.
+- Baseline `make -s makefile-modularization-verify` and `make -s test-split-makefile-section` passed before the edit. After extraction, `make -s SPLIT_PLAN=recovery-artifacts/makefile-split-c222-c223-20261221/plan.json makefile-split-verify` reconstructed the exact original module; modularization verification passed, split regression tests passed 2/2, and four representative test/benchmark dry-runs retained the exact recipes. Immediate owned-temp audits after verification/test runs returned total `0`, `remaining: []`. Existing duplicate-target warnings are from unrelated dirty Make modules.
+- The root `Makefile` and all unrelated worktree changes were left untouched.
+- [x] 2026-12-21 13:30 (0:09) Extracted the C222/C223 aggregate target block and verified exact reconstruction, Makefile modularization, 2/2 split tests, representative dry-runs, and zero owned temporary files.
+- [ ] Publish this validated split and plan on the verified primary branch; confirm zero ahead/behind after push.
+- Current raw task checklist count: 320 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3808 snapshot gzip benchmark host-gate deferral — 2026-12-21 13:08 SGT
 
 - `make -s benchmark-snapshot-gzip-parallel-candidate` sampled a fresh gate at 13:07:47 SGT and returned `host_gate=skip` because an existing Go process was active. The benchmark runner was not invoked; no compilation, timing, evidence directory, or benchmark scratch was created. Existing duplicate-target Make warnings come from unrelated dirty modules.

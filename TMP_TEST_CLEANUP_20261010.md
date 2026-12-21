@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3809 SQL aggregation Makefile split verification — 2026-12-21 13:30 SGT
+
+- Baseline and post-split `make -s test-split-makefile-section` passed 2/2; post-split exact-reconstruction and modularization checks passed, and four representative Top-K/t-digest test and benchmark dry-runs resolved to the same recipes.
+- Immediate `make -s optimization-tmp-current-status` audits after each verification/test run returned total `0`, `remaining: []`. The Python test runner removed its isolated fixture; no manual cleanup was needed.
+
 ## CP3808 snapshot gzip benchmark host-gate deferral — 2026-12-21 13:08 SGT
 
 - `make -s benchmark-snapshot-gzip-parallel-candidate` returned `host_gate=skip` at 13:07:47 SGT because an existing Go process was active. The runner was not invoked; there was no compile, timing, private scratch, or benchmark evidence.

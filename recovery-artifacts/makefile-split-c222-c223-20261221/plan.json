@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "22a259d3986267d11de1f65dbaba1f5b23f4fa947fab47c43124bf800fd44879",
+  "source_line_count": 7848,
+  "start_line": 7788,
+  "end_line": 7848,
+  "end_anchor": null,
+  "section_sha256": "2cea7a1db2ef1d57cb88c56569f36c5d8ba360f1a46e2ea440fa27877ae1d4c1",
+  "section_line_count": 61,
+  "module_sha256": "2cea7a1db2ef1d57cb88c56569f36c5d8ba360f1a46e2ea440fa27877ae1d4c1",
+  "module_line_count": 61,
+  "separator_newlines": 0,
+  "destination": "make/sql-aggregate-c222-c223-targets.mk",
+  "include_line": "include make/sql-aggregate-c222-c223-targets.mk"
+}
