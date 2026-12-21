@@ -29,7 +29,9 @@ the primary catalogs and one another; they are not added to the core 652 row
 total and do not change the unknown unique eligible count. The 2026-12-20
 current-source screen found no additional behavior-preserving owner match.
 Tantivy's WAND-family top-K pruning is one implementation candidate within
-ranked retrieval, not a separate product feature row.
+ranked retrieval, not a separate product feature row. The supplementary
+Materialize I/O screen below records one out-of-core pattern outside the core
+source-row total; it also does not change the unknown unique eligible count.
 
 After the Redpanda fifth pass, the five gross row totals are (153, 150, 163,
 154, 32), for 652 source rows. `INSPIRATION.md`, the combined checklist rather
@@ -1007,6 +1009,16 @@ at least one exact or adjacent catalog row. This does not complete the global
 crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
+
+## Materialize I/O — supplementary out-of-core screen
+
+### MIO-001 — application-managed buffer pool for out-of-core arrangement data
+
+The [Materialize out-of-core design article](https://materialize.com/blog/materialize-out-of-core/), dated 2026-09-29, describes moving from kernel paging to an application-managed buffer pool. Its proposed layout uses relocatable, pointer-free column data, keeps the latency-sensitive trie spine resident, and batches cold bulk-data reads through a completion-based interface. The article describes work in progress and planned system changes, not a drop-in optimization to an existing Hatrie call path.
+
+The closest existing owners are Engine MZ-029 and MZ-017. `SpillableArrangement` already provides an opt-in hot-payload limit, cold point reads, explicit compaction, and a checksummed spill segment, but repository search found no non-test caller. The recorded 4,096-key comparison measured cold reads at 975 ns/op versus 94.06 ns/op in memory (10.4x slower) and 288 versus 256 B/op. That demonstrates a memory-capacity tradeoff, not a current-path latency gain. MZ-017 covers partitioned snapshot and Pebble hydration workers; it does not provide managed live-data residency or batched arrangement lookups.
+
+Adding a general buffer pool or completion-based lookup interface would introduce new residency and caller semantics. It is therefore ineligible for the current behavior-preserving optimization scope. Keep MIO-001 as one supplementary source idea for a future explicit out-of-core feature; do not count it among the five primary catalogs, the 652 core source rows, or eligible current-path optimizations. Do not retry the existing disk-resident MZ-029 index branch unchanged; its missing-base and 15.1x slower repeated-read disposition is recorded in `GOAL_PROGRESS.md` and `BENCHMARK.md`.
 
 ## Tarantool cross-catalog links — first pass
 

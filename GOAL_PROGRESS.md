@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3803 Materialize I/O supplementary source screen — 2026-12-21 11:41 SGT
+
+- Resume preflight fetched the verified `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `16ebeb5c06cff87414f89b756f58721983173398`, with zero ahead/behind and only local `master`. Existing working-tree changes were preserved.
+- Screened Materialize's 2026-09-29 out-of-core design article against current Hatrie owners. Recorded supplementary source idea MIO-001: an application-managed buffer pool with pointer-free column data, resident trie spine, and batched completion-based cold reads. It describes planned architecture and changes caller/residency semantics, so it is not eligible as a behavior-preserving current-path optimization and is excluded from the five primary catalogs and 652-row total.
+- MZ-029 is the closest existing owner but has no non-test caller. Its recorded 4,096-key cold read is 975 ns/op versus 94.06 ns/op in memory (10.4x slower) and 288 versus 256 B/op. This is a memory-capacity tradeoff, not an ordinary-path latency gain. MZ-017 covers partitioned restore hydration, not managed live-data residency or batched arrangement lookup. The prior disk-resident-index branch remains closed; do not retry it unchanged.
+- Added the source and scope disposition to `INSPIRATION_CROSSWALK.md`. `make -s test-inspiration-crosswalk-audit` and `make -s verify-product-idea-crosswalk` exited 0; both immediate `make -s optimization-tmp-current-status` audits returned total `0`, `remaining: []`. Scoped `git diff --check` passed. Existing duplicate-target Make warnings came from unrelated dirty included files.
+- [x] 2026-12-21 11:41 (0:01) Screened the Materialize out-of-core source, documented MIO-001 and its current-path ineligibility, validated the crosswalk, and confirmed no test-owned temporary files remained.
+- [ ] Run LIMIT BY v3 only after a later fresh eligible `8/8` gate; require stable unchanged-source A/A before candidate timing and reject unstable or worse tradeoffs.
+- [ ] Continue independent source-catalog mapping and candidate screening without retrying closed schedules.
+- Current raw task checklist count: 301 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3802 LIMIT BY v3 host-gate deferral — 2026-12-21 11:23 SGT
 
 - Resume preflight fetched the verified `origin master`; before the attempt, `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `1d889055e4ffe94f6113f4a1301dda114d7593b7`, with zero ahead/behind and only local `master`. Existing working-tree changes were preserved.
