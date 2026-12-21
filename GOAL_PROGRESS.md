@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3828 TR-21 online index build mapping — 2026-12-21 17:14 SGT
+
+- Mapped Backlog `TR-21` and its exact scoped subrow `TR-21a`. `MaterializedSource.BuildSecondaryIndex` is already generation-checked and inserts maintain the published index; its saved paired 10,000-row benchmark reports 2.95x lower build time and 3.60x fewer bytes than cloning all rows through `Rows()`. No non-test source caller was found, so this is existing opt-in API evidence, not a current application-path gain; count the shared implementation once.
+- The historical CP3825 base-ID gap list now has eight remaining rows after mapping TR-19 and TR-52: `TR-21`, `TR-29`, `TR-32`, `TR-33`, `TR-34`, `TR-35`, `TR-38`, and `TR-43`. Lettered variants still require their own normalized audit.
+- No production code or runtime behavior changed. Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4/4; each immediate owned-temp audit returned total `0`, `remaining: []`. `make -s verify-product-idea-crosswalk` passed exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53), and `make -s verify-inspiration` passed with 652 primary IDs; both immediate audits were empty. Scoped `git diff --check` passed. Existing duplicate-target Make warnings came from unrelated dirty modules. No Go test ran because this change is documentation-only.
+- [ ] Publish the TR-21/TR-21a mapping after the post-edit validators pass.
+- Current raw task checklist count: 352 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3827 TR-19 mapping and stale note correction — 2026-12-21 17:09 SGT
 
 - Added Backlog `TR-19` to the source-ID crosswalk. The code, tests, and saved benchmark show an existing opt-in mixed-layout field-offset cache; no non-test in-repository configuration enables it. It is not a new production-path candidate and is counted once as existing public API evidence. Kept `TR-19a` plain-only dispatch distinct.
