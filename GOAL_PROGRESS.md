@@ -9,7 +9,7 @@
 - [x] 2026-12-21 11:45 (0:05) Screened the Materialize out-of-core source, documented MIO-001 and its current-path ineligibility, validated the crosswalk, and confirmed no test-owned temporary files remained. Published as `375b4b0ec4e4bfccd0bcaaa4ca2414660ea34372`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, and only `master`.
 - [ ] Run LIMIT BY v3 only after a later fresh eligible `8/8` gate; require stable unchanged-source A/A before candidate timing and reject unstable or worse tradeoffs.
 - [ ] Continue independent source-catalog mapping and candidate screening without retrying closed schedules.
-- Current raw task checklist count: 301 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 301 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3802 LIMIT BY v3 host-gate deferral — 2026-12-21 11:23 SGT
 
