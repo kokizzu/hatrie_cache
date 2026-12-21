@@ -1,6 +1,17 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3803 Materialize I/O supplementary source screen — 2026-12-21 11:41 SGT
+## Active checkpoint — CP3804 LIMIT BY v3 later host-gate deferral — 2026-12-21 11:51 SGT
+
+- Continued from the current primary checkpoint; the verified checkout was still on `master` with unrelated dirty work preserved.
+- The registered `make -s benchmark-sql-limit-by-indexed-callback-aa` target took a fresh pre-compile gate at 11:50:11 SGT and returned 2 after `schedule_elapsed=0.001s`. No compile or benchmark arm ran. The runner's output was truncated before the host sample values were retained, and no v3 evidence path exists; do not infer or reuse sample numbers. Its exact evidence path `recovery-artifacts/sql-limit-by-indexed-callback-aa-v3-20261221` remained absent.
+- The runner reported `scratch_cleanup=complete`; its immediate temp audit returned `total: 0`, `remaining: []`. `make -s verify-benchmark-md-update` passed after recording the deferral, and its immediate temp audit again returned total `0`, `remaining: []`. Scoped `git diff --check` passed. Existing duplicate-target warnings came from unrelated dirty Makefile includes.
+- [x] 2026-12-21 11:50 (0:01) Took a later fresh v3 pre-compile gate; it deferred before compile and timing, left no v3 evidence, and verified zero task-owned temporary files.
+- [ ] Publish the CP3804 gate deferral and benchmark history to verified `master`; record the post-push receipt.
+- [ ] Run LIMIT BY v3 only after a later fresh eligible `8/8` gate; require stable unchanged-source A/A before candidate timing and reject unstable or worse tradeoffs.
+- [ ] Continue independent source-catalog mapping and candidate screening without retrying closed schedules.
+- Current raw task checklist count: 302 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
+## Active checkpoint — CP3803 Materialize I/O supplementary source screen — 2026-12-21 11:45 SGT
 
 - Resume preflight fetched the verified `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `16ebeb5c06cff87414f89b756f58721983173398`, with zero ahead/behind and only local `master`. Existing working-tree changes were preserved.
 - Screened Materialize's 2026-09-29 out-of-core design article against current Hatrie owners. Recorded supplementary source idea MIO-001: an application-managed buffer pool with pointer-free column data, resident trie spine, and batched completion-based cold reads. It describes planned architecture and changes caller/residency semantics, so it is not eligible as a behavior-preserving current-path optimization and is excluded from the five primary catalogs and 652-row total.

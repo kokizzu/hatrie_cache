@@ -2678,11 +2678,20 @@ controls before candidate timing. Do not compare its candidate against the old
   tasks, and 32 CPUs. All four `8/8` limits failed before compilation; the
   target returned 2 without invoking a benchmark arm. The v3 evidence path was
   still absent. No candidate timing or result exists.
-- The runner removed its private scratch and its immediate
-  `make -s optimization-tmp-current-status` audit returned `total: 0`,
-  `remaining: []`. No v3 evidence directory or candidate result was created.
-  This is a host deferral, not a candidate performance result. Do not reuse
-  this sample; retry v3 only after a later fresh eligible gate.
+- After the 11:23:56 attempt, the runner removed its private scratch and the
+  immediate `make -s optimization-tmp-current-status` audit returned
+  `total: 0`, `remaining: []`. No v3 evidence directory or candidate result
+  was created.
+- The next fresh v3 attempt through the same Make target at 2026-12-21
+  11:50:11 SGT deferred at the pre-compile gate. The runner returned 2 after
+  `schedule_elapsed=0.001s`; no compile or benchmark arm ran. The exact sample
+  values were not retained in an evidence file, so do not quote or reuse them.
+  `recovery-artifacts/sql-limit-by-indexed-callback-aa-v3-20261221` remained
+  absent. The runner reported `scratch_cleanup=complete`, and the immediate
+  temp audit returned `total: 0`, `remaining: []`. Treat this gate sample as
+  consumed; retry only after a later fresh eligible gate.
+- Both attempts are host deferrals, not candidate performance results. Do not
+  retry either gate sample.
 
 ## CH-030 GROUP BY Key Limit
 
