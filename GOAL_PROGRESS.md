@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3797 FTS-011 duplicate row correction — 2026-12-21 10:26 SGT
+
+- Post-publication review of CP3796 found that the FTS-011 row had been duplicated in `INSPIRATION_CROSSWALK.md`. Removed only the extra row; the retained row includes the exact v5/v6 closure details. The crosswalk now contains exactly one FTS-011 entry.
+- `make -s test-inspiration-crosswalk-audit` passed all 4 cases after correction. Make printed existing duplicate-target warnings from unrelated dirty Makefile includes. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; scoped `git diff --check -- INSPIRATION_CROSSWALK.md` passed.
+- Existing dirty Makefile, source, test, script, and recovery-artifact paths were preserved. This corrects CP3796's documentation result and does not change the optimization queue counts.
+- [x] 2026-12-21 10:26 (0:05) Removed the duplicate FTS-011 row, reran the crosswalk audit, verified exactly one row, and confirmed the test-owned temporary inventory was empty.
+- [ ] Publish the crosswalk and checkpoint correction to verified upstream `master`; then verify the pushed commit and zero ahead/behind.
+- [ ] Run the indexed LIMIT BY unchanged-source A/A and matched candidate benchmark only after a later fresh eligible `8/8` host gate; reject unstable or worse tradeoffs.
+- [ ] Continue independent source-catalog mapping and candidate screening without retrying closed schedules.
+- Current raw task checklist count remains 294 completed, 132 unfinished. Optimization queue count remains 269 complete, 117 unfinished; unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3796 FTS-011 closed-schedule crosswalk correction — 2026-12-21 10:16 SGT
 
 - Reconciled the FTS-011 source row against its exact saved benchmark history. It incorrectly described the test-only JSON_EXISTS scan candidate as active. Version 5 closed before timing when unchanged-source resource arms differed by 24 bytes and one allocation; version 6 consumed its one-shot and closed on the internal runnable-count gate before fixture setup. Neither ran candidate timing or changed production code. Do not retry either schedule unchanged.
