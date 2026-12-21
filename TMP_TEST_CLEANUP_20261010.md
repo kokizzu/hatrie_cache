@@ -34747,3 +34747,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - `make -s benchmark-before-tt011-point-in-time-restore-c291` sampled load1/load5/load15 `9.50/9.19/8.53`, 7 runnable tasks, 32 CPUs. All three load averages exceeded the strict `<8` requirement, so the target reported `runner_not_invoked` before scratch creation or compilation.
 - The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No benchmark evidence was created. This sample is closed and must not be reused.
+
+## TT-011 repeated baseline benchmark gate deferral — 2026-12-21 20:27 SGT
+
+- A later fresh `make -s benchmark-before-tt011-point-in-time-restore-c291` gate sampled load1/load5/load15 `8.70/8.38/8.32`, 3 runnable tasks, 32 CPUs. Load averages failed the strict `<8` requirement; `runner_not_invoked` was reported before scratch creation or compilation.
+- The immediate owned-temp audit returned total `0`, `remaining: []`. No baseline samples or benchmark evidence were created. Do not reuse this sample.
