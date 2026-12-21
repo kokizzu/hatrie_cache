@@ -124,6 +124,27 @@ This refines the existing RPD-032 mapping, adds no source row, and leaves the
 adaptive policy parked because no current workload or unchanged-order fairness
 contract is available to validate it. See [RPD-032](REDPANDA_IDEAS.md).
 
+## Current documentation reconciliation — sixth pass
+
+The current [Cluster Balancing documentation](https://docs.redpanda.com/streaming/current/manage/cluster-maintenance/cluster-balancing/)
+separates leader balancing, topic-aware replica balancing, and intra-broker
+partition balancing across CPU cores. This refines RPD-019's partition-skew
+analogy rather than adding a second scheduling row: these are topology and
+placement controls, while RPD-019's local comparison is per-operation work
+scheduling.
+
+Hatrie's `runLocalPartitionTasks` already claims independent partitions across
+a bounded worker set, but no skew-heavy storage workload or straggler profile
+has been measured. `hatTopology.PlanAutomaticBucketRebalance` balances bucket
+primary counts and preserves existing migration/fencing semantics; it does not
+observe CPU-core load and has no non-test caller. Its guide benchmark compares
+planning from a precomputed target with automatic target generation plus
+planning, so it does not establish a current-path speedup (see CP3708 in
+`GOAL_PROGRESS.md`). Keep per-core placement balancing as an adjacent,
+behavior-changing control-plane idea until an existing caller and matched
+skewed workload can validate it. No implementation-ready optimization or new
+failure result is added by this screen.
+
 ## Recorded cautions
 
 - Do not make prefetch unconditional. The existing remote-part prefetch

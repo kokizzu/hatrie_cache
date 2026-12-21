@@ -496,6 +496,22 @@ exclusions; the current fourth-pass totals are recorded above.
   in-scope owner exists. See [Redpanda cluster properties](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/),
   [RPD-010](REDPANDA_IDEAS.md), and [CH-007](TYPED_TABLE_DECOMPRESSED_BLOCK_CACHE.md).
 
+## Redpanda current-documentation screen — sixth pass
+
+- The current [Cluster Balancing documentation](https://docs.redpanda.com/streaming/current/manage/cluster-maintenance/cluster-balancing/)
+  refines RPD-019: Redpanda separates leader transfers, topic-aware replica
+  placement, and intra-broker partition moves across cores. These control-plane
+  placement policies are adjacent to local skew-aware task scheduling, not a
+  duplicate RPD row.
+- Hatrie's `runLocalPartitionTasks` already schedules independent partitions,
+  but there is no measured skew-heavy storage workload. The separate
+  `hatTopology.PlanAutomaticBucketRebalance` balances bucket primary counts;
+  it has no per-core load input or non-test caller, and its precomputed-target
+  benchmark is not a matched current-path speedup. Keep the per-core placement
+  policy parked as behavior-changing until an existing caller and workload can
+  validate it. No new implementation-ready candidate or failed attempt is
+  recorded; see [RPD-019](REDPANDA_IDEAS.md) and [CP3708](GOAL_PROGRESS.md).
+
 ## ClickHouse cross-catalog links — first pass
 
 These links identify exact or closely related idea families. A shared family
