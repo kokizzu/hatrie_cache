@@ -4,10 +4,12 @@
 
 - `make -s benchmark-snapshot-gzip-parallel-candidate` sampled a fresh gate at 13:07:47 SGT and returned `host_gate=skip` because an existing Go process was active. The benchmark runner was not invoked; no compilation, timing, evidence directory, or benchmark scratch was created. Existing duplicate-target Make warnings come from unrelated dirty modules.
 - The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; `recovery-artifacts/snapshot-gzip-parallel-candidate-20261221` is absent. No process was stopped.
+- A second fresh target attempt at 13:13:08 SGT again returned `host_gate=skip` for an active Go process, before runner invocation; no compilation, timing, evidence, or scratch began. Its immediate owned-temp audit returned total `0`, `remaining: []`, and the exact evidence path remained absent. No process was stopped.
 - [x] 2026-12-21 13:08 (0:00) Took the fresh gzip gate, recorded the active-process deferral, and verified zero task-owned temporary files and no benchmark evidence path.
 - [x] 2026-12-21 13:11 (0:03) Published the gate-deferral record as `7af51095326dcc6c80252602a8cc75ca7722cfab`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-21 13:13 (0:00) Took a second fresh gzip gate; an active Go process again deferred the runner, and immediate temp/evidence checks were empty.
 - [ ] Retry the matched gzip benchmark only after Go processes are idle and a fresh strict `8/8` host gate passes; review timing spread, compressed size, allocations, and peak memory before considering production code.
-- Current raw task checklist count: 317 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 318 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3807 Materialize buffer-pool release mapping — 2026-12-21 13:00 SGT
 

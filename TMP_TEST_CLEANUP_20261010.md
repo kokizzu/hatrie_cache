@@ -4,6 +4,7 @@
 
 - `make -s benchmark-snapshot-gzip-parallel-candidate` returned `host_gate=skip` at 13:07:47 SGT because an existing Go process was active. The runner was not invoked; there was no compile, timing, private scratch, or benchmark evidence.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; `recovery-artifacts/snapshot-gzip-parallel-candidate-20261221` is absent. No process was stopped and no manual cleanup was needed.
+- The second attempt at 13:13:08 SGT also stopped at the active-Go-process gate before runner invocation. Its immediate owned-temp audit returned total `0`, `remaining: []`, and the same exact evidence path was absent. No process was stopped and no manual cleanup was needed.
 
 ## CP3807 Materialize source-mapping validation — 2026-12-21 12:59 SGT
 
