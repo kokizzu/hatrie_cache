@@ -47,6 +47,37 @@ func TestCH025MatchAnyDensityCandidateParity(t *testing.T) {
 		})
 	}
 
+	t.Run("minimum estimate threshold boundary", func(t *testing.T) {
+		boundary := NewTokenPostingsIndex()
+		for row := uint32(0); row < 32; row++ {
+			document := "left right"
+			if row == 0 {
+				document += " extra"
+			}
+			boundary.Upsert(row, document)
+		}
+		assertCH025MatchAnyDensityParity(t, boundary, "left right", true)
+		assertCH025MatchAnyDensityParity(t, boundary, "left right extra", false)
+	})
+
+	t.Run("row-count-scaled threshold boundary", func(t *testing.T) {
+		boundary := NewTokenPostingsIndex()
+		for row := uint32(0); row < 4_096; row++ {
+			document := "common"
+			if row < 64 {
+				document += " left"
+			} else if row < 128 {
+				document += " right"
+			}
+			if row == 4_095 {
+				document += " extra"
+			}
+			boundary.Upsert(row, document)
+		}
+		assertCH025MatchAnyDensityParity(t, boundary, "left right", true)
+		assertCH025MatchAnyDensityParity(t, boundary, "left right extra", false)
+	})
+
 	t.Run("nil destination", func(t *testing.T) {
 		want := ch025MatchAnyFrozenInto(index, nil, "rarea rareb")
 		got, usedSparsePath := ch025MatchAnyDensityCandidateInto(index, nil, "rarea rareb")
