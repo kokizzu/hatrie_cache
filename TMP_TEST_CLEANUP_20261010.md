@@ -34742,3 +34742,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-tt011-point-in-time-restore-c291` passed the expired-duplicate-snapshot case, JSON and binary journal cases, snapshot-checkpoint restore, before/after-bound rejection, and CLI forwarding. Package results were `hat/hatCache` 0.079 s and 0.022 s, and `cmd/hatrie-cli` 0.013 s; total target wall time was about 42 seconds.
 - The wrapper uses an isolated private Go cache and removes its scratch on exit. The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no manual `/tmp` cleanup was needed.
 - Correctness only: the matched performance benchmark did not run because the fresh 20:15:52 gate had 10 runnable tasks, above the limit of 8. Do not use that sample as performance evidence.
+
+## TT-011 baseline benchmark gate deferral — 2026-12-21 20:23 SGT
+
+- `make -s benchmark-before-tt011-point-in-time-restore-c291` sampled load1/load5/load15 `9.50/9.19/8.53`, 7 runnable tasks, 32 CPUs. All three load averages exceeded the strict `<8` requirement, so the target reported `runner_not_invoked` before scratch creation or compilation.
+- The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No benchmark evidence was created. This sample is closed and must not be reused.
