@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3818 gzip process gate and command-wire screen — 2026-12-21 15:15 SGT
+
+- `make -s benchmark-snapshot-gzip-parallel-candidate` stopped at 15:11:54 SGT because its active-Go-process guard fired before the runner. A post-stop `pgrep -a -x go` had no match; the later read-only sample was load1/load5/load15 `14.48/12.40/10.25`, 14 runnable tasks, 32 CPUs. No runner scratch or benchmark evidence was created.
+- The exact evidence path `recovery-artifacts/snapshot-gzip-parallel-candidate-20261221` was absent, and the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No cleanup was needed.
+- The read-only wire review changed no source and ran no test or benchmark; no task-owned temporary path was created.
+
 ## CP3817 TR-044 split checks and gzip process-gate deferral — 2026-12-21 15:01 SGT
 
 - The gzip benchmark target stopped at its active-Go-process guard before invoking the runner. It created no benchmark evidence or `/tmp` scratch; the exact evidence path was absent on verification and the immediate owned-temp audit returned total `0`, `remaining: []`.

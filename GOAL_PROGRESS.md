@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3818 gzip process gate and command-wire screen — 2026-12-21 15:15 SGT
+
+- Preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, primary `master`, and `HEAD == FETCH_HEAD == origin/master` at `c217857385af1d3772faeca546a23badde16fb61`, zero ahead/behind; only local `master` exists.
+- `make -s benchmark-snapshot-gzip-parallel-candidate` exited `2` at 15:11:54 SGT because the script found an active Go process and stopped before the runner. A post-stop process-name check found no Go process; the read-only load sample was `14.48/12.40/10.25` with 14 runnable tasks on 32 CPUs. Because the target exited at the process guard, that later sample is context only, not the target's gate sample. No runner, compile, fixture, timing arm, or benchmark evidence started.
+- The exact evidence path `recovery-artifacts/snapshot-gzip-parallel-candidate-20261221` remained absent; the immediate owned-temp audit returned total `0`, `remaining: []`. Retry only after a later process-free fresh strict `8/8` gate. The Make duplicate-recipe warnings came from unrelated dirty modules.
+- Rechecked the requested `hat/hatCommand/wire.go` screen and relevant `BENCHMARK.md` entries. The current exact-content-type/parser and Accept-selection calibrations remain closed at unstable A/A; the inbound protobuf staging-buffer candidate also closed before candidate comparison after all nine unchanged-source controls failed stability. No unchanged wire schedule is eligible for retry, so no wire source changed.
+- [x] 2026-12-21 15:11 (0:00) Took the fresh gzip target gate; the active-Go guard stopped before runner invocation and the post-run temp/evidence checks were empty.
+- [x] 2026-12-21 15:15 (0:04) Rechecked the saved wire functions and benchmark history; confirmed existing wire candidates remain closed under their recorded no-retry conditions.
+- Current raw task checklist count: 337 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3817 TR-044 compression target split and gzip gate deferral — 2026-12-21 15:01 SGT
 
 - Preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, primary `master`, and local `HEAD == FETCH_HEAD == origin/master` at `ec96728eb75fc2a13255dfa3095185eb7ee5c1a9`, zero ahead/behind; only local `master` exists. Existing unrelated active edits remain untouched.
