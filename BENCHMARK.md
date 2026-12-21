@@ -30949,6 +30949,14 @@ ran. Immediate `make -s optimization-tmp-current-status` returned total `0`,
 `remaining: []`. Do not reuse this sample; keep the candidate open for a later
 fresh eligible gate.
 
+The next guarded baseline attempt at 12:02:33 SGT on 2026-12-21 read load
+averages `9.64/10.54/14.45`, 8 runnable tasks, and 32 logical CPUs. All three
+load windows exceeded the strict `8/8` gate. The target returned 2 with
+`runner_not_invoked`; it created no scratch and ran no baseline or candidate
+benchmark. Immediate `make -s optimization-tmp-current-status` returned total
+`0`, `remaining: []`. Do not reuse this sample; keep the metadata-reader
+candidate open for a later fresh eligible gate.
+
 <a id="mz-07-frontier-aware-source-backpressure"></a>
 ## MZ-07 Frontier-Aware Source Backpressure
 
