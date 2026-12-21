@@ -9,8 +9,8 @@
 - [x] 2026-12-21 16:42 (0:02) Validated the LIMIT BY v3 runner parser and compile-environment harness (5/5); the immediate owned-temp audit was empty.
 - [x] 2026-12-21 16:50 (0:08) Mapped Backlog TR-52's owner, caller boundary, correctness tests, measurements, overlaps, and attempt history; crosswalk and catalog validators passed with empty temp audits.
 - [x] 2026-12-21 16:51 (0:01) Recorded the LIMIT BY v3 host-gate deferral; the benchmark Markdown validator passed and the immediate temp audit was empty.
-- [ ] Publish CP3825's crosswalk, benchmark, and progress updates to verified upstream `master` and confirm the published commit before starting another candidate.
-- Current raw task checklist count: 349 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 16:57 (0:06) Published CP3825 as `5a3422b3e`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind, on the sole local `master` branch.
+- Current raw task checklist count: 350 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3824 TT-011 host-gate deferral — 2026-12-21 16:28 SGT
 
