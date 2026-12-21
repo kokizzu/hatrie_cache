@@ -6,10 +6,10 @@
 - The registered `make -s benchmark-sql-limit-by-indexed-callback-aa` target took a fresh pre-compile gate at 11:50:11 SGT and returned 2 after `schedule_elapsed=0.001s`. No compile or benchmark arm ran. The runner's output was truncated before the host sample values were retained, and no v3 evidence path exists; do not infer or reuse sample numbers. Its exact evidence path `recovery-artifacts/sql-limit-by-indexed-callback-aa-v3-20261221` remained absent.
 - The runner reported `scratch_cleanup=complete`; its immediate temp audit returned `total: 0`, `remaining: []`. `make -s verify-benchmark-md-update` passed after recording the deferral, and its immediate temp audit again returned total `0`, `remaining: []`. Scoped `git diff --check` passed. Existing duplicate-target warnings came from unrelated dirty Makefile includes.
 - [x] 2026-12-21 11:50 (0:01) Took a later fresh v3 pre-compile gate; it deferred before compile and timing, left no v3 evidence, and verified zero task-owned temporary files.
-- [ ] Publish the CP3804 gate deferral and benchmark history to verified `master`; record the post-push receipt.
+- [x] 2026-12-21 11:54 (0:04) Published the CP3804 gate deferral and benchmark history as `9b3ad4f962be1731992f64d2d70a2cbb74055730`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, and only `master`.
 - [ ] Run LIMIT BY v3 only after a later fresh eligible `8/8` gate; require stable unchanged-source A/A before candidate timing and reject unstable or worse tradeoffs.
 - [ ] Continue independent source-catalog mapping and candidate screening without retrying closed schedules.
-- Current raw task checklist count: 302 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 303 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3803 Materialize I/O supplementary source screen — 2026-12-21 11:45 SGT
 
