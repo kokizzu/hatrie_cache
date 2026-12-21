@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3819 CH-022 incremental-backup target split — 2026-12-21 15:25 SGT
+
+- Preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, primary `master`, and `HEAD == FETCH_HEAD == origin/master` at `6ce79f59acb4c36b995855e9647d4e183f2633b4`, zero ahead/behind; only local `master` exists. Existing unrelated dirty work remains untouched.
+- Extracted the contiguous 37-line CH-022 incremental-part-backup Make target block (18 `.PHONY`/target definition lines) from `make/c015-simd.mk` to `make/backup-ch022-incremental-part-targets.mk` at its original position. The module contains all nine existing inspect/test/format/benchmark/verify/stage/commit/push targets and their recipes. `c015-simd.mk` decreased from 7,485 to 7,451 lines; the module is 35 lines. The root `Makefile` and product source remain unchanged. Local split plan: `recovery-artifacts/makefile-split-ch022-c203-20261221/plan.json`.
+- Before extraction, `make -s test-split-makefile-section` passed 2/2 and `make -s makefile-modularization-verify` passed. Dry-runs showed the existing scripts for `test-ch022-incremental-part-backup-c203` and `benchmark-ch022-incremental-part-backup-c203`. After extraction, exact reconstruction passed; modularization verification passed; splitter tests passed 2/2; the same target dry-runs were unchanged; and scoped `git diff --check` passed. Immediate owned-temp audits after each pre/post test or verification returned total `0`, `remaining: []`. No Go test or benchmark ran.
+- Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- [x] 2026-12-21 15:25 (0:07) Applied and validated the CH-022 target split with exact reconstruction, modularization verification, 2/2 splitter tests, unchanged dry-run recipes, and zero owned temporary files.
+- [ ] Publish the validated CH-022 split and checkpoint on `master`, then verify the upstream commit.
+- Current raw task checklist count: 339 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3818 gzip process gate and command-wire screen — 2026-12-21 15:15 SGT
 
 - Preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, primary `master`, and `HEAD == FETCH_HEAD == origin/master` at `c217857385af1d3772faeca546a23badde16fb61`, zero ahead/behind; only local `master` exists.

@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3819 CH-022 incremental-backup target split — 2026-12-21 15:25 SGT
+
+- Before extraction, `make -s test-split-makefile-section` passed 2/2 and `make -s makefile-modularization-verify` passed; dry-runs for the CH-022 test and benchmark targets showed their existing scripts.
+- After extraction, the split plan reconstructed the exact source, modularization verification passed, splitter tests passed 2/2, and both dry-runs retained the same recipes. Scoped `git diff --check` passed.
+- Immediate `make -s optimization-tmp-current-status` audits after each pre/post test or verification returned total `0`, `remaining: []`. No Go test or benchmark ran, and no temporary cleanup was needed.
+
 ## CP3818 gzip process gate and command-wire screen — 2026-12-21 15:15 SGT
 
 - `make -s benchmark-snapshot-gzip-parallel-candidate` stopped at 15:11:54 SGT because its active-Go-process guard fired before the runner. A post-stop `pgrep -a -x go` had no match; the later read-only sample was load1/load5/load15 `14.48/12.40/10.25`, 14 runnable tasks, 32 CPUs. No runner scratch or benchmark evidence was created.
