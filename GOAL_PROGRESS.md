@@ -4,9 +4,10 @@
 
 - Mapped Backlog `TR-29` to the existing reverse traversal and stable snapshot-cursor APIs on `OrderedIndex`. The saved reverse-iteration benchmark shows 1.62x faster, 24,576 fewer allocated bytes than allocating materialization, but is slower than a caller-reused output slice; this is a streaming/memory tradeoff, not a universal CPU win.
 - Recorded C220's accepted 1–2-entry snapshot-cursor seek fast path separately from the ordinary reverse-iterator optimization that was measured and left unchanged because setup dominated with no repeatable net gain. Preserve that failure note and do not retry the ordinary iterator tiny-vector optimization unchanged.
+- The historical CP3825 base-ID gap list now has six remaining rows after mapping TR-19, TR-21, TR-29, and TR-52: `TR-32`, `TR-33`, `TR-34`, `TR-35`, `TR-38`, and `TR-43`. Other lettered variants still require their own normalized audit.
 - No non-test caller of the reverse-specific API was found; this is existing public API evidence and is not a new application-path optimization. No code or runtime behavior changed. Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4/4; both immediate owned-temp audits returned total `0`, `remaining: []`. `make -s verify-product-idea-crosswalk` passed exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53), and `make -s verify-inspiration` passed with 652 primary IDs; each immediate audit was empty. Scoped `git diff --check` passed. Existing duplicate-target Make warnings came from unrelated dirty modules. No Go test ran because this was documentation-only.
-- [ ] Publish the TR-29 mapping after post-edit validators pass.
-- Current raw task checklist count: 353 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 17:25 (0:03) Published the TR-29 mapping as `dbc41d221`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind, on the sole local `master` branch.
+- Current raw task checklist count: 354 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3828 TR-21 online index build mapping — 2026-12-21 17:14 SGT
 
