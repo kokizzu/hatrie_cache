@@ -9,10 +9,12 @@
 - CP3793 content commit `d1fb329d98231b725f1e9f625859710b75dc9c4a` is published. Post-push standalone fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, with only remote `master`; all seven scoped files are clean.
 - Follow-up publication receipt `3dd825c94fcfab6736ba5d362c6a6044a4346451` is also on `origin/master`; a fresh fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD` at that commit, zero ahead/behind, and `git ls-remote --heads origin` listed only `master`.
 - The red test-first compile failure is recorded in `TMP_TEST_CLEANUP_20261010.md`; its unchanged source was not rerun. A routine `sed -i` attempt to update the private external checklist exited 4 because its directory is read-only (`Read-only file system`); no checklist content changed. This project checkpoint is the writable progress record for this session.
+- Fresh read-only host sample at 2026-12-21 08:57:02 SGT: load1/load5/load15 `6.85/7.89/7.17`, 9 runnable tasks on 32 CPUs. The strict `8/8` gate failed on runnable count. No matching Go test or benchmark process was active; no timing runner started. Immediate owned-temp audit returned total 0 and `remaining: []`. Do not reuse this sample.
 - No performance benchmark or production edit ran. The previous failed host sample is stale and was not reused; candidate timing needs a later fresh eligible `8/8` gate with matched serial/candidate settings and output-size, allocation, and retained-memory checks.
 - [x] 2026-12-21 08:52 (0:16) Replaced the unbounded reorder map with a fixed-size dispatch window, passed normal and race acceptance with immediate temp cleanup, and published CP3793 plus its receipt to `master` with zero ahead/behind.
+- [x] 2026-12-21 08:58 (0:06) Took the fresh gzip benchmark host sample; it failed at 9 runnable tasks, so no timing ran, and the immediate temp audit was empty.
 - [ ] Measure the unchanged serial writer and test-only candidate under matched settings only after a fresh eligible `8/8` gate.
-- Current raw task checklist count: 280 completed, 132 unfinished. Optimization queue count remains 269 complete, 117 unfinished; unique eligible optimization count remains unknown.
+- Current raw task checklist count: 281 completed, 132 unfinished. Optimization queue count remains 269 complete, 117 unfinished; unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3792 snapshot gzip compatibility acceptance test — 2026-12-21 00:10 SGT
 

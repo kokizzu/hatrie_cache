@@ -34609,3 +34609,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The replacement uses a fixed dispatch window capped at the worker count. `make -s test-snapshot-gzip-compatibility` passed (`hat/hatCache`, 0.249s; wrapper wall time 0:35). The wrapper selected `/tmp/hatrie-snapshot-gzip-compatibility.767c7t`, removed it, and verified it absent.
 - `make -s test-snapshot-gzip-compatibility-race` passed (`hat/hatCache`, 1.054s; wrapper wall time 1:09). The wrapper selected `/tmp/hatrie-snapshot-gzip-compatibility.6oNi9d`, removed it, and verified it absent.
 - Both wrappers ran the immediate `make -s optimization-tmp-current-status` audit; each reported `total: 0`, `remaining: []`. No task-owned temp paths remain. No performance benchmark or production change ran; matched timing still requires a later fresh eligible `8/8` gate.
+
+## Snapshot gzip matched benchmark host-gate deferral — 2026-12-21 08:57 SGT
+
+- Fresh read-only sample at 08:57:02 SGT: load1/load5/load15 `6.85/7.89/7.17`, 9 runnable tasks on 32 CPUs. The strict `8/8` gate failed on runnable count. Process inspection found no matching Go test, test runner, or gzip benchmark already active.
+- No benchmark or candidate timing started and no task-owned path was created. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no cleanup was needed.
+- This is an environment deferral, not a performance result. Do not reuse the sample; run matched serial/candidate measurements only after a later fresh eligible gate.
