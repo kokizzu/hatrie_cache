@@ -599,6 +599,29 @@ exclusions; the current fourth-pass totals are recorded above.
   validate it. No new implementation-ready candidate or failed attempt is
   recorded; see [RPD-019](REDPANDA_IDEAS.md) and [CP3708](GOAL_PROGRESS.md).
 
+## Redpanda current-documentation screen — seventh pass
+
+- The June 18, 2026 [adaptive write-request scheduler](https://www.redpanda.com/blog/adaptive-write-request-scheduling-in-redpandas-cloud-topics)
+  uses local backlog thresholds to split buddy groups, raise upload parallelism,
+  and merge idle groups to recover larger batches. This is a specific algorithm
+  inside the existing RPD-019 partition-parallelism family and overlaps the
+  cross-partition batching already recorded by RPD-001; it does not justify a
+  new source row.
+- Hatrie's `PartitionedAsyncBatcher` fixes one worker per partition and has no
+  adaptive group assignment. `TestC202PartitionedAsyncBatcherRoutesAndFlushesPerPartition`
+  and `TestC202PartitionedAsyncBatcherRunsPartitionsIndependently` cover the
+  existing contract. The C202 benchmark uses balanced partitions (3.09x faster
+  at 32 CPUs, 1.07x at one CPU) and shows 3.44x higher setup cost for four
+  workers. No non-test constructor caller or skewed-workload measurement was
+  found. C201's 2.8–3.0x adaptive async-flush regression is a separate
+  controller, not a failed buddy-scheduler attempt.
+- Keep adaptive group scheduling parked: changing the existing queues would
+  alter batch boundaries, timing, and cross-partition concurrency. Reconsider
+  only with a named caller and matched balanced/skewed tests that preserve
+  per-partition ordering and define error, cancellation, latency, and resource
+  gates. This screen adds no eligible candidate and does not change the 32-row
+  Redpanda count or the unknown global eligible count.
+
 ## ClickHouse cross-catalog links — first pass
 
 These links identify exact or closely related idea families. A shared family

@@ -1,5 +1,18 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3849 Redpanda adaptive scheduler source mapping — 2026-12-21 22:16 SGT
+
+- Reviewed Redpanda's June 18, 2026 adaptive write-request scheduler. Its buddy-group split/merge policy is a distinct algorithmic detail within existing RPD-019 partition parallelism and RPD-001 cross-partition batching, so it was deduplicated rather than counted as a new source row.
+- Mapped the local boundary: `PartitionedAsyncBatcher` uses one fixed worker per partition, its current tests cover routing and independent handlers, and no non-test constructor caller or skewed workload was found. C202's balanced benchmark is 3.09x faster at 32 CPUs but only 1.07x at one CPU, with 3.44x higher setup cost for four workers. C201's 2.8–3.0x adaptive-flush regression is a different mechanism, not a direct rejection of the buddy algorithm.
+- Kept adaptive grouping parked because it would change batch timing and cross-partition concurrency, with no current caller or measured workload to validate ordering, error, cancellation, or latency effects. No runtime code changed; the Redpanda catalog stays at 32 rows and no new eligible optimization was established.
+- Baseline `make -s verify-redpanda-ideas` passed at 32 rows; after the doc update it passed again with sequential IDs and local links resolved. `make -s inspect-core-catalog-crosswalk` passed with reference counts 87/151 Engine, 95/163 Backlog, and 111/154 Round 2; these are Product Idea Gaps links, not eligible optimization counts. Immediate owned-temp audits returned total `0`, `remaining: []`.
+- [x] 2026-12-21 22:16 (0:16) Reconciled the current Redpanda adaptive scheduler source against the existing row and local batcher, recorded its limits and deduplication, validated both catalogs, and verified temporary cleanup.
+- [ ] Run CH-048 schedule 002 only after a fresh strict 8/8 sample; close it without candidate timing if the control is unstable.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict 8/8 gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict 8/8 gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- Current raw task checklist count: 383 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3848 CH-048 schedule-002 host deferral — 2026-12-21 21:53 SGT
 
 - Ran `make -s benchmark-ch048-between-thread-cpu` after a prior eligible sample. Its fresh gate read load1/load5/load15 `8.08/7.59/7.92`, 2 runnable tasks, 32 CPUs; `load1` failed the 8/8 limit and the controller reported `runner_not_invoked`.
