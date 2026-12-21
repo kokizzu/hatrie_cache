@@ -50,7 +50,7 @@ are not Hatrie measurements.
 | FTS-036 | Tantivy updates sum, average, min, max, count, and stats aggregations through accumulator lanes (source reports up to 2.5x; [PR #3180](https://github.com/quickwit-oss/tantivy/pull/3180)). | Hatrie's SQL aggregate paths have scalar `sqlOrderedAggregate` and `sqlColumnarNumericAggregate` state; they are separate from an FTS term collector. The [MZ-026 measurement](BENCHMARK.md#mz-026-columnar-dictionary-group-keys) does not isolate accumulator-lane work. | Adjacent SQL aggregate owner, no FTS caller or lane benchmark. Preserve numeric/null semantics; consider a SQL candidate only with a matched current-path workload and full parity coverage. |
 | FTS-037 | Tantivy reduces nested high-cardinality aggregation overhead with one collector per request and uses `PagedTermMap` for medium-cardinality terms ([PR #2715](https://github.com/quickwit-oss/tantivy/pull/2715), [PR #2759](https://github.com/quickwit-oss/tantivy/pull/2759)). | Hatrie has no nested term-bucket collector or paged term map. Its grouped SQL paths are separate and retain their current row/code grouping semantics. | No direct FTS owner or measured caller. Do not add a second generic aggregation map from this analogy alone. |
 | FTS-038 | Tantivy avoids quadratic nested-aggregation memory-accounting work by inspecting only the current parent bucket ([current changelog](https://github.com/quickwit-oss/tantivy/blob/main/CHANGELOG.md)). | Hatrie has bounded SQL group controls, but no nested term-aggregation parent-bucket accounting path. | No direct owner, matching test, benchmark, or failed attempt. Keep the bound controls unchanged; revisit only if a nested aggregation owner exists and profiling identifies this cost. |
-| FTS-039 | Tantivy's open [PR #3224](https://github.com/quickwit-oss/tantivy/pull/3224) proposes choosing Boolean union strategies from estimated match density. The PR is an unmerged proposal, not a measured release result. | Hatrie's current owner is `TokenPostingsIndex.MatchAnyInto`: it inserts each matching posting into a temporary `RoaringBitmap`, then appends ascending unique row IDs. `BenchmarkCH025TokenPostings/match_any` currently covers a synthetic two-token query only, and no non-test in-repository caller was found. | Screen only as a distinct multi-posting strategy. Existing exact-two pairwise-union parity passed, but its unchanged-source A/A closed at the 5% stability gate before candidate timing; do not retry that method or schedule unchanged. Require exact result and destination-prefix parity plus a materially different stable matched benchmark before production changes. |
+| FTS-039 | Tantivy's open [PR #3224](https://github.com/quickwit-oss/tantivy/pull/3224) proposes choosing Boolean union strategies from estimated match density. The PR is an unmerged proposal, not a measured release result. | Hatrie's current owner is `TokenPostingsIndex.MatchAnyInto`: it inserts each matching posting into a temporary `RoaringBitmap`, then appends ascending unique row IDs. `BenchmarkCH025TokenPostings/match_any` currently covers a synthetic two-token query only, and no non-test in-repository caller was found. | A separate density-gated append/sort/deduplicate candidate is preregistered in [BENCHMARK.md](BENCHMARK.md#candidate-ch025-matchany-sparse-density-append-sort-001). It is distinct from the closed exact-two pairwise emitter and requires exact result/destination-prefix parity, stable thread-CPU A/A controls, and a measured sparse win with a neutral dense control before production changes. |
 
 ## Screen result
 
@@ -89,6 +89,17 @@ candidate:
 
 The 39-row catalog remains the source-screen count. These are screened
 exclusions and owner mismatches, not additional eligible optimization counts.
+
+## 2026-12-22 FTS-039 candidate preregistration
+
+The current Tantivy PR #3224 still appears as an open proposal in the
+[upstream pull-request list](https://github.com/quickwit-oss/tantivy/pulls);
+its strategy is not accepted performance evidence. A density-gated
+append/sort/deduplicate candidate for `TokenPostingsIndex.MatchAnyInto` is now
+preregistered separately from the closed exact-two pairwise emitter. Its
+implementation and adoption remain gated by exact parity, stable thread-CPU
+controls, sparse-workload gains, and a neutral dense control. No production
+code or candidate measurement has run. The 39-row source count is unchanged.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

@@ -1,5 +1,19 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3858 FTS-039 density-aware MatchAny candidate preregistration — 2026-12-22
+
+- After the read-only `hat/hatCommand/wire.go` review, all nearby wire mechanisms were confirmed implemented or closed by recorded parity, retention, placement, or unstable-control gates. No wire source or harness was changed.
+- Selected a distinct FTS-039 candidate in `TokenPostingsIndex.MatchAnyInto`: use the sum of matched posting cardinalities as a conservative density upper bound; for small unions, append posting IDs to the caller's destination suffix, sort that suffix, and deduplicate it in place; keep the existing Roaring union for dense estimates and preserve the zero/one-term paths. This differs from the closed exact-two direct-pair emitter and TT-024's source-row union.
+- Registered the complete test-first, A/A, candidate, and rollback gates in `BENCHMARK.md`, and updated `FTS_PRODUCT_IDEAS.md`. No fixture, benchmark, test, or production edit has run for this new candidate.
+- `make -s verify-benchmark-md-update` passed and its immediate temporary audit returned `total: 0`, `remaining: []`. The first `make -s verify-fts-product-ideas` rejected the missing explicit local benchmark anchor; this documentation-link failure ran no candidate test or benchmark, and its immediate temporary audit was also empty. Added the explicit anchor; the rerun passed with 39 sequential IDs and local links resolved, followed by another empty temp audit. Do not repeat the unanchored link unchanged.
+- A fresh sample at 00:50:39 SGT was load1/load5/load15 `7.26/12.58/14.66`, 8 runnable tasks, and 32 CPUs. The preregistered strict `8/8` timing gate fails on load5 and load15; no measurement runner or test setup started and no temporary path was created.
+- [x] 2026-12-22 00:54 (0:14) Rechecked command-wire history and the closed CH-025/TT-024 union attempts, then validated a distinct density-aware FTS-039 preregistration and its crosswalk link.
+- [ ] Add test-only density-path parity coverage and a cleanup-owning Make target; run it against unchanged production.
+- [ ] Run the new unchanged-source CPU-time A/A schedule only after a fresh strict `8/8` host gate; close it before candidate timing if any control is unstable.
+- [ ] Compare the sparse density path with frozen production only after stable controls; adopt only if parity, allocation/byte, sparse-win, and dense-control gates all pass.
+- [ ] Publish the test and candidate decision at a validated checkpoint, rolling back production if any gate fails.
+- Current raw task checklist count: 398 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3857 C153/C154 C015 Makefile split — 2026-12-22 00:36 SGT
 
 - Extracted the 88-line C153/C154 rollout target block from `make/c015-simd.mk:279-366` into `make/c153-c154-rollout-targets.mk` at the original position. The source module decreased from 7,451 to 7,366 lines; the new module has 86 lines. Local plan: `recovery-artifacts/makefile-split-c153-c154-rollout-20261222/plan.json`.
