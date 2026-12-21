@@ -153,3 +153,63 @@ func TestSnapshotGzipBestBinaryCompatibility(t *testing.T) {
 		t.Fatalf("WriteSnapshotWithFormat(error writer) error = %v, want %v", err, writeErr)
 	}
 }
+
+func TestSnapshotGzipParallelCandidateLargeSnapshotParity(t *testing.T) {
+	trie := snapshotGzipBenchmarkTrie(t, benchmarkSnapshotEntries*16)
+	defer trie.Destroy()
+
+	var binarySnapshot bytes.Buffer
+	if err := trie.writeSnapshot(&binarySnapshot, 42, SnapshotFormatBinary); err != nil {
+		t.Fatalf("write binary snapshot: %v", err)
+	}
+	var serialSnapshot bytes.Buffer
+	if err := trie.writeSnapshot(&serialSnapshot, 42, SnapshotFormatGzipBestBinary); err != nil {
+		t.Fatalf("write serial gzip snapshot: %v", err)
+	}
+	var candidateSnapshot bytes.Buffer
+	if err := writeSnapshotGzipParallelCandidateFromTrie(&candidateSnapshot, trie); err != nil {
+		t.Fatalf("write parallel candidate snapshot: %v", err)
+	}
+
+	for name, encoded := range map[string][]byte{
+		"serial":    serialSnapshot.Bytes(),
+		"candidate": candidateSnapshot.Bytes(),
+	} {
+		reader, err := gzip.NewReader(bytes.NewReader(encoded))
+		if err != nil {
+			t.Fatalf("%s gzip.NewReader() error = %v", name, err)
+		}
+		decodedPayload, readErr := io.ReadAll(reader)
+		closeErr := reader.Close()
+		if readErr != nil || closeErr != nil {
+			t.Fatalf("%s gzip decode errors = %v/%v", name, readErr, closeErr)
+		}
+		if !bytes.Equal(decodedPayload, binarySnapshot.Bytes()) {
+			t.Fatalf("%s decoded payload differs from binary snapshot: got %d bytes, want %d", name, len(decodedPayload), binarySnapshot.Len())
+		}
+	}
+}
+
+func TestSnapshotGzipBenchmarkHostGateBounds(t *testing.T) {
+	tests := []struct {
+		name     string
+		loadavg  string
+		cpus     int
+		eligible bool
+	}{
+		{name: "eligible at runnable limit", loadavg: "7.99 7.99 7.99 8/128 1", cpus: 32, eligible: true},
+		{name: "load equal to limit fails", loadavg: "8.00 1.00 1.00 1/128 1", cpus: 32},
+		{name: "runnable above limit fails", loadavg: "1.00 1.00 1.00 9/128 1", cpus: 32},
+		{name: "cpu count mismatch fails", loadavg: "1.00 1.00 1.00 1/128 1", cpus: 31},
+		{name: "invalid load fails", loadavg: "not-a-load 1.00 1.00 1/128 1", cpus: 32},
+		{name: "missing runnable count fails", loadavg: "1.00 1.00 1.00", cpus: 32},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			eligible, _ := snapshotGzipBenchmarkHostGateFromSample(test.loadavg, test.cpus)
+			if eligible != test.eligible {
+				t.Fatalf("host gate eligible = %t, want %t", eligible, test.eligible)
+			}
+		})
+	}
+}

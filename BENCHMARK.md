@@ -9018,6 +9018,46 @@ accounts for the small pause increase. A single value larger than 1 MiB owns a
 dedicated page because its payload cannot be subdivided without changing the
 record format.
 
+### Parallel gzip snapshot candidate — preregistered, no result yet
+
+The production `SnapshotFormatGzipBestBinary` writer still captures and writes
+one serial gzip stream. A test-only candidate emits ordered standard gzip
+members from 64 KiB chunks using four workers. The candidate currently needs a
+complete binary snapshot buffer before compression; the end-to-end comparison
+includes that serialization and allocation cost.
+
+Run `make -s test-snapshot-gzip-compatibility` for small and 8,192-key decoded
+payload parity. The focused benchmark is registered as
+`make -s benchmark-snapshot-gzip-parallel-candidate`; it uses
+`-benchmem -benchtime=200ms -count=5 -cpu=4` after a fresh strict `8/8` host
+gate, defers while another Go or `hatCache.test` process is active, and repeats
+the strict load/runnable/CPU check inside the compiled benchmark before any
+fixture or timing arm starts. Both 512-key and 8,192-key fixtures use 512-byte
+string values. The compression-only sub-benchmarks feed the same prebuilt
+binary payload to the production pooled serial compressor and the parallel
+candidate. The
+end-to-end sub-benchmarks compare the production snapshot writer against a
+candidate adapter that freshly serializes binary bytes before compression.
+Each reports uncompressed throughput and compressed bytes per operation.
+
+The first run is a screening measurement, not evidence for a production
+change. Candidate acceptance also requires stable unchanged-source controls,
+exact payload and restore parity, no material compressed-size or allocation
+cost, and process peak-memory evidence. The bounded four-worker dispatch window
+limits the number of unconsumed compressed chunks; that structural bound is
+not itself a measured peak-memory result. No benchmark result is available yet.
+
+Harness invocation failure at 12:40 SGT on 2026-12-21: the first Make recipe
+launched the Bash script with `sh`, which stopped at `set -o pipefail` with
+`Illegal option`. The runner and process gate were not reached; no compilation,
+benchmark arm, evidence directory, or scratch path was created. Do not retry
+that recipe unchanged. The recipe was corrected to `bash`, and the shell syntax
+target passed. The corrected target then deferred at 12:40:29 SGT because an
+unrelated Go process was active. It did not invoke the runner or create
+benchmark evidence or scratch; the immediate owned-temp audit returned total
+`0`, `remaining: []`. This is a host-process deferral, not a candidate result.
+Retry only after Go processes are idle and a new strict `8/8` gate passes.
+
 <a id="selective-snapshot-mutation-maps"></a>
 #### Selective Snapshot Mutation Maps
 

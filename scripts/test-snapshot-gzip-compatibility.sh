@@ -38,14 +38,14 @@ normal)
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_go_test_runner.py \
 		--mode test \
 		--package ./hat/hatCache \
-		--run '^TestSnapshotGzipBestBinaryCompatibility$' \
+		--run '^(TestSnapshotGzipBestBinaryCompatibility|TestSnapshotGzipParallelCandidateLargeSnapshotParity|TestSnapshotGzipBenchmarkHostGateBounds)$' \
 		--verbose \
 		--evidence "$evidence_dir"
 	;;
 race)
 	mkdir -p "$evidence_dir/gocache" "$evidence_dir/go-tmp"
 	TMPDIR="$evidence_dir/go-tmp" GOTMPDIR="$evidence_dir/go-tmp" GOCACHE="$evidence_dir/gocache" \
-		go test -race -count=1 -run '^TestSnapshotGzipBestBinaryCompatibility$' -v ./hat/hatCache
+		go test -race -count=1 -run '^(TestSnapshotGzipBestBinaryCompatibility|TestSnapshotGzipParallelCandidateLargeSnapshotParity|TestSnapshotGzipBenchmarkHostGateBounds)$' -v ./hat/hatCache
 	;;
 *)
 	printf 'unsupported snapshot gzip test mode: %s\n' "$SNAPSHOT_GZIP_TEST_MODE" >&2

@@ -71,6 +71,15 @@ test-snapshot-gzip-compatibility:
 test-snapshot-gzip-compatibility-race:
 	SNAPSHOT_GZIP_TEST_MODE=race sh ./scripts/test-snapshot-gzip-compatibility.sh
 
+.PHONY: benchmark-snapshot-gzip-parallel-candidate
+benchmark-snapshot-gzip-parallel-candidate:
+	bash ./scripts/benchmark-snapshot-gzip-parallel-candidate.sh
+
+.PHONY: verify-snapshot-gzip-parallel-candidate-script-syntax
+verify-snapshot-gzip-parallel-candidate-script-syntax:
+	bash -n scripts/benchmark-snapshot-gzip-parallel-candidate.sh
+	bash -n scripts/test-snapshot-gzip-compatibility.sh
+
 OPTIMIZATION_STAGE_PATCH_PATH ?=
 OPTIMIZATION_STAGE_PATCH_PLAN ?= /tmp/hatrie-optimization-stage-patch-cleanup.plan
 .PHONY: optimization-stage-patch-cleanup-preview optimization-stage-patch-cleanup-apply
