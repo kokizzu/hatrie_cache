@@ -1,11 +1,11 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3847 CH-048 closed schedule guard — 2026-12-21 21:33 SGT
+## Active checkpoint — CP3847 CH-048 closed schedule guard — 2026-12-21 21:47 SGT
 
 - Retired the closed schedule-001 `dynamic-aa` entry point: it now exits with status 2 and a closed-schedule message before probing the host or invoking a runner. The focused stub-runner test ensures this mode cannot start Go timing; schedule 002 remains the active CH-048 dynamic BETWEEN calibration plan.
 - Test-first regression initially failed against the legacy entry point. After the guard change, `make -s test-ch048-closed-schedule` passed; its immediate owned-temp audit returned total 0. Exact CH-048 `/tmp` prefix scans were empty. No benchmark timing ran.
 - A whole-worktree `git diff --check` still reports an unrelated trailing blank line at `make/optimization.mk:144`; leave that active edit untouched. The admin Go process remains active, and schedule 002 still requires a fresh passing 8/8 host gate.
-- [x] 2026-12-21 21:33 (0:17) Added and passed a regression guard for the closed CH-048 schedule and verified test-owned temporary paths were absent.
+- [x] 2026-12-21 21:47 (0:31) Added and passed the closed-schedule regression, pushed it as `70873b50cbdc399534cb78760da81be84c18ff98`, and verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 - [ ] Run CH-048 schedule 002 through its guarded Make target only after a fresh strict 8/8 sample; close it without candidate timing if the control is unstable.
 - [ ] Run the post-candidate MVCC benchmark only after a fresh strict 8/8 gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
 - [ ] Run TT-011 baseline timing only after a fresh strict 8/8 gate; reject the restore candidate if matched performance is worse.
