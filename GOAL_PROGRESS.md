@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3830 TR-32 conditional CAS mapping — 2026-12-21 17:35 SGT
+
+- The TR-32 backlog row is a generic conditional compare-and-swap update. Current primary already has `HatTrie.CompareAndSwapString`, with CAS command aliases. Outside its own partition delegation, the only non-test call is the public command dispatcher; no application call site was found. Existing tests cover match/mismatch, empty and missing keys, a 32-contender atomic single winner, TTL preservation, wrong types, monitoring JSON, and atomic batch rollback.
+- Engine `CH-050` uses revision CAS for named settings profiles; Product `M-U02` uses CAS for schema-generation publication/rollback. Both are adjacent mechanisms with different state owners. No exact Product Idea Gaps, Round 2, FTS, or Redpanda row, and no TR-32-specific failed implementation, was found. The saved benchmark reports direct CAS at 148.0 vs. 165.4 ns/op for GET+SET and public CAS at 223.4 vs. 330.9 ns/op, with zero allocations; GET+SET is not concurrency-equivalent, so this is primitive latency evidence, not proof of a behavior-preserving performance gain. Count the existing API once as functionality, not as a current-path optimization candidate.
+- No code, contract, or runtime behavior changed. No Go test or benchmark ran because this is documentation-only. Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4/4; `make -s verify-product-idea-crosswalk` reported exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53), and `make -s verify-inspiration` reported 652 primary IDs. Each immediate owned-temp audit returned total `0`, `remaining: []`; `git diff --check` passed. Existing duplicate-target warnings came from unrelated dirty Makefile modules.
+- The primary-branch preflight verified `master` at `3e6d22ea0`, equal to freshly fetched `origin/master` with zero ahead/behind. The worktree has unrelated local changes and recovery artifacts; they were preserved untouched.
+- The historical CP3825 base-ID list now has five remaining rows after mapping TR-19, TR-21, TR-29, TR-32, and TR-52: `TR-33`, `TR-34`, `TR-35`, `TR-38`, and `TR-43`. Other lettered variants still need their own normalized audit.
+- [ ] Publish the validated TR-32 crosswalk and this checkpoint to `master`, then verify the upstream receipt.
+- Current raw task checklist count before this mapping is published: 354 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3829 TR-29 reverse-iterator mapping — 2026-12-21 17:22 SGT
 
 - Mapped Backlog `TR-29` to the existing reverse traversal and stable snapshot-cursor APIs on `OrderedIndex`. The saved reverse-iteration benchmark shows 1.62x faster, 24,576 fewer allocated bytes than allocating materialization, but is slower than a caller-reused output slice; this is a streaming/memory tradeoff, not a universal CPU win.
