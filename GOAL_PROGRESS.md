@@ -1,5 +1,21 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3855 CH-048 Makefile target extraction — 2026-12-22 00:05 SGT
+
+- Extracted the contiguous 73-line CH-048 working-tree target block from `make/safe-test-temporary-cleanup.mk:5967-6039` into `make/sql-ch048-between-targets.mk` at the same position, before the existing `include make/sql-feature-targets.mk`. The generic cleanup module is now 5,969 lines; the working-tree CH-048 module is 72 lines. For publication, only the 38-line base block already present on `HEAD` is staged; the uncommitted thread-CPU targets remain unstaged with their candidate harness pending its own checkpoint. No product code, runtime behavior, contract, or benchmark result changed.
+- The reviewed split plan recorded source SHA-256 `8b19fee309b2c5f2c3f302fc673248e9dc95176b361f4a05489a2c15082b82ad` and section SHA-256 `b5490fb9213428b2a710df01c7b45238cb557e05e1f839e863e8a30d86157094`. `makefile-split-verify` reconstructed the exact pre-split source. The 13 selected target dry-runs matched byte-for-byte before and after (`cksum 1552336593 630`). `makefile-modularization-verify` passed; existing duplicate-recipe warnings from unrelated modules remain.
+- `make -s test-split-makefile-section` passed 2/2 before and after the split. The immediate owned-temp audit after each test returned `total: 0`, `remaining: []`. No Go test, benchmark, or candidate timing ran.
+- An initial combined test/audit shell command was rejected before execution because the hook requires a verified Makefile target for `IfClause`; no files or tests were affected. The test and audit were then run as separate existing Make targets and passed. Do not retry that compound command unchanged.
+- The first cached check for the zero-context source patch omitted `--unidiff-zero` and failed without changing the index. The same reviewed patch then passed `git apply --cached --check --unidiff-zero` and applied successfully. Keep `--unidiff-zero` paired on check and apply for this patch.
+- [ ] Publish the validated 38-line base workflow split to verified `origin/master`; keep the uncommitted schedule-002 target additions and candidate harness unstaged.
+- [ ] Run CH-048 schedule 002 only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- [ ] Reconcile remaining inspiration-source rows and deduplicate overlapping proposals before counting eligible optimizations.
+- [ ] Continue splitting oversized Makefile modules; this extraction does not finish the broader split.
+- Current raw task checklist count: 394 completed, 133 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3854 CH-048 schedule-002 host-gate deferral — 2026-12-21 23:43 SGT
 
 - A fresh read-only sample at 23:43:09 SGT reported load1/load5/load15 `7.04/7.60/9.35`, 6 runnable tasks, and 32 CPUs. Load15 failed the strict `8/8` gate; active `make` and `go` processes were present.
