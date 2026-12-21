@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3859 FTS-039 pinned A/A gate deferral — 2026-12-22 02:45 SGT
+
+- The guarded `make -s benchmark-ch025-matchany-density-aa` entered the pinned runner after its outer gate passed. The in-test pre-setup gate deferred at load1/load5/load15 `3.89/5.40/7.25`, 12 runnable tasks, and 32 CPUs; runnable exceeded the strict `8/8` limit. No corpus setup, A/A control, or candidate timing ran.
+- Evidence: `recovery-artifacts/ch025-matchany-density-20261222/test-20261221T184202.964704Z.log`. The isolated runner reported `scratch_removed=True`; its immediate owned-temp audit passed with total `0`, `remaining: []`. No `/tmp` paths remained and no manual deletion was needed.
+
 ## CP3851 FTS-011 stale disposition correction — 2026-12-21 22:37 SGT
 
 - Baseline and post-edit `make -s verify-fts-product-ideas` both passed with 39 sequential rows and local links resolved.

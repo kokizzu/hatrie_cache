@@ -1,5 +1,23 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3859 FTS-039 pinned A/A gate deferral — 2026-12-22 02:45 SGT
+
+- Resumed from CP3858 after confirming `master` tracks verified `origin/master` at `7a53332c0425edee4f4f74d72960eb8e0e2bcde2`, with zero ahead/behind. Existing unstaged and untracked work was preserved.
+- The guarded `make -s benchmark-ch025-matchany-density-aa` passed its outer gate and entered the pinned runner. Its fresh pre-setup sample was load1/load5/load15 `3.89/5.40/7.25`, 12 runnable tasks, and 32 CPUs. Load passed; runnable failed the strict `8/8` gate. The harness returned `CH025_MATCHANY_DENSITY_AA_CONTROL=DEFER` before setup or timing; no A/A control or candidate result exists. Production remains unchanged. Do not reuse this sample.
+- Evidence: `recovery-artifacts/ch025-matchany-density-20261222/test-20261221T184202.964704Z.log`. The runner reported `scratch_removed=True`, and the immediate owned-temp audit passed with total `0`, remaining `[]`; no manual deletion was needed.
+- [x] 2026-12-22 02:45 (0:03) Recorded the fresh pinned FTS-039 A/A gate deferral (`3.89/5.40/7.25`, 12 runnable/32 CPUs); setup and timing did not start, runner scratch was removed, and the owned-temp audit was empty.
+- [x] 2026-12-22 02:38 (0:03) Recorded a fresh guarded A/A deferral (`7.62/6.90/8.12`, 4 runnable/32 CPUs); load15 failed and the runner was not invoked. Do not reuse the sample.
+- [x] 2026-12-22 02:35 (0:04) Added estimator-threshold parity coverage for exact and just-over 64- and 128-posting bounds; focused parity passed, scratch was removed, and temp audit was empty. Production remains unchanged.
+- [x] 2026-12-22 02:30 (0:03) Recorded a fresh guarded A/A deferral (`9.29/9.66/9.61`, 6 runnable/32 CPUs); load1/load5/load15 failed and the runner was not invoked. Immediate temp audit was empty.
+- [x] 2026-12-22 02:27 (0:08) Recorded a fresh read-only A/A gate sample (`7.61/9.20/9.48`, 4 runnable/32 CPUs); load5 and load15 failed, so no target or runner started. Do not reuse the sample.
+- [ ] Run the unchanged-source CPU-time A/A schedule only after a later fresh strict `8/8` gate; this sample failed the runnable count before setup. Do not reuse it.
+- [ ] Compare the sparse density path with frozen production only after stable controls; adopt only if parity, allocation/byte, sparse-win, and dense-control gates all pass.
+- [ ] Publish the candidate decision at a validated checkpoint, rolling back production if any gate fails.
+- [ ] Run CH-048 schedule 002 only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+126 more task pending, see /home/kyz/go/src/hatrie_cache/GOAL_PROGRESS.md
+- Current raw task checklist count: 410 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3858 FTS-039 density-aware MatchAny candidate preregistration — 2026-12-22
 
 - After the read-only `hat/hatCommand/wire.go` review, all nearby wire mechanisms were confirmed implemented or closed by recorded parity, retention, placement, or unstable-control gates. No wire source or harness was changed.
