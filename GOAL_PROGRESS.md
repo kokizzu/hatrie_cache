@@ -6,8 +6,8 @@
 - Baseline `make -s makefile-modularization-verify` and `make -s test-split-makefile-section` passed before the edit. After extraction, `make -s SPLIT_PLAN=recovery-artifacts/makefile-split-c222-c223-20261221/plan.json makefile-split-verify` reconstructed the exact original module; modularization verification passed, split regression tests passed 2/2, and four representative test/benchmark dry-runs retained the exact recipes. Immediate owned-temp audits after verification/test runs returned total `0`, `remaining: []`. Existing duplicate-target warnings are from unrelated dirty Make modules.
 - The root `Makefile` and all unrelated worktree changes were left untouched.
 - [x] 2026-12-21 13:30 (0:09) Extracted the C222/C223 aggregate target block and verified exact reconstruction, Makefile modularization, 2/2 split tests, representative dry-runs, and zero owned temporary files.
-- [ ] Publish this validated split and plan on the verified primary branch; confirm zero ahead/behind after push.
-- Current raw task checklist count: 320 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 13:33 (0:03) Published the split and plan as `4e3b11663dcd87aff44ced15453c323a68254be0`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current raw task checklist count: 321 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3808 snapshot gzip benchmark host-gate deferral — 2026-12-21 13:08 SGT
 
