@@ -1,5 +1,12 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3840 MVCC candidate host-gate deferral — 2026-12-21 19:16 SGT
+
+- Fresh read-only sample at 19:16:33 SGT: `go run ./cmd/admin` PID `735808` remains active; load1/load5/load15 are `13.85/9.16/6.79`. The strict `8/8` candidate-timing gate fails on load1/load5 and the active Go process. No benchmark runner or correctness target was invoked, no candidate timing was collected, and no task-owned scratch was created. This is an environment deferral, not a result; do not reuse the sample.
+- [x] 2026-12-21 19:16 (0:00) Captured the fresh MVCC host-gate deferral without starting a test or benchmark.
+- [ ] Compare the `valuesAt` candidate only after the Go process is idle and a fresh strict `8/8` gate passes; keep the current code until an equivalent measurement proves a stable gain.
+- Current raw task checklist count: 366 completed, 129 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3838 TR-19a plain-column dispatch mapping — 2026-12-21 19:08 SGT
 
 - Normalized the missing lettered Backlog `TR-19a` row. The owner is `ColumnarBatch.valueWithoutDecompressedCache`: it directly reads plain `Columns` only when every optional-layout map is nil and keeps the prior specialized-layout precedence otherwise. Non-test callers exist in SQL filtering/projection/aggregation, typed-table conversion, regex evaluation, and columnar merge. Focused coverage is `TestTR019ColumnarValuePreservesPhysicalPrecedence`; the saved 1,024-value integer benchmark compares the prior map-probe sequence with the current path at five samples, median 28.44 to 12.06 ns/op (2.36x), with 0 B/op and 0 allocs/op on both sides.
