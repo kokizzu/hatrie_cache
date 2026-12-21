@@ -17,10 +17,11 @@ import (
 )
 
 const (
-	ch025MatchAnyDensityAABlockCount = 12
-	ch025MatchAnyDensityAAWindowNS   = uint64(250_000_000)
-	ch025MatchAnyDensityAAMaxSpread  = 5.0
-	ch025MatchAnyDensityAAPhaseEnv   = "HATRIE_CH025_MATCHANY_DENSITY_AA_PHASE"
+	ch025MatchAnyDensityAABlockCount  = 12
+	ch025MatchAnyDensityAAWindowNS    = uint64(250_000_000)
+	ch025MatchAnyDensityAAMaxSpread   = 5.0
+	ch025MatchAnyDensityAAPhaseEnv    = "HATRIE_CH025_MATCHANY_DENSITY_AA_PHASE"
+	ch025MatchAnyDensityAAHostCPUsEnv = "HATRIE_CH025_MATCHANY_DENSITY_AA_HOST_CPUS"
 )
 
 type ch025MatchAnyDensityAAHostSample struct {
@@ -222,6 +223,19 @@ func TestCH025MatchAnyDensityAAScheduleAndHostGate(t *testing.T) {
 	_, failures, err = ch025MatchAnyDensityAAInspectHostGate("1 1 1 1/32 100", 31)
 	if err != nil || !reflect.DeepEqual(failures, []string{"cpus"}) {
 		t.Fatalf("unexpected CPU-count gate failures: %v err=%v", failures, err)
+	}
+}
+
+func TestCH025MatchAnyDensityAAHostCPUCountFromController(t *testing.T) {
+	t.Setenv(ch025MatchAnyDensityAAHostCPUsEnv, "32")
+	cpus, err := ch025MatchAnyDensityAAHostCPUCount()
+	if err != nil || cpus != 32 {
+		t.Fatalf("controller host CPU count = %d, err=%v; want 32", cpus, err)
+	}
+
+	t.Setenv(ch025MatchAnyDensityAAHostCPUsEnv, "invalid")
+	if _, err := ch025MatchAnyDensityAAHostCPUCount(); err == nil {
+		t.Fatal("invalid controller host CPU count was accepted")
 	}
 }
 
@@ -598,7 +612,11 @@ func ch025MatchAnyDensityAARequireHostGate(t *testing.T, stage string, block int
 	if err != nil {
 		t.Fatalf("read /proc/loadavg: %v", err)
 	}
-	sample, failures, err := ch025MatchAnyDensityAAInspectHostGate(string(loadavg), runtime.NumCPU())
+	cpus, err := ch025MatchAnyDensityAAHostCPUCount()
+	if err != nil {
+		t.Fatalf("read controller host CPU count: %v", err)
+	}
+	sample, failures, err := ch025MatchAnyDensityAAInspectHostGate(string(loadavg), cpus)
 	if err != nil {
 		t.Fatalf("inspect host gate: %v", err)
 	}
@@ -608,6 +626,18 @@ func ch025MatchAnyDensityAARequireHostGate(t *testing.T, stage string, block int
 	}
 	t.Logf("CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=%s block=%d pass load=%s runnable=%d cpus=%d", stage, block, sample.loadText, sample.runnable, sample.cpus)
 	return true
+}
+
+func ch025MatchAnyDensityAAHostCPUCount() (int, error) {
+	value := strings.TrimSpace(os.Getenv(ch025MatchAnyDensityAAHostCPUsEnv))
+	if value == "" {
+		return 0, fmt.Errorf("controller host CPU count is missing")
+	}
+	cpus, err := strconv.Atoi(value)
+	if err != nil || cpus < 1 {
+		return 0, fmt.Errorf("invalid controller host CPU count %q", value)
+	}
+	return cpus, nil
 }
 
 func ch025MatchAnyDensityAAReadThreadCPU() (syscall.Rusage, error) {

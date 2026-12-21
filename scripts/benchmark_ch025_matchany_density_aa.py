@@ -15,6 +15,7 @@ from t_u50_benchmark_gate import HostSample, inspect_host_gate as parse_host_gat
 BLOCK_COUNT = 12
 ARM_CPU_WINDOW_NS = 250_000_000
 PHASE_ENV = "HATRIE_CH025_MATCHANY_DENSITY_AA_PHASE"
+HOST_CPUS_ENV = "HATRIE_CH025_MATCHANY_DENSITY_AA_HOST_CPUS"
 TEST_RUN = r"^TestCH025MatchAnyDensityAACalibration$"
 EVIDENCE_DIR = "recovery-artifacts/ch025-matchany-density-20261222"
 CONTROL_PASS_MARKER = "CH025_MATCHANY_DENSITY_AA_CONTROL=PASS"
@@ -115,6 +116,7 @@ def run_control(repo: Path) -> tuple[int | None, str]:
     )
     environment = os.environ.copy()
     environment[PHASE_ENV] = "control"
+    environment[HOST_CPUS_ENV] = str(sample.cpus)
     try:
         result = subprocess.run(
             build_runner_command(repo),

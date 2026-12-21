@@ -78,6 +78,7 @@ class CH025MatchAnyDensityAAControllerTests(unittest.TestCase):
         self.assertIn(ch025.CONTROL_PASS_MARKER, stdout)
         environment = runner.call_args.kwargs["env"]
         self.assertEqual(environment[ch025.PHASE_ENV], "control")
+        self.assertEqual(environment.get(ch025.HOST_CPUS_ENV), "32")
         self.assertNotEqual(environment, os.environ)
 
     def test_inner_gate_deferral_is_not_reported_as_a_control_pass(self) -> None:

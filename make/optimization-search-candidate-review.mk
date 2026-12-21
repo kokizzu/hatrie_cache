@@ -188,7 +188,7 @@ test-ch025-matchany-density-aa-go-harness: optimization-ch025-matchany-density-a
 	@PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
 		--mode test \
 		--package ./hat/hatDataStructure \
-		--run '^(TestCH025MatchAnyDensityAAThreadCPUAccounting|TestCH025MatchAnyDensityAAThreadCPUReadsPinnedThread|TestCH025MatchAnyDensityAAScheduleAndHostGate|TestCH025MatchAnyDensityAAControlGates)$$' \
+		--run '^(TestCH025MatchAnyDensityAAThreadCPUAccounting|TestCH025MatchAnyDensityAAThreadCPUReadsPinnedThread|TestCH025MatchAnyDensityAAScheduleAndHostGate|TestCH025MatchAnyDensityAAHostCPUCountFromController|TestCH025MatchAnyDensityAAControlGates)$$' \
 		--cpu 1 \
 		--gomaxprocs 1 \
 		--pin-one-cpu \
