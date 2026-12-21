@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3798 LIMIT BY benchmark host-gate deferral — 2026-12-21 10:32 SGT
+
+- Re-read the LIMIT BY benchmark history before timing. The existing materialized Top-N comparison is a separate operator measurement. Callback calibration still has a 2.25x unchanged-source drift and a later 15.48% within-window spread; neither is a valid candidate baseline. The new v1 schedule also closed on parser plus 8.26% control-spread failures. Do not compare against or retry those schedules unchanged; v3 remains unrun.
+- Fresh host sample at 10:31:30 SGT was load1/load5/load15 `17.87/18.42/17.41` on 32 CPUs, above the `8/8` gate. Process inspection found no matching SQL test or LIMIT BY benchmark. No runner, compile, or timing started.
+- `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned temporary path was created. Existing unrelated working-tree changes remain untouched.
+- [x] 2026-12-21 10:32 (0:01) Deferred LIMIT BY A/A and candidate timing on the fresh failed host gate; retained the prior closed-schedule evidence and verified the task-owned temp inventory was empty.
+- [ ] Run LIMIT BY v3 only after a later fresh eligible `8/8` gate; require stable unchanged-source A/A before candidate timing and reject unstable or worse tradeoffs.
+- [ ] Continue independent source-catalog mapping and candidate screening without retrying closed schedules.
+- Current raw task checklist count: 295 completed, 132 unfinished. Optimization queue count remains 269 complete, 117 unfinished; unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3797 FTS-011 duplicate row correction — 2026-12-21 10:26 SGT
 
 - Post-publication review of CP3796 found that the FTS-011 row had been duplicated in `INSPIRATION_CROSSWALK.md`. Removed only the extra row; the retained row includes the exact v5/v6 closure details. The crosswalk now contains exactly one FTS-011 entry.
