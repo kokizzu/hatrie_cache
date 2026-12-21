@@ -18,6 +18,7 @@
 - Test-first CPU-count handoff — 2026-12-22: the added controller assertion first failed because the outer host CPU count was absent from the runner environment. No Go runner started; immediate temp audit was total `0`, `remaining: []`. This was expected red; do not retry unchanged.
 - CPU-count handoff validation — 2026-12-22 02:17 SGT: all seven controller tests passed, and fixture syntax plus five focused Go helper tests passed (`0.008s`). The pinned runner selected CPU 0, removed scratch, and saved `recovery-artifacts/ch025-matchany-density-20261222/test-20261221T181617.133006Z.log`; immediate temp audit returned total `0`, `remaining: []`. The calibration was excluded and no timing ran.
 - Fresh post-fix A/A gate deferral — 2026-12-22 02:19 SGT: the guarded target sampled load `15.01/15.66/10.67`, 10 runnable tasks, and 32 CPUs; all load windows and runnable count failed. It reported `runner_not_invoked`; no setup or timing ran, and the immediate temp audit returned total `0`, `remaining: []`. Do not reuse this sample.
+- Fresh read-only A/A gate deferral — 2026-12-22 02:27:55 SGT: load1/load5/load15 were `7.61/9.20/9.48`, with 4 runnable tasks on 32 CPUs. Load5 and load15 failed; the guarded target was not invoked, and no runner or scratch started. Do not reuse this sample.
 - A whole-tree `git diff --check` was accidentally repeated and again failed only on the pre-existing blank lines at `TMP_TEST_CLEANUP_20261010.md:34801` and `make/optimization.mk:144`; the task-scoped check passed. Do not repeat the whole-tree check unchanged.
 - Whole-tree `git diff --check` reported only pre-existing unrelated blank lines at `TMP_TEST_CLEANUP_20261010.md:34801` and `make/optimization.mk:144`. The scoped task-path check passed and `gofmt -d` emitted no changes; leave those unrelated files untouched and do not repeat the whole-tree check unchanged.
 - [x] 2026-12-22 00:57 (0:17) Rechecked command-wire history and the closed CH-025/TT-024 union attempts, validated the distinct density-aware FTS-039 preregistration and crosswalk link, and published them as `f049e4aaabb96cbcdad5286d525dcdb8d452b5ba`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
@@ -28,10 +29,11 @@
 - [x] 2026-12-22 02:11 (0:04) Recorded the first gated A/A integration attempt: outer gate passed, but the pinned runner's pre-setup gate saw one CPU and deferred. No setup or timing arm ran; scratch was removed and the immediate temp audit was empty. Evidence is in `recovery-artifacts/ch025-matchany-density-20261222/test-20261221T180957.590988Z.log`; do not retry unchanged.
 - [x] 2026-12-22 02:17 (0:06) Fixed the pinned-runner CPU-count handoff and verified it with seven Python controller tests and five focused Go tests; immediate temp audits were empty. No calibration timing ran.
 - [x] 2026-12-22 02:19 (0:02) Recorded the fresh post-fix A/A gate deferral (`15.01/15.66/10.67`, 10 runnable/32 CPUs); runner was not invoked and temporary audit was empty. Do not reuse the sample.
-- [ ] Run the unchanged-source CPU-time A/A schedule only after a later fresh strict `8/8` gate; the latest sample failed all load and runnable limits, so the runner was not invoked. Do not reuse that sample.
+- [x] 2026-12-22 02:27 (0:08) Recorded a fresh read-only A/A gate sample (`7.61/9.20/9.48`, 4 runnable/32 CPUs); load5 and load15 failed, so no target or runner started. Do not reuse this sample.
+- [ ] Run the unchanged-source CPU-time A/A schedule only after a later fresh strict `8/8` gate; the latest sample failed load5 and load15, so the target was not invoked. Do not reuse that sample.
 - [ ] Compare the sparse density path with frozen production only after stable controls; adopt only if parity, allocation/byte, sparse-win, and dense-control gates all pass.
 - [ ] Publish the candidate decision at a validated checkpoint, rolling back production if any gate fails.
-- Current raw task checklist count: 405 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 406 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3857 C153/C154 C015 Makefile split — 2026-12-22 00:36 SGT
 
