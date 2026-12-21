@@ -1,5 +1,12 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3822 M038 crosswalk confirmation and source audit — 2026-12-21 15:44 SGT
+
+- Confirmed the combined M038 multiset umbrella already maps to Engine MZ-035. The crosswalk names the narrower M038a–g slices, adjacent Round 2 M208/M213 owners, the absent non-test `IncrementalMultiset` caller, the non-equivalent 1,199x component comparison, and the still-pending matched mixed-key `Apply` timing. No duplicate crosswalk row was added.
+- `make -s inspect-core-catalog-crosswalk` reported Product Idea Gaps references for 87/151 Engine Ideas rows, 95/163 Inspiration Backlog rows, and 111/154 Round 2 rows. The checker explicitly says these counts do not assess source-to-source mappings or implementation status; classify each unreferenced row before treating it as a gap. Immediate owned-temp audit returned total `0`, `remaining: []`.
+- [x] 2026-12-21 15:44 (0:03) Confirmed M038's existing MZ-035 crosswalk and recorded the current source-reference audit limits; the owned-temp audit was empty.
+- Current raw task checklist count: 343 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3821 M052 cross-catalog owner and attempt map — 2026-12-21 15:40 SGT
 
 - Added the missing combined-checklist M052 section to `INSPIRATION_CROSSWALK.md`. It records that M052 is an open umbrella rather than a new source row, separates the compiled-plan/fragment APIs from narrow automatic execution, and identifies the ordinary query dispatcher plus representative SQL-session, pgwire, distributed-query, and cache-monitoring callers.
