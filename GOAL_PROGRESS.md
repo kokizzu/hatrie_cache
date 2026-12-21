@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3813 CH-027/CH-028 dictionary target split — 2026-12-21 14:16 SGT
+## Active checkpoint — CP3813 CH-027/CH-028 dictionary target split — 2026-12-21 14:18 SGT
 
 - Preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, primary `master`, and local `HEAD == FETCH_HEAD == origin/master` at `7efbbee3bc5bbbcdfa95e61298a332ea69e78df4`, zero ahead/behind; only local `master` exists. Unrelated dirty work remains untouched.
 - Extracted the contiguous CH-027 external-dictionary and CH-028 dictionary-version workflow definitions from `make/c015-simd.mk` into `make/sql-dictionary-ch027-c028-targets.mk` at their original position. The 73-line saved plan records pre-split source SHA-256 `7ae76650f51178c75e376c5c3aa058fa78d48de59184b64b860fc9bca6a10a1a`; `c015-simd.mk` decreased from 7,727 to 7,655 lines. No command recipe or product behavior changed.
 - Before extraction, `makefile-modularization-verify` passed, `test-split-makefile-section` passed 2/2, and representative C203 test/benchmark dry-runs printed the existing recipes. After extraction, exact reconstruction passed; modularization verification passed; splitter tests passed 2/2; and the same representative dry-runs retained their recipes. Immediate owned-temp audits after each validation/test target returned `total: 0`, `remaining: []`. No Go tests or benchmarks ran for this Makefile-only split.
 - Existing duplicate-recipe warnings come from unrelated dirty Make modules. The root `Makefile` and its unrelated working-tree changes were left untouched. The reviewed plan remains at `recovery-artifacts/makefile-split-ch027-c028-20261221/plan.json` as recovery evidence.
 - [x] 2026-12-21 14:16 (0:05) Applied and validated the CH-027/CH-028 target split with exact reconstruction, modularization verification, 2/2 splitter tests, representative dry-runs, and zero owned temporary files.
-- [ ] Publish the validated split to primary `master` and verify the upstream receipt.
-- Current raw task checklist count: 324 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 14:18 (0:07) Published the split as `6b5d84335901a135208e46bc2d42eaa61417af14`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current raw task checklist count: 325 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3812 ordered-index and compact-postings Makefile split — 2026-12-21 14:10 SGT
 
