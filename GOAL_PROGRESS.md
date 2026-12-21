@@ -6,7 +6,7 @@
 - Updated `INSPIRATION_CROSSWALK.md` to record the consumed closures and removed the stale active-candidate instruction. The crosswalk revalidation date is now 2026-12-21.
 - `make -s test-inspiration-crosswalk-audit` passed 4 cases before and after the edit. The immediate `make -s optimization-tmp-current-status` audit after each run returned total `0`, `remaining: []`. Make printed existing duplicate-target warnings from unrelated dirty Makefile includes.
 - No production or test source changed in this checkpoint. The unique eligible optimization count remains unknown; the current optimization queue remains 269 complete and 117 unfinished.
-- [x] 2026-12-21 10:16 (0:03) Corrected the stale FTS-011 status from the consumed v5/v6 closure receipts; pre/post audit tests passed and the immediate temp audits were empty.
+- [x] 2026-12-21 10:16 (0:03) Corrected the stale FTS-011 status from the consumed v5/v6 closure receipts; pre/post audit tests passed and immediate temp audits were empty. Published as `8ad4dc8eb5b271aac579718ee9fdde38c1b274bb`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, and only local `master`.
 - [ ] Run the LIMIT BY unchanged-source A/A and matched candidate benchmark only after a later fresh eligible `8/8` host gate; reject unstable or worse tradeoffs.
 - [ ] Continue independent source-catalog mapping and candidate screening without retrying closed schedules.
 - [ ] Run the TT-011 matched baseline/candidate comparison only after a later fresh eligible `8/8` gate.
