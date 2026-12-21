@@ -7,8 +7,8 @@
 - No code, contract, or runtime behavior changed. No Go test or benchmark ran because this is documentation-only. Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4/4; `make -s verify-product-idea-crosswalk` reported exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53), and `make -s verify-inspiration` reported 652 primary IDs. Each immediate owned-temp audit returned total `0`, `remaining: []`; `git diff --check` passed. Existing duplicate-target warnings came from unrelated dirty Makefile modules.
 - The primary-branch preflight verified `master` at `3e6d22ea0`, equal to freshly fetched `origin/master` with zero ahead/behind. The worktree has unrelated local changes and recovery artifacts; they were preserved untouched.
 - The historical CP3825 base-ID list now has five remaining rows after mapping TR-19, TR-21, TR-29, TR-32, and TR-52: `TR-33`, `TR-34`, `TR-35`, `TR-38`, and `TR-43`. Other lettered variants still need their own normalized audit.
-- [ ] Publish the validated TR-32 crosswalk and this checkpoint to `master`, then verify the upstream receipt.
-- Current raw task checklist count before this mapping is published: 354 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 17:37 (0:08) Published the validated TR-32 crosswalk and checkpoint as `04eff5793`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind, on the sole local `master` branch.
+- Current raw task checklist count: 355 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3829 TR-29 reverse-iterator mapping — 2026-12-21 17:22 SGT
 
