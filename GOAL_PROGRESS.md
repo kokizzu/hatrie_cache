@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3835 TR-38 transaction-timeout source mapping — 2026-12-21 18:26 SGT
+
+- Mapped Backlog `TR-38` to transaction-wide `SQLTransactionOptions.Timeout` and statement-level `SQLQueryOptions.Timeout`. Engine `C099`/`M103` are query-scope matches; Round 2 `T240` and Product `T-U47` are peer-protocol cancellation/deadline propagation with different owners. No exact Product Idea Gaps, FTS, or Redpanda owner exists. The transaction-timeout option has no non-test in-repository caller.
+- The saved five-sample deadline-guard medians are 4.227 ns/op disabled and 47.74 ns/op enabled, both 0 B/op and 0 allocs/op; the enabled cost is opt-in and the disabled path avoids `time.Now`. This is guard cost, not a gain. Historical `REJ-TR038-DUPLICATE-CONFLICT-STREAM-001` is an unrelated T-U38 conflict-event-log rejection, not a TR-38 timeout failure. No TR-38-specific failed timeout implementation was found; preserve all deadline boundaries. No production code changed.
+- Revalidation passed: `make -s test-inspiration-crosswalk-audit` (4/4), `make -s verify-product-idea-crosswalk` (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53), and `make -s verify-inspiration` (652 primary IDs). Each immediate owned-temp audit returned total `0`, `remaining: []`; `git diff --check` passed. Existing duplicate Make target warnings come from unrelated dirty modules. No Go test or benchmark ran because this is a source mapping.
+- [ ] Publish the validated TR-38 mapping on verified `master`; mark complete and increment the raw task count after upstream verification.
+- Current raw task checklist count: 359 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3834 TR-35 typed-table MVCC source mapping — 2026-12-21 18:19 SGT
 
 - Mapped Backlog `TR-35` to Engine `T027`/`T032` and the existing opt-in typed-table immutable version-chain owner. MVCC snapshot APIs have tests and benchmark setup, but no non-test in-repository caller. Product `M-U04` is a multi-source coordinator with different ownership; Round 2 `T233` adds rejected cooperative-yield transaction semantics to a different, absent `Space` API. No exact Product Idea Gaps, FTS, or Redpanda row, and no TR-35-specific failed implementation, was found.
