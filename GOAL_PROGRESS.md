@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3841 MVCC immutable-value read candidate — 2026-12-21 19:32 SGT
+
+- Rechecked the Engine `CH-004` source row before continuing the mapping screen: its detailed owner/caller/tests/benchmark/rejected-attempt mapping is already present at `INSPIRATION_CROSSWALK.md:858`. Every Engine catalog ID appeared in the crosswalk inventory. Do not add a duplicate `CH-004` mapping.
+- Repaired `scripts/benchmark-sql-typed-table-mvcc.sh` to use the same private-cache fallback and exact `/tmp` cleanup as the focused MVCC test runner when the configured Go cache is unavailable. `make -s benchmark-sql-typed-table-mvcc` passed before the production edit and collected the baseline below; the benchmark runner took 37.7 seconds including compilation. Its exact scratch `/tmp/hatrie-sql-typed-table-mvcc-benchmark.sYvvVf` was removed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and exact absence checks passed.
+- Eligible pre-candidate sample at 19:26:48 SGT had load1/load5/load15 `6.44/6.98/6.88`, no `go` process, and no PID `735808`. Five `BenchmarkTypedTableMVCCSnapshotRows` samples were `287234`, `288037`, `282916`, `287687`, and `283449` ns/op; median `287234 ns/op`, `462596 B/op`, `4749 allocs/op`. This is the before measurement for `valuesAt`, not a result for the candidate.
+- Removed the internal slice copy in `TypedTableSnapshot.valuesAt`. Both callers only materialize independent row maps or columnar batches, and the published version slices are immutable. After the edit, `make -s test-sql-typed-table-mvcc` passed (`hat/hatSql`, 0.009s). Exact scratch `/tmp/hatrie-sql-typed-table-mvcc.kqLHxE` was removed; immediate owned-temp status was total `0`, `remaining: []`, and exact absence checks passed. The existing independent-output characterization remained green.
+- The fresh post-test timing gate at 19:31:09 SGT failed with load1/load5/load15 `16.74/12.05/9.01`; no Go process or PID `735808` was present. No post-candidate benchmark ran. Keep the candidate local and unaccepted until a fresh strict `8/8` gate passes, then compare equivalent five-sample results and roll it back if slower or unstable. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-21 19:26 (0:00) Fixed the MVCC benchmark runner's missing-cache path, collected the five-sample pre-candidate baseline, and verified exact scratch cleanup.
+- [x] 2026-12-21 19:30 (0:00) Applied the minimal immutable-slice candidate after prior characterization, passed the focused MVCC suite, and verified exact scratch cleanup.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the candidate if the matched result is slower or unstable.
+- Current raw task checklist count: 366 completed, 129 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3840 MVCC candidate host-gate deferral — 2026-12-21 19:16 SGT
 
 - Fresh read-only sample at 19:16:33 SGT: `go run ./cmd/admin` PID `735808` remains active; load1/load5/load15 are `13.85/9.16/6.79`. The strict `8/8` candidate-timing gate fails on load1/load5 and the active Go process. No benchmark runner or correctness target was invoked, no candidate timing was collected, and no task-owned scratch was created. This is an environment deferral, not a result; do not reuse the sample.
