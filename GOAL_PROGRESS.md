@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3848 CH-048 schedule-002 host deferral — 2026-12-21 21:53 SGT
+
+- Ran `make -s benchmark-ch048-between-thread-cpu` after a prior eligible sample. Its fresh gate read load1/load5/load15 `8.08/7.59/7.92`, 2 runnable tasks, 32 CPUs; `load1` failed the 8/8 limit and the controller reported `runner_not_invoked`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact CH-048 `/tmp` prefix scans were empty. No schedule-002 control, candidate timing, or scratch was created.
+- [x] 2026-12-21 21:53 (0:01) Rechecked the guarded schedule-002 gate and deferred before runner startup because load1 was `8.08`; verified no test-owned temporary paths remained.
+- [ ] Run CH-048 schedule 002 only after a fresh strict 8/8 sample; close it without candidate timing if the control is unstable.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict 8/8 gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict 8/8 gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- Current raw task checklist count: 382 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3847 CH-048 closed schedule guard — 2026-12-21 21:47 SGT
 
 - Retired the closed schedule-001 `dynamic-aa` entry point: it now exits with status 2 and a closed-schedule message before probing the host or invoking a runner. The focused stub-runner test ensures this mode cannot start Go timing; schedule 002 remains the active CH-048 dynamic BETWEEN calibration plan.

@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3848 CH-048 schedule-002 host deferral — 2026-12-21 21:53 SGT
+
+- `make -s benchmark-ch048-between-thread-cpu` stopped at its fresh outer host gate: load1/load5/load15 `8.08/7.59/7.92`, 2 runnable tasks, 32 CPUs. The failed `load1` check reported `runner_not_invoked`; no Go process or timing started.
+- The immediate owned-temp audit returned total `0`, `remaining: []`. Exact CH-048 `/tmp` prefix scans were empty. No cleanup deletion was needed.
+
 ## CP3847 CH-048 closed schedule guard regression — 2026-12-21 21:33 SGT
 
 - Test-first `make -s test-ch048-between-thread-cpu-controller` exited nonzero because the legacy `dynamic-aa` path did not reject the closed schedule. A private temporary directory held only a stub `python3` executable; the test could not launch a real benchmark runner. The target's immediate owned-temp audit returned total `0`, `remaining: []`.
