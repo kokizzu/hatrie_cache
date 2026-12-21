@@ -7,9 +7,10 @@
 - The runner created private `/tmp` scratch before the gate and removed it on exit. Its immediate `make -s optimization-tmp-current-status` audit took 0.191s and returned total `0`, `remaining: []`; no v3 evidence or task-owned path remains. Existing duplicate-target Make warnings were emitted from unrelated included modules.
 - `make -s verify-benchmark-md-update` passed after recording the deferral; scoped `git diff --check` passed. The immediate post-validator temp audit again returned total `0`, `remaining: []`.
 - [x] 2026-12-21 11:23 (0:00) Took the fresh LIMIT BY v3 pre-compile gate; it failed all four `8/8` checks, started no compile or timing, and verified zero owned temporary files.
+- [x] 2026-12-21 11:27 (0:03) Published the gate deferral and benchmark history as `56240b1ae726709b051fc5df1f81feb2293be857`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, and only `master`.
 - [ ] Run LIMIT BY v3 only after a later fresh eligible `8/8` gate; require stable unchanged-source A/A before candidate timing and reject unstable or worse tradeoffs.
 - [ ] Continue independent source-catalog mapping and candidate screening without retrying closed schedules.
-- Current raw task checklist count: 299 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 300 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3801 RPD-019 current-docs reconciliation — 2026-12-21 11:16 SGT
 
