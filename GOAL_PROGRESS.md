@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3817 TR-044 compression target split and gzip gate deferral — 2026-12-21 15:01 SGT
+
+- Preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, primary `master`, and local `HEAD == FETCH_HEAD == origin/master` at `ec96728eb75fc2a13255dfa3095185eb7ee5c1a9`, zero ahead/behind; only local `master` exists. Existing unrelated active edits remain untouched.
+- `make -s benchmark-snapshot-gzip-parallel-candidate` stopped at 14:57:56 SGT because the script detected an active Go process; the runner was not invoked and no load sample, compile, timing, or benchmark evidence was produced. A post-stop process check showed no Go process; the exact gzip evidence path remained absent and the owned-temp audit returned total `0`, `remaining: []`. Retry only after a later process-idle sample passes the target's strict `8/8` gate.
+- Extracted the 31-line TR-044 peer-compression target block from `make/c015-simd.mk` into `make/peer-protocol-tr044-c203-targets.mk` at its original position. The normalized module is 30 lines plus its preserved blank separator; `c015-simd.mk` fell from 7,514 lines / 201,437 bytes to 7,485 lines / 200,829 bytes. All test, format, benchmark, verify, stage, commit, and push recipes remain unchanged.
+- Test first: baseline `make -s test-split-makefile-section` passed 2/2 and `make -s makefile-modularization-verify` passed; dry-runs for `test-tr044-c203` and `benchmark-tr044-c203` recorded the existing recipes. After extraction, the split plan reconstructed the exact source; modularization verification passed; splitter tests passed 2/2; the same dry-runs were unchanged; and scoped `git diff --check` passed. Immediate owned-temp audits after each test returned total `0`, `remaining: []`. No Go test or benchmark ran. Existing duplicate-recipe warnings come from unrelated dirty modules. Local plan: `recovery-artifacts/makefile-split-tr044-c203-20261221/plan.json`.
+- [x] 2026-12-21 14:57 (0:00) Took a fresh gzip benchmark gate; the active-Go guard stopped before runner invocation and the temp/evidence checks were empty.
+- [x] 2026-12-21 15:01 (0:03) Applied and validated the TR-044 target split with exact reconstruction, modularization verification, 2/2 splitter tests, unchanged representative recipes, and zero owned temporary files.
+- [ ] Publish the validated TR-044 target split and checkpoint on `master`, then verify the upstream commit.
+- Current raw task checklist count: 334 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3816 compact-peer workflow target split — 2026-12-21 14:56 SGT
 
 - Preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, primary `master`, and local `HEAD == FETCH_HEAD == origin/master` at `6cb6e0c23227d816107d9e0bcae0935a0dec5555`, zero ahead/behind; only local `master` exists. Existing active edits in other files remain untouched.
