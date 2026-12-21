@@ -165,3 +165,37 @@ test-ch025-matchany-density-parity: optimization-ch025-matchany-density-fixture-
 		--cpu 1 \
 		--gomaxprocs 1 \
 		--evidence recovery-artifacts/ch025-matchany-density-20261222
+
+.PHONY: test-ch025-matchany-density-aa-controller
+test-ch025-matchany-density-aa-controller:
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s scripts -p 'test_ch025_matchany_density_aa.py' -v; \
+		test_status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit_status=$$?; \
+		if [ $$test_status -ne 0 ]; then exit $$test_status; fi; \
+		exit $$audit_status
+
+.PHONY: benchmark-ch025-matchany-density-aa
+benchmark-ch025-matchany-density-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/benchmark_ch025_matchany_density_aa.py
+
+.PHONY: optimization-ch025-matchany-density-aa-fixture-syntax test-ch025-matchany-density-aa-go-harness
+optimization-ch025-matchany-density-aa-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatDataStructure/ch025_matchany_density_aa_linux_test.go
+
+test-ch025-matchany-density-aa-go-harness: optimization-ch025-matchany-density-aa-fixture-syntax
+	@PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^(TestCH025MatchAnyDensityAAThreadCPUAccounting|TestCH025MatchAnyDensityAAThreadCPUReadsPinnedThread|TestCH025MatchAnyDensityAAScheduleAndHostGate|TestCH025MatchAnyDensityAAControlGates)$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/ch025-matchany-density-20261222; \
+		go_status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit_status=$$?; \
+		if [ $$go_status -ne 0 ]; then exit $$go_status; fi; \
+		exit $$audit_status

@@ -1,0 +1,10 @@
+=== RUN   TestCH025MatchAnyDensityAAThreadCPUAccounting
+--- PASS: TestCH025MatchAnyDensityAAThreadCPUAccounting (0.00s)
+=== RUN   TestCH025MatchAnyDensityAAThreadCPUReadsPinnedThread
+--- PASS: TestCH025MatchAnyDensityAAThreadCPUReadsPinnedThread (0.01s)
+=== RUN   TestCH025MatchAnyDensityAAScheduleAndHostGate
+--- PASS: TestCH025MatchAnyDensityAAScheduleAndHostGate (0.00s)
+=== RUN   TestCH025MatchAnyDensityAAControlGates
+--- PASS: TestCH025MatchAnyDensityAAControlGates (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.008s
