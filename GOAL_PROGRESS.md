@@ -7,14 +7,15 @@
 - `make -s test-split-makefile-section` passed 2/2 before and after the split. The immediate owned-temp audit after each test returned `total: 0`, `remaining: []`. No Go test, benchmark, or candidate timing ran.
 - An initial combined test/audit shell command was rejected before execution because the hook requires a verified Makefile target for `IfClause`; no files or tests were affected. The test and audit were then run as separate existing Make targets and passed. Do not retry that compound command unchanged.
 - The first cached check for the zero-context source patch omitted `--unidiff-zero` and failed without changing the index. The same reviewed patch then passed `git apply --cached --check --unidiff-zero` and applied successfully. Keep `--unidiff-zero` paired on check and apply for this patch.
-- [ ] Publish the validated 38-line base workflow split to verified `origin/master`; keep the uncommitted schedule-002 target additions and candidate harness unstaged.
+- Published the validated 38-line base workflow split as `7fb986ef40801c9c9369aded1f22be867375d98a`. A post-push standalone fetch verified `HEAD == FETCH_HEAD == origin/master` at that commit, zero ahead/behind, and only local `master`. Schedule-002 target additions and their candidate harness remain unstaged.
+- [x] 2026-12-22 00:22 (0:17) Published the validated base workflow split to `origin/master`; post-push fetch verified the commit and zero ahead/behind.
 - [ ] Run CH-048 schedule 002 only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
 - [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
 - [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
 - [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
 - [ ] Reconcile remaining inspiration-source rows and deduplicate overlapping proposals before counting eligible optimizations.
 - [ ] Continue splitting oversized Makefile modules; this extraction does not finish the broader split.
-- Current raw task checklist count: 394 completed, 133 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 395 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3854 CH-048 schedule-002 host-gate deferral — 2026-12-21 23:43 SGT
 
