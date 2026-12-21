@@ -95,6 +95,62 @@ func TestTypedTableMVCCSnapshotsRetainHistoricalRows(t *testing.T) {
 	}
 }
 
+func TestTypedTableMVCCSnapshotOutputsAreIndependent(t *testing.T) {
+	table, err := NewTypedTable(TypedTableSchema{
+		Name: "users",
+		MVCC: TypedTableMVCCOptions{Enabled: true},
+		Columns: []TypedTableColumn{
+			{Name: "name", Kind: TypedTableString},
+			{Name: "score", Kind: TypedTableInt64},
+		},
+	})
+	if err != nil {
+		t.Fatalf("NewTypedTable() error = %v", err)
+	}
+	if _, err := table.Upsert("a", []TypedTableValue{TypedString("stable"), TypedInt64(7)}); err != nil {
+		t.Fatalf("Upsert() error = %v", err)
+	}
+	snapshot, err := table.Snapshot()
+	if err != nil {
+		t.Fatalf("Snapshot() error = %v", err)
+	}
+	wantRows := []Row{{"name": "stable", "score": int64(7)}}
+
+	rows := snapshot.Rows()
+	if !reflect.DeepEqual(rows, wantRows) {
+		t.Fatalf("Rows() = %#v, want %#v", rows, wantRows)
+	}
+	rows[0]["name"] = "changed row"
+	rows[0]["score"] = int64(99)
+	rows[0]["extra"] = true
+	if got := snapshot.Rows(); !reflect.DeepEqual(got, wantRows) {
+		t.Fatalf("Rows() after returned-map mutation = %#v, want %#v", got, wantRows)
+	}
+
+	batch, found, err := snapshot.ResolveSQLColumnarSource("CACHE", "users", []string{"name", "score"})
+	if err != nil || !found {
+		t.Fatalf("ResolveSQLColumnarSource() = %#v/%v/%v", batch, found, err)
+	}
+	if got, want := batch.Columns["name"], []interface{}{"stable"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("columnar name = %#v, want %#v", got, want)
+	}
+	batch.Columns["name"][0] = "changed column"
+	batch.Columns["score"][0] = int64(99)
+	batch.Columns["extra"] = []interface{}{true}
+	if got := snapshot.Rows(); !reflect.DeepEqual(got, wantRows) {
+		t.Fatalf("Rows() after returned-column mutation = %#v, want %#v", got, wantRows)
+	}
+
+	secondBatch, found, err := snapshot.ResolveSQLColumnarSource("CACHE", "users", []string{"name", "score"})
+	if err != nil || !found {
+		t.Fatalf("second ResolveSQLColumnarSource() = %#v/%v/%v", secondBatch, found, err)
+	}
+	wantColumns := map[string][]interface{}{"name": {"stable"}, "score": {int64(7)}}
+	if !reflect.DeepEqual(secondBatch.Columns, wantColumns) {
+		t.Fatalf("second columnar result = %#v, want %#v", secondBatch.Columns, wantColumns)
+	}
+}
+
 func TestTypedTableMVCCIsDisabledByDefault(t *testing.T) {
 	table, err := NewTypedTable(TypedTableSchema{
 		Name:    "users",
