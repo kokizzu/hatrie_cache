@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3834 TR-35 typed-table MVCC source mapping — 2026-12-21 18:17 SGT
+
+- Mapped Backlog `TR-35` to Engine `T027`/`T032` and the existing opt-in typed-table immutable version-chain owner. MVCC snapshot APIs have tests and benchmark setup, but no non-test in-repository caller. Product `M-U04` is a multi-source coordinator with different ownership; Round 2 `T233` adds rejected cooperative-yield transaction semantics to a different, absent `Space` API. No exact Product Idea Gaps, FTS, or Redpanda row, and no TR-35-specific failed implementation, was found.
+- The saved five-sample benchmark reports plain vs. MVCC writes at 432 vs. 483 ns/op, 793 vs. 937 B/op, and 4 vs. 6 allocations; current rows vs. MVCC snapshot rows is 297 vs. 328 us, 462,147 vs. 462,594 B, and 4,745 vs. 4,749 allocations. These are costs of an opt-in historical-read feature, not an existing-path gain. `valuesAt` copies an immutable scalar slice before internal output materializers make independent results; this is a plausible same-contract optimization candidate, but it has no isolated measurement yet. No production code changed.
+- Post-edit `make -s test-inspiration-crosswalk-audit` passed 4/4, `make -s verify-product-idea-crosswalk` passed exact coverage (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool), and `make -s verify-inspiration` reported 652 primary IDs. Each immediate owned-temp audit returned total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-target warnings came from unrelated dirty Makefile modules. No Go test or benchmark ran because this is a source mapping.
+- [x] 2026-12-21 18:17 (0:03) Mapped TR-35 current ownership, callers, benchmark costs, related catalog rows, and adjacent no-retry history.
+- Current raw task checklist count: 359 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3833 TR-34 savepoint owner and attempt mapping — 2026-12-21 18:11 SGT
 
 - Mapped Backlog `TR-34` to Engine `T031`/`T121` and the existing `SQLTransaction` and `BEGIN ATOMIC` savepoint paths. The API has test callers but no in-repository application caller. Round 2 `T232` is a new nested-scope contract and was rejected as an optimization; no exact Product Idea Gaps, FTS, or Redpanda counterpart was found.
