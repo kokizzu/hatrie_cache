@@ -7,8 +7,8 @@
 - Before extraction, `make -s test-split-makefile-section` passed 2/2 and `make -s makefile-modularization-verify` passed. Dry-runs showed the existing scripts for `test-ch022-incremental-part-backup-c203` and `benchmark-ch022-incremental-part-backup-c203`. After extraction, exact reconstruction passed; modularization verification passed; splitter tests passed 2/2; the same target dry-runs were unchanged; and scoped `git diff --check` passed. Immediate owned-temp audits after each pre/post test or verification returned total `0`, `remaining: []`. No Go test or benchmark ran.
 - Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
 - [x] 2026-12-21 15:25 (0:07) Applied and validated the CH-022 target split with exact reconstruction, modularization verification, 2/2 splitter tests, unchanged dry-run recipes, and zero owned temporary files.
-- [ ] Publish the validated CH-022 split and checkpoint on `master`, then verify the upstream commit.
-- Current raw task checklist count: 339 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 15:29 (0:11) Published the validated split as `989239b5005d0b9aaf27877446bc61bce635d5aa`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current raw task checklist count: 340 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3818 gzip process gate and command-wire screen — 2026-12-21 15:15 SGT
 
