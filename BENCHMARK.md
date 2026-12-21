@@ -9071,6 +9071,16 @@ evidence directory, or scratch setup ran. The immediate owned-temp audit at
 absent. This is another process deferral, not a benchmark result. Recheck the
 process state before the next fresh `8/8` attempt.
 
+Follow-up gate attempt at 17:00:40 SGT on 2026-12-21: the registered Make
+target stopped at its active-Go-process check with
+`existing_go_process_active; runner_not_invoked` (exit 2). A read-only host
+sample at 16:59:56 measured load1/load5/load15 `8.10/8.13/8.99` on 32 CPUs,
+also above the strict threshold. No compile, fixture, timing, benchmark
+evidence directory, or scratch setup ran. The immediate owned-temp audit
+returned total `0`, `remaining: []`, and the exact evidence path was absent.
+No process was stopped. This is a host deferral, not a candidate result.
+Retry only after Go processes are idle and a fresh strict `8/8` gate passes.
+
 <a id="selective-snapshot-mutation-maps"></a>
 #### Selective Snapshot Mutation Maps
 
