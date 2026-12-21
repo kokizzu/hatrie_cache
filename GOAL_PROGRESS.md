@@ -5,7 +5,7 @@
 - Rechecked the registered snapshot gzip candidate target after the prior gate deferral. It exited at 17:00:40 SGT with `host_gate=skip` because an existing Go process was active; the benchmark runner was not invoked. A read-only sample at 16:59:56 showed load1/load5/load15 `8.10/8.13/8.99` on 32 CPUs, so the strict load gate was also ineligible.
 - No compile, fixture, timing, evidence directory, or benchmark scratch was started. The immediate owned-temp audit returned total `0`, `remaining: []`, and `recovery-artifacts/snapshot-gzip-parallel-candidate-20261221` remained absent. No host process was stopped.
 - `make -s verify-benchmark-md-update` passed before and after the note edit; each immediate owned-temp audit returned total `0`, `remaining: []`. Existing duplicate-target warnings came from the dirty Makefile modules.
-- [x] 2026-12-21 17:00 (0:03) Recorded the fresh snapshot gzip host-gate deferral; the target stopped before the runner and the immediate owned-temp/evidence checks were empty.
+- [x] 2026-12-21 17:00 (0:03) Published the snapshot gzip host-gate deferral as `1896df74b`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind, on the sole local `master` branch.
 - Current raw task checklist count: 351 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3825 TR-52 source mapping and LIMIT BY runner gate — 2026-12-21 16:51 SGT
