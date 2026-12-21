@@ -7,13 +7,15 @@
 - `make -s test-tu54-sparse-index` passed (`hat/hatDataStructure`, 0.010s; wrapper wall time 20.7s). Evidence: `recovery-artifacts/tu54-sparse-index-correction-20261222/focused.log`. The runner removed its scratch and its immediate `optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
 - Existing CP3359 focused red/pass, race, and vet results remain recorded for the same source correction. The full-package target had stopped on unrelated single-CPU calibration checks on this 32-CPU host. No benchmark ran; keep the performance decision open and do not reuse the historical 1.17x lookup-stage result as end-to-end evidence.
 - The source/test correction and other dirty work remain preserved. This checkpoint changes the focused test wrapper and records verification; it does not accept a performance optimization.
+- Publication verified: `f8a77c2713f0de6875b941b9d5305bb5003d7b13` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
+- [x] 2026-12-22 03:24 (0:12) Published the isolated T-U54 focused-test wrapper and cleanup evidence; the pushed checkpoint is verified on `origin/master`, while the unmeasured correctness candidate remains preserved.
 - [ ] Run the unchanged-source FTS-039 CPU-time A/A schedule only after a later fresh strict `8/8` gate; the latest sample failed runnable count before setup. Do not reuse it.
 - [ ] Compare the sparse density path with frozen production only after stable controls; require parity, resource, sparse-win, and dense-control gates.
 - [ ] Publish the FTS-039 candidate decision at a validated checkpoint, rolling back production if any gate fails.
 - [ ] Run CH-048 schedule 002 only after a later fresh strict `8/8` gate; the latest sample failed load5 and load15 before runner startup.
 - [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
 126 more task pending, see /home/kyz/go/src/hatrie_cache/GOAL_PROGRESS.md
-- Current raw task checklist count: 411 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 412 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3860 CH-048 schedule-002 host deferral — 2026-12-22 02:55 SGT
 
