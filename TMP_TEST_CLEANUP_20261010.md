@@ -154,6 +154,14 @@
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no cleanup was needed.
 - This is an environment deferral, not a baseline or candidate result. Do not reuse the sample.
 
+## CP3846 CH-048 thread-CPU controller and Go helper tests — 2026-12-21 21:15 SGT
+
+- The initial `make -s test-ch048-between-thread-cpu-controller` was an expected-red test-first run because the new controller module did not exist yet. The Make target immediately ran the owned-temp audit, which returned total `0`, `remaining: []`; no Go process or timing ran.
+- After implementing the controller, the same target passed all nine Python tests. The target's immediate owned-temp audit returned total `0`, `remaining: []`; no manual cleanup was needed.
+- The first `make -s test-ch048-between-thread-cpu-go-harness` was expected-red on undefined thread-CPU, pair-order, host-gate, and evaluator symbols. Evidence: `recovery-artifacts/ch048-dynamic-numeric-between-thread-cpu-20261221/test-20261221T125931.152986Z.log`. The isolated runner reported `scratch_removed=True`; its immediate Make audit returned total `0`, `remaining: []`.
+- After implementing the Go helpers, the focused harness passed all three `hat/hatSql` tests (`0.006s`). Evidence: `recovery-artifacts/ch048-dynamic-numeric-between-thread-cpu-20261221/test-20261221T130851.321508Z.log`. The runner reported `scratch_removed=True`; immediate owned-temp inventory returned total `0`, `remaining: []`. The full opt-in calibration did not run and produced no benchmark timing.
+- A fresh read-only benchmark gate at 21:13 SGT failed on load `9.49/8.63/8.79` and 11 runnable tasks. No runner or task-owned temporary path was created; no cleanup was needed.
+
 ## TT-011 metadata-reader candidate post-change tests — 2026-12-20 20:25 SGT
 
 - `make -s test-tt011-point-in-time-restore-c291` passed the JSON and binary journal restore cases, snapshot checkpoint boundary, invalid sequence bounds, and CLI propagation. Wrapper wall time was about 0:47.
@@ -34795,3 +34803,14 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - A later fresh `make -s benchmark-before-tt011-point-in-time-restore-c291` gate sampled load1/load5/load15 `8.70/8.38/8.32`, 3 runnable tasks, 32 CPUs. Load averages failed the strict `<8` requirement; `runner_not_invoked` was reported before scratch creation or compilation.
 - The immediate owned-temp audit returned total `0`, `remaining: []`. No baseline samples or benchmark evidence were created. Do not reuse this sample.
+
+## CH-048 schedule-002 fresh gate deferral — 2026-12-21 22:52 SGT
+
+- The guarded benchmark target returned `runner_not_invoked` on load1/load5/load15 `6.61/9.11/9.86`, 5 runnable tasks, and 32 CPUs. No test, compiler, timing arm, or temporary path started.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp` scan for CH-048 and SQL runner prefixes was empty. No cleanup deletion was needed.
+
+## T-U54 focused verification rerun — 2026-12-22 03:18 SGT
+
+- The initial direct `make -s test-tu54-sparse-index` attempt failed before Go compilation because `/home/kyz/.cache/go-build` is a dangling symlink; Go reported `mkdir ... file exists`. No test ran and no task-owned temporary path was created. The unchanged direct-cache attempt is closed.
+- Updated the focused test wrapper to use the existing isolated Go-test runner. `make -s test-tu54-sparse-index` passed (`hat/hatDataStructure`, 0.010s; wrapper wall time 20.7s). Evidence is `recovery-artifacts/tu54-sparse-index-correction-20261222/focused.log` (46 bytes).
+- The isolated runner removed its private scratch and its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No manual `/tmp` cleanup was needed; the small test log is retained as checkpoint evidence.

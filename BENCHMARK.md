@@ -44882,6 +44882,12 @@ A fresh 2026-12-12 17:50 SGT preflight measured load `10.41/20.40/22.91`, with 6
 
 The sparse index has no non-test caller. Its historical build measured 2.06x slower than full-key copying while retaining 32x less memory; its 1.17x block-location result omitted row verification. A production benefit still requires a concrete caller and matched end-to-end lookup, build, and retained-memory measurements. Preserve the correctness fix and its test while the host gate is closed; do not treat it as an accepted performance optimization.
 
+### T-U54 focused verification rerun — 2026-12-22 03:18 SGT
+
+- The first direct `make -s test-tu54-sparse-index` attempt failed before compilation because `/home/kyz/.cache/go-build` is a dangling symlink; Go reported `mkdir ... file exists`. No test or task-owned temporary path started. Do not retry the direct global-cache wrapper unchanged.
+- The focused test wrapper now uses the project's isolated runner. `make -s test-tu54-sparse-index` passed (`hat/hatDataStructure`, 0.010s; wrapper wall time 20.7s), with evidence at `recovery-artifacts/tu54-sparse-index-correction-20261222/focused.log`. The runner removed its scratch and the immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- This verifies the duplicate-window correctness correction only. It does not qualify a performance result; the index still has no non-test caller and the historical lookup-stage comparison did not scan the returned window. Keep the performance decision open until a fresh eligible host gate and representative caller-level workload exist.
+
 ## REJ-TU55-ZONE-MAP-UNINTEGRATED-NEW-API-001
 
 The source commit `d1ebcd2ba87692ac7c63a9f5bb5838b9bb350c8e` is already an ancestor of current `master` (2026-09-21); CP1683 describes rejection of a reoffer, not absence of the source API. Current-primary searches found no non-test caller of `ZoneMapIndex`. The separate SQL `ColumnarNumericSegments` path already prunes numeric ranges using per-segment minimum and maximum values (`hat/hatSql/query.go`); the generic API is not wired into that path.

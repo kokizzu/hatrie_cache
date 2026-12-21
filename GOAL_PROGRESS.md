@@ -1,5 +1,20 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3861 T-U54 isolated verification rerun — 2026-12-22 03:18 SGT
+
+- Re-screened the preserved T-U54 duplicate-key correctness correction and the recorded performance rejection. The patch fixes the earliest matching window for duplicates across anchor blocks; it remains a correctness correction with no qualified production-path speedup claim because the generic index has no non-test caller.
+- The first focused target attempt failed before Go compiled: `/home/kyz/.cache/go-build` is a dangling symlink, and Go reported `mkdir ... file exists`. No tests ran in that attempt. The focused target now uses the existing isolated Go-test runner and its private cache.
+- `make -s test-tu54-sparse-index` passed (`hat/hatDataStructure`, 0.010s; wrapper wall time 20.7s). Evidence: `recovery-artifacts/tu54-sparse-index-correction-20261222/focused.log`. The runner removed its scratch and its immediate `optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- Existing CP3359 focused red/pass, race, and vet results remain recorded for the same source correction. The full-package target had stopped on unrelated single-CPU calibration checks on this 32-CPU host. No benchmark ran; keep the performance decision open and do not reuse the historical 1.17x lookup-stage result as end-to-end evidence.
+- The source/test correction and other dirty work remain preserved. This checkpoint changes the focused test wrapper and records verification; it does not accept a performance optimization.
+- [ ] Run the unchanged-source FTS-039 CPU-time A/A schedule only after a later fresh strict `8/8` gate; the latest sample failed runnable count before setup. Do not reuse it.
+- [ ] Compare the sparse density path with frozen production only after stable controls; require parity, resource, sparse-win, and dense-control gates.
+- [ ] Publish the FTS-039 candidate decision at a validated checkpoint, rolling back production if any gate fails.
+- [ ] Run CH-048 schedule 002 only after a later fresh strict `8/8` gate; the latest sample failed load5 and load15 before runner startup.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+126 more task pending, see /home/kyz/go/src/hatrie_cache/GOAL_PROGRESS.md
+- Current raw task checklist count: 411 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3860 CH-048 schedule-002 host deferral — 2026-12-22 02:55 SGT
 
 - Resume preflight confirmed `master` is the only local branch and is synchronized with verified `origin/master` at `2a19df08c6382903c1ea148e3a170cde3c440d43`, zero ahead/behind. The CP3859 docs/evidence checkpoint was published; unrelated staged and unstaged work remains preserved.
