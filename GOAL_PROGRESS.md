@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3815 CH-051 target split and gzip gate deferral — 2026-12-21 14:39 SGT
+## Active checkpoint — CP3815 CH-051 target split and gzip gate deferral — 2026-12-21 14:46 SGT
 
 - Preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, primary `master`, and local `HEAD == FETCH_HEAD == origin/master` at `87800342dd0b865cb1fe39a15fca2f993feff0e1`, zero ahead/behind; only local `master` exists. The checkout has other active unstaged edits and recovery artifacts; only the clean `make/c015-simd.mk`, this checkpoint, and the new CH-051 target module were changed for this item.
 - `make -s benchmark-snapshot-gzip-parallel-candidate` stopped at its process guard at 14:32:56 and 14:33:27 SGT (`existing_go_process_active`); the runner was not invoked, so there was no compile, load sample, measurement, or benchmark evidence. Process checks after each stop showed no remaining Go process. The exact evidence path `recovery-artifacts/snapshot-gzip-parallel-candidate-20261221` is absent; the owned-temp audit returned total `0`, `remaining: []`. Retry only on a later process-idle attempt that passes the target's fresh strict `8/8` gate.
@@ -9,8 +9,8 @@
 - [x] 2026-12-21 14:32 (0:00) Took the first gzip benchmark gate; the active-Go guard stopped before runner invocation and the immediate temp inventory was empty.
 - [x] 2026-12-21 14:33 (0:00) Retook the gzip gate after a process check; another active Go process stopped the runner before setup or timing.
 - [x] 2026-12-21 14:39 (0:05) Applied and validated the CH-051 C203 target split with exact reconstruction, modularization verification, 2/2 splitter tests, unchanged representative recipes, and zero owned temporary files.
-- [ ] Publish the validated CH-051 split and checkpoint on `master`, then verify the upstream commit.
-- Current raw task checklist count: 329 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 14:46 (0:07) Published the split as `c900455e71678833e3420ad96b66ca25ca9f4676`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current raw task checklist count: 330 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3814 correct RPD-011 retry status in the source maps — 2026-12-21 14:28 SGT
 
