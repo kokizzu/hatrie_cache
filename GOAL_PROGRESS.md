@@ -6,10 +6,10 @@
 - A targeted process lookup found no active TT-011 restore benchmark. `make -s benchmark-before-tt011-point-in-time-restore-c291` took a fresh gate at 12:02:33 SGT: load1/load5/load15 `9.64/10.54/14.45`, 8 runnable tasks, and 32 CPUs. All load windows exceeded strict `8/8`; the target returned 2 with `runner_not_invoked` before scratch setup. No baseline or candidate benchmark ran. Do not reuse this sample.
 - `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. `make -s verify-benchmark-md-update` passed after recording the deferral, its immediate temp audit was empty, and scoped `git diff --check` passed. Existing duplicate-target warnings came from unrelated dirty Makefile includes.
 - [x] 2026-12-21 12:03 (0:01) Took the fresh TT-011 baseline gate; it failed on all load windows before setup, and the immediate task-owned temp audit was empty.
-- [ ] Publish the CP3805 TT-011 gate deferral and benchmark history to verified `master`; record the post-push receipt.
+- [x] 2026-12-21 12:05 (0:02) Published the CP3805 TT-011 gate deferral and benchmark history as `e5455834fbf1d171ed9d3aac10c3bd47864644f2`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, and only `master`.
 - [ ] Run the matched TT-011 baseline/candidate comparison only after a later fresh eligible `8/8` gate; reject regressions and retain the source edit only if performance improves without semantic or resource regressions.
 - [ ] Continue independent source-catalog mapping and candidate screening without retrying closed schedules.
-- Current raw task checklist count: 304 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 305 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3804 LIMIT BY v3 later host-gate deferral — 2026-12-21 11:51 SGT
 
