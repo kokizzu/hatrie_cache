@@ -1,5 +1,18 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3845 CH-048 thread-CPU control preregistration — 2026-12-21 20:48 SGT
+
+- Re-read the closed CH-048 schedule and its raw timings. The old 500 ms per-subbenchmark wall-clock protocol measured about 148 microseconds/op at 256 rows and 2.5 milliseconds/op at 4,096 rows; arm and paired spreads exceeded 5%. Do not retry schedule 001.
+- Preregistered schedule 002 in `BENCHMARK.md`: Linux pinned-thread `RUSAGE_THREAD` CPU time as the primary clock, wall time as a guard, fixed query batches (4,096 at 256 rows; 256 at 4,096 rows), eight AB/BA pairs, per-phase/per-pair host gates, exact full-query parity, and explicit stability/resource/adoption thresholds. The control phase uses the same row-only resolver in both arms; the candidate phase is allowed only after stable control.
+- The field-bound candidate source remains present but unaccepted. No harness, test, benchmark, or production source changed in this preregistration step. A `go run ./cmd/admin` process was present in the latest process inspection; no timing was attempted.
+- `make -s verify-benchmark-md-update` passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; Make emitted existing duplicate-recipe warnings from unrelated dirty modules. Scoped `git diff --check` passed.
+- [x] 2026-12-21 20:49 (0:01) Designed and preregistered a materially different CH-048 control method using per-thread CPU time and fixed-work paired batches; validated the Markdown and verified the immediate temp audit was empty.
+- [ ] Implement test-first schedule-002 fixture/controller coverage and the isolated runner; validate only the harness before any timing.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- Current raw task checklist count: 377 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3844 CH-048 dynamic BETWEEN candidate validation — 2026-12-21 20:39 SGT
 
 - Resume preflight fetched verified `origin master`; local `HEAD`, `FETCH_HEAD`, and `origin/master` match at `4184c62b976f078720d38ea44706d660907b20a8`, zero ahead/behind. Local branch is `master`; the existing mixed worktree remains preserved.
