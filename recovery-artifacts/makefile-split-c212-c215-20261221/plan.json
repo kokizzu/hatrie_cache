@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "f0b22c31f4ebdd834730681ea33e8165c33afca86dea3ed76f84cfe0ced2d663",
+  "source_line_count": 7924,
+  "start_line": 7780,
+  "end_line": 7857,
+  "end_anchor": "include make/index-workflow-c216-c219-targets.mk",
+  "section_sha256": "4c05df644a245b00b13a7ed5f47053eecabb5c4d1156591fd4678b7f6aee0b6e",
+  "section_line_count": 78,
+  "module_sha256": "d4e1d53201c55d28295696a7a54648c3605e251c3e967c0880a9301af362d16f",
+  "module_line_count": 77,
+  "separator_newlines": 1,
+  "destination": "make/c212-c215-concurrency-targets.mk",
+  "include_line": "include make/c212-c215-concurrency-targets.mk"
+}

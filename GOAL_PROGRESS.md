@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3800 C212–C215 Makefile split verified — 2026-12-21 10:58 SGT
+
+- Resume preflight fetched the verified `origin/master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `fbb0986a19c33c5192e44331977d37c748d96ab9`, with zero ahead/behind. The only branch is `master` (tracking `origin/master`); existing unrelated worktree edits were preserved.
+- Extracted the reviewed 78-line C212–C215 target block from `make/c015-simd.mk` into the 77-line `make/c212-c215-concurrency-targets.mk`. The include stays at the original parse position. The saved plan is `recovery-artifacts/makefile-split-c212-c215-20261221/plan.json`; exact source reconstruction passed.
+- Baseline `makefile-modularization-verify` passed and `test-split-makefile-section` passed 2/2. After extraction, `makefile-split-verify`, `makefile-modularization-verify`, and `test-split-makefile-section` passed; the four representative C212–C215 dry-run recipes matched their baseline exactly. `make/c015-simd.mk` is now 7,848 lines and the new module is 77 lines.
+- The fresh read-only host sample at 10:50:41 SGT was load1/load5/load15 `9.50/10.87/14.08`, six runnable tasks, 32 CPUs. Load limits failed; no optimization benchmark started. Existing duplicate-target warnings still come from unrelated included Makefiles.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Splitter tests used self-cleaning temporary fixtures; no task-owned `/tmp` path remains.
+- [ ] Publish the validated C212–C215 split on `master`, then verify the pushed commit.
+- [ ] Continue the remaining Makefile modularization and independent source-catalog mapping without repeating closed or host-deferred benchmark schedules.
+- The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3799 LIMIT BY v3 host-gate deferral — 2026-12-21 10:43 SGT
 
 - Re-fetched the verified upstream `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `a6e4ace0d1395ed51d190a9b578d182fb86aeaab`, zero ahead/behind. Only local `master` exists; existing working-tree changes were preserved.

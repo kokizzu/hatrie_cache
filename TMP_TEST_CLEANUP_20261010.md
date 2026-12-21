@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3800 C212–C215 Makefile split verification — 2026-12-21 10:58 SGT
+
+- Before extraction, `make -s makefile-modularization-verify` passed and `make -s test-split-makefile-section` passed 2/2. The selected C212–C215 target dry runs were recorded for post-split comparison.
+- After extraction, `make -s makefile-split-verify`, `make -s makefile-modularization-verify`, and `make -s test-split-makefile-section` passed; the same four dry-run recipes matched exactly. The combined post-split verification took about 0.6 seconds.
+- The splitter tests' temporary fixtures were removed by the test runner. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned `/tmp` path needed manual cleanup.
+
 ## CP3793 first parallel gzip draft tests and rejected memory bound — 2026-12-21 00:30 SGT
 
 - The first test-only draft passed `make -s test-snapshot-gzip-compatibility` (`hat/hatCache`, 0.023s; wrapper wall time about 0:30) and `make -s test-snapshot-gzip-compatibility-race` (`hat/hatCache`, 1.057s; wrapper wall time about 0:53).
