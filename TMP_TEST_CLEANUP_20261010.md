@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3807 Materialize source-mapping validation — 2026-12-21 12:59 SGT
+
+- `make -s test-inspiration-crosswalk-audit` passed all 4 cases; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
+- `make -s verify-product-idea-crosswalk` passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows; its immediate owned-temp audit also returned total `0`, `remaining: []`. The docs-only scoped whitespace check passed. No task-owned scratch needed manual removal.
+
 ## CP3806 gzip benchmark process deferral — 2026-12-21 12:48 SGT
 
 - `make -s benchmark-snapshot-gzip-parallel-candidate` exited `2` at its pre-run process guard because a Go process was active. The benchmark runner was not invoked; no compile, timing, private scratch, or benchmark evidence path was created.

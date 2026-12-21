@@ -1,5 +1,19 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3807 Materialize buffer-pool release mapping — 2026-12-21 13:00 SGT
+
+- Reconciled the latest official Materialize v26.55.0 release evidence with the existing supplementary MIO-001 source screen. The release reports Cloud-only hydration improvements for spill-heavy TPC-H `lineitem` scale factor 150 (about 900 million rows): 35–58% less time for first hydration and 62–75% less for rehydration. In-memory materialized views were about unchanged. Its buffer pool adapts its memory budget; a well-compressing upsert source used 5–14% more peak memory in the reported tests.
+- Updated `INSPIRATION_CROSSWALK.md` to refine MIO-001, not add a duplicate row. Hatrie's closest owners remain MZ-029 `SpillableArrangement` and MZ-017 hydration workers; MZ-029 has no non-test caller, and its existing cold-read measurement is a 10.4x latency tradeoff. Materialize's results are not Hatrie measurements, and MIO-001 still requires new residency/caller semantics, so it remains outside behavior-preserving current-path optimizations and the 652 primary rows.
+- `make -s test-inspiration-crosswalk-audit` passed 4 cases. `make -s verify-product-idea-crosswalk` passed exact coverage at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool. Each target was immediately followed by `make -s optimization-tmp-current-status`, which returned total `0`, `remaining: []`; scoped `git diff --check -- INSPIRATION_CROSSWALK.md` passed. No Go test, benchmark, or production edit ran. Existing duplicate-target Make warnings came from unrelated dirty modules.
+- [x] 2026-12-21 13:00 (0:05) Refined MIO-001 with the current Materialize release, preserved its out-of-scope disposition, validated crosswalk coverage, and verified both immediate owned-temp audits were empty.
+- [ ] Publish this validated crosswalk update on the verified primary branch and confirm zero ahead/behind after push.
+- [ ] Run the matched gzip benchmark after a fresh eligible `8/8` host gate; no timing result exists yet.
+- [ ] Run the TT-011 baseline/candidate comparison after a fresh eligible gate.
+- [ ] Continue independent source-catalog owner/caller/test/benchmark/failure mapping and candidate screening.
+- [ ] Run LIMIT BY v3 after a fresh eligible gate and stable unchanged-source A/A.
+- [ ] Continue splitting oversized Makefile modules.
+- Current raw task checklist count: 314 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3806 snapshot gzip candidate benchmark harness — 2026-12-21 12:24 SGT
 
 - Added a test-only benchmark with matched serial and parallel compression-only paths plus end-to-end snapshot paths for 512-key and 8,192-key fixtures. The end-to-end candidate includes a fresh in-memory binary snapshot buffer; the production serial path writes the same trie directly through its existing pooled gzip writer.
