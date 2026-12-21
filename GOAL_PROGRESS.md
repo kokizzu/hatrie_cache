@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3844 CH-048 dynamic BETWEEN candidate validation — 2026-12-21 20:39 SGT
+
+- Resume preflight fetched verified `origin master`; local `HEAD`, `FETCH_HEAD`, and `origin/master` match at `4184c62b976f078720d38ea44706d660907b20a8`, zero ahead/behind. Local branch is `master`; the existing mixed worktree remains preserved.
+- The test-first CH-048 scan-eligibility case failed as expected because direct same-source field bounds were rejected after collecting only `value`. The narrow recognizer change was then applied. `make -s test-ch048-between` passed field-shape checks, full-query row-only/hybrid parity (including NULL, NaN, infinities, signed zero, and reversed bounds), and mixed int64/float64 parity. The immediate owned-temp audit returned total `0`, `remaining: []`.
+- The unchanged-source CH-048 A/A schedule had already closed on 2026-12-20 because timing spreads exceeded 5%. The post-control candidate has no performance measurement and is not accepted. Do not rerun that schedule unchanged. Any new timing requires a materially different preregistered control that addresses the observed instability; an active `go run ./cmd/admin` process was present at 20:38 SGT, so no timing was attempted.
+- [x] 2026-12-21 20:39 (0:34) Added and passed the CH-048 dynamic field-bound scan candidate tests, recorded the closed-control boundary, and verified immediate temporary cleanup; candidate performance remains unverified.
+- [ ] Design and preregister a materially different CH-048 A/A control before any new candidate timing.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- Current raw task checklist count: 375 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3843 MVCC timing gate deferral — 2026-12-21 20:16 SGT
 
 - Fresh read-only sample at 20:15:52 SGT: load1/load5/load15 `6.83/7.19/7.73`, 10 runnable tasks, 32 CPUs. Load averages pass the strict `8/8` limits, but runnable tasks exceed 8. No Go or admin process was active.

@@ -129,6 +129,12 @@
 - The script uses a private `mktemp -d` directory and removes it through its EXIT trap. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned temporary path remained and no manual cleanup was needed.
 - No benchmark or production edit ran. The later candidate measurement remains gated on a fresh eligible host sample.
 
+## CP3844 CH-048 dynamic field-bound BETWEEN tests — 2026-12-21 20:39 SGT
+
+- Test-first expected-red run: `make -s test-ch048-between` failed at the new direct field-bound eligibility assertion because unchanged production rejected the shape. The isolated test cache was removed by the wrapper; the immediate `make -s optimization-tmp-current-status` inventory returned total `0`, `remaining: []`.
+- Post-change focused run: `make -s test-ch048-between` passed (`hat/hatSql`, 0.019s). It covered direct same-source field-bound shape admission, fallback rejection for cross-source/computed/NOT BETWEEN shapes, full-query row-only/hybrid parity with NULL/NaN/infinity/signed-zero/reversed-bound values, and mixed int64/float64 comparison parity. Immediate owned-temp inventory returned total `0`, `remaining: []`; no manual cleanup was needed.
+- No benchmark ran. The previous unchanged-source A/A schedule is closed at its 5% stability gate; this candidate has no performance evidence. Keep it unaccepted and do not rerun that schedule unchanged.
+
 ## CP3766 CH-048 dynamic numeric BETWEEN unchanged-source A/A — 2026-12-20 19:13 SGT
 
 - A fresh gate passed at load1/load5/load15 `7.93/7.46/7.66`, with 4 runnable tasks on 32 CPUs. The benchmark pinned CPU 30 and completed the 256-row and 4,096-row control schedule; no candidate timing or production edit ran.
