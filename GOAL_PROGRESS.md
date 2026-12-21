@@ -7,9 +7,9 @@
 - Baseline `makefile-modularization-verify` passed and `test-split-makefile-section` passed 2/2. After extraction, `makefile-split-verify`, `makefile-modularization-verify`, and `test-split-makefile-section` passed; the four representative C212–C215 dry-run recipes matched their baseline exactly. `make/c015-simd.mk` is now 7,848 lines and the new module is 77 lines.
 - The fresh read-only host sample at 10:50:41 SGT was load1/load5/load15 `9.50/10.87/14.08`, six runnable tasks, 32 CPUs. Load limits failed; no optimization benchmark started. Existing duplicate-target warnings still come from unrelated included Makefiles.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. Splitter tests used self-cleaning temporary fixtures; no task-owned `/tmp` path remains.
-- [ ] Publish the validated C212–C215 split on `master`, then verify the pushed commit.
-- [ ] Continue the remaining Makefile modularization and independent source-catalog mapping without repeating closed or host-deferred benchmark schedules.
-- The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 11:07 (0:17) Published the validated split as `9a1088e73664b046425d40cc7e57effc70fa69d0`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, and only `master` plus `origin/master`.
+- [ ] Continue splitting the remaining oversized Makefile modules.
+- Current raw task checklist count: 297 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3799 LIMIT BY v3 host-gate deferral — 2026-12-21 10:43 SGT
 
