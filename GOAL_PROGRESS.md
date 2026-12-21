@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3831 snapshot-gzip host-gate deferral — 2026-12-21 17:41 SGT
+
+- `make -s benchmark-snapshot-gzip-parallel-candidate` exited `2` at 17:41:46 with `existing_go_process_active; runner_not_invoked`. A read-only sample at 17:41:19 measured load1/load5/load15 `6.41/7.57/9.18`, with 14 runnable tasks on 32 CPUs; load15 and runnable count both fail the strict `8/8` gate.
+- No runner, compilation, fixture, timing arm, benchmark evidence, or scratch started. The exact evidence path `recovery-artifacts/snapshot-gzip-parallel-candidate-20261221` is absent; no process was stopped. The immediate owned-temp audit returned total `0`, `remaining: []`. An initial artifact check using shell `if` syntax was blocked by the hook (`IfClause` requires a verified Makefile target); the allowed standalone `test ! -e` check then succeeded with no side effects.
+- Baseline and post-edit `make -s verify-benchmark-md-update` passed; the immediate owned-temp audits after both returned total `0`, `remaining: []`. The target deferral was also followed immediately by an empty audit. `git diff --check` passed. Existing duplicate-target warnings came from unrelated dirty Makefile modules. No code or benchmark result changed.
+- [ ] Publish the gate-deferral note in `BENCHMARK.md` and this checkpoint to `master`, then verify the upstream receipt. Retry the benchmark only after Go processes are idle and a fresh strict `8/8` gate passes.
+- Current raw task checklist count before this deferral is published: 355 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3830 TR-32 conditional CAS mapping — 2026-12-21 17:35 SGT
 
 - The TR-32 backlog row is a generic conditional compare-and-swap update. Current primary already has `HatTrie.CompareAndSwapString`, with CAS command aliases. Outside its own partition delegation, the only non-test call is the public command dispatcher; no application call site was found. Existing tests cover match/mismatch, empty and missing keys, a 32-contender atomic single winner, TTL preservation, wrong types, monitoring JSON, and atomic batch rollback.
