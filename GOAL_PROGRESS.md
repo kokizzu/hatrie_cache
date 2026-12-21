@@ -1,5 +1,23 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3860 CH-048 schedule-002 host deferral — 2026-12-22 02:55 SGT
+
+- Resume preflight confirmed `master` is the only local branch and is synchronized with verified `origin/master` at `2a19df08c6382903c1ea148e3a170cde3c440d43`, zero ahead/behind. The CP3859 docs/evidence checkpoint was published; unrelated staged and unstaged work remains preserved.
+- The guarded `make -s benchmark-ch048-between-thread-cpu` sampled load1/load5/load15 `7.94/8.67/8.58`, with 8 runnable tasks on 32 CPUs. Load5 and load15 exceeded the strict `8/8` limit, so the controller reported `runner_not_invoked`; no Go runner, setup, control, or candidate timing started.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`. No runner scratch was created or left behind. This is an environment deferral, not a schedule or candidate result; do not reuse the sample.
+- [x] 2026-12-22 02:55 (0:01) Recorded CH-048 schedule-002's fresh failed host gate (`7.94/8.67/8.58`, 8 runnable/32 CPUs); the runner was not invoked and the immediate owned-temp audit was empty.
+- [x] 2026-12-22 02:45 (0:03) Recorded the fresh pinned FTS-039 A/A gate deferral (`3.89/5.40/7.25`, 12 runnable/32 CPUs); setup and timing did not start, runner scratch was removed, and the owned-temp audit was empty.
+- [x] 2026-12-22 02:38 (0:03) Recorded a fresh guarded A/A deferral (`7.62/6.90/8.12`, 4 runnable/32 CPUs); load15 failed and the runner was not invoked. Do not reuse the sample.
+- [x] 2026-12-22 02:35 (0:04) Added estimator-threshold parity coverage for exact and just-over 64- and 128-posting bounds; focused parity passed, scratch was removed, and temp audit was empty. Production remains unchanged.
+- [x] 2026-12-22 02:30 (0:03) Recorded a fresh guarded A/A deferral (`9.29/9.66/9.61`, 6 runnable/32 CPUs); load1/load5/load15 failed and the runner was not invoked. Immediate temp audit was empty.
+- [ ] Run the unchanged-source FTS-039 CPU-time A/A schedule only after a later fresh strict `8/8` gate; the latest sample failed runnable count before setup. Do not reuse it.
+- [ ] Compare the sparse density path with frozen production only after stable controls; require parity, resource, sparse-win, and dense-control gates.
+- [ ] Publish the FTS-039 candidate decision at a validated checkpoint, rolling back production if any gate fails.
+- [ ] Run CH-048 schedule 002 only after a later fresh strict `8/8` gate; the latest sample failed load5 and load15 before runner startup.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+126 more task pending, see /home/kyz/go/src/hatrie_cache/GOAL_PROGRESS.md
+- Current raw task checklist count: 411 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3859 FTS-039 pinned A/A gate deferral — 2026-12-22 02:45 SGT
 
 - Resumed from CP3858 after confirming `master` tracks verified `origin/master` at `7a53332c0425edee4f4f74d72960eb8e0e2bcde2`, with zero ahead/behind. Existing unstaged and untracked work was preserved.

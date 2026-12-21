@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3860 CH-048 schedule-002 host-gate deferral — 2026-12-22 02:55 SGT
+
+- The guarded target deferred at load1/load5/load15 `7.94/8.67/8.58`, with 8 runnable tasks and 32 CPUs; load5/load15 failed before runner startup. No task-owned temporary path was created.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no cleanup deletion was needed.
+
 ## CP3859 FTS-039 pinned A/A gate deferral — 2026-12-22 02:45 SGT
 
 - The guarded `make -s benchmark-ch025-matchany-density-aa` entered the pinned runner after its outer gate passed. The in-test pre-setup gate deferred at load1/load5/load15 `3.89/5.40/7.25`, 12 runnable tasks, and 32 CPUs; runnable exceeded the strict `8/8` limit. No corpus setup, A/A control, or candidate timing ran.
