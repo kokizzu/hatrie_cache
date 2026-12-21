@@ -5,7 +5,8 @@
 - Fresh read-only sample at 20:15:52 SGT: load1/load5/load15 `6.83/7.19/7.73`, 10 runnable tasks, 32 CPUs. Load averages pass the strict `8/8` limits, but runnable tasks exceed 8. No Go or admin process was active.
 - The post-candidate MVCC benchmark runner was not invoked; no compilation, timing arm, evidence directory, or temporary scratch was created. This is a host-gate deferral, not a candidate result. Do not reuse the sample; the matched benchmark remains open under CP3841.
 - [x] 2026-12-21 20:16 (0:00) Captured the fresh MVCC host-gate deferral without starting a benchmark.
-- Current raw task checklist count: 370 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 20:20 (0:42) Re-ran `make -s test-tt011-point-in-time-restore-c291`: expired duplicate snapshot keys, JSON/binary journal, snapshot-checkpoint, sequence-bound, and CLI-forwarding cases passed. Immediate owned-temp audit returned total `0`, `remaining: []`; the benchmark remains unrun pending a fresh eligible host gate.
+- Current raw task checklist count: 371 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3841 MVCC immutable-value read candidate — 2026-12-21 19:32 SGT
 

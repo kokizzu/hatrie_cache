@@ -34673,3 +34673,72 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Fresh read-only sample at 08:57:02 SGT: load1/load5/load15 `6.85/7.89/7.17`, 9 runnable tasks on 32 CPUs. The strict `8/8` gate failed on runnable count. Process inspection found no matching Go test, test runner, or gzip benchmark already active.
 - No benchmark or candidate timing started and no task-owned path was created. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no cleanup was needed.
 - This is an environment deferral, not a performance result. Do not reuse the sample; run matched serial/candidate measurements only after a later fresh eligible gate.
+
+## Indexed LIMIT BY test-first acceptance — 2026-12-21 09:06 SGT
+
+- `make -s test-sql-limit-by` exited `2` in the expected red phase (`hat/hatSql`, 0.010s; wrapper wall time 0:43). The new ordered-stream acceptance failed on source-call counts: the unchanged executor resolved once and did not invoke the ordered stream; the test expected one ordered stream and five rows consumed before the global limit was satisfied. The existing focused LIMIT BY cases passed.
+- The wrapper reported its private Go cache removed. An exact `/tmp/hatrie-sql-limit-by-go-cache.*` scan found no path, and the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`.
+- No production edit or benchmark ran. The same test source is not eligible for an unchanged retry; run it after the narrow executor change.
+
+## Indexed LIMIT BY narrow callback implementation — 2026-12-21 09:18 SGT
+
+- Added the indexed ordered callback path for direct source-field projections with one qualified binary `LIMIT BY` key and a positive global limit. Per-key selection precedes `OFFSET` and global `LIMIT`; queries with configured source/result/sort/operator/time budgets retain the materialized fallback.
+- `make -s test-sql-limit-by` passed (`hat/hatSql`, 0.008s; wrapper wall time about 0:38). `make -s race-sql-limit-by` passed (`hat/hatSql`, 1.036s; wrapper wall time about 0:41). Each wrapper reported private Go cache cleanup verified; each immediate owned-temp audit returned total `0`, `remaining: []`.
+- No benchmark ran. The prior A/A remains unqualified at 2.25x drift; require a fresh eligible host gate and a new stable-source schedule before measuring this candidate.
+
+## Indexed LIMIT BY fresh benchmark-gate deferral — 2026-12-21 09:22 SGT
+
+- `make -s benchmark-t-u50-aa` sampled load1/load5/load15 `7.42/8.74/8.64`, 4 runnable tasks, 32 CPUs. Load5 and load15 failed the registered `8/8` gate, so compilation and the benchmark runner were not invoked.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned benchmark path was created. This fresh deferral does not consume or qualify the A/A schedule.
+
+## Indexed LIMIT BY matched benchmark fixture and guarded target — 2026-12-21 09:32 SGT
+
+- Added `BenchmarkSQLLimitByIndexedCallback` with a 10,000-row source sorted by the indexed score field; the control uses the resolver fallback and the candidate uses the ordered stream, both returning 200 rows. Added `benchmark-sql-limit-by-indexed-callback-aa`, which compiles once in private scratch, checks the fresh `8/8` gate after compilation and before each arm, requires a stable two-window control before candidate timing, and saves only the small arm outputs in its schedule evidence directory.
+- `make -s test-sql-limit-by` passed (`hat/hatSql`, 0.009s; wrapper wall time 0:28). The wrapper verified private Go cache removal and the immediate temp audit returned total `0`, `remaining: []`.
+- The guarded target's visible fresh sample at 09:32:38 SGT was load1/load5/load15 `8.41/7.33/7.66`, 3 runnable tasks, 32 CPUs. Load1 failed, so Go compilation and timing did not start. The temporary run directory was removed; the immediate temp audit returned total `0`, `remaining: []`. The target's earlier output was truncated, so only this visible sample is recorded.
+
+## Indexed LIMIT BY benchmark schedule v1 closed — 2026-12-21 09:39 SGT
+
+- The v1 fresh gate passed before compilation (`3.94/5.68/6.93`, 5 runnable tasks, 32 CPUs); the one-shot compile passed in 33.908 s. The post-compile gate passed (`7.97/6.67/7.22`, 3 runnable tasks, 32 CPUs).
+- Control-A took 2.162 s and emitted five timings: `8,795,648`, `8,722,265`, `8,737,572`, `8,905,394`, and `8,225,800 ns/op`, with median `8,737,572 ns/op`, `8,690,676 B/op`, and `41,654 allocs/op`. Its max/min spread was 8.26%, so this unchanged-source window was unstable beyond the 5% threshold.
+- The runner parser expected `BenchmarkSQLLimitByIndexedCallback/control-<cpu>`; Go emitted `BenchmarkSQLLimitByIndexedCallback/control` with `-test.cpu=1`. Parsing failed after control-A, so control-B and candidate were not run. Keep the raw 668-byte output at `recovery-artifacts/sql-limit-by-indexed-callback-aa-v1-20261221/control-A.log`; close this schedule and do not retry it unchanged.
+- The private `/tmp/hatrie-sql-limit-by-aa.*` scratch was removed by the runner. The immediate `make -s optimization-tmp-current-status` audit reported total `0`, `remaining: []`. No candidate performance claim is qualified.
+
+## Indexed LIMIT BY benchmark runner v2 guards — 2026-12-21 09:44 SGT
+
+- Added test-first runner cases through `make -s test-sql-limit-by-indexed-callback-aa-runner`. The initial expected-red run failed because the spread helper was not implemented yet; it created no task-owned temporary files. After correction, all 4 tests passed: exact labels without a CPU suffix, optional numeric CPU suffix, rejection of neighboring labels, time/heap/allocation spread, and A/A median drift across all three metrics.
+- v2 uses `1s` samples and distinct evidence path `recovery-artifacts/sql-limit-by-indexed-callback-aa-v2-20261221`. It rejects unstable A or B windows before timing the candidate, compares all three A/A medians, and checks candidate stability across all three metrics.
+- Immediate `make -s optimization-tmp-current-status` after the passing test returned total `0`, `remaining: []`. No v2 compile or performance arm has run yet. Existing Make duplicate-target warnings remain unrelated.
+
+## Indexed LIMIT BY v2 post-compile gate deferral — 2026-12-21 09:46 SGT
+
+- The fresh pre-compile gate passed at 09:45:30 SGT (`7.85/6.25/6.56`, 3 runnable tasks, 32 CPUs). Compilation passed in 35.712 s.
+- The post-compile gate at 09:46:06 SGT sampled `11.18/7.37/6.93`, 4 runnable tasks, 32 CPUs. Load1 failed, so no benchmark arm started. Total schedule wall time was 35.904 s.
+- The private `/tmp/hatrie-sql-limit-by-aa.*` scratch was removed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the v2 evidence path was not created. This is a host-gate deferral before measurements, not a candidate result; continue only after a later fresh eligible gate.
+
+## Indexed LIMIT BY fresh pre-run gate deferral — 2026-12-21 09:48 SGT
+
+- Fresh read-only sample at 09:48:16 SGT was load1/load5/load15 `10.11/8.72/7.52`, with 8 runnable tasks on 32 CPUs. Load1 and load5 failed the strict `8/8` gate.
+- No matching Go test or benchmark process was active. No compile, timing arm, or temporary path was created; v2 remains open for a later fresh eligible gate.
+
+## Current candidate handoff source/history recheck — 2026-12-21 09:52 SGT
+
+- Read-only review confirmed TT-011 remains next after the current gated LIMIT BY candidate. The only working diff in `hat/hatCache/backup_restore.go` replaces temporary-trie materialization with `ReadSnapshotMetadata`; the CLI caller and focused restore tests are already recorded. The prior benchmark section explicitly says the metadata-reader substitution has no equivalent-work timing result, and recent baseline gate failures occurred before runner setup.
+- MZ-035 still has no non-test `IncrementalMultiset` caller, so it is not promoted as a current-path optimization. No test or benchmark ran and no source changed; no temporary path was created.
+
+## Indexed LIMIT BY v3 bounded compile settings — 2026-12-21 09:57 SGT
+
+- Added test-first coverage for bounded build scheduling. The expected-red runner test failed because `compile_command` and `compile_environment` were not yet present; the test created no temporary path. The corrected Make target passed all 5 runner tests, including `go test -p=2`, `GOMAXPROCS=2`, and private build-cache/temp paths.
+- v3 has separate evidence directory `recovery-artifacts/sql-limit-by-indexed-callback-aa-v3-20261221`; it retains `1s` samples and the strict per-window and A/A stability gates. This limits compile parallelism after v2's post-compile load1 rose to 11.18, but has not yet been measured.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No benchmark compile or timing ran for v3.
+
+## Indexed LIMIT BY v3 fresh pre-run gate deferral — 2026-12-21 09:58 SGT
+
+- Fresh `/proc/loadavg` sample at 09:58:00 SGT was `13.34/14.71/11.32`, with 10 runnable tasks on 32 CPUs. Load1/load5/load15 and runnable count all failed the strict `8/8` gate.
+- No matching Go test/benchmark process was active. The v3 compiler and timing arms were not invoked; no temporary path was created. This sample is closed and must not be reused.
+
+## TT-011 focused post-candidate restore test — 2026-12-21 20:20 SGT
+
+- `make -s test-tt011-point-in-time-restore-c291` passed the expired-duplicate-snapshot case, JSON and binary journal cases, snapshot-checkpoint restore, before/after-bound rejection, and CLI forwarding. Package results were `hat/hatCache` 0.079 s and 0.022 s, and `cmd/hatrie-cli` 0.013 s; total target wall time was about 42 seconds.
+- The wrapper uses an isolated private Go cache and removes its scratch on exit. The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no manual `/tmp` cleanup was needed.
+- Correctness only: the matched performance benchmark did not run because the fresh 20:15:52 gate had 10 runnable tasks, above the limit of 8. Do not use that sample as performance evidence.
