@@ -1,5 +1,19 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3857 C153/C154 C015 Makefile split — 2026-12-22 00:36 SGT
+
+- Extracted the 88-line C153/C154 rollout target block from `make/c015-simd.mk:279-366` into `make/c153-c154-rollout-targets.mk` at the original position. The source module decreased from 7,451 to 7,366 lines; the new module has 86 lines. Local plan: `recovery-artifacts/makefile-split-c153-c154-rollout-20261222/plan.json`.
+- `makefile-split-verify` reconstructed the exact source. Dry-runs for the 22 selected C153/C154 targets matched before and after (`cksum 736797138 703`). `makefile-modularization-verify` passed; unrelated duplicate-recipe warnings remain.
+- `make -s test-split-makefile-section` passed 2/2 before and after; the immediate owned-temp audit after each returned `total: 0`, `remaining: []`. No product source or Go benchmark changed.
+- [ ] Publish this validated split to verified `origin/master`; verify zero ahead/behind before continuing.
+- [ ] Run CH-048 schedule 002 only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- [ ] Reconcile remaining inspiration-source rows and deduplicate overlapping proposals before counting eligible optimizations.
+- [ ] Continue splitting oversized Makefile modules; this C153/C154 split is one checkpoint in that work.
+- Current raw task checklist count: 396 completed, 133 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3856 CH-048 schedule-002 gate deferral — 2026-12-22 00:27 SGT
 
 - A fresh read-only sample at 00:27:46 SGT reported load1/load5/load15 `6.25/7.93/8.75`, 5 runnable tasks, and 32 CPUs. The strict `8/8` gate failed on load15. The active `make -s admin-server` and `go run ./cmd/admin` processes were confirmed in `/home/kyz/go/src/idxstock`, not this repository.
