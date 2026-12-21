@@ -8,8 +8,9 @@
 - [x] 2026-12-21 13:08 (0:00) Took the fresh gzip gate, recorded the active-process deferral, and verified zero task-owned temporary files and no benchmark evidence path.
 - [x] 2026-12-21 13:11 (0:03) Published the gate-deferral record as `7af51095326dcc6c80252602a8cc75ca7722cfab`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [x] 2026-12-21 13:13 (0:00) Took a second fresh gzip gate; an active Go process again deferred the runner, and immediate temp/evidence checks were empty.
+- [x] 2026-12-21 13:15 (0:03) Published the second gate-deferral record as `0ff0ac3079439e54cc9e6690da53d5c4dc3cb692`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [ ] Retry the matched gzip benchmark only after Go processes are idle and a fresh strict `8/8` host gate passes; review timing spread, compressed size, allocations, and peak memory before considering production code.
-- Current raw task checklist count: 318 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 319 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3807 Materialize buffer-pool release mapping — 2026-12-21 13:00 SGT
 
