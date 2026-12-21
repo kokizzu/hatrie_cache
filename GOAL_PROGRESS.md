@@ -1,5 +1,12 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3843 MVCC timing gate deferral — 2026-12-21 20:16 SGT
+
+- Fresh read-only sample at 20:15:52 SGT: load1/load5/load15 `6.83/7.19/7.73`, 10 runnable tasks, 32 CPUs. Load averages pass the strict `8/8` limits, but runnable tasks exceed 8. No Go or admin process was active.
+- The post-candidate MVCC benchmark runner was not invoked; no compilation, timing arm, evidence directory, or temporary scratch was created. This is a host-gate deferral, not a candidate result. Do not reuse the sample; the matched benchmark remains open under CP3841.
+- [x] 2026-12-21 20:16 (0:00) Captured the fresh MVCC host-gate deferral without starting a benchmark.
+- Current raw task checklist count: 370 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3841 MVCC immutable-value read candidate — 2026-12-21 19:32 SGT
 
 - Rechecked the Engine `CH-004` source row before continuing the mapping screen: its detailed owner/caller/tests/benchmark/rejected-attempt mapping is already present at `INSPIRATION_CROSSWALK.md:858`. Every Engine catalog ID appeared in the crosswalk inventory. Do not add a duplicate `CH-004` mapping.
