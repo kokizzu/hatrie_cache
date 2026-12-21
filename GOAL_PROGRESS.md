@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3816 compact-peer workflow target split — 2026-12-21 14:53 SGT
+
+- Preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, primary `master`, and local `HEAD == FETCH_HEAD == origin/master` at `6cb6e0c23227d816107d9e0bcae0935a0dec5555`, zero ahead/behind; only local `master` exists. Existing active edits in other files remain untouched.
+- Extracted the contiguous TR-051/TR-043a/TR-043b compact-peer workflow from `make/c015-simd.mk` into `make/peer-protocol-c203-targets.mk`, preserving its original include position immediately before the ordered-index C203 declaration. The selected source section was 95 lines; the normalized module is 94 lines plus its preserved blank separator. `c015-simd.mk` decreased from 7,607 to 7,514 lines. The module contains the test, benchmark, format, verify, stage, commit, and push wrappers for these three related peer-protocol ideas; no command recipe or product behavior changed.
+- Test first: baseline `make -s test-split-makefile-section` passed 2/2 and `make -s makefile-modularization-verify` passed. Dry-runs for `test-tr051-c203`, `test-tr043a-c203`, and `benchmark-tr043b-c203` recorded their existing recipes. After extraction, the plan reconstructed the exact original file; modularization verification passed; splitter tests passed 2/2; the same dry-runs were unchanged; and scoped `git diff --check` passed. Immediate owned-temp audits after each test returned total `0`, `remaining: []`. No Go test or benchmark ran. Existing duplicate-recipe warnings come from unrelated dirty modules. Local plan: `recovery-artifacts/makefile-split-peer-protocol-c203-20261221/plan.json`.
+- [x] 2026-12-21 14:53 (0:05) Applied and validated the compact-peer C203 target split with exact reconstruction, modularization verification, 2/2 splitter tests, unchanged representative recipes, and zero owned temporary files.
+- [ ] Publish the validated compact-peer target split and checkpoint on `master`, then verify the upstream commit.
+- Current raw task checklist count: 331 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3815 CH-051 target split and gzip gate deferral — 2026-12-21 14:46 SGT
 
 - Preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, primary `master`, and local `HEAD == FETCH_HEAD == origin/master` at `87800342dd0b865cb1fe39a15fca2f993feff0e1`, zero ahead/behind; only local `master` exists. The checkout has other active unstaged edits and recovery artifacts; only the clean `make/c015-simd.mk`, this checkpoint, and the new CH-051 target module were changed for this item.

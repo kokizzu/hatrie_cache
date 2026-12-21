@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3816 compact-peer C203 Makefile split verification — 2026-12-21 14:53 SGT
+
+- Before extraction, `make -s test-split-makefile-section` passed 2/2 and `make -s makefile-modularization-verify` passed. Three representative dry-runs resolved `test-tr051-c203`, `test-tr043a-c203`, and `benchmark-tr043b-c203` to the existing recipes.
+- After extraction, the explicit split plan reconstructed the exact source, modularization verification passed, and `make -s test-split-makefile-section` passed 2/2. The same three dry-runs produced the original recipes.
+- Immediate `make -s optimization-tmp-current-status` audits after each verification/test target returned total `0`, `remaining: []`. The isolated test fixture was removed by the test runner; no manual `/tmp` cleanup was needed.
+
 ## CP3815 CH-051 Makefile split checks and gzip gate deferrals — 2026-12-21 14:39 SGT
 
 - The gzip benchmark target stopped twice at its active-Go-process guard before invoking the runner. It created no benchmark evidence or `/tmp` scratch; the exact snapshot-gzip evidence path was absent on verification.
