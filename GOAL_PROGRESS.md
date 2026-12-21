@@ -7,8 +7,8 @@
 - The saved `make benchmark-tr033` comparison is 7,990 ns/op, 8,656 B/op, 38 allocs before versus 7,637 ns/op, 8,664 B/op, 39 allocs after. CPU is within noise; the feature adds 8 B and one allocation only when a before row is requested. This additive public result shape is functionality, not a behavior-preserving optimization candidate. No code or runtime behavior changed during this mapping; no Go test or benchmark ran.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4/4; `make -s verify-product-idea-crosswalk` passed exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53), and `make -s verify-inspiration` reported 652 primary IDs. Each immediate owned-temp audit returned total `0`, `remaining: []`; `git diff --check` passed. Existing duplicate-target warnings came from unrelated dirty Makefile modules.
 - The historical CP3825 base-ID list now has four remaining rows after mapping TR-19, TR-21, TR-29, TR-32, TR-33, and TR-52: `TR-34`, `TR-35`, `TR-38`, and `TR-43`. Other lettered variants still require their own normalized audit.
-- [ ] Publish the validated TR-33 crosswalk and this checkpoint to `master`, then verify the upstream receipt.
-- Current raw task checklist count before this mapping is published: 356 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 17:56 (0:08) Published the TR-33 crosswalk and checkpoint as `ba5401370`; post-push fetch verified `HEAD == FETCH_HEAD`, zero ahead/behind, on the sole local `master` branch.
+- Current raw task checklist count: 357 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3831 snapshot-gzip host-gate deferral — 2026-12-21 17:41 SGT
 
