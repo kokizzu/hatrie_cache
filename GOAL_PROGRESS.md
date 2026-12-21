@@ -6,8 +6,8 @@
 - Screened Redpanda's current Cluster Balancing documentation against RPD-019. Added a sixth current-docs reconciliation: the source separates leader transfers, topic-aware replica placement, and intra-broker partition moves across CPU cores. This refines RPD-019 and does not add a duplicate source row; Redpanda remains at 32 rows.
 - Hatrie's local partition task runner already schedules independent partitions, but no skew-heavy storage workload or straggler profile exists. `hatTopology.PlanAutomaticBucketRebalance` balances bucket-primary counts without CPU-core load input and has no non-test caller. Its benchmark compares a precomputed migration target with automatic target generation plus planning, not a current-path speedup. No implementation-ready optimization or production change emerged.
 - Baseline and post-edit checks passed: inspiration crosswalk audit (4 cases), Product Idea crosswalk coverage (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool), inspiration catalog validation (652 primary IDs), benchmark Markdown verification, and source-reference audit (87/151 Engine, 95/163 Backlog, 111/154 Round 2). Scoped `git diff --check` passed; immediate owned-temp audit returned total `0`, `remaining: []`.
-- [ ] Publish the RPD-019 source mapping update on `master`, then verify the pushed commit.
-- Current raw task checklist count remains 297 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 11:19 (0:04) Published as `ee93d8cbf70a0953f6e209f56d311bd5b6dbc7ee`; post-push fetch verified zero ahead/behind and only `master`.
+- Current raw task checklist count remains 298 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3800 C212–C215 Makefile split verified — 2026-12-21 10:58 SGT
 
