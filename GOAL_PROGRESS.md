@@ -1,11 +1,11 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3833 TR-34 savepoint owner and attempt mapping — 2026-12-21 18:09 SGT
+## Active checkpoint — CP3833 TR-34 savepoint owner and attempt mapping — 2026-12-21 18:11 SGT
 
 - Mapped Backlog `TR-34` to Engine `T031`/`T121` and the existing `SQLTransaction` and `BEGIN ATOMIC` savepoint paths. The API has test callers but no in-repository application caller. Round 2 `T232` is a new nested-scope contract and was rejected as an optimization; no exact Product Idea Gaps, FTS, or Redpanda counterpart was found.
 - The saved five-sample one-savepoint comparison is 4,810,685 vs. 2,314,229 ns/op, 477,636 vs. 240,644 B/op, and 2,032 vs. 1,020 allocations. This is API overhead, not a speedup. The isolated raw-stream candidate removed a verified 4 MiB pre-encoding copy but remains uninstalled because its whole-operation resource gate found two growth cells and unstable original controls. The GzipBinary-to-Binary A/A closed before candidate timing; do not retry either unchanged. No production or runtime behavior changed in this mapping.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4/4; `make -s verify-product-idea-crosswalk` passed exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53); `make -s verify-inspiration` reported 652 primary IDs. Each immediate owned-temp audit returned total `0`, `remaining: []`; scoped `git diff --check` passed. Existing duplicate-target warnings came from unrelated dirty Makefile modules. No Go test or benchmark ran because this is a source mapping, not an implementation.
-- [x] 2026-12-21 18:09 (0:11) Mapped TR-34 owners, callers, measured costs, related catalog rows, and closed/held attempts; no unchanged candidate was retried.
+- [x] 2026-12-21 18:11 (0:14) Mapped TR-34 owners, callers, measured costs, related catalog rows, and closed/held attempts; published as `b8a56d9bb` and verified upstream with zero ahead/behind.
 - Current raw task checklist count: 358 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3832 TR-33 `RETURNING` source mapping — 2026-12-21 17:54 SGT
