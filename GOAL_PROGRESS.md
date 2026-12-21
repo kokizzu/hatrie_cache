@@ -1,5 +1,18 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3854 CH-048 schedule-002 host-gate deferral — 2026-12-21 23:43 SGT
+
+- A fresh read-only sample at 23:43:09 SGT reported load1/load5/load15 `7.04/7.60/9.35`, 6 runnable tasks, and 32 CPUs. Load15 failed the strict `8/8` gate; active `make` and `go` processes were present.
+- No CH-048 target, test, compilation, fixture setup, or timing was invoked after this failed sample. No task-owned temporary path was created. This is an environment deferral, not a candidate result; do not reuse the sample.
+- `make -s verify-benchmark-md-update` passed after the documentation update; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. Make emitted pre-existing duplicate-recipe warnings from unrelated modules. Scoped `git diff --check -- BENCHMARK.md GOAL_PROGRESS.md` passed.
+- [x] 2026-12-21 23:43 (0:01) Recorded the fresh CH-048 schedule-002 gate failure before any runner or setup started.
+- [ ] Run CH-048 schedule 002 only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- [ ] Reconcile remaining inspiration-source rows and deduplicate overlapping proposals before counting eligible optimizations.
+- Current raw task checklist count: 394 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3853 Materialize I/O mapping and host-gate deferral — 2026-12-21 23:34 SGT
 
 - A fresh read-only sample at 23:29:50 SGT was load1/load5/load15 `7.60/10.51/11.63` on 32 CPUs. The strict `8/8` candidate gate failed on load5/load15, and a Go/Make process was active at the sample. No candidate target, test, or benchmark was started; do not reuse this sample.
