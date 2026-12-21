@@ -1,5 +1,15 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3851 FTS-011 stale disposition correction — 2026-12-21 22:37 SGT
+
+- Baseline and post-edit `make -s verify-fts-product-ideas` both passed with 39 sequential rows and local links resolved.
+- Immediate `make -s optimization-tmp-current-status` audits after both runs returned total `0`, `remaining: []`. No temporary path was created; no cleanup deletion was needed.
+
+## CP3850 CH-048 schedule-002 host-gate recheck — 2026-12-21 22:30 SGT
+
+- `make -s benchmark-ch048-between-thread-cpu` deferred before runner startup at load1/load5/load15 `9/13.76/12.45`, 3 runnable tasks, 32 CPUs. No timing runner or benchmark scratch was created.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp` prefix scans for `hatrie-cache-ch048-between-thread-cpu.*` and `hatrie-sql-in-*` were empty. No cleanup deletion was needed.
+
 ## CP3849 Redpanda adaptive scheduler source mapping — 2026-12-21 22:16 SGT
 
 - Baseline `make -s verify-redpanda-ideas` passed with 32 sequential rows. The post-edit run passed with the same 32 rows and resolved local links; its immediate owned-temp audit returned total `0`, `remaining: []`.

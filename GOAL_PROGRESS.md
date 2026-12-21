@@ -1,5 +1,29 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3851 FTS-011 stale disposition correction — 2026-12-21 22:37 SGT
+
+- Reconciled `FTS_PRODUCT_IDEAS.md` against the exact FTS-011 v5/v6 records in `BENCHMARK.md` and the current source crosswalk. The row now records v5's 24-byte/one-allocation unchanged-source mismatch and v6's consumed one-shot deferral before fixture setup; neither produced candidate timing or a production edit.
+- Kept the row-local key scan as unimplemented and open only for a materially revised, preregistered method. The v5 and v6 schedules remain closed and must not be retried unchanged.
+- `make -s verify-fts-product-ideas` passed before and after the edit (39 sequential rows, local links resolved). Immediate owned-temp audits after both runs returned total `0`, `remaining: []`.
+- [x] 2026-12-21 22:37 (0:02) Corrected the stale FTS-011 candidate status against the recorded one-shot closures, validated the 39-row map, and verified immediate temporary cleanup.
+- [ ] Select and test the next behavior-preserving candidate with a stable preregistered baseline; roll back regressions and record exact no-retry evidence.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- Current raw task checklist count: 386 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
+## Active checkpoint — CP3850 CH-048 host-gate and command-wire review — 2026-12-21 22:35 SGT
+
+- `make -s benchmark-ch048-between-thread-cpu` exited successfully as a gate deferral: fresh load1/load5/load15 `9/13.76/12.45`, 3 runnable tasks, 32 CPUs. All load limits failed; the controller reported `runner_not_invoked`. No schedule control, candidate timing, or scratch started.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp` scans for `hatrie-cache-ch048-between-thread-cpu.*` and `hatrie-sql-in-*` returned no paths. No cleanup deletion was needed.
+- Re-read `hat/hatCommand/wire.go` and its benchmark history. The Accept preference and exact-media parser schedules are closed at unstable A/A; response-size prepasses failed unchanged-source stability; request-release fusion and inbound read-buffer reuse are closed at unstable controls; bounded request `Values` reuse and oversized-buffer bypass are already implemented. `wire.go` has no worktree diff and its last source change is `7350f112b`. No new wire candidate qualified.
+- [x] 2026-12-21 22:30 (0:01) Rechecked CH-048 schedule 002 through its guarded target; recorded the fresh failed host gate and verified no runner scratch remained.
+- [x] 2026-12-21 22:35 (0:05) Re-read the command-wire source and exact benchmark closures; confirmed no wire candidate is eligible for an unchanged retry.
+- [ ] Run CH-048 schedule 002 only after a fresh strict 8/8 sample; close it without candidate timing if the control is unstable.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict 8/8 gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict 8/8 gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- [ ] Reconcile remaining inspiration-source rows and deduplicate overlapping proposals before counting eligible optimizations.
+- Current raw task checklist count: 385 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3849 Redpanda adaptive scheduler source mapping — 2026-12-21 22:16 SGT
 
 - Reviewed Redpanda's June 18, 2026 adaptive write-request scheduler. Its buddy-group split/merge policy is a distinct algorithmic detail within existing RPD-019 partition parallelism and RPD-001 cross-partition batching, so it was deduplicated rather than counted as a new source row.
