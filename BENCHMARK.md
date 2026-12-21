@@ -43969,6 +43969,7 @@ The first post-retirement fixture syntax check failed only because of a trailing
 - Evidence: `recovery-artifacts/chu13-matchall-stack-scratch-20261208/test-20261208T102008.451222Z.log`. Runner reported `command_exit=1`, `pinned_cpu=0`, and `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, and `remaining: []`.
 - This is a retirement harness dependency failure, not a correctness or performance result. Remove MatchAny's unstable timing-only harness and A/A target while retaining its parity oracle and pinned-host-limit regression. Do not retry either closed timing schedule unchanged.
 
+<a id="candidate-chu13-matchany-pairwise-union-emit-001"></a>
 ### CANDIDATE-CHU13-MATCHANY-PAIRWISE-UNION-EMIT-001 — preregistration — 2026-12-08
 
 - Affected code: `hat/hatDataStructure/ch025_token_postings_index.go:TokenPostingsIndex.MatchAnyInto`. For a multi-term query, the current path adds every row from every posting to a temporary `RoaringBitmap`, then materializes that union into `dst`. The existing CH-U13 benchmark reports 24,192 B/op and 24 allocs/op for the 100,000-row `needle rare` query; this historical baseline is not a current controlled comparison.
