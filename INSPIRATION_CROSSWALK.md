@@ -66,6 +66,41 @@ not retry it unchanged. See the [M065d benchmark](BENCHMARK.md#m065d-incremental
 [M065j rollback](BENCHMARK.md#rejected-m065j-small-cardinality-distinct-arrangement),
 and [M065m A/A closure](BENCHMARK.md#defer-m065m-one-value-inline-distinct-001).
 
+### Combined checklist M090 — independent compute and storage scaling
+
+`INSPIRATION.md` M090 remains unchecked and is an umbrella, not another source
+catalog row. Its checked M090a–M090c items add resolver-only registration,
+context cancellation, and projected source reads; they do not provide a
+distributed compute/storage protocol or independently scalable deployment.
+`SQL_COMPUTE_STORAGE_SEPARATION.md` leaves remote transport, consistency,
+authentication, retries, and data locality with the caller. A non-test search
+under `hat` and `cmd` found no construction or callsite for
+`hatStorage.SQLResolverAdapter`; M090b/M090c are available through optional
+contracts and executor dispatch, but no in-repository remote storage consumer
+was found.
+
+The M090a matched local-engine benchmark reports 1.00x latency with identical
+bytes and allocations, so resolver-only registration itself is not a speedup.
+M090b propagates cancellation but leaves successful payload size unchanged.
+M090c's deterministic 4,096-row synthetic resolver benchmark reports 9.52x
+less source payload and 1.27x regular / 1.19x native query throughput; executor
+heap is effectively unchanged, and the workload is not an in-repository remote
+deployment. Treat this as a promising transport-level capability result, not
+proof of a current application-path gain.
+
+Cross-catalog matches are adjacent rather than equivalent: Product Idea Gaps
+M-U23/M-U24 cover cluster admission and workload priority; Engine MZ-018 is an
+optional managed-query pool, whose saved comparison is 1.11x slower with 1.26x
+the bytes and 1.30x the allocations; Round 2 M221 isolates resource budgets,
+while M222 adds replicated-compute availability and its branch-reported refresh
+cost is 1.97x CPU and 2.00x bytes/allocations. Do not retry M222 unchanged.
+ClickHouse CH-033 fan-out, FTS-024/FTS-025 shard routing, and Redpanda RPD-019
+partition parallelism have different query, cache-locality, or storage-work
+owners. No exact Tarantool counterpart was found. Keep M090 open and outside
+the behavior-preserving optimization count until an existing production
+caller and matched end-to-end workload can demonstrate independent scaling
+without changing contracts or ordinary execution behavior.
+
 ## Full-text search overlap
 
 | Source rows | Current implementation evidence | Remaining work and deduplication |

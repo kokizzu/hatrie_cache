@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3810 M090 compute/storage source map — 2026-12-21 13:45 SGT
+
+- Added the missing combined-checklist M090 map to `INSPIRATION_CROSSWALK.md`. It distinguishes the checked resolver registration, cancellation, and projection subitems from the still-open independent compute/storage scaling objective; records the M090a–c synthetic evidence and its limits; maps adjacent Product Idea Gaps, MZ-018, M221/M222, CH-033, FTS-024/025, and RPD-019 ideas; and preserves the M222 no-retry disposition. No production code, public contract, or behavior changed.
+- A non-test source search under `hat` and `cmd` found no `hatStorage.SQLResolverAdapter` construction/callsite or in-repository remote-storage consumer. Existing M090 benchmark history reports M090a at 1.00x latency with equal bytes/allocations, M090b as cancellation-only with unchanged successful payload size, and M090c at 9.52x lower source payload plus 1.27x regular / 1.19x native throughput on a synthetic resolver fixture; this does not establish a current application-path optimization.
+- The crosswalk self-audit passed 4/4 cases before and after the edit. `verify-product-idea-crosswalk` passed exact coverage at 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool. Scoped `git diff --check` passed. Both immediate owned-temp audits returned `total: 0`, `remaining: []`. Existing duplicate-target Make warnings came from unrelated dirty Make modules.
+- [ ] Publish the M090 map and this checkpoint to verified upstream `master`, then confirm zero ahead/behind.
+- Current raw task checklist count: 321 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3809 SQL aggregation Makefile split — 2026-12-21 13:30 SGT
 
 - `make/c015-simd.mk` started at 7,848 lines / 211,725 bytes. Its trailing 61-line C222 Top-K merge and C223 t-digest workflow block was still outside the included Make modules for those neighboring aggregate workflows. Extracted the exact block into `make/sql-aggregate-c222-c223-targets.mk` and saved the reviewed reconstruction plan at `recovery-artifacts/makefile-split-c222-c223-20261221/plan.json`. The old module is now 7,788 lines / 209,785 bytes; the extracted block remains 61 lines / 1,988 bytes.
