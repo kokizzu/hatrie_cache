@@ -5966,6 +5966,15 @@ stage-c153f-collector:
 benchmark-ch048-between:
 	bash scripts/benchmark-ch048-between.sh
 
+.PHONY: test-ch048-closed-schedule
+test-ch048-closed-schedule:
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s scripts -p 'test_ch048_closed_schedule.py' -v; \
+		test_status=$$?; \
+		$(MAKE) -s optimization-tmp-current-status; \
+		audit_status=$$?; \
+		if [ $$test_status -ne 0 ]; then exit $$test_status; fi; \
+		exit $$audit_status
+
 .PHONY: test-ch048-between
 test-ch048-between:
 	bash scripts/test-ch048-between.sh

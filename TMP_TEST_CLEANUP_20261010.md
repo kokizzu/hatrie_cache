@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3847 CH-048 closed schedule guard regression — 2026-12-21 21:33 SGT
+
+- Test-first `make -s test-ch048-between-thread-cpu-controller` exited nonzero because the legacy `dynamic-aa` path did not reject the closed schedule. A private temporary directory held only a stub `python3` executable; the test could not launch a real benchmark runner. The target's immediate owned-temp audit returned total `0`, `remaining: []`.
+- After changing the legacy path to exit 2 before host probing or runner invocation, `make -s test-ch048-closed-schedule` passed. Its immediate owned-temp audit returned total `0`, `remaining: []`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp` scans for `hatrie-ch048-closed-mode-*`, `hatrie-cache-ch048-between-test.*`, `hatrie-cache-ch048-between-bench.*`, and `hatrie-cache-ch048-between-thread-cpu.*` returned no paths. No timing run or cleanup deletion was needed.
+
 ## CP3819 CH-022 incremental-backup target split — 2026-12-21 15:25 SGT
 
 - Before extraction, `make -s test-split-makefile-section` passed 2/2 and `make -s makefile-modularization-verify` passed; dry-runs for the CH-022 test and benchmark targets showed their existing scripts.

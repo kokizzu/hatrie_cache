@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3847 CH-048 closed schedule guard — 2026-12-21 21:33 SGT
+
+- Retired the closed schedule-001 `dynamic-aa` entry point: it now exits with status 2 and a closed-schedule message before probing the host or invoking a runner. The focused stub-runner test ensures this mode cannot start Go timing; schedule 002 remains the active CH-048 dynamic BETWEEN calibration plan.
+- Test-first regression initially failed against the legacy entry point. After the guard change, `make -s test-ch048-closed-schedule` passed; its immediate owned-temp audit returned total 0. Exact CH-048 `/tmp` prefix scans were empty. No benchmark timing ran.
+- A whole-worktree `git diff --check` still reports an unrelated trailing blank line at `make/optimization.mk:144`; leave that active edit untouched. The admin Go process remains active, and schedule 002 still requires a fresh passing 8/8 host gate.
+- [x] 2026-12-21 21:33 (0:17) Added and passed a regression guard for the closed CH-048 schedule and verified test-owned temporary paths were absent.
+- [ ] Run CH-048 schedule 002 through its guarded Make target only after a fresh strict 8/8 sample; close it without candidate timing if the control is unstable.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict 8/8 gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict 8/8 gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- Current raw task checklist count: 381 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3845 CH-048 thread-CPU control preregistration — 2026-12-21 20:48 SGT
 
 - Re-read the closed CH-048 schedule and its raw timings. The old 500 ms per-subbenchmark wall-clock protocol measured about 148 microseconds/op at 256 rows and 2.5 milliseconds/op at 4,096 rows; arm and paired spreads exceeded 5%. Do not retry schedule 001.
