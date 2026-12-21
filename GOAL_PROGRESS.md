@@ -1,14 +1,14 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3814 correct RPD-011 retry status in the source maps — 2026-12-21 14:26 SGT
+## Active checkpoint — CP3814 correct RPD-011 retry status in the source maps — 2026-12-21 14:28 SGT
 
 - Preflight verified `origin` as `git@github.com:kokizzu/hatrie_cache.git`, primary `master`, and local `HEAD == FETCH_HEAD == origin/master` at `9f6a4ecede6c2b8d4ea2ad96ef5718aa956bd5c4`, zero ahead/behind; only local `master` exists.
 - `REDPANDA_IDEAS.md` and `INSPIRATION_CROSSWALK.md` incorrectly said no RPD-011-specific failed attempt existed. Corrected both maps against the detailed `BENCHMARK.md` history: the public-API `Get` workload ran schedule 001 with 200 ms samples and schedule 002 with 1 s samples; both unchanged-source A/A schedules closed at the 5% stability gate across 1/16/64-victim cells. Neither reached candidate timing and production stayed unchanged. Both exact schedules are marked do-not-retry; reconsider only with a materially different preregistered control method and a representative high-occupancy workload. No API or behavior changed.
 - Baseline and post-edit `test-inspiration-crosswalk-audit` passed 4 cases; `test-redpanda-ideas-audit` passed 7 cases; `verify-redpanda-ideas` passed 32 rows with sequential IDs and resolved local links. `inspect-core-catalog-crosswalk` ran before and after. Every run was immediately followed by `optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`. Scoped `git diff --check` passed.
 - Existing duplicate-recipe warnings come from unrelated dirty Makefile modules. No Go test, benchmark, or production source ran or changed.
 - [x] 2026-12-21 14:26 (0:08) Reconciled the RPD-011 retry disposition against both recorded A/A closures, validated the source maps, and verified zero owned temporary files.
-- [ ] Publish the corrected RPD-011 source maps and verify the upstream receipt.
-- Current raw task checklist count: 325 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 14:28 (0:10) Published the source-map correction as `1f9de4c44409c077928c0f8c5f0c1b93b0df654c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current raw task checklist count: 326 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3813 CH-027/CH-028 dictionary target split — 2026-12-21 14:18 SGT
 
