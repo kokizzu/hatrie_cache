@@ -8,7 +8,8 @@
 - Rechecked the requested `hat/hatCommand/wire.go` screen and relevant `BENCHMARK.md` entries. The current exact-content-type/parser and Accept-selection calibrations remain closed at unstable A/A; the inbound protobuf staging-buffer candidate also closed before candidate comparison after all nine unchanged-source controls failed stability. No unchanged wire schedule is eligible for retry, so no wire source changed.
 - [x] 2026-12-21 15:11 (0:00) Took the fresh gzip target gate; the active-Go guard stopped before runner invocation and the post-run temp/evidence checks were empty.
 - [x] 2026-12-21 15:15 (0:04) Rechecked the saved wire functions and benchmark history; confirmed existing wire candidates remain closed under their recorded no-retry conditions.
-- Current raw task checklist count: 337 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 15:18 (0:03) Published CP3818 as `dfbff817e0bd3259b84ca3ad429364d61542d2f1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current raw task checklist count: 338 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3817 TR-044 compression target split and gzip gate deferral — 2026-12-21 15:01 SGT
 
