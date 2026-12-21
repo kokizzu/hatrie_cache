@@ -8,7 +8,8 @@
 - [x] 2026-12-21 20:20 (0:42) Re-ran `make -s test-tt011-point-in-time-restore-c291`: expired duplicate snapshot keys, JSON/binary journal, snapshot-checkpoint, sequence-bound, and CLI-forwarding cases passed. Immediate owned-temp audit returned total `0`, `remaining: []`; the benchmark remains unrun pending a fresh eligible host gate.
 - [x] 2026-12-21 20:23 (0:00) Tried the guarded TT-011 baseline target; its fresh gate failed on load `9.50/9.19/8.53` with 7 runnable tasks on 32 CPUs. The runner was not invoked and the immediate temporary-file audit returned total `0`.
 - [x] 2026-12-21 20:27 (0:00) Rechecked the guarded TT-011 baseline target after independent source review; its fresh gate failed on load `8.70/8.38/8.32` with 3 runnable tasks. The runner was not invoked and the immediate temporary-file audit returned total `0`.
-- Current raw task checklist count: 373 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-21 20:30 (0:00) Verified the branch policy against both local refs and the remote server: only local `master` exists, `git ls-remote --heads origin` returned only `refs/heads/master`, and `HEAD` matched fetched upstream with zero ahead/behind.
+- Current raw task checklist count: 374 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3841 MVCC immutable-value read candidate — 2026-12-21 19:32 SGT
 
