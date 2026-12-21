@@ -1,5 +1,12 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3811 snapshot gzip fresh host-gate deferral — 2026-12-21 13:52 SGT
+
+- `make -s benchmark-snapshot-gzip-parallel-candidate` sampled a fresh gate at 13:51:58 SGT and returned `host_gate=skip` because an existing Go process was active. The benchmark runner was not invoked; no compile, timing, evidence, or benchmark scratch began. `pgrep -a -x go` identified PID 48799 running an unrelated HakuNeko cleanup command in its own checkout; it was left untouched.
+- The exact evidence path `recovery-artifacts/snapshot-gzip-parallel-candidate-20261221` is absent. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. Existing duplicate-target Make warnings come from unrelated dirty Make modules.
+- [x] 2026-12-21 13:52 (0:00) Took the fresh gzip gate; the active-process guard deferred before runner invocation, and the exact evidence-path and owned-temp checks were empty.
+- Current raw task checklist count: 323 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3810 M090 compute/storage source map — 2026-12-21 13:49 SGT
 
 - Added the missing combined-checklist M090 map to `INSPIRATION_CROSSWALK.md`. It distinguishes the checked resolver registration, cancellation, and projection subitems from the still-open independent compute/storage scaling objective; records the M090a–c synthetic evidence and its limits; maps adjacent Product Idea Gaps, MZ-018, M221/M222, CH-033, FTS-024/025, and RPD-019 ideas; and preserves the M222 no-retry disposition. No production code, public contract, or behavior changed.
