@@ -2692,6 +2692,11 @@ controls before candidate timing. Do not compare its candidate against the old
   consumed; retry only after a later fresh eligible gate.
 - Both attempts are host deferrals, not candidate performance results. Do not
   retry either gate sample.
+- A fresh read-only preflight at 16:50:01 SGT on 2026-12-21 measured
+  load1/load5/load15 `11.19/10.06/9.93`, 10 runnable tasks, and 32 CPUs. All
+  four strict `8/8` checks failed. No SQL test or benchmark process was active;
+  no target, compile, candidate runner, or scratch was started. This is another
+  host deferral, not a control result; do not reuse the sample.
 
 ## CH-030 GROUP BY Key Limit
 
