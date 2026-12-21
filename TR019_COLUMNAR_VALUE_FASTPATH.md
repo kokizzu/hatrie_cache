@@ -10,9 +10,12 @@ the plain `Columns` map, so those probes were unnecessary.
 
 The fast path applies only when all optional physical-layout maps are `nil`. It
 reads the plain column directly and keeps the existing specialized-layout
-precedence for mixed batches. This is not the larger schema-aware tuple
-field-offset cache proposed by TR-19; that remains open because public SQL rows
-are still dynamic maps.
+precedence for mixed batches. It is separate from TR-19's schema-aware offset
+cache, which is implemented as an opt-in `ColumnarBatch.PrepareFieldOffsets`
+sidecar for reused mixed layouts. That cache is not enabled by default and
+does not replace the separate dynamic-map `SQLRow` path. See
+[TR-019 Tuple Field-Offset Cache](TR019_TUPLE_FIELD_OFFSETS.md) and its
+[benchmark](BENCHMARK.md#tr-019-tuple-field-offset-cache).
 
 ## Verification
 
