@@ -13,10 +13,11 @@
 - [x] 2026-12-22 00:57 (0:17) Rechecked command-wire history and the closed CH-025/TT-024 union attempts, validated the distinct density-aware FTS-039 preregistration and crosswalk link, and published them as `f049e4aaabb96cbcdad5286d525dcdb8d452b5ba`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [x] 2026-12-22 01:14 (0:10) Added the expanded test-only density-path parity fixture and cleanup-owning Make target; parity passed against unchanged production and the immediate owned-temp audit was empty. Published as `879a7844bd2d2f028cdd2340c58aea682cead901`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [x] 2026-12-22 01:16 (0:00) Captured the failed pre-setup FTS-039 host gate and verified no runner or scratch started; do not reuse the sample.
+- [ ] Implement and unit-test the gated FTS-039 CPU-time A/A harness/controller; keep any timing run behind a fresh strict `8/8` host gate.
 - [ ] Run the unchanged-source CPU-time A/A schedule only after a later fresh strict `8/8` host gate; latest sample failed load5, load15, and runnable count, so no timing ran.
 - [ ] Compare the sparse density path with frozen production only after stable controls; adopt only if parity, allocation/byte, sparse-win, and dense-control gates all pass.
 - [ ] Publish the test and candidate decision at a validated checkpoint, rolling back production if any gate fails.
-- Current raw task checklist count: 400 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 400 completed, 132 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3857 C153/C154 C015 Makefile split — 2026-12-22 00:36 SGT
 
