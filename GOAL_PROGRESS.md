@@ -1,5 +1,18 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3793 bounded test-only parallel gzip candidate — 2026-12-21 08:45 SGT
+
+- Resume preflight fetched verified `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `95fc7235b2b8c491469092ae5478287c88015416`, zero ahead/behind, and only local `master`. Existing unrelated working-tree edits and recovery artifacts remain untouched.
+- The first test-only worker draft independently compressed ordered chunks as standard gzip members and passed payload, restore, manifest, error, and race checks. Source review found its out-of-order `pending` map could grow to the whole snapshot when an early chunk lagged. That draft is rejected; do not retry it unchanged.
+- Replaced it with a fixed-size dispatch window. The helper seeds at most one chunk per worker and schedules one replacement only after an earlier chunk has been written in order. Therefore scheduled-but-not-written compressed chunks never exceed the worker count. Production snapshot code remains unchanged.
+- `make -s test-snapshot-gzip-compatibility` passed (`hat/hatCache`, 0.249s; wrapper wall time 0:35). `make -s test-snapshot-gzip-compatibility-race` passed (`hat/hatCache`, 1.054s; wrapper wall time 1:09). The normal wrapper removed `/tmp/hatrie-snapshot-gzip-compatibility.767c7t`; the race wrapper removed `/tmp/hatrie-snapshot-gzip-compatibility.6oNi9d`. Each immediate owned-temp audit returned total 0 and `remaining: []`.
+- The red test-first compile failure is recorded in `TMP_TEST_CLEANUP_20261010.md`; its unchanged source was not rerun. A routine `sed -i` attempt to update the private external checklist exited 4 because its directory is read-only (`Read-only file system`); no checklist content changed. This project checkpoint is the writable progress record for this session.
+- No performance benchmark or production edit ran. The previous failed host sample is stale and was not reused; candidate timing needs a later fresh eligible `8/8` gate with matched serial/candidate settings and output-size, allocation, and retained-memory checks.
+- [x] 2026-12-21 08:45 (0:09) Replaced the unbounded reorder map with a fixed-size dispatch window and passed normal plus race acceptance; both wrappers removed all task-owned temporary files.
+- [ ] Measure the unchanged serial writer and test-only candidate under matched settings only after a fresh eligible `8/8` gate.
+- [ ] Publish the CP3793 candidate and cleanup checkpoint to verified `master` and verify the upstream receipt.
+- Current raw task checklist count: 280 completed, 132 unfinished. Optimization queue count remains 269 complete, 117 unfinished; unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3792 snapshot gzip compatibility acceptance test — 2026-12-21 00:10 SGT
 
 - Resume preflight fetched verified `origin master`; `HEAD`, `FETCH_HEAD`, `origin/master`, and `origin/HEAD` matched at `70410c3caa5baaa7e226c85b2ea43b57ca72878c`, zero ahead/behind, and only local `master`. Existing unrelated working-tree edits and recovery artifacts remain untouched.
@@ -8,9 +21,10 @@
 - `make -s test-inspiration-crosswalk-audit` passed all 4 cases and `make -s verify-product-idea-crosswalk` verified 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows. Each immediate temp audit returned total 0 and `remaining: []`; scoped whitespace validation passed. Make printed the existing duplicate-target warnings from unrelated dirty modules.
 - CP3792 content commit `40e435b7e074bdef710a299ad7e475d7307f4d17` is published. Post-push standalone fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero ahead/behind, with only remote `master`; all six scoped files are clean.
 - No compression benchmark or production candidate ran. The failed 23:36:23 SGT `8/8` sample is stale and was not reused; a new eligible sample is required before matched performance measurements.
+- Test-first red step: the expanded acceptance case calls `writeSnapshotGzipParallelCandidate` before that test-only helper exists. `make -s test-snapshot-gzip-compatibility` exited 2 before test execution, as expected. Compiler detail was truncated behind repeated Make warnings; do not repeat the unchanged source. The immediate cleanup audit returned total 0 and `remaining: []`, and a follow-up exact evidence-prefix scan found no path. No production edit or benchmark ran.
 - [x] 2026-12-21 00:09 (0:34) Added and ran the gzip compatibility acceptance test through its Make target; it passed and all test-owned temp paths were removed.
 - [x] 2026-12-21 00:12 (0:02) Validated the crosswalk and scoped documentation; both immediate task-owned temp inventories were empty.
-- [ ] Design and measure a test-only parallel gzip candidate after a later fresh eligible `8/8` gate; keep production unchanged unless parity passes and measurements show a useful win without a material resource tradeoff.
+- [ ] Measure the unchanged serial writer and test-only candidate under matched settings only after a fresh eligible `8/8` gate.
 - [x] 2026-12-21 00:14 (0:02) Published CP3792 as `40e435b7e074bdef710a299ad7e475d7307f4d17`; post-push fetch verified zero ahead/behind and only remote `master`.
 - Optimization queue count remains 269 complete, 117 unfinished; unique eligible optimization count remains unknown.
 
@@ -26,7 +40,7 @@
 - [x] 2026-12-20 23:54 (0:11) Mapped ClickHouse parallel gzip to Hatrie's serial snapshot writer and recorded the compatibility, benchmark, and resource gates.
 - [x] 2026-12-20 23:55 (0:02) Validated the crosswalk and documentation checks; immediate owned-temp audits were empty.
 - [x] 2026-12-20 23:57 (0:02) Published CP3791 content as `ab07ba970ea82ce3bb182c4a7b6df1f78a612f77`; post-push fetch verified zero ahead/behind and only remote `master`.
-- [ ] Add test-first snapshot gzip parity coverage and run the unchanged-source/candidate measurements only after a later fresh eligible `8/8` gate.
+- [ ] Run matched unchanged-source/test-only-candidate measurements only after a later fresh eligible `8/8` gate; test-first compatibility coverage is complete in CP3792.
 - [ ] Reconcile older open source rows and continue independent candidate screening without repeating closed schedules.
 - Optimization queue count remains 269 complete, 117 unfinished; unique eligible optimization count remains unknown.
 

@@ -571,10 +571,15 @@ measurements combine capture and output, so they do not establish a compression
 gain. Treat this as a separate candidate from the prior gRPC gzip transport
 buffer work. Check decoded payload, restore, reader interoperability, journal
 sequence, manifest, and error parity before comparing matched elapsed time,
-compressed size, allocations, and peak memory. It remains unimplemented and
-unmeasured. The baseline gzip compatibility acceptance test now passes; it is
-not a parallel-writer result. See CP3791 and CP3792 in
-[`GOAL_PROGRESS.md`](GOAL_PROGRESS.md).
+compressed size, allocations, and peak memory. The production snapshot writer
+remains serial. A test-only multi-member draft passed payload, restore, manifest,
+error, and race checks, but its out-of-order buffer could grow with the snapshot
+size when an early chunk lagged; that draft is rejected. The replacement uses a
+fixed dispatch window: it schedules at most one chunk per worker and schedules
+each replacement only after ordered output, so the reorder buffer is bounded by
+the worker count. Its normal and race acceptance tests pass. Matched performance
+and retained-memory measurements remain open behind a fresh eligible `8/8` gate.
+See CP3791, CP3792, and CP3793 in [`GOAL_PROGRESS.md`](GOAL_PROGRESS.md).
 
 All 50 ClickHouse Product Idea Gaps rows now have an explicit entry, including
 rows with no direct counterpart. A link can indicate direct overlap or only an

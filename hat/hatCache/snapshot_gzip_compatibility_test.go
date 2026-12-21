@@ -73,6 +73,51 @@ func TestSnapshotGzipBestBinaryCompatibility(t *testing.T) {
 		t.Fatalf("decoded gzip payload differs from binary snapshot: got %d bytes, want %d", len(decodedPayload), binarySnapshot.Len())
 	}
 
+	var parallelCandidate bytes.Buffer
+	if err := writeSnapshotGzipParallelCandidate(&parallelCandidate, binarySnapshot.Bytes(), gzip.BestCompression, 1024, 3); err != nil {
+		t.Fatalf("writeSnapshotGzipParallelCandidate() error = %v", err)
+	}
+	candidateReader, err := gzip.NewReader(bytes.NewReader(parallelCandidate.Bytes()))
+	if err != nil {
+		t.Fatalf("candidate gzip.NewReader() error = %v", err)
+	}
+	candidatePayload, readErr := io.ReadAll(candidateReader)
+	candidateCloseErr := candidateReader.Close()
+	if readErr != nil || candidateCloseErr != nil {
+		t.Fatalf("reading candidate gzip stream errors = %v/%v", readErr, candidateCloseErr)
+	}
+	if !bytes.Equal(candidatePayload, binarySnapshot.Bytes()) {
+		t.Fatalf("candidate payload differs from binary snapshot: got %d bytes, want %d", len(candidatePayload), binarySnapshot.Len())
+	}
+
+	candidateDigest := sha256.Sum256(parallelCandidate.Bytes())
+	candidateManifest := SnapshotManifest{
+		JournalSequence: binaryMetadata.JournalSequence,
+		Format:          SnapshotFormatGzipBestBinary,
+		SizeBytes:       int64(parallelCandidate.Len()),
+		SHA256:          hex.EncodeToString(candidateDigest[:]),
+	}
+	candidatePath := filepath.Join(t.TempDir(), "parallel-candidate.gz")
+	if err := os.WriteFile(candidatePath, parallelCandidate.Bytes(), 0o600); err != nil {
+		t.Fatalf("WriteFile(candidate) error = %v", err)
+	}
+	if err := VerifySnapshotManifest(candidatePath, candidateManifest); err != nil {
+		t.Fatalf("VerifySnapshotManifest(candidate) error = %v", err)
+	}
+	candidateRestored := newTestTrie(t)
+	defer candidateRestored.Destroy()
+	candidateMetadata, err := candidateRestored.LoadSnapshotWithMetadata(candidatePath)
+	if err != nil {
+		t.Fatalf("LoadSnapshotWithMetadata(candidate) error = %v", err)
+	}
+	if candidateMetadata.JournalSequence != journal.Sequence() || candidateRestored.GetString("alpha") != "first" || candidateRestored.GetString("large") != largeValue {
+		t.Fatalf("candidate restored checkpoint/values = %d/%q/%d bytes, want %d/first/%d bytes", candidateMetadata.JournalSequence, candidateRestored.GetString("alpha"), len(candidateRestored.GetString("large")), journal.Sequence(), len(largeValue))
+	}
+	candidateWriteErr := errors.New("parallel candidate output sentinel")
+	if err := writeSnapshotGzipParallelCandidate(snapshotGzipCompatibilityErrorWriter{err: candidateWriteErr}, binarySnapshot.Bytes(), gzip.BestCompression, 1024, 3); !errors.Is(err, candidateWriteErr) {
+		t.Fatalf("writeSnapshotGzipParallelCandidate(error writer) error = %v, want %v", err, candidateWriteErr)
+	}
+
 	var manifestSnapshot bytes.Buffer
 	manifest, err := journal.WriteSnapshotWithManifest(trie, &manifestSnapshot, SnapshotFormatGzipBestBinary)
 	if err != nil {

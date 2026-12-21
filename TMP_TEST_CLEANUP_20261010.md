@@ -1,5 +1,17 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3793 first parallel gzip draft tests and rejected memory bound — 2026-12-21 00:30 SGT
+
+- The first test-only draft passed `make -s test-snapshot-gzip-compatibility` (`hat/hatCache`, 0.023s; wrapper wall time about 0:30) and `make -s test-snapshot-gzip-compatibility-race` (`hat/hatCache`, 1.057s; wrapper wall time about 0:53).
+- Each wrapper removed and verified its exact evidence directory; the race wrapper kept its Go cache and Go temp directory inside that same owned path. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact evidence-prefix scan found no paths.
+- Neither run benchmarked performance or changed production code. Later source review found the out-of-order pending map could grow to the full compressed snapshot when the first chunk lagged. Reject this draft; rerun parity and race only after replacing it with a fixed-size dispatch window.
+
+## CP3793 parallel gzip candidate expected-red test-first step — 2026-12-21 00:24 SGT
+
+- The expanded `make -s test-snapshot-gzip-compatibility` target exited `2` during Go compilation before any test body ran. The new acceptance case intentionally references `writeSnapshotGzipParallelCandidate` before its test-only implementation. The compiler output was truncated after the Makefile's existing duplicate-target warnings; do not repeat this unchanged source.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; a follow-up scan found no `/tmp/hatrie-snapshot-gzip-compatibility.*` evidence directory. The target's private test cache/evidence paths were removed.
+- This is the expected red phase, not a gzip performance result. Production code and benchmark state are unchanged.
+
 ## CP3792 gzip compatibility test — 2026-12-21 00:09 SGT
 
 - `make -s test-snapshot-gzip-compatibility` passed (`hat/hatCache`, 0.013s; wrapper wall time about 0:34). The isolated Go runner reported `scratch_removed=True`.
@@ -34590,3 +34602,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The 22:46:47 SGT sample failed the `8/8` gate at load1/load5/load15 `7.92/9.32/9.67`, 10 runnable tasks, 32 CPUs. The benchmark runner was not invoked and no task-owned path was created.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-mz035-go.*` scan was empty. No cleanup was required.
+
+## Snapshot gzip bounded candidate verification — 2026-12-21 08:45 SGT
+
+- The initial test-only parallel gzip draft passed functional and race checks, but source review found its out-of-order pending map could grow to the full snapshot when the first chunk lagged. That draft is rejected and must not be retried unchanged.
+- The replacement uses a fixed dispatch window capped at the worker count. `make -s test-snapshot-gzip-compatibility` passed (`hat/hatCache`, 0.249s; wrapper wall time 0:35). The wrapper selected `/tmp/hatrie-snapshot-gzip-compatibility.767c7t`, removed it, and verified it absent.
+- `make -s test-snapshot-gzip-compatibility-race` passed (`hat/hatCache`, 1.054s; wrapper wall time 1:09). The wrapper selected `/tmp/hatrie-snapshot-gzip-compatibility.6oNi9d`, removed it, and verified it absent.
+- Both wrappers ran the immediate `make -s optimization-tmp-current-status` audit; each reported `total: 0`, `remaining: []`. No task-owned temp paths remain. No performance benchmark or production change ran; matched timing still requires a later fresh eligible `8/8` gate.
