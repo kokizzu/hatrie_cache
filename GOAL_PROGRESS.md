@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3888 CH-002 primary-mark workflow Makefile split — 2026-12-22 15:20 SGT
+
+- Screened the clean 5,573-line `make/c015-simd.mk` after rechecking the oversized module inventory. The contiguous CH-002 primary-mark/index workflow occupies lines 906-960 (55 lines); its target names occur only in this source module, and `make/ch002-primary-mark-workflow-targets.mk` does not exist. The following global engine-catalog targets and preceding M065 include are outside the selection.
+- This was read-only screening: no test, production code, Makefile edit, benchmark, or temporary path was created.
+- [x] 2026-12-22 15:20 (0:03) Selected a clean, cohesive CH-002 workflow block for the next test-first Makefile extraction.
+- [ ] Run baseline split checks, extract the CH-002 block, verify exact recipes and cleanup, then publish the validated split on `master`.
+- Current whole-file checkbox count: 25,276 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3887 MZ-028/MZ-005 arrangement/sealed-run Makefile split — 2026-12-22 15:10 SGT
 
 - Before extraction, `make -s makefile-modularization-verify` passed and its immediate owned-temp audit returned `total: 0`, `remaining: []`. `make -s test-split-makefile-section` passed 2/2 in 0.346s; its immediate audit returned zero. The representative dry-run checksum for `test-mz028-temporal-arrangement`, `benchmark-mz028-temporal-arrangement`, `test-mz005-sealed-run`, and `benchmark-mz005-sealed-run` was `77906551 190`.
@@ -8,7 +16,7 @@
 - No Go test, benchmark, product source, public API, or runtime behavior changed. `make/tt048-priority-visibility-queue.mk` decreased from 3,756 to 3,681 lines. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
 - Published the split, reviewed plan, and cleanup record as `6505dc4d970d65d0f407ad91162649ca4bc84c9e`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [x] 2026-12-22 15:14 (0:04) Published the MZ-028/MZ-005 workflow split and verified the exact commit on `origin/master`.
-- [ ] Inspect the next oversized Makefile module and select a clean, independently verifiable extraction.
+- [x] 2026-12-22 15:20 (0:03) Inspected the next clean oversized module and selected the contiguous CH-002 primary-mark workflow block; duplicate target and destination checks passed.
 - Current whole-file checkbox count: 25,275 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3886 MZ-020/MZ-021 sink-workflow Makefile split — 2026-12-22 14:58 SGT
