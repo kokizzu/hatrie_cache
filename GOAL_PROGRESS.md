@@ -6,7 +6,8 @@
 - The pre-edit `make -s test-ch038` baseline exited successfully. After the test edit, `make -s test-ch038` also exited successfully. The Make-launched test was collected to exit 0 before its immediate `make -s optimization-tmp-current-status` audit, which returned total `0`, `remaining: []`. Exact `/tmp/go-build*` inventories before and after were identical; no test-owned path remained and no pre-existing path was touched. `gofmt -d hat/hatSql/bitmap_aggregate_test.go` and scoped `git diff --check` passed.
 - A fresh read-only `/proc/loadavg` sample at 21:27 SGT was `9.27/8.54/8.66`, runnable `7` on 32 CPUs. Load1/load5/load15 failed the strict `8/8` timing gate. No benchmark target or Go runner started; do not reuse this sample. Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
 - [x] 2026-12-22 21:27 (0:04) Added and passed CH-38 OR/AND/XOR parity coverage and verified cleanup; deferred matched timing on a fresh failed host gate.
-- Current whole-file checkbox count: 25,375 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 21:35 (0:08) Published the validated parity test and checkpoint as `865adb8b7ee3edd71af7c3b216ede3549f310edb`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current whole-file checkbox count: 25,376 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3923 M052ae duplicate gate-entry reconciliation — 2026-12-22 21:20 SGT
 

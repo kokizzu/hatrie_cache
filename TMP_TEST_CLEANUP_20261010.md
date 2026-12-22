@@ -35075,3 +35075,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-ch038` passed before and after the test-only parity addition. The post-edit test session exited 0 before the immediate `make -s optimization-tmp-current-status` audit, which returned total `0`, `remaining: []`.
 - Exact `/tmp/go-build*` inventories before and after were identical; no task-owned Go build path remained, and existing unrelated paths were preserved. No benchmark ran because load1/load5/load15 failed the strict `8/8` gate.
 - Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- Published the test and cleanup record as `865adb8b7ee3edd71af7c3b216ede3549f310edb`; post-push fetch verified the commit on `origin/master` with zero ahead/behind.
