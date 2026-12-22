@@ -7,7 +7,7 @@
 - No Go test or benchmark ran during this read-only review. Test-first `make -s verify-benchmark-md-update` passed before this note; the immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - [x] 2026-12-22 16:27 (0:07) Verified the TT-012 source mapping and excluded its additive API from the behavior-preserving optimization tally.
 - Published as `9bd6cc223`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
-- [x] 2026-12-22 16:29 (0:01) Published the TT-012 mapping review on `origin/master` and verified the push.
+- [x] 2026-12-22 16:28 (0:01) Published the TT-012 mapping review on `origin/master` and verified the push.
 - Current whole-file checkbox count: 25,292 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3892 TT-011 source-to-source mapping review — 2026-12-22 16:14 SGT
