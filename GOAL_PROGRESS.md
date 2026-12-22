@@ -6,9 +6,9 @@
 - [x] 2026-12-23 02:14 (0:08) Rechecked exact T216 SHA, current `LSMTable` and `SpillableArrangement` owners/callers, branch benchmark, and prior review. The branch's write-only 1.40x result excludes maintenance; its complete cycle is 1.19x slower with more allocation and retained-run debt. `BENCHMARK.md` has no exact T216 record despite CP2054 saying it does. No production tests or benchmarks ran; do not retry the candidate unchanged.
 - [x] 2026-12-23 02:18 (0:04) Updated the T216 Round 2 row and crosswalk, restored the missing exact-SHA benchmark record, and corrected the older CP2046 `SpillableArrangement.Stats()` claim. T216 has no T215 `Space` prerequisite; the failed full-cycle result remains the disposition. No production source changed.
 - [x] 2026-12-23 02:21 (0:03) Ran the Markdown/catalog validators twice; both passed with four audit cases, 652 catalog IDs, 115/154 Round 2 references, and benchmark Markdown verification. Reviewed the exact five-file diff; scoped `git diff --check` passed, and immediate temp audits returned total 0. The whole-worktree whitespace check found only an unrelated extra blank line in the user's `make/optimization.mk`; preserved. No Go test or benchmark ran.
-- [ ] Publish the validated T216 mapping checkpoint to verified `origin/master`.
-- [ ] Publish and verify the T216 publication receipt on `origin/master`.
-- Current GOAL_PROGRESS checkbox count after validation: 25,461 completed and 9,342 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-23 02:24 (0:03) Published the validated T216 mapping as `2524ead68947480298b6d4ac9ffd3bb8df7975ed`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- [x] 2026-12-23 02:25 (0:01) Recorded and published this receipt for mapping commit `2524ead68947480298b6d4ac9ffd3bb8df7975ed`; post-push fetch confirmed the mapping commit is on `origin/master`, zero ahead/behind.
+- Current GOAL_PROGRESS checkbox count after receipt: 25,463 completed and 9,340 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
 
 <a id="cp3937-t214-reassessment-and-t215-follow-up-2026-12-23-0138-sgt"></a>
 ## Active checkpoint — CP3937 T214 reassessment and T215 follow-up — 2026-12-23 01:38 SGT
