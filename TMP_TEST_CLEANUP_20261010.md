@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3942 FTS-039 density A/A unstable-control run and cleanup — 2026-12-23 03:03 SGT
+
+- `make -s benchmark-ch025-matchany-density-aa` passed its outer and in-test host gates, completed the 31.87s unchanged-source control, then exited nonzero because the registered stability limits failed. Candidate timing did not run.
+- Evidence retained at `recovery-artifacts/ch025-matchany-density-20261222/test-20261222T185741.816129Z.log`. The isolated runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`, and `find /tmp -maxdepth 1 -mindepth 1 -name 'hatrie-sql-in-*' -print` returned no paths. No test-owned `/tmp` files remained, so no deletion was needed.
+- [x] 2026-12-23 03:03 (0:10) Verified runner cleanup and recorded the unstable-control outcome. The raw log is retained because it proves the retry boundary; unrelated existing `/tmp` paths were not changed.
+
 ## CP3919 CH-42 window-frame exclusion crosswalk — 2026-12-22 20:48 SGT
 
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` each passed all 4 cases. Each was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.

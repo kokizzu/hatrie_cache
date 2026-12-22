@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3942 FTS-039 density A/A unstable-control closure — 2026-12-23 03:03 SGT
+
+- Ran `make -s benchmark-ch025-matchany-density-aa` on the unchanged production path after the outer strict `8/8` gate passed (`3.44/5.73/5.72`, 4 runnable tasks, 32 CPUs). In-test gates passed across all blocks for the four-rare and common-plus-rare controls.
+- The preregistered same-source controls failed stability: four-rare live/frozen/paired spreads were `19.61%/17.05%/8.25%`; common-plus-rare live/frozen spreads were `6.74%/7.68%`. The test ran 31.87s; target wall time was about 0:50. Candidate timing never started, no candidate gain or regression was measured, and production remains unchanged. Close this schedule and do not retry it unchanged.
+- Evidence: `recovery-artifacts/ch025-matchany-density-20261222/test-20261222T185741.816129Z.log` (23,472 bytes, retained as the failure record). The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`, and the exact `/tmp/hatrie-sql-in-*` scan was empty.
+- [x] 2026-12-23 03:03 (0:10) Closed the FTS-039 schedule at unstable unchanged-source controls, recorded that candidate timing did not run, and verified runner cleanup.
+- [ ] Reconsider FTS-039 only with a materially different preregistered stability method and a representative current workload; keep production unchanged until every gate passes.
+- Current whole-file checkbox count: 25,476 complete / 9,337 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3941 CH-048 schedule-002 fresh gate deferral — 2026-12-23 02:53 SGT
 
 - Revalidated the open CH-048 dynamic numeric `BETWEEN` candidate from CP3845/CP3894. Its schedule 001 remains closed on unstable wall-clock A/A; only the preregistered thread-CPU schedule 002 is eligible. The primary candidate hunk is still unaccepted and has no candidate performance result.
@@ -888,9 +897,9 @@
 - Publication verified: `3cd24d1e64e140071901b5f78209b12a3ca1a52f` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 09:22 (0:07) Published the M032/M033 frontier target extraction to `origin/master`; exact reconstruction and target checks passed, and unrelated working-tree edits remain untouched.
 - [x] 2026-12-22 09:33 (0:05) Continued the Makefile split by extracting the M065 extension targets.
-- [ ] Run the unchanged-source FTS-039 CPU-time A/A schedule only after a later fresh strict `8/8` gate; the latest sample failed runnable count before setup. Do not reuse it.
-- [ ] Compare the sparse density path with frozen production only after stable controls; require parity, resource, sparse-win, and dense-control gates.
-- [ ] Publish the FTS-039 candidate decision at a validated checkpoint, rolling back production if any gate fails.
+- [x] 2026-12-23 03:03 (0:10) Ran and closed the unchanged-source FTS-039 schedule after it failed the stability gate; see CP3942 and the exact benchmark log.
+- [ ] Compare the sparse density path with frozen production only after a materially different preregistered control method achieves stable controls; schedule 002 is closed before candidate timing. Require parity, resource, sparse-win, and dense-control gates.
+- [x] 2026-12-23 03:03 (0:10) Published the CP3942 schedule decision: no candidate timing or production change; retain the current implementation pending a materially changed stable method.
 - [ ] Run CH-048 schedule 002 only after a later fresh strict `8/8` gate; the latest sample failed load5 and load15 before runner startup.
 126 more task pending, see /home/kyz/go/src/hatrie_cache/GOAL_PROGRESS.md
 - Current raw task checklist count: 413 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
@@ -904,9 +913,9 @@
 - The source/test correction and other dirty work remain preserved. This checkpoint changes the focused test wrapper and records verification; it does not accept a performance optimization.
 - Publication verified: `f8a77c2713f0de6875b941b9d5305bb5003d7b13` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 03:24 (0:12) Published the isolated T-U54 focused-test wrapper and cleanup evidence; the pushed checkpoint is verified on `origin/master`, while the unmeasured correctness candidate remains preserved.
-- [ ] Run the unchanged-source FTS-039 CPU-time A/A schedule only after a later fresh strict `8/8` gate; the latest sample failed runnable count before setup. Do not reuse it.
-- [ ] Compare the sparse density path with frozen production only after stable controls; require parity, resource, sparse-win, and dense-control gates.
-- [ ] Publish the FTS-039 candidate decision at a validated checkpoint, rolling back production if any gate fails.
+- [x] 2026-12-23 03:03 (0:10) Ran and closed the unchanged-source FTS-039 schedule after it failed the stability gate; see CP3942 and the exact benchmark log.
+- [ ] Compare the sparse density path with frozen production only after a materially different preregistered control method achieves stable controls; schedule 002 is closed before candidate timing. Require parity, resource, sparse-win, and dense-control gates.
+- [x] 2026-12-23 03:03 (0:10) Published the CP3942 schedule decision: no candidate timing or production change; retain the current implementation pending a materially changed stable method.
 - [ ] Run CH-048 schedule 002 only after a later fresh strict `8/8` gate; the latest sample failed load5 and load15 before runner startup.
 - [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
 126 more task pending, see /home/kyz/go/src/hatrie_cache/GOAL_PROGRESS.md
@@ -922,9 +931,9 @@
 - [x] 2026-12-22 02:38 (0:03) Recorded a fresh guarded A/A deferral (`7.62/6.90/8.12`, 4 runnable/32 CPUs); load15 failed and the runner was not invoked. Do not reuse the sample.
 - [x] 2026-12-22 02:35 (0:04) Added estimator-threshold parity coverage for exact and just-over 64- and 128-posting bounds; focused parity passed, scratch was removed, and temp audit was empty. Production remains unchanged.
 - [x] 2026-12-22 02:30 (0:03) Recorded a fresh guarded A/A deferral (`9.29/9.66/9.61`, 6 runnable/32 CPUs); load1/load5/load15 failed and the runner was not invoked. Immediate temp audit was empty.
-- [ ] Run the unchanged-source FTS-039 CPU-time A/A schedule only after a later fresh strict `8/8` gate; the latest sample failed runnable count before setup. Do not reuse it.
-- [ ] Compare the sparse density path with frozen production only after stable controls; require parity, resource, sparse-win, and dense-control gates.
-- [ ] Publish the FTS-039 candidate decision at a validated checkpoint, rolling back production if any gate fails.
+- [x] 2026-12-23 03:03 (0:10) Ran and closed the unchanged-source FTS-039 schedule after it failed the stability gate; see CP3942 and the exact benchmark log.
+- [ ] Compare the sparse density path with frozen production only after a materially different preregistered control method achieves stable controls; schedule 002 is closed before candidate timing. Require parity, resource, sparse-win, and dense-control gates.
+- [x] 2026-12-23 03:03 (0:10) Published the CP3942 schedule decision: no candidate timing or production change; retain the current implementation pending a materially changed stable method.
 - [ ] Run CH-048 schedule 002 only after a later fresh strict `8/8` gate; the latest sample failed load5 and load15 before runner startup.
 - [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
 126 more task pending, see /home/kyz/go/src/hatrie_cache/GOAL_PROGRESS.md
