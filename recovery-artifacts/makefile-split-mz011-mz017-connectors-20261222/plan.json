@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "fe117b33e87e8e79f90f92f6bcad1891570217c2cf66d7a56fbf6c8f26c28b98",
+  "source_line_count": 5767,
+  "start_line": 1506,
+  "end_line": 1637,
+  "end_anchor": "include make/mz018-mz019-resource-pools-targets.mk",
+  "section_sha256": "9db15c33cd6c417ce17ab799c024f4cf05a462e3bc1a457b2717d10c4184d403",
+  "section_line_count": 132,
+  "module_sha256": "b700e472b0492215c1758dff6af766e60cacdc2894455f4478dcbeb0e58d57a0",
+  "module_line_count": 131,
+  "separator_newlines": 1,
+  "destination": "make/mz-connector-workflow-targets.mk",
+  "include_line": "include make/mz-connector-workflow-targets.mk"
+}

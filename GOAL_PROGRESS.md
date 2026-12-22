@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3883 MZ-011–MZ-017 connector-workflow Makefile split — 2026-12-22 14:39 SGT
+
+- Initial read-only inspection passed a nonexistent `scripts/makefile_section_report.py` path to `rg`, which returned status 2; the command still found the real inventory target. A follow-up `ls` of two not-yet-created candidate paths also returned status 2. Nothing changed. Recovered by inspecting the existing Make target and splitter, then checking the exact anchors and destinations.
+- Before extraction, `make -s makefile-modularization-verify` passed and its immediate owned-temp audit returned `total: 0`, `remaining: []`. `make -s test-split-makefile-section` passed 2/2 in 0.376s; its immediate audit also returned zero. The representative target dry-run checksum for `test-mz011-sink`, `benchmark-mz012-sink`, `test-mz014-upsert`, and `benchmark-mz017-restore-workers` was `4052930950 272`.
+- Extracted the contiguous 132-line MZ-011 through MZ-017 connector-workflow block from `make/c015-simd.mk:1506-1637`. The reviewed plan found 60 target definitions and created `make/mz-connector-workflow-targets.mk` (131 lines, 3,362 bytes), leaving the include at the original position.
+- `make -s makefile-split-verify` reconstructed the exact pre-split source. Post-extraction `make -s makefile-modularization-verify` passed; `make -s test-split-makefile-section` passed 2/2 in 0.318s; the immediate owned-temp audit returned `total: 0`, `remaining: []`. The same four-target dry-run checksum remained `4052930950 272`.
+- No Go test, benchmark, production source, public API, or runtime behavior changed. The C015 module decreased from 5,767 to 5,637 lines. Existing duplicate-recipe warnings are from unrelated dirty Makefile modules, which remain untouched.
+- [x] 2026-12-22 14:39 (0:07) Verified the baseline and post-split Make checks, exact source reconstruction, and representative target recipe parity.
+- [ ] Commit and publish this extraction, its verified plan, and checkpoint/cleanup notes; verify the commit on `origin/master` with zero ahead/behind.
+- Current whole-file checkbox count: 25,266 completed and 9,109 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3882 typed-table cache Makefile split — 2026-12-22 14:27 SGT
 
 - Test-first baseline passed before extraction: `make -s makefile-modularization-verify` and `make -s test-split-makefile-section` (2/2, 0.322s). Each immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
