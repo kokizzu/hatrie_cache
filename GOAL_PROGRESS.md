@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3907 CH-U15/CH-32 decimal-kernel crosswalk — 2026-12-22 18:46 SGT
+
+- Expanded the source mapping for Product Idea Gaps `CH-U15` and Backlog `CH-32`. The portable word kernels own fixed-width decimal compare/add/subtract and batch masks; RowBinary statistics use fixed-width comparison for decimal min/max pruning. Add/Sub/Filter have no non-test in-repository caller, so their 1,024-value speedups remain kernel-level measurements rather than end-to-end query gains.
+- Kept the codec decision separate: CH-32's opt-in Decimal128 encoding is 1.14x slower with a 1.63x smaller payload; Decimal256 is 1.63x slower and 1.23x larger on the recorded 10,000-row input. Legacy string DECIMAL remains the default. C247 is only an adjacent numeric stream codec; no matching FTS, Tarantool, Materialize I/O, or Redpanda owner was found.
+- Recorded historical bytewise/word candidate failures and the exact no-retry boundary. Archived fixtures omit signed-overflow or population-count parity or drop timed outputs; other small/full-width results regressed. The current clean-baseline CH-U15 benchmark is a separate exact-operation comparison. No implementation, Go test, or benchmark ran.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 cases; each immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Scoped `git diff --check -- INSPIRATION_CROSSWALK.md` passed. No task-owned temporary path was created; there was nothing to delete. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-22 18:46 (0:05) Mapped CH-U15/CH-32 owners, callers, tests, measurements, overlaps, and historical no-retry evidence; passed the crosswalk audit.
+- [ ] Publish the validated crosswalk and cleanup checkpoint to verified `origin/master`, then fetch and verify exact synchronization.
+- Current whole-file checkbox count: 25,339 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3906 Backlog CH-31 automatic JSON-subcolumn crosswalk — 2026-12-22 18:36 SGT
 
 - Reconciled Backlog `CH-31` across `hatSql.JSONSubcolumnAutoMaterializer`, the public opt-in `HatTrie` adapter, focused tests, CH-031/CH-044 benchmarks, C248/CH-U20 overlap, and registered failed attempts. The materializer is disabled by default and generation-tagged; no non-test in-repository caller configures it.
