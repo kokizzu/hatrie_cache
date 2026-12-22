@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3937 T214 current-path reassessment — 2026-12-23 01:38 SGT
+
+- Rechecked exact T214 SHA `0fbf71f63df20e8429ce643cc8a13fc735d28b23` against current primary. Snapshot transfer already has production HTTP callers: `/api/journal/snapshot` writes and syncs a local temporary snapshot before response streaming; `PullCommandJournalSnapshot` streams to a same-directory temporary file, validates metadata/minimum sequence, atomically renames, and syncs the directory. `JoinCommandJournalSnapshot` and CLI full-sync fallback consume that path.
+- The old “no current caller” rationale is too broad: remote snapshot transfer is present. T214's specific public `HatTrie.WriteSnapshotTo`/`LoadSnapshotFrom` methods are absent and have no current-primary caller. Its 15.8x claim still compares an in-memory pipe round trip against filesystem save/load, with filesystem samples at 1.78 s, 282 ms, and 2.23 ms; it does not measure the existing HTTP path or the durability/validation costs it preserves.
+- [x] 2026-12-23 01:38 (0:08) Screened the exact branch, current transfer callers, staging/atomicity path, and branch benchmark. No production test or benchmark ran; no source changed.
+- [x] 2026-12-23 01:41 (0:03) Updated the T214 source row and T-U09 crosswalk, and restored the missing exact-SHA failure record with the corrected caller scope and matched-cost retry boundary.
+- [x] 2026-12-23 01:42 (0:01) Markdown/catalog validators passed: four audit self-tests, 652 primary IDs, 115/154 Round 2 references, and benchmark Markdown verification. Immediate owned-temp audit returned total 0; cleanup evidence is in `TMP_TEST_CLEANUP_20261010.md`.
+- [ ] Publish the validated documentation on verified `origin/master`, then record and publish the receipt.
+- [ ] Continue the exact Round 2 screen with T215 (`7a8844c5669221001ba12d0266a996aa64e4ae91`) after T214 is published.
+- Current GOAL_PROGRESS checkbox count after this update: 25,450 completed and 9,342 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3936 T213 scheduled-snapshot crosswalk — 2026-12-23 01:27 SGT
 
 - Rechecked T213's exact SHA `4d872860e0d381b08316c596c6e6a3a42d3fd502`. Current primary has the separate opt-in `BackupRotationPolicy`/`CreateIncrementalBackupRepositoryIfDue` helper, but `rg` found no non-test caller; no T213 scheduler API is present.

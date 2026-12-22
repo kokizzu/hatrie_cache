@@ -1613,7 +1613,7 @@ The identifiers below retain their source prefixes: Engine Ideas `TT-`, Backlog
 | `T-U06` replica-wide read-only enforcement | Engine `TT-043` (adjacent) | Both gate writes, but `TT-043` is a default-off maintenance-mode command gate; T-U06 also distinguishes external writes from internal replication and supports generation-fenced operator override. Keep their scope and transport-integration requirements separate. |
 | `T-U07` replica lag/RPO status object | Engine `TT-006`; Backlog `TR-50` (adjacent); Round 2 `T205` | `TT-006` tracks hot-standby replay lag and `T205` reports LSN lag/throughput. T-U07 adds clock-independent RPO status and ordered batch construction. `TR-50` budgets asynchronous replication queue bytes, not replica lag or RPO. |
 | `T-U08` snapshot plus exact WAL coordinate | Engine `TT-007`; `TT-011` (adjacent restore cutoff); Backlog `TR-10`; Round 2 `T206` (adjacent) | T-U08 and TT-007 share exact snapshot/journal-coordinate metadata. TT-011 consumes a requested upper sequence to restore an earlier point; it is adjacent restore scope, not snapshot/WAL joining. T-U08's online manifest and verifier do not perform the join; catch-up, transfer, and topology activation belong to T-U09/TT-007. |
-| `T-U09` snapshot-plus-WAL join bootstrap | Engine `TT-006`, `TT-007`; Backlog `TR-03`, `TR-10`; Round 2 `T206` | Direct snapshot/bootstrap overlap with TT-007 and T206. Keep continuous hot-standby replay (`TT-006`) and the promotion catch-up barrier (`TR-03`) distinct from T-U09's bounded join state machine, restart checkpoint, and caller-owned transfer/publication. |
+| `T-U09` snapshot-plus-WAL join bootstrap | Engine `TT-006`, `TT-007`; Backlog `TR-03`, `TR-10`; Round 2 `T206`, `T214` (adjacent direct stream API) | Direct snapshot/bootstrap overlap with TT-007 and T206. Current primary already serves and pulls remote snapshots; the serving path syncs a temporary file, while the receiver stages, validates, and atomically renames its temporary file before WAL catch-up. T214's `HatTrie` reader/writer API is absent from current primary and is not used by those callers. Keep continuous hot-standby replay (`TT-006`) and the promotion catch-up barrier (`TR-03`) distinct from T-U09's bounded join state machine, restart checkpoint, and caller-owned transfer/publication. See the [T214 reassessment](#round-2-t214--streamed-snapshot-transfer). |
 | `T-U10` journal-wide synchronous write quorum | Engine `TT-004`; Backlog `TR-02`; Round 2 `T201` | These share `JournalWriteQuorum`; T201 adds a per-space policy selector and TR-02 covers public write-quorum integration. Count the quorum primitive once while preserving the distinct per-space selection, transport, durability, and caller-integration gates. |
 | `T-U11` per-space conflict policy | Engine `T056`; Backlog `TR-06`; Round 2 `T210`, `T229` (open) | `TR-06` is the same bounded `ConflictPolicyRegistry` and `T056` supplies deterministic conflict ordering, so count the registry once. It is not wired into the current replication write path; its default/priority medians are 17.02/22.10 ns versus 2.624 ns for the direct LWW resolver, all with zero allocations. Open `T210` master-master context and `T229` before-replace hooks are additional integration contracts, not present optimizations. See [benchmark history](BENCHMARK.md#t-u11-per-space-conflict-policy) and [caller audit](GOAL_PROGRESS.md#L16108). |
 | `T-U12` automatic failover workflow | Engine `T057`, `T059`, `T067`; `TT-003` (adjacent route cache); Backlog `TR-01`, `TR-03`; Round 2 `T202`–`T204` | These cover complementary stages of failover safety: leader election, lease/fencing, caught-up promotion, supervised override, and read-only admission. T-U12 validates observations/quorum and proposes a deterministic candidate; consensus transport, old-source fencing, and topology publication remain caller-owned. TT-003 separately caches stable-key routes and suppresses reported failures, but does not elect or publish leaders, dial/retry, or infer health. The non-test Go search found the constructor only at its definition; no in-repository callsite was found. Five-sample lookup median is 12.35 ns/op versus 7.868 ns/op for a static scan (1.57x slower; zero allocations on both), so it is not a current-path optimization. Earlier exact commit `b22f5c5dba9af4c6f1f8347a0680dd86041f21fc` was rejected before application for lacking a production route caller; an older `PeerRouteCache` candidate was rolled back for unbounded key state and ~225x raw-selection CPU. Do not retry either route-cache candidate unchanged. T-U12's default-off policy evaluation is 84.53 ns against a 0.482 ns eligibility lower-bound control, not an end-to-end speedup. See [TT-003 guide](TT003_FAILOVER_ROUTE_CACHE.md), [TT-003 benchmark](BENCHMARK.md#tt-003-failover-route-cache), [CP1752](GOAL_PROGRESS.md#checkpoint-cp1752--tt-003-route-cache-rejected-from-optimization-scope--2026-11-16), [CP784](GOAL_PROGRESS.md#checkpoint-cp784--round67-route-cache-rejected-and-rolled-back-2026-11-12), and [T-U12 benchmark history](BENCHMARK.md#tu12-automatic-failover). |
@@ -1702,6 +1702,40 @@ current-primary optimization result. Do not retry unchanged. See the
 [failed-attempt record](BENCHMARK.md#defer-t213-scheduled-snapshot-repeats-unintegrated-worker-contract-001),
 [CP1939](GOAL_PROGRESS.md#cp1939--2026-11-17-t213-scheduled-snapshot-review),
 and [CP2051](GOAL_PROGRESS.md#cp2051--defer-repeated-t213-scheduled-snapshot-contract--2026-11-18).
+
+### Round 2 T214 — streamed snapshot transfer
+
+Current primary already transfers snapshots between replicas over HTTP. The
+`/api/journal/snapshot` handler writes a point-in-time snapshot to a temporary
+file, syncs it, then copies it to the response. `PullCommandJournalSnapshot`
+streams the response into a same-directory temporary file, syncs it, reads and
+checks the snapshot metadata and minimum journal sequence, atomically renames
+the validated file, and syncs the directory. `JoinCommandJournalSnapshot` and
+the CLI full-sync fallback are production callers. This is remote streaming
+with local staging to preserve the existing publication and restore flow.
+
+The exact T214 SHA
+`0fbf71f63df20e8429ce643cc8a13fc735d28b23` adds public
+`HatTrie.WriteSnapshotTo` and `HatTrie.LoadSnapshotFrom` APIs. Those methods
+are absent on current primary and have no current-primary caller. Therefore,
+CP2052's “no current caller” reason applies to the proposed direct API, not to
+remote snapshot transfer as a whole. The branch's 15.8x headline compares an
+in-memory pipe round trip with filesystem save/load. Its filesystem samples
+were 1.781 s, 282 ms, and 2.226 ms while stream samples were 137–149 µs. This
+does not compare the existing HTTP path with the same sequence checks,
+durability, validation, and atomic replacement costs, and is not evidence of
+an optimization on current primary.
+
+Do not reapply the SHA or reuse that headline unchanged. Reopen only as a
+test-first candidate on the actual T-U09/TT-007 remote transfer path, with
+truncation, invalid snapshot, sequence-regression, and unchanged-live-state
+coverage. Require an unchanged-source stability gate and a matched comparison
+that includes the current sync, validation, and atomic-publication guarantees.
+No current-primary test or benchmark ran for this reassessment, and no
+production code changed. See the [failed-attempt record](BENCHMARK.md#defer-t214-snapshot-stream-api-no-current-caller-001),
+[CP1940](GOAL_PROGRESS.md#cp1940--2026-11-17-t214-streaming-snapshot-review),
+[CP2052](GOAL_PROGRESS.md#cp2052--defer-t214-streaming-snapshot-api--2026-11-18),
+and [CP3937](GOAL_PROGRESS.md#cp3937-t214-current-path-reassessment--2026-12-23-0138-sgt).
 
 ## Tarantool cross-catalog links — T-U21 through T-U30
 
