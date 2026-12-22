@@ -10,8 +10,10 @@
 - `make -s verify-benchmark-md-update` passed after the checkpoint edits; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - No Go test, benchmark, production source, public API, or runtime behavior changed. `make/c015-simd.mk` decreased from 5,573 to 5,520 lines. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
 - [x] 2026-12-22 15:23 (0:03) Completed baseline and post-split checks, exact reconstruction, and recipe parity; no test-owned temporary files remained.
-- [ ] Commit and publish the CH-002 split, reviewed plan, and cleanup record on verified `origin/master`; verify zero ahead/behind.
-- Current whole-file checkbox count: 25,277 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published the CH-002 split, reviewed plan, and cleanup record as `da68a1e2d089f1d1574fbd535c5faea71654abbc`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 15:27 (0:04) Published the CH-002 primary-mark workflow split and verified the commit on `origin/master`.
+- [ ] Screen the next clean oversized Makefile module and choose the next cohesive extraction.
+- Current whole-file checkbox count: 25,278 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3887 MZ-028/MZ-005 arrangement/sealed-run Makefile split — 2026-12-22 15:10 SGT
 
