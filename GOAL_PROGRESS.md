@@ -5,9 +5,11 @@
 - A fresh `/proc/loadavg` sample at 17:27 SGT reported load1/load5/load15 `7.35/6.29/8.00`, with 20 runnable tasks on 32 logical CPUs. Load15 equals 8.00 and runnable tasks exceed 8, so the strict `8/8` gate failed.
 - Process inspection found no matching M052ae runner or Go test/benchmark. The guarded target was not invoked; no compile, setup, A/A window, candidate timing, or production edit started.
 - The paired-control receipt remains absent. Its evidence directory still contains only six historical harness logs. No task-owned temporary path was created; this is an environment deferral, not a control result. Do not reuse this sample; retry only after a fresh eligible strict `8/8` sample.
-- `make -s verify-benchmark-md-update` passed before the note edit; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- Pre-edit and post-edit `make -s verify-benchmark-md-update` passed; each immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - [x] 2026-12-22 17:27 (0:03) Captured the fresh ineligible M052ae host gate and deferred before runner invocation.
-- Current whole-file checkbox count: 25,303 completed and 9,106 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published as `51b5a045c68895777faf3e30c6b2857d7504fadb`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 17:30 (0:03) Published the M052ae gate-deferral record and verified it on `origin/master`.
+- Current whole-file checkbox count: 25,304 completed and 9,106 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3898 TT-026 source-mapping revalidation — 2026-12-22 17:20 SGT
 

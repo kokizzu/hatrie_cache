@@ -34930,4 +34930,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 ## CP3899 M052ae host-gate deferral cleanup — 2026-12-22 17:27 SGT
 
 - The fresh gate failed before the guarded target was invoked; no Go test or benchmark runner, setup, paired control, or timing arm started. No task-owned temporary path was created, so no deletion was needed.
-- The pre-edit `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`. The six historical M052ae harness logs were preserved.
+- Pre-edit and post-edit `make -s verify-benchmark-md-update` passed; each immediate owned-temp audit returned `total: 0`, `remaining: []`. The target created no task-owned temporary path, and the six historical M052ae harness logs were preserved.
