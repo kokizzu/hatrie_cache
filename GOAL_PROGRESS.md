@@ -6,12 +6,12 @@
 - Baseline for the nine moved targets was `cksum 476927937 333`. Before the edit, `make -s test-split-makefile-section` passed 2/2 in 0.309s.
 - Extracted the 35-line connection-pool target block from `make/c015-simd.mk:1786-1820` into `make/connection-pool-targets.mk` at the original include position. C015 is now 5,895 lines.
 - The exact split plan reconstructs the original Makefile. Post-change dry-runs for all nine targets match baseline (`cksum 476927937 333`). `makefile-modularization-verify` passed, and `make -s test-split-makefile-section` passed 2/2 in 0.311s. Existing duplicate-recipe warnings are unrelated.
-- Immediate owned-temp scans after baseline and post-change tests found no `/tmp/hatrie-split-module-*` or `/tmp/hatrie-split-root-*` paths. The private split plan remains at `/tmp/hatrie-makefile-c015-connection-pool-20261222.plan.json` until publication; remove it through the reviewed cleanup target afterward.
+- Immediate owned-temp scans after baseline and post-change tests found no `/tmp/hatrie-split-module-*` or `/tmp/hatrie-split-root-*` paths. After publication, the private split plan was removed through the exact preview/apply cleanup target; the final scan found no matching plan or test-owned temporary paths.
 - No product source, API behavior, Go test, or benchmark changed.
 - [x] 2026-12-22 12:12 (0:04) Validated the exact nine-target connection-pool extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
-- [ ] Publish the connection-pool target split and verify the exact commit on `origin/master` with zero ahead/behind.
+- [x] 2026-12-22 12:16 (0:04) Published `2e69c7032a230893c77bf5088af874cc032de05b` to `origin/master`; post-push fetch confirmed the exact commit with zero ahead/behind and only local branch `master`.
 - [ ] Continue the optimization goal from the saved wire.go/benchmark checkpoint after this Makefile split; preserve behavior and use the historical candidate gates.
-- Current whole-file checkbox count: 25,250 completed and 9,090 unfinished (recounted across all literal checklist lines). The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current whole-file checkbox count: 25,251 completed and 9,089 unfinished (recounted across all literal checklist lines). The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3873 C015 visibility queue and fencing target split — 2026-12-22 12:04 SGT
 
