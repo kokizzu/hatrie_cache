@@ -6,13 +6,15 @@
 - PID `735808` (`go run ./cmd/admin`) was confirmed in the unrelated `/home/kyz/go/src/idxstock` checkout and was left running. No MVCC benchmark, test, compilation, or candidate timing started.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. This is an environment deferral, not a candidate result. Do not reuse the sample; keep the `valuesAt` candidate unaccepted until a fresh strict gate passes.
 - Make emitted pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- Published the validated deferral as `19ce868f0ca0cac68f387f2709560cdfe4d3c70e`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 13:39 (0:04) Recorded the MVCC gate deferral and verified the checkpoint on `origin/master`.
 - [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
 - [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
 - [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
 - [ ] Reconcile remaining inspiration-source rows and deduplicate overlapping proposals before counting eligible optimizations.
 - [ ] Continue splitting oversized Makefile modules.
 - [ ] Run CH-048 schedule 002 only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
-- Current whole-file checkbox count: 25,259 completed and 9,100 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Current whole-file checkbox count: 25,260 completed and 9,100 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3878 CH-048 schedule-002 gate deferral — 2026-12-22 13:26 SGT
 
