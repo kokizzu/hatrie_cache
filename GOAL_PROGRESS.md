@@ -6,7 +6,7 @@
 - Extracted the contiguous 99-line M065 extension block from `make/c015-simd.mk:387-485` into `make/incremental-window-m065-extensions-targets.mk` at the original include position. C015 is now 7,174 lines; the new module is 99 lines.
 - `makefile-split-verify` reconstructed the exact pre-split Makefile. Dry-runs for all 25 moved targets matched before and after the split (`cksum 484772684 1805`). `makefile-modularization-verify` passed before and after. `make -s test-split-makefile-section` passed 2/2 before (0.433s) and after (0.573s).
 - Immediate owned-temp audits after both test runs returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings are unrelated.
-- No product source, API behavior, Go test, or benchmark changed. The 725-byte mode-0600 plan at `recovery-artifacts/makefile-split-m065-variants-20261222/plan.json` is retained as local recovery evidence.
+- No product source, API behavior, Go test, or benchmark changed. The mode-0600 plan at `recovery-artifacts/makefile-split-m065-variants-20261222/plan.json` is retained as local recovery evidence.
 - Publication verified: `2d336270d241ee4a11a5459da1ac195326c83241` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 09:33 (0:05) Validated the exact M065 target extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
 - [x] 2026-12-22 09:36 (0:03) Published the M065 extension target split and verified the exact commit on `origin/master` with zero ahead/behind.
