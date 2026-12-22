@@ -7,12 +7,12 @@
 - The first plan ended at `test-connection-pool:` and accidentally selected the next section's `.PHONY` marker. It was discarded before applying any source changes using the exact reviewed temporary cleanup plan. The corrected anchor `.PHONY: test-connection-pool` extracts only the visibility queue/fencing section.
 - Extracted the 47-line visibility queue and visibility-fencing target module from `make/c015-simd.mk:1782-1831` into `make/visibility-queue-targets.mk` at the original include position. C015 is now 5,929 lines.
 - The exact split plan reconstructs the original Makefile. Post-change dry-runs for all 12 targets match baseline (`cksum 2330324773 460`). `makefile-modularization-verify` passed, and `make -s test-split-makefile-section` passed 2/2 in 0.408s. Existing duplicate-recipe warnings are unrelated.
-- Immediate owned-temp scans after baseline and post-change tests found no `/tmp/hatrie-split-module-*` or `/tmp/hatrie-split-root-*` paths. The private split plan remains at `/tmp/hatrie-makefile-c015-visibility-20261222.plan.json` until publication; remove it through the reviewed cleanup target afterward.
+- Immediate owned-temp scans after baseline and post-change tests found no `/tmp/hatrie-split-module-*` or `/tmp/hatrie-split-root-*` paths. After publication, the private split plan was removed through the exact preview/apply cleanup target; a final scan found no matching plan or test-owned temporary paths.
 - No product source, API behavior, Go test, or benchmark changed.
 - [x] 2026-12-22 12:04 (0:05) Validated the exact 12-target visibility queue/fencing extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
-- [ ] Publish the visibility queue/fencing target split and verify the exact commit on `origin/master` with zero ahead/behind.
+- [x] 2026-12-22 12:08 (0:04) Published `13a573db7f8c4ea991dd78c9d2d95a9eba00e883` to `origin/master`; post-push fetch confirmed the exact commit with zero ahead/behind and only local branch `master`.
 - [ ] Continue splitting oversized Makefile modules; C015 is 5,929 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
-- Current whole-file checkbox count: 25,241 completed and 9,096 unfinished (recounted across all literal checklist lines). The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current whole-file checkbox count: 25,242 completed and 9,095 unfinished (recounted across all literal checklist lines). The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3872 C015 CH027-CH029 SQL resource target split — 2026-12-22 11:46 SGT
 
