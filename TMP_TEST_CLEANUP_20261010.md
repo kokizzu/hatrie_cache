@@ -34914,3 +34914,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Exact `find /tmp -maxdepth 1 -mindepth 1 -name 'hatrie-cache-ch048-between-test.*' -print` returned no paths. No manual deletion was needed.
 - The separate schedule-002 timing gate sample was `8.08/8.58/8.98` load with 7 runnable tasks on 32 CPUs, so benchmark setup and timing were not run. No schedule-owned scratch was created.
 - Existing duplicate Make recipe warnings came from other dirty modules; the focused test and its owned cleanup completed successfully.
+
+## CP3897 C223 partial aggregate-state crosswalk audit cleanup — 2026-12-22 17:08 SGT
+
+- `make -s test-inspiration-crosswalk-audit` passed all 4 self-test cases. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- The audit self-test created no task-owned temporary path, so no `/tmp` deletion was needed. The separate Product Idea Gaps verification and core crosswalk inspection were read-only.
+- Existing duplicate Make recipe warnings came from unrelated dirty modules.

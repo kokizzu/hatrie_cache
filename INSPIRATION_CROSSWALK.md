@@ -741,6 +741,48 @@ implemented. Implementation, test, benchmark, failure, and checkbox status
 reconciliation across every source catalog is still required before deriving
 any eligible count.
 
+### Round 2 C223 partial aggregate states — implementation reconciliation
+
+Round 2 C223 and C223a–C223d cover several state layers, not one implementation
+or performance result. C223/C223a map to [`HyperLogLog.Merge`](hat/hatDataStructure/hyperloglog.go#L143)
+and its HAG1 codec; C223's `QuantileSketch.Merge` is a separate sketch. C223b
+maps to [`CountMinSketch.Merge`](hat/hatCache/count_min_sketch.go#L230),
+`HatTrie.MergeCountMinSketch`, and the Count-Min HAG1 codec. C223c maps to the
+shared kind/version/checksum envelope and registry. C223d maps to the
+fixed-width HAG1 t-digest codec and atomic merge-from-wire path. The shared
+family links to Engine CH-038/CH-039, Backlog CH-36/CH-40, and Product CH-U03.
+Product CH-U43 covers SQL t-digest state and merge; CH-U44 covers the
+supported built-in SQL combinator forms. SQL also exposes
+`APPROX_COUNT_DISTINCT_STATE/MERGE` for HLL. These are related integrations,
+not a claim that all C223 sketches or state operators have SQL support. In
+particular, Count-Min state transfer remains an importable API; existing
+`CREATECMS`/`INCRCMS` behavior and defaults are unchanged. No exact Redpanda or
+FTS state-transfer owner was found; FTS-035's nested-cardinality cache is
+adjacent only.
+
+Focused coverage includes [HLL merge](hat/hatDataStructure/hyperloglog_merge_test.go),
+[Count-Min merge](hat/hatCache/count_min_sketch_merge_test.go),
+[HAG1 framing](hat/hatDataStructure/partial_aggregate_envelope_test.go), and
+[t-digest state](hat/hatDataStructure/tdigest_aggregate_state_test.go), with
+additional [SQL HLL state tests](hat/hatSql/ch042_approx_distinct_state_test.go)
+and [SQL t-digest state tests](hat/hatSql/chu43_tdigest_state_test.go).
+Saved measurements are workload-specific: C223's QuantileSketch merge is
+135x faster than raw replay with 1.74x heap and the same allocation count;
+Count-Min merge is 2.83x slower at 128 events but 3.63x and 50.19x faster at
+4,096 and 65,536 events; HAG1 state is 1.33x smaller than JSON, while HLL
+encoding is 1.29x slower and HLL/Count-Min decoding is 2.80x/4.75x faster;
+compact t-digest encode/decode is 9.44x–54.88x faster and about 2.3x smaller
+than JSON. These compare optional state transfer or codecs, not an existing
+default query path. The 65,536-value t-digest probe was rejected because the
+existing builder can exceed its configured centroid validation bound; it is a
+separate compaction issue, not a codec result. Keep all these additive or
+opt-in APIs out of the behavior-preserving optimization count. Evidence:
+[C223 sketch merge](BENCHMARK.md#c223-mergeable-approximate-sketch-states),
+[HLL merge](BENCHMARK.md#ch-059-mergeable-hyperloglog-aggregate-state),
+[Count-Min merge](BENCHMARK.md#ch-060-mergeable-count-min-sketch-partial-state),
+[HAG1 envelope](BENCHMARK.md#ch-061-versioned-partial-aggregate-envelope), and
+[t-digest codec](BENCHMARK.md#ch-063-compact-mergeable-tdigest-aggregate-state).
+
 ## Remaining crosswalk work
 
 - Map every remaining row in Engine Ideas, Inspiration Backlog, and Inspiration
