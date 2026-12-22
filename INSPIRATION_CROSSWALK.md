@@ -754,6 +754,59 @@ Redpanda owner was found. See the [CH-030 guide](CH030_MAP_SUBCOLUMNS.md),
 [benchmark](BENCHMARK.md#ch-030-map-keyvalue-subcolumn-pruning), and
 [nested benchmark](BENCHMARK.md#ch-045-nested-map-subcolumn-pruning-2026-09-21).
 
+### Backlog owner detail: CH-31 automatic typed JSON subcolumns
+
+Backlog `CH-31` is the opt-in scalar-path promotion layer built on
+`hatSql.JSONSubcolumnAutoMaterializer`. Entries are scoped by source, field,
+and canonical path, and tagged with a source generation; generation changes
+prevent stale-column reuse. The public `hatCache.HatTrie` method
+`ConfigureSQLJSONSubcolumnAutoMaterializer` connects the materializer to
+`ResolveSQLColumnarJSONSubcolumns`, while cold, stale, oversized, incompatible,
+and unsupported paths keep the existing fallback.
+The default is disabled; configured defaults bound promotion to three
+observations, 64 entries, 1,048,576 rows per path, and 64 MiB of estimated
+retained payload. The `HatTrie` resolver is a real library integration, but no
+non-test in-repository caller of its configuration method was found.
+
+Focused coverage includes promotion thresholds and generations, row alignment,
+missing-versus-`NULL` behavior, mixed-type rejection, limits, eviction,
+invalidation, SQL fallback, and the `HatTrie` adapter's update invalidation.
+The CH-031 five-sample 4,096-document query fixture reports 9.30 ms, 7.28 MB,
+and 90,138 allocations for the row-source path versus 2.37 ms, 1.71 MB, and
+30,508 allocations with a typed subcolumn (3.92x faster, 4.27x less heap,
+2.95x fewer allocations). One-time materialization costs 2.87 ms, 2.59 MB, and
+40,955 allocations and must be amortized. The separate CH-031 microbenchmark's
+large cached `Observe`/`Lookup`/`ResolveBatch` ratios compare primitive reuse
+with rematerializing the same fixture on every call; they are not end-to-end
+query speedups.
+
+Engine `CH-044` supplies the `HatTrie` dynamic-subcolumn adapter. Its separate
+two-path 4,096-document fixture reports 13.90 ms, 8.82 MB, and 118,885
+allocations disabled versus 3.29 ms, 2.01 MB, and 36,927 allocations enabled
+(4.22x faster, 4.39x less heap, 3.22x fewer allocations), with 134,058
+estimated retained typed bytes. This is opt-in adapter evidence; no application
+configuration caller exists in the checkout. Product `CH-U20` is the broader
+late-materialization family, while Round 2 `C248` covers variant/JSON
+projection and `M046`/`M047` reuse typed paths for distinct Top-N and grouping
+query shapes. CH-045 map-subcolumn pruning is a separate map layout. Engine
+`CH-031` means persistent SQL query log and is a numeric-ID collision, not this
+Backlog item.
+
+The test-only `ResolvePromotedBatch` canonical-key reuse candidate is closed:
+its one-path current/candidate arms spread 11.689%/7.427% and paired spread
+19.846%, beyond the 5% gates. The apparent 5.48% median improvement is
+unqualified; bytes and allocations matched at 752 B/op and 4 allocs/op, but the
+separate two-/four-path candidate and CH-044 gates never ran. A later
+control-first v2 schedule also closed after same-source controls exceeded the
+spread limits. No production code changed. Do not retry either schedule
+unchanged. FTS-011's dynamic-map existence scan is a separate predicate
+workload; no exact FTS, Tarantool, or Redpanda owner for automatic typed-scalar
+promotion was found. See the [automatic-promotion guide](CH031_AUTOMATIC_TYPED_JSON_SUBCOLUMNS.md),
+[typed-subcolumn guide](CH031_TYPED_JSON_SUBCOLUMNS.md),
+[CH-031 benchmark](BENCHMARK.md#ch-031-typed-json-subcolumns),
+[promotion benchmark](BENCHMARK.md#ch-031-automatic-typed-json-subcolumn-promotion),
+and [CH-044 benchmark](BENCHMARK.md#ch-044-json-dynamic-subcolumns).
+
 ### Current ClickHouse release screen — 26.12
 
 The [26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/)

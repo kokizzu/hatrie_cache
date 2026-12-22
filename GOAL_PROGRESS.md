@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3906 Backlog CH-31 automatic JSON-subcolumn crosswalk — 2026-12-22 18:36 SGT
+
+- Reconciled Backlog `CH-31` across `hatSql.JSONSubcolumnAutoMaterializer`, the public opt-in `HatTrie` adapter, focused tests, CH-031/CH-044 benchmarks, C248/CH-U20 overlap, and registered failed attempts. The materializer is disabled by default and generation-tagged; no non-test in-repository caller configures it.
+- Existing 4,096-document evidence reports 3.92x faster typed SQL projection with 4.27x less heap and 2.95x fewer allocations; one-time materialization costs 2.87 ms. CH-044's two-path `HatTrie` adapter reports 4.22x faster, 4.39x less heap, 3.22x fewer allocations, and 134,058 estimated retained typed bytes. These are opt-in feature results, not default application-path claims; the cached primitive ratios are not query speedups.
+- The test-only canonical-key reuse candidate and later control-first v2 schedule are closed after timing/control spread gates failed. Their apparent one-path gain is rejected; no production change occurred. Do not retry either exact schedule unchanged. No direct FTS, Tarantool, or Redpanda owner was found; FTS-011 is a separate map-existence workload.
+- The crosswalk audit passed 4 cases before and after this mapping. Its immediate post-run owned-temp audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran; existing CH-031/CH-044 results and failure records were read only.
+- [x] 2026-12-22 18:36 (0:08) Mapped CH-31 ownership, callers, correctness, measurements, overlaps, and no-retry history; passed the crosswalk audit.
+- [ ] Publish the validated CH-31 crosswalk checkpoint to verified upstream `master`, then verify zero ahead/behind.
+- Current whole-file checkbox count: 25,337 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3905 Backlog CH-30 map subcolumn crosswalk — 2026-12-22 18:23 SGT
 
 - Reconciled Backlog `CH-30` and Engine `CH-045` against the current `ColumnarMapColumn`/`ColumnarMapSubcolumnSourceResolver` owner, path planner, focused parity tests, benchmark history, catalog overlaps, and failed-attempt notes. Object-rooted nested paths and array traversal after an object root are supported; root-array paths retain fallback. No concrete non-test source adapter or application caller was found.
