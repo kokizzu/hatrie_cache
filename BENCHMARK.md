@@ -26559,14 +26559,22 @@ Accept only if every candidate result matches exactly, no workload allocates
 more bytes or objects, dense and mixed workloads each save at least one
 allocation, and no workload's median latency regresses by more than 3%. If any
 control is unstable or any candidate gate fails, restore the frozen production
-path and record the rejection; do not repeat this schedule unchanged. As of
-2026-12-23, the test-first candidate passes `make -s test-ch038`, but it is
-still local and unaccepted. The parser accepts a synthetic scientific-notation
-case, but the latest full runner still failed to parse the actual first A/A Go
-output. No valid A/A pair or candidate timing was recorded. Parse errors now
-include a bounded output excerpt; the focused 11-test harness passes. Inspect
-the actual emitted line before any next run. The earlier 05:07 SGT host sample
-still failed all three load limits (`20.35/18.42/12.81`).
+path and record the rejection; do not repeat this schedule unchanged. The
+test-first candidate remains local and unaccepted. `make -s
+test-ch038-bitmap-setops-parity` now runs the exact baseline/candidate parity
+suite, including OR/AND/XOR across low, middle, and maximum uint32 containers;
+it passed with input-ownership checks and an empty immediate temporary audit.
+The paired runner parser now accepts scientific notation, combined stdout and
+stderr, bounded error excerpts, and Go output without a CPU suffix. The latest
+full run completed both parity archives, then exposed and fixed the missing
+CPU-suffix case before any valid A/A sample. No valid A/A pair or candidate
+timing has been recorded. Recheck the strict host gate before starting again.
+
+At 06:59 SGT on 2026-12-23, `make -s test-ch038-bitmap-setops-parity` passed
+the high uint32 container-boundary checks. The runner removed its private
+`/tmp/hatrie-ch038-parity.yRtvPT` directory; the immediate owned-temp audit
+returned total `0`, `remaining: []`, and the exact path was absent. This is a
+correctness result only, not a performance sample.
 
 Run history for paired schedule 001:
 

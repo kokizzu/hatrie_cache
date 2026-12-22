@@ -131,6 +131,44 @@ func TestCH038BitmapSetOpsBenchmarkParity(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("uint32-container-boundaries", func(t *testing.T) {
+		const (
+			highStart uint32 = ^uint32(0) - 8191
+			highCount        = 8192
+			mutation  uint32 = highStart - 1
+		)
+		highValues := make([]uint32, highCount)
+		for index := range highValues {
+			highValues[index] = highStart + uint32(index)
+		}
+
+		left, right := NewSQLBitmap(), NewSQLBitmap()
+		left.Add(highValues...)
+		right.Add(0, 1, 65535, 65536, 1<<31, ^uint32(0)-4096, ^uint32(0))
+		leftBefore, rightBefore := left.Values(), right.Values()
+
+		for _, operation := range []string{"BITMAP_OR", "BITMAP_AND", "BITMAP_XOR"} {
+			t.Run(operation, func(t *testing.T) {
+				baseline := sqlCombineBitmapsBaseline(operation, left, right)
+				got := sqlCombineBitmaps(operation, left, right)
+				if !reflect.DeepEqual(got.Values(), baseline.Values()) {
+					t.Fatalf("candidate result differs from frozen baseline")
+				}
+
+				got.Add(mutation)
+				if left.Contains(mutation) || right.Contains(mutation) {
+					t.Fatalf("result mutation changed an input bitmap")
+				}
+				if !reflect.DeepEqual(left.Values(), leftBefore) {
+					t.Fatalf("left input changed during set operation")
+				}
+				if !reflect.DeepEqual(right.Values(), rightBefore) {
+					t.Fatalf("right input changed during set operation")
+				}
+			})
+		}
+	})
 }
 
 func BenchmarkCH038BitmapSetOps(b *testing.B) {

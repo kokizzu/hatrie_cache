@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3957 CH-038 uint32 container-boundary parity confirmed — 2026-12-23 06:59 SGT
+
+- Added a focused Make target for `TestCH038BitmapSetOpsBenchmarkParity`; the existing `make test-ch038` selector does not include that test by name. The test matrix now covers values across low, middle, and maximum uint32 containers and checks `BITMAP_OR`, `BITMAP_AND`, `BITMAP_XOR`, exact baseline parity, and input ownership.
+- `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.016s). Its private `/tmp/hatrie-ch038-parity.yRtvPT` directory was removed by the runner; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and exact-path verification passed.
+- This is correctness coverage only. No benchmark timing ran; the streamed production candidate remains local and unaccepted pending schedule 001 A/A stability and candidate gates. The benchmark runner parser fix is already published; continue from A/A pair 1 only after its fresh host gates pass.
+- [x] 2026-12-23 06:59 (0:00) Added the focused CH-038 parity target and verified high uint32 container-boundary parity with empty immediate temporary cleanup.
+- [ ] Rerun the preregistered CH-038 schedule from A/A pair 1 after fresh prewarm and post-warm strict gates; accept only if all A/A and candidate thresholds pass, otherwise restore the frozen production path and record the rejection.
+- Current whole-file checkbox count: 25,496 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3956 CH-038 optional Go CPU suffix fixed — 2026-12-23 06:49 SGT
 
 - The published diagnostic runner exposed the actual first baseline line: `BenchmarkCH038BitmapSetOps` (no `-1` suffix), 3,469 iterations, `153436 ns/op`, `109608 B/op`, `18 allocs/op`. The parser required a CPU suffix, causing the failure. This is one diagnostic-only arm, not a valid A/A pair or candidate result; discard it from schedule 001. The original output stream is unknown because the diagnostic combined stdout and stderr.
