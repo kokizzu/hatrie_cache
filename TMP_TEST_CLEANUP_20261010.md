@@ -34970,3 +34970,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 cases. Each was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
 - No task-owned temporary path was created, so no `/tmp` deletion was needed. No Go test or benchmark ran; the CH-U15/CH-32 implementations, tests, measurements, and historical no-retry entries were inspected read-only. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- Published the validated crosswalk and cleanup checkpoint as `6ed6a53fc51550276d3d6543d143f9a7c9d5467f`; post-push fetch verified exact synchronization with `origin/master` and zero ahead/behind.
