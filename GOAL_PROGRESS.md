@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3885 M065 predicate/binary-kernel Makefile split — 2026-12-22 14:53 SGT
+
+- Before extraction, `make -s makefile-modularization-verify` passed and its immediate owned-temp audit returned `total: 0`, `remaining: []`. `make -s test-split-makefile-section` passed 2/2 in 0.357s; its immediate audit returned zero. The representative dry-run checksum for `test-m065t-boolean-predicate-kernel`, `test-m065u-parallel-row-binary`, and `benchmark-m065u-parallel-row-binary` was `2335196011 151`.
+- Extracted the contiguous 66-line M065T/M065U predicate and binary-kernel workflow block from `make/c015-simd.mk:904-969`. The plan found 22 target definitions and created `make/m065-kernel-workflow-targets.mk` (65 lines, 2,035 bytes), replacing the block at the same position with an include.
+- `make -s makefile-split-verify` reconstructed the exact pre-split source. Post-extraction modularization verification passed; split tests passed 2/2 in 0.350s; the immediate owned-temp audit returned `total: 0`, `remaining: []`. The same three-target dry-run checksum remained `2335196011 151`.
+- No Go test, benchmark, product source, public API, or runtime behavior changed. `make/c015-simd.mk` decreased from 5,637 to 5,573 lines. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- [x] 2026-12-22 14:53 (0:03) Verified the baseline and post-split checks, exact reconstruction, and representative target recipe parity.
+- [ ] Commit and publish the M065 workflow split, its verified plan, and checkpoint/cleanup notes; verify the commit on `origin/master` with zero ahead/behind.
+- Current whole-file checkbox count: 25,270 completed and 9,109 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3884 MZ-036/MZ-038 dataflow-workflow Makefile split — 2026-12-22 14:46 SGT
 
 - Before extraction, `make -s makefile-modularization-verify` passed and its immediate owned-temp audit returned `total: 0`, `remaining: []`. `make -s test-split-makefile-section` passed 2/2 in 0.389s; its immediate audit also returned zero. The representative dry-run checksum for `test-mz036-dataflow-placement`, `test-mz038-resizable-pipeline`, and `benchmark-mz038-resizable-pipeline` was `730933484 149`.

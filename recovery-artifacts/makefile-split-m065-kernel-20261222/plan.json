@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "9f47a08eb313e9dd2e97bacf1b91c35d3f4cfbab4f0220563a6808b6556fdfb5",
+  "source_line_count": 5637,
+  "start_line": 904,
+  "end_line": 969,
+  "end_anchor": ".PHONY: test-ch002-primary-mark-pruning benchmark-ch002-primary-mark-pruning format-ch002-primary-mark-pruning",
+  "section_sha256": "ed58f4c21d09f3debd887d410570bbbfd0d9a60f1f2d2378c7a2d5d41f794d79",
+  "section_line_count": 66,
+  "module_sha256": "f23cef50a6b0101311ca5714aebf2f79aeb92ccae99246d2a6458df23558672e",
+  "module_line_count": 65,
+  "separator_newlines": 1,
+  "destination": "make/m065-kernel-workflow-targets.mk",
+  "include_line": "include make/m065-kernel-workflow-targets.mk"
+}
