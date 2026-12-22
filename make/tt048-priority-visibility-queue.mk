@@ -2707,6 +2707,15 @@ benchmark-ch043-baseline:
 
 benchmark-ch043-asof-join:
 	bash ./scripts/benchmark-ch043-asof-join.sh
+
+.PHONY: test-ch043-asof-join-cursor-harness benchmark-ch043-asof-join-cursor-aa
+test-ch043-asof-join-cursor-harness:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
+		-s scripts -p 'test_ch043_asof_join_cursor_aa.py' -v
+
+benchmark-ch043-asof-join-cursor-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/ch043_asof_join_cursor_aa.py
+
 format-ch043-asof-join:
 	bash ./scripts/format-ch043-asof-join.sh
 

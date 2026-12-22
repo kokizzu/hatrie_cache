@@ -1,5 +1,24 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3928 CH-43 SQL ASOF cursor candidate — 2026-12-22 22:55 SGT
+
+- Resume preflight fetched `origin master`; local `HEAD`, `FETCH_HEAD`, and `origin/master` matched at `87004309830b79fc4afda27a8ce8ae610f7b8ff6`, zero ahead/behind. The only local branch is `master`. Existing unrelated modified and untracked files remain untouched.
+- Test-first work expanded `make -s test-ch043-asof-join` to cover the SQL ASOF tests. The focused baseline passed (`hat/hatSql`, 0.007s). Added boundary-cursor parity coverage for all four temporal operators, duplicate times, empty keys, interleaved monotonic sequences, out-of-order fallback, and operator changes. The pre-implementation run failed because the prototype type was not defined; after adding the test-only prototype, the focused SQL target passed.
+- Added a strict `8/8` gated benchmark wrapper and permanent harness tests. The initial harness run failed as expected because its module had not yet been added; after implementation, all three harness tests passed, including the assertion that a failed host gate never invokes the Go runner. The runner uses seven 250 ms samples, `-cpu=1`, `GOMAXPROCS=1`, and one pinned least-busy CPU. The cursor remains test-only.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases. `make -s inspect-core-catalog-crosswalk` kept 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea Gaps references. Baseline and post-edit `make -s verify-benchmark-md-update` passed. Immediate owned-temp audits after every test returned `total: 0`, `remaining: []`. The Make target dry run and scoped `git diff --check` passed.
+- Fresh host gate at 22:40 SGT was load1/load5/load15 `12.42/10.43/9.46`, with 9 runnable tasks on 32 CPUs. It failed the strict gate. No benchmark runner started and no candidate timing exists; do not reuse this sample. The unrelated music-analyzer plus FFmpeg workload remained untouched.
+- A real run of `make -s benchmark-ch043-asof-join-cursor-aa` at 22:53 SGT rechecked the gate and deferred at load1/load5/load15 `10.25/10.13/9.54`, with 6 runnable tasks on 32 CPUs. It printed `runner_not_invoked`; no benchmark evidence directory was created. The immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- Failed command note: direct command stage 1/1 (`python3 scripts/optimization_go_test_runner.py --help`) was denied because this executable/option is outside the direct-command allowlist; the command policy requires a Makefile target backed by a script for complex commands. It changed no files and was not retried. Runner arguments were inspected from the checked-in source and are covered by the gated harness tests.
+- Make emitted pre-existing duplicate-recipe warnings from unrelated dirty Make modules. No production source changed.
+- [x] 2026-12-22 22:51 (0:03) Added CH-043 cursor parity coverage and a strict host-gated benchmark harness; the focused SQL test and all three harness tests passed, with empty immediate temp audits.
+- [x] 2026-12-22 22:52 (0:01) Preregistered the paired lookup measurements and updated the CH-U46 source mapping; crosswalk/catalog and benchmark Markdown checks passed.
+- [x] 2026-12-22 22:53 (0:01) Exercised the real gated benchmark target; the fresh host gate deferred before Go started, and both owned-temp and exact evidence-path checks were clean.
+- [ ] Publish the validated CP3928 test, benchmark gate, and documentation checkpoint to verified upstream `master`; verify the pushed commit and zero ahead/behind.
+- [ ] Run the paired CH-043 cursor benchmark only after a fresh eligible `8/8` sample; do not reuse the failed 22:40 sample.
+- [ ] If both microbenchmark thresholds pass, measure the current SQL ASOF path end to end before any production wiring; otherwise close the candidate without a production edit and record the result.
+- [ ] Continue source-to-source owner, caller, test, benchmark, and failure mapping; the unique eligible optimization count remains unknown.
+- Current whole-file checkbox count: 25,385 completed and 9,195 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished until a candidate is measured and accepted.
+
 ## Active checkpoint — CP3927 CH-43 gate recheck and CH-45 owner screen — 2026-12-22 22:17 SGT
 
 - Fresh `/proc/loadavg` at 22:17 SGT was `8.40/9.74/8.87`, with 10 runnable tasks on 32 logical CPUs. The strict `8/8` benchmark gate failed on all three load windows and runnable count. A separate `make -s run-standalone` music-analyzer process with `ffmpeg` input remained active at 2h16m; it was not interrupted. No benchmark or Go test started, and no task-owned temporary path was created. Do not reuse this sample.

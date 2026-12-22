@@ -2759,6 +2759,40 @@ lookup algorithm rather than unrelated changes. The optimized benchmark
 does not charge the one-time right-side indexing work to each lookup; full
 query workloads should measure that build cost separately.
 
+<a id="ch043-asof-join-cursor-preregistration"></a>
+### CH-043 Per-Key Boundary Cursor Preregistration — 2026-12-22
+
+The SQL executor in `executeSQLAsofJoin` currently searches each sorted
+per-key bucket with binary search. A test-only cursor prototype advances the
+boundary for nondecreasing left timestamps and falls back to binary search
+after a timestamp regression. It is not connected to production execution.
+
+The preregistered comparison pairs
+`BenchmarkSQLAsofJoinOptimized` with `BenchmarkSQLAsofJoinCursorInterleaved`
+for the existing interleaved input, then pairs
+`BenchmarkSQLAsofJoinBinarySearchMonotonic` with
+`BenchmarkSQLAsofJoinCursorMonotonic` for monotonic per-key timestamps. Bucket
+construction stays outside the timed loop; the cursor map is initialized
+inside it and its allocations are measured. These are lookup-kernel results,
+not full SQL query results.
+
+Run `make benchmark-ch043-asof-join-cursor-aa`. The target samples a fresh
+strict `8/8` host gate before starting Go, then runs seven 250 ms samples with
+`-cpu=1`, `GOMAXPROCS=1`, and one least-busy CPU selected by the isolated test
+runner. A failed or unavailable gate creates no benchmark receipt. The 22:40
+SGT sample (`12.42/10.43/9.46` load, 9 runnable tasks) and the later 22:53
+SGT sample (`10.25/10.13/9.54` load, 6 runnable tasks) both failed on load.
+The gated target printed `runner_not_invoked`; no benchmark receipt was
+created. Do not reuse either sample.
+
+Continue only if the cursor is at least 5% faster on the monotonic lookup and
+no more than 3% slower on the interleaved lookup. Report B/op and allocs/op
+for every arm. Even if both timing thresholds pass, keep production wiring
+blocked until a matched end-to-end SQL ASOF workload shows that cursor state
+does not erase the kernel gain or cause a measurable allocation regression.
+Otherwise close the candidate without a production edit and record the
+measured reason.
+
 ## SQL Indexed ORDER BY LIMIT Materialization
 
 Compatible materialized queries now consume the ordered JSON field index without

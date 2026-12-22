@@ -78,3 +78,69 @@ func TestSQLAsofJoinRejectsIncompleteTemporalCondition(t *testing.T) {
 		t.Fatalf("incomplete ASOF JOIN error = %v", err)
 	}
 }
+
+func TestCH043AsOfJoinCursorMatchesBinarySearch(t *testing.T) {
+	type probe struct {
+		key string
+		at  int64
+	}
+	candidates := map[string][]sqlAsofJoinCandidate{
+		"a": {{time: int64(1)}, {time: int64(1)}, {time: int64(3)}, {time: int64(5)}, {time: int64(5)}, {time: int64(8)}},
+		"b": {{time: int64(0)}, {time: int64(2)}, {time: int64(2)}, {time: int64(4)}, {time: int64(9)}},
+	}
+	sequences := []struct {
+		name   string
+		probes []probe
+	}{
+		{
+			name: "monotonic-interleaved",
+			probes: []probe{
+				{key: "a", at: 0}, {key: "b", at: 0}, {key: "a", at: 1}, {key: "b", at: 1},
+				{key: "a", at: 1}, {key: "b", at: 2}, {key: "a", at: 3}, {key: "b", at: 4},
+				{key: "a", at: 5}, {key: "b", at: 4}, {key: "a", at: 8}, {key: "b", at: 9},
+				{key: "a", at: 9}, {key: "empty", at: 1}, {key: "empty", at: 2},
+			},
+		},
+		{
+			name: "out-of-order-interleaved",
+			probes: []probe{
+				{key: "a", at: 5}, {key: "b", at: 4}, {key: "a", at: 2}, {key: "empty", at: 1},
+				{key: "b", at: 9}, {key: "a", at: 8}, {key: "b", at: 2}, {key: "a", at: 1},
+				{key: "a", at: 9}, {key: "empty", at: 0},
+			},
+		},
+	}
+
+	for _, operator := range []string{"<=", "<", ">=", ">"} {
+		for _, sequence := range sequences {
+			t.Run(operator+"/"+sequence.name, func(t *testing.T) {
+				cursors := make(map[string]sqlAsofJoinBoundaryCursor)
+				for index, current := range sequence.probes {
+					bucket := candidates[current.key]
+					wantIndex, wantOK := sqlAsofJoinCandidateIndex(bucket, current.at, operator)
+					cursor := cursors[current.key]
+					gotIndex, gotOK := cursor.Index(bucket, current.at, operator)
+					cursors[current.key] = cursor
+					if gotIndex != wantIndex || gotOK != wantOK {
+						t.Fatalf("probe %d (%s at %d): cursor = (%d, %v), binary search = (%d, %v)", index, current.key, current.at, gotIndex, gotOK, wantIndex, wantOK)
+					}
+				}
+			})
+		}
+	}
+
+	t.Run("operator-change", func(t *testing.T) {
+		cursor := sqlAsofJoinBoundaryCursor{}
+		for _, current := range []struct {
+			at       int64
+			operator string
+		}{{at: 5, operator: "<="}, {at: 5, operator: ">"}, {at: 1, operator: "<"}, {at: 8, operator: ">="}} {
+			bucket := candidates["a"]
+			wantIndex, wantOK := sqlAsofJoinCandidateIndex(bucket, current.at, current.operator)
+			gotIndex, gotOK := cursor.Index(bucket, current.at, current.operator)
+			if gotIndex != wantIndex || gotOK != wantOK {
+				t.Fatalf("at %d with %s: cursor = (%d, %v), binary search = (%d, %v)", current.at, current.operator, gotIndex, gotOK, wantIndex, wantOK)
+			}
+		}
+	})
+}
