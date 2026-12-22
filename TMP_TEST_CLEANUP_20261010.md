@@ -35065,3 +35065,7 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The fresh read-only host sample failed the strict `8/8` gate before benchmark setup or runner invocation. No test or benchmark ran and no task-owned temporary path was created.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; there was nothing to delete.
 - Published this gate-deferral checkpoint as `cc7278598e09050fdc5667c1f34b99f7e50ac469`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+
+## CP3923 M052ae duplicate gate-entry reconciliation cleanup — 2026-12-22 21:20 SGT
+
+- Documentation-only reconciliation marked the older CP3882 and CP3881 M052ae paired-control entries as superseded by CP3908; the latest CP3908 timing item remains open. No test or benchmark ran, no schedule was consumed, and no temporary path was created.

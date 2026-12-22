@@ -1,5 +1,10 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3923 M052ae duplicate gate-entry reconciliation — 2026-12-22 21:20 SGT
+
+- The older CP3882 and CP3881 rows both referred to the same revised M052ae paired-control now tracked by the newer CP3908 gate deferral. Marked those two stale entries as superseded in place; CP3908 remains the latest gate status. Other historical composite checkpoints remain open for their separate M052ae, TT-011, and MZ-035 work. No test or benchmark ran; no schedule was consumed.
+- Current whole-file checkbox count: 25,374 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3922 CH-43 fresh host-gate deferral — 2026-12-22 21:15 SGT
 
 - A fresh read-only host sample at 21:15 SGT was load1/load5/load15 `8.41/8.76/9.03`, runnable `7` on 32 logical CPUs. Load1, load5, and load15 exceeded the strict `8/8` timing gate. No benchmark target or Go runner started; do not reuse this sample. No Go or Make test process was active during the sample.
@@ -432,7 +437,7 @@
 - The split, recovery plan, and cleanup notes were published as `91f408492a8f8a7890bf32fde26766fcce2280c6`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [x] 2026-12-22 14:31 (0:04) Published and verified the typed-table cache Makefile split on `origin/master`.
 - [x] 2026-12-22 15:10 (0:10) Inspected the remaining oversized modules and selected/extracted the next safe Materialize workflow block; baseline and post-split validation passed with identical representative target recipes.
-- [ ] Run the M052ae paired-control target only after a fresh passing strict `8/8` host gate; do not reuse the closed five-sample calibration or the 14:03 sample.
+- [x] 2026-12-22 21:20 (0:01) Superseded this duplicate M052ae gate entry with the active CP3908 fresh-gate item; preserve CP3908's no-reuse boundary.
 - [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if matched performance is slower or unstable.
 - [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
 - [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
@@ -450,7 +455,7 @@
 - [x] 2026-12-22 14:05 (0:07) Recorded the failed M052ae host gate, validated the Markdown, and verified immediate task-owned temporary cleanup; no runner or test started.
 - The CP3881 documentation checkpoint was published as `5e6562d4d82a4b611701088f1ad4212727210bb8`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [x] 2026-12-22 14:06 (0:01) Published the validated CP3881 benchmark-gate and cleanup record as `5e6562d4d`; post-push fetch verified the exact upstream commit.
-- [ ] Run the revised M052ae paired-control target only after a fresh passing strict `8/8` gate.
+- [x] 2026-12-22 21:20 (0:01) Superseded this duplicate M052ae gate entry with the active CP3908 fresh-gate item; preserve CP3908's no-reuse boundary.
 - Current whole-file checkbox count: 25,263 completed and 9,101 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3880 T042 recovery replay cross-catalog mapping — 2026-12-22 13:48 SGT
