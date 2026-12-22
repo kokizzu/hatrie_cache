@@ -5,7 +5,9 @@
 - Rechecked the Engine Ideas `TT-011` source row against the current primary owner, Product Idea Gaps, Backlog, Round 2, Redpanda, FTS, tests, benchmark, and failure history. The existing `INSPIRATION_CROSSWALK.md` row already records `RestoreBackupBundle` and its CLI caller, correctness coverage, benchmark tradeoff, and the unmeasured metadata-reader candidate.
 - `TT-011` is an opt-in point-in-time restore behavior: default `MaxJournalSequence=0` keeps complete restore behavior. `T-U08` is adjacent snapshot/WAL metadata, `TR-10`/`TR-11` cover publication/file-set consistency, and `T206`/`M228` cover other replay callers; none replaces the restore cutoff. The measured opt-in path does different work and is not eligible as a behavior-preserving optimization. Keep its metadata-reader baseline gated until a fresh strict `8/8` sample.
 - [x] 2026-12-22 16:14 (0:02) Verified the existing TT-011 source mapping and excluded the behavior-changing restore option from the optimization tally.
-- Current whole-file checkbox count: 25,289 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published as `db80e1172`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- [x] 2026-12-22 16:20 (0:06) Published the TT-011 mapping review on `origin/master` and verified the push.
+- Current whole-file checkbox count: 25,290 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3891 MZ-042 dependency-graph workflow Makefile split — 2026-12-22 16:04 SGT
 
