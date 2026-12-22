@@ -1,5 +1,18 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3874 C015 connection-pool target split — 2026-12-22 12:12 SGT
+
+- Resume preflight confirmed `master` matched fetched `origin/master` at `820fa0055556b541726314062ca6a223aede55e5`, zero ahead/behind, with only local branch `master`; unrelated dirty work was preserved.
+- Baseline for the nine moved targets was `cksum 476927937 333`. Before the edit, `make -s test-split-makefile-section` passed 2/2 in 0.309s.
+- Extracted the 35-line connection-pool target block from `make/c015-simd.mk:1786-1820` into `make/connection-pool-targets.mk` at the original include position. C015 is now 5,895 lines.
+- The exact split plan reconstructs the original Makefile. Post-change dry-runs for all nine targets match baseline (`cksum 476927937 333`). `makefile-modularization-verify` passed, and `make -s test-split-makefile-section` passed 2/2 in 0.311s. Existing duplicate-recipe warnings are unrelated.
+- Immediate owned-temp scans after baseline and post-change tests found no `/tmp/hatrie-split-module-*` or `/tmp/hatrie-split-root-*` paths. The private split plan remains at `/tmp/hatrie-makefile-c015-connection-pool-20261222.plan.json` until publication; remove it through the reviewed cleanup target afterward.
+- No product source, API behavior, Go test, or benchmark changed.
+- [x] 2026-12-22 12:12 (0:04) Validated the exact nine-target connection-pool extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
+- [ ] Publish the connection-pool target split and verify the exact commit on `origin/master` with zero ahead/behind.
+- [ ] Continue the optimization goal from the saved wire.go/benchmark checkpoint after this Makefile split; preserve behavior and use the historical candidate gates.
+- Current whole-file checkbox count: 25,250 completed and 9,090 unfinished (recounted across all literal checklist lines). The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3873 C015 visibility queue and fencing target split — 2026-12-22 12:04 SGT
 
 - Resume preflight confirmed `master` matched fetched `origin/master` at `c309b254cd580f89595933e116ba0bb764c88f28`, zero ahead/behind, with only local branch `master`; unrelated dirty work was preserved.
@@ -11,7 +24,7 @@
 - No product source, API behavior, Go test, or benchmark changed.
 - [x] 2026-12-22 12:04 (0:05) Validated the exact 12-target visibility queue/fencing extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
 - [x] 2026-12-22 12:08 (0:04) Published `13a573db7f8c4ea991dd78c9d2d95a9eba00e883` to `origin/master`; post-push fetch confirmed the exact commit with zero ahead/behind and only local branch `master`.
-- [ ] Continue splitting oversized Makefile modules; C015 is 5,929 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
+- [x] 2026-12-22 12:12 (0:04) Continued the Makefile split by extracting the connection-pool targets.
 - Current whole-file checkbox count: 25,242 completed and 9,095 unfinished (recounted across all literal checklist lines). The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3872 C015 CH027-CH029 SQL resource target split — 2026-12-22 11:46 SGT
@@ -85,7 +98,7 @@
 - Publication verified: `ec23e280e9e591957c5545c248fd3c134fdf80a3` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 10:06 (0:04) Validated the exact 40-target M052p-t extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
 - [x] 2026-12-22 10:08 (0:02) Published the M052p-t auto-native target split and verified the exact commit on `origin/master` with zero ahead/behind.
-- [ ] Continue splitting oversized Makefile modules; C015 is 6,428 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
+- [x] 2026-12-22 10:12 (0:02) Continued the Makefile split by extracting the M052v-y targets.
 - Current raw task checklist count: 424 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3866 C015 M052l-o SQL native target split — 2026-12-22 09:58 SGT
@@ -98,7 +111,7 @@
 - Publication verified: `27b2c91a8d85f5acd1424b8c5bb0ea57017f3e47` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 09:58 (0:03) Validated the exact 40-target M052l-o extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
 - [x] 2026-12-22 10:00 (0:02) Published the M052l-o target split and verified the exact commit on `origin/master` with zero ahead/behind.
-- [ ] Continue splitting oversized Makefile modules; C015 is 6,570 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
+- [x] 2026-12-22 10:06 (0:04) Continued the Makefile split by extracting the M052p-t targets.
 - Current raw task checklist count: 421 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3865 C015 M052c-k SQL native target split — 2026-12-22 09:52 SGT
@@ -111,7 +124,7 @@
 - Publication verified: `b183d6f28a94af00ad0be864ff887b6f5b4ac164` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 09:52 (0:06) Validated the exact 73-target M052c-k extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
 - [x] 2026-12-22 09:54 (0:02) Published the M052c-k target split and verified the exact commit on `origin/master` with zero ahead/behind.
-- [ ] Continue splitting oversized Makefile modules; C015 is 6,692 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
+- [x] 2026-12-22 09:58 (0:03) Continued the Makefile split by extracting the M052l-o targets.
 - Current raw task checklist count: 419 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3864 C015 M065 range-window target split — 2026-12-22 09:44 SGT
@@ -124,7 +137,7 @@
 - Publication verified: `58d8e8bb4a79eabc0d0b9c59e3d065e9b0de5d32` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 09:44 (0:03) Validated the exact 49-target range-window extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
 - [x] 2026-12-22 09:46 (0:03) Published the M065 range-window target split and verified the exact commit on `origin/master` with zero ahead/behind.
-- [ ] Continue splitting oversized Makefile modules; C015 was 6,981 lines at this checkpoint and `make/tt048-priority-visibility-queue.mk` was 3,912 lines.
+- [x] 2026-12-22 09:52 (0:06) Continued the Makefile split by extracting the M052c-k targets.
 - Current raw task checklist count: 417 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3863 C015 M065 extension target split — 2026-12-22 09:33 SGT
@@ -137,7 +150,7 @@
 - Publication verified: `2d336270d241ee4a11a5459da1ac195326c83241` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 09:33 (0:05) Validated the exact M065 target extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
 - [x] 2026-12-22 09:36 (0:03) Published the M065 extension target split and verified the exact commit on `origin/master` with zero ahead/behind.
-- [ ] Continue splitting oversized Makefile modules; C015 was 7,174 lines at this checkpoint and `make/tt048-priority-visibility-queue.mk` was 3,912 lines.
+- [x] 2026-12-22 09:44 (0:03) Continued the Makefile split by extracting the M065 range-window targets.
 - Current raw task checklist count: 415 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3862 C015 M032/M033 frontier target split — 2026-12-22 09:18 SGT
@@ -150,7 +163,7 @@
 - The split plan remains at `recovery-artifacts/makefile-split-frontier-dataflow-20261222/plan.json` as a 701-byte private recovery record with the verified source and section hashes.
 - Publication verified: `3cd24d1e64e140071901b5f78209b12a3ca1a52f` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 09:22 (0:07) Published the M032/M033 frontier target extraction to `origin/master`; exact reconstruction and target checks passed, and unrelated working-tree edits remain untouched.
-- [ ] Continue splitting oversized Makefile modules; C015 was 7,272 lines at this checkpoint and `make/tt048-priority-visibility-queue.mk` was 3,912 lines.
+- [x] 2026-12-22 09:33 (0:05) Continued the Makefile split by extracting the M065 extension targets.
 - [ ] Run the unchanged-source FTS-039 CPU-time A/A schedule only after a later fresh strict `8/8` gate; the latest sample failed runnable count before setup. Do not reuse it.
 - [ ] Compare the sparse density path with frozen production only after stable controls; require parity, resource, sparse-win, and dense-control gates.
 - [ ] Publish the FTS-039 candidate decision at a validated checkpoint, rolling back production if any gate fails.
