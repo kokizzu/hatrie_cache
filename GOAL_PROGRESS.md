@@ -8,9 +8,10 @@
 - No task-owned temporary path was created. The existing evidence directory's six historical Go test logs were left untouched.
 - `make -s verify-benchmark-md-update` passed in 0.25s. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; exact `/tmp` scans for `hatrie-benchmark-md-test.*` and `hatrie-go-test-m052ae-left.*` were empty. No cleanup deletion was needed. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
 - [x] 2026-12-22 14:05 (0:07) Recorded the failed M052ae host gate, validated the Markdown, and verified immediate task-owned temporary cleanup; no runner or test started.
-- [ ] Commit and publish the CP3881 benchmark, progress, and cleanup notes; inspect only these three paths and verify the commit on `origin/master`.
+- The CP3881 documentation checkpoint was published as `5e6562d4d82a4b611701088f1ad4212727210bb8`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 14:06 (0:01) Published the validated CP3881 benchmark-gate and cleanup record as `5e6562d4d`; post-push fetch verified the exact upstream commit.
 - [ ] Run the revised M052ae paired-control target only after a fresh passing strict `8/8` gate.
-- Current whole-file checkbox count: 25,262 completed and 9,102 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Current whole-file checkbox count: 25,263 completed and 9,101 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3880 T042 recovery replay cross-catalog mapping — 2026-12-22 13:48 SGT
 
