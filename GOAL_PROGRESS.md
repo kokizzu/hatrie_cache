@@ -1,8 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3910 Backlog CH-34 typed IP crosswalk and CH-33 ID correction — 2026-12-22 19:07 SGT
+
+- Added Backlog `CH-34` to the source-to-source crosswalk. Its current `SQLIPv4`/`SQLIPv6` types, SQL parser/schema, and RowBinary paths are distinct from rejected CH-33 UUID table storage. The numeric Engine collision `CH-034` is parallel replica range reads, not IP encoding; corrected the prior CP3909 crosswalk text accordingly.
+- Focused IP tests cover parsing, ordering, schema types, RowBinary stream/import behavior, and bounds. The saved four-row codec comparison reports 1.25x faster CPU, 1.15x fewer bytes/op, 1.39x fewer allocations, and 1.30x lower wire payload for typed values. This explicit opt-in codec result excludes string parsing/formatting and is not a default string-path speedup. No CH-34-specific rejected performance implementation was found; no production source changed.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 cases; each immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Scoped `git diff --check` passed. No task-owned temporary path was created. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-22 19:07 (0:05) Mapped CH-34's current owner, callers, tests, measurements, catalog overlaps, and failure history; corrected the CH-33/Engine CH-034 numeric-ID mix-up; passed the crosswalk audit.
+- [ ] Publish the CH-34 crosswalk and CH-33 ID correction to verified `origin/master`, then fetch and verify exact synchronization.
+- Current whole-file checkbox count: 25,345 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3909 Backlog CH-33 UUID storage rejection crosswalk — 2026-12-22 19:00 SGT
 
-- Added the missing source-to-source row for Backlog `CH-33`. Current SQL/schema UUID values remain string-backed; `SQLRowBinaryUUID` is a separate 16-byte wire representation and does not restore the rejected typed-table layout. No exact Product Idea Gaps, Round 2, FTS, Tarantool, Materialize I/O, or Redpanda owner was found; Engine `CH-034` is only adjacent IPv4/IPv6 encoding.
+- Added the missing source-to-source row for Backlog `CH-33`. Current SQL/schema UUID values remain string-backed; `SQLRowBinaryUUID` is a separate 16-byte wire representation and does not restore the rejected typed-table layout. No exact Product Idea Gaps, Round 2, FTS, Tarantool, Materialize I/O, or Redpanda owner was found; Engine `CH-034` is parallel replica range reads, an unrelated numeric collision.
 - Preserved the rollback evidence: on 4,096 values the rejected 16-byte table layout reduced retained payload 3.25x but made the physical scan 1.99x slower; public reads were 2.93x slower with 48 B/op and one extra allocation. Keep CH-33 rejected and do not retry the same representation. Existing SQL/schema and RowBinary tests cover different current contracts; no Go test or benchmark ran.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 cases, and each immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Scoped `git diff --check -- INSPIRATION_CROSSWALK.md` passed. No task-owned temporary path was created. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
 - [x] 2026-12-22 19:00 (0:05) Mapped CH-33's current UUID representation, distinct RowBinary wire type, measured regression, rollback, and no-retry boundary; passed the crosswalk audit.
