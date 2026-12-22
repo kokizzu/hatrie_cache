@@ -34976,3 +34976,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The read-only host gate failed, so the guarded paired-control target and Go runner were not invoked. No setup, test output, receipt, benchmark artifact, or scratch was created; the six prior harness logs remain unchanged.
 - No test-owned temporary path was created, so no `/tmp` deletion was needed. Do not reuse the `8.80/8.78/9.45` load sample with 11 runnable tasks on 32 CPUs; the strict `8/8` gate failed.
+- Published the M052ae host-gate deferral checkpoint as `042474f3c6a97610c30aec0fc6b26058f8a4a8af`; post-push fetch verified exact synchronization with `origin/master` and zero ahead/behind.
