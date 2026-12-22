@@ -1,6 +1,6 @@
 {
   "operation": "extract-section-to-include",
-  "status": "planned",
+  "status": "applied",
   "source": "make/tt048-priority-visibility-queue.mk",
   "source_sha256": "0de8c422ce0eeed31e2bc50b5f892a0a1f0a6ec1fa1914f51bbb69bc18fc4a96",
   "source_line_count": 3681,
