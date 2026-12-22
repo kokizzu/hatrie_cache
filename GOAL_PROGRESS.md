@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3908 M052ae fresh host-gate deferral — 2026-12-22 18:53 SGT
+
+- A fresh read-only host sample reported load1/load5/load15 `8.80/8.78/9.45`, with 11 runnable tasks on 32 logical CPUs. The strict M052ae `8/8` gate failed on every load window and runnable count. Process inspection found no M052ae runner.
+- No test, setup, paired control, benchmark, candidate timing, production edit, or task-owned temporary path started. This is an environment deferral, not a candidate result; do not reuse this sample. Retry only after a fresh eligible strict `8/8` sample.
+- [x] 2026-12-22 18:53 (0:04) Rechecked the M052ae gate and deferred before runner invocation; no test or scratch was created.
+- [ ] Run the M052ae paired control only after a fresh eligible strict `8/8` sample; do not reuse the 18:53 sample.
+- [ ] Publish this host-gate deferral and cleanup checkpoint to verified `origin/master`, then fetch and verify exact synchronization.
+- Current whole-file checkbox count: 25,341 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3907 CH-U15/CH-32 decimal-kernel crosswalk — 2026-12-22 18:46 SGT
 
 - Expanded the source mapping for Product Idea Gaps `CH-U15` and Backlog `CH-32`. The portable word kernels own fixed-width decimal compare/add/subtract and batch masks; RowBinary statistics use fixed-width comparison for decimal min/max pruning. Add/Sub/Filter have no non-test in-repository caller, so their 1,024-value speedups remain kernel-level measurements rather than end-to-end query gains.

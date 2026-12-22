@@ -34971,3 +34971,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 cases. Each was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
 - No task-owned temporary path was created, so no `/tmp` deletion was needed. No Go test or benchmark ran; the CH-U15/CH-32 implementations, tests, measurements, and historical no-retry entries were inspected read-only. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
 - Published the validated crosswalk and cleanup checkpoint as `6ed6a53fc51550276d3d6543d143f9a7c9d5467f`; post-push fetch verified exact synchronization with `origin/master` and zero ahead/behind.
+
+## CP3908 M052ae fresh host-gate deferral cleanup — 2026-12-22 18:53 SGT
+
+- The read-only host gate failed, so the guarded paired-control target and Go runner were not invoked. No setup, test output, receipt, benchmark artifact, or scratch was created; the six prior harness logs remain unchanged.
+- No test-owned temporary path was created, so no `/tmp` deletion was needed. Do not reuse the `8.80/8.78/9.45` load sample with 11 runnable tasks on 32 CPUs; the strict `8/8` gate failed.
