@@ -6,7 +6,8 @@
 - `make -s test-inspiration-crosswalk-audit` passed 4/4 in 0.27s. `make -s verify-product-idea-crosswalk` passed exact coverage (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine Ideas, 95/163 Backlog, and 111/154 Round 2 references; those counts are reverse-link coverage only, not eligibility counts. Immediate owned-temp audits after both targets returned `total: 0`, `remaining: []`.
 - An initial read-only search used an unmatched unquoted `TARI*` glob in zsh and stopped before `rg` ran; no files changed. Follow-up searches used explicit catalog filenames. Do not retry the unquoted glob.
 - No product source, Go test, or benchmark changed.
-- [x] 2026-12-22 13:48 (0:09) Mapped T042's current owner, prior regressions, and cross-catalog overlaps; validated the source crosswalk and temporary cleanup.
+- Published this crosswalk update as `a4d8b3400f5f3b9b6ebd4186bb81be818f153864`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 13:51 (0:11) Mapped T042's current owner, prior regressions, and cross-catalog overlaps; validated the source crosswalk, temporary cleanup, and publication.
 - Current whole-file checkbox count: 25,261 completed and 9,100 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3879 MVCC post-candidate gate deferral — 2026-12-22 13:34 SGT
