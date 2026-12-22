@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3863 C015 M065 extension target split — 2026-12-22 09:33 SGT
+
+- Resume preflight fetched the verified `origin/master`; local `master` was at `00dab0b322bbcdb7de3c6dd96c889e2c9b217598`, equal to the fetched tip with zero ahead/behind, and it remains the only local branch. The C015 source was clean and the destination absent before this work; unrelated dirty paths remain preserved.
+- Extracted the contiguous 99-line M065 extension block from `make/c015-simd.mk:387-485` into `make/incremental-window-m065-extensions-targets.mk` at the original include position. C015 is now 7,174 lines; the new module is 99 lines.
+- `makefile-split-verify` reconstructed the exact pre-split Makefile. Dry-runs for all 25 moved targets matched before and after the split (`cksum 484772684 1805`). `makefile-modularization-verify` passed before and after. `make -s test-split-makefile-section` passed 2/2 before (0.433s) and after (0.573s).
+- Immediate owned-temp audits after both test runs returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings are unrelated.
+- No product source, API behavior, Go test, or benchmark changed. The 725-byte mode-0600 plan at `recovery-artifacts/makefile-split-m065-variants-20261222/plan.json` is retained as local recovery evidence.
+- The validated split is ready for its primary-branch commit and push; publication verification is pending.
+- [x] 2026-12-22 09:33 (0:05) Validated the exact M065 target extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
+- [ ] Commit and push the split to verified `origin/master`, then fetch and verify the published commit with zero ahead/behind.
+- Current raw task checklist count: 414 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3862 C015 M032/M033 frontier target split — 2026-12-22 09:18 SGT
 
 - Preflight on primary `master` had `HEAD == FETCH_HEAD == origin/master` at `380866ff3910248806d8b37bce8e474c0844861e`, zero ahead/behind. `make/c015-simd.mk` and the new destination were clean/absent; the pre-existing root Makefile and other dirty work were preserved.
