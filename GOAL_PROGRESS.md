@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3866 C015 M052l-o SQL native target split — 2026-12-22 09:58 SGT
+
+- Resume preflight confirmed verified primary `master` was synchronized with `origin/master` at `d1c2ebc153e380900ddde42e8843a78f9b2dc9c0`, with zero ahead/behind and no other local branch. The C015 source was clean and the destination absent; unrelated dirty paths remain preserved.
+- Extracted the contiguous 124-line M052l-M052o native string and composite workflow block, including the adjacent native-dataflow review helpers, from `make/c015-simd.mk:601-724` into `make/sql-native-dataflow-m052-lo-targets.mk` at the original include position. C015 is now 6,570 lines; the normalized module is 123 lines.
+- `makefile-split-verify` reconstructed the exact pre-split Makefile. Dry-runs for all 40 moved targets matched before and after the split (`cksum 168781210 2193`). `makefile-modularization-verify` passed before and after. `make -s test-split-makefile-section` passed 2/2 before (0.371s) and after (1.036s).
+- Immediate owned-temp audits after each baseline and post-change check returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings are unrelated.
+- No product source, API behavior, Go test, or benchmark changed. The private plan at `recovery-artifacts/makefile-split-m052-native-lo-20261222/plan.json` is retained as local recovery evidence.
+- The validated split is ready for its primary-branch commit and push; publication verification is pending.
+- [x] 2026-12-22 09:58 (0:03) Validated the exact 40-target M052l-o extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
+- [ ] Commit and push the split to verified `origin/master`, then fetch and verify the published commit with zero ahead/behind.
+- Current raw task checklist count: 420 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3865 C015 M052c-k SQL native target split — 2026-12-22 09:52 SGT
 
 - Resume preflight confirmed verified primary `master` was synchronized with `origin/master` at `afb6bed7b9f503d72873caeed80da1273174c962`, with zero ahead/behind and no other local branch. The C015 source was clean and the destination absent; unrelated dirty paths remain preserved.
