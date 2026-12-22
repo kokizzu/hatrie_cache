@@ -694,6 +694,27 @@ acceptance gates; consult each source row before counting it as adopted.
 | `CH-U48` ranked full-text search | Engine `TT-024` (positional text index; no ranked owner); Backlog `CH-25`, `CH-26` (postings and phrase search, not ranked top-K); Round 2 `C222` aggregate Top-K and `M216` incremental arrangement Top-K are adjacent, different owners. | `NewRankedTokenPostingsIndex` is opt-in and has no non-test FTS caller. The [ranked baseline](BENCHMARK.md#chu48-ranked-full-text) measures synthetic ranking; both WAND unchanged-source schedules closed at unstable controls before candidate timing ([original](BENCHMARK.md#defer-chu48-bm25-wand-exact-topk-001), [expanded](BENCHMARK.md#defer-chu48-bm25-wand-expanded-aa-001)). Keep those closures and the ranked path distinct from phrase indexing. |
 | `CH-U50` part/WAL-consistent backup manifest | Engine `TT-008`, `TT-009`; Backlog `TR-09`–`TR-11`; Round 2 `C240`–`C242` (adjacent) | Direct manifest/checksum overlap with `TT-009` and `TR-11`; incremental chains and chunk deduplication are related, while `C240` attaches a read-only backup. `C242` parallelizes verified copies during fresh restore, adjacent to CH-U50's restore-integrity boundary but not its snapshot/WAL consistency or manifest-creation work. Its default remains serial; gzip and resume restores remain serial. The feature note reports 1.96x, while CP1714 reports 2.34x and its cited raw receipt is absent, so the exact gain is unresolved; do not repeat the benchmark unchanged. Keep exact part/WAL boundary binding and restore compatibility with the owning manifest implementation. |
 
+### Backlog owner detail: CH-27 external dictionary cache
+
+`CH-27` is the bounded source-value cache in `hatDictionary.Dictionary`; it
+uses batch-deduplicated refresh, TTL, approximate-LRU entry/byte bounds, and
+opt-in stale-on-error behavior. Focused tests cover refresh limits and eviction,
+stale values with the source error, and invalid or missing keys. No non-test
+in-repository caller of `hatDictionary.New` was found. The saved five-sample
+one-key in-memory benchmark reports 91.89 vs. 186.4 ns/op serial (2.03x) and
+57.33 vs. 98.16 ns/op parallel (1.71x), with cached hits at 0 B/op and 0
+allocs/op versus 336 B/op and 2 allocations for direct source loads. It retains
+16 logical bytes in the fixture and excludes network latency; this is an
+opt-in API-level result, not a measured application-path gain. No CH-27-specific
+failed implementation was found. The separate 2026-10-22 no-retry record for
+five SQL vector `GROUP BY` key-cache prototypes concerns different code and
+workloads; preserve those resource-regression closures without treating them
+as CH-27 failures or reopening them. `C215` shares refresh/last-known-good
+themes, while Engine `CH-049` is a separate SQL dictionary registry. See the
+[CH-027 guide](CH027_EXTERNAL_DICTIONARY_CACHE.md),
+[benchmark](BENCHMARK.md#ch-027-external-dictionary-cache), and
+[focused tests](hat/hatDictionary/ch027_external_dictionary_test.go).
+
 ### Current ClickHouse release screen — 26.12
 
 The [26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/)

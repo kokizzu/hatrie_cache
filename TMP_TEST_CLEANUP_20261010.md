@@ -34948,3 +34948,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 self-test cases. Each was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
 - The self-test created no task-owned temporary path; no `/tmp` deletion was needed. No Go test or benchmark ran; the CH-029 benchmark history was read only.
 - Make emitted duplicate-recipe warnings from unrelated pre-existing dirty Makefile modules.
+
+## CP3903 Backlog CH-27 crosswalk audit cleanup — 2026-12-22 18:05 SGT
+
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 self-test cases. Each was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
+- The self-test created no task-owned temporary path; no `/tmp` deletion was needed. No Go test or benchmark ran; the CH-027 benchmark history and separate dictionary-grouping failure record were read only.
+- Make emitted duplicate-recipe warnings from unrelated pre-existing dirty Makefile modules.

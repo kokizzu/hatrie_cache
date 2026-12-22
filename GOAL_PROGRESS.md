@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3903 Backlog CH-27 external dictionary-cache crosswalk — 2026-12-22 18:05 SGT
+
+- Reconciled Backlog `CH-27` against `hatDictionary.Dictionary`, its guide/tests, saved five-sample benchmark, current non-test callers, and related catalog rows. The implementation bounds refresh batches, entries, and logical bytes; uses TTL and approximate-LRU eviction; and leaves stale-on-error disabled by default. No non-test in-repository caller of `hatDictionary.New` was found.
+- The saved one-key in-memory benchmark reports 91.89 vs. 186.4 ns/op serial (2.03x) and 57.33 vs. 98.16 ns/op parallel (1.71x); warm hits use 0 B/op and 0 allocs/op versus 336 B/op and 2 allocations for direct loads. The fixture retains 16 logical bytes and excludes network latency, so it supports an opt-in API result but not an in-repository application-path gain.
+- No CH-27-specific failed implementation was found. The 2026-10-22 no-retry record covers five SQL vector `GROUP BY` key-cache candidates with strict resource regressions, a different code path from this external source-value cache. Preserve that failure boundary and do not retry those candidates as CH-27. Round 2 `C215` overlaps on refresh/last-known-good behavior; Engine `CH-049` is a separate SQL dictionary registry.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases. Each immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go test, benchmark, or production source change was needed.
+- [x] 2026-12-22 18:05 (0:03) Mapped CH-27's owner, callers, tests, benchmark, related failures, and catalog overlap; validated the crosswalk.
+- [ ] Publish the CH-27 crosswalk and checkpoint on verified `master`, then verify the upstream receipt.
+- Current whole-file checkbox count: 25,331 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3902 Backlog CH-29 dictionary-join crosswalk — 2026-12-22 17:58 SGT
 
 - Reconciled Backlog `CH-29` against `hatDictionary.NewSQLDictionaryLookupResolver`, the SQL executor, its guide/tests, saved benchmark, current non-test call sites, and related idea rows. The adapter serves exact `EXTERNAL` point-lookup `INNER`/`LEFT` joins, rechecks the full `ON` expression, preserves nullable left misses, and rejects unsupported full scans instead of faking an empty dimension.
