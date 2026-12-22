@@ -7,11 +7,10 @@
 - The split plan reconstructs the exact pre-split Makefile. Dry-runs for all 20 moved targets match before and after (`cksum 1923238618 853`). `makefile-modularization-verify` passed before and after. `make -s test-split-makefile-section` passed 2/2 before (0.912s) and after (0.324s).
 - Immediate owned-temp audits after baseline and post-change tests returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings are unrelated.
 - No product source, API behavior, Go test, or benchmark changed. The private plan at `recovery-artifacts/makefile-split-mz018-mz019-pools-20261222/plan.json` is retained as local recovery evidence.
-- Publication is pending source-diff review and normal push to verified `origin/master`.
 - [x] 2026-12-22 10:21 (0:07) Validated the exact 20-target MZ018-MZ019 extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
-- [ ] Publish the MZ018-MZ019 target split and verify the exact commit on `origin/master` with zero ahead/behind.
+- [x] 2026-12-22 10:23 (0:02) Published `517e178b99273446da5782a0f621418660036028` to `origin/master`; post-push fetch confirmed the exact commit with zero ahead/behind and only local branch `master`.
 - [ ] Continue splitting oversized Makefile modules; C015 is 6,255 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
-- Current raw task checklist count: 428 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 429 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3868 C015 M052v-y auto-native target split — 2026-12-22 10:12 SGT
 
