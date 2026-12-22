@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3937 T214 current-path reassessment — 2026-12-23 01:38 SGT
+## Active checkpoint — CP3937 T214 reassessment and T215 follow-up — 2026-12-23 01:38 SGT
 
 - Rechecked exact T214 SHA `0fbf71f63df20e8429ce643cc8a13fc735d28b23` against current primary. Snapshot transfer already has production HTTP callers: `/api/journal/snapshot` writes and syncs a local temporary snapshot before response streaming; `PullCommandJournalSnapshot` streams to a same-directory temporary file, validates metadata/minimum sequence, atomically renames, and syncs the directory. `JoinCommandJournalSnapshot` and CLI full-sync fallback consume that path.
 - The old “no current caller” rationale is too broad: remote snapshot transfer is present. T214's specific public `HatTrie.WriteSnapshotTo`/`LoadSnapshotFrom` methods are absent and have no current-primary caller. Its 15.8x claim still compares an in-memory pipe round trip against filesystem save/load, with filesystem samples at 1.78 s, 282 ms, and 2.23 ms; it does not measure the existing HTTP path or the durability/validation costs it preserves.
@@ -10,8 +10,14 @@
 - [x] 2026-12-23 01:46 (0:04) Published the five-file T214 documentation checkpoint as `db86203d261c517b48dafa879e4d8d6e82fb241f`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [x] 2026-12-23 01:47 (0:01) Recorded the T214 publication evidence: mapping commit `db86203d261c517b48dafa879e4d8d6e82fb241f` is verified on `origin/master` with zero ahead/behind.
 - [x] 2026-12-23 01:49 (0:02) Published the receipt commit `5b1ac113b187c787510fd2a5b47f181c6da0e56c`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Continue the exact Round 2 screen with T215 (`7a8844c5669221001ba12d0266a996aa64e4ae91`) after T214 is published.
-- Current GOAL_PROGRESS checkbox count after this update: 25,453 completed and 9,341 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+
+### Round 2 T215 review tasks
+
+- [ ] Recheck exact SHA `7a8844c5669221001ba12d0266a996aa64e4ae91` against current-primary storage paths, callers, benchmark history, and prior failure notes.
+- [ ] Update the Round 2 source row, relevant product crosswalk, and exact-SHA benchmark record with current-path evidence and a clear retry boundary.
+- [ ] Run the Markdown/catalog validators, inspect the scoped diff, and immediately audit task-owned temporary files; record results.
+- [ ] Publish the validated T215 mapping to verified `origin/master`, then publish and verify its checklist receipt.
+- Current GOAL_PROGRESS checkbox count after scoping T215: 25,453 completed and 9,344 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3936 T213 scheduled-snapshot crosswalk — 2026-12-23 01:27 SGT
 
