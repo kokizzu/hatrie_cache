@@ -7,8 +7,9 @@
 - `make -s makefile-split-verify` reconstructed the exact pre-split source. Post-extraction modularization verification passed; split tests passed 2/2 in 1.756s; the immediate owned-temp audit returned `total: 0`, `remaining: []`. The same three-target dry-run checksum remained `2549102399 149`.
 - No Go test, benchmark, production source, public API, or runtime behavior changed. `make/tt048-priority-visibility-queue.mk` decreased from 3,826 to 3,756 lines. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
 - [x] 2026-12-22 14:58 (0:03) Verified the baseline and post-split checks, exact reconstruction, and representative recipe parity.
-- [ ] Commit and publish the sink-workflow split, its verified plan, and checkpoint/cleanup notes; verify the commit on `origin/master` with zero ahead/behind.
-- Current whole-file checkbox count: 25,272 completed and 9,109 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published the split and its plan as `9b101653bb8852645685211fe8d83e6ed3743ed5`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 15:00 (0:02) Published and verified the MZ sink-workflow split on `origin/master`.
+- Current whole-file checkbox count: 25,273 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3885 M065 predicate/binary-kernel Makefile split — 2026-12-22 14:53 SGT
 
