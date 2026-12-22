@@ -7,7 +7,9 @@
 - Saved evidence shows a strong state-merge benefit for larger workloads but important limits: Count-Min merge is 2.83x slower at 128 events, HLL HAG1 encoding is 1.29x slower than JSON, and the 65,536-value t-digest probe was rejected at the builder's centroid validation bound. No production benchmark was rerun and no source behavior changed.
 - `make -s test-inspiration-crosswalk-audit` passed 4 self-test cases; the immediate owned-temp audit returned `total: 0`, `remaining: []`. `make -s verify-product-idea-crosswalk` passed exact coverage at ClickHouse 50/50, Materialize 50/50, and Tarantool 53/53. `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 IDs referenced by Product Idea Gaps; those reverse-reference totals do not measure source-to-source mappings or eligible optimizations.
 - [x] 2026-12-22 17:08 (0:10) Mapped the C223 state family and its current implementation/SQL scope, preserved measured tradeoffs and the t-digest boundary issue, validated the crosswalk, and confirmed test-owned temporary cleanup.
-- Current whole-file checkbox count: 25,299 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published as `9ea5e1161`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- [x] 2026-12-22 17:11 (0:03) Published the C223 crosswalk reconciliation and cleanup receipt and verified the push.
+- Current whole-file checkbox count: 25,300 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3896 command-wire screen and FTS-039 host-gate deferral — 2026-12-22 16:54 SGT
 
