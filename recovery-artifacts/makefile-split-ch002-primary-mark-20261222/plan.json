@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "e85be6cd5d597df41e18fd3616537b26bc96208f1278a12c87a48ca87ba9c0b9",
+  "source_line_count": 5573,
+  "start_line": 906,
+  "end_line": 960,
+  "end_anchor": ".PHONY: commit-engine-idea-catalog push-engine-idea-catalog",
+  "section_sha256": "33dfce1ed003e9faee412c25ae6ad85e5734eac3a8fd0b66d68e4bbeb874a42e",
+  "section_line_count": 55,
+  "module_sha256": "0c61b93fede0284643663dd6dd6579c9ae1470c0234221fc883f8707a24eb60a",
+  "module_line_count": 54,
+  "separator_newlines": 1,
+  "destination": "make/ch002-primary-mark-workflow-targets.mk",
+  "include_line": "include make/ch002-primary-mark-workflow-targets.mk"
+}

@@ -5,8 +5,13 @@
 - Screened the clean 5,573-line `make/c015-simd.mk` after rechecking the oversized module inventory. The contiguous CH-002 primary-mark/index workflow occupies lines 906-960 (55 lines); its target names occur only in this source module, and `make/ch002-primary-mark-workflow-targets.mk` does not exist. The following global engine-catalog targets and preceding M065 include are outside the selection.
 - This was read-only screening: no test, production code, Makefile edit, benchmark, or temporary path was created.
 - [x] 2026-12-22 15:20 (0:03) Selected a clean, cohesive CH-002 workflow block for the next test-first Makefile extraction.
-- [ ] Run baseline split checks, extract the CH-002 block, verify exact recipes and cleanup, then publish the validated split on `master`.
-- Current whole-file checkbox count: 25,276 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Extracted the 55-line CH-002 block into `make/ch002-primary-mark-workflow-targets.mk` (54 lines, 1,528 bytes) and replaced it at its original position with an include. The reviewed plan is `recovery-artifacts/makefile-split-ch002-primary-mark-20261222/plan.json` (733 bytes, mode 0600).
+- Baseline `make -s makefile-modularization-verify` passed; baseline `make -s test-split-makefile-section` passed 2/2 in 0.338s. `make -s makefile-split-verify` reconstructed the exact source; post-split modularization verification passed; splitter tests passed 2/2 in 0.379s. Immediate owned-temp audits after both modularization checks and both splitter test runs returned `total: 0`, `remaining: []`; the read-only reconstruction verifier created no temporary paths. The 15-target dry-run checksum matched before and after (`1362980877 628`).
+- `make -s verify-benchmark-md-update` passed after the checkpoint edits; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- No Go test, benchmark, production source, public API, or runtime behavior changed. `make/c015-simd.mk` decreased from 5,573 to 5,520 lines. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
+- [x] 2026-12-22 15:23 (0:03) Completed baseline and post-split checks, exact reconstruction, and recipe parity; no test-owned temporary files remained.
+- [ ] Commit and publish the CH-002 split, reviewed plan, and cleanup record on verified `origin/master`; verify zero ahead/behind.
+- Current whole-file checkbox count: 25,277 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3887 MZ-028/MZ-005 arrangement/sealed-run Makefile split — 2026-12-22 15:10 SGT
 
