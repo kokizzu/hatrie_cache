@@ -960,6 +960,30 @@ behavior-preserving speed candidate is selected from this row. See the
 [query benchmark](BENCHMARK.md#ch-040-t-digest-percentile), and
 [C223d codec record](BENCHMARK.md#ch-063-compact-mergeable-tdigest-aggregate-state).
 
+### Backlog owner detail: CH-41 bounded `GROUP_ARRAY`
+
+Backlog `CH-41` is the literal-bounded SQL form `GROUP_ARRAY(value, limit)`.
+It keeps the first `limit` values after `FILTER` and stops evaluating later
+rows; one-argument `GROUP_ARRAY` remains unbounded. Engine `CH-041` is
+`GROUPING SETS`/`ROLLUP`/`CUBE`, an unrelated numeric collision. No exact
+Product Idea Gaps, Round 2, FTS, Tarantool, Materialize I/O, or Redpanda owner
+was found.
+
+The owner is `sqlAggregateCollectionValues` in
+`hat/hatSql/aggregate_collections.go`; `aggregate_collection_test.go` covers
+ordered bounded output, filtered output, zero limit, and invalid limit forms.
+On the saved 16,384-row one-group fixture, `GROUP_ARRAY(value, 16)` measured
+10,666,839 ns/op, 19,495,764 B/op, and 65,615 allocations versus unbounded
+`GROUP_ARRAY(value)` at 11,848,019 ns/op, 21,591,538 B/op, and 81,984
+allocations: 1.11x faster, 9.7% fewer bytes, and 20% fewer allocations. The
+filtered bounded form measured 1.26x lower CPU, 16.8% fewer bytes, and 33.3%
+fewer allocations against the final unbounded filtered control; this control
+isolates avoiding a temporary filtered-row slice and is not the pre-feature
+baseline. This is an explicit bounded API result, not a speed claim for
+unbounded arrays. No CH-41-specific failed implementation was found. See the
+[collection aggregate tests](hat/hatSql/aggregate_collection_test.go) and
+[CH-041 bounded collection benchmark](BENCHMARK.md#ch-041-bounded-group_array).
+
 ### Current ClickHouse release screen — 26.12
 
 The [26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/)

@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3917 Backlog CH-41 bounded GROUP_ARRAY crosswalk — 2026-12-22 20:24 SGT
+
+- Mapped Backlog `CH-41` to the existing literal-bounded SQL form `GROUP_ARRAY(value, limit)`. It retains the first `limit` values after `FILTER` and stops evaluating later rows; the one-argument form remains unbounded. Engine `CH-041` is grouping sets, an unrelated numeric collision. No exact Product Idea Gaps, Round 2, FTS, Tarantool, Materialize I/O, or Redpanda owner was found.
+- The owner is `sqlAggregateCollectionValues` in `hat/hatSql/aggregate_collections.go`. Existing `aggregate_collection_test.go` coverage includes ordered output, filtering, zero limit, and invalid limit forms. The saved 16,384-row one-group benchmark measured bounded limit 16 at 10,666,839 ns/op, 19,495,764 B/op, and 65,615 allocations versus unbounded at 11,848,019 ns/op, 21,591,538 B/op, and 81,984 allocations: 1.11x faster, 9.7% fewer bytes, and 20% fewer allocations. The filtered comparison is 1.26x faster with 16.8% fewer bytes and 33.3% fewer allocations against the final unbounded filtered control; that control is not the pre-feature baseline. This is an explicit bounded API result, not a speed claim for unbounded arrays. No CH-41-specific failed implementation was found.
+- The baseline audit recorded under CP3916 passed all 4 self-test cases. After this crosswalk edit, `make -s test-inspiration-crosswalk-audit` passed all 4 cases; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No Go test or benchmark ran; saved evidence was read only. Make emitted existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- [x] 2026-12-22 20:24 (0:09) Mapped CH-41's owner, behavior boundary, saved bounded-versus-unbounded measurements, and catalog overlaps; the post-edit crosswalk audit passed.
+- [ ] Publish this CH-41 mapping and verify it on the fetched upstream primary branch.
+- Current whole-file checkbox count: 25,361 completed and 9,193 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3916 Backlog CH-40 quantile variants crosswalk — 2026-12-22 20:15 SGT
 
 - Mapped Backlog `CH-40` to the existing GK `APPROX_PERCENTILE` and opt-in `APPROX_TDIGEST_PERCENTILE` query paths. Product `CH-U43` and Round 2 `C223d` add SQL/wire t-digest state transfer; Engine `CH-039` covers approximate streaming, while Engine `CH-040` is the arg-extreme numeric collision. Materialize `MZ-040` is exact weighted order statistics, not an approximate sketch.

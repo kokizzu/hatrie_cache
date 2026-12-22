@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3917 CH-41 bounded GROUP_ARRAY crosswalk — 2026-12-22 20:24 SGT
+
+- The baseline `make -s test-inspiration-crosswalk-audit` recorded under CP3916 passed 4 cases. The post-edit audit also passed all 4 cases. Its immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- No task-owned temporary path was created and no `/tmp` deletion was needed. No Go test or benchmark ran; existing implementation coverage and saved CH-041 measurements were read only. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+
 ## CP3916 CH-40 quantile crosswalk checks — 2026-12-22 20:15 SGT
 
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` each passed all 4 cases. The immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
