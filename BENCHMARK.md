@@ -26561,13 +26561,12 @@ allocation, and no workload's median latency regresses by more than 3%. If any
 control is unstable or any candidate gate fails, restore the frozen production
 path and record the rejection; do not repeat this schedule unchanged. As of
 2026-12-23, the test-first candidate passes `make -s test-ch038`, but it is
-still local and unaccepted. A later runner attempt passed prewarm, both parity
-archives, warmups, and the post-warm host gate, then failed to parse the first
-A/A benchmark output because Go printed `ns/op` in scientific notation. No
-valid A/A pair or candidate timing was recorded. The parser now accepts this
-format and its focused 10-test harness passes; a later full attempt must start
-from A/A pair 1 after fresh gates. The earlier 05:07 SGT host sample still
-failed all three load limits (`20.35/18.42/12.81`).
+still local and unaccepted. The parser accepts a synthetic scientific-notation
+case, but the latest full runner still failed to parse the actual first A/A Go
+output. No valid A/A pair or candidate timing was recorded. Parse errors now
+include a bounded output excerpt; the focused 11-test harness passes. Inspect
+the actual emitted line before any next run. The earlier 05:07 SGT host sample
+still failed all three load limits (`20.35/18.42/12.81`).
 
 Run history for paired schedule 001:
 
@@ -26586,6 +26585,18 @@ Run history for paired schedule 001:
   paired runner did not start. No candidate or A/A timing was recorded, and no
   task-owned temporary path was created. Recheck before the next attempt; do
   not reuse this sample.
+- The next run passed prewarm (`4.76/5.40/6.14`, 8 runnable tasks), both parity
+  archives (165.809s baseline; 53.289s candidate), warmups (2.562s / 2.372s),
+  and the post-warm gate (`7.29/5.80/6.11`, 6 runnable tasks). It selected CPU
+  8, then failed to parse the first A/A output again. The parser's exponent
+  support was insufficient for this actual output, whose text was not logged;
+  candidate timing did not start. The runner removed
+  `/tmp/hatrie-ch038-bitmap-dq4cxclx`, and immediate temp audit returned total
+  `0`, `remaining: []` with the exact path absent.
+- Added a test-first diagnostic that includes at most 500 characters of
+  unmatched benchmark output. The expected-red harness run failed on that
+  assertion; the updated harness then passed all 11 tests. A future attempt
+  must surface the actual line before changing the parser again.
 
 ## CH-040 t-digest percentile
 

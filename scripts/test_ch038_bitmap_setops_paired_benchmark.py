@@ -68,6 +68,16 @@ class CH038PairedBenchmarkTests(unittest.TestCase):
 
         self.assertEqual((1_230_000, 4096, 8), parse_benchmark_output(output))
 
+    def test_parser_error_includes_a_bounded_observed_output_excerpt(self) -> None:
+        output = "unrecognized benchmark result line" + "x" * 1000
+
+        with self.assertRaisesRegex(
+            ValueError, "unrecognized benchmark result line"
+        ) as error:
+            parse_benchmark_output(output)
+
+        self.assertLess(len(str(error.exception)), 650)
+
     def test_identical_source_arms_pass_aa_calibration(self) -> None:
         accepted, summaries = evaluate_aa_calibration(self._measurements())
 

@@ -102,7 +102,19 @@ def parse_benchmark_output(
         match = pattern.match(line.strip())
         if match:
             return float(match.group(1)), int(match.group(2)), int(match.group(3))
-    raise ValueError(f"missing complete benchmark result for {benchmark_name}")
+    observed_lines = [
+        line.strip()
+        for line in output.splitlines()
+        if benchmark_name in line or "ns/op" in line
+    ]
+    if not observed_lines:
+        observed_lines = [
+            line.strip() for line in output.splitlines() if line.strip()
+        ][-3:]
+    observed = " | ".join(observed_lines[:3])[:500]
+    raise ValueError(
+        f"missing complete benchmark result for {benchmark_name}; observed={observed!r}"
+    )
 
 
 def _index_measurements(

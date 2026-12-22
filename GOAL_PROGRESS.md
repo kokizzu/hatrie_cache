@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3953 CH-038 parser diagnostics after repeated rejection — 2026-12-23 06:37 SGT
+
+- The next full run passed prewarm (`4.76/5.40/6.14`, 8 runnable tasks, 32 CPUs), baseline parity (165.809s), candidate parity (53.289s), and both warmups (2.562s / 2.372s). It selected CPU 8 and passed the post-warm gate (`7.29/5.80/6.11`, 6 runnable tasks, 32 CPUs), then failed to parse the first A/A output again. Candidate timing did not start; there is no valid A/A result.
+- The previous exponent-only fix did not match the actual Go output. The runner had discarded that output from its error message. Test-first diagnostic repair: the new bounded-output assertion first failed as expected, then all 11 focused harness tests passed after parse errors began including a short excerpt. No production code changed.
+- The runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-bitmap-dq4cxclx`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact path was absent. No benchmark process remains.
+- [x] 2026-12-23 06:37 (0:05) Added test-first bounded output diagnostics for the benchmark parser; all 11 harness tests passed and temporary cleanup was empty.
+- [ ] Inspect the actual unmatched Go benchmark output, correct the parser against that format, and rerun the registered schedule only after the diagnostic change is published and fresh gates pass. Do not retry unchanged; candidate timing remains blocked until all A/A controls pass.
+- Current whole-file checkbox count: 25,492 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3952 CH-038 fresh host-gate deferral — 2026-12-23 06:23 SGT
 
 - A fresh read-only host sample at 06:23:02 SGT was load1/load5/load15 `11.36/8.14/7.08`, with 3 runnable tasks on 32 CPUs. Load1 and load5 exceeded the registered limit. No CH-038 runner or timed arm started; no task-owned temporary path was created. `/tmp` had 343 GB free.

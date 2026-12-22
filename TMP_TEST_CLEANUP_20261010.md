@@ -35226,3 +35226,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The read-only host sample `11.36/8.14/7.08`, 3 runnable tasks on 32 CPUs, failed the strict load gate before the paired runner started. No test or benchmark process ran and no task-owned temporary path was created.
 - `/tmp` had 343 GB available. No unrelated temporary path was removed.
+
+## CP3953 CH-038 repeated parser failure cleanup — 2026-12-23 06:37 SGT
+
+- The full runner exited `2` after the first A/A parse error. It reported removal of `/tmp/hatrie-ch038-bitmap-dq4cxclx`; the immediate owned-temp audit returned total `0`, `remaining: []`, and the exact path was absent.
+- The bounded-output diagnostic test first failed as expected, then `make -s test-ch038-bitmap-setops-benchmark-harness` passed all 11 tests. Immediate owned-temp audit returned total `0`, `remaining: []` after both runs. No candidate arm was timed.
