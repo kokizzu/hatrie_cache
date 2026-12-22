@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3870 C015 selective-backup and restore-resume target split — 2026-12-22 10:28 SGT
+
+- Resume preflight confirmed verified `origin/master`; local `master` matched at `4d52702016ddbad32c0e196ab57428d61e930de8`, with zero ahead/behind and no other local branch. The C015 source was clean and the destination absent; unrelated dirty files remain preserved.
+- Extracted the contiguous 84-line selective-backup and restore-resume workflow block from `make/c015-simd.mk:1712-1795` into `make/backup-selective-restore-resume-targets.mk` at the original include position. C015 is now 6,173 lines and the module is 83 lines.
+- The split plan reconstructs the exact pre-split Makefile. Dry-runs for all 21 moved targets match before and after (`cksum 2675587233 826`). `makefile-modularization-verify` passed before and after. `make -s test-split-makefile-section` passed 2/2 before (0.425s) and after (0.337s).
+- Immediate owned-temp audits after baseline and post-change tests returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings are unrelated.
+- No product source, API behavior, Go test, or benchmark changed. The private plan at `recovery-artifacts/makefile-split-selective-restore-20261222/plan.json` is retained as local recovery evidence.
+- [x] 2026-12-22 10:28 (0:05) Validated the exact 21-target selective-backup/restore-resume extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
+- [ ] Publish the selective-backup/restore-resume target split and verify the exact commit on `origin/master` with zero ahead/behind.
+- [ ] Continue splitting oversized Makefile modules; C015 is 6,173 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
+- Current raw task checklist count: 430 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3869 C015 MZ018-MZ019 resource-pool target split — 2026-12-22 10:21 SGT
 
 - Resume preflight fetched the verified `origin/master`; local `master` matched at `a15f7349e452810e91e042214817f0c9d0bf9681`, with zero ahead/behind and no other local branch. The C015 source and destination were clean/absent; unrelated dirty files remain preserved.
