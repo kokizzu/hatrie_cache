@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3877 indexed LIMIT BY current-source test and v3 gate deferral — 2026-12-22 13:10 SGT
+
+- Resume preflight fetched verified `origin/master`; local `master` matched `HEAD == FETCH_HEAD == origin/master` at `6df0667195205084c0d25a168a75742bd11363ea`, zero ahead/behind. The test run found no active matching SQL test or benchmark process and no stale v3 evidence directory.
+- Fresh read-only host samples in this turn were `8.86/9.99/11.53` with 9 runnable tasks, then `21.12/14.72/12.90` with 11 runnable tasks on 32 CPUs. The strict `8/8` gate failed; no v3 benchmark target, compile, or candidate timing ran. Do not reuse either sample.
+- `make -s test-sql-limit-by` passed (`hat/hatSql`, 0.011s; wrapper wall time about 0:50). Its private Go cache cleanup was verified, and its immediate owned-temp audit returned `total: 0`, `remaining: []`; an exact cache-prefix scan was empty.
+- v1 and v2 remain closed; v3 remains unconsumed. This test confirms current-source LIMIT BY correctness coverage, not a performance result. The existing pending v3 item remains open without adding a duplicate.
+- [x] 2026-12-22 13:10 (0:06) Revalidated current-source LIMIT BY tests, verified temporary cleanup, and recorded the ineligible fresh v3 host gate.
+- Current whole-file checkbox count: 25,258 completed and 9,088 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3876 C015 visibility-queue epoch target split — 2026-12-22 12:56 SGT
 
 - Resume preflight fetched verified `origin/master`; local `master` matched `HEAD == FETCH_HEAD == origin/master` at `73bc775c09890b171db8f61cc3584e087e4ceaf6`, zero ahead/behind. Unrelated dirty paths and recovery artifacts were preserved.

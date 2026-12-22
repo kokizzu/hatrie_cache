@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3877 indexed LIMIT BY focused rerun and v3 gate deferral — 2026-12-22 13:10 SGT
+
+- `make -s test-sql-limit-by` passed (`hat/hatSql`, 0.011s; about 0:50 wrapper wall time). The runner removed its private Go cache and verified removal. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; an exact `/tmp/hatrie-sql-limit-by-go-cache.*` scan was empty.
+- The strict v3 benchmark preflight was not eligible: read-only samples were load `8.86/9.99/11.53` with 9 runnable tasks and, after the test, `21.12/14.72/12.90` with 11 runnable tasks, on 32 CPUs. No benchmark target, compile, timing arm, or benchmark scratch started. v3 remains unconsumed; v1/v2 remain closed.
+
 ## CP3876 visibility-queue epoch Makefile split — 2026-12-22 12:56 SGT
 
 - Baseline and post-split `make -s test-split-makefile-section` each passed 2/2 (0.334s and 0.331s). `make -s makefile-modularization-verify` passed before and after. Immediate `make -s optimization-tmp-current-status` audits after each test and verification returned `total: 0`, `remaining: []`.
