@@ -46281,3 +46281,9 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - A read-only sample at 15:52:48 SGT reported load1/load5/load15 `9.45/8.86/8.82`, with 11 runnable tasks on 32 logical CPUs. All three load windows exceeded the strict `<8` limit, and runnable tasks exceeded the limit of 8.
 - The guarded one-shot target was not invoked, so no runner, test, compile, setup, A/A window, candidate timing, or production edit started. The paired-control receipt remains absent and the six historical harness logs remain unchanged.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary path was created. This is an environment deferral, not a control result. Reconsider only after a fresh eligible strict `8/8` sample.
+
+## M052ae paired-control fresh host-gate deferral — 2026-12-22 17:27 SGT
+
+- A fresh read-only sample at 17:27 SGT reported load1/load5/load15 `7.35/6.29/8.00`, 20 runnable tasks, and 32 logical CPUs. The strict gate requires each load below `8.0` and at most 8 runnable tasks; load15 and runnable count failed.
+- Process inspection found no matching M052ae runner or Go test/benchmark. The guarded one-shot was not invoked; no compile, setup, paired control, candidate timing, or production edit started.
+- The paired-control receipt remains absent; `recovery-artifacts/m052ae-left-paired-aa-20261218` still contains only the six historical harness logs. No task-owned temporary path was created. This is an environment deferral, not a control result; do not reuse the sample. Reconsider only after a fresh eligible strict `8/8` sample.

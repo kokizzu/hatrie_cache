@@ -34926,3 +34926,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-inspiration-crosswalk-audit` passed all 4 self-test cases. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
 - The self-test created no task-owned temporary path, so no `/tmp` deletion was needed. No Go test or benchmark ran; catalog/source reads were read-only.
 - Existing duplicate Make recipe warnings came from unrelated dirty modules.
+
+## CP3899 M052ae host-gate deferral cleanup — 2026-12-22 17:27 SGT
+
+- The fresh gate failed before the guarded target was invoked; no Go test or benchmark runner, setup, paired control, or timing arm started. No task-owned temporary path was created, so no deletion was needed.
+- The pre-edit `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`. The six historical M052ae harness logs were preserved.
