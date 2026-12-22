@@ -8,8 +8,9 @@
 - No Go test, benchmark, product source, public API, or runtime behavior changed. `make/tt048-priority-visibility-queue.mk` decreased from 3,912 to 3,826 lines. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
 - An initial combined progress-note patch was rejected before any file write because its hunk boundary was malformed. Reapplied the two documentation changes separately; no test or source state was affected.
 - [x] 2026-12-22 14:46 (0:04) Verified the baseline and post-split checks, exact reconstruction, and representative recipe parity.
-- [ ] Commit and publish this extraction, its verified plan, and checkpoint/cleanup notes; verify the commit on `origin/master` with zero ahead/behind.
-- Current whole-file checkbox count: 25,268 completed and 9,109 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published the extraction and its plan as `c82315acca9a32ba71ef68bf60ed34673564b153`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 14:49 (0:03) Published and verified the MZ dataflow-workflow split on `origin/master`.
+- Current whole-file checkbox count: 25,269 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3883 MZ-011–MZ-017 connector-workflow Makefile split — 2026-12-22 14:39 SGT
 
