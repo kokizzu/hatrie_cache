@@ -7,8 +7,8 @@
 - No CH-27-specific failed implementation was found. The 2026-10-22 no-retry record covers five SQL vector `GROUP BY` key-cache candidates with strict resource regressions, a different code path from this external source-value cache. Preserve that failure boundary and do not retry those candidates as CH-27. Round 2 `C215` overlaps on refresh/last-known-good behavior; Engine `CH-049` is a separate SQL dictionary registry.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases. Each immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go test, benchmark, or production source change was needed.
 - [x] 2026-12-22 18:05 (0:03) Mapped CH-27's owner, callers, tests, benchmark, related failures, and catalog overlap; validated the crosswalk.
-- [ ] Publish the CH-27 crosswalk and checkpoint on verified `master`, then verify the upstream receipt.
-- Current whole-file checkbox count: 25,331 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 18:06 (0:02) Published the CH-27 crosswalk and checkpoint as `5df9b24c9`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current whole-file checkbox count: 25,332 completed and 9,190 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3902 Backlog CH-29 dictionary-join crosswalk — 2026-12-22 17:58 SGT
 
