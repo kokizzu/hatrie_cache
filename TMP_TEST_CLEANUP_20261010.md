@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3912 CH-36 aggregate crosswalk checks — 2026-12-22 19:32 SGT
+
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` each passed all 4 cases. Post-edit `make -s inspect-core-catalog-crosswalk` exited 0 and reported 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea Gaps references.
+- Each test/audit command was followed immediately by `make -s optimization-tmp-current-status`; every run returned `total: 0`, `remaining: []`. No test-owned paths needed removal. No Go test or benchmark ran.
+- Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules. Those modules were left untouched.
+
 ## CP3911 CH-35 enum crosswalk checks — 2026-12-22 19:20 SGT
 
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` each passed all 4 cases. Baseline and post-edit `make -s inspect-core-catalog-crosswalk` both exited 0 and reported 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea Gaps references.

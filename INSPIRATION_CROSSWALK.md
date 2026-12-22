@@ -807,6 +807,42 @@ promotion was found. See the [automatic-promotion guide](CH031_AUTOMATIC_TYPED_J
 [promotion benchmark](BENCHMARK.md#ch-031-automatic-typed-json-subcolumn-promotion),
 and [CH-044 benchmark](BENCHMARK.md#ch-044-json-dynamic-subcolumns).
 
+### Backlog owner detail: CH-36 SQL aggregate combinators
+
+Backlog `CH-36` is the explicit SQL surface for `*_IF`, `*_OR_NULL`, and
+`*_STATE`/`*_MERGE`. Product `CH-U44` directly overlaps on filtered built-in
+state and merge forms; `CH-U03` covers versioned aggregate-state wire frames,
+while Round 2 `C223` and its subitems cover HLL, Count-Min, and t-digest state
+transfer. These codec and sketch contracts are related, but they do not replace
+the SQL combinator surface. Engine `CH-036` is the unrelated `ASOF JOIN` ID;
+Engine `CH-038` is the adjacent grouped columnar `OR_NULL` fast path.
+
+The built-in SQL evaluator handles state/merge names and composes `_IF` with
+`FILTER (WHERE ...)`. The HAST v1 state envelope validates kind, flags, count,
+length, and trailing bytes. `SUM_STATE` and `SUM_MERGE` are explicit SQL calls;
+their saved 1,024-row comparison reports 291,400 ns/op, 584,922 B/op, and
+3,095 allocs/op for state creation versus 334,424 ns/op, 610,564 B/op, and
+3,103 allocs/op for the existing `SUM` control. The 17-byte state is 482x
+smaller than the benchmark's 8,192 scalar input bytes, but that comparison
+excludes transport and surrounding protocol overhead. `SUM_MERGE` measures
+54.53 ns/op, 32 B/op, and two allocations for one state. The separate
+`SQLAggregateCombinatorRegistry` is caller-owned; no non-test in-repository
+caller was found.
+
+`SUM_OR_NULL` on 4,096 rows measured 1.19x faster than its control rerun,
+1.06x lower allocated bytes, and 13 fewer allocations. This explicitly named
+result preserves ordinary `SUM` behavior and is not a default-path speed claim;
+the benchmark guide says CPU is machine- and workload-dependent. Focused SQL
+coverage lives in `ch036_aggregate_state_test.go`,
+`ch036_aggregate_or_null_test.go`, and `chu44_aggregate_combinator_test.go`;
+the grouped columnar path also has `ch038_or_null_columnar_test.go`. No
+CH-36-specific failed implementation was found. Keep the adjacent C223 t-digest
+centroid-bound issue and CH-U44 filtered-state comparison scoped to their own
+workloads; neither is a rejection of the base CH-36 SQL state/merge forms.
+See [aggregate combinator behavior](AGGREGATE_COMBINATORS.md),
+[CH-036 state measurements](BENCHMARK.md#ch-036-sql-aggregate-state-and-merge),
+and [CH-036b OrNull measurements](BENCHMARK.md#ch-036b-sql-aggregate-ornull).
+
 ### Current ClickHouse release screen — 26.12
 
 The [26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/)

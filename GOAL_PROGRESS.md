@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3912 Backlog CH-36 aggregate combinator cross-catalog detail — 2026-12-22 19:32 SGT
+
+- Reconciled Backlog `CH-36` with the direct filtered state/merge overlap in Product `CH-U44`, versioned state frames in `CH-U03`, and Round 2 `C223` state codecs. Engine `CH-036` is the unrelated `ASOF JOIN` ID; Engine `CH-038` owns the adjacent grouped columnar `OR_NULL` path.
+- Mapped the current built-in SQL `*_IF`, `*_OR_NULL`, `*_STATE`, and `*_MERGE` surfaces and the separate, caller-owned `SQLAggregateCombinatorRegistry`, which has no non-test in-repository caller. Reused saved benchmark evidence with its scope limits: 17-byte SUM state versus 8,192 scalar input bytes excludes transport; `SUM_OR_NULL` is explicit syntax and does not speed up default `SUM`. No CH-36-specific failed implementation was found; kept adjacent C223 sketch limits and CH-U44 filtered-state measurements separate.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases. Post-edit `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 IDs referenced from Product Idea Gaps; reverse-reference counts do not assess this source mapping. Each of the three commands was followed immediately by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`. No Go test or benchmark ran; no task-owned temporary path was created. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-22 19:32 (0:05) Mapped CH-36's current SQL owner, direct catalog overlaps, tests, benchmark scope, and adjacent no-retry boundaries; passed crosswalk checks.
+- [ ] Publish the CH-36 owner detail and checkpoint to verified `master`.
+- Current whole-file checkbox count: 25,349 completed and 9,192 unfinished (counted task markers with optional indentation); the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3911 Backlog CH-35 enum RowBinary crosswalk — 2026-12-22 19:20 SGT
 
 - Added the source-to-source mapping for Backlog `CH-35`. The current owner is the schema-aware `SQLRowBinaryEnum8/16` codec and generated schema types. It is distinct from Engine `CH-035` remote shard pruning; CH-U16, CH-51, MZ-026, and FTS-018 cover adjacent dictionary or facet workloads, not the same enum wire contract.
