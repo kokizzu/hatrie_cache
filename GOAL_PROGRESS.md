@@ -9,8 +9,8 @@
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases. Each immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; pre-existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go test or benchmark ran.
 - [x] 2026-12-22 22:17 (0:08) Rechecked the CH-43 timing gate; deferred without starting a runner and recorded the still-active unrelated host workload.
 - [x] 2026-12-22 22:23 (0:06) Screened CH-45 ownership, callers, tests, measurements, catalog overlap, and no-retry conditions; crosswalk audit passed before and after the edit, and the full core-catalog audit passed.
-- [ ] Publish the CP3927 gate and CH-45 screening checkpoint to verified `master` and confirm the fetched upstream tip.
-- Current whole-file checkbox count: 25,381 completed and 9,192 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 22:24 (0:01) Published the CP3927 gate and CH-45 screening checkpoint as `d1a5c1e7bb65d3addfb6e6463cd0cf84b9cdd741`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current whole-file checkbox count: 25,382 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3926 CH-44 interval-join source crosswalk — 2026-12-22 22:00 SGT
 
