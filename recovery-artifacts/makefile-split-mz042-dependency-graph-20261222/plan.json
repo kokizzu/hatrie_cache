@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "planned",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "05e5f82682eb00b32193fc4e190dd93f77c5587b4321f87f4d73851feae779db",
+  "source_line_count": 5520,
+  "start_line": 1094,
+  "end_line": 1132,
+  "end_anchor": ".PHONY: test-tt050-sql-planner-statistics",
+  "section_sha256": "84810abb197217b15f4611fca3d429d0b05b980ed1c9c323b9230ed74859a3ec",
+  "section_line_count": 39,
+  "module_sha256": "84810abb197217b15f4611fca3d429d0b05b980ed1c9c323b9230ed74859a3ec",
+  "module_line_count": 39,
+  "separator_newlines": 0,
+  "destination": "make/mz042-dependency-graph-targets.mk",
+  "include_line": "include make/mz042-dependency-graph-targets.mk"
+}

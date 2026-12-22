@@ -1,10 +1,19 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3891 MZ-042 dependency-graph workflow Makefile split — 2026-12-22 16:04 SGT
+
+- Selected the clean 5,520-line `make/c015-simd.mk` block at lines 1094-1132 (39 lines): the ten MZ-042 dependency-graph workflow targets, including its baseline benchmark. Exact target names occur only in this source module; the following TT-050 `.PHONY` target stays outside, and `make/mz042-dependency-graph-targets.mk` was absent.
+- Baseline `make -s makefile-modularization-verify` passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`. Baseline `make -s test-split-makefile-section` passed 2/2 in 0.334s; its immediate audit also returned zero. The ten-target dry-run checksum was `3468083134 462`. Existing duplicate-recipe warnings came from unrelated dirty modules.
+- Created the mode-0600 plan `recovery-artifacts/makefile-split-mz042-dependency-graph-20261222/plan.json` (707 bytes), selecting exactly the 39-line block and the dedicated destination.
+- [ ] Apply the reviewed MZ-042 split plan, verify exact reconstruction, all ten recipes, post-split checks and temporary cleanup, then publish on `master`.
+- Current whole-file checkbox count: 25,286 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3890 M052ae paired-control fresh host-gate deferral — 2026-12-22 15:52 SGT
 
 - A read-only sample at 15:52:48 SGT reported load1/load5/load15 `9.45/8.86/8.82`, with 11 runnable tasks on 32 logical CPUs. All three load windows exceeded the strict `<8` limit, and runnable tasks exceeded the limit of 8.
 - The guarded one-shot benchmark target was not invoked. No test, compile, setup, A/A window, candidate timing, or production edit started. The paired-control receipt remains absent and the six historical harness logs were not changed.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No task-owned temporary path was created. This is an environment deferral, not a control result; retry only after a fresh eligible strict `8/8` sample.
+- The independent crosswalk audit returned 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 IDs referenced by Product Idea Gaps. Its output explicitly says these reverse-reference counts do not assess source-to-source mapping or implementation status; the unique eligible count remains unknown. Its immediate temp audit returned zero.
 
 ## Active checkpoint — CP3889 Tarantool keyset/peer workflow Makefile split — 2026-12-22 15:31 SGT
 
