@@ -7,7 +7,9 @@
 - Fresh read-only host sample at 16:53:53 SGT: load1/load5/load15 `12.79/14.72/12.78`, 7 runnable tasks, 32 CPUs. The three load values failed the strict `8/8` gate. The benchmark target and runner were not invoked; no setup, test, or timing arm started, and no task-owned temporary path was created.
 - `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
 - [x] 2026-12-22 16:55 (0:02) Reconciled the command-wire screen with saved candidate history, selected the existing open FTS-039 candidate, recorded its failed fresh timing gate, validated the Markdown, and verified the temporary audit.
-- Current whole-file checkbox count: 25,297 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published as `8a75ec7b8`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- [x] 2026-12-22 16:57 (0:02) Published the command-wire screen and FTS-039 deferral record and verified the push.
+- Current whole-file checkbox count: 25,298 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3895 MZ-035 fresh host-gate deferral — 2026-12-22 16:44 SGT
 
