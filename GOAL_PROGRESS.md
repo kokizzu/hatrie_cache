@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3913 Backlog CH-37 aggregate-state crosswalk — 2026-12-22 19:47 SGT
+
+- Mapped Backlog `CH-37` to Engine `CH-040` and Round 2 `C224`; Product `CH-U44` overlaps on filtered state/merge forms. Kept Engine `CH-037` ARRAY JOIN as a numeric collision. The saved 1,024-row benchmark shows `ARGMAX_STATE` at 1.72x the ordinary `ARGMAX` CPU, 2.02x the bytes, and 2.00x the allocations, while emitting a 25-byte state; merge is 100.9 ns/op, 56 B/op, and 3 allocations. It excludes network transport, so it does not show a faster default path. No additional production candidate was selected from this row.
+- A read-only catalog lookup initially used absent filenames; `rg --files` identified `ENGINE_IDEAS.md`, `FTS_PRODUCT_IDEAS.md`, `REDPANDA_IDEAS.md`, and the existing round-two/backlog catalogs. Treat this as an inventory mistake, not optimization evidence.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases. Their immediate `make -s optimization-tmp-current-status` audits returned `total: 0`, `remaining: []`. No Go test or benchmark ran; saved benchmark evidence was inspected only. Make emitted existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-22 19:47 (0:07) Mapped CH-37's owners, tests, saved measurements, catalog overlaps, and performance limits; crosswalk audit passed.
+- [ ] Publish the validated CH-37 source mapping on the verified primary branch and confirm upstream.
+- Current whole-file checkbox count: 25,351 completed and 9,192 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3912 Backlog CH-36 aggregate combinator cross-catalog detail — 2026-12-22 19:32 SGT
 
 - Reconciled Backlog `CH-36` with the direct filtered state/merge overlap in Product `CH-U44`, versioned state frames in `CH-U03`, and Round 2 `C223` state codecs. Engine `CH-036` is the unrelated `ASOF JOIN` ID; Engine `CH-038` owns the adjacent grouped columnar `OR_NULL` path.

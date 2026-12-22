@@ -843,6 +843,30 @@ See [aggregate combinator behavior](AGGREGATE_COMBINATORS.md),
 [CH-036 state measurements](BENCHMARK.md#ch-036-sql-aggregate-state-and-merge),
 and [CH-036b OrNull measurements](BENCHMARK.md#ch-036b-sql-aggregate-ornull).
 
+### Backlog owner detail: CH-37 argMin/argMax aggregate states
+
+Backlog `CH-37` maps directly to Engine `CH-040` argMin/argMax aggregates and
+Round 2 `C224` arg-extreme states. Product `CH-U44` overlaps on filtered
+`*_STATE_IF`/`*_MERGE_IF` forms. Engine `CH-037` is the unrelated `ARRAY JOIN`
+ID; its physical expansion work is not this aggregate owner. No matching FTS,
+Tarantool, Materialize I/O, or Redpanda catalog row was found.
+
+The implementation is owned by `hat/hatSql/arg_extreme_state.go` and its SQL
+integration in `query.go`. The focused state, codec, collation/tie, malformed
+input, and filtered-combinator coverage lives in
+`ch037_arg_extreme_state_test.go`, `ch037_arg_extreme_state_codec_test.go`,
+and `chu44_aggregate_combinator_test.go`. On the saved 1,024-row fixture,
+`ARGMAX_STATE` took 404,659 ns/op, 699,722 B/op, and 4,119 allocations versus
+235,739 ns/op, 346,209 B/op, and 2,063 allocations for ordinary `ARGMAX`;
+the emitted state was 25 bytes. `ARGMAX_MERGE` took 100.9 ns/op, 56 B/op, and
+three allocations per state. This measures state construction/merge without
+network transport; it does not show a faster default aggregate path. State
+transfer can still reduce a partial input to one winner, but no transport-level
+workload was measured here. No separate failed CH-37 implementation was found,
+and this row alone does not nominate another behavior-preserving production
+change. See [aggregate state behavior](AGGREGATE_COMBINATORS.md) and the
+[CH-037 state benchmark](BENCHMARK.md#ch-037-argmin-argmax-aggregate-state).
+
 ### Current ClickHouse release screen — 26.12
 
 The [26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/)
