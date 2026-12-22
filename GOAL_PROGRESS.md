@@ -10,8 +10,16 @@
 - A direct `python3 scripts/split_makefile_section.py --help` attempt was blocked by the command hook at stage 1/1 because direct Python is outside its allowlist. It ran no script and changed no files. Recovered using the existing Makefile plan/apply/verify targets; do not retry the blocked direct command unchanged.
 - No product source, public API, runtime behavior, or benchmark changed. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules, which remain untouched. `make/c015-simd.mk` decreased from 5,865 to 5,767 lines.
 - [x] 2026-12-22 14:27 (0:09) Completed baseline and post-split verification, confirmed exact target recipe parity, and removed the task-owned Go cache through its reviewed cleanup plan.
-- [ ] Commit and publish only the split, its verified recovery plan, and these checkpoint/cleanup notes; then fetch and confirm the exact commit on `origin/master` with zero ahead/behind.
-- Current whole-file checkbox count: 25,264 completed and 9,102 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- The split, recovery plan, and cleanup notes were published as `91f408492a8f8a7890bf32fde26766fcce2280c6`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- [x] 2026-12-22 14:31 (0:04) Published and verified the typed-table cache Makefile split on `origin/master`.
+- [ ] Inspect the remaining oversized Makefile modules and select the next clean, independently verifiable extraction.
+- [ ] Run the M052ae paired-control target only after a fresh passing strict `8/8` host gate; do not reuse the closed five-sample calibration or the 14:03 sample.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if matched performance is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- [ ] Reconcile remaining inspiration-source rows and deduplicate overlapping proposals before counting eligible optimizations.
+- [ ] Run CH-048 schedule 002 only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
+- Current whole-file checkbox count: 25,265 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3881 M052ae paired-control fresh host-gate deferral — 2026-12-22 14:03 SGT
 
