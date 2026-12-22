@@ -4,6 +4,7 @@
 
 - `make -s test-ch038` passed (`hat/hatSql`, 0.006s; wrapper wall time about 1.7s). Its immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary path was created and no `/tmp` deletion was needed.
 - The fresh 20:36:03 SGT host sample `7.95/8.09/8.25`, 6 runnable tasks on 32 CPUs, failed the strict `8/8` gate. No CH-38 benchmark target or runner started, and no benchmark temporary path was created. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- Published CP3918 as `d325fb572358f14ff2c837a7f2bb7bca29b00b21`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. No additional test or temporary path was created.
 
 ## CP3917 CH-41 bounded GROUP_ARRAY crosswalk — 2026-12-22 20:24 SGT
 

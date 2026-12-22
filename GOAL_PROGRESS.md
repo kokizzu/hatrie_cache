@@ -6,8 +6,9 @@
 - A fresh read-only host sample at 20:36:03 SGT was load1/load5/load15 `7.95/8.09/8.25`, with 6 runnable tasks on 32 logical CPUs. The strict `8/8` gate failed on load5 and load15. Neither CH-38 benchmark target nor its Go runner was invoked; do not reuse this sample. No direct set-operation candidate or production code changed.
 - Make emitted existing duplicate-recipe warnings from unrelated dirty Makefile modules.
 - [x] 2026-12-22 20:36 (0:04) Re-ran the CH-38 pre-change correctness test, verified test-owned temporary cleanup, and deferred timing on a fresh failed host gate.
+- [x] 2026-12-22 20:39 (0:03) Published CP3918 as `d325fb572358f14ff2c837a7f2bb7bca29b00b21`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - Keep CH-38 direct `BITMAP_OR`/`AND`/`XOR` parity and matched timing pending until a fresh eligible host sample.
-- Current whole-file checkbox count: 25,363 completed and 9,192 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Current whole-file checkbox count: 25,364 completed and 9,192 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3917 Backlog CH-41 bounded GROUP_ARRAY crosswalk — 2026-12-22 20:24 SGT
 
