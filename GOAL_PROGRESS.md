@@ -8,7 +8,9 @@
 - `T-U40` physical tuple-shape negotiation and `T-U20` migration are distinct; Backlog `TR-20` is the same opt-in owner; `TR-46` is protocol discovery. Round 2 `T228` is a separate compatibility-read contract, already rejected before tests/application and recorded as no-retry in `BENCHMARK.md`; no exact Redpanda or FTS owner was found.
 - `make -s test-inspiration-crosswalk-audit` passed 4 self-test cases. Its immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran; no production behavior changed.
 - [x] 2026-12-22 17:20 (0:05) Revalidated TT-026 owner, callers, tests, benchmark, catalog overlap, and no-retry history; the existing crosswalk row was already complete and no production change was eligible.
-- Current whole-file checkbox count: 25,301 completed and 9,106 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published the revalidation and cleanup note as `02bde7baae8b9dd9b11bfb49e0539dc1cb88713f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 17:23 (0:03) Published the TT-026 source-mapping revalidation and cleanup receipt and verified it on `origin/master`.
+- Current whole-file checkbox count: 25,302 completed and 9,106 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3897 C223 partial aggregate-state crosswalk reconciliation — 2026-12-22 17:08 SGT
 
