@@ -8,9 +8,9 @@
 - The candidate hunk remains unaccepted in the existing dirty `query.go`; that file also contains unrelated changes. No code, test, Makefile, or artifact paths were staged or edited by this checkpoint.
 - `make -s verify-benchmark-md-update` passed in 0.07s; its immediate owned-temp audit returned total `0`, `remaining: []` in 0.06s. Scoped `git diff --check` passed. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
 - [x] 2026-12-23 03:48 (0:12) Re-ran CH-048 correctness and its guarded schedule-002 gate; correctness passed, timing deferred before runner startup, and both temporary-file checks were clean.
-- [ ] Publish the validated CP3945 documentation checkpoint to the verified primary branch; keep the candidate unaccepted until matched performance evidence exists.
+- [x] 2026-12-23 03:52 (0:04) Published CP3945 as `11b238299fb7dc25216eb678c6b613461b0d3710`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - CH-048 schedule 002 remains open only for a future fresh eligible 8/8 gate; its unchanged-source control and candidate performance are still unmeasured.
-- Current whole-file checkbox count: 25,479 complete / 9,337 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+- Current whole-file checkbox count: 25,480 complete / 9,336 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
 
 ## Active checkpoint — CP3944 CH-043 cursor host-gate deferral — 2026-12-23 03:36 SGT
 
