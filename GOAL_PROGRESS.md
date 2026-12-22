@@ -7,8 +7,8 @@
 - The test-only canonical-key reuse candidate and later control-first v2 schedule are closed after timing/control spread gates failed. Their apparent one-path gain is rejected; no production change occurred. Do not retry either exact schedule unchanged. No direct FTS, Tarantool, or Redpanda owner was found; FTS-011 is a separate map-existence workload.
 - The crosswalk audit passed 4 cases before and after this mapping. Its immediate post-run owned-temp audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran; existing CH-031/CH-044 results and failure records were read only.
 - [x] 2026-12-22 18:36 (0:08) Mapped CH-31 ownership, callers, correctness, measurements, overlaps, and no-retry history; passed the crosswalk audit.
-- [ ] Publish the validated CH-31 crosswalk checkpoint to verified upstream `master`, then verify zero ahead/behind.
-- Current whole-file checkbox count: 25,337 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 18:39 (0:03) Published the CH-31 crosswalk checkpoint as `d5ad8152a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current whole-file checkbox count: 25,338 completed and 9,190 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3905 Backlog CH-30 map subcolumn crosswalk — 2026-12-22 18:23 SGT
 
