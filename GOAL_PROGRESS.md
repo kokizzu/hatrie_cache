@@ -7,10 +7,11 @@
 - `makefile-split-verify` reconstructed the exact pre-split Makefile. Dry-runs for all 40 moved targets matched before and after the split (`cksum 168781210 2193`). `makefile-modularization-verify` passed before and after. `make -s test-split-makefile-section` passed 2/2 before (0.371s) and after (1.036s).
 - Immediate owned-temp audits after each baseline and post-change check returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings are unrelated.
 - No product source, API behavior, Go test, or benchmark changed. The private plan at `recovery-artifacts/makefile-split-m052-native-lo-20261222/plan.json` is retained as local recovery evidence.
-- The validated split is ready for its primary-branch commit and push; publication verification is pending.
+- Publication verified: `27b2c91a8d85f5acd1424b8c5bb0ea57017f3e47` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 09:58 (0:03) Validated the exact 40-target M052l-o extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
-- [ ] Commit and push the split to verified `origin/master`, then fetch and verify the published commit with zero ahead/behind.
-- Current raw task checklist count: 420 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-22 10:00 (0:02) Published the M052l-o target split and verified the exact commit on `origin/master` with zero ahead/behind.
+- [ ] Continue splitting oversized Makefile modules; C015 is 6,570 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
+- Current raw task checklist count: 421 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3865 C015 M052c-k SQL native target split — 2026-12-22 09:52 SGT
 
