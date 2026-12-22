@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "planned",
+  "source": "make/tt048-priority-visibility-queue.mk",
+  "source_sha256": "0de8c422ce0eeed31e2bc50b5f892a0a1f0a6ec1fa1914f51bbb69bc18fc4a96",
+  "source_line_count": 3681,
+  "start_line": 3061,
+  "end_line": 3143,
+  "end_anchor": "verify-t042-rejection:",
+  "section_sha256": "6bf114ccd1118d484646fca5cfe1e177ee64e288806d33efe256c6f1e5734103",
+  "section_line_count": 83,
+  "module_sha256": "9426cb615792f2491bdd92c5f819fd3db81a1ea84f9b17afb08358b831396dfe",
+  "module_line_count": 82,
+  "separator_newlines": 1,
+  "destination": "make/tarantool-peer-keyset-workflow-targets.mk",
+  "include_line": "include make/tarantool-peer-keyset-workflow-targets.mk"
+}

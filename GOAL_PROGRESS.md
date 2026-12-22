@@ -9,7 +9,9 @@
 - [x] 2026-12-22 15:33 (0:02) Published the CP3889 selection checkpoint on `origin/master`.
 - Publication receipt `91937fa34a435a470416ad69c1b67896f715d9e9` is on `origin/master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [x] 2026-12-22 15:34 (0:01) Published the CP3889 progress receipt on `origin/master`.
-- [ ] Run baseline split checks, extract the selected TR-028/TR-045 block, verify exact recipes and cleanup, then publish on `master`.
+- Baseline at 15:39 SGT: `make -s makefile-modularization-verify` passed; `make -s test-split-makefile-section` passed 2/2 in 0.313s. Immediate task-owned temporary audits after each returned `total: 0`, `remaining: []`. The 21 selected target recipes had dry-run checksum `215091546 823`. Make emitted pre-existing duplicate-recipe warnings from other dirty modules.
+- Created the mode-0600 plan `recovery-artifacts/makefile-split-tarantool-tr028-tr045-20261222/plan.json` (726 bytes). It selects exactly 83 lines (3061-3143), records 42 declaration lines for 21 recipes, and names `make/tarantool-peer-keyset-workflow-targets.mk`; the destination was absent. No Makefile implementation edit has been applied yet.
+- [ ] Apply the reviewed TR-028/TR-045 split plan, verify exact reconstruction, 21 target recipes, post-split checks and temporary cleanup, then publish on `master`.
 - Current whole-file checkbox count: 25,284 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3888 CH-002 primary-mark workflow Makefile split — 2026-12-22 15:20 SGT

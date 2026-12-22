@@ -34889,3 +34889,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline `make -s makefile-modularization-verify` passed and its immediate owned-temp audit returned `total: 0`, `remaining: []`. Baseline splitter tests passed 2/2 in 0.338s; the immediate audit returned zero.
 - After extracting the 55-line block into `make/ch002-primary-mark-workflow-targets.mk`, `make -s makefile-split-verify` reconstructed the exact source. Post-split modularization verification passed; splitter tests passed 2/2 in 0.379s. Immediate owned-temp audits after both modularization checks and both splitter test runs returned `total: 0`, `remaining: []`; the read-only reconstruction verifier created no temporary paths. The 15-target dry-run checksum matched (`1362980877 628`).
 - No task-owned temporary path was created, so no `/tmp` deletion was needed. The 733-byte mode-0600 plan remains as durable split recovery evidence. No Go test or benchmark ran. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
+
+## CP3889 TR-028/TR-045 keyset/peer workflow Makefile split cleanup — 2026-12-22 15:41 SGT
+
+- Baseline `make -s makefile-modularization-verify` passed. Baseline `make -s test-split-makefile-section` passed 2/2 in 0.313s. Immediate owned-temp audits after each returned `total: 0`, `remaining: []`.
+- The 21 selected recipes had baseline dry-run checksum `215091546 823`. Planning created only the durable mode-0600 file `recovery-artifacts/makefile-split-tarantool-tr028-tr045-20261222/plan.json` (726 bytes); the planner created no `/tmp` scratch. No task-owned temporary path was created, so no deletion was needed.
+- `make -s verify-benchmark-md-update` passed after the progress-note update; its immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
