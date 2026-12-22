@@ -4,6 +4,7 @@
 
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` each passed all 4 cases. Each was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
 - No test-owned temporary path was created and no `/tmp` deletion was needed. No Go test or benchmark ran; current source/tests and saved CH-042 measurements were inspected read only. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- Published the CH-42 crosswalk checkpoint as `021b20bbd74ea35d9de0028a7284b42eb4c7ccb0`; the post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. No additional test or temporary path was created.
 
 ## CP3918 CH-38 baseline and benchmark gate — 2026-12-22 20:36 SGT
 

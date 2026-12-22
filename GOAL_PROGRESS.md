@@ -7,8 +7,8 @@
 - Read-only search mistakes: an inventory command named nonexistent `ROUND2_IDEAS.md` and `rg` exited 2; the verified catalog is `INSPIRATION_ROUND2.md`. A `sed | head` snippet also ended with a closed-pipe write error. Neither changed files. Do not retry either command verbatim; use the verified catalog path and direct line-bounded reads.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases. Each immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No Go test or benchmark ran; existing implementation tests and saved measurements were read only. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
 - [x] 2026-12-22 20:48 (0:07) Mapped CH-42's owner, adjacent source rows, saved performance evidence, and failed-command no-retry notes; post-edit audit passed.
-- [ ] Publish the CH-42 mapping and verify it on the fetched upstream primary branch.
-- Current whole-file checkbox count: 25,365 completed and 9,193 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 20:49 (0:01) Published the CH-42 mapping as `021b20bbd74ea35d9de0028a7284b42eb4c7ccb0`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- Current whole-file checkbox count: 25,366 completed and 9,192 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3918 CH-38 baseline and benchmark gate — 2026-12-22 20:36 SGT
 
