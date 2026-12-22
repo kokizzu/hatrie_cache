@@ -7,8 +7,8 @@
 - The first Round 2 catalog lookup guessed nonexistent `R2_IDEAS.md`; corrected the read-only lookup to `INSPIRATION_ROUND2.md`. This was a file-inventory mistake, not candidate evidence; do not retry the missing path.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases. Pre/post `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 IDs referenced from Product Idea Gaps; these counts do not measure source-to-source mappings or optimization eligibility. Immediate temporary-file audits after both test runs and both catalog audits returned `total: 0`, `remaining: []`. No Go test or benchmark ran, and no task-owned temporary path was created. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
 - [x] 2026-12-22 19:20 (0:10) Mapped CH-35's implementation, test coverage, benchmark, catalog overlaps, and rejected parallel candidate; passed crosswalk checks.
-- [ ] Publish the CH-35 crosswalk and checkpoint to verified `master`.
-- Current whole-file checkbox count: 25,347 completed and 9,192 unfinished (counted task markers with optional indentation); the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 19:24 (0:04) Published the CH-35 crosswalk as `8f67657be98029b128f8a27a5e1619429b0386b6`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current whole-file checkbox count: 25,348 completed and 9,191 unfinished (counted task markers with optional indentation); the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3910 Backlog CH-34 typed IP crosswalk and CH-33 ID correction — 2026-12-22 19:07 SGT
 
