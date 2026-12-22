@@ -13,11 +13,12 @@
 - [x] 2026-12-22 22:51 (0:03) Added CH-043 cursor parity coverage and a strict host-gated benchmark harness; the focused SQL test and all three harness tests passed, with empty immediate temp audits.
 - [x] 2026-12-22 22:52 (0:01) Preregistered the paired lookup measurements and updated the CH-U46 source mapping; crosswalk/catalog and benchmark Markdown checks passed.
 - [x] 2026-12-22 22:53 (0:01) Exercised the real gated benchmark target; the fresh host gate deferred before Go started, and both owned-temp and exact evidence-path checks were clean.
-- [ ] Publish the validated CP3928 test, benchmark gate, and documentation checkpoint to verified upstream `master`; verify the pushed commit and zero ahead/behind.
+- [x] 2026-12-22 22:59 (0:04) Published CP3928 as `f847ed357ec65184b24209e35772abcda986f057`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [ ] Run the paired CH-043 cursor benchmark only after a fresh eligible `8/8` sample; do not reuse the failed 22:40 sample.
 - [ ] If both microbenchmark thresholds pass, measure the current SQL ASOF path end to end before any production wiring; otherwise close the candidate without a production edit and record the result.
 - [ ] Continue source-to-source owner, caller, test, benchmark, and failure mapping; the unique eligible optimization count remains unknown.
-- Current whole-file checkbox count: 25,385 completed and 9,195 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished until a candidate is measured and accepted.
+- Publication receipt: `f847ed357ec65184b24209e35772abcda986f057` (`test(sql): add gated ASOF cursor prototype`) is on `origin/master`.
+- Current whole-file checkbox count: 25,386 completed and 9,194 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished until a candidate is measured and accepted.
 
 ## Active checkpoint — CP3927 CH-43 gate recheck and CH-45 owner screen — 2026-12-22 22:17 SGT
 
