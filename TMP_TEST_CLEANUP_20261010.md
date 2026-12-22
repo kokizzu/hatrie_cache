@@ -34907,3 +34907,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline `make -s makefile-modularization-verify` passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`. Baseline splitter tests passed 2/2 in 0.334s; the immediate audit also returned zero.
 - The ten-target dry-run checksum was `3468083134 462`. Planning created only the durable mode-0600 plan `recovery-artifacts/makefile-split-mz042-dependency-graph-20261222/plan.json` (707 bytes), with no `/tmp` scratch. No task-owned temporary path was created or needed deletion. Existing duplicate-recipe warnings came from unrelated dirty modules.
 - After extraction, `make -s makefile-split-verify` reconstructed the exact source; post-split modularization verification passed; splitter tests passed 2/2 in 0.331s. Immediate owned-temp audits after all three returned `total: 0`, `remaining: []`. The ten-target dry-run checksum matched baseline (`3468083134 462`). No task-owned temporary path was created and no `/tmp` deletion was needed. No Go test or benchmark ran; existing duplicate-recipe warnings came from unrelated dirty modules.
+
+## CH-048 dynamic BETWEEN focused correctness and host-gate cleanup — 2026-12-22 16:35 SGT
+
+- `make -s test-ch048-between` passed the focused `hat/hatSql` suite in `0.019s`; wrapper wall time was about 30s. Its script created a private `GOCACHE` directory under `/tmp` and removed it through its exit trap.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Exact `find /tmp -maxdepth 1 -mindepth 1 -name 'hatrie-cache-ch048-between-test.*' -print` returned no paths. No manual deletion was needed.
+- The separate schedule-002 timing gate sample was `8.08/8.58/8.98` load with 7 runnable tasks on 32 CPUs, so benchmark setup and timing were not run. No schedule-owned scratch was created.
+- Existing duplicate Make recipe warnings came from other dirty modules; the focused test and its owned cleanup completed successfully.

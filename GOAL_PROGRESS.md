@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3894 CH-048 dynamic BETWEEN correctness and host-gate deferral — 2026-12-22 16:37 SGT
+
+- Fresh pre-measurement sample at 16:35:22 SGT was load1/load5/load15 `8.08/8.58/8.98`, with 7 runnable tasks on 32 CPUs. Every load window failed the preregistered strict `<8` gate. The schedule-002 benchmark runner was not invoked; no setup, unchanged-source control, or candidate timing ran.
+- `make -s test-ch048-between` passed the focused `hat/hatSql` suite (`0.019s`; wrapper wall time about 0:30). The candidate implementation remains unaccepted because schedule 002 has no passing control or candidate result; keep its existing working-tree hunk intact until a fresh gate permits the registered comparison.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; `find /tmp -maxdepth 1 -mindepth 1 -name 'hatrie-cache-ch048-between-test.*' -print` returned no paths. The test script's private `GOCACHE` cleanup trap removed its cache.
+- One host-inspection chain was denied at stage 3/3 (`date -Is`) because the command hook classified that executable/option outside its direct allowlist. The separate `cat /proc/loadavg` and `nproc` reads succeeded; the task timestamp came from the clock tool. Do not retry that denied stage unchanged.
+- [x] 2026-12-22 16:37 (0:02) Revalidated CH-048 dynamic BETWEEN correctness, captured the failed fresh timing gate, and verified test-owned temporary cleanup.
+- Current whole-file checkbox count: 25,293 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3893 TT-012 source-to-source mapping review — 2026-12-22 16:27 SGT
 
 - Rechecked Engine Ideas `TT-012` against `INSPIRATION_CROSSWALK.md`, `hat/hatCache/space_store.go`, its tests, and the `BENCHMARK.md` section. `PersistentSpaceStoreSet` has no non-test caller; tests cover backend choice across reopen and ambiguous configuration.
