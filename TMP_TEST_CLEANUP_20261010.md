@@ -34977,3 +34977,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The read-only host gate failed, so the guarded paired-control target and Go runner were not invoked. No setup, test output, receipt, benchmark artifact, or scratch was created; the six prior harness logs remain unchanged.
 - No test-owned temporary path was created, so no `/tmp` deletion was needed. Do not reuse the `8.80/8.78/9.45` load sample with 11 runnable tasks on 32 CPUs; the strict `8/8` gate failed.
 - Published the M052ae host-gate deferral checkpoint as `042474f3c6a97610c30aec0fc6b26058f8a4a8af`; post-push fetch verified exact synchronization with `origin/master` and zero ahead/behind.
+
+## CP3909 Backlog CH-33 UUID storage rejection crosswalk cleanup — 2026-12-22 19:00 SGT
+
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 cases. Each was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
+- No task-owned temporary path was created, so no `/tmp` deletion was needed. No Go test or benchmark ran; existing CH-033 rejection measurements and current UUID SQL/schema/RowBinary paths were inspected read-only. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.

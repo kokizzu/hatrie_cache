@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3909 Backlog CH-33 UUID storage rejection crosswalk — 2026-12-22 19:00 SGT
+
+- Added the missing source-to-source row for Backlog `CH-33`. Current SQL/schema UUID values remain string-backed; `SQLRowBinaryUUID` is a separate 16-byte wire representation and does not restore the rejected typed-table layout. No exact Product Idea Gaps, Round 2, FTS, Tarantool, Materialize I/O, or Redpanda owner was found; Engine `CH-034` is only adjacent IPv4/IPv6 encoding.
+- Preserved the rollback evidence: on 4,096 values the rejected 16-byte table layout reduced retained payload 3.25x but made the physical scan 1.99x slower; public reads were 2.93x slower with 48 B/op and one extra allocation. Keep CH-33 rejected and do not retry the same representation. Existing SQL/schema and RowBinary tests cover different current contracts; no Go test or benchmark ran.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 cases, and each immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Scoped `git diff --check -- INSPIRATION_CROSSWALK.md` passed. No task-owned temporary path was created. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-22 19:00 (0:05) Mapped CH-33's current UUID representation, distinct RowBinary wire type, measured regression, rollback, and no-retry boundary; passed the crosswalk audit.
+- [ ] Publish the CH-33 rejection crosswalk and cleanup checkpoint to verified `origin/master`, then fetch and verify exact synchronization.
+- Current whole-file checkbox count: 25,343 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3908 M052ae fresh host-gate deferral — 2026-12-22 18:53 SGT
 
 - A fresh read-only host sample reported load1/load5/load15 `8.80/8.78/9.45`, with 11 runnable tasks on 32 logical CPUs. The strict M052ae `8/8` gate failed on every load window and runnable count. Process inspection found no M052ae runner.
