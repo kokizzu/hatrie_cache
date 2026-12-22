@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3893 TT-012 source-to-source mapping review — 2026-12-22 16:27 SGT
+
+- Rechecked Engine Ideas `TT-012` against `INSPIRATION_CROSSWALK.md`, `hat/hatCache/space_store.go`, its tests, and the `BENCHMARK.md` section. `PersistentSpaceStoreSet` has no non-test caller; tests cover backend choice across reopen and ambiguous configuration.
+- The saved 14.48 ns/op registry versus 7.99 ns/op direct-map comparison is not equivalent: the direct map omits locking, name trimming, and closed-state validation. TT-012 is an opt-in storage/isolation API rather than a current-path throughput optimization. `T-U15`/`T-U16`/`T-U17`, `TR-12`/`TR-13`/`TR-14`, `T215`, and `RPD-004`/`RPD-005` have adjacent but distinct owners; no exact FTS counterpart was found.
+- No Go test or benchmark ran during this read-only review. Test-first `make -s verify-benchmark-md-update` passed before this note; the immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- [x] 2026-12-22 16:27 (0:07) Verified the TT-012 source mapping and excluded its additive API from the behavior-preserving optimization tally.
+- Current whole-file checkbox count: 25,291 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3892 TT-011 source-to-source mapping review — 2026-12-22 16:14 SGT
 
 - Rechecked the Engine Ideas `TT-011` source row against the current primary owner, Product Idea Gaps, Backlog, Round 2, Redpanda, FTS, tests, benchmark, and failure history. The existing `INSPIRATION_CROSSWALK.md` row already records `RestoreBackupBundle` and its CLI caller, correctness coverage, benchmark tradeoff, and the unmeasured metadata-reader candidate.
