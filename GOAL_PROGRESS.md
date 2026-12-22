@@ -1,5 +1,12 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3922 CH-43 fresh host-gate deferral — 2026-12-22 21:15 SGT
+
+- A fresh read-only host sample at 21:15 SGT was load1/load5/load15 `8.41/8.76/9.03`, runnable `7` on 32 logical CPUs. Load1, load5, and load15 exceeded the strict `8/8` timing gate. No benchmark target or Go runner started; do not reuse this sample. No Go or Make test process was active during the sample.
+- No task-owned scratch was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No test or benchmark ran, and no temporary files needed removal.
+- [x] 2026-12-22 21:15 (0:01) Rechecked the CH-43 timing gate, deferred before benchmark setup, and verified the owned-temp audit was empty.
+- Current whole-file checkbox count: 25,371 completed and 9,193 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3921 CH-43 row-clone characterization — 2026-12-22 21:12 SGT
 
 - Added a focused characterization for current `AsOfJoin` map-copy behavior: nil left and right rows are returned as nonnil empty maps, and mutating the input left map does not alter the returned left row. Existing assertions continue to cover right-map isolation from the temporal table. This is test-only; production source and benchmark fixtures are unchanged.
