@@ -984,6 +984,29 @@ unbounded arrays. No CH-41-specific failed implementation was found. See the
 [collection aggregate tests](hat/hatSql/aggregate_collection_test.go) and
 [CH-041 bounded collection benchmark](BENCHMARK.md#ch-041-bounded-group_array).
 
+### Backlog owner detail: CH-42 window-frame exclusion
+
+Backlog `CH-42` adds `EXCLUDE CURRENT ROW`, `EXCLUDE GROUP`, `EXCLUDE TIES`,
+and `EXCLUDE NO OTHERS` to window frames. Engine `CH-042` is storage-aware
+sampling, an unrelated numeric collision. Product `M-U06` covers differential
+`ROWS`/`RANGE` frame updates and is adjacent; Round 2 `C225` covers incremental
+window-frame state for repeated ordered windows, also adjacent. Neither owns
+these SQL exclusion clauses. No exact FTS, Tarantool, Materialize I/O, or
+Redpanda row was found.
+
+The parser and executor live in `hat/hatSql/query.go`; frame membership is
+handled by `sqlWindowFramePositionIncluded` and `sqlWindowRowsPeers`. Tests in
+`window_exclusion_test.go` cover current-row, group and ties exclusion,
+`NO OTHERS`, unknown-mode rejection, and `ARGMAX`. The saved 2,000-row,
+10-row-frame benchmark measured the default control at 2,763,366 ns/op before
+and 2,757,736 ns/op after (1.00x); explicit `EXCLUDE CURRENT ROW` measured
+3,008,585 ns/op and 6 fewer allocations. The explicit mode performs its
+requested membership check, while default frames bypass it. This is an
+additive SQL capability and its cost is not a behavior-preserving optimization
+result. No CH-42-specific failed implementation or rollback was found. See the
+[window-frame contract](SQL_WINDOW_FRAME_EXCLUSION.md) and
+[benchmark history](BENCHMARK.md#ch-042-window-frame-exclusion).
+
 ### Current ClickHouse release screen — 26.12
 
 The [26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/)

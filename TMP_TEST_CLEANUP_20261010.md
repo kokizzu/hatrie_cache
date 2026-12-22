@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3919 CH-42 window-frame exclusion crosswalk — 2026-12-22 20:48 SGT
+
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` each passed all 4 cases. Each was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
+- No test-owned temporary path was created and no `/tmp` deletion was needed. No Go test or benchmark ran; current source/tests and saved CH-042 measurements were inspected read only. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+
 ## CP3918 CH-38 baseline and benchmark gate — 2026-12-22 20:36 SGT
 
 - `make -s test-ch038` passed (`hat/hatSql`, 0.006s; wrapper wall time about 1.7s). Its immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary path was created and no `/tmp` deletion was needed.

@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3919 Backlog CH-42 window-frame exclusion crosswalk — 2026-12-22 20:48 SGT
+
+- Mapped Backlog `CH-42` to the existing SQL window-frame exclusion parser and executor. Engine `CH-042` is storage-aware sampling, an unrelated numeric collision. Product `M-U06` covers differential `ROWS`/`RANGE` frame updates and Round 2 `C225` covers incremental window-frame state; both are adjacent, not owners of these SQL exclusion clauses. No exact FTS, Tarantool, Materialize I/O, or Redpanda row was found.
+- `query.go` owns parsing plus `sqlWindowFramePositionIncluded`/`sqlWindowRowsPeers`; `window_exclusion_test.go` covers current-row, group/ties, no-others, invalid modes, and `ARGMAX`. Saved 2,000-row/10-row-frame measurements show the unchanged default control at 2,763,366 ns/op before and 2,757,736 ns/op after (1.00x). Explicit `EXCLUDE CURRENT ROW` measured 3,008,585 ns/op with 6 fewer allocations. This feature performs the requested exclusion check; its cost is not an optimization result, and default behavior bypasses the check. No CH-42-specific failed implementation or rollback was found.
+- Read-only search mistakes: an inventory command named nonexistent `ROUND2_IDEAS.md` and `rg` exited 2; the verified catalog is `INSPIRATION_ROUND2.md`. A `sed | head` snippet also ended with a closed-pipe write error. Neither changed files. Do not retry either command verbatim; use the verified catalog path and direct line-bounded reads.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases. Each immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No Go test or benchmark ran; existing implementation tests and saved measurements were read only. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-22 20:48 (0:07) Mapped CH-42's owner, adjacent source rows, saved performance evidence, and failed-command no-retry notes; post-edit audit passed.
+- [ ] Publish the CH-42 mapping and verify it on the fetched upstream primary branch.
+- Current whole-file checkbox count: 25,365 completed and 9,193 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3918 CH-38 baseline and benchmark gate — 2026-12-22 20:36 SGT
 
 - Re-ran the existing CH-38 focused correctness baseline against the current checkout: `make -s test-ch038` passed (`hat/hatSql`, 0.006s; wrapper wall time about 1.7s). Its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; no test-owned path needed removal.
