@@ -94,7 +94,7 @@ def parse_benchmark_output(
 ) -> tuple[float, int, int]:
     """Extract ns/op, B/op and allocs/op from one Go benchmark line."""
     pattern = re.compile(
-        rf"^{re.escape(benchmark_name)}-\d+\s+\d+\s+"
+        rf"^{re.escape(benchmark_name)}(?:-\d+)?\s+\d+\s+"
         rf"((?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s+ns/op\s+"
         rf"(\d+)\s+B/op\s+(\d+)\s+allocs/op\s*$"
     )

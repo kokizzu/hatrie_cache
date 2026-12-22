@@ -69,6 +69,11 @@ class CH038PairedBenchmarkTests(unittest.TestCase):
 
         self.assertEqual((1_230_000, 4096, 8), parse_benchmark_output(output))
 
+    def test_parser_accepts_go_benchmark_without_cpu_suffix(self) -> None:
+        output = f"{BENCHMARK_NAME} \t 3469\t153436 ns/op\t109608 B/op\t18 allocs/op\n"
+
+        self.assertEqual((153_436, 109_608, 18), parse_benchmark_output(output))
+
     def test_parser_error_includes_a_bounded_observed_output_excerpt(self) -> None:
         output = "unrecognized benchmark result line" + "x" * 1000
 

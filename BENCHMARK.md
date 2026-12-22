@@ -26603,6 +26603,21 @@ Run history for paired schedule 001:
   streams. All 12 focused harness tests now pass. This is not yet confirmed as
   the actual stream used by the failed Go invocation; the next full run must
   verify it and retain the bounded excerpt if parsing still fails.
+- The next full run exposed the exact format: `BenchmarkCH038BitmapSetOps`
+  followed by 3,469 iterations and `153436 ns/op 109608 B/op 18 allocs/op`,
+  with no `-1` CPU suffix. That single diagnostic baseline arm is not a valid
+  A/A schedule sample and must be discarded; candidate timing did not start.
+  The parser now accepts the optional CPU suffix, and the focused 13-test
+  harness passes. Both streams are parsed, but the original stream for this
+  output is unknown because the failure excerpt combines them.
+- That run passed prewarm (`3.80/6.91/7.08`, 5 runnable tasks), baseline and
+  candidate parity (162.456s / 49.963s), warmups (2.118s / 2.225s), and the
+  post-warm gate (`4.34/5.46/6.44`, 4 runnable tasks). It selected CPU 1. The
+  runner removed `/tmp/hatrie-ch038-bitmap-psu7mms0`; the immediate owned-temp
+  audit returned total `0`, `remaining: []`, and the exact path was absent.
+- The no-suffix regression first failed against the old regex, then passed
+  after allowing an optional `-N`; all 13 harness tests now pass. A complete
+  new run is still required from A/A pair 1.
 - After publishing the diagnostic, a fresh read-only sample at 06:39:31 SGT
   was `13.28/9.02/7.38`, 4 runnable tasks on 32 CPUs. Load1 and load5 failed
   the strict gate, so no runner or timing started; no task-owned scratch was

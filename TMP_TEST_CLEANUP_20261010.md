@@ -35239,3 +35239,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 ## CP3955 CH-038 output-stream parser regression cleanup — 2026-12-23 06:43 SGT
 
 - `make -s test-ch038-bitmap-setops-benchmark-harness` first failed because `run_benchmark` ignored a benchmark result on captured `stderr`. After combining `stdout` and `stderr`, all 12 tests passed. Immediate owned-temp audits after both runs returned total `0`, `remaining: []`.
+
+## CP3956 CH-038 optional CPU-suffix parser cleanup — 2026-12-23 06:49 SGT
+
+- The full runner exited `2` after exposing the no-suffix output `BenchmarkCH038BitmapSetOps ... 153436 ns/op 109608 B/op 18 allocs/op`; it removed `/tmp/hatrie-ch038-bitmap-psu7mms0`. Immediate owned-temp audit returned total `0`, `remaining: []`, and exact path verification confirmed removal.
+- The no-suffix parser test first failed, then all 13 harness tests passed after the optional `-N` suffix fix. Immediate owned-temp audit returned total `0`, `remaining: []` after both runs. No candidate timing occurred.

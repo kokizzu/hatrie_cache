@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3956 CH-038 optional Go CPU suffix fixed — 2026-12-23 06:49 SGT
+
+- The published diagnostic runner exposed the actual first baseline line: `BenchmarkCH038BitmapSetOps` (no `-1` suffix), 3,469 iterations, `153436 ns/op`, `109608 B/op`, `18 allocs/op`. The parser required a CPU suffix, causing the failure. This is one diagnostic-only arm, not a valid A/A pair or candidate result; discard it from schedule 001. The original output stream is unknown because the diagnostic combined stdout and stderr.
+- The full run passed prewarm (`3.80/6.91/7.08`, 5 runnable tasks), baseline parity (162.456s), candidate parity (49.963s), both warmups (2.118s / 2.225s), and post-warm gate (`4.34/5.46/6.44`, 4 runnable tasks); CPU 1 was selected. It stopped at the first A/A parse, before candidate timing. Runner cleanup removed `/tmp/hatrie-ch038-bitmap-psu7mms0`; immediate owned-temp audit was zero and the path was absent.
+- Added a test-first regression for Go's no-CPU-suffix line. It failed before the parser accepted an optional `-N` suffix; all 13 harness tests passed afterward. No production code changed.
+- [x] 2026-12-23 06:49 (0:05) Fixed parsing of Go benchmark names without the CPU suffix; all 13 harness tests passed and cleanup audits were empty.
+- [ ] Rerun the full registered CH-038 schedule after publishing this parser fix and passing fresh gates. Start A/A pair 1; the diagnostic-only arm is not a schedule sample. Candidate timing remains gated on all A/A controls passing.
+- Current whole-file checkbox count: 25,495 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3955 CH-038 parses either Go output stream — 2026-12-23 06:43 SGT
 
 - Added a focused test with the complete Go benchmark line on `stderr`. It first failed because `run_benchmark` parsed only `stdout`; after joining both captured streams, all 12 harness tests passed, including scientific notation and bounded parse-error excerpts.
