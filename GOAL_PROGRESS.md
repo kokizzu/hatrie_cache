@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3895 MZ-035 fresh host-gate deferral — 2026-12-22 16:44 SGT
+
+- Fresh read-only sample at 16:43:31 SGT reported load1/load5/load15 `10.37/11.06/10.15`, with 20 runnable tasks on 32 CPUs. All three load windows and the runnable count failed the registered strict `8/8` gate.
+- No Go process was running; multiple unrelated Make jobs were active. The same-input GenericMap/ApplyDispatch benchmark was not invoked, and no setup or timing arm started. The existing MZ-035 candidate is unchanged and remains unmeasured.
+- Exact `find /tmp -maxdepth 1 -mindepth 1 -name 'hatrie-mz035-go.*' -print` returned no paths. No task-owned temporary directory was created.
+- [x] 2026-12-22 16:44 (0:04) Rechecked the MZ-035 timing gate, confirmed the shared host was ineligible, and left the unmeasured candidate unchanged.
+- Current whole-file checkbox count: 25,295 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3894 CH-048 dynamic BETWEEN correctness and host-gate deferral — 2026-12-22 16:37 SGT
 
 - Fresh pre-measurement sample at 16:35:22 SGT was load1/load5/load15 `8.08/8.58/8.98`, with 7 runnable tasks on 32 CPUs. Every load window failed the preregistered strict `<8` gate. The schedule-002 benchmark runner was not invoked; no setup, unchanged-source control, or candidate timing ran.

@@ -46224,6 +46224,13 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/hatrie-mz035-go.*` scan was empty. This is an environment deferral, not a candidate result; do not reuse the sample.
 - The existing dirty MZ-035 candidate remains unchanged. Run the registered same-input comparison only after a later fresh eligible post-test `8/8` sample; the candidate also remains uncounted as a production-path optimization while no non-test `IncrementalMultiset` caller is found.
 
+## MZ-035 bounded mixed-key small-batch timing — fresh host-gate deferral — 2026-12-22 16:43 SGT
+
+- A fresh read-only sample at 16:43:31 SGT reported load1/load5/load15 `10.37/11.06/10.15`, with 20 runnable tasks on 32 CPUs. The strict `8/8` load and runnable limits failed.
+- The same-input GenericMap/ApplyDispatch benchmark was not invoked. No Go process was active; multiple unrelated Make jobs were running. No benchmark setup, timing arm, candidate edit, or production edit started.
+- An exact `/tmp/hatrie-mz035-go.*` scan was empty. No task-owned temporary path was created.
+- This is an environment deferral, not candidate evidence. Keep the existing working-tree candidate unchanged and retry only after a fresh eligible post-test sample.
+
 ## CH-048 dynamic BETWEEN schedule 002 — fresh host-gate deferral — 2026-12-21 22:52 SGT
 
 - `make -s benchmark-ch048-between-thread-cpu` took about 0.09s and sampled load1/load5/load15 `6.61/9.11/9.86`, 5 runnable tasks, and 32 CPUs. Load5 and load15 failed the strict `8/8` gate; the controller reported `runner_not_invoked` before setup, control, or candidate timing.
