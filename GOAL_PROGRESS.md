@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3939 T216 LSM compaction-scheduling reassessment — 2026-12-23 02:06 SGT
+
+- Resume exact SHA `dd2c315bedf91b83e612a42e84e81b582e22f4a8` (`feat: add deferred LSM compaction scheduling`). CP2054 deferred it because the default path showed no gain, the full write-plus-compaction cycle was 1.19x slower with extra retained runs, and its storage-space API had no current-primary caller. Recheck these claims against current `SpillableArrangement` compaction/statistics owners and the exact benchmark record before deciding whether the old boundary still holds.
+- [ ] Recheck the exact T216 SHA, primary caller/prerequisite state, complete-cycle benchmark, and prior failed attempts.
+- [ ] Update the Round 2 source row, relevant crosswalk, and exact-SHA record if current evidence or prior wording is incomplete.
+- [ ] Run the Markdown/catalog validators, scoped diff review, and immediate task-owned temporary-file audit; record results.
+- [ ] Publish the validated T216 checkpoint to verified `origin/master`, then publish and verify its receipt.
+- Current GOAL_PROGRESS checkbox count at T216 start: 25,458 completed and 9,344 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+
 <a id="cp3937-t214-reassessment-and-t215-follow-up-2026-12-23-0138-sgt"></a>
 ## Active checkpoint — CP3937 T214 reassessment and T215 follow-up — 2026-12-23 01:38 SGT
 
