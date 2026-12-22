@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3949 TT-011 fresh host-gate deferral — 2026-12-23 05:07 SGT
+
+- Rechecked the registered `TT011-PIT-PAIRED-2S-10PAIR-002` A/A gate. The fresh sample was load1/load5/load15 `20.35/18.42/12.81`, with 8 runnable tasks on 32 CPUs. All three load limits failed; no runner or timed arm started. Unrelated Make/Goose workloads were active and left untouched.
+- `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; an exact `/tmp/hatrie-tt011-paired-*` scan was empty. No task-owned temporary path was created. Do not reuse this sample.
+- The command-wire screen remains closed as documented in CP3192 and CP3229; no wire attempt was repeated. The broader source-to-source mapping and unique eligible count remain open.
+- [x] 2026-12-23 05:07 (0:01) Rechecked the fresh TT-011 gate and verified that no runner or task-owned temporary files were created.
+- [ ] Run the preregistered A/A calibration after a fresh strict host gate; compare the TT-011 candidate only if both workloads pass the registered limits.
+- Current whole-file checkbox count: 25,485 complete / 9,339 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3948 TT-011 paired benchmark harness preregistered — 2026-12-23 04:34 SGT
 
 - Reviewed the previous separated TT-011 samples. Their unchanged default-path control drifted 15.1%, so the candidate CPU result remains inconclusive and the old schedule stays closed.
