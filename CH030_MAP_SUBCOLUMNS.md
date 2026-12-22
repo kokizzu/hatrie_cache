@@ -35,11 +35,14 @@ as `JSON_VALUE(doc, '$.country')`, `JSON_QUERY(doc, '$.country')`, and
 selected row's keys and does not build the complete object. A present `NULL`
 value remains different from a missing key.
 
-Only one-level object-member paths are currently eligible. Array indexes,
-multi-level paths, dynamic paths, full-map projections, joins, ordering,
-aggregation, and other richer query shapes retain the established executor.
-When the source does not implement the optional resolver, or does not return a
-matching `MapColumns` entry, execution falls back without changing SQL results.
+Eligible paths must begin with an object member. Nested object paths such as
+`$.profile.country` and array traversal after an object root such as
+`$.items[0].sku` are supported when the source returns the requested path.
+Paths beginning with an array index, dynamic paths, full-map projections,
+joins, ordering, aggregation, and other richer query shapes retain the
+established executor. When the source does not implement the optional resolver,
+or does not return a matching `MapColumns` entry, execution falls back without
+changing SQL results.
 
 There is no configuration flag, storage migration, or wire-format change. The
 optimization is selected only when the source explicitly provides the compact

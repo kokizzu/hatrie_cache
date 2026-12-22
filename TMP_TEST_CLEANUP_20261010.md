@@ -34954,3 +34954,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 self-test cases. Each was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
 - The self-test created no task-owned temporary path; no `/tmp` deletion was needed. No Go test or benchmark ran; the CH-027 benchmark history and separate dictionary-grouping failure record were read only.
 - Make emitted duplicate-recipe warnings from unrelated pre-existing dirty Makefile modules.
+
+## CP3905 Backlog CH-30 map subcolumn crosswalk cleanup — 2026-12-22 18:23 SGT
+
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases; baseline and post-edit `make -s verify-inspiration-backlog` passed with 51/50/58 numbered catalog rows, four lettered Tarantool variants, 163 total, and zero duplicate IDs; baseline and post-edit `make -s verify-adopted-query-engine-ideas` exited 0.
+- Each catalog validation was immediately followed by `make -s optimization-tmp-current-status`; all audits returned `total: 0`, `remaining: []`. No task-owned temporary path was created, so no `/tmp` deletion was needed. No Go test or benchmark ran.
+- The unscoped `git diff --check` reported an existing extra blank line at EOF in unrelated dirty `make/optimization.mk`; the scoped check over the five CH-30 documentation files passed. No unrelated file was changed. Make emitted existing duplicate-recipe warnings from other dirty Makefile modules.

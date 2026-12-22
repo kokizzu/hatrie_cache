@@ -4411,9 +4411,11 @@ CPU, allocation, and fallback tradeoffs.
 
 Columnar sources can store JSON object fields as compact sorted key/value
 subcolumns and, when they implement `ColumnarMapSubcolumnSourceResolver`, load
-only the paths requested by a query. Simple one-level expressions such as
-`JSON_VALUE(doc, '$.country')` can then probe the selected key without building
-the complete object for every row. A present `NULL` remains distinct from a
+only the paths requested by a query. Simple expressions such as
+`JSON_VALUE(doc, '$.country')`, `JSON_VALUE(doc, '$.profile.country')`, and
+`JSON_VALUE(doc, '$.items[0].sku')` can then probe the selected path without
+building the complete object for every row. Paths beginning with an array index
+still use the existing fallback. A present `NULL` remains distinct from a
 missing key.
 
 The optimization is automatic and additive. Unsupported paths and sources that

@@ -715,6 +715,45 @@ themes, while Engine `CH-049` is a separate SQL dictionary registry. See the
 [benchmark](BENCHMARK.md#ch-027-external-dictionary-cache), and
 [focused tests](hat/hatDictionary/ch027_external_dictionary_test.go).
 
+### Backlog owner detail: CH-30 map key/value subcolumn pruning
+
+Backlog `CH-30` is implemented by `ColumnarMapColumn` and the optional
+`ColumnarMapSubcolumnSourceResolver`; the SQL planner forwards canonical
+`JSON_VALUE`, `JSON_QUERY`, and `JSON_EXISTS` paths. Paths must begin with an
+object member, but may continue through nested objects or arrays. Root-array
+paths fall back to the established row executor. Focused tests cover selected
+path forwarding, parity with row execution, missing versus explicit `NULL`,
+malformed column layouts, nested maps and arrays, and root-array fallback.
+`CatalogResolver` only forwards the optional interface; no non-test in-repo
+source adapter or application caller was found.
+
+The saved CH-030 five-sample top-level `$.country` fixture compares reparsing a
+4 KiB JSON row with a prebuilt selected map subcolumn. At 10,000 rows it reports
+6.59 ms versus 233.47 ms (35.4x), 7.02 MB versus 111.22 MB (15.9x less heap),
+and 77,048 versus 164,042 allocations (2.13x fewer). This is synthetic
+resolver/API evidence, not an application-path result. Engine `CH-045` extends
+planner support to nested paths: its separate three-sample 10,000-row fixture
+reports 11.05 ms versus 307.88 ms (27.9x), 7.02 MB versus 115.18 MB (16.4x
+less), and 77,053 versus 208,104 allocations (2.70x fewer). That benchmark
+temporarily restores the prior one-segment planner for its before arm and uses
+a prebuilt nested map for the after arm; it does not measure a storage adapter
+or a default application path.
+
+No CH-30-specific failed implementation was found. The CH-045 repeated map
+column-validation candidate is a distinct optimization and closed before
+candidate timing because unchanged-source controls were unstable; do not repeat
+its schedule unchanged. FTS-011 is also distinct: it targets multi-path
+top-level `JSON_EXISTS`, and its v5/v6 unchanged-source schedules closed before
+candidate timing on resource and runnable-count gates. Do not retry those
+schedules unchanged or use CH-030's single-path benchmark as evidence for
+FTS-011. Product `CH-U20` is the broader late-materialization family; Engine
+`CH-044`/`CH-045`, Backlog `CH-31`, and Round 2 `C248` cover typed scalar or
+dynamic JSON projection with different shapes. No exact Tarantool, FTS, or
+Redpanda owner was found. See the [CH-030 guide](CH030_MAP_SUBCOLUMNS.md),
+[nested-path guide](CH045_NESTED_MAP_SUBCOLUMNS.md),
+[benchmark](BENCHMARK.md#ch-030-map-keyvalue-subcolumn-pruning), and
+[nested benchmark](BENCHMARK.md#ch-045-nested-map-subcolumn-pruning-2026-09-21).
+
 ### Current ClickHouse release screen — 26.12
 
 The [26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/)

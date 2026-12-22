@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3905 Backlog CH-30 map subcolumn crosswalk — 2026-12-22 18:23 SGT
+
+- Reconciled Backlog `CH-30` and Engine `CH-045` against the current `ColumnarMapColumn`/`ColumnarMapSubcolumnSourceResolver` owner, path planner, focused parity tests, benchmark history, catalog overlaps, and failed-attempt notes. Object-rooted nested paths and array traversal after an object root are supported; root-array paths retain fallback. No concrete non-test source adapter or application caller was found.
+- Corrected the CH-030 guide, README, backlog row, and adoption summary, which still described one-level paths. The crosswalk records the synthetic top-level CH-030 10k-row comparison (35.4x, 15.9x less heap, 2.13x fewer allocations) and distinct nested CH-045 comparison (27.9x, 16.4x less heap, 2.70x fewer allocations), without claiming a default application-path gain.
+- No CH-30-specific failed implementation was found. Keep the CH-045 repeated-validation candidate closed after unstable unchanged-source controls, and do not retry FTS-011 v5/v6 schedules unchanged; those are different mechanisms and workloads.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases. Baseline and post-edit `make -s verify-inspiration-backlog` confirmed 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants, 163 total, and zero duplicate IDs. Baseline and post-edit `make -s verify-adopted-query-engine-ideas` exited 0. Immediate owned-temp audits after each run returned `total: 0`, `remaining: []`. No Go test or benchmark ran; production source and behavior were unchanged.
+- [x] 2026-12-22 18:23 (0:14) Mapped CH-30/CH-045 ownership and evidence, corrected stale path-scope docs, and passed the relevant catalog validators.
+- [ ] Publish the validated CH-30 documentation and crosswalk checkpoint to the verified upstream `master`, then verify zero ahead/behind.
+- Current whole-file checkbox count: 25,335 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3904 M052ae fresh host-gate deferral — 2026-12-22 18:09 SGT
 
 - A fresh read-only `/proc/loadavg` sample was `13.62/18.27/15.77`, with 6 runnable tasks on 32 logical CPUs. All three load windows exceeded the strict M052ae `8/8` limit. Process inspection found no active M052ae target or benchmark runner.
