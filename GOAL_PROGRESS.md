@@ -1,5 +1,6 @@
 # Optimization goal progress
 
+<a id="cp3937-t214-reassessment-and-t215-follow-up-2026-12-23-0138-sgt"></a>
 ## Active checkpoint — CP3937 T214 reassessment and T215 follow-up — 2026-12-23 01:38 SGT
 
 - Rechecked exact T214 SHA `0fbf71f63df20e8429ce643cc8a13fc735d28b23` against current primary. Snapshot transfer already has production HTTP callers: `/api/journal/snapshot` writes and syncs a local temporary snapshot before response streaming; `PullCommandJournalSnapshot` streams to a same-directory temporary file, validates metadata/minimum sequence, atomically renames, and syncs the directory. `JoinCommandJournalSnapshot` and CLI full-sync fallback consume that path.
@@ -13,11 +14,11 @@
 
 ### Round 2 T215 review tasks
 
-- [ ] Recheck exact SHA `7a8844c5669221001ba12d0266a996aa64e4ae91` against current-primary storage paths, callers, benchmark history, and prior failure notes.
-- [ ] Update the Round 2 source row, relevant product crosswalk, and exact-SHA benchmark record with current-path evidence and a clear retry boundary.
-- [ ] Run the Markdown/catalog validators, inspect the scoped diff, and immediately audit task-owned temporary files; record results.
+- [x] 2026-12-23 01:56 (0:05) Rechecked exact T215 SHA `7a8844c5669221001ba12d0266a996aa64e4ae91`. Current primary has the separate `MemtxTable` and `LSMTable` primitives but no `Space`/`SpaceEngine` API or non-test `NewMemtxTable`/`NewLSMTable` caller. T215's Vinyl-style wrapper leaves snapshot persistence to callers; it is not an on-disk durability policy. Branch-only `SpaceEngineMemtx` is 109.9 ns versus 99.19 ns locked-map control (1.11x slower); `SpaceEngineVinyl` is 106.3 versus 105.2 ns (1.01x slower), both 24 B/3 allocs. The first Vinyl wrapper measured 124.5 ns before its extra lock was removed. Current T-U16/T-U17 measurements are separate opt-in tradeoffs, not T215 gains. No primary tests or benchmark ran. `BENCHMARK.md` lacks the exact T215 deferral record even though CP2053 says it exists.
+- [x] 2026-12-23 02:02 (0:06) Updated the T215 Round 2 source row, T-U16/T-U17 and TT-012 crosswalk notes, and restored CP2053's missing exact-SHA failure record. Corrected the claim that Vinyl supplies on-disk persistence and recorded the branch's removed-lock regression; no production code changed.
+- [x] 2026-12-23 02:03 (0:01) Markdown/catalog validators passed: four audit self-tests, 652 primary IDs, 115/154 Round 2 references, and benchmark Markdown verification. Scoped diff check passed; immediate owned-temp audit returned total 0. Evidence is in `TMP_TEST_CLEANUP_20261010.md`.
 - [ ] Publish the validated T215 mapping to verified `origin/master`, then publish and verify its checklist receipt.
-- Current GOAL_PROGRESS checkbox count after scoping T215: 25,453 completed and 9,344 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+- Current GOAL_PROGRESS checkbox count after T215 validation: 25,456 completed and 9,341 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3936 T213 scheduled-snapshot crosswalk — 2026-12-23 01:27 SGT
 
