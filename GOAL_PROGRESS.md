@@ -1,5 +1,18 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3869 C015 MZ018-MZ019 resource-pool target split — 2026-12-22 10:21 SGT
+
+- Resume preflight fetched the verified `origin/master`; local `master` matched at `a15f7349e452810e91e042214817f0c9d0bf9681`, with zero ahead/behind and no other local branch. The C015 source and destination were clean/absent; unrelated dirty files remain preserved.
+- Extracted the contiguous 80-line MZ018-MZ019 compute/resource-pool target block from `make/c015-simd.mk:1638-1717` into `make/mz018-mz019-resource-pools-targets.mk` at the original include position. C015 is now 6,255 lines and the module is 79 lines.
+- The split plan reconstructs the exact pre-split Makefile. Dry-runs for all 20 moved targets match before and after (`cksum 1923238618 853`). `makefile-modularization-verify` passed before and after. `make -s test-split-makefile-section` passed 2/2 before (0.912s) and after (0.324s).
+- Immediate owned-temp audits after baseline and post-change tests returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings are unrelated.
+- No product source, API behavior, Go test, or benchmark changed. The private plan at `recovery-artifacts/makefile-split-mz018-mz019-pools-20261222/plan.json` is retained as local recovery evidence.
+- Publication is pending source-diff review and normal push to verified `origin/master`.
+- [x] 2026-12-22 10:21 (0:07) Validated the exact 20-target MZ018-MZ019 extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
+- [ ] Publish the MZ018-MZ019 target split and verify the exact commit on `origin/master` with zero ahead/behind.
+- [ ] Continue splitting oversized Makefile modules; C015 is 6,255 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
+- Current raw task checklist count: 428 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3868 C015 M052v-y auto-native target split — 2026-12-22 10:12 SGT
 
 - Resume preflight fetched verified `origin/master`; local `master` was synchronized at `79efc2e4f3faaf47efe0273cee21315c88559627`, with zero ahead/behind and no other local branch. The C015 source was clean and the destination absent; unrelated dirty paths remain preserved.
