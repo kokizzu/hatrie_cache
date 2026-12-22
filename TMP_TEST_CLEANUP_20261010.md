@@ -34814,3 +34814,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The initial direct `make -s test-tu54-sparse-index` attempt failed before Go compilation because `/home/kyz/.cache/go-build` is a dangling symlink; Go reported `mkdir ... file exists`. No test ran and no task-owned temporary path was created. The unchanged direct-cache attempt is closed.
 - Updated the focused test wrapper to use the existing isolated Go-test runner. `make -s test-tu54-sparse-index` passed (`hat/hatDataStructure`, 0.010s; wrapper wall time 20.7s). Evidence is `recovery-artifacts/tu54-sparse-index-correction-20261222/focused.log` (46 bytes).
 - The isolated runner removed its private scratch and its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No manual `/tmp` cleanup was needed; the small test log is retained as checkpoint evidence.
+
+## M032/M033 frontier target split verification — 2026-12-22 09:18 SGT
+
+- Before extraction, `make -s makefile-modularization-verify` passed and `make -s test-split-makefile-section` passed 2/2. Immediate `make -s optimization-tmp-current-status` audits after both returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans found no paths.
+- After extracting the 95-line M032/M033 frontier block, `make -s makefile-split-verify` reconstructed the exact original C015 module. The same 30-target dry-run set matched before/after (`cksum 3132526623 1332`). `make -s makefile-modularization-verify` passed again and `make -s test-split-makefile-section` passed 2/2; immediate owned-temp audits again returned total `0`, `remaining: []` and the exact temporary-prefix scan was empty.
+- `make/c015-simd.mk` decreased from 7,366 to 7,272 lines; `make/frontier-dataflow-targets.mk` is 95 lines / 3,221 bytes. The reviewed plan at `recovery-artifacts/makefile-split-frontier-dataflow-20261222/plan.json` is retained until publication; remove it after the commit is verified upstream.
+- No Go test or benchmark ran. Existing duplicate-recipe warnings were emitted by unrelated Makefile sections.

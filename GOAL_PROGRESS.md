@@ -1,5 +1,20 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3862 C015 M032/M033 frontier target split — 2026-12-22 09:18 SGT
+
+- Preflight on primary `master` had `HEAD == FETCH_HEAD == origin/master` at `380866ff3910248806d8b37bce8e474c0844861e`, zero ahead/behind. `make/c015-simd.mk` and the new destination were clean/absent; the pre-existing root Makefile and other dirty work were preserved.
+- Extracted the contiguous 95-line M032/M033 frontier workflow block (M032, M033, M032c, M032d, and pipeline-cancellation targets) from `make/c015-simd.mk:354-448` into `make/frontier-dataflow-targets.mk` at the same include position. C015 decreased from 7,366 to 7,272 lines; the new module is 95 lines / 3,221 bytes. Local review plan: `recovery-artifacts/makefile-split-frontier-dataflow-20261222/plan.json`.
+- `makefile-split-verify` reconstructed the exact source. Before/after dry-runs for all 30 moved targets matched (`cksum 3132526623 1332`). `makefile-modularization-verify` passed before and after; the splitter unit target passed 2/2 before (0.347s) and after (0.335s).
+- Immediate owned-temp audits after each splitter test and modularization check returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings remain unrelated.
+- No product source, API behavior, Go test, or benchmark changed. Publication is the remaining step for this split.
+- [ ] Publish this verified split to `origin/master`, confirm zero ahead/behind, then remove the reviewed temporary split plan.
+- [ ] Continue splitting oversized Makefile modules; C015 remains 7,272 lines and `make/tt048-priority-visibility-queue.mk` remains 3,912 lines.
+- [ ] Run the unchanged-source FTS-039 CPU-time A/A schedule only after a later fresh strict `8/8` gate; the latest sample failed runnable count before setup. Do not reuse it.
+- [ ] Compare the sparse density path with frozen production only after stable controls; require parity, resource, sparse-win, and dense-control gates.
+- [ ] Publish the FTS-039 candidate decision at a validated checkpoint, rolling back production if any gate fails.
+126 more task pending, see /home/kyz/go/src/hatrie_cache/GOAL_PROGRESS.md
+- Current raw task checklist count: 412 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3861 T-U54 isolated verification rerun — 2026-12-22 03:18 SGT
 
 - Re-screened the preserved T-U54 duplicate-key correctness correction and the recorded performance rejection. The patch fixes the earliest matching window for duplicates across anchor blocks; it remains a correctness correction with no qualified production-path speedup claim because the generic index has no non-test caller.
