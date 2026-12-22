@@ -6,8 +6,8 @@
 - Preserved the rollback evidence: on 4,096 values the rejected 16-byte table layout reduced retained payload 3.25x but made the physical scan 1.99x slower; public reads were 2.93x slower with 48 B/op and one extra allocation. Keep CH-33 rejected and do not retry the same representation. Existing SQL/schema and RowBinary tests cover different current contracts; no Go test or benchmark ran.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 cases, and each immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Scoped `git diff --check -- INSPIRATION_CROSSWALK.md` passed. No task-owned temporary path was created. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
 - [x] 2026-12-22 19:00 (0:05) Mapped CH-33's current UUID representation, distinct RowBinary wire type, measured regression, rollback, and no-retry boundary; passed the crosswalk audit.
-- [ ] Publish the CH-33 rejection crosswalk and cleanup checkpoint to verified `origin/master`, then fetch and verify exact synchronization.
-- Current whole-file checkbox count: 25,343 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 19:02 (0:02) Published the CH-33 rejection crosswalk as `d2a31e2eca52df9ae164b42a9c9fc64805905fe4`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current whole-file checkbox count: 25,344 completed and 9,190 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3908 M052ae fresh host-gate deferral — 2026-12-22 18:53 SGT
 
