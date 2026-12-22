@@ -7,8 +7,9 @@
 - `make -s makefile-split-verify` reconstructed the exact pre-split source. Post-extraction modularization verification passed; split tests passed 2/2 in 0.350s; the immediate owned-temp audit returned `total: 0`, `remaining: []`. The same three-target dry-run checksum remained `2335196011 151`.
 - No Go test, benchmark, product source, public API, or runtime behavior changed. `make/c015-simd.mk` decreased from 5,637 to 5,573 lines. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
 - [x] 2026-12-22 14:53 (0:03) Verified the baseline and post-split checks, exact reconstruction, and representative target recipe parity.
-- [ ] Commit and publish the M065 workflow split, its verified plan, and checkpoint/cleanup notes; verify the commit on `origin/master` with zero ahead/behind.
-- Current whole-file checkbox count: 25,270 completed and 9,109 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published the split and its plan as `102877025815c16fb4902225ba1433f9ebe4b581`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 14:55 (0:02) Published and verified the M065 workflow split on `origin/master`.
+- Current whole-file checkbox count: 25,271 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3884 MZ-036/MZ-038 dataflow-workflow Makefile split — 2026-12-22 14:46 SGT
 
