@@ -8,8 +8,8 @@
 - `make -s test-inspiration-crosswalk-audit verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed: four crosswalk audit self-tests, 652 primary catalog IDs, and 113/154 Round 2 references. These are reference counts, not eligible optimization counts. No product code, Go test, or benchmark ran.
 - Scoped `git diff --check -- BENCHMARK.md INSPIRATION_CROSSWALK.md` passed. The whole-worktree check reports one pre-existing trailing blank line in the unrelated dirty `make/optimization.mk`; it remains untouched.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary files remained. Existing unrelated working-tree changes remain untouched.
-- [ ] Publish the validated T212 documentation checkpoint to verified upstream `master`, then record the receipt and close this item.
-- Current whole-file checkbox count before publication: 25,393 completed and 9,195 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-23 01:21 (0:13) Published the validated T212 mapping, retry boundary, and cleanup record in commit `89301a12a8bb188e89208374dad5b545e24c7250`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- Current whole-file checkbox count: 25,394 completed and 9,194 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3934 T211 source crosswalk and missing failure record — 2026-12-23 01:07 SGT
 
