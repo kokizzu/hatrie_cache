@@ -6,9 +6,9 @@
 - [x] 2026-12-23 02:31 (0:06) Rechecked exact T217 SHA, prior related attempt, current-primary symbols/callers, branch benchmark, and publication state. `ColumnarSpace`/`NewColumnarSpace` are absent from primary; current `TypedTable.AppendColumnar` has only a definition and no non-test caller. T217's branch-only `[]map` comparison reports 2.3x build speed and 32x column projection, but projection excludes the detached `Column()` copy and the retained-memory control omits map overhead. No primary tests or benchmarks ran.
 - [x] 2026-12-23 02:35 (0:04) Corrected the T217 source row and crosswalk, restored the missing `DEFER-T217-COLUMNAR-APPEND-NEW-API-NO-CURRENT-CALLER-001` record, and corrected CP2055. The 1.28x figure is separated under SHA `4f8d...`; SHA `93ab...` has its own build/projection evidence and snapshot-copy caveat. No production source changed.
 - [x] 2026-12-23 02:37 (0:02) Markdown/catalog validators passed before and after the final wording edit: four audit cases, 652 catalog IDs, 116/154 Round 2 references, and benchmark Markdown verification. Reviewed all five changed docs; scoped `git diff --check` passed. Immediate temporary-file audits returned total 0. No Go tests or benchmark ran; this is a pre-implementation deferral.
-- [ ] Publish the validated T217 mapping checkpoint to verified `origin/master`.
-- [ ] Publish and verify the T217 receipt on `origin/master`.
-- Current GOAL_PROGRESS checkbox count after T217 validation: 25,466 complete and 9,342 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-23 02:41 (0:04) Published the validated T217 mapping as `d8087b81012f488f9d5abe0ff52b991bfd0ea769`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- [x] 2026-12-23 02:42 (0:01) Published this receipt for T217 mapping commit `d8087b81012f488f9d5abe0ff52b991bfd0ea769`; post-push fetch verified the mapping on `origin/master`, zero ahead/behind.
+- Current GOAL_PROGRESS checkbox count after T217 receipt: 25,468 complete and 9,340 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3939 T216 LSM compaction-scheduling reassessment — 2026-12-23 02:06 SGT
 
