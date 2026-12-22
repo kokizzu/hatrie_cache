@@ -10,8 +10,9 @@
 - No product source, API behavior, Go test, or benchmark changed.
 - [x] 2026-12-22 12:12 (0:04) Validated the exact nine-target connection-pool extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
 - [x] 2026-12-22 12:16 (0:04) Published `2e69c7032a230893c77bf5088af874cc032de05b` to `origin/master`; post-push fetch confirmed the exact commit with zero ahead/behind and only local branch `master`.
-- [ ] Continue the optimization goal from the saved wire.go/benchmark checkpoint after this Makefile split; preserve behavior and use the historical candidate gates.
-- Current whole-file checkbox count: 25,251 completed and 9,089 unfinished (recounted across all literal checklist lines). The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Re-read `hat/hatCommand/wire.go` and its matching `BENCHMARK.md` history. Accept preference, exact-media parsing, response/request size prepasses, request-release fusion, and inbound read-buffer reuse are implemented or closed by placement or unstable-control gates. The file has no worktree diff. Do not retry those schedules unchanged; FTS-039 remains the next open candidate under its fresh strict `8/8` gate.
+- [x] 2026-12-22 12:26 (0:09) Revisited the saved wire screen and candidate history; confirmed no wire schedule is eligible for an unchanged retry.
+- Current whole-file checkbox count: 25,252 completed and 9,088 unfinished (recounted across all literal checklist lines). The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3873 C015 visibility queue and fencing target split — 2026-12-22 12:04 SGT
 
