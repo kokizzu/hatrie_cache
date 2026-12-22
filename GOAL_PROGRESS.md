@@ -7,8 +7,8 @@
 - No CH-30-specific failed implementation was found. Keep the CH-045 repeated-validation candidate closed after unstable unchanged-source controls, and do not retry FTS-011 v5/v6 schedules unchanged; those are different mechanisms and workloads.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases. Baseline and post-edit `make -s verify-inspiration-backlog` confirmed 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants, 163 total, and zero duplicate IDs. Baseline and post-edit `make -s verify-adopted-query-engine-ideas` exited 0. Immediate owned-temp audits after each run returned `total: 0`, `remaining: []`. No Go test or benchmark ran; production source and behavior were unchanged.
 - [x] 2026-12-22 18:23 (0:14) Mapped CH-30/CH-045 ownership and evidence, corrected stale path-scope docs, and passed the relevant catalog validators.
-- [ ] Publish the validated CH-30 documentation and crosswalk checkpoint to the verified upstream `master`, then verify zero ahead/behind.
-- Current whole-file checkbox count: 25,335 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 18:28 (0:05) Published the CH-30 documentation and crosswalk checkpoint as `e93d9b209`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current whole-file checkbox count: 25,336 completed and 9,190 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3904 M052ae fresh host-gate deferral — 2026-12-22 18:09 SGT
 
