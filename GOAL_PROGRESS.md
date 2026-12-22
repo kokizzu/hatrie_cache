@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3872 C015 CH027-CH029 SQL resource target split — 2026-12-22 11:46 SGT
+
+- Resume preflight confirmed verified `origin/master`; local `master` matched at `e5a8a2529e2982fd1d8814f5e7086c1dd04f4c97`, with zero ahead/behind and no other local branch. The C015 source was clean and the destination absent; unrelated dirty files remain preserved.
+- Extracted the contiguous 98-line CH027 scheduler observability, CH028 max-thread, and CH029 SQL quota workflow block from `make/c015-simd.mk:1727-1824` into `make/sql-query-resource-ch027-ch029-targets.mk` at the original include position. C015 is now 5,975 lines and the module is 98 lines.
+- The split plan reconstructs the exact pre-split Makefile. Dry-runs for all 27 moved targets match before and after (`cksum 556729930 1102`). `makefile-modularization-verify` passed before and after. `make -s test-split-makefile-section` passed 2/2 before (0.333s) and after (0.323s).
+- Immediate owned-temp audits after baseline and post-change tests returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings are unrelated.
+- No product source, API behavior, Go test, or benchmark changed. The private plan at `recovery-artifacts/makefile-split-ch027-ch029-20261222/plan.json` is retained as local recovery evidence.
+- [x] 2026-12-22 11:46 (1:07) Validated the exact 27-target CH027-CH029 extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
+- [ ] Publish the CH027-CH029 target split and verify the exact commit on `origin/master` with zero ahead/behind.
+- [ ] Continue splitting oversized Makefile modules; C015 is 5,975 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
+- Current raw task checklist count: 434 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3871 C015 TT032-TT046 Tarantool operations target split — 2026-12-22 10:35 SGT
 
 - Resume preflight confirmed verified `origin/master`; local `master` matched at `ed158d8bba235e254a1db2f4a6a431a5d82f26ed`, with zero ahead/behind and no other local branch. The C015 source was clean and the destination absent; unrelated dirty files remain preserved.
