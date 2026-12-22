@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/tt048-priority-visibility-queue.mk",
+  "source_sha256": "d1d201b74dea77e28366cf1d7d55273593ab0445c65802b31f256a854b06caa9",
+  "source_line_count": 3756,
+  "start_line": 3013,
+  "end_line": 3089,
+  "end_anchor": ".PHONY: test-ch045-global-broadcast",
+  "section_sha256": "afbe43aeb303104029b0b2f5cb1efd9960b330dc5f627a4abcf391c4760aea18",
+  "section_line_count": 77,
+  "module_sha256": "70edfd064fd3a55aa42d647908c5dce8db6940581dd1643427cdc3db7b0491d0",
+  "module_line_count": 76,
+  "separator_newlines": 1,
+  "destination": "make/mz-arrangement-sealed-run-targets.mk",
+  "include_line": "include make/mz-arrangement-sealed-run-targets.mk"
+}

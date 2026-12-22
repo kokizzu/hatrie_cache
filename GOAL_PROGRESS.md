@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3887 MZ-028/MZ-005 arrangement/sealed-run Makefile split — 2026-12-22 15:10 SGT
+
+- Before extraction, `make -s makefile-modularization-verify` passed and its immediate owned-temp audit returned `total: 0`, `remaining: []`. `make -s test-split-makefile-section` passed 2/2 in 0.346s; its immediate audit returned zero. The representative dry-run checksum for `test-mz028-temporal-arrangement`, `benchmark-mz028-temporal-arrangement`, `test-mz005-sealed-run`, and `benchmark-mz005-sealed-run` was `77906551 190`.
+- Extracted the contiguous 77-line MZ-028 temporal-arrangement/MZ-005 sealed-run block from `make/tt048-priority-visibility-queue.mk:3013-3089` into `make/mz-arrangement-sealed-run-targets.mk` (76 lines, 2,360 bytes), replacing it at its original position with an include. The reviewed plan found 20 recipe-bearing targets and is retained at `recovery-artifacts/makefile-split-mz028-mz005-targets-20261222/plan.json` (729 bytes, mode 0600).
+- `make -s makefile-split-verify` reconstructed the exact pre-split source. Post-extraction modularization verification passed; split tests passed 2/2 in 0.373s; the immediate owned-temp audit returned `total: 0`, `remaining: []`. The same four-target dry-run checksum remained `77906551 190`.
+- No Go test, benchmark, product source, public API, or runtime behavior changed. `make/tt048-priority-visibility-queue.mk` decreased from 3,756 to 3,681 lines. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- [ ] Commit and publish the split, reviewed plan, and cleanup record to the verified upstream `master`; verify the published commit and zero ahead/behind.
+- Current whole-file checkbox count: 25,274 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3886 MZ-020/MZ-021 sink-workflow Makefile split — 2026-12-22 14:58 SGT
 
 - Before extraction, `make -s makefile-modularization-verify` passed and its immediate owned-temp audit returned `total: 0`, `remaining: []`. `make -s test-split-makefile-section` passed 2/2 in 0.367s; its immediate audit returned zero. The representative dry-run checksum for `test-mz020-two-phase-sink`, `benchmark-mz021-sink-idempotency`, and `test-mz021-sink-idempotency-package` was `2549102399 149`.
@@ -58,7 +67,7 @@
 - [x] 2026-12-22 14:27 (0:09) Completed baseline and post-split verification, confirmed exact target recipe parity, and removed the task-owned Go cache through its reviewed cleanup plan.
 - The split, recovery plan, and cleanup notes were published as `91f408492a8f8a7890bf32fde26766fcce2280c6`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - [x] 2026-12-22 14:31 (0:04) Published and verified the typed-table cache Makefile split on `origin/master`.
-- [ ] Inspect the remaining oversized Makefile modules and select the next clean, independently verifiable extraction.
+- [x] 2026-12-22 15:10 (0:10) Inspected the remaining oversized modules and selected/extracted the next safe Materialize workflow block; baseline and post-split validation passed with identical representative target recipes.
 - [ ] Run the M052ae paired-control target only after a fresh passing strict `8/8` host gate; do not reuse the closed five-sample calibration or the 14:03 sample.
 - [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if matched performance is slower or unstable.
 - [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.

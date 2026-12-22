@@ -34877,3 +34877,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline `make -s makefile-modularization-verify` passed. Baseline `make -s test-split-makefile-section` passed 2/2 in 0.367s. Immediate `make -s optimization-tmp-current-status` audits after both returned `total: 0`, `remaining: []`.
 - After extraction, `make -s makefile-split-verify` proved exact source reconstruction; modularization verification passed; split tests passed 2/2 in 1.756s. The representative three-target dry-run output matched before and after (`2549102399 149`). The immediate post-test owned-temp audit returned `total: 0`, `remaining: []`. No task-owned temporary path was created or needed deletion.
 - No Go test or benchmark ran, and no `/tmp` cleanup was needed. Existing duplicate-recipe warnings came from unrelated dirty modules.
+
+## CP3887 MZ-028/MZ-005 arrangement/sealed-run Makefile split cleanup — 2026-12-22 15:10 SGT
+
+- Baseline `make -s makefile-modularization-verify` passed and its immediate owned-temp audit returned `total: 0`, `remaining: []`. Baseline `make -s test-split-makefile-section` passed 2/2 in 0.346s; its immediate audit returned zero.
+- After extracting the 77-line workflow block into `make/mz-arrangement-sealed-run-targets.mk`, `make -s makefile-split-verify` reconstructed the exact source. Post-split modularization verification passed; splitter tests passed 2/2 in 0.373s; the immediate owned-temp audit returned `total: 0`, `remaining: []`. The representative four-target dry-run checksum matched before and after (`77906551 190`).
+- No task-owned temporary path was created, so no `/tmp` deletion was needed. The 729-byte mode-0600 plan remains as durable split recovery evidence. No Go test or benchmark ran. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
