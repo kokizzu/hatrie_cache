@@ -35112,3 +35112,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-ch043-asof-join-cursor-aa` deferred before runner startup at load1/load5/load15 `8.13/8.35/8.43`, with 2 runnable tasks on 32 CPUs. No test or benchmark scratch was created.
 - The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; the exact CH-43 evidence directory did not exist. Nothing was deleted, and unrelated `/tmp` entries were untouched.
 - Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules. Total target wall time was under one second.
+
+## CP3930 installed command-hook regression cleanup — 2026-12-23 00:31 SGT
+
+- `make -C /home/kyz/.codex/hooks test-command-policy` passed all 37 tests in 28.599 seconds. The suite uses four `TemporaryDirectory` contexts and exited normally; no default `tmp*` fixture remained in the post-run `/tmp` inventory.
+- No Go test, benchmark, or test-owned project scratch ran. Other `/tmp` paths visible during the inventory were not attributable to this suite and were preserved. The test process had exited.

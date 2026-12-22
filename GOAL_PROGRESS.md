@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3930 installed command-hook regression coverage — 2026-12-23 00:31 SGT
+
+- Recovered the exact recent denied commands from the task history: direct `python3 scripts/optimization_go_test_runner.py --help` (stage 1/1) and `rg --files recovery-artifacts/ch025-matchany-density-20261222 | xargs -r stat -c '%n %s bytes'` (stage 2/2). Both denials match the intended Makefile-only policy for those executables.
+- Added permanent regression cases in `/home/kyz/.codex/hooks/test_command_policy.py` for those exact denials, standalone allowed `rg` and `stat`, and normal `sed -n`, `sed -i`, `sed --in-place`, and `/usr/bin/sed -i` forms. The existing suite already covers the ordinary Git and sed forms and rejects `rm -rf`, `find -delete`, and `git push --force`.
+- The installed hook remained unchanged. `make -C /home/kyz/.codex/hooks test-command-policy` replayed the cases against `/home/kyz/.codex/hooks/enforce_make_only.py`; all 37 tests passed in 28.599 seconds. No candidate hook or installation was needed because the current behavior passed the new acceptance cases.
+- The suite's four `TemporaryDirectory` fixtures exited normally and cleaned themselves. The post-run `/tmp` inventory showed no remaining default `tmp*` fixture; other paths were not attributable to this test and were left untouched. No test process remained.
+- The platform “Invalid prompt” moderation response remains separate: the installed shell hook cannot diagnose or change it, and the rejected prompt payload is not available here.
+- The CH-43 benchmark still awaits a fresh eligible `8/8` gate; the last sample is deferred and must not be reused. Its end-to-end check and source-to-source mapping remain open under CP3928.
+- Current whole-file checkbox count: 25,388 completed and 9,194 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3929 CH-43 gate deferral and command-hook notes — 2026-12-22 23:09 SGT
 
 - Resume preflight fetched `origin master`; local `HEAD`, `FETCH_HEAD`, and `origin/master` match at `dd5a197c512e4618043dc7827dd1d359aa425d67`, zero ahead/behind. `master` is the only local branch. The checkout contains extensive unrelated modified and untracked work, preserved without staging or cleanup.
@@ -9,7 +19,8 @@
 - The reported platform message, “Invalid prompt: your prompt was flagged as potentially violating our usage policy,” is separate from the shell command hook. This repository exposes no platform moderation controls or the rejected prompt payload, so it cannot be fixed here; keep the two failure classes distinct.
 - [x] 2026-12-22 23:09 (0:00) Re-ran the guarded CH-43 gate; it deferred before runner startup, and the immediate owned-temp audit plus exact evidence-path check were clean.
 - CP3928's three remaining items stay open: await a fresh eligible `8/8` sample, measure end-to-end SQL ASOF only if microbenchmark thresholds pass, and continue the source-to-source mapping.
-- Current whole-file checkbox count: 25,387 completed and 9,194 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-23 00:31 (1:21) Inspected and tested the installed command hook with both recent exact denials, ordinary direct and in-place sed variants, and prohibited-command cases; all 37 tests passed against the installed hook. No hook implementation or configuration changed.
+- Current whole-file checkbox count: 25,388 completed and 9,194 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3928 CH-43 SQL ASOF cursor candidate — 2026-12-22 22:55 SGT
 
