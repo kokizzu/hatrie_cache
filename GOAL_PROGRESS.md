@@ -1,14 +1,16 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3914 Backlog CH-38 bitmap aggregate crosswalk — 2026-12-22 19:57 SGT
+## Active checkpoint — CP3914 Backlog CH-38 bitmap aggregate crosswalk — 2026-12-22 20:04 SGT
 
 - Mapped Backlog `CH-38` to the existing `SQLBitmap` aggregate and set-operation functions. Product `CH-U17`, Tarantool `TR-26`/`TT-022`, and Round 2 `T221` use related bitmap representations for different membership owners; FTS-003/005 are adjacent posting operations. Kept Engine `CH-038` aggregate combinators separate as a numeric collision.
 - The saved 16,384-row/64-group/4,096-value comparison is 2.00x faster for `BITMAP_COUNT(BITMAP_AGG(value))` than `GROUP_UNIQ_ARRAY`, with 3.7% fewer bytes and 0.3% more allocations. Existing coverage checks range/type validation, membership, set-operation results, JSON output, and groups; the implementation skips NULL inputs. The existing comparison does not measure `BITMAP_OR`/`AND`/`XOR` independently; their SQL helper materializes input values before building the output. Recorded direct container operations as an unverified test-first candidate, not a measured optimization.
-- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases. Each immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No Go test or benchmark ran; saved benchmark evidence was read only. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases. The focused pre-change `make -s test-ch038` also passed (`hat/hatSql` 0.008s; wrapper wall time 23.7s), followed immediately by an owned-temp audit with `total: 0`, `remaining: []`. A fresh host sample `7.21/7.07/8.23`, 10 runnable tasks, 32 CPUs failed the strict `8/8` benchmark gate; no benchmark target or runner was invoked. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
 - [x] 2026-12-22 19:57 (0:07) Mapped CH-38 ownership, tests, saved cardinality comparison, catalog overlaps, and the separate set-operation candidate; crosswalk audit passed.
 - [x] 2026-12-22 19:59 (0:02) Published the CH-38 source mapping as `3d98959b38f382a615885df611bb2e83dd96a231`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 20:04 (0:00) Ran the CH-38 focused correctness baseline before any source change; it passed.
+- [x] 2026-12-22 20:04 (0:00) Deferred CH-38 timing because the fresh strict host sample failed; no benchmark target or runner was invoked.
 - [ ] Measure `BITMAP_OR`/`AND`/`XOR` direct container operations only after focused parity coverage and a fresh stable host gate; reject or roll back if the full matched comparison regresses.
-- Current whole-file checkbox count: 25,354 completed and 9,192 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Current whole-file checkbox count: 25,356 completed and 9,192 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3913 Backlog CH-37 aggregate-state crosswalk — 2026-12-22 19:47 SGT
 

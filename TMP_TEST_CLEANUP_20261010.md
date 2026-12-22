@@ -1,9 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
-## CP3914 CH-38 bitmap crosswalk checks — 2026-12-22 19:57 SGT
+## CP3914 CH-38 bitmap crosswalk and baseline test — 2026-12-22 20:04 SGT
 
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` each passed all 4 cases. Each immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
-- No Go test or benchmark ran; saved CH-38 benchmark evidence was read only. No task-owned temporary path was created and no deletion was needed. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- Saved CH-38 benchmark evidence was read only; no benchmark ran. No task-owned temporary path was created and no deletion was needed. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- Pre-change `make -s test-ch038` passed (`hat/hatSql` 0.008s; wrapper wall 23.7s). Immediate owned-temp audit returned `total: 0`, `remaining: []`. The fresh strict `8/8` sample failed, so no benchmark was invoked; no test-owned temporary path was created.
 - Publication receipt `3d98959b38f382a615885df611bb2e83dd96a231` was fetched after push and verified as `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. No extra test or temporary path was created.
 
 ## CP3913 CH-37 aggregate-state crosswalk — 2026-12-22 19:47 SGT
