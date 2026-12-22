@@ -18,6 +18,17 @@ benchmark-before-tt011-point-in-time-restore-c291:
 benchmark-tt011-point-in-time-restore-c291:
 	@bash scripts/benchmark-tt011-point-in-time-restore-c291.sh
 
+.PHONY: test-tt011-paired-benchmark-harness
+test-tt011-paired-benchmark-harness:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s scripts -p 'test_tt011_paired_benchmark.py' -v
+
+.PHONY: benchmark-tt011-paired-aa benchmark-tt011-paired-candidate
+benchmark-tt011-paired-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/tt011_restore_paired_benchmark.py --mode aa
+
+benchmark-tt011-paired-candidate:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/tt011_restore_paired_benchmark.py --mode compare
+
 .PHONY: review-tt011-point-in-time-restore-c291
 review-tt011-point-in-time-restore-c291:
 	@bash scripts/review-tt011-point-in-time-restore-c291.sh

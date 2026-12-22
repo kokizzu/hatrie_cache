@@ -31151,6 +31151,56 @@ BenchmarkTT011RestorePointInTime-32    10  3554853 ns/op  420585 B/op  1589 allo
 BenchmarkTT011RestorePointInTime-32    10  3372322 ns/op  422644 B/op  1591 allocs/op
 ```
 
+### TT011-PIT-PAIRED-2S-10PAIR-002 (preregistered; no timing run yet)
+
+This schedule replaces the separated `10x`/`count=5` comparison above. Run the
+default complete-restore control and point-in-time restore as separate
+workloads. Each workload gets ten baseline/candidate pairs; pair order
+alternates baseline→candidate and candidate→baseline. Each arm uses
+`-benchmem -benchtime=2s -count=1 -cpu=1` with `GOMAXPROCS=1`. The runner pins
+each benchmark subprocess to the same least-busy allowed CPU selected before
+the final host gate. The runner stays unpinned so the final CPU-count check is
+not changed by the measurement setup. Both source trees share one private Go
+build cache and scratch root.
+
+Check the strict host gate before starting setup. Archive the baseline and
+candidate sources, then warm both Go test binaries with `-run '^$' -bench '^$'`
+using the same private cache. Select the target CPU and take a second fresh
+strict host sample immediately before timing. If the post-warmup sample fails,
+start no benchmark; a setup-time gate is too stale to authorize measurement.
+
+Run the A/A calibration first, using two archives of the same `HEAD` source.
+The A/A gate passes only when both workloads have a median candidate/baseline
+CPU ratio from `0.95` through `1.05`, at least 8 of 10 paired ratios from
+`0.90` through `1.10`, and identical baseline/candidate median bytes and
+allocations per operation. If either workload fails any limit, do not run the
+candidate comparison or tune this schedule from the failed result; preregister
+a different method before another calibration.
+
+Only after A/A passes, compare an archived current `HEAD` baseline with a
+candidate archive overlaid with the listed TT-011 restore source, regression
+test, and benchmark files from the worktree. Keep the default restore as a
+control. Report paired CPU ratios and median bytes/allocations for both
+workloads; the runner does not automatically accept or reject the candidate.
+The candidate remains unaccepted until the paired results establish stable
+benefit without a measured regression. A fresh strict `8/8` host sample is
+required before either run; a deferred gate starts no runner and yields no
+timing result.
+
+The first harness version checked the gate before cold compilation. Its first
+baseline arm remained in Go compilation for 2:26; during compilation the host
+load reached `12.73/7.58/5.64`. The run was canceled before any timed sample,
+and the task-owned temporary directory was removed. This was a stale-gate
+startup failure, not candidate timing. Version 001 is superseded by 002, which
+warms both source trees before its final gate; paired order, workload settings,
+and all acceptance limits are unchanged.
+
+Review also caught an early 002 draft that pinned the runner itself before the
+final gate. That would make `nproc` report one CPU and reject every run. No
+benchmark started with that draft. The harness now leaves the runner unpinned
+and applies the selected affinity only to each Go benchmark subprocess; a
+focused test covers both behaviors.
+
 <a id="mz-07-frontier-aware-source-backpressure"></a>
 ## MZ-07 Frontier-Aware Source Backpressure
 

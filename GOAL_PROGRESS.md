@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3948 TT-011 paired benchmark harness preregistered — 2026-12-23 04:34 SGT
+
+- Reviewed the previous separated TT-011 samples. Their unchanged default-path control drifted 15.1%, so the candidate CPU result remains inconclusive and the old schedule stays closed.
+- Preregistered `TT011-PIT-PAIRED-2S-10PAIR-002` in `BENCHMARK.md`: ten alternating AB/BA pairs per workload, 2-second single samples, fixed one-CPU settings and CPU affinity, plus an identical-source A/A calibration. A/A requires both workload median ratios within 5%, at least 8/10 ratios within 10%, and exact median bytes/allocations before candidate timing may start.
+- Implemented the paired runner and its Make targets. Test-first evidence: the focused suite first failed because the runner module was absent, then passed all 5 tests. A cold-cache A/A attempt passed its initial gate (`2.44/3.63/4.29`, 1 runnable task, 32 CPUs) but stayed in Go compilation for 2:26; load later rose to `12.73/7.58/5.64`. It was canceled before any timed sample. The exact `/tmp/hatrie-tt011-paired-*` scan and immediate owned-temp audit were empty after cancellation.
+- Test-first harness correction: added checks that both archives warm before the final gate. The test was red on the expected missing helper; all 7 tests then passed. Final review caught that pinning the runner itself would make `nproc` report one CPU. New tests failed on that implementation, then all 9 tests passed after pinning only benchmark subprocesses. Immediate owned-temp audit returned `total: 0`, `remaining: []`. The corrected 002 run performs a fresh strict gate after warmup and keeps paired order, workload settings, and all A/A thresholds unchanged.
+- No TT-011 production source changed. The unaccepted metadata-reader candidate remains as it was in the existing working tree. No timed sample has run with the new schedule.
+- [x] 2026-12-23 04:47 (0:20) Added and test-verified the paired TT-011 harness and preregistered its A/A gate.
+- [ ] Run the preregistered A/A calibration after a fresh strict host gate; compare the TT-011 candidate only if both workloads pass the registered limits.
+- Current whole-file checkbox count: 25,484 complete / 9,338 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3947 TT-011 candidate timing is inconclusive — 2026-12-23 04:11 SGT
 
 - The candidate target passed its fresh strict host gate at 04:11:07 SGT (`3.22/4.42/5.36`, 3 runnable tasks, 32 CPUs) and completed all five samples with the same `10x`/`count=5` workload as the current-primary baseline. Candidate medians were `2,826,509 ns/op`, `442,401 B/op`, `1,918 allocs/op` for default restore and `3,554,853 ns/op`, `421,605 B/op`, `1,590 allocs/op` for point-in-time restore.
