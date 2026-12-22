@@ -8,8 +8,8 @@
 - Product `CH-U47` is the broader dictionary-function family; Engine `CH-049` supplies a separate SQL registry, Round 2 `C215` covers TTL/last-known-good reloads, and `C216` covers dictionary layout. These are related owners with distinct contracts. No exact FTS or Redpanda owner was found.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases. Each immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go test, benchmark, or production source change was needed.
 - [x] 2026-12-22 17:58 (0:05) Mapped CH-29's owner, caller status, tests, measured workload, overlap, and failure history; validated the crosswalk.
-- [ ] Publish the CH-29 crosswalk and checkpoint on verified `master`, then verify the upstream receipt.
-- Current whole-file checkbox count: 25,329 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 18:00 (0:02) Published the CH-29 crosswalk and checkpoint as `1c3a0d64c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current whole-file checkbox count: 25,330 completed and 9,190 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3901 Backlog CH-28 dictionary-version crosswalk — 2026-12-22 17:48 SGT
 
