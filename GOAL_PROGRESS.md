@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3954 CH-038 diagnostic-run host-gate deferral — 2026-12-23 06:39 SGT
+
+- After publishing the parser-output diagnostic as `499d890ca`, a fresh read-only host sample at 06:39:31 SGT was load1/load5/load15 `13.28/9.02/7.38`, with 4 runnable tasks on 32 CPUs. Load1 and load5 exceeded the strict limit. The benchmark runner did not start, no timing ran, and no task-owned temporary path was created. `/tmp` had 343 GB free.
+- The next eligible run must use the published diagnostic to capture the actual unmatched Go line, then fix the parser and rerun test-first. Do not reuse the failed sample or make another parser-format guess.
+- [x] 2026-12-23 06:39 (0:02) Deferred the CH-038 diagnostic run at the fresh failed host gate; no runner, test, timing, or temporary path was created.
+- Publication receipt: diagnostic change `499d890ca058a78973574cb2bac7951abebcf6b9` is on verified `origin/master`; post-push fetch confirmed zero ahead/behind.
+- [ ] Capture and correct the actual CH-038 benchmark output format after a fresh prewarm gate; rerun the full schedule only after the parser fix and fresh gates pass. Candidate timing remains blocked until A/A controls pass.
+- Current whole-file checkbox count: 25,493 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3953 CH-038 parser diagnostics after repeated rejection — 2026-12-23 06:37 SGT
 
 - The next full run passed prewarm (`4.76/5.40/6.14`, 8 runnable tasks, 32 CPUs), baseline parity (165.809s), candidate parity (53.289s), and both warmups (2.562s / 2.372s). It selected CPU 8 and passed the post-warm gate (`7.29/5.80/6.11`, 6 runnable tasks, 32 CPUs), then failed to parse the first A/A output again. Candidate timing did not start; there is no valid A/A result.

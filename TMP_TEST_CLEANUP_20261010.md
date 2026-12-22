@@ -35231,3 +35231,7 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The full runner exited `2` after the first A/A parse error. It reported removal of `/tmp/hatrie-ch038-bitmap-dq4cxclx`; the immediate owned-temp audit returned total `0`, `remaining: []`, and the exact path was absent.
 - The bounded-output diagnostic test first failed as expected, then `make -s test-ch038-bitmap-setops-benchmark-harness` passed all 11 tests. Immediate owned-temp audit returned total `0`, `remaining: []` after both runs. No candidate arm was timed.
+
+## CP3954 CH-038 diagnostic host-gate deferral cleanup — 2026-12-23 06:39 SGT
+
+- Fresh sample `13.28/9.02/7.38`, 4 runnable tasks on 32 CPUs failed load1 and load5 limits. The runner did not start; no test, benchmark, or task-owned temporary path was created. `/tmp` had 343 GB available.
