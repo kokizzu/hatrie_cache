@@ -6,8 +6,8 @@
 - The saved 10,000-row p99 benchmark shows GK at 2,935,121 ns/op, 17,528 B/op, 36 allocations, and t-digest at 3,946,271 ns/op, 35,200 B/op, 38 allocations. T-digest wins the cited adversarial p99.9 accuracy case but is slower and remains opt-in. Kept C223d's separate 65,536-value centroid-bound codec mismatch out of this SQL query result.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases; the immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran; saved evidence was read only. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
 - [x] 2026-12-22 20:15 (0:02) Mapped CH-40's query owner, state-transfer overlaps, measured accuracy/performance tradeoff, and separate codec issue; crosswalk audit passed.
-- [ ] Publish the validated CH-40 source mapping on the verified primary branch and confirm upstream.
-- Current whole-file checkbox count: 25,359 completed and 9,193 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 20:17 (0:02) Published the CH-40 source mapping as `256e448603429776124cbd1c563678ec5098cb97`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current whole-file checkbox count: 25,360 completed and 9,192 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3915 Backlog CH-39 automatic distinct crosswalk — 2026-12-22 20:09 SGT
 
