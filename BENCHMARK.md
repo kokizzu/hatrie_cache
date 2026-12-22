@@ -31039,10 +31039,10 @@ BenchmarkTT011RestorePointInTime-32    10  3713752 ns/op  422147 B/op  1618 allo
 BenchmarkTT011RestorePointInTime-32    10  3689795 ns/op  425501 B/op  1617 allocs/op
 ```
 
-The metadata-reader substitution remains unmeasured. Its pre-change and
-post-change `make -s test-tt011-point-in-time-restore-c291` runs both passed the
-point-in-time restore and CLI checks; these correctness results are not timing
-evidence. The candidate replaces temporary trie materialization with
+The previously recorded pre-change and post-change
+`make -s test-tt011-point-in-time-restore-c291` runs both passed the point-in-time
+restore and CLI checks; these correctness results are not timing evidence. The
+candidate replaces temporary trie materialization with
 `ReadSnapshotMetadata` while retaining the later full snapshot verification.
 The fresh host sample at 21:00:53 SGT on 2026-12-20 read load averages
 `7.40/8.13/8.87`, 3 runnable tasks, and 32 logical CPUs. Load5 and load15
@@ -31090,10 +31090,10 @@ benchmarked the `HEAD` source at `16296976397dd7d41e75674054801dcfe99f3ec9`
 using `-benchmem -benchtime=10x -count=5`. The default complete-restore median
 was `3,327,378 ns/op`, `442,360 B/op`, and `1,918 allocs/op`; point-in-time
 restore median was `4,033,228 ns/op`, `428,938 B/op`, and `1,625 allocs/op`.
-This is the current baseline only; it does not establish a candidate gain.
-Compare it only with a later run of
-`make -s benchmark-tt011-point-in-time-restore-c291` under the same fixture and
-sample settings.
+This is the current baseline for the candidate comparison below. A later
+candidate run used the same fixture and sample settings, but the unchanged
+default-restore control drifted materially; the comparison is inconclusive and
+does not establish a repeatable CPU gain or net benefit.
 
 Raw current-primary baseline output:
 
@@ -31108,6 +31108,47 @@ BenchmarkTT011RestorePointInTime-32    10  4108986 ns/op  428765 B/op  1625 allo
 BenchmarkTT011RestorePointInTime-32    10  3874847 ns/op  430448 B/op  1626 allocs/op
 BenchmarkTT011RestorePointInTime-32    10  4033228 ns/op  428938 B/op  1625 allocs/op
 BenchmarkTT011RestorePointInTime-32    10  3978320 ns/op  428840 B/op  1625 allocs/op
+```
+
+Current-primary candidate comparison — 2026-12-23 04:11 SGT. The target
+`make -s benchmark-tt011-point-in-time-restore-c291` passed its fresh strict
+gate at 04:11:07 (`3.22/4.42/5.36`, 3 runnable tasks, 32 logical CPUs) and used
+the same `-benchmem -benchtime=10x -count=5` fixture. Candidate default-restore
+median was `2,826,509 ns/op`, `442,401 B/op`, `1,918 allocs/op`; point-in-time
+median was `3,554,853 ns/op`, `421,605 B/op`, `1,590 allocs/op`.
+
+The point-in-time median is 11.9% lower than the baseline, with 1.7% fewer
+bytes and 2.2% fewer allocations. This does not qualify as an accepted CPU
+speedup. The heap and allocation reductions are consistent across the five
+samples, but this short fixture and the control drift are not enough to qualify
+the candidate's net effect. The metadata-reader runs only when `MaxJournalSequence` is positive
+and below the snapshot sequence; `BenchmarkTT011RestoreDefault` passes empty
+restore options. Even so, its default-path median moved 15.1% faster between
+the separated baseline and candidate runs. The point-in-time `max/min` sample
+spread was 17.1%, while the baseline point-in-time spread was 6.3% and the
+baseline default spread was 39.8%. The unchanged-path drift and short-run
+spread make the CPU comparison inconclusive. No CPU regression or gain is
+established, and no production change was accepted or rolled back.
+
+Do not repeat this separated `10x`/`count=5` schedule unchanged. Any revisit
+requires a materially different preregistered protocol with longer samples,
+interleaved baseline/candidate order, and the unchanged default restore as a
+control. Keep the candidate unaccepted until that control and the candidate
+measurements are stable.
+
+Raw current-primary candidate output:
+
+```text
+BenchmarkTT011RestoreDefault-32        10  2905795 ns/op  441516 B/op  1917 allocs/op
+BenchmarkTT011RestoreDefault-32        10  2934366 ns/op  442428 B/op  1918 allocs/op
+BenchmarkTT011RestoreDefault-32        10  2806422 ns/op  443225 B/op  1918 allocs/op
+BenchmarkTT011RestoreDefault-32        10  2826509 ns/op  442401 B/op  1918 allocs/op
+BenchmarkTT011RestoreDefault-32        10  2816874 ns/op  440584 B/op  1916 allocs/op
+BenchmarkTT011RestorePointInTime-32    10  3950555 ns/op  422629 B/op  1591 allocs/op
+BenchmarkTT011RestorePointInTime-32    10  3686633 ns/op  421423 B/op  1590 allocs/op
+BenchmarkTT011RestorePointInTime-32    10  3482117 ns/op  421605 B/op  1589 allocs/op
+BenchmarkTT011RestorePointInTime-32    10  3554853 ns/op  420585 B/op  1589 allocs/op
+BenchmarkTT011RestorePointInTime-32    10  3372322 ns/op  422644 B/op  1591 allocs/op
 ```
 
 <a id="mz-07-frontier-aware-source-backpressure"></a>

@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3947 TT-011 candidate comparison cleanup — 2026-12-23 04:11 SGT
+
+- `make -s benchmark-tt011-point-in-time-restore-c291` passed the fresh strict host gate and completed all five samples; target wall time was about 0:31 and the Go benchmark body reported 1.434s. The candidate comparison was inconclusive because the unchanged default-restore control shifted 15.1% and the candidate point-in-time sample max/min spread was 17.1%; no candidate gain or regression was accepted.
+- The runner removed its private `mktemp -d` directory through the EXIT trap. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/tmp.*` inventory remained the same four pre-existing directories. No deletion was needed.
+- Raw benchmark samples and the no-unchanged-retry boundary are recorded in `BENCHMARK.md`. Candidate source and existing test edits were left untouched and uncommitted.
+- [x] 2026-12-23 04:11 (0:00) Verified candidate benchmark cleanup and recorded the inconclusive comparison.
+
 ## CP3946 TT-011 test-session check and baseline benchmark cleanup — 2026-12-23 04:04 SGT
 
 - A repeated `make -s test-tt011-point-in-time-restore-c291` session lost its terminal handle before an exit status was available. A process lookup found no remaining TT-011 or Go test runner. The project already records successful pre-change and post-change focused runs; the lost-output session is not counted as a pass or failure and was not repeated to retrieve output.
