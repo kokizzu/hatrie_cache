@@ -900,6 +900,37 @@ old Engine `CH-038` `OR_NULL` compilation deferral is also a different,
 numerically colliding owner and is not bitmap evidence. See the
 [CH-038 bitmap benchmark](BENCHMARK.md#ch-038-sql-bitmap-aggregates).
 
+### Backlog owner detail: CH-39 automatic exact/approximate distinct state
+
+Backlog `CH-39` is the SQL `AUTO_COUNT_DISTINCT` policy: retain exact
+canonical JSON keys below the configured exact limit (default 1,024), then
+promote to HyperLogLog. Engine `CH-039` streams approximate aggregates but
+does not make this exact-versus-approximate choice. Product `CH-U42` provides
+approximate distinct state/merge forms, and Round 2 `C223` covers mergeable
+approximate sketch states; neither adds this selection policy. Product
+`CH-U17` selects literal `IN`-set representations, a different exact-membership
+owner. No exact FTS, Tarantool, Materialize I/O, or Redpanda counterpart was
+found.
+
+The owner is `hat/hatSql/auto_distinct.go`; `auto_distinct_test.go` covers
+canonical JSON-key parity, mixed/custom-marshaled values, exact-limit
+promotion, errors, and materialized/streamed behavior. On 10,000 rows with 64
+distinct values, `AUTO_COUNT_DISTINCT` was 5.0% slower than
+`APPROX_COUNT_DISTINCT`, with 2.7% fewer bytes and 10 more allocations. At
+10,000 distinct values, promoted HLL was 0.9% slower with 4.0% more bytes and
+14 more allocations. This is an exactness/state-bound feature, not a general
+speedup.
+
+The separate raw-string exact-state optimization passed correctness and was
+measured 71.0% faster for the exact low-cardinality case, but its promoted-HLL
+case added 2,095 B/op and 129 allocations, failing the preregistered
+zero-increase resource gate. The prototype was fully rolled back; no
+production code from that attempt remains. Do not retry that implementation
+unchanged. Engine `CH-039` grouped approximate streaming remains a separate
+host-gated executor proposal, not a continuation of this rejected state-key
+change. See the [CH-039 benchmark](BENCHMARK.md#ch-039-automatic-distinct-state-selection)
+and [rollback record](GOAL_PROGRESS.md#cp3514--ch-039-raw-string-candidate-rejection-and-rollback--2026-12-16).
+
 ### Current ClickHouse release screen — 26.12
 
 The [26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/)

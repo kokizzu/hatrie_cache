@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3915 Backlog CH-39 automatic distinct crosswalk — 2026-12-22 20:09 SGT
+
+- Mapped Backlog `CH-39` to `AUTO_COUNT_DISTINCT` exact-key storage with HLL promotion. Engine `CH-039` approximate streaming, Product `CH-U42` mergeable SQL HLL states, and Round 2 `C223` are related but do not implement the same exact-versus-approximate policy. Kept Product `CH-U17` literal membership sets separate.
+- Saved 10,000-row medians show exact low-cardinality AUTO is 5.0% slower than APPROX with 2.7% fewer bytes and 10 more allocations; promoted HLL is 0.9% slower with 4.0% more bytes and 14 more allocations. The raw-string exact-state prototype was rejected and fully rolled back: it improved the exact low-cardinality arm by 71.0% but added 2,095 B/op and 129 allocations in the promoted-HLL arm. Do not retry that implementation unchanged.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases; each immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran for this documentation mapping; prior candidate tests and performance evidence were read only. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-22 20:09 (0:05) Mapped CH-39's implementation, direct/adjacent catalog rows, benchmark scope, and rejected candidate boundary; crosswalk audit passed.
+- [ ] Publish the validated CH-39 source mapping on the verified primary branch and confirm upstream.
+- Current whole-file checkbox count: 25,357 completed and 9,193 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3914 Backlog CH-38 bitmap aggregate crosswalk — 2026-12-22 20:04 SGT
 
 - Mapped Backlog `CH-38` to the existing `SQLBitmap` aggregate and set-operation functions. Product `CH-U17`, Tarantool `TR-26`/`TT-022`, and Round 2 `T221` use related bitmap representations for different membership owners; FTS-003/005 are adjacent posting operations. Kept Engine `CH-038` aggregate combinators separate as a numeric collision.
