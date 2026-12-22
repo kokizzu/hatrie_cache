@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3876 visibility-queue epoch Makefile split — 2026-12-22 12:56 SGT
+
+- Baseline and post-split `make -s test-split-makefile-section` each passed 2/2 (0.334s and 0.331s). `make -s makefile-modularization-verify` passed before and after. Immediate `make -s optimization-tmp-current-status` audits after each test and verification returned `total: 0`, `remaining: []`.
+- The pre/post `make -n -s` output for all eight moved targets matched byte-for-byte (`cksum 2202070130 346`). No benchmark or Go test ran.
+- Reviewed the exact `/tmp/hatrie-split-visqueue-epoch-20261222` directory (16 KiB, task-owned plan and two 346-byte dry-run files), removed it with a one-path plan through `make -s tmp-hatrie-clean`, verified the path absent, and reran the owned-temp audit (`total: 0`, `remaining: []`).
+
 ## CP3875 FTS-039 outer A/A gate deferral — 2026-12-22 12:31 SGT
 
 - `make -s benchmark-ch025-matchany-density-aa` stopped at its fresh outer host gate: load1/load5/load15 `33.48/26.36/18.65`, 7 runnable tasks, and 32 CPUs. The controller reported `runner_not_invoked`; no runner, test setup, control, or timing arm started and no task-owned temporary path was created.
