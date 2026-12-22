@@ -148,21 +148,22 @@ func BenchmarkCH038BitmapSetOps(b *testing.B) {
 		b.Fatalf("unknown CH-038 workload shape=%q operation=%q", shape, operation)
 	}
 
-	var combine func(string, SQLBitmap, SQLBitmap) SQLBitmap
-	switch arm {
-	case "baseline":
-		combine = sqlCombineBitmapsBaseline
-	case "candidate":
-		combine = sqlCombineBitmaps
-	default:
+	if arm != "baseline" && arm != "candidate" {
 		b.Fatalf("unknown CH-038 benchmark arm %q", arm)
 	}
 
 	b.ReportAllocs()
 	b.ResetTimer()
 	var result SQLBitmap
-	for range b.N {
-		result = combine(operation, selected.left, selected.right)
+	switch arm {
+	case "baseline":
+		for index := 0; index < b.N; index++ {
+			result = sqlCombineBitmapsBaseline(operation, selected.left, selected.right)
+		}
+	case "candidate":
+		for index := 0; index < b.N; index++ {
+			result = sqlCombineBitmaps(operation, selected.left, selected.right)
+		}
 	}
 	b.StopTimer()
 	ch038BitmapSetOpsSink = result

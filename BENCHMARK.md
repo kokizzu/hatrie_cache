@@ -26551,6 +26551,10 @@ least 8/10 pair ratios within 10%, and exact median bytes/op and allocations/op.
 Only after every A/A workload passes, run ten alternating 500 ms baseline /
 candidate pairs with the same input and CPU settings.
 
+The benchmark selects its arm before resetting the timer and calls the frozen
+baseline helper or current production function directly inside the timed loop;
+there is no function-value dispatch in the measured operation.
+
 Accept only if every candidate result matches exactly, no workload allocates
 more bytes or objects, dense and mixed workloads each save at least one
 allocation, and no workload's median latency regresses by more than 3%. If any
