@@ -10,7 +10,7 @@
 - [x] 2026-12-22 11:46 (1:07) Validated the exact 27-target CH027-CH029 extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
 - [x] 2026-12-22 11:52 (0:07) Published `d8b8a9a34a4b1bd1eef6e7372a3852eb401db2e9` to `origin/master`; post-push fetch confirmed the exact commit with zero ahead/behind and only local branch `master`.
 - [ ] Continue splitting oversized Makefile modules; C015 is 5,975 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
-- Current raw task checklist count: 435 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current whole-file checkbox count (recounted across all literal checklist lines): 25,235 completed and 9,099 unfinished. The prior rolling count was wrong. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3871 C015 TT032-TT046 Tarantool operations target split — 2026-12-22 10:35 SGT
 
