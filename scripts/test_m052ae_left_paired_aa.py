@@ -9,6 +9,8 @@ from pathlib import Path
 
 from m052ae_left_paired_aa import (
     EVIDENCE_DIR,
+    RECEIPT_PATH,
+    SCHEDULE_ID,
     TEST_RUN,
     build_runner_command,
     is_candidate_process,
@@ -20,6 +22,17 @@ from m052ae_left_paired_aa import (
 
 
 class M052aeLeftPairedAAControllerTests(unittest.TestCase):
+    def test_schedule_003_has_an_isolated_receipt_namespace(self) -> None:
+        self.assertEqual(SCHEDULE_ID, "PREREG-M052AE-LEFT-PAIRED-AA-003")
+        self.assertEqual(
+            EVIDENCE_DIR,
+            "recovery-artifacts/m052ae-left-paired-aa-20261223-s003",
+        )
+        self.assertEqual(
+            RECEIPT_PATH,
+            "recovery-artifacts/m052ae-left-paired-aa-20261223-s003/paired-aa-control-receipt.json",
+        )
+
     def test_host_gate_uses_strict_load_limit_and_inclusive_runnable_limit(self) -> None:
         sample, failures = inspect_m052ae_host_gate("7.99 7.99 7.99 8/100 1", 32)
         self.assertEqual(failures, ())

@@ -35272,3 +35272,27 @@ rows. After changing the harness to compare only those semantic result fields,
 the focused test passed. The separate schedule-002 one-shot remains closed
 before timing; its retained log is
 `recovery-artifacts/m052ae-left-paired-aa-20261218/test-20261222T231550.490948Z.log`.
+
+## M052ae schedule-003 receipt namespace test — expected red
+
+- `make -s test-m052ae-left-paired-aa-controller` exited `2` because the new test imports the not-yet-implemented `SCHEDULE_ID`. This is the expected test-first failure before changing the controller; no controller run or benchmark started.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact controller/Go-runner temporary-prefix scan found no paths. No test-owned temp files remained.
+
+## M052ae schedule-003 controller namespace test — green
+
+- `make -s test-m052ae-left-paired-aa-controller` passed all 5 tests. This included the new schedule ID and isolated receipt-path assertions.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact controller/Go-runner temporary-prefix scan found no paths. The schedule-003 evidence directory remained absent until the full harness target ran.
+
+The full schedule-003 harness then passed all 5 controller tests and the
+isolated `hat/hatSql` tests (`0.046s`, about `0:38` target wall time). Its
+runner removed the private scratch directory; immediate owned-temp audit
+returned total `0`, `remaining: []`, and exact `/tmp` prefix scans found no
+M052ae/controller/Go-test paths. The retained output is
+`recovery-artifacts/m052ae-left-paired-aa-20261223-s003/go-test-1797982564118290804.log`.
+
+## M052ae paired LEFT A/A runner harness cleanup — go-test-1797982564118290804
+
+- Test target: `make test-m052ae-left-paired-aa-harness`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/m052ae-left-paired-aa-20261223-s003/go-test-1797982564118290804.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.

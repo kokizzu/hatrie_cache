@@ -285,7 +285,7 @@ test-m052ae-left-paired-aa-harness: test-m052ae-left-paired-aa-controller
 	GO_TEST_RUN='^TestM052AELeftPairedAA' \
 	GO_TEST_TARGET='make test-m052ae-left-paired-aa-harness' \
 	GO_TEST_LABEL='M052ae paired LEFT A/A runner harness' \
-	GO_TEST_EVIDENCE_DIR='recovery-artifacts/m052ae-left-paired-aa-20261218' \
+	GO_TEST_EVIDENCE_DIR='recovery-artifacts/m052ae-left-paired-aa-20261223-s003' \
 	GO_TEST_SCRATCH_PREFIX='hatrie-go-test-m052ae-left.' \
 	python3 scripts/test_c015_isolated.py
 

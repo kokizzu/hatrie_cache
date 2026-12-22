@@ -15,7 +15,8 @@ from pathlib import Path
 from t_u50_benchmark_gate import HostSample, inspect_host_gate as inspect_common_host_gate
 
 
-EVIDENCE_DIR = "recovery-artifacts/m052ae-left-paired-aa-20261218"
+SCHEDULE_ID = "PREREG-M052AE-LEFT-PAIRED-AA-003"
+EVIDENCE_DIR = "recovery-artifacts/m052ae-left-paired-aa-20261223-s003"
 RECEIPT_PATH = f"{EVIDENCE_DIR}/paired-aa-control-receipt.json"
 TEST_RUN = r"^TestM052AELeftPairedAAControl$"
 RUNNER_ENV = "HATRIE_M052AE_LEFT_PAIRED_AA"
@@ -211,7 +212,7 @@ def main() -> int:
     )
     started_at = datetime.now(timezone.utc).isoformat()
     receipt: dict[str, object] = {
-        "schedule": "PREREG-M052AE-LEFT-PAIRED-AA-002",
+        "schedule": SCHEDULE_ID,
         "status": "running",
         "started_at_utc": started_at,
         "host_load": sample.load_text,

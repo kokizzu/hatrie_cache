@@ -41626,6 +41626,37 @@ prefix scans were empty. This only repairs the test harness; no production
 code or benchmark timing changed. Any new timing needs a new preregistered
 schedule and receipt.
 
+### PREREG-M052AE-LEFT-PAIRED-AA-003 — observer-aware result precheck — 2026-12-23
+
+Schedule 002 is closed before its first timing window, so it cannot be
+restarted. This separate one-shot schedule keeps the 16 alternating adjacent
+pairs of fixed 32-query windows, but corrects the pre-timing parity check to
+compare only exact ordered `Columns` and `Rows`; observer plan/runtime metadata
+is excluded from SQL result equality. Before timing, require the fresh strict
+`8/8` host gate, exact automatic/fallback/expected result parity, and proof that
+the automatic path still uses the existing fallback. The timed arms run without
+an observer, use the same compiled query and resolver, and alternate order.
+
+Continue to require exact rows after each window, equal A/A bytes and
+allocations, and at most 5% max/min spread for each arm and paired ratios. If
+the automatic path already selects `NATIVE DATAFLOW`, this unchanged-source
+control is inapplicable and must close before timing. If any started control
+fails, record and close this one-shot; do not replay it. Candidate timing is
+allowed only after every A/A threshold passes. The candidate still must retain
+exact row order, duplicate matches, NULL-key handling, null extension, and
+post-join `WHERE` parity, run at least 10% faster at the median, and use fewer
+bytes and allocations. Roll back on parity failure, a median time regression
+over 5%, or increased bytes or allocations.
+
+Schedule 003 has a separate receipt and test evidence namespace:
+`recovery-artifacts/m052ae-left-paired-aa-20261223-s003/`. Its controller uses
+`PREREG-M052AE-LEFT-PAIRED-AA-003`; schedule 002's closed receipt and logs under
+`recovery-artifacts/m052ae-left-paired-aa-20261218/` remain untouched. The
+controller namespace test passed (5 tests), and the full isolated harness
+passed (`hat/hatSql` 0.046 seconds, about 0:38 target wall). No schedule-003
+host gate or timing run has started; run it only after this preregistration is
+published and a fresh gate is eligible.
+
 <a id="m052ad-automatic-native-conditional-aggregates"></a>
 ## M052ad: Automatic Native Conditional Aggregates
 
