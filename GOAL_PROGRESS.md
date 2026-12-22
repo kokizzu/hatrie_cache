@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3929 CH-43 gate deferral and command-hook notes — 2026-12-22 23:09 SGT
+
+- Resume preflight fetched `origin master`; local `HEAD`, `FETCH_HEAD`, and `origin/master` match at `dd5a197c512e4618043dc7827dd1d359aa425d67`, zero ahead/behind. `master` is the only local branch. The checkout contains extensive unrelated modified and untracked work, preserved without staging or cleanup.
+- A fresh `make -s benchmark-ch043-asof-join-cursor-aa` run at 23:08 SGT deferred at load1/load5/load15 `8.13/8.35/8.43`, 2 runnable tasks on 32 CPUs. All load windows exceeded the `8/8` threshold; `runner_not_invoked`, so this is not benchmark evidence and must not be reused. The unrelated music-analyzer/FFmpeg process remained active and untouched.
+- Immediate `make -s optimization-tmp-current-status` reported `total: 0`, `remaining: []`; `test ! -e recovery-artifacts/ch043-asof-join-cursor-aa-20261222` passed. No benchmark evidence or scratch was created. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- Failed command note: `rg --files recovery-artifacts/ch025-matchany-density-20261222 | xargs -r stat -c '%n %s bytes'` was denied at stage 2/2 (`xargs` is outside the direct-command allowlist). Stage 1 (`rg --files`) was read-only; no mutation occurred. Do not retry this exact command. The permitted next step is to use `rg --files` alone or `stat` on a reviewed named path.
+- The reported platform message, “Invalid prompt: your prompt was flagged as potentially violating our usage policy,” is separate from the shell command hook. This repository exposes no platform moderation controls or the rejected prompt payload, so it cannot be fixed here; keep the two failure classes distinct.
+- [x] 2026-12-22 23:09 (0:00) Re-ran the guarded CH-43 gate; it deferred before runner startup, and the immediate owned-temp audit plus exact evidence-path check were clean.
+- CP3928's three remaining items stay open: await a fresh eligible `8/8` sample, measure end-to-end SQL ASOF only if microbenchmark thresholds pass, and continue the source-to-source mapping.
+- Current whole-file checkbox count: 25,387 completed and 9,194 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3928 CH-43 SQL ASOF cursor candidate — 2026-12-22 22:55 SGT
 
 - Resume preflight fetched `origin master`; local `HEAD`, `FETCH_HEAD`, and `origin/master` matched at `87004309830b79fc4afda27a8ce8ae610f7b8ff6`, zero ahead/behind. The only local branch is `master`. Existing unrelated modified and untracked files remain untouched.

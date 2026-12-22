@@ -35106,3 +35106,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The real gated benchmark target was exercised at 22:53 SGT and deferred before Go started: load1/load5/load15 `10.25/10.13/9.54`, 6 runnable tasks on 32 CPUs. The immediate owned-temp audit returned `total: 0`, `remaining: []`, and `test ! -e recovery-artifacts/ch043-asof-join-cursor-aa-20261222` passed; no benchmark receipt or scratch was created.
 - Direct command stage 1/1 (`python3 scripts/optimization_go_test_runner.py --help`) was denied because the executable/option is outside the direct-command allowlist; the command policy requires a Makefile target backed by a script for complex commands. It changed no files and was not retried; runner arguments were read from source. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules.
 - Published the validated CH-43 cursor prototype, host-gated benchmark, and documentation as `f847ed357ec65184b24209e35772abcda986f057`; post-push fetch verified zero ahead/behind on `origin/master`.
+
+## CP3929 CH-43 gate deferral cleanup — 2026-12-22 23:09 SGT
+
+- `make -s benchmark-ch043-asof-join-cursor-aa` deferred before runner startup at load1/load5/load15 `8.13/8.35/8.43`, with 2 runnable tasks on 32 CPUs. No test or benchmark scratch was created.
+- The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; the exact CH-43 evidence directory did not exist. Nothing was deleted, and unrelated `/tmp` entries were untouched.
+- Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules. Total target wall time was under one second.
