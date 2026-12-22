@@ -26578,6 +26578,12 @@ correctness result only, not a performance sample.
 
 Run history for paired schedule 001:
 
+- A fresh read-only sample at 07:06:46 SGT was load1/load5/load15
+  `9.70/9.33/8.21`, with 8 runnable tasks on 32 CPUs. All three load windows
+  failed the strict `8/8` gate. Process inspection found no CH-038 runner, so
+  the paired schedule and candidate timing did not start. Immediate owned-temp
+  inventory returned total `0`, `remaining: []`; the exact
+  `/tmp/hatrie-ch038-*` scan was empty. Do not reuse this sample.
 - A fresh host sample at 07:04:01 SGT was load1/load5/load15 `6.57/8.86/7.88`,
   with 9 runnable tasks on 32 CPUs. The strict load5 limit failed, so the
   paired runner did not start. Process inspection found no CH-038 runner,

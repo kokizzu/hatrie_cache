@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3959 CH-038 repeated fresh host-gate deferral — 2026-12-23 07:07 SGT
+
+- A fresh sample at 07:06:46 SGT was load1/load5/load15 `9.70/9.33/8.21`, with 8 runnable tasks on 32 CPUs. All three load windows exceeded the strict limit. Process inspection found no CH-038 runner; the paired schedule did not start.
+- No task-owned temporary path was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/hatrie-ch038-*` scan was empty. Do not reuse this sample.
+- [x] 2026-12-23 07:07 (0:00) Deferred CH-038 schedule 001 on the fresh failed load gate; no benchmark or candidate timing ran and cleanup was empty.
+- [ ] Retry schedule 001 from A/A pair 1 only after a fresh strict host gate passes. Candidate timing remains blocked until every A/A control passes.
+- Current whole-file checkbox count: 25,498 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3958 CH-038 fresh host-gate deferral — 2026-12-23 07:04 SGT
 
 - A fresh read-only host sample at 07:04:01 SGT reported load1/load5/load15 `6.57/8.86/7.88`, with 9 runnable tasks on 32 CPUs. The load5 limit failed, and process inspection found no CH-038 runner or benchmark process. No paired run or timed arm started.
