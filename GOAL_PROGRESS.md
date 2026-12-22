@@ -8,9 +8,9 @@
 - Immediate owned-temp audits after baseline and post-change tests returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings are unrelated.
 - No product source, API behavior, Go test, or benchmark changed. The private plan at `recovery-artifacts/makefile-split-ch027-ch029-20261222/plan.json` is retained as local recovery evidence.
 - [x] 2026-12-22 11:46 (1:07) Validated the exact 27-target CH027-CH029 extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
-- [ ] Publish the CH027-CH029 target split and verify the exact commit on `origin/master` with zero ahead/behind.
+- [x] 2026-12-22 11:52 (0:07) Published `d8b8a9a34a4b1bd1eef6e7372a3852eb401db2e9` to `origin/master`; post-push fetch confirmed the exact commit with zero ahead/behind and only local branch `master`.
 - [ ] Continue splitting oversized Makefile modules; C015 is 5,975 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
-- Current raw task checklist count: 434 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 435 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3871 C015 TT032-TT046 Tarantool operations target split — 2026-12-22 10:35 SGT
 
