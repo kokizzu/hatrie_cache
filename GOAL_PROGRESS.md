@@ -7,8 +7,8 @@
 - The saved five-sample CH-028 microbenchmark reports 105.9 ns/op for cached expected-version hits versus 86.88 ns/op unversioned (1.22x slower); both paths use 0 B/op and 0 allocs/op. This is additive consistency/fallback behavior, not an eligible current-path optimization. No Backlog CH-28-specific failed implementation was found; Engine `CH-028` worker-cap calibration closures are unrelated.
 - `make -s test-inspiration-crosswalk-audit` passed 4 cases before and after the crosswalk edit. Each immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test, production benchmark, or source behavior change was needed.
 - [x] 2026-12-22 17:48 (0:09) Mapped CH-28's current owner, caller status, tests, benchmark, overlaps, and failure history; excluded this additive feature from eligible optimizations and passed the crosswalk audit.
-- [ ] Publish the CH-28 crosswalk and checkpoint on verified `master`, then verify the upstream receipt.
-- Current whole-file checkbox count: 25,327 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 17:52 (0:04) Published the CH-28 crosswalk and checkpoint as `da1180b8c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current whole-file checkbox count: 25,328 completed and 9,190 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3900 Backlog CH-11 insert-quorum source mapping — 2026-12-22 17:37 SGT
 
