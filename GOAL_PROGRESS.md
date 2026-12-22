@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3911 Backlog CH-35 enum RowBinary crosswalk — 2026-12-22 19:20 SGT
+
+- Added the source-to-source mapping for Backlog `CH-35`. The current owner is the schema-aware `SQLRowBinaryEnum8/16` codec and generated schema types. It is distinct from Engine `CH-035` remote shard pruning; CH-U16, CH-51, MZ-026, and FTS-018 cover adjacent dictionary or facet workloads, not the same enum wire contract.
+- Reused the recorded 10,000-row/four-label comparison: typed encoding is 1.20x faster with 6.13x lower B/op, 1.38x fewer encode allocations, and a 6.75x smaller payload; default decode is 1.11x faster with 2x fewer allocations. Preserved the historical rejection of the indexed-parallel candidate whose eight workload medians used more bytes and allocations; do not repeat its unchanged schedule. No current code or benchmark changed.
+- The first Round 2 catalog lookup guessed nonexistent `R2_IDEAS.md`; corrected the read-only lookup to `INSPIRATION_ROUND2.md`. This was a file-inventory mistake, not candidate evidence; do not retry the missing path.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases. Pre/post `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 IDs referenced from Product Idea Gaps; these counts do not measure source-to-source mappings or optimization eligibility. Immediate temporary-file audits after both test runs and both catalog audits returned `total: 0`, `remaining: []`. No Go test or benchmark ran, and no task-owned temporary path was created. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-22 19:20 (0:10) Mapped CH-35's implementation, test coverage, benchmark, catalog overlaps, and rejected parallel candidate; passed crosswalk checks.
+- [ ] Publish the CH-35 crosswalk and checkpoint to verified `master`.
+- Current whole-file checkbox count: 25,347 completed and 9,192 unfinished (counted task markers with optional indentation); the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3910 Backlog CH-34 typed IP crosswalk and CH-33 ID correction — 2026-12-22 19:07 SGT
 
 - Added Backlog `CH-34` to the source-to-source crosswalk. Its current `SQLIPv4`/`SQLIPv6` types, SQL parser/schema, and RowBinary paths are distinct from rejected CH-33 UUID table storage. The numeric Engine collision `CH-034` is parallel replica range reads, not IP encoding; corrected the prior CP3909 crosswalk text accordingly.

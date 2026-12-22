@@ -1,5 +1,12 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3911 CH-35 enum crosswalk checks — 2026-12-22 19:20 SGT
+
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` each passed all 4 cases. Baseline and post-edit `make -s inspect-core-catalog-crosswalk` both exited 0 and reported 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea Gaps references.
+- Each of the four commands was followed immediately by `make -s optimization-tmp-current-status`; all returned `total: 0`, `remaining: []`. No test-owned paths needed removal. No Go test or benchmark ran.
+- A read-only catalog search initially named nonexistent `R2_IDEAS.md`; `rg --files` located `INSPIRATION_ROUND2.md`, which was used for the remaining lookup. No changes or scratch files resulted.
+- The Makefile emitted existing duplicate-recipe warnings from unrelated dirty modules. Those files were left untouched.
+
 ## CP3877 indexed LIMIT BY focused rerun and v3 gate deferral — 2026-12-22 13:10 SGT
 
 - `make -s test-sql-limit-by` passed (`hat/hatSql`, 0.011s; about 0:50 wrapper wall time). The runner removed its private Go cache and verified removal. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; an exact `/tmp/hatrie-sql-limit-by-go-cache.*` scan was empty.
