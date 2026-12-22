@@ -8,8 +8,9 @@
 - `make -s makefile-split-verify` reconstructed the exact pre-split source. Post-extraction `make -s makefile-modularization-verify` passed; `make -s test-split-makefile-section` passed 2/2 in 0.318s; the immediate owned-temp audit returned `total: 0`, `remaining: []`. The same four-target dry-run checksum remained `4052930950 272`.
 - No Go test, benchmark, production source, public API, or runtime behavior changed. The C015 module decreased from 5,767 to 5,637 lines. Existing duplicate-recipe warnings are from unrelated dirty Makefile modules, which remain untouched.
 - [x] 2026-12-22 14:39 (0:07) Verified the baseline and post-split Make checks, exact source reconstruction, and representative target recipe parity.
-- [ ] Commit and publish this extraction, its verified plan, and checkpoint/cleanup notes; verify the commit on `origin/master` with zero ahead/behind.
-- Current whole-file checkbox count: 25,266 completed and 9,109 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published the extraction and its plan as `db33d467516afa9268f807a2812ef37d49813066`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 14:42 (0:03) Published and verified the MZ connector-workflow split on `origin/master`.
+- Current whole-file checkbox count: 25,267 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3882 typed-table cache Makefile split — 2026-12-22 14:27 SGT
 
