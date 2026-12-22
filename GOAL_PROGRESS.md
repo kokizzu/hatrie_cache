@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3933 CH-43 fresh gate deferral — 2026-12-23 00:57 SGT
+
+- The guarded `make -s benchmark-ch043-asof-join-cursor-aa` sampled load1/load5/load15 `14.79/11.71/10.84`, with 11 runnable tasks on 32 CPUs. All load windows and the runnable count failed the strict `8/8` gate; `runner_not_invoked`. No benchmark result exists and this sample is not reusable.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; the exact CH-43 evidence directory remained absent. The target finished in under a second. No task-owned temporary file was created and unrelated `/tmp` paths were untouched.
+- The target emitted existing duplicate-recipe warnings from unrelated dirty Makefile modules. No test or benchmark workload started; unrelated processes were left untouched.
+- [x] 2026-12-23 00:57 (0:07) Rechecked the guarded CH-43 gate; it deferred before runner startup and immediate cleanup checks were empty.
+- Current whole-file checkbox count: 25,391 completed and 9,194 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3932 C153 row re-screen — 2026-12-23 00:50 SGT
 
 - Resume preflight fetched `origin master`; `HEAD`, `FETCH_HEAD`, and `origin/master` match at `07f10656bdd5f10ee3fc855ec9867dca72f72cd7`, with zero ahead/behind and only local `master`. Extensive unrelated worktree changes remain untouched.

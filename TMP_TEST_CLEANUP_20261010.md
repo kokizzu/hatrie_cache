@@ -35124,3 +35124,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; `test ! -e recovery-artifacts/ch043-asof-join-cursor-aa-20261222` passed. Nothing was deleted; unrelated `/tmp` paths were untouched.
 - Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
 - A hook-test patch removal attempt after the AGENTS scope change failed its context verification and changed no file. No hook test or production policy was run or modified after that scope change.
+
+## CP3933 CH-43 fresh gate deferral cleanup — 2026-12-23 00:57 SGT
+
+- `make -s benchmark-ch043-asof-join-cursor-aa` deferred before runner startup at load1/load5/load15 `14.79/11.71/10.84`, with 11 runnable tasks on 32 CPUs. The guarded target finished in under a second; no benchmark or test scratch was created.
+- The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; `test ! -e recovery-artifacts/ch043-asof-join-cursor-aa-20261222` passed. Nothing was deleted, and unrelated `/tmp` entries were untouched.
+- Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules. No workload ran and unrelated processes were not touched.
