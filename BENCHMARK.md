@@ -36932,6 +36932,14 @@ BenchmarkSpaceSyncPolicyResolve/direct-map-control-32 166275471  7.07 ns/op  0 B
 
 Reproduce with `make benchmark-tu34` and `make verify-tu34`.
 
+<a id="rej-t211-configurable-wal-sync-repeats-durability-tradeoff-001"></a>
+### REJ-T211-CONFIGURABLE-WAL-SYNC-REPEATS-DURABILITY-TRADEOFF-001 — rejected before tests
+
+- Exact proposal: SHA `0ae8e6aa7d4a10b2f4315bd0a9698763b529d86e` (`feat: add configurable WAL sync modes`). It was rejected before application or tests; no current-primary test or benchmark ran for this SHA.
+- Current-primary owner: `hatJournal.SpaceSyncPolicyRegistry` is an opt-in bounded policy resolver. A non-test search found no caller that wires it into journal append or `fsync`; its T-U34 lookup benchmark is control-plane-only (12.89 ns/op, 0 B/op, 0 allocs versus 7.15 ns/op for a direct-map control). The clean remote `hatCache` end-to-end baseline could not compile, so this does not measure write throughput.
+- Rejection reason: the proposed disabled-sync mode changes the crash-loss window, which violates behavior preservation. The historical branch benchmark used a no-op sync hook and did not measure physical `fsync`. Separate prior current-primary sync-policy workloads recorded regressions of 2.57%, 6.26%, and 5.35%; these remain retry gates and are not results for this exact SHA.
+- Retry boundary: do not reapply or rename this proposal. Reconsider only a materially different, semantics-preserving change with an existing writer caller and matched durable-workload evidence. See [CP2049](GOAL_PROGRESS.md#cp2049--reject-t211-configurable-wal-sync-modes--2026-11-18).
+
 ## T-U29 Durable Stream Transaction Recovery
 
 The benchmark measures the opt-in `hatPeer.StreamTransactionRecovery` control

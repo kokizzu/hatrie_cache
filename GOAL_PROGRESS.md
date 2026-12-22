@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3934 T211 source crosswalk and missing failure record — 2026-12-23 01:07 SGT
+
+- The Round 2 T211 row was absent from `INSPIRATION_CROSSWALK.md`, despite its direct overlap with Product Idea T-U34's WAL sync-policy surface. Added T211 to that row and distinguished Backlog TR-07's adaptive group-commit window, Engine TT-004/Product T-U10's journal quorum, and Redpanda RPD-022's durability-timing exclusion; no exact FTS counterpart was found.
+- Rechecked current owner and evidence: `hatJournal.SpaceSyncPolicyRegistry` has registry tests and no non-test caller wiring it into append/`fsync`. Its T-U34 lookup comparison is 12.89 ns/op versus a 7.15 ns/op direct-map control, both allocation-free; the clean remote end-to-end baseline could not compile.
+- The exact T211 SHA `0ae8e6aa7d4a10b2f4315bd0a9698763b529d86e` was rejected before tests because disabled sync changes the crash-loss window. CP2049 claimed an exact BENCHMARK record existed, but the record was missing; added it now and linked both the source row and crosswalk. The branch's no-op sync hook does not measure physical `fsync`; prior policy regressions of 2.57%, 6.26%, and 5.35% remain retry restrictions, not exact-SHA results.
+- T211 remains unchecked as an unimplemented durability feature and is excluded from the behavior-preserving optimization count. No product code, Go test, or benchmark ran; the documentation validators and four-case crosswalk-audit self-test passed.
+- `make -s test-inspiration-crosswalk-audit verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed. The audit reports 87/151 Engine, 96/163 Backlog, and 112/154 Round 2 IDs referenced; these are reference counts, not eligible optimization counts. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- [x] 2026-12-23 01:07 (0:10) Mapped the missing T211 cross-catalog link and restored its referenced failed-attempt record without retrying the durability-changing proposal.
+- Current whole-file checkbox count: 25,393 completed and 9,194 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3933 CH-43 fresh gate deferral — 2026-12-23 00:57 SGT
 
 - The guarded `make -s benchmark-ch043-asof-join-cursor-aa` sampled load1/load5/load15 `14.79/11.71/10.84`, with 11 runnable tasks on 32 CPUs. All load windows and the runnable count failed the strict `8/8` gate; `runner_not_invoked`. No benchmark result exists and this sample is not reusable.
