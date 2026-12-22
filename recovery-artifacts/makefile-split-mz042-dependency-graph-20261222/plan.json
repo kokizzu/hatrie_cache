@@ -1,6 +1,6 @@
 {
   "operation": "extract-section-to-include",
-  "status": "planned",
+  "status": "applied",
   "source": "make/c015-simd.mk",
   "source_sha256": "05e5f82682eb00b32193fc4e190dd93f77c5587b4321f87f4d73851feae779db",
   "source_line_count": 5520,

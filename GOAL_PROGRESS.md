@@ -5,8 +5,10 @@
 - Selected the clean 5,520-line `make/c015-simd.mk` block at lines 1094-1132 (39 lines): the ten MZ-042 dependency-graph workflow targets, including its baseline benchmark. Exact target names occur only in this source module; the following TT-050 `.PHONY` target stays outside, and `make/mz042-dependency-graph-targets.mk` was absent.
 - Baseline `make -s makefile-modularization-verify` passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`. Baseline `make -s test-split-makefile-section` passed 2/2 in 0.334s; its immediate audit also returned zero. The ten-target dry-run checksum was `3468083134 462`. Existing duplicate-recipe warnings came from unrelated dirty modules.
 - Created the mode-0600 plan `recovery-artifacts/makefile-split-mz042-dependency-graph-20261222/plan.json` (707 bytes), selecting exactly the 39-line block and the dedicated destination.
-- [ ] Apply the reviewed MZ-042 split plan, verify exact reconstruction, all ten recipes, post-split checks and temporary cleanup, then publish on `master`.
-- Current whole-file checkbox count: 25,286 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Extracted the 39-line MZ-042 block into `make/mz042-dependency-graph-targets.mk` (39 lines, 1,145 bytes), replacing it in `make/c015-simd.mk` with an include at the original position. The split verifier reconstructed the exact source. Post-split modularization verification passed; splitter tests passed 2/2 in 0.331s. Immediate owned-temp audits after split verification, modularization verification, and splitter tests each returned `total: 0`, `remaining: []`. The ten-target dry-run checksum matched the baseline (`3468083134 462`). No product code or runtime behavior changed.
+- [x] 2026-12-22 16:08 (0:02) Applied and verified the MZ-042 Makefile split; exact reconstruction, all ten target recipes, and temporary cleanup checks passed.
+- [ ] Publish the validated split and updated cleanup checkpoint on `master`, then verify the commit on `origin/master`.
+- Current whole-file checkbox count: 25,287 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3890 M052ae paired-control fresh host-gate deferral — 2026-12-22 15:52 SGT
 
