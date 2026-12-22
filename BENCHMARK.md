@@ -26597,6 +26597,12 @@ Run history for paired schedule 001:
   unmatched benchmark output. The expected-red harness run failed on that
   assertion; the updated harness then passed all 11 tests. A future attempt
   must surface the actual line before changing the parser again.
+- A stderr-shaped benchmark result then reproduced another runner gap: the
+  parser consumed only `stdout` even though both streams are captured. A new
+  test failed before the fix and passed after `run_benchmark` combined both
+  streams. All 12 focused harness tests now pass. This is not yet confirmed as
+  the actual stream used by the failed Go invocation; the next full run must
+  verify it and retain the bounded excerpt if parsing still fails.
 - After publishing the diagnostic, a fresh read-only sample at 06:39:31 SGT
   was `13.28/9.02/7.38`, 4 runnable tasks on 32 CPUs. Load1 and load5 failed
   the strict gate, so no runner or timing started; no task-owned scratch was

@@ -35235,3 +35235,7 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 ## CP3954 CH-038 diagnostic host-gate deferral cleanup — 2026-12-23 06:39 SGT
 
 - Fresh sample `13.28/9.02/7.38`, 4 runnable tasks on 32 CPUs failed load1 and load5 limits. The runner did not start; no test, benchmark, or task-owned temporary path was created. `/tmp` had 343 GB available.
+
+## CP3955 CH-038 output-stream parser regression cleanup — 2026-12-23 06:43 SGT
+
+- `make -s test-ch038-bitmap-setops-benchmark-harness` first failed because `run_benchmark` ignored a benchmark result on captured `stderr`. After combining `stdout` and `stderr`, all 12 tests passed. Immediate owned-temp audits after both runs returned total `0`, `remaining: []`.

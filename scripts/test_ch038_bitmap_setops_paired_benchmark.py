@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import subprocess
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -77,6 +78,22 @@ class CH038PairedBenchmarkTests(unittest.TestCase):
             parse_benchmark_output(output)
 
         self.assertLess(len(str(error.exception)), 650)
+
+    def test_run_benchmark_reads_go_result_from_stderr(self) -> None:
+        output = f"{BENCHMARK_NAME}-1  2  1.23e+06 ns/op  4096 B/op  8 allocs/op\n"
+        result = subprocess.CompletedProcess(
+            args=["go", "test"], returncode=0, stdout="", stderr=output
+        )
+        with mock.patch.object(
+            paired, "_run_go_command", return_value=(result, 0.001)
+        ):
+            measurement = paired.run_benchmark(
+                Path("/repo"), WORKLOADS[0], "baseline", Path("/scratch"), 1, 3
+            )
+
+        self.assertEqual(1_230_000, measurement.ns_per_op)
+        self.assertEqual(4096, measurement.bytes_per_op)
+        self.assertEqual(8, measurement.allocs_per_op)
 
     def test_identical_source_arms_pass_aa_calibration(self) -> None:
         accepted, summaries = evaluate_aa_calibration(self._measurements())

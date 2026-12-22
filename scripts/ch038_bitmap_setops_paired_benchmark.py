@@ -349,7 +349,8 @@ def run_benchmark(
         },
         pinned_cpu=pinned_cpu,
     )
-    ns_per_op, bytes_per_op, allocs_per_op = parse_benchmark_output(result.stdout)
+    output = "\n".join(part for part in (result.stdout, result.stderr) if part)
+    ns_per_op, bytes_per_op, allocs_per_op = parse_benchmark_output(output)
     print(
         f"sample pair={pair:02d} case={case} variant={variant} "
         f"ns_op={ns_per_op:g} bytes_op={bytes_per_op} allocs_op={allocs_per_op} "

@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3955 CH-038 parses either Go output stream — 2026-12-23 06:43 SGT
+
+- Added a focused test with the complete Go benchmark line on `stderr`. It first failed because `run_benchmark` parsed only `stdout`; after joining both captured streams, all 12 harness tests passed, including scientific notation and bounded parse-error excerpts.
+- This addresses a verified runner gap but does not prove the previous Go result was on `stderr`; that output was not retained. The last full schedule still has no valid A/A or candidate timing. The next full run must use this published parser and show the observed output if it still fails.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []` after both the expected-red and passing harness runs. No production source changed.
+- [x] 2026-12-23 06:43 (0:04) Made the benchmark parser consume both captured output streams test-first; all 12 harness tests passed and cleanup audits were empty.
+- [ ] Rerun the registered CH-038 schedule after publishing this parser change and passing fresh prewarm/post-warm host gates; correct any remaining observed format mismatch before candidate timing.
+- Current whole-file checkbox count: 25,494 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3954 CH-038 diagnostic-run host-gate deferral — 2026-12-23 06:39 SGT
 
 - After publishing the parser-output diagnostic as `499d890ca`, a fresh read-only host sample at 06:39:31 SGT was load1/load5/load15 `13.28/9.02/7.38`, with 4 runnable tasks on 32 CPUs. Load1 and load5 exceeded the strict limit. The benchmark runner did not start, no timing ran, and no task-owned temporary path was created. `/tmp` had 343 GB free.
