@@ -5,7 +5,9 @@
 - A fresh read-only host sample at 21:15 SGT was load1/load5/load15 `8.41/8.76/9.03`, runnable `7` on 32 logical CPUs. Load1, load5, and load15 exceeded the strict `8/8` timing gate. No benchmark target or Go runner started; do not reuse this sample. No Go or Make test process was active during the sample.
 - No task-owned scratch was created. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No test or benchmark ran, and no temporary files needed removal.
 - [x] 2026-12-22 21:15 (0:01) Rechecked the CH-43 timing gate, deferred before benchmark setup, and verified the owned-temp audit was empty.
-- Current whole-file checkbox count: 25,371 completed and 9,193 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Publication: gate-deferral checkpoint `cc7278598e09050fdc5667c1f34b99f7e50ac469` is verified on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 21:18 (0:03) Published and verified the CH-43 gate deferral checkpoint on `master`.
+- Current whole-file checkbox count: 25,372 completed and 9,193 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3921 CH-43 row-clone characterization — 2026-12-22 21:12 SGT
 

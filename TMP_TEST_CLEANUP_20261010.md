@@ -35064,3 +35064,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The fresh read-only host sample failed the strict `8/8` gate before benchmark setup or runner invocation. No test or benchmark ran and no task-owned temporary path was created.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; there was nothing to delete.
+- Published this gate-deferral checkpoint as `cc7278598e09050fdc5667c1f34b99f7e50ac469`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
