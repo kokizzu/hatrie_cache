@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3932 C153 row re-screen — 2026-12-23 00:50 SGT
+
+- Resume preflight fetched `origin master`; `HEAD`, `FETCH_HEAD`, and `origin/master` match at `07f10656bdd5f10ee3fc855ec9867dca72f72cd7`, with zero ahead/behind and only local `master`. Extensive unrelated worktree changes remain untouched.
+- Rechecked C153's current-primary owner and call surface. Quorum evaluation and collection are implemented in `hat/hatTopology`; their only non-test uses are internal authentication/collector calls, with no application caller under `cmd` or outside that package. Focused consensus, authentication, bounded-collection, wire, and snapshot tests already exist.
+- `INSPIRATION_CROSSWALK.md` already records the source overlaps, missing integration caller, synthetic benchmark tradeoff, and exact failed historical SHA. `BENCHMARK.md` confirms that SHA failed compilation before candidate tests on its old base and was rolled back; the synthetic delay result is not a current-path gain. C153 remains an integration feature gap, not an eligible behavior-preserving optimization. No source or crosswalk edit is needed.
+- No test or benchmark ran; this was a read-only source screen. No temporary files were created.
+- [x] 2026-12-23 00:50 (0:12) Re-screened C153 against current callers, tests, crosswalk, and failed-attempt history; confirmed the existing disposition and avoided duplicate mapping.
+- The next five unfinished items remain: wait for a fresh eligible CH-043 `8/8` gate; run end-to-end SQL ASOF only if microbenchmarks pass; continue source-to-source mapping; await a fresh strict `8/8` gate for temporary-slice removal; and await parity plus a fresh gate for bitmap OR/AND/XOR timing.
+- Current whole-file checkbox count: 25,390 completed and 9,194 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3931 CH-43 gate deferral and hook-scope correction — 2026-12-23 00:38 SGT
 
 - Resume preflight fetched `origin master`; local `HEAD`, `FETCH_HEAD`, and `origin/master` match at `3de7681c4b3cb0aa46d4e4e201c9e6d692af01d7`, zero ahead/behind. `master` is the only local branch. Existing unrelated dirty paths remain untouched.
