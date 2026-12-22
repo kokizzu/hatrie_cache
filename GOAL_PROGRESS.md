@@ -7,9 +7,11 @@
 - [x] 2026-12-23 01:38 (0:08) Screened the exact branch, current transfer callers, staging/atomicity path, and branch benchmark. No production test or benchmark ran; no source changed.
 - [x] 2026-12-23 01:41 (0:03) Updated the T214 source row and T-U09 crosswalk, and restored the missing exact-SHA failure record with the corrected caller scope and matched-cost retry boundary.
 - [x] 2026-12-23 01:42 (0:01) Markdown/catalog validators passed: four audit self-tests, 652 primary IDs, 115/154 Round 2 references, and benchmark Markdown verification. Immediate owned-temp audit returned total 0; cleanup evidence is in `TMP_TEST_CLEANUP_20261010.md`.
-- [ ] Publish the validated documentation on verified `origin/master`, then record and publish the receipt.
+- [x] 2026-12-23 01:46 (0:04) Published the five-file T214 documentation checkpoint as `db86203d261c517b48dafa879e4d8d6e82fb241f`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- [x] 2026-12-23 01:47 (0:01) Recorded the T214 publication evidence: mapping commit `db86203d261c517b48dafa879e4d8d6e82fb241f` is verified on `origin/master` with zero ahead/behind.
+- [ ] Publish this receipt update on `origin/master`, then fetch and verify the receipt commit.
 - [ ] Continue the exact Round 2 screen with T215 (`7a8844c5669221001ba12d0266a996aa64e4ae91`) after T214 is published.
-- Current GOAL_PROGRESS checkbox count after this update: 25,450 completed and 9,342 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+- Current GOAL_PROGRESS checkbox count after this update: 25,452 completed and 9,342 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3936 T213 scheduled-snapshot crosswalk — 2026-12-23 01:27 SGT
 
