@@ -6,7 +6,8 @@
 - Immediate owned-temp audit returned `total: 0`, `remaining: []`. The pre-existing evidence directory still has only its two earlier logs; this run created no log or scratch. Make emitted existing duplicate-recipe warnings from unrelated dirty modules.
 - `make -s verify-benchmark-md-update` passed in 0.33s; its immediate owned-temp audit also returned `total: 0`, `remaining: []`.
 - This is an environment deferral, not a candidate result. Do not reuse the sample; CH-048 schedule 002 remains open for a later fresh strict gate.
-- [x] 2026-12-22 13:26 (0:00) Captured the fresh CH-048 gate failure and verified that the runner and task-owned temporary paths were not created.
+- Published the validated checkpoint as `9ca3a28a3ef43deb165fb058a3167f0b6a9c787e`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 13:30 (0:03) Published the CH-048 gate deferral checkpoint and verified it on `origin/master`.
 - [ ] Run CH-048 schedule 002 only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
 - [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
 - [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
