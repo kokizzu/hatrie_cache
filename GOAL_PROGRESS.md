@@ -6,8 +6,8 @@
 - A read-only catalog lookup initially used absent filenames; `rg --files` identified `ENGINE_IDEAS.md`, `FTS_PRODUCT_IDEAS.md`, `REDPANDA_IDEAS.md`, and the existing round-two/backlog catalogs. Treat this as an inventory mistake, not optimization evidence.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases. Their immediate `make -s optimization-tmp-current-status` audits returned `total: 0`, `remaining: []`. No Go test or benchmark ran; saved benchmark evidence was inspected only. Make emitted existing duplicate-recipe warnings from unrelated dirty modules.
 - [x] 2026-12-22 19:47 (0:07) Mapped CH-37's owners, tests, saved measurements, catalog overlaps, and performance limits; crosswalk audit passed.
-- [ ] Publish the validated CH-37 source mapping on the verified primary branch and confirm upstream.
-- Current whole-file checkbox count: 25,351 completed and 9,192 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 19:50 (0:03) Published the CH-37 source mapping as `be06274964750ee1492a33e7be9202e2238a9fb4`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current whole-file checkbox count: 25,352 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3912 Backlog CH-36 aggregate combinator cross-catalog detail — 2026-12-22 19:32 SGT
 
