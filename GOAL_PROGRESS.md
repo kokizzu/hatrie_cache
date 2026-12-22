@@ -7,7 +7,9 @@
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; `find /tmp -maxdepth 1 -mindepth 1 -name 'hatrie-cache-ch048-between-test.*' -print` returned no paths. The test script's private `GOCACHE` cleanup trap removed its cache.
 - One host-inspection chain was denied at stage 3/3 (`date -Is`) because the command hook classified that executable/option outside its direct allowlist. The separate `cat /proc/loadavg` and `nproc` reads succeeded; the task timestamp came from the clock tool. Do not retry that denied stage unchanged.
 - [x] 2026-12-22 16:37 (0:02) Revalidated CH-048 dynamic BETWEEN correctness, captured the failed fresh timing gate, and verified test-owned temporary cleanup.
-- Current whole-file checkbox count: 25,293 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published as `9d476284b`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- [x] 2026-12-22 16:40 (0:03) Published the CH-048 correctness and gate-deferral record on `origin/master` and verified the push.
+- Current whole-file checkbox count: 25,294 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3893 TT-012 source-to-source mapping review — 2026-12-22 16:27 SGT
 
