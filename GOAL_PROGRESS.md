@@ -1,5 +1,20 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3878 CH-048 schedule-002 gate deferral — 2026-12-22 13:26 SGT
+
+- `make -s benchmark-ch048-between-thread-cpu` took 0.27s and sampled load1/load5/load15 `8.92/10.19/11.26`, with 5 runnable tasks on 32 CPUs. All load windows failed the strict `8/8` gate; the runner was not invoked, so there was no setup, control, compile, or candidate timing.
+- Immediate owned-temp audit returned `total: 0`, `remaining: []`. The pre-existing evidence directory still has only its two earlier logs; this run created no log or scratch. Make emitted existing duplicate-recipe warnings from unrelated dirty modules.
+- `make -s verify-benchmark-md-update` passed in 0.33s; its immediate owned-temp audit also returned `total: 0`, `remaining: []`.
+- This is an environment deferral, not a candidate result. Do not reuse the sample; CH-048 schedule 002 remains open for a later fresh strict gate.
+- [x] 2026-12-22 13:26 (0:00) Captured the fresh CH-048 gate failure and verified that the runner and task-owned temporary paths were not created.
+- [ ] Run CH-048 schedule 002 only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- [ ] Reconcile remaining inspiration-source rows and deduplicate overlapping proposals before counting eligible optimizations.
+- [ ] Continue splitting oversized Makefile modules.
+- Current whole-file checkbox count: 25,259 completed and 9,094 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3877 indexed LIMIT BY current-source test and v3 gate deferral — 2026-12-22 13:10 SGT
 
 - Resume preflight fetched verified `origin/master`; local `master` matched `HEAD == FETCH_HEAD == origin/master` at `6df0667195205084c0d25a168a75742bd11363ea`, zero ahead/behind. The test run found no active matching SQL test or benchmark process and no stale v3 evidence directory.

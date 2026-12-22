@@ -46241,3 +46241,9 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - `make -s benchmark-ch048-between-thread-cpu` sampled load1/load5/load15 `7.94/8.67/8.58`, with 8 runnable tasks on 32 CPUs. Load5 and load15 exceeded the strict `8/8` limit, so the controller returned `runner_not_invoked` before setup, A/A control, or candidate timing.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No runner scratch was created; no manual cleanup was needed.
 - This is an environment deferral, not a control or candidate result. Do not reuse this sample; retry only after a later fresh eligible gate.
+
+## CH-048 dynamic BETWEEN schedule 002 — fresh host-gate deferral — 2026-12-22 13:26 SGT
+
+- `make -s benchmark-ch048-between-thread-cpu` took 0.27s and sampled load1/load5/load15 `8.92/10.19/11.26`, with 5 runnable tasks and 32 CPUs. All three load windows failed the strict `8/8` gate; the controller returned `runner_not_invoked` before setup, A/A control, or candidate timing.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The evidence directory still contains only its two earlier logs; no runner scratch or new evidence log was created.
+- This is an environment deferral, not a control or candidate result. Do not reuse this sample; retry only after a later fresh eligible gate.
