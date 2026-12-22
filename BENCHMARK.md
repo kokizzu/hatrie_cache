@@ -46253,3 +46253,10 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - `make -s benchmark-ch048-between-thread-cpu` took 0.27s and sampled load1/load5/load15 `8.92/10.19/11.26`, with 5 runnable tasks and 32 CPUs. All three load windows failed the strict `8/8` gate; the controller returned `runner_not_invoked` before setup, A/A control, or candidate timing.
 - Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The evidence directory still contains only its two earlier logs; no runner scratch or new evidence log was created.
 - This is an environment deferral, not a control or candidate result. Do not reuse this sample; retry only after a later fresh eligible gate.
+
+## M052ae paired-control one-shot host-gate deferral — 2026-12-22 14:03 SGT
+
+- A fresh `/proc/loadavg` sample at 14:03:32 SGT was `10.08/10.85/11.32`, with 10 runnable tasks on 32 logical CPUs. All load windows exceeded the strict `<8` limit, and runnable tasks exceeded the limit of 8.
+- No matching M052ae or `hatSql` test/benchmark runner was active; unrelated Go and Make jobs were active in other checkouts. The guarded target was not invoked, so no compile, setup, A/A window, candidate timing, or production edit started.
+- The paired-control receipt remains absent and the one-shot schedule is unconsumed. No task-owned temporary path was created; the six historical harness logs remain untouched. This is an environment deferral, not a control result. Do not reuse this sample or the closed five-sample calibration.
+- Reconsider the one-shot only after a fresh eligible strict `8/8` sample.

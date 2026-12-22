@@ -34839,3 +34839,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After extracting the 95-line M032/M033 frontier block, `make -s makefile-split-verify` reconstructed the exact original C015 module. The same 30-target dry-run set matched before/after (`cksum 3132526623 1332`). `make -s makefile-modularization-verify` passed again and `make -s test-split-makefile-section` passed 2/2; immediate owned-temp audits again returned total `0`, `remaining: []` and the exact temporary-prefix scan was empty.
 - `make/c015-simd.mk` decreased from 7,366 to 7,272 lines; `make/frontier-dataflow-targets.mk` is 95 lines / 3,221 bytes. The reviewed plan at `recovery-artifacts/makefile-split-frontier-dataflow-20261222/plan.json` remains as a 701-byte private recovery record of the verified source and section hashes; no temporary cleanup is needed for this durable evidence.
 - No Go test or benchmark ran. Existing duplicate-recipe warnings were emitted by unrelated Makefile sections.
+
+## M052ae paired-control gate deferral — 2026-12-22 14:03 SGT
+
+- The fresh host sample failed the strict `8/8` gate, so the M052ae runner was not started. No Go test scratch, benchmark setup, or candidate temporary path was created; no deletion was needed.
+- The six historical `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-*.log` files were retained as evidence. No one-shot receipt exists, and no test-owned `/tmp` path was created by this deferral.
+- `make -s verify-benchmark-md-update` passed in 0.25s. Its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; exact scans for `/tmp/hatrie-benchmark-md-test.*` and `/tmp/hatrie-go-test-m052ae-left.*` were empty. No temporary cleanup was needed. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules.

@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3881 M052ae paired-control fresh host-gate deferral — 2026-12-22 14:03 SGT
+
+- A fresh `/proc/loadavg` sample at 14:03:32 SGT was `10.08/10.85/11.32`, with 10 runnable tasks on 32 logical CPUs. All three load windows and the runnable count failed the preregistered strict `8/8` gate.
+- No matching M052ae or `hatSql` test/benchmark runner was active. Unrelated Go and Make jobs were active in other checkouts. The guarded one-shot target was not invoked; no test, compile, fixture setup, A/A window, candidate timing, or production edit started.
+- The one-shot receipt remains absent, so the paired-control schedule is unconsumed. Keep the existing M052ae item open; reconsider only after a fresh eligible sample. Do not reuse this sample or the closed five-sample calibration.
+- No task-owned temporary path was created. The existing evidence directory's six historical Go test logs were left untouched.
+- `make -s verify-benchmark-md-update` passed in 0.25s. The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; exact `/tmp` scans for `hatrie-benchmark-md-test.*` and `hatrie-go-test-m052ae-left.*` were empty. No cleanup deletion was needed. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-22 14:05 (0:07) Recorded the failed M052ae host gate, validated the Markdown, and verified immediate task-owned temporary cleanup; no runner or test started.
+- [ ] Commit and publish the CP3881 benchmark, progress, and cleanup notes; inspect only these three paths and verify the commit on `origin/master`.
+- [ ] Run the revised M052ae paired-control target only after a fresh passing strict `8/8` gate.
+- Current whole-file checkbox count: 25,262 completed and 9,102 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3880 T042 recovery replay cross-catalog mapping — 2026-12-22 13:48 SGT
 
 - Added a combined-checklist T042 disposition to `INSPIRATION_CROSSWALK.md`. It distinguishes checked T042a/T042b current-path improvements from the rejected parallel fan-out variants, links all four failed benchmark schedules, and records adjacent Product Idea M-U50, Backlog CH-057, and Redpanda RPD-019 overlaps. No exact Product Idea Gaps, Round 2, or FTS parallel-replay owner was found. T042 remains open for a distinct optimization of the existing ordered `Replay` API; rejected variants do not count as eligible improvements.
