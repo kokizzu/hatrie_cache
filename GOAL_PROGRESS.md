@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3880 T042 recovery replay cross-catalog mapping — 2026-12-22 13:48 SGT
+
+- Added a combined-checklist T042 disposition to `INSPIRATION_CROSSWALK.md`. It distinguishes checked T042a/T042b current-path improvements from the rejected parallel fan-out variants, links all four failed benchmark schedules, and records adjacent Product Idea M-U50, Backlog CH-057, and Redpanda RPD-019 overlaps. No exact Product Idea Gaps, Round 2, or FTS parallel-replay owner was found. T042 remains open for a distinct optimization of the existing ordered `Replay` API; rejected variants do not count as eligible improvements.
+- `make -s test-inspiration-crosswalk-audit` passed 4/4 in 0.27s. `make -s verify-product-idea-crosswalk` passed exact coverage (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine Ideas, 95/163 Backlog, and 111/154 Round 2 references; those counts are reverse-link coverage only, not eligibility counts. Immediate owned-temp audits after both targets returned `total: 0`, `remaining: []`.
+- An initial read-only search used an unmatched unquoted `TARI*` glob in zsh and stopped before `rg` ran; no files changed. Follow-up searches used explicit catalog filenames. Do not retry the unquoted glob.
+- No product source, Go test, or benchmark changed.
+- [x] 2026-12-22 13:48 (0:09) Mapped T042's current owner, prior regressions, and cross-catalog overlaps; validated the source crosswalk and temporary cleanup.
+- Current whole-file checkbox count: 25,261 completed and 9,100 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3879 MVCC post-candidate gate deferral — 2026-12-22 13:34 SGT
 
 - A fresh read-only sample at 13:34:46 SGT reported load1/load5/load15 `11.99/10.75/10.82`, with 10 runnable tasks on 32 CPUs. All windows failed the strict `8/8` gate.

@@ -1,6 +1,6 @@
 # Inspiration Catalog Crosswalk
 
-Crosswalk revalidated: 2026-12-21. This is a working, evidence-backed
+Crosswalk revalidated: 2026-12-22. This is a working, evidence-backed
 crosswalk for the optimization goal. Source rows overlap; the gross row sum is
 not a count of unique, unimplemented, or eligible optimizations.
 
@@ -142,6 +142,33 @@ owners. No exact Tarantool counterpart was found. Keep M090 open and outside
 the behavior-preserving optimization count until an existing production
 caller and matched end-to-end workload can demonstrate independent scaling
 without changing contracts or ordinary execution behavior.
+
+### Combined checklist T042 — recovery-time parallel replay
+
+`INSPIRATION.md` T042 is a combined-checklist item, not an additional row in
+the five source catalogs. Its checked T042a replay-apply fast path and T042b
+cached replay-metadata path are separate current-path optimizations; neither
+implements parallel replay. `CommandJournal.Replay` remains the ordered default
+recovery API, and no parallel replay runtime path is retained. The focused
+tests and current-path measurements for T042a/T042b are documented in
+[`JOURNAL_REPLAY.md`](JOURNAL_REPLAY.md).
+
+All measured parallel fan-out attempts are closed after regressions: trie
+mutation locking serialized worker writes while worker scheduling increased
+latency or memory. Do not retry the partitioned, independent-key, counter, or
+plain-string schedules unchanged ([partitioned](BENCHMARK.md#rejected-t042-partitioned-parallel-journal-replay),
+[independent-key](BENCHMARK.md#rejected-t042-independent-key-parallel-journal-replay),
+[counter](BENCHMARK.md#rejected-t042-counter-journal-parallel-replay),
+[plain-string](BENCHMARK.md#rejected-t042-parallel-journal-replay)).
+
+No exact Product Idea Gaps, Round 2, or FTS owner was found. Product Idea
+`M-U50` leaves journal replay to its backup caller, and Backlog `CH-057` uses
+replay for idempotency recovery; neither proposes faster journal execution.
+Redpanda `RPD-019` schedules partition work and is adjacent, but it does not
+parallelize the serialized command journal. Keep T042 open only for a distinct
+change to the existing `Replay` API that preserves ordering, record validation,
+and corruption detection. The rejected worker/fan-out attempts do not count as
+eligible optimizations on current evidence.
 
 ## Full-text search overlap
 
