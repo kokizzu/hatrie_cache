@@ -8,6 +8,8 @@ import (
 	"testing"
 )
 
+const incrementalMultisetRandomizedTestBatchLimit = 8
+
 func TestMZ035IncrementalMultisetPreservesMultiplicityAndEmitsDeltas(t *testing.T) {
 	multiset := NewIncrementalMultiset()
 	row := Row{"id": int64(1), "value": "alpha"}
@@ -207,7 +209,7 @@ func TestMZ035IncrementalMultisetSmallBatchesMatchGenericRandomized(t *testing.T
 			t.Fatalf("iteration %d dispatched seed error = %v", iteration, err)
 		}
 
-		updateCount := 2 + random.Intn(incrementalMultisetSmallBatchLimit-1)
+		updateCount := 2 + random.Intn(incrementalMultisetRandomizedTestBatchLimit-1)
 		updates := make([]DifferentialRow, updateCount)
 		for index := range updates {
 			key := keys[random.Intn(len(keys))]
