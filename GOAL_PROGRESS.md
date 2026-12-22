@@ -7,10 +7,11 @@
 - `makefile-split-verify` reconstructed the exact pre-split Makefile. Dry-runs for all 49 moved targets matched before and after the split (`cksum 1473470862 2793`). `makefile-modularization-verify` passed before and after. `make -s test-split-makefile-section` passed 2/2 before (0.345s) and after (0.315s).
 - Immediate owned-temp audits after the baseline and post-change checks returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings are unrelated.
 - No product source, API behavior, Go test, or benchmark changed. The private plan at `recovery-artifacts/makefile-split-m065-range-variants-20261222/plan.json` is retained as local recovery evidence.
-- The validated split is ready for its primary-branch commit and push; publication verification is pending.
+- Publication verified: `58d8e8bb4a79eabc0d0b9c59e3d065e9b0de5d32` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 09:44 (0:03) Validated the exact 49-target range-window extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
-- [ ] Commit and push the split to verified `origin/master`, then fetch and verify the published commit with zero ahead/behind.
-- Current raw task checklist count: 416 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-22 09:46 (0:03) Published the M065 range-window target split and verified the exact commit on `origin/master` with zero ahead/behind.
+- [ ] Continue splitting oversized Makefile modules; C015 is 6,981 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
+- Current raw task checklist count: 417 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3863 C015 M065 extension target split — 2026-12-22 09:33 SGT
 
