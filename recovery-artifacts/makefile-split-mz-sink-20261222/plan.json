@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/tt048-priority-visibility-queue.mk",
+  "source_sha256": "59130f31ffdfe3cd27fa21302130645180521d1268b6324a70009125c2e46176",
+  "source_line_count": 3826,
+  "start_line": 3012,
+  "end_line": 3082,
+  "end_anchor": ".PHONY: test-mz028-temporal-arrangement",
+  "section_sha256": "72b0c00047ba4d85404e1f22dbddecdd4a806d7ee2e846a9f7f84fdcd8824ff7",
+  "section_line_count": 71,
+  "module_sha256": "72b0c00047ba4d85404e1f22dbddecdd4a806d7ee2e846a9f7f84fdcd8824ff7",
+  "module_line_count": 71,
+  "separator_newlines": 0,
+  "destination": "make/mz-sink-workflow-targets.mk",
+  "include_line": "include make/mz-sink-workflow-targets.mk"
+}

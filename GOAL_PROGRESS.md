@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3886 MZ-020/MZ-021 sink-workflow Makefile split — 2026-12-22 14:58 SGT
+
+- Before extraction, `make -s makefile-modularization-verify` passed and its immediate owned-temp audit returned `total: 0`, `remaining: []`. `make -s test-split-makefile-section` passed 2/2 in 0.367s; its immediate audit returned zero. The representative dry-run checksum for `test-mz020-two-phase-sink`, `benchmark-mz021-sink-idempotency`, and `test-mz021-sink-idempotency-package` was `2549102399 149`.
+- Extracted the contiguous 71-line MZ-020 two-phase sink/MZ-021 sink-idempotency block from `make/tt048-priority-visibility-queue.mk:3012-3082`. The plan found 20 target recipes and created `make/mz-sink-workflow-targets.mk` (71 lines, 2,355 bytes), replacing the block at its original position with an include.
+- `make -s makefile-split-verify` reconstructed the exact pre-split source. Post-extraction modularization verification passed; split tests passed 2/2 in 1.756s; the immediate owned-temp audit returned `total: 0`, `remaining: []`. The same three-target dry-run checksum remained `2549102399 149`.
+- No Go test, benchmark, production source, public API, or runtime behavior changed. `make/tt048-priority-visibility-queue.mk` decreased from 3,826 to 3,756 lines. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- [x] 2026-12-22 14:58 (0:03) Verified the baseline and post-split checks, exact reconstruction, and representative recipe parity.
+- [ ] Commit and publish the sink-workflow split, its verified plan, and checkpoint/cleanup notes; verify the commit on `origin/master` with zero ahead/behind.
+- Current whole-file checkbox count: 25,272 completed and 9,109 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3885 M065 predicate/binary-kernel Makefile split — 2026-12-22 14:53 SGT
 
 - Before extraction, `make -s makefile-modularization-verify` passed and its immediate owned-temp audit returned `total: 0`, `remaining: []`. `make -s test-split-makefile-section` passed 2/2 in 0.357s; its immediate audit returned zero. The representative dry-run checksum for `test-m065t-boolean-predicate-kernel`, `test-m065u-parallel-row-binary`, and `benchmark-m065u-parallel-row-binary` was `2335196011 151`.

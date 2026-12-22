@@ -34871,3 +34871,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline `make -s makefile-modularization-verify` passed. Baseline `make -s test-split-makefile-section` passed 2/2 in 0.357s. Immediate `make -s optimization-tmp-current-status` audits after each returned `total: 0`, `remaining: []`.
 - After extraction, `make -s makefile-split-verify` proved exact source reconstruction; modularization verification passed; split tests passed 2/2 in 0.350s. The representative three-target dry-run output matched before and after (`2335196011 151`). The immediate post-test owned-temp audit returned `total: 0`, `remaining: []`. No task-owned temporary path was created or needed deletion.
 - No Go test or benchmark ran, and no `/tmp` cleanup was needed. Existing duplicate-recipe warnings came from unrelated dirty modules.
+
+## MZ-020/MZ-021 sink-workflow Makefile split cleanup — 2026-12-22 14:58 SGT
+
+- Baseline `make -s makefile-modularization-verify` passed. Baseline `make -s test-split-makefile-section` passed 2/2 in 0.367s. Immediate `make -s optimization-tmp-current-status` audits after both returned `total: 0`, `remaining: []`.
+- After extraction, `make -s makefile-split-verify` proved exact source reconstruction; modularization verification passed; split tests passed 2/2 in 1.756s. The representative three-target dry-run output matched before and after (`2549102399 149`). The immediate post-test owned-temp audit returned `total: 0`, `remaining: []`. No task-owned temporary path was created or needed deletion.
+- No Go test or benchmark ran, and no `/tmp` cleanup was needed. Existing duplicate-recipe warnings came from unrelated dirty modules.
