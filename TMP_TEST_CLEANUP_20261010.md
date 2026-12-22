@@ -34988,3 +34988,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 cases. Each was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
 - No task-owned temporary path was created, so no `/tmp` deletion was needed. No Go test or benchmark ran; the existing IP types, focused tests, typed-codec measurement, and cross-catalog IDs were inspected read-only. The earlier CH-33/Engine CH-034 crosswalk mix-up was corrected. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- Published the CH-34 crosswalk and CH-33 ID correction as `484c5329999e90a36b38153aad625a42aa7ea1ac`; post-push fetch verified exact synchronization with `origin/master` and zero ahead/behind.

@@ -6,8 +6,8 @@
 - Focused IP tests cover parsing, ordering, schema types, RowBinary stream/import behavior, and bounds. The saved four-row codec comparison reports 1.25x faster CPU, 1.15x fewer bytes/op, 1.39x fewer allocations, and 1.30x lower wire payload for typed values. This explicit opt-in codec result excludes string parsing/formatting and is not a default string-path speedup. No CH-34-specific rejected performance implementation was found; no production source changed.
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 cases; each immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. Scoped `git diff --check` passed. No task-owned temporary path was created. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
 - [x] 2026-12-22 19:07 (0:05) Mapped CH-34's current owner, callers, tests, measurements, catalog overlaps, and failure history; corrected the CH-33/Engine CH-034 numeric-ID mix-up; passed the crosswalk audit.
-- [ ] Publish the CH-34 crosswalk and CH-33 ID correction to verified `origin/master`, then fetch and verify exact synchronization.
-- Current whole-file checkbox count: 25,345 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 19:10 (0:03) Published the CH-34 crosswalk and CH-33 ID correction as `484c5329999e90a36b38153aad625a42aa7ea1ac`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current whole-file checkbox count: 25,346 completed and 9,190 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3909 Backlog CH-33 UUID storage rejection crosswalk — 2026-12-22 19:00 SGT
 
