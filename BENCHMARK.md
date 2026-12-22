@@ -41578,8 +41578,10 @@ closed. At preregistration time, the fresh host sample at 19:22 SGT was
 no timing or temporary benchmark setup ran.
 
 The executable harness is `make -s test-m052ae-left-paired-aa-harness`; it
-checks the 4,096-row fixture, exact automatic/fallback results, fixed-work
-window accounting, host-gate boundaries, and controller command/receipt rules.
+checks the 4,096-row fixture, exact ordered columns and rows for the
+observer-enabled automatic path and fallback, fixed-work window accounting,
+host-gate boundaries, and controller command/receipt rules. Runtime plan and
+observer metadata are not part of SQL result parity.
 After it passes, the one-shot timing entry point is
 `make -s benchmark-m052ae-left-paired-aa`. Its controller requires all three
 loads strictly below 8.0, at most eight runnable tasks, 32 logical CPUs, and no
@@ -41603,6 +41605,26 @@ failed; it printed `runner_not_invoked` in 0.124 seconds. No Go runner, schedule
 receipt, or task-owned temporary path was created. Do not reuse this host
 sample; the changed paired schedule remains unmeasured and open for a later
 fresh eligible gate.
+
+At 2026-12-23 07:15:50 SGT, the one-shot target passed its outer host gate at
+`4.76/5.64/6.91`, one runnable task, and 32 logical CPUs, then started schedule
+002. The isolated Go test passed its fresh in-test gate at
+`6.00/5.78/6.75` (4 runnable tasks, 32 CPUs) but failed the untimed equality
+check before any A/A window. Automatic execution included an observer and
+returned different runtime metadata; the comparator incorrectly required the
+entire `SQLQueryResult` struct to match. The receipt is `closed`, with runner
+exit code 1 and 166.641 seconds elapsed. No timing sample exists. Do not replay
+schedule 002.
+
+The focused harness was changed test-first to reproduce the observer-enabled
+failure, then its parity check was narrowed to the exact ordered `Columns` and
+`Rows`. `make -s test-m052ae-left-paired-aa-harness` then passed; the isolated
+Go test reported `ok` in 0.048 seconds and the four controller tests passed
+(target wall time about 0:29).
+Immediate owned-temp audit returned total `0`, and exact M052ae/Go-test temp
+prefix scans were empty. This only repairs the test harness; no production
+code or benchmark timing changed. Any new timing needs a new preregistered
+schedule and receipt.
 
 <a id="m052ad-automatic-native-conditional-aggregates"></a>
 ## M052ad: Automatic Native Conditional Aggregates

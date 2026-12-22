@@ -35244,3 +35244,31 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The full runner exited `2` after exposing the no-suffix output `BenchmarkCH038BitmapSetOps ... 153436 ns/op 109608 B/op 18 allocs/op`; it removed `/tmp/hatrie-ch038-bitmap-psu7mms0`. Immediate owned-temp audit returned total `0`, `remaining: []`, and exact path verification confirmed removal.
 - The no-suffix parser test first failed, then all 13 harness tests passed after the optional `-N` suffix fix. Immediate owned-temp audit returned total `0`, `remaining: []` after both runs. No candidate timing occurred.
+
+## M052ae paired LEFT A/A runner harness cleanup — go-test-1797981801202752890
+
+- Test target: `make test-m052ae-left-paired-aa-harness`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797981801202752890.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M052ae paired LEFT A/A runner harness cleanup — go-test-1797981873538919866
+
+- Test target: `make test-m052ae-left-paired-aa-harness`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `1`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797981873538919866.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M052ae paired LEFT A/A runner harness cleanup — go-test-1797981961118232387
+
+- Test target: `make test-m052ae-left-paired-aa-harness`; isolated Go package test `./hat/hatSql` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/m052ae-left-paired-aa-20261218/go-test-1797981961118232387.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+The observer-enabled red run failed because it compared the complete
+`SQLQueryResult`, including runtime metadata, rather than exact columns and
+rows. After changing the harness to compare only those semantic result fields,
+the focused test passed. The separate schedule-002 one-shot remains closed
+before timing; its retained log is
+`recovery-artifacts/m052ae-left-paired-aa-20261218/test-20261222T231550.490948Z.log`.

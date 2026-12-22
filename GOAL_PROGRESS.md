@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3960 M052ae observer-aware result parity — 2026-12-23 07:28 SGT
+
+- The one-shot M052ae schedule 002 passed outer and in-test `8/8` gates, then failed before timing because observer-enabled automatic execution returned different runtime metadata. The full-struct `reflect.DeepEqual` was stricter than the required result parity. Its one-shot receipt is closed; do not replay schedule 002.
+- Added the observer to the focused fixture test first; `make -s test-m052ae-left-paired-aa-harness` reproduced the failure (`automatic result differs from fallback`). Updated the harness comparison to require exact ordered `Columns` and `Rows` for automatic, fallback, expected, and timed results. The same target then passed (Go test `0.048s`; controller tests 4/4).
+- No production behavior changed and no timing sample was collected. Runner scratch was removed; immediate owned-temp audit returned total `0`, and exact M052ae/Go-test temporary-prefix scans were empty. Failure and recovery logs are retained under `recovery-artifacts/m052ae-left-paired-aa-20261218/`.
+- [x] 2026-12-23 07:28 (0:04) Reproduced and corrected M052ae's observer-sensitive parity check; focused harness passed with exact columns/rows parity and empty temporary cleanup.
+- [ ] Open M052ae only under a new preregistered calibration schedule; schedule 002 is closed and contains no timing samples.
+- [ ] Retry CH-038 schedule 001 from A/A pair 1 only after a fresh strict host gate passes.
+- [ ] Recheck MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse its failed host sample.
+- [ ] Complete row-level source-to-source catalog mapping and derive the unique eligible optimization count.
+- Current whole-file checkbox count: 25,499 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3959 CH-038 repeated fresh host-gate deferral — 2026-12-23 07:07 SGT
 
 - A fresh sample at 07:06:46 SGT was load1/load5/load15 `9.70/9.33/8.21`, with 8 runnable tasks on 32 CPUs. All three load windows exceeded the strict limit. Process inspection found no CH-038 runner; the paired schedule did not start.

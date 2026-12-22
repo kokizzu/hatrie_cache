@@ -25,7 +25,10 @@ type m052aeLeftTimedWindow struct {
 func TestM052AELeftPairedAAFixtureMatchesRegisteredShape(t *testing.T) {
 	compiled, resolver, expected := m052aeLeftPairedAAFixture(t)
 
-	automatic, err := compiled.Execute(context.Background(), resolver, nil, SQLQueryOptions{})
+	var automaticEvent SQLQueryEvent
+	automatic, err := compiled.Execute(context.Background(), resolver, nil, SQLQueryOptions{
+		Observer: SQLQueryObserverFunc(func(event SQLQueryEvent) { automaticEvent = event }),
+	})
 	if err != nil {
 		t.Fatalf("automatic LEFT query: %v", err)
 	}
@@ -33,11 +36,14 @@ func TestM052AELeftPairedAAFixtureMatchesRegisteredShape(t *testing.T) {
 	if err != nil {
 		t.Fatalf("fallback LEFT query: %v", err)
 	}
-	if !reflect.DeepEqual(automatic, fallback) {
+	if !m052aeLeftResultsEqual(automatic, fallback) {
 		t.Fatalf("automatic result differs from fallback")
 	}
-	if !reflect.DeepEqual(automatic, expected) {
+	if !m052aeLeftResultsEqual(automatic, expected) {
 		t.Fatalf("LEFT result does not match the registered rows")
+	}
+	if len(automaticEvent.Operators) == 0 {
+		t.Fatal("automatic observer did not record any operators")
 	}
 	if len(automatic.Rows) != 4096 {
 		t.Fatalf("LEFT result rows = %d, want 4096", len(automatic.Rows))
@@ -57,6 +63,10 @@ func TestM052AELeftPairedAAFixtureMatchesRegisteredShape(t *testing.T) {
 	if matched != 2048 || unmatched != 2048 {
 		t.Fatalf("matched/unmatched rows = %d/%d, want 2048/2048", matched, unmatched)
 	}
+}
+
+func m052aeLeftResultsEqual(left, right SQLQueryResult) bool {
+	return reflect.DeepEqual(left.Columns, right.Columns) && reflect.DeepEqual(left.Rows, right.Rows)
 }
 
 func TestM052AELeftPairedAAWindowMeasuresFixedWorkForBothArms(t *testing.T) {
@@ -238,7 +248,7 @@ func m052aeLeftRunWindow(ctx context.Context, compiled *CompiledSQLQuery, resolv
 			bytes:      after.TotalAlloc - before.TotalAlloc,
 			allocs:     after.Mallocs - before.Mallocs,
 		},
-		resultMatchesExpected: reflect.DeepEqual(last, expected),
+		resultMatchesExpected: m052aeLeftResultsEqual(last, expected),
 	}, nil
 }
 
@@ -319,7 +329,7 @@ func m052aeRunLeftPairedAAControl(t *testing.T) {
 	if err != nil {
 		t.Fatalf("untimed fallback LEFT parity check: %v", err)
 	}
-	if !reflect.DeepEqual(automatic, fallback) || !reflect.DeepEqual(automatic, expected) {
+	if !m052aeLeftResultsEqual(automatic, fallback) || !m052aeLeftResultsEqual(automatic, expected) {
 		t.Fatal("untimed automatic/fallback result equality failed")
 	}
 	if sqlQueryEventHasOperator(automaticEvent, "NATIVE DATAFLOW") {
