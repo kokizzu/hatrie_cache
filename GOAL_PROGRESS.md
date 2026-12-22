@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3941 CH-048 schedule-002 fresh gate deferral — 2026-12-23 02:53 SGT
+
+- Revalidated the open CH-048 dynamic numeric `BETWEEN` candidate from CP3845/CP3894. Its schedule 001 remains closed on unstable wall-clock A/A; only the preregistered thread-CPU schedule 002 is eligible. The primary candidate hunk is still unaccepted and has no candidate performance result.
+- Fresh read-only sample at 2026-12-23 02:51 SGT: load1/load5/load15 `4.91/4.72/5.00`, 10 runnable tasks on 32 CPUs. Load limits passed, but runnable count exceeded the strict `8/8` gate. The guarded Make target was not invoked; no control, candidate timing, test, or production edit ran.
+- Before the check, `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. The existing evidence directory contains only the two prior controller/helper logs; no new evidence or task-owned `/tmp` path was created. Existing unrelated worktree edits and recovery artifacts remain untouched.
+- [x] 2026-12-23 02:53 (0:11) Reconciled the active CH-048 gate and deferred schedule 002 because 10 runnable tasks exceeded its limit; the candidate remains unchanged and unmeasured. `verify-benchmark-md-update` passed and the immediate owned-temp audit returned total `0`.
+- [ ] Recheck CH-048 schedule 002 only after a fresh strict `8/8` host sample; if its unchanged-source control is unstable, close the schedule before candidate timing.
+- [ ] Screen the next owner-backed current-primary candidate without changing or publishing the existing mixed worktree.
+- Current whole-file checkbox count: 25,469 complete and 9,342 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3940 T217 columnar-space reassessment — 2026-12-23 02:31 SGT
 
 - Resume exact SHA `93ab19193f8371dfaa0028740a45215db269de52` (`storage: add in-memory columnar spaces`). CP2055 claims a matching `DEFER-T217...` benchmark record and a 1.28x result, but no T217 entry is present in current `BENCHMARK.md`; the 1.28x append result belongs to the separate earlier SHA `4f8d713571e1d3c73ca7b66845a0040fa79d62f2` reviewed at CP1944.
