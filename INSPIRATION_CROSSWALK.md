@@ -676,7 +676,7 @@ acceptance gates; consult each source row before counting it as adopted.
 | `CH-U19` general `PREWHERE` | Engine `CH-001` | Direct syntax/execution-stage overlap; keep parser, fallback, and specialized-resolver coverage attached to the canonical owner. |
 | `CH-U20` array/JSON late materialization | Engine `CH-044`, `CH-045`; Backlog `CH-30`, `CH-31`; Round 2 `C248` | Same JSON/array subcolumn family. Typed scalar paths, map pruning, and dynamic JSON projection have different supported shapes and remain separately gated. |
 | `CH-U21` streaming `JSONEachRow` and CSV ingestion | Engine `CH-047`; Backlog `CH-48` (adjacent) | External table functions can retrieve text sources, and schema inference can classify them, but neither replaces the bounded streaming record readers and atomic table replacement. No direct duplicate was found. |
-| `CH-U22` direct columnar append ingestion | Engine `CH-016`, `CH-017`; Backlog `CH-09`; Round 2 `C202`, `C250` (adjacent) | Related ingestion paths only: async batching and retry-safe identities do not provide the typed, validate-before-mutation `AppendColumnar` API or SQL `INSERT` routing. |
+| `CH-U22` direct columnar append ingestion | Engine `CH-016`, `CH-017`; Backlog `CH-09`; Round 2 `C202`, `C250`, `T217` (adjacent) | `TypedTable.AppendColumnar` is the related typed, validate-before-mutation API, but current primary has only its definition and no non-test caller. Earlier T217 SHA `4f8d713571e1d3c73ca7b66845a0040fa79d62f2` adds that method; later T217 SHA `93ab19193f8371dfaa0028740a45215db269de52` is a separate standalone `ColumnarSpace`, also with no primary caller. Async batching and retry-safe identities do not provide either storage contract or SQL `INSERT` routing. Do not combine their benchmark results or treat either API as a current-path optimization. See the [T217 review](#round-2-t217--in-memory-columnar-space). |
 | `CH-U23` async-insert queue status and flush API | Engine `CH-016`; Backlog `CH-09`; Round 2 `C202`, `C203` | CH-U23 is the opt-in status/flush surface over the existing bounded CH-09 `AsyncInsertBuffer`; C202 partition affinity and C203 acknowledgement modes are separate policies. A ready-queue head/ring rewrite was screened and closed without a production change: even a synthetic full default queue measured only 0.28 ns of slice-shift work per write, while the max-depth, batch-size-one case has no representative caller profile. The separate `SubmitSQL` adapter was rejected because it adds a public wrapper without speeding an existing path. Keep the historical `CH-016 Remote-Part Prefetch` benchmark label separate from Engine `CH-016`; see the [queue benchmark and rejection records](BENCHMARK.md#rej-ch016-async-insert-ready-queue-shift-001), [SQL adapter rejection](BENCHMARK.md#rej-ch016-sql-adapter-001), and [CH-U23 contract](CHU23_ASYNC_INSERT_QUEUE.md). |
 | `CH-U24`–`CH-U26` resource limits and profiles; `CH-U39` admission priorities | Backlog `CH-03`, `CH-19`; Round 2 `C230`, `C231`, `C232` (adjacent) | C230's opt-in FIFO queue reserves a shared query-memory estimate; C231 reserves per-workload-class memory while also waiting for a concurrency slot; CH-U39 schedules workload classes by priority and weight without reserving memory. C232 applies an opt-in row ceiling at source and intermediate stages, returning a row-limit error rather than truncating results. These are adjacent admission and resource controls, not one scheduler or budget. CH-U24 budgets typed-table rows, CH-U25 spill-disk bytes, and CH-U26 reports caller-supplied memory measurements, so their resource scopes remain distinct. C230's default-path controls retain their allocation counts; its opt-in `Acquire` cost is 111.5 ns/op, 48 B, and 2 allocations, not a default-query speedup. C232's safety benchmark does not establish a throughput improvement. See [C230](C230_MEMORY_OVERCOMMIT.md), [C230 benchmark](BENCHMARK.md#c230-memory-overcommit-admission), [C231 benchmark](BENCHMARK.md#c231-workload-memory-admission), [C232](C232_INTERMEDIATE_ROWS.md), and [C232 benchmark](BENCHMARK.md#c232-sql-intermediate-row-guard). |
 | `CH-U27` merge scheduling; `CH-U28` I/O throttling | Engine `CH-025`, `CH-026`; Backlog `CH-13` | Related background-maintenance controls. Priority, merge choice, mutation throttling, and device-I/O pacing should not be collapsed into one candidate. |
@@ -1807,6 +1807,43 @@ caller adopts this path and a matched workload shows an end-to-end gain across
 writes, reads, scheduled maintenance, read amplification, and retained space,
 while preserving existing behavior. See the [exact-SHA benchmark record](BENCHMARK.md#defer-t216-deferred-compaction-no-end-to-end-gain-001),
 [Round 2 source row](INSPIRATION_ROUND2.md), and [T216 checkpoint](GOAL_PROGRESS.md#active-checkpoint--cp3939-t216-lsm-compaction-scheduling-reassessment--2026-12-23-0206-sgt).
+
+### Round 2 T217 — in-memory columnar space
+
+The exact T217 SHA
+`93ab19193f8371dfaa0028740a45215db269de52` adds an opt-in, volatile,
+append-only `hatDataStructure.ColumnarSpace` with fixed typed buffers. Current
+primary has no `ColumnarSpace` or `NewColumnarSpace` symbol and no caller. The
+earlier T217 SHA `4f8d713571e1d3c73ca7b66845a0040fa79d62f2` instead adds
+`TypedTable.AppendColumnar`; its definition exists in primary but has no
+non-test caller. The earlier commit's 1.28x insertion result and append-versus-
+upsert contract are separate evidence and do not describe the `ColumnarSpace`
+benchmark.
+
+The later branch compares a 4,096-row, three-field `ColumnarSpace` build with
+`[]map[string]interface{}` construction: about 2.3x faster, 5.3x fewer
+allocated bytes, and 5.9x fewer allocations. Its 32x `int64` projection loop
+constructs the `Column()` snapshot before timing; the branch implementation
+copies the column's typed buffer and metadata into that detached snapshot, so
+the reported loop excludes that cost. Its retained-buffer comparison is also
+not total memory: the map side counts only a 102,400-byte scalar payload and
+omits map headers, interface words, and allocator overhead.
+
+Source relationships are adjacent, not evidence of a current caller. CH-U22's
+`TypedTable.AppendColumnar` is the closest ingestion API. C216 chooses among
+dictionary encodings rather than adding a row store. Materialize MIO-001
+concerns hot/cold buffer residency for out-of-core arrangements, not a
+volatile append-only columnar space. FTS-012 is bit-field decoding, and
+Redpanda RPD-017 is wire-buffer lifetime reuse; neither owns this storage
+contract.
+
+Defer T217 under the behavior-preserving optimization objective. Do not reuse
+the branch's build or projection ratios as a current-path result. Reconsider
+only with a named existing workload and matched lifecycle measurements that
+include setup, append, detached projection copies, total retained memory, and
+the required existing update/error behavior. See the [exact-SHA record](BENCHMARK.md#defer-t217-columnar-append-new-api-no-current-caller-001),
+[Round 2 source row](INSPIRATION_ROUND2.md), [CP1944](GOAL_PROGRESS.md#cp1944--2026-11-17-t217-columnar-batch-ingest-review),
+and the [CP3940 checkpoint](GOAL_PROGRESS.md#active-checkpoint--cp3940-t217-columnar-space-reassessment--2026-12-23-0231-sgt).
 
 ## Tarantool cross-catalog links — T-U21 through T-U30
 

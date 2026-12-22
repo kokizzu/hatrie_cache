@@ -35167,3 +35167,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []` in 0.06s. No task-owned `/tmp` paths were created or remained; unrelated paths were untouched.
 - Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules. No Go test or benchmark ran; no production source changed.
 - Final validator rerun after recording this cleanup entry passed in 0.17s with the same reference counts. The immediately following temporary-file audit returned `total: 0`, `remaining: []` in 0.05s. Scoped `git diff --check` passed; the whole-worktree check reports only an unrelated extra blank line in the user's modified `make/optimization.mk`, which was preserved.
+
+## CP3940 T217 reassessment and documentation validation cleanup — 2026-12-23 02:36 SGT
+
+- `make -s test-inspiration-crosswalk-audit verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed in 0.14s: four audit self-tests, 652 primary catalog IDs, benchmark Markdown verification, 87/151 Engine references, 96/163 Backlog references, and 116/154 Round 2 references. Counts describe crosswalk references, not optimization eligibility.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []` in 0.07s. No task-owned temporary paths were created or remained; unrelated paths were untouched.
+- Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules. No Go test or benchmark ran; no production source changed.
+- After the final crosswalk wording correction, the same validator command passed again in 0.15s with four audit self-tests, 652 IDs, and 116/154 Round 2 references. Its immediate temporary-file audit returned `total: 0`, `remaining: []` in 0.05s. Scoped `git diff --check` passed.

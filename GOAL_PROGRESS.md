@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3940 T217 columnar-space reassessment — 2026-12-23 02:31 SGT
+
+- Resume exact SHA `93ab19193f8371dfaa0028740a45215db269de52` (`storage: add in-memory columnar spaces`). CP2055 claims a matching `DEFER-T217...` benchmark record and a 1.28x result, but no T217 entry is present in current `BENCHMARK.md`; the 1.28x append result belongs to the separate earlier SHA `4f8d713571e1d3c73ca7b66845a0040fa79d62f2` reviewed at CP1944.
+- [x] 2026-12-23 02:31 (0:06) Rechecked exact T217 SHA, prior related attempt, current-primary symbols/callers, branch benchmark, and publication state. `ColumnarSpace`/`NewColumnarSpace` are absent from primary; current `TypedTable.AppendColumnar` has only a definition and no non-test caller. T217's branch-only `[]map` comparison reports 2.3x build speed and 32x column projection, but projection excludes the detached `Column()` copy and the retained-memory control omits map overhead. No primary tests or benchmarks ran.
+- [x] 2026-12-23 02:35 (0:04) Corrected the T217 source row and crosswalk, restored the missing `DEFER-T217-COLUMNAR-APPEND-NEW-API-NO-CURRENT-CALLER-001` record, and corrected CP2055. The 1.28x figure is separated under SHA `4f8d...`; SHA `93ab...` has its own build/projection evidence and snapshot-copy caveat. No production source changed.
+- [x] 2026-12-23 02:37 (0:02) Markdown/catalog validators passed before and after the final wording edit: four audit cases, 652 catalog IDs, 116/154 Round 2 references, and benchmark Markdown verification. Reviewed all five changed docs; scoped `git diff --check` passed. Immediate temporary-file audits returned total 0. No Go tests or benchmark ran; this is a pre-implementation deferral.
+- [ ] Publish the validated T217 mapping checkpoint to verified `origin/master`.
+- [ ] Publish and verify the T217 receipt on `origin/master`.
+- Current GOAL_PROGRESS checkbox count after T217 validation: 25,466 complete and 9,342 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3939 T216 LSM compaction-scheduling reassessment — 2026-12-23 02:06 SGT
 
 - Resume exact SHA `dd2c315bedf91b83e612a42e84e81b582e22f4a8` (`feat: add deferred LSM compaction scheduling`). CP2054's full-cycle regression still appears binding, but its caller rationale needs correction: the exact branch adds deferred policy and a scheduler directly to `LSMTable`; it does not depend on T215's `Space` API. Current primary has the base opt-in `LSMTable`, with no non-test `NewLSMTable` caller or T216 scheduler. `SpillableArrangement` is a separate opt-in owner with explicit `Compact`; its current stats expose entries/cold/hot/disk/spill counters, not stale/debt bytes, and it has no non-test constructor caller. CP2046's older stale/debt-stat claim does not match current source.
@@ -50223,8 +50233,8 @@ CP2054 — defer T216 compaction scheduling after full-cycle regression — 2026
 
 CP2055 — defer T217 columnar batch ingest API — 2026-11-18
 
-- [x] The exact `DEFER-T217-COLUMNAR-APPEND-NEW-API-NO-CURRENT-CALLER-001` entry in `BENCHMARK.md` matches this SHA. Its 1.28x speed and lower allocations are branch-authored/unreproduced, and the append-only, atomic-rejection contract is not behavior-equivalent to current row-wise `TypedTable.Upsert`; no primary caller uses it.
-- [x] Deferred before tests or application under the no-contract-change objective. Do not retry unchanged; reconsider only by routing an actual primary workload through behavior-preserving batching and measuring end-to-end time/resources.
+- [x] Correction recorded at CP3940: the claimed `DEFER-T217-COLUMNAR-APPEND-NEW-API-NO-CURRENT-CALLER-001` entry was missing from `BENCHMARK.md`. CP2055 also conflated the earlier `4f8d713571e1d3c73ca7b66845a0040fa79d62f2` `TypedTable.AppendColumnar` proposal (the branch-only 1.28x insertion result) with exact SHA `93ab19193f8371dfaa0028740a45215db269de52`, which adds a separate `ColumnarSpace`. The latter branch reports about 2.3x faster construction and 32x projection, but times projection without the detached snapshot copy; no current-primary caller exists.
+- [x] Deferred exact SHA `93ab19193f8371dfaa0028740a45215db269de52` before current-primary tests or application. The additive volatile append-only API does not optimize an existing caller or implement existing `TypedTable.Upsert` semantics. Do not retry unchanged; reconsider only for a named current workload with behavior-preserving integration and full-cost measurements.
 - [x] Whole-branch status remains 0 merged or retired in this pass and 114 unique topic branches remaining. Exact review is 144/224 (11 accepted, 133 deferred/rejected), with 80 decisions remaining.
 - [x] Selected exact SHA `fd57d3d13bd8b251c2e4f875fbd1ee7352cd0ec0` (`feat: add multi-part tree index`); its matching record identifies a repeated standalone index API with no caller and an unmeasured edit to `OrderedIndex.Upsert`.
 - [x] Deferred exact SHA `fd57d3d13bd8b251c2e4f875fbd1ee7352cd0ec0` before tests or application; do not retry without a current caller and matched full lifecycle costs.
