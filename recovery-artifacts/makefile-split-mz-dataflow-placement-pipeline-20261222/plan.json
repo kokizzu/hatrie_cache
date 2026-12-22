@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/tt048-priority-visibility-queue.mk",
+  "source_sha256": "e85b4431ac7787abdd445443cfd88c6a008fc0bbb756863ca67bbee81f8e0bca",
+  "source_line_count": 3912,
+  "start_line": 3204,
+  "end_line": 3291,
+  "end_anchor": ".PHONY: test-tr028-keyset-token",
+  "section_sha256": "dcbdfe55bf3dfb98bd15074123114f9ed9bf9f2a8bd0e5c78b7ddb53e4638396",
+  "section_line_count": 88,
+  "module_sha256": "ca68fafad4e3c901f68a572a2dc711854a78fb6d6e8034b6c5372af227dcd9f5",
+  "module_line_count": 87,
+  "separator_newlines": 1,
+  "destination": "make/mz-dataflow-placement-pipeline-targets.mk",
+  "include_line": "include make/mz-dataflow-placement-pipeline-targets.mk"
+}

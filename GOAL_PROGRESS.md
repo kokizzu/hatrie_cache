@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3884 MZ-036/MZ-038 dataflow-workflow Makefile split — 2026-12-22 14:46 SGT
+
+- Before extraction, `make -s makefile-modularization-verify` passed and its immediate owned-temp audit returned `total: 0`, `remaining: []`. `make -s test-split-makefile-section` passed 2/2 in 0.389s; its immediate audit also returned zero. The representative dry-run checksum for `test-mz036-dataflow-placement`, `test-mz038-resizable-pipeline`, and `benchmark-mz038-resizable-pipeline` was `730933484 149`.
+- Extracted the contiguous 88-line MZ-036 placement/MZ-038 resizable-pipeline block from `make/tt048-priority-visibility-queue.mk:3204-3291`. The plan found 22 target recipes and created `make/mz-dataflow-placement-pipeline-targets.mk` (87 lines, 2,855 bytes), leaving the include at the original position.
+- `make -s makefile-split-verify` reconstructed the exact pre-split source. Post-extraction modularization verification passed; split tests passed 2/2 in 0.330s; the immediate owned-temp audit returned `total: 0`, `remaining: []`. The same three-target dry-run checksum remained `730933484 149`.
+- No Go test, benchmark, product source, public API, or runtime behavior changed. `make/tt048-priority-visibility-queue.mk` decreased from 3,912 to 3,826 lines. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
+- An initial combined progress-note patch was rejected before any file write because its hunk boundary was malformed. Reapplied the two documentation changes separately; no test or source state was affected.
+- [x] 2026-12-22 14:46 (0:04) Verified the baseline and post-split checks, exact reconstruction, and representative recipe parity.
+- [ ] Commit and publish this extraction, its verified plan, and checkpoint/cleanup notes; verify the commit on `origin/master` with zero ahead/behind.
+- Current whole-file checkbox count: 25,268 completed and 9,109 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3883 MZ-011–MZ-017 connector-workflow Makefile split — 2026-12-22 14:39 SGT
 
 - Initial read-only inspection passed a nonexistent `scripts/makefile_section_report.py` path to `rg`, which returned status 2; the command still found the real inventory target. A follow-up `ls` of two not-yet-created candidate paths also returned status 2. Nothing changed. Recovered by inspecting the existing Make target and splitter, then checking the exact anchors and destinations.
