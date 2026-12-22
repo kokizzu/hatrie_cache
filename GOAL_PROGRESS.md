@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3902 Backlog CH-29 dictionary-join crosswalk — 2026-12-22 17:58 SGT
+
+- Reconciled Backlog `CH-29` against `hatDictionary.NewSQLDictionaryLookupResolver`, the SQL executor, its guide/tests, saved benchmark, current non-test call sites, and related idea rows. The adapter serves exact `EXTERNAL` point-lookup `INNER`/`LEFT` joins, rechecks the full `ON` expression, preserves nullable left misses, and rejects unsupported full scans instead of faking an empty dimension.
+- Focused tests cover join parity, delegated fact resolution, typed keys, expected-version pinning, invalid options, and unavailable full-scan behavior. No non-test in-repository caller of the resolver was found.
+- The saved five-sample 1,000-fact/10,000-dimension benchmark reports warm point lookup at 1.928 ms/op versus full external scan at 4.764 ms/op (2.47x faster, 65.2% fewer bytes, 64.0% fewer allocations). This is an opt-in, cache-warmth- and dimension-ratio-specific API result, not a default application-path gain. Source history contains the implementation and a later recovery checkpoint, with no CH-29-specific failed attempt found.
+- Product `CH-U47` is the broader dictionary-function family; Engine `CH-049` supplies a separate SQL registry, Round 2 `C215` covers TTL/last-known-good reloads, and `C216` covers dictionary layout. These are related owners with distinct contracts. No exact FTS or Redpanda owner was found.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases. Each immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go test, benchmark, or production source change was needed.
+- [x] 2026-12-22 17:58 (0:05) Mapped CH-29's owner, caller status, tests, measured workload, overlap, and failure history; validated the crosswalk.
+- [ ] Publish the CH-29 crosswalk and checkpoint on verified `master`, then verify the upstream receipt.
+- Current whole-file checkbox count: 25,329 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3901 Backlog CH-28 dictionary-version crosswalk — 2026-12-22 17:48 SGT
 
 - Reconciled Backlog `CH-28` against `hat/hatDictionary.Dictionary`, `CH028_DICTIONARY_VERSION_FALLBACK.md`, its focused tests, benchmark, current call sites, and the other idea catalogs. `VersionedSource`, `RefreshAtVersion`, and `LookupAtVersion` implement source-version pinning; explicit miss/error fallback carries source version and fallback provenance. The three focused tests cover mixed-version rejection, fallback results, and default-off fallback.
