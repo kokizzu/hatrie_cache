@@ -8,8 +8,8 @@
 - Pre/post dry-runs for all eight moved targets matched byte-for-byte (`cksum 2202070130 346`). Post-change `make -s makefile-modularization-verify` passed; `make -s test-split-makefile-section` passed 2/2 in 0.331s. Immediate owned-temp audits returned `total: 0`, `remaining: []`.
 - The exact task-owned scratch directory `/tmp/hatrie-split-visqueue-epoch-20261222` was listed and reviewed, removed through `make -s tmp-hatrie-clean` with a one-path plan, and verified absent. No product source, API behavior, or benchmark changed. Existing duplicate-recipe warnings from unrelated dirty Makefile modules remain.
 - [x] 2026-12-22 12:56 (0:06) Validated the exact eight-target visibility-queue epoch extraction, matched recipes, Makefile checks, and temporary cleanup.
-- [ ] Publish the validated split, verify `origin/master`, and record the publication receipt.
-- Current whole-file checkbox count: 25,256 completed and 9,089 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 13:00 (0:04) Published the visibility-queue epoch split as `9e6947faaa4b8f1b70f7eea1485d5bc72d977dcd`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- Current whole-file checkbox count: 25,257 completed and 9,088 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3875 FTS-039 A/A outer-gate deferral — 2026-12-22 12:31 SGT
 
