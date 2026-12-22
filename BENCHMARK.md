@@ -26578,6 +26578,12 @@ correctness result only, not a performance sample.
 
 Run history for paired schedule 001:
 
+- A fresh host sample at 07:04:01 SGT was load1/load5/load15 `6.57/8.86/7.88`,
+  with 9 runnable tasks on 32 CPUs. The strict load5 limit failed, so the
+  paired runner did not start. Process inspection found no CH-038 runner,
+  benchmark, or timed arm. No task-owned scratch was created; immediate owned
+  temp inventory returned total `0`, `remaining: []`, and the exact
+  `/tmp/hatrie-ch038-*` scan was empty. Do not reuse this host sample.
 - At 06:07 SGT, the prewarm sample was `6.94/6.31/6.04` with 6 runnable tasks
   on 32 CPUs. Baseline parity took 191.331s, candidate parity took 50.798s,
   both warmups took about 2.20s, and the post-warm sample was

@@ -1,10 +1,19 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3958 CH-038 fresh host-gate deferral — 2026-12-23 07:04 SGT
+
+- A fresh read-only host sample at 07:04:01 SGT reported load1/load5/load15 `6.57/8.86/7.88`, with 9 runnable tasks on 32 CPUs. The load5 limit failed, and process inspection found no CH-038 runner or benchmark process. No paired run or timed arm started.
+- No task-owned temporary path was created. `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp/hatrie-ch038-*` scan was empty. Do not reuse this host sample.
+- [x] 2026-12-23 07:04 (0:00) Deferred CH-038 schedule 001 at the fresh failed load5 gate; no runner started and temporary cleanup was empty.
+- [ ] Recheck a fresh strict host gate, then rerun schedule 001 from A/A pair 1. Keep candidate timing blocked until every A/A control passes.
+- Current whole-file checkbox count: 25,497 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3957 CH-038 uint32 container-boundary parity confirmed — 2026-12-23 06:59 SGT
 
 - Added a focused Make target for `TestCH038BitmapSetOpsBenchmarkParity`; the existing `make test-ch038` selector does not include that test by name. The test matrix now covers values across low, middle, and maximum uint32 containers and checks `BITMAP_OR`, `BITMAP_AND`, `BITMAP_XOR`, exact baseline parity, and input ownership.
 - `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.016s). Its private `/tmp/hatrie-ch038-parity.yRtvPT` directory was removed by the runner; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and exact-path verification passed.
 - This is correctness coverage only. No benchmark timing ran; the streamed production candidate remains local and unaccepted pending schedule 001 A/A stability and candidate gates. The benchmark runner parser fix is already published; continue from A/A pair 1 only after its fresh host gates pass.
+- Publication receipt: `5a655d2669692a19e155854013dea6cf97a2d538` is on verified `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [x] 2026-12-23 06:59 (0:00) Added the focused CH-038 parity target and verified high uint32 container-boundary parity with empty immediate temporary cleanup.
 - [ ] Rerun the preregistered CH-038 schedule from A/A pair 1 after fresh prewarm and post-warm strict gates; accept only if all A/A and candidate thresholds pass, otherwise restore the frozen production path and record the rejection.
 - Current whole-file checkbox count: 25,496 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
