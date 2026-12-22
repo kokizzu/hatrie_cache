@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3898 TT-026 source-mapping revalidation — 2026-12-22 17:20 SGT
+
+- Revalidated Engine `TT-026` against `hat/hatDataStructure/tr020_versioned_tuple.go`, its focused tests and benchmark, `TR020_VERSIONED_TUPLE.md`, Engine/Backlog/Round 2 catalogs, and the saved failure history. The existing `INSPIRATION_CROSSWALK.md` row remains accurate; no duplicate mapping or production edit was needed.
+- `VersionedTuple` and bounded HTV1 remain opt-in; a non-test Go source search found implementation definitions but no in-repository application caller. Focused tests cover schema-version mismatch, null/empty wire round trips, malformed envelopes, and version-preserving updates.
+- The saved five-sample medians are 46.17 ns/op unversioned validation versus 47.61 ns/op versioned (1.03x, within noise; both zero allocations). HTV1 marshal/unmarshal are 115.1/132.3 ns/op with no previous equivalent. This additive API and wire contract is not an optimization of an existing path; exclude it from the eligible optimization count.
+- `T-U40` physical tuple-shape negotiation and `T-U20` migration are distinct; Backlog `TR-20` is the same opt-in owner; `TR-46` is protocol discovery. Round 2 `T228` is a separate compatibility-read contract, already rejected before tests/application and recorded as no-retry in `BENCHMARK.md`; no exact Redpanda or FTS owner was found.
+- `make -s test-inspiration-crosswalk-audit` passed 4 self-test cases. Its immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran; no production behavior changed.
+- [x] 2026-12-22 17:20 (0:05) Revalidated TT-026 owner, callers, tests, benchmark, catalog overlap, and no-retry history; the existing crosswalk row was already complete and no production change was eligible.
+- Current whole-file checkbox count: 25,301 completed and 9,106 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3897 C223 partial aggregate-state crosswalk reconciliation — 2026-12-22 17:08 SGT
 
 - Reconciled Round 2 C223/C223a–C223d against Engine CH-038/CH-039, Backlog CH-36/CH-40, Product CH-U03/CH-U43/CH-U44, current owners, SQL call paths, tests, and saved benchmark/failure history in `INSPIRATION_CROSSWALK.md`.
@@ -2104,7 +2114,6 @@
 - [x] 2026-12-19 01:01 (0:15) Published CP3725 as `bf9a19fbe38a0c0aba0229be20fa83f1f5f79e6f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
 - Post-edit: crosswalk self-test 4/4, `verify-benchmark-md-update: ok`, and core reference counts 87/151 Engine Ideas, 95/163 Backlog, 111/154 Round 2. All immediate owned-temp audits were total `0`, `remaining: []`; scoped Markdown diff check passed.
 - An unscoped `git diff --check` surfaced a pre-existing trailing blank line at `make/optimization.mk:144`; this unrelated dirty file was left untouched.
-- [ ] Screen TT-026 against its current owner, callers, tests, benchmark, catalog overlap, and failure history.
 - [ ] Run TT-011 metadata reading only after a fresh eligible `8/8` host gate; do not reuse its prior failed sample.
 - [ ] Run matched MZ-035 timing only after a fresh eligible `8/8` host gate.
 - [ ] Run the revised M052ae control only after a fresh eligible `8/8` host gate; keep its selector test pending until stable controls pass.
