@@ -31082,6 +31082,34 @@ No TT-011 runner or scratch was started. The immediate
 `remaining: []`. This is a host-gate deferral, not candidate timing; do not
 reuse this sample.
 
+Current-primary matched baseline for the metadata-reader candidate —
+2026-12-23 04:03 SGT. The target
+`make -s benchmark-before-tt011-point-in-time-restore-c291` passed the fresh strict gate
+at 04:03:46 (`5.14/6.83/6.22`, 3 runnable tasks, 32 logical CPUs), then
+benchmarked the `HEAD` source at `16296976397dd7d41e75674054801dcfe99f3ec9`
+using `-benchmem -benchtime=10x -count=5`. The default complete-restore median
+was `3,327,378 ns/op`, `442,360 B/op`, and `1,918 allocs/op`; point-in-time
+restore median was `4,033,228 ns/op`, `428,938 B/op`, and `1,625 allocs/op`.
+This is the current baseline only; it does not establish a candidate gain.
+Compare it only with a later run of
+`make -s benchmark-tt011-point-in-time-restore-c291` under the same fixture and
+sample settings.
+
+Raw current-primary baseline output:
+
+```text
+BenchmarkTT011RestoreDefault-32        10  3327378 ns/op  442058 B/op  1917 allocs/op
+BenchmarkTT011RestoreDefault-32        10  4092758 ns/op  445996 B/op  1921 allocs/op
+BenchmarkTT011RestoreDefault-32        10  3341928 ns/op  442360 B/op  1919 allocs/op
+BenchmarkTT011RestoreDefault-32        10  2926870 ns/op  440573 B/op  1916 allocs/op
+BenchmarkTT011RestoreDefault-32        10  3243276 ns/op  443273 B/op  1918 allocs/op
+BenchmarkTT011RestorePointInTime-32    10  4118420 ns/op  428960 B/op  1626 allocs/op
+BenchmarkTT011RestorePointInTime-32    10  4108986 ns/op  428765 B/op  1625 allocs/op
+BenchmarkTT011RestorePointInTime-32    10  3874847 ns/op  430448 B/op  1626 allocs/op
+BenchmarkTT011RestorePointInTime-32    10  4033228 ns/op  428938 B/op  1625 allocs/op
+BenchmarkTT011RestorePointInTime-32    10  3978320 ns/op  428840 B/op  1625 allocs/op
+```
+
 <a id="mz-07-frontier-aware-source-backpressure"></a>
 ## MZ-07 Frontier-Aware Source Backpressure
 

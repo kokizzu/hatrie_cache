@@ -1,5 +1,13 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3946 TT-011 test-session check and baseline benchmark cleanup — 2026-12-23 04:04 SGT
+
+- A repeated `make -s test-tt011-point-in-time-restore-c291` session lost its terminal handle before an exit status was available. A process lookup found no remaining TT-011 or Go test runner. The project already records successful pre-change and post-change focused runs; the lost-output session is not counted as a pass or failure and was not repeated to retrieve output.
+- The subsequent `make -s benchmark-before-tt011-point-in-time-restore-c291` passed its strict `8/8` host gate and completed all baseline samples. Target wall time was about 0:31; the Go benchmark body reported 1.552s. Its private `mktemp -d` directory was removed by the EXIT trap.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The exact `/tmp/tmp.*` directory inventory matched the pre-run inventory (four pre-existing directories); no new task-owned directory remained, and no deletion was needed.
+- The current-primary raw benchmark samples and medians are recorded in `BENCHMARK.md`. No production source or behavior changed.
+- [x] 2026-12-23 04:04 (0:00) Verified TT-011 benchmark cleanup and recorded the unavailable test-session exit result.
+
 ## CP3943 CH-037 schedule-003 resource mismatch and cleanup — 2026-12-23 03:25 SGT
 
 - Before the run, `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The registered target passed its outer and first in-test host gates, then exited at pair 1 because unchanged-source raw resource totals differed by 48 bytes and one allocation. No timing arm ran.

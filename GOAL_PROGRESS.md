@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3946 TT-011 metadata-reader matched baseline — 2026-12-23 04:04 SGT
+
+- Resume preflight fetched the verified `origin/master`; local `HEAD`, `FETCH_HEAD`, and `origin/master` matched at `16296976397dd7d41e75674054801dcfe99f3ec9`, with zero ahead/behind and only local `master`. Existing mixed worktree edits remain untouched.
+- The previously logged pre-change and post-change TT-011 restore/CLI tests passed. A new focused-test session later lost its terminal handle before an exit result could be captured; process inspection found no remaining test runner, and the exact `/tmp/tmp.*` inventory was unchanged. Do not treat that session as test evidence or rerun solely to recover its output.
+- `make -s benchmark-before-tt011-point-in-time-restore-c291` passed its fresh strict gate at 04:03:46 SGT (`5.14/6.83/6.22`, 3 runnable tasks, 32 CPUs) and completed the five-sample baseline. On the primary source at the fetched HEAD, default restore median was `3,327,378 ns/op`, `442,360 B/op`, `1,918 allocs/op`; point-in-time restore median was `4,033,228 ns/op`, `428,938 B/op`, `1,625 allocs/op`. Raw samples and inputs are in `BENCHMARK.md`; compare only against a later candidate run with the same target/workload. This is a baseline, not a candidate result.
+- Target wall time was about 0:31; Go benchmark body reported 1.552s. The script removed its private temp directory through its EXIT trap. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the `/tmp/tmp.*` inventory remained the same four pre-existing directories. No cleanup was needed.
+- [x] 2026-12-23 04:04 (0:00) Captured the gated current-primary TT-011 baseline and verified runner cleanup.
+- [ ] Run the matched TT-011 candidate benchmark after a later fresh eligible strict `8/8` gate; accept or reject the candidate from the paired results and record the decision.
+- Current whole-file checkbox count: 25,481 complete / 9,337 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3945 CH-048 schedule-002 correctness and gate deferral — 2026-12-23 03:48 SGT
 
 - Rechecked the active dynamic numeric `BETWEEN` candidate. `make -s test-ch048-between` passed `hat/hatSql` in 0.020s (target wall time about 0:30); this validates correctness on the current worktree but is not performance evidence.
