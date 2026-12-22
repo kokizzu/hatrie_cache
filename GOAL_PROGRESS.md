@@ -7,10 +7,11 @@
 - `makefile-split-verify` reconstructed the exact pre-split Makefile. Dry-runs for all 32 moved targets matched before and after the split (`cksum 1943786461 1868`). `makefile-modularization-verify` passed before and after. The pre-change `make -s test-split-makefile-section` result was reused from CP3867 because no Makefile changed afterward (2/2, 0.326s); after the split it passed 2/2 (0.348s).
 - Immediate owned-temp audits after the reused baseline and post-change checks returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings are unrelated.
 - No product source, API behavior, Go test, or benchmark changed. The private plan at `recovery-artifacts/makefile-split-m052-auto-vy-20261222/plan.json` is retained as local recovery evidence.
-- The validated split is ready for its primary-branch commit and push; publication verification is pending.
+- Publication verified: `8e88c0772ff0bae6a5925f5e88244df7bf335202` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 10:12 (0:02) Validated the exact 32-target M052v-y extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
-- [ ] Commit and push the split to verified `origin/master`, then fetch and verify the published commit with zero ahead/behind.
-- Current raw task checklist count: 426 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-22 10:14 (0:02) Published the M052v-y auto-native target split and verified the exact commit on `origin/master` with zero ahead/behind.
+- [ ] Continue splitting oversized Makefile modules; C015 is 6,333 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
+- Current raw task checklist count: 427 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3867 C015 M052p-t auto-native target split — 2026-12-22 10:06 SGT
 
