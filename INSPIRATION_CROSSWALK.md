@@ -1007,6 +1007,37 @@ result. No CH-42-specific failed implementation or rollback was found. See the
 [window-frame contract](SQL_WINDOW_FRAME_EXCLUSION.md) and
 [benchmark history](BENCHMARK.md#ch-042-window-frame-exclusion).
 
+### Backlog owner detail: CH-44 interval join maintenance
+
+Backlog `CH-44` and Backlog `MZ-29` refer to the same
+`hatSql.IncrementalIntervalJoin` owner and must count as one implementation.
+Backlog `MZ-28` is the separate `SQLTemporalIntervalArrangement` owner; its
+temporal arrangement queries are related but do not share this join state.
+Engine `MZ-029` is a spillable-arrangement row, an unrelated numeric collision;
+Engine `MZ-030` is a general differential join maintainer without this interval
+index. Product `CH-U46` and Engine `CH-036` cover point-in-time ASOF matches,
+while Product `M-U33` covers as-of retention; none owns overlap-based interval
+maintenance. Round 2 `M250` waits for both input frontiers, and Materialize I/O
+`MIO-001` is an application-managed out-of-core buffer pool. FTS `FTS-004`
+proposes range docsets for posting intersections, `FTS-034` merges segment
+aggregation results, and
+Redpanda `RPD-010` concerns remote-object byte ranges. These are adjacent
+mechanisms, not interval-join owners. No exact Tarantool interval-join row was
+found.
+
+`hat/hatSql/m029_incremental_interval_join.go` defines the public API; a
+non-test search found no caller outside its implementation file. Focused tests
+cover weighted overlap, replacement and atomic validation, row cloning, and a
+randomized reference. The saved CH-044 benchmark compares the former sorted
+slice/prefix-rebuild bucket with the current embedded-metadata treap for 2,048
+interval additions: 4.46x lower median time, 13.19x fewer cumulative B/op, and
+1.25x fewer allocations. This is API-level maintenance evidence, not an
+end-to-end current-caller gain or retained-heap measurement. No CH-44-specific
+failed implementation or rollback was found; do not repeat the saved
+comparison unchanged. See [CH-044 benchmark history](BENCHMARK.md#ch-44-interval-join-maintenance),
+[CH-44 interval-join notes](CH044_INTERVAL_JOIN_MAINTENANCE.md), and
+[MZ-29 incremental-join notes](MZ029_INCREMENTAL_INTERVAL_JOIN.md).
+
 ### Current ClickHouse release screen — 26.12
 
 The [26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/)

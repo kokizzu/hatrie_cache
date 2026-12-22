@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3926 CH-44 interval-join source crosswalk — 2026-12-22 22:00 SGT
+
+- Mapped Backlog `CH-44` and Backlog `MZ-29` to the same `hatSql.IncrementalIntervalJoin` owner. Engine `MZ-029` is the unrelated spillable-arrangement row; `MZ-030`, `CH-036`, Product `CH-U46`/`M-U33`, and Round 2 `M250` cover adjacent join, ASOF, retention, or frontier semantics. FTS `FTS-004`/`FTS-034`, Redpanda `RPD-010`, and Materialize I/O `MIO-001` have different range/index/residency owners. No exact Tarantool interval-join row was found.
+- A non-test search found no `NewIncrementalIntervalJoin` caller outside its implementation file. Existing tests cover weighted overlap, replacement/atomic validation, cloning, and a randomized reference. The saved CH-044 benchmark reports 4.46x lower median time, 13.19x fewer cumulative B/op, and 1.25x fewer allocations for the treap versus sorted-slice bucket maintenance, but has no current application caller; do not repeat the saved comparison unchanged or count it as a current-path gain.
+- Read-only catalog inventory mistakes: `INSPIRATION_ENGINE.md` and `TARANTOOL_IDEAS.md` do not exist. The verified engine catalog is `ENGINE_IDEAS.md`; the repository has no standalone Tarantool ideas file. Searches were corrected using the existing catalog/crosswalk inventory. Do not retry the absent filenames unchanged.
+- Patch attempt note: the first link-label patch used stale context and was rejected without changing files. I re-read the exact lines and applied the corrected label; do not retry the stale hunk unchanged.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases. Baseline and post-edit `make -s inspect-core-catalog-crosswalk` both reported 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea Gaps references. These reverse-reference counts do not measure source-to-source coverage or eligible optimizations. Each run was followed by an immediate `make -s optimization-tmp-current-status` audit with total `0`, `remaining: []`; exact `/tmp/go-build*` inventory remained 35 paths throughout. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- No Go test or benchmark ran for this documentation-only mapping; no production code changed.
+- [x] 2026-12-22 22:00 (0:09) Added and validated the CH-44 interval-join crosswalk detail, recording current callers, tests, existing measurements, source overlaps, and absent-file no-retry notes.
+- [ ] Publish the validated CH-44 crosswalk checkpoint to verified `master` and confirm the fetched upstream tip.
+- Current whole-file checkbox count: 25,378 completed and 9,192 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3925 CH-43 fresh benchmark-gate deferral — 2026-12-22 21:45 SGT
 
 - A fresh read-only host sample was load1/load5/load15 `3.97/7.12/8.38`, runnable `8` on 32 CPUs. The strict `8/8` gate failed on load15. The process check found no active Go or Make runner. Do not reuse this sample.

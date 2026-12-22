@@ -35082,3 +35082,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The strict host gate failed on load15 (`3.97/7.12/8.38`, 8 runnable on 32 CPUs), before benchmark setup. No test or benchmark runner started.
 - `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary path was created. Existing unrelated `/tmp` paths were not touched.
 - Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules.
+
+## CP3926 CH-44 interval-join crosswalk cleanup — 2026-12-22 22:00 SGT
+
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases. Baseline and post-edit `make -s inspect-core-catalog-crosswalk` passed with the same 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea Gaps reference counts.
+- Each validation was followed by an immediate owned-temp audit with total `0`, `remaining: []`; the exact `/tmp/go-build*` inventory stayed at 35 paths. No test or benchmark runner started and no task-owned temporary file was created.
+- Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules. Two absent read-only catalog filenames were recorded in `GOAL_PROGRESS.md`; no catalog data changed.
