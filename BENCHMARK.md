@@ -2783,7 +2783,10 @@ runner. A failed or unavailable gate creates no benchmark receipt. The 22:40
 SGT sample (`12.42/10.43/9.46` load, 9 runnable tasks) and the later 22:53
 SGT sample (`10.25/10.13/9.54` load, 6 runnable tasks) both failed on load.
 The gated target printed `runner_not_invoked`; no benchmark receipt was
-created. Do not reuse either sample.
+created. A fresh target run at 03:36 SGT sampled load1/load5/load15
+`10.03/7.07/5.87`, 3 runnable tasks, and 32 CPUs. It failed on load1 and
+printed `runner_not_invoked`; target wall time was 0.06s. No benchmark receipt
+was created. Do not reuse any of these samples.
 
 Continue only if the cursor is at least 5% faster on the monotonic lookup and
 no more than 3% slower on the interleaved lookup. Report B/op and allocs/op

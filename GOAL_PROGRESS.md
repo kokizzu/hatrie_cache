@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3944 CH-043 cursor host-gate deferral — 2026-12-23 03:36 SGT
+
+- Reopened the CH-043 SQL ASOF cursor screen from CP3928. `executeSQLAsofJoin` still performs per-left-row binary searches; the cursor remains test-only with boundary parity coverage. The registered thresholds are at least 5% faster on monotonic input and no more than 3% slower on interleaved input, with end-to-end SQL confirmation required before production wiring.
+- `make -s benchmark-ch043-asof-join-cursor-aa` took a fresh sample at 03:36 SGT: load1/load5/load15 `10.03/7.07/5.87`, 3 runnable tasks on 32 CPUs. The strict 8/8 gate failed on load1. The target printed `runner_not_invoked` and returned 0 in 0.06s; no Go test or benchmark runner started, no candidate result exists, and no production file changed. Do not reuse this sample.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; the exact CH-043 evidence directory is absent. No task-owned temporary files were created or removed.
+- `make -s verify-benchmark-md-update` passed in 0.08s; its immediate owned-temp audit returned total `0`, `remaining: []` in 0.08s. Scoped `git diff --check` passed. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- Primary preflight: local `master`, `FETCH_HEAD`, and `origin/master` matched at `0c238b8223d2004c819c7777b03e73cdcaeb9ab4`, zero ahead/behind; `master` is the only local branch. The existing mixed worktree remains untouched.
+- Completion recorded in the CP3943 screening item below; this checkpoint summarizes the same work without duplicating its checklist entry.
+- CH-043 timing remains pending a fresh strict 8/8 sample. The broader owner/caller/test/benchmark/failure crosswalk and unique eligible optimization count also remain open.
+- Current whole-file checkbox count: 25,478 complete / 9,336 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3943 CH-037 schedule-003 resource mismatch closure — 2026-12-23 03:25 SGT
 
 - The owner-backed screen separated CH-037's registered nested-map `sqlArrayJoinNestedField` lookup from the already-closed two-stage nested-array harness. `make -s inspect-open-ideas` reported 17 partial/open Engine rows; this is a source queue count, not an eligible-candidate count. The neighboring `list-next-benchmarks` target points to missing `scripts/list-next-benchmarks.sh`; reading that absent file exited 2, so the target was not invoked or retried.
@@ -7,7 +18,7 @@
 - This closes schedule 003 before candidate timing. It is neither a candidate gain nor regression; production is unchanged and no rollback was needed. Any revisit requires a materially different, preregistered resource method that explains and controls the same-source byte/allocation mismatch. Do not retry this schedule unchanged. This supersedes older pending schedule-003 references; combined checklist items keep their independent gates open.
 - Evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-v3-20261217/test-20261222T191929.932778Z.log` (586 bytes). Target wall time was `2:07`; the Go test body was `0.162s`. The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and the exact owned-prefix scan was empty.
 - Publication verified: `1d7c250f34aca2c01665ebe4db7cf4581863731f` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Screen the next distinct owner-backed current-primary candidate; preserve existing mixed worktree changes and inspect its callers, tests, benchmark, and failure history before any edit.
+- [x] 2026-12-23 03:36 (0:06) Screened CH-043 from primary; its fresh strict host gate failed before timing. See CP3944.
 - Current whole-file checkbox count: 25,477 complete / 9,337 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
 
 ## Active checkpoint — CP3942 FTS-039 density A/A unstable-control closure — 2026-12-23 03:03 SGT

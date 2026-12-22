@@ -35186,3 +35186,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []` in 0.07s. No task-owned temporary paths were created or remained; unrelated paths were untouched.
 - Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules. No Go test or benchmark ran; no production source changed.
 - After the final crosswalk wording correction, the same validator command passed again in 0.15s with four audit self-tests, 652 IDs, and 116/154 Round 2 references. Its immediate temporary-file audit returned `total: 0`, `remaining: []` in 0.05s. Scoped `git diff --check` passed.
+
+## CP3944 CH-043 cursor host-gate deferral cleanup — 2026-12-23 03:36 SGT
+
+- `make -s benchmark-ch043-asof-join-cursor-aa` deferred at its fresh 8/8 gate: load1/load5/load15 `10.03/7.07/5.87`, 3 runnable tasks on 32 CPUs. The load1 limit failed; the target returned `runner_not_invoked` in 0.06s, before Go test or benchmark startup.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. The exact `recovery-artifacts/ch043-asof-join-cursor-aa-20261222` path is absent. No task-owned scratch was created; no unrelated `/tmp` path was touched.
+- `make -s verify-benchmark-md-update` passed in 0.08s; its immediate owned-temp audit returned total `0`, `remaining: []` in 0.08s. Scoped `git diff --check` passed. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
