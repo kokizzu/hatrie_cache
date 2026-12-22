@@ -35058,3 +35058,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-ch043-asof-join` passed before and after the test-only characterization (`hat/hatSql`, 0.007s and 0.006s). The post-edit Make-launched test was collected to exit 0 before the immediate `make -s optimization-tmp-current-status` audit, which returned total `0`, `remaining: []`.
 - Exact `/tmp/go-build*` inventories before and after were identical; no test-owned Go build directory remained. Existing unrelated `/tmp/go-build*` paths were preserved. No benchmark ran because the fresh strict `8/8` host gate failed.
 - Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- Published the characterization test/checkpoint as `155d56e09c2dcd05dd6f39b6dbe62e71d025fedd`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.

@@ -6,7 +6,9 @@
 - Test-first baseline `make -s test-ch043-asof-join` passed before the test edit (`hat/hatSql`, 0.007s). After adding the characterization, `make -s test-ch043-asof-join` passed again (`hat/hatSql`, 0.006s). The test process was collected to exit 0 before the immediate `make -s optimization-tmp-current-status` audit, which returned total `0`, `remaining: []`. Exact `/tmp/go-build*` inventories before and after were identical; no test-owned path remained and all pre-existing paths were preserved.
 - A fresh read-only `/proc/loadavg` sample at 21:12 SGT was `10.14/9.53/9.31`, runnable `6` on 32 CPUs. Load1/load5/load15 exceeded the strict `8/8` benchmark gate, so no baseline or candidate timing started. Do not reuse this sample. Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
 - [x] 2026-12-22 21:12 (0:01) Added and passed the CH-43 nil-row and left-map isolation characterization; verified test-owned temp cleanup and deferred timing on a fresh failed host gate.
-- Current whole-file checkbox count: 25,369 completed and 9,193 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Publication: test/checkpoint commit `155d56e09c2dcd05dd6f39b6dbe62e71d025fedd` is verified on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 21:14 (0:02) Published and verified the CH-43 characterization test and checkpoint on `master`.
+- Current whole-file checkbox count: 25,370 completed and 9,193 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3920 Backlog CH-43 ASOF API source screen — 2026-12-22 21:02 SGT
 
