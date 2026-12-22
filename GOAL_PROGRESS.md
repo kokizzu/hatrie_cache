@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3921 CH-43 row-clone characterization — 2026-12-22 21:12 SGT
+
+- Added a focused characterization for current `AsOfJoin` map-copy behavior: nil left and right rows are returned as nonnil empty maps, and mutating the input left map does not alter the returned left row. Existing assertions continue to cover right-map isolation from the temporal table. This is test-only; production source and benchmark fixtures are unchanged.
+- Test-first baseline `make -s test-ch043-asof-join` passed before the test edit (`hat/hatSql`, 0.007s). After adding the characterization, `make -s test-ch043-asof-join` passed again (`hat/hatSql`, 0.006s). The test process was collected to exit 0 before the immediate `make -s optimization-tmp-current-status` audit, which returned total `0`, `remaining: []`. Exact `/tmp/go-build*` inventories before and after were identical; no test-owned path remained and all pre-existing paths were preserved.
+- A fresh read-only `/proc/loadavg` sample at 21:12 SGT was `10.14/9.53/9.31`, runnable `6` on 32 CPUs. Load1/load5/load15 exceeded the strict `8/8` benchmark gate, so no baseline or candidate timing started. Do not reuse this sample. Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- [x] 2026-12-22 21:12 (0:01) Added and passed the CH-43 nil-row and left-map isolation characterization; verified test-owned temp cleanup and deferred timing on a fresh failed host gate.
+- Current whole-file checkbox count: 25,369 completed and 9,193 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3920 Backlog CH-43 ASOF API source screen — 2026-12-22 21:02 SGT
 
 - Mapped Backlog `CH-43` to the opt-in `TemporalTable.AsOfJoin` API. The only non-test `AsOfJoin` match is its method definition, so it has no in-repository production caller. Its saved five-sample 16,384-left/4,096-right, one-key mixed-order benchmark is 1.06x versus a direct binary-search result-building loop, with identical 65,539 allocations; this does not establish an end-to-end SQL or current in-repository path gain. Product `CH-U46`/Engine `CH-036` owns constrained SQL ASOF matching; Round 2 `M250` aligns stream frontiers. No exact FTS, Tarantool, Materialize I/O, or Redpanda ASOF row was found.
@@ -8,7 +16,7 @@
 - [x] 2026-12-22 21:02 (0:03) Mapped CH-43's API owner, caller status, benchmark limits, related inspiration rows, and exact clone semantics; passed the crosswalk audit.
 - Publication: commit `89d3c9e5f256fbd99dff01ec54d8054e246c1770` is verified on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [x] 2026-12-22 21:04 (0:02) Published the validated CH-43 source mapping and checkpoint to `master` and verified the upstream ref.
-- [ ] Add nil-row and shallow-clone characterization, then measure a temporary-slice removal candidate against the current implementation only after a fresh eligible strict `8/8` host sample; reject or roll back any regression.
+- [ ] Measure a temporary-slice removal candidate against the current implementation only after a fresh eligible strict `8/8` host sample; preserve the characterized nil-row and shallow row-map copy behavior, and reject or roll back any regression.
 - Current whole-file checkbox count: 25,368 completed and 9,193 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3919 Backlog CH-42 window-frame exclusion crosswalk — 2026-12-22 20:48 SGT

@@ -35052,3 +35052,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 cases; each immediate temp audit returned total `0`, `remaining: []`. No task-owned temp path remained and no benchmark was run because the fresh strict `8/8` host gate failed.
 - Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
 - Published the CH-43 mapping/checkpoint as `89d3c9e5f256fbd99dff01ec54d8054e246c1770`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+
+## CP3921 CH-43 row-clone characterization cleanup — 2026-12-22 21:12 SGT
+
+- `make -s test-ch043-asof-join` passed before and after the test-only characterization (`hat/hatSql`, 0.007s and 0.006s). The post-edit Make-launched test was collected to exit 0 before the immediate `make -s optimization-tmp-current-status` audit, which returned total `0`, `remaining: []`.
+- Exact `/tmp/go-build*` inventories before and after were identical; no test-owned Go build directory remained. Existing unrelated `/tmp/go-build*` paths were preserved. No benchmark ran because the fresh strict `8/8` host gate failed.
+- Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.

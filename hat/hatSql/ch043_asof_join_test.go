@@ -34,6 +34,9 @@ func TestCH043AsOfJoinReturnsLatestEarlierVersionByKey(t *testing.T) {
 
 	inputs[0].Row["id"] = "mutated-input"
 	matches[0].Right["version"] = "mutated-result"
+	if matches[0].Left["id"] != "a-5" {
+		t.Fatalf("AsOfJoin() left row after input mutation = %#v; want an independent row map", matches[0].Left)
+	}
 	if got, ok := table.AsOf("account-a", base.Add(5*time.Second)); !ok || got["version"] != "old" {
 		t.Fatalf("AsOf() after result mutation = %#v, %v; want old version", got, ok)
 	}
@@ -60,6 +63,22 @@ func TestCH043AsOfJoinHandlesOutOfOrderRowsAndEmptyInputs(t *testing.T) {
 	var nilTable *TemporalTable
 	if got := nilTable.AsOfJoin(inputs); got != nil {
 		t.Fatalf("nil table AsOfJoin() = %#v, want nil", got)
+	}
+}
+
+func TestCH043AsOfJoinPreservesNilRowsAsEmptyMaps(t *testing.T) {
+	table := NewTemporalTable()
+	base := time.Unix(300, 0).UTC()
+	table.Upsert("key", base, nil)
+	matches := table.AsOfJoin([]AsOfJoinRow{{Key: "key", At: base, Row: nil}})
+	if len(matches) != 1 {
+		t.Fatalf("AsOfJoin() returned %d matches for nil rows, want 1", len(matches))
+	}
+	if matches[0].Left == nil || matches[0].Right == nil {
+		t.Fatalf("AsOfJoin() nil-row copies = %#v, want nonnil empty row maps", matches[0])
+	}
+	if len(matches[0].Left) != 0 || len(matches[0].Right) != 0 {
+		t.Fatalf("AsOfJoin() nil-row copies = %#v, want empty row maps", matches[0])
 	}
 }
 
