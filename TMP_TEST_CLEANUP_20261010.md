@@ -35045,3 +35045,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 cases. Each was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
 - No task-owned temporary path was created, so no `/tmp` deletion was needed. No Go test or benchmark ran; the existing IP types, focused tests, typed-codec measurement, and cross-catalog IDs were inspected read-only. The earlier CH-33/Engine CH-034 crosswalk mix-up was corrected. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
 - Published the CH-34 crosswalk and CH-33 ID correction as `484c5329999e90a36b38153aad625a42aa7ea1ac`; post-push fetch verified exact synchronization with `origin/master` and zero ahead/behind.
+
+## CP3920 Backlog CH-43 ASOF API source screen cleanup — 2026-12-22 21:02 SGT
+
+- `make -s test-ch043-asof-join` passed (`hat/hatSql`, 0.007s). The initial owned-temp audit ran before its Make-launched test session had exited; once exit status 0 was collected, the owned-temp audit was repeated and returned total `0`, `remaining: []`. Exact inspection found the newly observed `/tmp/go-build1723802912` absent after test completion. Older `/tmp/go-build*` paths were pre-existing and preserved.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 cases; each immediate temp audit returned total `0`, `remaining: []`. No task-owned temp path remained and no benchmark was run because the fresh strict `8/8` host gate failed.
+- Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
