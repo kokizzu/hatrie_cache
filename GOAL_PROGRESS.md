@@ -1,5 +1,19 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3879 MVCC post-candidate gate deferral — 2026-12-22 13:34 SGT
+
+- A fresh read-only sample at 13:34:46 SGT reported load1/load5/load15 `11.99/10.75/10.82`, with 10 runnable tasks on 32 CPUs. All windows failed the strict `8/8` gate.
+- PID `735808` (`go run ./cmd/admin`) was confirmed in the unrelated `/home/kyz/go/src/idxstock` checkout and was left running. No MVCC benchmark, test, compilation, or candidate timing started.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. This is an environment deferral, not a candidate result. Do not reuse the sample; keep the `valuesAt` candidate unaccepted until a fresh strict gate passes.
+- Make emitted pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- [ ] Run the post-candidate MVCC benchmark only after a fresh strict `8/8` gate; reject the `valuesAt` candidate if the matched result is slower or unstable.
+- [ ] Run TT-011 baseline timing only after a fresh strict `8/8` gate; reject the restore candidate if matched performance is worse.
+- [ ] Continue source-to-source catalog mapping and derive the unique eligible optimization count.
+- [ ] Reconcile remaining inspiration-source rows and deduplicate overlapping proposals before counting eligible optimizations.
+- [ ] Continue splitting oversized Makefile modules.
+- [ ] Run CH-048 schedule 002 only after a fresh strict `8/8` sample; close it without candidate timing if the control is unstable.
+- Current whole-file checkbox count: 25,259 completed and 9,100 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3878 CH-048 schedule-002 gate deferral — 2026-12-22 13:26 SGT
 
 - `make -s benchmark-ch048-between-thread-cpu` took 0.27s and sampled load1/load5/load15 `8.92/10.19/11.26`, with 5 runnable tasks on 32 CPUs. All load windows failed the strict `8/8` gate; the runner was not invoked, so there was no setup, control, compile, or candidate timing.

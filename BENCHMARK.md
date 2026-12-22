@@ -17846,6 +17846,12 @@ make test-race-sql-typed-table-mvcc
 make benchmark-sql-typed-table-mvcc
 ```
 
+### `valuesAt` immutable-slice candidate — post-change timing gate deferral — 2026-12-22 13:34 SGT
+
+- A fresh read-only sample at 13:34:46 SGT reported load1/load5/load15 `11.99/10.75/10.82`, with 10 runnable tasks on 32 CPUs. All windows failed the strict `8/8` gate. The active `go run ./cmd/admin` process was in the unrelated `/home/kyz/go/src/idxstock` checkout; it was left running.
+- No MVCC benchmark, test, compilation, or candidate timing started. The immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- This is an environment deferral, not a candidate result. Do not reuse this sample; keep the `valuesAt` candidate unaccepted until a fresh strict gate passes.
+
 <a id="versioned-columnar-condition-cache"></a>
 
 ## Versioned Columnar Condition Cache
