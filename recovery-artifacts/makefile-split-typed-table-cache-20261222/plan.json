@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "afd8de0396079e4c15c188aa5beceb071d81f220628de26955dc173530bbc1de",
+  "source_line_count": 5865,
+  "start_line": 5494,
+  "end_line": 5593,
+  "end_anchor": "include make/mz-incremental-operator-workflow-targets.mk",
+  "section_sha256": "0a828fcd21230311ed95e8f37f0423dc81cda61477c9d486867d7ef00e5fdd85",
+  "section_line_count": 100,
+  "module_sha256": "e91fecccff0f4dd8670dfe31853efc3c2fc053ccab0e320b3ed6d947591db59e",
+  "module_line_count": 99,
+  "separator_newlines": 1,
+  "destination": "make/typed-table-cache-workflow-targets.mk",
+  "include_line": "include make/typed-table-cache-workflow-targets.mk"
+}

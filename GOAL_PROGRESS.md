@@ -1,5 +1,18 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3882 typed-table cache Makefile split — 2026-12-22 14:27 SGT
+
+- Test-first baseline passed before extraction: `make -s makefile-modularization-verify` and `make -s test-split-makefile-section` (2/2, 0.322s). Each immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- Extracted the 100-line TT-050/TT-051/C212 typed-table-cache workflow block from `make/c015-simd.mk:5494-5593` into `make/typed-table-cache-workflow-targets.mk` (99 lines, 3,345 bytes), replacing it at the same position with an include. The recorded split plan is `recovery-artifacts/makefile-split-typed-table-cache-20261222/plan.json` (731 bytes, mode 0600). `make -s makefile-split-verify` reconstructed the source exactly.
+- The 25 moved targets' dry-run recipes matched byte-for-byte before and after (`cksum 3426481101 1282`). After extraction, `make -s makefile-modularization-verify` passed, `make -s test-split-makefile-section` passed 2/2 (0.361s), and `make -s test-tt050-typed-table-cache test-tt051-typed-table-histogram-cache test-c212-typed-table-order-cache` passed all three focused packages.
+- The focused Go tests used `/tmp/hatrie-go-build-makesplit-cp3882-20261222` (524 MB). A path-specific cleanup plan removed only that task cache; exact post-cleanup checks confirmed the cache was absent and the immediate owned-temp audit was `total: 0`, `remaining: []`. Two unrelated existing Hatrie cache directories were excluded and left untouched. The now-obsolete 110-byte cleanup manifest in the recovery directory was removed after inspecting its exact path and contents; the verified split plan remains.
+- `make -s verify-benchmark-md-update` passed before and after this checkpoint edit. The immediate post-run owned-temp audit returned `total: 0`, `remaining: []`.
+- A direct `python3 scripts/split_makefile_section.py --help` attempt was blocked by the command hook at stage 1/1 because direct Python is outside its allowlist. It ran no script and changed no files. Recovered using the existing Makefile plan/apply/verify targets; do not retry the blocked direct command unchanged.
+- No product source, public API, runtime behavior, or benchmark changed. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules, which remain untouched. `make/c015-simd.mk` decreased from 5,865 to 5,767 lines.
+- [x] 2026-12-22 14:27 (0:09) Completed baseline and post-split verification, confirmed exact target recipe parity, and removed the task-owned Go cache through its reviewed cleanup plan.
+- [ ] Commit and publish only the split, its verified recovery plan, and these checkpoint/cleanup notes; then fetch and confirm the exact commit on `origin/master` with zero ahead/behind.
+- Current whole-file checkbox count: 25,264 completed and 9,102 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3881 M052ae paired-control fresh host-gate deferral — 2026-12-22 14:03 SGT
 
 - A fresh `/proc/loadavg` sample at 14:03:32 SGT was `10.08/10.85/11.32`, with 10 runnable tasks on 32 logical CPUs. All three load windows and the runnable count failed the preregistered strict `8/8` gate.
