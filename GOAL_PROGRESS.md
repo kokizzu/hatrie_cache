@@ -8,9 +8,9 @@
 - Immediate owned-temp audits after baseline and post-change tests returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings are unrelated.
 - No product source, API behavior, Go test, or benchmark changed. The private plan at `recovery-artifacts/makefile-split-tt032-tt046-20261222/plan.json` is retained as local recovery evidence.
 - [x] 2026-12-22 10:35 (0:03) Validated the exact 30-target TT032-TT046 extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
-- [ ] Publish the TT032-TT046 target split and verify the exact commit on `origin/master` with zero ahead/behind.
+- [x] 2026-12-22 10:37 (0:02) Published `08206e41267f70b2e1c006c39fdc02ef677b2d34` to `origin/master`; post-push fetch confirmed the exact commit with zero ahead/behind and only local branch `master`.
 - [ ] Continue splitting oversized Makefile modules; C015 is 6,072 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
-- Current raw task checklist count: 432 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- Current raw task checklist count: 433 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3870 C015 selective-backup and restore-resume target split — 2026-12-22 10:28 SGT
 
