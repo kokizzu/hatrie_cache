@@ -4,6 +4,7 @@
 
 - `make -s test-sql-limit-by` passed (`hat/hatSql`, 0.011s; about 0:50 wrapper wall time). The runner removed its private Go cache and verified removal. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; an exact `/tmp/hatrie-sql-limit-by-go-cache.*` scan was empty.
 - The strict v3 benchmark preflight was not eligible: read-only samples were load `8.86/9.99/11.53` with 9 runnable tasks and, after the test, `21.12/14.72/12.90` with 11 runnable tasks, on 32 CPUs. No benchmark target, compile, timing arm, or benchmark scratch started. v3 remains unconsumed; v1/v2 remain closed.
+- A redundant final `test ! -e /tmp/hatrie-sql-limit-by-go-cache.*` check stopped during zsh glob expansion (`no matches found`) before checking the path and changed nothing. A quoted exact `find` scan returned no paths; use that form instead of an unmatched zsh glob for future verification.
 
 ## CP3876 visibility-queue epoch Makefile split — 2026-12-22 12:56 SGT
 
