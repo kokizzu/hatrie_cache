@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3936 T213 scheduled-snapshot crosswalk — 2026-12-23 01:27 SGT
+
+- Rechecked T213's exact SHA `4d872860e0d381b08316c596c6e6a3a42d3fd502`. Current primary has the separate opt-in `BackupRotationPolicy`/`CreateIncrementalBackupRepositoryIfDue` helper, but `rg` found no non-test caller; no T213 scheduler API is present.
+- Mapped T213 as adjacent to T-U36: T-U36 decides incremental repository rotation, while T213 adds a periodic worker and checksum-manifest publication. This remains an additive durability feature outside the behavior-preserving optimization count.
+- CP2051 claimed an exact T213 failure record existed in `BENCHMARK.md`, but it was missing. Restored the exact-SHA deferral record with the branch's 1.19x time, 1.05x bytes, and +22 allocation result; the paired rows do different work and do not measure a current-primary path.
+- Review caught and removed a duplicate draft CP3936 block before validation and publication; the published checkpoint will contain one T213 entry.
+- `make -s test-inspiration-crosswalk-audit verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed: four crosswalk audit self-tests, 652 primary catalog IDs, and 114/154 Round 2 references. These are reference counts, not eligible optimization counts. No product code, Go test, or benchmark ran.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary files remained. Existing unrelated working-tree changes remain untouched.
+- [ ] Publish this validated T213 documentation checkpoint to verified upstream `master`, then record the receipt and close this item.
+- Current whole-file checkbox count before publication: 25,394 completed and 9,195 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3935 T212 replica-ack retention crosswalk — 2026-12-23 01:18 SGT
 
 - Re-screened exact T212 SHA `b2fd6989c4c6b726d268002486220559c2742456`. Its branch adds an opt-in, process-local per-replica cursor registry and WAL-pruning floor; no current-primary production caller references that API.
