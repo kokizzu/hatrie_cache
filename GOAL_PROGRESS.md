@@ -7,8 +7,10 @@
 - [x] 2026-12-22 15:31 (0:03) Selected the adjacent Tarantool keyset/peer workflows for the next test-first extraction.
 - Published the candidate selection checkpoint as `2e82db2f546ddaee4c3062a0a16060ac58b1f74c`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [x] 2026-12-22 15:33 (0:02) Published the CP3889 selection checkpoint on `origin/master`.
+- Publication receipt `91937fa34a435a470416ad69c1b67896f715d9e9` is on `origin/master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- [x] 2026-12-22 15:34 (0:01) Published the CP3889 progress receipt on `origin/master`.
 - [ ] Run baseline split checks, extract the selected TR-028/TR-045 block, verify exact recipes and cleanup, then publish on `master`.
-- Current whole-file checkbox count: 25,283 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Current whole-file checkbox count: 25,284 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3888 CH-002 primary-mark workflow Makefile split — 2026-12-22 15:20 SGT
 
