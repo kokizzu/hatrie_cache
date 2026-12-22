@@ -26581,6 +26581,11 @@ Run history for paired schedule 001:
   inventory returned total `0`, `remaining: []`, and the exact CH-038 prefix
   scan was empty. The regression test reproduced the parser failure before the
   regex fix; all 10 parser/gate harness tests passed after the fix.
+- At 06:23:02 SGT, a fresh read-only host sample was `11.36/8.14/7.08` with 3
+  runnable tasks on 32 CPUs. Load1 and load5 exceeded the strict limit, so the
+  paired runner did not start. No candidate or A/A timing was recorded, and no
+  task-owned temporary path was created. Recheck before the next attempt; do
+  not reuse this sample.
 
 ## CH-040 t-digest percentile
 

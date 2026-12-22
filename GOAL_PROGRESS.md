@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3952 CH-038 fresh host-gate deferral — 2026-12-23 06:23 SGT
+
+- A fresh read-only host sample at 06:23:02 SGT was load1/load5/load15 `11.36/8.14/7.08`, with 3 runnable tasks on 32 CPUs. Load1 and load5 exceeded the registered limit. No CH-038 runner or timed arm started; no task-owned temporary path was created. `/tmp` had 343 GB free.
+- Do not reuse this host sample. Recheck immediately before the complete paired runner; its own prewarm and post-warm gates remain required.
+- [x] 2026-12-23 06:23 (0:03) Deferred CH-038 A/A at the fresh failed host gate; no runner, test, timed arm, or task-owned temporary path was created.
+- [ ] Rerun the complete preregistered CH-038 paired schedule from A/A pair 1 after fresh prewarm and post-warm strict gates; accept only if all registered candidate thresholds pass, otherwise restore the frozen production path and record the rejection.
+- Current whole-file checkbox count: 25,491 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3951 CH-038 paired-runner parser repair — 2026-12-23 06:18 SGT
 
 - The 06:07 SGT full paired-runner attempt passed prewarm (`6.94/6.31/6.04`, 6 runnable tasks, 32 CPUs), baseline parity (191.331s), candidate parity (50.798s), both warmups (~2.20s), and the post-warm strict gate (`6.34/6.95/6.38`, 4 runnable tasks, 32 CPUs). Its first A/A Go output used scientific notation for `ns/op`; the parser rejected it and stopped before recording a valid A/A pair. Candidate timing never started. Discard that incomplete A/A attempt; resume at A/A pair 1 only after the complete runner's fresh gates pass.

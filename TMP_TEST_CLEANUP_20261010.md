@@ -35221,3 +35221,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - After the parser fix, the same target passed all 10 tests. Its immediate owned-temp audit again returned total `0`, `remaining: []`. No Python bytecode or task-owned temporary path remained.
 - The earlier full runner attempt removed `/tmp/hatrie-ch038-bitmap-_x8d_nw5`; its immediate audit and exact owned-prefix scan were empty. Unrelated `/tmp` entries were preserved.
 - `make -s verify-benchmark-md-update` passed after recording the parser failure and retry condition; its immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check` passed.
+
+## CP3952 CH-038 host-gate deferral cleanup — 2026-12-23 06:23 SGT
+
+- The read-only host sample `11.36/8.14/7.08`, 3 runnable tasks on 32 CPUs, failed the strict load gate before the paired runner started. No test or benchmark process ran and no task-owned temporary path was created.
+- `/tmp` had 343 GB available. No unrelated temporary path was removed.
