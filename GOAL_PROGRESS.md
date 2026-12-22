@@ -7,10 +7,11 @@
 - `makefile-split-verify` reconstructed the exact pre-split Makefile. Dry-runs for all 25 moved targets matched before and after the split (`cksum 484772684 1805`). `makefile-modularization-verify` passed before and after. `make -s test-split-makefile-section` passed 2/2 before (0.433s) and after (0.573s).
 - Immediate owned-temp audits after both test runs returned `total: 0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Existing duplicate-recipe warnings are unrelated.
 - No product source, API behavior, Go test, or benchmark changed. The 725-byte mode-0600 plan at `recovery-artifacts/makefile-split-m065-variants-20261222/plan.json` is retained as local recovery evidence.
-- The validated split is ready for its primary-branch commit and push; publication verification is pending.
+- Publication verified: `2d336270d241ee4a11a5459da1ac195326c83241` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 09:33 (0:05) Validated the exact M065 target extraction, matching dry-runs, Makefile checks, and immediate temporary cleanup.
-- [ ] Commit and push the split to verified `origin/master`, then fetch and verify the published commit with zero ahead/behind.
-- Current raw task checklist count: 414 completed, 131 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-22 09:36 (0:03) Published the M065 extension target split and verified the exact commit on `origin/master` with zero ahead/behind.
+- [ ] Continue splitting oversized Makefile modules; C015 is 7,174 lines and `make/tt048-priority-visibility-queue.mk` is 3,912 lines.
+- Current raw task checklist count: 415 completed, 130 unfinished. The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3862 C015 M032/M033 frontier target split — 2026-12-22 09:18 SGT
 
@@ -22,7 +23,7 @@
 - The split plan remains at `recovery-artifacts/makefile-split-frontier-dataflow-20261222/plan.json` as a 701-byte private recovery record with the verified source and section hashes.
 - Publication verified: `3cd24d1e64e140071901b5f78209b12a3ca1a52f` is on `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
 - [x] 2026-12-22 09:22 (0:07) Published the M032/M033 frontier target extraction to `origin/master`; exact reconstruction and target checks passed, and unrelated working-tree edits remain untouched.
-- [ ] Continue splitting oversized Makefile modules; C015 remains 7,272 lines and `make/tt048-priority-visibility-queue.mk` remains 3,912 lines.
+- [ ] Continue splitting oversized Makefile modules; C015 is 7,174 lines and `make/tt048-priority-visibility-queue.mk` remains 3,912 lines.
 - [ ] Run the unchanged-source FTS-039 CPU-time A/A schedule only after a later fresh strict `8/8` gate; the latest sample failed runnable count before setup. Do not reuse it.
 - [ ] Compare the sparse density path with frozen production only after stable controls; require parity, resource, sparse-win, and dense-control gates.
 - [ ] Publish the FTS-039 candidate decision at a validated checkpoint, rolling back production if any gate fails.
