@@ -5,8 +5,10 @@
 - Rechecked the remaining clean large module `make/tt048-priority-visibility-queue.mk` (3,681 lines). Its contiguous TR-028 keyset-token and TR-045 peer workflow block occupies lines 3061-3143 (83 lines); the exact target names occur only in this module, and `make/tarantool-peer-keyset-workflow-targets.mk` does not exist. The following T042 rejection targets stay outside the extraction.
 - This was read-only screening: no test, production code, Makefile edit, benchmark, or temporary path was created.
 - [x] 2026-12-22 15:31 (0:03) Selected the adjacent Tarantool keyset/peer workflows for the next test-first extraction.
+- Published the candidate selection checkpoint as `2e82db2f546ddaee4c3062a0a16060ac58b1f74c`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 15:33 (0:02) Published the CP3889 selection checkpoint on `origin/master`.
 - [ ] Run baseline split checks, extract the selected TR-028/TR-045 block, verify exact recipes and cleanup, then publish on `master`.
-- Current whole-file checkbox count: 25,282 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Current whole-file checkbox count: 25,283 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3888 CH-002 primary-mark workflow Makefile split — 2026-12-22 15:20 SGT
 
