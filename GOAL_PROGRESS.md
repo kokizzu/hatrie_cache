@@ -6,7 +6,9 @@
 - No Go process was running; multiple unrelated Make jobs were active. The same-input GenericMap/ApplyDispatch benchmark was not invoked, and no setup or timing arm started. The existing MZ-035 candidate is unchanged and remains unmeasured.
 - Exact `find /tmp -maxdepth 1 -mindepth 1 -name 'hatrie-mz035-go.*' -print` returned no paths. No task-owned temporary directory was created.
 - [x] 2026-12-22 16:44 (0:04) Rechecked the MZ-035 timing gate, confirmed the shared host was ineligible, and left the unmeasured candidate unchanged.
-- Current whole-file checkbox count: 25,295 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published as `5f25504be`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local `master`.
+- [x] 2026-12-22 16:49 (0:05) Published the MZ-035 host-gate deferral record and verified the push.
+- Current whole-file checkbox count: 25,296 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3894 CH-048 dynamic BETWEEN correctness and host-gate deferral — 2026-12-22 16:37 SGT
 
