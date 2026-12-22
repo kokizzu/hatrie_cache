@@ -46386,3 +46386,10 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - A fresh read-only sample at 17:27 SGT reported load1/load5/load15 `7.35/6.29/8.00`, 20 runnable tasks, and 32 logical CPUs. The strict gate requires each load below `8.0` and at most 8 runnable tasks; load15 and runnable count failed.
 - Process inspection found no matching M052ae runner or Go test/benchmark. The guarded one-shot was not invoked; no compile, setup, paired control, candidate timing, or production edit started.
 - The paired-control receipt remains absent; `recovery-artifacts/m052ae-left-paired-aa-20261218` still contains only the six historical harness logs. No task-owned temporary path was created. This is an environment deferral, not a control result; do not reuse the sample. Reconsider only after a fresh eligible strict `8/8` sample.
+
+## CH-037 nested-map ARRAY JOIN schedule 003 — closed at resource mismatch — 2026-12-23 03:19 SGT
+
+- `make -s benchmark-ch037-nested-map-array-join-paired-aa-v3` passed its outer strict `8/8` gate at load `2.71/4.07/5.18`, 4 runnable tasks, and 32 CPUs. Its fresh in-test gate before setup passed at load `5.23/4.45/5.14`, 4 runnable tasks; the gate before pair-1 resource sampling passed with 3 runnable tasks. The runner was pinned to CPU 8.
+- The first same-source fixed-work resource pair failed exact equality before any timed arm: A recorded `68,613,568 B / 417,919 allocs`, and B recorded `68,613,520 B / 417,918 allocs`. The harness exited at pair 1; the Go test body was `0.162s`, target wall time was `2:07`.
+- Evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-v3-20261217/test-20261222T191929.932778Z.log`. The runner reported `scratch_removed=True`; the immediate owned-temp audit returned total `0`, `remaining: []`, and an exact scan for `hatrie-sql-in-*` and `hatrie-go-test-values.*` found no paths.
+- Close schedule 003 before timing. There is no candidate comparison, performance result, production edit, or rollback. Do not rerun this schedule unchanged; any later attempt needs a materially different preregistered method that can explain and stabilize same-source resource counts.

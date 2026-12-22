@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3943 CH-037 schedule-003 resource mismatch and cleanup — 2026-12-23 03:25 SGT
+
+- Before the run, `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The registered target passed its outer and first in-test host gates, then exited at pair 1 because unchanged-source raw resource totals differed by 48 bytes and one allocation. No timing arm ran.
+- Evidence retained at `recovery-artifacts/ch037-nested-map-array-join-paired-aa-v3-20261217/test-20261222T191929.932778Z.log`. The isolated runner reported `scratch_removed=True`; the immediate post-run audit returned total `0`, `remaining: []`, and an exact scan for `/tmp/hatrie-sql-in-*` and `/tmp/hatrie-go-test-values.*` returned no paths.
+- No test-owned temporary files remained, so no deletion was needed. The evidence log is retained because it establishes the no-retry boundary; unrelated `/tmp` contents and existing worktree changes were left untouched.
+
 ## CP3942 FTS-039 density A/A unstable-control run and cleanup — 2026-12-23 03:03 SGT
 
 - `make -s benchmark-ch025-matchany-density-aa` passed its outer and in-test host gates, completed the 31.87s unchanged-source control, then exited nonzero because the registered stability limits failed. Candidate timing did not run.

@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3943 CH-037 schedule-003 resource mismatch closure — 2026-12-23 03:25 SGT
+
+- The owner-backed screen separated CH-037's registered nested-map `sqlArrayJoinNestedField` lookup from the already-closed two-stage nested-array harness. `make -s inspect-open-ideas` reported 17 partial/open Engine rows; this is a source queue count, not an eligible-candidate count. The neighboring `list-next-benchmarks` target points to missing `scripts/list-next-benchmarks.sh`; reading that absent file exited 2, so the target was not invoked or retried.
+- `make -s benchmark-ch037-nested-map-array-join-paired-aa-v3` passed its outer gate (`2.71/4.07/5.18`, 4 runnable tasks, 32 CPUs), then its in-test gates before setup (same load, 4 runnable) and before pair-1 resource sampling (same load, 3 runnable). The first same-source fixed-work resource pair differed: A `68,613,568 B / 417,919 allocs`, B `68,613,520 B / 417,918 allocs`. The registered exact-resource gate stopped before any timed arm.
+- This closes schedule 003 before candidate timing. It is neither a candidate gain nor regression; production is unchanged and no rollback was needed. Any revisit requires a materially different, preregistered resource method that explains and controls the same-source byte/allocation mismatch. Do not retry this schedule unchanged. This supersedes older pending schedule-003 references; combined checklist items keep their independent gates open.
+- Evidence: `recovery-artifacts/ch037-nested-map-array-join-paired-aa-v3-20261217/test-20261222T191929.932778Z.log` (586 bytes). Target wall time was `2:07`; the Go test body was `0.162s`. The runner reported `scratch_removed=True`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and the exact owned-prefix scan was empty.
+- [ ] Screen the next distinct owner-backed current-primary candidate; preserve existing mixed worktree changes and inspect its callers, tests, benchmark, and failure history before any edit.
+- Current whole-file checkbox count: 25,477 complete / 9,337 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3942 FTS-039 density A/A unstable-control closure — 2026-12-23 03:03 SGT
 
 - Ran `make -s benchmark-ch025-matchany-density-aa` on the unchanged production path after the outer strict `8/8` gate passed (`3.44/5.73/5.72`, 4 runnable tasks, 32 CPUs). In-test gates passed across all blocks for the four-rare and common-plus-rare controls.
@@ -17,7 +26,7 @@
 - Before the check, `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. The existing evidence directory contains only the two prior controller/helper logs; no new evidence or task-owned `/tmp` path was created. Existing unrelated worktree edits and recovery artifacts remain untouched.
 - [x] 2026-12-23 02:53 (0:11) Reconciled the active CH-048 gate and deferred schedule 002 because 10 runnable tasks exceeded its limit; the candidate remains unchanged and unmeasured. `verify-benchmark-md-update` passed and the immediate owned-temp audit returned total `0`.
 - [ ] Recheck CH-048 schedule 002 only after a fresh strict `8/8` host sample; if its unchanged-source control is unstable, close the schedule before candidate timing.
-- [ ] Screen the next owner-backed current-primary candidate without changing or publishing the existing mixed worktree.
+- [x] 2026-12-23 03:25 (0:12) Screened the distinct CH-037 nested-map lookup candidate and ran its registered schedule 003; the first same-source resource pair failed exact equality before timing, with no production change. See CP3943.
 - Current whole-file checkbox count: 25,469 complete and 9,342 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
 
 ## Active checkpoint — CP3940 T217 columnar-space reassessment — 2026-12-23 02:31 SGT
