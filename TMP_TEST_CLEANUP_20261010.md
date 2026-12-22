@@ -35076,3 +35076,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Exact `/tmp/go-build*` inventories before and after were identical; no task-owned Go build path remained, and existing unrelated paths were preserved. No benchmark ran because load1/load5/load15 failed the strict `8/8` gate.
 - Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
 - Published the test and cleanup record as `865adb8b7ee3edd71af7c3b216ede3549f310edb`; post-push fetch verified the commit on `origin/master` with zero ahead/behind.
+
+## CP3925 CH-43 fresh benchmark-gate deferral cleanup — 2026-12-22 21:45 SGT
+
+- The strict host gate failed on load15 (`3.97/7.12/8.38`, 8 runnable on 32 CPUs), before benchmark setup. No test or benchmark runner started.
+- `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary path was created. Existing unrelated `/tmp` paths were not touched.
+- Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules.

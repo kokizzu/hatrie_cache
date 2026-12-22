@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3925 CH-43 fresh benchmark-gate deferral — 2026-12-22 21:45 SGT
+
+- A fresh read-only host sample was load1/load5/load15 `3.97/7.12/8.38`, runnable `8` on 32 CPUs. The strict `8/8` gate failed on load15. The process check found no active Go or Make runner. Do not reuse this sample.
+- Inspected `benchmark-ch043-asof-join`: its script directly starts `go test ./hat/hatSql -run '^$' -bench '^BenchmarkCH043BatchAsOfJoin$' -benchmem -benchtime=250ms -count=5` and has no internal host gate. Since the fresh gate failed, the target and Go runner were not invoked.
+- `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No test or benchmark ran and no task-owned temporary path was created. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-22 21:45 (0:10) Rechecked CH-43 benchmark readiness, deferred before setup on the failed load15 gate, and verified the owned-temp inventory was empty.
+- Current whole-file checkbox count: 25,377 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3924 CH-38 bitmap set-operation parity — 2026-12-22 21:27 SGT
 
 - Added deterministic set-reference parity coverage for `BITMAP_OR`, `BITMAP_AND`, and `BITMAP_XOR` across a high-cardinality bitset container, sparse containers, container boundaries, duplicate values, and `uint32` maximum. The tests also assert both inputs remain unchanged and the result does not alias either input. No production code or benchmark changed.
