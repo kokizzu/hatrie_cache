@@ -12,8 +12,10 @@
 - [x] 2026-12-22 15:23 (0:03) Completed baseline and post-split checks, exact reconstruction, and recipe parity; no test-owned temporary files remained.
 - Published the CH-002 split, reviewed plan, and cleanup record as `da68a1e2d089f1d1574fbd535c5faea71654abbc`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [x] 2026-12-22 15:27 (0:04) Published the CH-002 primary-mark workflow split and verified the commit on `origin/master`.
+- Publication receipt `2b3757443d58397e1adda89d60c5f31c256c9002` is on `origin/master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- [x] 2026-12-22 15:28 (0:05) Published the CP3888 progress receipt on `origin/master`.
 - [ ] Screen the next clean oversized Makefile module and choose the next cohesive extraction.
-- Current whole-file checkbox count: 25,278 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Current whole-file checkbox count: 25,279 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3887 MZ-028/MZ-005 arrangement/sealed-run Makefile split — 2026-12-22 15:10 SGT
 
