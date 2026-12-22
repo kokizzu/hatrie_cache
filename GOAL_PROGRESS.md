@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3896 command-wire screen and FTS-039 host-gate deferral — 2026-12-22 16:54 SGT
+
+- Re-read the `hat/hatCommand/wire.go` format negotiation, protobuf request/response conversion, limited decode, and buffer-pool paths against their `BENCHMARK.md` entries. The current saved review already closes or accounts for those nearby candidates; bounded `Pairs` map reuse remains closed to its unchanged unstable A/A schedule. No new wire candidate qualified, no candidate history was retried, and `wire.go` has no worktree diff.
+- Continued with the existing distinct FTS-039 density-aware `TokenPostingsIndex.MatchAnyInto` candidate. Its focused parity and controller/helper tests are already recorded as passing against unchanged production; the production candidate remains unimplemented and unmeasured.
+- Fresh read-only host sample at 16:53:53 SGT: load1/load5/load15 `12.79/14.72/12.78`, 7 runnable tasks, 32 CPUs. The three load values failed the strict `8/8` gate. The benchmark target and runner were not invoked; no setup, test, or timing arm started, and no task-owned temporary path was created.
+- `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`.
+- [x] 2026-12-22 16:55 (0:02) Reconciled the command-wire screen with saved candidate history, selected the existing open FTS-039 candidate, recorded its failed fresh timing gate, validated the Markdown, and verified the temporary audit.
+- Current whole-file checkbox count: 25,297 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3895 MZ-035 fresh host-gate deferral — 2026-12-22 16:44 SGT
 
 - Fresh read-only sample at 16:43:31 SGT reported load1/load5/load15 `10.37/11.06/10.15`, with 20 runnable tasks on 32 CPUs. All three load windows and the runnable count failed the registered strict `8/8` gate.
