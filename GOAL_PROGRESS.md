@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3889 Tarantool keyset/peer workflow Makefile split — 2026-12-22 15:31 SGT
+
+- Rechecked the remaining clean large module `make/tt048-priority-visibility-queue.mk` (3,681 lines). Its contiguous TR-028 keyset-token and TR-045 peer workflow block occupies lines 3061-3143 (83 lines); the exact target names occur only in this module, and `make/tarantool-peer-keyset-workflow-targets.mk` does not exist. The following T042 rejection targets stay outside the extraction.
+- This was read-only screening: no test, production code, Makefile edit, benchmark, or temporary path was created.
+- [x] 2026-12-22 15:31 (0:03) Selected the adjacent Tarantool keyset/peer workflows for the next test-first extraction.
+- [ ] Run baseline split checks, extract the selected TR-028/TR-045 block, verify exact recipes and cleanup, then publish on `master`.
+- Current whole-file checkbox count: 25,282 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3888 CH-002 primary-mark workflow Makefile split — 2026-12-22 15:20 SGT
 
 - Screened the clean 5,573-line `make/c015-simd.mk` after rechecking the oversized module inventory. The contiguous CH-002 primary-mark/index workflow occupies lines 906-960 (55 lines); its target names occur only in this source module, and `make/ch002-primary-mark-workflow-targets.mk` does not exist. The following global engine-catalog targets and preceding M065 include are outside the selection.
@@ -14,7 +22,7 @@
 - [x] 2026-12-22 15:27 (0:04) Published the CH-002 primary-mark workflow split and verified the commit on `origin/master`.
 - Publication receipt `2b3757443d58397e1adda89d60c5f31c256c9002` is on `origin/master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [x] 2026-12-22 15:28 (0:05) Published the CP3888 progress receipt on `origin/master`.
-- [ ] Screen the next clean oversized Makefile module and choose the next cohesive extraction.
+- [x] 2026-12-22 15:31 (0:03) Screened the next clean oversized module and selected the contiguous TR-028/TR-045 Tarantool workflow block; exact target and destination checks passed.
 - Current whole-file checkbox count: 25,279 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3887 MZ-028/MZ-005 arrangement/sealed-run Makefile split — 2026-12-22 15:10 SGT
