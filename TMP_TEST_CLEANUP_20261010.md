@@ -34931,3 +34931,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 
 - The fresh gate failed before the guarded target was invoked; no Go test or benchmark runner, setup, paired control, or timing arm started. No task-owned temporary path was created, so no deletion was needed.
 - Pre-edit and post-edit `make -s verify-benchmark-md-update` passed; each immediate owned-temp audit returned `total: 0`, `remaining: []`. The target created no task-owned temporary path, and the six historical M052ae harness logs were preserved.
+
+## CP3900 Backlog CH-11 crosswalk audit cleanup — 2026-12-22 17:37 SGT
+
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` both passed 4 self-test cases. Each was immediately followed by `make -s optimization-tmp-current-status`, which returned `total: 0`, `remaining: []`.
+- The self-test created no task-owned temporary path; no deletion was needed. No Go test or benchmark ran.

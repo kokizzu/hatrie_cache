@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3900 Backlog CH-11 insert-quorum source mapping — 2026-12-22 17:37 SGT
+
+- Added Backlog `CH-11` to the existing Engine `CH-018` row in `INSPIRATION_CROSSWALK.md`. `CH-11` is the same client-facing request quorum; `TR-02` directly overlaps the current server/request quorum owner. Product `T-U10` binds journal sequence/fence, Round 2 `T201` selects that policy per space, and Redpanda `RPD-006` gates remote-part publication; these are related but different scopes. No exact FTS counterpart was found.
+- Existing owner/tests/benchmark evidence remains authoritative: request quorum is additive/default-off, limited to one eligible public mutation, and cannot roll back a locally successful write after remote quorum failure. Default path was 371.6 vs. 367.2 ns/op (1.01x, both zero allocation); server quorum was 138.822 vs. 130.595 us/op (1.06x, same allocation count); request quorum measured 125.082 us/op, 14,481 B/op, 161 allocs. This is durability behavior, not an eligible performance optimization.
+- No CH-11-specific failed implementation was found. CP3309 held a separate validation-order simplification because it lacked isolated evidence and could change error precedence; preserve that boundary.
+- Raw ID-reference comparison now finds all 151 Engine IDs mentioned in the crosswalk, 13 Backlog IDs and 16 Round 2 IDs still unreferenced. These are lexical reference gaps only, not semantic review totals or eligible-candidate counts.
+- Crosswalk audit self-test passed 4 cases before and after this edit; both immediate owned-temp audits returned `total: 0`, `remaining: []`. No Go test, benchmark, production edit, or behavior change occurred.
+- [x] 2026-12-22 17:37 (0:04) Mapped Backlog CH-11 to the existing CH-018 quorum owner, preserved distinct quorum scopes and evidence, and validated the crosswalk.
+- Current whole-file checkbox count: 25,305 completed and 9,106 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3899 M052ae paired-control fresh host-gate deferral — 2026-12-22 17:27 SGT
 
 - A fresh `/proc/loadavg` sample at 17:27 SGT reported load1/load5/load15 `7.35/6.29/8.00`, with 20 runnable tasks on 32 logical CPUs. Load15 equals 8.00 and runnable tasks exceed 8, so the strict `8/8` gate failed.
