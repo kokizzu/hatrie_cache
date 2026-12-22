@@ -1,0 +1,7 @@
+=== RUN   TestM052AELeftPairedAAControl
+    m052ae_left_paired_aa_runner_test.go:165: m052ae_host_gate=pass loadavg="6.00 5.78 6.75 4/7320 2268868" cpus=32
+    m052ae_left_paired_aa_runner_test.go:165: untimed automatic/fallback result equality failed
+--- FAIL: TestM052AELeftPairedAAControl (0.03s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	0.039s
+FAIL

@@ -35296,3 +35296,9 @@ M052ae/controller/Go-test paths. The retained output is
 - Result: exit code `0`; runner scratch removed: `true`.
 - Durable output: `recovery-artifacts/m052ae-left-paired-aa-20261223-s003/go-test-1797982564118290804.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+
+## M052ae schedule-003 unstable A/A cleanup — 2026-12-23 07:50 SGT
+
+- `make -s benchmark-m052ae-left-paired-aa` passed outer and in-test host gates, then completed all 16 A/A pairs before exiting `2`: exact allocation equality passed in 1/16 pairs, and automatic/fallback/paired spreads were 14.700%/20.258%/23.102% (limit 5%). No candidate timing ran. The one-shot receipt is `closed`; do not repeat schedule 003 unchanged.
+- Runner elapsed `168.639s`; it reported `scratch_removed=True`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-go-test-m052ae-left.*`, `hatrie-go-test-values.*`, and `hatrie-sql-in-*` scans found no paths.
+- Raw log: `recovery-artifacts/m052ae-left-paired-aa-20261223-s003/test-20261222T234304.516293Z.log`. Receipt: `recovery-artifacts/m052ae-left-paired-aa-20261223-s003/paired-aa-control-receipt.json`.

@@ -1,0 +1,57 @@
+=== RUN   TestM052AELeftPairedAAControl
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_host_gate=pass loadavg="4.93 4.96 5.86 5/7244 2399632" cpus=32
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_untimed_result_equality=pass rows=4096 automatic_operators=[{SCAN 0 4096 0xcda209b6b0 0xcda209b6b8 2899919 <nil> <nil>} {HASH JOIN 4224 4096 <nil> <nil> 5701266 <nil> <nil>} {PROJECT 4096 4096 0xcda209b6c0 0xcda209b6c8 8445710 <nil> <nil>}]
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=01 arm=automatic order=automatic/fallback duration_ns=184163282 executions=32 bytes=269015304 allocs=1590890 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=01 arm=fallback order=automatic/fallback duration_ns=181125179 executions=32 bytes=269015432 allocs=1590894 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=01 automatic_over_fallback=1.016773 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=02 arm=fallback order=fallback/automatic duration_ns=194599377 executions=32 bytes=269015328 allocs=1590891 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=02 arm=automatic order=fallback/automatic duration_ns=202380099 executions=32 bytes=269015296 allocs=1590890 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=02 automatic_over_fallback=1.039983 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=03 arm=automatic order=automatic/fallback duration_ns=189421526 executions=32 bytes=269015344 allocs=1590891 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=03 arm=fallback order=automatic/fallback duration_ns=179026882 executions=32 bytes=269015360 allocs=1590891 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=03 automatic_over_fallback=1.058062 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=04 arm=fallback order=fallback/automatic duration_ns=176426391 executions=32 bytes=269015256 allocs=1590889 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=04 arm=automatic order=fallback/automatic duration_ns=176442552 executions=32 bytes=269015320 allocs=1590890 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=04 automatic_over_fallback=1.000092 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=05 arm=automatic order=automatic/fallback duration_ns=180675757 executions=32 bytes=269015352 allocs=1590891 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=05 arm=fallback order=automatic/fallback duration_ns=182129057 executions=32 bytes=269015304 allocs=1590891 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=05 automatic_over_fallback=0.992020 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=06 arm=fallback order=fallback/automatic duration_ns=193123356 executions=32 bytes=269015256 allocs=1590889 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=06 arm=automatic order=fallback/automatic duration_ns=179669430 executions=32 bytes=269015272 allocs=1590889 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=06 automatic_over_fallback=0.930335 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=07 arm=automatic order=automatic/fallback duration_ns=178330933 executions=32 bytes=269015232 allocs=1590888 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=07 arm=fallback order=automatic/fallback duration_ns=181778317 executions=32 bytes=269015344 allocs=1590892 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=07 automatic_over_fallback=0.981035 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=08 arm=fallback order=fallback/automatic duration_ns=212166606 executions=32 bytes=269015304 allocs=1590891 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=08 arm=automatic order=fallback/automatic duration_ns=182357193 executions=32 bytes=269015304 allocs=1590891 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=08 automatic_over_fallback=0.859500 resource_equality=true
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=09 arm=automatic order=automatic/fallback duration_ns=181130189 executions=32 bytes=269015320 allocs=1590890 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=09 arm=fallback order=automatic/fallback duration_ns=185735385 executions=32 bytes=269015272 allocs=1590889 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=09 automatic_over_fallback=0.975206 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=10 arm=fallback order=fallback/automatic duration_ns=176433901 executions=32 bytes=269015232 allocs=1590888 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=10 arm=automatic order=fallback/automatic duration_ns=181419317 executions=32 bytes=269015424 allocs=1590895 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=10 automatic_over_fallback=1.028257 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=11 arm=automatic order=automatic/fallback duration_ns=177009487 executions=32 bytes=269015256 allocs=1590889 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=11 arm=fallback order=automatic/fallback duration_ns=183222817 executions=32 bytes=269015288 allocs=1590889 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=11 automatic_over_fallback=0.966089 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=12 arm=fallback order=fallback/automatic duration_ns=191817901 executions=32 bytes=269015384 allocs=1590892 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=12 arm=automatic order=fallback/automatic duration_ns=201154836 executions=32 bytes=269015416 allocs=1590895 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=12 automatic_over_fallback=1.048676 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=13 arm=automatic order=automatic/fallback duration_ns=192055928 executions=32 bytes=269015272 allocs=1590889 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=13 arm=fallback order=automatic/fallback duration_ns=190988238 executions=32 bytes=269015320 allocs=1590891 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=13 automatic_over_fallback=1.005590 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=14 arm=fallback order=fallback/automatic duration_ns=181237072 executions=32 bytes=269015336 allocs=1590890 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=14 arm=automatic order=fallback/automatic duration_ns=181113849 executions=32 bytes=269015256 allocs=1590889 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=14 automatic_over_fallback=0.999320 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=15 arm=automatic order=automatic/fallback duration_ns=179882746 executions=32 bytes=269015272 allocs=1590889 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=15 arm=fallback order=automatic/fallback duration_ns=195196093 executions=32 bytes=269015408 allocs=1590894 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=15 automatic_over_fallback=0.921549 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=16 arm=fallback order=fallback/automatic duration_ns=181632533 executions=32 bytes=269015320 allocs=1590890 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_window pair=16 arm=automatic order=fallback/automatic duration_ns=177327386 executions=32 bytes=269015272 allocs=1590889 result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_pair pair=16 automatic_over_fallback=0.976297 resource_equality=false
+    m052ae_left_paired_aa_runner_test.go:175: m052ae_left_summary pairs=16 windows_per_arm=16 queries_per_window=32 median_auto_ns=181122019.0 median_fallback_ns=182675937.0 median_paired_ratio=0.995670 auto_spread_pct=14.700 fallback_spread_pct=20.258 paired_spread_pct=23.102 exact_resource_equality=false timing_stable=false result_equality=pass
+    m052ae_left_paired_aa_runner_test.go:175: M052ae unchanged-source control closed: exact resource equality=false, timing stability=false (5% max/min spread)
+--- FAIL: TestM052AELeftPairedAAControl (6.15s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	6.159s
+FAIL

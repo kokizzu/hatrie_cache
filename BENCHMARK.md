@@ -41653,9 +41653,33 @@ Schedule 003 has a separate receipt and test evidence namespace:
 `PREREG-M052AE-LEFT-PAIRED-AA-003`; schedule 002's closed receipt and logs under
 `recovery-artifacts/m052ae-left-paired-aa-20261218/` remain untouched. The
 controller namespace test passed (5 tests), and the full isolated harness
-passed (`hat/hatSql` 0.046 seconds, about 0:38 target wall). No schedule-003
-host gate or timing run has started; run it only after this preregistration is
-published and a fresh gate is eligible.
+passed (`hat/hatSql` 0.046 seconds, about 0:38 target wall). The schedule-003
+host gate and timing run completed after this preregistration was published.
+
+On 2026-12-23 07:43:04 SGT, schedule 003 passed its outer host gate at
+`4.36/4.97/6.04` (5 runnable tasks, 32 CPUs). The isolated test passed its
+fresh in-test gate at `4.93/4.96/5.86` (5 runnable tasks, 32 CPUs), and exact
+ordered row parity passed for all 4,096 rows. The automatic plan reported
+`SCAN`, `HASH JOIN`, and `PROJECT`, with no `NATIVE DATAFLOW` operator, so the
+unchanged-source comparison was applicable.
+
+All 16 pairs completed, but the control is inadmissible. Medians were
+181,122,019 ns for automatic and 182,675,937 ns for fallback; median paired
+automatic/fallback ratio was `0.995670`. Max/min spread was 14.700% for
+automatic, 20.258% for fallback, and 23.102% for paired ratios, exceeding the
+registered 5% cap. Exact bytes/allocations matched in only 1 of 16 pairs; all
+windows ranged from 269,015,232 to 269,015,432 bytes and 1,590,888 to 1,590,895
+allocations. The receipt is `closed`; no candidate timing or production edit
+ran. Runner elapsed time was 168.639 seconds, total target time 168.880
+seconds. The runner removed scratch, and immediate owned-temp audit returned
+total `0`, with no exact-prefix leftovers.
+
+Raw windows are in
+`recovery-artifacts/m052ae-left-paired-aa-20261223-s003/test-20261222T234304.516293Z.log`;
+the closed receipt is in the same directory. Do not retry schedule 003
+unchanged. Any future M052ae timing needs a materially different control
+method that first resolves its observed resource variation and unstable
+timing.
 
 <a id="m052ad-automatic-native-conditional-aggregates"></a>
 ## M052ad: Automatic Native Conditional Aggregates

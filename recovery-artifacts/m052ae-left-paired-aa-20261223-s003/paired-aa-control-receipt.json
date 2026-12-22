@@ -1,0 +1,19 @@
+{
+  "cleanup_elapsed_seconds": 0.191,
+  "cleanup_exact_leftovers": [],
+  "cleanup_exit_code": 0,
+  "cleanup_scratch_removed": true,
+  "cleanup_tmp_status_total": 0,
+  "evidence_dir": "recovery-artifacts/m052ae-left-paired-aa-20261223-s003",
+  "finished_at_utc": "2026-12-22T23:45:53.057345+00:00",
+  "host_load": "4.36/4.97/6.04",
+  "host_logical_cpus": 32,
+  "host_runnable": 5,
+  "outer_host_gate": "pass",
+  "runner_elapsed_seconds": 168.639,
+  "runner_exit_code": 1,
+  "schedule": "PREREG-M052AE-LEFT-PAIRED-AA-003",
+  "schedule_started": true,
+  "started_at_utc": "2026-12-22T23:43:04.225613+00:00",
+  "status": "closed"
+}
