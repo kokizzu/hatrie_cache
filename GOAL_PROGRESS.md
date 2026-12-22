@@ -5,6 +5,7 @@
 - A fresh read-only host sample at 06:23:02 SGT was load1/load5/load15 `11.36/8.14/7.08`, with 3 runnable tasks on 32 CPUs. Load1 and load5 exceeded the registered limit. No CH-038 runner or timed arm started; no task-owned temporary path was created. `/tmp` had 343 GB free.
 - Do not reuse this host sample. Recheck immediately before the complete paired runner; its own prewarm and post-warm gates remain required.
 - [x] 2026-12-23 06:23 (0:03) Deferred CH-038 A/A at the fresh failed host gate; no runner, test, timed arm, or task-owned temporary path was created.
+- Publication receipt: `f1d9cb62f6b06b0e613395dc059de4cb8dd7caa7` is on verified `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. The dirty worktree outside the three checkpoint files was preserved.
 - [ ] Rerun the complete preregistered CH-038 paired schedule from A/A pair 1 after fresh prewarm and post-warm strict gates; accept only if all registered candidate thresholds pass, otherwise restore the frozen production path and record the rejection.
 - Current whole-file checkbox count: 25,491 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
 
