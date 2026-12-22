@@ -8,8 +8,8 @@
 - Review caught and removed a duplicate draft CP3936 block before validation and publication; the published checkpoint will contain one T213 entry.
 - `make -s test-inspiration-crosswalk-audit verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed: four crosswalk audit self-tests, 652 primary catalog IDs, and 114/154 Round 2 references. These are reference counts, not eligible optimization counts. No product code, Go test, or benchmark ran.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary files remained. Existing unrelated working-tree changes remain untouched.
-- [ ] Publish this validated T213 documentation checkpoint to verified upstream `master`, then record the receipt and close this item.
-- Current whole-file checkbox count before publication: 25,394 completed and 9,195 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+- [x] 2026-12-23 01:30 (0:08) Published the T213 mapping, retry boundary, and cleanup record in commit `bf2c65cc860f655fb811c8e605cfce850348d5ec`; a post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- Current whole-file checkbox count: 25,395 completed and 9,194 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
 
 ## Active checkpoint — CP3935 T212 replica-ack retention crosswalk — 2026-12-23 01:18 SGT
 
