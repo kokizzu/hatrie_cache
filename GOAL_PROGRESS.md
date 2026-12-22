@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3904 M052ae fresh host-gate deferral — 2026-12-22 18:09 SGT
+
+- A fresh read-only `/proc/loadavg` sample was `13.62/18.27/15.77`, with 6 runnable tasks on 32 logical CPUs. All three load windows exceeded the strict M052ae `8/8` limit. Process inspection found no active M052ae target or benchmark runner.
+- The guarded M052ae target was not invoked; no Go test, paired-control arm, benchmark setup, or candidate timing ran. No task-owned temporary path was created. This is an environment deferral, not a candidate result; do not reuse this sample. Retry only after a fresh eligible strict `8/8` sample.
+- [x] 2026-12-22 18:09 (0:01) Rechecked the M052ae host gate and deferred before runner invocation; no test or task-owned scratch was created.
+- [ ] Publish the CP3904 host-gate deferral checkpoint to verified `master` and verify the upstream receipt.
+- Current whole-file checkbox count: 25,333 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3903 Backlog CH-27 external dictionary-cache crosswalk — 2026-12-22 18:05 SGT
 
 - Reconciled Backlog `CH-27` against `hatDictionary.Dictionary`, its guide/tests, saved five-sample benchmark, current non-test callers, and related catalog rows. The implementation bounds refresh batches, entries, and logical bytes; uses TTL and approximate-LRU eviction; and leaves stale-on-error disabled by default. No non-test in-repository caller of `hatDictionary.New` was found.
