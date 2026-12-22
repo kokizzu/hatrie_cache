@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3950 CH-038 streamed bitmap set-operation candidate — 2026-12-23 05:23 SGT
+
+- The previously passing `BITMAP_OR`/`AND`/`XOR` parity matrix from CP3924 remains the test-first baseline. Replaced the current helper's two `SQLBitmap.Values()` materializations with read-only `RoaringBitmap.VisitContainers` traversal; intersection still visits the smaller operand and uses the same exact membership checks. The result remains independently owned and input bitmaps remain unchanged.
+- `make -s test-ch038` passed after the candidate edit (`hat/hatSql`, 0.014s; command wall time 15.58s). Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact scans for `hatrie-go-test-values.*` and `hatrie-sql-in-*` were empty. `gofmt` and scoped `git diff --check` passed.
+- Preregistered paired schedule 001 in `BENCHMARK.md`: nine operation/shape workloads; ten alternating 500 ms same-source baseline A/A pairs first; candidate timing only if A/A ratios/resources pass; require exact parity, lower bytes and allocations, and no more than 3% latency regression. The runner is not implemented or executed yet.
+- No performance sample exists for the candidate. The fresh 05:07 SGT host sample (`20.35/18.42/12.81`, 8 runnable tasks, 32 CPUs) failed all three load limits, so no benchmark started. The production edit remains local and unaccepted; roll it back if any registered gate fails.
+- `make -s verify-benchmark-md-update` passed after the preregistration; the immediate owned-temp audit returned total `0`, and scoped `git diff --check` passed. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-23 05:23 (0:16) Ran the CH-038 focused correctness suite after the streaming candidate edit and verified immediate temporary cleanup.
+- [ ] Implement and test the script-backed paired A/A and candidate runner; run timing only after a fresh strict host gate, and roll back if candidate thresholds fail.
+- Current whole-file checkbox count: 25,486 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3949 TT-011 fresh host-gate deferral — 2026-12-23 05:07 SGT
 
 - Rechecked the registered `TT011-PIT-PAIRED-2S-10PAIR-002` A/A gate. The fresh sample was load1/load5/load15 `20.35/18.42/12.81`, with 8 runnable tasks on 32 CPUs. All three load limits failed; no runner or timed arm started. Unrelated Make/Goose workloads were active and left untouched.

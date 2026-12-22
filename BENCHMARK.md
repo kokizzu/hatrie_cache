@@ -26529,6 +26529,37 @@ at these medians:
 The paired rerun is included because the control varied between benchmark
 invocations; both paths in each table use the same workload shape.
 
+### CH-038 streaming bitmap set operations — paired schedule 001 (preregistered)
+
+The baseline is the current-primary `Values()` plus `Add` implementation of
+`sqlCombineBitmaps`, to be frozen in a benchmark helper. The candidate streams
+members from `RoaringBitmap.VisitContainers` into an independent result,
+avoiding the two intermediate `[]uint32` snapshots while preserving the
+smaller-side intersection and membership checks. The SQL result contract and
+input ownership remain unchanged.
+
+Measure `BITMAP_OR`, `BITMAP_AND`, and `BITMAP_XOR` on three prebuilt shapes:
+dense/dense with overlap, sparse/sparse with both overlap and disjoint members,
+and mixed sparse/dense containers. Construct operands outside the timed loop;
+check exact result values and unchanged inputs in the focused parity suite.
+
+The script-backed runner must compile and warm both arms before a fresh strict
+host gate, then pin only benchmark child processes to one selected allowed CPU
+with `GOMAXPROCS=1`. First run ten alternating 500 ms same-source baseline
+A/A pairs for every workload. Require each arm's median ratio within 5%, at
+least 8/10 pair ratios within 10%, and exact median bytes/op and allocations/op.
+Only after every A/A workload passes, run ten alternating 500 ms baseline /
+candidate pairs with the same input and CPU settings.
+
+Accept only if every candidate result matches exactly, no workload allocates
+more bytes or objects, dense and mixed workloads each save at least one
+allocation, and no workload's median latency regresses by more than 3%. If any
+control is unstable or any candidate gate fails, restore the frozen production
+path and record the rejection; do not repeat this schedule unchanged. As of
+2026-12-23, the test-first candidate passes `make -s test-ch038`, but no timing
+has run, the candidate is still local and unaccepted, and the fresh host gate
+at 05:07 SGT failed all three load limits (`20.35/18.42/12.81`).
+
 ## CH-040 t-digest percentile
 
 This benchmark compares the existing GK-style `APPROX_PERCENTILE` aggregate
