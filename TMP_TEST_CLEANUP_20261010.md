@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3914 CH-38 bitmap crosswalk checks — 2026-12-22 19:57 SGT
+
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` each passed all 4 cases. Each immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`.
+- No Go test or benchmark ran; saved CH-38 benchmark evidence was read only. No task-owned temporary path was created and no deletion was needed. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+
 ## CP3913 CH-37 aggregate-state crosswalk — 2026-12-22 19:47 SGT
 
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` each passed all 4 cases. The immediate `make -s optimization-tmp-current-status` after each run returned `total: 0`, `remaining: []`.

@@ -867,6 +867,39 @@ and this row alone does not nominate another behavior-preserving production
 change. See [aggregate state behavior](AGGREGATE_COMBINATORS.md) and the
 [CH-037 state benchmark](BENCHMARK.md#ch-037-argmin-argmax-aggregate-state).
 
+### Backlog owner detail: CH-38 bitmap aggregates and set operations
+
+Backlog `CH-38` maps to SQL `BITMAP_AGG`, `BITMAP_COUNT`, `BITMAP_CONTAINS`,
+`BITMAP_OR`, `BITMAP_AND`, and `BITMAP_XOR`. Product `CH-U17` uses an adaptive
+bitmap representation for literal `IN` sets, while Tarantool `TR-26`/`TT-022`
+and Round 2 `T221` cover value-to-row membership indexes; these share bitmap
+machinery but have different query owners. FTS-003 intersection counting and
+FTS-005 posting-block seeking are related substrate work, not this SQL
+aggregate surface. Engine `CH-038` is aggregate combinators, a numeric
+collision; it is not the Backlog `CH-38` bitmap row. No exact Materialize I/O
+or Redpanda owner was found.
+
+The current SQL value is `hatSql.SQLBitmap`, backed by
+`hatDataStructure.RoaringBitmap`, and its implementation lives in
+`hat/hatSql/bitmap_aggregates.go`. `bitmap_aggregate_test.go` covers aggregate
+range/type validation, membership, union/intersection/XOR results, JSON
+encoding, and grouped queries; the implementation skips NULL inputs. The saved
+16,384-row/64-group/4,096-value
+comparison measured `BITMAP_COUNT(BITMAP_AGG(value))` at 10,930,271 ns/op,
+15,521,877 B/op, and 83,123 allocations versus `GROUP_UNIQ_ARRAY(value)` at
+21,833,893 ns/op, 16,124,711 B/op, and 82,867 allocations: 2.00x lower CPU,
+3.7% fewer bytes, and 0.3% more allocations. JSON still exposes sorted values.
+This measures bitmap cardinality aggregation, not an end-to-end FTS or
+storage-index gain. `BITMAP_OR`/`AND`/`XOR` do not have a separate saved
+performance comparison; the current SQL helper copies input values and adds
+members into a new result, so a direct container-operation path is only a
+candidate for a separate parity and matched-benchmark screen. No failed
+implementation for this SQL aggregate/set-operation owner was found; prior
+Roaring membership and intersection attempts belong to different owners. The
+old Engine `CH-038` `OR_NULL` compilation deferral is also a different,
+numerically colliding owner and is not bitmap evidence. See the
+[CH-038 bitmap benchmark](BENCHMARK.md#ch-038-sql-bitmap-aggregates).
+
 ### Current ClickHouse release screen — 26.12
 
 The [26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/)
