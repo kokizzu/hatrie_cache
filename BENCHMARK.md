@@ -46371,6 +46371,12 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - The script's isolated `GOCACHE` trap removed its cache. Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; an exact `/tmp/hatrie-cache-ch048-between-test.*` scan was empty.
 - This is an environment deferral. The production hunk remains unaccepted, and no rollback decision can be based on performance without a candidate result. Do not reuse this sample; retry schedule 002 only after a fresh eligible gate.
 
+## CH-048 dynamic BETWEEN schedule 002 — fresh correctness and host-gate deferral — 2026-12-23 03:48 SGT
+
+- `make -s test-ch048-between` passed `hat/hatSql` in `0.020s` (target wall time about 30s). The test wrapper removed its isolated `GOCACHE`; the immediate owned-temp audit returned total `0`, `remaining: []`, and an exact `/tmp/hatrie-cache-ch048-between-*` scan was empty.
+- `make -s benchmark-ch048-between-thread-cpu` sampled load1/load5/load15 `9.49/7.77/6.50`, 2 runnable tasks on 32 CPUs. Load1 failed the strict `8/8` gate; the target printed `runner_not_invoked` and `calibration_result=deferred` in `0.06s`. No setup, unchanged-source control, or candidate timing ran. Do not reuse this sample.
+- The immediate owned-temp audit returned total `0`, `remaining: []`; the evidence directory still contains only the two previous helper logs. Production remains unchanged and unaccepted, with no candidate performance result.
+
 ## M052ae paired-control one-shot host-gate deferral — 2026-12-22 14:03 SGT
 
 - A fresh `/proc/loadavg` sample at 14:03:32 SGT was `10.08/10.85/11.32`, with 10 runnable tasks on 32 logical CPUs. All load windows exceeded the strict `<8` limit, and runnable tasks exceeded the limit of 8.

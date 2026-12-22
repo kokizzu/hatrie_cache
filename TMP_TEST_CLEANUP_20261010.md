@@ -35192,3 +35192,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-ch043-asof-join-cursor-aa` deferred at its fresh 8/8 gate: load1/load5/load15 `10.03/7.07/5.87`, 3 runnable tasks on 32 CPUs. The load1 limit failed; the target returned `runner_not_invoked` in 0.06s, before Go test or benchmark startup.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. The exact `recovery-artifacts/ch043-asof-join-cursor-aa-20261222` path is absent. No task-owned scratch was created; no unrelated `/tmp` path was touched.
 - `make -s verify-benchmark-md-update` passed in 0.08s; its immediate owned-temp audit returned total `0`, `remaining: []` in 0.08s. Scoped `git diff --check` passed. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+
+## CP3945 CH-048 schedule-002 correctness and gate deferral cleanup — 2026-12-23 03:48 SGT
+
+- `make -s test-ch048-between` passed `hat/hatSql` in `0.020s` (target wall time about 30s). Its isolated `GOCACHE` trap removed the test cache. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp/hatrie-cache-ch048-between-*` scan found no paths.
+- `make -s benchmark-ch048-between-thread-cpu` deferred before runner startup at load1/load5/load15 `9.49/7.77/6.50`, 2 runnable tasks on 32 CPUs. The load1 gate failed; target wall time was `0.06s`, with `runner_not_invoked`. Immediate owned-temp audit returned total `0`, `remaining: []`. The evidence directory retained only its two prior helper logs; no task-owned temporary path was created.
+- Make emitted pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules. No candidate timing, production edit, rollback, or test-owned residue resulted.
+- `make -s verify-benchmark-md-update` passed in 0.07s; its immediate owned-temp audit returned total `0`, `remaining: []` in 0.06s. Scoped `git diff --check` passed.

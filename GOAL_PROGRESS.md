@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3945 CH-048 schedule-002 correctness and gate deferral — 2026-12-23 03:48 SGT
+
+- Rechecked the active dynamic numeric `BETWEEN` candidate. `make -s test-ch048-between` passed `hat/hatSql` in 0.020s (target wall time about 0:30); this validates correctness on the current worktree but is not performance evidence.
+- `make -s benchmark-ch048-between-thread-cpu` sampled load1/load5/load15 `9.49/7.77/6.50`, 2 runnable tasks on 32 CPUs. Load1 failed the strict 8/8 gate. The target printed `runner_not_invoked` and `calibration_result=deferred`; target wall time was 0.06s. No control or candidate timing ran, no performance result exists, and no production rollback decision was made. Do not reuse this sample.
+- After the focused test, the immediate owned-temp audit returned total `0`, `remaining: []`; the exact `/tmp/hatrie-cache-ch048-between-*` scan was empty. After the gated target, the immediate audit again returned total `0`; the evidence directory still contains only its two earlier helper logs.
+- The candidate hunk remains unaccepted in the existing dirty `query.go`; that file also contains unrelated changes. No code, test, Makefile, or artifact paths were staged or edited by this checkpoint.
+- `make -s verify-benchmark-md-update` passed in 0.07s; its immediate owned-temp audit returned total `0`, `remaining: []` in 0.06s. Scoped `git diff --check` passed. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- [x] 2026-12-23 03:48 (0:12) Re-ran CH-048 correctness and its guarded schedule-002 gate; correctness passed, timing deferred before runner startup, and both temporary-file checks were clean.
+- [ ] Publish the validated CP3945 documentation checkpoint to the verified primary branch; keep the candidate unaccepted until matched performance evidence exists.
+- CH-048 schedule 002 remains open only for a future fresh eligible 8/8 gate; its unchanged-source control and candidate performance are still unmeasured.
+- Current whole-file checkbox count: 25,479 complete / 9,337 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3944 CH-043 cursor host-gate deferral — 2026-12-23 03:36 SGT
 
 - Reopened the CH-043 SQL ASOF cursor screen from CP3928. `executeSQLAsofJoin` still performs per-left-row binary searches; the cursor remains test-only with boundary parity coverage. The registered thresholds are at least 5% faster on monotonic input and no more than 3% slower on interleaved input, with end-to-end SQL confirmation required before production wiring.
