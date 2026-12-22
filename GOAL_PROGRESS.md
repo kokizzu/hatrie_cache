@@ -6,8 +6,9 @@
 - Extracted the contiguous 77-line MZ-028 temporal-arrangement/MZ-005 sealed-run block from `make/tt048-priority-visibility-queue.mk:3013-3089` into `make/mz-arrangement-sealed-run-targets.mk` (76 lines, 2,360 bytes), replacing it at its original position with an include. The reviewed plan found 20 recipe-bearing targets and is retained at `recovery-artifacts/makefile-split-mz028-mz005-targets-20261222/plan.json` (729 bytes, mode 0600).
 - `make -s makefile-split-verify` reconstructed the exact pre-split source. Post-extraction modularization verification passed; split tests passed 2/2 in 0.373s; the immediate owned-temp audit returned `total: 0`, `remaining: []`. The same four-target dry-run checksum remained `77906551 190`.
 - No Go test, benchmark, product source, public API, or runtime behavior changed. `make/tt048-priority-visibility-queue.mk` decreased from 3,756 to 3,681 lines. Existing duplicate-recipe warnings come from unrelated dirty Makefile modules.
-- [ ] Commit and publish the split, reviewed plan, and cleanup record to the verified upstream `master`; verify the published commit and zero ahead/behind.
-- Current whole-file checkbox count: 25,274 completed and 9,108 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published the split, reviewed plan, and cleanup record as `6505dc4d970d65d0f407ad91162649ca4bc84c9e`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 15:14 (0:04) Published the MZ-028/MZ-005 workflow split and verified the exact commit on `origin/master`.
+- Current whole-file checkbox count: 25,275 completed and 9,107 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3886 MZ-020/MZ-021 sink-workflow Makefile split — 2026-12-22 14:58 SGT
 
