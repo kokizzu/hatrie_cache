@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3916 Backlog CH-40 quantile variants crosswalk — 2026-12-22 20:15 SGT
+
+- Mapped Backlog `CH-40` to the existing GK `APPROX_PERCENTILE` and opt-in `APPROX_TDIGEST_PERCENTILE` query paths. Product `CH-U43` and Round 2 `C223d` add SQL/wire t-digest state transfer; Engine `CH-039` covers approximate streaming, while Engine `CH-040` is the arg-extreme numeric collision. Materialize `MZ-040` is exact weighted order statistics, not an approximate sketch.
+- The saved 10,000-row p99 benchmark shows GK at 2,935,121 ns/op, 17,528 B/op, 36 allocations, and t-digest at 3,946,271 ns/op, 35,200 B/op, 38 allocations. T-digest wins the cited adversarial p99.9 accuracy case but is slower and remains opt-in. Kept C223d's separate 65,536-value centroid-bound codec mismatch out of this SQL query result.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases; the immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran; saved evidence was read only. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-22 20:15 (0:02) Mapped CH-40's query owner, state-transfer overlaps, measured accuracy/performance tradeoff, and separate codec issue; crosswalk audit passed.
+- [ ] Publish the validated CH-40 source mapping on the verified primary branch and confirm upstream.
+- Current whole-file checkbox count: 25,359 completed and 9,193 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3915 Backlog CH-39 automatic distinct crosswalk — 2026-12-22 20:09 SGT
 
 - Mapped Backlog `CH-39` to `AUTO_COUNT_DISTINCT` exact-key storage with HLL promotion. Engine `CH-039` approximate streaming, Product `CH-U42` mergeable SQL HLL states, and Round 2 `C223` are related but do not implement the same exact-versus-approximate policy. Kept Product `CH-U17` literal membership sets separate.

@@ -931,6 +931,35 @@ host-gated executor proposal, not a continuation of this rejected state-key
 change. See the [CH-039 benchmark](BENCHMARK.md#ch-039-automatic-distinct-state-selection)
 and [rollback record](GOAL_PROGRESS.md#cp3514--ch-039-raw-string-candidate-rejection-and-rollback--2026-12-16).
 
+### Backlog owner detail: CH-40 GK and t-digest percentile variants
+
+Backlog `CH-40` compares the existing GK-style `APPROX_PERCENTILE` with the
+opt-in SQL `APPROX_TDIGEST_PERCENTILE`. Product `CH-U43` adds t-digest state
+and merge syntax, and Round 2 `C223d` owns the compact HAG1 t-digest state
+codec; those transfer APIs are related but are not query-percentile timing
+results. Engine `CH-039` covers global streaming approximate aggregates,
+while Engine `CH-040` is the unrelated argMin/argMax numeric collision.
+Materialize `MZ-040` is an importable exact weighted order-statistics
+operator with automatic SQL planner wiring still open, not an approximate
+GK/t-digest sketch. FTS-018's term-bucket `select_nth` is adjacent without an
+FTS percentile collector; no exact Tarantool or Redpanda percentile owner was
+found.
+
+The SQL aggregate uses `hat/hatSql/approx_aggregate.go`; focused query coverage
+is in `tdigest_aggregate_test.go`. On the saved 10,000-row, tail-heavy p99
+fixture, GK measured 2,935,121 ns/op, 17,528 B/op, and 36 allocations, while
+t-digest measured 3,946,271 ns/op, 35,200 B/op, and 38 allocations: 1.34x
+slower and 2.01x the bytes. In a separate adversarial p99.9 case, GK returned
+10,900,000 against an exact 1,000,000 while t-digest returned 1,000,000. This
+is an accuracy tradeoff and remains opt-in, not a general speed optimization.
+Round 2 `C223d` also records a 65,536-value centroid-bound mismatch in its
+wire-state path; keep that codec correctness issue separate from SQL query
+percentiles and do not infer a query-performance regression from it. No new
+behavior-preserving speed candidate is selected from this row. See the
+[SQL percentile guide](SQL_TDIGEST_PERCENTILE.md),
+[query benchmark](BENCHMARK.md#ch-040-t-digest-percentile), and
+[C223d codec record](BENCHMARK.md#ch-063-compact-mergeable-tdigest-aggregate-state).
+
 ### Current ClickHouse release screen — 26.12
 
 The [26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/)
