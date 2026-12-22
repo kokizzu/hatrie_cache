@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3901 Backlog CH-28 dictionary-version crosswalk — 2026-12-22 17:48 SGT
+
+- Reconciled Backlog `CH-28` against `hat/hatDictionary.Dictionary`, `CH028_DICTIONARY_VERSION_FALLBACK.md`, its focused tests, benchmark, current call sites, and the other idea catalogs. `VersionedSource`, `RefreshAtVersion`, and `LookupAtVersion` implement source-version pinning; explicit miss/error fallback carries source version and fallback provenance. The three focused tests cover mixed-version rejection, fallback results, and default-off fallback.
+- No non-test in-repository caller of the `hatDictionary` API/resolver was found. Engine `CH-049` is a separate `hatSql` registry with immutable snapshots and last-good refresh behavior, without expected source-version pinning. Round 2 `C215` overlaps on TTL/last-known-good refresh; `C216` covers dictionary layout selection. Product `CH-U47` is the broader SQL function family, not this low-level source-version contract. No exact FTS or Redpanda owner was found.
+- The saved five-sample CH-028 microbenchmark reports 105.9 ns/op for cached expected-version hits versus 86.88 ns/op unversioned (1.22x slower); both paths use 0 B/op and 0 allocs/op. This is additive consistency/fallback behavior, not an eligible current-path optimization. No Backlog CH-28-specific failed implementation was found; Engine `CH-028` worker-cap calibration closures are unrelated.
+- `make -s test-inspiration-crosswalk-audit` passed 4 cases before and after the crosswalk edit. Each immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test, production benchmark, or source behavior change was needed.
+- [x] 2026-12-22 17:48 (0:09) Mapped CH-28's current owner, caller status, tests, benchmark, overlaps, and failure history; excluded this additive feature from eligible optimizations and passed the crosswalk audit.
+- [ ] Publish the CH-28 crosswalk and checkpoint on verified `master`, then verify the upstream receipt.
+- Current whole-file checkbox count: 25,327 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3900 Backlog CH-11 insert-quorum source mapping — 2026-12-22 17:37 SGT
 
 - Added Backlog `CH-11` to the existing Engine `CH-018` row in `INSPIRATION_CROSSWALK.md`. `CH-11` is the same client-facing request quorum; `TR-02` directly overlaps the current server/request quorum owner. Product `T-U10` binds journal sequence/fence, Round 2 `T201` selects that policy per space, and Redpanda `RPD-006` gates remote-part publication; these are related but different scopes. No exact FTS counterpart was found.
