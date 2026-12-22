@@ -35214,3 +35214,10 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s benchmark-ch048-between-thread-cpu` deferred before runner startup at load1/load5/load15 `9.49/7.77/6.50`, 2 runnable tasks on 32 CPUs. The load1 gate failed; target wall time was `0.06s`, with `runner_not_invoked`. Immediate owned-temp audit returned total `0`, `remaining: []`. The evidence directory retained only its two prior helper logs; no task-owned temporary path was created.
 - Make emitted pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules. No candidate timing, production edit, rollback, or test-owned residue resulted.
 - `make -s verify-benchmark-md-update` passed in 0.07s; its immediate owned-temp audit returned total `0`, `remaining: []` in 0.06s. Scoped `git diff --check` passed.
+
+## CP3951 CH-038 scientific-notation parser harness cleanup — 2026-12-23 06:18 SGT
+
+- `make -s test-ch038-bitmap-setops-benchmark-harness` first failed on the new scientific-notation case, reproducing the runner's parser error. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- After the parser fix, the same target passed all 10 tests. Its immediate owned-temp audit again returned total `0`, `remaining: []`. No Python bytecode or task-owned temporary path remained.
+- The earlier full runner attempt removed `/tmp/hatrie-ch038-bitmap-_x8d_nw5`; its immediate audit and exact owned-prefix scan were empty. Unrelated `/tmp` entries were preserved.
+- `make -s verify-benchmark-md-update` passed after recording the parser failure and retry condition; its immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check` passed.

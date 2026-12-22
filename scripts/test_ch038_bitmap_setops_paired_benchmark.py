@@ -63,6 +63,11 @@ class CH038PairedBenchmarkTests(unittest.TestCase):
 
         self.assertEqual((925.5, 512, 8), parse_benchmark_output(output))
 
+    def test_parser_accepts_scientific_notation_for_large_ns_values(self) -> None:
+        output = f"{BENCHMARK_NAME}-1  2  1.23e+06 ns/op  4096 B/op  8 allocs/op\n"
+
+        self.assertEqual((1_230_000, 4096, 8), parse_benchmark_output(output))
+
     def test_identical_source_arms_pass_aa_calibration(self) -> None:
         accepted, summaries = evaluate_aa_calibration(self._measurements())
 

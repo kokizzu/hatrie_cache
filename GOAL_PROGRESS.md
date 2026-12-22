@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3951 CH-038 paired-runner parser repair — 2026-12-23 06:18 SGT
+
+- The 06:07 SGT full paired-runner attempt passed prewarm (`6.94/6.31/6.04`, 6 runnable tasks, 32 CPUs), baseline parity (191.331s), candidate parity (50.798s), both warmups (~2.20s), and the post-warm strict gate (`6.34/6.95/6.38`, 4 runnable tasks, 32 CPUs). Its first A/A Go output used scientific notation for `ns/op`; the parser rejected it and stopped before recording a valid A/A pair. Candidate timing never started. Discard that incomplete A/A attempt; resume at A/A pair 1 only after the complete runner's fresh gates pass.
+- Test-first repair: the focused harness first failed on the new scientific-notation regression case, then passed all 10 tests after the parser accepted decimal and exponent forms. `make -s optimization-tmp-current-status` returned total `0`, `remaining: []` after both the failing and passing harness runs. The failed runner itself reported removal of `/tmp/hatrie-ch038-bitmap-_x8d_nw5`; its immediate audit was also zero and the exact owned-prefix scan was empty.
+- This fixes only benchmark-output parsing. It does not qualify or reject the streamed bitmap implementation. No valid A/A result or candidate timing exists; the production candidate remains unaccepted.
+- [x] 2026-12-23 06:18 (0:02) Fixed scientific-notation parsing test-first; all 10 harness tests passed and each run's owned-temp audit was empty.
+- [ ] Rerun the complete preregistered CH-038 paired schedule from A/A pair 1 after fresh prewarm and post-warm strict gates; accept only if all registered candidate thresholds pass, otherwise restore the frozen production path and record the rejection.
+- Current whole-file checkbox count: 25,490 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3950 CH-038 streamed bitmap set-operation candidate — 2026-12-23 05:23 SGT
 
 - The previously passing `BITMAP_OR`/`AND`/`XOR` parity matrix from CP3924 remains the test-first baseline. Replaced the current helper's two `SQLBitmap.Values()` materializations with read-only `RoaringBitmap.VisitContainers` traversal; intersection still visits the smaller operand and uses the same exact membership checks. The result remains independently owned and input bitmaps remain unchanged.

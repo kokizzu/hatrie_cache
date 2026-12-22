@@ -26560,9 +26560,27 @@ more bytes or objects, dense and mixed workloads each save at least one
 allocation, and no workload's median latency regresses by more than 3%. If any
 control is unstable or any candidate gate fails, restore the frozen production
 path and record the rejection; do not repeat this schedule unchanged. As of
-2026-12-23, the test-first candidate passes `make -s test-ch038`, but no timing
-has run, the candidate is still local and unaccepted, and the fresh host gate
-at 05:07 SGT failed all three load limits (`20.35/18.42/12.81`).
+2026-12-23, the test-first candidate passes `make -s test-ch038`, but it is
+still local and unaccepted. A later runner attempt passed prewarm, both parity
+archives, warmups, and the post-warm host gate, then failed to parse the first
+A/A benchmark output because Go printed `ns/op` in scientific notation. No
+valid A/A pair or candidate timing was recorded. The parser now accepts this
+format and its focused 10-test harness passes; a later full attempt must start
+from A/A pair 1 after fresh gates. The earlier 05:07 SGT host sample still
+failed all three load limits (`20.35/18.42/12.81`).
+
+Run history for paired schedule 001:
+
+- At 06:07 SGT, the prewarm sample was `6.94/6.31/6.04` with 6 runnable tasks
+  on 32 CPUs. Baseline parity took 191.331s, candidate parity took 50.798s,
+  both warmups took about 2.20s, and the post-warm sample was
+  `6.34/6.95/6.38` with 4 runnable tasks. The first A/A Go output was rejected
+  by the parser; its numeric sample was not retained. Candidate timing did not
+  start, so this attempt provides no stability or performance result.
+- The runner removed `/tmp/hatrie-ch038-bitmap-_x8d_nw5`; immediate owned-temp
+  inventory returned total `0`, `remaining: []`, and the exact CH-038 prefix
+  scan was empty. The regression test reproduced the parser failure before the
+  regex fix; all 10 parser/gate harness tests passed after the fix.
 
 ## CH-040 t-digest percentile
 
