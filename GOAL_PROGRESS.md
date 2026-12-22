@@ -1,5 +1,14 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3918 CH-38 baseline and benchmark gate — 2026-12-22 20:36 SGT
+
+- Re-ran the existing CH-38 focused correctness baseline against the current checkout: `make -s test-ch038` passed (`hat/hatSql`, 0.006s; wrapper wall time about 1.7s). Its immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`; no test-owned path needed removal.
+- A fresh read-only host sample at 20:36:03 SGT was load1/load5/load15 `7.95/8.09/8.25`, with 6 runnable tasks on 32 logical CPUs. The strict `8/8` gate failed on load5 and load15. Neither CH-38 benchmark target nor its Go runner was invoked; do not reuse this sample. No direct set-operation candidate or production code changed.
+- Make emitted existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- [x] 2026-12-22 20:36 (0:04) Re-ran the CH-38 pre-change correctness test, verified test-owned temporary cleanup, and deferred timing on a fresh failed host gate.
+- Keep CH-38 direct `BITMAP_OR`/`AND`/`XOR` parity and matched timing pending until a fresh eligible host sample.
+- Current whole-file checkbox count: 25,363 completed and 9,192 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3917 Backlog CH-41 bounded GROUP_ARRAY crosswalk — 2026-12-22 20:24 SGT
 
 - Mapped Backlog `CH-41` to the existing literal-bounded SQL form `GROUP_ARRAY(value, limit)`. It retains the first `limit` values after `FILTER` and stops evaluating later rows; the one-argument form remains unbounded. Engine `CH-041` is grouping sets, an unrelated numeric collision. No exact Product Idea Gaps, Round 2, FTS, Tarantool, Materialize I/O, or Redpanda owner was found.
