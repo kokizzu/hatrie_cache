@@ -35089,3 +35089,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Each validation was followed by an immediate owned-temp audit with total `0`, `remaining: []`; the exact `/tmp/go-build*` inventory stayed at 35 paths. No test or benchmark runner started and no task-owned temporary file was created.
 - Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules. Two absent read-only catalog filenames were recorded in `GOAL_PROGRESS.md`; no catalog data changed.
 - Published the documentation checkpoint as `6d76c9bf691c01c98ff3fbcfcbee1880f86dc29f`; post-push fetch verified the same tip on `origin/master` with zero ahead/behind. No temporary files were created for publication.
+
+## CP3927 CH-43 gate recheck and CH-45 owner screen cleanup — 2026-12-22 22:23 SGT
+
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases. The post-edit `make -s inspect-core-catalog-crosswalk` passed with the same 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 reverse-reference counts. Each validation was followed immediately by `make -s optimization-tmp-current-status`, which returned total `0`, `remaining: []`.
+- The fresh CH-43 host gate failed at `8.40/9.74/8.87` load and 10 runnable tasks on 32 CPUs. No test or benchmark runner started, and the unrelated music-analyzer process was left untouched. No task-owned temporary file was created.
+- Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules. A catalog search used two absent filenames, exited 2, and changed no files; the corrected inventory and no-retry note are recorded in `GOAL_PROGRESS.md`.

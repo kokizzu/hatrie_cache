@@ -1038,6 +1038,36 @@ comparison unchanged. See [CH-044 benchmark history](BENCHMARK.md#ch-44-interval
 [CH-44 interval-join notes](CH044_INTERVAL_JOIN_MAINTENANCE.md), and
 [MZ-29 incremental-join notes](MZ029_INCREMENTAL_INTERVAL_JOIN.md).
 
+### Backlog owner detail: CH-45 global join broadcast planning
+
+Backlog `CH-45` maps to the caller-owned
+`hatSql.GlobalJoinBroadcastPlanner`. It caches bounded fingerprint, epoch, and
+shape metadata and reports whether a caller should materialize one small
+`GLOBAL IN`/`GLOBAL JOIN` result for worker fanout or execute per worker. The
+planner performs no remote query, transport, payload retention, or SQL
+execution; a non-test search found no in-repository caller outside its
+definition file. Tests cover epoch-aware reuse, large-result fallback,
+validation, and bounded invalidation.
+
+The saved eight-worker benchmark measures local bookkeeping only: naive
+per-worker accounting is 2.681 ns/op, a cached plan hit 39.10 ns/op, and a cold
+plan 117.0 ns/op, all with zero allocated bytes and allocations. It does not
+measure remote database work, network transfer, serialization, or the caller's
+payload lifecycle. Keep this as an opt-in integration primitive, not a
+current-path optimization result. Reopen only with a concrete consumer and an
+end-to-end workload that includes repeated remote work and fanout costs.
+
+Engine `MZ-031` includes build-side broadcast in a skew-aware exchange policy,
+but automatic planner/executor integration remains future work. Product
+`T-U14` concerns virtual-shard bucket migration, Round 2 `M240` adds diagnostic
+exchange topology, and Redpanda `RPD-029` coalesces identical in-flight
+remote-part reads. These are adjacent mechanisms with different ownership or
+effects. No exact FTS, Tarantool, or Materialize I/O execution owner was found.
+No CH-45-specific failed candidate or rollback was found; do not repeat the
+saved bookkeeping comparison unchanged. See
+[CH-045 benchmark history](BENCHMARK.md#ch-045-global-in-global-join-broadcast-planning)
+and [CH-045 planning notes](CH045_GLOBAL_JOIN_BROADCAST_PLANNING.md).
+
 ### Current ClickHouse release screen — 26.12
 
 The [26.12 release call](https://presentations.clickhouse.com/2026-release-26.12/)

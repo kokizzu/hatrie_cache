@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3927 CH-43 gate recheck and CH-45 owner screen — 2026-12-22 22:17 SGT
+
+- Fresh `/proc/loadavg` at 22:17 SGT was `8.40/9.74/8.87`, with 10 runnable tasks on 32 logical CPUs. The strict `8/8` benchmark gate failed on all three load windows and runnable count. A separate `make -s run-standalone` music-analyzer process with `ffmpeg` input remained active at 2h16m; it was not interrupted. No benchmark or Go test started, and no task-owned temporary path was created. Do not reuse this sample.
+- Screened Backlog `CH-45`: `hatSql.GlobalJoinBroadcastPlanner` is caller-owned plan/accounting metadata. It does not execute transport or change SQL execution, and a repository search found no non-test caller outside its definition file. Focused tests cover epoch reuse, large-payload fallback, validation, and bounded invalidation. Its existing eight-worker benchmark only compares bookkeeping (`2.681 ns/op` naive per-worker count, `39.10 ns/op` cache hit, `117.0 ns/op` cold plan); it does not measure remote query or network work. Do not count it as a current-path optimization or repeat its bookkeeping comparison unchanged without a concrete consumer.
+- Exact source matches: Engine `MZ-031` is adjacent build-side broadcast/skew routing with automatic integration still future work; Product `T-U14` concerns virtual-shard bucket migration; Round 2 `M240` is diagnostic exchange topology; Redpanda `RPD-029` coalesces remote-part reads. No exact FTS, Tarantool, or Materialize I/O execution owner was found in the available catalogs.
+- Catalog search attempt referenced absent `TARANTOOL_IDEAS.md` and `MATERIALIZE_IO_IDEAS.md`; `rg` exited 2 and changed no files. Corrected the inventory from the repository's available catalog list. Do not retry these absent filenames unchanged.
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases. Each immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; pre-existing duplicate-recipe warnings came from unrelated dirty Makefile modules. No Go test or benchmark ran.
+- [x] 2026-12-22 22:17 (0:08) Rechecked the CH-43 timing gate; deferred without starting a runner and recorded the still-active unrelated host workload.
+- [x] 2026-12-22 22:23 (0:06) Screened CH-45 ownership, callers, tests, measurements, catalog overlap, and no-retry conditions; crosswalk audit passed before and after the edit, and the full core-catalog audit passed.
+- [ ] Publish the CP3927 gate and CH-45 screening checkpoint to verified `master` and confirm the fetched upstream tip.
+- Current whole-file checkbox count: 25,381 completed and 9,192 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3926 CH-44 interval-join source crosswalk — 2026-12-22 22:00 SGT
 
 - Mapped Backlog `CH-44` and Backlog `MZ-29` to the same `hatSql.IncrementalIntervalJoin` owner. Engine `MZ-029` is the unrelated spillable-arrangement row; `MZ-030`, `CH-036`, Product `CH-U46`/`M-U33`, and Round 2 `M250` cover adjacent join, ASOF, retention, or frontier semantics. FTS `FTS-004`/`FTS-034`, Redpanda `RPD-010`, and Materialize I/O `MIO-001` have different range/index/residency owners. No exact Tarantool interval-join row was found.
