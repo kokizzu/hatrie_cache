@@ -9,8 +9,8 @@
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all 4 cases. Baseline and post-edit `make -s inspect-core-catalog-crosswalk` both reported 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea Gaps references. These reverse-reference counts do not measure source-to-source coverage or eligible optimizations. Each run was followed by an immediate `make -s optimization-tmp-current-status` audit with total `0`, `remaining: []`; exact `/tmp/go-build*` inventory remained 35 paths throughout. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
 - No Go test or benchmark ran for this documentation-only mapping; no production code changed.
 - [x] 2026-12-22 22:00 (0:09) Added and validated the CH-44 interval-join crosswalk detail, recording current callers, tests, existing measurements, source overlaps, and absent-file no-retry notes.
-- [ ] Publish the validated CH-44 crosswalk checkpoint to verified `master` and confirm the fetched upstream tip.
-- Current whole-file checkbox count: 25,378 completed and 9,192 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- [x] 2026-12-22 22:05 (0:05) Published the validated CH-44 crosswalk checkpoint as `6d76c9bf691c01c98ff3fbcfcbee1880f86dc29f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- Current whole-file checkbox count: 25,379 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3925 CH-43 fresh benchmark-gate deferral — 2026-12-22 21:45 SGT
 

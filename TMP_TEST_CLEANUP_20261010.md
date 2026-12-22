@@ -35088,3 +35088,4 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed 4 cases. Baseline and post-edit `make -s inspect-core-catalog-crosswalk` passed with the same 87/151 Engine, 95/163 Backlog, and 111/154 Round 2 Product Idea Gaps reference counts.
 - Each validation was followed by an immediate owned-temp audit with total `0`, `remaining: []`; the exact `/tmp/go-build*` inventory stayed at 35 paths. No test or benchmark runner started and no task-owned temporary file was created.
 - Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules. Two absent read-only catalog filenames were recorded in `GOAL_PROGRESS.md`; no catalog data changed.
+- Published the documentation checkpoint as `6d76c9bf691c01c98ff3fbcfcbee1880f86dc29f`; post-push fetch verified the same tip on `origin/master` with zero ahead/behind. No temporary files were created for publication.
