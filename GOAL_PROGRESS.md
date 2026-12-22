@@ -8,7 +8,9 @@
 - Raw ID-reference comparison now finds all 151 Engine IDs mentioned in the crosswalk, 13 Backlog IDs and 16 Round 2 IDs still unreferenced. These are lexical reference gaps only, not semantic review totals or eligible-candidate counts.
 - Crosswalk audit self-test passed 4 cases before and after this edit; both immediate owned-temp audits returned `total: 0`, `remaining: []`. No Go test, benchmark, production edit, or behavior change occurred.
 - [x] 2026-12-22 17:37 (0:04) Mapped Backlog CH-11 to the existing CH-018 quorum owner, preserved distinct quorum scopes and evidence, and validated the crosswalk.
-- Current whole-file checkbox count: 25,305 completed and 9,106 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+- Published as `1d4eb9da444ec6d85759a87e071e5c9b1e8f0221`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [x] 2026-12-22 17:39 (0:02) Published the CH-11 crosswalk and cleanup record and verified it on `origin/master`.
+- Current whole-file checkbox count: 25,306 completed and 9,106 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
 
 ## Active checkpoint — CP3899 M052ae paired-control fresh host-gate deferral — 2026-12-22 17:27 SGT
 
