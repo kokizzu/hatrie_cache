@@ -1,5 +1,16 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3935 T212 replica-ack retention crosswalk — 2026-12-23 01:18 SGT
+
+- Re-screened exact T212 SHA `b2fd6989c4c6b726d268002486220559c2742456`. Its branch adds an opt-in, process-local per-replica cursor registry and WAL-pruning floor; no current-primary production caller references that API.
+- Clarified the current-primary owner: when configured, `HTTPReplicator` attaches a durable outbox to `CommandJournal`; one persisted outbox completion watermark protects journal-backed records until completion. This does not use T212's per-replica registry. The earlier CP1938/CP2050 wording about no replication consumer should be read as no consumer of that proposed registry, not as no integrated replication outbox.
+- Added T212 to the T-U37 crosswalk as adjacent WAL segment retention and restored the missing exact-SHA benchmark deferral record. The branch's three-sample report is filesystem-noisy for timing, with +56% bytes/+28 allocations while lagging and +26% bytes/+27 allocations while caught up. No behavior-preserving current-path gain is shown; do not retry unchanged.
+- `make -s test-inspiration-crosswalk-audit verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed: four crosswalk audit self-tests, 652 primary catalog IDs, and 113/154 Round 2 references. These are reference counts, not eligible optimization counts. No product code, Go test, or benchmark ran.
+- Scoped `git diff --check -- BENCHMARK.md INSPIRATION_CROSSWALK.md` passed. The whole-worktree check reports one pre-existing trailing blank line in the unrelated dirty `make/optimization.mk`; it remains untouched.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary files remained. Existing unrelated working-tree changes remain untouched.
+- [ ] Publish the validated T212 documentation checkpoint to verified upstream `master`, then record the receipt and close this item.
+- Current whole-file checkbox count before publication: 25,393 completed and 9,195 unfinished. The SQL optimization queue remains at 269 complete / 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3934 T211 source crosswalk and missing failure record — 2026-12-23 01:07 SGT
 
 - The Round 2 T211 row was absent from `INSPIRATION_CROSSWALK.md`, despite its direct overlap with Product Idea T-U34's WAL sync-policy surface. Added T211 to that row and distinguished Backlog TR-07's adaptive group-commit window, Engine TT-004/Product T-U10's journal quorum, and Redpanda RPD-022's durability-timing exclusion; no exact FTS counterpart was found.

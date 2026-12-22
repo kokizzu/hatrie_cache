@@ -35136,3 +35136,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - `make -s test-inspiration-crosswalk-audit verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` passed, including all four audit self-tests. The catalog validator reported 652 primary IDs; the crosswalk audit reported 87/151 Engine, 96/163 Backlog, and 112/154 Round 2 references.
 - Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No task-owned temporary path remained or needed deletion; unrelated `/tmp` paths were untouched.
 - Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules. No Go test or benchmark ran.
+
+## CP3935 T212 crosswalk and documentation validation cleanup — 2026-12-23 01:18 SGT
+
+- Final `make -s test-inspiration-crosswalk-audit verify-inspiration verify-benchmark-md-update inspect-core-catalog-crosswalk` rerun passed in about 0.21s after the checkpoint edit. The audit self-test passed all four cases; catalog validation reported 652 primary IDs, and the crosswalk audit reported 113/154 Round 2 references.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No task-owned `/tmp` paths were created or left behind; unrelated entries were untouched.
+- Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules. No Go test or benchmark ran.
