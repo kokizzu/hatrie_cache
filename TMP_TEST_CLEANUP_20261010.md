@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3875 FTS-039 outer A/A gate deferral — 2026-12-22 12:31 SGT
+
+- `make -s benchmark-ch025-matchany-density-aa` stopped at its fresh outer host gate: load1/load5/load15 `33.48/26.36/18.65`, 7 runnable tasks, and 32 CPUs. The controller reported `runner_not_invoked`; no runner, test setup, control, or timing arm started and no task-owned temporary path was created.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No manual cleanup was needed.
+- `make -s verify-benchmark-md-update` passed. Its script removed `/tmp/hatrie-benchmark-md-test.*`; the exact prefix scan was empty, and the immediate owned-temp audit returned `total: 0`, `remaining: []`.
+
 ## CP3860 CH-048 schedule-002 host-gate deferral — 2026-12-22 02:55 SGT
 
 - The guarded target deferred at load1/load5/load15 `7.94/8.67/8.58`, with 8 runnable tasks and 32 CPUs; load5/load15 failed before runner startup. No task-owned temporary path was created.

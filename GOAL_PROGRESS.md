@@ -1,5 +1,15 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3875 FTS-039 A/A outer-gate deferral — 2026-12-22 12:31 SGT
+
+- The guarded `make -s benchmark-ch025-matchany-density-aa` sampled load1/load5/load15 `33.48/26.36/18.65`, with 7 runnable tasks on 32 CPUs. All load windows failed the strict `8/8` gate; the controller reported `runner_not_invoked` before the Go runner, setup, controls, or candidate timing.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No task-owned temporary path was created; no cleanup deletion was needed. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- `make -s verify-benchmark-md-update` passed. Its script removed `/tmp/hatrie-benchmark-md-test.*`; an exact prefix scan was empty, and the immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- This is a host-gate deferral, not a benchmark result. Do not reuse this sample. FTS-039 remains open for a later fresh strict `8/8` gate; production code is unchanged.
+- [x] 2026-12-22 12:31 (0:04) Captured the fresh FTS-039 A/A gate deferral and verified the immediate temporary audit was empty.
+- [x] 2026-12-22 12:32 (0:01) Validated the benchmark Markdown fixture target and confirmed its test-owned temporary files were removed.
+- Current whole-file checkbox count: 25,254 completed and 9,088 unfinished (recounted across all literal checklist lines). The optimization queue remains 269 complete and 117 unfinished; the unique eligible optimization count remains unknown.
+
 ## Active checkpoint — CP3874 C015 connection-pool target split — 2026-12-22 12:12 SGT
 
 - Resume preflight confirmed `master` matched fetched `origin/master` at `820fa0055556b541726314062ca6a223aede55e5`, zero ahead/behind, with only local branch `master`; unrelated dirty work was preserved.
