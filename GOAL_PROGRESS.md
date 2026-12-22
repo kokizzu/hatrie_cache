@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3924 CH-38 bitmap set-operation parity — 2026-12-22 21:27 SGT
+
+- Added deterministic set-reference parity coverage for `BITMAP_OR`, `BITMAP_AND`, and `BITMAP_XOR` across a high-cardinality bitset container, sparse containers, container boundaries, duplicate values, and `uint32` maximum. The tests also assert both inputs remain unchanged and the result does not alias either input. No production code or benchmark changed.
+- The pre-edit `make -s test-ch038` baseline exited successfully. After the test edit, `make -s test-ch038` also exited successfully. The Make-launched test was collected to exit 0 before its immediate `make -s optimization-tmp-current-status` audit, which returned total `0`, `remaining: []`. Exact `/tmp/go-build*` inventories before and after were identical; no test-owned path remained and no pre-existing path was touched. `gofmt -d hat/hatSql/bitmap_aggregate_test.go` and scoped `git diff --check` passed.
+- A fresh read-only `/proc/loadavg` sample at 21:27 SGT was `9.27/8.54/8.66`, runnable `7` on 32 CPUs. Load1/load5/load15 failed the strict `8/8` timing gate. No benchmark target or Go runner started; do not reuse this sample. Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- [x] 2026-12-22 21:27 (0:04) Added and passed CH-38 OR/AND/XOR parity coverage and verified cleanup; deferred matched timing on a fresh failed host gate.
+- Current whole-file checkbox count: 25,375 completed and 9,191 unfinished; the optimization queue remains 269 complete and 117 unfinished, with the globally unique eligible count unknown.
+
 ## Active checkpoint — CP3923 M052ae duplicate gate-entry reconciliation — 2026-12-22 21:20 SGT
 
 - The older CP3882 and CP3881 rows both referred to the same revised M052ae paired-control now tracked by the newer CP3908 gate deferral. Marked those two stale entries as superseded in place; CP3908 remains the latest gate status. Other historical composite checkpoints remain open for their separate M052ae, TT-011, and MZ-035 work. No test or benchmark ran; no schedule was consumed.

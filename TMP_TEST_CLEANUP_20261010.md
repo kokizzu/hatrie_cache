@@ -35069,3 +35069,9 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 ## CP3923 M052ae duplicate gate-entry reconciliation cleanup — 2026-12-22 21:20 SGT
 
 - Documentation-only reconciliation marked the older CP3882 and CP3881 M052ae paired-control entries as superseded by CP3908; the latest CP3908 timing item remains open. No test or benchmark ran, no schedule was consumed, and no temporary path was created.
+
+## CP3924 CH-38 bitmap set-operation parity cleanup — 2026-12-22 21:27 SGT
+
+- `make -s test-ch038` passed before and after the test-only parity addition. The post-edit test session exited 0 before the immediate `make -s optimization-tmp-current-status` audit, which returned total `0`, `remaining: []`.
+- Exact `/tmp/go-build*` inventories before and after were identical; no task-owned Go build path remained, and existing unrelated paths were preserved. No benchmark ran because load1/load5/load15 failed the strict `8/8` gate.
+- Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.

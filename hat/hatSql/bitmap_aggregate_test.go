@@ -3,6 +3,7 @@ package hatSql
 import (
 	"encoding/json"
 	"reflect"
+	"sort"
 	"testing"
 )
 
@@ -102,6 +103,77 @@ func TestSQLBitmapIntersectionUsesTheSmallerOperand(t *testing.T) {
 	intersection := sqlCombineBitmaps("BITMAP_AND", left, right)
 	if !reflect.DeepEqual(intersection.Values(), []uint32{2}) {
 		t.Fatalf("intersection = %#v, want [2]", intersection.Values())
+	}
+}
+
+func TestSQLBitmapSetOperationsMatchReferenceAcrossContainerShapes(t *testing.T) {
+	leftValues := make([]uint32, 0, 4500)
+	rightValues := make([]uint32, 0, 4000)
+	for value := uint32(0); value < 6000; value++ {
+		if value%4 != 0 {
+			leftValues = append(leftValues, value)
+		}
+		if value%3 != 0 {
+			rightValues = append(rightValues, value)
+		}
+	}
+	leftValues = append(leftValues, 0, 1, 65535, 65536, 65537, 1<<24, ^uint32(0))
+	rightValues = append(rightValues, 0, 2, 65535, 65536, (1<<24)+1, ^uint32(0))
+
+	left, right := NewSQLBitmap(), NewSQLBitmap()
+	left.Add(leftValues...)
+	right.Add(rightValues...)
+	leftBefore, rightBefore := left.Values(), right.Values()
+	leftSet := make(map[uint32]struct{}, len(leftBefore))
+	rightSet := make(map[uint32]struct{}, len(rightBefore))
+	for _, value := range leftBefore {
+		leftSet[value] = struct{}{}
+	}
+	for _, value := range rightBefore {
+		rightSet[value] = struct{}{}
+	}
+
+	for _, operation := range []string{"BITMAP_OR", "BITMAP_AND", "BITMAP_XOR"} {
+		t.Run(operation, func(t *testing.T) {
+			want := make([]uint32, 0, len(leftSet)+len(rightSet))
+			all := make(map[uint32]struct{}, len(leftSet)+len(rightSet))
+			for value := range leftSet {
+				all[value] = struct{}{}
+			}
+			for value := range rightSet {
+				all[value] = struct{}{}
+			}
+			for value := range all {
+				_, inLeft := leftSet[value]
+				_, inRight := rightSet[value]
+				include := inLeft || inRight
+				switch operation {
+				case "BITMAP_AND":
+					include = inLeft && inRight
+				case "BITMAP_XOR":
+					include = inLeft != inRight
+				}
+				if include {
+					want = append(want, value)
+				}
+			}
+			sort.Slice(want, func(i, j int) bool { return want[i] < want[j] })
+
+			result := sqlCombineBitmaps(operation, left, right)
+			if got := result.Values(); !reflect.DeepEqual(got, want) {
+				t.Fatalf("%s values = %v, want reference %v", operation, got, want)
+			}
+			result.Add(1234567890)
+			if left.Contains(1234567890) || right.Contains(1234567890) {
+				t.Fatalf("%s result mutation changed an input bitmap", operation)
+			}
+		})
+	}
+	if got := left.Values(); !reflect.DeepEqual(got, leftBefore) {
+		t.Fatalf("left input changed after set operations: got %v, want %v", got, leftBefore)
+	}
+	if got := right.Values(); !reflect.DeepEqual(got, rightBefore) {
+		t.Fatalf("right input changed after set operations: got %v, want %v", got, rightBefore)
 	}
 }
 
