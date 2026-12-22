@@ -1,5 +1,11 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3890 M052ae paired-control fresh host-gate deferral — 2026-12-22 15:52 SGT
+
+- A read-only sample at 15:52:48 SGT reported load1/load5/load15 `9.45/8.86/8.82`, with 11 runnable tasks on 32 logical CPUs. All three load windows exceeded the strict `<8` limit, and runnable tasks exceeded the limit of 8.
+- The guarded one-shot benchmark target was not invoked. No test, compile, setup, A/A window, candidate timing, or production edit started. The paired-control receipt remains absent and the six historical harness logs were not changed.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No task-owned temporary path was created. This is an environment deferral, not a control result; retry only after a fresh eligible strict `8/8` sample.
+
 ## Active checkpoint — CP3889 Tarantool keyset/peer workflow Makefile split — 2026-12-22 15:31 SGT
 
 - Rechecked the remaining clean large module `make/tt048-priority-visibility-queue.mk` (3,681 lines). Its contiguous TR-028 keyset-token and TR-045 peer workflow block occupies lines 3061-3143 (83 lines); the exact target names occur only in this module, and `make/tarantool-peer-keyset-workflow-targets.mk` does not exist. The following T042 rejection targets stay outside the extraction.

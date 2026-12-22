@@ -46260,3 +46260,9 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - No matching M052ae or `hatSql` test/benchmark runner was active; unrelated Go and Make jobs were active in other checkouts. The guarded target was not invoked, so no compile, setup, A/A window, candidate timing, or production edit started.
 - The paired-control receipt remains absent and the one-shot schedule is unconsumed. No task-owned temporary path was created; the six historical harness logs remain untouched. This is an environment deferral, not a control result. Do not reuse this sample or the closed five-sample calibration.
 - Reconsider the one-shot only after a fresh eligible strict `8/8` sample.
+
+## M052ae paired-control fresh host-gate deferral — 2026-12-22 15:52 SGT
+
+- A read-only sample at 15:52:48 SGT reported load1/load5/load15 `9.45/8.86/8.82`, with 11 runnable tasks on 32 logical CPUs. All three load windows exceeded the strict `<8` limit, and runnable tasks exceeded the limit of 8.
+- The guarded one-shot target was not invoked, so no runner, test, compile, setup, A/A window, candidate timing, or production edit started. The paired-control receipt remains absent and the six historical harness logs remain unchanged.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; no task-owned temporary path was created. This is an environment deferral, not a control result. Reconsider only after a fresh eligible strict `8/8` sample.

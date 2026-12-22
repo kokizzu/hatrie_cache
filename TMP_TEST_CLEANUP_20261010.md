@@ -34896,3 +34896,8 @@ make[1]: Leaving directory '/home/kyz/go/src/hatrie_cache'
 - The 21 selected recipes had baseline dry-run checksum `215091546 823`. Planning created only the durable mode-0600 file `recovery-artifacts/makefile-split-tarantool-tr028-tr045-20261222/plan.json` (726 bytes); the planner created no `/tmp` scratch. No task-owned temporary path was created, so no deletion was needed.
 - `make -s verify-benchmark-md-update` passed after the progress-note update; its immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
 - After extraction, `make -s makefile-split-verify` reconstructed the exact source; `make -s makefile-modularization-verify` passed; splitter tests passed 2/2 in 0.340s. Immediate owned-temp audits after all three returned `total: 0`, `remaining: []`. The 21-target dry-run checksum matched baseline (`215091546 823`). No task-owned temporary path was created and no `/tmp` deletion was needed. No Go test or benchmark ran; existing duplicate-recipe warnings came from unrelated dirty modules.
+
+## CP3890 M052ae fresh host-gate deferral cleanup — 2026-12-22 15:52 SGT
+
+- The read-only host sample failed the strict gate, so the guarded one-shot target and Go runner were not invoked. No scratch, receipt, test output, or benchmark artifact was created; the six prior harness logs remain unchanged.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No task-owned `/tmp` path needed deletion.
