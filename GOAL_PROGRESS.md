@@ -1,5 +1,19 @@
 # Optimization goal progress
 
+## Active checkpoint — CP4094 mapped Backlog MZ-15 Protobuf schema registry — 2026-12-23 22:36 SGT
+
+- MZ-15 is an opt-in `ProtobufSchemaRegistry` and Confluent Kafka decoder with injected descriptor fetching and protobuf-to-row conversion. It supports zigzag indexes, deprecated unsigned indexes, bounded descriptor/message-path caches, nested message resolution, tombstones, and conservative compatibility checks. No non-test application caller was found.
+- The saved 10,000-record, one-schema/message-path benchmark is 77,755,539 ns/op, 59,303,443 B/op, 660,683 allocations for fetch-and-reparse per record versus 827,796 ns/op, 3 B/op, zero allocations when cached (93.9x). It excludes network and protobuf datum decoding and is not an end-to-end Kafka gain.
+- Product M-U02/M-U40 are nearest; Engine MZ-016 is compatibility policy, Engine MZ-015 is generic CDC normalization (numeric collision), Backlog MZ-14 is Avro, and MZ-13 is Debezium JSON. Round 2 M229 remains closed after exact SHA `a326cb63a4cebe5a311f65ae458af24ea9a5ea02` let an incompatible later field reach a typed subscriber; do not retry unchanged. No exact ClickHouse, FTS, Materialize I/O, Redpanda, or Tarantool Protobuf registry owner, and no MZ-15-specific failed optimization, was found.
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); each immediate owned-temp audit returned `total: 0`, `remaining: []`. Scoped diff check passed. No Go test or benchmark reran for this documentation-only mapping; existing duplicate Make recipe warnings are unrelated.
+- [x] 2026-12-23 22:36 (0:06) Completed Backlog MZ-15 caller, benchmark-boundary, catalog-owner, and failure-history reconciliation.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the validated MZ-15 documentation checkpoint to verified `origin/master`; keep unrelated work unstaged.
+- [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
+- Active-worktree whole-file marker recount after CP4094: 25,566 complete / 9,654 unfinished, including other uncommitted progress entries. This literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
+
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` ran the published runner's fresh prewarm gate and deferred at load1/load5/load15 `8.65/8.41/8.93`, with 17 runnable tasks on 32 CPUs (`limit=8/8`, failed `load1,load5,load15,runnable`). It exited `2` before warmup; no A/A or candidate timing ran, no performance result exists, and the one-shot receipt remains absent.

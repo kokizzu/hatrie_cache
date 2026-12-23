@@ -1580,6 +1580,40 @@ crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
 
+### Backlog owner detail: MZ-15 Protobuf schema registry integration
+
+Backlog `MZ-15` is the opt-in `hatSql.ProtobufSchemaRegistry` and Confluent
+Kafka decoder boundary. The caller injects descriptor-set fetching and
+protobuf-to-row conversion. The adapter handles zigzag message-index framing,
+the deprecated unsigned-index form, bounded descriptor and message-path
+caches, nested dynamic-message resolution, tombstones, and conservative
+compatibility checks. Tests cover framing, nested paths, Kafka-source decode,
+tombstones, compatibility, and configured bounds. A non-test search found only
+the registry and decoder constructor definitions, with no in-repository
+application caller; this is an available capability, not a current-path gain.
+
+The saved five-sample benchmark processes 10,000 records with one schema ID
+and message path. Fetching and reparsing every descriptor measures 77,755,539
+ns/op, 59,303,443 B/op, and 660,683 allocations; the warmed cache measures
+827,796 ns/op, 3 B/op, and zero allocations (93.9x faster). Network access and
+protobuf datum decoding are excluded, so these component numbers do not
+establish end-to-end Kafka throughput.
+
+Product `M-U02` and `M-U40` are the nearest schema-evolution and registry
+admission owners. Engine `MZ-016` owns source compatibility policy; Engine
+`MZ-015` is generic CDC envelope normalization and is a numeric collision.
+Backlog MZ-14 is the Avro adapter and MZ-13 the Debezium JSON envelope.
+Round 2 `M229` proposes typed changefeed schema evolution, which is a separate
+subscriber contract: exact SHA
+`a326cb63a4cebe5a311f65ae458af24ea9a5ea02` let a later incompatible field
+reach an active subscriber, and an earlier per-event check was about 17%
+slower. Do not retry that branch unchanged or transfer its failure to MZ-15.
+No exact ClickHouse, FTS, Materialize I/O, Redpanda, or Tarantool Protobuf
+registry owner was found. No MZ-15-specific failed optimization or rollback
+was found. See [MZ-15 API and measurements](MZ015_PROTOBUF_SCHEMA_REGISTRY.md),
+[saved benchmark](BENCHMARK.md#mz-015-protobuf-schema-registry), and [M229
+no-retry history](BENCHMARK.md#defer-m229-changefeed-schema-evolution-subscriber-check-001).
+
 ## Materialize I/O — supplementary out-of-core screen
 
 ### MIO-001 — application-managed buffer pool for out-of-core arrangement data

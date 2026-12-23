@@ -1,5 +1,9 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP4094 Backlog MZ-15 crosswalk validation cleanup — 2026-12-23 22:36 SGT
+
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No Go test or benchmark ran for this documentation-only mapping, so no test-owned temporary paths were created.
+
 ## CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` exited `2` at the fresh prewarm gate (`8.65/8.41/8.93`, 17 runnable tasks, 32 CPUs); no warmup, A/A timing, candidate timing, or schedule receipt occurred.
