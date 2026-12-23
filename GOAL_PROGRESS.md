@@ -1,5 +1,5 @@
 # Optimization goal progress
-## Active checkpoint — primary worktree cleanup resumed — 2026-12-24 05:41 SGT
+## Active checkpoint — primary worktree cleanup resumed — 2026-12-24 05:46 SGT
 
 - Verified `master` on `origin/master`; no other local or remote branch refs exist. The previously DNS-held `b9168f97e` is already published.
 - The T236 exact source commit has no mailbox implementation or retained correctness fixture; its branch timings are unverified and not matched to a current primary workload. The behavior-preserving disposition was recorded without production changes.
@@ -11,11 +11,12 @@
 - [x] 2026-12-24 05:30 (0:01) Checked the applied CH-048 split plan once; `makefile-split-verify` failed because include reconstruction differs from the recorded pre-split Makefile. Preserved the plan as recovery evidence, made no source edit, and will not retry it unchanged. The immediate owned-temp audit returned total `0`.
 - [x] 2026-12-24 05:38 (0:03) Removed the unreferenced 46-byte OrderedIndex parity log after confirming the later documented parity log has the same package-pass result; exact-path cleanup verified it absent and removed the private plan.
 - [x] 2026-12-24 05:41 (0:03) Published the cleanup checkpoint as `0be5d9ca1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- [ ] Classify the 30 remaining modified tracked paths by ownership, validation, and publishability.
+- [x] 2026-12-24 05:46 (0:03) Classified `hat/hatSql/typed_table_mvcc.go`: retain the correctness-tested candidate locally, because its matched post-change benchmark is still blocked at the strict host gate; the saved baseline is 287,234 ns/op, and no candidate timing exists.
+- [ ] Classify the 29 remaining modified tracked paths by ownership, validation, and publishability.
 - [ ] Classify the 160 individual untracked files as active work, cited recovery evidence, or verified disposable artifacts; preserve unknown and recovery data.
 - [ ] Publish each independently validated useful change to `origin/master`; record or reject regressions without retrying unchanged failures.
 - [ ] Resolve exact remaining paths by publication or reviewed cleanup, then verify the final worktree and branch inventory.
-- Current cleanup-scope count: 5 finished, 4 pending; the wider optimization catalog remains open and its unique eligible count is unknown.
+- Current cleanup-scope count: 6 finished, 4 pending; the wider optimization catalog remains open and its unique eligible count is unknown.
 
 
 ## Active checkpoint — primary-branch worktree cleanup — 2026-12-24 04:25 SGT
