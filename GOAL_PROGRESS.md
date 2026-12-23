@@ -1,13 +1,14 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3964 CH-048 schedule 002 deferred inside unchanged-source control — 2026-12-23 08:53 SGT
+## Active checkpoint — CP3964 CH-048 schedule 002 deferred inside unchanged-source control — 2026-12-23 08:59 SGT
 
 - The fixed Linux online-CPU gate now uses `/sys/devices/system/cpu/online`, avoiding the affinity-limited `runtime.NumCPU()` false rejection. Test-first coverage for CPU-list parsing passed in `make -s test-ch048-between-thread-cpu-go-harness` (Go package `0.005s`).
 - The expected-red helper compile run failed only because the online CPU-list parser was not implemented yet; evidence: `recovery-artifacts/ch048-dynamic-numeric-between-thread-cpu-20261221/test-20261223T004249.760698Z.log`. After implementation, the helper harness passed; evidence: `recovery-artifacts/ch048-dynamic-numeric-between-thread-cpu-20261221/test-20261223T004537.368303Z.log`. No production SQL behavior changed.
 - `make -s benchmark-ch048-between-thread-cpu` entered schedule 002 after the outer gate. It completed the eight unchanged-source control pairs at 256 rows, then deferred at the first 4096-row pair because runnable tasks reached `10` (limit `8`); the in-test load sample was `7.39/6.08/6.12` on 32 CPUs. Candidate timing never started. The 256-row samples all matched at `165,320 B/op` and `831 allocs/op`; this partial control is not a complete stability result.
 - The runner exited 0 with `control_result=deferred reason=inner_host_gate`. Elapsed time was about `3:00`; the Go test body took `14.490s`. Evidence is `recovery-artifacts/ch048-dynamic-numeric-between-thread-cpu-20261221/test-20261223T004923.921845Z.log`. Runner scratch was removed; immediate owned-temp audit returned total `0`, and exact CH-048 `/tmp` scans were empty.
 - This is an environment deferral, not a performance result. Keep the candidate unaccepted; do not start candidate timing until complete controls pass for both row counts.
-- [x] 2026-12-23 08:53 (0:04) Fixed the online CPU-count test harness gate test-first, passed its focused Go harness, ran the guarded schedule to an inner host-gate defer, and verified cleanup.
+- Publication receipt: `4a3ac0dd7646604cc0a65b49d8db2b6474d7af9b` pushed to verified `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+- [x] 2026-12-23 08:59 (0:10) Fixed the online CPU-count test harness gate test-first, passed its focused Go harness, ran the guarded schedule to an inner host-gate defer, verified cleanup, and published the evidence/checkpoint.
 - [ ] Rerun CH-048 schedule 002 only after a fresh strict gate passes; require complete stable unchanged-source controls at both row counts before candidate timing.
 - [ ] Develop a materially different bitmap set-operation candidate that avoids the dense and sparse OR regressions; add focused tests before production changes and preregister a new schedule.
 - [ ] Requalify M052ae only with a materially different A/A control addressing allocation variation and timing instability.
