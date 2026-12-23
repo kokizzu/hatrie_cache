@@ -39080,6 +39080,30 @@ BenchmarkTU30GoroutineYieldControl-32       48 1238561 ns/op   6622 B/op 261 all
 
 Reproduce with `make benchmark-tu30`.
 
+## T236 Mailbox Channels — Deferred
+
+Round 2 T236 proposes a mailbox API for messages between independent workers.
+Exact source commit `57c1791225d0642ccf6b8d4f7c727c75d221a792` retained
+benchmark code but no mailbox implementation or correctness/stress fixture;
+current primary has no mailbox API or application consumer. The existing
+`hatFiber.Scheduler` and its typed channels have different ownership and
+blocking contracts.
+
+The branch-authored five-sample values are unverified because the exact commit
+does not contain the candidate and no raw logs were retained. Its try-path
+median is 225.4 ns/op (+2.5% vs. the existing wrapper); its blocking median is
+227.1 ns/op (+3.3%). Both report 0 B/op and 0 allocs/op. A separate batch-only
+fixture reports 1.49x lower time than single receive but about 6.8% more bytes
+and three more allocations; it changes consumer work and is not an equivalent
+current-primary comparison.
+
+Defer T236 from the behavior-preserving optimization count. It adds an unused
+public API without a current worker-to-worker caller or qualified matched
+measurements. Do not retry exact SHA
+`57c1791225d0642ccf6b8d4f7c727c75d221a792` unchanged. Reopen only with a
+materially different design, a concrete consumer, retained correctness/stress
+coverage, and comparable controls.
+
 ## T-U31 Fiber Channels And Conditions
 
 This benchmark compares a reusable, bounded `hatFiber` scheduler performing
