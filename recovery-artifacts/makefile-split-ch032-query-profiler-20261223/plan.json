@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "a60bc5c93747f371c59dc698d52012157d9e888e523b2c6dbb8babc624045f0e",
+  "source_line_count": 4914,
+  "start_line": 560,
+  "end_line": 591,
+  "end_anchor": ".PHONY: test-ch050-named-settings",
+  "section_sha256": "fdb2fe0f456a277dea01ed0f941594c04609840853537a7531df653561453106",
+  "section_line_count": 32,
+  "module_sha256": "733417d4af86bb8247bc7d8ee4897fd2907d1d9247e649efecb3e4ba4dba6859",
+  "module_line_count": 31,
+  "separator_newlines": 1,
+  "destination": "make/sql-ch032-query-profiler-targets.mk",
+  "include_line": "include make/sql-ch032-query-profiler-targets.mk"
+}
