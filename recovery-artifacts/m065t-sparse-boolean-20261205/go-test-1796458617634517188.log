@@ -1,0 +1,171 @@
+command: go test -count=8 -run ^$ -bench BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline -benchmem -benchtime 200ms ./hat/hatSql
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-a         	    6784	     32731 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-a         	    9553	     32515 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-a         	    8688	     32982 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-a         	    8179	     32263 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-a         	    8305	     32454 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-a         	    8004	     37424 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-a         	    8377	     46269 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-a         	    3290	     69485 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-b         	    7863	     32566 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-b         	    8115	     31608 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-b         	    7070	     36040 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-b         	    8245	     32409 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-b         	    8554	     32581 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-b         	    8041	     32457 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-b         	    8227	     33387 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/zero/baseline-b         	    7712	     41009 ns/op	    5408 B/op	      20 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-a          	    9068	     34035 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-a          	    7960	     37222 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-a          	    6508	     41691 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-a          	    9458	     36009 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-a          	    6339	     62206 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-a          	    6340	     39924 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-a          	    8922	     34223 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-a          	    9278	     34237 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-b          	    8905	     54694 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-b          	    9360	     36045 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-b          	    7077	     35518 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-b          	    7899	     32364 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-b          	    7248	     33497 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-b          	    9198	     37108 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-b          	    5991	     33673 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one/baseline-b          	    8774	     31942 ns/op	    5752 B/op	      23 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-a    	    3464	     60266 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-a    	    3342	     66542 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-a    	    3122	     66200 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-a    	    4167	     63049 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-a    	    3849	     62506 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-a    	    4962	     61102 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-a    	    4038	     64825 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-a    	    3730	     64916 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-b    	    3692	     58894 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-b    	    4188	     68432 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-b    	    3570	     62191 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-b    	    3631	     65645 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-b    	    3858	     93662 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-b    	    3939	     64497 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-b    	    3453	     64727 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/one-in-64/baseline-b    	    3348	     78245 ns/op	   27928 B/op	     155 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-a         	     289	    717668 ns/op	  741784 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-a         	     298	    879116 ns/op	  741784 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-a         	     282	    721390 ns/op	  741784 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-a         	     274	    818969 ns/op	  741785 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-a         	     289	    936052 ns/op	  741785 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-a         	     267	    808047 ns/op	  741784 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-a         	     273	    799758 ns/op	  741784 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-a         	     288	    844695 ns/op	  741785 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-b         	     246	    877860 ns/op	  741785 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-b         	     336	    703557 ns/op	  741784 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-b         	     326	    843283 ns/op	  741784 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-b         	     297	    994769 ns/op	  741785 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-b         	     333	   1029897 ns/op	  741785 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-b         	     292	    984183 ns/op	  741785 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-b         	     249	    831847 ns/op	  741785 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/half/baseline-b         	     322	    789596 ns/op	  741784 B/op	    4129 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-a          	     100	   2132282 ns/op	 1536410 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-a          	     100	   4180321 ns/op	 1536413 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-a          	     123	   1928525 ns/op	 1536410 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-a          	     100	   2046129 ns/op	 1536410 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-a          	     100	   2057677 ns/op	 1536410 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-a          	     100	   2186728 ns/op	 1536411 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-a          	     100	   2122863 ns/op	 1536410 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-a          	     120	   1690733 ns/op	 1536410 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-b          	     100	   2383855 ns/op	 1536410 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-b          	      64	   3739201 ns/op	 1536412 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-b          	      80	   2619764 ns/op	 1536411 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-b          	     100	   2267276 ns/op	 1536411 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-b          	     121	   1936444 ns/op	 1536410 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-b          	     100	   2251415 ns/op	 1536410 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-b          	     121	   2074895 ns/op	 1536410 B/op	    8228 allocs/op
+BenchmarkSQLColumnarPackedBooleanPredicateSparseAABaseline/all/baseline-b          	     100	   2069195 ns/op	 1536410 B/op	    8228 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	25.986s
+python3 scripts/optimization_tmp_status.py
+{
+  "owned_prefix": "hatrie-go-test-values.",
+  "owned_prefixes": [
+    "hatrie-go-test-values.",
+    "hatrie-sql-in-"
+  ],
+  "remaining": [],
+  "total": 0
+}
+Makefile:260: warning: overriding recipe for target 'format-chu02-c242'
+Makefile:221: warning: ignoring old recipe for target 'format-chu02-c242'
+Makefile:264: warning: overriding recipe for target 'test-chu02-c242'
+Makefile:225: warning: ignoring old recipe for target 'test-chu02-c242'
+Makefile:268: warning: overriding recipe for target 'benchmark-chu02-c242'
+Makefile:229: warning: ignoring old recipe for target 'benchmark-chu02-c242'
+Makefile:272: warning: overriding recipe for target 'test-chu02-package-c242'
+Makefile:233: warning: ignoring old recipe for target 'test-chu02-package-c242'
+Makefile:276: warning: overriding recipe for target 'race-chu02-c242'
+Makefile:237: warning: ignoring old recipe for target 'race-chu02-c242'
+Makefile:280: warning: overriding recipe for target 'vet-chu02-c242'
+Makefile:241: warning: ignoring old recipe for target 'vet-chu02-c242'
+Makefile:284: warning: overriding recipe for target 'memory-chu02-c242'
+Makefile:245: warning: ignoring old recipe for target 'memory-chu02-c242'
+Makefile:288: warning: overriding recipe for target 'stage-chu02-c242'
+Makefile:249: warning: ignoring old recipe for target 'stage-chu02-c242'
+Makefile:292: warning: overriding recipe for target 'commit-chu02-c242'
+Makefile:253: warning: ignoring old recipe for target 'commit-chu02-c242'
+Makefile:296: warning: overriding recipe for target 'push-chu02-c242'
+Makefile:257: warning: ignoring old recipe for target 'push-chu02-c242'
+Makefile:2927: warning: overriding recipe for target 'test-sql-result-cache'
+Makefile:2876: warning: ignoring old recipe for target 'test-sql-result-cache'
+Makefile:2933: warning: overriding recipe for target 'benchmark-sql-result-cache'
+Makefile:2879: warning: ignoring old recipe for target 'benchmark-sql-result-cache'
+Makefile:6460: warning: overriding recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6444: warning: ignoring old recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6464: warning: overriding recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6448: warning: ignoring old recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6468: warning: overriding recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6452: warning: ignoring old recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6472: warning: overriding recipe for target 'push-sql-row-binary-codec-accounting'
+Makefile:6456: warning: ignoring old recipe for target 'push-sql-row-binary-codec-accounting'
+Makefile:8568: warning: overriding recipe for target 'cleanup-test-tmp-preview'
+Makefile:7593: warning: ignoring old recipe for target 'cleanup-test-tmp-preview'
+Makefile:8572: warning: overriding recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/tt048-priority-visibility-queue.mk:4157: warning: ignoring old recipe for target 'cleanup-hatrie-tmp-audit-preview'
+Makefile:8758: warning: overriding recipe for target 'tmp-hatrie-plan'
+Makefile:8752: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+Makefile:8761: warning: overriding recipe for target 'tmp-hatrie-clean'
+Makefile:8755: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+Makefile:8764: warning: overriding recipe for target 'tmp-hatrie-plan'
+Makefile:8758: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+Makefile:8767: warning: overriding recipe for target 'tmp-hatrie-clean'
+Makefile:8761: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+Makefile:8785: warning: overriding recipe for target 'test'
+Makefile:8583: warning: ignoring old recipe for target 'test'
+Makefile:10701: warning: overriding recipe for target 'audit-hatrie-tmp'
+Makefile:10100: warning: ignoring old recipe for target 'audit-hatrie-tmp'
+Makefile:12382: warning: overriding recipe for target 'inspect-open-ideas'
+Makefile:11423: warning: ignoring old recipe for target 'inspect-open-ideas'
+Makefile:12399: warning: overriding recipe for target 'audit-next-engine-idea'
+make/c015-simd.mk:2125: warning: ignoring old recipe for target 'audit-next-engine-idea'
+Makefile:12409: warning: overriding recipe for target 'test-mz028-adaptive-arrangement'
+Makefile:11111: warning: ignoring old recipe for target 'test-mz028-adaptive-arrangement'
+Makefile:12412: warning: overriding recipe for target 'format-mz028-adaptive-arrangement'
+Makefile:11131: warning: ignoring old recipe for target 'format-mz028-adaptive-arrangement'
+Makefile:12418: warning: overriding recipe for target 'race-mz028-adaptive-arrangement'
+Makefile:11115: warning: ignoring old recipe for target 'race-mz028-adaptive-arrangement'
+Makefile:12427: warning: overriding recipe for target 'stage-mz028-adaptive-arrangement'
+Makefile:11139: warning: ignoring old recipe for target 'stage-mz028-adaptive-arrangement'
+Makefile:12430: warning: overriding recipe for target 'commit-mz028-adaptive-arrangement'
+Makefile:11143: warning: ignoring old recipe for target 'commit-mz028-adaptive-arrangement'
+Makefile:12433: warning: overriding recipe for target 'push-mz028-adaptive-arrangement'
+Makefile:11147: warning: ignoring old recipe for target 'push-mz028-adaptive-arrangement'
+Makefile:13745: warning: overriding recipe for target 'stage-ledger-corrections'
+Makefile:11061: warning: ignoring old recipe for target 'stage-ledger-corrections'
+Makefile:13747: warning: overriding recipe for target 'commit-ledger-corrections'
+Makefile:11065: warning: ignoring old recipe for target 'commit-ledger-corrections'
+Makefile:13749: warning: overriding recipe for target 'push-ledger-corrections'
+Makefile:11069: warning: ignoring old recipe for target 'push-ledger-corrections'
+exit_code: 0
+scratch_removed: true
+tmp_status_exit: 0
+tmp_status_total: 0
