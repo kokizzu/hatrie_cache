@@ -82,6 +82,21 @@
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
 - Current whole-file dash-list marker recount after CP4090: 25,562 complete / 9,634 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
 
+## Active checkpoint — CP4089 mapped Backlog MZ-10 cross-source snapshot cutover — 2026-12-23 22:15 SGT
+
+- MZ-10 is the opt-in `hatPipeline.SnapshotCutoverCoordinator`. It fences expected source generations, accepts monotone frontier acknowledgements, and allows commit after every source covers one target timestamp; publication and source I/O remain caller-owned. No non-test in-repository coordinator caller was found. The separately named `hatSql` MZ010 subscription APIs are different owners.
+- Existing tests cover source ordering, unknown/missing sources, generation mismatch, readiness, regression, terminal lifecycle, capacity, detached results, and compact progress. Saved 16-source measurements are 75.44 ns/op/0 allocs for `AcknowledgeProgress` versus 15.61 ns/op for the lightweight manual source-coverage control (4.83x slower); detached `Acknowledge` is 503.1 ns/op, 1,088 B, and 2 allocs (32.23x). These are control-plane costs, not query throughput or a candidate speedup.
+- Product M-U04 is closest; M-U03, M-U09, M-U46, Round 2 M209/M227, and Tarantool T-U53 are adjacent with distinct snapshot, frontier, offset, or recovery contracts. Materialize I/O MIO-002 parallelizes initial source work, not a common cutover. No exact ClickHouse, FTS, or Redpanda owner was found. RPD-005/019 cover historical ranges and partition scheduling.
+- No MZ-10-specific implementation failure was found on primary. Exact SHA `07f91ccdb09bcf44a73b8ff6df6011c78f902c42` was rejected before application for adding a `Wait`/channel API without demonstrated improvement; do not retry unchanged. It is not a measured regression of the current coordinator (CP1592).
+- Pre-edit and final post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); the intermediate post-edit run also passed before a wording correction. Each of the three verifier runs was immediately followed by an owned-temp audit returning `total: 0`, `remaining: []`. Scoped diff check passed. No Go test or benchmark reran; existing duplicate Make recipe warnings are unrelated.
+- [x] 2026-12-23 22:15 (0:04) Completed Backlog MZ-10 caller, benchmark boundary, catalog overlap, and no-retry history mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish CP4089 documentation to the verified primary branch after isolated diff review.
+- [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
+- Current whole-file dash-list marker recount after CP4089: 25,561 complete / 9,629 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
+
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` ran the published runner's fresh prewarm gate and deferred at load1/load5/load15 `8.65/8.41/8.93`, with 17 runnable tasks on 32 CPUs (`limit=8/8`, failed `load1,load5,load15,runnable`). It exited `2` before warmup; no A/A or candidate timing ran, no performance result exists, and the one-shot receipt remains absent.

@@ -1580,6 +1580,57 @@ crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
 
+### Backlog owner detail: MZ-10 cross-source snapshot cutover
+
+Backlog `MZ-10` is the opt-in `hatPipeline.SnapshotCutoverCoordinator`. A
+caller prepares a bounded plan for one target timestamp and expected source
+generations, accepts monotone lower/upper frontier acknowledgements, and may
+commit only after every source's lower frontier covers the target. Source
+generation fencing rejects stale connector instances; commit/abort are
+terminal, and the caller must connect commit to an actual publication or
+query-snapshot boundary. The coordinator itself does not start workers or
+perform source I/O. A repository-wide non-test search found no constructor or
+method caller, so it is not installed in a current application path. The
+separately named `MZ010` SQL subscription APIs under `hatSql` are different
+owners and are not counted here.
+
+Focused tests cover deterministic source order, missing and unknown sources,
+generation fencing, readiness, frontier regression, terminal lifecycle,
+capacity, detached status, and the compact progress result. The saved
+16-source microbenchmark reports 75.44 ns/op and zero allocations for
+`AcknowledgeProgress` versus 15.61 ns/op for the manual source-coverage loop
+(4.83x slower); detached `Acknowledge` status costs 503.1 ns/op, 1,088 B, and
+two allocations (32.23x). These are control-plane bookkeeping costs, not
+query or source throughput. The manual loop omits coordinator state lookup,
+per-source expected-generation reconciliation, lifecycle transitions, and
+detached result copies, so it is a lightweight control rather than evidence
+of a candidate speedup. Keep the compact API for callers that
+need its safety contract, but exclude this uncalled capability from the
+eligible optimization count.
+
+Product `M-U04` multi-source snapshot views is the closest snapshot owner;
+`M-U03` paging, `M-U09` durable frontier snapshots, and `M-U46` snapshot
+export/frontier application are adjacent. None supplies this caller-owned
+multi-source cutover decision. Round 2 `M209` covers monotone frontiers and
+`M227` couples source offsets to the first live frontier, but M227 changes
+checkpoint recovery semantics and has no consistent speedup; do not retry its
+rollback-prone `Restore` variant unchanged. Tarantool `T-U53` reports scalar
+logical-time progress, not cross-source cutover. Materialize I/O `MIO-002`
+parallelizes initial-source snapshot work but does not coordinate one
+multi-source timestamp; no exact ClickHouse, FTS, or Redpanda owner was
+found. Redpanda `RPD-005` organizes historical ranges and `RPD-019` schedules
+partition work, rather than publishing a common snapshot.
+
+No MZ-10-specific failed implementation was found on primary. The related
+exact SHA `07f91ccdb09bcf44a73b8ff6df6011c78f902c42` was rejected before
+application because it adds `SnapshotCutoverCoordinator.Wait` and per-cutover
+channels as a new public waiting contract without a demonstrated improvement;
+its branch-only ready-state timings do not measure live waits or update cost.
+Do not retry that SHA unchanged. It was not applied or rolled back, and is not
+a measured regression of the current coordinator. See [MZ-10 API and saved
+measurements](MZ010_SNAPSHOT_CUTOVER.md), [benchmark history](BENCHMARK.md#mz-010-cross-source-snapshot-cutover),
+and [CP1592 no-retry record](GOAL_PROGRESS.md#checkpoint-cp1592--m-u35-snapshot-cutover-wait-api-preflight-rejection--2026-11-15).
+
 ### Backlog owner detail: MZ-11 partition offset frontiers
 
 Backlog `MZ-11` is the opt-in, adapter-agnostic
