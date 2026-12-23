@@ -12,7 +12,7 @@
 - [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
 - [x] 2026-12-23 22:48 (0:12) Published CP4094 to `origin/master` as `a8fed5a66`; post-push fetch confirmed zero ahead/behind.
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
-- Published-snapshot marker count after CP4093 publication: 25,445 complete / 9,173 unfinished. The active worktree also includes uncommitted progress entries and counts 25,569 / 9,651; neither literal `- [x]` / `- [ ]` total is a unique eligible optimization count.
+- Published-snapshot marker count after CP4092 mapping: 25,446 complete / 9,178 unfinished. The active worktree also includes uncommitted progress entries and counts 25,569 / 9,651; neither literal `- [x]` / `- [ ]` total is a unique eligible optimization count.
 
 ## Active checkpoint — CP4093 mapped Backlog MZ-14 Avro schema registry — 2026-12-23 22:30 SGT
 
@@ -28,6 +28,21 @@
 - [x] 2026-12-23 23:07 (0:10) Published CP4093 to `origin/master` as `0b64d1605`; post-push fetch confirmed zero ahead/behind.
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
 - Current whole-file dash-list marker recount after CP4093: 25,565 complete / 9,649 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
+
+## Active checkpoint — CP4092 mapped Backlog MZ-13 Debezium envelope normalization — 2026-12-23 22:26 SGT
+
+- MZ-13 is the opt-in `hatSql.DebeziumKafkaTableDecoder`. It normalizes Debezium create/read/update/delete and tombstones into `KafkaTableChange`, supports compact and `payload` JSON shapes, canonicalizes structured keys, and enforces input bounds. No non-test decoder caller was found; polling, schema-registry access, and transaction offsets remain external.
+- Existing tests cover operations, schema/payload, tombstones, malformed/oversized inputs, structured keys, and `KafkaTableSource` integration. The saved five-sample update-event median is 2,964 ns/op and 1,144 B for the decoder versus 2,853 ns/op and 1,112 B for direct parsing, both 26 allocations: +3.9% CPU and +2.9% bytes for validation and normalization. This is no speedup on a current path. The decoder results are in its API guide; `BENCHMARK.md`'s MZ-013 section is a separate source-checkpoint owner.
+- Engine MZ-015 is generic CDC envelope normalization and MZ-014 keyed update consolidation; Round 2 M207 is a Debezium before/after changefeed and M206 a narrower current-row upsert envelope. Product M-U03 covers external snapshot ingestion. CH-46 owns the caller-driven Kafka table source; MZ-16 owns transactional offset checkpoints. Tarantool T-U39 is a local space feed. MIO-002 is initial snapshot parallelism. No exact ClickHouse, FTS, Materialize I/O, or Redpanda owner was found.
+- No decoder-specific failed candidate was found. The historical MZ-013 Source Connector Checkpoints/M228 review and measurements concern another persistence API; do not transfer its missing-base or timing evidence to this decoder.
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); each immediate owned-temp audit returned `total: 0`, `remaining: []`. Scoped diff check passed. No Go test or benchmark reran for this documentation-only mapping; existing duplicate Make recipe warnings are unrelated.
+- [x] 2026-12-23 22:26 (0:04) Completed Backlog MZ-13 decoder caller, benchmark boundary, CDC crosswalk, and failure-history disambiguation.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the validated MZ-13 documentation checkpoint to verified `origin/master`; keep unrelated work unstaged.
+- [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
+- Current whole-file dash-list marker recount after CP4092: 25,564 complete / 9,644 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
 
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 

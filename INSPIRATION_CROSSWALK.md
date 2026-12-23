@@ -1580,6 +1580,50 @@ crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
 
+### Backlog owner detail: MZ-13 Debezium envelope normalization
+
+Backlog `MZ-13` is the opt-in `hatSql.DebeziumKafkaTableDecoder`. It accepts
+the compact Debezium JSON envelope and Kafka Connect's `payload` shape, maps
+create/read/update to keyed upserts and delete/tombstone to deletes, and
+canonicalizes structured JSON keys. Payload/key limits and malformed or
+unsupported-operation rejection stay explicit. It returns the existing
+`KafkaTableChange` contract for CH-46's caller-driven Kafka table source; it
+does not own Kafka polling, schema-registry access, transaction offsets, or
+broker commits. No non-test in-repository decoder constructor or convenience
+function caller was found.
+
+Focused tests cover all supported operations, schema/payload wrapping,
+tombstones, invalid and over-limit input, structured-key canonicalization,
+and integration with `KafkaTableSource`. The saved five-sample update-event
+comparison has a 2,853 ns/op direct-parse median (1,112 B, 26 allocations)
+and a 2,964 ns/op decoder median (1,144 B, 26 allocations): about 3.9% more
+CPU and 2.9% more bytes, with no extra allocation. The added work buys shape
+and operation validation, key normalization, and tombstone handling; it is
+not a speedup. These samples are recorded in the MZ-13 guide. The `MZ-013`
+section in `BENCHMARK.md` is for a different source-checkpoint coordinator,
+not this decoder. Exclude the uncalled additive decoder from the eligible
+optimization count.
+
+Engine `MZ-015`'s generic CDC envelope normalizer covers operation aliases,
+sequence, and before/after rows; MZ-13 specializes Debezium JSON to
+`KafkaTableChange`, so these are related decoder layers rather than identical
+owners. Engine `MZ-014` consolidates keyed updates/tombstones. Round 2 `M207`
+is the closest Debezium changefeed, with before/after images, declared unique
+keys, and frontier metadata; `M206`'s current-row upsert envelope carries a
+narrower contract. Product `M-U03` handles external-source snapshot ingestion
+but does not define the live Debezium envelope. Backlog CH-46 owns the
+caller-driven Kafka table source, while MZ-16 owns transactional offset
+checkpoints. Tarantool `T-U39` is a local space changefeed, not a CDC decoder.
+Materialize I/O `MIO-002` covers initial snapshot parallelism; no exact
+ClickHouse, FTS, Materialize I/O, or Redpanda owner was found.
+
+No MZ-13 Debezium-decoder-specific failed candidate was found. The historical
+`MZ-013 Source Connector Checkpoints` review and its benchmark concern a
+different persistence API; do not transfer that missing-base rejection or
+its timings to this decoder. See the [MZ-13 API and saved measurements](MZ013_DEBEZIUM_KAFKA_DECODER.md),
+[MZ-015 CDC owner](ENGINE_IDEAS.md#L100), [M207 changefeed](M207_DEBEZIUM_CHANGEFEED.md),
+and [separate M228 checkpoint disposition](GOAL_PROGRESS.md#checkpoint-cp2502--2026-11-29--m228-source-restart-deferred).
+
 ### Backlog owner detail: MZ-14 Avro schema registry source integration
 
 Backlog `MZ-14` provides an opt-in, bounded `hatSql.AvroSchemaRegistry` and
