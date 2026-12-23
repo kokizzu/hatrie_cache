@@ -4,7 +4,8 @@
 
 - The read-only `uptime` sample at 09:54:32 SGT showed load1/load5/load15 `10.58/11.00/11.04`, exceeding the preregistered strict `8/8` load limit. I did not start the CH-038 runner or any timing; schedule 002 remains unconsumed with no receipt.
 - No CH-038 scratch directory was created. This is a pre-run host screen, not a benchmark result. Retry only after a later fresh passing gate.
-- [x] 2026-12-23 09:54 (0:00) Deferred before runner startup after the read-only load sample exceeded the registered host limit; no test-owned temporary files were created.
+- Publication receipt: `23d0b5720c765b996442bfce758487bd78775ee9` was pushed to `origin/master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- [x] 2026-12-23 09:57 (0:03) Recorded the pre-run host deferral and published its evidence on `master`; no test-owned temporary files were created.
 - [ ] Retry CH-038 schedule 002 only after a later fresh strict prewarm gate.
 - [ ] Rerun CH-048 schedule 002 only after a fresh strict gate and complete stable controls.
 - [ ] Requalify M052ae with a materially different stable A/A control.
