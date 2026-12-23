@@ -1,0 +1,129 @@
+=== RUN   TestCH025MatchAnyDensityAACalibration
+    ch025_matchany_density_aa_linux_test.go:64: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=setup block=0 pass load=3.91/5.56/5.66 runnable=7 cpus=32
+    ch025_matchany_density_aa_linux_test.go:79: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=four-rare-resources block=0 pass load=3.91/5.56/5.66 runnable=3 cpus=32
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=four-rare block=1 pass load=4/5.55/5.66 runnable=3 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=01 position=0 side=live cpu_ns/op=99056 wall_ns/op=99601 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=01 position=1 side=frozen cpu_ns/op=99152 wall_ns/op=100158 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=01 position=2 side=frozen cpu_ns/op=99857 wall_ns/op=100675 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=01 position=3 side=live cpu_ns/op=99575 wall_ns/op=100056 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=four-rare block=2 pass load=4/5.55/5.66 runnable=5 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=02 position=0 side=frozen cpu_ns/op=97449 wall_ns/op=97969 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=02 position=1 side=live cpu_ns/op=97257 wall_ns/op=98003 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=02 position=2 side=live cpu_ns/op=99354 wall_ns/op=99970 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=02 position=3 side=frozen cpu_ns/op=99593 wall_ns/op=100275 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=four-rare block=3 pass load=4/5.55/5.66 runnable=6 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=03 position=0 side=live cpu_ns/op=99299 wall_ns/op=99924 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=03 position=1 side=frozen cpu_ns/op=98947 wall_ns/op=99791 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=03 position=2 side=frozen cpu_ns/op=98867 wall_ns/op=99577 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=03 position=3 side=live cpu_ns/op=99925 wall_ns/op=100815 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=four-rare block=4 pass load=4/5.55/5.66 runnable=5 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=04 position=0 side=frozen cpu_ns/op=100128 wall_ns/op=100807 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=04 position=1 side=live cpu_ns/op=109913 wall_ns/op=112218 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=04 position=2 side=live cpu_ns/op=99518 wall_ns/op=100032 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=04 position=3 side=frozen cpu_ns/op=100424 wall_ns/op=101116 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=four-rare block=5 pass load=4/5.55/5.66 runnable=5 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=05 position=0 side=live cpu_ns/op=100067 wall_ns/op=100921 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=05 position=1 side=frozen cpu_ns/op=108396 wall_ns/op=110286 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=05 position=2 side=frozen cpu_ns/op=99260 wall_ns/op=100104 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=05 position=3 side=live cpu_ns/op=100261 wall_ns/op=100725 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=four-rare block=6 pass load=4/5.52/5.65 runnable=4 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=06 position=0 side=frozen cpu_ns/op=94358 wall_ns/op=94809 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=06 position=1 side=live cpu_ns/op=92968 wall_ns/op=93556 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=06 position=2 side=live cpu_ns/op=91894 wall_ns/op=93822 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=06 position=3 side=frozen cpu_ns/op=92605 wall_ns/op=94436 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=four-rare block=7 pass load=4/5.52/5.65 runnable=1 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=07 position=0 side=live cpu_ns/op=98040 wall_ns/op=98816 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=07 position=1 side=frozen cpu_ns/op=96420 wall_ns/op=97012 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=07 position=2 side=frozen cpu_ns/op=97969 wall_ns/op=98512 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=07 position=3 side=live cpu_ns/op=98085 wall_ns/op=98733 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=four-rare block=8 pass load=4/5.52/5.65 runnable=6 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=08 position=0 side=frozen cpu_ns/op=99147 wall_ns/op=99749 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=08 position=1 side=live cpu_ns/op=98923 wall_ns/op=99700 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=08 position=2 side=live cpu_ns/op=96858 wall_ns/op=97794 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=08 position=3 side=frozen cpu_ns/op=99110 wall_ns/op=100128 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=four-rare block=9 pass load=4/5.52/5.65 runnable=4 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=09 position=0 side=live cpu_ns/op=99386 wall_ns/op=99965 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=09 position=1 side=frozen cpu_ns/op=99330 wall_ns/op=99944 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=09 position=2 side=frozen cpu_ns/op=101666 wall_ns/op=102381 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=09 position=3 side=live cpu_ns/op=99570 wall_ns/op=100118 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=four-rare block=10 pass load=3.84/5.47/5.63 runnable=3 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=10 position=0 side=frozen cpu_ns/op=98133 wall_ns/op=98745 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=10 position=1 side=live cpu_ns/op=99615 wall_ns/op=100406 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=10 position=2 side=live cpu_ns/op=99326 wall_ns/op=100374 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=10 position=3 side=frozen cpu_ns/op=99866 wall_ns/op=100674 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=four-rare block=11 pass load=3.84/5.47/5.63 runnable=2 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=11 position=0 side=live cpu_ns/op=92159 wall_ns/op=93941 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=11 position=1 side=frozen cpu_ns/op=95862 wall_ns/op=96716 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=11 position=2 side=frozen cpu_ns/op=94985 wall_ns/op=95563 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=11 position=3 side=live cpu_ns/op=94568 wall_ns/op=95250 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=four-rare block=12 pass load=3.84/5.47/5.63 runnable=5 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=12 position=0 side=frozen cpu_ns/op=95522 wall_ns/op=96811 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=12 position=1 side=live cpu_ns/op=98424 wall_ns/op=99101 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=12 position=2 side=live cpu_ns/op=98463 wall_ns/op=99078 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=four-rare block=12 position=3 side=frozen cpu_ns/op=99623 wall_ns/op=100342 B/op=24760 allocs/op=32
+    ch025_matchany_density_aa_linux_test.go:79: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=common-plus-rare-resources block=0 pass load=3.84/5.47/5.63 runnable=5 cpus=32
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=common-plus-rare block=1 pass load=3.85/5.44/5.62 runnable=6 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=01 position=0 side=live cpu_ns/op=1677640 wall_ns/op=1703993 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=01 position=1 side=frozen cpu_ns/op=1699365 wall_ns/op=1702242 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=01 position=2 side=frozen cpu_ns/op=1676700 wall_ns/op=1682071 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=01 position=3 side=live cpu_ns/op=1651934 wall_ns/op=1670036 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=common-plus-rare block=2 pass load=3.85/5.44/5.62 runnable=4 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=02 position=0 side=frozen cpu_ns/op=1707101 wall_ns/op=1713220 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=02 position=1 side=live cpu_ns/op=1644901 wall_ns/op=1663073 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=02 position=2 side=live cpu_ns/op=1667373 wall_ns/op=1668553 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=02 position=3 side=frozen cpu_ns/op=1647230 wall_ns/op=1653837 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=common-plus-rare block=3 pass load=3.85/5.44/5.62 runnable=2 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=03 position=0 side=live cpu_ns/op=1686620 wall_ns/op=1694162 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=03 position=1 side=frozen cpu_ns/op=1679227 wall_ns/op=1707102 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=03 position=2 side=frozen cpu_ns/op=1679287 wall_ns/op=1721671 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=03 position=3 side=live cpu_ns/op=1723699 wall_ns/op=1737526 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=common-plus-rare block=4 pass load=3.85/5.44/5.62 runnable=6 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=04 position=0 side=frozen cpu_ns/op=1658717 wall_ns/op=1687514 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=04 position=1 side=live cpu_ns/op=1663757 wall_ns/op=1693881 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=04 position=2 side=live cpu_ns/op=1654796 wall_ns/op=1710045 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=04 position=3 side=frozen cpu_ns/op=1714712 wall_ns/op=1721561 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=common-plus-rare block=5 pass load=3.85/5.44/5.62 runnable=6 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=05 position=0 side=live cpu_ns/op=1669230 wall_ns/op=1682553 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=05 position=1 side=frozen cpu_ns/op=1683393 wall_ns/op=1738751 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=05 position=2 side=frozen cpu_ns/op=1713801 wall_ns/op=1718144 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=05 position=3 side=live cpu_ns/op=1675027 wall_ns/op=1684094 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=common-plus-rare block=6 pass load=3.94/5.43/5.62 runnable=5 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=06 position=0 side=frozen cpu_ns/op=1686593 wall_ns/op=1690379 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=06 position=1 side=live cpu_ns/op=1661809 wall_ns/op=1688662 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=06 position=2 side=live cpu_ns/op=1721185 wall_ns/op=1733729 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=06 position=3 side=frozen cpu_ns/op=1713555 wall_ns/op=1717365 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=common-plus-rare block=7 pass load=3.94/5.43/5.62 runnable=6 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=07 position=0 side=live cpu_ns/op=1684293 wall_ns/op=1695409 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=07 position=1 side=frozen cpu_ns/op=1708520 wall_ns/op=1718351 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=07 position=2 side=frozen cpu_ns/op=1667720 wall_ns/op=1699988 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=07 position=3 side=live cpu_ns/op=1678873 wall_ns/op=1694219 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=common-plus-rare block=8 pass load=3.94/5.43/5.62 runnable=5 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=08 position=0 side=frozen cpu_ns/op=1691320 wall_ns/op=1731848 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=08 position=1 side=live cpu_ns/op=1699500 wall_ns/op=1709247 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=08 position=2 side=live cpu_ns/op=1672853 wall_ns/op=1710588 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=08 position=3 side=frozen cpu_ns/op=1726788 wall_ns/op=1740689 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=common-plus-rare block=9 pass load=3.94/5.43/5.62 runnable=5 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=09 position=0 side=live cpu_ns/op=1710676 wall_ns/op=1714946 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=09 position=1 side=frozen cpu_ns/op=1773676 wall_ns/op=1791650 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=09 position=2 side=frozen cpu_ns/op=1719212 wall_ns/op=1737340 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=09 position=3 side=live cpu_ns/op=1677147 wall_ns/op=1710786 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=common-plus-rare block=10 pass load=4.11/5.44/5.62 runnable=3 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=10 position=0 side=frozen cpu_ns/op=1666753 wall_ns/op=1687703 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=10 position=1 side=live cpu_ns/op=1649855 wall_ns/op=1661545 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=10 position=2 side=live cpu_ns/op=1614910 wall_ns/op=1677559 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=10 position=3 side=frozen cpu_ns/op=1708669 wall_ns/op=1711752 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=common-plus-rare block=11 pass load=4.11/5.44/5.62 runnable=5 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=11 position=0 side=live cpu_ns/op=1666720 wall_ns/op=1668348 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=11 position=1 side=frozen cpu_ns/op=1699358 wall_ns/op=1709732 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=11 position=2 side=frozen cpu_ns/op=1696514 wall_ns/op=1698273 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=11 position=3 side=live cpu_ns/op=1642747 wall_ns/op=1660525 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:108: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=common-plus-rare block=12 pass load=4.11/5.44/5.62 runnable=3 cpus=32
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=12 position=0 side=frozen cpu_ns/op=1661408 wall_ns/op=1698968 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=12 position=1 side=live cpu_ns/op=1664033 wall_ns/op=1704642 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=12 position=2 side=live cpu_ns/op=1640422 wall_ns/op=1683163 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:125: CH025_MATCHANY_DENSITY_AA_SAMPLE workload=common-plus-rare block=12 position=3 side=frozen cpu_ns/op=1667987 wall_ns/op=1688511 B/op=697784 allocs/op=50
+    ch025_matchany_density_aa_linux_test.go:135: CH-025 density A/A control rejected: live arm spread 19.61% exceeds 5% for four-rare; frozen arm spread 17.05% exceeds 5% for four-rare; paired ratio spread 8.25% exceeds 5% for four-rare; live arm spread 6.74% exceeds 5% for common-plus-rare; frozen arm spread 7.68% exceeds 5% for common-plus-rare
+--- FAIL: TestCH025MatchAnyDensityAACalibration (31.86s)
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	31.870s
+FAIL

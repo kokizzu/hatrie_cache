@@ -1,0 +1,6 @@
+=== RUN   TestCH025MatchAnyDensityAACalibration
+    ch025_matchany_density_aa_linux_test.go:63: CH025_MATCHANY_DENSITY_AA_HOST_GATE stage=setup block=0 defer load=4.83/5.22/6.2 runnable=6 cpus=1 failed=cpus
+    ch025_matchany_density_aa_linux_test.go:64: CH025_MATCHANY_DENSITY_AA_CONTROL=DEFER
+--- PASS: TestCH025MatchAnyDensityAACalibration (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.002s

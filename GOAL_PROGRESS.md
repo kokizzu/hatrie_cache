@@ -12,6 +12,7 @@
 - [x] 2026-12-24 01:54 (0:04) Clarified CH-047's differing row-count comparison in both docs; `verify-benchmark-md-update` passed and `547b6f546` reached `origin/master`.
 - [x] 2026-12-24 02:01 (0:04) Re-ran `make -s test-m052aa-native-join`; ordered duplicate matches, NULL extension, post-join NULL filtering, and fallback plan checks passed (`hat/hatSql` 0.011s; wrapper about 37s). The exact test scratch prefix was empty afterward; test-only commit `f9580c682` reached `origin/master`.
 - [x] 2026-12-24 02:07 (0:02) Recounted individual untracked files; confirmed 205 dirty file entries and 145 untracked recovery-artifact files totaling 483,927 bytes.
+- [x] 2026-12-24 02:14 (0:03) Classified four untracked CH-025 logs as retained evidence because BENCHMARK.md and the cleanup ledger cite them; the secret-pattern scan found no matches, and the four files total 24,585 bytes.
 - [ ] Classify the dirty paths into independently useful validated changes, pending candidates, recovery evidence, and verified disposable artifacts.
 - [ ] Commit and push each validated useful change to `origin/master`, checking primary-branch sync between changes.
 - [ ] Resolve remaining dirty paths by publishing validated work or removing only reviewed disposable artifacts; preserve active and recovery data.
