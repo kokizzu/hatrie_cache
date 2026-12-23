@@ -1,5 +1,10 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP4096 CH-038 correctness and prewarm deferral cleanup — 2026-12-24 01:09 SGT
+
+- `make -s test-ch038-bitmap-setops-parity` passed exact-result and input-ownership checks. Its wrapper removed `/tmp/hatrie-ch038-parity.W1LYyx`; the exact path and `/tmp/hatrie-ch038-*` scan were empty, and the immediate owned-temp audit returned total `0`, `remaining: []`.
+- The schedule-002 runner exited `2` at the fresh prewarm gate (`14.48/14.93/13.97`, 18 runnable tasks, 32 CPUs), before warmup and before receipt claim. It removed `/tmp/hatrie-ch038-bitmap-9uwuffsv`; the exact scan was empty, the receipt remains absent, and the owned-temp audit returned total `0`, `remaining: []`. No unrelated paths were touched.
+
 ## CP4095 CH-038 schedule-002 prewarm deferral cleanup — 2026-12-23 23:24 SGT
 
 - `make -s test-ch038-bitmap-setops-parity` passed exact-result and input-ownership coverage. The test runner removed `/tmp/hatrie-ch038-parity.GCfT2z`; the immediate owned-temp audit returned total `0`, `remaining: []`.

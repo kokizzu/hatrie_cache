@@ -27325,6 +27325,10 @@ owned-temp audit returned total `0`, `remaining: []`, and the exact CH-038
 scratch scan was empty. Keep schedule 002 lower priority until a later fresh
 eligible prewarm gate; this is a host deferral, not a candidate rejection.
 
+On 2026-12-24, the focused `make -s test-ch038-bitmap-setops-parity` passed exact-result and input-ownership checks (`hat/hatSql`, Go test 0.020s; command wall time about 33.5s). The wrapper removed `/tmp/hatrie-ch038-parity.W1LYyx`; the exact path and the immediate `/tmp/hatrie-ch038-*` scan were empty, and the owned-temp audit returned total `0`, `remaining: []`.
+
+The guarded `make -s -f /home/kyz/.local/opt/agent-tools/Makefile bench TARGET=benchmark-ch038-bitmap-setops-paired-002` run then deferred at its fresh prewarm gate: load1/load5/load15 `14.48/14.93/13.97`, 18 runnable tasks, 32 CPUs. All four strict checks failed. It exited `2` after 0.23s before warmup or schedule-receipt claim; no setup, A/A, baseline, or candidate timing ran. The receipt remains absent. The runner removed `/tmp/hatrie-ch038-bitmap-9uwuffsv`; the immediate owned-temp audit returned total `0`, `remaining: []`, and the exact CH-038 scratch scan was empty. This is a host deferral, not a performance result; keep schedule 002 lower priority and do not treat the selective AND/XOR candidate as rejected.
+
 ## CH-040 t-digest percentile
 
 This benchmark compares the existing GK-style `APPROX_PERCENTILE` aggregate
