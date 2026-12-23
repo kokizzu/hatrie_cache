@@ -1580,6 +1580,53 @@ crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
 
+### Backlog owner detail: MZ-04 frontier compaction debt metrics
+
+Backlog `MZ-04` adds read-only fields to
+`FrontierRetentionRegistry.Snapshot`: current lower/upper, safe-compaction
+boundary, logical sequence-distance debt, lease-blocked state, and the number
+of leases at the blocking minimum. Debt is not a byte or row estimate. The
+metrics neither schedule nor change compaction. Maintaining the minimum-lease
+count keeps snapshots O(1); releasing the last lease at the minimum can scan
+the remaining leases once. A live non-test search found no caller of
+`Snapshot`/`SnapshotAll` outside their internal definitions/aggregation path.
+
+`TestMZ04FrontierRetentionSnapshotReportsCompactionDebt` covers two leases at
+the same minimum, frontier advancement from 100 to 120/130, debt 20 and a
+blocking count of two, decrement after one release, and zero debt/blockers
+after the last release. The saved five-sample snapshot comparison is 57.45
+ns/op before versus 61.53 ns/op after (1.07x CPU, +4.08 ns/+7.1%), with 0 B/op
+and 0 allocations on both paths. This is a small read-only observability cost,
+not a compaction-throughput result or a current-path optimization.
+
+Failed attempts/no-retry: the first MZ-04 prototype scanned active leases on
+every snapshot and was about 1.7x slower; it was replaced by the incremental
+minimum-count representation. Do not restore that scan. A separate
+`FrontierReadHoldSet.SafeSince` minimum-cache proposal never reached candidate
+timing: its direct unchanged-source calibration failed four of six 5% spread
+controls and its paired calibration failed all five. Do not repeat either
+schedule unchanged. The later duplicate-minimum counter and sparse-sentinel
+release candidates also stopped at unstable A/A controls (34.28%/18.66% and
+10.18%/15.04% arm spreads); neither changed production. These release-path
+experiments are distinct from the MZ-04 snapshot measurement. Their history
+and retry limits remain in [the benchmark record](BENCHMARK.md) and
+[goal progress](GOAL_PROGRESS.md).
+
+Product `M-U33` shares the frontier-retention safe-boundary owner; `M-U08`
+compacts temporal-join state under operator-specific match proofs. Engine
+`MZ-004` is logical compaction control and `MZ-043` reports per-operator lag;
+neither is the same snapshot metric. Round 2 `M244` directly reports
+arrangement compaction-debt statistics through another owner. Tarantool
+`TR-15` and Product `T-U45` report filter/operation telemetry, not logical
+frontier debt; Materialize I/O MIO-001/002 cover buffer residency and source
+snapshots. No exact ClickHouse, FTS, or Redpanda compaction-debt owner was
+identified. Exclude MZ-04 from the eligible optimization count; preserve the
+read-only fields, debt units, minimum-lease semantics, and unchanged compaction
+behavior. See the [MZ-04 guide](MZ04_FRONTIER_COMPACTION_METRICS.md),
+[benchmark](BENCHMARK.md#mz-04-frontier-compaction-debt-metrics), [M244
+benchmark](BENCHMARK.md#m244-compaction-debt-metrics), and the [SafeSince
+closure](BENCHMARK.md#safesince-minimum-cache-candidate--closed-at-unstable-aa--2026-12-05).
+
 ### Backlog owner detail: MZ-05 immutable sealed upsert runs
 
 Backlog `MZ-05` is owned by `hatDataStructure.SealedUpsertRun`, an immutable,
