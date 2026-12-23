@@ -35328,3 +35328,8 @@ M052ae/controller/Go-test paths. The retained output is
 - `make -s benchmark-ch038-bitmap-setops-paired` refused closed schedule 001 before any host gate or runner startup. Immediate owned-temp audit was total `0`; no CH-038 temp path remained. Schedule 002 has not run.
 - After the selective production edit, `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.015s); the wrapper reported removal of `/tmp/hatrie-ch038-parity.KGYIQi`. Immediate owned-temp audit returned total `0`, `remaining: []`, and the exact `/tmp/hatrie-ch038-*` scan was empty.
 - `make -s verify-benchmark-md-update` passed and the immediate owned-temp audit returned total `0`, `remaining: []`. A broad `git diff --check` then reported only the extra EOF blank line in the pre-existing dirty `make/optimization.mk`; the scoped Markdown check passed. No temporary files were created by the diff checks.
+
+## CH-038 schedule-002 prewarm host-gate deferral cleanup — 2026-12-23 09:35 SGT
+
+- `make -s benchmark-ch038-bitmap-setops-paired-002` deferred before warmup at load1/load5/load15 `11.76/13.72/12.91`, with 11 runnable tasks on 32 CPUs. No warmup, A/A sample, candidate sample, or receipt was created; schedule 002 remains unconsumed.
+- The runner reported removal of `/tmp/hatrie-ch038-bitmap-39qsaylq`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-ch038-*` scan was empty. No unrelated temporary paths were removed.

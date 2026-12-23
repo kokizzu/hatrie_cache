@@ -26714,6 +26714,11 @@ passed the focused `TestCH038BitmapSetOpsBenchmarkParity` test, including exact
 result and input-ownership checks. Schedule 002 still needs fresh strict
 calibration; there is no schedule-002 performance result yet.
 
+The 09:33 SGT schedule-002 invocation deferred before warmup: load1/load5/load15
+were `11.76/13.72/12.91`, with 11 runnable tasks on 32 CPUs, exceeding all
+strict `8/8` host limits. No A/A or candidate timing started. The receipt is
+absent, so schedule 002 remains available after a later fresh passing gate.
+
 ## CH-040 t-digest percentile
 
 This benchmark compares the existing GK-style `APPROX_PERCENTILE` aggregate

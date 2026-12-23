@@ -1,5 +1,18 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3967 CH-038 schedule-002 prewarm host-gate deferral — 2026-12-23 09:35 SGT
+
+- Ran `make -s benchmark-ch038-bitmap-setops-paired-002` against the verified `master` harness commit `f23ee6f55232ffd6f72ec20e69b72638553eec8d` and the locally parity-tested selective candidate.
+- The fresh prewarm sample was load1/load5/load15 `11.76/13.72/12.91`, with 11 runnable tasks on 32 CPUs. All strict `8/8` limits failed. The runner exited `2` before warmup, receipt claim, or any A/A/candidate timing; there is no performance result. Do not reuse this sample.
+- Runner scratch `/tmp/hatrie-ch038-bitmap-39qsaylq` was removed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact CH-038 `/tmp` scan was empty. The schedule-002 receipt is absent, so schedule 002 remains unconsumed.
+- [x] 2026-12-23 09:35 (0:03) Recorded the prewarm host-gate deferral and verified the runner's scratch cleanup; no benchmark timing or schedule receipt was created.
+- [ ] Run selective schedule 002 only after a later fresh strict prewarm gate; accept only if the preregistered latency/resource/allocation limits pass, otherwise restore production code and record the rejection.
+- [ ] Rerun CH-048 schedule 002 only after a fresh strict gate passes; require complete stable unchanged-source controls at both row counts before candidate timing.
+- [ ] Requalify M052ae only with a materially different A/A control addressing allocation variation and timing instability.
+- [ ] Recheck MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse its failed host sample.
+- [ ] Complete row-level source-to-source catalog mapping and derive the unique eligible optimization count.
+- Current whole-file checkbox count: 25,508 complete / 9,369 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3966 CH-038 selective candidate harness — 2026-12-23 09:23 SGT
 
 - Implemented the schedule-002 harness changes test-first. The selective-candidate evaluator test first failed because the old gate required OR allocation savings; the expanded harness then failed on the intentionally missing schedule-guard helpers and the same OR rule. No candidate timing ran during these red checks.
