@@ -24,6 +24,10 @@
 - Reused the full crosswalk verifier result recorded above: 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows passed, including the MZ-11 owner detail. Its immediate owned-temp audit returned total `0`, `remaining: []`; no task-owned `/tmp` path was created.
 - No Go test or benchmark reran for this documentation publication. Existing tests and the saved dense/sparse component measurements remain the evidence; no current consumer caller was found.
 
+## CP4090 Markdown publication receipt — 2026-12-23 23:56 SGT
+
+- Published the three-path MZ-11 crosswalk checkpoint as `cddd29accb073d1cd4fdaa86e2ceea13e77f4cd3` to verified `origin/master`. Post-push fetch confirmed `HEAD`, `FETCH_HEAD`, and `origin/master` match, with zero ahead/behind.
+
 ## CP4094 Backlog MZ-15 crosswalk validation cleanup — 2026-12-23 22:36 SGT
 
 - Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No Go test or benchmark ran for this documentation-only mapping, so no test-owned temporary paths were created.
