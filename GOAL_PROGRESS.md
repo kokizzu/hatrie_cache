@@ -6,7 +6,9 @@
 - Initial worktree inventory: 171 dirty paths, comprising 37 tracked unstaged edits and 134 untracked paths; none were staged. This is a path count, not a count of ready-to-publish changes.
 - Pre-edit `make -s verify-benchmark-md-update` passed. Make emitted existing duplicate-recipe warnings; the immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - Post-edit `make -s verify-benchmark-md-update` also passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
+- Since the initial count, the CH-047 documentation correction was published as `547b6f546`; the current worktree has 170 dirty paths (36 tracked unstaged edits, 134 untracked paths, 0 staged).
 - [x] 2026-12-24 01:42 (0:04) Verified primary branch, unmerged-branch count, dirty-path inventory, baseline Markdown check, and owned-temp cleanup.
+- [x] 2026-12-24 01:54 (0:04) Clarified CH-047's differing row-count comparison in both docs; `verify-benchmark-md-update` passed and `547b6f546` reached `origin/master`.
 - [ ] Classify the dirty paths into independently useful validated changes, pending candidates, recovery evidence, and verified disposable artifacts.
 - [ ] Commit and push each validated useful change to `origin/master`, checking primary-branch sync between changes.
 - [ ] Resolve remaining dirty paths by publishing validated work or removing only reviewed disposable artifacts; preserve active and recovery data.
