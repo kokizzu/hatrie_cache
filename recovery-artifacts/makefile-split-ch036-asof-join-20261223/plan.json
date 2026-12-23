@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "fcc9db7cd1c842acd00663fca054948e9a65a04afc22d8662558cfff0b5cca81",
+  "source_line_count": 5130,
+  "start_line": 504,
+  "end_line": 529,
+  "end_anchor": "test-ch030-group-key-budget:",
+  "section_sha256": "7c1a83fb3ae1a65d698f4d37b1bc91403ecde61ae758134eddd9059ae0f0340f",
+  "section_line_count": 26,
+  "module_sha256": "0b93bc034478a2d9e6f95b183c7907e3803eeadf5eed834408ecdec1baacc091",
+  "module_line_count": 25,
+  "separator_newlines": 1,
+  "destination": "make/sql-ch036-asof-join-targets.mk",
+  "include_line": "include make/sql-ch036-asof-join-targets.mk"
+}
