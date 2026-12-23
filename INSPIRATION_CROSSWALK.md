@@ -176,7 +176,7 @@ eligible optimizations on current evidence.
 | --- | --- | --- |
 | Product Idea Gaps `CH-U13` | `TokenPostingsIndex` supports exact contiguous phrase matching. Token Bloom filtering is a separate opt-in path. | Ranked phrase queries remain open. Ranked token-OR retrieval is covered separately by `CH-U48`. |
 | Product Idea Gaps `CH-U48` | `NewRankedTokenPostingsIndex` and bounded `MatchRanked` / `MatchRankedInto` implement opt-in BM25-like token-OR ranking. Ordinary token postings remain unchanged and ranking stays disabled by default. See [CH-U48 Ranked Full-Text Search](CHU48_RANKED_FULL_TEXT.md). | Keep phrase ranking distinct from token-OR ranking. WAND pruning is a possible implementation optimization for this path, not a second ranking feature. |
-| Inspiration Backlog `CH-25`, `CH-26` | Both are checked. The backlog maps full-text postings and phrase/proximity predicates to the existing opt-in SQL text index. | These overlap the phrase/postings capability in `CH-U13` and `TT-024`; preserve their separate SQL surface and acceptance coverage when deduplicating. |
+| Inspiration Backlog `CH-25`, `CH-26` | `CH-25` is the opt-in exact token-to-row `TokenPostingsIndex`; `CH-26` is the separate SQL phrase/proximity predicate path. | `CH-25` overlaps the postings component of `CH-U13` and FTS-019; `CH-26` overlaps phrase behavior in `CH-U13`/`TT-024`. CH-25's postings API is not wired into SQL; CH-26 uses the SQL text index only when callers opt in. No application-level in-repository caller of either surface was found. Keep API surfaces, phrase metadata, and opt-in costs separate. |
 | Engine Ideas `TT-024` | Partially adopted: positional postings, repeated positions, `HTI1` snapshots, same-field `OR` union, and a sorted token-key sidecar for SQL `CONTAINS_PREFIX` are implemented. See [TT-024 Positional Text Index](TT024_POSITIONAL_TEXT_INDEX.md). | Cross-field and mixed-boolean planner wiring remains open. This is an integration residual within the same phrase/proximity family, not a wholly separate index idea. |
 | Tantivy-inspired WAND | The test-only prototype was checked against exhaustive ranked results. Both the original and expanded unchanged-source A/A schedules closed on instability before candidate timing; no production WAND change or performance result exists. | Do not retry either closed schedule unchanged. Reopen only with a materially different preregistered method or controlled runtime and stable controls. See the WAND sections in `BENCHMARK.md`. |
 
@@ -690,9 +690,130 @@ acceptance gates; consult each source row before counting it as adopted.
 | `CH-U45` `WITH TIES` | Round 2 `C221` | Direct SQL semantics overlap; preserve deterministic boundary ordering and tie behavior. |
 | `CH-U46` `ASOF JOIN` | Engine `CH-036`; Backlog `CH-43`; Round 2 `M250` (adjacent) | SQL `ASOF [LEFT] JOIN` is a constrained nearest-match path owned by `executeSQLAsofJoin` in `hat/hatSql/asof_join.go`; it builds sorted per-key buckets and currently calls `sqlAsofJoinCandidateIndex` for each left row. Backlog `CH-43` is the separate opt-in `TemporalTable.AsOfJoin` Go API; no non-test in-repository caller was found. Its saved five-sample 16,384-left/4,096-right, one-key mixed-order batch benchmark reports 1.06x versus a direct binary-search result-building loop, with 65,539 allocations in both cases; it is API-kernel evidence, not an end-to-end SQL or current in-repository path gain. The separate SQL CH-036 result times only the lookup kernel and excludes bucket construction. The new CH-043 per-key cursor is a test-only prototype with boundary-parity coverage; timing is pending the registered strict host gate and no production wiring is proposed before end-to-end SQL confirmation. See the [CH-043 cursor preregistration](BENCHMARK.md#ch043-asof-join-cursor-preregistration). `M250` aligns streaming frontiers rather than matching SQL rows. Keep timestamp boundaries, duplicate ties, NULLs, and ordering with each owner. No exact FTS, Tarantool, Materialize I/O, or Redpanda ASOF row was found. |
 | `CH-U47` dictionary lookup functions | Engine `CH-049`; Backlog `CH-27`–`CH-29`; Round 2 `C215`, `C216` | Backlog `CH-28` is implemented by `hatDictionary.VersionedSource`, `RefreshAtVersion`, and `LookupAtVersion`, with explicit fallback-on-miss/error and result provenance; focused tests cover mixed-version rejection, fallback outcomes, and default-off fallback. No non-test in-repository caller of this API/resolver was found. Engine `CH-049` is a separate `hatSql` function registry with immutable snapshots and last-good refresh behavior, but it has no expected source-version pinning. Round 2 `C215` overlaps on TTL/last-known-good refresh; `C216` is dictionary layout selection. The saved five-sample CH-028 microbenchmark reports 105.9 ns/op for a cached expected-version hit versus 86.88 ns/op unversioned (1.22x slower), with 0 B/op and 0 allocs/op for both. This is additive consistency/fallback behavior, not an eligible current-path optimization. No Backlog CH-28-specific failed implementation was found; Engine `CH-028` worker-cap calibration failures are unrelated. Backlog `CH-29` is the opt-in `EXTERNAL` point-lookup `INNER`/`LEFT` join resolver; the SQL executor rechecks the full `ON` expression and preserves NULL right rows for left misses. Focused tests cover join results, delegated fact resolution, typed keys, version pinning, invalid options, and refusal to fake a full scan. No non-test in-repository resolver caller was found. The five-sample 1,000-fact/10,000-dimension comparison reports warm lookup at 1.928 ms/op versus full scan at 4.764 ms/op (2.47x faster, 65.2% fewer bytes, 64.0% fewer allocations); this is workload- and cache-warmth-specific API evidence, not a default application-path result. No CH-29-specific failed implementation was found; source history contains the implementation and a later recovery checkpoint. No exact FTS or Redpanda owner was found. See [CH-028 guide](CH028_DICTIONARY_VERSION_FALLBACK.md), [CH-029 guide](CH029_DICTIONARY_BACKED_JOIN.md), [benchmark](BENCHMARK.md#ch-029-dictionary-backed-join), and [dictionary join tests](hat/hatDictionary/ch029_dictionary_join_test.go). |
-| `CH-U08`–`CH-U09`, `CH-U40`–`CH-U41` result invalidation and plan caches | Backlog `CH-02`; Round 2 `C205`–`C208`, `C213`, `M235`–`M236` | Related cache family, not one duplicate: settings fingerprints, subquery scope, eligibility, condition state, metrics, compiled handles, dependency invalidation, and selective refresh have distinct key/lifetime rules. M235's `ParameterizedViews.Invalidate` has a test-only reverse-index candidate with exact parity; its unchanged-source controls remain open behind the registered 8/8 host gate, and the public API has no in-tree non-test caller. See [M235 preregistration and host-gate history](BENCHMARK.md#m235-parameterized-view-dependency-invalidation-preregistered-2026-12-11). |
+| `CH-U08`–`CH-U09`, `CH-U40`–`CH-U41` result invalidation and plan caches | Backlog `CH-02`; Round 2 `C205`–`C208`, `C213`, `M235`–`M236` | Related cache family, not one duplicate: settings fingerprints, subquery scope, eligibility, condition state, metrics, compiled handles, dependency invalidation, and selective refresh have distinct key/lifetime rules. M235's `ParameterizedViews.Invalidate` has a test-only reverse-index candidate with exact parity; its v3 unchanged-source A/A closed before candidate timing because paired spreads were 7.26% (small) and 6.45% (fanout), above the 5% cap, despite matching resource maxima. No candidate result or production change exists, and the public API has no in-tree non-test caller. Do not repeat v3 unchanged; reopen only with a materially revised, preregistered stability method. See [M235 closure and host-gate history](BENCHMARK.md#m235-parameterized-view-dependency-invalidation-preregistered-2026-12-11). |
 | `CH-U48` ranked full-text search | Engine `TT-024` (positional text index; no ranked owner); Backlog `CH-25`, `CH-26` (postings and phrase search, not ranked top-K); Round 2 `C222` aggregate Top-K and `M216` incremental arrangement Top-K are adjacent, different owners. | `NewRankedTokenPostingsIndex` is opt-in and has no non-test FTS caller. The [ranked baseline](BENCHMARK.md#chu48-ranked-full-text) measures synthetic ranking; both WAND unchanged-source schedules closed at unstable controls before candidate timing ([original](BENCHMARK.md#defer-chu48-bm25-wand-exact-topk-001), [expanded](BENCHMARK.md#defer-chu48-bm25-wand-expanded-aa-001)). Keep those closures and the ranked path distinct from phrase indexing. |
 | `CH-U50` part/WAL-consistent backup manifest | Engine `TT-008`, `TT-009`; Backlog `TR-09`–`TR-11`; Round 2 `C240`–`C242` (adjacent) | Direct manifest/checksum overlap with `TT-009` and `TR-11`; incremental chains and chunk deduplication are related, while `C240` attaches a read-only backup. `C242` parallelizes verified copies during fresh restore, adjacent to CH-U50's restore-integrity boundary but not its snapshot/WAL consistency or manifest-creation work. Its default remains serial; gzip and resume restores remain serial. The feature note reports 1.96x, while CP1714 reports 2.34x and its cited raw receipt is absent, so the exact gain is unresolved; do not repeat the benchmark unchanged. Keep exact part/WAL boundary binding and restore compatibility with the owning manifest implementation. |
+
+### Backlog owner detail: CH-22 structured EXPLAIN pruning telemetry
+
+`CH-22` adds typed `ExplainStep.Pruning` counters and tabular fields only to
+`EXPLAIN ANALYZE`; ordinary queries and regular `EXPLAIN` do not collect actual
+pruning counters. `TestCH022ExplainAnalyzeIncludesStructuredPruningTelemetry`
+covers the row-count invariants, JSON fields, and tabular columns. Its saved
+five-sample eight-row Top-N benchmark with two skipped segments measured
+10,173 ns/op, 11,521 B/op, and 97 allocations before versus 12,242 ns/op,
+12,174 B/op, and 102 allocations after (1.20x CPU, 1.06x bytes, five more
+allocations). The EXPLAIN plan grew from 330 to 459 bytes. This is opt-in
+diagnostic overhead, not an optimization result.
+
+Product `CH-U11`/`CH-U49` and Round 2 `C236` overlap on skip-index
+diagnostics; `C236` explains selected JSON-path index decisions and rejected
+marks, while `CH-22` reports typed counters across broader pruning steps.
+Backlog `CH-24`'s false-positive usefulness telemetry is the residual-usefulness slice of this same `ExplainPruning` output, not a separate query path. Engine
+`CH-022` is incremental part backup, an unrelated numeric collision; MZ-042's
+dataflow explain graph is observability in a different domain. No CH-22-
+specific failed optimization attempt was found. Exclude this additive
+diagnostic feature from the behavior-preserving optimization count. See
+[CH-022 guide](CH022_EXPLAIN_PRUNING.md) and
+[benchmark](BENCHMARK.md#ch-022-structured-explain-pruning-telemetry).
+
+### Backlog owner detail: CH-24 skip-index usefulness telemetry
+
+CH-24 records residual usefulness in the same `ExplainPruning` payload as
+CH-22. The existing columnar segment and primary-mark skip nodes report rows
+excluded by coarse metadata, rows admitted to exact predicate checks, matches,
+and the residual count/rate. The rate is a row-level measure, not a
+probabilistic Bloom-filter rate. Formatting runs only for `EXPLAIN ANALYZE`;
+query results and pruning behavior do not change.
+
+`TestCH022ExplainAnalyzeIncludesStructuredPruningTelemetry` verifies row-count
+invariants and JSON/tabular fields including residuals. The numeric segment
+skip regression in `columnar_segment_skip_test.go` checks the expected 50.00%
+rate. The saved five-sample four-row/two-segment benchmark measured 13,078 to
+13,162 ns/op (+0.64%), 11,810 to 11,947 B/op (+1.16%), and 104 to 107
+allocations (+2.88%). These are opt-in explain costs, not an existing-path
+optimization.
+
+Product `CH-U49` and Round 2 `C236` overlap on explain diagnostics for selected
+JSON-path skip indexes; `CH-U11` is the separate workload-based selection
+advisor. Engine `CH-024` is detach/attach parts, an unrelated numeric
+collision. No CH-24-specific failed candidate or exact FTS, Materialize I/O,
+or Redpanda owner was found. Treat CH-24 as diagnostic coverage within the
+CH-22 explain path and do not count it as a separate optimization. See
+[CH-024 guide](CH024_SKIP_INDEX_USEFULNESS.md) and [benchmark](BENCHMARK.md#ch-24-skip-index-usefulness-telemetry).
+
+### Backlog owner detail: CH-25 exact token postings
+
+`hatDataStructure.TokenPostingsIndex` is an opt-in public exact token-to-row
+index backed by Roaring postings. Its API covers upsert/delete, token lookup,
+streamed visits, and exact `MatchAll`/`MatchAny`; it is not attached to SQL
+planning. No in-tree application caller was found; the CH-U13 phrase extension
+constructs the base index internally. Focused tests cover exact results and
+updates, normalization, reusable destinations, duplicate terms, zero-value
+and dense postings, concurrency, and public API shape.
+
+The saved five-sample benchmark uses 100,000 deterministic documents. Against
+a linear exact-token scan, indexed lookup reports 218.7x faster for one token
+with returned rows, 453.5x for callback visits, 80.4x for `MatchAll`, and
+25.5x for `MatchAny`. Building 20,000 rows costs 17.0 ms/op, 14.37 MB/op, and
+100,443 allocations; the 73,632-byte Roaring payload excludes Go container
+overhead. This is an opt-in API comparison, not an in-repository current-path
+gain.
+
+Product `CH-U13` adds phrase sequences/bigram postings and `CH-U48` adds
+opt-in ranking metadata to the same index family; `TT-024` is a distinct
+positional SQL text index. FTS-019 maps the split postings, phrase, and ranking
+capabilities; FTS-002 records the existing minimum-count posting seed. Round 2
+C222/M216 top-K operators are different result owners. No exact Materialize
+I/O or Redpanda owner was found.
+
+Two `MatchAny` candidate histories remain closed before candidate timing:
+`CANDIDATE-CHU13-MATCHANY-PAIRWISE-UNION-EMIT-001` failed unchanged-source
+control stability; do not retry its exact-two emitter schedule. The separate
+density-gated `CANDIDATE-CH025-MATCHANY-SPARSE-DENSITY-APPEND-SORT-001` passed
+test-only parity, but schedule 002 failed unchanged-source stability (four-rare
+live/frozen/paired spreads 19.61%/17.05%/8.25%; common-plus-rare live/frozen
+6.74%/7.68%). It produced no candidate timing or production edit. Do not retry
+schedule 002 unchanged. Exclude the opt-in postings feature from the eligible
+behavior-preserving optimization count. See [CH-025 guide](CH025_TOKEN_POSTINGS_INDEX.md) and [benchmark](BENCHMARK.md#ch-025-token-postings-index).
+
+### Backlog owner detail: CH-26 SQL phrase and proximity search
+
+`CONTAINS_PHRASE` and `CONTAINS_PROXIMITY` are opt-in SQL predicates over the
+existing JSON text index. `hatSql.sqlTextProximityPredicate` selects the fast
+path only for a direct indexed field and literal query (plus a literal valid
+distance for proximity); `hatCache.HatTrie.ResolveSQLTextProximitySource`
+uses a lazily built positional sidecar. Unsupported expression shapes and a
+missing index use the normal evaluator, and the SQL executor rechecks the full
+predicate before returning rows. No application-level in-repository caller of
+the opt-in index/query path was found.
+
+Focused coverage includes `TestSQLContainsPhraseAndProximity`, invalid
+distance rejection, same-field `OR` union, indexed refresh, no-index fallback,
+source-order preservation, and `TestTT024TextIndexIsOptInAndPreservesSQLPhraseSemantics`.
+No Go test was rerun for this documentation-only mapping.
+
+The saved five-sample CH-026 comparison uses a deterministic 20,000-row
+fixture with 40 phrase matches. The full-scan positional matcher measured
+6,347,532 ns/op, 2,560,004 B/op, and 40,000 allocations; the warm indexed SQL
+query measured 38,063 ns/op, 44,088 B/op, and 306 allocations (166.7x faster,
+58.1x fewer allocated bytes, 130.7x fewer allocations). The indexed fixture
+retains 100,000 positional postings (800,000 bytes of raw `uint32` payload
+before map/slice overhead). This compares the matcher with a warm indexed
+query, not two equivalent end-to-end SQL execution paths; it excludes cold
+sidecar construction and does not establish an application-path gain.
+
+CH-26 overlaps CH-U13's phrase postings, Backlog CH-25's base postings,
+Engine TT-024's positional SQL index, and FTS-019's split postings/phrase/
+ranking family. CH-U48 ranking and Round 2 C222/M216 top-K use different
+result owners. No exact Materialize I/O or Redpanda owner was found. The
+benchmark history contains no CH-026-specific failed candidate or calibration
+to retry. CH-26 is an already implemented opt-in SQL capability, so exclude
+the feature itself from the unique behavior-preserving optimization count;
+future internal changes must preserve predicate results, fallback, and index
+refresh semantics while measuring sidecar memory and cold/warm costs. See
+[CH-026 guide](SQL_TEXT_PHRASE.md) and
+[benchmark](BENCHMARK.md#ch-026-sql-phrase-and-proximity-search).
 
 ### Backlog owner detail: CH-27 external dictionary cache
 
@@ -900,6 +1021,17 @@ old Engine `CH-038` `OR_NULL` compilation deferral is also a different,
 numerically colliding owner and is not bitmap evidence. See the
 [CH-038 bitmap benchmark](BENCHMARK.md#ch-038-sql-bitmap-aggregates).
 
+The current local selective candidate keeps `BITMAP_OR` on the existing path
+and streams `BITMAP_AND`/`BITMAP_XOR` container members. Its expanded focused
+correctness target passed exact benchmark parity, reference set semantics over
+container shapes, and smaller-operand intersection (`hat/hatSql`, 0.019s);
+this is correctness evidence only. A fresh 19:08:24 SGT screen failed all
+three strict load gates (`10.02/11.70/10.48`, 1 runnable task, 32 CPUs), so
+schedule 002 was not invoked. Its receipt remains absent, and no matched A/A,
+baseline, or candidate performance result exists. Do not count this candidate
+as a speedup or rejection until schedule 002 completes or a registered control
+fails.
+
 ### Backlog owner detail: CH-39 automatic exact/approximate distinct state
 
 Backlog `CH-39` is the SQL `AUTO_COUNT_DISTINCT` policy: retain exact
@@ -1067,6 +1199,278 @@ No CH-45-specific failed candidate or rollback was found; do not repeat the
 saved bookkeeping comparison unchanged. See
 [CH-045 benchmark history](BENCHMARK.md#ch-045-global-in-global-join-broadcast-planning)
 and [CH-045 planning notes](CH045_GLOBAL_JOIN_BROADCAST_PLANNING.md).
+
+### Backlog owner detail: CH-46 Kafka table source
+
+`hatSql.KafkaTableSource` is a dependency-free `SourceResolver` adapter, not a
+Kafka client. The application supplies `KafkaTableConsumer.Poll`/`Commit` or
+drives `ApplyBatch` itself. It atomically applies decoded upserts/tombstones,
+tracks the last applied offset per partition, suppresses replayed transaction
+IDs, and lets the caller snapshot/restore rows, offsets, and replay markers.
+`ConsumeOnce` commits consumer offsets only after local application succeeds;
+the application still owns snapshot persistence and broker integration. A
+non-test search found no in-repository constructor or consumer call site beyond
+the type's implementation and documentation examples.
+
+Focused tests cover batch application and resolver order,
+`TestKafkaTableSourceReplayAndFailedBatchAreSafe`, snapshot/restore with
+consumer commit ordering, invalid topic/batch rejection, and offset zero. The
+saved five-sample CH-046 benchmark applies 10,000 records in one partition
+with one row ownership copy per record. Per-message offset tracking measured
+4.43 ms, 3.81 MB, and 20,253 allocations; the batched durable source measured
+4.52 ms, 4.15 MB, and 20,283 allocations (1.02x CPU, 1.09x bytes, 1.00x
+allocations). This is a small cost for atomic decode/apply and replay safety,
+not a throughput improvement. The separate internal `MZ-016` Kafka checkpoint
+benchmark measures normal apply at 4,796 ns/op, 2,800 B/op, and 36 allocations
+versus checkpointed apply at 5,992 ns/op, 3,728 B/op, and 49 allocations
+(1.25x CPU and 1.33x bytes); its checkpoint store is a no-op test double and
+does not include durable-store I/O. This benchmark label is distinct from
+Engine Ideas `MZ-016` source-schema evolution.
+
+Product `M-U03` is the closest external-source overlap: it pages authenticated
+Kafka/PostgreSQL/CDC snapshots and atomically publishes a resolver snapshot,
+while CH-46 applies live per-partition record batches to one key-backed SQL
+table. `M-U04` coordinates multiple source snapshots and `M-U19` groups
+cross-relation source transactions; these remain different owners. Engine
+`MZ-013` checkpoints source offsets with a command-journal sequence,
+`MZ-014` consolidates upserts/tombstones, and `MZ-015` normalizes CDC
+envelopes; they are related components, not duplicate Kafka table adapters.
+Round 2 `M228` is the closest exactly-once restart proposal, but its new
+command-journal API has no current-primary caller and its branch benchmark
+measured 1.04x CPU time, 11.17x bytes, and 9.75x allocations against the
+historical control. Keep its older stale-`Restore` failure attached to that
+proposal and do not retry it unchanged. `C249` only inspects offsets without
+committing a consumer position. Materialize I/O `MIO-002` parallelizes initial
+source snapshots by Kafka topic partition and is deduplicated under MZ-017;
+it does not own live source consumption. Redpanda `RPD-001` batches writes,
+while `RPD-004` reconciles durable remote fragments; neither owns Kafka offset
+application. FTS has no exact source-consumer owner; FTS-029 concerns text-index
+mutation batching instead.
+
+No CH-046-specific failed performance candidate was found. CH-46 itself adds
+an opt-in source and checkpoint contract, so exclude it from the
+behavior-preserving optimization count. Any future change must preserve
+atomic failure behavior, replay and offset ordering, snapshot compatibility,
+and the caller's broker-commit boundary. See [CH-046 guide](CH046_KAFKA_TABLE_SOURCE.md),
+[CH-046 benchmark](BENCHMARK.md#ch-046-kafka-table-source), and the [M228
+screen](BENCHMARK.md#m228-exactly-once-source-restart-new-api-screen).
+
+### Backlog owner detail: CH-47 S3 and URL table functions
+
+`hatSql.RemoteTableFunctionResolver` adds opt-in `url()` and `s3()` SQL table
+functions for bounded CSV, JSON, and NDJSON objects. A caller may request one
+byte range; the response must honor a non-zero range and contain complete
+records. Response and decoded-row limits are validated, credentials in URL
+strings are rejected, redirects are disabled by default, and a custom HTTP
+client owns authentication and deployment-specific host policy. Ordinary
+sources and unknown table functions delegate to the base resolver. No
+non-test in-repository constructor or query caller was found.
+
+Focused tests cover ranged CSV plus resolver delegation, S3-style NDJSON,
+unsafe URL rejection, and S3 path traversal. The saved five-sample in-process
+HTTP benchmark uses a 2,048-row CSV object: decoding the full 31,667-byte
+object measured 981,341 ns/op, 986,640 B/op, and 12,343 allocations; decoding
+the first 256 rows from a 3,739-byte range measured 139,174 ns/op, 125,721
+B/op, and 1,587 allocations. This is 7.05x faster with 8.47x fewer response
+bytes, 7.85x fewer allocated bytes, and 7.78x fewer allocations. The cases
+return 2,048 versus 256 rows, so these ratios illustrate work saved for a
+caller requesting only 256 rows, not a same-result decoder speedup. Network
+latency is excluded, and no in-repository caller was found.
+
+Product `CH-U21` streams JSONEachRow and CSV into `ExternalTables`; it shares
+formats but does not retrieve URL/S3 byte ranges. Engine `CH-047` is the
+numeric-collision parallel-format parser, which operates on supplied input
+bytes and leaves streaming defaults unchanged. Round 2 `C243`/`C244` concern
+whole-part read-through and checksum-based local reuse. Materialize I/O
+`MIO-002` is initial source snapshot parallelism by Kafka partition, a
+different owner. Redpanda `RPD-010` asks for ranged remote-SST chunks and
+`RPD-015` for bounded chunk caching: CH-47 performs one caller-specified
+HTTP/S3 range but does not expose chunk caching or concurrent range fills.
+The RPD notes now record this partial overlap precisely. FTS has no exact
+remote table-function owner; FTS-029 batches text-index updates.
+
+No CH-47-specific failed performance candidate was found. Round 2 C243's
+per-miss checksum attempt was about 3.6x slower and rolled back, but that is a
+separate whole-part cache change; do not transfer it to CH-47 or retry it
+unchanged. CH-47 itself adds opt-in SQL table-function behavior and is not a
+behavior-preserving optimization. Any future internal change must retain
+range response validation, complete-record boundaries, response/row limits,
+redirect and credential handling, and base-resolver delegation. See the
+[CH-047 guide](CH047_REMOTE_TABLE_FUNCTIONS.md),
+[benchmark](BENCHMARK.md#ch-47-s3-and-url-table-functions), and
+[Redpanda RPD-010/015 dispositions](REDPANDA_IDEAS.md).
+
+### Backlog owner detail: CH-48 external-format schema inference
+
+`hat/hatSql/external_schema.go` owns the bounded, opt-in
+`InferExternalSchema`, `InferExternalJSONSchema`,
+`InferExternalNDJSONSchema`, and `ExternalTables.InferSchema` APIs. They return
+sorted RowBinary-compatible columns, mark missing/null fields nullable,
+preserve JSON integers with `UseNumber`, and conservatively use JSON for mixed
+types unless numeric promotion is explicitly enabled. No non-test in-tree
+caller was found; existing imports do not invoke inference.
+
+Focused tests cover scalar type mapping, numeric promotion, conservative mixed
+type fallback, large JSON integers, empty and malformed input, row/column/byte
+bounds, NDJSON, and registered-table inference. The saved five-sample
+256-row JSON comparison reports `ParseJSONRows` at 597,121 ns/op,
+231,361 B/op, and 6,573 allocations versus parse-plus-inference at
+636,052 ns/op, 242,041 B/op, and 6,923 allocations (1.07x CPU, +4.6% bytes,
++5.3% allocations). Inference over already-decoded rows is 44,572 ns/op,
+368 B/op, and 2 allocations, with no pre-feature baseline. The JSON overhead
+is paid only by callers explicitly requesting the new API; this is not an
+existing-path speedup.
+
+Product `CH-U21` shares external JSON/CSV formats but owns streaming import;
+`M-U02` plans schema compatibility and `M-U40` admits registered versions,
+neither infers types from sampled rows. Engine `CH-048` is the numeric-collision
+predicate-kernel family, while Engine `MZ-016` checks source-schema evolution.
+Round 2 `M229` is adjacent typed changefeed evolution, not inference: its
+proposal let an incompatible later `x:string` reach a typed subscriber after
+accepting a missing `x:int64`; do not retry that exact proposal unchanged.
+Backlog `MZ-49` quarantine validates rows against caller-supplied columns and
+does not infer them. Materialize I/O `MIO-001`/`MIO-002` concern disk-resident
+arrangements and parallel source snapshots. No exact FTS or Redpanda
+schema-inference owner was found.
+
+No CH-48-specific failed performance candidate was found. CH-48 adds an
+explicit planning helper rather than improving an existing behavior path, so
+exclude it from the behavior-preserving optimization count. Future changes
+must preserve bounded input handling, deterministic columns, exact integer
+decoding, nullable rules, conservative fallback, and opt-in numeric-promotion
+precision tradeoffs. See the [CH-048 guide](CH048_EXTERNAL_SCHEMA_INFERENCE.md)
+and [saved benchmark](BENCHMARK.md#ch-048-external-schema-inference).
+
+### Backlog owner detail: CH-49 encrypted object-store backups
+
+`hat/hatBackup.ObjectStoreTarget` owns opt-in AES-256-GCM chunked payload
+encryption and an authenticated manifest envelope. The key ID is recorded in
+the encrypted manifest envelope so a configured keyring can restore older
+backups after new backups switch to an active key. The historical
+`NewObjectStoreTarget` remains plaintext-compatible; an encryption-enabled
+target can also restore legacy bundles. Retired keys must remain available
+while retained backups depend on them. No non-test in-tree constructor caller
+was found.
+
+Focused tests cover an encrypted backup/restore across key rotation, plaintext
+manifest and payload hiding, wrong-key rejection before restore publication,
+tampered and trailing-byte rejection, legacy bundle restore, and invalid
+keyrings. The saved five-sample in-memory object-store benchmark uses the same
+10,240-byte payload for each paired mode. Backup measured 53,477 ns/op,
+40,263 B/op, and 76 allocations unencrypted versus 57,976 ns/op, 77,828 B/op,
+and 94 allocations encrypted (1.08x CPU, 1.93x transient bytes, 1.24x
+allocations). Restore measured 1,672,541 ns/op, 52,900 B/op, and 122
+allocations versus 1,728,067 ns/op, 78,397 B/op, and 139 allocations
+(1.03x CPU, 1.48x transient bytes, 1.14x allocations). The fixture stores
+40 extra bytes (0.39%); the in-memory store excludes network latency. These
+are the intended authentication and encryption costs, not a speedup claim.
+
+Product `CH-U50` and Engine `CH-022` bind manifests to backup files and
+incremental boundaries but do not encrypt them. Product `M-U50` adds
+frontier-based backup validation. Product `T-U35` and Backlog `TR-08` share
+the authenticated AES-GCM/key-rotation mechanism in journal frames, a
+different wire format and restore owner. Engine `TT-008`/`TT-009` and Round 2
+`C241` cover incremental chains, checksums, and content-addressed chunks;
+`C241` reuses this object-store encryption configuration and includes key
+identity in physical content addressing so rotated keys do not reuse old
+ciphertext. Count the crypto implementation once, separate from chunk
+deduplication. Materialize I/O `MIO-001`/`MIO-002` cover arrangement residency
+and parallel initial snapshots, not backup encryption. Redpanda `RPD-002`
+concerns remote upload windows and `RPD-004` concerns remote-run lifecycle;
+neither adds backup key rotation. No exact FTS encryption owner was found.
+
+No CH-49-specific failed performance candidate was found. This is an opt-in
+security capability with intentional CPU and transient-allocation cost, not a
+behavior-preserving optimization; exclude it from the optimization count.
+Future changes must preserve authentication-before-publication, per-object
+nonces, path-bound frame authentication, encrypted manifest metadata,
+legacy-restore compatibility, and access to retained key IDs. Local tar/Pebble
+backup bundles remain outside this feature. See the [CH-49 guide](BACKUP_ENCRYPTION.md)
+and [saved benchmark](BENCHMARK.md#ch-49-encrypted-object-store-backups).
+
+### Backlog owner detail: CH-50 SQL RowBinary streaming import and export
+
+`hatSql` owns the self-describing `HRS1` stream reader/writer, and
+`hat/hatCache/monitoring.go` exposes it through normal HTTP entry points:
+`/api/sql` selects binary output only when the client advertises
+`application/x-hatrie-rowbinary`, while `/api/sql/import` accepts bounded
+binary inserts. `ExecuteSQLRowBinaryInsert` applies bounded atomic batches;
+earlier successful batches can remain applied if a later batch fails. The
+embedded client iterator also consumes rows incrementally. NDJSON remains the
+default response, and its `q=0`, empty-result schema, row ordering, truncation
+errors, auth/RBAC, write protection, maintenance mode, and body-size checks
+are part of the interface.
+
+Focused tests cover typed and nullable values, empty and truncated streams,
+content negotiation, the Go client iterator, import batch atomicity and
+failure behavior, conversion of scalar types, monitoring authorization and
+body limits, and compatibility with NDJSON. The saved same-result benchmark
+encodes 2,048 rows: NDJSON measured 1,890,697 ns/result, 187,007 wire bytes,
+1,035,890 B/op, and 20,516 allocations; opt-in RowBinary measured 355,768
+ns/result, 63,843 wire bytes, 228,729 B/op, and 5,912 allocations (5.31x
+faster, 2.93x smaller, 4.53x fewer allocated bytes, 3.47x fewer allocations).
+A separate same-payload decoder comparison shows the existing materialized
+RowBinary decode is 2.23x faster than incremental streaming and allocates
+1.01x more bytes; that is the bounded-consumption tradeoff, not an end-to-end
+streaming win. The 10,000-row import benchmark includes cache writes and has
+no decode-only baseline, so do not compare its 17.44 ms directly with decode
+times.
+
+Product `CH-U21` streams CSV/JSONEachRow into external tables, an adjacent
+input-format path. Engine `CH-046` provides an opt-in native typed-block
+protocol with a different media type and framing; Engine `CH-050` named
+settings is a numeric collision. Round 2 `C247` adds adaptive numeric codecs,
+not the SQL HTTP contract. Tarantool `TR-018` is a borrowed RowBinary decoder
+with a stricter field-lifetime contract; its 2.94x codec result does not
+measure this route or cache-write import. Materialize I/O `MIO-001`/`MIO-002`
+cover arrangement residency and source snapshots. No exact FTS or Redpanda
+SQL RowBinary owner was found.
+
+No CH-50-specific failed candidate was found. This adds an opt-in protocol
+and import surface, so the HTTP comparison is not a behavior-preserving
+optimization of existing defaults. Keep it out of the eligible optimization
+count. Any future internal optimization must preserve the HRS1 wire contract,
+incremental error reporting, batch boundaries, and NDJSON/default compatibility.
+See the [CH-050 guide](CH050_SQL_ROW_BINARY_STREAM.md), [stream benchmark](BENCHMARK.md#ch-050-http-sql-rowbinary-streaming), and [import measurements](BENCHMARK.md#ch-050-rowbinary-bulk-import).
+
+### Backlog owner detail: CH-51 low-cardinality string columns
+
+`hatDataStructure.LowCardinalityStringColumn` is an opt-in immutable string
+column with a sorted dictionary and packed row codes. `Build` remaps codes
+after sorting, `CountCodes` provides dense group counts, and `HLC1` marshal /
+unmarshal is deterministic and bounded. `MaxDistinctValues` defaults to 4,096;
+there is no automatic SQL planner admission. A non-test repository search
+found no constructor or consumer outside the implementation itself.
+
+Focused tests cover sorting and NULL parity, distinct-count admission and its
+default, one/two/four-byte code-width boundaries, and binary round-trip plus
+corruption rejection. The saved five-sample 100,000-row/64-value benchmarks
+show a clear workload split: building is 1.89x slower but retains 27.5x less
+memory; dense code-count grouping is 1.77x faster and uses 18.2x fewer bytes,
+while the per-row code-map grouping variant is 1.79x slower despite 4.0x
+fewer bytes. Binary encoding is 1.13x faster and 12.9x smaller. At 20,000
+rows/20,000 distinct values, build is 9.65x slower, retains about 7.1% more
+memory, and allocates 6.8x more bytes. Keep this high-cardinality negative
+case attached; do not make the representation an automatic default.
+
+Product `CH-U16` is the closest overlap: it probes and demotes adaptive
+`TypedTable.ColumnDictionaryAdaptive` storage, while CH-51 is a standalone
+column builder with no schema-wide admission/demotion. Engine `CH-046` writes
+dictionary codes in its optional typed-block wire frame; `MZ-026` uses trusted
+dictionary codes for SQL grouping. Round 2 `C216` selects layouts by
+cardinality and lookup shape. These share dictionary machinery but retain
+different owners, update rules, and wire formats. Tarantool `T217` is a
+deferred new columnar-space API; `T221` is a membership bitmap, not a string
+dictionary. FTS-018's term-facet aggregation is adjacent only at grouping;
+the FTS index has no matching dictionary-column owner. Materialize I/O
+`MIO-001`/`MIO-002` and Redpanda have no exact string-dictionary counterpart.
+
+No CH-51-specific implementation candidate was rejected. The feature is an
+opt-in data-structure capability, not a measured improvement to a current
+application path, so exclude it from the eligible optimization count. Future
+changes must preserve lexical dictionary order, NULL mapping, packed-width
+boundaries, strict HLC1 validation, and explicit cardinality limits. See the
+[CH-051 guide](CH051_LOW_CARDINALITY.md) and [saved measurements](BENCHMARK.md#ch-051-low-cardinality-string-columns).
 
 ### Current ClickHouse release screen — 26.12
 
@@ -1288,6 +1692,10 @@ an eligible current-path optimization. See [T219's source status](INSPIRATION_RO
 
 | Inspiration Backlog row | Engine Ideas | Round 2 | Owner, caller, tests, benchmark, and disposition |
 | --- | --- | --- | --- |
+| `CH-18` projection refresh lag and failure state | Engine `MZ-041` reports a freshness SLA for managed materialized views; it is adjacent scheduler-level policy, not the projection runner's applied/observed sequence and last failure status. | Round 2 `C204` carries idempotency metadata through projection refresh; it does not expose lag or failure status. | No exact Product Idea Gaps, FTS, or Redpanda row was found; Product `M-U15` is adjacent source lifecycle/frontier status. Owner is opt-in `hatSql.IncrementalProjectionRunner.Status`; non-test source search found the exported constructors but no in-repository caller and no application reader of `Status`. `TestCH018ProjectionRefreshStatusTracksLagFailureAndRecovery`, `TestCH018ProjectionRefreshStatusBoundsErrorsAndTracksRebuild`, and `TestCH018ProjectionRefreshStatusDefaultsOffAndReportsUnappliedFutureInput` cover recovery, bounds, defaults, and lag state. The saved five-sample coalesced 32-change `Apply` median is 4.638 ms/op before and 4.717 ms/op after status bookkeeping (1.02x, +1.7%, within short-run variance), with 3 fewer B/op and unchanged 30,177 allocations. `Status()` is 16.75 ns/op, 0 B/op, and 0 allocations, 3.54x the `Checkpoint()` control. This is an optional diagnostic API and its bookkeeping is not a measured current-caller optimization. No CH-18-specific failed optimization attempt was found. Exclude it from the eligible behavior-preserving optimization count. See [CH-018 guide](CH018_PROJECTION_REFRESH_STATUS.md) and [benchmark](BENCHMARK.md#ch-018-projection-refresh-lag-and-failure-state). |
+| `CH-20` parallel-replica read coordinator | Engine `CH-034` is the closest overlap: both fan out independent read partitions across replicas with bounded concurrency and ordered output; CH-20 uses caller-assigned replicas and stops on reader error, while CH-034 assigns replicas round-robin and retries failed ranges. | Round 2 `C242` parallelizes backup restore of independent parts, not query reads; `T202` is leader election. | `hatPipeline.RunParallelReplicaReads` is opt-in and has no non-test in-repository caller. Tests cover ordered results and bounded concurrency, reader-error cancellation, invalid and duplicate assignments, caller cancellation, and concurrent result slots. The saved five-sample synthetic 32-partition benchmark reports 33.858 ms/op sequential versus 4.277 ms/op parallel for 100 us sleeping callbacks (7.92x faster, but +5,397 B/op and +29 allocations); no-op callbacks regress from 1,140 to 23,185 ns/op (20.3x slower, +4,380 B/op, +21 allocations). This is a latency-bound opt-in capability, not a current-path optimization. Product `T-U49` single-request hedging, FTS `FTS-024` shard pruning and `FTS-025` region preference, Materialize I/O `MIO-002` parallel source snapshots, and Redpanda `RPD-019` partition skew are adjacent rather than exact owners. No CH-20-specific failed optimization attempt was found. Do not count CH-20 and overlapping CH-034 as separate eligible optimizations. See [CH-20 guide](CH020_PARALLEL_REPLICA_READ.md) and [benchmark](BENCHMARK.md#ch-20-parallel-replica-read-coordinator). |
+| `CH-21` read-in-order early LIMIT completion | Engine `CH-021` is object-storage tiering, an unrelated numeric collision. | Round 2 `C219` is per-group LIMIT BY and Product `CH-U45` plus Round 2 `C221` are WITH TIES; these are adjacent limit semantics, not early ordered-scan termination. | The materialized `ExecuteSQLQuery` path stops eligible ordered-index scans after `OFFSET + LIMIT`; `LIMIT 0` visits no rows, and positive `MaxRows` budgets keep the full source check. `hat/hatCache/ch021_read_in_order_test.go` covers exact rows, visit counts, OFFSET, zero limit, and source-budget errors. The saved five-sample 20,000-row LIMIT 3 benchmark reports 3,701,185 ns/op, 6,774,116 B/op, 40,962 allocs before and 4,700 ns/op, 6,065 B/op, 30 allocs after (787.49x CPU, 1,116.92x fewer bytes, 1,365.40x fewer allocs). This is a measured current-path optimization. No CH-21 early-LIMIT-specific failed attempt was found; CH-021 object-tier history is a numeric collision. The current worktree has uncommitted `query.go` and `limit_by_test.go` edits that extend the shared ordered-stream helper for per-group LIMIT BY; the saved CH-21 benchmark does not measure those edits. The focused CH-021 regression test passes on the current worktree, but it does not validate or benchmark the per-group candidate. No exact FTS or Redpanda row was found. See [CH-021 guide](CH021_READ_IN_ORDER.md) and [benchmark](BENCHMARK.md#ch-021-read-in-order-early-limit-completion). |
+| `CH-23` workload-based primary-key prefix advice | Engine `CH-023` is selective partition restore, an unrelated numeric collision. Product `CH-U18` prunes ordered primary marks and `CH-U11` recommends JSON-path skip indexes; neither recommends composite primary layouts. Product `M-U45` selects incremental join arrangements, an adjacent but different owner. | Round 2 `T218` exposes generic inclusive `OrderedIndex.Range`; it does not derive workload-history advice. Backlog `TR-25` plans a leading-equality plus terminal-range composite index, not a primary-layout recommendation. No exact FTS, Materialize I/O, or Redpanda owner was found. | `hatSql.SQLIndexAdvisor.observeSlowQuery` records bounded conjunction prefixes only for successful slow `CACHE` scans when the optional `QueryOptions.IndexAdvisor` is configured. `PrimaryPrefixRecommendations(maxFields)` returns deterministic, read-only advice; it does not change layouts or query plans. A non-test search found no in-repository call to the recommendation method. Focused tests cover equality-before-range order and copied results, snapshot round-trip including legacy v1, and invalid-snapshot atomicity. The saved five-run Ryzen 9 5950X comparison reports slow-unindexed observation at 11,504→11,932 ns/op (+3.7%), +153 B/op and +2 allocs; covering-shape observation at 12,781→13,263 ns/op (+3.8%), +152 B/op and +2 allocs; existing primary-order reporting at 7,996→8,194 ns/op (+2.5%) with unchanged bytes and allocations. The new prefix report is 15,388 ns/op, 15,592 B/op, and 28 allocs, with no before baseline. These are opt-in advisor/reporting costs, not a measured current-path optimization. No CH-23-specific failed candidate was found; exclude this advisory feature from the eligible optimization count. See [SQL Index Advisor guide](SQL_INDEX_ADVISOR.md) and [saved benchmark](BENCHMARK.md#sql-primary-prefix-advice-ch-023). |
 | `CH-33` UUID typed encoding and scalar functions | No exact Engine UUID table-storage row; Engine `CH-034` is parallel replica range reads, an unrelated numeric collision. | No exact Round 2 UUID table-storage row was found. | The fixed-width typed-table candidate existed only in a test branch and was reverted. Current `hatSql.SQLUUID` remains a canonical string, and `hatSchema.TypeUUID` generates that string-backed type. Current `SQLRowBinaryUUID` is a 16-byte wire codec, not the rejected typed-table storage representation. Existing SQL/schema and RowBinary tests cover those current string/wire contracts, not the rejected storage branch. In the 4,096-value comparison, fixed storage cut retained payload from 212,992 to 65,536 bytes (3.25x lower) but slowed physical scanning from 1,000 to 1,988 ns/op (1.99x); public reads slowed from 17.55 to 51.41 ns/op (2.93x) and added 48 B/op plus one allocation. This is a measured regression and a completed rollback, not an open candidate; do not retry the representation unchanged. No exact FTS, Tarantool, Materialize I/O, or Redpanda counterpart was found. See [CH-033 UUID storage evaluation](BENCHMARK.md#ch-033-uuid-typed-table-storage-evaluation) and [the catalog rejection record](GOAL_PROGRESS.md). |
 | `CH-34` IPv4 and IPv6 typed encoding and functions | No exact Engine IP-address row; Engine `CH-034` parallel replica range reads is an unrelated numeric collision. | No exact Round 2 IPv4/IPv6 encoding row was found. | Current owners are `hatSql.SQLIPv4` (`uint32`) and `hatSql.SQLIPv6` (`[16]byte`) with strict parsers, canonical formatting, explicit schema types, and fixed-width RowBinary encoding/statistics. The SQL parser, generated schema types, and RowBinary import/export paths use these types; focused coverage is in `ip_types_test.go`, `row_binary_test.go`, `row_binary_stream_test.go`, and the CH-050 import tests. The saved four-row codec comparison reports 1,356 vs. 1,084 ns/op, 1,904 vs. 1,656 B/op, 32 vs. 23 allocations, and 104 vs. 80 payload bytes for string vs. typed values (1.25x faster CPU, 1.15x lower B/op, 1.39x fewer allocations, 1.30x smaller payload). This is an opt-in typed schema/codec result and does not include input parsing or result formatting; it is not a default string-path speedup. No CH-34-specific rejected performance implementation was found. No exact Product Idea Gaps, FTS, Tarantool, Materialize I/O, or Redpanda counterpart was found. Keep this typed IP owner distinct from CH-33's reverted UUID table-storage representation. See [CH-034 typed IP RowBinary measurements](BENCHMARK.md#ch-034-typed-ipv4ipv6-rowbinary). |
 | `CH-35` enum physical encoding and schema validation | Engine `CH-035` is remote SQL shard pruning, an unrelated numeric collision. `CH-046` optional wire dictionary encoding and `MZ-026` dictionary arrangements are adjacent but distinct owners. | No exact Round 2 enum physical codec row. `T221` is bitmap membership; `T227` changes previously accepted enum/value shapes and the `NotNull` error path, so that validation-contract candidate was rejected. | `hatSql.SQLRowBinaryEnum8/16` stores schema-validated zero-based codes in one or two bytes while labels stay in schema metadata; `hatSchema.TypeEnum8/16` generates the corresponding Go types. RowBinary, stream, bitmap/adaptive/delta, stats, read-accounting, and import paths support the codes. Focused coverage is in `hat/hatSql/enum_row_binary_test.go` and `hat/hatSchema/enum_test.go`. The 10,000-row/four-label fixture reports 1.20x faster encode, 6.13x lower B/op, 1.38x fewer encode allocations, and 6.75x smaller payload; default decode is 1.11x faster with 2.00x fewer allocations. These opt-in typed RowBinary results are not default string-path gains. The historical indexed-parallel candidate was rejected because all eight workload medians used more bytes and allocations; the eight-row case added 8,192 B and one allocation, and timings were mixed and uncalibrated. Do not repeat that candidate schedule unchanged; later fallback and fixed-width-boundary work is recorded separately in `GOAL_PROGRESS.md`. No exact FTS, Tarantool, Materialize I/O, or Redpanda enum-storage counterpart was found; CH-U16, CH-51, MZ-026, and FTS-018 cover adjacent dictionary or facet workloads, not schema-aware enum RowBinary. See [SQL enum types](SQL_ENUM_TYPES.md) and [CH-035 benchmark](BENCHMARK.md#ch-035-compact-sql-enum-rowbinary-values). |
@@ -1580,6 +1988,85 @@ at least one exact or adjacent catalog row. This does not complete the global
 crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
+
+### Backlog owner detail: MZ-01 durable persisted collections
+
+The Backlog `MZ-01` owner is the opt-in local
+`hatDataStructure.SpillableArrangement`. `Flush` syncs a checksummed segment;
+`OpenSpillableArrangement` validates record headers, lengths, reserved bytes,
+and CRCs before publishing recovered entries. Reopen keeps the latest key and
+file offset in memory while values remain cold until `Get` or `Snapshot`.
+Configured key, value, and disk limits are checked during recovery. The API
+does not provide blob garbage collection, consensus handles, replication,
+manifest publication, or automatic backup coordination. A non-test Go search
+found only the constructor definitions, with no in-repository production
+caller.
+
+Existing coverage includes durable reopen and compaction, latest-record-wins
+recovery, cold-value statistics, and generic spill limit/corruption/close
+checks. The saved five-sample 256-key recovery comparison is 338,574 ns/op,
+68,757 B/op, and 561 allocations when rebuilding from decoded rows versus
+78,797 ns/op, 75,288 B/op, and 538 allocations when opening the durable
+segment (4.30x faster, 9.5% more transient bytes, 4.1% fewer allocations).
+This is a synthetic recovery/API comparison. Separately, a cold point read is
+10.4x slower than the in-memory control (975 versus 94.06 ns/op); do not mix
+that post-open read cost with the recovery comparison.
+
+Product `M-U05` is the closest arrangement-recovery overlap. `M-U03`, `M-U04`,
+`M-U09`, `M-U17`, and `M-U50` cover neighboring snapshot, cutover, frontier,
+backfill, and backup lifecycles with distinct boundaries. Engine `MZ-001`
+(`hatPipeline.DurablePersistShard`) is a numeric collision: it persists a
+bounded versioned payload with generation/frontier fencing, not the local
+spillable key/offset index. Engine `MZ-003` hydration progress and `MZ-049`
+exactly-once snapshot export are adjacent. Round 2 `M202` durable changefeed
+checkpoints and `M227` snapshot-offset/live-frontier cutover have different
+replay contracts. Materialize I/O `MIO-001`'s application-managed buffer pool
+is adjacent to cold/hot residency, not durable reopen; `MIO-002` concerns
+parallel source snapshots. Redpanda `RPD-004`/`RPD-013` require remote object
+writer/reconciliation lifecycles; no exact FTS owner was found.
+
+No MZ-01-specific failed implementation candidate was found. The opt-in API
+has no current application caller, so its recovery result is not evidence of
+a current-path optimization; exclude it from the eligible optimization count.
+Preserve the `Flush` durability boundary, full record validation before
+publication, cold-value behavior, and reopen/compaction semantics. See the
+[MZ-01 guide](MZ001_DURABLE_PERSISTED_ARRANGEMENT.md), [saved benchmark](BENCHMARK.md#mz-001-durable-persisted-spillable-arrangement), and the separate
+[Engine MZ-001 shard guide](MZ001_DURABLE_PERSIST_SHARDS.md).
+
+### Backlog owner detail: MZ-02 TypedTable change read holds
+
+Backlog `MZ-02` is owned by opt-in `hatSql.TypedTable.AcquireChangeReadHold`.
+Acquisition pins an inclusive `since` sequence and the table's current tail as
+`Upper`; `ChangesAfter` pages only within that fixed upper bound. `Advance`
+moves the lower frontier monotonically and extends the upper bound to the
+current tail. An active hold blocks `CompactChangesThrough` from discarding
+history the reader may still request, and `Release` removes the hold. The hold
+set is allocated only on first acquisition; ordinary tables retain the nil
+hold-set path. Holds are process-local and do not survive restart. A non-test
+search found no caller of `AcquireChangeReadHold` beyond its definition.
+
+Focused tests cover fixed since/upper bounds, paged reads, rejected compaction
+while pinned, advancing and then compacting consumed history, release followed
+by normal compaction, and out-of-range reads/advances. The saved paired
+pre-integration/post-integration comparison reports no-hold
+`CompactChangesThrough(0)` at 8.57 versus 8.02 ns/op, both with zero
+allocations (1.07x, within noise). Explicit acquire/release costs 100.5 ns/op,
+48 B/op, and two allocations. This is an opt-in retention-correctness API,
+not a throughput gain on the ordinary path.
+
+Product `M-U33`'s historical-read retention leases and `M-U04`'s multi-source
+snapshot views are adjacent lifecycle controls with broader query/source
+scope. Engine `MZ-002` (`SnapshotFrontierGate`) is a numeric collision: it
+waits for a fixed set of source frontiers and does not pin a TypedTable's
+change history. Round 2 `M209` logical frontiers, `M210` historical `AS OF`
+query execution, and `M211` frontier bounds are adjacent consistency
+contracts, not this per-table hold lifetime. No exact ClickHouse, Tarantool,
+Redpanda, or FTS owner was identified. No MZ-02-specific failed candidate was
+found in the checked benchmark and progress history. Exclude MZ-02 from the
+eligible optimization count; preserve fixed upper bounds, monotone advance,
+compaction protection, release semantics, and the allocation-free no-hold
+path. See the [read-hold guide](MZ002_TYPED_TABLE_READ_HOLDS.md) and [paired
+benchmark](BENCHMARK.md#mz-002-typedtable-change-read-holds).
 
 ### Backlog owner detail: MZ-03 frontier-aware compaction admission
 
@@ -2112,7 +2599,7 @@ ClickHouse, FTS, Materialize I/O, or Redpanda owner was found.
 No MZ-13 Debezium-decoder-specific failed candidate was found. The historical
 `MZ-013 Source Connector Checkpoints` review and its benchmark concern a
 different persistence API; do not transfer that missing-base rejection or
-its timings to this decoder. See the [MZ-13 API and saved measurements](MZ013_DEBEZIUM_KAFKA_DECODER.md),
+its timings to the decoder. See the [MZ-13 API and saved measurements](MZ013_DEBEZIUM_KAFKA_DECODER.md),
 [MZ-015 CDC owner](ENGINE_IDEAS.md#L100), [M207 changefeed](M207_DEBEZIUM_CHANGEFEED.md),
 and [separate M228 checkpoint disposition](GOAL_PROGRESS.md#checkpoint-cp2502--2026-11-29--m228-source-restart-deferred).
 

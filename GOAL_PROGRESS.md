@@ -1,11 +1,11 @@
 # Optimization goal progress
-## Active checkpoint — primary worktree cleanup resumed — 2026-12-24 05:49 SGT
+## Active checkpoint — primary worktree cleanup resumed — 2026-12-24 05:53 SGT
 
 - Verified `master` on `origin/master`; no other local or remote branch refs exist. The previously DNS-held `b9168f97e` is already published.
 - The T236 exact source commit has no mailbox implementation or retained correctness fixture; its branch timings are unverified and not matched to a current primary workload. The behavior-preserving disposition was recorded without production changes.
 - Existing post-edit inspiration/crosswalk self-tests, catalog coverage, and benchmark Markdown verification passed; the immediate owned-temp audit was total `0`.
 - Published `fa80a46240182060ae7d306b3f6b387cb978507c` (`docs: defer unmatched T236 mailbox candidate`) to `origin/master`; post-push fetch verified equality and zero ahead/behind.
-- Current expanded dirty inventory is 190 files: 30 modified tracked and 160 untracked (default status collapses untracked directories); nothing is staged. The private checklist path is read-only under the current runtime, so this project checkpoint is the writable resume record.
+- Current expanded dirty inventory after publishing the crosswalk update is 189 files: 29 modified tracked and 160 untracked (default status collapses untracked directories). The private checklist path is read-only under the current runtime, so this project checkpoint is the writable resume record.
 - [x] 2026-12-24 05:04 (0:05) Published the T236 benchmark disposition and crosswalk links; post-push fetch verified the commit on `origin/master`.
 - [x] 2026-12-24 05:25 (0:03) Published T-U54 duplicate-window correctness fix as `0b1b4b4b1`; post-push fetch confirmed zero ahead/behind. Existing focused red/pass, race, and vet evidence was reused; its caller-level performance gate remains open, so no speedup is claimed.
 - [x] 2026-12-24 05:30 (0:01) Checked the applied CH-048 split plan once; `makefile-split-verify` failed because include reconstruction differs from the recorded pre-split Makefile. Preserved the plan as recovery evidence, made no source edit, and will not retry it unchanged. The immediate owned-temp audit returned total `0`.
@@ -13,11 +13,12 @@
 - [x] 2026-12-24 05:41 (0:03) Published the cleanup checkpoint as `0be5d9ca1`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [x] 2026-12-24 05:46 (0:03) Classified `hat/hatSql/typed_table_mvcc.go`: retain the correctness-tested candidate locally, because its matched post-change benchmark is still blocked at the strict host gate; the saved baseline is 287,234 ns/op, and no candidate timing exists.
 - [x] 2026-12-24 05:49 (0:03) Classified the TT-011 backup metadata-scan source and regression test: focused post-change correctness passed, but its matched timing remains blocked by the strict `8/8` host gate; keep both paths pending measurement and claim no speedup.
-- [ ] Classify the 27 remaining modified tracked paths by ownership, validation, and publishability.
+- [x] 2026-12-24 05:53 (0:03) Validated the crosswalk mapping update: 4 audit cases, 50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool, 652 inspiration IDs, and zero owned test temporaries; publishing the cohesive docs change on `master`.
+- [ ] Classify the 26 remaining modified tracked paths by ownership, validation, and publishability.
 - [ ] Classify the 160 individual untracked files as active work, cited recovery evidence, or verified disposable artifacts; preserve unknown and recovery data.
 - [ ] Publish each independently validated useful change to `origin/master`; record or reject regressions without retrying unchanged failures.
 - [ ] Resolve exact remaining paths by publication or reviewed cleanup, then verify the final worktree and branch inventory.
-- Current cleanup-scope count: 7 finished, 4 pending; the wider optimization catalog remains open and its unique eligible count is unknown.
+- Current cleanup-scope count: 8 finished, 4 pending; the wider optimization catalog remains open and its unique eligible count is unknown.
 
 
 ## Active checkpoint — primary-branch worktree cleanup — 2026-12-24 04:25 SGT
