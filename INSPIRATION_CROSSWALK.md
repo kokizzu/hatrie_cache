@@ -1580,6 +1580,69 @@ crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
 
+### Backlog owner detail: MZ-05 immutable sealed upsert runs
+
+Backlog `MZ-05` is owned by `hatDataStructure.SealedUpsertRun`, an immutable,
+bounded binary run for keyed updates. Construction consolidates duplicate keys
+with last-write-wins semantics, sorts records, front-codes keys, stores sparse
+restart points, preserves tombstones, and seals the payload with a CRC.
+Unmarshal copies and validates the complete encoding before returning a run.
+The format is separate from Engine `MZ-029`'s mutable local
+`SpillableArrangement`: the latter owns an append-only spill tier and local
+reopen/compaction behavior, while a sealed run is a standalone sorted artifact.
+
+`LSMTable` uses sealed runs internally during flush, compaction, and snapshot
+restore. A source search found no non-test application call to `NewLSMTable`,
+so this remains an importable opt-in storage capability rather than a measured
+gain on a current application path. Focused tests cover duplicate
+consolidation and value ownership, binary round-trip and malformed encodings,
+nil/zero-value behavior, long front-coded keys, record limits, LSM tombstones,
+compaction, snapshots, and rejected writes preserving state.
+
+The saved 4,096-key component benchmark reports 355.4 ns/op for sealed lookup
+versus 51.57 ns/op for the copy-on-read map baseline (6.89x slower); sealed
+build is 1,568,152 ns/op versus 211,471 ns/op (7.42x slower), with 2.25x the
+allocated bytes and seven more allocations. For serialization, sealed marshal
+is 16,126 ns/op and 90,022 wire bytes versus JSON at 614,412 ns/op and 299,009
+bytes (38.1x faster and 69.9% smaller). Sealed unmarshal/validation is 213,065
+ns/op, 107,840 B/op, and 259 allocations versus JSON at 3,529,767 ns/op,
+876,114 B/op, and 8,213 allocations (16.6x faster, 8.13x fewer bytes, and
+31.7x fewer allocations). These are saved format/component comparisons, not
+end-to-end storage I/O or current-caller measurements. The lookup and build
+costs rule out treating the format as a hot-map replacement; no default path
+was changed.
+
+Product `T-U17` is the closest direct owner match: its opt-in local `LSMTable`
+uses this run format as one primitive, while T-U17 also owns memtable flush,
+newest-first run reads, compaction, and snapshots. Product `M-U38` and Engine
+`CH-024` cover persisted immutable-part catalog state and verified
+attach/detach/quarantine lifecycle, not a sorted upsert-run codec. Engine
+`MZ-005` is a numeric collision for TypedTable since/upper-frontier
+introspection. Round 2 `T216` is the separate deferred compaction scheduler
+policy around `LSMTable`; `M225` shard leases and `M226` durable consensus
+metadata do not own run encoding. FTS `FTS-017` covers segment copy/flush
+work, but this repository has no FTS segment writer. ClickHouse's remote-part
+cache/catalog work is adjacent immutable-byte handling rather than local
+sorted-run construction. Materialize I/O `MIO-001` concerns hot/cold residency
+and batched reads; it does not own sealed-run serialization. Redpanda
+`RPD-004`/`RPD-005` concern durable partitioned object fragments, reconciliation,
+and historical read layout; the local run format has no such writer, manifest,
+or recovery lifecycle.
+
+The checked history contains one related historical prerequisite failure:
+T-U17 SHA `cb8cf7d83c090a7eb00c9972a05d04430cda6ba0` failed to compile on its
+then-current base because the sealed-run API symbols it referenced were
+absent; a later race compile stopped for the same missing symbols before test
+bodies ran. This was not candidate timing or a measured MZ-05 regression. The
+symbols exist on current primary, but do not retry that exact SHA unchanged.
+No MZ-05-specific production optimization attempt against the current owner
+was found. Exclude this opt-in format from the behavior-preserving optimization
+count until a named current caller and a matched lifecycle workload establish
+a gain without changing run, tombstone, validation, or snapshot semantics. See
+the [run guide](MZ005_IMMUTABLE_SEALED_UPSERT_RUN.md), [saved benchmark](BENCHMARK.md#mz-005-immutable-sealed-upsert-runs),
+[T-U17 mapping](INSPIRATION_CROSSWALK.md#tarantool-cross-catalog-links--first-pass),
+and [historical prerequisite record](GOAL_PROGRESS.md#branch-reconciliation-checkpoint--2026-11-10-t-u17-prerequisite-blocker).
+
 ### Backlog owner detail: MZ-06 verified object-store garbage collection
 
 Backlog `MZ-06` is the opt-in `hatBackup.ObjectStoreTarget` garbage collector

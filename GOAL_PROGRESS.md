@@ -157,6 +157,21 @@
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
 - Current whole-file dash-list marker recount after CP4085 publication: 25,579 complete / 9,643 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
 
+## Active checkpoint — CP4084 mapped Backlog MZ-05 immutable sealed upsert runs — 2026-12-23 21:48 SGT
+
+- MZ-05 is the bounded immutable `SealedUpsertRun` format; `LSMTable` calls it internally for flush, compaction, and restore, but no non-test application caller constructs `LSMTable`. Existing correctness tests cover consolidation/ownership, encoding validation, key-prefix edge cases, limits, tombstones, compaction, and snapshot behavior.
+- Saved component results: sealed lookup is 355.4 vs. map 51.57 ns/op (6.89x slower); build is 1,568,152 vs. 211,471 ns/op (7.42x slower, 2.25x bytes). Sealed marshal is 38.1x faster and 69.9% smaller than JSON; unmarshal is 16.6x faster, with 8.13x fewer bytes and 31.7x fewer allocations. These are format benchmarks, not a current application-path gain; no implementation changed.
+- MZ-05 is separate from mutable Engine MZ-029 spill storage. Product T-U17 is the closest LSM owner; M-U38/CH-024 are catalog lifecycle, Engine MZ-005 is a frontier-introspection numeric collision, and Round 2 T216 is a separate deferred scheduler. FTS-017, MIO-001, ClickHouse part handling, and Redpanda RPD-004/RPD-005 are adjacent but lack this local run owner.
+- Historical T-U17 SHA `cb8cf7d83c090a7eb00c9972a05d04430cda6ba0` failed to compile on an older base because sealed-run symbols were absent; a later race compile stopped before tests for the same prerequisite. This is not candidate timing. Do not retry that SHA unchanged; no MZ-05-specific current-primary optimization rejection was found.
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Immediate owned-temp audits after both returned `total: 0`, `remaining: []`. Scoped `git diff --check` passed. No Go test or benchmark ran because this was documentation-only and the saved source evidence was sufficient. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
+- [x] 2026-12-23 21:48 (0:09) Completed Backlog MZ-05 ownership, saved tradeoffs, correctness coverage, catalog overlaps, and historical prerequisite/no-retry evidence.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish CP4084/MZ-05 crosswalk and checkpoint to verified `origin/master` after isolated diff review.
+- [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
+- Pre-publication whole-file dash-list marker recount after CP4084: 25,579 complete / 9,643 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
+
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` ran the published runner's fresh prewarm gate and deferred at load1/load5/load15 `8.65/8.41/8.93`, with 17 runnable tasks on 32 CPUs (`limit=8/8`, failed `load1,load5,load15,runnable`). It exited `2` before warmup; no A/A or candidate timing ran, no performance result exists, and the one-shot receipt remains absent.
