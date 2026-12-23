@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/tt048-priority-visibility-queue.mk",
+  "source_sha256": "d2ae2e019eb9939c20f673c7669b72c5a662500c95473ce073bbc204f60c5496",
+  "source_line_count": 3609,
+  "start_line": 3024,
+  "end_line": 3067,
+  "end_anchor": "include make/mz-dataflow-placement-pipeline-targets.mk",
+  "section_sha256": "a6e2413e9ccd97eb6519c69a9c17e6fa871b1f41d7f084f1e9e917c03ed9e29c",
+  "section_line_count": 44,
+  "module_sha256": "7441563cab0a0ebdf9f9bdeed753022da0640896e02348566844b70cc5891181",
+  "module_line_count": 43,
+  "separator_newlines": 1,
+  "destination": "make/sql-ch045-global-broadcast-targets.mk",
+  "include_line": "include make/sql-ch045-global-broadcast-targets.mk"
+}
