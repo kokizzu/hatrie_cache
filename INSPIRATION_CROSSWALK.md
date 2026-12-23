@@ -1,6 +1,6 @@
 # Inspiration Catalog Crosswalk
 
-Crosswalk revalidated: 2026-12-22. This is a working, evidence-backed
+Crosswalk revalidated: 2026-12-23. This is a working, evidence-backed
 crosswalk for the optimization goal. Source rows overlap; the gross row sum is
 not a count of unique, unimplemented, or eligible optimizations.
 
@@ -1167,13 +1167,16 @@ opt-in APIs out of the behavior-preserving optimization count. Evidence:
   T246 source-to-source review. These source-to-source screens do not alter the
   reverse-reference count, which tracks links from Product Idea Gaps only. Exact
   Product Idea Gaps row coverage remains 153/153 (CP3243).
-- Re-run on 2026-12-19 after adding the TT-049 source mapping: 87/151 Engine
-  Ideas, 95/163 Backlog, and 111/154 Round 2 audit IDs are referenced by
-  Product Idea Gaps. The audit lists 64, 68, and 43 unreferenced IDs,
-  respectively (175 total). The TT-029 through TT-047 and TT-049 screens,
-  MZ-035, and source-to-source T246/TT-048 reviews below add
-  no Product Idea Gaps mappings and do not change these reverse-reference
-  counts. These audit
+- Historical audit on 2026-12-19 after the TT-049 source mapping: 87/151
+  Engine Ideas, 95/163 Backlog, and 111/154 Round 2 audit IDs were referenced
+  by Product Idea Gaps. It listed 64, 68, and 43 unreferenced IDs respectively
+  (175 total); those counts are superseded by the 2026-12-23 result below.
+- Latest audit on 2026-12-23: 87/151 Engine Ideas, 96/163 Backlog, and 116/154
+  Round 2 audit IDs are referenced by Product Idea Gaps. It lists 64, 67, and
+  38 unreferenced IDs respectively (169 total). The TT-029 through TT-047 and
+  TT-049 screens, MZ-035, and source-to-source T246/TT-048 reviews do not
+  change these reverse-reference counts. The `verify-inspiration` audit still
+  finds 652 primary catalog IDs. These audit
   IDs include supplementary entries:
   Engine Ideas has 150 primary rows
   plus `CH-014b`, and Round 2 has 150 primary rows plus `C223a`–`C223d`. These

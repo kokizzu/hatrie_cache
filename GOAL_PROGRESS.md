@@ -1,5 +1,18 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3968 inspiration crosswalk reference-count refresh — 2026-12-23 09:42 SGT
+
+- `make -s test-inspiration-crosswalk-audit` passed all four audit self-tests. `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine Ideas, 96/163 Backlog, and 116/154 Round 2 IDs linked from Product Idea Gaps; the corresponding unreferenced counts are 64, 67, and 38. These are reverse-reference counts, not implementation, eligibility, or performance counts.
+- `make -s verify-inspiration` passed with 652 primary catalog IDs. Updated the stale crosswalk date and latest reverse-reference totals while retaining the 2026-12-19 totals as a clearly historical snapshot. The unique eligible optimization count remains unknown.
+- CP3967's CH-038 schedule-002 prewarm deferral and cleanup record was published as `dab2a43565c5653684e5c031a077c49fe081d886`; post-push fetch verified it on `origin/master` with zero ahead/behind.
+- [x] 2026-12-23 09:44 (0:09) Refreshed stale source-reference totals from the current crosswalk audit and verified the 652-ID catalog inventory; no optimization eligibility was inferred from link counts.
+- [ ] Retry CH-038 schedule 002 only after a later fresh strict prewarm gate.
+- [ ] Rerun CH-048 schedule 002 only after a fresh strict gate and complete stable controls.
+- [ ] Requalify M052ae with a materially different stable A/A control.
+- [ ] Recheck MZ-035 only after a fresh eligible `8/8` host sample.
+- [ ] Continue source-to-source mapping and derive the unique eligible optimization count.
+- Current whole-file checkbox count: 25,509 complete / 9,374 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3967 CH-038 schedule-002 prewarm host-gate deferral — 2026-12-23 09:35 SGT
 
 - Ran `make -s benchmark-ch038-bitmap-setops-paired-002` against the verified `master` harness commit `f23ee6f55232ffd6f72ec20e69b72638553eec8d` and the locally parity-tested selective candidate.
