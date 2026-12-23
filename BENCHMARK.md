@@ -42394,6 +42394,22 @@ unchanged. Any future M052ae timing needs a materially different control
 method that first resolves its observed resource variation and unstable
 timing.
 
+Current-worktree recheck — 2026-12-23 12:16–12:22 SGT: the local test edits
+reintroduced the same M052ae expectation that a simple LEFT equality join
+selects `NATIVE DATAFLOW`. The first focused `make -s test-m052aa-native-join`
+run failed only at that operator-selection assertion in the two LEFT cases;
+their exact ordered rows had already matched the forced fallback. The observed
+plan remained `SCAN`/`HASH JOIN`/`PROJECT` (with `FILTER` before projection for
+the post-join `IS NULL` case). No production change or candidate benchmark ran.
+Because schedule 003 is closed and its unchanged-source control failed, the
+test was changed to characterize the current fallback plan while retaining
+the detailed duplicate/order/NULL/null-extension/WHERE parity checks. The
+focused target then passed (`hat/hatSql`, 0.010s). Its private cache was removed
+by the script trap; immediate owned-temp audit returned total `0`,
+`remaining: []`, and the exact `/tmp/hatrie-go-test-m052aa.*` scan was empty.
+This is test-only characterization, not a candidate result; do not retry the
+M052ae calibration unchanged.
+
 <a id="m052ad-automatic-native-conditional-aggregates"></a>
 ## M052ad: Automatic Native Conditional Aggregates
 
