@@ -5,6 +5,7 @@
 - Baseline `make -s test-inspiration-crosswalk-audit` passed all four cases, and `make -s verify-inspiration` found 652 primary IDs. Each command was immediately followed by `make -s optimization-tmp-current-status`, which returned total `0`, `remaining: []`.
 - After updating `INSPIRATION_CROSSWALK.md`, the four-case audit passed again; `make -s inspect-core-catalog-crosswalk` confirmed 87/151 Engine Ideas, 96/163 Backlog, and 116/154 Round 2 references; `make -s verify-inspiration` again found 652 primary IDs. Each run had an immediate owned-temp audit with total `0`, `remaining: []`.
 - These were documentation and catalog checks only. No Go test or benchmark ran, and no task-owned temporary paths remained.
+- The final `make -s verify-benchmark-md-update` passed and its immediate owned-temp audit returned total `0`, `remaining: []`. Publication commit `d6c8a359acbbb95cb5d4bee5e6d8d842a86285e8` was fetched from `origin/master`; HEAD matched with zero ahead/behind.
 
 ## CP3965 CH-038 selective-candidate pre-change baseline cleanup — 2026-12-23 09:08 SGT
 

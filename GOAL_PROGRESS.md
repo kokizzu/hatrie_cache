@@ -4,8 +4,8 @@
 
 - `make -s test-inspiration-crosswalk-audit` passed all four audit self-tests. `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine Ideas, 96/163 Backlog, and 116/154 Round 2 IDs linked from Product Idea Gaps; the corresponding unreferenced counts are 64, 67, and 38. These are reverse-reference counts, not implementation, eligibility, or performance counts.
 - `make -s verify-inspiration` passed with 652 primary catalog IDs. Updated the stale crosswalk date and latest reverse-reference totals while retaining the 2026-12-19 totals as a clearly historical snapshot. The unique eligible optimization count remains unknown.
-- CP3967's CH-038 schedule-002 prewarm deferral and cleanup record was published as `dab2a43565c5653684e5c031a077c49fe081d886`; post-push fetch verified it on `origin/master` with zero ahead/behind.
-- [x] 2026-12-23 09:44 (0:09) Refreshed stale source-reference totals from the current crosswalk audit and verified the 652-ID catalog inventory; no optimization eligibility was inferred from link counts.
+- Published this crosswalk refresh as `d6c8a359acbbb95cb5d4bee5e6d8d842a86285e8`; post-push fetch verified the same commit on `origin/master` with zero ahead/behind. CP3967's host deferral remains recorded at `dab2a43565c5653684e5c031a077c49fe081d886`.
+- [x] 2026-12-23 09:47 (0:05) Refreshed stale source-reference totals, verified the 652-ID catalog inventory, and published the documented audit on `master`; no optimization eligibility was inferred from link counts.
 - [ ] Retry CH-038 schedule 002 only after a later fresh strict prewarm gate.
 - [ ] Rerun CH-048 schedule 002 only after a fresh strict gate and complete stable controls.
 - [ ] Requalify M052ae with a materially different stable A/A control.
