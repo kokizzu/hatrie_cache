@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "73d41824e02596b16111dddfdf98dd5ec3ce415e3d7b7ad7b177caa89ad49b0e",
+  "source_line_count": 5482,
+  "start_line": 233,
+  "end_line": 260,
+  "end_anchor": ".PHONY: test-partition-resize benchmark-partition-resize",
+  "section_sha256": "d400f6c144f6e2ca946cb933fac67e3564206a3e3cac78977d578e0aa40831f0",
+  "section_line_count": 28,
+  "module_sha256": "7a461eed19a2e2675faa73406d36df897f318644216ac1d4207c5cf6cf6bdfb8",
+  "module_line_count": 27,
+  "separator_newlines": 1,
+  "destination": "make/sql-limit-with-ties-local-clean-targets.mk",
+  "include_line": "include make/sql-limit-with-ties-local-clean-targets.mk"
+}
