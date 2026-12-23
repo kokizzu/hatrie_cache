@@ -28,9 +28,9 @@ func TestTU54BuildsBoundedSparseWindows(t *testing.T) {
 	}{
 		{name: "before first", key: 0, wantStart: 0, wantEnd: 3},
 		{name: "first", key: 1, wantStart: 0, wantEnd: 3},
-		{name: "middle", key: 4, wantStart: 0, wantEnd: 3},
+		{name: "middle", key: 4, wantStart: 3, wantEnd: 6},
 		{name: "second anchor", key: 8, wantStart: 3, wantEnd: 6},
-		{name: "last block", key: 19, wantStart: 3, wantEnd: 6},
+		{name: "last block", key: 19, wantStart: 6, wantEnd: 7},
 		{name: "last key", key: 20, wantStart: 6, wantEnd: 7},
 		{name: "after last", key: 100, wantStart: 6, wantEnd: 7},
 	}
@@ -44,6 +44,23 @@ func TestTU54BuildsBoundedSparseWindows(t *testing.T) {
 				t.Fatalf("window = %+v, want [%d,%d)", window, test.wantStart, test.wantEnd)
 			}
 		})
+	}
+}
+
+func TestTU54WindowStartsAtFirstDuplicateAcrossAnchorBlocks(t *testing.T) {
+	index, err := NewSparsePrimaryIndex(2, func(left, right int) bool {
+		return left < right
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := index.Build([]int{1, 1, 1, 1, 1, 1}); err != nil {
+		t.Fatal(err)
+	}
+
+	window, ok := index.Window(1)
+	if !ok || window.Start != 0 || window.End != 2 {
+		t.Fatalf("first duplicate window = %+v, %v; want [0,2)", window, ok)
 	}
 }
 

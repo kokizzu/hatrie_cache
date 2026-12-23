@@ -53,7 +53,7 @@ func NewSparsePrimaryIndex[K any](stride int, less func(K, K) bool) (*SparsePrim
 	}, nil
 }
 
-// Build replaces the anchors with a copy of every stride-th sorted key. The
+// Build replaces the anchors with each stride-sized block's maximum key. The
 // receiver is unchanged when validation fails.
 func (s *SparsePrimaryIndex[K]) Build(keys []K) error {
 	if s == nil {
@@ -71,8 +71,12 @@ func (s *SparsePrimaryIndex[K]) Build(keys []K) error {
 	}
 	anchors := make([]sparsePrimaryIndexAnchor[K], 0, anchorCount)
 	for offset := 0; offset < len(keys); offset += s.stride {
+		anchorIndex := len(keys) - 1
+		if len(keys)-offset > s.stride {
+			anchorIndex = offset + s.stride - 1
+		}
 		anchors = append(anchors, sparsePrimaryIndexAnchor[K]{
-			key:    keys[offset],
+			key:    keys[anchorIndex],
 			offset: uint64(offset),
 		})
 	}
@@ -88,16 +92,17 @@ func (s *SparsePrimaryIndex[K]) Window(key K) (SparseIndexWindow, bool) {
 	if s == nil || len(s.anchors) == 0 {
 		return SparseIndexWindow{}, false
 	}
-	firstGreater := sort.Search(len(s.anchors), func(index int) bool {
-		return s.less(key, s.anchors[index].key)
+	// Block maxima find the first window containing the lower-bound row, even
+	// when equal keys continue across several blocks.
+	firstCovering := sort.Search(len(s.anchors), func(index int) bool {
+		return !s.less(s.anchors[index].key, key)
 	})
-	anchorIndex := firstGreater - 1
-	if anchorIndex < 0 {
-		anchorIndex = 0
+	if firstCovering == len(s.anchors) {
+		firstCovering--
 	}
-	start := s.anchors[anchorIndex].offset
+	start := s.anchors[firstCovering].offset
 	end := s.rows
-	if next := anchorIndex + 1; next < len(s.anchors) {
+	if next := firstCovering + 1; next < len(s.anchors) {
 		end = s.anchors[next].offset
 	}
 	return SparseIndexWindow{Start: start, End: end}, true
