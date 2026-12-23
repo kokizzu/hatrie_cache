@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "fad1def0b1ba9186144c5a1684e8df0d52f031a3e57cdbea6f3ea66f6e0d5a04",
+  "source_line_count": 5213,
+  "start_line": 465,
+  "end_line": 497,
+  "end_anchor": "audit-next-engine-idea:",
+  "section_sha256": "cf882aa8290455b718a54dd48672e429776fb6ac25fcbc0dae18bbcc2e615fa9",
+  "section_line_count": 33,
+  "module_sha256": "b43efdc3b971867c8a0fbb69fe965d2b7a6bed4d397c55a88f19c517c84c7cb5",
+  "module_line_count": 32,
+  "separator_newlines": 1,
+  "destination": "make/sql-ch048-numeric-predicate-kernel-targets.mk",
+  "include_line": "include make/sql-ch048-numeric-predicate-kernel-targets.mk"
+}
