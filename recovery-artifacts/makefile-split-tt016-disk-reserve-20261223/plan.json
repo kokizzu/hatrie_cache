@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "0c942ff136cc6fcb6e85ba5c60ea3322c6231fe154b53d823856170ffa479fe3",
+  "source_line_count": 5051,
+  "start_line": 518,
+  "end_line": 554,
+  "end_anchor": ".PHONY: test-tt044-migration-preview",
+  "section_sha256": "7497ca2b2a5f63710d4be1fda65057022f97f8036d7ef12858f632fe3729f6aa",
+  "section_line_count": 37,
+  "module_sha256": "5442c2fead44a362b1b8469d393f0ba0861be95a9b1f4823f1f649e320ee9fd4",
+  "module_line_count": 36,
+  "separator_newlines": 1,
+  "destination": "make/tt016-disk-reserve-targets.mk",
+  "include_line": "include make/tt016-disk-reserve-targets.mk"
+}
