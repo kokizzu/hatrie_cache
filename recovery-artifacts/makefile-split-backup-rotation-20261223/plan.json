@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/tt048-priority-visibility-queue.mk",
+  "source_sha256": "f933fdb7fb3f690974f1f34acbda03209461e19e3036bcc8e93debf9eda374ad",
+  "source_line_count": 3447,
+  "start_line": 3339,
+  "end_line": 3368,
+  "end_anchor": "include make/tarantool-functional-index-stats-targets.mk",
+  "section_sha256": "8b60db1efe8d8e53c7c4b48ac05d248eccd8ce001048ee333da39dc23e0d1074",
+  "section_line_count": 30,
+  "module_sha256": "0a735fe32b1976d5ccce8bc08482d67c19e0848f3c796829499ddd3252d78cb8",
+  "module_line_count": 29,
+  "separator_newlines": 1,
+  "destination": "make/backup-rotation-targets.mk",
+  "include_line": "include make/backup-rotation-targets.mk"
+}
