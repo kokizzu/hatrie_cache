@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/safe-test-temporary-cleanup.mk",
+  "source_sha256": "a5008db3ea7adc1764fbf8d062823e84b1e474dff564b444672c47c718ede5fe",
+  "source_line_count": 5969,
+  "start_line": 21,
+  "end_line": 96,
+  "end_anchor": ".PHONY: format-m052",
+  "section_sha256": "290f977b2a64c7389be0532f5f5c17f2cdb641a3731cd9b944f7b44e323e03e2",
+  "section_line_count": 76,
+  "module_sha256": "3b8039d8f14592fc2425b35dc47c8169a8b2e36a22ab1c569c23b468b64653d2",
+  "module_line_count": 75,
+  "separator_newlines": 1,
+  "destination": "make/m049-m050-targets.mk",
+  "include_line": "include make/m049-m050-targets.mk"
+}
