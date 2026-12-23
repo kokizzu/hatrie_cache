@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "c90fedd8ec8125dda4ec1a8f0c0d69143e28b99b645d4239947610cd80ad4669",
+  "source_line_count": 5431,
+  "start_line": 272,
+  "end_line": 294,
+  "end_anchor": ".PHONY: commit-t042-rejection",
+  "section_sha256": "27cccde3918bedbc223b7e6dc5fa99d6b84a653a8a5d4624dfe85967cfe42742",
+  "section_line_count": 23,
+  "module_sha256": "27cccde3918bedbc223b7e6dc5fa99d6b84a653a8a5d4624dfe85967cfe42742",
+  "module_line_count": 23,
+  "separator_newlines": 0,
+  "destination": "make/recursive-reachability-m064-targets.mk",
+  "include_line": "include make/recursive-reachability-m064-targets.mk"
+}
