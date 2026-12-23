@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "bc9ee6c38cc5487f1aa40f614b779da41c4f35a9be3874610ff68d0ded812f39",
+  "source_line_count": 5409,
+  "start_line": 285,
+  "end_line": 313,
+  "end_anchor": "include make/incremental-window-m065-extensions-targets.mk",
+  "section_sha256": "37dd81c05818f3f9a3feb1e867551d5eee7f785903b0773c3440110f1dbd71ff",
+  "section_line_count": 29,
+  "module_sha256": "37dd81c05818f3f9a3feb1e867551d5eee7f785903b0773c3440110f1dbd71ff",
+  "module_line_count": 29,
+  "separator_newlines": 0,
+  "destination": "make/recursive-reachability-m064-mutable-targets.mk",
+  "include_line": "include make/recursive-reachability-m064-mutable-targets.mk"
+}
