@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "aafe46e6f33259aaded8e0e2fbd4d99b58b392e5482d0a013d527de4f67c3668",
+  "source_line_count": 5381,
+  "start_line": 393,
+  "end_line": 460,
+  "end_anchor": ".PHONY: benchmark-partition-ownership-consensus",
+  "section_sha256": "26c9aba4983bd361a534ce79afb58a9db04b33b9fb58d37ede1f05748ea21b90",
+  "section_line_count": 68,
+  "module_sha256": "7466754eff96bfb4c2d6187fd984022118fb5565b2de712ed9293fb2f242a2db",
+  "module_line_count": 67,
+  "separator_newlines": 1,
+  "destination": "make/sql-differential-set-operations-targets.mk",
+  "include_line": "include make/sql-differential-set-operations-targets.mk"
+}
