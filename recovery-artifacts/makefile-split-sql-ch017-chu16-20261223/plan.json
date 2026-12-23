@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/tt048-priority-visibility-queue.mk",
+  "source_sha256": "03dbcff784d06fafbe35fc02ec2f5f1f4fee4ccefff9ff892dcfc53d10bee66d",
+  "source_line_count": 2855,
+  "start_line": 1286,
+  "end_line": 1379,
+  "end_anchor": ".PHONY: stage-tr008-journal-encryption",
+  "section_sha256": "1a385eee6687e1c0e5430e139b47339c3b0a914fde197b218ebabbef307dfbea",
+  "section_line_count": 94,
+  "module_sha256": "0d6c449cf1e47dba089ef504db75d2680dccdde0ee0405b119d1bda91dceb44e",
+  "module_line_count": 93,
+  "separator_newlines": 1,
+  "destination": "make/sql-ch017-chu16-optimizer-targets.mk",
+  "include_line": "include make/sql-ch017-chu16-optimizer-targets.mk"
+}
