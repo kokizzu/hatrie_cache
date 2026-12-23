@@ -1580,6 +1580,45 @@ crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
 
+### Backlog owner detail: MZ-03 frontier-aware compaction admission
+
+Backlog `MZ-03` is the opt-in `hatPipeline.FrontierCompactionScheduler` and
+`FrontierRetentionRegistry.WaitUntilSafe`. A submission waits for the named
+frontier to reach its requested removal boundary and for active read leases to
+stop requiring older history before it enters the bounded worker queue; the
+blocked wait does not occupy a worker. Context cancellation, scheduler cancel,
+close/drain, callback errors, and per-frontier task policies are caller-visible
+parts of this control-plane API. The compactor still owns the actual rewrite
+and must use the same boundary. No existing compaction path changes unless a
+caller explicitly constructs and uses the scheduler; a non-test search found
+no such caller.
+
+Focused tests cover frontier lag, active read-lease blocking, cancellation,
+missing frontiers, callback execution after admission, and cancel-unblocks-wait.
+The saved five-sample safe-boundary comparison measures only non-blocking
+admission: existing `CanCompactBefore` is 38.43 ns/op and
+`WaitUntilSafe` is 46.40 ns/op (1.21x slower), with zero allocations on both
+paths. This is about 8 ns/21% more for the optional safety check; the benchmark
+does not measure blocked wait time or end-to-end worker scheduling. Treat the
+result as a correctness/coordination tradeoff, not a speedup or a default-path
+regression.
+
+Product `M-U33` shares the `FrontierRetentionRegistry` as-of lease and safe
+boundary owner; MZ-03 adds worker admission. Product `M-U08` is operator-local
+temporal-join state compaction with different same-side and counterpart-match
+proofs. Engine `MZ-004` is the direct logical-compaction-control row, while
+Engine `MZ-003` hydration progress is a numeric collision. Round 2 `M209`
+logical frontiers, `M210` historical `AS OF` reads, and `M211` since/upper
+read rejection are adjacent consistency contracts. Materialize I/O
+`MIO-001`/`MIO-002` concern buffer residency and source snapshots, not logical
+compaction admission. No exact ClickHouse, Tarantool, FTS, or Redpanda owner was
+identified. No MZ-03-specific failed implementation was found in the checked
+history; keep the slower optional check opt-in and do not count this API as a
+behavior-preserving optimization. Preserve safe-boundary inclusivity, lease
+blocking, wait/cancel behavior, and the unchanged default path. See the
+[scheduler guide](MZ003_FRONTIER_COMPACTION_SCHEDULER.md) and
+[admission benchmark](BENCHMARK.md#mz-003-frontier-aware-compaction-admission).
+
 ### Backlog owner detail: MZ-04 frontier compaction debt metrics
 
 Backlog `MZ-04` adds read-only fields to

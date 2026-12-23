@@ -188,6 +188,20 @@
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
 - Current whole-file dash-list marker recount after CP4083 publication: 25,581 complete / 9,641 unfinished. This is not a unique eligible optimization count.
 
+## Active checkpoint — CP4082 mapped Backlog MZ-03 frontier-aware compaction — 2026-12-23 21:32 SGT
+
+- Backlog MZ-03 maps to opt-in `FrontierCompactionScheduler`/`WaitUntilSafe`: waits for frontier and lease safety before worker admission, with cancellation and bounded scheduling; the caller still owns actual compaction. No non-test scheduler caller was found, so default compaction is unchanged.
+- Focused tests cover lagging frontiers, active leases, cancellation, missing frontiers, callback admission, and cancel-unblocks-wait. The saved safe-boundary check is 38.43 ns/op direct versus 46.40 ns/op through `WaitUntilSafe` (1.21x slower), both at zero allocations. It is an opt-in correctness cost, not an optimization; the comparison does not cover blocked waits or end-to-end scheduler work. No MZ-03-specific failed implementation was found.
+- Product M-U33 shares retention-registry safe boundaries; M-U08 is operator-local temporal compaction. Engine MZ-004 is the direct row; Engine MZ-003 is hydration progress, a numeric collision. Round 2 M209/M210/M211 are adjacent frontier/read contracts. Materialize I/O MIO-001/002 and ClickHouse/Tarantool/FTS/Redpanda have no exact owner identified.
+- The pre-edit and post-edit `make -s verify-product-idea-crosswalk` runs passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); immediate temp audits after both returned total `0`, `remaining: []`. Scoped `git diff --check` passed. No Go test or benchmark ran in this documentation-only mapping; existing duplicate-recipe warnings were from unrelated dirty Makefile modules.
+- [x] 2026-12-23 21:32 (0:03) Completed Backlog MZ-03 source-owner mapping, correctness coverage, saved check overhead, and adjacent frontier contracts.
+- Corrected the carried-forward completion entry that named MZ-04; this row now records the MZ-03 completion.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish CP4082/MZ-03 crosswalk and checkpoint to verified `origin/master` after isolated diff review.
+- Pre-publication whole-file dash-list marker recount after CP4082: 25,581 complete / 9,641 unfinished. This is not a unique eligible optimization count.
+
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` ran the published runner's fresh prewarm gate and deferred at load1/load5/load15 `8.65/8.41/8.93`, with 17 runnable tasks on 32 CPUs (`limit=8/8`, failed `load1,load5,load15,runnable`). It exited `2` before warmup; no A/A or candidate timing ran, no performance result exists, and the one-shot receipt remains absent.
