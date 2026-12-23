@@ -1580,6 +1580,63 @@ crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
 
+### Backlog owner detail: MZ-06 verified object-store garbage collection
+
+Backlog `MZ-06` is the opt-in `hatBackup.ObjectStoreTarget` garbage collector
+for content-addressed incremental backup objects. It revalidates the complete
+backup chain and the retained suffix, lists physical keys beneath the target's
+`objects/` prefix, derives the keep set from retained manifests, and returns
+deterministic keep/delete/skip lists. Planning refuses non-content-addressed
+chains and refuses to produce a deletion plan when any retained object is
+missing. Noncanonical or unknown listed keys are reported and preserved.
+Apply validates the target prefix and canonical keys, rejects duplicate keys
+and keep/delete overlap, then executes only the reviewed `DeleteObjectKeys`
+list. Object listing and deletion use optional interfaces; the base store API
+and backup/restore defaults are unchanged.
+
+The backlog's “verified safe frontier” wording overstates the current
+coordination: the implementation retains a validated backup suffix by count;
+it does not acquire a distributed logical-frontier lease or coordinate with
+concurrent backup writers. A delete batch is not atomic, so a backend error or
+cancellation can leave a partial deletion and the caller must plan again.
+Missing-object delete idempotence also depends on backend behavior. No
+non-test in-repository caller of `PlanGarbageCollection` or
+`ApplyGarbageCollection` was found. Tests cover orphan-only deletion, retained
+and unknown-object preservation, unsafe layouts and keys, cancellation,
+missing retained objects, and stores without list/delete capabilities.
+
+The saved benchmark is a safety-cost comparison, not a like-for-like speedup:
+`PlanBackupRetention` validates one manifest without listing objects at 2,648
+ns/op, 1,952 B/op, and 17 allocations. `PlanGarbageCollection` validates and
+scans an in-memory listing of 513 objects (512 orphan candidates) at 516,004
+ns/op, 277,552 B/op, and 3,125 allocations. This measures no remote I/O and
+does not show a faster existing path. Keep the explicit plan/apply boundary,
+chain revalidation, missing-keep refusal, unknown-key preservation, and
+partial-progress behavior; do not count this opt-in recovery capability as a
+behavior-preserving performance optimization.
+
+Product `CH-U32` is the closest direct catalog overlap: it plans and executes
+remote-part GC from caller-supplied reachability and age retention, while
+MZ-06 derives reachability from the retained incremental-backup chain. These
+are separate owners and retention inputs, not duplicate implementations.
+Product `M-U38`/Engine `CH-024` manage immutable-part catalog state and leave
+remote GC execution caller-owned. Backlog `TR-09` owns incremental backup
+chains and `TR-11` consistent file sets; Tarantool `T-U36` adds a separate
+rotation policy. Round 2 `C241` deduplicates chunks, while `C240` and `C242`
+cover attachment and restore. Redpanda `RPD-006` has adjacent publication and
+source-retirement safety through CH-U33/CH-U32, but no current composition or
+object-store rewrite owner; `RPD-013` is a separate parked remote-segment
+merge lifecycle. No exact FTS owner or Materialize I/O match was found.
+
+No MZ-06-specific failed implementation or rejected candidate timing was
+found in the checked benchmark/progress history. Do not confuse Engine
+`MZ-006` Antichain history with Backlog MZ-06 object-store GC. The adjacent
+2026-11-13 RPD-006 test-only integration failure was a pre-test missing-CH-U32
+dependency on its then-current base, not an MZ-06 performance result; its
+retry boundary remains recorded in the RPD-006 crosswalk. See the [MZ-06
+guide](MZ006_OBJECT_STORE_GARBAGE_COLLECTION.md), [saved benchmark](BENCHMARK.md#mz-006-verified-object-store-garbage-collection),
+[CH-U32 guide](CHU32_REMOTE_PART_GC.md), and [RPD-006 crosswalk](INSPIRATION_CROSSWALK.md#redpanda-cross-catalog-links--first-pass).
+
 ### Backlog owner detail: MZ-07 frontier-aware source backpressure
 
 Backlog `MZ-07` is the opt-in `hatPipeline.FrontierBackpressure` admission

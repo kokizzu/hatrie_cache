@@ -141,6 +141,22 @@
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
 - Current whole-file dash-list marker recount after CP4086 publication: 25,578 complete / 9,644 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
 
+## Active checkpoint — CP4085 mapped Backlog MZ-06 verified object-store garbage collection — 2026-12-23 21:53 SGT
+
+- MZ-06 owns opt-in `ObjectStoreTarget` list/plan/apply for content-addressed backup objects. It revalidates the retention chain, refuses missing kept objects, preserves unknown/noncanonical keys, and applies only the exact reviewed canonical delete list. There is no non-test in-repo caller; no base object-store or backup/restore default changed.
+- The backlog title says “verified safe frontier,” but current deletion authority is a retained backup suffix by count. It adds no distributed frontier lease or writer coordination, and deletion is sequential/non-atomic with partial progress on errors or cancellation. Keep that boundary explicit.
+- Existing tests cover orphan-only deletion, keep and unknown preservation, unsafe path/layout input, cancellation, absent keep objects, and unsupported backends. The saved 513-object benchmark is non-equivalent: retention-only planning is 2,648 ns/op, 1,952 B, 17 allocs; GC planning scans 513 in-memory objects including 512 orphans at 516,004 ns/op, 277,552 B, 3,125 allocs. It measures safety work, not remote I/O or a speedup.
+- Product CH-U32 is the closest direct overlap but uses caller-supplied remote-part reachability and age retention; MZ-06 uses backup-chain retention. TR-09/TR-11 and T-U36 are backup lifecycle neighbors; Round 2 C241/C240/C242 are dedup/attach/restore neighbors. RPD-006 is adjacent publication/retirement safety. No exact FTS or Materialize I/O owner was found.
+- No MZ-06-specific failed candidate was found. Engine MZ-006 Antichain history is a numeric collision. The old RPD-006 integration compile failure was missing CH-U32 on its then-current base and stopped before tests; keep its existing no-retry note separate.
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); each immediate owned-temp audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran for this documentation-only mapping; existing duplicate Make recipe warnings are from unrelated dirty modules.
+- [x] 2026-12-23 21:53 (0:05) Completed Backlog MZ-06 owner, safe-deletion invariants, benchmark limits, overlaps, and failure-history reconciliation.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish CP4085/MZ-06 crosswalk and checkpoint to verified `origin/master` after isolated diff review.
+- [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
+- Pre-publication whole-file dash-list marker recount after CP4085: 25,578 complete / 9,644 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
+
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` ran the published runner's fresh prewarm gate and deferred at load1/load5/load15 `8.65/8.41/8.93`, with 17 runnable tasks on 32 CPUs (`limit=8/8`, failed `load1,load5,load15,runnable`). It exited `2` before warmup; no A/A or candidate timing ran, no performance result exists, and the one-shot receipt remains absent.
