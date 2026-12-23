@@ -1,0 +1,38 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatDataStructure
+cpu: AMD Ryzen 9 5950X 16-Core Processor
+BenchmarkTT020OrderedIndexSeekFilter 	   24507	     48759 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexSeekFilter 	   25189	     46543 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexSeekFilter 	   25742	     47891 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexSeekFilter 	   24945	     46467 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexSeekFilter 	   26049	     46123 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexSeekFilter 	   25920	     47185 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexSeekFilter 	   25402	     48089 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexSeekFilter 	   25292	     47040 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRange      	   25830	     47165 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRange      	   25606	     47078 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRange      	   26091	     46162 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRange      	   26066	     45851 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRange      	   24903	     48831 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRange      	   25309	     48145 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRange      	   25251	     46094 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRange      	   25942	     52440 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangeTail  	11596136	       108.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangeTail  	11521083	       107.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangeTail  	11778062	       105.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangeTail  	11168797	       103.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangeTail  	11153616	       105.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangeTail  	11468683	       102.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangeTail  	11779506	       103.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangeTail  	11728981	       104.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangePoint 	14339370	        85.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangePoint 	13271174	        86.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangePoint 	13943653	        87.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangePoint 	14237168	        86.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangePoint 	12251569	       110.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangePoint 	12385623	       109.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangePoint 	12111284	       113.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTT020OrderedIndexRangePoint 	 9346365	       123.6 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	49.617s
