@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/tt048-priority-visibility-queue.mk",
+  "source_sha256": "a6f2406da7fb69da76158e603b837179fee75ca6ada7d62503c96c830aa1e5ae",
+  "source_line_count": 2941,
+  "start_line": 1196,
+  "end_line": 1283,
+  "end_anchor": ".PHONY: test-chu27-priority",
+  "section_sha256": "027c5e788bd93692a1e963ee7781ee2eaa773369234ed21c8385f97e11c01e39",
+  "section_line_count": 88,
+  "module_sha256": "579a45ae938c0ad25804f62d3881a43501b95778742a8ded7cb52f03ce7eb412",
+  "module_line_count": 87,
+  "separator_newlines": 1,
+  "destination": "make/tarantool-maintenance-lease-targets.mk",
+  "include_line": "include make/tarantool-maintenance-lease-targets.mk"
+}
