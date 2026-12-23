@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "6ad987839d52e5fb5bceb1937fc780b17875af4ee274dd12e945c46039565391",
+  "source_line_count": 5297,
+  "start_line": 459,
+  "end_line": 488,
+  "end_anchor": "format-mz027-arrangement-stats:",
+  "section_sha256": "83f446ce9849dfffd7b46c06c28eac67b15c3a9417baba10c17e80a8f2fd17c8",
+  "section_line_count": 30,
+  "module_sha256": "589e69ee3069fc8156eaf105a01b5a8aac3fcce66d4e7b673fbeea998a5def87",
+  "module_line_count": 29,
+  "separator_newlines": 1,
+  "destination": "make/sql-ch031-persistent-query-log-targets.mk",
+  "include_line": "include make/sql-ch031-persistent-query-log-targets.mk"
+}
