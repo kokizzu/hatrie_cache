@@ -45,6 +45,10 @@
 
 - Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran for the documentation-only source mapping, and no task-owned `/tmp` path was created.
 
+## CP4092 Markdown publication receipt — 2026-12-23 23:18 SGT
+
+- Published the three-path MZ-13 checkpoint as `c0f43882caab760d921079c29a16079bef829272` to verified `origin/master`. Post-push fetch confirmed `HEAD`, `FETCH_HEAD`, and `origin/master` match, with zero ahead/behind.
+
 ## CP4093 Markdown publication receipt — 2026-12-23 23:07 SGT
 
 - Published the three-path MZ-14 checkpoint as `0b64d16058fb013f8470f18742ea63d3ed9bc5fb` to verified `origin/master`. Post-push fetch confirmed `HEAD`, `FETCH_HEAD`, and `origin/master` match, with zero ahead/behind.
@@ -53,9 +57,201 @@
 
 - Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran for the documentation-only source mapping, and no task-owned `/tmp` path was created.
 
-## CP4092 Markdown publication receipt — 2026-12-23 23:18 SGT
+## CP4083 Backlog MZ-04 crosswalk validation cleanup — 2026-12-23 21:39 SGT
 
-- Published the three-path MZ-13 checkpoint as `c0f43882caab760d921079c29a16079bef829272` to verified `origin/master`. Post-push fetch confirmed `HEAD`, `FETCH_HEAD`, and `origin/master` match, with zero ahead/behind.
+- The pre-edit and post-edit `make -s verify-product-idea-crosswalk` runs both passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each was followed immediately by `make -s optimization-tmp-current-status`, which returned total `0`, `remaining: []`. No Go test or benchmark ran for this documentation-only mapping; no task-owned temporary paths remained.
+
+## CP4082 Backlog MZ-03 crosswalk validation cleanup — 2026-12-23 21:32 SGT
+
+- The pre-edit and post-edit `make -s verify-product-idea-crosswalk` runs both passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each was followed immediately by `make -s optimization-tmp-current-status`, which returned total `0`, `remaining: []`. No Go test or benchmark ran for this documentation-only mapping; no task-owned temporary paths remained.
+
+## CP4081 Backlog MZ-02 crosswalk validation cleanup — 2026-12-23 21:29 SGT
+
+- The pre-edit and post-edit `make -s verify-product-idea-crosswalk` runs both passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each was followed immediately by `make -s optimization-tmp-current-status`, which returned total `0`, `remaining: []`. No Go test or benchmark ran for this documentation-only mapping; no task-owned temporary paths remained.
+
+## CP4080 Backlog MZ-01 crosswalk validation cleanup — 2026-12-23 21:24 SGT
+
+- The pre-edit and post-edit `make -s verify-product-idea-crosswalk` runs both passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each was followed immediately by `make -s optimization-tmp-current-status`, which returned total `0`, `remaining: []`. No Go test or benchmark ran for this documentation-only mapping; no task-owned temporary paths remained.
+
+## CP4079 CH-51 dictionary crosswalk audit cleanup — 2026-12-23 21:18 SGT
+
+- `make -s verify-product-idea-crosswalk` passed; its immediate owned-temp audit returned total `0`, `remaining: []`. `make -s inspect-core-catalog-crosswalk` completed read-only; its immediate audit also returned total `0`, `remaining: []`. No Go test or benchmark ran in this documentation-only item, and no unrelated `/tmp` paths were touched.
+
+## CP4078 CH-50 RowBinary crosswalk validation cleanup — 2026-12-23 21:10 SGT
+
+- `make -s verify-product-idea-crosswalk` passed. The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no task-owned temporary files were left to remove. No Go test or benchmark ran in this documentation-only item. No unrelated `/tmp` paths were touched.
+
+## CP4077 CH-49 encrypted-backup crosswalk validation cleanup — 2026-12-23 21:05 SGT
+
+- `make -s verify-product-idea-crosswalk` passed. Its immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no task-owned temporary files were left to remove. No Go test or benchmark ran in this documentation-only item. No unrelated `/tmp` paths were touched.
+
+## CP4076 CH-48 external-schema crosswalk validation cleanup — 2026-12-23 21:02 SGT
+
+- `make -s verify-product-idea-crosswalk` passed. The immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`; no task-owned temporary files were left to remove. No Go test or benchmark ran in this documentation-only item. No unrelated `/tmp` paths were touched.
+
+## CP4010 TT-011 paired A/A host-gate deferral cleanup — 2026-12-23 15:50 SGT
+
+- The strict host gate failed before the A/A target was invoked. No TT-011 runner scratch was created; the exact `/tmp/hatrie-tt011-paired-*` scan was empty. No cleanup was needed and no unrelated paths were touched.
+
+## CP4009 TT-011 focused correctness recheck cleanup — 2026-12-23 15:47 SGT
+
+- `make -s test-tt011-point-in-time-restore-c291` completed; the script removed its generic private `mktemp` directory via its EXIT trap. The four pre-existing `/tmp/tmp.*` directories matched the pre-run inventory exactly, the exact `/tmp/hatrie-tt011-*` scan was empty, and `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`. No unrelated paths were deleted.
+
+## CP4008 CH-038 fresh host-gate deferral cleanup — 2026-12-23 15:31 SGT
+
+- The schedule runner was not started and created no CH-038 scratch; the exact `/tmp/hatrie-ch038-*` scan was empty, and the one-shot receipt was absent. `make -s verify-benchmark-md-update` passed; its cleanup trap removed the private `/tmp/hatrie-benchmark-md-test.*` directory, an exact scan was empty, and `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`. No unrelated paths were touched.
+
+## CP4007 CH-038 schedule 002 read-only host screen cleanup — 2026-12-23 15:16 SGT
+
+- The benchmark runner was not started and created no scratch. The exact `/tmp/hatrie-ch038-*` scan was empty; no cleanup was needed and no unrelated paths were touched.
+
+## CP4006 limit-with-ties Make target split cleanup — 2026-12-23 15:13 SGT
+
+- The split helper passed before and after extraction; immediate owned-temp audits returned total `0`, `remaining: []`. Exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. The retained recovery plan is `recovery-artifacts/makefile-split-limit-with-ties-20261223/plan.json`.
+
+## CP4005 CH-038 schedule 002 prewarm deferral cleanup — 2026-12-23 15:05 SGT
+
+- The guarded target reported `scratch_removed=true` for `/tmp/hatrie-ch038-bitmap-vhchxvdx`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-ch038-*` scan found no paths. No cleanup was needed and no unrelated paths were touched.
+
+## CP4004 CH-038 schedule 002 correctness and prewarm deferral cleanup — 2026-12-23 14:58 SGT
+
+- The focused parity runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-parity.YfO4n0`; the benchmark runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-bitmap-ziqxbewj`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-ch038-*` scan found no paths. No cleanup was needed and no unrelated paths were touched.
+
+## CP4003 CH-038 schedule 002 prewarm deferral cleanup — 2026-12-23 14:52 SGT
+
+- The guarded target deferred before warmup and reported `scratch_removed=true` for `/tmp/hatrie-ch038-bitmap-y8a2om6d`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact CH-038 prefix scan found no paths. No cleanup was needed and no unrelated paths were touched.
+
+## CP4002 Tarantool write-quorum/membership Make target split cleanup — 2026-12-23 14:51 SGT
+
+- The split helper passed before and after the extraction; immediate owned-temp audits returned total `0`, `remaining: []`. Exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- The staging patch files and cleanup plan were selected in a two-path preview; `make -s cleanup-hatrie-tmp-apply` removed only `/tmp/hatrie-tu10-tu13-raw.tmp` and `/tmp/hatrie-tu10-tu13-stage.tmp`, plus its own plan. Exact absence checks passed.
+- The first broader draft plan was removed before apply after review found unrelated temp-cleanup targets in its 31-line span; only the exact reviewed draft plan directory was removed.
+
+## CP4001 M049/M050 Make target split cleanup — 2026-12-23 14:44 SGT
+
+- The split helper passed before and after the extraction; each immediate owned-temp audit returned total `0`, `remaining: []`. Exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- The staged patch files and review plan were selected in a two-path cleanup preview; `make -s cleanup-hatrie-tmp-apply` removed only `/tmp/hatrie-m049-m050-raw.tmp` and `/tmp/hatrie-m049-m050-stage.tmp`, plus its own cleanup plan. Exact absence checks passed.
+
+## CP4000 CH-038 schedule 002 prewarm deferral cleanup — 2026-12-23 14:31 SGT
+
+- The guarded target deferred before warmup; it reported `scratch_removed=true` for `/tmp/hatrie-ch038-bitmap-rixb3_cy`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-ch038-*` scan found no paths. No cleanup was needed and no unrelated paths were touched.
+
+## CP3999 SQL CH-017/CHU-16 Make target split cleanup — 2026-12-23 14:29 SGT
+
+- Split reconstruction, helper tests, modularization checks, and representative dry-runs completed before publication. No test runner launched during the commit/push stage.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. No cleanup was needed and no unrelated paths were touched.
+
+## CP3998 CH-038 schedule 002 host-screen cleanup — 2026-12-23 14:23 SGT
+
+- The 14:23 SGT read-only screen created no runner scratch or receipt. The exact `/tmp/hatrie-ch038-*` file scan was empty.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No cleanup was needed and no unrelated paths were touched.
+
+## CP3997 Tarantool compaction and lease Make target split cleanup — 2026-12-23 14:21 SGT
+
+- Reused the current baseline helper-test result from CP3995. Post-split `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-tarantool-maintenance-lease-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed exact reconstruction, helper tests, and root modularization verification.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. No cleanup was needed and no unrelated paths were touched.
+
+## CP3996 CH-038 schedule 002 host-screen cleanup — 2026-12-23 14:17 SGT
+
+- The 14:17 SGT read-only screen created no runner scratch or receipt. The exact `/tmp/hatrie-ch038-*` file scan was empty.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No cleanup was needed and no unrelated paths were touched.
+
+## CP3995 MU027-MU032 Make target split cleanup — 2026-12-23 14:16 SGT
+
+- Reused the current baseline helper-test result from CP3993. Post-split `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-management-mu027-mu032-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed exact reconstruction, helper tests, and root modularization verification.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. No cleanup was needed and no unrelated paths were touched.
+
+## CP3994 CH-038 schedule 002 host-screen cleanup — 2026-12-23 14:10 SGT
+
+- The 14:10 SGT read-only screen created no runner scratch or receipt. The exact `/tmp/hatrie-ch038-*` file scan found no paths.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No cleanup was needed and no unrelated paths were touched.
+
+## CP3993 MU020-MU026 Make target split cleanup — 2026-12-23 14:09 SGT
+
+- Reused the current baseline helper-test result from CP3991. Post-split `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-management-mu020-mu026-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed exact reconstruction, helper tests, and root modularization verification.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. No cleanup was needed and no unrelated paths were touched.
+
+## CP3992 CH-038 schedule 002 host-screen cleanup — 2026-12-23 14:03 SGT
+
+- The 14:03 SGT read-only screen started no test or benchmark process; the schedule receipt was absent and the exact `/tmp/hatrie-ch038-*` file scan found no paths.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No cleanup was needed and no unrelated temporary paths were touched.
+
+## CP3991 ClickHouse SQL Make target split cleanup — 2026-12-23 14:02 SGT
+
+- Reused the current baseline helper-test result from CP3989. Post-split `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-sql-ch006-ch012-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed exact reconstruction, both helper tests, and root modularization verification.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. No cleanup was needed and no unrelated paths were touched.
+
+## CP3990 CH-038 schedule 002 fresh host-screen cleanup — 2026-12-23 13:56 SGT
+
+- The read-only host screen created no runner scratch or receipt. The exact `/tmp/hatrie-ch038-*` file scan was empty.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No deletion was needed and no unrelated temporary paths were touched.
+
+## CP3989 Tarantool backup-rotation Make target split cleanup — 2026-12-23 13:55 SGT
+
+- Baseline and post-split `make -s test-split-makefile-section` plus `make -s makefile-modularization-verify` passed; `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-backup-rotation-20261223/plan.json` confirmed exact reconstruction.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. No cleanup was needed and no unrelated paths were touched.
+
+## CP3988 CH-038 schedule 002 host-screen cleanup — 2026-12-23 13:48 SGT
+
+- The 13:47 SGT host screen was read-only; no test or benchmark runner started. No CH-038 scratch was created, the receipt remained absent, and an exact `/tmp/hatrie-ch038-*` file scan found no paths.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No deletion was needed and no unrelated temporary paths were touched.
+
+## CP3987 Tarantool functional-index Make target split cleanup — 2026-12-23 13:44 SGT
+
+- `make -s test-split-makefile-section` passed both tests before and after the TR-023/TR-030 split. Post-split `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-tarantool-functional-index-stats-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed exact reconstruction, both helper tests, and root modularization verification.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. No unrelated temporary paths were removed.
+
+## CP3982 CH-038 schedule 002 prewarm deferral — 2026-12-23 13:10 SGT
+
+- The guarded schedule target exited `2` at the fresh prewarm gate before setup or timing. No A/A or candidate sample ran and no one-shot receipt was created.
+- The runner reported removal of `/tmp/hatrie-ch038-bitmap-ckyhe5ri`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp/hatrie-ch038-bitmap-*` scan was empty. No unrelated temporary paths were touched.
+- The target emitted existing duplicate Make recipe warnings before the strict gate reported load `13.12/12.18/12.36`, 10 runnable tasks, and 32 CPUs. No cleanup beyond runner-owned scratch removal was needed.
+- After recording this gate, `make -s verify-benchmark-md-update` and scoped `git diff --check` passed; the immediate owned-temp audit returned total `0`, `remaining: []`.
+
+## CP3981 CH-045 Makefile split verification — 2026-12-23 13:09 SGT
+
+- Before the split, `make -s test-split-makefile-section` passed 2/2 and `make -s makefile-modularization-verify` passed. Immediate `make -s optimization-tmp-current-status` audits returned total `0`, `remaining: []` after each.
+- After the split, the bounded split verifier passed exact reconstruction for the CH-045 plan; `make -s makefile-modularization-verify` passed; and `make -s test-split-makefile-section` passed 2/2. Immediate owned-temp audits after the modularization verifier and split test returned total `0`, `remaining: []`. The dry-run checksum for all 11 targets remained `3828924811 542`.
+- Existing duplicate Make recipe warnings appeared during validation. No Go behavior or product source changed.
+- The split and extraction plan were committed and pushed as `4aca83618d3fff82d6687094fa916066f0a18f15`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+
+## CP3980 CH-038 schedule 002 prewarm deferral — 2026-12-23 12:52 SGT
+
+- The guarded schedule target exited `2` at the fresh prewarm gate before warmup or timing; no A/A or candidate sample was taken and no one-shot receipt was created.
+- The runner reported removal of `/tmp/hatrie-ch038-bitmap-oajyyvu1`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp/hatrie-ch038-bitmap-*` scan was empty. No unrelated temporary paths were touched.
+- Existing duplicate Make recipe warnings were printed during target startup; the observed exit was the strict host-gate deferral at load `14.32/13.57/13.86`, 7 runnable tasks on 32 CPUs.
+- After recording the result, `make -s verify-benchmark-md-update` and scoped `git diff --check` passed. The immediate owned-temp audit returned total `0`, `remaining: []`, and a follow-up exact CH-038 scratch scan was empty.
+- A 12:58:17 SGT read-only host screen failed the strict gate at load `9.82/12.25/13.32`, with 11 runnable tasks on 32 CPUs. No CH-038 process, receipt, test, timing, or scratch was present; no cleanup was needed.
+
+## CP3979 CH-038 gate screens and stale checkpoint patch cleanup — 2026-12-23 12:37 SGT
+
+- The two host screens were read-only; no test or benchmark runner started and no benchmark scratch was created. `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- An exact `/tmp/hatrie-ch038-*` scan found `/tmp/hatrie-ch038-deferral-stage.XacTT0` (4,003 bytes, mode 0600). The file was a stale CP3972 patch whose checkpoint and publication receipt were present in the current Markdown. After reviewing the full patch, a checksum-guarded script-backed Makefile preview listed exactly that path and apply removed it. The temporary helper files were removed too; exact path checks and the final CH-038 prefix scan were empty. No unrelated paths were deleted.
+- `make -s verify-benchmark-md-update` passed, followed immediately by another `make -s optimization-tmp-current-status` with total `0`, `remaining: []`; the final exact CH-038 prefix scan remained empty. Scoped `git diff --check` passed.
+- The final 12:38:46 SGT host read was also read-only; no test or benchmark process or scratch was created.
+- After adding that final screen, Markdown verification and scoped `git diff --check` passed again; the immediate owned-temp audit stayed at total `0`, `remaining: []`, the exact CH-038 scan was empty, and the schedule receipt was absent.
+- No test was rerun. Existing duplicate Make recipe warnings appeared during validation and the owned-temp audits; all targets returned success.
+
+## CP3978 M052AA LEFT-JOIN characterization — 2026-12-23 12:24 SGT
+
+- First `make -s test-m052aa-native-join` invocation failed only at the native-operator selection assertion for two LEFT cases; result parity passed before that assertion. Its isolated `hatrie-go-test-m052aa.*` cache was removed by the script's exit trap.
+- After converting the closed M052ae expectation into fallback-plan characterization, the same target passed (`hat/hatSql`, 0.010s). Its isolated cache was removed by the exit trap.
+- Immediate `make -s optimization-tmp-current-status` audits after each run returned total `0`, `remaining: []`. Exact `find /tmp -maxdepth 1 -mindepth 1 -name 'hatrie-go-test-m052aa.*' -print` scans were empty. No task-owned temporary path required manual deletion.
+
+## CP3976 CH-038 host screens and open-idea inventory — 2026-12-23 11:55 SGT
+
+- The 11:43:50, 11:48:14, and 11:55:10 SGT host reads and `make -s inspect-open-ideas` were read-only; no Go test or benchmark ran and no task-owned scratch was created.
+- `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The CH-038 one-shot receipt and `/tmp/hatrie-ch038-bitmap-*` paths were absent. No deletion was needed.
+- No CH-038 runner was active. The schedule was not started because all three samples failed the strict host gate.
+- `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check -- GOAL_PROGRESS.md BENCHMARK.md TMP_TEST_CLEANUP_20261010.md` passed.
+- `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check -- GOAL_PROGRESS.md BENCHMARK.md TMP_TEST_CLEANUP_20261010.md` passed.
+
+## CP3975 CH-038 resumed host screens — 2026-12-23 11:39 SGT
+
+- The 11:32:11, 11:34:25, 11:36:38, and 11:39:02 SGT screens were read-only; no test or benchmark ran and no task-owned scratch was created. No deletion was needed.
+- `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The CH-038 schedule-002 receipt and `/tmp/hatrie-ch038-bitmap-*` scratch paths were absent.
+- The published runner wiring was inspected but not invoked: the last sample was `13.39/9.11/8.77`, with 9 runnable tasks, outside every strict gate.
+- `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check -- GOAL_PROGRESS.md BENCHMARK.md TMP_TEST_CLEANUP_20261010.md` passed. Existing duplicate Make recipe warnings came from unrelated dirty Make modules.
 
 ## CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
@@ -35425,3 +35621,386 @@ M052ae/controller/Go-test paths. The retained output is
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` deferred before warmup at load1/load5/load15 `11.76/13.72/12.91`, with 11 runnable tasks on 32 CPUs. No warmup, A/A sample, candidate sample, or receipt was created; schedule 002 remains unconsumed.
 - The runner reported removal of `/tmp/hatrie-ch038-bitmap-39qsaylq`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-ch038-*` scan was empty. No unrelated temporary paths were removed.
+
+## CH-038 schedule-002 prewarm deferral cleanup — 2026-12-23 13:18 SGT
+
+- The guarded benchmark target exited `2` at prewarm with load1/load5/load15 `15.03/13.73/12.88` and 13 runnable tasks on 32 CPUs. No setup, A/A sample, candidate sample, or receipt was created; schedule 002 remains unconsumed.
+- The runner reported removal of `/tmp/hatrie-ch038-bitmap-_v0gibhh`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/hatrie-ch038-*` scan was empty. No unrelated temporary paths were removed.
+
+## CH-038 schedule-002 prewarm deferral cleanup — 2026-12-23 13:31 SGT
+
+- The guarded benchmark target exited `2` at prewarm with load1/load5/load15 `12.97/13.29/13.04` and 12 runnable tasks on 32 CPUs. No warmup, A/A sample, candidate sample, or receipt was created; schedule 002 remains unconsumed.
+- The runner reported removal of `/tmp/hatrie-ch038-bitmap-r7j9ct79`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/hatrie-ch038-*` scan was empty. No unrelated temporary paths were removed.
+
+## CH-038 schedule-002 prewarm deferral cleanup — 2026-12-23 13:36 SGT
+
+- The guarded benchmark target exited `2` at prewarm with load1/load5/load15 `11.98/12.77/12.91` and 9 runnable tasks on 32 CPUs. No warmup, A/A sample, candidate sample, or receipt was created; schedule 002 remains unconsumed.
+- The runner reported removal of `/tmp/hatrie-ch038-bitmap-gucb0awf`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/hatrie-ch038-*` scan was empty. No unrelated temporary paths were removed.
+
+## CH-038 schedule-002 recent correctness and host deferrals — 2026-12-23
+
+- At 10:16 SGT, `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.015s); its wrapper removed `/tmp/hatrie-ch038-parity.mZGMcQ`, and the immediate owned-temp audit returned total `0`, `remaining: []`.
+- At 10:33 SGT, the guarded schedule-002 runner deferred before warmup and removed `/tmp/hatrie-ch038-bitmap-3713a95s`; the immediate owned-temp audit returned total `0`, `remaining: []`.
+- The 10:43:43 SGT read-only host screen created no runner scratch.
+- At 11:00 SGT, `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.015s; about 31s target wall time). Its wrapper removed `/tmp/hatrie-ch038-parity.yGudpO`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and `test ! -e /tmp/hatrie-ch038-parity.yGudpO` passed.
+- The 11:00:41 SGT host screen created no benchmark scratch. No candidate timing ran; schedule 002 remains unconsumed. No unrelated temporary paths were removed.
+- The runtime hook refused the reviewed staging-patch write before any content was written. The empty mode-0600 patch and its task-specific cleanup plan were removed through the reviewed Make cleanup target; exact absence checks passed.
+- The 11:08:58 SGT read-only host screen and follow-up process inspection created no task-owned temporary paths; no CH-038 runner started.
+- The 11:11:40 SGT read-only host screen created no task-owned temporary paths; no CH-038 runner started.
+- The 11:13:07 SGT read-only host screen created no task-owned temporary paths; no CH-038 runner started.
+- The 11:25:48 SGT read-only host screen created no task-owned temporary paths; no CH-038 runner started.
+- The 11:27:47 SGT resume screen created no task-owned temporary paths; no CH-038 runner started.
+- The 11:29:50 SGT read-only host screen created no task-owned temporary paths; no CH-038 runner started.
+
+## T236 crosswalk validation cleanup — 2026-12-23 11:18 SGT
+
+- `make -s test-inspiration-crosswalk-audit verify-product-idea-crosswalk verify-inspiration inspect-core-catalog-crosswalk` passed: four crosswalk self-tests, exact Product Idea Gaps coverage (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool), and the 652-ID inspiration inventory. Reverse-reference coverage was 87/151 Engine, 96/163 Backlog, and 119/154 Round 2; these counts are not eligible optimization totals.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No task-owned temporary paths were created. Make printed pre-existing duplicate-recipe warnings.
+
+## Makefile split helper cleanup — 2026-12-23 13:30 SGT
+
+- `make -s test-split-makefile-section` passed both tests before and after the TR-021/TR-024 target split. The helper uses Python `TemporaryDirectory` prefixes `hatrie-split-module-` and `hatrie-split-root-`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact scans for `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` were empty. No unrelated temporary paths were removed.
+
+## CH-038 schedule-002 correctness and prewarm cleanup — 2026-12-23 16:02 SGT
+
+- `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.017s); the wrapper reported removal of `/tmp/hatrie-ch038-parity.mYV970`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact path and `/tmp/hatrie-ch038-*` checks were empty.
+- The guarded `make -s benchmark-ch038-bitmap-setops-paired-002` target deferred before setup or timing at load1/load5/load15 `20.13/14.55/13.27`, with 11 runnable tasks on 32 CPUs. It reported removing `/tmp/hatrie-ch038-bitmap-y_m6mezo`; immediate owned-temp audit returned total `0`, `remaining: []`, and exact path/prefix scans confirmed removal. The schedule-002 receipt remains absent and unconsumed; no A/A or baseline/candidate measurement ran.
+
+## Runtime-monitoring Makefile split cleanup — 2026-12-23 16:07 SGT
+
+- `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-runtime-monitoring-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed. The nine representative target dry-runs preserved their original script recipes.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. No task-owned temporary files remained.
+- The split and plan were published as `9153f8fcdcd7a50b7f318cab052ee1f10d2f2f4b`, verified on `origin/master` after a fresh fetch.
+
+## M064 recursive-reachability Makefile split cleanup — 2026-12-23 16:15 SGT
+
+- The first plan attempt failed because the supplied heading was not an exact source line. It wrote no plan and changed no source. The corrected plan used the actual `.PHONY` lines and extracted only the seven M064 targets.
+- `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-m064-recursive-reachability-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- The split and plan were published as `ce40ce96e54b3ea3434fb2594568cd5e8f10b224`, verified on `origin/master` after a fresh fetch.
+
+## M064 mutable-reachability Makefile split cleanup — 2026-12-23 16:20 SGT
+
+- `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-m064-mutable-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed. The nine representative dry-runs retained their original script recipes.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- The split and plan were published as `4eec0127dce2f5b4319bb369d6405ac98a2b1c30`, verified on `origin/master` after a fresh fetch. The 16:20:59 read-only CH-038 host screen created no temporary paths and did not invoke a runner.
+
+## CH-038 host and candidate-queue screen cleanup — 2026-12-23 16:23 SGT
+
+- The 16:23:37 read-only host and process checks created no task-owned temporary paths and started no CH-038 runner. The schedule-002 receipt remained absent. No cleanup was needed.
+
+## CH-038 correctness rerun cleanup — 2026-12-23 16:39 SGT
+
+- `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.025s). The isolated runner reported removal of `/tmp/hatrie-ch038-parity.vVb7qT`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and the exact `/tmp/hatrie-ch038-*` scan was empty. No task-owned test files remain.
+
+## CH-038 fresh host-gate screen cleanup — 2026-12-23 16:46 SGT
+
+- The 16:43:33 SGT read-only host, process, receipt, and exact `/tmp/hatrie-ch038-*` checks created no task-owned paths and found no runner scratch. The schedule-002 receipt remained absent. No benchmark or cleanup action was needed.
+
+## SQL differential Make targets split cleanup — 2026-12-23 16:58 SGT
+
+- `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-differential-set-operations-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed, as did the four representative target dry-runs. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- The initial reviewed plan boundary included the adjacent partition-ownership `.PHONY` line. It was moved back next to its recipe and the plan was corrected; exact source reconstruction passed. A first patch attempt missed the exact context and made no changes. An initial staged diff check caught an extra blank line at module EOF; the existing normalizer removed it and exact reconstruction passed again.
+- Preserved two paths not created by this split because ownership is unknown: `/tmp/hatrie-makefile-ch048-core.mk` (1,288 bytes; modified 2026-12-22 00:15 SGT) and `/tmp/hatrie-makefile-publish.MYCGoh` (4,096 bytes; modified 2026-12-10 00:08 SGT). No blanket `/tmp` cleanup was performed.
+
+## Partition ownership Make targets split cleanup — 2026-12-23 17:04 SGT
+
+- `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-partition-ownership-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed. The five representative target dry-runs passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. No split-test temp files remain.
+- The fresh 17:04:23 CH-038 runner/receipt/scratch check found no task-owned temp paths. The schedule-002 receipt is still absent; no benchmark was invoked.
+
+## CH031 persistent-query-log Make targets split cleanup — 2026-12-23 17:09 SGT
+
+- The previously completed split checks and ten target dry-runs left no test-owned scratch. The split-test temp audit had returned total `0`; no cleanup was needed for this publication step.
+- Preserved the two previously recorded unrelated `/tmp` files because their ownership remains unknown: `/tmp/hatrie-makefile-ch048-core.mk` (1,288 bytes) and `/tmp/hatrie-makefile-publish.MYCGoh` (4,096 bytes). No broad `/tmp` cleanup was run.
+- Published the Makefile split as `0ec9d9fdd0a3b43689871ac72b19dfe254b9f81b`; post-push fetch verified it on `origin/master` with zero ahead/behind.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 17:13 SGT
+
+- The fresh 17:12:28 SGT load sample failed the strict prewarm gate, so the guarded benchmark was not invoked and created no test-owned temporary paths. The exact `/tmp/hatrie-ch038-*` scan was empty; the one-shot schedule receipt remains absent.
+- No A/A, baseline, or candidate timing ran. The candidate remains unmeasured, so this environment deferral is not a performance rejection. No temporary files needed removal.
+
+## MZ027 arrangement-stats Make targets split cleanup — 2026-12-23 17:18 SGT
+
+- `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-mz027-arrangement-stats-20261223/plan.json makefile-modularization-verify` passed, as did both tests in `make -s test-split-makefile-section` and all ten target dry-runs.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. No split-test temporary paths remain.
+- Published as `f2641e01dbc56d23dd0f0ccf70838bf2a08185de`; post-push fetch verified `origin/master` with zero ahead/behind. Previously noted unrelated `/tmp` files with unknown ownership remain untouched.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 17:20 SGT
+
+- The fresh 17:19:34 SGT gate failed before runner startup. The guarded benchmark was not invoked, so it created no task-owned scratch; the exact `/tmp/hatrie-ch038-*` scan was empty and the one-shot receipt remains absent.
+- No benchmark timing ran, and no temporary files needed removal. The candidate remains unmeasured rather than rejected.
+
+## TT036 scheduler-stats Make targets split cleanup — 2026-12-23 17:23 SGT
+
+- `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-tt036-scheduler-stats-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed; the split suite reported two passing tests. All ten representative target dry-runs passed.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. No test-owned temporary paths remain.
+- Published as `e9676f5724df6b686ad0a7ee8708fce7c5ace0da`; post-push fetch verified it on `origin/master`, zero ahead/behind. Unknown unrelated `/tmp` files remain preserved.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 17:26 SGT
+
+- The fresh 17:25:45 SGT sample failed before runner startup. The guarded target was not invoked; the exact `/tmp/hatrie-ch038-*` scan was empty and the schedule receipt remains absent.
+- No benchmark or test ran in this screen, and no temporary files needed removal. The candidate remains unmeasured.
+
+## CH048 numeric-predicate-kernel Make targets split cleanup — 2026-12-23 17:29 SGT
+
+- Exact extraction verification, modularization verification, both split tests, and all eleven target dry-runs passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `746e76a8fc912039e786a600a8cd7b65c840b10f`; post-push fetch verified it on `origin/master`, zero ahead/behind. No split-test temporary paths remain; unrelated `/tmp` files with unknown ownership were preserved.
+
+## TT024 text-prefix Make targets split cleanup — 2026-12-23 17:33 SGT
+
+- Exact extraction and modularization verification, both split tests, and six representative target dry-runs passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `ca2950454bb0d5c0390d5a65730889ab4dea1782`; post-push fetch verified it on `origin/master`, zero ahead/behind. No task-owned temporary paths remain, and unrelated unknown `/tmp` files were preserved.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 17:36 SGT
+
+- The fresh 17:35:25 SGT sample failed before runner startup. The guarded benchmark was not invoked; the exact `/tmp/hatrie-ch038-*` scan was empty and no one-shot receipt was created.
+- No benchmark or test ran in this screen. No temporary files needed removal; the candidate remains unmeasured.
+
+## Inspiration crosswalk audit cleanup — 2026-12-23 17:39 SGT
+
+- `make -s test-inspiration-crosswalk-audit inspect-core-catalog-crosswalk` passed; its four-case self-test created no residual owned temp files. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- The audit corrected the Round 2 Product Idea Gaps reverse-reference count to 119/154 (35 unreferenced); this is not a unique-eligible optimization count.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 17:45 SGT
+
+- The fresh 17:45:02 SGT read-only screen failed the strict host gate (`9.68/10.94/11.22`, 13 runnable tasks, 32 CPUs). The guarded benchmark was not invoked; no schedule receipt or task-owned scratch was created.
+- Exact `/tmp/hatrie-ch038-*` scan was empty. No benchmark timing or cleanup deletion was needed; unrelated paths were not touched.
+
+## CH-039 approximate-stream Make targets split cleanup — 2026-12-23 17:52 SGT
+
+- Exact split verification, modularization verification, both split tests, and six before/after target dry-runs passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `06384a2e150930e32fbc128966f696fb91eaf5b9`; post-push fetch verified it on `origin/master`, zero ahead/behind. No task-owned test temporary paths remain.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 17:53 SGT
+
+- The 17:52:53 SGT read-only screen failed the strict host gate (`9.52/9.34/10.33`, 9 runnable tasks, 32 CPUs). A separate agent-tools benchmark was active; the guarded CH-038 target was not invoked.
+- No schedule receipt or CH-038 scratch was present. Exact `/tmp/hatrie-ch038-*` scan was empty; no task-owned temporary paths needed removal.
+
+## CH-041 grouping-identifier Make targets split cleanup — 2026-12-23 17:56 SGT
+
+- Exact split verification, modularization verification, both split tests, and seven before/after target dry-runs passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `2cdced829a18f9ed559bac9009e63c36243f4e54`; post-push fetch verified it on `origin/master`, zero ahead/behind. No task-owned test temporary paths remain.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 17:58 SGT
+
+- The 17:57:33 SGT screen failed the strict host gate (`8.89/8.95/9.89`, 11 runnable tasks, 32 CPUs). A separate agent-tools heavy job was active; the guarded CH-038 target was not invoked.
+- No schedule receipt or CH-038 scratch was present. Exact `/tmp/hatrie-ch038-*` scan was empty; no task-owned temporary paths needed removal.
+
+## CH-036 as-of-join Make targets split cleanup — 2026-12-23 18:00 SGT
+
+- Exact split verification, modularization verification, both split tests, and nine before/after target dry-runs passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `32aeef55c8006e527e69ab2836af410f1b3b62a3`; post-push fetch verified it on `origin/master`, zero ahead/behind. No task-owned test temporary paths remain.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 18:02 SGT
+
+- The 18:01:37 SGT screen failed the strict load gate (`9.50/8.84/9.59`, 7 runnable tasks, 32 CPUs). A separate agent-tools heavy job was active; the guarded CH-038 target was not invoked.
+- No schedule receipt or CH-038 scratch was present. Exact `/tmp/hatrie-ch038-*` scan was empty; no task-owned temporary paths needed removal.
+
+## CH-030 group-key-budget Make targets split cleanup — 2026-12-23 18:04 SGT
+
+- Exact split verification, modularization verification, both split tests, and eight before/after target dry-runs passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `64ca425c0db62654cf8cfd6714640d6ba38ffa56`; post-push fetch verified it on `origin/master`, zero ahead/behind. No task-owned test temporary paths remain.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 18:06 SGT
+
+- The 18:05:20 SGT screen failed the strict load gate (`7.80/8.46/9.29`, 6 runnable tasks, 32 CPUs); the guarded target was not invoked.
+- No schedule receipt or CH-038 scratch was present. Exact `/tmp/hatrie-ch038-*` scan was empty; no task-owned temporary paths needed removal.
+
+## CH-040 arg-extreme Make targets split cleanup — 2026-12-23 18:09 SGT
+
+- Exact split verification, modularization verification, both split tests, and ten before/after target dry-runs passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `bdeb9f06e170296a59e012816736d09974909880`; post-push fetch verified it on `origin/master`, zero ahead/behind. No task-owned test temporary paths remain.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 18:11 SGT
+
+- The 18:10:11 SGT screen failed the strict host gate (`8.53/8.19/8.92`, 13 runnable tasks, 32 CPUs). A separate agent-tools heavy job had just started; the guarded CH-038 target was not invoked.
+- No schedule receipt or CH-038 scratch was present. Exact `/tmp/hatrie-ch038-*` scan was empty; no task-owned temporary paths needed removal.
+
+## TT-016 disk-reserve Make targets split cleanup — 2026-12-23 18:13 SGT
+
+- Exact split verification, modularization verification, both split tests, and ten before/after target dry-runs passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `587c87c6725a32fb6c34abeec52cc6713fe952ee`; post-push fetch verified it on `origin/master`, zero ahead/behind. No task-owned test temporary paths remain.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 18:14 SGT
+
+- The 18:13:51 SGT screen failed the strict load gate (`6.52/7.73/8.62`, 6 runnable tasks, 32 CPUs) on load15; the guarded target was not invoked.
+- No schedule receipt or CH-038 scratch was present. Exact `/tmp/hatrie-ch038-*` scan was empty; no task-owned temporary paths needed removal.
+
+## TT-044 migration-preview Make targets split cleanup — 2026-12-23 18:17 SGT
+
+- Exact split verification, modularization verification, both split tests, and nine before/after target dry-runs passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `42611ddc1f9f3dced72e60ced0de42176e4c3690`; post-push fetch verified it on `origin/master`, zero ahead/behind. No task-owned test temporary paths remain.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 18:18 SGT
+
+- The 18:17:45 SGT screen failed the strict load gate (`7.50/7.87/8.50`, 6 runnable tasks, 32 CPUs) on load15; the guarded target was not invoked.
+- No schedule receipt or CH-038 scratch was present. Exact `/tmp/hatrie-ch038-*` scan was empty; no task-owned temporary paths needed removal.
+
+## MZ-041 refresh-freshness Make targets split cleanup — 2026-12-23 18:20 SGT
+
+- Exact split verification, modularization verification, both split tests, and nine before/after target dry-runs passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `9457cbcdb4ef50507aa29cf901b5b1edb293d9b0`; post-push fetch verified it on `origin/master`, zero ahead/behind. No task-owned test temporary paths remain.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 18:22 SGT
+
+- The 18:21:20 SGT screen failed the strict load/runnable gate (`7.22/7.83/8.36`, 10 runnable tasks, 32 CPUs) on load15 and runnable count; the guarded target was not invoked.
+- No schedule receipt or CH-038 scratch was present. Exact `/tmp/hatrie-ch038-*` scan was empty; no task-owned temporary paths needed removal.
+
+## TT-017 workflow Make targets split cleanup — 2026-12-23 18:24 SGT
+
+- Exact split verification, modularization verification, both split tests, and nine before/after target dry-runs passed. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `e79e317cbb2c2a25b5edf2ef0e681e41b304b7c3`; post-push fetch verified it on `origin/master`, zero ahead/behind. No task-owned test temporary paths remain.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 18:25 SGT
+
+- The 18:24:46 SGT screen failed the strict load gate (`7.49/7.59/8.15`, 8 runnable tasks, 32 CPUs) on load15; the guarded target was not invoked.
+- No schedule receipt or CH-038 scratch was present. Exact `/tmp/hatrie-ch038-*` scan was empty; no task-owned temporary paths needed removal.
+
+## CH-038 schedule-002 host-gate deferral cleanup — 2026-12-23 18:29 SGT
+
+- The fresh read-only screen failed all strict host gates (`8.83/8.42/8.35`, 9 runnable tasks, 32 CPUs). The guarded target was not invoked.
+- The schedule receipt is absent. Exact `/tmp/hatrie-ch038-*` scan was empty; no task-owned temporary paths needed removal.
+
+## CH-032 query-profiler Make target split cleanup — 2026-12-23 18:39 SGT
+
+- Exact split reconstruction, modularization verification, the two split tests, and all eight target dry-runs before/after passed. The plan is retained in `recovery-artifacts/makefile-split-ch032-query-profiler-20261223/plan.json`.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-makefile-cleanup-test-*`, `/tmp/hatrie-split-module-*`, and `/tmp/hatrie-split-root-*` scans were empty. No task-owned test temporary files remain.
+- Published as `54b30a3b0b29fa3167a68f1e67bc51a31113a427`; post-push fetch verified it on `origin/master`, zero ahead/behind.
+
+## CH-038 schedule-002 runner prewarm deferral cleanup — 2026-12-23 18:42 SGT
+
+- The guarded target failed its fresh runnable gate (`6.96/7.56/7.92`, 9 runnable tasks, 32 CPUs) before warmup or timing.
+- The runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-bitmap-e57ru8mb`. The schedule receipt is absent; immediate owned-temp audit returned total `0`, `remaining: []`, and the exact `/tmp/hatrie-ch038-*` scan was empty.
+
+## CH-038 focused correctness rerun cleanup — 2026-12-23 18:48 SGT
+
+- `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.014s). The wrapper reported `scratch_removed=true` for `/tmp/hatrie-ch038-parity.QLX6iI`.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-ch038-*` scan was empty. The benchmark schedule was not invoked and its receipt remains absent.
+
+## CH-038 fresh host-screen deferral cleanup — 2026-12-23 18:50 SGT
+
+- The 18:49:53 SGT read-only screen failed load5/load15 (`7.66/8.47/8.22`, 6 runnable tasks, 32 CPUs); the guarded target was not invoked.
+- No schedule receipt or CH-038 scratch was present. The exact `/tmp/hatrie-ch038-*` scan was empty; no task-owned path needed removal.
+
+## CH-038 expanded correctness rerun cleanup — 2026-12-23 18:55 SGT
+
+- `make -s test-ch038-bitmap-setops-parity` passed all three focused correctness tests (`hat/hatSql`, 0.019s). The wrapper reported `scratch_removed=true` for `/tmp/hatrie-ch038-parity.L82GZa`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/hatrie-ch038-*` scan was empty. Schedule 002 was not invoked and its receipt remains absent.
+
+## CH-038 fresh host-gate deferral cleanup — 2026-12-23 19:03 SGT
+
+- The 19:03:36 SGT screen failed all strict load limits (`16.88/12.46/10.07`, 4 runnable tasks, 32 CPUs); the guarded benchmark target was not invoked.
+- No schedule receipt or CH-038 scratch was present. The exact `/tmp/hatrie-ch038-*` scan was empty; no task-owned path needed removal.
+
+## Source catalog verification cleanup — 2026-12-23 19:07 SGT
+
+- After each of `make -s verify-inspiration` and `make -s verify-product-idea-crosswalk`, the immediate owned-temp audit returned total `0`, `remaining: []`. No CH-038 schedule receipt or `/tmp/hatrie-ch038-*` path was created.
+
+## CH-038 19:08 host deferral and crosswalk verification cleanup — 2026-12-23 19:10 SGT
+
+- The 19:08:24 SGT screen failed all strict load gates (`10.02/11.70/10.48`, 1 runnable task, 32 CPUs); the guarded schedule target was not invoked. The schedule receipt and exact `/tmp/hatrie-ch038-*` scan remained absent.
+- `make -s verify-product-idea-crosswalk` and `make -s verify-benchmark-md-update` each passed. Each immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; scoped `git diff --check` passed.
+
+## M235 stale crosswalk correction cleanup — 2026-12-23 19:13 SGT
+
+- The exact M235 v3 A/A closure in the existing benchmark history was recorded in the crosswalk: resource maxima matched, but small and fanout paired spreads exceeded the 5% stability limit; candidate timing did not run. No M235 test or benchmark was started.
+- `make -s verify-product-idea-crosswalk` passed, followed immediately by an owned-temp audit returning total `0`, `remaining: []`; scoped `git diff --check` passed. No CH-038 receipt or task-owned scratch exists.
+- Recorded the 19:11:28 SGT CH-038 host sample in `BENCHMARK.md`; `make -s verify-benchmark-md-update` passed, and its immediate owned-temp audit also returned total `0`, `remaining: []`.
+
+## CH-038 19:15 host deferral and crosswalk inspection cleanup — 2026-12-23 19:17 SGT
+
+- The 19:15:39 SGT screen failed all strict load limits (`12.37/11.71/10.93`, 1 runnable task, 32 CPUs); the guarded CH-038 target was not invoked. Its schedule receipt and exact scratch scan were absent.
+- `make -s inspect-core-catalog-crosswalk` was read-only. The immediate owned-temp audit returned total `0`, `remaining: []`; no task-owned temporary files were created.
+
+## Backlog CH-18 crosswalk verification cleanup — 2026-12-23 19:22 SGT
+
+- The Backlog CH-18 owner, caller, test, benchmark, and overlap mapping was added to the crosswalk without running a benchmark or Go test.
+- `make -s verify-product-idea-crosswalk` passed; its immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check` passed.
+
+## CH-038 19:23 host deferral cleanup — 2026-12-23 19:23 SGT
+
+- The 19:23:03 SGT screen failed all strict load gates (`9.80/10.55/10.69`, 3 runnable tasks, 32 CPUs); the guarded target was not invoked. The schedule receipt and exact `/tmp/hatrie-ch038-*` scan were absent; no task-owned paths were created.
+
+## CH-038 19:27 host deferral cleanup — 2026-12-23 19:31 SGT
+
+- The 19:27:47 SGT read-only screen failed all strict load gates (`8.92/9.63/10.27`, 4 runnable tasks, 32 CPUs); the guarded target was not invoked. The schedule receipt and exact `/tmp/hatrie-ch038-*` scan were absent. No test or benchmark ran and no task-owned paths were created, so no cleanup was needed.
+
+## CH-038 19:39 host deferral cleanup — 2026-12-23 19:40 SGT
+
+- The 19:39:07 SGT read-only screen failed all strict load gates (`9.14/8.75/9.42`) and the `<=8` runnable limit (9 runnable tasks, 32 CPUs); the guarded target was not invoked. The schedule receipt and exact `/tmp/hatrie-ch038-*` scan were absent. No test or benchmark ran and no task-owned paths were created, so no cleanup was needed.
+
+## Backlog CH-20 crosswalk verification cleanup — 2026-12-23 19:48 SGT
+
+- `make -s verify-product-idea-crosswalk` and `make -s inspect-core-catalog-crosswalk` were followed immediately by owned-temp audits returning total `0`, `remaining: []`. No Go test or benchmark ran; no CH-20 or CH-038 task scratch was created.
+
+## Backlog CH-21 source crosswalk and focused correctness cleanup — 2026-12-23 19:56 SGT
+
+- `make -s test-ch021-ordered-limit` passed (`hat/hatCache`, test body 0.006s); its immediate owned-temp audit returned total `0`, `remaining: []`. `make -s verify-inspiration-backlog` and `make -s verify-product-idea-crosswalk` each had an immediate audit returning total `0`, `remaining: []`. No benchmark ran and no task-owned `/tmp` path remained.
+
+## CH-038 19:57 fresh host deferral cleanup — 2026-12-23 19:58 SGT
+
+- The 19:57:40 SGT screen failed all strict load gates (`14.58/12.28/10.62`) and the `<=8` runnable limit (11 runnable tasks, 32 CPUs); the guarded target was not invoked. The schedule receipt and exact `/tmp/hatrie-ch038-*` scan were absent. No test or benchmark ran and no task-owned paths were created, so no cleanup was needed.
+
+## Backlog CH-22 crosswalk and focused-test cleanup — 2026-12-23 20:03 SGT
+
+- `make -s test-ch022-explain-pruning` passed (`hat/hatSql`, test body 0.007s); its immediate owned-temp audit returned total `0`, `remaining: []`. `make -s verify-product-idea-crosswalk` also passed and its immediate audit returned total `0`, `remaining: []`. No benchmark ran; no task-owned `/tmp` path remained.
+
+## CH-038 20:04 fresh host deferral cleanup — 2026-12-23 20:05 SGT
+
+- The 20:04:10 SGT screen failed all strict load gates (`13.22/13.35/11.79`) and the `<=8` runnable limit (13 runnable tasks, 32 CPUs); the guarded target was not invoked. The schedule receipt and exact `/tmp/hatrie-ch038-*` scan were absent. No test or benchmark ran and no task-owned paths were created, so no cleanup was needed.
+
+## Backlog CH-23 crosswalk verification cleanup — 2026-12-23 20:14 SGT
+
+- `make -s verify-product-idea-crosswalk` passed. Its immediate owned-temp audit returned total `0`, `remaining: []`. This was a documentation-only mapping; no Go test, benchmark, or task-owned `/tmp` path was created.
+
+## Backlog CH-25 crosswalk verification cleanup — 2026-12-23 20:29 SGT
+
+- `make -s verify-inspiration-backlog` and `make -s verify-product-idea-crosswalk` each passed and were followed immediately by an owned-temp audit returning total `0`, `remaining: []`. No Go test or benchmark ran and no task-owned `/tmp` path was created.
+
+## Backlog CH-24 crosswalk verification cleanup — 2026-12-23 20:22 SGT
+
+- `make -s verify-product-idea-crosswalk` passed. Its immediate owned-temp audit returned total `0`, `remaining: []`. This was a documentation-only mapping; no Go test, benchmark, or task-owned `/tmp` path was created.
+
+## Backlog CH-26 crosswalk verification cleanup — 2026-12-23 20:36 SGT
+
+- `make -s verify-inspiration-backlog` and `make -s verify-product-idea-crosswalk` passed. The immediate owned-temp audit after each target returned total `0`, `remaining: []`. This was a documentation-only mapping; no Go test or benchmark ran and no task-owned `/tmp` path was created.
+
+## Backlog CH-46 crosswalk verification cleanup — 2026-12-23 20:47 SGT
+
+- `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Its immediate owned-temp audit returned total `0`, `remaining: []`. This was a documentation-only mapping; no Go test or benchmark ran and no task-owned `/tmp` path was created.
+
+## Backlog CH-47 crosswalk and benchmark verification cleanup — 2026-12-23 20:53 SGT
+
+- `make -s verify-redpanda-ideas`, `make -s verify-product-idea-crosswalk`, and `make -s verify-benchmark-md-update` passed. Each immediate owned-temp audit returned total `0`, `remaining: []`. No Go test or benchmark ran; no task-owned `/tmp` path was created.
+
+## Backlog MZ-05 crosswalk verification cleanup — 2026-12-23 21:48 SGT
+
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed. Each immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No Go test or benchmark ran for the documentation-only source mapping, and no task-owned `/tmp` path was created.
+
+## Backlog MZ-06 crosswalk verification cleanup — 2026-12-23 21:53 SGT
+
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed. Each immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No Go test or benchmark ran for the documentation-only source mapping, and no task-owned `/tmp` path was created.
+
+## Backlog MZ-07 crosswalk verification cleanup — 2026-12-23 21:57 SGT
+
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed. Each immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No Go test or benchmark ran for the documentation-only source mapping, and no task-owned `/tmp` path was created.
+
+## Backlog MZ-08 crosswalk verification cleanup — 2026-12-23 22:03 SGT
+
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed. Each immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No Go test or benchmark ran for the documentation-only source mapping, and no task-owned `/tmp` path was created.
+
+## Backlog MZ-09 crosswalk verification cleanup — 2026-12-23 22:10 SGT
+
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran for the documentation-only source mapping, and no task-owned `/tmp` path was created.
+
+## Backlog MZ-10 crosswalk verification cleanup — 2026-12-23 22:15 SGT
+
+- The pre-edit verifier and both post-edit `make -s verify-product-idea-crosswalk` runs passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran for the documentation-only source mapping, and no task-owned `/tmp` path was created.
+
+## Backlog MZ-11 crosswalk verification cleanup — 2026-12-23 22:19 SGT
+
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran for the documentation-only source mapping, and no task-owned `/tmp` path was created.
+
+## Backlog MZ-12 crosswalk verification cleanup — 2026-12-23 22:22 SGT
+
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran for the documentation-only source mapping, and no task-owned `/tmp` path was created.
