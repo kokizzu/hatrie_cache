@@ -26744,6 +26744,12 @@ absent. The runner removed `/tmp/hatrie-ch038-bitmap-3713a95s`; the immediate
 owned-temp audit returned total `0`, `remaining: []`, and the exact scratch
 path was absent. This is another host deferral, not a performance result.
 
+A later read-only pre-run screen at 10:43:43 SGT reported load1/load5/load15
+`15.51/13.01/11.33`, with 7 runnable tasks on 32 CPUs. All three load limits
+still fail. The runner was not invoked again; no setup, A/A timing, candidate
+timing, or schedule receipt was created. Recheck only after a fresh eligible
+gate.
+
 ## CH-040 t-digest percentile
 
 This benchmark compares the existing GK-style `APPROX_PERCENTILE` aggregate

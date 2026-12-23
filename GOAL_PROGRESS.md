@@ -4,6 +4,7 @@
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` ran the published runner's fresh prewarm gate and deferred at load1/load5/load15 `8.65/8.41/8.93`, with 17 runnable tasks on 32 CPUs (`limit=8/8`, failed `load1,load5,load15,runnable`). It exited `2` before warmup; no A/A or candidate timing ran, no performance result exists, and the one-shot receipt remains absent.
 - The runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-bitmap-3713a95s`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact CH-038 scratch scan was empty.
+- A later read-only screen at 10:43:43 SGT showed load1/load5/load15 `15.51/13.01/11.33`, with 7 runnable tasks on 32 CPUs. All load limits still failed, so no new runner invocation or timing started; schedule 002 remains unconsumed.
 - [x] 2026-12-23 10:39 (0:07) Published the fresh CH-038 runner deferral after the guarded gate, cleanup verification, and Markdown check.
 - Publication receipt: `53889646487600014b92ceb778962abf526b432f` was pushed to `origin/master`; the 10:39 SGT post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Run schedule 002 only after a later fresh strict prewarm gate; compare all nine planned workloads and record any rejected candidate result.

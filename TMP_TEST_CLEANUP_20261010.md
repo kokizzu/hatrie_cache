@@ -4,6 +4,7 @@
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` exited `2` at the fresh prewarm gate (`8.65/8.41/8.93`, 17 runnable tasks, 32 CPUs); no warmup, A/A timing, candidate timing, or schedule receipt occurred.
 - The runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-bitmap-3713a95s`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact path and all `/tmp/hatrie-ch038-bitmap-*` paths were absent. No unrelated temp paths were touched.
+- The 10:43:43 SGT follow-up was read-only and did not start the runner or create scratch; no cleanup was needed for that screen.
 - `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check` passed for the three checkpoint files.
 - Publication commit `53889646487600014b92ceb778962abf526b432f` was pushed to `origin/master`; the 10:39 SGT post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 
