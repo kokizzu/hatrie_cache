@@ -5,14 +5,15 @@
 - Added T237's missing source-to-source map under the existing T-U28 pool lifecycle row: TT-003/TT-035, TR-40/TR-45, T-U47, and T240 are adjacent owners with different policy or call-boundary semantics. No exact FTS/Redpanda owner was found.
 - Reconciled current primary and CP1968: the health-check API/caller is absent; the exact branch SHA adds new opt-in behavior. Its reported `54.62 -> 53.27 ns/op` disabled control is within noise, and `58.92 ns/op` enabled is 1.08x the pre-change median. These branch-only samples were not reproduced. Keep T237 open/deferred, outside the behavior-preserving optimization count, and do not retry the SHA unchanged.
 - `make -s test-inspiration-crosswalk-audit` passed four cases; `make -s verify-inspiration` passed with 652 primary IDs; `make -s verify-product-idea-crosswalk` confirmed exact 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool coverage; `make -s verify-benchmark-md-update` passed. Each target was immediately followed by an owned-temp audit with total `0` and `remaining: []`.
-- The prior top-checkpoint checkbox totals were recounted from list markers: CP3968 was 25,456 complete / 9,238 unfinished at its commit; CP3969 was 25,457 / 9,243. The current count below includes this checkpoint's open item.
-- [ ] Validate the T237 benchmark note and source crosswalk, then publish the mapping on verified `master`.
+- Publication receipt: `713766d261ebf33b9b69f01caebe4bc810a58174` was pushed to `origin/master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- The prior top-checkpoint checkbox totals were recounted from list markers: CP3968 was 25,456 complete / 9,238 unfinished at its commit; CP3969 was 25,457 / 9,243. The current count below includes this checkpoint's completed item.
+- [x] 2026-12-23 10:08 (0:05) Added and validated the T237 source-to-source disposition, corrected its benchmark arithmetic, and published it on `master` with exact upstream verification.
 - [ ] Retry CH-038 schedule 002 only after a later fresh strict prewarm gate.
 - [ ] Rerun CH-048 schedule 002 only after a fresh strict gate and complete stable controls.
 - [ ] Requalify M052ae with a materially different stable A/A control.
 - [ ] Recheck MZ-035 only after a fresh eligible `8/8` host sample.
 - [ ] Continue source-to-source mapping and derive the unique eligible optimization count.
-- Current whole-file checkbox count: 25,457 complete / 9,249 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+- Current whole-file checkbox count: 25,458 complete / 9,248 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
 
 ## Active checkpoint — CP3969 CH-038 schedule-002 pre-run host screen — 2026-12-23 09:54 SGT
 
