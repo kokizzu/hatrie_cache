@@ -1,5 +1,19 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3970 T237 connection-pool crosswalk — 2026-12-23 10:03 SGT
+
+- Added T237's missing source-to-source map under the existing T-U28 pool lifecycle row: TT-003/TT-035, TR-40/TR-45, T-U47, and T240 are adjacent owners with different policy or call-boundary semantics. No exact FTS/Redpanda owner was found.
+- Reconciled current primary and CP1968: the health-check API/caller is absent; the exact branch SHA adds new opt-in behavior. Its reported `54.62 -> 53.27 ns/op` disabled control is within noise, and `58.92 ns/op` enabled is 1.08x the pre-change median. These branch-only samples were not reproduced. Keep T237 open/deferred, outside the behavior-preserving optimization count, and do not retry the SHA unchanged.
+- `make -s test-inspiration-crosswalk-audit` passed four cases; `make -s verify-inspiration` passed with 652 primary IDs; `make -s verify-product-idea-crosswalk` confirmed exact 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool coverage; `make -s verify-benchmark-md-update` passed. Each target was immediately followed by an owned-temp audit with total `0` and `remaining: []`.
+- The prior top-checkpoint checkbox totals were recounted from list markers: CP3968 was 25,456 complete / 9,238 unfinished at its commit; CP3969 was 25,457 / 9,243. The current count below includes this checkpoint's open item.
+- [ ] Validate the T237 benchmark note and source crosswalk, then publish the mapping on verified `master`.
+- [ ] Retry CH-038 schedule 002 only after a later fresh strict prewarm gate.
+- [ ] Rerun CH-048 schedule 002 only after a fresh strict gate and complete stable controls.
+- [ ] Requalify M052ae with a materially different stable A/A control.
+- [ ] Recheck MZ-035 only after a fresh eligible `8/8` host sample.
+- [ ] Continue source-to-source mapping and derive the unique eligible optimization count.
+- Current whole-file checkbox count: 25,457 complete / 9,249 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3969 CH-038 schedule-002 pre-run host screen — 2026-12-23 09:54 SGT
 
 - The read-only `uptime` sample at 09:54:32 SGT showed load1/load5/load15 `10.58/11.00/11.04`, exceeding the preregistered strict `8/8` load limit. I did not start the CH-038 runner or any timing; schedule 002 remains unconsumed with no receipt.
@@ -11,7 +25,7 @@
 - [ ] Requalify M052ae with a materially different stable A/A control.
 - [ ] Recheck MZ-035 only after a fresh eligible `8/8` host sample.
 - [ ] Continue source-to-source mapping and derive the unique eligible optimization count.
-- Current whole-file checkbox count: 25,510 complete / 9,374 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+- Current whole-file checkbox count: 25,457 complete / 9,243 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
 
 ## Active checkpoint — CP3968 inspiration crosswalk reference-count refresh — 2026-12-23 09:42 SGT
 
@@ -24,7 +38,7 @@
 - [ ] Requalify M052ae with a materially different stable A/A control.
 - [ ] Recheck MZ-035 only after a fresh eligible `8/8` host sample.
 - [ ] Continue source-to-source mapping and derive the unique eligible optimization count.
-- Current whole-file checkbox count: 25,509 complete / 9,374 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+- Current whole-file checkbox count: 25,456 complete / 9,238 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
 
 ## Active checkpoint — CP3967 CH-038 schedule-002 prewarm host-gate deferral — 2026-12-23 09:35 SGT
 
@@ -49770,7 +49784,7 @@ _Current selector: active-chain M225 SHA `e5004561c69784efe28cf27032dbe2d0a062b1
 ### CP1968 — 2026-11-17 T237 connection-pool health-check review
 
 - [x] Inspected exact commit 71c1568f7aeb5d759fb72abb824cfdd9a2cda02a, current ConnectionPool implementation and caller inventory, T-U28/T028 pool history, branch-authored benchmark arithmetic, exact merge preview, and candidate test/push wrappers.
-- [x] Rejected before tests: T237 adds an opt-in health-check callback, stats, and stale-idle recovery behavior; 2,299 current-primary Go files under hat contain no health-check symbol or caller. It is a new feature contract, not an optimization of an existing operation. Branch samples report 54.62 ns/op before and 53.27 ns/op disabled after (0 B/op, 0 allocs/op; within noise), and 58.92 ns/op enabled (0 B/op, 0 allocs/op; 1.11x the stated pre-change median); these were not reproduced on current primary. This is not classified as a measured performance regression. No candidate files, tests, benchmarks, or scratch were applied/run; the no-retry condition and reported enabled-path cost are in BENCHMARK.md.
+- [x] Rejected before tests: T237 adds an opt-in health-check callback, stats, and stale-idle recovery behavior; 2,299 current-primary Go files under hat contain no health-check symbol or caller. It is a new feature contract, not an optimization of an existing operation. Branch samples report 54.62 ns/op before and 53.27 ns/op disabled after (0 B/op, 0 allocs/op; within noise), and 58.92 ns/op enabled (0 B/op, 0 allocs/op; 1.08x the pre-change median and 1.11x the disabled-after median); these were not reproduced on current primary. This is not classified as a measured performance regression. No candidate files, tests, benchmarks, or scratch were applied/run; the no-retry condition and reported enabled-path cost are in BENCHMARK.md.
 - [ ] Full five-product objective remains active: reconcile the historical ClickHouse, FTS, Tarantool, Materialize, and Redpanda inventories into distinct applicable optimizations, then implement eligible behavior-preserving work with tests first and matched performance evidence. Branch review is supporting recovery work, not completion of that objective.
 - [ ] Continue smallest-first exact review. Progress: 67/224 exact commits dispositioned on codex/ch004-schema-metadata (10 accepted, 57 deferred/rejected), 157 decisions remain on this branch; 114 unique topic branches remain. No whole topic branch has been merged or deleted. Top ten by raw commits outside master: codex/ch004-schema-metadata (224), codex/c234-baseline-next11 (295), codex/inspiration-next11 (296), codex/m214-baseline (298), codex/inspiration-next12 (299), codex/inspiration-next13 (300), codex/inspiration-next14 (300), codex/inspiration-next18 (304), codex/inspiration-next19 (305), codex/inspiration-next20 (306).
 - [x] Exact SHA 71c1568f7aeb5d759fb72abb824cfdd9a2cda02a was dispositioned as out-of-scope new feature, not a measured regression. See REJ-T237-POOL-HEALTH-NEW-FEATURE-001.

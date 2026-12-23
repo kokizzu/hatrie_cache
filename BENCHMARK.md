@@ -37539,6 +37539,29 @@ production on dial and close. The normal reused connection path remains
 allocation-free, and the feature is disabled when
 `ConnectionPoolOptions.Lifecycle` is nil.
 
+## T237 Connection Pool Health Checks — Deferred
+
+Round 2 T237 proposes an opt-in health-check callback, pool-health statistics,
+reconnect backoff, and recovery of stale idle connections. Exact branch commit
+`71c1568f7aeb5d759fb72abb824cfdd9a2cda02a` was reviewed at CP1968. Current
+primary has no health-check API or caller; related T-U28 lifecycle events and
+T-U47 call-context cancellation do not implement active connection checks or
+reconnect policy.
+
+The branch-authored sample reports 54.62 ns/op before and 53.27 ns/op with the
+feature disabled (both 0 B/op and 0 allocs/op; within run-to-run noise). The
+enabled sample is 58.92 ns/op, 0 B/op, and 0 allocs/op: 1.08x the stated
+pre-change median and 1.11x the disabled-after median. These figures were not
+reproduced on current primary and do not measure an existing application
+workload.
+
+Defer T237 from the behavior-preserving optimization count. It adds new
+health-check and stale-connection behavior without a current caller, and its
+enabled sample shows added callback cost. This is a scope deferral, not a
+measured performance regression. Do not retry exact SHA
+`71c1568f7aeb5d759fb72abb824cfdd9a2cda02a` unchanged; reconsider only with a
+named caller and matched workload while preserving the default pool behavior.
+
 ## T-U16 Selectable Memtx-Style Row Table
 
 This opt-in table uses preallocated typed slots plus an ID-to-slot map. The

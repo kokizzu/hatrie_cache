@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## T237 pool health-check crosswalk — 2026-12-23 10:05 SGT
+
+- Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all four cases. Each run was immediately followed by `make -s optimization-tmp-current-status`, returning total `0`, `remaining: []`.
+- Post-edit `make -s verify-inspiration` reported 652 primary IDs, `make -s verify-product-idea-crosswalk` passed exact 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool coverage, and `make -s verify-benchmark-md-update` passed. Each was immediately followed by an owned-temp audit returning total `0`, `remaining: []`.
+- This was a documentation/source-map update only. No Go test or benchmark ran, and the historical T237 branch samples were not reproduced.
+
 ## CP3969 CH-038 pre-run host screen — 2026-12-23 09:57 SGT
 
 - `make -s verify-benchmark-md-update` passed; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
