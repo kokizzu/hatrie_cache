@@ -67,6 +67,21 @@
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
 - Current whole-file dash-list marker recount after CP4091: 25,563 complete / 9,639 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
 
+## Active checkpoint — CP4090 mapped Backlog MZ-11 partition offset frontiers — 2026-12-23 22:19 SGT
+
+- MZ-11 is the opt-in caller-synchronized `hatPipeline.PartitionOffsetFrontier`. It tracks bounded partition offsets and monotone event-time watermarks, computes the conservative common minima, and uses direct indexing only for contiguous IDs, with a map fallback for sparse IDs. No non-test in-repository caller was found; it is not a Kafka client, checkpoint store, broker commit, or exactly-once transaction.
+- Existing tests cover incomplete/complete readiness, minima, idempotency, offset and watermark regressions, invalid/unknown IDs, bounds, detached sorted snapshots, and dense indexing. Saved five-sample 64-partition results: dense advance/readiness 3.702 vs. map 16.13 ns/op (4.36x faster); dense common frontier 30.75 vs. 530.3 ns/op (17.24x faster); construction 881.7 vs. 1,700 ns/op and 2,408 vs. 3,240 B, but five vs. three allocations. Sparse IDs do not get the dense result. These component results do not establish a current source-path gain.
+- Product M-U15 source status, M-U04 multi-source snapshots, and M-U09 durable frontiers are adjacent. Round 2 M211/M202/M227 cover read bounds, subscription resume, and offset/live-frontier coupling; M227 has a separate recovery-contract deferral. Tarantool T-U53 is scalar progress. Backlog CH-46 is a full Kafka source with durable checkpoints and atomic batches; MZ-11 does not provide those contracts. MZ-16 owns exactly-once checkpoint coupling. MIO-002 parallelizes initial snapshots, not ongoing offsets. No exact ClickHouse product, FTS, or Redpanda row was found; RPD-019 is partition scheduling.
+- No MZ-11 partition-frontier-specific failed candidate was found. CP2433's MZ011 file-command-journal sink is a separate owner, not this offset frontier.
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); each immediate owned-temp audit returned `total: 0`, `remaining: []`. Scoped diff check passed. No Go test or benchmark reran for this documentation-only mapping; existing duplicate Make recipe warnings are unrelated.
+- [x] 2026-12-23 22:19 (0:04) Completed Backlog MZ-11 owner, dense/sparse benchmark boundary, catalog overlap, and failure-history reconciliation.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish CP4090 to verified `origin/master` after validating its isolated MZ-11 crosswalk hunk and publication diff.
+- [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
+- Current whole-file dash-list marker recount after CP4090: 25,562 complete / 9,634 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
+
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` ran the published runner's fresh prewarm gate and deferred at load1/load5/load15 `8.65/8.41/8.93`, with 17 runnable tasks on 32 CPUs (`limit=8/8`, failed `load1,load5,load15,runnable`). It exited `2` before warmup; no A/A or candidate timing ran, no performance result exists, and the one-shot receipt remains absent.

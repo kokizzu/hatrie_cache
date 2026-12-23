@@ -1580,6 +1580,53 @@ crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
 
+### Backlog owner detail: MZ-11 partition offset frontiers
+
+Backlog `MZ-11` is the opt-in, adapter-agnostic
+`hatPipeline.PartitionOffsetFrontier`. A caller registers a bounded set of
+partition IDs and advances each partition's completed offset and monotone
+event-time watermark. Readiness requires an update from every registered
+partition; `Common` returns the component-wise minimum, and `Snapshot` returns
+a detached, sorted view. Contiguous `0..N-1` IDs use a direct slice index;
+sparse IDs retain a lookup map. The type is caller-synchronized. No
+non-test in-repository caller was found, and it is not a Kafka consumer,
+checkpoint store, broker commit protocol, or exactly-once transaction.
+
+Focused tests cover incomplete and complete frontiers, common minima,
+idempotent updates, both regression checks, unknown/invalid partitions,
+bounds, detached snapshots, and dense indexing. The saved five-sample
+64-partition component benchmark reports 3.702 ns/op for dense advance and
+readiness versus 16.13 for a map control (4.36x faster), and 30.75 ns/op for
+dense common-frontier calculation versus 530.3 (17.24x faster). Dense
+construction is 881.7 ns/op and 2,408 B versus 1,700 ns/op and 3,240 B for
+the map, but uses five allocations versus three. Sparse IDs use the map
+fallback and are not covered by the dense speedup. These are primitive
+comparisons without an in-repo caller, not a current source-throughput gain;
+exclude the additive API from the eligible optimization count until a named
+caller and matched end-to-end source/checkpoint workload exist.
+
+Product `M-U15` reports source readiness and frontiers but not this
+per-partition offset/watermark contract; `M-U04` coordinates multi-source
+snapshots and `M-U09` persists frontier state. Round 2 `M211` defines since /
+upper read bounds, `M202` resumes subscription frontiers, and `M227` couples
+snapshot offsets to a first-live frontier but changes recovery semantics and
+has no consistent speedup; do not retry its rollback-prone `Restore` variant
+unchanged. Tarantool `T-U53` is scalar logical-time progress. Backlog `CH-46`
+is the closest Kafka integration, with durable per-partition checkpoints and
+atomic batch application; MZ-11 supplies neither persistence nor those
+transaction semantics. MZ-16 is the separate exactly-once offset/checkpoint
+owner. Materialize I/O `MIO-002` parallelizes initial snapshots, not ongoing
+offset frontiers. No exact ClickHouse product, FTS, or Redpanda owner was
+found; Redpanda `RPD-019` schedules skewed partition work rather than tracking
+source completeness.
+
+No MZ-11 partition-frontier-specific failed candidate was found. The
+historical MZ011 file-command-journal sink review (CP2433) is a separate
+durable sink owner, not an offset-frontier failure. See the
+[MZ-11 API and saved measurements](MZ011_PARTITION_OFFSET_FRONTIERS.md),
+[benchmark history](BENCHMARK.md#mz-011-kafka-style-partition-offset-frontiers),
+and [owner history](GOAL_PROGRESS.md).
+
 ### Backlog owner detail: MZ-12 Kafka consumer-group fencing
 
 Backlog `MZ-12` is the opt-in `hatPipeline.ConsumerGroupFence`. An external
