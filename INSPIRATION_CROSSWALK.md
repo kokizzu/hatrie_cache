@@ -1580,6 +1580,47 @@ crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
 
+### Backlog owner detail: MZ-14 Avro schema registry source integration
+
+Backlog `MZ-14` provides an opt-in, bounded `hatSql.AvroSchemaRegistry` and
+Confluent-framed Kafka decoder boundary. The application injects schema fetch
+and Avro datum decoding; Hatrie validates the five-byte frame, coalesces
+concurrent misses, copies bytes before retention, exposes borrowed immutable
+bytes or an owned copy, and bounds cache and schema size. Tombstones bypass
+schema resolution. Its local compatibility checker covers primitive record
+fields and numeric promotion; the remote registry remains authoritative.
+`NewAvroKafkaTableDecoder` has no non-test caller. The opt-in `MZ-15`
+Protobuf registry reuses this bounded cache helper, but no in-repository
+application caller of either adapter was found.
+
+Focused tests cover cache bounds and ownership, concurrent single-flight,
+Confluent framing, Kafka-source decoding, malformed inputs, tombstones, and
+primitive schema compatibility. The saved 10,000-record, one-schema-ID
+benchmark compares a fetch-and-copy baseline at 480,615 ns/op, 800,137 B,
+and 10,004 allocations with a warmed bounded cache at 163,314 ns/op, zero
+bytes, and zero allocations (2.94x faster). This isolates repeated schema
+lookup and byte-copy cost; network latency and Avro datum decoding are not
+included, and the API is not wired into an application source. Treat it as a
+component result, not a current Kafka throughput gain.
+
+Product `M-U02`/`M-U40` source-schema compatibility and registry admission are
+the closest schema owners; Engine `MZ-016` checks compatibility policy, while
+MZ-14 handles Avro framing/cache and the distinct Backlog MZ-15 handles
+Protobuf. Engine `MZ-014` keyed update consolidation is a numeric collision.
+Round 2 `M229` proposes typed changefeed evolution, but its exact SHA
+`a326cb63a4cebe5a311f65ae458af24ea9a5ea02` permits a later incompatible field
+to reach an active subscriber and was deferred; do not retry it unchanged.
+Backlog MZ-13 normalizes Debezium JSON envelopes, a neighboring source layer.
+No exact ClickHouse, FTS, or Redpanda schema-registry owner was found;
+Tarantool and Materialize I/O rows do not supply Avro registry admission or
+datum decoding.
+
+No MZ-14 Avro-specific failed candidate or rollback was found. Do not attach
+Engine MZ-014 `UpsertBatch` results or Round 2 M229's subscriber-contract
+failure to this adapter. See [MZ-14 API and measurements](MZ014_AVRO_SCHEMA_REGISTRY.md),
+[saved benchmark](BENCHMARK.md#mz-014-avro-schema-registry), and [M229
+no-retry history](BENCHMARK.md#defer-m229-changefeed-schema-evolution-subscriber-check-001).
+
 ### Backlog owner detail: MZ-15 Protobuf schema registry integration
 
 Backlog `MZ-15` is the opt-in `hatSql.ProtobufSchemaRegistry` and Confluent

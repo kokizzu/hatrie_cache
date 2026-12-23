@@ -7,12 +7,27 @@
 - Product M-U02/M-U40 are nearest; Engine MZ-016 is compatibility policy, Engine MZ-015 is generic CDC normalization (numeric collision), Backlog MZ-14 is Avro, and MZ-13 is Debezium JSON. Round 2 M229 remains closed after exact SHA `a326cb63a4cebe5a311f65ae458af24ea9a5ea02` let an incompatible later field reach a typed subscriber; do not retry unchanged. No exact ClickHouse, FTS, Materialize I/O, Redpanda, or Tarantool Protobuf registry owner, and no MZ-15-specific failed optimization, was found.
 - Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); each immediate owned-temp audit returned `total: 0`, `remaining: []`. Scoped diff check passed. No Go test or benchmark reran for this documentation-only mapping; existing duplicate Make recipe warnings are unrelated.
 - [x] 2026-12-23 22:36 (0:06) Completed Backlog MZ-15 caller, benchmark-boundary, catalog-owner, and failure-history reconciliation.
-- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Publish the previously validated MZ-14 crosswalk checkpoint to verified `origin/master`; keep unrelated work unstaged.
 - [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
 - [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
 - [x] 2026-12-23 22:48 (0:12) Published CP4094 to `origin/master` as `a8fed5a66`; post-push fetch confirmed zero ahead/behind.
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
-- Published-snapshot marker count after CP4094: 25,442 complete / 9,170 unfinished. The active worktree also includes uncommitted progress entries and counts 25,567 / 9,653; neither literal `- [x]` / `- [ ]` total is a unique eligible optimization count.
+- Published-snapshot marker count after CP4094 and CP4093 mapping: 25,443 complete / 9,175 unfinished. The active worktree also includes uncommitted progress entries and counts 25,567 / 9,653; neither literal `- [x]` / `- [ ]` total is a unique eligible optimization count.
+
+## Active checkpoint — CP4093 mapped Backlog MZ-14 Avro schema registry — 2026-12-23 22:30 SGT
+
+- MZ-14 is an opt-in bounded `AvroSchemaRegistry` and Confluent Kafka decoder boundary. Fetching and datum decoding are injected; the cache validates framing, single-flights concurrent misses, bounds immutable schema storage, and supports primitive-record compatibility checks. No non-test Avro Kafka decoder caller exists. The Backlog MZ-15 Protobuf registry reuses the bounded cache internally, but neither adapter has an in-repo application caller.
+- Tests cover cache bounds/ownership, concurrent fetch coalescing, framing, Kafka-source decode, malformed input, tombstones, and primitive compatibility. The saved 10k-record/one-schema benchmark is 480,615 ns/op, 800,137 B, 10,004 allocs for fetch/copy per record versus 163,314 ns/op, 0 B, 0 allocs for the warmed cache (2.94x). It excludes network and Avro datum decode, so this is a cache-component result, not current Kafka throughput.
+- Product M-U02/M-U40 are closest for schema compatibility/registry admission. Engine MZ-016 is policy; Backlog MZ-15 is Protobuf; Engine MZ-014 is keyed upsert consolidation (numeric collision). Round 2 M229 typed-changefeed evolution is separate and remains closed after exact SHA `a326cb63a4cebe5a311f65ae458af24ea9a5ea02` exposed a later incompatible field; do not retry unchanged. MZ-13 is Debezium JSON normalization. No exact ClickHouse, FTS, Redpanda, Tarantool, or Materialize I/O owner was found.
+- No MZ-14 Avro-specific failed candidate or rollback was found. Keep Engine MZ-014 UpsertBatch and M229 subscriber-contract evidence separate.
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); each immediate owned-temp audit returned `total: 0`, `remaining: []`. Scoped diff check passed. No Go test or benchmark reran for this documentation-only mapping; existing duplicate Make recipe warnings are unrelated.
+- [x] 2026-12-23 22:30 (0:03) Completed Backlog MZ-14 caller, cached benchmark boundary, schema-owner overlap, and failure-history reconciliation.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the validated MZ-14 documentation checkpoint to verified `origin/master`; keep unrelated work unstaged.
+- [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
+- Current whole-file dash-list marker recount after CP4093: 25,565 complete / 9,649 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
 
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
