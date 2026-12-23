@@ -1,15 +1,28 @@
 # Optimization goal progress
 
-## Active checkpoint — CP3962 M052ae schedule 003 closed on unstable A/A — 2026-12-23 07:50 SGT
+## Active checkpoint — CP3963 CH-038 schedule 001 rejected and rolled back — 2026-12-23 08:27 SGT
+
+- The fresh prewarm and post-warm host gates passed. All nine workload A/A controls also passed: each arm's median ratio was within 5%, each workload had at least 8/10 pair ratios within 10%, and exact median bytes/op and allocations/op matched.
+- Candidate parity passed before timing. The paired candidate gate then failed on latency: dense `BITMAP_OR` was 8.12% slower and sparse `BITMAP_OR` was 6.97% slower by median, exceeding the 3% regression limit. Other workloads reduced bytes and allocations; the complete measurements and paired consistency counts are in `BENCHMARK.md`.
+- Restored `hat/hatSql/bitmap_aggregates.go` to the primary implementation. After rollback, `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.015s). Runner scratch was removed; immediate `make -s optimization-tmp-current-status` returned total `0`, and an exact `/tmp/hatrie-ch038-*` scan found no paths.
+- The benchmark runner exited `2` on its preregistered candidate gate and removed `/tmp/hatrie-ch038-bitmap-8486kf3`. Its stdout measurements were transcribed to `BENCHMARK.md`; no standalone raw log was retained. Do not repeat this candidate or schedule unchanged.
+- Resume preflight fetched `origin master` and verified `HEAD == FETCH_HEAD == origin/master` at `409592042369f1f40e1e2924c0719c83030a2abf`, with zero ahead/behind and only local `master`. Unrelated dirty and untracked paths remain untouched.
+- [ ] Develop a materially different bitmap set-operation candidate that avoids the dense and sparse OR regressions; add focused tests before production changes and preregister a new schedule.
+- [ ] Requalify M052ae only with a materially different A/A control addressing allocation variation and timing instability.
+- [ ] Recheck MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse its failed host sample.
+- [ ] Complete row-level source-to-source catalog mapping and derive the unique eligible optimization count.
+- Current whole-file checkbox count: 25,429 complete / 9,129 unfinished, recounted from the markers in `GOAL_PROGRESS.md`; older checkpoint snapshots remain historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
+## CP3962 M052ae schedule 003 closed on unstable A/A — 2026-12-23 07:50 SGT
 
 - Schedule 003 passed both strict host gates. Automatic and fallback produced the exact expected 4,096 rows across all 16 pairs; the automatic plan remained `SCAN`/`HASH JOIN`/`PROJECT` with no `NATIVE DATAFLOW` operator.
 - The control failed its registered acceptance gates: medians `181.122 ms` automatic versus `182.676 ms` fallback and median ratio `0.995670`; spreads were `14.700%`/`20.258%`/`23.102%` against a `5%` cap. Exact bytes/allocations matched in only 1/16 pairs (window ranges 269,015,232–269,015,432 bytes and 1,590,888–1,590,895 allocations). Candidate timing did not run.
 - Receipt status is `closed`; do not retry schedule 003 unchanged. Runner elapsed `168.639s`, target elapsed `168.880s`; scratch was removed, the immediate owned-temp audit returned `0`, and exact-prefix scan was empty. The receipt and raw window log are retained under `recovery-artifacts/m052ae-left-paired-aa-20261223-s003/`.
-- [ ] Continue CH-038 schedule 001 only after a fresh strict host gate passes; candidate timing stays blocked until A/A controls pass.
+- [x] 2026-12-23 08:27 (0:37) Ran CH-038 schedule 001 after fresh strict gates; A/A calibration passed, but dense and sparse OR timing failed the candidate regression limit. Restored the production file, passed focused parity after rollback, and verified temporary cleanup.
 - [ ] Requalify M052ae only with a materially different control method that addresses this run's allocation variation and timing instability; do not replay schedule 003.
 - [ ] Recheck MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse its failed host sample.
 - [ ] Complete row-level source-to-source catalog mapping and derive the unique eligible optimization count.
-- Current whole-file checkbox count: 25,501 complete / 9,340 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+- Current whole-file checkbox count at this checkpoint, before CP3963's four new pending items: 25,429 complete / 9,125 unfinished. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
 
 ## Active checkpoint — CP3961 M052ae schedule 003 preregistered — 2026-12-23 07:38 SGT
 

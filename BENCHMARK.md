@@ -26560,15 +26560,16 @@ more bytes or objects, dense and mixed workloads each save at least one
 allocation, and no workload's median latency regresses by more than 3%. If any
 control is unstable or any candidate gate fails, restore the frozen production
 path and record the rejection; do not repeat this schedule unchanged. The
-test-first candidate remains local and unaccepted. `make -s
-test-ch038-bitmap-setops-parity` now runs the exact baseline/candidate parity
+test-first candidate is rejected and its production diff has been restored.
+`make -s test-ch038-bitmap-setops-parity` now runs the exact baseline/candidate parity
 suite, including OR/AND/XOR across low, middle, and maximum uint32 containers;
 it passed with input-ownership checks and an empty immediate temporary audit.
 The paired runner parser now accepts scientific notation, combined stdout and
-stderr, bounded error excerpts, and Go output without a CPU suffix. The latest
-full run completed both parity archives, then exposed and fixed the missing
-CPU-suffix case before any valid A/A sample. No valid A/A pair or candidate
-timing has been recorded. Recheck the strict host gate before starting again.
+stderr, bounded error excerpts, and Go output without a CPU suffix. Schedule
+001 has now completed its A/A and candidate stages. A/A passed all nine
+workloads, but candidate medians regressed by more than 3% for dense and sparse
+`BITMAP_OR`. The streamed implementation was restored to the frozen production
+path; do not repeat this candidate or schedule unchanged.
 
 At 06:59 SGT on 2026-12-23, `make -s test-ch038-bitmap-setops-parity` passed
 the high uint32 container-boundary checks. The runner removed its private
@@ -26578,6 +26579,41 @@ correctness result only, not a performance sample.
 
 Run history for paired schedule 001:
 
+- The full schedule passed its fresh prewarm (`6.84/6.11/5.96`, 4 runnable
+  tasks, 32 CPUs) and post-warm (`6.81/7.85/6.89`, 1 runnable task, 32 CPUs)
+  strict gates. Baseline and candidate parity passed before timing, both warmups
+  completed, and the runner selected CPU 4. All ten A/A pairs passed for all
+  nine workloads: each per-workload median ratio was within 5%, at least 8/10
+  pairs were within 10%, and median bytes/op and allocations/op matched exactly.
+- Candidate medians and allocation changes were:
+
+  | Workload | Baseline ns/op | Candidate ns/op | Median ratio | Paired ratio | Pairs within 10% | Baseline B/op, allocs | Candidate B/op, allocs |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Dense `BITMAP_AND` | 135,832.5 | 113,451 | 0.835227 | 0.841155 | 1/10 | 90,536 / 16 | 25,000 / 14 |
+  | Dense `BITMAP_OR` | 155,183.5 | 167,787.5 | 1.081220 | 1.101648 | 5/10 | 109,608 / 18 | 44,072 / 16 |
+  | Dense `BITMAP_XOR` | 215,502 | 204,387 | 0.948423 | 0.956156 | 7/10 | 109,608 / 18 | 44,072 / 16 |
+  | Mixed `BITMAP_AND` | 20,662 | 3,052.5 | 0.147735 | 0.143862 | 0/10 | 34,344 / 9 | 552 / 7 |
+  | Mixed `BITMAP_OR` | 154,846 | 152,178.5 | 0.982773 | 0.991568 | 8/10 | 77,864 / 18 | 44,072 / 16 |
+  | Mixed `BITMAP_XOR` | 227,236.5 | 227,424 | 1.000825 | 0.984338 | 6/10 | 77,864 / 18 | 44,072 / 16 |
+  | Sparse `BITMAP_AND` | 2,753.5 | 2,460.5 | 0.893590 | 0.900011 | 5/10 | 1,320 / 8 | 296 / 6 |
+  | Sparse `BITMAP_OR` | 3,603.5 | 3,854.5 | 1.069655 | 1.063949 | 8/10 | 1,920 / 15 | 896 / 13 |
+  | Sparse `BITMAP_XOR` | 4,833 | 4,631.5 | 0.958307 | 0.955775 | 8/10 | 1,664 / 14 | 640 / 12 |
+
+- The candidate reduced bytes/op and allocations/op in all nine workloads, but
+  dense OR was 8.12% slower and sparse OR was 6.97% slower. Both exceeded the
+  registered 3% latency-regression limit; the target returned exit `2` with
+  `candidate_gate=fail`. The source was restored to the frozen production
+  implementation, and `make -s test-ch038-bitmap-setops-parity` passed against
+  the restored path (`hat/hatSql`, 0.015s). Do not retry this implementation or
+  schedule unchanged. A future attempt needs a materially different candidate
+  and a new preregistered schedule.
+- The benchmark runner removed `/tmp/hatrie-ch038-bitmap-8486kf3`; immediate
+  owned-temp inventory returned total `0`, `remaining: []`, and an exact
+  `/tmp/hatrie-ch038-*` scan found no paths. The post-rollback parity runner
+  removed `/tmp/hatrie-ch038-parity.A2lTC3`; its immediate audit also returned
+  total `0`, `remaining: []`, with no CH-038-prefixed paths. No unrelated temp
+  paths were removed. The measurements above are the durable record; no raw
+  runner log was retained.
 - A fresh read-only sample at 07:06:46 SGT was load1/load5/load15
   `9.70/9.33/8.21`, with 8 runnable tasks on 32 CPUs. All three load windows
   failed the strict `8/8` gate. Process inspection found no CH-038 runner, so
