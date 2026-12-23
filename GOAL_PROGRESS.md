@@ -6,11 +6,12 @@
 - The guarded schedule-002 runner deferred at prewarm: load1/load5/load15 `14.48/14.93/13.97`, 18 runnable tasks, 32 CPUs; all four strict checks failed. It exited `2` after 0.23s before warmup or receipt claim. No setup, A/A, baseline, or candidate timing ran; no performance result or accept/reject decision exists. The receipt remains absent, and the runner removed `/tmp/hatrie-ch038-bitmap-9uwuffsv`.
 - The selective AND/XOR candidate remains only in the local `hat/hatSql/bitmap_aggregates.go` diff and was not changed by this host deferral. Keep schedule 002 lower priority until a later fresh strict gate passes; this is not a candidate regression. CP4081/MZ-02 checkpoint publication also remains lower priority under its prior runtime staging refusal; do not retry that refused operation.
 - [x] 2026-12-24 01:09 (0:16) Re-ran CH-038 correctness and schedule-002 prewarm, recorded the host deferral, and verified temporary cleanup.
+- [x] 2026-12-24 01:21 (0:00) Published CP4096 checkpoint as `8104f4298` to `origin/master`; post-push fetch confirmed zero ahead/behind.
 - [ ] Retry CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate results.
 - [ ] Run TT-011 paired A/A after a fresh strict gate; compare the candidate only if both registered controls pass.
 - [ ] Continue the behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda.
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different method demonstrates stable unchanged-source controls; keep its closed schedules lower priority.
-- Current whole-file dash-list marker recount after CP4096: 25,583 complete / 9,644 unfinished. This is not a unique eligible optimization count.
+- Current whole-file dash-list marker recount after CP4096 publication: 25,584 complete / 9,644 unfinished. This is not a unique eligible optimization count.
 
 ## Active checkpoint — CP4095 CH-038 schedule 002 prewarm deferral — 2026-12-23 23:24 SGT
 
