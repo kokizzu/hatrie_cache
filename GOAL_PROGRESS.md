@@ -1,5 +1,17 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3969 CH-038 schedule-002 pre-run host screen — 2026-12-23 09:54 SGT
+
+- The read-only `uptime` sample at 09:54:32 SGT showed load1/load5/load15 `10.58/11.00/11.04`, exceeding the preregistered strict `8/8` load limit. I did not start the CH-038 runner or any timing; schedule 002 remains unconsumed with no receipt.
+- No CH-038 scratch directory was created. This is a pre-run host screen, not a benchmark result. Retry only after a later fresh passing gate.
+- [x] 2026-12-23 09:54 (0:00) Deferred before runner startup after the read-only load sample exceeded the registered host limit; no test-owned temporary files were created.
+- [ ] Retry CH-038 schedule 002 only after a later fresh strict prewarm gate.
+- [ ] Rerun CH-048 schedule 002 only after a fresh strict gate and complete stable controls.
+- [ ] Requalify M052ae with a materially different stable A/A control.
+- [ ] Recheck MZ-035 only after a fresh eligible `8/8` host sample.
+- [ ] Continue source-to-source mapping and derive the unique eligible optimization count.
+- Current whole-file checkbox count: 25,510 complete / 9,374 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3968 inspiration crosswalk reference-count refresh — 2026-12-23 09:42 SGT
 
 - `make -s test-inspiration-crosswalk-audit` passed all four audit self-tests. `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine Ideas, 96/163 Backlog, and 116/154 Round 2 IDs linked from Product Idea Gaps; the corresponding unreferenced counts are 64, 67, and 38. These are reverse-reference counts, not implementation, eligibility, or performance counts.

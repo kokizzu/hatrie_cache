@@ -26719,6 +26719,11 @@ were `11.76/13.72/12.91`, with 11 runnable tasks on 32 CPUs, exceeding all
 strict `8/8` host limits. No A/A or candidate timing started. The receipt is
 absent, so schedule 002 remains available after a later fresh passing gate.
 
+A later read-only host screen at 09:54:32 SGT reported load1/load5/load15
+`10.58/11.00/11.04`, again above the registered load limit. The benchmark
+runner was not started; this created no schedule receipt or candidate timing.
+Recheck with a fresh runner gate before retrying.
+
 ## CH-040 t-digest percentile
 
 This benchmark compares the existing GK-style `APPROX_PERCENTILE` aggregate
