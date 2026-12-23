@@ -7,6 +7,7 @@
 - Restored `hat/hatSql/bitmap_aggregates.go` to the primary implementation. After rollback, `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.015s). Runner scratch was removed; immediate `make -s optimization-tmp-current-status` returned total `0`, and an exact `/tmp/hatrie-ch038-*` scan found no paths.
 - The benchmark runner exited `2` on its preregistered candidate gate and removed `/tmp/hatrie-ch038-bitmap-8486kf3`. Its stdout measurements were transcribed to `BENCHMARK.md`; no standalone raw log was retained. Do not repeat this candidate or schedule unchanged.
 - Resume preflight fetched `origin master` and verified `HEAD == FETCH_HEAD == origin/master` at `409592042369f1f40e1e2924c0719c83030a2abf`, with zero ahead/behind and only local `master`. Unrelated dirty and untracked paths remain untouched.
+- Publication receipt: the rejection and cleanup record was committed as `13db965b79cb29378075b497188ac26bea25ed5d` and pushed to verified `origin/master`; the post-push fetch at 08:33 SGT confirmed `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
 - [ ] Develop a materially different bitmap set-operation candidate that avoids the dense and sparse OR regressions; add focused tests before production changes and preregister a new schedule.
 - [ ] Requalify M052ae only with a materially different A/A control addressing allocation variation and timing instability.
 - [ ] Recheck MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse its failed host sample.
