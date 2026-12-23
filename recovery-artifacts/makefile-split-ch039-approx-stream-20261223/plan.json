@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "cbb21ee3a1f583db9c3cd651f952a0d6f24bad72f80fdf25d675c3c07baa0892",
+  "source_line_count": 5166,
+  "start_line": 493,
+  "end_line": 510,
+  "end_anchor": "test-ch041-grouping-identifiers:",
+  "section_sha256": "dba868401d7819b17ed92c2df4bc7c7dc94114ecaca5be368b882c3f89a07a57",
+  "section_line_count": 18,
+  "module_sha256": "19c9c891cd38bd33f02cf1e7d82c0c7ab937d8c061bdcec654ce4fd69ba6742b",
+  "module_line_count": 17,
+  "separator_newlines": 1,
+  "destination": "make/sql-ch039-approx-stream-targets.mk",
+  "include_line": "include make/sql-ch039-approx-stream-targets.mk"
+}
