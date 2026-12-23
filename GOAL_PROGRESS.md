@@ -168,9 +168,9 @@
 - [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
 - [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
 - [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
-- [ ] Publish CP4084/MZ-05 crosswalk and checkpoint to verified `origin/master` after isolated diff review.
+- [x] 2026-12-24 00:33 (0:03) Published CP4084/MZ-05 crosswalk/checkpoint as `d947ea345` to `origin/master`; post-push fetch confirmed zero ahead/behind.
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
-- Pre-publication whole-file dash-list marker recount after CP4084: 25,579 complete / 9,643 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
+- Current whole-file dash-list marker recount after CP4084 publication: 25,580 complete / 9,642 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
 
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
