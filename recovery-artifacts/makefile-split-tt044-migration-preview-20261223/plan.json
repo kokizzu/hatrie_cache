@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "4d489835c009b4441e90ee867b5cd3d0412007656440c9179bf5a90685ce6810",
+  "source_line_count": 5016,
+  "start_line": 520,
+  "end_line": 555,
+  "end_anchor": ".PHONY: test-mz041-refresh-freshness",
+  "section_sha256": "ce288dc37faba0986446ed1d5e5613437631b78ccbb7c4014a3b4faa1e77b6e2",
+  "section_line_count": 36,
+  "module_sha256": "6abe35b0206683b45c4b40f28f1ee893aee0acd1a5b104835289df8e9b5d55b5",
+  "module_line_count": 35,
+  "separator_newlines": 1,
+  "destination": "make/tt044-migration-preview-targets.mk",
+  "include_line": "include make/tt044-migration-preview-targets.mk"
+}
