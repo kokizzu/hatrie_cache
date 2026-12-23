@@ -31987,6 +31987,24 @@ benefit without a measured regression. A fresh strict `8/8` host sample is
 required before either run; a deferred gate starts no runner and yields no
 timing result.
 
+At 15:46 SGT on 2026-12-23, the focused `make -s
+test-tt011-point-in-time-restore-c291` recheck passed against the current
+`HEAD` archive with the local restore candidate and regression tests overlaid.
+It covered expired duplicate snapshot keys, JSON/binary point-in-time restore,
+the snapshot checkpoint boundary, invalid before/after journal sequence
+bounds, and CLI forwarding. This confirms correctness only; it is not a
+baseline or candidate performance sample and does not change the unaccepted
+status. The runner removed its private temp directory; the four pre-existing
+generic `/tmp/tmp.*` directories were unchanged, and the immediate owned-temp
+audit returned total `0`, `remaining: []`.
+
+At 15:50:08 SGT on 2026-12-23, a fresh read-only host sample reported
+load1/load5/load15 `13.33/13.33/13.15`, with 9 runnable tasks on 32 CPUs. All
+three strict `<8` load checks and the `<=8` runnable limit failed. The paired
+A/A target was not invoked; no workspace archive, warmup, A/A sample, candidate
+timing, or task-owned scratch was created. This is a host deferral, not an A/A
+or candidate result; retry only after a later fresh eligible gate.
+
 The first harness version checked the gate before cold compilation. Its first
 baseline arm remained in Go compilation for 2:26; during compilation the host
 load reached `12.73/7.58/5.64`. The run was canceled before any timed sample,
