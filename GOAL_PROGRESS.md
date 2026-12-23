@@ -1,6 +1,6 @@
 # Optimization goal progress
 
-## Active checkpoint — primary-branch worktree cleanup — 2026-12-24 01:42 SGT
+## Active checkpoint — primary-branch worktree cleanup — 2026-12-24 04:25 SGT
 
 - Verified `master` against `origin/master` at `914799c28`, with zero ahead/behind; `origin/HEAD` points to `origin/master`. `git branch --all --no-merged origin/master` returned no refs, so 0 branches remain unmerged.
 - Initial plain `git status` inventory: 171 path entries (37 tracked unstaged edits and 134 untracked entries, with directories collapsed); none were staged. This was not a file count.
@@ -9,7 +9,7 @@
 - Before CH-025 evidence publication, plain status reported 169 path entries: 35 tracked unstaged edits and 134 collapsed untracked entries. The expanded count was 205 dirty files (35 tracked unstaged, 170 individual untracked, 0 staged); `recovery-artifacts/` had 712 files totaling 2,414,288 bytes, including 145 untracked files totaling 483,927 bytes.
 - After CH-025 evidence publication, plain status has 165 path entries (35 tracked unstaged edits and 130 untracked entries); expanded status has 201 dirty files (35 tracked unstaged, 166 individual untracked, 0 staged). `recovery-artifacts/` still has 712 files totaling 2,414,288 bytes, with 141 untracked files totaling 459,342 bytes.
 - After RPD-010/RPD-015 clarification reached `origin/master` as `059b80fdf`, expanded status has 200 dirty files (34 tracked unstaged, 166 individual untracked, 0 staged); post-push fetch confirmed zero ahead/behind and no unmerged branch refs.
-- The two compile-only recovery logs were removed through the new reviewed cleanup workflow. Its test passed 5/5 after an expected pre-implementation import failure; exact-path verification passed and the immediate owned-temp audit returned total `0`. The two helper scripts are staged with their Make targets; expanded status remains 200 (34 modified tracked paths, 2 staged additions, 164 untracked).
+- The two compile-only recovery logs were removed through the reviewed cleanup workflow. Its 5 safety tests passed after the expected pre-implementation import failure; exact-path verification passed and the immediate owned-temp audit returned total `0`. Commit `ac8df3783` publishes the helper scripts and Make targets; post-push fetch confirmed `HEAD = FETCH_HEAD = origin/master` with zero ahead/behind. Expanded status is now 198 dirty files (34 modified tracked paths, 164 untracked); only local branch is `master`, with no unmerged remote refs.
 - [x] 2026-12-24 01:42 (0:04) Verified primary branch, unmerged-branch count, dirty-path inventory, baseline Markdown check, and owned-temp cleanup.
 - [x] 2026-12-24 01:54 (0:04) Clarified CH-047's differing row-count comparison in both docs; `verify-benchmark-md-update` passed and `547b6f546` reached `origin/master`.
 - [x] 2026-12-24 02:01 (0:04) Re-ran `make -s test-m052aa-native-join`; ordered duplicate matches, NULL extension, post-join NULL filtering, and fallback plan checks passed (`hat/hatSql` 0.011s; wrapper about 37s). The exact test scratch prefix was empty afterward; test-only commit `f9580c682` reached `origin/master`.
@@ -19,6 +19,7 @@
 - [x] 2026-12-24 02:38 (0:09) Recorded the M052AA fallback-plan recheck; `verify-benchmark-md-update` passed, the owned-temp audit was empty, and `19717eb53` reached `origin/master`.
 - [x] 2026-12-24 04:14 (0:01) Published TT-011 recheck/host-deferral record as `b9168f97e`; fresh pre/post-push fetches confirmed zero ahead/behind.
 - [x] 2026-12-24 04:15 (0:03) Added the script-backed recovery-artifact plan/apply/verify workflow; its pre-implementation test failed on the expected missing module, then all 5 safety tests passed. Removed the two unreferenced compile-only logs and verified both absent; scratch audit returned total `0`.
+- [x] 2026-12-24 04:25 (0:10) Published the reviewed cleanup workflow as `ac8df3783`; post-push fetch verified `master` equals `origin/master` with zero ahead/behind. Both staging patch files and their plans were verified absent from `/tmp`.
 - [ ] Classify the dirty paths into independently useful validated changes, pending candidates, recovery evidence, and verified disposable artifacts.
 - [ ] Commit and push each validated useful change to `origin/master`, checking primary-branch sync between changes.
 - [ ] Resolve remaining dirty paths by publishing validated work or removing only reviewed disposable artifacts; preserve active and recovery data.
