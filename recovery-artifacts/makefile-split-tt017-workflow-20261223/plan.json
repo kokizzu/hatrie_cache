@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "7399a6901c222d7191dbb2b46a8796f5bc9616ea80172472eb571aa71c62cbad",
+  "source_line_count": 4948,
+  "start_line": 524,
+  "end_line": 559,
+  "end_anchor": "include make/mz042-dependency-graph-targets.mk",
+  "section_sha256": "317ba9c176ead37e788ae0049d6fae3ed1c1b03bf33933ddcfc63c6ab2419726",
+  "section_line_count": 36,
+  "module_sha256": "7e942973e04d5e05ae4019a437289b51ebe78ee8ee818469090a5923e296eec9",
+  "module_line_count": 35,
+  "separator_newlines": 1,
+  "destination": "make/tt017-workflow-targets.mk",
+  "include_line": "include make/tt017-workflow-targets.mk"
+}
