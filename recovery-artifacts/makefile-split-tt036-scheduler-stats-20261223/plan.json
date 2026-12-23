@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "683df506a740c27939005338756a47f24542e247592cecd21ba4f58f3109f3b0",
+  "source_line_count": 5241,
+  "start_line": 463,
+  "end_line": 492,
+  "end_anchor": "test-ch048-numeric-predicate-kernel:",
+  "section_sha256": "5185a9841ecb4e84ce1f2ba02e75f1b54839d3efcbbf38bef094c65fe428b34b",
+  "section_line_count": 30,
+  "module_sha256": "5242f64479dee06a72db6a0cdadc593d212e5dfe2be20f51e7580ccb06e98bda",
+  "module_line_count": 29,
+  "separator_newlines": 1,
+  "destination": "make/tt036-scheduler-stats-targets.mk",
+  "include_line": "include make/tt036-scheduler-stats-targets.mk"
+}
