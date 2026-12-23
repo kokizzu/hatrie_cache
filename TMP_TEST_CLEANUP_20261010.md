@@ -4,7 +4,8 @@
 
 - `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.015s; target wall time about 0:30). The runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-parity.mZGMcQ`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
 - The 10:16:25 SGT host screen was `10.34/10.56/9.95` with 12 runnable tasks on 32 CPUs, so the scheduled benchmark was not started. No schedule receipt, benchmark scratch, A/A timing, or candidate timing was created. No deletion of unrelated `/tmp` paths was attempted.
-- `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned total `0`, `remaining: []`. `git diff --check` passed for the three checkpoint files. Publication receipt is pending.
+- `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned total `0`, `remaining: []`. `git diff --check` passed for the three checkpoint files.
+- Publication commit `271ab4158a23c1df133c8145ab39aa3ffaee5750` was pushed to `origin/master`; the 10:23 SGT post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 
 ## T237 pool health-check crosswalk — 2026-12-23 10:05 SGT
 
