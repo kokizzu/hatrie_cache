@@ -46723,6 +46723,13 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - `make -s benchmark-ch048-between-thread-cpu` sampled load1/load5/load15 `9.49/7.77/6.50`, 2 runnable tasks on 32 CPUs. Load1 failed the strict `8/8` gate; the target printed `runner_not_invoked` and `calibration_result=deferred` in `0.06s`. No setup, unchanged-source control, or candidate timing ran. Do not reuse this sample.
 - The immediate owned-temp audit returned total `0`, `remaining: []`; the evidence directory still contains only the two previous helper logs. Production remains unchanged and unaccepted, with no candidate performance result.
 
+## CH-048 dynamic BETWEEN schedule 002 — inner host-gate deferral — 2026-12-23 08:53 SGT
+
+- `make -s benchmark-ch048-between-thread-cpu` passed the outer gate and completed all eight unchanged-source control pairs at 256 rows. Every sample used `165,320 B/op` and `831 allocs/op`; these samples alone do not satisfy the registered two-size control gate.
+- At the first 4096-row control pair, the fresh in-test gate deferred with load1/load5/load15 `7.39/6.08/6.12`, 10 runnable tasks, and 32 CPUs. The strict runnable limit is 8. No 4096-row sample or candidate timing ran. The test returned `control_result=deferred reason=inner_host_gate`; do not count this as a candidate result.
+- The runner took about `3:00` end-to-end; the Go test body took `14.490s`. Evidence: `recovery-artifacts/ch048-dynamic-numeric-between-thread-cpu-20261221/test-20261223T004923.921845Z.log`. The isolated runner removed scratch, `make -s optimization-tmp-current-status` returned total `0`, and exact `/tmp/hatrie-cache-ch048-between-thread-cpu.*` / `/tmp/hatrie-sql-in-*` scans were empty.
+- Keep the schedule pending. Retry only after a later fresh eligible gate; candidate timing remains blocked until complete unchanged-source controls pass for both row counts.
+
 ## M052ae paired-control one-shot host-gate deferral — 2026-12-22 14:03 SGT
 
 - A fresh `/proc/loadavg` sample at 14:03:32 SGT was `10.08/10.85/11.32`, with 10 runnable tasks on 32 logical CPUs. All load windows exceeded the strict `<8` limit, and runnable tasks exceeded the limit of 8.

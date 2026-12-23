@@ -1,5 +1,20 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3964 CH-048 schedule 002 deferred inside unchanged-source control — 2026-12-23 08:53 SGT
+
+- The fixed Linux online-CPU gate now uses `/sys/devices/system/cpu/online`, avoiding the affinity-limited `runtime.NumCPU()` false rejection. Test-first coverage for CPU-list parsing passed in `make -s test-ch048-between-thread-cpu-go-harness` (Go package `0.005s`).
+- The expected-red helper compile run failed only because the online CPU-list parser was not implemented yet; evidence: `recovery-artifacts/ch048-dynamic-numeric-between-thread-cpu-20261221/test-20261223T004249.760698Z.log`. After implementation, the helper harness passed; evidence: `recovery-artifacts/ch048-dynamic-numeric-between-thread-cpu-20261221/test-20261223T004537.368303Z.log`. No production SQL behavior changed.
+- `make -s benchmark-ch048-between-thread-cpu` entered schedule 002 after the outer gate. It completed the eight unchanged-source control pairs at 256 rows, then deferred at the first 4096-row pair because runnable tasks reached `10` (limit `8`); the in-test load sample was `7.39/6.08/6.12` on 32 CPUs. Candidate timing never started. The 256-row samples all matched at `165,320 B/op` and `831 allocs/op`; this partial control is not a complete stability result.
+- The runner exited 0 with `control_result=deferred reason=inner_host_gate`. Elapsed time was about `3:00`; the Go test body took `14.490s`. Evidence is `recovery-artifacts/ch048-dynamic-numeric-between-thread-cpu-20261221/test-20261223T004923.921845Z.log`. Runner scratch was removed; immediate owned-temp audit returned total `0`, and exact CH-048 `/tmp` scans were empty.
+- This is an environment deferral, not a performance result. Keep the candidate unaccepted; do not start candidate timing until complete controls pass for both row counts.
+- [x] 2026-12-23 08:53 (0:04) Fixed the online CPU-count test harness gate test-first, passed its focused Go harness, ran the guarded schedule to an inner host-gate defer, and verified cleanup.
+- [ ] Rerun CH-048 schedule 002 only after a fresh strict gate passes; require complete stable unchanged-source controls at both row counts before candidate timing.
+- [ ] Develop a materially different bitmap set-operation candidate that avoids the dense and sparse OR regressions; add focused tests before production changes and preregister a new schedule.
+- [ ] Requalify M052ae only with a materially different A/A control addressing allocation variation and timing instability.
+- [ ] Recheck MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse its failed host sample.
+- [ ] Complete row-level source-to-source catalog mapping and derive the unique eligible optimization count.
+- Current whole-file checkbox count: 25,503 complete / 9,364 unfinished, recounted from the markers in `GOAL_PROGRESS.md`; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3963 CH-038 schedule 001 rejected and rolled back — 2026-12-23 08:27 SGT
 
 - The fresh prewarm and post-warm host gates passed. All nine workload A/A controls also passed: each arm's median ratio was within 5%, each workload had at least 8/10 pair ratios within 10%, and exact median bytes/op and allocations/op matched.

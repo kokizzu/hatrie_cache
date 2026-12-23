@@ -1,0 +1,35 @@
+=== RUN   TestCH048DynamicBetweenThreadCPUCalibration
+    ch048_dynamic_between_thread_cpu_linux_test.go:53: CH048_THREAD_CPU_HOST_GATE phase=control stage=setup pair=0 pass load=7.8/6.09/6.13 runnable=3 cpus=32
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_HOST_GATE phase=control stage=resource pair=1 pass load=7.8/6.09/6.13 runnable=3 cpus=32
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_HOST_GATE phase=control stage=resource pair=1 pass load=7.8/6.09/6.13 runnable=8 cpus=32
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_HOST_GATE phase=control stage=pair pair=1 pass load=7.8/6.09/6.13 runnable=7 cpus=32
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=01 side=same_a cpu_ns/op=140006 wall_ns/op=141289 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=01 side=same_b cpu_ns/op=142498 wall_ns/op=143828 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_HOST_GATE phase=control stage=pair pair=2 pass load=7.65/6.09/6.12 runnable=5 cpus=32
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=02 side=same_b cpu_ns/op=145848 wall_ns/op=147478 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=02 side=same_a cpu_ns/op=140485 wall_ns/op=141482 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_HOST_GATE phase=control stage=pair pair=3 pass load=7.65/6.09/6.12 runnable=3 cpus=32
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=03 side=same_a cpu_ns/op=137742 wall_ns/op=138921 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=03 side=same_b cpu_ns/op=139579 wall_ns/op=140476 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_HOST_GATE phase=control stage=pair pair=4 pass load=7.65/6.09/6.12 runnable=3 cpus=32
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=04 side=same_b cpu_ns/op=140817 wall_ns/op=141674 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=04 side=same_a cpu_ns/op=142310 wall_ns/op=143561 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_HOST_GATE phase=control stage=pair pair=5 pass load=7.65/6.09/6.12 runnable=2 cpus=32
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=05 side=same_a cpu_ns/op=142525 wall_ns/op=143541 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=05 side=same_b cpu_ns/op=142450 wall_ns/op=144004 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_HOST_GATE phase=control stage=pair pair=6 pass load=7.6/6.1/6.13 runnable=4 cpus=32
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=06 side=same_b cpu_ns/op=141460 wall_ns/op=142585 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=06 side=same_a cpu_ns/op=143116 wall_ns/op=144498 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_HOST_GATE phase=control stage=pair pair=7 pass load=7.6/6.1/6.13 runnable=3 cpus=32
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=07 side=same_a cpu_ns/op=143261 wall_ns/op=144369 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=07 side=same_b cpu_ns/op=141170 wall_ns/op=142347 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_HOST_GATE phase=control stage=pair pair=8 pass load=7.6/6.1/6.13 runnable=5 cpus=32
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=08 side=same_b cpu_ns/op=139553 wall_ns/op=140612 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_SAMPLE phase=control rows=256 pair=08 side=same_a cpu_ns/op=139192 wall_ns/op=140085 B/op=165320 allocs/op=831
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_HOST_GATE phase=control stage=resource pair=1 pass load=7.6/6.1/6.13 runnable=6 cpus=32
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_HOST_GATE phase=control stage=resource pair=1 pass load=7.39/6.08/6.12 runnable=3 cpus=32
+    ch048_dynamic_between_thread_cpu_linux_test.go:57: CH048_THREAD_CPU_HOST_GATE phase=control stage=pair pair=1 defer load=7.39/6.08/6.12 runnable=10 cpus=32 failed=runnable
+    ch048_dynamic_between_thread_cpu_linux_test.go:59: CH048_THREAD_CPU_CONTROL=DEFER
+--- PASS: TestCH048DynamicBetweenThreadCPUCalibration (14.48s)
+PASS
+ok  	hatrie_cache/hat/hatSql	14.490s

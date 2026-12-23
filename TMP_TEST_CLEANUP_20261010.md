@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3964 CH-048 schedule-002 inner host-gate deferral and cleanup — 2026-12-23 08:53 SGT
+
+- `make -s test-ch048-between-thread-cpu-go-harness` passed the focused online CPU-list parsing and host-gate helper tests (`hat/hatSql`, `0.005s`). The expected-red compile run and passing run each removed their owned scratch; immediate audits were zero and exact `/tmp/hatrie-cache-ch048-between-thread-cpu.*` / `/tmp/hatrie-sql-in-*` scans were empty.
+- `make -s benchmark-ch048-between-thread-cpu` completed the eight 256-row unchanged-source control pairs, then deferred at the first 4096-row pair because the fresh in-test sample had 10 runnable tasks (limit 8). No candidate timing ran. Runner elapsed about `3:00`; the Go test body took `14.490s`.
+- Evidence: `recovery-artifacts/ch048-dynamic-numeric-between-thread-cpu-20261221/test-20261223T004923.921845Z.log`. The runner reported scratch removed; immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`; the exact prefix scan returned no paths. No deletion was needed.
+
 ## CP3947 TT-011 candidate comparison cleanup — 2026-12-23 04:11 SGT
 
 - `make -s benchmark-tt011-point-in-time-restore-c291` passed the fresh strict host gate and completed all five samples; target wall time was about 0:31 and the Go benchmark body reported 1.434s. The candidate comparison was inconclusive because the unchanged default-restore control shifted 15.1% and the candidate point-in-time sample max/min spread was 17.1%; no candidate gain or regression was accepted.
