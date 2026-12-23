@@ -127,6 +127,20 @@
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
 - Current whole-file dash-list marker recount after CP4087 publication: 25,577 complete / 9,645 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
 
+## Active checkpoint — CP4086 mapped Backlog MZ-07 frontier-aware source backpressure — 2026-12-23 21:57 SGT
+
+- MZ-07 owns opt-in `hatPipeline.FrontierBackpressure`. It gates future producer admission against a consumer frontier; it stores no records and cannot bound work already buffered. No non-test in-repo caller was found, so existing source paths and defaults are unchanged.
+- Tests cover admission bounds, monotone consumer progress, cancellation/wakeup, close, zero-value defaults, and saturated frontier arithmetic. Saved lower-bound timings are 1.683 ns/op for no-lock arithmetic, 6.371 ns/op for admitted `TryAdmit`, 5.373 ns/op for admitted `Wait`, and 6.360 ns/op for rejected `TryAdmit`, all allocation-free. This is opt-in coordination cost, not an end-to-end source throughput win.
+- M-U03 page ingestion is adjacent; M-U27 publication slow-consumer, M-U43 sink frontier pressure, and M-U48 connector health have different boundaries. Engine MZ-007 stale-read rejection is a numeric collision. Round 2 M230 is the closest proposed integration but its exact `MaxLag: 0` behavior rejects a fresh subscriber's first event; do not retry that SHA unchanged. TR-05/TR-50 are queue/byte backpressure, and RPD-014 limits maintenance concurrency. No exact ClickHouse, FTS, or Materialize I/O owner was found.
+- No MZ-07-specific failed candidate was found. Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool), each with an immediate owned-temp audit of `total: 0`, `remaining: []`. No Go test or benchmark ran for this documentation-only mapping; unrelated duplicate Make recipe warnings remain.
+- [x] 2026-12-23 21:57 (0:04) Completed Backlog MZ-07 owner, contract limits, caller census, benchmark cost, catalog overlaps, and no-retry evidence.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish CP4086/MZ-07 crosswalk and checkpoint to verified `origin/master` after isolated diff review.
+- [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
+- Pre-publication whole-file dash-list marker recount after CP4086: 25,577 complete / 9,645 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
+
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` ran the published runner's fresh prewarm gate and deferred at load1/load5/load15 `8.65/8.41/8.93`, with 17 runnable tasks on 32 CPUs (`limit=8/8`, failed `load1,load5,load15,runnable`). It exited `2` before warmup; no A/A or candidate timing ran, no performance result exists, and the one-shot receipt remains absent.

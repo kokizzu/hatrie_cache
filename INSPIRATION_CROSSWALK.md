@@ -1580,6 +1580,51 @@ crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
 
+### Backlog owner detail: MZ-07 frontier-aware source backpressure
+
+Backlog `MZ-07` is the opt-in `hatPipeline.FrontierBackpressure` admission
+gate. A producer may advance only within the configured distance of the
+consumer frontier; `TryAdmit` rejects beyond the limit, while `Wait` blocks
+with context cancellation. `AdvanceConsumed` is monotone, saturating frontier
+arithmetic avoids overflow, and idempotent `Close` wakes blocked waiters.
+`Stats` reports frontier, lag, admission, blocked-attempt, and closed state.
+`MaxLag: 0` selects the 1,024-unit default only after explicit construction.
+The gate stores frontier counters only: it does not retain records or cap
+records already queued. Callers must place it before their own bounded queue
+and choose a meaningful frontier domain.
+
+A repository-wide non-test search found only the constructor definition and
+no application call to `NewFrontierBackpressure`/`TryAdmit`. The focused tests
+cover admission bounds and consumed-frontier monotonicity, wake/cancel
+behavior, nil context and zero-value defaults, saturation near `MaxUint64`,
+and close waking a blocked wait. The saved five-sample lower-bound control
+uses only frontier arithmetic at 1.683 ns/op; admitted `TryAdmit` is 6.371
+ns/op, admitted `Wait` is 5.373 ns/op, and rejected `TryAdmit` is 6.360 ns/op,
+all with 0 B/op and 0 allocations. The control omits the gate's mutex and
+state update, and the benchmark is not an end-to-end source throughput test.
+This optional coordination capability pays about 4 ns for admission safety
+and intentionally reduces producer throughput when the consumer lags; it is
+not an optimization to an existing application path. No default changes.
+
+Product `M-U03` already has page/row backpressure for atomic external snapshot
+ingestion, while MZ-07 gates admission in a caller-owned source pipeline.
+Product `M-U27` handles slow publication subscribers, `M-U43` gates sink
+output by acknowledged frontier, and `M-U48` retries/quarantines unhealthy
+connectors; these are adjacent lifecycle boundaries, not the same source
+admission point. Engine `MZ-007` stale-read rejection is a numeric collision.
+Round 2 `M230` is the closest proposed `SpaceChangefeed` integration, but its
+exact SHA `d10337583cf226dbf24261438a079dbbf3feed50` changes the publish
+contract and its accepted `MaxLag: 0` rejects the first event for a fresh
+subscriber. Do not retry it unchanged; the generic MZ-07 gate remains
+unwired. Backlog `TR-05` orders relay/applier queues and `TR-50` budgets
+replication bytes rather than source frontiers. Redpanda `RPD-014` bounds
+maintenance concurrency, not source lag. No exact ClickHouse, FTS, or
+Materialize I/O owner was found. Exclude MZ-07 from the behavior-preserving
+optimization count until an existing source caller and matched end-to-end
+workload show net benefit without changing its admission contract. See the
+[MZ-07 guide](MZ007_FRONTIER_SOURCE_BACKPRESSURE.md), [saved benchmark](BENCHMARK.md#mz-07-frontier-aware-source-backpressure),
+and [M230 failure record](BENCHMARK.md#defer-m230-space-changefeed-frontier-backpressure-zero-lag-001).
+
 ### Backlog owner detail: MZ-08 compact frontier antichain
 
 Backlog `MZ-08` is the opt-in `hatPipeline.FrontierAntichain`, a bounded flat
