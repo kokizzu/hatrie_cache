@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/tt048-priority-visibility-queue.mk",
+  "source_sha256": "9d71beec6b44df95ffd0cadbab807a3d9025559bb2464198284339913bb5a758",
+  "source_line_count": 3419,
+  "start_line": 1938,
+  "end_line": 2117,
+  "end_anchor": ".PHONY: test-mz024-arrangement-selection",
+  "section_sha256": "7ab50e6c8ea6857f0f688145ad4d2482050bf654f660e2a05abcbd14cf0d6ac3",
+  "section_line_count": 180,
+  "module_sha256": "4ca938f65de743532ec7c9bf3c1797ee5c09ff5c8006472985303cb9dfb474db",
+  "module_line_count": 179,
+  "separator_newlines": 1,
+  "destination": "make/sql-ch006-ch012-targets.mk",
+  "include_line": "include make/sql-ch006-ch012-targets.mk"
+}
