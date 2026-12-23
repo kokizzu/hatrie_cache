@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "a825538d6a6a168d54224343281aaf43c49a886b0e876060d7cee4c736d7a95c",
+  "source_line_count": 5269,
+  "start_line": 461,
+  "end_line": 490,
+  "end_anchor": "test-tt036-scheduler-stats:",
+  "section_sha256": "7a6185ad92fdb477d489a7076a1a80b4b5b06b0825acc7283dd748a722f7ad61",
+  "section_line_count": 30,
+  "module_sha256": "7fa0e08cb958c7121f209cc7da584a4c1898ae69bfccdce74fa700a7c6a617ac",
+  "module_line_count": 29,
+  "separator_newlines": 1,
+  "destination": "make/sql-mz027-arrangement-stats-targets.mk",
+  "include_line": "include make/sql-mz027-arrangement-stats-targets.mk"
+}
