@@ -12,7 +12,7 @@
 - [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
 - [x] 2026-12-23 22:48 (0:12) Published CP4094 to `origin/master` as `a8fed5a66`; post-push fetch confirmed zero ahead/behind.
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
-- Published-snapshot marker count after CP4092 mapping: 25,446 complete / 9,178 unfinished. The active worktree also includes uncommitted progress entries and counts 25,569 / 9,651; neither literal `- [x]` / `- [ ]` total is a unique eligible optimization count.
+- Published-snapshot marker count after CP4092 publication: 25,447 complete / 9,177 unfinished. The active worktree also includes uncommitted progress entries and counts 25,570 / 9,650; neither literal `- [x]` / `- [ ]` total is a unique eligible optimization count.
 
 ## Active checkpoint — CP4093 mapped Backlog MZ-14 Avro schema registry — 2026-12-23 22:30 SGT
 
@@ -40,7 +40,7 @@
 - [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
 - [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
 - [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
-- [ ] Publish the validated MZ-13 documentation checkpoint to verified `origin/master`; keep unrelated work unstaged.
+- [x] 2026-12-23 23:18 (0:10) Published CP4092 to `origin/master` as `c0f43882c`; post-push fetch confirmed zero ahead/behind.
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
 - Current whole-file dash-list marker recount after CP4092: 25,564 complete / 9,644 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
 

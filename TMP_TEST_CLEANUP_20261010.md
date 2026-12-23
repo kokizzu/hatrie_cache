@@ -20,6 +20,10 @@
 
 - Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran for the documentation-only source mapping, and no task-owned `/tmp` path was created.
 
+## CP4092 Markdown publication receipt — 2026-12-23 23:18 SGT
+
+- Published the three-path MZ-13 checkpoint as `c0f43882caab760d921079c29a16079bef829272` to verified `origin/master`. Post-push fetch confirmed `HEAD`, `FETCH_HEAD`, and `origin/master` match, with zero ahead/behind.
+
 ## CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` exited `2` at the fresh prewarm gate (`8.65/8.41/8.93`, 17 runnable tasks, 32 CPUs); no warmup, A/A timing, candidate timing, or schedule receipt occurred.
