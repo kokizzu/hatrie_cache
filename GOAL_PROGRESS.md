@@ -9,12 +9,13 @@
 - The selective production implementation remains unaccepted and unbenchmarked. Focused Go parity/ownership verification has passed; schedule 002 remains pending fresh strict host gates and its registered performance thresholds.
 - [x] 2026-12-23 09:23 (0:11) Implemented and verified the selective candidate evaluator and one-shot runner guards test-first; all 16 harness tests passed, closed schedule 001 refused replay, and cleanup checks were empty.
 - [x] 2026-12-23 09:28 (0:05) Ran `make -s test-ch038-bitmap-setops-parity` against the selective production code; exact OR/AND/XOR result parity and input ownership passed (`hat/hatSql`, 0.015s), runner scratch was removed, and the immediate owned-temp audit and exact CH-038 scan were empty.
+- [x] 2026-12-23 09:32 (0:04) Published the harness and test checkpoint as `168a14e365a07c84bda81cc075beb080bc5f006e`; post-push fetch verified it on `origin/master` with zero ahead/behind. The unaccepted production candidate and unrelated work remain uncommitted and preserved.
 - [ ] Run selective schedule 002 only after its fresh strict gates; accept only if the preregistered latency/resource/allocation limits pass, otherwise restore production code and record the rejection.
 - [ ] Rerun CH-048 schedule 002 only after a fresh strict gate passes; require complete stable unchanged-source controls at both row counts before candidate timing.
 - [ ] Requalify M052ae only with a materially different A/A control addressing allocation variation and timing instability.
 - [ ] Recheck MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse its failed host sample.
 - [ ] Complete row-level source-to-source catalog mapping and derive the unique eligible optimization count.
-- Current whole-file checkbox count: 25,506 complete / 9,369 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+- Current whole-file checkbox count: 25,507 complete / 9,369 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
 
 ## Active checkpoint — CP3965 CH-038 selective set-operation candidate preregistered — 2026-12-23 09:12 SGT
 
