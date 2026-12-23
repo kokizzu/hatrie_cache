@@ -8,11 +8,12 @@
 - Current expanded dirty inventory is 191 files: 30 modified tracked and 161 untracked (default status collapses these into 125 untracked entries); nothing is staged. The private checklist path is read-only under the current runtime, so this project checkpoint is the writable resume record.
 - [x] 2026-12-24 05:04 (0:05) Published the T236 benchmark disposition and crosswalk links; post-push fetch verified the commit on `origin/master`.
 - [x] 2026-12-24 05:25 (0:03) Published T-U54 duplicate-window correctness fix as `0b1b4b4b1`; post-push fetch confirmed zero ahead/behind. Existing focused red/pass, race, and vet evidence was reused; its caller-level performance gate remains open, so no speedup is claimed.
+- [x] 2026-12-24 05:30 (0:01) Checked the applied CH-048 split plan once; `makefile-split-verify` failed because include reconstruction differs from the recorded pre-split Makefile. Preserved the plan as recovery evidence, made no source edit, and will not retry it unchanged. The immediate owned-temp audit returned total `0`.
 - [ ] Classify the 30 remaining modified tracked paths by ownership, validation, and publishability.
 - [ ] Classify the 161 individual untracked files as active work, cited recovery evidence, or verified disposable artifacts; preserve unknown and recovery data.
 - [ ] Publish each independently validated useful change to `origin/master`; record or reject regressions without retrying unchanged failures.
 - [ ] Resolve exact remaining paths by publication or reviewed cleanup, then verify the final worktree and branch inventory.
-- Current cleanup-scope count: 2 finished, 4 pending; the wider optimization catalog remains open and its unique eligible count is unknown.
+- Current cleanup-scope count: 3 finished, 4 pending; the wider optimization catalog remains open and its unique eligible count is unknown.
 
 
 ## Active checkpoint — primary-branch worktree cleanup — 2026-12-24 04:25 SGT
