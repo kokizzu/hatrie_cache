@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "6d3d87ec0988572909d924c9724a431841898dd8f1cdabd2e31d5f5dc69719e8",
+  "source_line_count": 5106,
+  "start_line": 506,
+  "end_line": 527,
+  "end_anchor": "include make/m065-kernel-workflow-targets.mk",
+  "section_sha256": "e4240f3de02b7675c68b3b68f0755edfd8b2f32180f52e1eb260b51092810760",
+  "section_line_count": 22,
+  "module_sha256": "e4240f3de02b7675c68b3b68f0755edfd8b2f32180f52e1eb260b51092810760",
+  "module_line_count": 22,
+  "separator_newlines": 0,
+  "destination": "make/sql-ch030-group-key-budget-targets.mk",
+  "include_line": "include make/sql-ch030-group-key-budget-targets.mk"
+}
