@@ -26707,6 +26707,13 @@ consume the schedule. The schedule-001 target must refuse replay; schedule 002
 uses a separate one-shot receipt and Make target. Do not use this preregistration
 to rerun the all-operation candidate.
 
+Harness status on 2026-12-23: the test-first selective evaluator and one-shot
+schedule guard passed all 16 Python tests. The retired schedule-001 Make target
+refused replay before runner startup. The selective production source still
+passed the focused `TestCH038BitmapSetOpsBenchmarkParity` test, including exact
+result and input-ownership checks. Schedule 002 still needs fresh strict
+calibration; there is no schedule-002 performance result yet.
+
 ## CH-040 t-digest percentile
 
 This benchmark compares the existing GK-style `APPROX_PERCENTILE` aggregate

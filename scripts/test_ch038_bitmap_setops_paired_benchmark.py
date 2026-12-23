@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -41,6 +43,30 @@ class CH038PairedBenchmarkTests(unittest.TestCase):
         self.assertIn(f"-benchtime={BENCHTIME}", command)
         self.assertIn("-count=1", command)
         self.assertIn("-cpu=1", command)
+
+    def test_closed_schedule_001_is_refused(self) -> None:
+        self.assertEqual("002", paired.validate_schedule_id("002"))
+        with self.assertRaisesRegex(ValueError, "schedule 001 is closed"):
+            paired.validate_schedule_id("001")
+
+    def test_schedule_receipt_claim_is_one_shot_and_closes(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="hatrie-ch038-schedule-test-") as scratch:
+            receipt = Path(scratch) / "receipt.json"
+
+            paired.ensure_schedule_available(receipt)
+            paired.claim_schedule_receipt(receipt, "002")
+            with self.assertRaisesRegex(RuntimeError, "already exists"):
+                paired.ensure_schedule_available(receipt)
+
+            paired.close_schedule_receipt(
+                receipt, "002", exit_code=1, outcome="candidate_rejected"
+            )
+
+            with receipt.open(encoding="utf-8") as saved:
+                recorded = json.load(saved)
+            self.assertEqual("closed", recorded["status"])
+            self.assertEqual("candidate_rejected", recorded["outcome"])
+            self.assertEqual(1, recorded["exit_code"])
 
     def test_warmup_does_not_run_timed_benchmarks(self) -> None:
         command = build_warmup_command()
@@ -142,11 +168,48 @@ class CH038PairedBenchmarkTests(unittest.TestCase):
         accepted, summaries = evaluate_candidate(self._candidate_measurements())
 
         self.assertTrue(accepted)
-        self.assertLessEqual(summaries[WORKLOADS[0]]["median_ns_ratio"], 1.03)
+        self.assertLessEqual(summaries[WORKLOADS[1]]["median_ns_ratio"], 1.03)
         self.assertLess(
-            summaries[WORKLOADS[0]]["median_candidate_allocs_per_op"],
-            summaries[WORKLOADS[0]]["median_baseline_allocs_per_op"],
+            summaries[WORKLOADS[1]]["median_candidate_allocs_per_op"],
+            summaries[WORKLOADS[1]]["median_baseline_allocs_per_op"],
         )
+
+    def test_selective_candidate_keeps_or_unchanged_and_saves_and_xor_allocations(self) -> None:
+        measurements: list[Measurement] = []
+        for pair in range(1, 11):
+            for case in WORKLOADS:
+                operation = case.rsplit("/", 1)[1]
+                for variant in ("baseline", "candidate"):
+                    streamed = variant == "candidate" and operation in {
+                        "BITMAP_AND",
+                        "BITMAP_XOR",
+                    }
+                    measurements.append(
+                        Measurement(
+                            pair,
+                            case,
+                            variant,
+                            1000 if not streamed else 990,
+                            512 if not streamed else 496,
+                            8 if not streamed else 7,
+                        )
+                    )
+
+        accepted, summaries = evaluate_candidate(measurements)
+
+        self.assertTrue(accepted)
+        for case in WORKLOADS:
+            summary = summaries[case]
+            if case.endswith("/BITMAP_OR"):
+                self.assertEqual(
+                    summary["median_baseline_allocs_per_op"],
+                    summary["median_candidate_allocs_per_op"],
+                )
+            else:
+                self.assertLess(
+                    summary["median_candidate_allocs_per_op"],
+                    summary["median_baseline_allocs_per_op"],
+                )
 
     def test_candidate_rejects_allocation_or_latency_regression(self) -> None:
         allocation_regression = self._candidate_measurements()
@@ -181,10 +244,11 @@ class CH038PairedBenchmarkTests(unittest.TestCase):
     def _candidate_measurements(candidate_scale: float = 1.0) -> list[Measurement]:
         samples: list[Measurement] = []
         for pair in range(1, 11):
-            for index, case in enumerate(WORKLOADS):
+            for case in WORKLOADS:
+                operation = case.rsplit("/", 1)[1]
                 for variant in ("baseline", "candidate"):
                     candidate = variant == "candidate"
-                    allocation_saving = index < 3 or index >= 6
+                    allocation_saving = operation in {"BITMAP_AND", "BITMAP_XOR"}
                     allocations = 8 - int(candidate and allocation_saving)
                     samples.append(
                         Measurement(

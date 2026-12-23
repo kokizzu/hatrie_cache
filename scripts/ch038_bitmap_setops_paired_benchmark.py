@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import os
@@ -32,6 +33,9 @@ OPERATIONS = ("BITMAP_OR", "BITMAP_AND", "BITMAP_XOR")
 WORKLOADS = tuple(f"{shape}/{operation}" for shape in SHAPES for operation in OPERATIONS)
 FIXTURE_FILES = ("hat/hatSql/ch038_bitmap_setops_benchmark_test.go",)
 CANDIDATE_SOURCE_FILES = ("hat/hatSql/bitmap_aggregates.go",)
+SCHEDULE_002_RECEIPT = (
+    "recovery-artifacts/ch038-bitmap-setops-schedule-002-20261223/receipt.json"
+)
 
 
 @dataclass(frozen=True)
@@ -42,6 +46,93 @@ class Measurement:
     ns_per_op: float
     bytes_per_op: int
     allocs_per_op: int
+
+
+def validate_schedule_id(schedule_id: str) -> str:
+    """Refuse replay of schedule 001 and accept only the preregistered 002."""
+    if schedule_id == "001":
+        raise ValueError("schedule 001 is closed; use its recorded result")
+    if schedule_id != "002":
+        raise ValueError(f"unsupported CH-038 schedule {schedule_id!r}; only 002 is open")
+    return schedule_id
+
+
+def ensure_schedule_available(receipt_path: Path) -> None:
+    """Reject a schedule whose one-shot receipt already exists."""
+    if receipt_path.exists():
+        raise RuntimeError(
+            f"schedule receipt already exists; refusing replay: {receipt_path}"
+        )
+
+
+def claim_schedule_receipt(receipt_path: Path, schedule_id: str) -> None:
+    """Atomically claim the one-shot schedule before its first A/A timing."""
+    receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        descriptor = os.open(
+            receipt_path,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+            0o600,
+        )
+    except FileExistsError as error:
+        raise RuntimeError(
+            f"schedule receipt already exists; refusing replay: {receipt_path}"
+        ) from error
+
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as receipt:
+            json.dump(
+                {
+                    "schedule_id": schedule_id,
+                    "status": "running",
+                    "started_unix": time.time(),
+                },
+                receipt,
+                indent=2,
+                sort_keys=True,
+            )
+            receipt.write("\n")
+            receipt.flush()
+            os.fsync(receipt.fileno())
+    except BaseException:
+        receipt_path.unlink(missing_ok=True)
+        raise
+
+
+def close_schedule_receipt(
+    receipt_path: Path,
+    schedule_id: str,
+    *,
+    exit_code: int,
+    outcome: str,
+) -> None:
+    """Atomically persist a terminal outcome for the consumed schedule."""
+    receipt = {
+        "schedule_id": schedule_id,
+        "status": "closed",
+        "exit_code": exit_code,
+        "outcome": outcome,
+        "finished_unix": time.time(),
+    }
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=receipt_path.parent,
+            prefix=".ch038-receipt-",
+            suffix=".tmp",
+            delete=False,
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+            json.dump(receipt, temporary, indent=2, sort_keys=True)
+            temporary.write("\n")
+            temporary.flush()
+            os.fsync(temporary.fileno())
+        os.replace(temporary_path, receipt_path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
 
 
 def build_pair_schedule(pair_count: int) -> list[tuple[int, str, str]]:
@@ -197,6 +288,7 @@ def evaluate_candidate(
 
     accepted = True
     for case, summary in summaries.items():
+        operation = case.rsplit("/", 1)[1]
         ratio = float(summary["median_ns_ratio"])
         accepted = accepted and ratio <= 1.03
         accepted = accepted and (
@@ -207,7 +299,7 @@ def evaluate_candidate(
             summary["median_candidate_allocs_per_op"]
             <= summary["median_baseline_allocs_per_op"]
         )
-        if case.startswith(("dense-dense-overlap/", "mixed-sparse-dense/")):
+        if operation in {"BITMAP_AND", "BITMAP_XOR"}:
             accepted = accepted and (
                 summary["median_candidate_allocs_per_op"]
                 <= summary["median_baseline_allocs_per_op"] - 1
@@ -423,7 +515,17 @@ def _run_registered_schedule(
     return 0 if accepted else 1
 
 
-def run_workflow(repo: Path, private_temp: Path) -> int:
+def run_workflow(
+    repo: Path,
+    private_temp: Path,
+    schedule_id: str = "002",
+    receipt_path: Path | None = None,
+) -> int:
+    validate_schedule_id(schedule_id)
+    if receipt_path is None:
+        receipt_path = repo / SCHEDULE_002_RECEIPT
+    ensure_schedule_available(receipt_path)
+
     if not _report_host_gate("prewarm"):
         print("benchmark=skipped reason=host_gate_failed_before_warmup")
         return 2
@@ -445,23 +547,65 @@ def run_workflow(repo: Path, private_temp: Path) -> int:
     if not _report_host_gate("post-warmup-before-aa"):
         print("aa_calibration=skipped reason=host_gate_failed")
         return 2
-    return _run_registered_schedule(
-        baseline_workspace=baseline_workspace,
-        candidate_workspace=candidate_workspace,
-        private_temp=private_temp,
-        pinned_cpu=pinned_cpu,
+    claim_schedule_receipt(receipt_path, schedule_id)
+    try:
+        result_code = _run_registered_schedule(
+            baseline_workspace=baseline_workspace,
+            candidate_workspace=candidate_workspace,
+            private_temp=private_temp,
+            pinned_cpu=pinned_cpu,
+        )
+    except KeyboardInterrupt:
+        close_schedule_receipt(
+            receipt_path, schedule_id, exit_code=130, outcome="interrupted"
+        )
+        raise
+    except Exception:
+        close_schedule_receipt(
+            receipt_path, schedule_id, exit_code=2, outcome="runner_error"
+        )
+        raise
+
+    outcome = {
+        0: "candidate_passed",
+        1: "control_or_candidate_gate_failed",
+        2: "post-control-host-gate_deferred",
+    }.get(result_code, "runner_failed")
+    close_schedule_receipt(
+        receipt_path,
+        schedule_id,
+        exit_code=result_code,
+        outcome=outcome,
     )
+    print(f"schedule_receipt={receipt_path} status=closed outcome={outcome}")
+    return result_code
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     repo = Path(__file__).resolve().parents[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--schedule", required=True)
+    arguments = parser.parse_args(argv)
+    try:
+        schedule_id = validate_schedule_id(arguments.schedule)
+        receipt_path = repo / SCHEDULE_002_RECEIPT
+        ensure_schedule_available(receipt_path)
+    except (RuntimeError, ValueError) as error:
+        print(f"benchmark_error={error}")
+        return 2
+
     scratch_path: Path | None = None
     result_code = 0
     try:
         with tempfile.TemporaryDirectory(prefix="hatrie-ch038-bitmap-", dir="/tmp") as scratch:
             scratch_path = Path(scratch)
             try:
-                result_code = run_workflow(repo, scratch_path)
+                result_code = run_workflow(
+                    repo,
+                    scratch_path,
+                    schedule_id=schedule_id,
+                    receipt_path=receipt_path,
+                )
             except (OSError, RuntimeError, subprocess.CalledProcessError, ValueError) as error:
                 print(f"benchmark_error={error}")
                 result_code = 2

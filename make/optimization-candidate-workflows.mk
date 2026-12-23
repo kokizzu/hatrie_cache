@@ -143,8 +143,8 @@ benchmark-rpd011-remote-part-cache-aa:
 benchmark-rpd011-remote-part-cache-aa-002:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_rpd011_benchmark.py --schedule 002
 
-# CH-038 streamed bitmap set-operation paired correctness/performance gate.
-.PHONY: test-ch038-bitmap-setops-parity test-ch038-bitmap-setops-benchmark-harness benchmark-ch038-bitmap-setops-paired
+# CH-038 bitmap set-operation paired correctness/performance gates.
+.PHONY: test-ch038-bitmap-setops-parity test-ch038-bitmap-setops-benchmark-harness benchmark-ch038-bitmap-setops-paired benchmark-ch038-bitmap-setops-paired-002
 test-ch038-bitmap-setops-parity:
 	bash scripts/test_ch038_bitmap_setops_parity.sh
 
@@ -152,4 +152,7 @@ test-ch038-bitmap-setops-benchmark-harness:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s scripts -p 'test_ch038_bitmap_setops_paired_benchmark.py' -v
 
 benchmark-ch038-bitmap-setops-paired:
-	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/ch038_bitmap_setops_paired_benchmark.py
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/ch038_bitmap_setops_paired_benchmark.py --schedule 001
+
+benchmark-ch038-bitmap-setops-paired-002:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/ch038_bitmap_setops_paired_benchmark.py --schedule 002

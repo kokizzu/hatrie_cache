@@ -1,5 +1,21 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3966 CH-038 selective candidate harness — 2026-12-23 09:23 SGT
+
+- Implemented the schedule-002 harness changes test-first. The selective-candidate evaluator test first failed because the old gate required OR allocation savings; the expanded harness then failed on the intentionally missing schedule-guard helpers and the same OR rule. No candidate timing ran during these red checks.
+- Added schedule-001 replay refusal, an atomic one-shot schedule-002 receipt, and evaluator requirements that all nine workloads stay within the 3% latency and resource limits while the six AND/XOR workloads each save at least one allocation. OR remains on its current path. Updated the Make target to require an explicit schedule ID.
+- `make -s test-ch038-bitmap-setops-benchmark-harness` passed all 16 tests (`0.008s`). The schedule-001 target returned the expected refusal before host inspection or runner startup. Immediate owned-temp audits after failed and passing harness runs returned total `0`; exact CH-038 and schedule-test `/tmp` scans were empty.
+- `make -s verify-benchmark-md-update` passed. Its immediate owned-temp audit returned total `0`, `remaining: []`. The first repository-wide `git diff --check` reported only an extra blank line at EOF in the already-dirty, unrelated `make/optimization.mk`; scoped `git diff --check` for the three edited Markdown files passed. Preserve that unrelated file unchanged.
+- The selective production implementation remains unaccepted and unbenchmarked. Focused Go parity/ownership verification has passed; schedule 002 remains pending fresh strict host gates and its registered performance thresholds.
+- [x] 2026-12-23 09:23 (0:11) Implemented and verified the selective candidate evaluator and one-shot runner guards test-first; all 16 harness tests passed, closed schedule 001 refused replay, and cleanup checks were empty.
+- [x] 2026-12-23 09:28 (0:05) Ran `make -s test-ch038-bitmap-setops-parity` against the selective production code; exact OR/AND/XOR result parity and input ownership passed (`hat/hatSql`, 0.015s), runner scratch was removed, and the immediate owned-temp audit and exact CH-038 scan were empty.
+- [ ] Run selective schedule 002 only after its fresh strict gates; accept only if the preregistered latency/resource/allocation limits pass, otherwise restore production code and record the rejection.
+- [ ] Rerun CH-048 schedule 002 only after a fresh strict gate passes; require complete stable unchanged-source controls at both row counts before candidate timing.
+- [ ] Requalify M052ae only with a materially different A/A control addressing allocation variation and timing instability.
+- [ ] Recheck MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse its failed host sample.
+- [ ] Complete row-level source-to-source catalog mapping and derive the unique eligible optimization count.
+- Current whole-file checkbox count: 25,506 complete / 9,369 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3965 CH-038 selective set-operation candidate preregistered — 2026-12-23 09:12 SGT
 
 - Re-screened the restored primary implementation and CH-038 schedule-001 measurements. The previous all-operation streaming candidate failed only on `BITMAP_OR` latency: dense OR was 8.12% slower and sparse OR 6.97% slower. Its measured `BITMAP_AND` and `BITMAP_XOR` cells were within the 3% latency cap and saved allocations.
