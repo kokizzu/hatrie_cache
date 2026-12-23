@@ -8,11 +8,13 @@
 - Post-edit `make -s verify-benchmark-md-update` also passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - Before CH-025 evidence publication, plain status reported 169 path entries: 35 tracked unstaged edits and 134 collapsed untracked entries. The expanded count was 205 dirty files (35 tracked unstaged, 170 individual untracked, 0 staged); `recovery-artifacts/` had 712 files totaling 2,414,288 bytes, including 145 untracked files totaling 483,927 bytes.
 - After CH-025 evidence publication, plain status has 165 path entries (35 tracked unstaged edits and 130 untracked entries); expanded status has 201 dirty files (35 tracked unstaged, 166 individual untracked, 0 staged). `recovery-artifacts/` still has 712 files totaling 2,414,288 bytes, with 141 untracked files totaling 459,342 bytes.
+- After RPD-010/RPD-015 clarification reached `origin/master` as `059b80fdf`, expanded status has 200 dirty files (34 tracked unstaged, 166 individual untracked, 0 staged); post-push fetch confirmed zero ahead/behind and no unmerged branch refs.
 - [x] 2026-12-24 01:42 (0:04) Verified primary branch, unmerged-branch count, dirty-path inventory, baseline Markdown check, and owned-temp cleanup.
 - [x] 2026-12-24 01:54 (0:04) Clarified CH-047's differing row-count comparison in both docs; `verify-benchmark-md-update` passed and `547b6f546` reached `origin/master`.
 - [x] 2026-12-24 02:01 (0:04) Re-ran `make -s test-m052aa-native-join`; ordered duplicate matches, NULL extension, post-join NULL filtering, and fallback plan checks passed (`hat/hatSql` 0.011s; wrapper about 37s). The exact test scratch prefix was empty afterward; test-only commit `f9580c682` reached `origin/master`.
 - [x] 2026-12-24 02:07 (0:02) Recounted individual untracked files; confirmed 205 dirty file entries and 145 untracked recovery-artifact files totaling 483,927 bytes.
 - [x] 2026-12-24 02:17 (0:06) Classified and published four CH-025 logs as retained evidence because benchmark/checkpoint records cite them; the secret-pattern scan found no matches, the four files total 24,585 bytes, and commit `eaac70343` reached `origin/master`.
+- [x] 2026-12-24 02:29 (0:09) Clarified RPD-010/RPD-015 range-cache ownership and deferral; both product crosswalk and Redpanda audits passed, and `059b80fdf` reached `origin/master` with zero ahead/behind.
 - [ ] Classify the dirty paths into independently useful validated changes, pending candidates, recovery evidence, and verified disposable artifacts.
 - [ ] Commit and push each validated useful change to `origin/master`, checking primary-branch sync between changes.
 - [ ] Resolve remaining dirty paths by publishing validated work or removing only reviewed disposable artifacts; preserve active and recovery data.
