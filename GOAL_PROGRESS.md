@@ -1,11 +1,12 @@
 # Optimization goal progress
-## Active checkpoint — primary worktree cleanup resumed — 2026-12-24 06:10 SGT
+## Active checkpoint — primary worktree cleanup resumed — 2026-12-24 07:57 SGT
 
 - Verified `master` on `origin/master`; no other local or remote branch refs exist. The previously DNS-held `b9168f97e` is already published.
+- The latest `git fetch origin master` succeeded at 07:57 SGT; `HEAD`, `FETCH_HEAD`, and `origin/master` match at `d729d8be9b0282dc33121fa6a6dcecb97f4188a5`, with zero ahead/behind. `b9168f97e8268e5565935f2d578e3b43df4874b6` is already an ancestor of `origin/master`, satisfying the reviewer’s DNS-held item.
 - The T236 exact source commit has no mailbox implementation or retained correctness fixture; its branch timings are unverified and not matched to a current primary workload. The behavior-preserving disposition was recorded without production changes.
 - Existing post-edit inspiration/crosswalk self-tests, catalog coverage, and benchmark Markdown verification passed; the immediate owned-temp audit was total `0`.
 - Published `fa80a46240182060ae7d306b3f6b387cb978507c` (`docs: defer unmatched T236 mailbox candidate`) to `origin/master`; post-push fetch verified equality and zero ahead/behind.
-- Current expanded dirty inventory after publishing the M065T A/A log is 184 files: 28 modified tracked and 156 untracked (default status collapses untracked directories). The private checklist path is read-only under the current runtime, so this project checkpoint is the writable resume record.
+- Fresh resume inspection corrected the prior TT-024 publication record: both package logs were absent from primary history despite citations in `BENCHMARK.md` and the cleanup ledger. Their 16,516-byte and 16,513-byte contents passed whitespace and private-pattern scans. Both exact logs and the top checkpoint correction are staged; no test or benchmark was rerun. Before this commit, status has 28 modified tracked paths (including the partially staged checkpoint), 2 staged log additions, and 154 untracked files: 184 changed paths total. The focused staged diff passed `git diff --cached --check`; the successful fetch now permits publication. The private checklist path is read-only under the current runtime, so this project checkpoint is the writable resume record.
 - [x] 2026-12-24 05:04 (0:05) Published the T236 benchmark disposition and crosswalk links; post-push fetch verified the commit on `origin/master`.
 - [x] 2026-12-24 05:25 (0:03) Published T-U54 duplicate-window correctness fix as `0b1b4b4b1`; post-push fetch confirmed zero ahead/behind. Existing focused red/pass, race, and vet evidence was reused; its caller-level performance gate remains open, so no speedup is claimed.
 - [x] 2026-12-24 05:30 (0:01) Checked the applied CH-048 split plan once; `makefile-split-verify` failed because include reconstruction differs from the recorded pre-split Makefile. Preserved the plan as recovery evidence, made no source edit, and will not retry it unchanged. The immediate owned-temp audit returned total `0`.
@@ -18,11 +19,12 @@
 - [x] 2026-12-24 06:01 (0:03) Classified the TT-020 raw A/A log as required recovery evidence because both `BENCHMARK.md` and the cleanup ledger cite it; trimmed incidental trailing spaces from its CPU metadata, retained all benchmark values in the 3,298-byte log, and prepared it for publication.
 - [x] 2026-12-24 06:06 (0:02) Classified and published the saved C233 baseline/control logs as paired recovery evidence; CP2805/CP2806 records the comparison, and the cleanup ledger cites the local-control log. No candidate replay or test rerun occurred.
 - [x] 2026-12-24 06:10 (0:03) Classified the M065T sparse-boolean A/A log as required closed-calibration evidence; the failed 5% gate is documented in `BENCHMARK.md`, and the cleanup ledger cites this exact log. Trimmed only trailing spaces from CPU metadata; no benchmark was rerun.
+- [ ] Publish the two staged TT-024 text-union package logs and corrected checkpoint to `origin/master`; the fresh fetch passed, and completion still requires post-push verification.
 - [ ] Classify the 25 remaining modified tracked paths by ownership, validation, and publishability.
-- [ ] Classify the 156 individual untracked files as active work, cited recovery evidence, or verified disposable artifacts; preserve unknown and recovery data.
+- [ ] Classify the 154 individual untracked files as active work, cited recovery evidence, or verified disposable artifacts; preserve unknown and recovery data.
 - [ ] Publish each independently validated useful change to `origin/master`; record or reject regressions without retrying unchanged failures.
 - [ ] Resolve exact remaining paths by publication or reviewed cleanup, then verify the final worktree and branch inventory.
-- Current cleanup-scope count: 12 finished, 4 pending; the wider optimization catalog remains open and its unique eligible count is unknown.
+- Current cleanup-scope count: 12 finished, 5 pending; the wider optimization catalog remains open and its unique eligible count is unknown.
 
 
 ## Active checkpoint — primary-branch worktree cleanup — 2026-12-24 04:25 SGT
