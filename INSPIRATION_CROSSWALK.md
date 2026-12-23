@@ -1580,6 +1580,59 @@ crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
 
+### Backlog owner detail: MZ-08 compact frontier antichain
+
+Backlog `MZ-08` is the opt-in `hatPipeline.FrontierAntichain`, a bounded flat
+`[]uint64` representation for fixed-width multidimensional frontiers. It
+retains only minimal points under component-wise ordering, rejects an
+incomparable insert atomically when the point cap is full, and returns
+detached snapshots. `Covers` is allocation-free. The type is not internally
+synchronized, so callers must serialize mutation and reads. Its default cap
+is 1,024 points; initial capacity remains zero unless explicitly requested.
+
+This is related to Engine `MZ-006`'s generic `hatPipeline.Antichain[T]`, but
+the APIs have different owners and contracts: the generic version accepts a
+caller comparator and is synchronized, while MZ-08 is a fixed-`uint64`,
+caller-synchronized flat representation. Engine `MZ-008` is the unrelated
+SQL `AS OF` execution row (numeric collision). A non-test repository search
+found no constructor caller for `FrontierAntichain` or the generic antichain.
+MZ-08 tests cover minimal-point retention, dominated inserts, component
+dimensions, limit rejection without state mutation, and detached snapshot
+ownership.
+
+The saved 256-incomparable-point, four-dimensional comparison reports
+presized flat insertion at 127,779 ns/op, 8,192 B/op, and one allocation
+versus the nested-slice reference at 132,264 ns/op, 14,720 B/op, and 257
+allocations. That is 1.04x CPU, 44% fewer allocated bytes, and 256x fewer
+allocations. Lazy flat growth is 135,320 ns/op, 25,184 B/op, and 10
+allocations, so it is not a memory win over the reference. `Covers` measures
+3.445 ns/op with no allocation, and `Snapshot` measures 1,493 ns/op,
+8,192 B/op, and one allocation. These are standalone microbenchmarks; no
+current application path uses the type, so the presized result is not an
+end-to-end optimization. Do not count this capability as a current-path win.
+
+The related U64 antichain fusion history is a separate implementation: its
+candidate passed exact-state tests but the completed public-`Add` cost matrix
+recorded stable timing regressions, and the candidate was not installed. Do
+not retry that fused-dominance mechanism unchanged or transfer its source-loop
+count reduction into a runtime claim for MZ-08. The older Engine MZ-006 branch
+comparison against append-only history omitted dominance work and was deferred
+as semantically non-equivalent; do not reuse it as antichain speedup evidence.
+No MZ-08-specific failed implementation was found.
+
+Product M-U09 durable frontier snapshots and M-U33 history-retention leases
+are adjacent state-lifetime owners, not multidimensional antichain storage.
+Round 2 M209 tracks logical frontier progress; M210 and M211 cover historical
+reads and source bounds. Product T-U53 is a scalar source-progress frontier,
+not a multidimensional antichain. No exact ClickHouse or FTS owner was found;
+Redpanda RPD-019 treats snapshot consistency as an invariant while scheduling
+partition skew. No Materialize I/O row describes this in-memory representation.
+Keep the default application paths unchanged and exclude MZ-08 from the
+eligible optimization count until a named caller and matched end-to-end
+frontier workload establish a behavior-preserving gain. See the
+[MZ-08 guide](MZ008_FRONTIER_ANTICHAIN.md), [saved benchmark](BENCHMARK.md#mz-08-compact-frontier-antichain),
+and [antichain failure history](GOAL_PROGRESS.md).
+
 ### Backlog owner detail: MZ-09 timestamp-domain leases
 
 Backlog `MZ-09` is the opt-in `hatPipeline.TimestampDomainLeaseRegistry`.

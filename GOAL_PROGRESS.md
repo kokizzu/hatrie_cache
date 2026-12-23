@@ -112,6 +112,21 @@
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
 - Current whole-file dash-list marker recount after CP4088 publication: 25,576 complete / 9,646 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
 
+## Active checkpoint — CP4087 mapped Backlog MZ-08 compact frontier antichains — 2026-12-23 22:03 SGT
+
+- MZ-08 owns opt-in, fixed-width, flat `hatPipeline.FrontierAntichain`; it preserves minimal points under component-wise ordering, enforces a bounded point count atomically, and leaves synchronization to its caller. No non-test in-repo caller was found.
+- Existing tests cover minimal-point retention, dominated points, dimension and capacity errors without state mutation, and detached snapshot ownership. The 256-point four-dimensional presized run is 127,779 ns/op versus 132,264 for a nested-slice reference (1.04x), with 44% fewer bytes and 256x fewer allocations. Lazy growth uses more bytes than the reference; these are component results, not an end-to-end caller gain.
+- Engine MZ-006's generic comparator-based synchronized `Antichain[T]` is related but a distinct API; Engine MZ-008 is an `AS OF` query numeric collision. M-U09/M-U33 and Round 2 M209/M210/M211 are adjacent frontier state/retention/read contracts. T-U53 is scalar progress. No exact ClickHouse, FTS, Redpanda, or Materialize I/O owner was found.
+- The separate U64Antichain fused-dominance candidate has a recorded stable whole-matrix slowdown and remains closed; do not retry it unchanged. The older generic-antichain append-only comparison omitted dominance work and is not valid speedup evidence. No MZ-08-specific failed implementation was found.
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); immediate owned-temp audits after each returned `total: 0`, `remaining: []`. Scoped diff check passed. No Go test or benchmark ran because this was documentation-only; the saved tests and benchmark were reviewed.
+- [x] 2026-12-23 22:03 (0:06) Completed Backlog MZ-08 owner, benchmark boundary, catalog overlaps, and antichain no-retry reconciliation.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish CP4087/MZ-08 crosswalk and checkpoint to verified `origin/master` after isolated diff review.
+- [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
+- Pre-publication whole-file dash-list marker recount after CP4087: 25,576 complete / 9,646 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
+
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` ran the published runner's fresh prewarm gate and deferred at load1/load5/load15 `8.65/8.41/8.93`, with 17 runnable tasks on 32 CPUs (`limit=8/8`, failed `load1,load5,load15,runnable`). It exited `2` before warmup; no A/A or candidate timing ran, no performance result exists, and the one-shot receipt remains absent.
