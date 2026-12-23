@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "e659ffbe3e5fbb683840f84537cd8591aa9a270c237ad52bdaf2deddc8dd4691",
+  "source_line_count": 5150,
+  "start_line": 495,
+  "end_line": 520,
+  "end_anchor": "inspect-text-index-implementation:",
+  "section_sha256": "cbfa27a8edd2ae9030f95da1298504add43a0e64d51cdf4990212554858fd3fd",
+  "section_line_count": 26,
+  "module_sha256": "340f6ad692db04fed84dd3db12c4282dba4cb885fb09de79ae0d5287ca57178d",
+  "module_line_count": 21,
+  "separator_newlines": 5,
+  "destination": "make/sql-ch041-grouping-identifiers-targets.mk",
+  "include_line": "include make/sql-ch041-grouping-identifiers-targets.mk"
+}
