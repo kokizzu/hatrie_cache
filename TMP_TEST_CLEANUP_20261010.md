@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP4095 CH-038 schedule-002 prewarm deferral cleanup — 2026-12-23 23:24 SGT
+
+- `make -s test-ch038-bitmap-setops-parity` passed exact-result and input-ownership coverage. The test runner removed `/tmp/hatrie-ch038-parity.GCfT2z`; the immediate owned-temp audit returned total `0`, `remaining: []`.
+- `make -s benchmark-ch038-bitmap-setops-paired-002` exited `2` before warmup at the fresh gate (`17.35/14.48/14.26`, 12 runnable tasks, 32 CPUs). No A/A or candidate timing ran and the schedule-002 receipt remains absent.
+- The benchmark runner removed `/tmp/hatrie-ch038-bitmap-kro1an79`; the immediate owned-temp audit returned total `0`, `remaining: []`, and an exact `/tmp/hatrie-ch038-*` scan was empty. No unrelated temporary paths were touched.
+
 ## CP4094 Backlog MZ-15 crosswalk validation cleanup — 2026-12-23 22:36 SGT
 
 - Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No Go test or benchmark ran for this documentation-only mapping, so no test-owned temporary paths were created.

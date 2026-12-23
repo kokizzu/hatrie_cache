@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP4095 CH-038 schedule 002 prewarm deferral — 2026-12-23 23:24 SGT
+
+- The focused `make -s test-ch038-bitmap-setops-parity` passed exact bitmap results and input-ownership checks. The isolated runner reported `scratch_removed=true`; the immediate owned-temp audit returned total `0`, `remaining: []`.
+- Schedule 002's guarded target deferred at its fresh prewarm gate: load1/load5/load15 `17.35/14.48/14.26`, 12 runnable tasks, 32 CPUs; all four strict checks failed. It exited `2` before warmup, so no setup, A/A, baseline, candidate timing, schedule receipt, performance result, or accept/reject decision exists. The runner removed `/tmp/hatrie-ch038-bitmap-kro1an79`; the exact scratch scan was empty.
+- Keep CH-038 schedule 002 lower priority until a later fresh strict prewarm gate passes. Do not repeat read-only host screens or treat this as a candidate regression; the selective AND/XOR candidate remains unmeasured.
+- [x] 2026-12-23 23:26 (0:04) Re-ran CH-038 exact-result/input-ownership correctness and evaluated schedule 002's fresh prewarm gate; recorded the host deferral and verified cleanup.
+- [ ] Publish this validated CP4095 checkpoint to verified `origin/master`.
+
 ## Active checkpoint — CP4094 mapped Backlog MZ-15 Protobuf schema registry — 2026-12-23 22:36 SGT
 
 - MZ-15 is an opt-in `ProtobufSchemaRegistry` and Confluent Kafka decoder with injected descriptor fetching and protobuf-to-row conversion. It supports zigzag indexes, deprecated unsigned indexes, bounded descriptor/message-path caches, nested message resolution, tombstones, and conservative compatibility checks. No non-test application caller was found.

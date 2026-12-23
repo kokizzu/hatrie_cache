@@ -26750,6 +26750,581 @@ still fail. The runner was not invoked again; no setup, A/A timing, candidate
 timing, or schedule receipt was created. Recheck only after a fresh eligible
 gate.
 
+The focused parity test was rerun at 11:00 SGT and passed exact bitmap results
+and input-ownership checks (`hat/hatSql`, 0.015s). The runner removed
+`/tmp/hatrie-ch038-parity.yGudpO`; the immediate owned-temp audit returned
+total `0`, `remaining: []`, and the exact path was absent. A fresh read-only
+screen at 11:00:41 SGT reported load1/load5/load15 `13.74/9.18/9.19`, with 3
+runnable tasks on 32 CPUs. Every load average failed the strict `<8` limit.
+Schedule 002 remains unconsumed with no A/A or candidate measurement; this is
+an environment deferral, not evidence to accept or reject the candidate.
+
+A later read-only screen at 11:08:58 SGT reported load1/load5/load15
+`14.27/9.52/8.90`, with 10 runnable tasks on 32 CPUs, so all load and runnable
+limits failed. No CH-038 runner was active. A follow-up process snapshot showed
+unrelated CPU-heavy work, including `wineboot.exe`, `cc1`, ClickHouse, and
+browser processes. Do not infer candidate performance from this host sample.
+
+After a 60-second wait, the 11:11:40 SGT read-only screen was
+`10.85/10.14/9.26`, with 6 runnable tasks on 32 CPUs. Load remained above the
+strict `<8` limit. No CH-038 runner or schedule receipt was present; no A/A or
+candidate timing ran.
+
+The next sample at 11:13:07 SGT was `9.67/9.87/9.23`, with 6 runnable tasks
+on 32 CPUs. Every load average still exceeded the strict limit. The runner was
+not invoked and no schedule receipt existed.
+
+At 11:25:48 SGT, load1/load5/load15 were `8.07/8.79/9.07`, with 6 runnable
+tasks on 32 CPUs. All load limits still failed. No runner or receipt was
+present, and no timing ran.
+
+The 11:27:47 SGT resume sample was `10.45/9.47/9.27`, with 4 runnable tasks
+on 32 CPUs. It also failed the strict `<8` load gate. The one-shot receipt was
+absent, and no schedule timing ran.
+
+The 11:29:50 SGT sample was `8.94/9.08/9.14`, with 6 runnable tasks on 32
+CPUs. All load averages exceeded the strict limit; the runner was not started
+and no receipt or timing sample was created.
+
+On resume, read-only screens at 11:32:11 and 11:34:25 SGT were
+`7.13/7.93/8.67` with 4 runnable tasks and `7.48/7.74/8.50` with 7 runnable
+tasks, respectively, on 32 CPUs. Load15 remained above the strict `<8` gate.
+The runner was not invoked; no scratch, schedule receipt, A/A timing, or
+candidate timing was created. The existing parity result remains valid for the
+unchanged candidate. This is another host deferral, not a performance result.
+
+At 11:36:38 SGT, load1/load5/load15 were `7.36/7.71/8.39`, with 17 runnable
+tasks on 32 CPUs. Load15 and the runnable count failed the strict gate. No
+CH-038 process or scratch was present, the schedule receipt remained absent,
+and the one-shot runner was not invoked. No benchmark timing was produced.
+
+At 11:39:02 SGT, load1/load5/load15 were `13.39/9.11/8.77`, with 9 runnable
+tasks on 32 CPUs. Every strict host limit failed again. Schedule 002 remains
+unconsumed, with no runner, scratch, receipt, or timing result.
+
+Further read-only screens at 11:43:50 and 11:48:14 SGT were
+`7.79/8.38/8.56` with 10 runnable tasks and `9.65/9.01/8.76` with 4 runnable
+tasks on 32 CPUs, respectively. Both remained ineligible. The schedule receipt
+was absent and no CH-038 runner or timing was started.
+
+At 11:55:10 SGT, load1/load5/load15 were `13.17/11.77/10.10`, with 11
+runnable tasks on 32 CPUs. All strict limits failed; no runner, scratch,
+receipt, A/A timing, or candidate measurement was created.
+
+At 12:00:36 SGT, the read-only host screen reported load1/load5/load15
+`11.93/11.24/10.30` on 32 CPUs. All three values exceeded the strict `<8`
+prewarm limit. The exact CH-038 process scan found no runner. Schedule 002 was
+not invoked; no setup, A/A, or candidate timing ran, and the one-shot receipt
+remains absent. The existing exact-parity result is still valid for the
+unchanged candidate. This is a host deferral, not a measured candidate result.
+
+At 12:04 SGT, the guarded `make -s benchmark-ch038-bitmap-setops-paired-002`
+entry point checked the full prewarm gate: load1/load5/load15
+`15.12/12.58/10.99`, 10 runnable tasks on 32 CPUs. It deferred with exit `2`
+before setup or timing. The runner removed `/tmp/hatrie-ch038-bitmap-gt2uo81e`;
+the immediate owned-temp audit returned total `0`, `remaining: []`, and exact
+path verification confirmed it was absent. The one-shot receipt was not
+created. This is a host deferral, not a candidate measurement or rejection.
+
+Read-only host screens at 12:26:32 and 12:28:41 SGT reported load
+`15.11/15.80/15.04` with 10 runnable tasks and `21.79/17.66/15.79` with 17
+runnable tasks, respectively, on 32 CPUs. Both samples failed the strict
+`<8` load and `<=8` runnable limits. No CH-038 runner was active, schedule
+002's receipt remains absent, and no setup, baseline A/A, or candidate timing
+ran. The focused exact-parity and input-ownership result from 11:00 SGT remains
+valid because the candidate source and benchmark fixture did not change after
+that test. No performance result exists; this is a host deferral, not a
+candidate rejection.
+
+A final read-only screen at 12:38:46 SGT reported load `14.10/14.88/14.95`,
+with 9 runnable tasks on 32 CPUs. It failed all four strict host checks. The
+schedule remained unconsumed; no runner, baseline A/A sample, candidate sample,
+or benchmark scratch was started.
+
+At 12:52 SGT, the guarded `make -s
+benchmark-ch038-bitmap-setops-paired-002` entry point checked its fresh prewarm
+gate and deferred at load1/load5/load15 `14.32/13.57/13.86`, with 7 runnable
+tasks on 32 CPUs. All three load limits failed; the runnable limit passed. The
+target exited `2` before warmup, so no A/A or candidate timing ran and no
+performance result or accept/reject decision exists. The one-shot receipt was
+not created. The runner removed `/tmp/hatrie-ch038-bitmap-oajyyvu1`; the
+immediate owned-temp audit returned total `0`, `remaining: []`, and the exact
+CH-038 scratch scan was empty. The focused correctness result from 11:00 SGT
+still applies because the candidate and fixture were unchanged afterward.
+This is a host deferral, not a candidate rejection.
+
+A fresh read-only screen at 12:58:17 SGT reported load1/load5/load15
+`9.82/12.25/13.32`, with 11 runnable tasks on 32 CPUs. All three strict load
+limits and the runnable limit failed. The CH-038 runner was inactive and the
+one-shot receipt remained absent, so no new setup or timing ran and no scratch
+was created. Do not reuse this sample.
+
+At 13:10 SGT, the guarded `make -s
+benchmark-ch038-bitmap-setops-paired-002` target deferred at its fresh prewarm
+gate: load1/load5/load15 `13.12/12.18/12.36`, with 10 runnable tasks on 32
+CPUs. All four strict checks failed. It exited `2` before setup; no A/A or
+candidate timing ran, no one-shot receipt was created, and no performance
+result exists. The runner removed `/tmp/hatrie-ch038-bitmap-ckyhe5ri`; the
+immediate owned-temp audit returned total `0`, `remaining: []`, and the exact
+CH-038 scratch scan was empty. This is another host deferral, not a candidate
+rejection.
+
+At 13:18 SGT, the guarded schedule-002 target deferred again at prewarm with
+load1/load5/load15 `15.03/13.73/12.88`, 13 runnable tasks, and 32 CPUs. All
+four strict host checks failed. It exited `2` before setup, so no A/A or
+candidate timing ran, no receipt was created, and there is no baseline/candidate
+measurement or accept/reject decision. The exact-result and input-ownership
+correctness pass from 11:00 SGT remains valid because the candidate source is
+unchanged since 09:20 SGT. The runner removed
+`/tmp/hatrie-ch038-bitmap-_v0gibhh`; immediate owned-temp inventory returned
+total `0`, `remaining: []`, and the exact CH-038 prefix scan was empty. No
+unrelated temporary path was removed. Retry only after a later fresh eligible
+gate.
+
+At 13:31 SGT, the guarded schedule-002 target deferred at prewarm with
+load1/load5/load15 `12.97/13.29/13.04`, 12 runnable tasks, and 32 CPUs. All
+four strict host checks failed. It exited `2` before warmup, so no A/A or
+candidate timing ran and no schedule receipt was created. There is still no
+baseline/candidate performance result or accept/reject decision. The exact
+parity and input-ownership pass at 11:00 SGT remains valid because the candidate
+source is unchanged since 09:20 SGT. The runner removed
+`/tmp/hatrie-ch038-bitmap-r7j9ct79`; immediate owned-temp inventory returned
+total `0`, `remaining: []`, and the exact CH-038 prefix scan was empty. This is
+a host deferral, not a candidate rejection.
+
+At 13:36 SGT, the guarded schedule-002 target deferred again at prewarm with
+load1/load5/load15 `11.98/12.77/12.91`, 9 runnable tasks, and 32 CPUs. All four
+strict host checks failed. It exited `2` before warmup; no A/A or candidate
+timing ran, no receipt was created, and no performance result or accept/reject
+decision exists. The existing 11:00 SGT exact-parity and input-ownership pass
+remains valid for the unchanged candidate. The runner removed
+`/tmp/hatrie-ch038-bitmap-gucb0awf`; immediate owned-temp inventory returned
+total `0`, `remaining: []`, and the exact CH-038 prefix scan was empty. This
+remains a host deferral.
+
+At 13:47 SGT, a fresh read-only screen reported load1/load5/load15
+`13.65/14.10/13.61`, with 14 runnable tasks on 32 CPUs. All three strict load
+limits and the runnable limit failed, so schedule 002 was not invoked. No
+runner was active, the receipt remained absent, and no setup, A/A, candidate
+timing, or scratch was created. The immediate owned-temp audit returned total
+`0`, `remaining: []`; an exact `/tmp/hatrie-ch038-*` file scan was empty. This
+is an environment deferral, not a control or candidate result. Do not reuse
+the sample; retry only after a later fresh eligible gate.
+
+At 13:56 SGT, a later fresh read-only host screen reported load1/load5/load15
+`22.64/20.95/17.21`, with 13 runnable tasks on 32 CPUs. All three strict load
+limits and the runnable limit failed. No CH-038 runner was active and the
+schedule-002 receipt remained absent, so the benchmark was not invoked and no
+setup, A/A, candidate timing, or scratch was created. Immediate owned-temp
+audit returned total `0`, `remaining: []`, and an exact `/tmp/hatrie-ch038-*`
+file scan was empty. This is an environment deferral; do not reuse the sample.
+
+At 14:03 SGT, a fresh read-only screen reported load1/load5/load15
+`13.65/18.59/17.79`, with 15 runnable tasks on 32 CPUs. All three strict load
+limits and the runnable limit failed. No CH-038 runner was active, the receipt
+remained absent, and no setup, A/A, candidate timing, or scratch was created.
+The immediate owned-temp audit returned total `0`, `remaining: []`; an exact
+`/tmp/hatrie-ch038-*` file scan was empty. This is another host deferral, not a
+control or candidate result. Do not reuse the sample.
+
+At 14:10 SGT, a fresh read-only screen reported load1/load5/load15
+`12.93/16.00/17.38`, with 34 runnable tasks on 32 CPUs. All three strict load
+limits and the runnable limit failed. No runner was active, the schedule-002
+receipt remained absent, and an exact `/tmp/hatrie-ch038-*` file scan was
+empty. The guarded benchmark was not invoked, so setup, control, candidate
+timing, and scratch were not started. Immediate owned-temp audit returned
+total `0`, `remaining: []`. This is a host deferral; do not reuse the sample.
+
+At 14:17 SGT, another fresh read-only screen reported load1/load5/load15
+`12.99/13.60/15.72`, with 10 runnable tasks on 32 CPUs. All three strict
+load limits and the runnable limit failed. No CH-038 runner was active, the
+schedule-002 receipt remained absent, and an exact `/tmp/hatrie-ch038-*` file
+scan was empty. No benchmark setup, A/A control, candidate timing, or scratch
+started. Immediate owned-temp audit returned total `0`, `remaining: []`. Do
+not reuse this environment sample.
+
+At 14:23 SGT, another fresh read-only screen reported load1/load5/load15
+`13.93/13.78/15.09`, with 10 runnable tasks on 32 CPUs. All three strict
+load limits and the runnable limit failed. No runner was active, the
+schedule-002 receipt remained absent, and an exact `/tmp/hatrie-ch038-*` file
+scan was empty. The benchmark was not invoked; no setup, control, candidate
+timing, or scratch was started. Immediate owned-temp audit returned total
+`0`, `remaining: []`. Do not reuse this environment sample.
+
+At 14:30 SGT, the guarded `make -s benchmark-ch038-bitmap-setops-paired-002`
+target deferred at its fresh prewarm gate with load1/load5/load15
+`13.32/13.13/14.24`, 12 runnable tasks, and 32 CPUs. All four strict host
+checks failed. It exited `2` before warmup, so no setup, unchanged-source A/A,
+baseline timing, or candidate timing ran; no one-shot receipt was created and
+there is no performance result or accept/reject decision. The 11:00 SGT exact
+result and input-ownership pass remains valid for the unchanged candidate. The
+runner removed `/tmp/hatrie-ch038-bitmap-rixb3_cy`; immediate owned-temp audit
+returned total `0`, `remaining: []`, and the exact CH-038 prefix scan was empty.
+This is an environment deferral, not a candidate rejection.
+
+At 14:52 SGT, the guarded `make -s benchmark-ch038-bitmap-setops-paired-002`
+target deferred at its fresh prewarm gate with load1/load5/load15
+`14.65/13.04/12.89`, 9 runnable tasks, and 32 CPUs. All four strict host
+checks failed. It exited `2` before warmup, so no setup, unchanged-source A/A,
+baseline, or candidate timing ran; no one-shot receipt was created and there is
+no performance result or accept/reject decision. The 11:00 SGT exact-result
+and input-ownership pass remains valid for the unchanged candidate. The target
+reported removal of `/tmp/hatrie-ch038-bitmap-y8a2om6d`; the immediate owned-temp
+audit returned total `0`, `remaining: []`, and the exact CH-038 prefix scan was
+empty. This is a host deferral, not a candidate rejection.
+
+At 14:58 SGT, `make -s test-ch038-bitmap-setops-parity` passed on the current
+selective candidate, including exact results and input-ownership checks
+(`hat/hatSql`, 0.016s). The guarded
+`make -s benchmark-ch038-bitmap-setops-paired-002` target then deferred at its
+fresh prewarm gate with load1/load5/load15 `20.94/16.72/14.40`, 11 runnable
+tasks, and 32 CPUs. All four strict host checks failed. It exited `2` before
+warmup; no setup, A/A control, baseline, or candidate timing ran, and the
+one-shot receipt remains absent. This is a host deferral, not a candidate
+performance result or rejection. Both runners reported removing their scratch
+paths; immediate owned-temp audit returned total `0`, `remaining: []`, and the
+exact CH-038 prefix scan was empty.
+
+At 15:04 SGT, the guarded `make -s
+benchmark-ch038-bitmap-setops-paired-002` target deferred at its fresh prewarm
+gate with load1/load5/load15 `15.70/15.92/14.95`, 8 runnable tasks, and 32
+CPUs. The runnable limit passed, but all three strict load checks failed. It
+exited `2` before warmup; no setup, A/A control, baseline, or candidate timing
+ran. The one-shot receipt remains absent because the runner claims it only
+after a passing prewarm gate. The target reported removing
+`/tmp/hatrie-ch038-bitmap-vhchxvdx`; immediate owned-temp audit returned total
+`0`, `remaining: []`, and the exact CH-038 prefix scan was empty. This is a
+host deferral, not a candidate performance result or rejection.
+
+At 15:16:18 SGT, a fresh read-only host screen reported load1/load5/load15
+`14.90/14.00/14.31`, all above the strict `<8` prewarm limits. No CH-038
+runner was active, so the schedule target was not started. No setup, A/A
+control, baseline, or candidate timing ran; the one-shot receipt remains absent.
+The exact `/tmp/hatrie-ch038-*` scan was empty. This is an ineligible host
+screen, not a candidate performance result or rejection.
+
+At 15:31:24 SGT, a fresh read-only host screen reported load1/load5/load15
+`12.46/12.31/13.12`, with 10 runnable tasks on 32 CPUs. All three strict
+`<8` load checks and the `<=8` runnable check failed. No CH-038 runner was
+active, the schedule-002 receipt remained absent, and the exact
+`/tmp/hatrie-ch038-*` scan was empty. The runner was not invoked; no setup,
+A/A control, baseline timing, or candidate timing ran. This is a host deferral,
+not a candidate measurement, rejection, or acceptance. Keep the candidate
+unchanged and retry only after a fresh eligible gate.
+
+At 16:02:41 SGT, `make -s benchmark-ch038-bitmap-setops-paired-002` deferred at
+its fresh prewarm gate: load1/load5/load15 `20.13/14.55/13.27`, with 11 runnable
+tasks on 32 CPUs. All three strict `<8` load limits and the `<=8` runnable limit
+failed. The target exited `2` before setup, A/A calibration, baseline timing,
+or candidate timing. This adds no performance measurement and does not consume
+the one-shot schedule; its receipt remains absent. The selective candidate's
+focused correctness rerun passed immediately beforehand (`hat/hatSql`,
+0.017s), including exact results and input ownership. The benchmark target
+reported removing `/tmp/hatrie-ch038-bitmap-y_m6mezo`; exact path and prefix
+checks confirmed cleanup, and the immediate owned-temp audit returned total
+`0`, `remaining: []`. This is a host deferral, not a candidate rejection.
+
+At 16:09:55 SGT, a fresh read-only host screen reported load1/load5/load15
+`14.14/13.00/12.88`. No CH-038 runner was active. Because all three load values
+exceeded the strict `<8` prewarm limits, the guarded schedule target was not
+invoked again. Schedule 002 remains unconsumed; no setup, A/A control, baseline,
+or candidate timing ran, and there is no performance result or decision. This
+read-only host sample is not reusable as a future prewarm gate.
+
+At 16:20:59 SGT, a fresh read-only host screen reported load1/load5/load15
+`15.04/16.07/14.74`. No CH-038 runner was active and the schedule-002 receipt
+was absent. All three load averages exceeded the strict `<8` prewarm limits, so
+the guarded target was not invoked. No setup, A/A control, baseline, or
+candidate timing ran; the sample is not a performance result and must not be
+reused as a later prewarm gate.
+
+At 16:23:37 SGT, a fresh `uptime` screen reported load1/load5/load15
+`17.94/16.29/15.01`. The exact process scan found no CH-038 runner, and the
+schedule-002 receipt remained absent. The three load values were all above the
+strict `<8` prewarm limits, so the benchmark target was not invoked. No setup,
+A/A control, baseline timing, or candidate timing ran. Other CPU-intensive
+processes were visible in the host snapshot, including two long-running gopls
+processes and active `cc1`/`clang` compilers; they were not stopped. This is a
+host screen, not candidate-performance evidence, and must not be reused as a
+future gate.
+
+At 16:37:51 SGT, a fresh host sample reported load1/load5/load15
+`11.66/12.80/13.77`, again above the strict `<8` limits. The schedule-002
+receipt was absent and no runner scratch existed, so the paired benchmark was
+not invoked. The subsequent focused correctness rerun passed exact results and
+input-ownership checks (`hat/hatSql`, 0.025s). Its isolated runner removed
+`/tmp/hatrie-ch038-parity.vVb7qT`; the immediate owned-temp audit returned
+total `0`, `remaining: []`, and the exact CH-038 prefix scan was empty. No A/A,
+baseline, or candidate timing ran; schedule 002 remains unconsumed, with no
+performance result or accept/reject decision. This is a host deferral, not a
+performance rejection, and the sample must not be reused as a later gate.
+
+At 16:43:33 SGT, a fresh `uptime` sample reported load1/load5/load15
+`11.17/13.11/13.85`, still above the strict `<8` prewarm limits. No CH-038
+runner or Go test process was active, the schedule-002 receipt was absent, and
+the exact `/tmp/hatrie-ch038-*` scan was empty. The paired target was not
+invoked. No setup, A/A, baseline, or candidate timing ran; there is still no
+performance result or candidate decision. The preceding correctness result
+remains applicable because neither the candidate nor parity test changed.
+
+At 17:04:23 SGT, the fresh host sample was `8.75/11.45/13.37`, still above all
+three strict `<8` limits. No CH-038 runner or Go process was active, the
+schedule-002 receipt remained absent, and the exact `/tmp/hatrie-ch038-*` scan
+was empty. The paired target was not invoked; no setup, A/A, baseline, or
+candidate timing ran. This is another host deferral, not a performance result
+or rejection, and the sample cannot be reused as a future prewarm gate.
+
+At 17:12:28 SGT, the fresh host sample was load1/load5/load15
+`8.36/8.94/11.27`, with 4 runnable tasks on 32 CPUs. All three strict `<8`
+load gates failed. No CH-038 runner was active, the schedule-002 receipt was
+absent, and the exact `/tmp/hatrie-ch038-*` scan was empty. The benchmark was
+not invoked; no setup, A/A, baseline, or candidate timing ran. The candidate
+remains unmeasured and this is not a candidate rejection. Do not reuse this
+sample as a later prewarm gate.
+
+At 17:19:34 SGT, the fresh host sample was load1/load5/load15
+`9.84/9.28/10.52`, with 10 runnable tasks on 32 CPUs. All three strict `<8`
+load limits and the `<=8` runnable limit failed. No CH-038 runner was active,
+the schedule-002 receipt was absent, and the exact `/tmp/hatrie-ch038-*` scan
+was empty. The guarded target was not invoked; no setup, A/A, baseline, or
+candidate timing ran. This is another host deferral, not a candidate result or
+rejection; do not reuse this sample.
+
+At 17:25:45 SGT, the fresh host sample was load1/load5/load15
+`11.67/10.91/10.84`, with 12 runnable tasks on 32 CPUs. All three strict `<8`
+load gates and the `<=8` runnable gate failed. No CH-038 runner was active,
+the schedule-002 receipt was absent, and the exact `/tmp/hatrie-ch038-*` scan
+was empty. The guarded benchmark was not invoked, so no setup, A/A, baseline,
+or candidate timing ran. The candidate remains unmeasured; do not reuse this
+sample as a future prewarm gate.
+
+At 17:35:25 SGT, the fresh host sample was load1/load5/load15
+`13.06/11.83/11.27`, with 10 runnable tasks on 32 CPUs. All three strict `<8`
+load gates and the `<=8` runnable gate failed. No CH-038 runner was active,
+the schedule-002 receipt was absent, and the exact `/tmp/hatrie-ch038-*` scan
+was empty. The guarded target was not invoked; no setup, A/A, baseline, or
+candidate timing ran. This is a host deferral, not a candidate result; do not
+reuse the sample.
+
+At 17:45:02 SGT, a new read-only pre-run sample was load1/load5/load15
+`9.68/10.94/11.22`, with 13 runnable tasks on 32 CPUs. All strict host limits
+failed. No CH-038 runner was active, the schedule-002 receipt was absent, and
+the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not
+invoked, so setup, A/A, baseline, and candidate timing did not run. This is a
+host deferral, not a performance result; do not reuse this sample. The selective
+candidate remains unmeasured.
+
+At 17:52:53 SGT, a fresh pre-run sample was load1/load5/load15
+`9.52/9.34/10.33`, with 9 runnable tasks on 32 CPUs. All strict host limits
+failed. A separate agent-tools benchmark process was active; no Go or CH-038
+runner was present. The schedule-002 receipt was absent and the exact
+`/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no
+setup, A/A, baseline, or candidate timing ran. This is a host deferral, not a
+performance result; do not reuse this sample. The selective candidate remains
+unmeasured.
+
+At 17:57:33 SGT, a fresh read-only pre-run sample was load1/load5/load15
+`8.89/8.95/9.89`, with 11 runnable tasks on 32 CPUs. All strict host limits
+failed. A separate agent-tools heavy job was active; no Go or CH-038 runner was
+present. The schedule-002 receipt was absent and the exact
+`/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no
+setup, A/A, baseline, or candidate timing ran. This is a host deferral, not a
+performance result; do not reuse this sample. The selective candidate remains
+unmeasured.
+
+At 18:01:37 SGT, a fresh read-only pre-run sample was load1/load5/load15
+`9.50/8.84/9.59`, with 7 runnable tasks on 32 CPUs. All three strict load
+limits failed, while the runnable limit passed. A separate agent-tools heavy
+job was active; no Go or CH-038 runner was present. The schedule-002 receipt
+was absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded
+target was not invoked, so no setup, A/A, baseline, or candidate timing ran.
+This is a host deferral, not a performance result; do not reuse this sample.
+The selective candidate remains unmeasured.
+
+At 18:05:20 SGT, a fresh read-only pre-run sample was load1/load5/load15
+`7.80/8.46/9.29`, with 6 runnable tasks on 32 CPUs. Load1 and runnable count
+passed, but load5 and load15 failed the strict `<8` gate. No Go or CH-038
+runner was active. The schedule-002 receipt was absent and the exact
+`/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no
+setup, A/A, baseline, or candidate timing ran. This is a host deferral, not a
+performance result; do not reuse this sample. The selective candidate remains
+unmeasured.
+
+At 18:10:11 SGT, a fresh read-only pre-run sample was load1/load5/load15
+`8.53/8.19/8.92`, with 13 runnable tasks on 32 CPUs. All strict host limits
+failed. A separate agent-tools heavy job had just started; no Go or CH-038
+runner was present. The schedule-002 receipt was absent and the exact
+`/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no
+setup, A/A, baseline, or candidate timing ran. This is a host deferral, not a
+performance result; do not reuse this sample. The selective candidate remains
+unmeasured.
+
+At 18:13:51 SGT, a fresh read-only pre-run sample was load1/load5/load15
+`6.52/7.73/8.62`, with 6 runnable tasks on 32 CPUs. Load1, load5, and runnable
+count passed, but load15 failed the strict `<8` gate. No Go or CH-038 runner
+was active. The schedule-002 receipt was absent and the exact
+`/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no
+setup, A/A, baseline, or candidate timing ran. This is a host deferral, not a
+performance result; do not reuse this sample. The selective candidate remains
+unmeasured.
+
+At 18:17:45 SGT, a fresh read-only pre-run sample was load1/load5/load15
+`7.50/7.87/8.50`, with 6 runnable tasks on 32 CPUs. Load1, load5, and runnable
+count passed, but load15 failed the strict `<8` gate. No Go or CH-038 runner
+was active. The schedule-002 receipt was absent and the exact
+`/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no
+setup, A/A, baseline, or candidate timing ran. This is a host deferral, not a
+performance result; do not reuse this sample. The selective candidate remains
+unmeasured.
+
+At 18:21:20 SGT, a fresh read-only pre-run sample was load1/load5/load15
+`7.22/7.83/8.36`, with 10 runnable tasks on 32 CPUs. Load1 and load5 passed,
+but load15 and runnable count failed the strict `<8` and `<=8` gates. No Go or
+CH-038 runner was active. The schedule-002 receipt was absent and the exact
+`/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no
+setup, A/A, baseline, or candidate timing ran. This is a host deferral, not a
+performance result; do not reuse this sample. The selective candidate remains
+unmeasured.
+
+At 18:24:46 SGT, a fresh read-only pre-run sample was load1/load5/load15
+`7.49/7.59/8.15`, with 8 runnable tasks on 32 CPUs. Load1, load5, and runnable
+count passed, but load15 failed the strict `<8` gate. No Go or CH-038 runner
+was active. The schedule-002 receipt was absent and the exact
+`/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no
+setup, A/A, baseline, or candidate timing ran. This is a host deferral, not a
+performance result; do not reuse this sample. The selective candidate remains
+unmeasured.
+
+At 18:29 SGT, a fresh read-only pre-run sample was load1/load5/load15
+`8.83/8.42/8.35`, with 9 runnable tasks on 32 CPUs. All three strict `<8` load
+checks and the `<=8` runnable check failed. No Go or CH-038 runner was active.
+The schedule-002 receipt was absent and the exact `/tmp/hatrie-ch038-*` scan
+was empty. The guarded target was not invoked, so no warmup, A/A, baseline, or
+candidate timing ran. This is a host deferral, not a performance result; do not
+reuse this sample. The selective candidate remains unmeasured.
+
+At about 18:41 SGT, the guarded schedule-002 target ran a fresh prewarm gate at
+load1/load5/load15 `6.96/7.56/7.92`, with 9 runnable tasks on 32 CPUs. All load
+checks passed, but the registered `<=8` runnable check failed. The runner exited
+before warmup, receipt claim, A/A, baseline, or candidate timing. It removed
+`/tmp/hatrie-ch038-bitmap-e57ru8mb`; the receipt remains absent and the exact
+`/tmp/hatrie-ch038-*` scan was empty. This is a host deferral, not a candidate
+result; schedule 002 remains unconsumed. Do not reuse the sample.
+
+At about 18:47 SGT, `make -s test-ch038-bitmap-setops-parity` passed on the
+current candidate (`hat/hatSql`, test body `0.014s`; target wall time about
+31s). It verified exact results, uint32/container boundaries, and input
+ownership. The test wrapper removed `/tmp/hatrie-ch038-parity.QLX6iI`; the
+immediate owned-temp audit returned total `0`, `remaining: []`, and the exact
+`/tmp/hatrie-ch038-*` scan was empty. This is correctness evidence only: the
+schedule-002 receipt remains absent and no A/A or performance timing ran.
+
+At 18:49:53 SGT, a fresh read-only host screen reported load1/load5/load15
+`7.66/8.47/8.22`, 6 runnable tasks, and 32 CPUs. Load5 and load15 failed the
+strict `<8` limits. No Go or CH-038 runner was active; the schedule-002 receipt
+was absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded
+target was not invoked, so no setup, A/A, baseline, or candidate timing ran.
+This is a host deferral, not a performance result; do not reuse the sample.
+
+At about 18:55 SGT, the expanded correctness target
+`make -s test-ch038-bitmap-setops-parity` passed the frozen-reference benchmark
+parity test, reference set semantics across container shapes, and smaller-
+operand intersection test (`hat/hatSql`, 0.019s). It removed
+`/tmp/hatrie-ch038-parity.L82GZa`; the immediate owned-temp audit returned
+total `0`, `remaining: []`, and the exact `/tmp/hatrie-ch038-*` scan was empty.
+The test-target expansion was published as `087dfb4c2da23004440ac7fe4969de53485cca0d`.
+This is correctness evidence only; schedule 002's receipt remains absent and
+no A/A, baseline, or candidate performance timing ran. The candidate remains
+unmeasured, not rejected.
+
+At 19:03:36 SGT, a fresh read-only pre-run sample reported load1/load5/load15
+`16.88/12.46/10.07`, 4 runnable tasks, and 32 CPUs. All three strict `<8`
+load limits failed. No Go or Make runner was active; the schedule-002 receipt
+was absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded
+target was not invoked, so no setup, A/A, baseline, or candidate timing ran.
+This is a host deferral, not a performance result; do not reuse this sample.
+
+At 19:08:24 SGT, a fresh read-only pre-run sample reported load1/load5/load15
+`10.02/11.70/10.48`, 1 runnable task, and 32 CPUs. All three strict `<8`
+load limits failed. No Go or Make runner was active; the schedule-002 receipt
+was absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded
+target was not invoked, so no setup, A/A, baseline, or candidate timing ran.
+This is a host deferral, not a performance result; do not reuse this sample.
+
+At 19:11:28 SGT, a fresh read-only pre-run sample reported load1/load5/load15
+`10.96/11.83/10.77`, 1 runnable task, and 32 CPUs. All three strict `<8`
+load limits failed. No Go or Make runner was active; the schedule-002 receipt
+was absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded
+target was not invoked, so no setup, A/A, baseline, or candidate timing ran.
+This is a host deferral, not a performance result; do not reuse this sample.
+
+At 19:15:39 SGT, a fresh read-only pre-run sample reported load1/load5/load15
+`12.37/11.71/10.93`, 1 runnable task, and 32 CPUs. All three strict `<8`
+load limits failed. No Go or Make runner was active; process inspection found
+no CH-038 runner. The schedule-002 receipt was absent and the exact
+`/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no
+setup, A/A, baseline, or candidate timing ran. This is a host deferral, not a
+performance result; do not reuse this sample.
+
+At 19:23:03 SGT, a fresh read-only pre-run sample reported load1/load5/load15
+`9.80/10.55/10.69`, 3 runnable tasks, and 32 CPUs. All three strict `<8`
+load limits failed. Existing `make`/`goose` processes were active, but no
+CH-038 runner was active. The schedule-002 receipt was absent and the exact
+`/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no
+setup, A/A, baseline, or candidate timing ran. This is a host deferral, not a
+performance result; do not reuse this sample.
+
+At 19:27:47 SGT, a fresh read-only pre-run sample reported load1/load5/load15
+`8.92/9.63/10.27`, 4 runnable tasks, and 32 CPUs. All three strict `<8`
+load limits failed. Process inspection found no Go, Make, or CH-038 runner; an
+unrelated `gopls` process was using about 159% CPU, which is observed context,
+not a proven cause of the load. The schedule-002 receipt was absent and the
+exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked,
+so no setup, A/A, baseline, or candidate timing ran. This is a host deferral,
+not a performance result; the candidate remains unmeasured, not rejected. Do
+not reuse this sample.
+
+At 19:39:07 SGT, a fresh read-only pre-run sample reported load1/load5/load15
+`9.14/8.75/9.42`, 9 runnable tasks, and 32 CPUs. All strict `<8` load limits
+and the `<=8` runnable limit failed. Existing Make/Python/Goose processes were
+active, but no CH-038 runner was active. The schedule-002 receipt was absent
+and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not
+invoked, so setup, A/A, baseline, and candidate timing did not run. This is a
+host deferral, not a performance result; the candidate remains unmeasured, not
+rejected. Do not reuse this sample.
+
+At 19:57:40 SGT, a fresh read-only pre-run sample reported load1/load5/load15
+`14.58/12.28/10.62`, 11 runnable tasks, and 32 CPUs. All strict `<8` load
+limits and the `<=8` runnable limit failed. Process inspection found no
+CH-038 runner; several unrelated Make/Python/Goose and gopls processes were
+active, which is observed context rather than a proven cause of the load. The
+schedule-002 receipt was absent and the exact `/tmp/hatrie-ch038-*` scan was
+empty. The guarded target was not invoked, so setup, A/A, baseline, and
+candidate timing did not run. This is a host deferral, not a performance
+result; the candidate remains unmeasured, not rejected. Do not reuse this
+sample.
+
+At 20:04:10 SGT, a fresh read-only pre-run sample reported load1/load5/load15
+`13.22/13.35/11.79`, 13 runnable tasks, and 32 CPUs. All strict `<8` load
+limits and the `<=8` runnable limit failed. No CH-038 runner was active;
+Make/Python/Goose and gopls processes were present, which is observed context
+rather than a proven cause. The schedule-002 receipt was absent and the exact
+`/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so
+setup, A/A, baseline, and candidate timing did not run. This is a host
+deferral, not a performance result; the candidate remains unmeasured, not
+rejected. Do not reuse this sample.
+
+At 23:24 SGT on 2026-12-23, `make -s
+benchmark-ch038-bitmap-setops-paired-002` ran its fresh prewarm gate and
+deferred at load1/load5/load15 `17.35/14.48/14.26`, with 12 runnable tasks on
+32 CPUs. All four strict checks failed and the target exited `2` before
+warmup. No setup, A/A control, baseline timing, candidate timing, or schedule
+receipt was created; no performance result or candidate accept/reject decision
+exists. The runner removed `/tmp/hatrie-ch038-bitmap-kro1an79`; the immediate
+owned-temp audit returned total `0`, `remaining: []`, and the exact CH-038
+scratch scan was empty. Keep schedule 002 lower priority until a later fresh
+eligible prewarm gate; this is a host deferral, not a candidate rejection.
+
 ## CH-040 t-digest percentile
 
 This benchmark compares the existing GK-style `APPROX_PERCENTILE` aggregate
