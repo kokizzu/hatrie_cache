@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
+
+- `make -s benchmark-ch038-bitmap-setops-paired-002` exited `2` at the fresh prewarm gate (`8.65/8.41/8.93`, 17 runnable tasks, 32 CPUs); no warmup, A/A timing, candidate timing, or schedule receipt occurred.
+- The runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-bitmap-3713a95s`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact path and all `/tmp/hatrie-ch038-bitmap-*` paths were absent. No unrelated temp paths were touched.
+- `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check` passed for the three checkpoint files. Publication receipt is pending.
+
 ## CP3972 CH-038 schedule-002 host screen — 2026-12-23 10:16 SGT
 
 - `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.015s; target wall time about 0:30). The runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-parity.mZGMcQ`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.

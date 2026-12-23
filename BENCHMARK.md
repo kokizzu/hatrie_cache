@@ -26736,6 +26736,14 @@ was not started; no A/A or candidate timing ran, and the one-shot receipt is
 absent. This is an environment deferral, not a performance result. Retry only
 after a later fresh passing runner gate.
 
+The guarded `make -s benchmark-ch038-bitmap-setops-paired-002` invocation at
+10:33 SGT ran its own fresh prewarm gate and deferred at load1/load5/load15
+`8.65/8.41/8.93`, with 17 runnable tasks on 32 CPUs. It exited `2` before
+warmup; no A/A or candidate timing ran, and the schedule receipt remains
+absent. The runner removed `/tmp/hatrie-ch038-bitmap-3713a95s`; the immediate
+owned-temp audit returned total `0`, `remaining: []`, and the exact scratch
+path was absent. This is another host deferral, not a performance result.
+
 ## CH-040 t-digest percentile
 
 This benchmark compares the existing GK-style `APPROX_PERCENTILE` aggregate
