@@ -52,6 +52,21 @@
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
 - Current whole-file dash-list marker recount after CP4092: 25,564 complete / 9,644 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
 
+## Active checkpoint — CP4091 mapped Backlog MZ-12 consumer-group fencing — 2026-12-23 22:22 SGT
+
+- MZ-12 is the opt-in `hatPipeline.ConsumerGroupFence`: it atomically publishes immutable assignment generations and rejects stale, wrong-group, wrong-owner, or removed-partition leases. Rebalance authority, membership, heartbeats, persistence, consensus, and side effects remain external. A standalone `Validate` can race with a later rebalance before the side effect, so end-to-end fencing needs the generation enforced at the atomic sink/checkpoint boundary. No non-test in-repo caller was found.
+- Existing tests cover stale generations, wrong owners, invalid/removed partitions, atomic rejection, detached input/output ownership, sparse IDs, concurrent rebalance/validation, and nil/config errors. Saved five-sample measurements: validation 7.997 vs. map control 7.686 ns/op (1.04x slower, both zero allocations); dense rebalance 1,066 vs. 1,767 ns/op and 3,008 vs. 3,496 B (1.66x faster, 1.16x fewer bytes, three allocations each). Detached snapshot is 462.7 ns/1,792 B/1 alloc; sparse rebalance is 522.5 ns/608 B/8 allocs. These are control-plane results, with no current consumer caller.
+- Product M-U15/M-U20/M-U48 cover source status, connection metadata, and retry policy, not assignment generations. Round 2 M225/M226 and Tarantool T-U13/T-U14/T203 cover different lease/membership/migration boundaries. Backlog CH-46 and MZ-11 cover source offsets but not consumer-group ownership. Engine MZ-012 sink checkpoints are a numeric collision. FTS-025 and Redpanda RPD-019 are locality/scheduling analogies; no exact ClickHouse, FTS, or Materialize I/O owner was found.
+- No MZ-12 consumer-group-fence failure was found. The MZ012 benchmark in `hatCache` measures the separate exactly-once sink, not this API.
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); each immediate owned-temp audit returned `total: 0`, `remaining: []`. Scoped diff check passed. No Go test or benchmark reran for this documentation-only mapping; existing duplicate Make recipe warnings are unrelated.
+- [x] 2026-12-23 22:22 (0:03) Completed Backlog MZ-12 caller, validation/rebalance benchmark boundary, fencing caveat, catalog overlap, and failure-history screen.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish CP4091 to verified `origin/master` after validating its isolated crosswalk hunk and publication diff.
+- [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
+- Current whole-file dash-list marker recount after CP4091: 25,563 complete / 9,639 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
+
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` ran the published runner's fresh prewarm gate and deferred at load1/load5/load15 `8.65/8.41/8.93`, with 17 runnable tasks on 32 CPUs (`limit=8/8`, failed `load1,load5,load15,runnable`). It exited `2` before warmup; no A/A or candidate timing ran, no performance result exists, and the one-shot receipt remains absent.

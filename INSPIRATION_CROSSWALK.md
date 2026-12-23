@@ -1580,6 +1580,54 @@ crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
 
+### Backlog owner detail: MZ-12 Kafka consumer-group fencing
+
+Backlog `MZ-12` is the opt-in `hatPipeline.ConsumerGroupFence`. An external
+assignment authority submits a complete rebalance; the fence validates it and
+atomically publishes a new immutable generation. Workers obtain group,
+partition, member, and generation leases, and `Validate` rejects stale
+generations, wrong owners, removed partitions, and the wrong group. Dense
+contiguous assignments use a direct owner slice; sparse assignments use a
+bounded map. Rebalance, heartbeat, membership, persistence, consensus, and the
+side effect itself remain outside this local helper. A standalone validation
+can still race with a later rebalance before an external side effect; a real
+consumer must carry the generation into an atomic sink/checkpoint boundary if
+it needs that side effect fenced too. No non-test in-repository constructor or
+method caller was found.
+
+Focused tests cover stale leases across rebalances, wrong owners, removed and
+invalid partitions, rejected-assignment atomicity, input and snapshot
+ownership, sparse IDs, concurrent rebalance/validation, and nil/configuration
+errors. The saved five-sample benchmark uses 64 already-sorted contiguous
+assignments. Validation is 7.997 ns/op versus 7.686 for a map control (1.04x
+slower, both zero-allocation); dense rebalance is 1,066 ns/op and 3,008 B
+versus 1,767 ns/op and 3,496 B for the map (1.66x faster, 1.16x fewer bytes,
+three allocations in both). Detached snapshot costs 462.7 ns/op, 1,792 B,
+and one allocation; sparse four-partition rebalance costs 522.5 ns/op, 608 B,
+and eight allocations. These control-plane component results do not establish
+a current consumer-path gain; keep the new API out of the eligible
+optimization count until a real rebalance and side-effect caller has matched
+correctness and end-to-end measurements.
+
+Product `M-U15` exposes source health/frontier status, while `M-U20` handles
+connection/secret metadata and `M-U48` handles retry/backoff; none owns
+consumer assignment generations. Round 2 `M225` leases local state shards
+and `M226` concerns durable consensus ownership; T-U13 membership journals,
+T-U14 VShard migration, and T203 leader-write fencing have different
+ownership and persistence boundaries. Backlog `CH-46` is a Kafka source with
+offset checkpoints, and MZ-11 tracks partition offsets; neither is the
+consumer-group generation fence. Engine `MZ-012` and its benchmark are a
+numeric collision for exactly-once sink checkpoints. FTS-025 replica locality
+and Redpanda RPD-019 partition scheduling are adjacent placement/work
+decisions, not consumer ownership. No exact ClickHouse product, FTS, or
+Materialize I/O owner was found.
+
+No MZ-12 consumer-group-fence-specific failed candidate was found. The
+`MZ012` exactly-once sink measurements are a separate owner and must not be
+used as rebalance-fence evidence. See the [MZ-12 API and saved measurements](MZ012_CONSUMER_GROUP_FENCING.md),
+[benchmark history](BENCHMARK.md#mz-012-kafka-style-consumer-group-fencing),
+and [cross-catalog owner history](GOAL_PROGRESS.md).
+
 ### Backlog owner detail: MZ-13 Debezium envelope normalization
 
 Backlog `MZ-13` is the opt-in `hatSql.DebeziumKafkaTableDecoder`. It accepts

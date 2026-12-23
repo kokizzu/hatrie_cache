@@ -10,6 +10,11 @@
 
 - Published the three-path CP4095 benchmark-deferral checkpoint as `e1428dbf3c1881462ec621ce0f762b974f39eaf9` to verified `origin/master`. Post-push fetch confirmed `HEAD`, `FETCH_HEAD`, and `origin/master` match, with zero ahead/behind.
 
+## CP4091 MZ-12 crosswalk revalidation cleanup — 2026-12-23 23:44 SGT
+
+- `make -s verify-product-idea-crosswalk` passed with 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows. The immediate owned-temp audit returned total `0`, `remaining: []`; no task-owned `/tmp` path was created.
+- This was a documentation revalidation; no Go test or benchmark ran. The checkpoint preserves the saved caller, correctness, and benchmark boundaries, including the absence of an in-repository consumer caller.
+
 ## CP4094 Backlog MZ-15 crosswalk validation cleanup — 2026-12-23 22:36 SGT
 
 - Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. No Go test or benchmark ran for this documentation-only mapping, so no test-owned temporary paths were created.
