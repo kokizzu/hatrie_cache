@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "a0734b2dc3fcc40b3419f1dba005bbe5f6c551f5b1ddf1704798334bfad9cae2",
+  "source_line_count": 5182,
+  "start_line": 473,
+  "end_line": 490,
+  "end_anchor": "test-ch038-aggregate-if:",
+  "section_sha256": "75bf38abb300c7b04db817b63a6704f3f0e558a98c858626da21fd89fc9de487",
+  "section_line_count": 18,
+  "module_sha256": "c281767e581299b77f0d20b8e2403716147ab0680a90f208f0ba5f01f4441f90",
+  "module_line_count": 17,
+  "separator_newlines": 1,
+  "destination": "make/sql-tt024-text-prefix-targets.mk",
+  "include_line": "include make/sql-tt024-text-prefix-targets.mk"
+}
