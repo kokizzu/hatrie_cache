@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3972 CH-038 schedule-002 host screen — 2026-12-23 10:16 SGT
+
+- `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.015s; target wall time about 0:30). The runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-parity.mZGMcQ`; immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- The 10:16:25 SGT host screen was `10.34/10.56/9.95` with 12 runnable tasks on 32 CPUs, so the scheduled benchmark was not started. No schedule receipt, benchmark scratch, A/A timing, or candidate timing was created. No deletion of unrelated `/tmp` paths was attempted.
+- `make -s verify-benchmark-md-update` passed; its immediate owned-temp audit returned total `0`, `remaining: []`. `git diff --check` passed for the three checkpoint files. Publication receipt is pending.
+
 ## T237 pool health-check crosswalk — 2026-12-23 10:05 SGT
 
 - Baseline and post-edit `make -s test-inspiration-crosswalk-audit` passed all four cases. Each run was immediately followed by `make -s optimization-tmp-current-status`, returning total `0`, `remaining: []`.

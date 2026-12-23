@@ -26724,6 +26724,18 @@ A later read-only host screen at 09:54:32 SGT reported load1/load5/load15
 runner was not started; this created no schedule receipt or candidate timing.
 Recheck with a fresh runner gate before retrying.
 
+The focused correctness rerun at 10:16 SGT passed exact bitmap results and
+input-ownership checks (`hat/hatSql`, 0.015s). Its isolated test runner reported
+`scratch_removed=true` for `/tmp/hatrie-ch038-parity.mZGMcQ`; the immediate
+owned-temp audit returned total `0`, `remaining: []`.
+
+A fresh read-only host screen at 10:16:25 SGT reported load1/load5/load15
+`10.34/10.56/9.95`, with 12 runnable tasks on 32 CPUs. All three load values
+and the runnable-task count exceed the strict `8/8` limits. The schedule runner
+was not started; no A/A or candidate timing ran, and the one-shot receipt is
+absent. This is an environment deferral, not a performance result. Retry only
+after a later fresh passing runner gate.
+
 ## CH-040 t-digest percentile
 
 This benchmark compares the existing GK-style `APPROX_PERCENTILE` aggregate

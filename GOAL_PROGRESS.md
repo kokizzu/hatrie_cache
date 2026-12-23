@@ -1,5 +1,13 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3972 CH-038 schedule-002 host-gate deferral — 2026-12-23 10:16 SGT
+
+- `make -s test-ch038-bitmap-setops-parity` passed exact bitmap results and input-ownership checks (`hat/hatSql`, 0.015s). The runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-parity.mZGMcQ`; the immediate owned-temp audit returned total `0`, `remaining: []`.
+- The fresh 10:16:25 SGT screen reported load1/load5/load15 `10.34/10.56/9.95` and 12 runnable tasks on 32 CPUs, above every strict `8/8` limit. The benchmark runner was not started, schedule 002's receipt remains absent, and no A/A or candidate measurement exists. Keep the candidate unaccepted; this is a host deferral, not a performance result.
+- [ ] Validate and publish this CH-038 host-deferral checkpoint on verified `master`.
+- [ ] Run schedule 002 only after a later fresh strict prewarm gate; compare all nine planned workloads and record the result, including rejection or rollback if a threshold fails.
+- Current whole-file checkbox count: 25,458 complete / 9,256 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3970 T237 connection-pool crosswalk — 2026-12-23 10:03 SGT
 
 - Added T237's missing source-to-source map under the existing T-U28 pool lifecycle row: TT-003/TT-035, TR-40/TR-45, T-U47, and T240 are adjacent owners with different policy or call-boundary semantics. No exact FTS/Redpanda owner was found.
