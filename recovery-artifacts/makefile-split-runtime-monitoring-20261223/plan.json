@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "5f8d4f22c75377f6e3bf194dd152440db5f6000e6ff8d03b684680f2a1dcc761",
+  "source_line_count": 5456,
+  "start_line": 191,
+  "end_line": 217,
+  "end_anchor": "inspect-m080:",
+  "section_sha256": "fb7b9bd18cc7eded8bbc4a07be268750f8df19d0b0c8d7ebb0ef0071fd66b27c",
+  "section_line_count": 27,
+  "module_sha256": "723897003c43ec101497784099670fd19b4c1066777faeb0e17e3322af801dd1",
+  "module_line_count": 26,
+  "separator_newlines": 1,
+  "destination": "make/runtime-monitoring-targets.mk",
+  "include_line": "include make/runtime-monitoring-targets.mk"
+}
