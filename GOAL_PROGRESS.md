@@ -5,10 +5,10 @@
 - The T236 exact source commit has no mailbox implementation or retained correctness fixture; its branch timings are unverified and not matched to a current primary workload. The behavior-preserving disposition was recorded without production changes.
 - Existing post-edit inspiration/crosswalk self-tests, catalog coverage, and benchmark Markdown verification passed; the immediate owned-temp audit was total `0`.
 - Published `fa80a46240182060ae7d306b3f6b387cb978507c` (`docs: defer unmatched T236 mailbox candidate`) to `origin/master`; post-push fetch verified equality and zero ahead/behind.
-- Current dirty inventory is 157 paths: 32 modified tracked, 125 untracked, 0 staged. The private checklist path is read-only under the current runtime, so this project checkpoint is the writable resume record.
+- Current expanded dirty inventory is 193 files: 32 modified tracked and 161 untracked (default status collapses these into 125 untracked entries); nothing is staged. The private checklist path is read-only under the current runtime, so this project checkpoint is the writable resume record.
 - [x] 2026-12-24 05:04 (0:05) Published the T236 benchmark disposition and crosswalk links; post-push fetch verified the commit on `origin/master`.
 - [ ] Classify the 32 remaining modified tracked paths by ownership, validation, and publishability.
-- [ ] Classify the 125 untracked paths as active work, cited recovery evidence, or verified disposable artifacts; preserve unknown and recovery data.
+- [ ] Classify the 161 individual untracked files as active work, cited recovery evidence, or verified disposable artifacts; preserve unknown and recovery data.
 - [ ] Publish each independently validated useful change to `origin/master`; record or reject regressions without retrying unchanged failures.
 - [ ] Resolve exact remaining paths by publication or reviewed cleanup, then verify the final worktree and branch inventory.
 - Current cleanup-scope count: 1 finished, 4 pending; the wider optimization catalog remains open and its unique eligible count is unknown.
