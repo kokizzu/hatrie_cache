@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "8497a2a7b57e0bd428cc380c133411caf20fd8fedadd1c4dafd75ab44d7438ff",
+  "source_line_count": 5315,
+  "start_line": 395,
+  "end_line": 416,
+  "end_anchor": ".PHONY: test-sql-set-operation-all",
+  "section_sha256": "112ead6590ed8358458c6b1c71bbb050fde4be4290045d568d7a88ffbc0a9e02",
+  "section_line_count": 22,
+  "module_sha256": "964c092d125b536dd7c6944773140d682ccc1dec50670a343f4d0baa3ef9dfc3",
+  "module_line_count": 19,
+  "separator_newlines": 3,
+  "destination": "make/partition-ownership-consensus-targets.mk",
+  "include_line": "include make/partition-ownership-consensus-targets.mk"
+}
