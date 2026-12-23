@@ -25,4 +25,4 @@ export GOTMPDIR="$scratch_dir/go-tmp"
 export GOCACHE="$scratch_dir/go-cache"
 mkdir -p "$TMPDIR" "$GOTMPDIR" "$GOCACHE"
 
-go test -count=1 -run '^TestCH038BitmapSetOpsBenchmarkParity$' ./hat/hatSql
+go test -count=1 -run '^(TestCH038BitmapSetOpsBenchmarkParity|TestSQLBitmapSetOperationsMatchReferenceAcrossContainerShapes|TestSQLBitmapIntersectionUsesTheSmallerOperand)$' ./hat/hatSql
