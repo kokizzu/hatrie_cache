@@ -1580,6 +1580,47 @@ crosswalk: remaining Engine Ideas and Backlog rows still need owner, test,
 benchmark, failure, and overlap reconciliation, and Round 2 `M222`–`M237` remain
 open. No unique eligible-optimization count is claimed.
 
+### Backlog owner detail: MZ-09 timestamp-domain leases
+
+Backlog `MZ-09` is the opt-in `hatPipeline.TimestampDomainLeaseRegistry`.
+Each named source clock has one active owner and a monotonically increasing
+fencing epoch. Lease expiry or release preserves that domain's timestamp
+watermark, and `Next` and `Observe` reject stale ownership or regressions.
+Domains, names, TTLs, and registry capacity are bounded; snapshots are sorted
+and detached. No non-test in-repository constructor or method caller was
+found, so this registry does not change any existing source timestamp or query
+path.
+
+Focused tests cover competing owners, fencing after release, monotone `Next`
+and `Observe`, expiry, capacity, and forgetting an inactive domain. The saved
+five-sample fixed-clock microbenchmark measures `Next` at 27.80 ns/op, 0 B/op,
+and zero allocations versus a mutex-counter control at 3.906 ns/op: the lease
+cost is 7.12x the mutex control, or about 23.9 ns/op more, for its fencing,
+expiry, and watermark checks. The 0.2765 ns/op raw counter is unsynchronized
+and is not an equivalent baseline. This is bounded opt-in coordination cost,
+not a speedup on a current application path; exclude MZ-09 from the eligible
+optimization count until a named caller and matched workload justify it.
+
+Product `M-U04` multi-source snapshot views, `M-U09` durable frontier state,
+and `M-U33` historical-read retention leases are adjacent but do not allocate
+per-domain source timestamps. Round 2 `M209` tracks logical frontiers, while
+`M210`/`M211` define historical-read and since/upper bounds. Tarantool
+`T-U53` exposes logical-time progress, not ownership leases. Engine `MZ-033`
+allocates globally ordered write timestamps; Backlog `MZ-012` fences consumer
+ownership and `TR-01` fences leader ownership. These share pieces of the
+coordination pattern but have different owners and ordering contracts. No
+exact ClickHouse or FTS row, or Materialize I/O owner, was found. Redpanda
+`RPD-026` is a virtual-clock test method; `RPD-019` schedules partition work
+and `RPD-005` organizes historical reads, neither owns timestamp-domain leases.
+
+No MZ-09-specific failed implementation or rejected candidate was found. The
+historical `MZ009` fixture failure in the cleanup ledger is for the separate
+Engine `MZ-009` `VALID_AT` SQL path (`unknown SQL function "VALID_AT"`), not
+this timestamp-domain lease; do not attribute it to MZ-09 or repeat that
+fixture unchanged. See the [MZ-09 API and saved measurements](MZ009_TIMESTAMP_DOMAIN_LEASE.md),
+[benchmark history](BENCHMARK.md#mz-009-timestamp-domain-lease), and
+[failure-history clarification](GOAL_PROGRESS.md).
+
 ### Backlog owner detail: MZ-10 cross-source snapshot cutover
 
 Backlog `MZ-10` is the opt-in `hatPipeline.SnapshotCutoverCoordinator`. A

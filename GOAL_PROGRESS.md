@@ -97,6 +97,21 @@
 - [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
 - Current whole-file dash-list marker recount after CP4089 publication: 25,575 complete / 9,647 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
 
+## Active checkpoint — CP4088 mapped Backlog MZ-09 timestamp-domain leases — 2026-12-23 22:10 SGT
+
+- MZ-09 is the opt-in `hatPipeline.TimestampDomainLeaseRegistry`: bounded per-domain ownership, expiry fencing, monotone timestamp watermarks, and detached sorted snapshots. A repository-wide non-test search found no constructor or method caller, so no default source or query path is affected.
+- Existing tests cover competing owners, epoch fencing after release, monotone `Next`/`Observe`, expiry, capacity, and forgetting inactive domains. The saved five-sample fixed-clock benchmark is 27.80 ns/op for leased `Next` versus 3.906 ns/op for a mutex counter (7.12x, +23.9 ns/op), with zero allocations in both. The raw 0.2765 ns/op control is unsynchronized and not equivalent. This is coordination cost, not an optimization of a current path.
+- M-U04/M-U09/M-U33, Round 2 M209-M211, and Tarantool T-U53 are adjacent snapshot/frontier/retention owners, not per-domain timestamp allocation. Engine MZ-033 allocates globally ordered writes; Backlog MZ-012 and TR-01 fence different owners. No exact ClickHouse, FTS, or Materialize I/O row was found; Redpanda RPD-005/019/026 cover historical reads, skew scheduling, or test clocks, not timestamp leases.
+- No MZ-09-specific failed candidate was found. The old `MZ009` cleanup failure is the separate Engine MZ-009 `VALID_AT` fixture missing its SQL base; it is not a timestamp-lease result and remains closed unchanged.
+- Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); each immediate owned-temp audit returned `total: 0`, `remaining: []`. Scoped diff check passed. No Go test or benchmark reran for this documentation-only mapping; existing duplicate Make recipe warnings are unrelated.
+- [x] 2026-12-23 22:10 (0:07) Completed Backlog MZ-09 caller, benchmark boundary, catalog overlap, and failure-history reconciliation.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish CP4088/MZ-09 documentation to the verified primary branch after isolated diff review.
+- [ ] Revisit the SafeSince minimum-cache candidate only after a materially different measurement method demonstrates stable unchanged-source controls; keep it lower priority while its prior schedules remain closed.
+- Pre-publication whole-file dash-list marker recount after CP4088: 25,575 complete / 9,647 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
+
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
 - `make -s benchmark-ch038-bitmap-setops-paired-002` ran the published runner's fresh prewarm gate and deferred at load1/load5/load15 `8.65/8.41/8.93`, with 17 runnable tasks on 32 CPUs (`limit=8/8`, failed `load1,load5,load15,runnable`). It exited `2` before warmup; no A/A or candidate timing ran, no performance result exists, and the one-shot receipt remains absent.
