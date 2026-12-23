@@ -114,6 +114,22 @@ makefile-split-tt048-normalize:
 makefile-split-tt048-verify:
 	python3 scripts/split_makefile_section.py verify --plan '$(TT048_SPLIT_PLAN)'
 
+# Reviewed recovery-artifact cleanup
+.PHONY: test-cleanup-reviewed-recovery-artifacts
+test-cleanup-reviewed-recovery-artifacts:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/test_cleanup_reviewed_recovery_artifacts.py
+
+RECOVERY_ARTIFACT_CLEANUP_PLAN ?= /tmp/hatrie-recovery-artifact-cleanup.plan
+RECOVERY_ARTIFACT_CLEANUP_PATHS ?=
+.PHONY: recovery-artifact-cleanup-preview recovery-artifact-cleanup-apply recovery-artifact-cleanup-verify
+recovery-artifact-cleanup-preview:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/cleanup_reviewed_recovery_artifacts.py plan --plan '$(RECOVERY_ARTIFACT_CLEANUP_PLAN)' --paths '$(RECOVERY_ARTIFACT_CLEANUP_PATHS)'
+
+recovery-artifact-cleanup-apply:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/cleanup_reviewed_recovery_artifacts.py apply --plan '$(RECOVERY_ARTIFACT_CLEANUP_PLAN)'
+
+recovery-artifact-cleanup-verify:
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/cleanup_reviewed_recovery_artifacts.py verify --paths '$(RECOVERY_ARTIFACT_CLEANUP_PATHS)'
 makefile-split-tt048-runner-review:
 	python3 scripts/optimization_source_report.py \
 		--source scripts/test-race-tt048-c296.sh \
