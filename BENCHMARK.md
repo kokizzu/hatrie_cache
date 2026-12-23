@@ -26679,6 +26679,34 @@ Run history for paired schedule 001:
   the strict gate, so no runner or timing started; no task-owned scratch was
   created. `/tmp` had 343 GB free. Recheck before the diagnostic run.
 
+### CH-038 selective bitmap set operations — paired schedule 002 (preregistered)
+
+Schedule 001's all-operation streaming candidate passed its A/A controls but
+failed the registered latency cap for dense and sparse `BITMAP_OR`. Its
+`BITMAP_AND` and `BITMAP_XOR` cells stayed within the 3% latency limit and
+reduced allocations. Schedule 002 uses that measured evidence to keep
+`BITMAP_OR` on the current `Values()` plus `Add` path and stream container
+members only for `BITMAP_AND` and `BITMAP_XOR`. This changes no SQL contract or
+result semantics and must preserve both input bitmaps.
+
+Use the same nine prebuilt shape/operation workloads, one pinned allowed CPU,
+`GOMAXPROCS=1`, ten alternating 500 ms A/A pairs, and ten alternating 500 ms
+baseline/candidate pairs. Require fresh strict host gates before setup, before
+A/A, and after A/A before candidate timing. A/A must pass every existing
+median-ratio, pair-stability, and exact median-resource gate before any
+candidate sample. Compare against the frozen current-primary helper; check
+exact results and input ownership before timing.
+
+Accept only when all nine candidate medians are within 3% of baseline, no
+workload increases bytes or allocations, and each of the six streamed
+AND/XOR workloads saves at least one allocation. The three OR workloads must
+retain the current production path and still pass parity and the same latency
+and resource gates. Close the schedule and restore the production path if any
+control or candidate gate fails. A host deferral before A/A timing does not
+consume the schedule. The schedule-001 target must refuse replay; schedule 002
+uses a separate one-shot receipt and Make target. Do not use this preregistration
+to rerun the all-operation candidate.
+
 ## CH-040 t-digest percentile
 
 This benchmark compares the existing GK-style `APPROX_PERCENTILE` aggregate

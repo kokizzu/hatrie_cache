@@ -1,5 +1,20 @@
 # Optimization goal progress
 
+## Active checkpoint — CP3965 CH-038 selective set-operation candidate preregistered — 2026-12-23 09:08 SGT
+
+- Re-screened the restored primary implementation and CH-038 schedule-001 measurements. The previous all-operation streaming candidate failed only on `BITMAP_OR` latency: dense OR was 8.12% slower and sparse OR 6.97% slower. Its measured `BITMAP_AND` and `BITMAP_XOR` cells were within the 3% latency cap and saved allocations.
+- Before changing production code, `make -s test-ch038-bitmap-setops-parity` passed against current primary (`hat/hatSql`, 0.014s). The wrapper reported `scratch_removed=true` for `/tmp/hatrie-ch038-parity.H9AlKj`; immediate owned-temp audit returned total `0`, and exact path verification passed. Target elapsed about `0:46`.
+- Baseline `make -s test-ch038-bitmap-setops-benchmark-harness` passed all 13 Python tests in `0.004s`; immediate owned-temp audit returned total `0` and exact CH-038 `/tmp` scans were empty. No production edit has been made.
+- Registered schedule 002 in `BENCHMARK.md`: stream only `BITMAP_AND` and `BITMAP_XOR`, retaining the exact existing `BITMAP_OR` path. Exact parity and input ownership remain required for all nine workloads. Use the existing 10-pair A/A and AB/BA method with fresh gates; candidate acceptance caps latency at +3%, prohibits byte/allocation increases, and requires at least one fewer allocation for each streamed AND/XOR workload. The new runner target must prevent replay of closed schedule 001 and preserve a one-shot receipt for schedule 002.
+- Publication receipt: pending after documentation verification and commit.
+- [x] 2026-12-23 09:08 (0:09) Screened the CH-038 rejection, passed current Go parity and Python benchmark-harness baselines, and preregistered the selective AND/XOR schedule before production changes.
+- [ ] Implement the selective AND/XOR candidate test-first, verify full parity and ownership, then run schedule 002 only after its fresh gates; rollback production changes if any threshold fails.
+- [ ] Rerun CH-048 schedule 002 only after a fresh strict gate passes; require complete stable unchanged-source controls at both row counts before candidate timing.
+- [ ] Requalify M052ae only with a materially different A/A control addressing allocation variation and timing instability.
+- [ ] Recheck MZ-035 timing only after a fresh eligible `8/8` sample; do not reuse its failed host sample.
+- [ ] Complete row-level source-to-source catalog mapping and derive the unique eligible optimization count.
+- Current whole-file checkbox count: 25,504 complete / 9,369 unfinished, recounted from the markers in `GOAL_PROGRESS.md`; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
 ## Active checkpoint — CP3964 CH-048 schedule 002 deferred inside unchanged-source control — 2026-12-23 08:59 SGT
 
 - The fixed Linux online-CPU gate now uses `/sys/devices/system/cpu/online`, avoiding the affinity-limited `runtime.NumCPU()` false rejection. Test-first coverage for CPU-list parsing passed in `make -s test-ch048-between-thread-cpu-go-harness` (Go package `0.005s`).

@@ -1,5 +1,11 @@
 # Temporary test cleanup — 2026-10-10
 
+## CP3965 CH-038 selective-candidate pre-change baseline cleanup — 2026-12-23 09:08 SGT
+
+- Pre-change `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, `0.014s`; target wall time about `0:46`). The isolated runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-parity.H9AlKj`; immediate owned-temp audit returned total `0`, `remaining: []`, and exact path verification passed.
+- Pre-change `make -s test-ch038-bitmap-setops-benchmark-harness` passed all 13 Python tests (`0.004s`). Immediate owned-temp audit returned total `0`, `remaining: []`; exact scans for `/tmp/hatrie-ch038-bitmap-*`, `/tmp/hatrie-ch038-parity.*`, `/tmp/hatrie-go-test-values.*`, and `/tmp/hatrie-sql-in-*` found no paths.
+- No production source changed. No deletion was needed; unrelated `/tmp` paths were not touched.
+
 ## CP3964 CH-048 schedule-002 inner host-gate deferral and cleanup — 2026-12-23 08:53 SGT
 
 - `make -s test-ch048-between-thread-cpu-go-harness` passed the focused online CPU-list parsing and host-gate helper tests (`hat/hatSql`, `0.005s`). The expected-red compile run and passing run each removed their owned scratch; immediate audits were zero and exact `/tmp/hatrie-cache-ch048-between-thread-cpu.*` / `/tmp/hatrie-sql-in-*` scans were empty.
