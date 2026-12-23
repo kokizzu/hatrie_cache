@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "1aecb4fad7f6efc4aee82a5a2eae38e416e3db262a98e5faed4bb3a2943a3312",
+  "source_line_count": 5085,
+  "start_line": 517,
+  "end_line": 551,
+  "end_anchor": ".PHONY: benchmark-tt016-disk-reserve",
+  "section_sha256": "2d6e8b3774c311541ea4ab7c66d0636fa820e011e642acc78a25f678489112e1",
+  "section_line_count": 35,
+  "module_sha256": "2d6e8b3774c311541ea4ab7c66d0636fa820e011e642acc78a25f678489112e1",
+  "module_line_count": 35,
+  "separator_newlines": 0,
+  "destination": "make/sql-ch040-arg-extreme-targets.mk",
+  "include_line": "include make/sql-ch040-arg-extreme-targets.mk"
+}
