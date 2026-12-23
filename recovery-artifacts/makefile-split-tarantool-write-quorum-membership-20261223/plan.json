@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/safe-test-temporary-cleanup.mk",
+  "source_sha256": "1ad77ee5427495822faff084b6038e62068472dff0c3605ad6ad776bbc8df06b",
+  "source_line_count": 5895,
+  "start_line": 209,
+  "end_line": 228,
+  "end_anchor": "tmp-hatrie-audit:",
+  "section_sha256": "3344c681fcb5124aa5a04e63cd1883d0b5925b852a74f8b2e2e2b08b63d2c99b",
+  "section_line_count": 20,
+  "module_sha256": "48231fa04bf78c379de33231c2fa538f922507619685ef5c15a48a349b8900c7",
+  "module_line_count": 19,
+  "separator_newlines": 1,
+  "destination": "make/tarantool-write-quorum-membership-targets.mk",
+  "include_line": "include make/tarantool-write-quorum-membership-targets.mk"
+}
