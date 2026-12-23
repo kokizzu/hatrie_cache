@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/tt048-priority-visibility-queue.mk",
+  "source_sha256": "0068235e4b6af89b54d030de33b69d87f63b49bd051ff9962450881bed21210e",
+  "source_line_count": 3241,
+  "start_line": 1554,
+  "end_line": 1712,
+  "end_anchor": "verify-all:",
+  "section_sha256": "e1e643432fb5a433bcad237a452b210a8902b3800e4c98f773a2ddb2df52487f",
+  "section_line_count": 159,
+  "module_sha256": "b165fd7cd3f7b8939034659f4f089aa059b9df46451d87cece2daacf04729084",
+  "module_line_count": 158,
+  "separator_newlines": 1,
+  "destination": "make/management-mu020-mu026-targets.mk",
+  "include_line": "include make/management-mu020-mu026-targets.mk"
+}
