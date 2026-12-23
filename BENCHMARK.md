@@ -35563,6 +35563,10 @@ latency; `wire-B` is the response body size exposed to the decoder.
 | Full object | 981,341 | 31,667 | 986,640 | 12,343 | 1.00x |
 | Bounded range | 139,174 | 3,739 | 125,721 | 1,587 | 7.05x faster, 8.47x lower wire, 7.85x lower B/op, 7.78x fewer allocs |
 
+The cases return different row counts: 2,048 for the full object and 256 for
+the range. The ratios therefore show work saved when a caller requests only
+those 256 rows; they are not a same-result decoder speedup.
+
 Raw samples (`ns/op`, `wire-B`, `B/op`, `allocs/op`):
 
 ```text
