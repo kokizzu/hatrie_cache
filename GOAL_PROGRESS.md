@@ -9,6 +9,7 @@
 - Since the initial count, the CH-047 documentation correction was published as `547b6f546`; the current worktree has 170 dirty paths (36 tracked unstaged edits, 134 untracked paths, 0 staged).
 - [x] 2026-12-24 01:42 (0:04) Verified primary branch, unmerged-branch count, dirty-path inventory, baseline Markdown check, and owned-temp cleanup.
 - [x] 2026-12-24 01:54 (0:04) Clarified CH-047's differing row-count comparison in both docs; `verify-benchmark-md-update` passed and `547b6f546` reached `origin/master`.
+- [x] 2026-12-24 02:01 (0:04) Re-ran `make -s test-m052aa-native-join`; ordered duplicate matches, NULL extension, post-join NULL filtering, and fallback plan checks passed (`hat/hatSql` 0.011s; wrapper about 37s). The exact test scratch prefix was empty afterward.
 - [ ] Classify the dirty paths into independently useful validated changes, pending candidates, recovery evidence, and verified disposable artifacts.
 - [ ] Commit and push each validated useful change to `origin/master`, checking primary-branch sync between changes.
 - [ ] Resolve remaining dirty paths by publishing validated work or removing only reviewed disposable artifacts; preserve active and recovery data.

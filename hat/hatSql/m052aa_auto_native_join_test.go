@@ -111,6 +111,79 @@ func TestM052AANativeJoinMatchesFallbackWithFilterAndProjection(t *testing.T) {
 	}
 }
 
+func TestM052AANativeJoinLeftMatchesFallbackAndKeepsFallbackPlan(t *testing.T) {
+	left := []SQLRow{
+		{"id": int64(1), "k": "a"},
+		{"id": int64(2), "k": "missing"},
+		{"id": int64(3), "k": "a"},
+		{"id": int64(4), "k": nil},
+		{"id": int64(5), "k": "explicit-null"},
+	}
+	right := []SQLRow{
+		{"k": "a", "value": "x"},
+		{"k": "a", "value": "y"},
+		{"k": nil, "value": "null-key-must-not-match"},
+		{"k": "explicit-null", "value": nil},
+	}
+	cases := []struct {
+		name  string
+		query string
+		want  []SQLRow
+	}{
+		{
+			name:  "duplicate matches preserve left and right order and unmatched rows are null extended",
+			query: "FROM CACHE('left') AS l LEFT JOIN CACHE('right') AS r ON l.k = r.k SELECT l.id, r.value",
+			want: []SQLRow{
+				{"id": int64(1), "value": "x"},
+				{"id": int64(1), "value": "y"},
+				{"id": int64(2), "value": nil},
+				{"id": int64(3), "value": "x"},
+				{"id": int64(3), "value": "y"},
+				{"id": int64(4), "value": nil},
+				{"id": int64(5), "value": nil},
+			},
+		},
+		{
+			name:  "where runs after null extension and retains matched null values",
+			query: "FROM CACHE('left') AS l LEFT JOIN CACHE('right') AS r ON l.k = r.k WHERE r.value IS NULL SELECT l.id, r.value",
+			want: []SQLRow{
+				{"id": int64(2), "value": nil},
+				{"id": int64(4), "value": nil},
+				{"id": int64(5), "value": nil},
+			},
+		},
+	}
+	resolver := m052AANativeJoinResolver(t, left, right)
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			compiled, err := CompileSQLQuery(testCase.query)
+			if err != nil {
+				t.Fatalf("compile SQL: %v", err)
+			}
+			var event SQLQueryEvent
+			automatic, err := compiled.Execute(context.Background(), resolver, nil, SQLQueryOptions{
+				Observer: SQLQueryObserverFunc(func(observed SQLQueryEvent) { event = observed }),
+			})
+			if err != nil {
+				t.Fatalf("automatic LEFT join: %v", err)
+			}
+			fallback, err := compiled.Execute(context.Background(), resolver, nil, SQLQueryOptions{DisableNativeDataflow: true})
+			if err != nil {
+				t.Fatalf("fallback LEFT join: %v", err)
+			}
+			if !reflect.DeepEqual(automatic.Columns, fallback.Columns) || !reflect.DeepEqual(automatic.Rows, fallback.Rows) {
+				t.Fatalf("automatic result = %#v, fallback = %#v", automatic, fallback)
+			}
+			if !reflect.DeepEqual(automatic.Rows, testCase.want) {
+				t.Fatalf("LEFT join rows = %#v, want %#v", automatic.Rows, testCase.want)
+			}
+			if sqlQueryEventHasOperator(event, "NATIVE DATAFLOW") {
+				t.Fatalf("closed LEFT-join candidate unexpectedly selected native dataflow: %#v", event.Operators)
+			}
+		})
+	}
+}
+
 func TestM052AANativeJoinFallsBackForUnsupportedShapes(t *testing.T) {
 	resolver := m052AANativeJoinResolver(t,
 		[]SQLRow{{"id": int64(1), "k": "a"}},
