@@ -3,13 +3,15 @@
 ## Active checkpoint — primary-branch worktree cleanup — 2026-12-24 01:42 SGT
 
 - Verified `master` against `origin/master` at `914799c28`, with zero ahead/behind; `origin/HEAD` points to `origin/master`. `git branch --all --no-merged origin/master` returned no refs, so 0 branches remain unmerged.
-- Initial worktree inventory: 171 dirty paths, comprising 37 tracked unstaged edits and 134 untracked paths; none were staged. This is a path count, not a count of ready-to-publish changes.
+- Initial plain `git status` inventory: 171 path entries (37 tracked unstaged edits and 134 untracked entries, with directories collapsed); none were staged. This was not a file count.
 - Pre-edit `make -s verify-benchmark-md-update` passed. Make emitted existing duplicate-recipe warnings; the immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - Post-edit `make -s verify-benchmark-md-update` also passed; its immediate owned-temp audit returned `total: 0`, `remaining: []`.
-- Since the initial count, the CH-047 documentation correction was published as `547b6f546`; the current worktree has 170 dirty paths (36 tracked unstaged edits, 134 untracked paths, 0 staged).
+- After CH-047 and M052AA publication, plain status reports 169 path entries: 35 tracked unstaged edits and 134 collapsed untracked entries.
+- Expanded current inventory from `git status --porcelain=v1 --untracked-files=all`: 205 dirty files (35 tracked unstaged, 170 individual untracked, 0 staged). `recovery-artifacts/` has 712 files totaling 2,414,288 bytes; 145 of them are untracked and total 483,927 bytes.
 - [x] 2026-12-24 01:42 (0:04) Verified primary branch, unmerged-branch count, dirty-path inventory, baseline Markdown check, and owned-temp cleanup.
 - [x] 2026-12-24 01:54 (0:04) Clarified CH-047's differing row-count comparison in both docs; `verify-benchmark-md-update` passed and `547b6f546` reached `origin/master`.
-- [x] 2026-12-24 02:01 (0:04) Re-ran `make -s test-m052aa-native-join`; ordered duplicate matches, NULL extension, post-join NULL filtering, and fallback plan checks passed (`hat/hatSql` 0.011s; wrapper about 37s). The exact test scratch prefix was empty afterward.
+- [x] 2026-12-24 02:01 (0:04) Re-ran `make -s test-m052aa-native-join`; ordered duplicate matches, NULL extension, post-join NULL filtering, and fallback plan checks passed (`hat/hatSql` 0.011s; wrapper about 37s). The exact test scratch prefix was empty afterward; test-only commit `f9580c682` reached `origin/master`.
+- [x] 2026-12-24 02:07 (0:02) Recounted individual untracked files; confirmed 205 dirty file entries and 145 untracked recovery-artifact files totaling 483,927 bytes.
 - [ ] Classify the dirty paths into independently useful validated changes, pending candidates, recovery evidence, and verified disposable artifacts.
 - [ ] Commit and push each validated useful change to `origin/master`, checking primary-branch sync between changes.
 - [ ] Resolve remaining dirty paths by publishing validated work or removing only reviewed disposable artifacts; preserve active and recovery data.
