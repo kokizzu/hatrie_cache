@@ -68200,3 +68200,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Reused existing source and failure evidence; no code test or benchmark ran.
 - [x] 2026-12-25 04:49 (0:02) Catalog validators passed and immediate owned-temp status returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. No code tests or benchmarks ran.
 - [x] 2026-12-25 04:50 (0:01) Published CP4107 as `a642efa05954ffec50b12a653c315b4398b089de`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4108 — Round 2 T230 per-space changefeed crosswalk pointer — 2026-12-25
+
+- Linked T230 to its existing source crosswalk, which distinguishes the proposed per-space replacement callback from Engine TT-029/TT-040, Backlog TR-33/TR-42, and Product T-U39.
+- Preserved CP1960/CP2069's no-retry disposition: T230 adds a changefeed contract, depends on deferred T229, has no primary caller, and has only unverified branch-authored cost figures. Do not retry unchanged.
+- Reused existing source and failure evidence; no code test or benchmark ran.
+- [x] 2026-12-25 04:52 (0:02) Catalog validators passed; immediate owned-temp status returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. No code tests or benchmarks ran.
+- [ ] Publish CP4108 to verified `origin/master` and verify zero ahead/behind.
