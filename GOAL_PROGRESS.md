@@ -1,4 +1,13 @@
 # Optimization goal progress
+## Active checkpoint — TT-024 controlled-runtime gate screen — 2026-12-24 22:23 SGT
+
+- Re-read `CANDIDATE-TT024-UPSERT-TOKEN-DELTA-THREAD-CPU-001` in `BENCHMARK.md`. Its Linux thread-CPU method is already materially different from the closed wall-clock schedules, but its one-shot attempt deferred before setup and explicitly prohibits an unchanged retry. Exact index parity, stable unchanged-source controls, at least 10% lower median update CPU, no bytes/allocation increase, and the wall-time safety gates remain required.
+- Fresh read-only sample at 22:21:17 SGT was load1/load5/load15 `28.94/22.43/21.49`, with 15 runnable tasks on 32 CPUs; every strict `8/8` load/runnable limit failed. `mpstat` showed concurrent CPU use. The current cpuset is `0-31`; `/sys/fs/cgroup` is read-only, so no dedicated cpuset runtime is available. The existing runner pins one allowed CPU but cannot reserve it from concurrent workloads.
+- No TT-024 runner was active. No focused test, A/A control, baseline, or candidate timing started, and no test-owned temporary path was created. A direct `taskset` affinity query was rejected by PreToolUse because dynamic `taskset` arguments require a Makefile target; no bypass was attempted. The existing runner implementation was inspected instead.
+- Move TT-024 below unblocked catalog/source-screen work. Reopen only after a genuinely controlled runtime is available or a new materially different method is preregistered; do not rerun the one-shot schedule unchanged.
+- [x] 2026-12-24 22:23 (0:05) Screened TT-024's existing method and controlled-runtime options; deferred before any test because the fresh strict host gate failed and the cgroup is not writable.
+- [ ] Reopen TT-024 only after a controlled runtime or a materially different preregistered method is available; require a fresh strict gate and stable controls before candidate timing.
+
 ## Active checkpoint — primary worktree cleanup resumed — 2026-12-24 20:38 SGT
 
 - Verified `master` on `origin/master`; no other local or remote branch refs exist. The previously DNS-held `b9168f97e` is already published.
