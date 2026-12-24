@@ -2992,3 +2992,38 @@ The row map now covers **53 of 53** Tarantool entries. The five catalogs contain
 They overlap; owner, caller, test, benchmark, failure, and
 deduplication reconciliation across all five catalogs remains open. No fresh
 unique eligible-optimization count is claimed.
+
+### Backlog owner detail: TR-04 replication key-prefix filter
+
+Backlog row `TR-04` is implemented as the opt-in
+`hatCache.HTTPReplicatorOptions.ReplicationKeyPrefixes` filter. The default is
+empty/disabled. `cmd/hatrie-cache/main.go` wires the explicit
+`-replication-key-prefixes` option into the production replicator. Configured
+prefixes are literal, case-sensitive, copied and normalized, and bounded to 64
+entries and 4,096 bytes. They scope live command replication and digest
+anti-entropy; journal-only replication, local storage, snapshots, backups, and
+restores keep their existing behavior.
+
+There is no exact Product Idea Gaps row: TR-04 remains a reverse-reference gap
+in that separate audit. Engine `CH-034` distributes reads across replicas,
+whereas TR-04 filters replicated writes. Product `T-U14` concerns virtual-shard
+bucket migration, and Round 2 `T202` concerns leader election. Redpanda
+`RPD-010` is read-side remote-object range I/O; no exact FTS or Redpanda
+replication-scope counterpart was found.
+
+`hat/hatCache/tr004_replication_key_filter_test.go` covers copied literal
+prefixes, the disabled default, live planning, wire round trips, malformed
+metadata, live/digest synchronization, and compatibility with older peers.
+`cmd/hatrie-cache/tr004_replication_key_filter_config_test.go` covers CLI
+parsing. The saved predicate-only benchmark reports 0.476 ns/op when disabled,
+3.381 ns/op for one matching prefix, 11.20 ns/op for a four-prefix late match,
+and 11.79 ns/op for a four-prefix miss; all cases use 0 B/op and 0 allocations.
+The benchmark excludes network work and trie scans, so it does not establish
+end-to-end savings. No TR-04-specific failed or rolled-back optimization
+attempt was found in the current benchmark and progress records.
+
+Disposition: this is an existing opt-in replication-scope feature, not a
+behavior-preserving optimization of the existing default path. Enabling it
+intentionally changes which keys and digest entries are replicated, so exclude
+it from the eligible behavior-preserving optimization count. Do not merge it
+with `CH-034` or Redpanda's remote-object range read.
