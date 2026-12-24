@@ -68323,3 +68323,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No implementation, code test, or benchmark ran.
 - [x] 2026-12-25 06:40 (0:17) Crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. The reverse-reference audit remained Engine 87/151, Backlog 96/163, and Round 2 119/154; these are Product Idea link counts. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed.
 - [x] 2026-12-25 06:41 (0:18) Published CP4123 as `cee8354ce0993bb4eb0014022a6fa322b3bcdcea`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4124 — Round 2 M217/M218 point-lookup crosswalk — 2026-12-25
+
+- [x] Reconciled M217's maintained complete-row point index and M218's dependent advisory planner across Engine Ideas, Inspiration Backlog, Product Idea Gaps, FTS/Tantivy, and Redpanda. Recorded current callers, benchmark scope/costs, and one-family deduplication in `INSPIRATION_CROSSWALK.md`.
+- [x] Verified that exact M094 source SHAs `a44555abb89144eced4f7f962a163a80100e77f9` and `795ad4aaefc46e21b0749f05f0770fe0a5672e39` are first-parent ancestors of current `master`; no non-test caller of either API was found. The different CP1990/CP1993 branch SHAs are not ancestors and remain closed to unchanged retries. CP2347/CP2348's rejection notes are retained as historical reviews, with current ancestry recorded separately.
+- [x] 2026-12-25 06:58 (0:15) Documentation crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, and benchmark validators passed. The reverse-reference audit stayed Engine 87/151, Backlog 96/163, and Round 2 119/154 (Product Idea reference counts only); immediate owned-temp status was `total: 0`, `remaining: []`, and `git diff --check` passed. No code tests or benchmarks ran.
