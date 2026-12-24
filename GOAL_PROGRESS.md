@@ -68143,3 +68143,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Preserved the CP1954/CP2063/CP2210 rejection history for the unverified docs/wrappers; do not replay those SHAs unchanged.
 - [x] 2026-12-25 03:41 (0:01) Catalog crosswalk, Product Idea, inspiration inventory, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. Reverse-reference counts remain 87/151 Engine, 96/163 Backlog, and 119/154 Round 2. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran; existing duplicate Make recipe warnings came from preserved unrelated Makefile edits.
 - [x] 2026-12-25 03:43 (0:03) Published CP4100 as `7a48118d5ef63aed99526e05a6b577565122f5a9`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4101 — bitmap-index catalog deduplication — 2026-12-25
+
+- Crosswalked Engine `TT-022`, Backlog `TR-26`, and Round 2 `T221` to the same opt-in `hatDataStructure.BitmapIndex[K]` implementation; count it once. Product `CH-U17`, Materialize `MZ-026`, FTS-003/005, and Redpanda `RPD-025` are adjacent representation or profiling ideas with different owners.
+- Reused the saved exact-lookup and build evidence: `Visit` is 4.05x faster for the 100,000-row/16-value repeated-read workload at zero allocations, while construction costs 5.44 ms/672,297 B/440 allocs and retained bitmap storage is 2x raw-column bytes. No default planner caller exists; keep this opt-in capability outside current-path optimization counts.
+- Preserved both dense-intersection attempts as closed at unstable unchanged-source controls; candidate timing never ran. Do not repeat either schedule unchanged.
+- [x] 2026-12-25 03:47 (0:03) Catalog crosswalk, Product Idea, inspiration inventory, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. Reverse-reference counts remain 87/151 Engine, 96/163 Backlog, and 119/154 Round 2. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran; existing duplicate Make recipe warnings came from preserved unrelated Makefile edits.
+- [ ] Publish CP4101 to verified `origin/master` and verify zero ahead/behind.
