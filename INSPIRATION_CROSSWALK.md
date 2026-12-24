@@ -700,6 +700,41 @@ acceptance gates; consult each source row before counting it as adopted.
 | `CH-U48` ranked full-text search | Engine `TT-024` (positional text index; no ranked owner); Backlog `CH-25`, `CH-26` (postings and phrase search, not ranked top-K); Round 2 `C222` aggregate Top-K and `M216` incremental arrangement Top-K are adjacent, different owners. | `NewRankedTokenPostingsIndex` is opt-in and has no non-test FTS caller. The [ranked baseline](BENCHMARK.md#chu48-ranked-full-text) measures synthetic ranking; both WAND unchanged-source schedules closed at unstable controls before candidate timing ([original](BENCHMARK.md#defer-chu48-bm25-wand-exact-topk-001), [expanded](BENCHMARK.md#defer-chu48-bm25-wand-expanded-aa-001)). Keep those closures and the ranked path distinct from phrase indexing. |
 | `CH-U50` part/WAL-consistent backup manifest | Engine `TT-008`, `TT-009`; Backlog `TR-09`–`TR-11`; Round 2 `C240`–`C242` (adjacent) | Direct manifest/checksum overlap with `TT-009` and `TR-11`; incremental chains and chunk deduplication are related, while `C240` attaches a read-only backup. `C242` parallelizes verified copies during fresh restore, adjacent to CH-U50's restore-integrity boundary but not its snapshot/WAL consistency or manifest-creation work. Its default remains serial; gzip and resume restores remain serial. The feature note reports 1.96x, while CP1714 reports 2.34x and its cited raw receipt is absent, so the exact gain is unresolved; do not repeat the benchmark unchanged. Keep exact part/WAL boundary binding and restore compatibility with the owning manifest implementation. |
 
+### Backlog owner detail: CH-19 projection storage budget and admission
+
+`CH-19` is implemented by `hatSql.MaterializedViewsOptions`: `MaxRows` and
+`MaxBytes` bound the aggregate logical rows and encoded row bytes retained by
+one materialized-view registry. Zero limits preserve the unlimited behavior
+of `NewMaterializedViews()`. SQL sessions use that default constructor, and no
+non-test in-repository caller configures nonzero limits. The focused tests
+verify that an oversized refresh preserves the previous snapshot and that an
+oversized create retains no rows. The guide clarifies that logical encoded
+bytes are not a heap-size estimate.
+
+Product `CH-U24` bounds typed-table rows, `CH-U25` bounds per-query spill disk,
+`CH-U26` reports caller-supplied operator memory, and `CH-U39` schedules
+workload admission; these are adjacent controls with different owners and
+resource scopes. Round 2 `C230` reserves query memory, `C231` combines
+workload memory and concurrency admission, and `C232` limits source and
+intermediate rows. Engine `CH-019` is a numeric collision for replica-part
+consistency planning, not materialized-view storage. FTS-017 concerns writing
+text-index segments and has no projection-budget owner. Redpanda RPD-031 is
+adjacent per-shard compaction-index memory admission, but no persistent segment
+index writer or matching workload exists here.
+
+The saved five-sample refresh benchmark is 4,903 ns/op, 5,456 B/op, and 32
+allocations unbounded versus 5,828 ns/op, 5,657 B/op, and 40 allocations with
+row and byte limits (1.19x CPU, 1.04x bytes). Byte admission serializes rows;
+this is an opt-in safety cost, not a current-path speedup. No CH-19-specific
+failed or rolled-back attempt is recorded in current progress or benchmark
+history. Keep the distinct Engine CH-019 unstable calibration and no-retry
+record separate. Count CH-19 as adjacent safety functionality, not as an
+eligible behavior-preserving optimization.
+
+See the [CH-019 budget guide](CH019_MATERIALIZED_VIEW_BUDGET.md),
+[focused tests](hat/hatSql/ch019_materialized_view_budget_test.go), and
+[benchmark](BENCHMARK.md#ch-019-materialized-view-storage-admission).
+
 ### Backlog owner detail: CH-22 structured EXPLAIN pruning telemetry
 
 `CH-22` adds typed `ExplainStep.Pruning` counters and tabular fields only to
