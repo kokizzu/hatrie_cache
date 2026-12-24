@@ -36040,3 +36040,8 @@ M052ae/controller/Go-test paths. The retained output is
 ## Roaring paired-ratio fixture assertion — 2026-12-24 23:33 SGT
 
 - Added an explicit assertion that the paired-ratio fixture has individually stable arms while its paired process-CPU ratios exceed 5%. `make -s test-roaring-snapshot-single-decode-process-cpu-gates` passed (`0.003s` Go time; about `0:41` target wall time including compilation). Evidence: `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261224T153314.618401Z.log`. Runner scratch was removed; the immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, `remaining: []`.
+
+## Roaring process-CPU A/A stability deferral — 2026-12-24 23:45 SGT
+
+- `make -s benchmark-roaring-snapshot-single-decode-process-cpu-calibration` ran for about `0:44` wall time and exited 2 after all eight sparse-array same-source pairs completed and the aggregate current-arm/paired-ratio spreads failed the registered 5% controls. Every pair passed exact parity and its fresh host gate. Dense/mixed controls, resource measurement, and candidate timing did not run. Full measurements and the stability result are in `BENCHMARK.md`; evidence: `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261224T154449.367666Z.log`.
+- Runner reported `scratch_removed=True`. The immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, `remaining: []`. No test-owned temporary paths remained.

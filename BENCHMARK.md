@@ -45268,6 +45268,21 @@ The first post-retirement fixture syntax check failed only because of a trailing
 - Cleanup: retain the existing isolated runner's private `TMPDIR`, `GOTMPDIR`, and `GOCACHE`; after every syntax, unit, or calibration run verify runner scratch removal and immediately run `make -s optimization-tmp-current-status`. Store unique logs under `recovery-artifacts/roaring-snapshot-single-decode-20261208/` and update `TMP_TEST_CLEANUP_20261010.md` with each run's exact audit.
 - First process-CPU attempt (2026-12-24 23:18 SGT): the outer read-only sample was load1/load5/load15 `10.12/9.99/10.86`, 11 runnable on 32 CPUs. The runner pinned CPU 12. Its in-test setup gate passed at load1 `10.55`, 5 runnable; a two-batch sparse-array pilot measured `87,894.53` process-CPU ns/restore and fixed the sample length at 12 batches. The first current/frozen pair passed exact parity and measured CPU `89,433.59/90,145.51` ns/restore (ratio `0.992103`) and wall `89,599.19/90,151.72` ns/restore (ratio `0.993871`). Before pair 2, the fresh gate saw load1 `10.55` and 30 runnable, above `16/16`, and skipped the test. Only one of eight sparse-array controls ran; no stability verdict, resource gate, dense/mixed control, or candidate timing exists. This is an environment deferral, not a candidate result. The runner reported `scratch_removed=True`; immediate temp audit was total `0`, `remaining: []`. Move Roaring below independent items until a fresh gate passes; do not reuse this sample.
 
+- Second process-CPU attempt (2026-12-24 23:44 SGT): `make -s benchmark-roaring-snapshot-single-decode-process-cpu-calibration` passed the fresh outer gate at load1 `10.06`, 15 runnable on 32 CPUs. The runner pinned CPU 11; setup passed at load1 `10.50`, 7 runnable. A two-batch pilot measured `89,923.83` process-CPU ns/restore and selected 11 fixed batches. All eight sparse-array current/frozen pairs passed their fresh host gates and exact parity checks. Full measurements:
+
+| Pair | CPU current ns/restore | CPU frozen ns/restore | CPU current/frozen | Wall current ns/restore | Wall frozen ns/restore | Wall current/frozen |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 90,356.36 | 92,062.86 | 0.981464 | 90,360.52 | 92,064.13 | 0.981495 |
+| 2 | 92,505.86 | 95,638.32 | 0.967247 | 92,516.01 | 95,643.09 | 0.967305 |
+| 3 | 92,321.91 | 92,516.69 | 0.997895 | 92,321.76 | 92,620.92 | 0.996770 |
+| 4 | 91,695.31 | 96,197.09 | 0.953203 | 91,760.27 | 96,206.52 | 0.953784 |
+| 5 | 90,486.15 | 93,510.48 | 0.967658 | 90,488.11 | 93,773.28 | 0.964967 |
+| 6 | 91,090.55 | 93,558.42 | 0.973622 | 91,095.44 | 93,621.37 | 0.973020 |
+| 7 | 102,071.73 | 94,288.71 | 1.082545 | 102,110.26 | 94,301.06 | 1.082811 |
+| 8 | 94,510.65 | 93,810.37 | 1.007465 | 94,526.08 | 93,825.46 | 1.007467 |
+
+- Sparse-array same-source stability failed: current/frozen CPU arm spreads were `12.97%/4.49%`, CPU paired-ratio spread `13.57%`, wall arm spreads `13.00%/4.50%`, and wall paired-ratio spread `13.53%` (each limit `5%`). The test stopped before resource measurement, dense/mixed controls, or candidate timing. No production source changed; no candidate result or rollback applies. Close this fixed-work process-CPU schedule and do not repeat it unchanged. Any future Roaring work requires a materially different preregistered stability method or controlled runtime. Evidence: `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261224T154449.367666Z.log`; the runner reported `scratch_removed=True`, and the immediate owned-temp audit returned total `0`, `remaining: []`.
+
 ## SQL ordinal 52 — string-ID bitmap candidate current-primary reconciliation
 
 The 2026-11-19 experiment recorded a dense `map[string]uint32` dictionary and
