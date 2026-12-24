@@ -1,5 +1,5 @@
 # Optimization goal progress
-## Active checkpoint — primary worktree cleanup resumed — 2026-12-24 20:31 SGT
+## Active checkpoint — primary worktree cleanup resumed — 2026-12-24 20:38 SGT
 
 - Verified `master` on `origin/master`; no other local or remote branch refs exist. The previously DNS-held `b9168f97e` is already published.
 - The TT-024 evidence commit `626806c878e056b0b14c19bd6558e344c6e6b3b4` was pushed to `origin/master`; the post-push fetch verified `HEAD == FETCH_HEAD == origin/master` at this commit, with zero ahead/behind. `b9168f97e8268e5565935f2d578e3b43df4874b6` is already an ancestor of `origin/master`, satisfying the reviewer’s DNS-held item.
@@ -15,7 +15,8 @@
 - Published the updated CH-028 schedule-006 round-1 state and its cited 3,998-byte raw log as `ebf2756a2`. The JSON records `closed-runner-failure`, 12 pairs, and paired spread 17.55% against a 5% limit; no candidate timing ran and the schedule must not be retried unchanged. Existing benchmark and cleanup records already document this closure; the schedule was not rerun. The exact `/tmp` cleanup receipt is preserved in the cited log. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - Removed the accidental trailing blank line in `make/optimization.mk` and two extra blank lines in `make/safe-test-temporary-cleanup.mk`; their recipes are unchanged and `git diff --check` passes.
 - Published the cited 36-byte CH-039 parity receipt as `ae797b576`; its saved output records `hat/hatSql` passing in `0.012s`. No test reran. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- After these publications and exact whitespace cleanup, the current worktree has 24 modified tracked paths, 150 untracked files, and no staged paths (174 dirty files total). Branch refs remain only local `master` and `origin/master`/`origin/HEAD`.
+- The C226 split plan remains `planned` against a historical source checksum and prior progress records say not to apply it. Removed its local plan/apply/normalize/verify/review targets while preserving the plan. The separate safe-test-cleanup source-review target passed through the root Make entry point and was published as `5698d833c`; only pre-existing duplicate-recipe warnings appeared. Post-push fetch verified zero ahead/behind.
+- After these publications and exact whitespace cleanup, the current worktree has 23 modified tracked paths, 150 untracked files, and no staged paths (173 dirty files total). Branch refs remain only local `master` and `origin/master`/`origin/HEAD`.
 - A first loop-based citation audit was blocked before execution by the PreToolUse hook: `WhileClause` is not allowed directly; the permitted next step was a Makefile-backed script. No files changed in that attempt. The completed read-only exact-path audit used `rg` process substitutions instead. No tests or benchmarks ran during classification.
 - [x] 2026-12-24 05:04 (0:05) Published the T236 benchmark disposition and crosswalk links; post-push fetch verified the commit on `origin/master`.
 - [x] 2026-12-24 05:25 (0:03) Published T-U54 duplicate-window correctness fix as `0b1b4b4b1`; post-push fetch confirmed zero ahead/behind. Existing focused red/pass, race, and vet evidence was reused; its caller-level performance gate remains open, so no speedup is claimed.
@@ -30,16 +31,17 @@
 - [x] 2026-12-24 06:06 (0:02) Classified and published the saved C233 baseline/control logs as paired recovery evidence; CP2805/CP2806 records the comparison, and the cleanup ledger cites the local-control log. No candidate replay or test rerun occurred.
 - [x] 2026-12-24 06:10 (0:03) Classified the M065T sparse-boolean A/A log as required closed-calibration evidence; the failed 5% gate is documented in `BENCHMARK.md`, and the cleanup ledger cites this exact log. Trimmed only trailing spaces from CPU metadata; no benchmark was rerun.
 - [x] 2026-12-24 07:59 (0:02) Published the two cited TT-024 package logs and corrected checkpoint as `626806c87`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. No tests or benchmarks were rerun.
-- [ ] Classify the 24 remaining modified tracked paths by ownership, validation, and publishability.
+- [ ] Classify the 23 remaining modified tracked paths by ownership, validation, and publishability.
 - [x] 2026-12-24 08:36 (0:22) Reconciled the 154-path classification after the expanded runtime-reference scan: retained all 16 uncited recovery artifacts and corrected the script counts to 9 direct Make/module scripts, 1 shared helper, and 12 with no incoming runtime references; made no deletions.
 - [x] 2026-12-24 08:40 (0:04) Published the missing MZ-035 private Go-cache helper as `437e89a33`; `make -s test-mz035-package` passed and the exact helper scratch was removed, then post-push fetch verified zero ahead/behind.
 - [x] 2026-12-24 08:44 (0:04) Published the cited M065T baseline parity log as `1ec1a9980`; its saved test and cleanup receipts passed review, with no rerun, and post-push fetch verified zero ahead/behind.
 - [x] 2026-12-24 20:23 (11:39) Published the CH-028 schedule-006 closure state and raw runner log as `ebf2756a2`; validated JSON, failure spread, cleanup receipt, and exact citations without retrying the closed schedule.
 - [x] 2026-12-24 20:28 (0:02) Removed three accidental blank-line additions from two Make modules; no recipe changed and `git diff --check` passed.
 - [x] 2026-12-24 20:31 (0:03) Published the cited CH-039 parity receipt as `ae797b576`; verified its test output, exact citation, privacy scan, and zero ahead/behind after push without rerunning tests.
+- [x] 2026-12-24 20:38 (0:07) Removed stale C226 plan targets, retained the recovery plan, and published the verified safe-test-cleanup review target as `5698d833c`; post-push fetch confirmed zero ahead/behind.
 - [ ] Publish each independently validated useful change to `origin/master`; record or reject regressions without retrying unchanged failures.
 - [ ] Resolve exact remaining paths by publication or reviewed cleanup, then verify the final worktree and branch inventory.
-- Current cleanup-scope count: 19 finished, 3 pending; the wider optimization catalog remains open and its unique eligible count is unknown.
+- Current cleanup-scope count: 20 finished, 3 pending; the wider optimization catalog remains open and its unique eligible count is unknown.
 
 
 ## Active checkpoint — primary-branch worktree cleanup — 2026-12-24 04:25 SGT
