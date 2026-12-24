@@ -67963,3 +67963,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No production test or benchmark ran for this documentation-only screen. Existing duplicate Make recipe warnings came from unrelated dirty modules.
 - [x] 2026-12-25 00:22 (0:11) Mapped TR-05 to its current owners, tests, measurements, overlaps, and rejected shapes; classified existing fanout once and excluded the optional transport from new behavior-preserving work.
 - [ ] Continue row-level source mapping and derive the unique eligible optimization count; reverse-reference gaps alone are not eligible-candidate counts.
+
+## CP3651 — inventory count and FTS/Redpanda crosswalk reconciliation — 2026-12-25
+
+- Before editing, fetched `origin master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `5915e01e1`, zero ahead/behind. The index was clean. Preserved the 144 unrelated dirty paths.
+- Ran the inventory auditor self-tests before the documentation change: Inspiration crosswalk 4/4, Product Idea Gaps 5/5, FTS audit 14/14, and Redpanda audit 7/7.
+- Reconciled the count basis in `INSPIRATION_CROSSWALK.md`: the four core inventories contain 621 audited IDs when supplementary `CH-014b` and `C223a`–`C223d` are included. The documented five-source total is 652 (`153 + 150 + 163 + 154 + 32`); it excludes `CH-014b`, includes the four Round 2 suffix rows, and adds the 32 Redpanda rows. FTS/Tantivy's 39 patterns and Materialize I/O's two rows are supplementary and overlap the core sources.
+- Corrected the FTS map from 38 to 39 patterns and recorded current source-audit coverage: Product Idea Gaps 153/153; Product Idea references to Engine 87/151, Backlog 96/163, and Round 2 119/154; FTS crosswalk 39/39; Redpanda 32 sequential IDs with local links resolved. The 166 missing Product Idea references (`64 + 67 + 35`) are link gaps, not eligible-candidate counts. Global semantic deduplication and the eligible count remain unknown until row-level reconciliation is complete.
+- Post-edit validators passed: `make -s verify-inspiration` (652 combined IDs), `verify-inspiration-backlog` (163 rows, no duplicate IDs), `verify-product-idea-crosswalk` (153/153), `inspect-core-catalog-crosswalk`, `verify-fts-product-ideas`, `verify-fts-catalog-crosswalk` (39/39), `verify-redpanda-ideas` (32 rows), and `git diff --check`.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. No Go tests, benchmarks, or production changes ran. Existing duplicate Make recipe warnings came from unrelated dirty modules.
+- [x] 2026-12-25 01:06 (0:40) Reconciled the inventory count basis and current FTS/Redpanda audit state without claiming a global unique or eligible count.
+- [ ] Publish this documentation checkpoint to verified `origin/master` and verify zero ahead/behind.
+- [ ] Continue row-level cross-catalog deduplication; reconcile each source row before deriving any unique eligible count.

@@ -1,6 +1,6 @@
 # Inspiration Catalog Crosswalk
 
-Crosswalk revalidated: 2026-12-23. This is a working, evidence-backed
+Crosswalk revalidated: 2026-12-25. This is a working, evidence-backed
 crosswalk for the optimization goal. Source rows overlap; the gross row sum is
 not a count of unique, unimplemented, or eligible optimizations.
 
@@ -8,38 +8,44 @@ not a count of unique, unimplemented, or eligible optimizations.
 
 | Source | Rows | Current status evidence | Crosswalk state |
 | --- | ---: | --- | --- |
-| [Product Idea Gaps](PRODUCT_IDEA_GAPS.md) | 153 | 50 ClickHouse, 50 Materialize, 53 Tarantool | Row-level semantic deduplication remains open. |
-| [Engine Ideas](ENGINE_IDEAS.md) | 150 | 50 each for ClickHouse, Materialize, and Tarantool numbered ideas; `CH-014b` is a supplementary status note, not a numbered idea row. | Row-level semantic deduplication remains open. |
-| [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | `verify-inspiration-backlog`: 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. | Its checkboxes record adoption, not unique eligibility across catalogs. |
-| [Inspiration Round 2](INSPIRATION_ROUND2.md) | 154 | 111 `[x]`, 42 `[ ]`, one `[-]` among source ID rows. | Row-level semantic deduplication remains open. |
-| [Redpanda Ideas](REDPANDA_IDEAS.md) | 32 | 23 first-pass rows, five November 2026 R2 patterns, and four current-documentation patterns. | Needs exact owner/test/failure mapping and substantial expansion for the broader goal. |
+| [Product Idea Gaps](PRODUCT_IDEA_GAPS.md) | 153 | 50 ClickHouse, 50 Materialize, 53 Tarantool; exact crosswalk audit coverage is 153/153. | Product-row coverage is complete; semantic deduplication across source catalogs remains open. |
+| [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 87/151; 64 have no Product Idea Gaps link. | Source-to-source screens exist for a subset; adoption and eligibility still need row-level reconciliation. |
+| [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 96/163; 67 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
+| [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 119/154; 35 have no Product Idea Gaps link. | Row-level semantic deduplication remains open. |
+| [Redpanda Ideas](REDPANDA_IDEAS.md) | 32 | 23 first-pass rows, five November 2026 R2 patterns, and four current-documentation patterns; source audit passes with sequential IDs and resolved local links. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 39 | Tantivy, Lucene, Elastic, Typesense, and Meilisearch patterns; `verify-fts-catalog-crosswalk` maps 39/39 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
-The five source counts total 652 raw rows when Engine Ideas counts only its
-150 numbered rows (the supplementary `CH-014b` note is excluded). They contain duplicate ideas and
-different levels of granularity, so no deduplicated open or eligible count is
-claimed yet. `INSPIRATION.md` is a separate combined checklist, not another
-source catalog: its audit reports 636 checked, 14 unchecked, and seven
-deferred entries. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption evidence;
-it is not added to the source-row total.
+The four core catalogs contain 621 audited IDs when both supplementary groups
+(`CH-014b` and `C223a`–`C223d`) are included. The documented five-source total
+is 652 (`153 + 150 + 163 + 154 + 32`); it excludes supplementary `CH-014b` but
+includes the four Round 2 suffix rows. These conventions count source rows,
+not unique ideas. The Product Idea Gaps audit leaves 166 unreferenced IDs
+across the other three core catalogs (`64 + 67 + 35`); those are link gaps,
+not counts of unimplemented or eligible optimizations. Cross-catalog matches
+can also be many-to-one, narrower than their source row, or already adopted.
+No deduplicated open or eligible count is claimed until that row-level
+reconciliation is complete. `INSPIRATION.md` is a separate combined checklist,
+not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
+evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 38 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 39 patterns from
 Tantivy, Lucene, Elastic, Typesense, and Meilisearch. Those patterns overlap
 the primary catalogs and one another; they are not added to the core 652 row
-total and do not change the unknown unique eligible count. The 2026-12-20
+total and do not change the unknown unique eligible count. Its catalog
+crosswalk validator passes all 39 rows. The 2026-12-20
 current-source screen found no additional behavior-preserving owner match.
 Tantivy's WAND-family top-K pruning is one implementation candidate within
 ranked retrieval, not a separate product feature row. The supplementary
 Materialize I/O screen below records two patterns outside the core source-row
 total; they do not change the unknown unique eligible count.
 
-After the Redpanda fifth pass, the five gross row totals are (153, 150, 163,
-154, 32), for 652 source rows. `INSPIRATION.md`, the combined checklist rather
-than a sixth source catalog, reports 636 checked, 14 unchecked, and seven
-deferred markers. Round 2 now has 111 checked, 42 unchecked, and one deferred;
-the Redpanda catalog now has 32 rows. These are source-local counts. The row-level
-crosswalk remains incomplete, so no current unique eligible count is claimed;
-the historical 847 open-or-unverified figure is not a fresh count.
+The Redpanda fifth pass brings that source to 32 rows; its source audit passes,
+and its IDs are referenced in the crosswalk. These are source-local counts.
+The row-level semantic crosswalk remains incomplete, so no current unique
+eligible count is claimed. The historical 847 open-or-unverified figure is
+not a fresh count.
 
 ### Combined checklist M065 — incremental window maintenance
 
