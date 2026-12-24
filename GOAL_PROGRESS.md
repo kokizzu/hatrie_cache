@@ -68151,3 +68151,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Preserved both dense-intersection attempts as closed at unstable unchanged-source controls; candidate timing never ran. Do not repeat either schedule unchanged.
 - [x] 2026-12-25 03:47 (0:03) Catalog crosswalk, Product Idea, inspiration inventory, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. Reverse-reference counts remain 87/151 Engine, 96/163 Backlog, and 119/154 Round 2. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran; existing duplicate Make recipe warnings came from preserved unrelated Makefile edits.
 - [x] 2026-12-25 03:48 (0:04) Published CP4101 as `56289eb0ab1048164e546ccdf5b7e1ae1402334c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4102 — R-tree source-family deduplication — 2026-12-25
+
+- Mapped `TT-021`, `TR-27`, and `T220` as one R-tree spatial-search idea family while preserving the distinct `PackedRTree`, `MaterializedSource.BuildSpatialIndex`, and `RTreeSpatialSource` layers and workloads. Product `T-U25` is a separate catalog lifecycle that adds named definitions, automatic membership maintenance, planner metadata, and fenced replacement rebuilds.
+- Kept measured workloads separate: T220's 10,000-entry primitive query versus linear scan and TR-27's 50,000-row SQL-source comparison are not one ratio. T-U25 lifecycle measurements remain distinct from tree throughput. No exact FTS/Tantivy or Redpanda spatial owner was found.
+- Preserved T220 docs-only SHA `721a8176bcdff3007dea9b05f896f290c2473132` as rejected before tests at CP2058; do not retry unchanged. No implementation, code test, or benchmark was run.
+- [x] 2026-12-25 04:16 (0:28) Catalog crosswalk, Product Idea, inspiration inventory, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. Reverse-reference counts remain 87/151 Engine, 96/163 Backlog, and 119/154 Round 2. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran; existing duplicate Make recipe warnings came from preserved unrelated Makefile edits.
+- [ ] Publish CP4102 to verified `origin/master` and verify zero ahead/behind.
