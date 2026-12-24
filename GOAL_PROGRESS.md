@@ -68071,7 +68071,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No new behavior-preserving current-path optimization emerged. This review reused existing tests and measurements; no Go test, benchmark, or production change ran.
 - `make -s verify-benchmark-md-update` passed; `git diff --check` passed; `optimization-tmp-current-status` reported `total: 0`, `remaining: []`. Existing duplicate Make recipe warnings are from unrelated dirty modules.
 - [x] 2026-12-25 02:09 (0:01) Reconciled TT-044–TT-049 mappings, caller and workload status, measurements, and rollback evidence; no new current-path candidate emerged.
-- [ ] Publish CP3661's final Tarantool row-gap dedup checkpoint to verified `origin/master`.
+- [x] 2026-12-25 02:13 (0:03) Published CP3661 as `bc2be20b2`; a fresh post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 
 ## CP3662 — Materialize MZ-030–MZ-035 catalog dedup review — 2026-12-25
 
@@ -68082,7 +68082,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No new behavior-preserving current-path optimization emerged from MZ-030–MZ-034. The MZ-035 candidate remains pending its fresh host gate; global deduplicated/eligible counts remain open.
 - `make -s verify-benchmark-md-update` passed; `git diff --check` passed; `optimization-tmp-current-status` reported `total: 0`, `remaining: []`. Existing duplicate Make recipe warnings are from unrelated dirty modules.
 - [x] 2026-12-25 02:14 (0:01) Reconciled MZ-030–MZ-035 owner overlaps, current-caller status, measurement boundaries, and the closed/open candidate gates.
-- [ ] Publish CP3662's MZ-030–MZ-035 dedup checkpoint to verified `origin/master`.
+- [x] 2026-12-25 02:19 (0:05) Published CP3662 as `8041f1189`; a fresh post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 
 ## CP3663 — Materialize MZ-037 and MZ-047–MZ-050 catalog dedup review — 2026-12-25
 
@@ -68092,7 +68092,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - These are additive recovery/scheduling capabilities rather than behavior-preserving optimizations of existing callers. No new current-path candidate emerged; global semantic dedup and eligible counts remain open. This review reused saved evidence; no Go tests, benchmarks, or production changes ran.
 - `make -s verify-benchmark-md-update` passed; `git diff --check` passed; `optimization-tmp-current-status` reported `total: 0`, `remaining: []`. Existing duplicate Make recipe warnings are from unrelated dirty modules.
 - [x] 2026-12-25 02:20 (0:01) Reconciled the last Materialize Engine reference-gap rows, distinguished same-numbered and adjacent owners, and preserved no-retry evidence.
-- [ ] Publish CP3663's final Materialize Engine gap checkpoint to verified `origin/master`.
+- [x] 2026-12-25 02:23 (0:03) Published CP3663 as `a2869486c`; a fresh post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
 
 ## CP3664 — Round 2 T208/T209 cross-catalog dedup check — 2026-12-25
 
@@ -68101,4 +68101,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Neither row yields a behavior-preserving current-path optimization. The Product Idea Gaps reverse-reference audit remains Engine 87/151, Backlog 96/163, and Round 2 119/154; its 166 gaps are link counts, not unmapped-row or eligible-candidate totals. The source crosswalk and eligibility count remain open.
 - Baseline documentation checks passed before this checkpoint: crosswalk audit 4/4, Product coverage 50/50 + 50/50 + 53/53, inspiration 652 IDs, Backlog 163 unique rows, FTS 39/39, and Redpanda 32 sequential rows. The immediate task-owned temp audit returned `total: 0`, `remaining: []`. No Go tests, benchmarks, or production changes ran.
 - [x] 2026-12-25 02:35 (0:11) Reconciled T208/T209 against their existing C153/TR-05 crosswalks, FTS/Tantivy and Redpanda maps, callers, semantics, measurements, and retry history; no duplicate or eligible optimization was added.
-- [ ] Publish CP3664's Round 2 T208/T209 dedup checkpoint to verified `origin/master`.
+- [x] 2026-12-25 02:41 (0:05) Published CP3664 as `0a165d1c5`; a fresh post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP3665 — Round 2 T230/T231 cross-catalog mapping — 2026-12-25
+
+- Added explicit source-to-source rows for two Round 2 items with no exact Product Idea Gaps links. T230's per-`Space` on-replace callback is distinct from Engine `TT-029` triggers and `TT-040` journal subscriptions, Backlog `TR-33` synchronous `RETURNING` and `TR-42` cursor streaming, and Product `T-U39` journal-backed space feeds. Redpanda `RPD-003` shares ordered pipelining only; no exact FTS/Tantivy owner exists. The branch depends on deferred T229 and reported 4.1% disabled-path and 1.92x enabled-path costs that were not reproduced; preserve the current contract and do not retry unchanged.
+- T231's after-replace audit hook is distinct from Engine `TT-029` row triggers and `TT-037` redaction, Backlog `TR-48` sampling/export, Product `T-U33` authorization audit and `M-U25` query history, and Round 2 `T242`'s broader append-only audit owner. The primary audit logger has no `Space` transaction-identity source or caller for the hook. Branch measurements reported additional no-op callback cost and a slower enabled path; they remain unreproduced on primary. No exact FTS/Tantivy or Redpanda owner exists. Preserve the scope rejection and do not retry unchanged.
+- Both rows remain deferred feature contracts, not eligible behavior-preserving current-path optimizations. Existing Round 2 status, test, measurement, and no-retry notes were reused; no Go tests or benchmarks ran. Post-edit crosswalk, Product Idea, Backlog, Round 2, FTS, Redpanda, and benchmark Markdown validators passed; `inspect-core-catalog-crosswalk` remains 87/151 Engine, 96/163 Backlog, and 119/154 Round 2 PIG references. Immediate owned-temp status was `total: 0`, `remaining: []`; `git diff --check` passed.
+- [x] 2026-12-25 02:48 (0:06) Added cross-catalog dispositions for T230/T231 while preserving existing failure and no-retry evidence; no production changes or duplicate optimization rows were added.
+- [ ] Publish CP3665's T230/T231 crosswalk checkpoint to verified `origin/master`.
