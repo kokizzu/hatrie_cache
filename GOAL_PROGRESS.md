@@ -68002,3 +68002,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No new candidate or unpublished merge was identified. The catalog audit still reports Engine 87/151, Backlog 96/163, and Round 2 119/154 Product Idea references; these are link counts, not deduplicated eligibility.
 - [x] 2026-12-25 01:32 (0:01) Rechecked six distributed/SQL Engine reference gaps, confirmed existing primary owners and overlap, and preserved the closed no-retry history.
 - [ ] Continue with the remaining Engine rows, then the Materialize and Tarantool gaps.
+
+## CP3655 — close remaining ClickHouse Engine reverse-link gaps — 2026-12-25
+
+- Rechecked the remaining ClickHouse Engine audit IDs without Product Idea Gaps reverse links: supplementary `CH-014b`, `CH-043`, and `CH-050`. Their implementation or cross-catalog state is already documented; no duplicate idea row was added.
+- `CH-014b` is the implemented mutation dependency graph, already distinguished from CH-014's decompressed-column cache and Backlog CH-14's same mutation owner. It is a supplementary audit/status ID, not another numbered candidate.
+- `CH-043` is implemented ordered time-bucket `WITH FILL`, directly shared with Round 2 `C217`/`C218`; Backlog `CH-43` and Product `CH-U46` are unrelated ASOF JOIN rows. Its separate per-key ASOF cursor is still a test-only prototype behind the fresh strict host gate recorded at CP3944. Do not count the prototype as implemented or retry a closed schedule.
+- `CH-050` named settings directly overlaps Backlog `CH-01`. It is an optional imported registry without an in-repository caller; its saved value lookup is 3.03x slower than a raw map lookup, so it is not a current-path optimization.
+- All ClickHouse-prefixed Engine audit IDs missing Product Idea reverse links have now been screened in CP3652–CP3655. Product Idea reverse-link coverage remains 87/151 for Engine overall; this does not indicate 64 eligible candidates.
+- [x] 2026-12-25 01:35 (0:01) Closed the remaining ClickHouse Engine link-gap screen and kept the CH-043 cursor candidate separate and blocked behind its registered host gate.
+- [ ] Continue row-level deduplication with the Materialize Engine gaps.
