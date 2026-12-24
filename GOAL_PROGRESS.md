@@ -68240,3 +68240,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Added a direct source-row link to the crosswalk. No implementation, code test, or benchmark ran; documentation validation and owned-temp cleanup are recorded below.
 - [x] 2026-12-25 05:08 (0:02) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. No code tests or benchmarks ran.
 - [x] 2026-12-25 05:12 (0:01) Published CP4112 as `4e7e3e4ad7752318a74b50f46ccc7ea581d3ac03`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4113 — Round 2 T236 mailbox crosswalk verification — 2026-12-25
+
+- Verified T236's source row already links its benchmark, cross-catalog crosswalk, and progress history. The crosswalk maps it as a separate worker-mailbox API beside Product T-U30 / Engine TT-033 and TT-034; the current scheduler and T-U31 channels do not provide inter-worker mailboxes. Backlog TR-54 and Redpanda RPD-014/RPD-019 have different owners; no exact FTS/Tantivy row was found.
+- Preserved CP1967/CP2072: no current consumer, candidate implementation, or retained correctness fixture was found. The unverified 225.4/227.1 ns/op try/block results do not establish a primary-path optimization, and the batch fixture changes work and uses more bytes/allocations. Keep the exact reviewed attempts closed; do not retry unchanged.
+- No source-row edit was needed because the crosswalk pointer already exists. No implementation, code test, or benchmark ran; documentation validation and owned-temp cleanup are recorded below.
+- [x] 2026-12-25 05:16 (0:04) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran.
