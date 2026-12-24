@@ -68208,3 +68208,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Reused existing source and failure evidence; no code test or benchmark ran.
 - [x] 2026-12-25 04:52 (0:02) Catalog validators passed; immediate owned-temp status returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. No code tests or benchmarks ran.
 - [x] 2026-12-25 04:53 (0:01) Published CP4108 as `fde00d900ac134495729348cb2c7152717f0d508`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4109 — Round 2 T231 audit-hook crosswalk pointer — 2026-12-25
+
+- Linked T231 to the existing cross-catalog audit/trigger mapping. Engine TT-029/TT-037, Backlog TR-48, Product T-U33/M-U25, and Round 2 T242 have distinct trigger, redaction, sink, authorization, query-history, and append-only audit owners.
+- Preserved CP1961's scope rejection: no primary transaction-identity source or caller exists; the branch-authored callback result reports 25.3% higher CPU and is unreproduced. Do not retry as an optimization.
+- Reused the existing source and failure review; no code test or benchmark ran.
+- [x] 2026-12-25 04:56 (0:02) Catalog validators passed, immediate owned-temp status returned `total: 0`, `remaining: []`, and scoped `git diff --check` passed. No code tests or benchmarks ran.
+- [ ] Publish CP4109 to verified `origin/master` and verify zero ahead/behind.
