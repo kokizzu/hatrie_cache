@@ -68266,3 +68266,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No implementation, code test, or benchmark ran. Documentation validation and owned-temp cleanup are recorded below.
 - [x] 2026-12-25 05:37 (0:04) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran.
 - [x] 2026-12-25 05:39 (0:01) Published CP4115 as `4ef92784d9c21f6d2ed77696b0352ee727db2a6c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4116 — Round 2 T240 compact-session cancellation crosswalk — 2026-12-25
+
+- Count Round 2 T240 and the compact-session cancellation portion of Backlog TR-40 once. Product T-U47's `ConnectionPool.DoWithLifecycleContext` is a separate pool owner; T-U02 is broader daemon integration. Engine TT-031/TT-032 gRPC streaming and multiplexing, TT-035 HTTP/gRPC timeouts, and TR-38 SQL timeouts use different boundaries.
+- The current primary option is default-off and no non-test in-repository caller enables it. The saved five-sample guide measurements show ordinary calls at 5.414 µs before versus 5.266 µs after with the option off, with a 16 B larger session object; enabled cancellation is 9.863 µs versus 7.304 µs local-only. This is additive protocol behavior, not a current-path optimization. No exact FTS/Tantivy cancellation owner was found; Redpanda RPD-017 is adjacent buffer-fragment reuse.
+- No implementation, code test, or benchmark ran. Documentation validation and owned-temp cleanup are recorded below.
+- [x] 2026-12-25 05:47 (0:04) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran.
