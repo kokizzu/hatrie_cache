@@ -1,5 +1,5 @@
 # Optimization goal progress
-## Active checkpoint — Roaring alternate process-CPU host deferral — 2026-12-24 23:34 SGT
+## Active checkpoint — Roaring alternate process-CPU host deferral — 2026-12-24 23:37 SGT
 
 - Verified primary preflight: local `master`, fetched `FETCH_HEAD`, and `origin/master` matched at `b98a18d60`, zero ahead/behind. Existing unrelated changes were preserved. This checkpoint adds one calibration fixture and six unique run logs; no production source changed.
 - The earlier twelve-pair `testing.Benchmark` wall-time Roaring schedule remains closed after 32.60%/41.33%/42.78% sparse-array current/frozen/paired spreads. No unchanged retry was made.
@@ -7,8 +7,9 @@
 - The first process-CPU run passed its outer 16/16 gate (load1/load5/load15 `10.12/9.99/10.86`, 11 runnable, 32 CPUs), pinned CPU 12, and passed setup at load1 `10.55`/5 runnable. Its pilot selected 12 batches; pair 1 passed exact parity and measured process-CPU `89,433.59/90,145.51` ns/restore, ratio `0.992103`, and wall `89,599.19/90,151.72`, ratio `0.993871`. The fresh gate before pair 2 saw 30 runnable, so the runner deferred with only one pair. No stability verdict, dense/mixed control, resource gate, or candidate timing exists. This is a host deferral, not a candidate result.
 - Runner cleanup reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` audit returned total `0`, `remaining: []`. Retain all six unique run logs as evidence. Move Roaring lower priority until a fresh in-test 16/16 gate; do not reuse the one-pair sample.
 - Added checked negative/overflow handling for the process-CPU clock parser and asserted that paired-ratio instability is rejected even with individually stable arms. The final focused synthetic test passed (`0.003s` Go time; about `0:41` target wall time including compilation), and its immediate temp audit was total `0`, `remaining: []`.
+- Published the preregistration, test-only method, six run logs, and cleanup receipts as `981643a7c` to verified `origin/master`; the post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Only local primary `master` remains and no refs are unmerged.
 - [x] 2026-12-24 23:34 (0:30) Preregistered and syntax-checked a different Roaring measurement method, passed its synthetic gate tests including overflow and paired-ratio accounting, and recorded the fresh host deferral after one exact-parity control pair.
-- [ ] Publish this Roaring calibration-method checkpoint to the verified `origin/master` and confirm zero ahead/behind.
+- [x] 2026-12-24 23:37 (0:03) Published `981643a7c` to `origin/master`; the post-push fetch verified equality and zero ahead/behind.
 - [ ] Retry the new Roaring process-CPU method only after a fresh eligible in-test `16/16` gate; require all sparse/dense/mixed same-source CPU and wall arms and paired ratios within 5% before candidate timing.
 - [ ] Resume SQL ordinal 6 only after its own fresh registered `16/16` gate; retain the closed per-row physical-probe, small-control, and filtered variants.
 
@@ -67912,8 +67913,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Fixture syntax passed. A first gate-test invocation failed at compile time solely on an unused import; no test body ran. After removing it, accounting, calibration-bound, pair-order, and stable/unstable-gate tests passed (`0.003s` Go time). Each run's immediate owned-temp audit was total `0`, `remaining: []`; the full details and evidence paths are in `TMP_TEST_CLEANUP_20261010.md`.
 - The new calibration outer gate passed, then the fresh in-test gate deferred before pair 2 at 30 runnable tasks against the 16/16 limit. Exactly one sparse-array current/frozen control pair completed with exact parity; CPU and wall ratios were `0.992103` and `0.993871`. No A/A stability verdict or candidate timing exists. Runner scratch was removed; post-run owned-temp audit was empty.
 - Added negative and overflow checks to CPU clock accounting, wired the tested pair-order helper into calibration, and explicitly asserted that paired-ratio instability is rejected while both arms remain individually within 5%. The final synthetic test passed (`0.003s` Go time); its immediate temp audit was zero.
+- Published the checkpoint, method, and six run logs as `981643a7c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Only `master` remains with no unmerged refs; unrelated staged/unstaged work stays preserved.
 - Keep the process-CPU attempt as a host deferral and lower Roaring's priority until a fresh eligible gate. Do not infer candidate performance from the single pair or retry the closed wall-time method.
 - [x] 2026-12-24 23:34 (0:30) Registered and exercised the materially different Roaring measurement method through one parity-checked pair, then deferred cleanly at the fresh in-test host gate.
-- [ ] Publish this checkpoint to the verified `origin/master`; update the publication receipt after the push is confirmed.
+- [x] 2026-12-24 23:37 (0:03) Published `981643a7c`; post-push fetch confirmed zero ahead/behind.
 - [ ] Resume the Roaring process-CPU schedule after a fresh `16/16` gate; require all unchanged CPU and wall arm/paired-ratio spreads within 5% before candidate timing.
 - [ ] Start SQL ordinal 6 after its registered fresh `16/16` gate; preserve its closed per-row physical-probe, small-control, and filtered variants.
