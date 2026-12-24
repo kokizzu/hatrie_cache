@@ -68316,3 +68316,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No implementation, code test, or benchmark ran. Documentation validation and owned-temp cleanup are recorded below.
 - [x] 2026-12-25 06:18 (0:01) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran.
 - [x] 2026-12-25 06:21 (0:03) Published the T250 crosswalk link as `09a0d0f8c9eb725c83cae1af1ba7aea806ff3ea4`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4123 — Round 2 M207 Debezium changefeed crosswalk — 2026-12-25
+
+- Added an explicit M207 source-to-source crosswalk and linked the Round 2 row. MZ-015/MZ-014 and Backlog MZ-13 are adjacent normalization/consolidation layers, while M-U03 is snapshot ingestion; none is the subscription-to-Debezium output adapter. The opt-in M207 adapter has no non-test caller. Its guide-only 16x comparison has no matching M207 entry in `BENCHMARK.md`, and the current benchmark has no full-copy arm. The separate M208 duplicate/multiplicity behavior rejection remains closed and unchanged.
+- No implementation, code test, or benchmark ran.
+- [x] 2026-12-25 06:40 (0:17) Crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. The reverse-reference audit remained Engine 87/151, Backlog 96/163, and Round 2 119/154; these are Product Idea link counts. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed.
