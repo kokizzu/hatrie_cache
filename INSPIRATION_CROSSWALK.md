@@ -2019,6 +2019,27 @@ This is a synthetic recovery/API comparison. Separately, a cold point read is
 10.4x slower than the in-memory control (975 versus 94.06 ns/op); do not mix
 that post-open read cost with the recovery comparison.
 
+Engine `MZ-029` is the same mutable `SpillableArrangement` owner as Backlog
+`MZ-01`; count the spill tier and persisted advisory reopen index once under
+that shared API. The current-primary five-sample reopen index result is 2.06x
+faster than scanning 4,096 entries with 29.2% fewer heap bytes, but no
+non-test in-repository caller uses this optional storage capability. It is an
+API-level recovery improvement, not a gain on a current application path. A
+separate disk-resident arrangement-index proposal measured 15.1x slower
+repeated reads and was deferred before candidate tests because its required
+base was missing on that review; do not retry that proposal unchanged.
+
+Backlog `MZ-05` sealed immutable upsert runs and Round 2 `C226`–`C229` SQL
+operator spill paths have different record and lifecycle owners. Product
+`M-U05` is a typed-table arrangement-recovery bundle; `M-U38` is an immutable
+part catalog. Redpanda `RPD-004`/`RPD-005` concern remote immutable object runs
+and historical range reads. Materialize I/O `MIO-001` is an adjacent buffer
+residency design with new caller semantics, and no exact FTS row exists. These
+are not additional implementations of the local mutable spill owner. See the
+[MZ-029 guide](MZ029_SPILLABLE_ARRANGEMENT.md), [persisted reopen-index
+measurements](BENCHMARK.md#mz-029-spillable-arrangement), and [closed
+disk-resident index history](GOAL_PROGRESS.md#L59696).
+
 Product `M-U05` is the closest arrangement-recovery overlap. `M-U03`, `M-U04`,
 `M-U09`, `M-U17`, and `M-U50` cover neighboring snapshot, cutover, frontier,
 backfill, and backup lifecycles with distinct boundaries. Engine `MZ-001`

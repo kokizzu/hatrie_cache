@@ -68021,3 +68021,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Post-review `inspect-core-catalog-crosswalk`, `verify-fts-catalog-crosswalk`, and `verify-redpanda-ideas` passed; `git diff --check` passed; immediate owned-temp status was `total: 0`, `remaining: []`. Existing duplicate Make recipe warnings came from unrelated dirty modules. No Go test or benchmark ran.
 - [x] 2026-12-25 01:40 (0:02) Rechecked six Materialize Engine reference-gap rows, deduplicated direct/adjacent owners, and preserved accepted and rejected benchmark history.
 - [ ] Continue with the remaining Materialize Engine reference gaps.
+
+## CP3657 — MZ-029 and Backlog MZ-01 spillable-arrangement dedup — 2026-12-25
+
+- Added the missing explicit Engine `MZ-029` to Backlog `MZ-01` source mapping in `INSPIRATION_CROSSWALK.md`. Both rows describe the same mutable local `hatDataStructure.SpillableArrangement`; count its shared owner once. Product `M-U05` is a higher-level typed-table recovery bundle and `M-U38` is an immutable-part catalog. Round 2 `C226`–`C229` own SQL operator spill paths; Redpanda `RPD-004`/`RPD-005` own remote immutable runs/range reads; Materialize I/O `MIO-001` is adjacent new buffer-residency semantics. No exact FTS owner exists.
+- The opt-in arrangement has no non-test in-repository caller. Its implemented persisted reopen index is 2.06x faster than scanning 4,096 entries and uses 29.2% fewer heap bytes; this is an API-level recovery result. Cold reads remain 10.4x slower than in-memory reads. A separate disk-resident-index proposal was deferred before candidate tests and measured 15.1x slower repeated reads; do not retry unchanged.
+- Post-edit auditor self-tests and documentation validators passed: Inspiration crosswalk 4/4, Product Idea Gaps 5/5, FTS 14/14, Redpanda 7/7, Product coverage 153/153, Backlog 163 with no duplicate IDs, FTS mapping 39/39, and Redpanda 32 sequential rows. Core Product reference counts remain Engine 87/151, Backlog 96/163, and Round 2 119/154. Immediate owned-temp status was `total: 0`, `remaining: []`; `git diff --check` passed.
+- No Go test, benchmark, or production change ran. No new behavior-preserving current-path candidate emerged.
+- [x] 2026-12-25 01:46 (0:04) Added the direct MZ-029/MZ-01 dedup mapping, preserved distinct adjacent storage owners, and recorded the current and rejected measurement boundaries.
+- [ ] Continue with remaining Materialize Engine gaps.
