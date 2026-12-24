@@ -847,11 +847,16 @@ sidecar construction and does not establish an application-path gain.
 CH-26 overlaps CH-U13's phrase postings, Backlog CH-25's base postings,
 Engine TT-024's positional SQL index, and FTS-019's split postings/phrase/
 ranking family. CH-U48 ranking and Round 2 C222/M216 top-K use different
-result owners. No exact Materialize I/O or Redpanda owner was found. The
-benchmark history contains no CH-026-specific failed candidate or calibration
-to retry. CH-26 is an already implemented opt-in SQL capability, so exclude
-the feature itself from the unique behavior-preserving optimization count;
-future internal changes must preserve predicate results, fallback, and index
+result owners. No exact Materialize I/O or Redpanda owner was found. No
+Backlog CH-26-specific failed candidate or calibration is recorded. Keep this
+separate from Engine CH-026's compaction-selector time-aware sort-guard
+calibration: its size-tiered unchanged-source control exceeded the registered
+3% spread limit at 3.18%, so the schedule closed before candidate timing and
+no production edit occurred. Do not retry that Engine calibration unchanged;
+see [Engine CH-026 calibration history](GOAL_PROGRESS.md#L54870). CH-26 is an
+already implemented opt-in SQL capability, so exclude the feature itself from
+the unique behavior-preserving optimization count; future internal changes
+must preserve predicate results, fallback, and index
 refresh semantics while measuring sidecar memory and cold/warm costs. See
 [CH-026 guide](SQL_TEXT_PHRASE.md) and
 [benchmark](BENCHMARK.md#ch-026-sql-phrase-and-proximity-search).
