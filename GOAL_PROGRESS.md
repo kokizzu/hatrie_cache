@@ -68308,3 +68308,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Added a direct catalog-crosswalk link to the Round 2 T249 entry. CP3688/CP2323 and the current crosswalk already record the opt-in `DeadLetterQueue.Stats` API, no in-tree caller, 3.34x copy-and-scan comparison, distinct T248 owner, and exact-SHA deferral; no production-path gain is claimed.
 - No implementation, code test, or benchmark ran. Documentation validation and owned-temp cleanup are recorded below.
 - [x] 2026-12-25 06:14 (0:02) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran.
+- [x] 2026-12-25 06:15 (0:01) Published CP4121 as `b10dc8db8da103c31a6b1c8160aa9478aab2708e`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
