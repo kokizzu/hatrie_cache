@@ -194,7 +194,8 @@ operator control remain the preferred deployment model.
   [catalog crosswalk](INSPIRATION_CROSSWALK.md).
 - [x] T246 Priority queues with starvation bounds; see
   [T246_PRIORITY_QUEUE_STARVATION.md](T246_PRIORITY_QUEUE_STARVATION.md) and the
-  measurements in [BENCHMARK.md](BENCHMARK.md#t246-priority-queue-starvation-bounds).
+  measurements in [BENCHMARK.md](BENCHMARK.md#t246-priority-queue-starvation-bounds)
+  and the [catalog crosswalk](INSPIRATION_CROSSWALK.md).
 - [x] T247 Queue task deduplication by client-supplied identity; see
   [DEDUPLICATING_QUEUE.md](DEDUPLICATING_QUEUE.md) and
   [BENCHMARK.md](BENCHMARK.md#t247-deduplicating-queue).

@@ -68281,3 +68281,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No implementation, code test, or benchmark ran. Documentation validation and owned-temp cleanup are recorded below.
 - [x] 2026-12-25 05:59 (0:02) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran.
 - [x] 2026-12-25 06:00 (0:01) Published CP4117 as `d9623f779f7d2ccff7d4f7545b857679df7ebd00`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4118 — Round 2 T246 crosswalk trace link — 2026-12-25
+
+- Added a direct catalog-crosswalk link to the Round 2 T246 entry. CP3427 and the existing T246/TT-048 crosswalk already record the shared priority-queue owner, absence of non-test callers, the default-off ordering change, the 1.37x fairness cost, and the unrelated unstable AckToken calibration; no new candidate evidence is claimed.
+- No implementation, code test, or benchmark ran. Documentation validation and owned-temp cleanup are recorded below.
+- [x] 2026-12-25 06:03 (0:02) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran.
