@@ -198,7 +198,8 @@ operator control remain the preferred deployment model.
   and the [catalog crosswalk](INSPIRATION_CROSSWALK.md).
 - [x] T247 Queue task deduplication by client-supplied identity; see
   [DEDUPLICATING_QUEUE.md](DEDUPLICATING_QUEUE.md) and
-  [BENCHMARK.md](BENCHMARK.md#t247-deduplicating-queue).
+  [BENCHMARK.md](BENCHMARK.md#t247-deduplicating-queue) and the
+  [catalog crosswalk](INSPIRATION_CROSSWALK.md).
 - [x] T248 Retry counters and dead-letter routing for failed tasks. See
   [T248_DEAD_LETTER_QUEUE.md](T248_DEAD_LETTER_QUEUE.md).
 - [x] T249 Queue capacity, age, retry, and consumer-lag metrics. See [`QUEUE_STATS.md`](QUEUE_STATS.md).
