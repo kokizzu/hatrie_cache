@@ -68191,4 +68191,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Preserved CP2066 and `REJ-T228-COMPATIBILITY-READER-OUT-OF-SCOPE-001`: the proposal does not improve an existing unpack operation; its exact-shape read result was reported 0.5% slower, unreproduced, and has no raw receipt. Do not retry unchanged.
 - Reused the existing crosswalk and rejection evidence; no code test or benchmark ran.
 - [x] 2026-12-25 04:45 (0:02) Catalog validators passed, including exact Product coverage and crosswalk audits: 87/151 Engine, 96/163 Backlog, and 119/154 Round 2 Product references. Immediate owned-temp status returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. No code tests or benchmarks ran.
-- [ ] Publish CP4106 to verified `origin/master` and verify zero ahead/behind.
+- [x] 2026-12-25 04:46 (0:01) Published CP4106 as `ad2fc3494916eeadb3d1a88494f3f6dd176f9e3c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
