@@ -68159,3 +68159,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Preserved T220 docs-only SHA `721a8176bcdff3007dea9b05f896f290c2473132` as rejected before tests at CP2058; do not retry unchanged. No implementation, code test, or benchmark was run.
 - [x] 2026-12-25 04:16 (0:28) Catalog crosswalk, Product Idea, inspiration inventory, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. Reverse-reference counts remain 87/151 Engine, 96/163 Backlog, and 119/154 Round 2. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran; existing duplicate Make recipe warnings came from preserved unrelated Makefile edits.
 - [x] 2026-12-25 04:17 (0:29) Published CP4102 as `16f9821e98917a03bd195c4d4d951af100fc26f9`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4103 — Backlog MZ-36 source reconciliation — 2026-12-25
+
+- Added the previously unlinked Backlog `MZ-36` placement-constraint row. Its `PlanDataflowOperatorPlacement` API is an opt-in control-plane planner with no non-test caller; it does not apply placement or rebalance runtime operators.
+- Distinguished Engine `MZ-036`'s recursive fixpoint scheduler as a numeric collision. Product `M-U26` is metrics-only; no exact Round 2, FTS/Tantivy, or Redpanda owner was found. The guide's `FAILURE_DOMAIN_PLACEMENT.md` is separate replica-admission validation.
+- Preserved the saved 57,193 ns/12,512 B/15 alloc constrained-planner result and 532.6 ns unchecked round-robin control. Because the control does not enforce the constraints, this is not equivalent-path speedup evidence. No MZ-36-specific failed implementation was found; no code test or benchmark ran.
+- [x] 2026-12-25 04:25 (0:05) Catalog crosswalk, Product Idea, inspiration inventory, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. Reverse-reference counts remain 87/151 Engine, 96/163 Backlog, and 119/154 Round 2. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code test or benchmark ran; existing duplicate Make recipe warnings came from preserved unrelated Makefile edits.
+- [ ] Publish CP4103 to verified `origin/master` and verify zero ahead/behind.
