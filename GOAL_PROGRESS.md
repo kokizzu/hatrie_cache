@@ -68176,3 +68176,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Reused previously verified correctness and source evidence; no code test or benchmark ran.
 - [x] 2026-12-25 04:35 (0:07) Catalog crosswalk, Product Idea, inspiration inventory, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. Reverse-reference counts remain 87/151 Engine, 96/163 Backlog, and 119/154 Round 2. Immediate owned-temp status returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. No code tests or benchmarks ran; duplicate Make recipe warnings come from preserved unrelated edits.
 - [x] 2026-12-25 04:36 (0:01) Published CP4104 as `20374b381599bf6b66a91aff850f582cbda9c83a`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4105 — Round 2 T227 validation-contract dedup pointer — 2026-12-25
+
+- Added a direct source-row pointer from T227 to the existing TT-025 crosswalk. T227 changes accepted field/value shapes and the `NotNull` diagnostic; T-U22 owns multi-index uniqueness admission and TT-025 maintains a single unique index, so these are adjacent validation/index features rather than duplicates.
+- Preserved CP2065/`REJ-T227-VALIDATION-CONTRACT-AND-COST-001`: the branch report claims 10.4% slower valid-row validation without raw receipts, and behavior changes make it ineligible. Do not retry unchanged.
+- Reused the prior source and rejection review; no code test or benchmark ran.
+- [x] 2026-12-25 04:41 (0:02) Catalog documentation validators passed and immediate owned-temp status was `total: 0`, `remaining: []`. The first scoped diff check caught trailing whitespace in the new pointer; it was removed and `git diff --check` then passed. No code tests or benchmarks ran; duplicate Make recipe warnings come from preserved unrelated edits.
+- [ ] Publish CP4105 to verified `origin/master` and verify zero ahead/behind.
