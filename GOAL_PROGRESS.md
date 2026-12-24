@@ -68295,3 +68295,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No implementation, code test, or benchmark ran. Documentation validation and owned-temp cleanup are recorded below.
 - [x] 2026-12-25 06:07 (0:02) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran.
 - [x] 2026-12-25 06:08 (0:01) Published CP4119 as `9529ae24e978a8e14c35d5abeffb5f2a33582d3e`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4120 — Round 2 T248 crosswalk trace link — 2026-12-25
+
+- Added a direct catalog-crosswalk link to the Round 2 T248 entry. CP3688 and the existing crosswalk already record the no-caller optional retry wrapper, neutral legacy-path comparison, non-equivalent terminal dead-letter workload, adjacent T-U48/TT-048/CH-016 owners, and both closed exact-SHA histories; no current-path speedup is claimed.
+- No implementation, code test, or benchmark ran. Documentation validation and owned-temp cleanup are recorded below.
+- [x] 2026-12-25 06:10 (0:02) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, and benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran.
