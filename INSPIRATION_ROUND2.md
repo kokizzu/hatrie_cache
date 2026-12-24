@@ -190,7 +190,8 @@ operator control remain the preferred deployment model.
 - [x] T244 Queue task delay and deadline scheduling. Already adopted by the zero-allocation `hatDataStructure.DelayQueue`, `VisibilityQueue.EnqueueAfter`, and `PriorityVisibilityQueue.EnqueueAt/EnqueueAfter`; see [DELAY_QUEUE.md](DELAY_QUEUE.md) and [PRIORITY_VISIBILITY_QUEUE.md](PRIORITY_VISIBILITY_QUEUE.md).
 - [x] T245 Queue visibility timeouts for worker crash recovery; see
   [T245_QUEUE_VISIBILITY.md](T245_QUEUE_VISIBILITY.md) and the measurements in
-  [BENCHMARK.md](BENCHMARK.md#t245-priority-queue-visibility-leases).
+  [BENCHMARK.md](BENCHMARK.md#t245-priority-queue-visibility-leases) and the
+  [catalog crosswalk](INSPIRATION_CROSSWALK.md).
 - [x] T246 Priority queues with starvation bounds; see
   [T246_PRIORITY_QUEUE_STARVATION.md](T246_PRIORITY_QUEUE_STARVATION.md) and the
   measurements in [BENCHMARK.md](BENCHMARK.md#t246-priority-queue-starvation-bounds).
