@@ -1,12 +1,14 @@
 # Optimization goal progress
-## Active checkpoint — TR-04 source-to-source mapping — 2026-12-25 00:09 SGT
+## Active checkpoint — TR-04 source-to-source mapping — 2026-12-25 00:11 SGT
 
 - Re-fetched `origin/master` before editing; local `master`, fetched `FETCH_HEAD`, and `origin/master` matched at `69a8ca606`, zero ahead/behind. Existing unrelated dirty paths remain preserved.
 - The source audit reported 87/151 Engine Ideas, 96/163 Inspiration Backlog, and 119/154 Round 2 IDs referenced by Product Idea Gaps. The 166 unreferenced IDs are link gaps, not eligible optimization counts.
 - Mapped Backlog `TR-04` to the current production caller, its focused tests, the saved predicate-only cost table, adjacent ideas, and no-retry history in `INSPIRATION_CROSSWALK.md`. Its default is disabled, but enabling it intentionally changes replication scope; it is excluded from the behavior-preserving optimization count. This source-to-source mapping does not change Product Idea Gaps reverse-reference totals.
 - `make -s verify-inspiration` passed with 652 primary catalog IDs; `make -s inspect-core-catalog-crosswalk` passed and retained the same reference counts. `git diff --check` passed, and the immediate owned-temp audit returned total `0`, `remaining: []`.
+- Published as `2f3892fc8`; the post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only `master` and `origin/master`.
 - No production source, focused test, or benchmark ran in this documentation-only screen. The existing benchmark is not an end-to-end replication measurement.
-- [x] 2026-12-25 00:09 (0:07) Mapped Backlog `TR-04` to the current CLI owner, exact tests, benchmark limits, adjacent sources, and no-retry history; excluded the opt-in behavior change from the eligible optimization count.
+- [x] 2026-12-25 00:09 (0:17) Mapped Backlog `TR-04` to the current CLI owner, exact tests, benchmark limits, adjacent sources, and no-retry history; excluded the opt-in behavior change from the eligible optimization count.
+- [x] 2026-12-25 00:11 (0:02) Published `2f3892fc8` and verified zero ahead/behind after a fresh fetch.
 - [ ] Continue remaining source-to-source mapping, separating link gaps and existing optional features from eligible behavior-preserving optimizations.
 - [ ] Select the next current-primary production candidate only after its correctness, caller, benchmark, and failed-attempt history are screened.
 
@@ -67948,5 +67950,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - `TR-04` is a real Backlog row, but the audit confirms it has no exact Product Idea Gaps row. Added a detailed owner/caller/test/benchmark/overlap/failure disposition to `INSPIRATION_CROSSWALK.md`. The production CLI wires the opt-in literal-prefix filter; it is disabled by default and changes replication scope when enabled, so it is not counted as a behavior-preserving optimization.
 - `make -s verify-inspiration` passed with 652 primary catalog IDs. `make -s inspect-core-catalog-crosswalk` passed; the unchanged Product Idea Gaps reverse-reference counts are Engine 87/151, Backlog 96/163, and Round 2 119/154. `git diff --check` passed; immediate owned-temp audit returned total `0`, `remaining: []`.
 - No production source, test, or benchmark changed or ran. Existing predicate timings are not an end-to-end replication result.
-- [x] 2026-12-25 00:09 (0:07) Screened and documented TR-04's current owner, CLI caller, tests, component benchmark, overlaps, and no-retry history; excluded this opt-in behavior change from the eligible count.
+- [x] 2026-12-25 00:09 (0:17) Screened and documented TR-04's current owner, CLI caller, tests, component benchmark, overlaps, and no-retry history; excluded this opt-in behavior change from the eligible count.
+- [x] 2026-12-25 00:11 (0:02) Published `2f3892fc8`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue row-level source mapping and derive the unique eligible optimization count; reverse-reference gaps alone are not eligible-candidate counts.
