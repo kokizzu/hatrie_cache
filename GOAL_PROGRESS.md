@@ -68183,4 +68183,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Preserved CP2065/`REJ-T227-VALIDATION-CONTRACT-AND-COST-001`: the branch report claims 10.4% slower valid-row validation without raw receipts, and behavior changes make it ineligible. Do not retry unchanged.
 - Reused the prior source and rejection review; no code test or benchmark ran.
 - [x] 2026-12-25 04:41 (0:02) Catalog documentation validators passed and immediate owned-temp status was `total: 0`, `remaining: []`. The first scoped diff check caught trailing whitespace in the new pointer; it was removed and `git diff --check` then passed. No code tests or benchmarks ran; duplicate Make recipe warnings come from preserved unrelated edits.
-- [ ] Publish CP4105 to verified `origin/master` and verify zero ahead/behind.
+- [x] 2026-12-25 04:42 (0:01) Published CP4105 as `6cc2d4f98d50c11d013f0571ce963f2c4337f12f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
