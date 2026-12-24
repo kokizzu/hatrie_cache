@@ -68232,3 +68232,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Reused the existing source and failure review; no code test or benchmark ran.
 - [x] 2026-12-25 05:03 (0:02) Catalog validators passed, immediate owned-temp status returned `total: 0`, `remaining: []`, and scoped `git diff --check` passed. No code tests or benchmarks ran.
 - [x] 2026-12-25 05:03 (0:01) Published CP4111 as `adf1eb578906c0dfe84378c039af0182537ff50f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4112 — Round 2 T235 fiber-worker crosswalk pointer — 2026-12-25
+
+- Confirmed T235 is already recorded in the T-U30 and TT-033 crosswalk rows as a distinct standalone worker-pool proposal. Backlog TR-54 and Redpanda RPD-014/RPD-019 cover different scheduling owners; no exact FTS/Tantivy match was found.
+- Preserved CP1966/CP2071: no current caller, inconsistent 41.49× claim versus displayed timings of about 11.2× slower than the existing scheduler, with more memory and allocations. Do not retry unchanged.
+- Added a direct source-row link to the crosswalk. No implementation, code test, or benchmark ran; documentation validation and owned-temp cleanup are recorded below.
+- [x] 2026-12-25 05:08 (0:02) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. No code tests or benchmarks ran.
