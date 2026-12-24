@@ -130,6 +130,14 @@ recovery-artifact-cleanup-apply:
 
 recovery-artifact-cleanup-verify:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/cleanup_reviewed_recovery_artifacts.py verify --paths '$(RECOVERY_ARTIFACT_CLEANUP_PATHS)'
+
+makefile-split-safe-test-cleanup-review:
+	python3 scripts/optimization_source_report.py \
+		--source Makefile \
+		--history BENCHMARK.md \
+		--source-term 'BEGIN safe test temporary cleanup' \
+		--term 'optimization-tmp-current-status'
+
 makefile-split-tt048-runner-review:
 	python3 scripts/optimization_source_report.py \
 		--source scripts/test-race-tt048-c296.sh \
