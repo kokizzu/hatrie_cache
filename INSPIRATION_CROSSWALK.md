@@ -1702,6 +1702,33 @@ host gate, and exact caller-relevant results. Neither candidate is counted as
 an eligible current-path optimization. See [T219's source status](INSPIRATION_ROUND2.md),
 [benchmark history](BENCHMARK.md), and [prior disposition](GOAL_PROGRESS.md).
 
+### Round 2 T224 partial-index source reconciliation
+
+Round 2 `T224` and Product Idea `T-U24` belong to the same partial/conditional
+index feature family, but they are separate implementations and lifecycle
+owners. T224 is the opt-in `HatTrie.CreateSQLJSONPartialIndex` SQL JSON path;
+it uses one indexed equality plus a configured predicate equality. T-U24 is
+the generic `ConditionalIndexCatalog`, with readiness, generation fencing,
+rebuild, and atomic replacement. Group the source ideas together for
+deduplication, but keep their caller, lifecycle, and measurement evidence
+separate.
+
+The T224-focused tests cover predicate restriction, SQL parity, refresh after
+writes, and index consistency. No non-test caller registers this index. Its
+checked-in benchmark defines a partial-index refresh comparison but has no
+retained run or end-to-end lookup/update measurement. Do not count this as a
+current-path optimization. The prior docs-only wrappers and unverified
+performance report were rejected at CP2062 for missing cleanup guarantees and
+an unsafe publisher; do not retry them unchanged.
+
+Backlog `TR-23` is functional-expression indexing and `TR-53` is shared
+posting storage; these are neighboring implementation primitives, not another
+predicate-index owner. Engine `TT-027` covers generated-column dependencies,
+Product `T-U15` catalogs named-space declarations, and Backlog `CH-18` is
+projection-refresh status; those are adjacent concerns. No exact FTS/Tantivy
+or Redpanda row was found. T224 remains open pending a real caller and
+cleanup-safe matched lifecycle measurements, as recorded in the [Round 2 T224 source row](INSPIRATION_ROUND2.md).
+
 ### Backlog rows screened without a Product Idea Gaps counterpart
 
 | Inspiration Backlog row | Engine Ideas | Round 2 | Owner, caller, tests, benchmark, and disposition |
