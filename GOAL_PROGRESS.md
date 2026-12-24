@@ -68257,3 +68257,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No implementation, code test, or benchmark ran. Documentation validation and owned-temp cleanup are recorded below.
 - [x] 2026-12-25 05:29 (0:08) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran.
 - [x] 2026-12-25 05:32 (0:01) Published CP4114 as `1bda9a84dce2a3155ce6f1124aee17eb93592824`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4115 — Round 2 T239 prepared-template deduplication — 2026-12-25
+
+- Mapped T239 to the same prepared `CompactRequestTemplate` metadata-reuse mechanism as Backlog `TR-43a`; count the shared implementation once. Keep `TR-43b`'s default-session writer-buffer reuse separate, and keep `TR-43c` response-schema identity separate from T239's request encoding.
+- Product `T-U02` is the broader compact-peer integration owner; Redpanda `RPD-017` is adjacent buffer-fragment reuse, not prepared command metadata. No exact Engine, FTS, or Redpanda prepared-template owner was found.
+- The opt-in encoder has no non-test application caller. Its `23–25 ns/op`, zero-allocation prepared path is an isolated encoder comparison, not a default-path gain; preserve the wire format and exclude this unused API from current-path optimization counts.
+- No implementation, code test, or benchmark ran. Documentation validation and owned-temp cleanup are recorded below.
+- [x] 2026-12-25 05:37 (0:04) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran.
