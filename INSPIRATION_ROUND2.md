@@ -206,7 +206,7 @@ operator control remain the preferred deployment model.
 - [x] T249 Queue capacity, age, retry, and consumer-lag metrics. See
   [`QUEUE_STATS.md`](QUEUE_STATS.md) and the
   [catalog crosswalk](INSPIRATION_CROSSWALK.md).
-- [x] T250 Gap-safe sequence allocation with durable current value. `hatDataStructure.DurableSequence` persists the candidate before advancing its in-memory current value, retries the same value after persistence failure, and rejects overflow; see [T250_GAP_SAFE_SEQUENCE.md](T250_GAP_SAFE_SEQUENCE.md).
+- [x] T250 Gap-safe sequence allocation with durable current value. `hatDataStructure.DurableSequence` persists the candidate before advancing its in-memory current value, retries the same value after persistence failure, and rejects overflow; see [T250_GAP_SAFE_SEQUENCE.md](T250_GAP_SAFE_SEQUENCE.md) and the [catalog crosswalk](INSPIRATION_CROSSWALK.md).
 ## C204 Status
 
 C204 is adopted. Idempotency keys now propagate from async journal entries
