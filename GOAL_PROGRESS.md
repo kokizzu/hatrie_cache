@@ -68216,3 +68216,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Reused the existing source and failure review; no code test or benchmark ran.
 - [x] 2026-12-25 04:56 (0:02) Catalog validators passed, immediate owned-temp status returned `total: 0`, `remaining: []`, and scoped `git diff --check` passed. No code tests or benchmarks ran.
 - [x] 2026-12-25 04:56 (0:01) Published CP4109 as `13513985d3e378cfde8ceeb1f33d67ab6459ad4e`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4110 — Round 2 T232 nested-scope owner crosswalk pointer — 2026-12-25
+
+- Linked T232 to existing Engine T031/T121 and Backlog TR-34 SQL savepoint owners; distinguished Product T-U05 session settings from the proposed nested `Space` transaction scope.
+- Preserved CP1962/CP1963's rejection: the new contract depends on rejected T229–T231 hooks and changes behavior. The branch report claims 5.89× CPU and 45.25× memory for an eight-key transaction. Do not retry unchanged.
+- Reused the existing source and failure review; no code test or benchmark ran.
+- [x] 2026-12-25 04:59 (0:02) Catalog validators passed, immediate owned-temp status returned `total: 0`, `remaining: []`, and scoped `git diff --check` passed. No code tests or benchmarks ran.
+- [ ] Publish CP4110 to verified `origin/master` and verify zero ahead/behind.
