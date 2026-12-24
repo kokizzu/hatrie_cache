@@ -68224,3 +68224,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Reused the existing source and failure review; no code test or benchmark ran.
 - [x] 2026-12-25 04:59 (0:02) Catalog validators passed, immediate owned-temp status returned `total: 0`, `remaining: []`, and scoped `git diff --check` passed. No code tests or benchmarks ran.
 - [x] 2026-12-25 05:00 (0:01) Published CP4110 as `bc01df842accfa65f90b1c5f2037cb2a7aeca613`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4111 — Round 2 T233 MVCC-owner crosswalk pointer — 2026-12-25
+
+- Linked T233 to the existing Engine T027/T032 and Backlog TR-35 typed-table MVCC owners, while distinguishing Product M-U04's multi-source snapshot coordination from cooperative-yield transaction behavior on an absent `Space` API.
+- Preserved CP1964's no-retry disposition: T233 depends on rejected T232, adds transaction/yield semantics, and has inconsistent branch controls with reported 2.28× CPU and 5.29× memory for reads. Do not retry unchanged.
+- Reused the existing source and failure review; no code test or benchmark ran.
+- [x] 2026-12-25 05:03 (0:02) Catalog validators passed, immediate owned-temp status returned `total: 0`, `remaining: []`, and scoped `git diff --check` passed. No code tests or benchmarks ran.
+- [ ] Publish CP4111 to verified `origin/master` and verify zero ahead/behind.
