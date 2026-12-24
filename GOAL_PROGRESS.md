@@ -68192,3 +68192,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Reused the existing crosswalk and rejection evidence; no code test or benchmark ran.
 - [x] 2026-12-25 04:45 (0:02) Catalog validators passed, including exact Product coverage and crosswalk audits: 87/151 Engine, 96/163 Backlog, and 119/154 Round 2 Product references. Immediate owned-temp status returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. No code tests or benchmarks ran.
 - [x] 2026-12-25 04:46 (0:01) Published CP4106 as `ad2fc3494916eeadb3d1a88494f3f6dd176f9e3c`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4107 — Round 2 T229 trigger-owner crosswalk pointer — 2026-12-25
+
+- Linked T229 to the existing Product T-U11/Backlog TR-06 conflict-policy mapping and Engine TT-029 SQL-trigger review without conflating their owners. T230 depends on deferred T229 but adds its own changefeed contract.
+- Preserved CP1959/CP2068's no-retry state: the proposed hook has no primary caller, depends on a branch-only base, and the unverified branch report shows added default-path cost and slower enabled writes. Do not retry unchanged.
+- Reused existing source and failure evidence; no code test or benchmark ran.
+- [x] 2026-12-25 04:49 (0:02) Catalog validators passed and immediate owned-temp status returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. No code tests or benchmarks ran.
+- [ ] Publish CP4107 to verified `origin/master` and verify zero ahead/behind.
