@@ -68184,3 +68184,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Reused the prior source and rejection review; no code test or benchmark ran.
 - [x] 2026-12-25 04:41 (0:02) Catalog documentation validators passed and immediate owned-temp status was `total: 0`, `remaining: []`. The first scoped diff check caught trailing whitespace in the new pointer; it was removed and `git diff --check` then passed. No code tests or benchmarks ran; duplicate Make recipe warnings come from preserved unrelated edits.
 - [x] 2026-12-25 04:42 (0:01) Published CP4105 as `6cc2d4f98d50c11d013f0571ce963f2c4337f12f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4106 — Round 2 T228 compatibility-reader source pointer — 2026-12-25
+
+- Linked T228 to the existing Engine TT-026/Backlog TR-20 versioned-tuple mapping and distinguished the adjacent Product T-U20 migration and T-U40 format-negotiation owners. None implements the new compatible-reader contract.
+- Preserved CP2066 and `REJ-T228-COMPATIBILITY-READER-OUT-OF-SCOPE-001`: the proposal does not improve an existing unpack operation; its exact-shape read result was reported 0.5% slower, unreproduced, and has no raw receipt. Do not retry unchanged.
+- Reused the existing crosswalk and rejection evidence; no code test or benchmark ran.
+- [x] 2026-12-25 04:45 (0:02) Catalog validators passed, including exact Product coverage and crosswalk audits: 87/151 Engine, 96/163 Backlog, and 119/154 Round 2 Product references. Immediate owned-temp status returned `total: 0`, `remaining: []`; scoped `git diff --check` passed. No code tests or benchmarks ran.
+- [ ] Publish CP4106 to verified `origin/master` and verify zero ahead/behind.
