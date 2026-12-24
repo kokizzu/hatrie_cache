@@ -68248,3 +68248,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No source-row edit was needed because the crosswalk pointer already exists. No implementation, code test, or benchmark ran; documentation validation and owned-temp cleanup are recorded below.
 - [x] 2026-12-25 05:16 (0:04) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran.
 - [x] 2026-12-25 05:17 (0:01) Published CP4113 as `867402ca99a8dbc2cd6b8c9a5ec09e6f8a0a15b6`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind.
+
+## CP4114 — Round 2 T238 compact-batch owner reconciliation — 2026-12-25
+
+- Linked T238 to existing compact-peer neighbors `TR-43a`, `TR-43b`, and Product `T-U02`; distinguished its single ordered `CompactPeerSession` BATCH frame from Engine `TT-031` gRPC `CommandBatchStream` and `TT-032` request-ID multiplexing. Redpanda `RPD-003` is related transport with a separate replication/journal owner; no exact FTS/Tantivy transport row was found.
+- Current primary has the opt-in `CallBatch` API but no non-test in-repository caller. Its 1.86x encoding result is only 32 frames versus one frame, without network latency or handler work; this additive API is not a current-path behavior-preserving optimization.
+- CP2351 names exact SHA `829097b790a822ea2fd30553b2b091a76334ed32`, which is already a first-parent commit in current `master`. Preserve CP2351's behavior-change and benchmark warnings as historical review evidence; there is no pending merge for that SHA and its old comparison must not be replayed unchanged.
+- No implementation, code test, or benchmark ran. Documentation validation and owned-temp cleanup are recorded below.
+- [x] 2026-12-25 05:29 (0:08) Catalog crosswalk, Product Idea, Inspiration, Backlog, FTS/Tantivy, Redpanda, benchmark Markdown validators passed. Immediate owned-temp status returned `total: 0`, `remaining: []`; `git diff --check` passed. No code tests or benchmarks ran.
