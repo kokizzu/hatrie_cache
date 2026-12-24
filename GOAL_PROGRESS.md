@@ -67975,3 +67975,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-25 01:06 (0:40) Reconciled the inventory count basis and current FTS/Redpanda audit state without claiming a global unique or eligible count.
 - [x] 2026-12-25 01:14 (0:05) Published the inventory/crosswalk checkpoint as `d4ba52ef8`; a fresh post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue row-level cross-catalog deduplication; reconcile each source row before deriving any unique eligible count.
+
+## CP3652 — first six Engine reference-gap dedup review — 2026-12-25
+
+- Continued from published CP3651 on verified `master`. The 144 unrelated dirty paths remain preserved.
+- Rechecked the first six Engine Ideas rows missing Product Idea Gaps reverse references: `CH-004`, `CH-010`, `CH-011`, `CH-013`, `CH-014`, and `CH-018`. Each already has a detailed owner, caller, test, measurement, overlap, and failure disposition in the crosswalk, so no duplicate mapping was added.
+- Dedup dispositions: `CH-013` is the same bounded source-version predicate cache as Round 2 `C207` and FTS `FTS-030`; `CH-014` is the decompressed-column cache matching Backlog `CH-07`, while supplementary `CH-014b` is a different mutation dependency graph. `CH-004`'s explicit `FINAL` semantics and `CH-018`'s opt-in quorum are contract/durability features; `CH-010`/`CH-011` are optional column/projection APIs without in-repository application callers. None adds a current-path behavior-preserving candidate.
+- Reverse-reference audit totals remain Engine 87/151, Backlog 96/163, and Round 2 119/154. These six are already screened; remaining reference gaps still require row-level verification before a global eligible count can be derived.
+- No production code, test, or benchmark changed or ran. The post-review crosswalk validator and diff check are recorded with this checkpoint.
+- [x] 2026-12-25 01:20 (0:05) Rechecked six Engine reference-gap rows against existing crosswalk evidence and classified their overlap/eligibility without adding duplicate source mappings.
+- [ ] Continue with the next unverified source rows; keep reverse-reference gaps separate from eligible candidates.
