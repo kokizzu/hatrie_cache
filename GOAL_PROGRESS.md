@@ -67994,3 +67994,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Post-review `inspect-core-catalog-crosswalk`, `verify-fts-catalog-crosswalk`, and `verify-redpanda-ideas` passed; `git diff --check` passed. Immediate owned-temp status was `total: 0`, `remaining: []`. No Go test, benchmark, or production change ran.
 - [x] 2026-12-25 01:29 (0:06) Rechecked six more Engine reference-gap rows, preserved closed unstable schedules, and confirmed their existing overlaps and no-caller/behavior-change dispositions.
 - [ ] Continue to the next unverified source rows; do not infer eligible work from missing Product Idea links.
+
+## CP3654 — six distributed and SQL Engine reference-gap dedup review — 2026-12-25
+
+- Rechecked the next six Engine Ideas rows without Product Idea Gaps reverse links: `CH-033`, `CH-034`, `CH-035`, `CH-037`, `CH-041`, and `CH-042`. Their detailed owner/test/measurement/failure mappings already exist; no duplicate mapping was added.
+- Dedup dispositions: CH-033/034/035 are opt-in distributed-query capabilities whose exact commits are already ancestors of `master`, with no non-test application caller; their synthetic fan-out/pruning benchmarks do not establish a current-path gain. CH-035 reuses the CH-033 distributed query owner and FTS-024 is only adjacent pruning evidence. CH-037's admitted columnar `ARRAY JOIN` path is already current and measured; the separate plain-map lookup candidate remains closed after unstable/resource-mismatch controls. CH-041's grouping-set fast path is already current and has no new candidate here. CH-042's sampled resolver is test-only/unwired; its A/A failed the 5% stability cap at 22.91% paired spread before candidate timing.
+- No new candidate or unpublished merge was identified. The catalog audit still reports Engine 87/151, Backlog 96/163, and Round 2 119/154 Product Idea references; these are link counts, not deduplicated eligibility.
+- [x] 2026-12-25 01:32 (0:01) Rechecked six distributed/SQL Engine reference gaps, confirmed existing primary owners and overlap, and preserved the closed no-retry history.
+- [ ] Continue with the remaining Engine rows, then the Materialize and Tarantool gaps.
