@@ -36004,3 +36004,39 @@ M052ae/controller/Go-test paths. The retained output is
 ## Backlog MZ-12 crosswalk verification cleanup — 2026-12-23 22:22 SGT
 
 - Pre-edit and post-edit `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No Go test or benchmark ran for the documentation-only source mapping, and no task-owned `/tmp` path was created.
+
+## Roaring process-CPU calibration fixture syntax — 2026-12-24 23:15 SGT
+
+- `make -s optimization-roaring-snapshot-single-decode-fixture-syntax` passed for the existing characterization and calibration fixtures plus the new Linux process-CPU calibration fixture. No Go workload or benchmark timing ran. The immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, `remaining: []`; no task-owned temporary files needed removal.
+
+## Roaring process-CPU gate test compile failure — 2026-12-24 23:16 SGT
+
+- `make -s test-roaring-snapshot-single-decode-process-cpu-gates` stopped during package compilation because the new fixture imported unused `strconv`; no test body, workload, or timing ran. The runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, `remaining: []`. Removed only the unused import before the next run. Evidence: `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261224T151553.737701Z.log`.
+
+## Roaring process-CPU gate tests — 2026-12-24 23:17 SGT
+
+- After removing the unused import, `make -s test-roaring-snapshot-single-decode-process-cpu-gates` passed accounting, alternating pair-order, fixed batch calibration, and stable/unstable CPU and wall-ratio gate cases (`0.003s` Go time; about `0:38` target wall time including compilation). Evidence: `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261224T151703.627005Z.log`. The runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, `remaining: []`.
+
+## Roaring process-CPU calibration host deferral — 2026-12-24 23:19 SGT
+
+- `make -s benchmark-roaring-snapshot-single-decode-process-cpu-calibration` ran for about `0:41` wall time. The runner reported `scratch_removed=True`. It completed one exact-parity sparse-array current/frozen pair, then deferred before pair 2 when the fresh in-test gate saw 30 runnable tasks against the `16/16` limit. No stability verdict or candidate timing exists. Evidence: `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261224T151837.503257Z.log`. The immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, `remaining: []`.
+
+## Roaring process-CPU overflow-accounting regression check — 2026-12-24 23:23 SGT
+
+- After adding negative and overflow `timeval` rejection to the test-only CPU clock parser, `make -s test-roaring-snapshot-single-decode-process-cpu-gates` passed accounting, gate, and batch calibration tests (`0.002s` Go time; about `0:57` target wall time including compilation). Evidence: `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261224T152303.220701Z.log`. The runner reported `scratch_removed=True`; the immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, `remaining: []`.
+
+## Roaring progress Markdown validation — 2026-12-24 23:25 SGT
+
+- `git diff --check` and `make -s verify-benchmark-md-update` passed after the preregistration and host-deferral records were added. The immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, `remaining: []`; no test or benchmark ran.
+
+## Roaring process-CPU arm and paired-ratio gate tests — 2026-12-24 23:28 SGT
+
+- After wiring the tested pair-order helper into calibration and adding a case where each arm is individually stable but paired ratios exceed 5%, `make -s test-roaring-snapshot-single-decode-process-cpu-gates` passed (`0.002s` Go time; about `0:36` target wall time including compilation). Evidence: `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261224T152813.610777Z.log`. Runner scratch was removed; the immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, `remaining: []`.
+
+## Roaring final Markdown validation — 2026-12-24 23:30 SGT
+
+- `git diff --check` and `make -s verify-benchmark-md-update` passed after the final Roaring method and checkpoint edits. The immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, `remaining: []`; no test or benchmark ran.
+
+## Roaring paired-ratio fixture assertion — 2026-12-24 23:33 SGT
+
+- Added an explicit assertion that the paired-ratio fixture has individually stable arms while its paired process-CPU ratios exceed 5%. `make -s test-roaring-snapshot-single-decode-process-cpu-gates` passed (`0.003s` Go time; about `0:41` target wall time including compilation). Evidence: `recovery-artifacts/roaring-snapshot-single-decode-20261208/test-20261224T153314.618401Z.log`. Runner scratch was removed; the immediate `make -s optimization-tmp-current-status` audit returned exit `0`, `total: 0`, `remaining: []`.

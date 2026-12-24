@@ -1,0 +1,12 @@
+=== RUN   TestRoaringBitmapSnapshotRestoreProcessCPUCalibration
+    roaring_snapshot_single_decode_process_cpu_linux_test.go:100: ROARING_RESTORE_PINNED_HOST cpu=12 pre_pin_allowed_cpus=32
+    roaring_snapshot_single_decode_process_cpu_linux_test.go:107: ROARING_RESTORE_HOST_GATE phase=process-cpu A/A setup workload=process-cpu setup pair=00 load1=10.55 runnable=10 limit=16 pre_pin_allowed_cpus=32
+    roaring_snapshot_single_decode_process_cpu_linux_test.go:120: ROARING_RESTORE_HOST_GATE phase=process-cpu A/A setup workload=sparse-array pair=00 load1=10.55 runnable=5 limit=16 pre_pin_allowed_cpus=32
+    roaring_snapshot_single_decode_process_cpu_linux_test.go:124: ROARING_PROCESS_CPU_BATCH_CALIBRATION workload=sparse-array pilot_batches=2 pilot_cpu_ns_per_restore=87894.53 pilot_wall_ns_per_restore=87907.14 cpu_target_ns=500000000 fixed_batches=12
+    roaring_snapshot_single_decode_process_cpu_linux_test.go:126: ROARING_RESTORE_HOST_GATE phase=process-cpu A/A workload=sparse-array pair=01 load1=10.55 runnable=5 limit=16 pre_pin_allowed_cpus=32
+    roaring_snapshot_single_decode_process_cpu_linux_test.go:126: ROARING_PROCESS_CPU_SAMPLE phase=A/A workload=sparse-array pair=01 order=current/comparison cpu_current_ns_per_restore=89433.59 cpu_comparison_ns_per_restore=90145.51 cpu_ratio=0.992103 wall_current_ns_per_restore=89599.19 wall_comparison_ns_per_restore=90151.72 wall_ratio=0.993871 batches_per_arm=12
+    roaring_snapshot_single_decode_process_cpu_linux_test.go:126: ROARING_RESTORE_HOST_GATE phase=process-cpu A/A workload=sparse-array pair=02 load1=10.55 runnable=30 limit=16 pre_pin_allowed_cpus=32
+    roaring_snapshot_single_decode_process_cpu_linux_test.go:126: Roaring restore calibration deferred: host load gate load1=10.55 runnable=30 exceeds 16/16
+--- SKIP: TestRoaringBitmapSnapshotRestoreProcessCPUCalibration (1.20s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	1.206s

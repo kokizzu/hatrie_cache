@@ -1,0 +1,4 @@
+# hatrie_cache/hat/hatDataStructure [hatrie_cache/hat/hatDataStructure.test]
+hat/hatDataStructure/roaring_snapshot_single_decode_process_cpu_linux_test.go:10:2: "strconv" imported and not used
+FAIL	hatrie_cache/hat/hatDataStructure [build failed]
+FAIL

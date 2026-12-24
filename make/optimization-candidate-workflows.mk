@@ -42,11 +42,12 @@ export OPTIMIZATION_SEARCH_TERM
 optimization-search-history:
 	python3 scripts/optimization_checkpoint_view.py --search "$$OPTIMIZATION_SEARCH_TERM"
 
-.PHONY: optimization-roaring-snapshot-single-decode-fixture-syntax test-roaring-snapshot-single-decode-characterization benchmark-roaring-snapshot-single-decode-calibration
+.PHONY: optimization-roaring-snapshot-single-decode-fixture-syntax test-roaring-snapshot-single-decode-characterization benchmark-roaring-snapshot-single-decode-calibration test-roaring-snapshot-single-decode-process-cpu-gates benchmark-roaring-snapshot-single-decode-process-cpu-calibration
 optimization-roaring-snapshot-single-decode-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py --fixture hat/hatDataStructure/roaring_snapshot_single_decode_test.go
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py --fixture hat/hatDataStructure/roaring_snapshot_single_decode_internal_test.go
 	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py --fixture hat/hatDataStructure/roaring_snapshot_single_decode_calibration_test.go
+	PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_fixture_syntax.py --fixture hat/hatDataStructure/roaring_snapshot_single_decode_process_cpu_linux_test.go
 
 test-roaring-snapshot-single-decode-characterization: optimization-roaring-snapshot-single-decode-fixture-syntax
 	@python3 -B scripts/optimization_go_test_runner.py --mode test --package ./hat/hatDataStructure --run '^TestRoaring(BitmapSnapshotRestore(Characterization|PreservesValidationErrors|SingleDecodeParity)|SnapshotRestoreCalibrationWorkloadShapes)$$' --verbose --evidence recovery-artifacts/roaring-snapshot-single-decode-20261208
@@ -57,6 +58,27 @@ benchmark-roaring-snapshot-single-decode-calibration: optimization-roaring-snaps
 		--package ./hat/hatDataStructure \
 		--run '^TestRoaringBitmapSnapshotRestoreCalibration$$' \
 		--benchtime 200ms \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/roaring-snapshot-single-decode-20261208
+
+test-roaring-snapshot-single-decode-process-cpu-gates: optimization-roaring-snapshot-single-decode-fixture-syntax
+	@python3 -B scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestRoaringSnapshotRestoreProcessCPU(Accounting|CalibrationGates)$$' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--verbose \
+		--evidence recovery-artifacts/roaring-snapshot-single-decode-20261208
+
+benchmark-roaring-snapshot-single-decode-process-cpu-calibration: optimization-roaring-snapshot-single-decode-fixture-syntax
+	HATRIE_ROARING_SNAPSHOT_PROCESS_CPU=1 PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatDataStructure \
+		--run '^TestRoaringBitmapSnapshotRestoreProcessCPUCalibration$$' \
 		--cpu 1 \
 		--gomaxprocs 1 \
 		--pin-one-cpu \

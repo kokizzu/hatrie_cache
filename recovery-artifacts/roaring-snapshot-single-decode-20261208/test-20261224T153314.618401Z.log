@@ -1,0 +1,6 @@
+=== RUN   TestRoaringSnapshotRestoreProcessCPUAccounting
+--- PASS: TestRoaringSnapshotRestoreProcessCPUAccounting (0.00s)
+=== RUN   TestRoaringSnapshotRestoreProcessCPUCalibrationGates
+--- PASS: TestRoaringSnapshotRestoreProcessCPUCalibrationGates (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	0.003s
