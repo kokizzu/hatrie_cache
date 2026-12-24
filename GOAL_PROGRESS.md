@@ -67953,3 +67953,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-25 00:09 (0:17) Screened and documented TR-04's current owner, CLI caller, tests, component benchmark, overlaps, and no-retry history; excluded this opt-in behavior change from the eligible count.
 - [x] 2026-12-25 00:11 (0:02) Published `2f3892fc8`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Continue row-level source mapping and derive the unique eligible optimization count; reverse-reference gaps alone are not eligible-candidate counts.
+
+## CP3650 — TR-05 replication pipeline source-to-source screen — 2026-12-25
+
+- Before editing, re-fetched `origin master`; local `master`, `FETCH_HEAD`, and `origin/master` matched at `d99d12e26`, zero ahead/behind. The index was clean. Preserved the 144 unrelated pre-existing dirty paths.
+- Added the TR-05 mapping to `INSPIRATION_CROSSWALK.md`: current bounded HTTP target fanout, CLI wiring, focused tests, measured latency/heap/allocation tradeoff, opt-in gRPC window and exact-parity evidence, Redpanda RPD-003 overlap, adjacent T-U37/T209 rows, and failed-attempt history. The global source-sequence failure has no valid performance result; reverted transport-wide HTTP specialization remains closed.
+- Current bounded HTTP fanout is already represented on primary and is counted once. The gRPC stream is a separately configured transport, so this screen adds no new behavior-preserving production candidate and must not double-count RPD-003.
+- `make -s verify-inspiration` passed with 652 primary catalog IDs. `make -s inspect-core-catalog-crosswalk` passed with Product Idea Gaps reverse-reference counts unchanged at Engine 87/151, Backlog 96/163, and Round 2 119/154; the remaining 166 are link gaps, not candidate counts. `git diff --check` passed.
+- The immediate `make -s optimization-tmp-current-status` audit returned `total: 0`, `remaining: []`. No production test or benchmark ran for this documentation-only screen. Existing duplicate Make recipe warnings came from unrelated dirty modules.
+- [x] 2026-12-25 00:22 (0:11) Mapped TR-05 to its current owners, tests, measurements, overlaps, and rejected shapes; classified existing fanout once and excluded the optional transport from new behavior-preserving work.
+- [ ] Continue row-level source mapping and derive the unique eligible optimization count; reverse-reference gaps alone are not eligible-candidate counts.
