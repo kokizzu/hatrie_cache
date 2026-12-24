@@ -7,9 +7,10 @@
 - Existing post-edit inspiration/crosswalk self-tests, catalog coverage, and benchmark Markdown verification passed; the immediate owned-temp audit was total `0`.
 - Published `fa80a46240182060ae7d306b3f6b387cb978507c` (`docs: defer unmatched T236 mailbox candidate`) to `origin/master`; post-push fetch verified equality and zero ahead/behind.
 - Fresh resume inspection corrected the prior TT-024 publication record: both package logs were absent from primary history despite citations in `BENCHMARK.md` and the cleanup ledger. Their 16,516-byte and 16,513-byte contents passed whitespace and private-pattern scans. Published both exact logs in `626806c878e056b0b14c19bd6558e344c6e6b3b4`; the post-push fetch verified equality and zero ahead/behind. No test or benchmark was rerun. The current expanded dirty inventory is 182 paths: 28 modified tracked and 154 untracked. The private checklist path is read-only under the current runtime, so this project checkpoint is the writable resume record.
-- Classified the 154 untracked paths from `git ls-files --others --exclude-standard`: 129 recovery artifacts (97 `.log`, 31 `plan.json`, 1 stash manifest), 22 scripts, 2 Go test fixtures, and 1 `make/branch-review.mk`. An exact-path scan across `GOAL_PROGRESS.md`, `BENCHMARK.md`, `TMP_TEST_CLEANUP_20261010.md`, and `OPTIMIZATION_RECOVERY.md` found 113 cited artifacts; the other 16 (7 logs and 9 plans) remain preserved because their exact replacement or disposal is unverified. Eight scripts have direct Makefile/module/document references; 14 have none in those records and remain held for scope/ownership review. Both Go fixture paths are referenced by their Make targets. Existing checkpoints identify `make/branch-review.mk` as user-added; it and its root Makefile include remain untouched.
+- Classified the 154 untracked paths from `git ls-files --others --exclude-standard`: 129 recovery artifacts (97 `.log`, 31 `plan.json`, 1 stash manifest), 22 scripts, 2 Go test fixtures, and 1 `make/branch-review.mk`. An exact-path scan across `GOAL_PROGRESS.md`, `BENCHMARK.md`, `TMP_TEST_CLEANUP_20261010.md`, and `OPTIMIZATION_RECOVERY.md` found 113 cited artifacts; the other 16 (7 logs and 9 plans) remain preserved because their exact replacement or disposal is unverified. The expanded runtime-reference audit found 9 scripts called directly by Make targets/modules and one shared MZ-035 helper called by five shell scripts; 12 scripts have no incoming runtime reference outside themselves and remain held for scope/ownership review. Both Go fixture paths are referenced by Make targets. Existing checkpoints identify `make/branch-review.mk` as user-added; it and its root Makefile include remain untouched.
 - The 16 uncited, preserved artifacts are `recovery-artifacts/ch030-dynamic-map-exists-20261213/test-20261214T141142.680072Z.log`, `recovery-artifacts/ch048-dynamic-numeric-between-thread-cpu-20261221/test-20261223T003820.553776Z.log`, `recovery-artifacts/makefile-split-ch048-between-20261222/plan.json`, `recovery-artifacts/makefile-split-codec-20261205/plan.json`, `recovery-artifacts/makefile-split-safe-test-cleanup-20261204/plan.json`, `recovery-artifacts/makefile-split-safe-test-cleanup-20261205/plan.json`, `recovery-artifacts/makefile-split-sql-columnar-execution-20261208/plan.json`, `recovery-artifacts/makefile-split-sql-keyset-20261208/plan.json`, `recovery-artifacts/makefile-split-sql-keyset-only-20261208/plan.json`, `recovery-artifacts/makefile-split-sql-prefix-index-20261208/plan.json`, `recovery-artifacts/makefile-split-storage-layout-20261208/plan.json`, `recovery-artifacts/optimization-go-test-runner-20261208/test-20261214T2128SGT-green.log`, `recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261214T150623.884244Z.log`, `recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261214T151346.332859Z.log`, `recovery-artifacts/tt024-text-index-update-delta-aa-20261214/test-20261214T151928.712441Z.log`, and `recovery-artifacts/tt024-text-index-update-delta-thread-cpu-20261219/test-20261219T111851.997120Z.log`.
-- The 14 scripts without direct references are `scripts/branch_incremental_publication_plan.py`, `scripts/branch_refresh_verified_upstream.py`, `scripts/branch_replay_c233_validation.py`, `scripts/branch_replay_evidence_index.py`, `scripts/branch_replay_find_chg02_tip.py`, `scripts/branch_replay_log_inspect.py`, `scripts/branch_replay_record_checkpoint.py`, `scripts/branch_replay_review_c233_diff.py`, `scripts/branch_replay_review_chg32.py`, `scripts/branch_replay_review_integration.py`, `scripts/branch_review_publication_preservation.py`, `scripts/branch_review_required_docs.py`, `scripts/run-mz035-with-private-go-cache.sh`, and `scripts/test_ch048_between_thread_cpu.py`; preserve them until their owner and remaining use are reviewed.
+- The 12 scripts with no incoming runtime reference outside themselves are `scripts/branch_incremental_publication_plan.py`, `scripts/branch_refresh_verified_upstream.py`, `scripts/branch_replay_c233_validation.py`, `scripts/branch_replay_evidence_index.py`, `scripts/branch_replay_find_chg02_tip.py`, `scripts/branch_replay_log_inspect.py`, `scripts/branch_replay_record_checkpoint.py`, `scripts/branch_replay_review_c233_diff.py`, `scripts/branch_replay_review_chg32.py`, `scripts/branch_replay_review_integration.py`, `scripts/branch_review_publication_preservation.py`, and `scripts/branch_review_required_docs.py`; preserve them until their owner and remaining use are reviewed. `scripts/run-mz035-with-private-go-cache.sh` is called by five MZ-035 scripts, and `scripts/test_ch048_between_thread_cpu.py` is called by a Make target.
+- The tracked `scripts/test-mz035-package.sh` calls `scripts/run-mz035-with-private-go-cache.sh`, which is absent from `HEAD` and present only as an untracked helper. `make -s test-mz035-package` passed with the helper (`hat/hatSql`, 7.063s); its exact `/tmp/hatrie-mz035-go.3ClOoX` scratch reported `scratch_removed=true`. Publish the helper separately after the staged-path review; the MZ-035 production candidate still has no matched timing.
 - A first loop-based citation audit was blocked before execution by the PreToolUse hook: `WhileClause` is not allowed directly; the permitted next step was a Makefile-backed script. No files changed in that attempt. The completed read-only exact-path audit used `rg` process substitutions instead. No tests or benchmarks ran during classification.
 - [x] 2026-12-24 05:04 (0:05) Published the T236 benchmark disposition and crosswalk links; post-push fetch verified the commit on `origin/master`.
 - [x] 2026-12-24 05:25 (0:03) Published T-U54 duplicate-window correctness fix as `0b1b4b4b1`; post-push fetch confirmed zero ahead/behind. Existing focused red/pass, race, and vet evidence was reused; its caller-level performance gate remains open, so no speedup is claimed.
@@ -24,8 +25,8 @@
 - [x] 2026-12-24 06:06 (0:02) Classified and published the saved C233 baseline/control logs as paired recovery evidence; CP2805/CP2806 records the comparison, and the cleanup ledger cites the local-control log. No candidate replay or test rerun occurred.
 - [x] 2026-12-24 06:10 (0:03) Classified the M065T sparse-boolean A/A log as required closed-calibration evidence; the failed 5% gate is documented in `BENCHMARK.md`, and the cleanup ledger cites this exact log. Trimmed only trailing spaces from CPU metadata; no benchmark was rerun.
 - [x] 2026-12-24 07:59 (0:02) Published the two cited TT-024 package logs and corrected checkpoint as `626806c87`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. No tests or benchmarks were rerun.
-- [ ] Classify the 25 remaining modified tracked paths by ownership, validation, and publishability.
-- [x] 2026-12-24 08:14 (0:14) Classified all 154 untracked paths by evidence, helper, fixture, or user-owned Makefile role; verified 113 artifact citations, retained all 16 uncited recovery artifacts and 14 unreferenced scripts, and made no deletions.
+- [ ] Classify the 28 remaining modified tracked paths by ownership, validation, and publishability.
+- [x] 2026-12-24 08:36 (0:22) Reconciled the 154-path classification after the expanded runtime-reference scan: retained all 16 uncited recovery artifacts and corrected the script counts to 9 direct Make/module scripts, 1 shared helper, and 12 with no incoming runtime references; made no deletions.
 - [ ] Publish each independently validated useful change to `origin/master`; record or reject regressions without retrying unchanged failures.
 - [ ] Resolve exact remaining paths by publication or reviewed cleanup, then verify the final worktree and branch inventory.
 - Current cleanup-scope count: 14 finished, 3 pending; the wider optimization catalog remains open and its unique eligible count is unknown.
@@ -269,7 +270,7 @@
 - Backlog MZ-03 maps to opt-in `FrontierCompactionScheduler`/`WaitUntilSafe`: waits for frontier and lease safety before worker admission, with cancellation and bounded scheduling; the caller still owns actual compaction. No non-test scheduler caller was found, so default compaction is unchanged.
 - Focused tests cover lagging frontiers, active leases, cancellation, missing frontiers, callback admission, and cancel-unblocks-wait. The saved safe-boundary check is 38.43 ns/op direct versus 46.40 ns/op through `WaitUntilSafe` (1.21x slower), both at zero allocations. It is an opt-in correctness cost, not an optimization; the comparison does not cover blocked waits or end-to-end scheduler work. No MZ-03-specific failed implementation was found.
 - Product M-U33 shares retention-registry safe boundaries; M-U08 is operator-local temporal compaction. Engine MZ-004 is the direct row; Engine MZ-003 is hydration progress, a numeric collision. Round 2 M209/M210/M211 are adjacent frontier/read contracts. Materialize I/O MIO-001/002 and ClickHouse/Tarantool/FTS/Redpanda have no exact owner identified.
-- The pre-edit and post-edit `make -s verify-product-idea-crosswalk` runs passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); immediate temp audits after both returned total `0`, `remaining: []`. Scoped `git diff --check` passed. No Go test or benchmark ran in this documentation-only mapping; existing duplicate-recipe warnings were from unrelated dirty Makefile modules.
+- The pre-edit and post-edit `make -s verify-product-idea-crosswalk` runs passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); immediate temp audits after both returned total `0`, `remaining: []`. Scoped `git diff --check` passed. No Go test or benchmark ran in this documentation-only mapping; existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
 - [x] 2026-12-23 21:32 (0:03) Completed Backlog MZ-03 source-owner mapping, correctness coverage, saved check overhead, and adjacent frontier contracts.
 - Corrected the carried-forward completion entry that named MZ-04; this row now records the MZ-03 completion.
 - [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
@@ -277,6 +278,1382 @@
 - [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
 - [x] 2026-12-24 00:53 (0:12) Published CP4082/MZ-03 crosswalk/checkpoint as `bd95ce353` to `origin/master`; post-push fetch confirmed zero ahead/behind.
 - Current whole-file dash-list marker recount after CP4082 publication: 25,582 complete / 9,640 unfinished. This is not a unique eligible optimization count.
+
+## Active checkpoint — CP4081 mapped Backlog MZ-02 TypedTable change read holds — 2026-12-23 21:29 SGT
+
+- Backlog MZ-02 is the opt-in `TypedTable.AcquireChangeReadHold` API: it pins an inclusive lower sequence and fixed current tail, advances monotonically, and blocks compaction of unread history. Its hold set is allocated only when first used; holds are process-local and do not survive restart. No non-test caller was found.
+- Existing tests cover held bounds, paging, compaction rejection, advancing, release, and out-of-range input. The paired pre/post comparison is 8.57 vs 8.02 ns/op for no-hold compaction, both allocation-free and within noise; explicit acquire/release is 100.5 ns/op, 48 B/op, and two allocations. This is opt-in correctness/lifetime support, not a default-path speedup. No MZ-02-specific failed candidate was found in the checked history.
+- Product M-U33/M-U04 and Round 2 M209/M210/M211 are adjacent lifetime/frontier/snapshot contracts. Engine MZ-002 is a numeric collision for the multi-source `SnapshotFrontierGate`. No exact ClickHouse, Tarantool, Redpanda, or FTS owner was identified.
+- The pre-edit and post-edit `make -s verify-product-idea-crosswalk` runs passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); immediate temp audits after both returned total `0`, `remaining: []`. Scoped `git diff --check` passed. No Go test or benchmark ran for this documentation-only mapping; existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
+- [x] 2026-12-23 21:32 (0:03) Completed Backlog MZ-03 source-owner mapping, correctness coverage, saved check overhead, and adjacent frontier contracts.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit that refused staging operation.
+- Current whole-file dash-list marker recount after CP4081: 25,552 complete / 9,591 unfinished. This fresh literal `- [x]` / `- [ ]` count is not a unique eligible optimization count.
+
+## Active checkpoint — CP4080 mapped Backlog MZ-01 durable persisted collections — 2026-12-23 21:24 SGT
+
+- Backlog MZ-01 maps to opt-in `hatDataStructure.SpillableArrangement`: synced local segment, validated records, bounded recovery, and cold values. It has no in-repository non-test caller and does not implement blob GC, consensus handles, replication, or coordinated backup.
+- Existing reopen/compaction and corruption/limit coverage was reviewed. Saved 256-key recovery medians are 338,574 ns/op, 68,757 B/op, 561 allocations for rebuilding from decoded rows versus 78,797 ns/op, 75,288 B/op, 538 allocations for reopen. A separate cold read is 10.4x slower than the in-memory control. This synthetic recovery/API comparison is not a current-path optimization; no MZ-01-specific failed candidate was found.
+- Product M-U05 is the closest arrangement-recovery overlap; Engine MZ-001 is a different `DurablePersistShard` owner despite the numeric collision. MZ-003/MZ-049 and Round 2 M202/M227 are adjacent with distinct state/replay boundaries. MIO-001 is adjacent residency work; MIO-002 is source snapshot I/O. Redpanda RPD-004/RPD-013 need a remote object lifecycle; no exact FTS owner was found.
+- `make -s verify-product-idea-crosswalk` passed before and after the edit (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); both immediate temp audits returned total `0`, `remaining: []`. Scoped `git diff --check` passed. No Go test or benchmark ran because this was a documentation-only source mapping. Existing duplicate-recipe warnings came from unrelated dirty Makefile modules.
+- [x] 2026-12-23 21:29 (0:05) Completed Backlog MZ-02 read-hold owner mapping, current default-path evidence, tests, and catalog boundaries.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit that refused staging operation.
+- Current whole-file dash-list marker recount after CP4080: 25,551 complete / 9,587 unfinished. This fresh literal `- [x]` / `- [ ]` count supersedes the prior CP4079 recount; historical marker totals are not unique eligible optimization counts.
+
+## Active checkpoint — CP4079 mapped Backlog CH-51 low-cardinality string columns — 2026-12-23 21:18 SGT
+
+- `hatDataStructure.LowCardinalityStringColumn` is an opt-in immutable string column with a sorted dictionary, packed codes, dense `CountCodes`, and bounded deterministic HLC1 serialization. The default distinct limit is 4,096, and no non-test repository caller was found.
+- Existing tests cover ordering/NULL parity, cardinality admission/defaults, code-width boundaries, and malformed binary input. Saved five-sample results at 100k rows/64 values: build is 1.89x slower but retains 27.5x less memory; dense code-count grouping is 1.77x faster and uses 18.2x fewer bytes; HLC1 encode is 1.13x faster and 12.9x smaller. At 20k rows/20k values, build is 9.65x slower, retained memory is ~7.1% higher, and B/op is 6.8x higher. This high-cardinality negative case stays attached; no Go test or benchmark was run in this docs-only pass.
+- Product CH-U16 probes/demotes adaptive typed-table dictionaries. Engine CH-046 wire dictionaries and MZ-026 code-keyed SQL grouping are adjacent owners; Round 2 C216 selects layouts. Tarantool T217 is a deferred new columnar-space API and T221 is a membership bitmap. FTS-018 shares only grouping shape; Materialize I/O MIO-001/002 and Redpanda have no exact string-dictionary owner.
+- No CH-51-specific implementation candidate was rejected. This is an opt-in data-structure API with no current application caller, not a current-path optimization. Preserve lexical order, NULLs, width boundaries, HLC1 validation, and explicit distinct limits.
+- `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); its immediate temp audit returned total `0`. `make -s inspect-core-catalog-crosswalk` reported Product-crosswalk references for 87/151 Engine rows, 96/163 Backlog rows, and 119/154 Round 2 rows; this audit explicitly does not assess source-to-source mappings or implementation status. Its immediate temp audit also returned total `0`. Scoped `git diff --check -- INSPIRATION_CROSSWALK.md` passed. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-23 21:18 (0:08) Mapped CH-51 owner, caller status, correctness coverage, both favorable and regressive workload measurements, catalog overlaps, and the remaining high-cardinality risk.
+- [x] 2026-12-23 21:24 (0:06) Completed Backlog MZ-01 durable persisted-collection owner mapping; CH-052–CH-057 remain supplementary implementation notes, not rows in the 163-row source table.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit that refused staging operation.
+- Whole-file raw checkbox recount after CP4079: 25,570 complete / 9,667 unfinished, including historical snapshots.
+
+## Active checkpoint — CP4078 mapped Backlog CH-50 SQL RowBinary streaming — 2026-12-23 21:10 SGT
+
+- `hatSql` owns the self-describing HRS1 reader/writer; the in-tree monitoring handler exposes opt-in RowBinary export at `/api/sql` and bounded import at `/api/sql/import`. Import applies bounded atomic batches, so earlier successful batches can remain applied after a later failure. NDJSON remains the default and the Go client iterator consumes incrementally.
+- Existing tests cover typed/null/empty/truncated streams, HTTP negotiation and q=0, iterator behavior, import batch validation/failure, auth/write protection, body limits, and NDJSON compatibility. The saved same-result 2,048-row comparison measures NDJSON at 1,890,697 ns/result, 187,007 wire B, 1,035,890 B/op, and 20,516 allocs versus RowBinary at 355,768 ns/result, 63,843 wire B, 228,729 B/op, and 5,912 allocs (5.31x faster, 2.93x smaller wire payload). A distinct same-payload decode measurement shows materialized RowBinary is 2.23x faster than incremental stream decode; a 10,000-row import timing includes cache writes and has no decode-only comparison. No Go test or benchmark was run in this documentation-only mapping pass.
+- Product CH-U21 streams JSONEachRow/CSV input. Engine CH-046 is an adjacent typed-block wire protocol; Engine CH-050 named settings is a numeric collision. Round 2 C247 is an adaptive numeric codec. Tarantool TR-018 borrows RowBinary fields with a different lifetime contract; its 2.94x decode result is not HTTP or import evidence. Materialize I/O MIO-001/002 are arrangement/snapshot I/O; no exact FTS or Redpanda RowBinary owner was found.
+- No CH-50-specific failed candidate was found. This is an additive opt-in protocol/import surface, not an optimization of the existing NDJSON default. Preserve HRS1 framing, incremental errors, batch boundaries, auth and limits, and default compatibility.
+- `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; scoped `git diff --check -- INSPIRATION_CROSSWALK.md` passed. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-23 21:10 (0:03) Mapped CH-50 HTTP/embedded ownership, correctness coverage, same-result transport cost, decoder/import caveats, and catalog overlaps.
+- [ ] Reconcile remaining source rows starting at Backlog CH-51 LowCardinality dictionary encoding, then derive a unique eligible count after the five-catalog mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit that refused staging operation.
+- Whole-file raw checkbox recount after CP4078: 25,569 complete / 9,662 unfinished, including historical snapshots.
+
+## Active checkpoint — CP4077 mapped Backlog CH-49 encrypted object-store backups — 2026-12-23 21:05 SGT
+
+- `hatBackup.ObjectStoreTarget` adds opt-in AES-256-GCM chunked payload encryption and an authenticated manifest envelope. Key IDs select retained restore keys after active-key rotation; the old constructor remains plaintext-compatible, and encrypted targets can restore legacy bundles. No non-test in-tree constructor caller was found.
+- Focused existing tests cover rotation, encrypted payload/manifest privacy, wrong-key and tamper rejection before restore publication, trailing-byte rejection, legacy restore, and invalid keyrings. The saved five-sample in-memory object-store comparison uses the same 10,240-byte payload: backup is 53,477 ns/op, 40,263 B/op, 76 allocs unencrypted versus 57,976 ns/op, 77,828 B/op, 94 allocs encrypted; restore is 1,672,541 ns/op, 52,900 B/op, 122 allocs versus 1,728,067 ns/op, 78,397 B/op, 139 allocs. Stored payload grows 40 bytes (0.39%). No Go test or benchmark was run in this documentation-only mapping pass.
+- Product CH-U50/Engine CH-022 bind backup manifests and incremental boundaries; Product M-U50 checks frontier-based backup restore; Product T-U35/Backlog TR-08 use the same AES-GCM/key-rotation mechanism for journal frames but own a different format. Engine TT-008/TT-009 and Round 2 C241 cover chains/checksums/chunks; C241 reuses this encryption configuration and keys its physical address by encryption identity, so count the crypto implementation once. Materialize I/O MIO-001/002 are unrelated residency/snapshot patterns; Redpanda RPD-002/004 do not add key rotation; no exact FTS owner was found.
+- No CH-49-specific failed candidate was found. Encryption is an opt-in security capability with intentional CPU and transient-allocation costs, not a behavior-preserving optimization. Preserve authentication, nonces, path-bound frame AAD, legacy restore, and retained key availability. Local tar/Pebble bundle encryption remains a separate follow-up.
+- `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; scoped `git diff --check -- INSPIRATION_CROSSWALK.md` passed. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-23 21:05 (0:03) Mapped CH-49 encryption ownership, correctness coverage, matched saved cost, related backup/keyring rows, and the absence of a CH-49-specific failed candidate.
+- [ ] Reconcile remaining source rows starting at Backlog CH-50 SQL RowBinary streaming import/export, then derive a unique eligible count after the five-catalog mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit that refused staging operation.
+- Whole-file raw checkbox recount after CP4077: 25,568 complete / 9,657 unfinished, including historical snapshots.
+
+## Active checkpoint — CP4076 mapped Backlog CH-48 external-format schema inference — 2026-12-23 21:02 SGT
+
+- `hat/hatSql/external_schema.go` owns the bounded opt-in `InferExternalSchema`, `InferExternalJSONSchema`, `InferExternalNDJSONSchema`, and `ExternalTables.InferSchema` APIs. They return sorted RowBinary-compatible columns, mark missing/null values nullable, preserve JSON integer precision with `UseNumber`, and use conservative JSON fallback unless numeric promotion is requested. No non-test in-tree caller was found; existing import paths do not invoke inference.
+- Existing focused tests cover type mapping, promotion and mixed-type fallback, large integers, invalid/empty input, configured bounds, NDJSON, and registered-table inference. No Go test or benchmark was run in this documentation-only mapping pass. The saved 256-row JSON comparison measures `ParseJSONRows` at 597,121 ns/op, 231,361 B/op, and 6,573 allocs versus parse-plus-inference at 636,052 ns/op, 242,041 B/op, and 6,923 allocs (1.07x CPU, +4.6% bytes, +5.3% allocs); decoded-row inference is 44,572 ns/op, 368 B/op, and 2 allocs with no pre-feature baseline. This is opt-in API cost, not a speedup to existing imports.
+- Product CH-U21 shares formats; M-U02/M-U40 cover schema compatibility and version admission. Engine CH-048 is the numeric-collision predicate family and Engine MZ-016 covers source-schema evolution. Round 2 M229 is adjacent changefeed evolution but its incompatible-field subscriber failure remains attached to that proposal; do not retry its exact SHA unchanged. Backlog MZ-49 quarantine validates caller-supplied columns. Materialize I/O MIO-001/MIO-002 concern disk-resident arrangements and parallel snapshots; no exact FTS or Redpanda inference owner was found.
+- No CH-48-specific failed performance candidate was found. CH-48 adds an opt-in planning helper rather than optimizing an existing path, so exclude it from the behavior-preserving optimization count. Future changes must preserve bounds, deterministic columns, exact integer decode, nullability, fallback, and the opt-in precision tradeoff.
+- `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; `git diff --check` passed. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-23 21:02 (0:09) Mapped CH-48 ownership, caller status, correctness coverage, saved inference cost, five-catalog overlaps, and the M229 no-retry boundary.
+- [ ] Reconcile remaining source rows starting at Backlog CH-49 encrypted backups, then derive a unique eligible count after the five-catalog mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit that refused staging operation.
+- Whole-file raw checkbox recount after CP4076: 25,567 complete / 9,652 unfinished, including historical snapshots. CP4075 recorded 25,546 / 9,563; that earlier count does not reconcile with the current file, so use this direct recount going forward.
+
+## Active checkpoint — CP4075 mapped Backlog CH-47 ranged URL/S3 table functions — 2026-12-23 20:53 SGT
+
+- `hatSql.RemoteTableFunctionResolver` is an opt-in `url()`/`s3()` SQL table-function wrapper for bounded CSV, JSON, and NDJSON. It can request one caller-selected byte range and rejects ignored non-zero ranges or incomplete records. Limits, URL-credential rejection, default redirect blocking, caller-owned HTTP authentication, and delegation for ordinary functions are part of its behavior. No non-test in-repository constructor/query caller was found.
+- Focused existing tests cover ranged CSV and delegation, S3-style NDJSON, unsafe URLs, and S3 path traversal. The saved benchmark compares a 2,048-row full object with a range returning only 256 rows: 981,341 ns/op, 986,640 B/op, 12,343 allocs versus 139,174 ns/op, 125,721 B/op, 1,587 allocs. Because result counts differ, the 7.05x ratio shows work avoided for a selective request, not a same-result decoder speedup; network latency is excluded. No Go test or benchmark was run in this documentation-only pass.
+- Product CH-U21 shares CSV/JSON ingestion formats but does not fetch remote ranges. Engine CH-047 is the numeric-collision parallel parser over supplied bytes. Round 2 C243/C244 cover whole-part read-through and local checksum reuse. Materialize I/O MIO-002 covers initial Kafka-partition snapshots. Redpanda RPD-010/015 are adjacent remote-SST range/chunk-cache patterns; CH-47 does not provide cached chunks or concurrent range fills. FTS-029 is text-index mutation batching, not an external source. The RPD-010/015 notes were corrected to record this partial overlap.
+- No CH-47-specific failed performance candidate was found. C243's roughly 3.6x slower per-miss checksum attempt is a separate whole-part cache change; do not attribute or retry it as CH-47 work. CH-47 adds opt-in SQL table-function behavior, so exclude it from the behavior-preserving optimization count.
+- `make -s verify-redpanda-ideas` passed (32 rows); `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool); `make -s verify-benchmark-md-update` passed. Each immediate owned-temp audit returned total `0`, `remaining: []`; scoped `git diff --check` passed. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-23 20:53 (0:06) Mapped CH-47 ownership, caller status, safety coverage, selective-range benchmark limits, catalog overlaps, and the related C243 no-retry boundary.
+- [ ] Reconcile remaining source rows starting at Backlog CH-48, then derive a unique eligible count after the five-catalog mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit that refused staging operation.
+- Whole-file checkbox count after CP4075: 25,546 complete / 9,563 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4074 mapped Backlog CH-46 Kafka table source — 2026-12-23 20:47 SGT
+
+- `hatSql.KafkaTableSource` is a dependency-free `SourceResolver` with caller-provided `Poll`/`Commit` or `ApplyBatch`; it atomically applies decoded upserts/tombstones, tracks per-partition offsets, suppresses transaction replay, and snapshots/restores rows, offsets, and replay markers. The caller owns broker integration and durable snapshot storage. No non-test in-repository constructor or consumer call site was found.
+- Focused existing tests cover batch application, decoder-failure atomicity, replay, snapshot/restore, consumer commit ordering, invalid inputs, and offset zero. No Go test or benchmark was run in this documentation-only pass.
+- The saved CH-046 five-sample 10,000-record comparison measured per-message offset tracking at 4.43 ms, 3.81 MB, and 20,253 allocations versus batched source apply at 4.52 ms, 4.15 MB, and 20,283 allocations (1.02x CPU, 1.09x bytes, 1.00x allocations). This is a durability cost, not a throughput improvement. The separate MZ-016 Kafka-checkpoint microbenchmark reports 4,796 ns/op/2,800 B/op/36 allocs for normal apply versus 5,992 ns/op/3,728 B/op/49 allocs checkpointed; its store is a no-op double. This MZ-016 label collides numerically with Engine Ideas MZ-016 source-schema evolution.
+- Product M-U03 is the closest provider-neutral snapshot overlap; M-U04/M-U19 have different coordinator and transaction owners. Engine MZ-013/MZ-014/MZ-015 cover source checkpoints, upsert consolidation, and CDC normalization. Round 2 M228 is an adjacent exactly-once restart proposal: its branch-only API measured 1.04x CPU, 11.17x bytes, and 9.75x allocations versus the historical control; retain the stale-`Restore` failure and do not retry unchanged. C249 only inspects offsets. Materialize I/O MIO-002 concerns initial snapshots; Redpanda RPD-001/RPD-004 concern general write batching and durable remote fragments; FTS has no exact source-consumer owner (FTS-029 is text-index mutation batching). No CH-046-specific failed candidate was found.
+- CH-27–CH-45 were already mapped in CP3901–CP3933 and were skipped. `make -s verify-product-idea-crosswalk` passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows; its immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check` passed. Make printed existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-23 20:47 (0:06) Mapped CH-46 owner, caller status, correctness coverage, saved cost measurements, cross-catalog overlaps, and the related M228 no-retry boundary.
+- [ ] Reconcile remaining source rows starting at Backlog CH-47, then derive a unique eligible count after the five-catalog mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit that refused staging operation.
+- Whole-file checkbox count after CP4074: 25,545 complete / 9,558 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4073 mapped Backlog CH-26 SQL phrase and proximity search — 2026-12-23 20:36 SGT
+
+- `CONTAINS_PHRASE` and `CONTAINS_PROXIMITY` use the opt-in SQL JSON text index for direct indexed fields and literal arguments; unsupported shapes and missing indexes fall back, and the SQL executor rechecks the full predicate. No application-level in-repository caller of this opt-in path was found.
+- Existing focused coverage checks phrase/proximity semantics, invalid distances, same-field OR union, index refresh, no-index fallback, result order, and TT-024 opt-in semantics. No Go test or benchmark ran for this documentation-only mapping.
+- The saved five-sample 20,000-row comparison (40 matching phrases) measured the full-scan matcher at 6,347,532 ns/op, 2,560,004 B/op, and 40,000 allocations versus the warm indexed SQL query at 38,063 ns/op, 44,088 B/op, and 306 allocations: 166.7x faster, 58.1x fewer bytes, and 130.7x fewer allocations. The index retains 100,000 positional postings (800,000 raw `uint32` payload bytes before container overhead). This is not a matched end-to-end SQL comparison and excludes cold sidecar construction.
+- CH-26 overlaps CH-U13 phrase postings, Backlog CH-25 postings, TT-024 positional SQL indexing, and FTS-019's split postings/phrase/ranking family. CH-U48 and Round 2 C222/M216 have distinct ranking/top-K owners. No exact Materialize I/O or Redpanda owner was found. No CH-026-specific failed candidate/calibration appears in benchmark history. CH-26 is an implemented opt-in SQL capability, not a new behavior-preserving optimization; future internal changes must preserve results, fallback, and refresh behavior.
+- Reconciled the stale next-row pointer against prior completed checkpoints: Backlog CH-27 through CH-45 were already mapped in CP3901–CP3933. No duplicate edits were made; CH-46 is the first remaining row to screen.
+- `make -s verify-inspiration-backlog` passed (163 rows, no duplicate IDs); `make -s verify-product-idea-crosswalk` passed (50/50 ClickHouse, 50/50 Materialize, 53/53 Tarantool). Each immediate owned-temp audit returned total `0`, `remaining: []`; `git diff --check -- INSPIRATION_CROSSWALK.md` passed. Make printed existing duplicate-recipe warnings from unrelated dirty modules. A fresh fetch verified `HEAD == origin/master == FETCH_HEAD` at `087dfb4c2`, zero ahead/behind; unrelated dirty paths were preserved.
+- [x] 2026-12-23 20:36 (0:07) Mapped CH-26 owner, caller status, focused coverage, benchmark scope and costs, catalog overlaps, and absence of a CH-026-specific failed candidate.
+- [ ] Reconcile remaining source rows starting at Backlog CH-46, then derive a unique eligible count after the five-catalog mapping; skip CH-27–CH-45 because their mappings are already complete in CP3901–CP3933.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit that refused staging operation.
+- Whole-file checkbox count after CP4073: 25,544 complete / 9,553 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4072 mapped Backlog CH-25 token postings and closed candidate history — 2026-12-23 20:29 SGT
+
+- The owner is the opt-in public `hatDataStructure.TokenPostingsIndex`; no in-tree application caller was found, and SQL planning does not attach it automatically. Existing tests cover exact token/all/any results, updates, Unicode normalization, reusable destinations, dense/zero-value posting cases, concurrency, and public API shape. No Go test or benchmark ran in this documentation-only pass.
+- The saved five-sample 100,000-document benchmark reports 218.7x faster single-token row lookup, 453.5x faster callback visits, 80.4x faster `MatchAll`, and 25.5x faster `MatchAny` than the synthetic scans. Building 20,000 rows costs 17.0 ms/op, 14.37 MB/op, and 100,443 allocations; 73,632 bytes is posting payload only. It is an opt-in API result, not a current in-repository path gain.
+- `CH-U13` phrase postings and `CH-U48` ranking share the index family with separate opt-in metadata; `TT-024` owns a separate positional SQL index. FTS-019 maps the split postings/phrase/ranking capabilities. Round 2 C222/M216 top-K operators are different owners; no exact Materialize I/O or Redpanda owner was found.
+- Two `MatchAny` candidate histories are closed before candidate timing. The old pairwise emitter failed unchanged-source controls (24.86%/16.84%/20.78% spreads). The density-gated candidate passed test-only parity, but schedule 002 failed stability (four-rare live/frozen/paired 19.61%/17.05%/8.25%; common-plus-rare live/frozen 6.74%/7.68%). No candidate timing or production edit occurred; do not retry either schedule unchanged.
+- `make -s verify-inspiration-backlog` passed the 163-row inventory with no duplicate IDs; `make -s verify-product-idea-crosswalk` passed 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool rows. Each immediate owned-temp audit returned total `0`, `remaining: []`; `git diff --check` passed. Make printed pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-23 20:29 (0:06) Mapped CH-25 owner, caller, tests, measured index/build costs, cross-catalog overlaps, and both closed MatchAny schedules.
+- [ ] Reconcile remaining source rows starting at Backlog CH-26, then derive a unique eligible count after the five-catalog mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit that refused staging operation.
+- Whole-file checkbox count after CP4072: 25,543 complete / 9,548 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4071 mapped Backlog CH-24 skip-index usefulness telemetry — 2026-12-23 20:22 SGT
+
+- CH-24’s residual rows and residual percentage use the same `ExplainPruning` payload and EXPLAIN path as CH-22. Existing tests check row-count invariants, JSON/tabular output, and a 50.00% segment residual example. No Go test or benchmark was run in this documentation-only pass.
+- The saved five-sample four-row/two-segment comparison measured `EXPLAIN ANALYZE` at 13,078→13,162 ns/op (+0.64%), 11,810→11,947 B/op (+1.16%), and 104→107 allocations (+2.88%). The formatting is explain-only; this is diagnostic overhead, not a current-path optimization.
+- Product `CH-U49` and Round 2 `C236` overlap on selected JSON-path skip-index diagnostics; `CH-U11` is workload-based selection. Engine `CH-024` is detach/attach parts, an unrelated numeric collision. No CH-24-specific failed candidate or exact FTS, Materialize I/O, or Redpanda owner was found. CH-24 is residual-telemetry coverage within CH-22; do not count it separately.
+- `make -s verify-product-idea-crosswalk` passed (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53). The immediate owned-temp audit returned total `0`, `remaining: []`; `git diff --check` passed. Make emitted pre-existing duplicate-recipe warnings from unrelated dirty modules.
+- [x] 2026-12-23 20:22 (0:04) Mapped CH-24 owner, tests, saved diagnostic cost, overlaps, and failed-attempt history; recorded its deduplication with CH-22.
+- [ ] Reconcile remaining source rows starting at Backlog CH-25, then derive a unique eligible count after the five-catalog mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit that refused staging operation.
+- Whole-file checkbox count after CP4071: 25,542 complete / 9,543 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4070 mapped Backlog CH-23 primary-prefix advisor — 2026-12-23 20:16 SGT
+
+- Mapped CH-23 to the existing opt-in `hatSql.SQLIndexAdvisor`: successful slow `CACHE` queries can record bounded conjunction prefixes when `QueryOptions.IndexAdvisor` is supplied; `PrimaryPrefixRecommendations` is read-only and has no non-test in-repository caller. Existing tests cover equality-before-range ordering, copied results, snapshot round-trip/legacy v1, and invalid-snapshot atomicity. No Go test or benchmark was run in this documentation-only pass.
+- CH-038 schedule 002 is moved behind independent source mapping: its 20:04:10 SGT gate failed all load thresholds and the runnable-task limit. Resume that benchmark only after a later fresh strict gate passes.
+- The saved five-run benchmark reports opt-in slow-unindexed observation at 11,504→11,932 ns/op (+3.7%), +153 B/op and +2 allocs; covering-shape observation at 12,781→13,263 ns/op (+3.8%), +152 B/op and +2 allocs; existing primary-order reporting at 7,996→8,194 ns/op (+2.5%) with bytes/allocations unchanged. The new prefix report measured 15,388 ns/op, 15,592 B/op, and 28 allocs, without a before baseline. This is advisor/reporting cost evidence, not a current-path optimization.
+- Engine `CH-023` is selective partition restore. Product `CH-U18` primary-mark pruning, `CH-U11` skip-index recommendation, `M-U45` join-arrangement selection, Round 2 `T218` generic ordered ranges, and Backlog `TR-25` composite SQL range planning are adjacent but distinct. No exact FTS, Materialize I/O, or Redpanda owner was found. No CH-23-specific failed candidate was found; exclude CH-23 from the eligible optimization count.
+- `make -s verify-product-idea-crosswalk` passed (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53). The immediate owned-temp audit returned total `0`, `remaining: []`; scoped `git diff --check` passed. Make printed pre-existing duplicate-recipe warnings from unrelated dirty Makefile modules.
+- [x] 2026-12-23 20:16 (0:09) Mapped CH-23 owner, caller status, tests, saved cost measurements, overlaps, and failed-attempt history; excluded it from the eligible optimization count.
+- [ ] Reconcile remaining source rows starting at Backlog CH-24, then derive a unique eligible count after the five-catalog mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda; preserve behavior and reject regressions.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record matched A/A, baseline, and candidate measurements.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Publish the Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit that refused staging operation.
+- Whole-file checkbox count after CP4070: 25,541 complete / 9,538 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4069 CH-038 schedule 002 fresh host-gate deferral — 2026-12-23 20:04 SGT
+
+- The CH-038 candidate source is unchanged since the expanded correctness pass at about 18:55 SGT; that correctness evidence remains applicable. A fresh sample at 20:04:10 SGT reported load1/load5/load15 `13.22/13.35/11.79`, 13 runnable tasks, and 32 CPUs. All strict `<8` load limits and the `<=8` runnable limit failed.
+- No CH-038 runner was active. Make/Python/Goose and gopls processes were present; this is observed context, not a proven cause. The schedule-002 receipt was absent and the exact `/tmp/hatrie-ch038-*` scan was empty.
+- The guarded target was not invoked; no setup, A/A, baseline, or candidate timing ran. This is a host deferral, not a performance result; the candidate remains unmeasured, not rejected. Do not reuse this sample.
+- `make -s verify-benchmark-md-update` passed; the immediate owned-temp audit returned total `0`, `remaining: []`, and scoped `git diff --check` passed.
+- [x] 2026-12-23 20:05 (0:01) Recorded the fresh failed CH-038 host gate and confirmed no runner, receipt, or task scratch.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4069: 25,540 complete / 9,533 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4068 mapped Backlog CH-22 EXPLAIN pruning telemetry — 2026-12-23 20:03 SGT
+
+- Added a Backlog CH-22 owner detail to the crosswalk. Typed pruning fields are emitted only by `EXPLAIN ANALYZE`; ordinary queries and regular `EXPLAIN` remain outside the diagnostic path. `make -s test-ch022-explain-pruning` passed (`hat/hatSql`, test body 0.007s, target wall time 17.7s), covering count invariants, JSON, and tabular fields. Its immediate owned-temp audit returned total `0`, `remaining: []`.
+- The saved five-sample eight-row Top-N benchmark with two skipped segments measured 10,173 ns/op, 11,521 B/op, and 97 allocations before versus 12,242 ns/op, 12,174 B/op, and 102 allocations after (1.20x CPU); the plan grew 330 to 459 bytes. This is diagnostic overhead, not an optimization candidate.
+- Product `CH-U11`/`CH-U49` and Round 2 `C236` overlap on skip-index diagnostics; C236 is narrower to JSON-path decisions and rejected marks. Backlog CH-24's residual-usefulness telemetry is adjacent. Engine CH-022 is unrelated incremental part backup. No CH-22-specific failed optimization attempt was found; exclude this feature from the optimization count.
+- `make -s verify-product-idea-crosswalk` passed exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53); its immediate owned-temp audit returned total `0`, `remaining: []`. Scoped `git diff --check` passed.
+- [x] 2026-12-23 20:03 (0:05) Mapped CH-22's diagnostic owner, focused correctness test, saved overhead measurement, source overlaps, and failure history.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4068: 25,539 complete / 9,528 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4067 CH-038 schedule 002 fresh host-gate deferral — 2026-12-23 19:57 SGT
+
+- The CH-038 candidate source is unchanged since the expanded correctness pass at about 18:55 SGT; that pass remains applicable. A fresh read-only sample at 19:57:40 SGT reported load1/load5/load15 `14.58/12.28/10.62`, 11 runnable tasks, and 32 CPUs. All strict `<8` load limits and the `<=8` runnable limit failed.
+- Process inspection found no CH-038 runner. Several unrelated Make/Python/Goose and gopls processes were active; this is observed context, not a proven cause of the load. The schedule-002 receipt was absent and the exact `/tmp/hatrie-ch038-*` scan was empty.
+- The guarded benchmark target was not invoked; there was no setup, A/A, baseline, or candidate timing. This is a host deferral, not a performance result; the candidate remains unmeasured, not rejected. Do not reuse this sample.
+- `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and scoped `git diff --check` passed.
+- [x] 2026-12-23 19:58 (0:01) Recorded the failed fresh CH-038 load and runnable gates and confirmed no runner, receipt, or task scratch.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4067: 25,538 complete / 9,523 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4066 mapped Backlog CH-21 early ordered LIMIT — 2026-12-23 19:56 SGT
+
+- Added Backlog `CH-21` to the source-to-source crosswalk. The current `ExecuteSQLQuery` ordered-index path stops after `OFFSET + LIMIT`, preserves the full source check when positive `MaxRows` is configured, and visits no rows for `LIMIT 0`. `TestCH021OrderedLimitStopsMaterializedQueryAtLimit` checks rows, visits, OFFSET, zero limit, and the source-budget error.
+- The saved five-sample 20,000-row, `LIMIT 3` benchmark improved from 3,701,185 ns/op, 6,774,116 B/op, and 40,962 allocations to 4,700 ns/op, 6,065 B/op, and 30 allocations (787.49x faster). This is a measured current-path optimization. Engine `CH-021` is the unrelated object-storage tiering row; Round 2 `C219` per-group LIMIT BY and Product `CH-U45`/Round 2 `C221` WITH TIES are adjacent semantics. No early-LIMIT-specific failed attempt was found.
+- The current worktree has uncommitted `query.go` and `limit_by_test.go` edits extending the shared helper for per-group LIMIT BY. `make -s test-ch021-ordered-limit` passed on this worktree (`hat/hatCache`, test body 0.006s, target wall time 20.5s), but that CH-021 test and the saved CH-21 benchmark do not validate or measure the per-group candidate. Preserve that pending work separately.
+- `make -s verify-inspiration-backlog` passed the 163-row inventory with no duplicate IDs; `make -s verify-product-idea-crosswalk` passed exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53). Immediate owned-temp audits returned total `0`, `remaining: []`; scoped `git diff --check` passed.
+- [x] 2026-12-23 19:56 (0:07) Mapped CH-21's current-path owner, correctness test, saved benchmark, adjacent rows, and shared-helper worktree caveat.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4066: 25,537 complete / 9,518 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4065 mapped Backlog CH-20 replica-read coordinator — 2026-12-23 19:48 SGT
+
+- Added Backlog `CH-20` to the source-to-source crosswalk. Its owner is the opt-in `hatPipeline.RunParallelReplicaReads`; non-test source search found no in-repository caller. Existing focused tests cover result order and concurrency bounds, reader-error cancellation, invalid and duplicate assignments, caller cancellation, and concurrent result slots. No focused Go test was rerun during this documentation mapping.
+- The saved five-sample synthetic benchmark uses 32 tasks with 100 us sleeping callbacks: sequential 33.858 ms/op versus parallel 4.277 ms/op (7.92x faster), with 5,397 more B/op and 29 more allocations. No-op reads are 20.3x slower (1,140 versus 23,185 ns/op), with 4,380 more B/op and 21 more allocations. This remains an opt-in latency-bound capability, not an existing-path optimization.
+- Engine `CH-034` overlaps in bounded partition-to-replica reads but additionally assigns replicas round-robin and retries failed ranges. Round 2 `C242` is parallel backup restore; Product `T-U49` is single-request hedging; FTS `FTS-024`/`FTS-025`, Materialize I/O `MIO-002`, and Redpanda `RPD-019` are adjacent but not exact owners. No CH-20-specific failed optimization attempt was found. Exclude CH-20 and its overlapping CH-034 capability from unique eligible optimization counts until a current caller and equivalent workload are identified.
+- `make -s verify-product-idea-crosswalk` passed exact coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53). `make -s inspect-core-catalog-crosswalk` still reports 96/163 Backlog IDs referenced by Product Idea Gaps; its output explicitly excludes source-to-source mappings, so that count does not assess this CH-20 row. Immediate owned-temp audits after both targets returned total `0`, `remaining: []`; scoped `git diff --check` passed.
+- [x] 2026-12-23 19:48 (0:07) Mapped CH-20's owner, caller status, correctness coverage, saved benchmark tradeoff, overlaps, and failed-attempt history.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4065: 25,536 complete / 9,513 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4064 CH-038 schedule 002 host-gate deferral — 2026-12-23 19:39 SGT
+
+- The candidate source remains unchanged since the expanded correctness pass at about 18:55 SGT; that pass covered frozen-reference parity, set semantics across container shapes, and smaller-operand intersection. No new correctness run was needed for this read-only gate check.
+- A fresh sample at 19:39:07 SGT reported load1/load5/load15 `9.14/8.75/9.42`, 9 runnable tasks, and 32 CPUs. All strict `<8` load limits failed, and the `<=8` runnable limit failed. Existing Make/Python/Goose processes were active; no CH-038 runner was active.
+- The schedule-002 receipt was absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked; setup, A/A, baseline, and candidate timing did not run. The candidate remains unmeasured, not rejected. Do not reuse this sample.
+- `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and scoped `git diff --check` passed.
+- [x] 2026-12-23 19:41 (0:01) Recorded the fresh failed CH-038 pre-run gate and confirmed no schedule receipt or task scratch.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4064: 25,535 complete / 9,508 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4063 CH-038 schedule 002 host-gate deferral — 2026-12-23 19:27 SGT
+
+- Reused the expanded correctness result from about 18:55 SGT: `make -s test-ch038-bitmap-setops-parity` passed the frozen-reference parity, reference set semantics across container shapes, and smaller-operand intersection tests. The candidate source was unchanged after that run.
+- A fresh read-only sample at 19:27:47 SGT reported load1/load5/load15 `8.92/9.63/10.27`, 4 runnable tasks, and 32 CPUs. All three strict `<8` load limits failed. Process inspection found no Go, Make, or CH-038 benchmark runner; an unrelated `gopls` process was using about 159% CPU, which is observed context rather than a proven load cause.
+- The schedule-002 receipt was absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so setup, A/A, baseline, and candidate timing did not run. The candidate is still unmeasured, not rejected; do not reuse this sample.
+- `make -s verify-benchmark-md-update` passed; the immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`, and scoped `git diff --check` passed.
+- [x] 2026-12-23 19:32 (0:04) Reused current candidate correctness evidence, recorded the failed strict host gate, and confirmed no runner, receipt, or task scratch.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4063: 25,534 complete / 9,503 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4062 CH-038 fresh host-gate deferral — 2026-12-23 19:23 SGT
+
+- Fresh read-only sample at 19:23:03 SGT reported load1/load5/load15 `9.80/10.55/10.69`, 3 runnable tasks, and 32 CPUs. All strict `<8` load limits failed. Existing `make`/`goose` processes were active, but no CH-038 runner was active.
+- The schedule-002 receipt was absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded benchmark target was not invoked; no setup or timing ran. This is a host deferral, not a candidate result. Do not reuse this sample.
+- [x] 2026-12-23 19:23 (0:01) Recorded the fresh CH-038 host deferral and confirmed the schedule remained unconsumed with no task scratch.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4062: 25,533 complete / 9,498 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4061 mapped Backlog CH-18 projection status — 2026-12-23 19:22 SGT
+
+- Added Backlog `CH-18` to the source-to-source crosswalk. Its owner is the opt-in `IncrementalProjectionRunner.Status`; non-test source has exported constructors but no in-repository caller or application status reader. Tests cover defaults, lag, failure, bounds, and recovery. Its saved coalesced 32-change `Apply` result is 4.717 ms/op after versus 4.638 ms/op before (1.02x, +1.7%, within variance), with 3 fewer B/op and unchanged allocations. The 16.75 ns zero-allocation `Status()` read is 3.54x the `Checkpoint()` control. It is diagnostic work, not an eligible existing-path optimization.
+- MZ-041's managed-view freshness SLA, Product M-U15's source lifecycle/frontier status, and Round 2 C204's idempotency-key propagation are adjacent owners, not duplicates. No exact FTS or Redpanda row was found. No CH-18-specific failed optimization attempt was found.
+- `make -s verify-product-idea-crosswalk` passed exact, duplicate-free coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53); the immediate owned-temp audit returned total `0`, `remaining: []`, and scoped `git diff --check` passed.
+- [x] 2026-12-23 19:22 (0:03) Mapped CH-18's owner, tests, measured status cost, and adjacent catalog rows; excluded this diagnostic API from optimization counts.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4061: 25,532 complete / 9,493 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4060 CH-038 gate deferral and catalog audit — 2026-12-23 19:17 SGT
+
+- Fresh read-only sample at 19:15:39 SGT reported load1/load5/load15 `12.37/11.71/10.93`, 1 runnable task, and 32 CPUs. All strict `<8` load limits failed. No Go or Make runner was active; the schedule-002 receipt and exact `/tmp/hatrie-ch038-*` scan were absent. The guarded target was not invoked; do not reuse this sample. Process inspection showed unrelated CPU activity, including `gopls` at about 159% CPU and browser workers; this is observed context, not a proven cause of the load.
+- `make -s inspect-core-catalog-crosswalk` reported 87/151 Engine, 96/163 Backlog, and 119/154 Round 2 IDs referenced by Product Idea Gaps. The 64/67/35 unreferenced counts are reverse-link gaps, not eligible optimization counts. The unique eligible count remains undetermined.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; scoped crosswalk diff check passed.
+- [x] 2026-12-23 19:17 (0:02) Recorded the fresh CH-038 gate deferral and rechecked source crosswalk counts without starting a runner.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4060: 25,531 complete / 9,488 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4059 reconciled M235 crosswalk closure — 2026-12-23 19:13 SGT
+
+- Fresh read-only sample at 19:11:28 SGT reported load1/load5/load15 `10.96/11.83/10.77`, 1 runnable task, and 32 CPUs. All three strict `<8` limits failed. No Go or Make runner was active; the CH-038 schedule receipt and exact `/tmp/hatrie-ch038-*` scan were absent. The guarded CH-038 target was not invoked; do not reuse this sample.
+- Reconciled the stale M235 crosswalk status against the recorded v3 closure: paired spreads were 7.26% (small) and 6.45% (fanout), over the 5% cap despite matching resource maxima. Candidate timing did not run; no production change exists. The row now says v3 is closed and must not be repeated unchanged.
+- `make -s verify-product-idea-crosswalk` passed exact, duplicate-free coverage (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53). After adding the 19:11 CH-038 host sample, `make -s verify-benchmark-md-update` also passed. Immediate owned-temp audits returned total `0`, `remaining: []`, and scoped `git diff --check` passed.
+- [x] 2026-12-23 19:13 (0:02) Reconciled and validated M235's closed A/A status while preserving its no-retry boundary.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4059: 25,530 complete / 9,483 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4058 CH-038 fresh host-gate deferral and crosswalk update — 2026-12-23 19:08 SGT
+
+- Fresh read-only sample at 19:08:24 SGT reported load1/load5/load15 `10.02/11.70/10.48`, 1 runnable task, and 32 CPUs. All three strict `<8` load limits failed. No Go or Make runner was active; the schedule-002 receipt was absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no setup or timing ran. Do not reuse this sample.
+- Updated the CH-038 backlog crosswalk with the expanded correctness evidence and this host deferral. `make -s verify-product-idea-crosswalk` passed exact coverage without duplicates (ClickHouse 50/50, Materialize 50/50, Tarantool 53/53); `make -s verify-benchmark-md-update` passed. Each immediate owned-temp audit returned total `0`, `remaining: []`, and scoped `git diff --check` passed.
+- The candidate remains unmeasured; no A/A, baseline, or candidate performance result exists. No candidate source was changed.
+- [x] 2026-12-23 19:10 (0:02) Rechecked the CH-038 gate, recorded the deferral, updated and validated its crosswalk evidence, and confirmed cleanup.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4058: 25,529 complete / 9,478 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4057 source-catalog audit passed — 2026-12-23 19:07 SGT
+
+- `make -s verify-inspiration` passed and reported 652 primary catalog IDs. `make -s verify-product-idea-crosswalk` passed exact, duplicate-free coverage: ClickHouse 50/50, Materialize 50/50, Tarantool 53/53.
+- Each command was followed immediately by `make -s optimization-tmp-current-status`, which returned total `0`, `remaining: []`; scoped `git diff --check` passed. This validates catalog coverage only; row-level owner/caller/benchmark/failure reconciliation and the unique eligible-optimization count remain open.
+- [x] 2026-12-23 19:07 (0:03) Revalidated source catalog IDs and Product Idea crosswalk coverage with empty immediate temp audits.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4057: 25,528 complete / 9,473 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4056 CH-038 fresh host-gate deferral — 2026-12-23 19:03 SGT
+
+- Fresh read-only sample at 19:03:36 SGT reported load1/load5/load15 `16.88/12.46/10.07`, 4 runnable tasks, and 32 CPUs. All three strict `<8` load limits failed; runnable count passed.
+- No Go or Make runner was active. The schedule-002 receipt is absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded benchmark target was not invoked, so no setup, A/A, baseline, or candidate timing ran. This is a host deferral, not a candidate result; do not reuse this sample.
+- [x] 2026-12-23 19:03 (0:01) Recorded the fresh CH-038 host-load deferral and verified no runner, receipt, or task scratch.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4056: 25,527 complete / 9,468 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4055 CH-038 expanded correctness target published — 2026-12-23 19:00 SGT
+
+- Expanded `scripts/test_ch038_bitmap_setops_parity.sh` to run the benchmark parity test, the reference set-operations test across container shapes, and the smaller-operand intersection test. `make -s test-ch038-bitmap-setops-parity` passed (`hat/hatSql`, 0.019s); the wrapper reported `scratch_removed=true` for `/tmp/hatrie-ch038-parity.L82GZa`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/hatrie-ch038-*` scan was empty. This is correctness evidence only. Schedule 002's receipt is absent and no A/A, baseline, or candidate performance timing ran; CH-038 remains unmeasured, not rejected.
+- Published the test-target expansion as `087dfb4c2da23004440ac7fe4969de53485cca0d`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, on the only local branch `master`. Existing unrelated dirty work remains untouched.
+- [x] 2026-12-23 19:00 (0:10) Expanded and passed CH-038 correctness coverage, verified temporary cleanup, and published the test-target change.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4055: 25,526 complete / 9,463 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4054 CH-038 fresh host-screen deferral — 2026-12-23 18:50 SGT
+
+- Fresh read-only screen at 18:49:53 SGT reported load1/load5/load15 `7.66/8.47/8.22`, 6 runnable tasks, and 32 CPUs. Load5 and load15 failed the strict `<8` limits; the runnable limit passed. No Go or CH-038 runner was active.
+- The schedule-002 receipt remains absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded runner was not invoked, so no setup, A/A, baseline, or candidate timing ran. This is a host deferral; the current candidate remains unmeasured, not rejected. Do not reuse this sample.
+- [x] 2026-12-23 18:50 (0:02) Recorded the fresh load5/load15 deferral and confirmed no runner, receipt, or task-owned scratch.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4054: 25,525 complete / 9,458 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4053 CH-038 focused correctness rerun — 2026-12-23 18:48 SGT
+
+- Re-ran `make -s test-ch038-bitmap-setops-parity` against the current local candidate. It passed (`hat/hatSql`, test body `0.014s`; target wall time about 31s), covering exact result parity, container boundaries, and input ownership.
+- The wrapper reported `scratch_removed=true` for `/tmp/hatrie-ch038-parity.QLX6iI`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/hatrie-ch038-*` scan was empty.
+- The schedule-002 receipt remains absent. No benchmark, A/A, baseline, or candidate timing ran in this correctness pass. Keep CH-038 pending a later fresh strict prewarm gate; do not reuse the earlier failed host screen.
+- [x] 2026-12-23 18:48 (0:02) Re-ran CH-038 correctness against the current candidate and verified owned-temp cleanup.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4053: 25,524 complete / 9,453 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4052 CH-038 schedule-002 runner prewarm deferral — 2026-12-23 18:42 SGT
+
+- Reused the passing focused `TestCH038BitmapSetOpsBenchmarkParity` result recorded in the CH-038 schedule history; the candidate source remains unchanged since that test.
+- The guarded `make -s benchmark-ch038-bitmap-setops-paired-002` target ran its own fresh prewarm gate at about 18:41 SGT: load1/load5/load15 `6.96/7.56/7.92`, 9 runnable tasks, 32 CPUs. The three strict load limits passed, but the runnable limit `<=8` failed. The runner exited `2` before warmup, receipt claim, A/A, baseline timing, or candidate timing.
+- Runner scratch `/tmp/hatrie-ch038-bitmap-e57ru8mb` reported `scratch_removed=true`. The schedule-002 receipt remains absent; the immediate owned-temp audit returned total `0`, `remaining: []`, and exact `/tmp/hatrie-ch038-*` scan was empty. This is a host deferral, not a candidate result; schedule 002 remains unconsumed. Do not reuse this sample.
+- [x] 2026-12-23 18:42 (0:01) Recorded the runner's failed fresh runnable gate and verified its cleanup without starting timing.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4052: 25,523 complete / 9,448 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4051 CH-032 query-profiler Make target split published — 2026-12-23 18:39 SGT
+
+- Re-fetched verified upstream `master` before edits and before commit; local `master` matched upstream with zero ahead/behind. Existing unrelated worktree changes were preserved.
+- Extracted eight CH-032 query-profiler targets and their `.PHONY` declarations from `make/c015-simd.mk` into `make/sql-ch032-query-profiler-targets.mk`. Exact reconstruction passed; modularization reports zero oversized root sections; both split helper suites passed (2 and 4 cases); all eight target dry-runs matched before/after; scoped `git diff --check` passed.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-makefile-cleanup-test-*`, `/tmp/hatrie-split-module-*`, and `/tmp/hatrie-split-root-*` scans were empty. The split plan is retained at `recovery-artifacts/makefile-split-ch032-query-profiler-20261223/plan.json` (701 bytes) as the verified extraction record.
+- Published as `54b30a3b0b29fa3167a68f1e67bc51a31113a427`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- [x] 2026-12-23 18:39 (0:08) Split, verified, committed, pushed, and post-fetch confirmed the CH-032 query-profiler targets.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4051: 25,522 complete / 9,443 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4050 CH-038 schedule-002 fresh host-gate deferral — 2026-12-23 18:30 SGT
+
+- Reused the passing focused `TestCH038BitmapSetOpsBenchmarkParity` result recorded in the CH-038 schedule history: the current bitmap source was last modified before that test and has not changed since. The test checks exact results, uint32/container boundaries, and that result mutation does not alter either input. The paired runner repeats parity against both baseline and candidate workspaces before timing.
+- Fresh read-only host screen at 18:29 SGT reported load1/load5/load15 `8.83/8.42/8.35`, 9 runnable tasks, and 32 CPUs. All three strict `<8` load checks and the `<=8` runnable check failed. No CH-038/Go runner was active.
+- The schedule-002 receipt is absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked: no warmup, A/A control, baseline timing, or candidate timing ran. This is a host deferral; the candidate is still unmeasured, not rejected. Do not reuse this sample.
+- Baseline `make -s verify-benchmark-md-update` and scoped Markdown `git diff --check` passed before this checkpoint edit. Existing unrelated duplicate Make recipe warnings remain.
+- [x] 2026-12-23 18:30 (0:03) Reused current correctness evidence, recorded the failed strict host gate and absent schedule artifacts, and left CH-038 candidate timing pending.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record all matched A/A, baseline, and candidate measurements before accepting or rejecting.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [x] 2026-12-23 18:39 (0:08) Split, verified, published, and post-fetch confirmed the CH-032 query-profiler target block.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4050: 25,520 complete / 9,439 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4049 CH-038 schedule-002 host-gate deferral — 2026-12-23 18:25 SGT
+
+- Fresh read-only sample at 18:24:46 SGT: load1/load5/load15 `7.49/7.59/8.15`, 8 runnable tasks, and 32 CPUs. Load1, load5, and runnable count passed; load15 failed the strict `<8` gate. No Go or CH-038 runner was active.
+- The schedule-002 receipt is absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no setup, A/A, baseline, or candidate timing ran. The candidate remains unmeasured, not rejected; do not reuse this sample.
+- [x] 2026-12-23 18:25 (0:01) Recorded the fresh CH-038 load15 deferral, absent receipt, and empty scratch scan without starting timing.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4049: 25,539 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4048 TT-017 workflow Make targets split published — 2026-12-23 18:24 SGT
+
+- Extracted nine TT-017 workflow targets and their `.PHONY` declarations from `make/c015-simd.mk` into `make/tt017-workflow-targets.mk`; the include stays before the MZ-042 module. Plan: `recovery-artifacts/makefile-split-tt017-workflow-20261223/plan.json`.
+- Exact extraction verification, modularization verification, both split helper tests, all nine pre/post target dry-runs, and scoped `git diff --check` passed. Existing unrelated duplicate-target warnings remain.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `e79e317cbb2c2a25b5edf2ef0e681e41b304b7c3` on `master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Unrelated worktree edits remain preserved.
+- [x] 2026-12-23 18:24 (0:04) Split, verified, committed, pushed, and post-fetch confirmed the TT-017 workflow Make targets.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4048: 25,538 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4047 CH-038 schedule-002 host-gate deferral — 2026-12-23 18:22 SGT
+
+- Fresh read-only sample at 18:21:20 SGT: load1/load5/load15 `7.22/7.83/8.36`, 10 runnable tasks, and 32 CPUs. Load1 and load5 passed; load15 and runnable count failed the strict `<8` and `<=8` gates. No Go or CH-038 runner was active.
+- The schedule-002 receipt is absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no setup, A/A, baseline, or candidate timing ran. The candidate remains unmeasured, not rejected; do not reuse this sample.
+- [x] 2026-12-23 18:22 (0:01) Recorded the fresh CH-038 load15/runnable deferral, absent receipt, and empty scratch scan without starting timing.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4047: 25,537 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4046 MZ-041 refresh-freshness Make targets split published — 2026-12-23 18:20 SGT
+
+- Extracted nine MZ-041 refresh-freshness targets and their `.PHONY` declarations from `make/c015-simd.mk` into `make/mz041-refresh-freshness-targets.mk`; the include remains before the TT-017 block. Plan: `recovery-artifacts/makefile-split-mz041-refresh-freshness-20261223/plan.json`.
+- Exact extraction verification, modularization verification, both split helper tests, all nine pre/post target dry-runs, and scoped `git diff --check` passed. Existing unrelated duplicate-target warnings remain.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `9457cbcdb4ef50507aa29cf901b5b1edb293d9b0` on `master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Unrelated worktree edits remain preserved.
+- [x] 2026-12-23 18:20 (0:03) Split, verified, committed, pushed, and post-fetch confirmed the MZ-041 refresh-freshness Make targets.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4046: 25,536 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4045 CH-038 schedule-002 host-gate deferral — 2026-12-23 18:18 SGT
+
+- Fresh read-only sample at 18:17:45 SGT: load1/load5/load15 `7.50/7.87/8.50`, 6 runnable tasks, and 32 CPUs. Load1, load5, and runnable count passed; load15 failed the strict `<8` gate. No Go or CH-038 runner was active.
+- The schedule-002 receipt is absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no setup, A/A, baseline, or candidate timing ran. The candidate remains unmeasured, not rejected; do not reuse this sample.
+- [x] 2026-12-23 18:18 (0:01) Recorded the fresh CH-038 load15 deferral, absent receipt, and empty scratch scan without starting timing.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4045: 25,535 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4044 TT-044 migration-preview Make targets split published — 2026-12-23 18:17 SGT
+
+- Extracted nine TT-044 migration-preview targets and their `.PHONY` declarations from `make/c015-simd.mk` into `make/tt044-migration-preview-targets.mk`; the include stays before the MZ-041 block. Plan: `recovery-artifacts/makefile-split-tt044-migration-preview-20261223/plan.json`.
+- Exact extraction verification, modularization verification, both split helper tests, all nine pre/post target dry-runs, and scoped `git diff --check` passed. Existing unrelated duplicate-target warnings remain.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `42611ddc1f9f3dced72e60ced0de42176e4c3690` on `master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Unrelated worktree edits remain preserved.
+- [x] 2026-12-23 18:17 (0:03) Split, verified, committed, pushed, and post-fetch confirmed the TT-044 migration-preview Make targets.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4044: 25,534 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4043 CH-038 schedule-002 host-gate deferral — 2026-12-23 18:14 SGT
+
+- Fresh read-only sample at 18:13:51 SGT: load1/load5/load15 `6.52/7.73/8.62`, 6 runnable tasks, and 32 CPUs. Load1, load5, and runnable count passed; load15 failed the strict `<8` gate. No Go or CH-038 runner was active.
+- The schedule-002 receipt is absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no setup, A/A, baseline, or candidate timing ran. The candidate remains unmeasured, not rejected; do not reuse this sample.
+- [x] 2026-12-23 18:14 (0:01) Recorded the fresh CH-038 load15 deferral, absent receipt, and empty scratch scan without starting timing.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4043: 25,533 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4042 TT-016 disk-reserve Make targets split published — 2026-12-23 18:13 SGT
+
+- Extracted ten TT-016 disk-reserve targets and their `.PHONY` declarations from `make/c015-simd.mk` into `make/tt016-disk-reserve-targets.mk`; the include stays before the TT-044 block. Plan: `recovery-artifacts/makefile-split-tt016-disk-reserve-20261223/plan.json`.
+- Exact extraction verification, modularization verification, both split helper tests, all ten pre/post target dry-runs, and scoped `git diff --check` passed. Existing unrelated duplicate-target warnings remain.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `587c87c6725a32fb6c34abeec52cc6713fe952ee` on `master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Unrelated worktree edits remain preserved.
+- [x] 2026-12-23 18:13 (0:04) Split, verified, committed, pushed, and post-fetch confirmed the TT-016 disk-reserve Make targets.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4042: 25,532 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4041 CH-038 schedule-002 host-gate deferral — 2026-12-23 18:11 SGT
+
+- Fresh read-only sample at 18:10:11 SGT: load1/load5/load15 `8.53/8.19/8.92`, 13 runnable tasks, and 32 CPUs. All strict load `<8` and runnable `<=8` gates failed. A separate agent-tools heavy job had just started; no Go or CH-038 runner was present.
+- The schedule-002 receipt is absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no setup, A/A, baseline, or candidate timing ran. The candidate remains unmeasured, not rejected; do not reuse this sample.
+- [x] 2026-12-23 18:11 (0:01) Recorded the fresh CH-038 host deferral, unrelated heavy job, absent receipt, and empty scratch scan without starting timing.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4041: 25,531 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4040 CH-040 arg-extreme Make targets split published — 2026-12-23 18:09 SGT
+
+- Extracted ten CH-040 arg-extreme targets and their `.PHONY` declarations from `make/c015-simd.mk` into `make/sql-ch040-arg-extreme-targets.mk`; the include remains before the TT-016 block. Plan: `recovery-artifacts/makefile-split-ch040-arg-extreme-20261223/plan.json`.
+- Exact extraction verification, modularization verification, both split helper tests, all ten pre/post target dry-runs, and scoped `git diff --check` passed. Existing unrelated duplicate-target warnings remain.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `bdeb9f06e170296a59e012816736d09974909880` on `master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Unrelated worktree edits remain preserved.
+- [x] 2026-12-23 18:09 (0:05) Split, verified, committed, pushed, and post-fetch confirmed the CH-040 arg-extreme Make targets.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4040: 25,530 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4039 CH-038 schedule-002 host-gate deferral — 2026-12-23 18:06 SGT
+
+- Fresh read-only sample at 18:05:20 SGT: load1/load5/load15 `7.80/8.46/9.29`, 6 runnable tasks, and 32 CPUs. Load1 passed but load5 and load15 failed the strict `<8` gate; runnable tasks passed the `<=8` gate. No Go or CH-038 runner was active.
+- The schedule-002 receipt is absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no setup, A/A, baseline, or candidate timing ran. The candidate remains unmeasured, not rejected; do not reuse this sample.
+- [x] 2026-12-23 18:06 (0:01) Recorded the fresh CH-038 gate deferral, absent receipt, and empty scratch scan without starting timing.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4039: 25,529 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4038 CH-030 group-key-budget Make targets split published — 2026-12-23 18:04 SGT
+
+- Extracted eight CH-030 group-key-budget targets from `make/c015-simd.mk` into `make/sql-ch030-group-key-budget-targets.mk`; the include remains immediately before the existing M065 module include. Plan: `recovery-artifacts/makefile-split-ch030-group-key-budget-20261223/plan.json`.
+- Exact extraction verification, modularization verification, both split helper tests, all eight pre/post target dry-runs, and scoped `git diff --check` passed. Existing unrelated duplicate-target warnings remain.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `64ca425c0db62654cf8cfd6714640d6ba38ffa56` on `master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Unrelated worktree edits remain preserved.
+- [x] 2026-12-23 18:04 (0:04) Split, verified, committed, pushed, and post-fetch confirmed the CH-030 group-key-budget Make targets.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4038: 25,528 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4037 CH-038 schedule-002 host-gate deferral — 2026-12-23 18:02 SGT
+
+- Fresh read-only sample at 18:01:37 SGT: load1/load5/load15 `9.50/8.84/9.59`, 7 runnable tasks, and 32 CPUs. All three strict load `<8` gates failed; the runnable `<=8` gate passed. A separate agent-tools heavy job was active; no Go or CH-038 runner was present.
+- The schedule-002 receipt is absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no setup, A/A, baseline, or candidate timing ran. The candidate remains unmeasured, not rejected; do not reuse this sample.
+- [x] 2026-12-23 18:02 (0:01) Recorded the new CH-038 host deferral, active unrelated job, absent receipt, and empty scratch scan without starting timing.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4037: 25,527 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4036 CH-036 as-of-join Make targets split published — 2026-12-23 18:00 SGT
+
+- Extracted nine CH-036 as-of-join targets from `make/c015-simd.mk` into `make/sql-ch036-asof-join-targets.mk`; the original include position and recipes are preserved. Plan: `recovery-artifacts/makefile-split-ch036-asof-join-20261223/plan.json`.
+- Exact extraction verification, modularization verification, both split helper tests, all nine pre/post target dry-runs, and scoped `git diff --check` passed. Existing unrelated duplicate-target warnings remain.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `32aeef55c8006e527e69ab2836af410f1b3b62a3` on `master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Unrelated worktree edits remain preserved.
+- [x] 2026-12-23 18:00 (0:03) Split, verified, committed, pushed, and post-fetch confirmed the CH-036 as-of-join Make targets.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4036: 25,526 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4035 CH-038 schedule-002 host-gate deferral — 2026-12-23 17:58 SGT
+
+- Fresh read-only sample at 17:57:33 SGT: load1/load5/load15 `8.89/8.95/9.89`, 11 runnable tasks, and 32 CPUs. All strict load `<8` and runnable `<=8` gates failed. A separate agent-tools heavy job was active; no Go or CH-038 runner was present.
+- The schedule-002 receipt is absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so no setup, A/A, baseline, or candidate timing ran. The candidate remains unmeasured, not rejected; do not reuse this sample.
+- [x] 2026-12-23 17:58 (0:01) Recorded the fresh CH-038 gate deferral, unrelated heavy job, absent receipt, and empty scratch scan without starting timing.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4035: 25,525 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4034 CH-041 grouping-identifier Make targets split published — 2026-12-23 17:56 SGT
+
+- Extracted seven CH-041 grouping-identifier targets from `make/c015-simd.mk` into `make/sql-ch041-grouping-identifiers-targets.mk`; the original include position and recipes are preserved. Plan: `recovery-artifacts/makefile-split-ch041-grouping-identifiers-20261223/plan.json`.
+- Exact extraction verification, modularization verification, both split helper tests, all seven pre/post target dry-runs, and scoped `git diff --check` passed. Existing unrelated duplicate-target warnings remain.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `2cdced829a18f9ed559bac9009e63c36243f4e54` on `master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Unrelated worktree edits remain preserved.
+- [x] 2026-12-23 17:56 (0:04) Split, verified, committed, pushed, and post-fetch confirmed the CH-041 grouping-identifier Make targets.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4034: 25,524 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4033 CH-038 schedule-002 host-gate deferral — 2026-12-23 17:53 SGT
+
+- Fresh read-only sample at 17:52:53 SGT: load1/load5/load15 `9.52/9.34/10.33`, 9 runnable tasks, and 32 CPUs. All strict load `<8` and runnable `<=8` gates failed. A separate agent-tools benchmark process was active; no Go or CH-038 runner was present.
+- The schedule-002 receipt is absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded target was not invoked, so there was no setup, A/A, baseline, or candidate timing. The selective candidate remains unmeasured, not rejected; do not reuse this sample.
+- [x] 2026-12-23 17:53 (0:01) Rechecked and recorded the fresh CH-038 gate, active benchmark process, receipt state, and empty scratch scan without starting timing.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4033: 25,523 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4032 CH-039 approximate-stream Make targets split published — 2026-12-23 17:52 SGT
+
+- Extracted the six CH-039 approximate-stream workflow targets from `make/c015-simd.mk` into `make/sql-ch039-approx-stream-targets.mk`; the include stays at the original block position. Plan: `recovery-artifacts/makefile-split-ch039-approx-stream-20261223/plan.json`.
+- Exact extraction verification, modularization verification, both split helper tests, all six pre/post target dry-runs, and scoped `git diff --check` passed. Existing unrelated duplicate-target warnings remain.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Published as `06384a2e150930e32fbc128966f696fb91eaf5b9` on `master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Unrelated worktree edits remain preserved.
+- [x] 2026-12-23 17:52 (0:07) Split, verified, committed, pushed, and post-fetch confirmed the CH-039 approximate-stream Make targets.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4032: 25,522 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4031 CH-038 schedule-002 host-gate deferral — 2026-12-23 17:45 SGT
+
+- Re-fetched the verified upstream `origin/master`; `HEAD`, `FETCH_HEAD`, and `origin/master` match at `ca2950454bb0d5c0390d5a65730889ab4dea1782`, with zero ahead/behind. The existing mixed worktree was preserved.
+- Fresh read-only sample at 17:45:02 SGT: load1/load5/load15 `9.68/10.94/11.22`, 13 runnable tasks, and 32 CPUs. The strict load `<8` and runnable `<=8` gates failed. No CH-038 runner was active; the one-shot schedule-002 receipt is absent and the exact `/tmp/hatrie-ch038-*` scan was empty.
+- The guarded benchmark was not invoked. No setup, A/A, baseline, or candidate timing ran. The focused parity and input-ownership test from the unchanged selective candidate still passes; its candidate remains unmeasured, not rejected. Do not reuse this host sample.
+- A prior runtime refusal to stage Markdown remains a publication blocker. Staging was not retried; this checkpoint stays local and unstaged.
+- [x] 2026-12-23 17:45 (0:06) Rechecked and recorded the fresh CH-038 gate deferral, receipt/process state, synchronization, and cleanup without starting timing.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- [ ] Publish the local Markdown checkpoint after the prior runtime staging refusal is resolved; do not automatically resubmit the refused staging operation.
+- Whole-file checkbox count after CP4031: 25,521 complete / 9,404 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4030 cross-catalog reverse-reference audit refreshed — 2026-12-23 17:39 SGT
+
+- Reran `make -s test-inspiration-crosswalk-audit inspect-core-catalog-crosswalk`; the four-case audit self-test passed. Current Product Idea Gaps reverse-reference counts are 87/151 Engine Ideas, 96/163 Inspiration Backlog, and 119/154 Round 2 IDs, leaving 64, 67, and 35 unreferenced IDs respectively (166 total). The prior crosswalk said 116/154 and 38, so those figures were stale.
+- Updated `INSPIRATION_CROSSWALK.md` with the verified current count. These remain reverse-link gaps only; semantic deduplication, current-primary status reconciliation, and a unique eligible optimization count are still open.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`.
+- [x] 2026-12-23 17:39 (0:03) Recomputed the Product Idea Gaps reverse-reference audit and corrected the stale Round 2 count in the crosswalk.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile all remaining source rows with current-primary owners, callers, tests, benchmark evidence, failures, and overlaps; derive a unique eligible count only after this mapping.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4030: 25,520 complete / 9,403 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4029 CH-038 schedule-002 fresh host gate deferred — 2026-12-23 17:36 SGT
+
+- Fresh sample at 17:35:25 SGT: load1/load5/load15 `13.06/11.83/11.27`, 10 runnable tasks, 32 CPUs. All three strict `<8` load gates and the `<=8` runnable gate failed. No CH-038 runner was active; schedule-002 receipt was absent and the exact `/tmp/hatrie-ch038-*` scan was empty.
+- The guarded target was not invoked. No setup, A/A, baseline, or candidate timing ran; the candidate remains unmeasured, not rejected. Do not reuse this host sample.
+- [x] 2026-12-23 17:36 (0:03) Rechecked the fresh CH-038 host gate and recorded the deferral without starting a benchmark.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4029: 25,519 complete / 9,398 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4028 TT024 text-prefix Make targets split published — 2026-12-23 17:33 SGT
+
+- Extracted the 18-line TT024 text-prefix workflow block from `make/c015-simd.mk` into `make/sql-tt024-text-prefix-targets.mk` (17 normalized lines). The six target names, recipe bodies, include position, and `COMMIT_MESSAGE` forwarding are preserved. Plan: `recovery-artifacts/makefile-split-tt024-text-prefix-20261223/plan.json`.
+- Exact split reconstruction, modularization verification, both split tests, all six before/after target dry-runs, and scoped `git diff --check` passed. Existing unrelated duplicate-target warnings remain.
+- Published as `ca2950454bb0d5c0390d5a65730889ab4dea1782` on `master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Other worktree edits remain preserved.
+- CH-038 was not resampled after CP4026; its candidate remains unmeasured and schedule 002 unconsumed pending a fresh strict host gate.
+- [x] 2026-12-23 17:33 (0:04) Split, verified, committed, pushed, and post-fetch confirmed the TT024 text-prefix Make targets module.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4028: 25,518 complete / 9,393 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4027 CH048 numeric-predicate-kernel Make targets split published — 2026-12-23 17:29 SGT
+
+- Extracted the 33-line CH048 numeric-predicate-kernel workflow block from `make/c015-simd.mk` into `make/sql-ch048-numeric-predicate-kernel-targets.mk` (32 normalized lines). The eleven target names, recipes, and include position are preserved. Plan: `recovery-artifacts/makefile-split-ch048-numeric-predicate-kernel-20261223/plan.json`.
+- Exact split reconstruction, modularization verification, both split tests, all eleven before/after target dry-runs, and scoped `git diff --check` passed. Existing unrelated duplicate-target warnings remain.
+- Published as `746e76a8fc912039e786a600a8cd7b65c840b10f` on `master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Other worktree changes remain preserved.
+- CH-038 remains unmeasured. The latest fresh screen at 17:25:45 SGT failed all three load limits and the runnable-task limit; schedule 002 was not invoked.
+- [x] 2026-12-23 17:29 (0:03) Split, verified, committed, pushed, and post-fetch confirmed the CH048 numeric-predicate-kernel Make targets module.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4027: 25,517 complete / 9,388 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4026 CH-038 schedule-002 fresh host gate deferred — 2026-12-23 17:26 SGT
+
+- Fresh sample at 17:25:45 SGT: load1/load5/load15 `11.67/10.91/10.84`, 12 runnable tasks, 32 CPUs. All three strict `<8` load gates and the `<=8` runnable gate failed. No CH-038 runner was active; schedule-002 receipt was absent and the exact `/tmp/hatrie-ch038-*` scan was empty.
+- The guarded target was not invoked. No setup, A/A, baseline, or candidate timing ran. The unchanged candidate remains unmeasured, not rejected; the prior correctness pass remains applicable.
+- [x] 2026-12-23 17:26 (0:03) Rechecked the fresh CH-038 host gate and recorded the deferral without starting a benchmark.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4026: 25,516 complete / 9,383 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4025 TT036 scheduler-stats Make targets split published — 2026-12-23 17:23 SGT
+
+- Extracted the 30-line TT036 scheduler-stats workflow block from `make/c015-simd.mk` into `make/tt036-scheduler-stats-targets.mk` (29 normalized lines). The ten target names, recipes, and include position are unchanged. Plan: `recovery-artifacts/makefile-split-tt036-scheduler-stats-20261223/plan.json`.
+- Exact split reconstruction, modularization verification, both split tests, all ten before/after target dry-runs, and scoped `git diff --check` passed. Existing unrelated duplicate-target warnings remain.
+- Published as `e9676f5724df6b686ad0a7ee8708fce7c5ace0da` on `master`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Other working-tree edits remain preserved.
+- CH-038 was not resampled after CP4024. Its candidate remains unmeasured; schedule 002 remains unconsumed pending a fresh strict host gate.
+- [x] 2026-12-23 17:23 (0:03) Split, verified, committed, pushed, and post-fetch confirmed the TT036 scheduler-stats Make targets module.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4025: 25,515 complete / 9,378 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4024 CH-038 schedule-002 fresh host gate deferred — 2026-12-23 17:20 SGT
+
+- Fresh sample at 17:19:34 SGT: load1/load5/load15 `9.84/9.28/10.52`, 10 runnable tasks, 32 CPUs. All three strict `<8` load gates and the `<=8` runnable gate failed. No CH-038 runner was active; schedule-002 receipt was absent and the exact `/tmp/hatrie-ch038-*` scan was empty.
+- The guarded target was not invoked. No setup, A/A, baseline, or candidate timing ran. The candidate remains unmeasured, not rejected; this sample is not reusable. The unchanged-source parity result remains applicable.
+- [x] 2026-12-23 17:20 (0:02) Rechecked the fresh CH-038 host gate and recorded the deferral without starting a benchmark.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4024: 25,514 complete / 9,373 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4023 MZ027 arrangement-stats Make targets split published — 2026-12-23 17:18 SGT
+
+- Extracted the 30-line MZ027 arrangement-stats workflow block from `make/c015-simd.mk` into `make/sql-mz027-arrangement-stats-targets.mk` (29 normalized lines). The ten target names, script recipes, and include position are preserved. Plan: `recovery-artifacts/makefile-split-mz027-arrangement-stats-20261223/plan.json`.
+- Exact split reconstruction and `makefile-modularization-verify` passed. `test-split-makefile-section` passed both tests; before/after dry-runs retained all ten recipes; scoped `git diff --check` passed. Make continues to emit existing duplicate-target warnings from unrelated modules.
+- Published as `f2641e01dbc56d23dd0f0ccf70838bf2a08185de` on `master`. Post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Other worktree edits remain preserved.
+- CH-038 remains unmeasured. Its last fresh sample (17:12:28 SGT) was load `8.36/8.94/11.27`, 4 runnable tasks, 32 CPUs; all three strict `<8` limits failed, so schedule 002 was not invoked.
+- [x] 2026-12-23 17:18 (0:05) Split, verified, committed, pushed, and post-fetch confirmed the MZ027 arrangement-stats Make targets module.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4023: 25,513 complete / 9,368 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4022 CH-038 schedule-002 fresh host gate deferred — 2026-12-23 17:13 SGT
+
+- The correctness result from CP4017 still applies: neither the CH-038 candidate source nor parity test has changed. The published schedule requires exact parity, fresh gates with all loads `<8`, runnable tasks `<=8`, and 32 CPUs before setup, before A/A, and before candidate timing. It uses ten alternating 500 ms pairs for each of nine workloads and gates A/A before candidate timing.
+- Fresh sample at 17:12:28 SGT: load1/load5/load15 `8.36/8.94/11.27`, 4 runnable tasks, 32 CPUs. All load gates failed. No runner was active, schedule-002 receipt was absent, and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded benchmark was not invoked; no A/A, baseline, or candidate timing ran. The candidate is unmeasured, not rejected.
+- [x] 2026-12-23 17:13 (0:04) Rechecked CH-038's fresh schedule-002 host gate and recorded the deferral without starting a benchmark.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4022: 25,512 complete / 9,363 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4021 CH031 persistent-query-log Make targets split published — 2026-12-23 17:09 SGT
+
+- Completed the previously validated split by moving the CH031 persistent-query-log targets from `make/c015-simd.mk` into `make/sql-ch031-persistent-query-log-targets.mk`; names and recipes are unchanged. Exact reconstruction, split helper checks, modularization verification, all ten recipe dry-runs, and scoped `git diff --check` passed before this checkpoint.
+- Published as `0ec9d9fdd0a3b43689871ac72b19dfe254b9f81b` on `master`. A post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Existing unrelated worktree edits were preserved.
+- The last CH-038 screen remains the fresh 17:04:23 SGT load sample `8.75/11.45/13.37`, above the strict `<8` prewarm gate. The schedule-002 receipt was absent, no runner was active, and no A/A, baseline, or candidate timing ran; the candidate remains unmeasured.
+- [x] 2026-12-23 17:09 (0:05) Published and verified the CH031 persistent-query-log Make targets split.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; record matched A/A and every baseline/candidate measurement before deciding.
+- [ ] Run TT-011 paired A/A after a fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4021: 25,511 complete / 9,358 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4020 partition-ownership Make targets split published; CH-038 still gated — 2026-12-23 17:04 SGT
+
+- A fresh CH-038 host sample at 17:04:23 SGT reported load1/load5/load15 `8.75/11.45/13.37`, all above the strict `<8` gate. No CH-038 runner or Go process was active; schedule 002 had no receipt and the exact `/tmp/hatrie-ch038-*` scan was empty. No timing ran and the candidate remains unmeasured.
+- Extracted the 22-line partition-ownership-consensus target span from `make/c015-simd.mk` into `make/partition-ownership-consensus-targets.mk` (19 normalized lines). Target names and recipe bodies remain unchanged at the same include position. The split plan is `recovery-artifacts/makefile-split-partition-ownership-20261223/plan.json`.
+- `makefile-split-verify`, `test-split-makefile-section`, and `makefile-modularization-verify` passed; before/after dry-runs resolved the same five benchmark, test, format, verify, and commit recipes. `git diff --check` passed. The published commit is `d8fc62a141143804f9a18aeb4068d232f3906c13`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, on `master`.
+- Immediate test-temp audit returned total `0`, `remaining: []`, and exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Previously observed unrelated `/tmp` files remain preserved because ownership is unknown.
+- [x] 2026-12-23 17:04 (0:05) Rechecked CH-038's live gate and published the independently validated partition-ownership Make targets split.
+- [ ] Run CH-038 schedule 002 after a later fresh strict prewarm gate passes; record matched A/A and all baseline/candidate measurements before deciding.
+- [ ] Run TT-011 paired A/A after a later fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4020: 25,510 complete / 9,353 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4019 SQL differential Make targets split published — 2026-12-23 16:58 SGT
+
+- Extracted the 68-line SQL differential/set-operation workflow block from the clean `make/c015-simd.mk` into `make/sql-differential-set-operations-targets.mk`. The source module went from 5,381 to 5,315 lines; all target names, recipe bodies, and include position are preserved. The split plan is `recovery-artifacts/makefile-split-differential-set-operations-20261223/plan.json`.
+- The first plan boundary also captured the adjacent partition-ownership `.PHONY` declaration. I moved that declaration back beside its recipe, corrected the plan boundary and hash, and normalized the module EOF. The first patch for moving the declaration missed its exact context and changed no files; I reread the lines and applied the narrower correction. The first staged diff check caught the extra EOF blank line; the splitter normalizer removed it while preserving exact reconstruction.
+- `makefile-split-verify`, `test-split-makefile-section`, and `makefile-modularization-verify` passed. Pre/post `make -n` checks resolved the same four representative differential test, benchmark, and verify recipes. `git diff --check` passed. Make emitted existing duplicate-recipe warnings from unrelated modules.
+- Published as `06d3a7759493acb415ca7fdac96ddf575afd5a06`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, on the only local branch `master`.
+- The split-test cleanup audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty. Two unrelated pre-existing files remain outside those test-owned prefixes: `/tmp/hatrie-makefile-ch048-core.mk` (1,288 bytes, 2026-12-22 00:15 SGT) and `/tmp/hatrie-makefile-publish.MYCGoh` (4,096 bytes, 2026-12-10 00:08 SGT). Their ownership is unknown, so they were preserved.
+- [x] 2026-12-23 16:58 (0:11) Split, verified, committed, pushed, and post-fetch confirmed the SQL differential Make targets module.
+- [ ] Run CH-038 schedule 002 after a later fresh strict prewarm gate passes; record matched A/A and all baseline/candidate measurements before deciding.
+- [ ] Run TT-011 paired A/A after a later fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4019: 25,509 complete / 9,348 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4018 CH-038 fresh host-gate deferral — 2026-12-23 16:46 SGT
+
+- A fresh `uptime` sample at 16:43:33 SGT reported load1/load5/load15 `11.17/13.11/13.85`, all above the strict CH-038 `<8` prewarm limits. The exact schedule runner lookup and Go-process lookup found no active CH-038 benchmark; the schedule-002 receipt was absent and the exact `/tmp/hatrie-ch038-*` scan was empty. The paired target was not invoked; no setup, A/A, baseline, or candidate timing ran.
+- Reused CP4017's focused correctness result because the CH-038 source and parity test were not changed. No performance sample or candidate decision exists; this host sample cannot be reused as a future prewarm gate.
+- [x] 2026-12-23 16:46 (0:03) Rechecked CH-038 host eligibility, runner, receipt, and scratch state; deferred the paired schedule at its strict load gate.
+- [ ] Run CH-038 schedule 002 after a later fresh strict prewarm gate passes; record matched A/A and all baseline/candidate measurements before deciding.
+- [ ] Run TT-011 paired A/A after a later fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4018: 25,508 complete / 9,343 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4017 CH-038 correctness rerun and prewarm deferral — 2026-12-23 16:39 SGT
+
+- A fresh host sample at 16:37:51 SGT reported load1/load5/load15 `11.66/12.80/13.77`, all above the strict CH-038 `<8` prewarm limits. The schedule-002 receipt was absent and no runner scratch existed. The paired benchmark was not invoked; no A/A, baseline, or candidate timings and no performance decision were produced. Do not reuse this sample as a later prewarm gate.
+- `make -s test-ch038-bitmap-setops-parity` passed the focused exact-result and input-ownership test (`hat/hatSql`, 0.025s). The isolated runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-parity.vVb7qT`; the immediate owned-temp audit returned total `0`, `remaining: []`, and the exact CH-038 prefix scan was empty.
+- The candidate remains only in the existing local `hat/hatSql/bitmap_aggregates.go` diff; no candidate source was changed in this checkpoint. Its performance remains unmeasured and unaccepted pending schedule 002.
+- [x] 2026-12-23 16:39 (0:01) Re-ran CH-038 correctness, recorded the fresh failing prewarm sample, and verified isolated test cleanup.
+- [ ] Run CH-038 schedule 002 after a later fresh strict prewarm gate passes; record matched A/A and all baseline/candidate measurements before deciding.
+- [ ] Run TT-011 paired A/A after a later fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4017: 25,507 complete / 9,338 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4016 CH-038 prewarm gate and adjacent-candidate screen — 2026-12-23 16:34 SGT
+
+- A fresh `uptime` sample at 16:34:10 SGT reported load1/load5/load15 `13.09/13.76/14.26`, all above the CH-038 strict `<8` prewarm limits. No CH-038 runner was active, and the schedule-002 receipt remained absent. No benchmark setup or timing ran.
+- A read-only process check confirmed two long-running `gopls` processes remained near 158–159% CPU each; earlier `cc1`/`clang` jobs had exited. I did not stop shared processes. No task-owned process is available to wait on for this schedule.
+- Fetched verified `origin/master`; local HEAD matched at `4eec0127dce2f5b4319bb369d6405ac98a2b1c30`, zero ahead/behind, only local branch `master`. The CH-038 candidate remains only in the existing local `hat/hatSql/bitmap_aggregates.go` diff; its correctness test file is unchanged and the latest parity pass still applies. No candidate measurement or decision exists.
+- Screened the adjacent CH-039 records: the Backlog `CH-39` raw-string exact-state attempt was already rolled back after its promoted-HLL resource gate failed; do not retry it unchanged. The separate Engine `CH-039` grouped-streaming proposal remains unmeasured, and its shared executor file has unrelated local edits, so it was not started alongside CH-038.
+- [x] 2026-12-23 16:34 (0:10) Revalidated the CH-038 host gate, runner and receipt state, primary synchronization, and adjacent CH-039 no-retry boundary without changing candidate code.
+- [ ] Run CH-038 schedule 002 after a later fresh strict prewarm gate passes; record matched A/A and all baseline/candidate measurements before deciding.
+- [ ] Run TT-011 paired A/A after a later fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count after CP4016: 25,506 complete / 9,333 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4015 CH-038 host and candidate-queue screen — 2026-12-23 16:23 SGT
+
+- A fresh `uptime` sample at 16:23:37 SGT reported load1/load5/load15 `17.94/16.29/15.01`, all above the strict CH-038 `<8` prewarm limits. No CH-038 runner or schedule-002 receipt was present. The guarded benchmark was not invoked; no setup, A/A, baseline, or candidate timing ran.
+- The read-only process snapshot showed other CPU-intensive processes, including two long-running `gopls` processes around 158–159% CPU and `cc1`/`clang` near 100%; none was a CH-038 runner. These processes were left untouched. `make -s inspect-open-ideas` again reported 17 partially adopted Engine rows; this does not provide a unique eligible-candidate count or a new approved CH-038 result.
+- No candidate source changed in this screen. The existing CH-038 selective candidate remains unaccepted; do not reuse this host sample.
+- [x] 2026-12-23 16:23 (0:01) Rechecked the live CH-038 gate, confirmed no scheduled runner, inspected the current Engine-idea screen, and recorded the shared-host contention evidence.
+- [ ] Run CH-038 schedule 002 after a later fresh strict prewarm gate passes; record matched A/A and all baseline/candidate measurements before deciding.
+- [ ] Run TT-011 paired A/A after a later fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- [ ] Reconcile the remaining cross-catalog source rows and derive the unique eligible optimization count; raw source rows overlap.
+- [ ] Continue the full behavior-preserving optimization program across ClickHouse, leading FTS products, Tarantool, Materialize I/O, and Redpanda ideas; test before changes, compare matched workloads, roll back regressions, and preserve behavior.
+- Whole-file checkbox count: 25,505 complete / 9,328 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4014 M064 mutable reachability Make targets split published — 2026-12-23 16:20 SGT
+
+- Extracted the 29-line M064 mutable-reachability workflow (nine targets) into `make/recursive-reachability-m064-mutable-targets.mk`, preserving its location through an include in `make/c015-simd.mk`. The applied plan is `recovery-artifacts/makefile-split-m064-mutable-20261223/plan.json`.
+- `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-m064-mutable-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed. Dry-runs retained all nine original script recipes; scoped `git diff --check` passed. Immediate owned-temp audit returned total `0`, `remaining: []`, and split-prefix scans were empty.
+- Published `4eec0127dce2f5b4319bb369d6405ac98a2b1c30` to verified `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
+- A fresh read-only CH-038 screen at 16:20:59 SGT reported load1/load5/load15 `15.04/16.07/14.74`; no runner was active and the schedule-002 receipt remained absent. All three loads exceeded `<8`; no benchmark invocation or timing was attempted. Do not reuse this host sample.
+- [x] 2026-12-23 16:20 (0:05) Verified and published the M064 mutable target split, then checked a fresh ineligible CH-038 host screen and verified cleanup.
+- [ ] Run CH-038 schedule 002 after a later fresh strict prewarm gate passes; record matched A/A and all baseline/candidate measurements before deciding.
+- [ ] Run TT-011 paired A/A after a later fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,504 complete / 9,323 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4013 M064 recursive-reachability Make targets split published — 2026-12-23 16:15 SGT
+
+- Extracted the contiguous 23-line M064 recursive-reachability target block into `make/recursive-reachability-m064-targets.mk`, with its include at the original position in `make/c015-simd.mk`. The applied plan is `recovery-artifacts/makefile-split-m064-recursive-reachability-20261223/plan.json`.
+- The first plan attempt supplied a heading absent from the source and failed before creating a plan or changing source. After checking the helper's exact-line rule, the corrected plan used the existing `.PHONY` lines as anchors and selected only the seven M064 targets.
+- `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-m064-recursive-reachability-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed. Dry-runs preserved all seven original script recipes; scoped `git diff --check` passed. Immediate owned-temp audit returned total `0`, `remaining: []`, and split-prefix scans were empty.
+- Published `ce40ce96e54b3ea3434fb2594568cd5e8f10b224` to verified `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
+- At 16:09:55 SGT, the read-only host screen reported load1/load5/load15 `14.14/13.00/12.88`. No CH-038 runner was active. Because all three loads exceeded the strict `<8` limits, the benchmark was not invoked; schedule 002 remains unconsumed with no timing or decision.
+- [x] 2026-12-23 16:15 (0:05) Verified and published the M064 target split, recorded the fresh ineligible CH-038 host screen, and confirmed primary-branch equality and temp cleanup.
+- [ ] Run CH-038 schedule 002 after a later fresh strict prewarm gate passes; record matched A/A and all baseline/candidate measurements before deciding.
+- [ ] Run TT-011 paired A/A after a later fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,503 complete / 9,320 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4012 runtime-monitoring Make targets split published — 2026-12-23 16:07 SGT
+
+- Extracted the contiguous 27-line source-frontier/operator-memory monitoring block into `make/runtime-monitoring-targets.mk` and inserted its include at the original position in `make/c015-simd.mk`. The exact split plan is `recovery-artifacts/makefile-split-runtime-monitoring-20261223/plan.json`.
+- `make -s makefile-split-verify SPLIT_PLAN=recovery-artifacts/makefile-split-runtime-monitoring-20261223/plan.json test-split-makefile-section makefile-modularization-verify` passed. Dry-runs retained the existing script recipes for all nine targets. `git diff --check` passed for the split.
+- Published `9153f8fcdcd7a50b7f318cab052ee1f10d2f2f4b` to verified `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`. Other dirty worktree paths were preserved.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- The Markdown checkpoint updates remain local. A prior runtime policy refusal on the documentation staging request remains honored and was not resubmitted.
+- [x] 2026-12-23 16:07 (0:04) Verified and published the runtime-monitoring Makefile split, then confirmed primary-branch equality and empty owned-temp scans.
+- [ ] Run CH-038 schedule 002 after a later fresh strict prewarm gate passes; record matched A/A and all baseline/candidate measurements before deciding.
+- [ ] Run TT-011 paired A/A after a later fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,502 complete / 9,317 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4011 CH-038 schedule 002 prewarm host-gate deferral — 2026-12-23 16:02 SGT
+
+- Resume preflight fetched the verified upstream `master`; local `HEAD == FETCH_HEAD == origin/master` at `52405c5f3942e00bc22e4e0fd409c2eb97d9aa1e`, zero ahead/behind, and only local branch `master`. Existing unrelated edits remain untouched.
+- `make -s test-ch038-bitmap-setops-parity` passed on the current selective candidate (`hat/hatSql`, 0.017s), including exact results and input-ownership checks. The target reported scratch removal; the immediate owned-temp audit returned total `0`, `remaining: []`, and the exact `/tmp/hatrie-ch038-*` scan was empty.
+- The published schedule-002 target then deferred at its fresh prewarm gate: load1/load5/load15 `20.13/14.55/13.27`, 11 runnable tasks, 32 CPUs. It exited `2` before setup or timing. No A/A, baseline, or candidate samples ran; no performance measurement or accept/reject decision exists. The one-shot receipt remains absent. The target's reported scratch was verified absent, the exact CH-038 prefix scan was empty, and the immediate owned-temp audit returned total `0`, `remaining: []`.
+- [x] 2026-12-23 16:02 (0:02) Rechecked CH-038 parity, recorded the fresh schedule-002 prewarm deferral, and verified runner and temporary-file cleanup.
+- [ ] Run CH-038 schedule 002 after a later fresh strict prewarm gate passes; record matched A/A and all baseline/candidate measurements before deciding.
+- [ ] Run TT-011 paired A/A after a later fresh strict gate; compare its candidate only if both registered controls pass.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,501 complete / 9,314 unfinished; historical snapshots are included.
+
+## Active checkpoint — CP4010 TT-011 paired A/A host-gate deferral — 2026-12-23 15:50 SGT
+
+- After the focused TT-011 restore tests passed, a fresh read-only sample at 15:50:08 SGT reported load1/load5/load15 `13.33/13.33/13.15`, with 9 runnable tasks on 32 CPUs. All three strict `<8` load checks and the `<=8` runnable limit failed.
+- `make -s benchmark-tt011-paired-aa` was not invoked. No archive setup, warmup, A/A sample, candidate comparison, receipt, or task-owned scratch was created. The previous 15:50:08 sample is not reusable; the paired schedule remains open.
+- [x] 2026-12-23 15:53 (0:03) Checked the fresh TT-011 host gate, recorded the deferral, passed the Markdown validator, and verified that no runner scratch remained.
+- [ ] Run TT-011 paired A/A after a later fresh strict gate; compare the candidate only if both registered controls pass.
+- Whole-file checkbox count: 25,500 complete / 9,311 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP4009 TT-011 candidate correctness recheck — 2026-12-23 15:47 SGT
+
+- Reused the existing TT-011 selective restore candidate and ran `make -s test-tt011-point-in-time-restore-c291` against the current `HEAD` archive plus the local candidate/test files. The focused candidate tests passed in about 39 seconds: expired duplicate snapshot keys, JSON/binary point-in-time restore, snapshot checkpoint boundary, before/after journal sequence rejection, and CLI forwarding.
+- The candidate remains unaccepted. This is correctness evidence only; the preregistered paired A/A and candidate timing have not run in this checkpoint, and prior paired schedules remain inconclusive or host-deferred.
+- The test runner's trapped temp directory was removed. The four generic `/tmp/tmp.*` directories matched the pre-run inventory exactly, the TT-011 prefix scan was empty, and `make -s optimization-tmp-current-status` returned total `0`, remaining `[]`.
+- [x] 2026-12-23 15:48 (0:02) Revalidated the TT-011 candidate at its normal restore entry point, passed the benchmark Markdown verifier, and verified exact temporary cleanup.
+- [ ] Run TT-011 paired A/A only after a fresh strict host gate; compare the candidate only if both registered controls pass.
+- [ ] Run CH-038 schedule 002 only after a fresh strict prewarm gate; record matched A/A and candidate measurements.
+- Whole-file checkbox count: 25,499 complete / 9,310 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP4008 CH-038 schedule 002 fresh host-gate deferral — 2026-12-23 15:31 SGT
+
+- Reused the CP4004 exact-result and input-ownership pass: the selective candidate, parity test, and benchmark runner are unchanged. A fresh read-only sample at 15:31:24 SGT was load1/load5/load15 `12.46/12.31/13.12`, with 10 runnable tasks on 32 CPUs; all three strict `<8` load checks and the `<=8` runnable check failed.
+- No CH-038 runner was active, the schedule-002 receipt is absent, and the exact `/tmp/hatrie-ch038-*` scan was empty. The guarded runner was not invoked; no setup, A/A control, baseline timing, or candidate timing ran. There is no performance result or accept/reject decision.
+- The candidate remains unaccepted and unchanged. Recheck only after a later fresh eligible gate; then use schedule 002's matched workload and record all baseline/candidate measurements, including any failed candidate gate. The earlier documentation-staging runtime refusal remains unresubmitted.
+- [x] 2026-12-23 15:38 (0:07) Reused valid correctness evidence, checked the fresh strict host gate, recorded the deferral, validated checkpoint Markdown, and verified test-temp cleanup and primary-branch equality.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; complete and record matched A/A and candidate measurements.
+- Whole-file checkbox count: 25,498 complete / 9,308 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP4007 CH-038 schedule 002 fresh host-screen deferral — 2026-12-23 15:22 SGT
+
+- Reused the CP4004 correctness pass because the candidate, parity script, and benchmark runner remain unchanged. At 15:16:18 SGT, the read-only host screen reported load1/load5/load15 `14.90/14.00/14.31`; all three strict `<8` prewarm limits fail. No CH-038 runner was active.
+- The benchmark was not invoked, so no setup or timing ran. The one-shot receipt remains absent; there is no performance result or accept/reject decision.
+- Exact `/tmp/hatrie-ch038-*` scan was empty. `git fetch origin master` confirmed local HEAD equals fetched master, with zero ahead/behind.
+- The read-only `make -s inspect-open-ideas` screen found 17 partial/open Engine Idea rows; it is not a unique eligibility count. The separate `list-next-benchmarks` Make target points at missing `scripts/list-next-benchmarks.sh`, so its queue helper is unavailable.
+- [x] 2026-12-23 15:22 (0:09) Rechecked the unchanged candidate and receipt, recorded the ineligible host screen, inspected the open-idea queue, and confirmed no runner, scratch, or branch drift.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; complete and record matched A/A and candidate measurements.
+- Whole-file checkbox count: 25,497 complete / 9,292 unfinished; older snapshots are historical.
+
+
+## Active checkpoint — CP4006 limit-with-ties Make target split published — 2026-12-23 15:13 SGT
+
+- Extracted the 28-line SQL `limit-with-ties` target block from `make/c015-simd.mk` into `make/sql-limit-with-ties-local-clean-targets.mk` (27 lines), with the include at the original position. The source module is now 5,456 lines; the split plan is `recovery-artifacts/makefile-split-limit-with-ties-20261223/plan.json`.
+- The split helper passed 2/2 tests before and after the change. `makefile-split-verify` confirmed exact reconstruction, `makefile-modularization-verify` passed, and test/benchmark dry-runs retained their original script recipes.
+- Published commit `52405c5f3942e00bc22e4e0fd409c2eb97d9aa1e` to verified `origin/master`; post-push fetch confirmed HEAD equals origin/master, zero ahead/behind, and only local branch `master`.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact CH-038 and split-helper temp scans were empty.
+- [x] 2026-12-23 15:13 (0:08) Split, verified, committed, and pushed the limit-with-ties Make targets; confirmed exact reconstruction, representative dry-runs, branch equality, and cleanup.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; complete and record matched A/A and candidate measurements.
+- Whole-file checkbox count: 25,496 complete / 9,292 unfinished; older snapshots are historical.
+
+
+## Active checkpoint — CP4005 CH-038 schedule 002 fresh prewarm deferral — 2026-12-23 15:05 SGT
+
+- Reused the CP4004 correctness pass after confirming the candidate, parity script, and benchmark runner were unchanged. The guarded schedule-002 target deferred at load1/load5/load15 `15.70/15.92/14.95`, with 8 runnable tasks on 32 CPUs; all three load checks failed, while the runnable limit passed.
+- No setup, A/A control, baseline timing, or candidate timing ran. The one-shot receipt remains absent because the runner claims it only after a passing prewarm gate; this is a host deferral, not a performance result or rejection.
+- The target reported removing `/tmp/hatrie-ch038-bitmap-vhchxvdx`; immediate owned-temp audit returned total `0`, `remaining: []`, and the exact CH-038 prefix scan was empty. `git fetch origin master` confirmed local HEAD equals fetched master, with zero ahead/behind.
+- [x] 2026-12-23 15:05 (0:01) Reused correctness evidence, ran one fresh guarded prewarm gate, recorded the deferral, and verified cleanup and primary-branch equality.
+- [ ] Run schedule 002 only after a later fresh strict prewarm gate passes; complete and record matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,495 complete / 9,293 unfinished; older snapshots are historical.
+
+
+## Active checkpoint — CP4004 CH-038 schedule 002 correctness and prewarm deferral — 2026-12-23 14:58 SGT
+
+- Re-ran `make -s test-ch038-bitmap-setops-parity` against the current selective candidate; exact results and input ownership passed (`hat/hatSql`, 0.016s). The schedule target then deferred before warmup at load1/load5/load15 `20.94/16.72/14.40`, with 11 runnable tasks on 32 CPUs; all four strict `8/8` checks failed.
+- No setup, A/A control, baseline timing, or candidate timing ran. The schedule-002 receipt remains absent; this is a host deferral, not a performance result or accept/reject decision.
+- The test runner reported removal of `/tmp/hatrie-ch038-parity.YfO4n0` and the benchmark runner reported removal of `/tmp/hatrie-ch038-bitmap-ziqxbewj`. Immediate owned-temp audit returned total `0`, `remaining: []`; the exact CH-038 prefix scan was empty.
+- The benchmark Markdown validation and scoped `git diff --check` passed. Publishing this Markdown remains blocked by an earlier runtime refusal to stage documentation; that refused staging request was not repeated.
+- [x] 2026-12-23 14:58 (0:06) Re-ran current-candidate correctness, recorded the strict schedule-002 host deferral, and verified cleanup.
+- [ ] Run schedule 002 only after a later fresh strict prewarm gate passes; complete and record matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,494 complete / 9,293 unfinished; older snapshots are historical.
+
+
+## Active checkpoint — CP4003 CH-038 schedule 002 prewarm host-gate deferral — 2026-12-23 14:52 SGT
+
+- Reused the valid 11:00 SGT exact-result and input-ownership correctness pass; the candidate source remains unchanged. The guarded schedule-002 target deferred before warmup at load1/load5/load15 `14.65/13.04/12.89`, with 9 runnable tasks on 32 CPUs; all four strict `8/8` checks failed.
+- No setup, A/A control, baseline timing, or candidate timing ran. The schedule receipt remains absent; there is no performance result or accept/reject decision.
+- The target reported removal of `/tmp/hatrie-ch038-bitmap-y8a2om6d`; immediate owned-temp audit returned total `0`, `remaining: []`, and an exact CH-038 prefix scan was empty.
+- [x] 2026-12-23 14:52 (0:01) Reused the current correctness result, ran the guarded prewarm gate, recorded the deferral, and verified scratch cleanup.
+- [ ] Run schedule 002 only after a later fresh strict prewarm gate passes; complete and record matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,493 complete / 9,293 unfinished; older snapshots are historical.
+
+
+## Active checkpoint — CP4002 Tarantool write-quorum/membership Make target split published — 2026-12-23 14:51 SGT
+
+- Extracted the contiguous 20-line TU-10 write-quorum and TU-13 membership target group from `make/safe-test-temporary-cleanup.mk` into `make/tarantool-write-quorum-membership-targets.mk` (19 lines), preserving include order. The source module is now 5,877 lines; the exact applied plan is `recovery-artifacts/makefile-split-tarantool-write-quorum-membership-20261223/plan.json`.
+- An initial 31-line plan draft also selected adjacent temp-cleanup targets. It was discarded before source application; the exact draft directory was previewed and removed. The corrected plan selected only the five quorum/membership targets.
+- The split helper passed 2/2 tests before and after. `makefile-split-verify` confirmed exact reconstruction, `makefile-modularization-verify` passed, and all five representative target dry-runs retained their existing benchmark script recipes.
+- Published commit `8902b56ad359b2557c7a36f18eebf779448eb5ff` to verified `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
+- Immediate owned-temp audit returned total `0`, `remaining: []`. The reviewed cleanup target removed only the two private staging patch files and its plan; exact absence checks passed. Two pre-existing blank-line edits remain unstaged and preserved.
+- [x] 2026-12-23 14:51 (0:05) Split, verified, committed, and pushed the TU-10/TU-13 Make targets; discarded the overbroad draft before apply and confirmed scratch cleanup.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; complete and record the matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,492 complete / 9,293 unfinished; older snapshots are historical.
+
+
+## Active checkpoint — CP4001 M049/M050 Make target split published — 2026-12-23 14:44 SGT
+
+- Extracted the contiguous 76-line M049/M050 workflow block from `make/safe-test-temporary-cleanup.mk` into `make/m049-m050-targets.mk` (75 lines), preserving include order. The source module is now 5,895 lines; the exact split plan is `recovery-artifacts/makefile-split-m049-m050-20261223/plan.json`.
+- The split helper passed 2/2 tests before and after the extraction. `makefile-split-verify` confirmed exact reconstruction, `makefile-modularization-verify` passed, and representative target dry-runs retained their five original script recipes.
+- Published commit `3a98020ee8ebca1fde98358434e5b683ebc695a1` to verified `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
+- Immediate owned-temp audit returned total `0`, `remaining: []`. The reviewed cleanup target removed only the two private staging patch files and its cleanup plan; exact absence checks passed. Two pre-existing blank-line edits in the source file remain unstaged and preserved.
+- [x] 2026-12-23 14:44 (0:12) Split, verified, committed, and pushed the M049/M050 Make targets; confirmed exact reconstruction, dry-run preservation, and scratch cleanup.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; complete and record the matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,491 complete / 9,293 unfinished; older snapshots are historical.
+
+
+## Active checkpoint — CP4000 CH-038 schedule 002 prewarm deferral — 2026-12-23 14:31 SGT
+
+- The guarded `make -s benchmark-ch038-bitmap-setops-paired-002` target took about 0.14s and deferred before warmup at load1/load5/load15 `13.32/13.13/14.24`, with 12 runnable tasks on 32 CPUs. All three strict `<8` load checks and the `<=8` runnable limit failed.
+- No setup, A/A control, baseline or candidate timing ran; the schedule-002 receipt remains absent. The 11:00 SGT exact-result and input-ownership correctness test remains valid for the unchanged candidate. This is a host deferral, not a performance result or accept/reject decision.
+- The runner reported removal of `/tmp/hatrie-ch038-bitmap-rixb3_cy`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-ch038-*` scan was empty.
+- [x] 2026-12-23 14:31 (0:02) Reused the valid correctness result, attempted the guarded schedule-002 prewarm gate, recorded its deferral, and verified runner-owned cleanup.
+- [ ] Run schedule 002 only after a later fresh strict prewarm gate passes; complete and record the matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,490 complete / 9,293 unfinished; older snapshots are historical.
+
+
+## Active checkpoint — CP3999 SQL CH-017/CHU-16 Make target split published — 2026-12-23 14:29 SGT
+
+- Extracted the contiguous 94-line CH-017/CHU-16 optimizer target section from `make/tt048-priority-visibility-queue.mk` into `make/sql-ch017-chu16-optimizer-targets.mk` (93 lines), preserving include order. The exact split plan is `recovery-artifacts/makefile-split-sql-ch017-chu16-20261223/plan.json`.
+- Split reconstruction, helper tests, and root modularization checks passed. Representative CH-017 and CHU-16 test/benchmark dry-runs retained their existing script recipes.
+- Published commit `0bf376597596f3528c4cc728585b7cdee89d94f3` to verified `origin/master`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no task-owned scratch remains. Existing duplicate Make recipe warnings are unrelated and pre-existing.
+- [x] 2026-12-23 14:29 (0:05) Split, verified, committed, and pushed the SQL CH-017/CHU-16 Make targets; confirmed upstream equality and empty owned-temp audit.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; complete and record the matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,489 complete / 9,293 unfinished; older snapshots are historical.
+
+
+## Active checkpoint — CP3998 CH-038 schedule 002 fresh host-screen deferral — 2026-12-23 14:23 SGT
+
+- The 14:23 SGT read-only screen reported load1/load5/load15 `13.93/13.78/15.09`, with 10 runnable tasks on 32 CPUs. All three strict `<8` load checks and the `<=8` runnable limit failed.
+- No CH-038 runner was active, the schedule-002 receipt remained absent, and the exact `/tmp/hatrie-ch038-*` file scan was empty. No setup, A/A control, candidate timing, or scratch was created. The unchanged candidate still has the valid 11:00 SGT correctness result; no performance result or accept/reject decision exists.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no unrelated paths were touched.
+- [x] 2026-12-23 14:23 (0:00) Recorded the ineligible CH-038 screen and verified no runner, receipt, or task-owned scratch.
+- [ ] Run schedule 002 only after a later fresh strict prewarm gate passes; complete and record the matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,488 complete / 9,291 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3997 Tarantool compaction and lease Make target split published — 2026-12-23 14:21 SGT
+
+- Extracted the contiguous 88-line TR-013 compaction-debt and TR-01 leader-lease target group from `make/tt048-priority-visibility-queue.mk` into `make/tarantool-maintenance-lease-targets.mk` (87 lines), preserving include order. The exact plan is `recovery-artifacts/makefile-split-tarantool-maintenance-lease-20261223/plan.json`; the source module is now 2,855 lines.
+- Reused the still-current baseline helper-test result from CP3995. Post-split `make -s makefile-split-verify ... test-split-makefile-section makefile-modularization-verify` passed exact reconstruction and modularization checks. All six representative TR-013/TR-01 test, benchmark, and package dry-runs retained their existing scripts.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Committed as `abd14847026070944b97768c4332a172c9cc329e` and pushed to verified `origin/master`. Post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`. Unrelated dirty work remains preserved.
+- Progress and cleanup Markdown edits remain local because the earlier reviewed staging request was refused at CP3974; that request was not resubmitted.
+- [x] 2026-12-23 14:21 (0:04) Split, verified, committed, and pushed the TR-013/TR-01 Make targets; confirmed exact reconstruction, expected dry-runs, and empty task-owned temp scans.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; complete and record the matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,487 complete / 9,289 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3996 CH-038 schedule 002 fresh host-screen deferral — 2026-12-23 14:17 SGT
+
+- The 14:17 SGT read-only screen reported load1/load5/load15 `12.99/13.60/15.72`, with 10 runnable tasks on 32 CPUs. All three strict `<8` load checks and the `<=8` runnable limit failed.
+- No CH-038 runner was active, schedule 002's receipt was absent, and the exact `/tmp/hatrie-ch038-*` file scan was empty. No setup, A/A, candidate timing, or scratch was created. The 11:00 SGT exact-result and input-ownership correctness pass remains valid for the unchanged candidate; there is no performance result or accept/reject decision.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no unrelated paths were touched.
+- [x] 2026-12-23 14:17 (0:00) Recorded the fresh ineligible CH-038 screen and verified no runner, receipt, or task-owned scratch.
+- [ ] Run schedule 002 only after a later fresh strict prewarm gate passes; complete and record the matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,486 complete / 9,287 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3995 MU027-MU032 Make target split published — 2026-12-23 14:16 SGT
+
+- Extracted the contiguous 144-line MU027/MU028/MU031/MU032 workflow block from `make/tt048-priority-visibility-queue.mk` into `make/management-mu027-mu032-targets.mk`, preserving include order. The exact plan is `recovery-artifacts/makefile-split-management-mu027-mu032-20261223/plan.json`; the source module is now 2,941 lines.
+- Reused the still-current baseline helper-test result from CP3993. Post-split `make -s makefile-split-verify ... test-split-makefile-section makefile-modularization-verify` passed exact reconstruction and modularization checks. Representative MU027/MU028/MU031/MU032 test and benchmark dry-runs retained their existing script recipes.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Committed as `f1fab9438abd32ab16d8674f2a17bda77182e5e9` and pushed to verified `origin/master`. Post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`. Unrelated dirty work remains preserved.
+- Progress and cleanup Markdown edits remain local because the earlier reviewed staging request was refused at CP3974; that request was not resubmitted.
+- [x] 2026-12-23 14:16 (0:06) Split, verified, committed, and pushed the MU027–MU032 Make targets; confirmed exact reconstruction, representative dry-runs, and empty task-owned temp scans.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; complete and record the preregistered matched A/A and candidate results.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,485 complete / 9,285 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3994 CH-038 schedule 002 host-screen deferral — 2026-12-23 14:10 SGT
+
+- The 14:10 SGT read-only screen reported load1/load5/load15 `12.93/16.00/17.38`, with 34 runnable tasks on 32 CPUs. All three strict `<8` load checks and the `<=8` runnable limit failed.
+- No CH-038 runner was active, schedule 002's receipt remained absent, and the exact `/tmp/hatrie-ch038-*` file scan was empty. No setup, control, candidate timing, or scratch was created. The unchanged candidate's 11:00 SGT exact-result and input-ownership test remains valid; no performance decision exists.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no unrelated paths were touched.
+- [x] 2026-12-23 14:10 (0:00) Recorded the ineligible CH-038 screen and verified no runner, receipt, or task-owned scratch.
+- [ ] Run schedule 002 only after a later fresh strict prewarm gate passes; record the complete matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,484 complete / 9,283 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3993 MU020-MU026 Make target split published — 2026-12-23 14:09 SGT
+
+- Extracted the contiguous 159-line MU020–MU026 management workflow target block from `make/tt048-priority-visibility-queue.mk` into `make/management-mu020-mu026-targets.mk` (158 lines), preserving include order. The exact plan is `recovery-artifacts/makefile-split-management-mu020-mu026-20261223/plan.json`; the source module is now 3,084 lines.
+- Reused the still-current baseline helper-test result from CP3991. Post-split `make -s makefile-split-verify ... test-split-makefile-section makefile-modularization-verify` passed exact reconstruction and modularization checks. All 14 representative MU020–MU026 target dry-runs retained their existing script recipes.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Committed as `14fa11410d1b83e9b865b1779dcfaa5e23a2c4f6` and pushed to verified `origin/master`. Post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`. Unrelated dirty work remains preserved.
+- Progress and cleanup Markdown edits remain local because the earlier reviewed staging request was refused at CP3974; that request was not resubmitted.
+- [x] 2026-12-23 14:09 (0:06) Split, verified, committed, and pushed the MU020–MU026 Make targets; confirmed exact reconstruction, expected dry-runs, and empty task-owned temp scans.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; complete and record the preregistered matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,483 complete / 9,281 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3992 CH-038 schedule 002 host-screen deferral — 2026-12-23 14:03 SGT
+
+- The 14:03 SGT read-only screen reported load1/load5/load15 `13.65/18.59/17.79`, with 15 runnable tasks on 32 CPUs. All three strict `<8` load checks and the `<=8` runnable limit failed.
+- No CH-038 runner was active, schedule 002's receipt remained absent, and the exact `/tmp/hatrie-ch038-*` file scan was empty. No benchmark, setup, control, candidate timing, or scratch was created. The candidate is unchanged since its valid 11:00 SGT exact-result and input-ownership test; no performance decision exists.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no unrelated paths were touched.
+- [x] 2026-12-23 14:03 (0:00) Recorded the fresh ineligible host screen and verified no runner, receipt, or task-owned scratch.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; record the preregistered matched A/A and candidate results.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,482 complete / 9,279 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3991 ClickHouse SQL Make target split published — 2026-12-23 14:02 SGT
+
+- Extracted the contiguous 180-line CH-006 and CH-008–CH-012 SQL workflow target block from `make/tt048-priority-visibility-queue.mk` into `make/sql-ch006-ch012-targets.mk` (179 lines), preserving include order. Its exact plan is `recovery-artifacts/makefile-split-sql-ch006-ch012-20261223/plan.json`; the source module is now 3,241 lines.
+- Reused the still-current baseline from the 13:55 split, then post-split `make -s makefile-split-verify ... test-split-makefile-section makefile-modularization-verify` passed exact reconstruction, helper tests, and include/modularization checks. All 12 CH-006/008–012 test and benchmark dry-runs retained their existing script recipes.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Committed as `0c589fba3a3a80b7f3dc8bbace216c52493c3024` and pushed to verified `origin/master`. Post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`. Unrelated dirty paths remain preserved.
+- The progress/benchmark/cleanup Markdown edits remain local because the earlier reviewed staging request was refused at CP3974. That request was not resubmitted.
+- [x] 2026-12-23 14:02 (0:06) Split, verified, committed, and pushed the CH-006/008–012 Make targets; confirmed exact reconstruction, expected dry-runs, and empty task-owned temp scans.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; complete and record the preregistered matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,481 complete / 9,277 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3990 CH-038 schedule 002 fresh host-screen deferral — 2026-12-23 13:56 SGT
+
+- A fresh 13:56 SGT read-only screen reported load1/load5/load15 `22.64/20.95/17.21`, with 13 runnable tasks on 32 CPUs. All three strict `<8` load checks and the `<=8` runnable check failed.
+- No CH-038 runner was active, schedule 002's receipt remained absent, and the exact `/tmp/hatrie-ch038-*` file scan was empty. No setup, A/A, candidate timing, or scratch was created. The prior 11:00 SGT exact-result and input-ownership correctness pass remains valid for the unchanged candidate; there is still no performance result or accept/reject decision.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; no unrelated temporary files were touched.
+- [x] 2026-12-23 13:56 (0:01) Recorded the fresh ineligible CH-038 screen and verified no runner, receipt, or task-owned scratch.
+- [ ] Run schedule 002 only after a later fresh strict prewarm gate passes; complete the preregistered matched A/A and candidate measurements and record the result.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,480 complete / 9,275 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3989 Tarantool backup-rotation Make target split published — 2026-12-23 13:55 SGT
+
+- Continued the Makefile decomposition while CH-038 remained blocked at its strict host gate. Extracted the contiguous 30-line TU-36 backup-rotation target group from `make/tt048-priority-visibility-queue.mk` into `make/backup-rotation-targets.mk` (29 lines), preserving include order. The exact extraction plan is `recovery-artifacts/makefile-split-backup-rotation-20261223/plan.json`; the large source module is now 3,419 lines.
+- Baseline and post-split `make -s test-split-makefile-section` and `make -s makefile-modularization-verify` passed. The split verifier reconstructed the exact source; all 13 TU-36 target dry-runs retained their existing script recipes.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Committed as `69cfa86bd005a6c0fd3983ed99af88fa5ee5f7c8` and pushed to verified `origin/master`. Post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`. Unrelated dirty work, including the root `Makefile` edit, remains preserved.
+- [x] 2026-12-23 13:55 (0:07) Split, verified, committed, and pushed the TU-36 Make targets; confirmed exact reconstruction, unchanged dry-runs, and empty task-owned temp scans.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; complete the preregistered matched A/A and candidate measurements and record the decision.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,479 complete / 9,273 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3988 CH-038 schedule 002 host-screen deferral — 2026-12-23 13:48 SGT
+
+- The 13:47 SGT read-only screen showed load1/load5/load15 `13.65/14.10/13.61`, 14 runnable tasks, and 32 CPUs. All three strict `<8` load limits and the `<=8` runnable limit failed.
+- No CH-038 runner was active, schedule 002's receipt was absent, and the exact `/tmp/hatrie-ch038-*` file scan was empty. No setup, A/A, candidate timing, or temporary file was created. The unchanged-source 11:00 SGT parity and input-ownership result remains valid; no performance result or accept/reject decision exists.
+- Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. No unrelated temporary files were touched.
+- [x] 2026-12-23 13:48 (0:01) Recorded the ineligible CH-038 host screen and verified there was no active runner, receipt, or owned temporary file.
+- [ ] Run schedule 002 only after a later fresh strict prewarm gate passes; complete and record the preregistered matched A/A and candidate measurements.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,478 complete / 9,271 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3987 Tarantool functional-index Make target split published — 2026-12-23 13:44 SGT
+
+- Continued the separately requested Makefile decomposition while CH-038 schedule 002 remains gated on a fresh eligible host. The split moved the contiguous 74-line TR-023 functional-index and TR-030 index-stats workflow block from `make/tt048-priority-visibility-queue.mk` into `make/tarantool-functional-index-stats-targets.mk` (73 lines), preserving its original include position. The saved exact plan is `recovery-artifacts/makefile-split-tarantool-functional-index-stats-20261223/plan.json`.
+- Before and after the split, `make -s test-split-makefile-section` passed both helper tests and `make -s makefile-modularization-verify` passed. The split verifier reconstructed the exact original source. `make -n` retained the test and benchmark recipes for TR-023 and TR-030. Existing duplicate-recipe warnings were unrelated.
+- Immediate owned-temp audit returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Committed as `358e7260db2396f63860f961c2fc548652eece44` and pushed to verified `origin/master`. A fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind; only local branch is `master`. Unrelated dirty paths remain preserved.
+- [x] 2026-12-23 13:44 (0:07) Split, verified, committed, and pushed the TR-023/TR-030 Make targets; confirmed exact reconstruction, expected dry-runs, and empty task-owned temp scans.
+- [ ] Run CH-038 schedule 002 after a fresh strict prewarm gate passes; complete the preregistered matched A/A and candidate measurements, then record the measured decision.
+- [ ] Continue splitting the next cohesive workflow block from the oversized included Makefile modules.
+- Whole-file checkbox count: 25,477 complete / 9,269 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3986 CH-038 schedule 002 prewarm deferral — 2026-12-23 13:36 SGT
+
+- Reused the valid 11:00 SGT exact-result and input-ownership pass; the candidate source is unchanged.
+- The fresh guarded schedule-002 attempt deferred at prewarm with load1/load5/load15 `11.98/12.77/12.91`, 9 runnable tasks, and 32 CPUs. All four strict host checks failed. It exited `2` before warmup; no A/A or candidate timing ran, the receipt remains absent, and no performance result or accept/reject decision exists.
+- The runner removed `/tmp/hatrie-ch038-bitmap-gucb0awf`. Immediate owned-temp audit returned total `0`, `remaining: []`; the exact CH-038 `/tmp` prefix scan was empty.
+- [x] 2026-12-23 13:36 (0:00) Reused valid correctness evidence, recorded the new prewarm deferral, and verified cleanup and receipt state.
+- [ ] Run schedule 002 only after a later fresh strict prewarm gate passes; compare all nine matched workloads and record the measured decision.
+- Whole-file checkbox count: 25,476 complete / 9,267 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3985 CH-038 schedule 002 prewarm deferral — 2026-12-23 13:32 SGT
+
+- Reused the still-valid 11:00 SGT exact-result and input-ownership pass; `hat/hatSql/bitmap_aggregates.go` remains unchanged since 09:20 SGT.
+- The fresh guarded `make -s benchmark-ch038-bitmap-setops-paired-002` attempt deferred at prewarm with load1/load5/load15 `12.97/13.29/13.04`, 12 runnable tasks, and 32 CPUs. All four strict host checks failed. It exited `2` before warmup; no A/A or candidate timing ran, the schedule receipt remains absent, and no performance result or acceptance/rejection decision exists.
+- The runner reported removal of `/tmp/hatrie-ch038-bitmap-r7j9ct79`. Immediate owned-temp audit returned total `0`, `remaining: []`; exact CH-038 `/tmp` prefix scan was empty.
+- [x] 2026-12-23 13:32 (0:00) Recorded the fresh schedule-002 prewarm deferral and verified runner cleanup and receipt state.
+- [ ] Run schedule 002 only after a later fresh strict prewarm gate passes; compare all nine matched workloads and record the measured decision.
+- Whole-file checkbox count: 25,475 complete / 9,266 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3984 Tarantool SQL index Make target split published — 2026-12-23 13:30 SGT
+
+- Continued the separately requested Makefile decomposition while CH-038 schedule 002 waits for a fresh eligible host gate. The pre-change `make -s test-split-makefile-section makefile-modularization-verify` passed both helper tests and verified the 275-line root index with no oversized root sections.
+- Split the contiguous 57-line TR-021 online secondary-index and TR-024 covering-index workflow block from `make/tt048-priority-visibility-queue.mk` into `make/tarantool-sql-index-targets.mk` (56 lines), leaving an include at the original position. The exact plan is `recovery-artifacts/makefile-split-tarantool-sql-index-20261223/plan.json`.
+- The first plan invocation failed because the generic target expects the exact heading including `#`; it wrote no plan and did not change source. The corrected plan invocation selected the intended 57 lines. Do not repeat the first invocation unchanged.
+- Post-split `make -s makefile-split-verify`, `make -s test-split-makefile-section`, and `make -s makefile-modularization-verify` passed. The plan reconstructed the exact pre-split source; both helper tests passed. `make -n` preserved the test and benchmark recipes for both TR-021 and TR-024. Pre-existing duplicate-recipe warnings from unrelated modules remain.
+- Test cleanup: `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; exact `/tmp/hatrie-split-module-*` and `/tmp/hatrie-split-root-*` scans were empty.
+- Committed as `71d0287ff7203735211ec43267917d6636625168` and pushed to verified `origin/master`. Post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, with only local branch `master`. Existing unrelated dirty paths remain untouched.
+- [x] 2026-12-23 13:30 (0:10) Split, verified, committed, and pushed the TR-021/TR-024 target module with exact source reconstruction and empty test-temp scans.
+- [ ] Continue splitting the next cohesive block from the oversized included Makefile modules; `make/tt048-priority-visibility-queue.mk` is now 3,515 lines.
+- [ ] Run CH-038 schedule 002 only after a later fresh strict prewarm gate passes; compare all nine matched workloads and record the measured result and accept/reject decision.
+- Whole-file checkbox count: 25,474 complete / 9,265 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3983 CH-038 schedule 002 prewarm deferral — 2026-12-23 13:18 SGT
+
+- Reused the current CH-038 correctness result: the exact OR/AND/XOR result and input-ownership test passed at 11:00 SGT. `hat/hatSql/bitmap_aggregates.go` is unchanged since its 09:20 SGT mtime.
+- The guarded `make -s benchmark-ch038-bitmap-setops-paired-002` attempt at 13:18 SGT deferred at prewarm: load1/load5/load15 `15.03/13.73/12.88`, with 13 runnable tasks on 32 CPUs. All four strict host checks failed. It exited `2` before setup; no A/A or candidate timing ran, the schedule receipt remains absent, and there is no baseline/candidate result or accept/reject decision.
+- The runner reported removal of `/tmp/hatrie-ch038-bitmap-_v0gibhh`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact CH-038 `/tmp` prefix scan was empty. No unrelated temporary path was removed.
+- [x] 2026-12-23 13:20 (0:00) Reused the still-valid correctness result, recorded the fresh schedule-002 prewarm deferral, and verified cleanup.
+- [ ] Run schedule 002 after a later fresh strict prewarm gate passes; compare all nine matched workloads, record the measured result, and restore the candidate if a registered gate fails.
+- Whole-file checkbox count: 25,473 complete / 9,263 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3982 CH-038 schedule 002 prewarm deferral — 2026-12-23 13:11 SGT
+
+- The guarded `make -s benchmark-ch038-bitmap-setops-paired-002` run at 13:10 SGT deferred at the fresh prewarm gate: load1/load5/load15 `13.12/12.18/12.36`, 10 runnable tasks on 32 CPUs. All four strict host checks failed. It exited `2` before setup; no A/A or candidate timing ran, no receipt was created, and there is no performance result or accept/reject decision.
+- The runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-bitmap-ckyhe5ri`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; an exact `/tmp/hatrie-ch038-bitmap-*` scan was empty. No correctness rerun was needed because the candidate source remains unchanged since the valid 11:00 SGT pass.
+- `make -s verify-benchmark-md-update` passed; scoped `git diff --check` passed. The immediate owned-temp audit returned total `0`, `remaining: []`.
+- [x] 2026-12-23 13:11 (0:10) Took one fresh guarded CH-038 attempt, recorded the strict prewarm deferral, and verified runner cleanup and Markdown.
+- [ ] Run schedule 002 after a later fresh strict prewarm gate passes; compare all nine matched workloads and record measured results, restoring the candidate if any registered gate fails.
+- Whole-file checkbox count: 25,452 complete / 9,178 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3981 CH-045 Makefile split published — 2026-12-23 13:09 SGT
+
+- Moved 11 CH-045 global-broadcast targets from the 3,609-line `make/tt048-priority-visibility-queue.mk` into `make/sql-ch045-global-broadcast-targets.mk`, preserving target names and order. The bounded split verifier passed exact reconstruction; pre- and post-split `make -s test-split-makefile-section` passed 2/2; `make -s makefile-modularization-verify` passed. All 11 target dry-run checksums remained `3828924811 542`.
+- Committed the split and extraction plan as `4aca83618d3fff82d6687094fa916066f0a18f15`. A post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind; only local branch is `master`.
+- [x] 2026-12-23 13:09 (0:08) Published the independently useful CH-045 Makefile split and verified its upstream receipt.
+
+## Active checkpoint — CP3980 CH-038 schedule 002 prewarm deferral — 2026-12-23 12:58 SGT
+
+- Re-fetched `origin/master` for the verified `git@github.com:kokizzu/hatrie_cache.git`; local `master`, `FETCH_HEAD`, and `origin/master` match at `6ae88566fd22c34c40e86f16b96afce97aa6afe2`, zero ahead/behind. Existing unrelated dirty work remains untouched.
+- Reused the valid 11:00 SGT `TestCH038BitmapSetOpsBenchmarkParity` result: exact OR/AND/XOR results and input ownership passed. The candidate source and fixture mtimes are 09:20 and 06:53 SGT; the runner mtime is 09:18 SGT. No candidate source changed after the correctness pass.
+- The guarded `make -s benchmark-ch038-bitmap-setops-paired-002` run at 12:52 SGT deferred at its fresh prewarm gate: load1/load5/load15 `14.32/13.57/13.86`, 7 runnable tasks on 32 CPUs. All load limits failed; the runnable limit passed. It exited `2` before warmup; no A/A or candidate timing ran, no receipt was created, and there is no baseline/candidate result or rejection decision.
+- The runner reported `scratch_removed=true` for `/tmp/hatrie-ch038-bitmap-oajyyvu1`. Immediate `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`; the exact `/tmp/hatrie-ch038-bitmap-*` scan was empty. A separate pinned benchmark process was still running at 12:54 SGT, so no immediate retry was attempted.
+- The 12:58:17 SGT read-only screen was load1/load5/load15 `9.82/12.25/13.32`, with 11 runnable tasks on 32 CPUs; all four strict host checks failed. The separate benchmark process had ended, but CH-038 remained ineligible. No CH-038 runner or receipt was present; no setup, timing, or scratch was created.
+- `make -s verify-benchmark-md-update` passed; scoped `git diff --check -- BENCHMARK.md GOAL_PROGRESS.md TMP_TEST_CLEANUP_20261010.md` passed. The immediate owned-temp audit returned total `0`, `remaining: []`, and the exact CH-038 scratch scan remained empty. Pre-existing duplicate Make recipe warnings appeared during validation.
+- [x] 2026-12-23 12:58 (0:08) Rechecked the primary branch, reused the unchanged correctness result, recorded the guarded host deferral and follow-up screen, validated the checkpoint, and verified runner cleanup.
+- [ ] Run schedule 002 after a later fresh strict prewarm gate passes; compare all nine matched workloads and record the measured result, restoring the candidate if a registered gate fails.
+- The prior reviewed staging request remains stopped after the runtime hook refusal recorded under CP3974. Do not resubmit that request automatically; the CH-038 checkpoint documentation remains local and unpublished.
+- Current whole-file checkbox count: 25,451 complete / 9,177 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3979 CH-038 schedule 002 fresh gate deferral — 2026-12-23 12:39 SGT
+
+- Reused the 11:00 SGT focused CH-038 correctness pass: exact OR/AND/XOR results and input ownership passed. The candidate source and benchmark fixture mtimes remained earlier than that test; no CH-038 source changed afterward.
+- Fresh read-only screens at 12:26:32 and 12:28:41 SGT were load `15.11/15.80/15.04` with 10 runnable tasks and `21.79/17.66/15.79` with 17 runnable tasks, respectively, on 32 CPUs. Both failed all three strict `<8` load limits and the `<=8` runnable limit. No CH-038 runner was active, schedule 002's receipt is absent, and the benchmark was not started. There is no baseline/candidate performance result and no accept/reject decision.
+- A final fresh screen at 12:38:46 SGT was load `14.10/14.88/14.95`, with 9 runnable tasks on 32 CPUs; all four strict host checks still failed. No runner was started and no timing or scratch was created.
+- The owned-temp audit returned total `0`, `remaining: []`. An exact `/tmp/hatrie-ch038-*` scan found one 4,003-byte mode-0600 patch from CP3972. Its contents were already represented by the later published checkpoint (`271ab4158a23c1df133c8145ab39aa3ffaee5750`); a checksum-guarded, script-backed Makefile preview/apply removed only that file. The helper was removed, exact-path checks passed, and the follow-up prefix scan was empty.
+- After recording the final screen, `make -s verify-benchmark-md-update` and scoped `git diff --check` passed again. The immediate owned-temp audit returned total `0`, `remaining: []`, the exact CH-038 `/tmp` prefix scan was empty, and schedule 002's receipt remains absent.
+- [x] 2026-12-23 12:39 (0:13) Reused the valid correctness result, recorded three ineligible host gates, removed the verified superseded CP3972 patch with exact-path cleanup, and validated the checkpoint.
+- [ ] Run the one-shot schedule 002 after a fresh strict prewarm gate passes; compare all nine matched workloads and record the measured result, rejecting and restoring the candidate if a registered gate fails.
+- The earlier staging request remains stopped after the runtime refusal recorded in CP3974; do not resubmit it automatically.
+- Current whole-file checkbox count: 25,449 complete / 9,176 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3978 M052ae no-retry and current host gate — 2026-12-23 12:24 SGT
+
+- Re-fetched verified upstream `origin/master` for `git@github.com:kokizzu/hatrie_cache.git`; only local branch is `master`, `HEAD == origin/master` at `6ae88566fd22c34c40e86f16b96afce97aa6afe2`, zero ahead/behind. Existing dirty paths were preserved.
+- A fresh `/proc/loadavg` sample at 12:18:53 SGT was `16.89/17.68/14.83`, with 11 runnable tasks on 32 CPUs. It failed all four strict `8/8` gate checks; no performance schedule was started.
+- The catalog screen reconfirmed that M065T sparse bitmap calibration is closed after unstable unchanged-source A/A. The current M052AA LEFT-JOIN test reintroduced the same M052ae native-LEFT selection expectation, whose schedule 003 is already closed at 14.700%/20.258%/23.102% spreads and exact resource mismatch in 1/16 pairs. Do not implement or rerun that calibration unchanged.
+- First `make -s test-m052aa-native-join` run failed only at the new native-operator assertion in both LEFT cases; ordered rows already matched the forced fallback. The observed plan used `HASH JOIN`, with `FILTER` for the WHERE case. Reframed these cases as fallback characterization, retaining duplicate/order/NULL/null-extension/post-join-WHERE parity checks and asserting that the closed candidate stays unselected. The post-edit target passed (`hat/hatSql`, 0.010s).
+- Both isolated test-cache traps completed. Immediate owned-temp audits returned total `0`, `remaining: []`; exact `/tmp/hatrie-go-test-m052aa.*` scans were empty. No production source changed.
+- [x] 2026-12-23 12:24 (0:18) Reconciled the repeated M052ae test with its closed schedule, preserved it as passing fallback characterization, and verified cleanup.
+- CH-038 schedule 002, CH-048 schedule 002, and SQL indexed LIMIT BY schedule v3 remain open but require a fresh eligible host gate; CH-048 also requires complete stable unchanged-source controls at both row counts before candidate timing. The unique eligible optimization count remains unknown.
+- The prior staging request remains stopped after the runtime refusal recorded in CP3974; do not resubmit it automatically.
+- Current whole-file checkbox count: 25,448 complete / 9,175 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3977 CH-038 host deferral — 2026-12-23 12:06 SGT
+
+- Reused the unchanged candidate's focused correctness result from 11:00 SGT: exact OR/AND/XOR parity and input ownership passed. No candidate source changed.
+- The fresh read-only host screen at 12:00:36 SGT reported load1/load5/load15 `11.93/11.24/10.30` on 32 CPUs. All three exceed the schedule's strict `<8` load limit. No CH-038 runner was active; no setup, A/A, or candidate timing started. The one-shot receipt remains absent. This is a host deferral, not a measured candidate result or rejection.
+- `make -s optimization-tmp-current-status` returned total `0`, `remaining: []`. The exact CH-038 process scan found no runner. No temporary files were created by this read-only screen.
+- [x] 2026-12-23 12:02 (0:06) Recorded the fresh CH-038 host deferral, validated the Markdown, and verified no runner or task-owned temporary files were present.
+- The guarded `make -s benchmark-ch038-bitmap-setops-paired-002` run at 12:04 SGT deferred in prewarm at load1/load5/load15 `15.12/12.58/10.99`, with 10 runnable tasks on 32 CPUs. It exited `2` before setup or timing. The runner reported its exact `/tmp/hatrie-ch038-bitmap-gt2uo81e` scratch removed; immediate owned-temp audit returned total `0`, `remaining: []`, and exact path verification confirmed removal. The schedule receipt remains absent.
+- [x] 2026-12-23 12:06 (0:02) Ran the guarded CH-038 prewarm gate, recorded its host deferral, and verified scratch and receipt state.
+- [ ] Run the one-shot schedule 002 after a fresh strict prewarm gate passes; record all nine matched results and reject/restore the candidate if any registered gate fails.
+- The prior staging request remains stopped after the runtime refusal recorded in CP3974; do not resubmit it automatically.
+- Current whole-file checkbox count: 25,447 complete / 9,175 unfinished; older snapshots are historical.
+
+## Active checkpoint — CP3976 CH-038 host deferral and open-idea refresh — 2026-12-23 11:55 SGT
+
+- Re-fetched the verified `origin/master` from `git@github.com:kokizzu/hatrie_cache.git`; `master` and `origin/master` remain at `6ae88566fd22c34c40e86f16b96afce97aa6afe2`, zero ahead/behind. Existing dirty paths were preserved; no files were staged.
+- Fresh screens at 11:43:50 and 11:48:14 SGT were `7.79/8.38/8.56` with 10 runnable tasks and `9.65/9.01/8.76` with 4 runnable tasks, respectively, on 32 CPUs. Both failed the strict `<8` load gate; schedule 002 remains unconsumed with no runner, receipt, scratch, A/A timing, or candidate result.
+- The 11:55:10 SGT screen was `13.17/11.77/10.10`, with 11 runnable tasks on 32 CPUs. All load and runnable limits failed. No CH-038 runner, scratch, or receipt was present, so the schedule was not started.
+- `make -s inspect-open-ideas` surfaced 17 partially adopted/open rows: CH-004/006/011/012/037, MZ-004/009/011/025/026/028/029/034/035/036/045, and TT-024. This inventory is not a count of eligible behavior-preserving optimizations; the unique eligible count remains unknown.
+- Screened the 17 rows against the current crosswalk, source callers, benchmark notes, and failed-attempt register. No additional candidate qualifies for a new unchanged-behavior implementation: CH-004/006/011/012, MZ-004/009/011/029/034/036 have open feature/integration contracts; CH-037's direct columnar path, MZ-025's canonical-key path, MZ-028's small-batch order path, and MZ-045's EXPLAIN workload reuse are already implemented, while their open portions are broader or unqualified. MZ-026 lacks a non-test caller and has no saved CPU gain; MZ-035 lacks a current in-tree caller and its headline comparison is not equivalent work; TT-024's update-delta controls are closed for instability. CH-038 remains the current approved measured candidate.
+- The CH-038 runner is not active. The immediate owned-temp audit returned total `0`, `remaining: []`.
+- [x] 2026-12-23 11:50 (0:07) Revalidated primary synchronization, recorded two fresh CH-038 gate deferrals, and refreshed the open-idea queue without disturbing existing work.
+- [x] 2026-12-23 11:56 (0:08) Screened all 17 current partially adopted/open rows against existing owner, caller, benchmark, and no-retry evidence; none adds a newly qualified candidate.
+- CH-038 schedule 002 remains pending in CP3975; run it only after a later fresh strict gate. Publication remains pending under CP3974 due the recorded runtime refusal; do not resubmit the staging request automatically.
+- Current whole-file checkbox count: 25,445 complete / 9,174 unfinished; older snapshots are historical. The SQL optimization queue remains last recorded at 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
+## Active checkpoint — CP3975 CH-038 schedule-002 resumed host screen — 2026-12-23 11:39 SGT
+
+- Reused the 11:00 SGT CH-038 exact parity result for the unchanged selective candidate: all nine OR/AND/XOR shape cases matched the frozen baseline and preserved both input bitmaps. No Go test was rerun in this continuation.
+- Reviewed the published runner path: it archives current `master` as the baseline, overlays the same fixture into both workspaces, overlays only `bitmap_aggregates.go` into the candidate, checks parity, then runs the same nine workloads under the registered pinned-CPU A/A and baseline/candidate schedule.
+- Read-only host screens at 11:32:11 and 11:34:25 SGT were respectively `7.13/7.93/8.67` (4 runnable) and `7.48/7.74/8.50` (7 runnable) on 32 CPUs. Both failed the strict `<8` load gate on load15. The runner was not invoked, no scratch was created, no timing or schedule receipt exists, and there is still no candidate performance result.
+- A fresh 11:36:38 SGT screen was `7.36/7.71/8.39`, with 17 runnable tasks on 32 CPUs. Load15 and runnable count failed their strict limits. No CH-038 process or scratch was present and the one-shot receipt remained absent, so schedule 002 was not started.
+- A fresh 11:39:02 SGT screen was `13.39/9.11/8.77`, with 9 runnable tasks on 32 CPUs. All three load windows and the runnable count failed the strict gate. No schedule timing was started.
+- The immediate owned-temp audit returned total `0`, `remaining: []`; there was no active CH-038 process or schedule-002 receipt. This is a host deferral, not a candidate rejection; keep the candidate unaccepted.
+- [x] 2026-12-23 11:40 (0:09) Reconciled the runner and benchmark plan, reused the verified parity result, recorded four fresh host-gate deferrals, and verified the checkpoint Markdown.
+- [ ] Run the one-shot schedule 002 after a fresh strict prewarm gate passes; record all measured outcomes and reject/restore the CH-038 production change if any registered control or candidate gate fails.
+- Publication remains pending under CP3974 because the earlier staging-patch request was refused by the runtime hook. Do not resubmit that staging request automatically.
+- Current whole-file checkbox count: 25,443 complete / 9,174 unfinished; older snapshots are historical. The SQL optimization queue remains last recorded at 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
+## Active checkpoint — CP3974 CH-038 schedule-002 correctness pass and host-gate deferral — 2026-12-23 11:00 SGT
+
+- `make -s test-ch038-bitmap-setops-parity` passed exact bitmap results and input-ownership checks (`hat/hatSql`, 0.015s). The test target took about 31s wall time and reported `scratch_removed=true` for `/tmp/hatrie-ch038-parity.yGudpO`; the immediate owned-temp audit returned total `0`, `remaining: []`, and the exact path was absent.
+- A fresh read-only sample at 11:00:41 SGT reported load1/load5/load15 `13.74/9.18/9.19`, with 3 runnable tasks on 32 CPUs. All load values exceed the strict `<8` limit. No benchmark runner was invoked after this sample; no A/A or candidate timing ran, and the schedule-002 receipt remains absent.
+- A later sample at 11:08:58 SGT reported `14.27/9.52/8.90`, with 10 runnable tasks on 32 CPUs; every load value and the runnable count failed the gate. No CH-038 process was active. A follow-up process snapshot showed unrelated CPU-heavy work, including `wineboot.exe`, `cc1`, ClickHouse, and browser processes; none was stopped.
+- After a 60-second wait, the 11:11:40 SGT sample was `10.85/10.14/9.26`, with 6 runnable tasks on 32 CPUs. Load still failed the strict `<8` limit. No CH-038 runner was active and the one-shot receipt remained absent.
+- The 11:13:07 SGT sample was `9.67/9.87/9.23`, with 6 runnable tasks on 32 CPUs. All three load values still failed the strict `<8` limit; no CH-038 runner or schedule receipt was present.
+- The 11:25:48 SGT sample was `8.07/8.79/9.07`, with 6 runnable tasks on 32 CPUs. Load1/load5/load15 each remained above the strict `<8` limit; no CH-038 runner or schedule receipt was present.
+- On resume, the 11:27:47 SGT sample was `10.45/9.47/9.27`, with 4 runnable tasks on 32 CPUs. All loads still failed the strict limit; no CH-038 runner or receipt was present.
+- The 11:29:50 SGT sample was `8.94/9.08/9.14`, with 6 runnable tasks on 32 CPUs. Every load value exceeded the strict `<8` limit; the runner and schedule receipt remained absent.
+- Schedule 002 remains unconsumed. This is a host deferral, not a candidate performance result. Keep the selective candidate unaccepted and retry only after a later fresh strict prewarm gate.
+- [x] 2026-12-23 11:00 (0:01) Re-ran CH-038 exact parity, recorded the fresh host-gate deferral, and verified test scratch cleanup.
+- The runtime command hook refused the reviewed patch-file write with `Invalid Bash syntax at line:column 1:55`; the patch stayed empty and was removed. I stopped that staging request without retrying another way. The evidence and docs remain in the worktree; publication is pending.
+- [ ] Publish this checkpoint on verified `master` (blocked by the command-hook refusal above; do not retry this staging request).
+- Current whole-file checkbox count: 25,462 complete / 9,257 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
 
 ## Active checkpoint — CP3973 CH-038 schedule-002 runner deferral — 2026-12-23 10:33 SGT
 
@@ -296,6 +1673,19 @@
 - Publication receipt: `271ab4158a23c1df133c8145ab39aa3ffaee5750` was pushed to `origin/master`; the 10:23 SGT post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
 - [ ] Run schedule 002 only after a later fresh strict prewarm gate; compare all nine planned workloads and record the result, including rejection or rollback if a threshold fails.
 - Current whole-file checkbox count: 25,459 complete / 9,255 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
+
+## Active checkpoint — CP3971 T236 mailbox crosswalk — 2026-12-23 10:09 SGT
+
+- T236 had no crosswalk entry. Added its source-to-source relationship to the T-U30 scheduler row: TT-033/TT-034, TR-54, and RPD-014/RPD-019 are adjacent worker-scheduling owners, while the T236 mailbox is a separate worker-to-worker communication API. No exact FTS/Product mailbox owner was found.
+- Reconciled CP1967/CP2072 with current primary and the exact SHA: no mailbox implementation, current consumer, retained candidate source, correctness/stress fixture, or raw benchmark logs are present. The branch-only try/block samples are 225.4/227.1 ns/op (0 B/op, 0 allocs); the separate batch-only sample changes consumer work and reports more bytes/allocations. Defer as a new uncalled API, not a measured current-path regression; do not retry unchanged.
+- [x] 2026-12-23 11:18 (0:00) Validated the T236 crosswalk and source inventory: four self-test cases passed; Product Idea Gaps coverage is 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool; inspiration inventory and crosswalk checks passed, with reverse-reference counts 87/151 Engine, 96/163 Backlog, and 119/154 Round 2. Immediate owned-temp audit returned total `0`, `remaining: []`.
+- [ ] Publish the T236 crosswalk and benchmark disposition on verified `master`; the relevant `BENCHMARK.md` and `GOAL_PROGRESS.md` also contain the unpublished CH-038 checkpoint, and the earlier staging request remains stopped.
+- [ ] Retry CH-038 schedule 002 only after a later fresh strict prewarm gate.
+- [ ] Rerun CH-048 schedule 002 only after a fresh strict gate and complete stable controls.
+- [ ] Requalify M052ae with a materially different stable A/A control.
+- [ ] Recheck MZ-035 only after a fresh eligible `8/8` host sample.
+- [ ] Continue source-to-source mapping and derive the unique eligible optimization count.
+- Current whole-file checkbox count: 25,458 complete / 9,254 unfinished; older snapshots are historical. The SQL optimization queue remains 269 complete / 117 unfinished; the globally unique eligible count remains unknown.
 
 ## Active checkpoint — CP3970 T237 connection-pool crosswalk — 2026-12-23 10:03 SGT
 
