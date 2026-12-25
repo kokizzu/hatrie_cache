@@ -5,7 +5,8 @@ goal. The first pass recorded 23 rows; a second pass adds five patterns from
 the November 2026 R2 report, the third pass adds three patterns from the
 current Redpanda documentation, and the fourth pass adds one pattern,
 bringing that screen to 32 rows. The fifth and sixth passes refined existing
-rows; a seventh current-source pass adds two; an eighth current-source pass adds one, for 35 rows total.
+rows; a seventh current-source pass adds two; an eighth current-source pass
+adds one, and a ninth current-source pass adds two, for 37 rows total.
 It remains a seed, far short of the hundreds-item Redpanda
 inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
@@ -104,9 +105,11 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-034 | Stream compacted output through bounded multipart buffers so peak memory follows the configured part size rather than the full rewritten object. | `UploadRemotePartMultipart` accepts a complete `[]byte`, calculates the object checksum, then passes slices to each part without making per-part copies. The uploader therefore still retains the full caller payload. No non-test caller was found; CH-U31 tests cover sequential ordering, resume, errors, and cancellation, while its no-op-store benchmark does not measure large-object peak memory. No RPD-034-specific failed attempt or matched object-store workload was found. | Conditional/parked: the current API has no streaming source and an `io.Reader`/range upload interface would add a new contract. Reopen only if an existing caller can provide bounded chunks without changing current upload ordering, checksum, cancellation, or resume behavior, and a large-object memory/throughput workload is measured. Keep distinct from RPD-023, which is specifically concurrent part completion. |
 
 | RPD-035 | Compress complete producer message batches so repeated records share codec work and reduce network and storage bytes; larger batches or linger can trade latency and producer memory for efficiency. | The existing command request path compresses a whole serialized request, including command batches, when its opt-in threshold is enabled. Replication batch bodies also use the existing size threshold. Wire tests cover encoding and decoding. The saved ten-command JSON batch comparison reports 1.53x CPU time and 62.75x smaller wire bodies with gzip; protobuf reports 1.44x CPU and 68.37x smaller wire bodies. No RPD-035-specific failed attempt was found. | Existing overlap, not a new optimization. Keep the current opt-in and threshold behavior; do not infer a local gain from Redpanda's producer workload. See [producer batching and compression](https://docs.redpanda.com/streaming/current/develop/produce-data/configure-producers/) and [local request compression measurements](BENCHMARK.md#public-command-request-compression). |
+| RPD-036 | Share cloud-operation throughput quota at node scope instead of enforcing independent per-shard buckets, so the rate limit reflects a node-wide budget. | Redpanda 26.3.1 reports a per-node cloud-operation bucket replacing per-shard buckets. Hatrie's `hatRate` token buckets are per key; its 64 shards protect the map and do not define per-shard quota. `compactionIOThrottle` is one scheduler-scoped serial deadline, not a node-wide quota over independent partitions. No Hatrie cloud-storage throughput owner, shard quota profile, or matched workload was found. No RPD-036-specific failed attempt exists. | Conditional/parked: no matching multi-shard Hatrie quota owner or workload. Do not pool caller-visible rate limits or change scheduling semantics based on Redpanda's result. Reopen only if a current owner has independent shard quotas and measured stranded capacity, with exact per-shard/per-node admission and cancellation parity. See [Redpanda 26.3 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/). |
+| RPD-037 | Resume quota-throttled work at the exact next eligible time rather than polling on a fixed interval. | `hatStorage.compactionIOThrottle.wait` advances a shared `nextAvailable` deadline and waits on `time.NewTimer(wait)` or context cancellation; it does not poll on a fixed tick. `hatRate` is nonblocking token-bucket admission and has no queued waiter. No focused throttle test, matched performance benchmark, or RPD-037-specific failed attempt was found. | Existing overlap in the compaction I/O throttle; no additional scheduler or API is selected. Preserve its deadline ordering and cancellation behavior. Do not count Redpanda's release note as a Hatrie performance result. See [compaction I/O throttle](hat/hatStorage/compaction_scheduler_io.go) and [Redpanda 26.3 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/). |
 
-The current 35-row screen classifies no implementation-ready candidates,
-twenty existing or partial overlaps, twelve conditional or parked patterns,
+The current 37-row screen classifies no implementation-ready candidates,
+twenty-one existing or partial overlaps, thirteen conditional or parked patterns,
 and three exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
@@ -189,3 +192,20 @@ measurements. This supports the general cache-pressure question in RPD-011 but
 does not identify a transferable mechanism for `RemotePartCache.makeRoomLocked`
 or justify retrying either unchanged-source A/A schedule. RPD-011 remains
 partial overlap, with candidate timing unrun and production unchanged.
+
+## 2026-12-25 CP4154 — current Redpanda source screen
+
+The [current Redpanda release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/)
+list v26.3.2 as the latest patch, while the quota,
+throttle, cache telemetry, local timequery, local disk-management, and
+`__consumer_offsets` batch-cache improvements screened here are in the v26.3.1
+section. RPD-036 and RPD-037 record the two distinct quota mechanisms. The new
+`lru_tail_age_seconds`, ghost-hit/byte counters, and chunk-reuse metrics refine
+RPD-018's cache-demand question, but Hatrie's `RemotePartCacheStats` exposes
+aggregate entries, bytes, hits, misses, loads, admissions, evictions, and
+uncached loads; it has no ghost-history, tail-age, or chunk-source counters.
+The release's local timequery and disk-space CPU claims provide no algorithm
+or matching Hatrie segment owner. Its offset-cache and per-partition
+state-machine snapshot details also have no matching Kafka coordinator or
+snapshot scheduler in this repository. No further row or local performance
+claim was selected.
