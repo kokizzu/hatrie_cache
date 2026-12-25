@@ -3543,3 +3543,31 @@ snapshot is a restore path, not a SQL candidate owner. Neither establishes an
 additional behavior-preserving SQL optimization. This pass changes no SQL row
 state, benchmark schedule, or source-catalog count and does not claim a global
 unique or eligible optimization total.
+
+### Round 2 rows without a Product Idea Gaps link — CP4182
+
+The current reverse-reference audit leaves 34 of 154 Round 2 IDs without a
+direct Product Idea Gaps reference. Their source-local states are 25 `[x]` and
+nine `[ ]`, with no deferred marker:
+
+`C217`, `C218`, `C219`, `M206`, `M207`, `M208`, `M213`, `M217`, `M218`,
+`M219`, `M220`, `M222`, `M239`, `M240`, `M241`, `M248`, `T208`, `T209`,
+`T218`, `T219`, `T223`, `T225`, `T230`, `T231`, `T233`, `T234`, `T243`,
+`T244`, `T245`, `T246`, `T247`, `T248`, `T249`, and `T250`.
+
+None of these 34 is a remaining eligible behavior-preserving optimization on
+an existing in-repository production path. The 25 checked rows describe
+capabilities already represented on primary; their documented opt-in APIs,
+added query or lifecycle behavior, absent callers, and the already-landed
+T089b queue fast path do not create another eligible candidate. The nine open
+rows are `M222`, `M240`, `M248`, `T208`, `T209`, `T219`, `T230`, `T231`, and
+`T233`; their existing records identify additive replication, diagnostic,
+cache, quorum, backpressure, index, feed, audit, or transaction behavior, with
+missing callers and/or closed adverse or invalid evidence. Preserve the
+specific no-retry notes in the Round 2 entries and `BENCHMARK.md`.
+
+This closes only the Round 2 source-local eligibility screen at `0/34`. It
+does not assert that every one of these IDs has an exact semantic counterpart
+in another catalog, and it does not reduce the 34-row Product-reference gap.
+The global deduplicated eligible count remains unknown until all source-row
+identity edges and adoption states are reconciled.

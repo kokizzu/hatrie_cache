@@ -68905,3 +68905,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Publication evidence is in `BENCHMARK.md` under CP4179. The wire-path screen remains complete; the global catalog reconciliation checkbox stays open.
 - [x] 2026-12-26 07:00 (0:20) Added complete inventory denominators and the dated, path-specific `0/4` eligible count for the saved wire screen without repeating its passing test; documentation validation passed, owned temp paths were absent, and the change is published in `ee052f84bb9793175f0ca75ce01a33745a5c185e`.
 - Publication receipt: CP4180 commit `ddf7c22092c667c118ce9806a903f8bc6d6209ad` and this CP4181 note commit `ee052f84bb9793175f0ca75ce01a33745a5c185e` are on `origin/master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+
+## CP4182 — Round 2 unlinked-row eligibility slice — 2026-12-26
+
+- The refreshed core crosswalk audit reports 88/151 Engine, 98/163 Backlog, and 120/154 Round 2 IDs referenced by Product Idea Gaps. This slice is the 34 Round 2 IDs without a direct Product reference; the full list and source-local disposition are in `INSPIRATION_CROSSWALK.md` under CP4182.
+- The Round 2 catalog records 25 checked, nine open, and zero deferred among those 34. Reused the checked-in row-level implementation, benchmark, current-caller, and failed-attempt notes. None clears the existing-current-path, behavior-preserving optimization gate: checked entries are already represented capabilities, while open entries are additive or diagnostic contracts, lack a production caller, or have closed adverse/invalid evidence.
+- Slice result: 0/34 currently eligible. This does not settle semantic identity edges for all 34 rows or change any source-reference denominator. The global deduplicated eligible count remains unknown; the CP4178 all-catalog reconciliation item stays open.
+- No Go test or benchmark ran. The inventory command `make -s inspect-core-catalog-crosswalk` and the immediate owned-temp audit both completed; the audit reported `total: 0`, `remaining: []`. No source or candidate schedule changed.
