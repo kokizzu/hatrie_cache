@@ -295,10 +295,10 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 ## Redpanda screen disposition
 
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
-for all 43 source rows. Current classifications are:
+for all 45 source rows. Current classifications are:
 
 Current row counts: zero implementation-ready candidates, twenty-two existing
-or partial overlaps, sixteen conditional or parked patterns, and five exclusions.
+or partial overlaps, eighteen conditional or parked patterns, and five exclusions.
 
 - Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-019`, `RPD-020`, `RPD-024`, `RPD-029`, `RPD-030`, `RPD-031`, `RPD-035`, `RPD-037`, `RPD-043`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
@@ -572,12 +572,14 @@ or partial overlaps, sixteen conditional or parked patterns, and five exclusions
 - `RPD-040` is timestamp-based Kafka `ListOffsets` tail lookup; Hatrie has no Kafka log/offset owner. `RPD-041` is replicated-log partition movement and recovery; Hatrie has no corresponding transfer owner. Both are excluded from the current repository scope.
 - `RPD-042` concerns Parquet writer metadata retention. Hatrie's exporter has no measured application caller or large-export profile; forced flushes change row-group layout and do not implement the dependency-level retention change. Keep it parked, and do not conflate unrelated import A/A failures with export evidence.
 - `RPD-043` concerns Parquet page indexes. `ExternalTables.WriteParquet` already uses `parquet-go v0.32.0`, which writes column and offset indexes by default; `ImportParquet` materializes all rows and has no page-selective query path. `ZoneMapIndex` is an adjacent in-memory min/max index, not a Parquet reader. No page-index-specific attempt or application workload exists; the T-U55 no-caller history and RPD-042 import-ownership failures are different methods. Keep this as dependency overlap with no implementation candidate.
-- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`, `RPD-042`.
+- `RPD-044` gates L0 garbage-collection health polling on activity; no matching Hatrie remote health poller or reconciler exists, and the Redpanda release gives no algorithm or comparable measurement. Keep parked until an existing monitor has an idle-poll cost to measure.
+- `RPD-045` coalesces L0 health probes from shard to broker scope; Hatrie has no broker/shard health topology. RPD-036's shared quota and RPD-039's waiter wake fan-out are different owners, not prior attempts. Keep parked until a current multi-shard monitor can preserve report freshness and errors under matched request-count/latency controls.
+- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`, `RPD-042`, `RPD-044`–`RPD-045`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`, `RPD-040`–`RPD-041`.
 
 No Redpanda row is currently an implementation-ready optimization after this
 screen. The global cross-catalog eligible count remains unknown. Redpanda has
-43 screened rows, still far short of the hundreds of ideas in the larger goal.
+45 screened rows, still far short of the hundreds of ideas in the larger goal.
 
 ## Redpanda R2 second-pass mapping
 
