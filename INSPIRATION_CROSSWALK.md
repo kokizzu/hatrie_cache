@@ -2826,6 +2826,55 @@ optimization of a current caller path. See [MZ-16 checkpoint semantics](MZ016_KA
 [MZ-16 measurements](BENCHMARK.md#mz-016-durable-kafka-source-checkpoints),
 and the [separate M228 review](BENCHMARK.md#defer-m228-exactly-once-source-restart-new-api-contract-001).
 
+### Backlog owner detail: MZ-17 source transaction grouping
+
+Backlog `MZ-17` and Product Idea `M-U19` describe the same additive
+cross-relation source transaction envelope. The current owner is
+`hatSql.SQLSourceTransactionEnvelope` over
+`SQLSourceIngestionCoordinator.IngestEnvelope`: it normalizes source offsets
+and relation names, rejects conflicting reuse of a transaction ID, coalesces
+concurrent duplicates, and retains the commit marker only after the apply
+callback succeeds. Envelope snapshots preserve relation membership. The
+callback still owns atomic application and crash-safe idempotency in the
+external destination; the coordinator cannot roll back arbitrary external
+side effects.
+
+The shared `IngestEnvelope` primitive is used by
+`KafkaTableSource.applyKafkaTableBatchLocked` with a single table relation.
+The descriptive envelope constructor has only its definition and a test
+reference, and no non-test application caller submits a multi-relation
+envelope. Backlog `MZ-16` and `CH-46` therefore reuse the one-relation source
+primitive, but do not establish a multi-relation production workload. Count
+the shared implementation once and keep the multi-relation API's distinct
+behavior visible.
+
+Focused tests cover grouping and restore, conflicting IDs and retry after
+callback failure, malformed input atomicity, defensive copies, and concurrent
+single-flight commit. The saved five-sample comparison is 649.4 ns/op,
+649 B/op, and 8 allocations for relation-free ingestion versus 717.9 ns/op,
+713 B/op, and 10 allocations for a two-relation envelope (1.11x latency,
+1.10x bytes, and two extra allocations). This measures the bounded metadata
+cost of added transaction semantics; it is not a behavior-preserving
+optimization or evidence of a current multi-relation caller. See the
+[M-U19 benchmark](BENCHMARK.md#mu-019-source-transaction-envelopes) and
+[envelope contract](MU019_SOURCE_TRANSACTION_ENVELOPE.md).
+
+Engine `MZ-013` checkpoints source offsets with a command-journal sequence,
+an adjacent recovery owner. Engine `MZ-017` is the numeric collision for
+parallel source hydration/partition restore workers; Materialize I/O `MIO-002`
+concerns parallel initial snapshots, not transaction grouping. Round 2 `M227`
+coordinates snapshot offsets with the first live frontier, a related but
+different cutover boundary. No exact FTS/Tantivy source transaction owner was
+found; `FTS-029` batches text-index mutations. No exact Redpanda owner was
+found; `RPD-001` batches writes generally, `RPD-003` pipelines ordered live
+replication, and `RPD-004` reconciles durable remote fragments.
+
+No MZ-17-specific failed implementation or rolled-back optimization was
+found. The unstable restore-worker calibration recorded for Engine `MZ-017`
+is a numeric collision and must not be attributed to this row. MZ-17/M-U19 is
+an additive transaction contract and is excluded from the eligible
+behavior-preserving optimization count.
+
 ## Round 2 M217/M218 — point-lookup arrangement and planner
 
 These two Round 2 rows form one opt-in SQL point-lookup family: M217 maintains
