@@ -68,6 +68,7 @@ are not Hatrie measurements.
 | FTS-052 | Tantivy 0.27 exposes postings `rank()` to count document IDs below a target using the block skip list, without scanning earlier postings. | Hatrie's `RoaringBitmap` postings support membership and cardinality but have no rank/select API; no current text-postings caller requests an ordinal count below a row ID. FTS-014 concerns rank in sparse optional-column blocks, and FTS-005 concerns intersection seek, so both are adjacent structures. No local rank workload, benchmark, or failed attempt was found. | No current posting-rank owner or caller. Keep parked until an existing path needs rank and a matched scan-versus-index workload plus exact boundary parity can be measured. Do not add an unused public API. See the [Tantivy changelog](https://github.com/quickwit-oss/tantivy/blob/main/CHANGELOG.md). |
 | FTS-053 | Tantivy 0.27 adds experimental `jitexpr` compilation for calculated expressions, including predicates over fast fields and computed aggregation values. | `CompiledSQLQuery` caches an immutable parsed SQL template, while `evalSQLExpr` and `evalSQLExprBatch` still evaluate the expression tree. Hatrie already has narrower typed predicate kernels, prepared regex and `IN` programs, and native dataflow plans; none is general machine-code JIT. No local JIT-vs-evaluator benchmark or current caller workload isolates this path. | Screened and parked: Round 2 C213 explicitly keeps machine-code JIT out of scope. Tantivy's changelog gives no local-transferable speed measurement. Do not add a JIT runtime or dependency under this checkpoint. Reconsider only after scope approval, a named hot expression workload, exact NULL/type/error/UDF parity, and stable same-source controls. C214's Wasm UDF and T-U04's Lua/runtime function work are adjacent, not equivalent owners. Source: https://docs.rs/crate/tantivy/0.27.0/source/CHANGELOG.md |
 | FTS-054 | OpenSearch doc-value skip indexes keep hierarchical min/max ranges per document interval. During date-histogram collection, they skip intervals outside a bucket, bulk-count filtered matches when all values fall in one bucket, and fall back to per-document work across bucket boundaries. | Hatrie's `ColumnarNumericSegments` already skips disjoint segments for numeric predicates, and SQL supports grouped aggregates and `WITH FILL`; there is no aggregate-side block index or filtered-row popcount path. `TypedTable.Histogram()` is an independent snapshot API with no current SQL executor caller. CH-U11 recommends JSON-path equality skip indexes, and Backlog CH-24 measures predicate-pruning usefulness; neither owns bucket collection. | Conditional aggregate-side candidate, not a measured Hatrie result. OpenSearch reports 28x p90 for a pure date histogram and 40% lower p90 for histogram plus metrics on its `http_logs` workload; those figures do not transfer to Hatrie. The prior range-histogram planner regression (+59.3% broad, +17.0% selective latency) is a distinct method and remains closed. Reconsider only for an existing grouped time-bucket workload, with exact filtered membership, NULL, ordering, and mixed-metric parity plus stable same-source controls. Source: https://opensearch.org/blog/beyond-filter-rewrite-how-doc-value-skip-indexes-accelerate-aggregations-in-opensearch/ |
+| FTS-055 | Vespa fast-search map fields index a single encoded key/value pair as one searchable value, avoiding per-document key/value subexpression intersections for supported map equality and numeric-range queries. | Hatrie's `ColumnarMapColumn` stores sorted per-row keys and values; `Lookup` binary-searches a row. The existing `SQLJSONPathSkipIndex` is a per-path segment Bloom filter and exact-checks candidate rows, so it is related but not a row-level composite pair posting. No local composite map-pair index was found. | Conditional internal index-sidecar candidate only for a measured current JSON map query. Preserve existing SQL syntax and exact fallback for unsupported or unindexed shapes. Vespa describes over 100x improvement in its Graviton 4 experiment but omits directly comparable Hatrie workload data. FTS-011's multi-path `JSON_EXISTS` row-local scan is a different method: v5 closed on unstable resource controls and v6 deferred at the host gate before timing. Do not retry either unchanged. Reconsider an index-sidecar candidate only with exact missing/null/key/value/update parity, bounded memory accounting, and stable same-source comparison against both the current path skip index and full scan. Source: https://blog.vespa.ai/fast-map-search/ |
 
 ## Screen result
 
@@ -229,6 +230,29 @@ count included the 2026-12-25 screened rows below.
   a distinct method and remains closed. Keep this candidate conditional on an
   existing grouped time-bucket workload, exact parity, and stable controls.
 - No production code or benchmark changed. The FTS catalog now has 54 rows.
+
+## 2026-12-25 CP4158 Vespa fast-search map-field screen
+
+- Vespa documents a generated fast-search map field that indexes an encoded
+  key/value pair as one value. Its `mapMatch` path avoids intersecting the
+  documents and per-document element positions from separate key and value
+  subexpressions. The article reports more than 100x on its Graviton 4 test;
+  those source results are not comparable Hatrie measurements.
+- Hatrie's `ColumnarMapColumn.Lookup` binary-searches sorted key spans per row.
+  `SQLJSONPathSkipIndex` is a per-path, per-segment Bloom summary that narrows
+  candidate rows and leaves exact predicate evaluation in place; it is partial
+  overlap rather than a direct composite pair index.
+- FTS-011's same-field, multi-path `JSON_EXISTS` row-local scan is adjacent but
+  uses a different query shape and algorithm. Its v5 A/A closed on resource
+  instability and v6 deferred at the fresh host gate before timing. Do not
+  retry either unchanged. Keep a new index-sidecar candidate conditional on a
+  matched current equality/range workload, exact missing/null/update parity,
+  bounded retained-memory accounting, and stable controls.
+- Vespa's September 2026 latency-bounded ANN feature changes recall and has no
+  Hatrie vector-search owner; separate ranking controls change result order.
+  Neither is selected under this behavior-preserving goal.
+- No production code or benchmark changed. The supplementary FTS map now has
+  55 rows; core source total remains 657 and Redpanda remains 39.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

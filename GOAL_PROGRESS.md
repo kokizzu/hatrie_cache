@@ -68659,3 +68659,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   source rows. The global unique eligible optimization count remains unknown.
 - [x] 2026-12-25 22:18 (0:03) Validated FTS-054 in the 15-case audit, 54-row source audit, 54/54 primary crosswalk, Redpanda 39-row audit, benchmark Markdown, and diff check; owned-temp status was zero after each validator.
 - [x] 2026-12-25 22:22 (0:04) Published CP4157 as `285f89035936fcbb6b4d4166df22e530d9c48c9f`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+
+## CP4158 — Vespa fast-search map-field screen — 2026-12-25
+
+- Preflight fetched verified `origin/master` at `c5231e4076e656bf77cef3c27e2c3e6997bebc35`; local `master` matched with zero ahead/behind. The index was empty. Preserved the 144 unrelated dirty paths.
+- Screened Vespa's fast-search map-field article and September 2026 newsletter. Added FTS-055 for indexing a composite map key/value pair; Vespa's reported >100x result is source-specific and not a Hatrie measurement.
+- Hatrie's `ColumnarMapColumn.Lookup` searches each row's sorted keys. Existing `SQLJSONPathSkipIndex` is a per-path segment Bloom summary with exact row checks, so it is partial overlap, not a row-level composite-pair index.
+- Kept FTS-011 separate: its multi-path `JSON_EXISTS` row-local scan v5 closed on unstable controls and v6 deferred before timing at the host gate. The composite index is a different algorithm; do not retry either FTS-011 schedule unchanged. Vespa's time-bounded ANN affects recall and has no local vector-search owner, so it is not selected.
+- Baseline FTS self-test passed 15 cases, source audit passed 54 rows, crosswalk passed 54/54, and benchmark Markdown validation passed. Each was immediately followed by owned-temp status `total: 0`.
+- [x] 2026-12-25 22:28 (0:03) Screened Vespa's composite map key/value index against Hatrie's current JSON path and map owners, existing benchmark evidence, and the FTS-011 no-retry history; selected a conditional sidecar candidate only.
+- [x] 2026-12-25 22:29 (0:05) Passed the 15-case audit self-test, 55-row FTS source audit, 55/55 crosswalk, benchmark Markdown validation, and diff check; owned-temp status was zero after each validator.
+- [ ] Publish CP4158 to verified `origin/master`, fetch, and verify zero ahead/behind.
