@@ -67,6 +67,7 @@ are not Hatrie measurements.
 | FTS-051 | Lucene 10.6.1 reduces Hunspell dictionary-load allocations and makes input-cleaning and word-case checks cheaper. | Hatrie has no Hunspell analyzer, stemming pipeline, or spell-check dictionary loader. `hatDictionary` is a bounded cache for caller-provided dimension values, not a lexical dictionary; `TextTokenPositions` tokenizes Unicode text without morphology. No matching local benchmark or failed attempt was found. | No transferable current owner. Keep this as a screened source pattern; do not add a dictionary-loading path or claim a local performance gain. See the [Lucene 10.6.1 release highlights](https://lucene.apache.org/core/corenews.html) and [change log](https://lucene.apache.org/core/10_6_1/changes/Changes.html). |
 | FTS-052 | Tantivy 0.27 exposes postings `rank()` to count document IDs below a target using the block skip list, without scanning earlier postings. | Hatrie's `RoaringBitmap` postings support membership and cardinality but have no rank/select API; no current text-postings caller requests an ordinal count below a row ID. FTS-014 concerns rank in sparse optional-column blocks, and FTS-005 concerns intersection seek, so both are adjacent structures. No local rank workload, benchmark, or failed attempt was found. | No current posting-rank owner or caller. Keep parked until an existing path needs rank and a matched scan-versus-index workload plus exact boundary parity can be measured. Do not add an unused public API. See the [Tantivy changelog](https://github.com/quickwit-oss/tantivy/blob/main/CHANGELOG.md). |
 | FTS-053 | Tantivy 0.27 adds experimental `jitexpr` compilation for calculated expressions, including predicates over fast fields and computed aggregation values. | `CompiledSQLQuery` caches an immutable parsed SQL template, while `evalSQLExpr` and `evalSQLExprBatch` still evaluate the expression tree. Hatrie already has narrower typed predicate kernels, prepared regex and `IN` programs, and native dataflow plans; none is general machine-code JIT. No local JIT-vs-evaluator benchmark or current caller workload isolates this path. | Screened and parked: Round 2 C213 explicitly keeps machine-code JIT out of scope. Tantivy's changelog gives no local-transferable speed measurement. Do not add a JIT runtime or dependency under this checkpoint. Reconsider only after scope approval, a named hot expression workload, exact NULL/type/error/UDF parity, and stable same-source controls. C214's Wasm UDF and T-U04's Lua/runtime function work are adjacent, not equivalent owners. Source: https://docs.rs/crate/tantivy/0.27.0/source/CHANGELOG.md |
+| FTS-054 | OpenSearch doc-value skip indexes keep hierarchical min/max ranges per document interval. During date-histogram collection, they skip intervals outside a bucket, bulk-count filtered matches when all values fall in one bucket, and fall back to per-document work across bucket boundaries. | Hatrie's `ColumnarNumericSegments` already skips disjoint segments for numeric predicates, and SQL supports grouped aggregates and `WITH FILL`; there is no aggregate-side block index or filtered-row popcount path. `TypedTable.Histogram()` is an independent snapshot API with no current SQL executor caller. CH-U11 recommends JSON-path equality skip indexes, and Backlog CH-24 measures predicate-pruning usefulness; neither owns bucket collection. | Conditional aggregate-side candidate, not a measured Hatrie result. OpenSearch reports 28x p90 for a pure date histogram and 40% lower p90 for histogram plus metrics on its `http_logs` workload; those figures do not transfer to Hatrie. The prior range-histogram planner regression (+59.3% broad, +17.0% selective latency) is a distinct method and remains closed. Reconsider only for an existing grouped time-bucket workload, with exact filtered membership, NULL, ordering, and mixed-metric parity plus stable same-source controls. Source: https://opensearch.org/blog/beyond-filter-rewrite-how-doc-value-skip-indexes-accelerate-aggregations-in-opensearch/ |
 
 ## Screen result
 
@@ -210,6 +211,24 @@ count included the 2026-12-25 screened rows below.
   evidence.
 - The supplementary FTS map now has 53 rows; the five-source core total stays
   657. No product code, Go test, or performance benchmark changed or ran.
+
+## 2026-12-25 CP4157 OpenSearch aggregation skip-index screen
+
+- OpenSearch's doc-value skip-index source describes hierarchical min/max
+  summaries over document intervals. Aggregation collection skips intervals
+  outside a bucket, bulk-counts the filtered document set when an interval is
+  contained in one bucket, and falls back to individual work across boundaries.
+- Hatrie already has numeric segment min/max pruning for predicates and SQL
+  grouped aggregates with `WITH FILL`, but no aggregate-side interval index or
+  filtered-row bitmap popcount path. `TypedTable.Histogram()` is a separate
+  snapshot API without a current SQL executor caller. CH-U11's JSON-path index
+  advisor and Backlog CH-24's pruning telemetry are adjacent, not duplicate owners.
+- OpenSearch reports 28x p90 for a pure date histogram and 40% lower p90 for a
+  histogram with metrics on its `http_logs` workload. These are source-system results,
+  not Hatrie measurements. The earlier range-histogram planner regression is
+  a distinct method and remains closed. Keep this candidate conditional on an
+  existing grouped time-bucket workload, exact parity, and stable controls.
+- No production code or benchmark changed. The FTS catalog now has 54 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

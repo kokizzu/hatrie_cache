@@ -68560,7 +68560,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-25 18:23 (0:09) Added RPD-033/034 and FTS-040/041/042 with source, local-owner, test/benchmark, contract, and failure-history notes; mapped all three FTS rows across the primary catalogs. Updated current counts to Redpanda 34 and FTS 42 / 42; kept PGO and streaming parked, numeric complement A/A closed, query-graph no-owner, and score-threshold behavior excluded. No product code changed and no tests or benchmarks ran; the FTS documentation validator and its self-test count fixture were updated for the new core total.
 - [x] 2026-12-25 18:26 (0:04) Passed `verify-redpanda-ideas` (34 rows), `verify-fts-product-ideas` (42 rows), `verify-fts-catalog-crosswalk` (42 mapped), and `git diff --check`. Reviewed the six intended documentation/validator paths. `optimization-tmp-current-status` returned total 0; it emitted existing duplicate-recipe warnings from the shared dirty root Makefile and exited successfully. No tests or benchmarks ran.
 - [x] 2026-12-25 18:30 (0:03) Published commit `b4fe2438bfc2c3147719d6f208b3019ac6047fe1` to verified `origin/master`; a post-push fetch confirmed `HEAD`, `FETCH_HEAD`, and `origin/master` at that SHA with zero ahead/behind. The six task paths are clean. Preserved 23 unrelated dirty tracked paths and 121 untracked paths.
-- [ ] Continue the broader Redpanda and FTS/Tantivy inventory toward the requested hundreds; select the next source-backed batch after this published screen.
+- [x] 2026-12-25 22:15 (0:09) Selected OpenSearch doc-value aggregation skip indexes as the next source-backed FTS batch; CP4157 records the local-owner and distinct-failure screen as FTS-054.
 
 ## CP4151 — Redpanda batch compression and FTS/Tantivy source screen — 2026-12-25
 
@@ -68630,3 +68630,32 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Baseline checks passed at FTS self-test 15 cases, FTS source/crosswalk 52/52, Redpanda 37 rows, and benchmark Markdown. After the documentation update: FTS self-test 15 cases, FTS source/crosswalk 53/53, Redpanda self-test 7 cases and source audit 39 rows, and benchmark Markdown all passed. The owned-temp target immediately followed every test/validator and returned total 0 each time. Existing duplicate Make recipe warnings came from unrelated dirty Makefile paths.
 - [x] 2026-12-25 22:02 (0:26) Completed the source screen, updated the three inventory/crosswalk documents and FTS audit fixture, and passed the baseline and post-edit catalog checks.
 - [x] 2026-12-25 22:06 (0:04) Published CP4156 as `f0b63490f2d6c892c021fdb35d12f828f73d2017`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+
+## CP4157 — OpenSearch aggregation skip-index screen — 2026-12-25
+
+- Preflight verified the Hatrie checkout on `master`, tracking `origin/master`,
+  at `506df14c8733f2499870315906e93e5230fb041d`; fetch reported zero ahead and
+  behind. Preserved 144 unrelated dirty paths; the index was empty before this
+  task's documentation edits.
+- Screened the official OpenSearch 3.10.1 version history and its doc-value
+  skip-index aggregation article. The mechanism uses interval min/max metadata
+  to skip buckets or bulk-count filtered members, then falls back at bucket
+  boundaries.
+- Added FTS-054 with local ownership and dedup notes. Hatrie already has
+  predicate-side numeric segment pruning and SQL `GROUP BY`/`WITH FILL`, but no
+  aggregate-side interval metadata or filtered-row popcount path. `C210`'s
+  histogram is a snapshot API without an SQL consumer; CH-U11/CH-U49 and
+  CH-22/CH-24 cover different skip-index selection/diagnostic owners.
+- OpenSearch's reported 28x p90 pure-histogram and 40% lower p90 with metrics
+  are source-system results. The prior range-histogram planner regression is a
+  separate closed method; no Hatrie candidate timing or code change is implied.
+  Keep the candidate conditional on a current grouped time-bucket workload,
+  exact result parity, and stable same-source controls.
+- Baseline FTS self-test passed 15 cases, source audit passed 53 rows,
+  crosswalk passed 53/53, and benchmark Markdown validation passed. Each was
+  immediately followed by owned-temp status `total: 0`. Existing Make duplicate
+  recipe warnings came from unrelated dirty paths.
+- Current counts are 54 supplementary FTS rows, 39 Redpanda rows, and 657 core
+  source rows. The global unique eligible optimization count remains unknown.
+- [x] 2026-12-25 22:18 (0:03) Validated FTS-054 in the 15-case audit, 54-row source audit, 54/54 primary crosswalk, Redpanda 39-row audit, benchmark Markdown, and diff check; owned-temp status was zero after each validator.
+- [ ] Publish CP4157 paths to verified `origin/master`, fetch, and verify zero ahead/behind.
