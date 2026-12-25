@@ -1,10 +1,10 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 42 patterns screened as of 2026-12-25.
+Status: supplementary seed map; 45 patterns screened as of 2026-12-25.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
-added to the core 654 row total. No unique eligible count is claimed. Source
+added to the core 655 row total. No unique eligible count is claimed. Source
 benchmarks describe their own products and workloads; their speedup figures
 are not Hatrie measurements.
 
@@ -55,6 +55,10 @@ are not Hatrie measurements.
 | FTS-041 | Lucene [lazily iterates possible query-graph paths](https://lucene.apache.org/core/10_3_1/changes/Changes.html) instead of eagerly materializing every path. | Hatrie's tokenizer and `TokenPostingsIndex` use flat normalized terms; current SQL text predicates have no synonym/query-graph expansion owner. No matching test, benchmark, caller, or prior attempt was found. | No transferable local owner. Do not add synonym graph semantics as an optimization; reconsider only if a current owner and unchanged result/order contract exist. |
 | FTS-042 | Meilisearch's [ranking score threshold](https://github.com/meilisearch/MeiliSearch/releases) stops scanning after the first result below a configured score. | `CH-U48` owns exact ranked top-K retrieval and deterministic result order; there is no threshold option or caller. A score threshold would change result membership and therefore query relevance. No local threshold attempt or benchmark exists. | Excluded from this behavior-preserving optimization scope. Do not add a threshold or treat it as a top-K pruning optimization without a separately requested behavior contract. |
 
+| FTS-043 | Elasticsearch recommends sequential deep pagination with search_after and point-in-time snapshots, avoiding from/size work that grows with earlier pages. | Hatrie already has direct and partitioned SQL keyset pages. Optional AsOfFrontier binds them to an immutable source view; authenticated cursor tokens are also implemented. The saved 100,000-row page-900 comparison measured 840x lower median time, 832x lower heap, and 540x fewer allocations than offset pagination. No pagination-specific failed attempt was found; the closed TT-024 posting-lookup cursor has a different owner. | Existing overlap. Do not add a second FTS cursor contract or change default pagination; keep the existing keyset and snapshot semantics. Source: https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results |
+| FTS-044 | Elastic's best_compression index codec uses a smaller on-disk index to improve page-cache residency for a disk-bound search workload. Elastic reports about 25% smaller indexes and about 50% lower query service time on its own 500-million-document workload. | TT-024 maintains compact sorted postings and can marshal or restore deterministic HTI1 frames through a caller-owned catalog. Hatrie has no segment-backed search reader, page-cache-aware FTS path, or matched disk-bound query benchmark. Existing wire and columnar compression have different owners. No FTS-044-specific failed attempt was found. | Parked: no matching disk-backed search owner or local I/O evidence. Reconsider only after an existing persistent FTS reader is shown to be I/O-bound; do not transfer Elastic's result as a Hatrie measurement. Source: https://www.elastic.co/search-labs/blog/improve-elasticsearch-performance-best-compression |
+| FTS-045 | Elastic's Swiss-style hash tables for its SQL analytics language use compact control-byte fingerprints and SIMD-friendly group probing; Elastic reports 2–3x faster build and iteration for uniform high-cardinality groups in its workload. | Hatrie's SQL grouping paths have hash-backed group state, but MZ-026's current code-keyed vector benchmark uses 64 values and does not measure this probe strategy. The existing 2,048-distinct-group dictionary-encoding benchmark made Apply 1.25x slower. TypedTableAggregate supports retractions and deletes zero-count groups, while Elastic's table never deletes entries. No Swiss-table-specific attempt or failure was found. | Conditional SQL candidate, not an FTS postings optimization. Keep it parked until a current high-cardinality one-pass group path is isolated and a separate parity and stable-control plan covers ordering, NULL/collation, collisions, and removal semantics. Do not retry MZ-026 automatic dictionary selection unchanged; CP3196 found no non-test caller or general CPU win. Source: https://www.elastic.co/search-labs/blog/esql-swiss-hash-stats |
+
 ## Screen result
 
 The first pass added 31 external technique patterns. The 2026-12-14 Tantivy
@@ -70,8 +74,18 @@ sidecar candidate that still needs caller-level workload evidence, one locally
 preregistered posting-scratch experiment with a changed method still gated, the
 new multi-posting density proposal with no local measurement, and many ideas
 that have no matching owner or would alter query semantics. It
-does not select a production change. Reconcile these patterns against the 654
+does not select a production change. Reconcile these patterns against the 655
 core rows before claiming any unique or eligible total.
+
+The 2026-12-25 current-source screen adds FTS-043 through FTS-045. Keyset
+pagination is already implemented; block compression has no disk-backed FTS
+owner; Swiss-style group probing is conditional SQL work with a distinct
+deletion contract and adverse adjacent high-cardinality update evidence.
+Tantivy 0.26.1's nested-aggregation accounting fix maps to FTS-038, and its
+0.26.2 changelog adds no distinct performance pattern. The Meilisearch
+filter-parser advisory reports quadratic memory consumption, but does not
+describe a transferable fix algorithm; it is recorded as a security signal,
+not a new optimization row.
 
 ## 2026-12-20 current-source screen
 

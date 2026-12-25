@@ -73,7 +73,7 @@ def validate_document(markdown: str, document: Path) -> list[str]:
 
     required_phrases = (
         "supplementary seed",
-        "not added to the core 654 row total",
+        "not added to the core 655 row total",
         "no unique eligible count",
         "Tantivy",
         "Lucene",
@@ -296,7 +296,7 @@ def run_self_test() -> int:
     assert any("eight table cells" in error for error in errors)
 
     primary_scope = (
-        "Supplementary seed, not added to the core 654 row total. "
+        "Supplementary seed, not added to the core 655 row total. "
         "No unique eligible count. Tantivy Lucene Elastic Typesense Meilisearch. "
         "docs.rs lucene.apache.org elastic.co typesense.org meilisearch.com\n"
         + "\n".join(

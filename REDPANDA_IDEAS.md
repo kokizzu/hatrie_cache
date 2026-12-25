@@ -5,7 +5,7 @@ goal. The first pass recorded 23 rows; a second pass adds five patterns from
 the November 2026 R2 report, the third pass adds three patterns from the
 current Redpanda documentation, and the fourth pass adds one pattern,
 bringing that screen to 32 rows. The fifth and sixth passes refined existing
-rows; a seventh current-source pass adds two, for 34 rows total.
+rows; a seventh current-source pass adds two; an eighth current-source pass adds one, for 35 rows total.
 It remains a seed, far short of the hundreds-item Redpanda
 inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
@@ -103,8 +103,10 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-033 | Use representative profile-guided optimization to improve CPU efficiency in executable builds. | Go supports PGO for executable builds, and this repository has command packages, but current primary has no `default.pgo`, profile-collection workflow, or representative deployment profile. No local PGO before/after measurement or RPD-033-specific failed attempt was found. The Redpanda 26.1 result is from its own small-message workloads. | Conditional/parked: only consider an existing executable with a representative production profile and a matched non-PGO/PGO binary workload. Keep library builds and default behavior unchanged; do not treat Redpanda's reported gain as Hatrie evidence. |
 | RPD-034 | Stream compacted output through bounded multipart buffers so peak memory follows the configured part size rather than the full rewritten object. | `UploadRemotePartMultipart` accepts a complete `[]byte`, calculates the object checksum, then passes slices to each part without making per-part copies. The uploader therefore still retains the full caller payload. No non-test caller was found; CH-U31 tests cover sequential ordering, resume, errors, and cancellation, while its no-op-store benchmark does not measure large-object peak memory. No RPD-034-specific failed attempt or matched object-store workload was found. | Conditional/parked: the current API has no streaming source and an `io.Reader`/range upload interface would add a new contract. Reopen only if an existing caller can provide bounded chunks without changing current upload ordering, checksum, cancellation, or resume behavior, and a large-object memory/throughput workload is measured. Keep distinct from RPD-023, which is specifically concurrent part completion. |
 
-The current 34-row screen classifies no implementation-ready candidates,
-nineteen existing or partial overlaps, twelve conditional or parked patterns,
+| RPD-035 | Compress complete producer message batches so repeated records share codec work and reduce network and storage bytes; larger batches or linger can trade latency and producer memory for efficiency. | The existing command request path compresses a whole serialized request, including command batches, when its opt-in threshold is enabled. Replication batch bodies also use the existing size threshold. Wire tests cover encoding and decoding. The saved ten-command JSON batch comparison reports 1.53x CPU time and 62.75x smaller wire bodies with gzip; protobuf reports 1.44x CPU and 68.37x smaller wire bodies. No RPD-035-specific failed attempt was found. | Existing overlap, not a new optimization. Keep the current opt-in and threshold behavior; do not infer a local gain from Redpanda's producer workload. See [producer batching and compression](https://docs.redpanda.com/streaming/current/develop/produce-data/configure-producers/) and [local request compression measurements](BENCHMARK.md#public-command-request-compression). |
+
+The current 35-row screen classifies no implementation-ready candidates,
+twenty existing or partial overlaps, twelve conditional or parked patterns,
 and three exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
