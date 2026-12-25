@@ -2916,6 +2916,48 @@ the Engine `MZ-018` compute-pool measurements and failure history attached to
 that different owner. Exclude MZ-18's opt-in wait behavior from the eligible
 behavior-preserving optimization count.
 
+### Backlog owner detail: MZ-19 Kafka source pause/resume lifecycle
+
+Backlog `MZ-19` adds explicit pause/resume state to the same opt-in
+`hatSql.KafkaTableSource` and `KafkaTableSourceCheckpointStore` family as
+Backlog `CH-46` and `MZ-16`. A source starts running; `Pause` gates new batch
+ingestion, and `Resume` reopens it. Successful transitions advance a
+generation, repeated pauses preserve the first reason, and the lifecycle is
+part of the checkpoint snapshot. Durable pause/resume commits the lifecycle
+and the full source snapshot together and restores the prior lifecycle when
+the store commit fails. Old snapshots without lifecycle state restore as
+running. Count the shared Kafka source/checkpoint implementation once while
+keeping this source-specific lifecycle contract distinct.
+
+The public `Pause` and `PauseWithCheckpoint` methods have definitions and
+test/benchmark references but no non-test in-repository application caller.
+Focused tests cover pause/resume ingestion gating, idempotent repeated pause,
+snapshot restore and validation, failed durable checkpoint rollback, and
+unsafe reason rejection. The saved in-memory Pause+Resume median is
+84.92 ns/op with zero bytes and allocations. It measures an explicit operator
+transition, not the default running path; durable transitions pay the full
+MZ-16 checkpoint-copy cost. This additive lifecycle feature has no matched
+current-path optimization result. See the [MZ-19 measurements](BENCHMARK.md#mz-019-durable-kafka-source-lifecycle-state)
+and [lifecycle contract](MZ019_KAFKA_SOURCE_LIFECYCLE.md).
+
+Product `M-U01` persists generic connector lifecycle snapshots and `M-U42`
+stores opaque connector pause/resume offsets with callback ordering. They are
+related lifecycle capabilities with separate `ConnectorRegistry` ownership;
+MZ-19 stores Kafka table rows, offsets, replay markers, and its local running
+state. Product `M-U22` is the separate retry journal. Round 2 `M228` adds a
+command-journal restart API, and `M230` adds changefeed backpressure with a
+different acknowledgement contract. Engine `MZ-013` owns command-journal
+source checkpoints; Engine `MZ-019` is a numeric collision for per-cluster
+resource isolation. Materialize I/O `MIO-002` covers initial snapshots, not
+live connector lifecycle. No exact FTS/Tantivy or Redpanda pause/resume
+owner was found; Redpanda `RPD-002`/`RPD-012` concern remote-work windows and
+partition fairness, not pausing a Kafka table source.
+
+No MZ-19-specific failed or rolled-back optimization attempt was found. Keep
+M228's separate stale-restore no-retry finding attached to M228, not to the
+Kafka lifecycle state. MZ-19 is an opt-in behavior capability, not an eligible
+behavior-preserving optimization.
+
 ## Round 2 M217/M218 — point-lookup arrangement and planner
 
 These two Round 2 rows form one opt-in SQL point-lookup family: M217 maintains
