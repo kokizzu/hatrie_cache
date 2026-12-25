@@ -15,9 +15,15 @@
 > partial, or held. This is catalog-row accounting, not a count of eligible
 > experiments or of the full five-product optimization goal. The named
 > generator is absent from this checkout.
+>
+> On 2026-12-25, all 100 ordinal candidates were reconciled against the
+> original Product Idea Gaps C/M/T rows and reconstructed Redpanda/FTS rows in
+> `INSPIRATION_CROSSWALK.md`. Partial overlap and technique analogy are marked
+> separately; no exact cross-source duplicate was asserted. The crosswalk
+> commit `5fe40b3791e2d5aabf56641f087640a7746e0e0b` is on verified `master`.
 
 - [x] Preserve all100 ordinal candidates with priorities, sections and source line ranges.
-- [ ] Reconcile these candidates with original C/M/T and reconstructed RP/FT mechanisms.
+- [x] 2026-12-25 13:30 (0:20) Reconcile these candidates with original C/M/T and reconstructed RP/FT mechanisms; published the 100-row mapping as `5fe40b3791e2d5aabf56641f087640a7746e0e0b`.
 - [x] Compare all 83 remaining rows against current-primary implementation, tests, recorded costs, and failed-attempt history.
 
 Ordinal locators are source addresses, not invented historical IDs or100 newly unique optimizations. Unchecked rows remain unfinished/unverified. Checked rows contain scoped evidence; they do not prove cross-catalog uniqueness or completion of the full five-product goal.
