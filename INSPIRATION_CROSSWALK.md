@@ -3333,3 +3333,145 @@ behavior-preserving optimization of the existing default path. Enabling it
 intentionally changes which keys and digest entries are replicated, so exclude
 it from the eligible behavior-preserving optimization count. Do not merge it
 with `CH-034` or Redpanda's remote-object range read.
+
+## SQL 100-candidate crosswalk to original C/M/T and reconstructed RP/FT — 2026-12-25
+
+The ordinals below are the source addresses in
+[`SQL_IMPROVEMENTS_100.md`](SQL_IMPROVEMENTS_100.md), preserved with current
+implementation and evidence state in
+[`GOAL_SQL_CANDIDATE_STATE.md`](GOAL_SQL_CANDIDATE_STATE.md). `C`, `M`, and `T`
+mean Product Idea Gaps `CH-U`, `M-U`, and `T-U`; `RP` and `FT` mean the
+reconstructed Redpanda and supplementary FTS catalogs. `~` marks partial
+mechanism overlap, `→` marks a technique analogy with a distinct owner or
+contract, and `—` means no relevant row was identified in the named catalogs.
+These relations do not change a candidate's implementation status. In
+particular, a technique analogy is not a semantic duplicate.
+
+Each SQL ordinal has its tests, current-primary source evidence, saved
+measurements, and failed-attempt/no-retry notes in the candidate-state row.
+The C/M/T source rows record their own scope and residuals in
+[`PRODUCT_IDEA_GAPS.md`](PRODUCT_IDEA_GAPS.md); the detailed supplementary
+candidate, caller, and calibration dispositions remain in the FTS and
+Redpanda sections above and in [`FTS_PRODUCT_IDEAS.md`](FTS_PRODUCT_IDEAS.md)
+and [`REDPANDA_IDEAS.md`](REDPANDA_IDEAS.md).
+
+| SQL ordinal | C/M/T mechanism | RP/FT mechanism | Reconciliation and unresolved boundary |
+| ---: | --- | --- | --- |
+| 1 | `CH-U15~`, `CH-U19→`, `T-U55→` | `FTS-013→`, `FTS-015→` | Numeric SQL predicate kernels are not decimal-only kernels or storage-range pruning. |
+| 2 | `CH-U17~` | `FTS-003→`, `FTS-039→` | Typed SQL membership representation is adjacent to posting-set intersection and union choice. |
+| 3 | `CH-U15→` | `FTS-012~`, `FTS-013→` | SQL null validity masks overlap packed-bit access; the FTS paths have different column and query owners. |
+| 4 | `CH-U15→`, `CH-U19→` | `FTS-002→`, `FTS-022→` | SQL predicate fusion/pushdown is not posting-scorer ordering or index-sorted conjunction pruning. |
+| 5 | `CH-U19~`, `CH-U20~` | `FTS-001→`, `FTS-028→` | Late materialization overlaps selected-field work; scored document top-K and configured searchable fields are separate contracts. |
+| 6 | `CH-U44~`, `M-U31→` | `FTS-036~` | SQL COUNT accumulation is adjacent to aggregate-state and FTS accumulator work, not a shared collector owner. |
+| 7 | `CH-U16~`, `CH-U44~` | `FTS-018→`, `FTS-036~` | Dictionary-grouped SQL SUM/AVG overlaps representation and accumulation; term-bucket collection is a distinct query. |
+| 8 | `CH-U16~`, `CH-U44~` | `FTS-018→`, `FTS-036~` | The same representation/accumulator boundary applies to grouped MIN/MAX; no shared FTS owner. |
+| 9 | `CH-U16~`, `CH-U17~` | `FTS-019→` | SQL dictionary membership and full-text term postings both avoid row materialization but return different match semantics. |
+| 10 | `CH-U16~`, `CH-U47→` | `FTS-021~` | SQL dictionary prefix filtering partially overlaps bounded prefix indexing; dictionary lookup functions remain a separate SQL surface. |
+| 11 | `CH-U15~` | `FTS-013→` | Numeric projection and decimal kernels share vector execution only; architecture-specific FTS SIMD is not SQL evidence. |
+| 12 | `CH-U15~`, `CH-U19→` | `FTS-002→` | Searched CASE projection is distinct from predicate ordering and text scorer scheduling. |
+| 13 | `CH-U16~` | `FTS-012~`, `FTS-013→`, `RPD-016→` | Boolean packing, fast-field bit unpacking, vector filters, and allocator size classes are different representation layers. |
+| 14 | `CH-U15~`, `CH-U22→`, `M-U38→`, `T-U17→` | `FTS-012~`, `RPD-025→` | In-memory numeric vectors are not persisted parts, a Vinyl engine, or a general memory-bandwidth result. |
+| 15 | `CH-U15→` | `FTS-012~`, `FTS-013→` | Nullable-vector layout is only adjacent to packed fast-field access and vector filtering. |
+| 16 | `CH-U19~` | `FTS-003→`, `FTS-011→` | SQL selection vectors and FTS document bitsets share filtering machinery, not the same query owner. |
+| 17 | `CH-U11~`, `M-U13~`, `T-U46~` | `FTS-002~`, `FTS-022→`, `FTS-039~` | Selectivity-guided SQL predicate order overlaps cost estimates and FTS density ordering; these are not one planner. |
+| 18 | `CH-U20~`, `CH-U19→` | `FTS-016~`, `FTS-023→`, `FTS-028→` | SQL projection-aware decoding overlaps late materialization; FTS key streaming and field settings have different data paths. |
+| 19 | `CH-U02~`, `CH-U45→`, `M-U30→`, `T-U42→` | `FTS-001~`, `RPD-005→` | Ordered SQL OFFSET/LIMIT is only adjacent to scored top-K, frontier Top-N, cursor pagination, and sorted historical reads. |
+| 20 | `CH-U15~` | `FTS-013~`, `RPD-025→` | Generic SQL SIMD is wider than ARM FTS filter kernels; the memory-bandwidth principle is not a candidate result. |
+| 21 | `CH-U22→`, `M-U38→`, `T-U41→` | `FTS-017~`, `RPD-017~` | Borrowing immutable source bytes is related to zero-copy segment/buffer handling; ownership and lifetime contracts differ. |
+| 22 | `T-U41→` | `FTS-017~`, `RPD-017~` | Borrowed resolver lifetime is adjacent to snapshot cursors and immutable fragments, not the same public API. |
+| 23 | `CH-U20~` | `FTS-016~`, `FTS-023→`, `FTS-028→`, `RPD-010→` | Query-field JSON decoding overlaps late materialization; remote byte ranges and search-field configuration do not implement it. |
+| 24 | `CH-U40~`, `CH-U41~` | `FTS-030→`, `RPD-007→`, `RPD-008→` | Generation-scoped schema reuse overlaps invalidation/cache discipline, not segment query-result caching or archived metadata. |
+| 25 | — | `FTS-017~`, `RPD-016→` | Decoder scratch reuse has no direct C/M/T, RP, or FT owner; write-buffer reuse and size classes are only analogies. |
+| 26 | `CH-U22~`, `M-U38~`, `T-U17→` | `FTS-017→`, `RPD-004~`, `RPD-017→` | A persisted SQL columnar source format is distinct from append APIs, immutable parts, and Redpanda ingest/reconcile layout. |
+| 27 | `CH-U22~`, `M-U38→`, `T-U16→`, `T-U17→`, `T-U18→` | `RPD-004→` | Selectable SQL persistence encoding has no matching compatibility/fallback owner in these rows. |
+| 28 | `CH-U16~`, `M-U38→`, `T-U17→` | `FTS-012→`, `FTS-018→`, `RPD-004→` | Persisted SQL dictionaries are not fast-field unpacking, term buckets, or ingest-fragment layout. |
+| 29 | `CH-U15→`, `T-U54→` | `FTS-012~`, `FTS-015~`, `RPD-025→` | Delta coding for SQL vectors has no exact source row; range/bit-unpack and data-movement ideas are analogies. |
+| 30 | `CH-U16~`, `CH-U17→` | `FTS-012~`, `RPD-025→` | Packed SQL booleans/integers partially overlap dictionary and bit-unpack representation, not the same workload. |
+| 31 | `CH-U24→`, `CH-U26→`, `T-U44→` | `RPD-016~`, `RPD-027~` | A query arena is not a memory budget/profile; allocator paths and fragmentation diagnostics are only adjacent. |
+| 32 | `CH-U21→` | `RPD-017→` | Streaming input and immutable-fragment transfer do not define safe reuse of caller-visible SQL result maps. |
+| 33 | `T-U44→` | `RPD-016~`, `RPD-027~` | Schema-width map sizing has no direct owner; fragmentation diagnostics and allocator paths are only adjacent. |
+| 34 | `CH-U41~` | `FTS-030→`, `FTS-031→` | Plan-name interning is not plan caching, filter-result caching, or duplicate-term AST normalization. |
+| 35 | `CH-U40~`, `CH-U41~` | `FTS-030→`, `RPD-007~`, `RPD-008~` | Generation-keyed field maps overlap invalidation/cache patterns; the cached objects and owners differ. |
+| 36 | `CH-U24→`, `T-U44→` | `RPD-016~`, `RPD-027~` | Capped scan-buffer pooling has no direct source owner; fragmentation diagnostics and allocator paths are analogies. |
+| 37 | `CH-U26~` | `FTS-038→`, `RPD-025→` | SQL operator allocation telemetry partially overlaps operator memory profiles; nested FTS accounting is not the same metric. |
+| 38 | `CH-U26~` | `RPD-025→`, `RPD-027→` | GC/retained-heap measurement is adjacent to memory profiling and allocation design, not a current optimization owner. |
+| 39 | `CH-U10→`, `CH-U16~` | `FTS-039→`, `RPD-018→` | Row/column thresholding is not projection advice, dictionary adaptation, Boolean-union density, or cache sizing. |
+| 40 | `CH-U16→`, `T-U54→`, `T-U55→` | `FTS-012~`, `FTS-014→`, `FTS-015→`, `RPD-025→` | Sparse SQL column offsets are only adjacent to fast-field rank/range access and data-movement work. |
+| 41 | `CH-U18~`, `T-U54~`, `T-U55~` | `FTS-004→`, `FTS-015→` | Typed SQL range probes overlap storage marks; FTS range docsets use row IDs, not SQL key encodings. |
+| 42 | `CH-U18~`, `M-U39~`, `T-U55~` | `FTS-004→`, `FTS-022~`, `RPD-005~` | Composite SQL probe pushdown overlaps ordered/range pruning, but the index and result contracts remain distinct. |
+| 43 | `CH-U11~`, `M-U13~`, `T-U46~` | `FTS-002~`, `FTS-039~` | Index-versus-scan costing overlaps estimates/density choice; no source row owns this SQL cost comparison. |
+| 44 | `M-U45→`, `T-U24→`, `T-U26→`, `T-U46→` | `RPD-010→` | No exact covering-index owner was found; conditional indexes, join selection, hints, stats, and remote range reads are adjacent only. |
+| 45 | `CH-U02~`, `CH-U45→`, `M-U30~`, `T-U42→` | `FTS-001~`, `RPD-005→` | SQL ordered-index LIMIT is not full-text block-max top-K or a cursor/partition Top-N contract. |
+| 46 | `CH-U08~`, `M-U11~` | `FTS-030~`, `RPD-029~` | Repeated join-probe reuse is not SQL result caching, arrangement advice, segment filter caching, or remote read coalescing. |
+| 47 | `CH-U11~`, `M-U13~`, `T-U46~` | `FTS-002~`, `FTS-039~` | Per-key SQL estimates overlap cardinality/cost signals; FTS scoring and Boolean-union density use different statistics. |
+| 48 | `M-U13~`, `T-U46~`, `T-U55~` | `FTS-015→` | SQL range histograms have no exact owner; existing per-key stats and zone maps are not numeric histograms. |
+| 49 | `CH-U11~`, `M-U13~`, `T-U46~` | `FTS-002~`, `FTS-039~` | Skew/top-value statistics are related to index and scorer costing, not the same maintained histogram. |
+| 50 | `CH-U17→` | `FTS-003~`, `FTS-019~` | SQL bitmap-index intersection has no exact C/M/T owner; FTS bitmap/posting intersection is the closest different query family. |
+| 51 | `CH-U13~`, `CH-U48~`, `T-U23→` | `FTS-019~`, `FTS-039~` | SQL OR-index union is adjacent to text postings and estimated Boolean union, not ranked/phrase search. |
+| 52 | `CH-U16~`, `CH-U17~`, `T-U23→` | `FTS-003~`, `FTS-019~` | Dictionary-ID SQL bitmaps partially overlap set/posting representations; no shared index owner was found. |
+| 53 | `CH-U44~`, `T-U46→` | `FTS-003~`, `FTS-018→`, `FTS-036~` | Index-only COUNT is only adjacent to aggregate combinators, exact index stats, and FTS count/facet collectors. |
+| 54 | `CH-U44~`, `M-U31→`, `M-U39~` | `FTS-018→`, `FTS-036~` | SQL ordered aggregation overlaps aggregate/ordering mechanisms; retractable dataflow and term buckets differ. |
+| 55 | `CH-U02~`, `CH-U04~`, `M-U30~` | `FTS-018→`, `FTS-033→`, `RPD-005→` | Ordered SQL DISTINCT is distinct from term-bucket top selection and sorted historical layout. |
+| 56 | `CH-U11~`, `CH-U18~`, `M-U39~`, `T-U55~` | `FTS-022~`, `RPD-009→` | SQL partition pruning partially overlaps filter-sorted ranges; Redpanda's layout boundary routes reads, not SQL partitions. |
+| 57 | `CH-U18~`, `T-U55~` | `FTS-004~`, `FTS-015~`, `RPD-005→` | Timestamp predicate normalization is an SQL type rule; range-skip mechanisms are only adjacent. |
+| 58 | `CH-U40~`, `M-U39~`, `T-U54→` | `RPD-007~`, `RPD-008~` | SQL boundary metadata invalidation overlaps metadata residency/cache patterns; no same generation owner. |
+| 59 | `CH-U23~`, `M-U19~`, `T-U34→` | `RPD-001~`, `FTS-029→` | Commit-group index batching overlaps write batching; the source rows do not define SQL index maintenance. |
+| 60 | `CH-U12~`, `CH-U39→`, `M-U36~` | `RPD-012→`, `RPD-014~`, `RPD-028→` | Index-build throttling/progress is adjacent to rebuild queues, hydration, and background scheduling. |
+| 61 | `M-U13~`, `M-U45~` | `FTS-002→` | Join-side selection has no exact source owner; cardinality and posting-cost ordering are different planners. |
+| 62 | `M-U13~` | `FTS-002~` | Exact source counts partially inform cardinality/cost estimates; no source row specifies this join choice. |
+| 63 | `T-U23→` | `RPD-025~` | Compact SQL hash-key encoding has no direct C/M/T, RP, or FT mechanism; typed-index and bandwidth ideas are analogies. |
+| 64 | `CH-U08~`, `CH-U09→`, `M-U11~` | `FTS-030~`, `RPD-029~` | Reusing SQL build state is not result persistence, arrangement advice, query-filter caching, or remote read coalescing. |
+| 65 | `CH-U14~`, `CH-U19~`, `CH-U20→` | `FTS-002→` | Join predicate pushdown overlaps runtime filtering/late materialization; FTS conjunction ordering is not join planning. |
+| 66 | `CH-U14~`, `CH-U19→` | — | Outer-join NULL-preserving pushdown has no exact source row; inner/stream predicate ideas do not prove its semantics. |
+| 67 | `CH-U11~`, `M-U45~`, `T-U26~`, `T-U46~` | `FTS-002~` | Costed index nested loops overlap statistics and index advice, not a shared join executor. |
+| 68 | `CH-U17→`, `M-U45~` | `FTS-002→`, `RPD-029~` | Batching SQL index probes is not set encoding, term scoring, or remote in-flight read coalescing. |
+| 69 | `M-U39~`, `T-U54→` | `FTS-004→`, `RPD-005~` | Merge join needs two ordered SQL inputs; source range seeking and sorted historical records are adjacent only. |
+| 70 | `CH-U14~` | `FTS-024→` | SQL Bloom runtime filters partially overlap join-derived filter propagation; shard-constant skipping has different placement. |
+| 71 | `CH-U24→`, `CH-U25~`, `M-U13~`, `T-U46~` | `FTS-039→`, `RPD-031~` | Spill partition sizing overlaps budgets/cardinality and bounded memory, but no source row supplies these SQL hash histograms. |
+| 72 | `CH-U25~` | `RPD-019~`, `RPD-031~` | Oversized spill partition splitting is adjacent to skew scheduling and compaction memory bounds, not the same partition lifecycle. |
+| 73 | `CH-U17→` | `FTS-003~`, `RPD-025→` | Join match bitsets are a representation analogy to bitmap intersection and memory-bandwidth work. |
+| 74 | — | `RPD-016~`, `RPD-027~` | Empty alias-map avoidance has no direct catalog owner; allocator fragmentation/thread-local allocation are analogies. |
+| 75 | `M-U45→` | — | Scalar-subquery decorrelation has no exact C/M/T, RP, or FT mechanism; join selection is only an adjacent destination. |
+| 76 | `CH-U08~`, `CH-U09→`, `M-U11→` | `FTS-030~`, `RPD-029~` | Query-local scalar caching is not persisted results, segment filter caching, or remote in-flight read sharing. |
+| 77 | `CH-U14~`, `CH-U17→`, `M-U45~` | `FTS-002→`, `RPD-029→` | Batched lateral evaluation has no exact owner; filter/set and shared-read mechanisms are analogies. |
+| 78 | `M-U13~`, `M-U45~`, `T-U26→` | `FTS-002→` | Capped join-order search is adjacent to estimates and index advice; no catalog row specifies SQL join DP. |
+| 79 | `CH-U26→`, `CH-U49→`, `M-U12→`, `M-U13~`, `M-U37→` | `FTS-030→`, `FTS-038→` | Existing EXPLAIN measurements overlap profile/estimate catalogs; query feedback attribution remains unresolved. |
+| 80 | `CH-U10→`, `CH-U40→`, `M-U13~`, `T-U46→` | `FTS-030→` | Persisted cardinality feedback lacks a source owner; projection advice, invalidation, estimates, and cache telemetry are analogies. |
+| 81 | `CH-U25~`, `M-U38→`, `T-U17→` | `FTS-017→`, `RPD-031~` | Typed spill byte accounting is not quota policy, persistent-part storage, or compaction memory accounting. |
+| 82 | `CH-U02~` | `FTS-017~`, `RPD-016~`, `RPD-017~` | Spill sort-key reuse overlaps buffer/copy reduction but no source row shares the SQL record contract. |
+| 83 | `CH-U45→`, `M-U30~` | `FTS-001~`, `RPD-005→` | SQL bounded heap top-N is only partially similar to scored-document pruning and historical sorting. |
+| 84 | `CH-U45→`, `M-U30~` | `FTS-001~`, `RPD-005→` | OFFSET changes the retained prefix; top-K and ordered-read analogies do not establish same semantics. |
+| 85 | `CH-U04~`, `M-U38→` | `FTS-034→`, `RPD-013~`, `RPD-014~`, `RPD-019~` | Parallel SQL set merge overlaps segment merge/concurrency ideas; output-order and spill-budget constraints remain unique. |
+| 86 | `CH-U14→`, `CH-U25~` | `RPD-014~`, `RPD-019~` | SQL spill hash encoding has no direct source row; partition concurrency/skew ideas are adjacent and do not remove stateful codec limits. |
+| 87 | `CH-U03~`, `CH-U25~`, `T-U40→` | `FTS-017→`, `RPD-017~`, `RPD-023→` | Typed aggregate spill encoding is not the versioned wire-state API, tuple negotiation, or multipart upload. |
+| 88 | `CH-U25~`, `CH-U28→` | `RPD-002→`, `RPD-010→` | Entropy-aware SQL spill compression has no direct owner; remote I/O windows/ranges are distinct. |
+| 89 | — | `FTS-017~`, `RPD-016~`, `RPD-027→` | Spill compressor-buffer reuse has no direct C/M/T, RP, or FT owner; write-buffer and allocator ideas are analogies. |
+| 90 | `CH-U02~`, `CH-U04~` | `FTS-033→`, `RPD-005→` | SQL set output order constrains sort removal; FTS bucket pruning and sorted storage have different outputs. |
+| 91 | `CH-U44~`, `M-U31~` | `FTS-018→`, `FTS-036~`, `RPD-004→` | Incremental SQL spill aggregation overlaps aggregate lanes/states; term aggregation and ingest reconciliation are separate owners. |
+| 92 | `CH-U16~`, `CH-U44~`, `T-U16→` | `FTS-018~`, `RPD-025→` | Dictionary group keys overlap dictionary/term-bucket representation, not a shared SQL aggregation implementation. |
+| 93 | `CH-U44~`, `M-U31→` | `FTS-037→`, `FTS-038→`, `RPD-019→` | Partitioned SQL aggregation has no same owner; nested FTS maps and partition scheduling are analogies only. |
+| 94 | `CH-U03~`, `CH-U25~` | `FTS-036→`, `RPD-017→` | The standalone aggregate wire codec does not mean SQL spill uses typed states; accumulator and fragment mechanisms differ. |
+| 95 | `CH-U05~`, `M-U06~`, `T-U54→` | `FTS-015→`, `RPD-005→` | Ordered SQL window input overlaps window/range ideas, but index partition/order semantics remain open. |
+| 96 | `CH-U05~`, `M-U06~` | `FTS-036→` | Bounded SQL window ring state is not arbitrary differential frames or FTS accumulator lanes. |
+| 97 | `CH-U02→`, `M-U06→` | `FTS-001→`, `RPD-005→` | Shared SQL sort reuse has no exact source owner; top-K and sorted-read analogies do not resolve tie/order behavior. |
+| 98 | — | `FTS-005→`, `RPD-005~`, `RPD-025→` | Stable signed-int64 radix sorting has no direct C/M/T, RP, or FT owner; search seeking and layout sorting are different operations. |
+| 99 | `CH-U28~`, `CH-U35~`, `M-U10→`, `T-U17→` | `FTS-034→`, `RPD-013~`, `RPD-014~`, `RPD-032~` | SQL merge fan-in tuning overlaps merge scheduling, not segment aggregation merge or compaction policy. |
+| 100 | `CH-U26~`, `CH-U49→`, `M-U12→`, `M-U13~`, `M-U37→` | `FTS-030→`, `FTS-038→`, `RPD-025→` | Existing elapsed/row/byte EXPLAIN fields and caller-fed profiles are partial; automatic per-node attribution remains open. |
+
+### Unresolved mappings and count boundary
+
+Rows 25, 63, 74, 89, and 98 have no relevant C/M/T, RP, or FT mechanism
+row; the listed allocator or memory-bandwidth analogies do not resolve that
+gap. Row 33 has only Tarantool fragmentation diagnostics as adjacent context,
+not a map-sizing owner. No row is marked as an exact cross-source duplicate:
+`~` means partial overlap, while `→` is a technique analogy. This boundary is
+especially important for SQL join planning, typed spill formats, SQL operator
+telemetry, and FTS-only document scoring/aggregation.
+
+The supplementary Materialize I/O screen is not silently folded into these
+IDs: MIO-001's managed out-of-core residency is only a broad analogy to SQL
+buffer/borrow candidates 21, 22, and 36, while MIO-002's partitioned initial
+snapshot is a restore path, not a SQL candidate owner. Neither establishes an
+additional behavior-preserving SQL optimization. This pass changes no SQL row
+state, benchmark schedule, or source-catalog count and does not claim a global
+unique or eligible optimization total.
