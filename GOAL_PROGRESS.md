@@ -68669,4 +68669,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Baseline FTS self-test passed 15 cases, source audit passed 54 rows, crosswalk passed 54/54, and benchmark Markdown validation passed. Each was immediately followed by owned-temp status `total: 0`.
 - [x] 2026-12-25 22:28 (0:03) Screened Vespa's composite map key/value index against Hatrie's current JSON path and map owners, existing benchmark evidence, and the FTS-011 no-retry history; selected a conditional sidecar candidate only.
 - [x] 2026-12-25 22:29 (0:05) Passed the 15-case audit self-test, 55-row FTS source audit, 55/55 crosswalk, benchmark Markdown validation, and diff check; owned-temp status was zero after each validator.
-- [ ] Publish CP4158 to verified `origin/master`, fetch, and verify zero ahead/behind.
+- [x] 2026-12-25 22:34 (0:05) Published CP4158 as `13560e45be9fd9818ca9154c305626bedbb220a8`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
