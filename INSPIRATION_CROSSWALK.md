@@ -13,7 +13,7 @@ not a count of unique, unimplemented, or eligible optimizations.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 96/163; 67 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 119/154; 35 have no Product Idea Gaps link. | Row-level semantic deduplication remains open. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 35 | 23 first-pass rows, five November 2026 R2 patterns, four earlier current-documentation patterns, and three 2026-12-25 source patterns; source audit passes with sequential IDs and resolved local links. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 45 | Tantivy, Lucene, Elastic, Typesense, and Meilisearch patterns; `verify-fts-catalog-crosswalk` maps 45/45 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 47 | Tantivy, Lucene, Elastic, Typesense, and Meilisearch patterns; `verify-fts-catalog-crosswalk` maps 47/47 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -30,12 +30,13 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 42 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 47 patterns from
 Tantivy, Lucene, Elastic, Typesense, and Meilisearch. Those patterns overlap
 the primary catalogs and one another; they are not added to the core 655 row
 total and do not change the unknown unique eligible count. Its catalog
-crosswalk validator maps all 45 rows. The 2026-12-20 and 2026-12-25
-current-source screens found no additional ready behavior-preserving owner.
+crosswalk validator maps all 47 rows. The 2026-12-20 and 2026-12-25
+current-source screens found no additional ready behavior-preserving owner;
+CP4152 added two screened patterns without a local implementation candidate.
 Tantivy's WAND-family top-K pruning is one implementation candidate within
 ranked retrieval, not a separate product feature row. The supplementary
 Materialize I/O screen below records two patterns outside the core source-row
@@ -197,7 +198,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-045)
+## FTS primary-catalog deduplication (FTS-001 through FTS-047)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -254,6 +255,9 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-043 | T-U42 already supplies cursor-after tokens, a related API contract. | MZ-008 binds SQL keyset pages to an optional immutable AS OF frontier. | TR-28 owns signed keyset resume tokens; TR-42 is a broader cursor capability. | C249 is read-only offset inspection, not search pagination. | RPD-003 pipelines replication batches, not query pages. | Direct and partitioned SQL keyset pagination already exists, with optional snapshot binding and authenticated tokens. The saved page-900 benchmark reports 840x lower median time than offset pagination. No pagination-specific failed attempt was found; the TT-024 posting-lookup cursor A/A is a different owner. | Existing SQL overlap; do not add another FTS cursor or alter default pagination. |
 | FTS-044 | CH-U16 is low-cardinality dictionary representation, not an on-disk search codec. | TT-024 owns the text index and HTI1 frame persistence; CH-046 wire compression has a different data path. | CH-51 is low-cardinality column encoding, not segment compression. | C246/C247 cover tuple recompression and numeric codecs, not search page-cache residency. | RPD-010 is remote byte-range access, not a segment-backed FTS reader. | Hatrie's TT-024 index is built in memory and serialized as a caller-owned frame; its 20,000-row build/marshal/restore benchmark does not measure disk-bound queries. No segment reader or page-cache owner, matched I/O profile, or FTS-044-specific failed attempt exists. Elastic's 25%/about-50% results are from its own disk-bound cluster. | Parked for lack of a disk-backed search owner and local I/O evidence. |
 | FTS-045 | CH-U16 and CH-U20 are dictionary or typed-JSON grouping neighbors, not Swiss-table probes. | MZ-026 is code-keyed dictionary grouping; it does not implement control-byte hash probing. | CH-51 is low-cardinality column representation, not a group hash layout. | C216 selects dictionary layouts, not the group map probe algorithm. | RPD-025 is a profiling lens, not a grouping owner. | SQL aggregation has hash-backed group state. The existing high-cardinality dictionary group benchmark uses 2,048 groups and found 1.25x slower Apply for the encoded layout; the 64-value columnar code-key benchmark is a different workload. CP3196 found no non-test caller or general CPU gain for automatic MZ-026 selection. TypedTableAggregate removes zero-count groups, unlike Elastic's no-delete table. No Swiss-specific attempt was found. | Conditional SQL candidate only; require an isolated current high-cardinality owner and exact parity/stability plan before implementation. |
+
+| FTS-046 | `CH-U21` streaming ingest and `CH-U22` columnar append are adjacent, not FTS deletion batching. | None exact: no text-index delete/cascade row. | `TR-57` is generic upsert-batch representation, not FTS index deletion. | `C201`/`C202` are insert/flush batches, not FTS deletion. | `RPD-001` batches writes; it does not define index-removal behavior. | Existing `INTERNALBATCH` commands support deletes, and snapshot reconciliation pages stale-key removals at 1,024. `TestDeleteKeysNotInBatchesHandlesEmptyKeyCursor` covers a cursor edge; `BenchmarkInternalReplicationDeleteBatchApply` has no saved sequential-vs-batched FTS/cascade comparison. The fused native scalar-batch delete was rolled back after missing deletes reached 1.096x and repeated reads 1.116x slower ([failure](BENCHMARK.md#fused-native-batch-delete-rollback)). No FTS deletion caller was found. | Existing core batch overlap only. Do not add an FTS delete API or change per-document effects without a current caller, exact cascade parity, and stable mixed-index-load measurements; do not retry the fused-delete implementation unchanged. |
+| FTS-047 | `CH-U13`/`CH-U48` are search owners, not synchronization-layout ideas. | No exact query-lock row; MZ-018 is compute-pool admission. | `CH-25`/`CH-26` cover postings and phrase behavior, not lock layout. | `C222` is ranked aggregate top-K, not search locking. | `RPD-020` is a broader adjacent lock-avoidance architecture. | Typesense reports lower search lock contention but gives no method. Primary has `HatTrie.mu` and `MaterializedSource.mu`, but no FTS contention profile or matched search workload. The broad RPD-020 path's shared-lock bitmap trial hurt serial membership 1.45x–1.54x and was reverted; the distinct generic GETTOPK read-lock candidate also had a 1.05x CPU regression ([record](BENCHMARK.md#multi-item-top-k-read-materialization)). No FTS-specific candidate or caller was found. | Parked: no transferable algorithm or measured local bottleneck. Keep synchronization and results unchanged; reconsider after profiling identifies a current FTS search path and exact parity plus stable controls are available. |
 
 ## Redpanda screen disposition
 

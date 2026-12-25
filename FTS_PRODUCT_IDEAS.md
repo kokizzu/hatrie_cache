@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 45 patterns screened as of 2026-12-25.
+Status: supplementary seed map; 47 patterns screened as of 2026-12-25.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -58,6 +58,8 @@ are not Hatrie measurements.
 | FTS-043 | Elasticsearch recommends sequential deep pagination with search_after and point-in-time snapshots, avoiding from/size work that grows with earlier pages. | Hatrie already has direct and partitioned SQL keyset pages. Optional AsOfFrontier binds them to an immutable source view; authenticated cursor tokens are also implemented. The saved 100,000-row page-900 comparison measured 840x lower median time, 832x lower heap, and 540x fewer allocations than offset pagination. No pagination-specific failed attempt was found; the closed TT-024 posting-lookup cursor has a different owner. | Existing overlap. Do not add a second FTS cursor contract or change default pagination; keep the existing keyset and snapshot semantics. Source: https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results |
 | FTS-044 | Elastic's best_compression index codec uses a smaller on-disk index to improve page-cache residency for a disk-bound search workload. Elastic reports about 25% smaller indexes and about 50% lower query service time on its own 500-million-document workload. | TT-024 maintains compact sorted postings and can marshal or restore deterministic HTI1 frames through a caller-owned catalog. Hatrie has no segment-backed search reader, page-cache-aware FTS path, or matched disk-bound query benchmark. Existing wire and columnar compression have different owners. No FTS-044-specific failed attempt was found. | Parked: no matching disk-backed search owner or local I/O evidence. Reconsider only after an existing persistent FTS reader is shown to be I/O-bound; do not transfer Elastic's result as a Hatrie measurement. Source: https://www.elastic.co/search-labs/blog/improve-elasticsearch-performance-best-compression |
 | FTS-045 | Elastic's Swiss-style hash tables for its SQL analytics language use compact control-byte fingerprints and SIMD-friendly group probing; Elastic reports 2–3x faster build and iteration for uniform high-cardinality groups in its workload. | Hatrie's SQL grouping paths have hash-backed group state, but MZ-026's current code-keyed vector benchmark uses 64 values and does not measure this probe strategy. The existing 2,048-distinct-group dictionary-encoding benchmark made Apply 1.25x slower. TypedTableAggregate supports retractions and deletes zero-count groups, while Elastic's table never deletes entries. No Swiss-table-specific attempt or failure was found. | Conditional SQL candidate, not an FTS postings optimization. Keep it parked until a current high-cardinality one-pass group path is isolated and a separate parity and stable-control plan covers ordering, NULL/collation, collisions, and removal semantics. Do not retry MZ-026 automatic dictionary selection unchanged; CP3196 found no non-test caller or general CPU win. Source: https://www.elastic.co/search-labs/blog/esql-swiss-hash-stats |
+| FTS-046 | Typesense v30.2 batches index removals while preserving per-document cascaded effects; Meilisearch v1.45 batches filter-based deletions mixed with document additions and still recommends ID deletes for the fastest delete path. | Hatrie already has `INTERNALBATCH` deletes and snapshot reconciliation in 1,024-key pages, but those are cache/snapshot operations rather than an FTS segment lifecycle. Existing delete tests and `BenchmarkInternalReplicationDeleteBatchApply` do not compare sequential and batched FTS delete-by-query or cascading-index work. | Existing core batching overlap; no FTS delete/cascade owner or caller. A prior fused scalar-batch delete attempt improved hit pairs 1.021x–1.024x but made missing-delete batches up to 1.096x slower and repeated reads up to 1.116x slower, so it was rolled back. Do not retry that implementation unchanged. Reopen only with a current caller, exact per-document/cascade parity, and stable mixed-index-load controls. Sources: https://typesense.org/docs/api/ and https://www.meilisearch.com/docs/changelog/v1.45 |
+| FTS-047 | Typesense v30.2 reports lower search lock contention and improved concurrency/memory efficiency, but does not describe the internal algorithm. | `HatTrie.mu` and `MaterializedSource.mu` are read/write lock owners, but no FTS read/write contention profile or matched search workload was found. The current FTS map has no non-test query caller for a lock-specific candidate. | No transferable algorithm or measured Hatrie bottleneck. Keep synchronization unchanged until profiling isolates a current search path and stable same-source controls plus exact result parity are available. The broader RPD-020 lock-avoidance analogy and its failed shared-lock bitmap trial are separate evidence; do not retry that trial unchanged. Source: https://typesense.org/docs/api/ |
 
 ## Screen result
 
@@ -108,7 +110,7 @@ candidate:
   Adding transliteration would change token matching, so there is no equivalent
   behavior-preserving pooling candidate.
 
-The 42-row catalog remains the source-screen count. These are screened
+At that checkpoint the 42-row catalog was the source-screen count. These are screened
 exclusions and owner mismatches, not additional eligible optimization counts.
 
 ## 2026-12-22 FTS-039 candidate preregistration
@@ -120,8 +122,8 @@ append/sort/deduplicate candidate for `TokenPostingsIndex.MatchAnyInto` is now
 preregistered separately from the closed exact-two pairwise emitter. Its
 implementation and adoption remain gated by exact parity, stable thread-CPU
 controls, sparse-workload gains, and a neutral dense control. No production
-code or candidate measurement has run. The 42-row source count includes the
-2026-12-25 screened rows below.
+code or candidate measurement has run. At that checkpoint the 42-row source
+count included the 2026-12-25 screened rows below.
 
 ## 2026-12-25 current-source screen
 
@@ -137,6 +139,29 @@ code or candidate measurement has run. The 42-row source count includes the
   by FTS-028, which records explicit selected-field indexing. No runtime
   candidate was selected, and no test or benchmark was run for this catalog
   screen.
+
+## 2026-12-25 CP4152 current-source screen
+
+- Redpanda's current producer guidance confirms that compression operates on
+  complete batches and trades producer CPU, bytes, latency, and memory. This
+  is already screened as RPD-035; no separate batching mechanism was found.
+- Lucene 10.4's larger postings blocks and SIMD bulk scoring/filtering overlap
+  FTS-012/013/019. Its experimental columnar batch-index API has no matching
+  local writer/collector owner. Tantivy's current main changelog items overlap
+  FTS-002 through FTS-008 and FTS-018/032–039; no distinct current-primary
+  implementation was selected.
+- FTS-046 records Typesense/Meilisearch batched index removal. Hatrie has
+  cache-command and snapshot-delete batching, but no equivalent text-index
+  cascade owner or matched workload. The fused scalar-batch delete rollback
+  remains relevant caution and must not be retried unchanged.
+- FTS-047 records Typesense's lock-contention result without a published
+  algorithm. Hatrie has lock owners but no profile identifying a current FTS
+  search bottleneck. Keep it parked; do not change synchronization based on
+  the source result alone.
+- Meilisearch's v1.45 settings-indexer improvement has no local mutable FTS
+  settings/reindex owner. FTS-028 already covers explicit field selection,
+  which is a different mechanism. No production code or tests/benchmarks were
+  changed or run for this documentation screen.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,
