@@ -68680,3 +68680,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Post-edit validation passed the 15-case baseline audit self-test, 55-row FTS source audit, 55-row FTS crosswalk, and benchmark Markdown check; each validator was immediately followed by owned-temp status total `0`. Scoped `git diff --check` passed.
 - [x] 2026-12-25 22:43 (0:02) Validated the updated 55-row source and crosswalk plus benchmark Markdown; owned-temp checks were empty.
 - [x] 2026-12-25 22:45 (0:02) Published CP4159 as `230fb72e5f9950eda4e93bdac866056fba1fc75f`; HTTPS fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master` after SSH DNS failed.
+
+## CP4160 — command wire candidate screen — 2026-12-25
+
+- Re-read the relevant `hat/hatCommand/wire.go` functions and their `BENCHMARK.md` history before selecting a candidate. The Accept-preference/direct-comparison method failed its unchanged-source stability gate; the exact content-type fast path was already closed by CP2603/CP2611. Do not replay either parser method unchanged.
+- The response `proto.Size` prepass failed unchanged-source A/A for all four size classes before candidate comparison. Request-release loop fusion failed the 5% stability gate under two recorded methods. The private inbound read-buffer candidate closed before candidate comparison. Bounded private `Pairs` map reuse passed test-only parity but all four unchanged-source A/A workloads failed; no candidate timing ran, and exported caller-supplied maps remain discarded. Keep the accepted wire-buffer cap/bypass as-is.
+- No unblocked wire candidate was selected. No production code, focused test, or benchmark changed or ran in this screen; avoid rerunning the closed schedules unchanged.
+- [x] 2026-12-25 22:55 (0:09) Screened the current wire helpers and all relevant benchmark/failure records; found no candidate eligible under the existing stability and ownership gates.
+- [x] 2026-12-25 22:55 (0:00) The benchmark Markdown validator passed and the immediate owned-temp audit returned total `0`; scoped `git diff --check` passed.
+- [ ] Continue row-level source mapping and select another unblocked candidate after its owner, caller, correctness, benchmark, and failure history are reviewed.
+- [ ] Publish CP4160 to verified `origin/master`, fetch, and verify zero ahead/behind.
