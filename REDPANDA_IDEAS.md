@@ -6,7 +6,7 @@ the November 2026 R2 report, the third pass adds three patterns from the
 current Redpanda documentation, and the fourth pass adds one pattern,
 bringing that screen to 32 rows. The fifth and sixth passes refined existing
 rows; a seventh current-source pass adds two; an eighth current-source pass
-adds one, and a ninth current-source pass adds two, for 37 rows total.
+adds one, a ninth adds two, and a tenth adds two, for 39 rows total.
 It remains a seed, far short of the hundreds-item Redpanda
 inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
@@ -107,9 +107,11 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-035 | Compress complete producer message batches so repeated records share codec work and reduce network and storage bytes; larger batches or linger can trade latency and producer memory for efficiency. | The existing command request path compresses a whole serialized request, including command batches, when its opt-in threshold is enabled. Replication batch bodies also use the existing size threshold. Wire tests cover encoding and decoding. The saved ten-command JSON batch comparison reports 1.53x CPU time and 62.75x smaller wire bodies with gzip; protobuf reports 1.44x CPU and 68.37x smaller wire bodies. No RPD-035-specific failed attempt was found. | Existing overlap, not a new optimization. Keep the current opt-in and threshold behavior; do not infer a local gain from Redpanda's producer workload. See [producer batching and compression](https://docs.redpanda.com/streaming/current/develop/produce-data/configure-producers/) and [local request compression measurements](BENCHMARK.md#public-command-request-compression). |
 | RPD-036 | Share cloud-operation throughput quota at node scope instead of enforcing independent per-shard buckets, so the rate limit reflects a node-wide budget. | Redpanda 26.3.1 reports a per-node cloud-operation bucket replacing per-shard buckets. Hatrie's `hatRate` token buckets are per key; its 64 shards protect the map and do not define per-shard quota. `compactionIOThrottle` is one scheduler-scoped serial deadline, not a node-wide quota over independent partitions. No Hatrie cloud-storage throughput owner, shard quota profile, or matched workload was found. No RPD-036-specific failed attempt exists. | Conditional/parked: no matching multi-shard Hatrie quota owner or workload. Do not pool caller-visible rate limits or change scheduling semantics based on Redpanda's result. Reopen only if a current owner has independent shard quotas and measured stranded capacity, with exact per-shard/per-node admission and cancellation parity. See [Redpanda 26.3 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/). |
 | RPD-037 | Resume quota-throttled work at the exact next eligible time rather than polling on a fixed interval. | `hatStorage.compactionIOThrottle.wait` advances a shared `nextAvailable` deadline and waits on `time.NewTimer(wait)` or context cancellation; it does not poll on a fixed tick. `hatRate` is nonblocking token-bucket admission and has no queued waiter. No focused throttle test, matched performance benchmark, or RPD-037-specific failed attempt was found. | Existing overlap in the compaction I/O throttle; no additional scheduler or API is selected. Preserve its deadline ordering and cancellation behavior. Do not count Redpanda's release note as a Hatrie performance result. See [compaction I/O throttle](hat/hatStorage/compaction_scheduler_io.go) and [Redpanda 26.3 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/). |
+| RPD-038 | Avoid large contiguous allocations while reading or writing metadata manifests for very wide schemas. | Redpanda 26.3.2 reports this for Iceberg manifests with thousands of columns. Hatrie's `SpaceCatalogManifestStore` materializes JSON bodies and envelopes with `json.Marshal`, and `BackupBundleManifest` is held as `[]byte` while tar/gzip output is written. The MZ-48 64-space encode/decode measurements are 1.32x/2.17x slower than raw JSON with validation and checksum work included; they are not a large-manifest streaming comparison. No large-manifest memory workload or RPD-038-specific failed attempt was found. | Conditional/parked: preserve exact JSON/checksum bytes, validation, error propagation, and atomic publication. Reopen only with a named large-manifest caller and a matched peak-memory/latency benchmark. RPD-034's streamed compacted payload is a different owner; the older immutable-manifest clone-elision A/A closure is a different method and must stay closed. See [Redpanda 26.3.2 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/) and [MZ-48 measurements](BENCHMARK.md). |
+| RPD-039 | Avoid waking every waiter in one scheduler/reactor slice when a shared result becomes available. | Redpanda 26.3.2 reports that completing a Cloud Topics L0 object no longer wakes every waiting producer in one reactor task slice. Hatrie's `fiberWaitQueue.wakeAll` synchronously removes FIFO waiters and calls `Scheduler.resume`; `Condition.Broadcast`, channel close, and wait-group completion use it. `TestTU31ConditionBroadcastAndParkContract`, `TestTU31ChannelCloseWakesWaitersAndBounds`, and `TestTU31ConditionSemaphoreAndWaitGroup` cover related behavior, but no large-fan-out benchmark or RPD-039-specific failed attempt was found. | Conditional/parked: splitting wakeups can change scheduler interleavings and the synchronous `Broadcast` return contract. Keep the wake set, FIFO behavior, and reported resume count exact; do not defer wakeups without a same-source parity and stable large-fan-out workload. The Redpanda release does not publish its implementation algorithm. See [Redpanda 26.3.2 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/) and [HatFiber synchronization](hat/hatFiber/sync.go). |
 
-The current 37-row screen classifies no implementation-ready candidates,
-twenty-one existing or partial overlaps, thirteen conditional or parked patterns,
+The current 39-row screen classifies no implementation-ready candidates,
+twenty-one existing or partial overlaps, fifteen conditional or parked patterns,
 and three exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
@@ -209,3 +211,28 @@ or matching Hatrie segment owner. Its offset-cache and per-partition
 state-machine snapshot details also have no matching Kafka coordinator or
 snapshot scheduler in this repository. No further row or local performance
 claim was selected.
+
+## 2026-12-25 CP4156 — current Redpanda source screen
+
+- Redpanda v26.3.2 describes two new transferable patterns. Added RPD-038 for
+  avoiding large contiguous allocations in wide manifests and RPD-039 for
+  avoiding an unbounded waiter wake burst in one reactor slice.
+- RPD-038 maps to local JSON manifest materialization, but the available MZ-48
+  64-space encode/decode comparison is slower than raw JSON and does not measure
+  large-manifest peak memory. Keep it parked; preserve bytes, checksum,
+  validation, failure, and atomic-publication behavior. RPD-034's compacted
+  payload streaming and the separate failed manifest clone-elision A/A are not
+  the same candidate.
+- RPD-039 maps to `hatFiber.fiberWaitQueue.wakeAll`. It synchronously resumes
+  FIFO live waiters and returns the count resumed. Deferring wakeups could
+  change interleavings or the `Broadcast` return contract, and no large-fan-out
+  benchmark exists; keep it parked.
+- The v26.3.2 per-broker health polling change has no distributed Hatrie health
+  owner. Transaction-commit fetch wakeups have no Kafka consumer fetch owner.
+  The lower `tiered_v2` reconciliation cadence refines the RPD-004/RPD-013
+  object-reconciliation family, but Hatrie has no matching background remote
+  object reconciler. The v26.3.1 quota, throttle, cache metrics, timequery,
+  local disk-management, and consumer-offset cache mechanisms remain screened
+  under CP4154; no duplicate rows were added.
+- The source catalog now has 39 Redpanda rows. No production code, Go test, or
+  performance benchmark changed or ran.

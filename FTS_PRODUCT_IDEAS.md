@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 52 patterns screened as of 2026-12-25.
+Status: supplementary seed map; 53 patterns screened as of 2026-12-25.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -66,6 +66,7 @@ are not Hatrie measurements.
 | FTS-050 | Tantivy 0.27's `ConstScoreQuery` skips scoring the wrapped query when only its match result is needed. | Ranked text retrieval is owned by `TokenPostingsIndex.MatchRankedInto`; unranked posting membership paths do not compute scores. No Hatrie query wraps a scorer for membership-only use. The distinct CH-U48/WAND prototype targets top-K pruning and remains closed before candidate timing on unstable controls. | No current constant-score owner. Do not add a scoring mode or alter ranked output contracts from this source pattern; reconsider only if a measured caller computes scores it discards. See the [Tantivy changelog](https://github.com/quickwit-oss/tantivy/blob/main/CHANGELOG.md). |
 | FTS-051 | Lucene 10.6.1 reduces Hunspell dictionary-load allocations and makes input-cleaning and word-case checks cheaper. | Hatrie has no Hunspell analyzer, stemming pipeline, or spell-check dictionary loader. `hatDictionary` is a bounded cache for caller-provided dimension values, not a lexical dictionary; `TextTokenPositions` tokenizes Unicode text without morphology. No matching local benchmark or failed attempt was found. | No transferable current owner. Keep this as a screened source pattern; do not add a dictionary-loading path or claim a local performance gain. See the [Lucene 10.6.1 release highlights](https://lucene.apache.org/core/corenews.html) and [change log](https://lucene.apache.org/core/10_6_1/changes/Changes.html). |
 | FTS-052 | Tantivy 0.27 exposes postings `rank()` to count document IDs below a target using the block skip list, without scanning earlier postings. | Hatrie's `RoaringBitmap` postings support membership and cardinality but have no rank/select API; no current text-postings caller requests an ordinal count below a row ID. FTS-014 concerns rank in sparse optional-column blocks, and FTS-005 concerns intersection seek, so both are adjacent structures. No local rank workload, benchmark, or failed attempt was found. | No current posting-rank owner or caller. Keep parked until an existing path needs rank and a matched scan-versus-index workload plus exact boundary parity can be measured. Do not add an unused public API. See the [Tantivy changelog](https://github.com/quickwit-oss/tantivy/blob/main/CHANGELOG.md). |
+| FTS-053 | Tantivy 0.27 adds experimental `jitexpr` compilation for calculated expressions, including predicates over fast fields and computed aggregation values. | `CompiledSQLQuery` caches an immutable parsed SQL template, while `evalSQLExpr` and `evalSQLExprBatch` still evaluate the expression tree. Hatrie already has narrower typed predicate kernels, prepared regex and `IN` programs, and native dataflow plans; none is general machine-code JIT. No local JIT-vs-evaluator benchmark or current caller workload isolates this path. | Screened and parked: Round 2 C213 explicitly keeps machine-code JIT out of scope. Tantivy's changelog gives no local-transferable speed measurement. Do not add a JIT runtime or dependency under this checkpoint. Reconsider only after scope approval, a named hot expression workload, exact NULL/type/error/UDF parity, and stable same-source controls. C214's Wasm UDF and T-U04's Lua/runtime function work are adjacent, not equivalent owners. Source: https://docs.rs/crate/tantivy/0.27.0/source/CHANGELOG.md |
 
 ## Screen result
 
@@ -193,6 +194,22 @@ count included the 2026-12-25 screened rows below.
   was added. Before this screen's documentation edits, the 15-case FTS audit
   passed and the owned-temp inventory was zero. Post-edit validation and
   publication are recorded in `GOAL_PROGRESS.md`.
+
+## 2026-12-25 CP4156 Tantivy calculated-field screen
+
+- Tantivy 0.27's experimental `jitexpr` adds compiled predicates over fast
+  fields and calculated aggregation values. Its changelog describes the
+  mechanism but gives no performance measurement for a transferable Hatrie
+  workload.
+- Hatrie's compiled SQL template still evaluates expression trees through
+  `evalSQLExpr` and `evalSQLExprBatch`, alongside narrower typed predicates,
+  prepared regex and `IN` programs, and native dataflow plans. Round 2 C213
+  explicitly keeps machine-code JIT out of scope. Keep FTS-053 parked; do not
+  introduce a JIT runtime or dependency from this analogy. T-U04's stored
+  function/LuaJIT results are a separate owner and are not JIT-expression
+  evidence.
+- The supplementary FTS map now has 53 rows; the five-source core total stays
+  657. No product code, Go test, or performance benchmark changed or ran.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

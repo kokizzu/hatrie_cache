@@ -203,7 +203,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-052)
+## FTS primary-catalog deduplication (FTS-001 through FTS-053)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -270,16 +270,17 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-051 | No exact Product Idea Gaps row; no lexical dictionary or stemmer owner exists. | `TT-024` tokenizes text but does not load Hunspell data or apply morphology. | No matching dictionary-loader optimization row found. | No matching stemming or spell-check loader owner found. | None: no lexical dictionary loader. | `hatDictionary` caches caller-provided dimension values and is not an analyzer. No local Hunspell, stemming, spell-check, or dictionary-load benchmark/failed attempt exists. | No transferable owner; document the source screen without adding a loader or changing tokenization behavior. |
 
 | FTS-052 | No exact Product Idea Gaps row; FTS-014 is sparse optional-column rank, not posting rank. | No `RoaringBitmap` posting-rank API or caller was found. | No exact ordinal-count path; FTS-005 intersection seeking is adjacent. | No matching posting-rank owner found. | None: no posting-rank owner. | Hatrie postings expose membership and cardinality but no rank/select operation. No row-ID rank caller, matched workload, benchmark, or failed attempt exists. | No current owner or caller. Keep parked; do not add an unused API. |
+| FTS-053 | No exact Product Idea Gaps row; CH-U17's reusable integer membership representation is narrower than expression JIT. | CH-048 typed predicate kernels and CH-051 prepared regex programs are specialized, not general machine-code expression compilation. | TR-23 indexes deterministic derived values; it is not runtime code generation. | C213 caches immutable parsed SQL templates and explicitly excludes machine-code JIT; C214 is an additive Wasm UDF runtime, not this evaluator optimization. | None: no FTS expression engine. | `CompileSQLQuery` stores an immutable parsed template; `evalSQLExpr`/`evalSQLExprBatch` evaluate its expression tree. Native dataflow is a separate specialized plan. No current JIT workload or matched benchmark exists. T-U04's LuaJIT batch regression is a different stored-function interface and is not direct JIT-expression evidence. | Parked by C213's existing scope boundary. Do not add a runtime dependency or change the expression contract; reconsider only with a named hot workload, exact semantic parity, and stable controls. |
 
 ## Redpanda screen disposition
 
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
-for all 35 source rows. Current classifications are:
+for all 39 source rows. Current classifications are:
 
-Current row counts: zero implementation-ready candidates, twenty existing
-or partial overlaps, twelve conditional or parked patterns, and three exclusions.
+Current row counts: zero implementation-ready candidates, twenty-one existing
+or partial overlaps, fifteen conditional or parked patterns, and three exclusions.
 
-- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-019`, `RPD-020`, `RPD-024`, `RPD-029`, `RPD-030`, `RPD-031`, `RPD-035`.
+- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-019`, `RPD-020`, `RPD-024`, `RPD-029`, `RPD-030`, `RPD-031`, `RPD-035`, `RPD-037`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
   sequence-tagged flights in a bounded acknowledgement window (32 by default),
   and the receiver applies batches serially before sending acknowledgements.
@@ -546,12 +547,14 @@ or partial overlaps, twelve conditional or parked patterns, and three exclusions
   [RPD-004](REDPANDA_IDEAS.md), [CH-U32](CHU32_REMOTE_PART_GC.md),
   [CH-U33](CHU33_REMOTE_PART_PUBLICATION.md), and
   [CH-015](STORAGE_TIER_MOVEMENT.md).
-- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`.
+- `RPD-038` maps to JSON manifest materialization, but no local benchmark covers wide manifests or peak memory; the MZ-48 64-space measurements are slower and include validation/checksum work. Preserve exact bytes, checksum, and atomic publication. The separate RPD-034 payload-streaming row and immutable-manifest clone-elision A/A closure are not the same method.
+- `RPD-039` maps to `hatFiber.fiberWaitQueue.wakeAll`, used by synchronous `Condition.Broadcast`, channel close, and wait-group completion. The queue drains FIFO and counts successful resumes. Splitting wakeups across slices can alter interleavings or return timing, and no large-fan-out comparison exists; do not change the contract from the Redpanda release note alone.
+- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
 No Redpanda row is currently an implementation-ready optimization after this
 screen. The global cross-catalog eligible count remains unknown. Redpanda has
-32 screened rows, still far short of the hundreds of ideas in the larger goal.
+39 screened rows, still far short of the hundreds of ideas in the larger goal.
 
 ## Redpanda R2 second-pass mapping
 
