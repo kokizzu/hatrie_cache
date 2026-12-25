@@ -2875,6 +2875,47 @@ is a numeric collision and must not be attributed to this row. MZ-17/M-U19 is
 an additive transaction contract and is excluded from the eligible
 behavior-preserving optimization count.
 
+### Backlog owner detail: MZ-18 source freshness wait
+
+Backlog `MZ-18` extends the stale-source rejection already owned by Engine
+`MZ-007` with an explicit, opt-in wait policy in
+`hatSql.SQLQueryOptions`. With `RequireSourceFrontier` enabled and a
+non-positive wait timeout, the existing one-check reject path remains in
+place. A positive timeout polls only `NotReady` and `Behind` results until the
+required frontier arrives, the context is cancelled, or the deadline expires;
+missing frontier support and other resolver errors still return immediately.
+The option is applied to materialized execution, row streaming, offset
+pagination, and keyset pagination. No non-test in-repository caller configures
+the wait option.
+
+Focused tests cover progress from stale to fresh and from unready to ready,
+timeout, context cancellation, the unchanged one-check default, and keyset
+pagination. The saved ready-path five-sample medians are 4,749 ns/op for the
+default check and 4,628 ns/op with waiting enabled, with identical 4,912 B/op
+and 29 allocations. This difference is within benchmark noise; the benchmark
+does not include a real wait. Actual stale-source polling intentionally adds
+latency. The feature is an additive availability policy, not a
+behavior-preserving speedup. See the [MZ-18 benchmark](BENCHMARK.md#mz-018-source-frontier-wait)
+and [wait contract](MZ018_SOURCE_FRONTIER_WAIT.md).
+
+Product `M-U15` reports one-call source lifecycle/frontier status and `M-U04`
+publishes multi-source snapshots; both are adjacent, not query-level waiting.
+Backlog `CH-18` reports projection refresh lag/failure, while `MZ-43` reports
+per-operator lag metrics. Round 2 `M209` exposes monotone logical frontiers;
+`M210` and `M211` define historical or bounded reads, and `C204` carries
+idempotency metadata through refresh. None implements this wait policy.
+Engine `MZ-002` gates a fixed-source snapshot, while Engine `MZ-018` is the
+unrelated compute/storage separation row and a numeric collision. Materialize
+I/O `MIO-002` parallelizes initial snapshots, not live query freshness.
+No exact FTS/Tantivy or Redpanda freshness-wait owner was found; Redpanda
+`RPD-019` schedules skewed partition work rather than delaying a query for a
+source frontier.
+
+No MZ-18-specific failed or rolled-back optimization attempt was found. Keep
+the Engine `MZ-018` compute-pool measurements and failure history attached to
+that different owner. Exclude MZ-18's opt-in wait behavior from the eligible
+behavior-preserving optimization count.
+
 ## Round 2 M217/M218 — point-lookup arrangement and planner
 
 These two Round 2 rows form one opt-in SQL point-lookup family: M217 maintains
