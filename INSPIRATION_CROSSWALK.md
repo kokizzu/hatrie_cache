@@ -13,7 +13,7 @@ not a count of unique, unimplemented, or eligible optimizations.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 96/163; 67 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 119/154; 35 have no Product Idea Gaps link. | Row-level semantic deduplication remains open. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 35 | 23 first-pass rows, five November 2026 R2 patterns, four earlier current-documentation patterns, and three 2026-12-25 source patterns; source audit passes with sequential IDs and resolved local links. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 47 | Tantivy, Lucene, Elastic, Typesense, and Meilisearch patterns; `verify-fts-catalog-crosswalk` maps 47/47 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 49 | Tantivy, Lucene, Elastic, Typesense, and Meilisearch patterns; `verify-fts-catalog-crosswalk` maps 49/49 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -30,13 +30,15 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 47 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 49 patterns from
 Tantivy, Lucene, Elastic, Typesense, and Meilisearch. Those patterns overlap
 the primary catalogs and one another; they are not added to the core 655 row
 total and do not change the unknown unique eligible count. Its catalog
-crosswalk validator maps all 47 rows. The 2026-12-20 and 2026-12-25
+crosswalk validator maps all 49 rows. The 2026-12-20 and 2026-12-25
 current-source screens found no additional ready behavior-preserving owner;
-CP4152 added two screened patterns without a local implementation candidate.
+CP4152 added two screened patterns, and CP4153 added two Lucene 10.6 patterns
+screened against TT-024 and the Go ASCII lowercase path, without a local
+implementation candidate.
 Tantivy's WAND-family top-K pruning is one implementation candidate within
 ranked retrieval, not a separate product feature row. The supplementary
 Materialize I/O screen below records two patterns outside the core source-row
@@ -198,7 +200,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-047)
+## FTS primary-catalog deduplication (FTS-001 through FTS-049)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -258,6 +260,8 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 
 | FTS-046 | `CH-U21` streaming ingest and `CH-U22` columnar append are adjacent, not FTS deletion batching. | None exact: no text-index delete/cascade row. | `TR-57` is generic upsert-batch representation, not FTS index deletion. | `C201`/`C202` are insert/flush batches, not FTS deletion. | `RPD-001` batches writes; it does not define index-removal behavior. | Existing `INTERNALBATCH` commands support deletes, and snapshot reconciliation pages stale-key removals at 1,024. `TestDeleteKeysNotInBatchesHandlesEmptyKeyCursor` covers a cursor edge; `BenchmarkInternalReplicationDeleteBatchApply` has no saved sequential-vs-batched FTS/cascade comparison. The fused native scalar-batch delete was rolled back after missing deletes reached 1.096x and repeated reads 1.116x slower ([failure](BENCHMARK.md#fused-native-batch-delete-rollback)). No FTS deletion caller was found. | Existing core batch overlap only. Do not add an FTS delete API or change per-document effects without a current caller, exact cascade parity, and stable mixed-index-load measurements; do not retry the fused-delete implementation unchanged. |
 | FTS-047 | `CH-U13`/`CH-U48` are search owners, not synchronization-layout ideas. | No exact query-lock row; MZ-018 is compute-pool admission. | `CH-25`/`CH-26` cover postings and phrase behavior, not lock layout. | `C222` is ranked aggregate top-K, not search locking. | `RPD-020` is a broader adjacent lock-avoidance architecture. | Typesense reports lower search lock contention but gives no method. Primary has `HatTrie.mu` and `MaterializedSource.mu`, but no FTS contention profile or matched search workload. The broad RPD-020 path's shared-lock bitmap trial hurt serial membership 1.45x–1.54x and was reverted; the distinct generic GETTOPK read-lock candidate also had a 1.05x CPU regression ([record](BENCHMARK.md#multi-item-top-k-read-materialization)). No FTS-specific candidate or caller was found. | Parked: no transferable algorithm or measured local bottleneck. Keep synchronization and results unchanged; reconsider after profiling identifies a current FTS search path and exact parity plus stable controls are available. |
+| FTS-048 | `CH-U13`/`CH-U48` and `CH-25`/`CH-26` own text postings, not column DocValues updates. | `TT-024` owns in-memory positional text postings; it has no numeric/binary per-segment column overlay. | `CH-09` cache snapshots and `CH-25`/`CH-26` text indexes update different structures. | `C216` chooses dictionary layouts; it is not a per-document update overlay. | `RPD-010` concerns remote byte ranges, not column update amplification. | Hatrie has no segment-backed numeric/binary DocValues owner. TT-024's local posting-delta prototype passed parity, but its 524K unchanged-source A/A closed on unstable controls before candidate timing and its thread-CPU schedule deferred before setup ([history](BENCHMARK.md)). | No transferable current owner. Do not turn the source result into a Hatrie performance claim or use it to reopen TT-024; require an actual persistent-column update path first. |
+| FTS-049 | `CH-U13`/`CH-U48` and `CH-25`/`CH-26` already use normalized token owners; no missing ASCII lowercase API exists. | `TT-024` calls `TextTokenPositions`, whose `strings.ToLower` dependency already has an ASCII fast path in the active Go standard library. | `CH-25`/`CH-26` define token boundaries; FTS-027's separator setting is a different behavior contract. | None exact: no lowercase fast-path row. | None: no text tokenization owner. | `TextTokenPositions` calls `strings.ToLower` before Unicode letter/number tokenization. No local benchmark isolates lowering, and no non-test `BuildTextIndex` caller was found. The separate SQL ASCII single-token scan stopped at its sibling-load gate before candidate timing; it measures a different function. | Existing dependency overlap, not a local optimization result. Do not add a second lowercase implementation without a dedicated benchmark and exact Unicode, malformed-UTF-8, boundary, and ordering parity. |
 
 ## Redpanda screen disposition
 

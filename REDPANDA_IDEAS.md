@@ -179,3 +179,13 @@ failure result is added by this screen.
   the remaining rows still need owner, caller, test, benchmark, and failed-
   attempt reconciliation. The R2 SQL figures are source-reported; no
   corresponding performance claim is made for this repository.
+
+## 2026-12-25 CP4153 — RPD-011 source note
+
+Redpanda v26.2's [release notes](https://docs.redpanda.com/streaming/26.2/reference/releases/redpanda/)
+say its batch-cache reclamation path was optimized to avoid reactor stalls on
+the fetch path. They do not describe the reclamation algorithm, workload, or
+measurements. This supports the general cache-pressure question in RPD-011 but
+does not identify a transferable mechanism for `RemotePartCache.makeRoomLocked`
+or justify retrying either unchanged-source A/A schedule. RPD-011 remains
+partial overlap, with candidate timing unrun and production unchanged.

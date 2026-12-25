@@ -268,16 +268,16 @@ def run_self_test() -> int:
     thirty_eight_crosswalk_ids, errors = validate_catalog_crosswalk(thirty_eight_row_crosswalk)
     assert thirty_eight_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 39)] and not errors
 
-    forty_seven_row_crosswalk = thirty_eight_row_crosswalk.replace(
+    forty_nine_row_crosswalk = thirty_eight_row_crosswalk.replace(
         "FTS-001 through FTS-038",
-        "FTS-001 through FTS-047",
+        "FTS-001 through FTS-049",
     )
-    for number in range(39, 48):
-        forty_seven_row_crosswalk += (
+    for number in range(39, 50):
+        forty_nine_row_crosswalk += (
             f"| FTS-{number:03d} | none | none | none | none | none | source screen | no direct owner |\n"
         )
-    forty_seven_crosswalk_ids, errors = validate_catalog_crosswalk(forty_seven_row_crosswalk)
-    assert forty_seven_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 48)] and not errors
+    forty_nine_crosswalk_ids, errors = validate_catalog_crosswalk(forty_nine_row_crosswalk)
+    assert forty_nine_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 50)] and not errors
 
     missing_crosswalk_row = valid_crosswalk.replace(
         "| FTS-003 | CH-U17 | CH-048 | CH-38; TR-26 | none | none | bitmap owner and test | no measured path |\n",

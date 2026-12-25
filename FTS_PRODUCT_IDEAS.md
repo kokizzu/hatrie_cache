@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 47 patterns screened as of 2026-12-25.
+Status: supplementary seed map; 49 patterns screened as of 2026-12-25.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -60,6 +60,8 @@ are not Hatrie measurements.
 | FTS-045 | Elastic's Swiss-style hash tables for its SQL analytics language use compact control-byte fingerprints and SIMD-friendly group probing; Elastic reports 2–3x faster build and iteration for uniform high-cardinality groups in its workload. | Hatrie's SQL grouping paths have hash-backed group state, but MZ-026's current code-keyed vector benchmark uses 64 values and does not measure this probe strategy. The existing 2,048-distinct-group dictionary-encoding benchmark made Apply 1.25x slower. TypedTableAggregate supports retractions and deletes zero-count groups, while Elastic's table never deletes entries. No Swiss-table-specific attempt or failure was found. | Conditional SQL candidate, not an FTS postings optimization. Keep it parked until a current high-cardinality one-pass group path is isolated and a separate parity and stable-control plan covers ordering, NULL/collation, collisions, and removal semantics. Do not retry MZ-026 automatic dictionary selection unchanged; CP3196 found no non-test caller or general CPU win. Source: https://www.elastic.co/search-labs/blog/esql-swiss-hash-stats |
 | FTS-046 | Typesense v30.2 batches index removals while preserving per-document cascaded effects; Meilisearch v1.45 batches filter-based deletions mixed with document additions and still recommends ID deletes for the fastest delete path. | Hatrie already has `INTERNALBATCH` deletes and snapshot reconciliation in 1,024-key pages, but those are cache/snapshot operations rather than an FTS segment lifecycle. Existing delete tests and `BenchmarkInternalReplicationDeleteBatchApply` do not compare sequential and batched FTS delete-by-query or cascading-index work. | Existing core batching overlap; no FTS delete/cascade owner or caller. A prior fused scalar-batch delete attempt improved hit pairs 1.021x–1.024x but made missing-delete batches up to 1.096x slower and repeated reads up to 1.116x slower, so it was rolled back. Do not retry that implementation unchanged. Reopen only with a current caller, exact per-document/cascade parity, and stable mixed-index-load controls. Sources: https://typesense.org/docs/api/ and https://www.meilisearch.com/docs/changelog/v1.45 |
 | FTS-047 | Typesense v30.2 reports lower search lock contention and improved concurrency/memory efficiency, but does not describe the internal algorithm. | `HatTrie.mu` and `MaterializedSource.mu` are read/write lock owners, but no FTS read/write contention profile or matched search workload was found. The current FTS map has no non-test query caller for a lock-specific candidate. | No transferable algorithm or measured Hatrie bottleneck. Keep synchronization unchanged until profiling isolates a current search path and stable same-source controls plus exact result parity are available. The broader RPD-020 lock-avoidance analogy and its failed shared-lock bitmap trial are separate evidence; do not retry that trial unchanged. Source: https://typesense.org/docs/api/ |
+| FTS-048 | Lucene 10.6 writes set-only NUMERIC or BINARY DocValues changes into sparse delta overlays layered over the base column at read time, avoiding whole-column rewrites; the feature is opt-in. | `MaterializedSource` has an in-memory row-based positional text index, not segment-backed numeric/binary DocValues. TT-024's local token-posting delta prototype is a different structure and update contract. Its parity passed, but the 524K unchanged-source A/A closed on unstable controls before candidate timing and the newer thread-CPU schedule deferred before setup ([benchmark history](BENCHMARK.md)). | No matching Hatrie owner. Do not transfer Lucene's source result to Hatrie or reopen TT-024 from this analogy; reconsider only with a current persistent-column update owner and exact parity plus stable same-source controls. Source: https://lucene.apache.org/core/10_6_0/changes/Changes.html |
+| FTS-049 | Lucene 10.6 adds an ASCII-only fast path to `CharacterUtils.toLowerCase`, avoiding per-character code-point conversion; Lucene reports 2.16x throughput on its English-text workload. | `TextTokenPositions` calls `strings.ToLower` before Unicode letter/number tokenization. The active Go standard library already detects ASCII strings and has a byte-oriented lowercase path, so Hatrie inherits an ASCII fast path. No Hatrie benchmark isolates this helper, and no non-test `BuildTextIndex` caller was found. A separate SQL ASCII single-token scan calibration stopped at its sibling-load gate before candidate timing; it does not measure this function. | Existing dependency overlap; no second lowercase implementation or local speedup claim. Any new scanner needs exact Unicode, malformed-UTF-8, boundary, and ordering parity plus a dedicated stable benchmark. Source: https://lucene.apache.org/core/10_6_0/changes/Changes.html |
 
 ## Screen result
 
@@ -162,6 +164,31 @@ count included the 2026-12-25 screened rows below.
   settings/reindex owner. FTS-028 already covers explicit field selection,
   which is a different mechanism. No production code or tests/benchmarks were
   changed or run for this documentation screen.
+
+## 2026-12-25 CP4153 current-source screen
+
+- Redpanda v26.2 says its batch-cache reclamation path was optimized to avoid
+  reactor stalls on the fetch path. The release note publishes no algorithm,
+  workload, or measurements. Record this as adjacent support for RPD-011's
+  cache-pressure question, not a distinct transferable optimization or reason
+  to retry either closed RPD-011 A/A schedule.
+- FTS-048 records Lucene 10.6's opt-in sparse numeric/binary DocValues update
+  overlays. Hatrie has no segment-backed DocValues owner: `MaterializedSource`
+  maintains in-memory text postings, and TT-024's local posting-delta prototype
+  is not a DocValues overlay. Preserve its 524K unstable-control closure and
+  deferred thread-CPU history; no candidate timing or production change is
+  justified by this source analogy.
+- FTS-049 records Lucene's ASCII lowercase path. `TextTokenPositions` already
+  calls Go's standard-library `strings.ToLower`, which has its own ASCII fast
+  path. No local tokenizer benchmark isolates a missing lowering optimization;
+  the separate SQL ASCII single-token scan's sibling-load closure is a
+  different owner and did not reach candidate timing. Keep Unicode and token
+  boundary behavior unchanged.
+- The supplementary FTS map now has 49 rows; the five-source total remains
+  655 because FTS is supplementary. No implementation, Go test, or benchmark
+  was added. Before this screen's documentation edits, the 15-case FTS audit
+  passed and the owned-temp inventory was zero. Post-edit validation and
+  publication are recorded in `GOAL_PROGRESS.md`.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,
