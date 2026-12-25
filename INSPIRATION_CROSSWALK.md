@@ -12,7 +12,7 @@ not a count of unique, unimplemented, or eligible optimizations.
 | [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 88/151; 63 have no Product Idea Gaps link. | Source-to-source screens exist for a subset; adoption and eligibility still need row-level reconciliation. |
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 98/163; 65 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | Row-level semantic deduplication remains open. |
-| [Redpanda Ideas](REDPANDA_IDEAS.md) | 42 | 23 first-pass rows, five November 2026 R2 patterns, four earlier current-documentation patterns, seven 2026-12-25 source patterns, and three 2026-12-26 patterns; source audit passes with sequential IDs and resolved local links. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
+| [Redpanda Ideas](REDPANDA_IDEAS.md) | 42 | 23 first-pass rows, five November 2026 R2 patterns, four earlier current-documentation patterns, seven 2026-12-25 source patterns, and three 2026-12-26 patterns; CP4163 rechecked the December 15 Summit claims against RPD-033/RPD-035 without adding duplicates. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
 | [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 57 | Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 57/57 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
@@ -39,11 +39,12 @@ crosswalk validator maps all 57 rows. The 2026-12-20, 2026-12-25, and
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
 CP4161 added a conditional block-local Tantivy codec row, and CP4162 added a
 separate generated tie-breaker field row after deduplicating current automaton
-and ordinal entries; no implementation candidate cleared these screens.
-screened against TT-024 and the Go ASCII lowercase path, without a local
-implementation candidate. CP4154 added three current-source FTS rows after
-screening Tantivy's membership-only constant scoring and posting rank, plus
-Lucene's Hunspell loader; none has a matching local implementation owner.
+and ordinal entries. CP4163 refined RPD-033/RPD-035 with the latest Summit
+PGO and broker-side compression claims; no implementation candidate cleared
+these screens. CP4154's current-source FTS screen also checked Tantivy's
+membership-only constant scoring and posting rank, plus Lucene's Hunspell
+loader, against TT-024 and the Go ASCII lowercase path; none had a matching
+local implementation owner.
 Tantivy's WAND-family top-K pruning is one implementation candidate within
 ranked retrieval, not a separate product feature row. The supplementary
 Materialize I/O screen below records two patterns outside the core source-row
