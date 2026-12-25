@@ -1,10 +1,10 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 39 patterns screened as of 2026-12-21.
+Status: supplementary seed map; 42 patterns screened as of 2026-12-25.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
-added to the core 652 row total. No unique eligible count is claimed. Source
+added to the core 654 row total. No unique eligible count is claimed. Source
 benchmarks describe their own products and workloads; their speedup figures
 are not Hatrie measurements.
 
@@ -51,6 +51,9 @@ are not Hatrie measurements.
 | FTS-037 | Tantivy reduces nested high-cardinality aggregation overhead with one collector per request and uses `PagedTermMap` for medium-cardinality terms ([PR #2715](https://github.com/quickwit-oss/tantivy/pull/2715), [PR #2759](https://github.com/quickwit-oss/tantivy/pull/2759)). | Hatrie has no nested term-bucket collector or paged term map. Its grouped SQL paths are separate and retain their current row/code grouping semantics. | No direct FTS owner or measured caller. Do not add a second generic aggregation map from this analogy alone. |
 | FTS-038 | Tantivy avoids quadratic nested-aggregation memory-accounting work by inspecting only the current parent bucket ([current changelog](https://github.com/quickwit-oss/tantivy/blob/main/CHANGELOG.md)). | Hatrie has bounded SQL group controls, but no nested term-aggregation parent-bucket accounting path. | No direct owner, matching test, benchmark, or failed attempt. Keep the bound controls unchanged; revisit only if a nested aggregation owner exists and profiling identifies this cost. |
 | FTS-039 | Tantivy's open [PR #3224](https://github.com/quickwit-oss/tantivy/pull/3224) proposes choosing Boolean union strategies from estimated match density. The PR is an unmerged proposal, not a measured release result. | Hatrie's current owner is `TokenPostingsIndex.MatchAnyInto`: it inserts each matching posting into a temporary `RoaringBitmap`, then appends ascending unique row IDs. `BenchmarkCH025TokenPostings/match_any` currently covers a synthetic two-token query only, and no non-test in-repository caller was found. | A separate density-gated append/sort/deduplicate candidate is preregistered in [BENCHMARK.md](BENCHMARK.md#candidate-ch025-matchany-sparse-density-append-sort-001). It is distinct from the closed exact-two pairwise emitter and requires exact result/destination-prefix parity, stable thread-CPU A/A controls, and a measured sparse win with a neutral dense control before production changes. |
+| FTS-040 | [Lucene's numeric point-range optimization](https://lucene.apache.org/core/10_3_1/changes/Changes.html) computes the non-matching side and complements it when most documents match. | Engine `CH-048` already owns direct typed numeric predicates, but `NOT BETWEEN` currently uses a row-source fallback. The test-only complement candidate's first harness admitted a NaN and selected an incompatible packed-only resolver; corrected exact parity later passed, but the unchanged-source A/A exceeded the 1.05x stability limit in all four selectivity workloads. No production change occurred. See the [closed candidate record](BENCHMARK.md#candidate-ch048-numeric-not-between-direct-predicate-001). | Adjacent numeric SQL mechanism, not a current FTS owner. Preserve `sqlCompare` NaN, NULL, endpoint, ordering, and fallback semantics. Do not retry the original complement schedule unchanged; any future method must first account for the dirty `query.go` state and independently satisfy parity and stable controls. |
+| FTS-041 | Lucene [lazily iterates possible query-graph paths](https://lucene.apache.org/core/10_3_1/changes/Changes.html) instead of eagerly materializing every path. | Hatrie's tokenizer and `TokenPostingsIndex` use flat normalized terms; current SQL text predicates have no synonym/query-graph expansion owner. No matching test, benchmark, caller, or prior attempt was found. | No transferable local owner. Do not add synonym graph semantics as an optimization; reconsider only if a current owner and unchanged result/order contract exist. |
+| FTS-042 | Meilisearch's [ranking score threshold](https://github.com/meilisearch/MeiliSearch/releases) stops scanning after the first result below a configured score. | `CH-U48` owns exact ranked top-K retrieval and deterministic result order; there is no threshold option or caller. A score threshold would change result membership and therefore query relevance. No local threshold attempt or benchmark exists. | Excluded from this behavior-preserving optimization scope. Do not add a threshold or treat it as a top-K pruning optimization without a separately requested behavior contract. |
 
 ## Screen result
 
@@ -58,12 +61,16 @@ The first pass added 31 external technique patterns. The 2026-12-14 Tantivy
 changelog screen added FTS-032 through FTS-038, bringing the supplementary map
 to 38 patterns. The 2026-12-21 screen added the open Boolean-union proposal as
 FTS-039; it is a distinct unmeasured multi-posting candidate, not an accepted
-Hatrie optimization. The map identifies existing behavior, one direct phrase-index
+Hatrie optimization. The 2026-12-25 screen added FTS-040 through FTS-042:
+one adjacent numeric range/complement candidate with a closed unstable A/A,
+one query-graph pattern without a local owner, and one score-threshold pattern
+that changes result membership. Lucene query-cache admission maps to existing
+FTS-030; it adds no row. The map identifies existing behavior, one direct phrase-index
 sidecar candidate that still needs caller-level workload evidence, one locally
 preregistered posting-scratch experiment with a changed method still gated, the
 new multi-posting density proposal with no local measurement, and many ideas
 that have no matching owner or would alter query semantics. It
-does not select a production change. Reconcile these patterns against the 652
+does not select a production change. Reconcile these patterns against the 654
 core rows before claiming any unique or eligible total.
 
 ## 2026-12-20 current-source screen
@@ -87,7 +94,7 @@ candidate:
   Adding transliteration would change token matching, so there is no equivalent
   behavior-preserving pooling candidate.
 
-The 39-row catalog remains the source-screen count. These are screened
+The 42-row catalog remains the source-screen count. These are screened
 exclusions and owner mismatches, not additional eligible optimization counts.
 
 ## 2026-12-22 FTS-039 candidate preregistration
@@ -99,7 +106,23 @@ append/sort/deduplicate candidate for `TokenPostingsIndex.MatchAnyInto` is now
 preregistered separately from the closed exact-two pairwise emitter. Its
 implementation and adoption remain gated by exact parity, stable thread-CPU
 controls, sparse-workload gains, and a neutral dense control. No production
-code or candidate measurement has run. The 39-row source count is unchanged.
+code or candidate measurement has run. The 42-row source count includes the
+2026-12-25 screened rows below.
+
+## 2026-12-25 current-source screen
+
+- Lucene's LUCENE-7677/LUCENE-7680 query-cache admission and cheap-filter
+  avoidance are the same cache-admission family already mapped under FTS-030
+  (`CH-013`/`C207`). The local cache is opt-in, has no non-test constructor
+  caller, and its warm/cold synthetic measurements do not establish a caller
+  workload. No new FTS row is added; M248's stale-result-sharing failure stays
+  separate from the source's admission policy.
+- Tantivy changelog optimizations already represented by FTS-001 through
+  FTS-039 were checked for duplicates; no distinct current changelog owner was
+  added by this pass. Typesense's display-only-field advice is already covered
+  by FTS-028, which records explicit selected-field indexing. No runtime
+  candidate was selected, and no test or benchmark was run for this catalog
+  screen.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

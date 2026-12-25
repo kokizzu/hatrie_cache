@@ -44362,6 +44362,7 @@ implementation.
 - Evidence: `recovery-artifacts/m065t-sparse-boolean-20261205/go-test-1796458078737243670.log` and `go-test-1796458617634517188.log`. Both isolated runs reported `scratch_removed=true`; immediate `make optimization-tmp-current-status` returned total `0`. The exact prefix inventory after the parity run also found no remaining `/tmp` scratch. Receipts are in `TMP_TEST_CLEANUP_20261010.md`.
 - Retry condition: do not rerun this candidate comparison or one-worker, eight-sample A/A schedule unchanged. Reopen only after a materially different measurement method with a concrete noise-reduction rationale is preregistered; include the same sparse and dense workloads.
 
+<a id="candidate-ch048-numeric-not-between-direct-predicate-001"></a>
 ### CANDIDATE-CH048-NUMERIC-NOT-BETWEEN-DIRECT-PREDICATE-001 — preregistered — 2026-12-05
 
 - Affected code: `hat/hatSql/query.go:sqlColumnarNumericBetweenPredicate` and the numeric-filter branch in `executeSQLColumnarScan`. Literal numeric `BETWEEN` already uses packed comparisons; literal numeric `NOT BETWEEN` deliberately stays on the general evaluator. The candidate will use packed numeric values and validity while preserving the current general-evaluator fallback for dynamic bounds, nonnumeric values, and unsupported layouts.

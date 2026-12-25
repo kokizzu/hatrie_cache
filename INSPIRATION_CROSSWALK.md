@@ -12,13 +12,13 @@ not a count of unique, unimplemented, or eligible optimizations.
 | [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 87/151; 64 have no Product Idea Gaps link. | Source-to-source screens exist for a subset; adoption and eligibility still need row-level reconciliation. |
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 96/163; 67 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 119/154; 35 have no Product Idea Gaps link. | Row-level semantic deduplication remains open. |
-| [Redpanda Ideas](REDPANDA_IDEAS.md) | 32 | 23 first-pass rows, five November 2026 R2 patterns, and four current-documentation patterns; source audit passes with sequential IDs and resolved local links. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 39 | Tantivy, Lucene, Elastic, Typesense, and Meilisearch patterns; `verify-fts-catalog-crosswalk` maps 39/39 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [Redpanda Ideas](REDPANDA_IDEAS.md) | 34 | 23 first-pass rows, five November 2026 R2 patterns, four earlier current-documentation patterns, and two 2026-12-25 source patterns; source audit passes with sequential IDs and resolved local links. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 42 | Tantivy, Lucene, Elastic, Typesense, and Meilisearch patterns; `verify-fts-catalog-crosswalk` maps 42/42 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
 (`CH-014b` and `C223a`–`C223d`) are included. The documented five-source total
-is 652 (`153 + 150 + 163 + 154 + 32`); it excludes supplementary `CH-014b` but
+is 654 (`153 + 150 + 163 + 154 + 34`); it excludes supplementary `CH-014b` but
 includes the four Round 2 suffix rows. These conventions count source rows,
 not unique ideas. The Product Idea Gaps audit leaves 166 unreferenced IDs
 across the other three core catalogs (`64 + 67 + 35`); those are link gaps,
@@ -30,19 +30,19 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 39 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 42 patterns from
 Tantivy, Lucene, Elastic, Typesense, and Meilisearch. Those patterns overlap
-the primary catalogs and one another; they are not added to the core 652 row
+the primary catalogs and one another; they are not added to the core 654 row
 total and do not change the unknown unique eligible count. Its catalog
-crosswalk validator passes all 39 rows. The 2026-12-20
-current-source screen found no additional behavior-preserving owner match.
+crosswalk validator maps all 42 rows. The 2026-12-20 and 2026-12-25
+current-source screens found no additional ready behavior-preserving owner.
 Tantivy's WAND-family top-K pruning is one implementation candidate within
 ranked retrieval, not a separate product feature row. The supplementary
 Materialize I/O screen below records two patterns outside the core source-row
 total; they do not change the unknown unique eligible count.
 
-The Redpanda fifth pass brings that source to 32 rows; its source audit passes,
-and its IDs are referenced in the crosswalk. These are source-local counts.
+The 2026-12-25 seventh Redpanda source pass brings that inventory to 34 rows;
+its source audit passes, and its IDs are referenced in the crosswalk. These are source-local counts.
 The row-level semantic crosswalk remains incomplete, so no current unique
 eligible count is claimed. The historical 847 open-or-unverified figure is
 not a fresh count.
@@ -197,7 +197,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-039)
+## FTS primary-catalog deduplication (FTS-001 through FTS-042)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -247,13 +247,17 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-038 | None: no nested FTS aggregation memory account. | `MZ-026` does not account nested parent buckets. | `CH-38` aggregate state is not nested bucket accounting. | `C216` is dictionary layout, not nested accounting. | `RPD-025` is a generic memory profile, not an FTS parent-bucket owner. | SQL group limits are present, but Hatrie has no nested term bucket memory-accounting loop corresponding to this source fix. No matching test, benchmark, or failed attempt was found. | No direct owner; leave existing group budgets unchanged; reconsider only if a nested aggregation path exists and profiling shows quadratic accounting. |
 | FTS-039 | `CH-U13`/`CH-U48` share the postings owner, but cover phrase and ranked-query behavior rather than density-based union choice. | None: Engine `CH-025` is compaction priority, a numeric collision. | `CH-25` is the same full-text postings owner. | None exact; `M218` chooses point lookup versus arrangement scan, not posting union shape. | None: no FTS Boolean-union pattern. | `TokenPostingsIndex.MatchAnyInto` currently inserts every posting row into a temporary Roaring bitmap, then emits ascending unique IDs. `TestCH025TokenPostingsIndexDeduplicatesRepeatedQueryTokens` checks normalization and destination append; the test-only CH-U13 pairwise union also passed exact lifecycle parity. `BenchmarkCH025TokenPostings/match_any` is a two-token synthetic benchmark and no non-test caller was found. The exact-two candidate remains closed at unstable A/A ([record](BENCHMARK.md#candidate-chu13-matchany-pairwise-union-emit-001)). The distinct density-aware candidate passed test-first parity, but its first preregistered thread-CPU A/A schedule failed before candidate timing: four-rare live/frozen/paired spreads were 19.61%/17.05%/8.25%, and common-plus-rare live/frozen spreads were 6.74%/7.68% ([record](BENCHMARK.md#candidate-ch025-matchany-sparse-density-append-sort-001)). No production code changed and no in-repository non-test caller was found. | Close the current A/A schedule and do not retry it unchanged. Reconsider only with a materially different preregistered stability method and a representative current workload; do not claim a candidate gain or regression from this control failure. |
 
+| FTS-040 | No exact Product row; `CH-U17` is integer membership, not numeric range predicates. | `CH-048` is the adjacent direct typed-predicate owner. | `CH-055` prepares literal `BETWEEN` bounds but does not provide the complement optimization. | None exact; `C222` is aggregate top-K with a different result owner. | None: no numeric point-range pattern. | The test-only `NOT BETWEEN` complement first admitted NaN and used a packed-only resolver; corrected parity later passed. Its unchanged-source A/A then failed the 1.05x stability gate across all four selectivities, before candidate comparison. No production change occurred. The candidate is recorded in [BENCHMARK.md](BENCHMARK.md#candidate-ch048-numeric-not-between-direct-predicate-001); current `query.go` and its related test are dirty. | Adjacent SQL mechanism only. Preserve exact NULL/NaN/order/fallback behavior. Do not retry its original schedule unchanged; defer implementation until the active edits are reconciled and a new parity plus stable-control plan is available. |
+| FTS-041 | None: no query-graph or synonym-expansion owner. | None: no token graph expansion in the engine catalog. | `CH-25`/`CH-26` are flat token postings and phrase matching, not lazy graph-path enumeration. | None exact: no query-graph expansion owner. | None: no query-graph pattern. | The current tokenizer and `TokenPostingsIndex` use flat normalized terms; SQL text predicates have no graph-path expansion. No matching test, caller, benchmark, or prior failed attempt was found. | No transferable owner. Do not add query-graph behavior under the optimization goal; reconsider only with an existing contract whose result and ordering semantics can remain exact. |
+| FTS-042 | `CH-U48` owns ranked top-K retrieval, but has no score threshold. | None exact: `CH-048` is numeric predicate execution. | `CH-25`/`CH-26` are text predicates, not ranked result thresholds. | `C222` is aggregate top-K, not an FTS score cutoff. | None: no FTS score-threshold pattern. | `TokenPostingsIndex.MatchRankedInto` returns deterministic exact top-K results; a configured score cutoff would remove otherwise valid rows and change result membership. No local threshold attempt or benchmark exists. | Excluded: this is a query-result behavior change, not a behavior-preserving top-K optimization. |
+
 ## Redpanda screen disposition
 
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
-for all 32 source rows. Current classifications are:
+for all 34 source rows. Current classifications are:
 
 Current row counts: zero implementation-ready candidates, nineteen existing
-or partial overlaps, ten conditional or parked patterns, and three exclusions.
+or partial overlaps, twelve conditional or parked patterns, and three exclusions.
 
 - Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-019`, `RPD-020`, `RPD-024`, `RPD-029`, `RPD-030`, `RPD-031`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
@@ -522,7 +526,7 @@ or partial overlaps, ten conditional or parked patterns, and three exclusions.
   [RPD-004](REDPANDA_IDEAS.md), [CH-U32](CHU32_REMOTE_PART_GC.md),
   [CH-U33](CHU33_REMOTE_PART_PUBLICATION.md), and
   [CH-015](STORAGE_TIER_MOVEMENT.md).
-- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`.
+- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
 
 No Redpanda row is currently an implementation-ready optimization after this
@@ -2994,7 +2998,7 @@ The closest existing owners are Engine MZ-029 and MZ-017. `SpillableArrangement`
 
 The later [Materialize v26.55.0 release notes](https://materialize.com/docs/releases/#v26-55-0), published to Cloud on 2026-12-17 and Self-Managed on 2026-12-18, report the buffer pool for materialized views that spill to disk. The Cloud-only TPC-H `lineitem` scale-factor-150 workload is about 900 million rows; the release reports first-hydration time reductions of 35–58% and rehydration reductions of 62–75%, while in-memory views hydrate at about the same speed. The pool also adapts its memory budget to cluster pressure; a well-compressing upsert source used 5–14% more peak memory in the reported tests. These are Materialize measurements, not Hatrie results. They strengthen the source evidence for MIO-001 and expose a memory tradeoff, but do not create a second row or make Hatrie's opt-in `SpillableArrangement` a current-path optimization.
 
-Adding a general buffer pool or completion-based lookup interface would introduce new residency and caller semantics. It is therefore ineligible for the current behavior-preserving optimization scope. Keep MIO-001 as one supplementary source idea for a future explicit out-of-core feature; do not count it among the five primary catalogs, the 652 core source rows, or eligible current-path optimizations. Do not retry the existing disk-resident MZ-029 index branch unchanged; its missing-base and 15.1x slower repeated-read disposition is recorded in `GOAL_PROGRESS.md` and `BENCHMARK.md`.
+Adding a general buffer pool or completion-based lookup interface would introduce new residency and caller semantics. It is therefore ineligible for the current behavior-preserving optimization scope. Keep MIO-001 as one supplementary source idea for a future explicit out-of-core feature; do not count it among the five primary catalogs, the 654 core source rows, or eligible current-path optimizations. Do not retry the existing disk-resident MZ-029 index branch unchanged; its missing-base and 15.1x slower repeated-read disposition is recorded in `GOAL_PROGRESS.md` and `BENCHMARK.md`.
 
 ### MIO-002 — parallel initial-source snapshots across independent partitions
 
@@ -3294,7 +3298,7 @@ production optimizations.
 | `T-U55` min/max zone-map data skipping | Engine `CH-002` (physical sparse-mark/part pruning, adjacent); Backlog `CH-06` (sparse-mark cache, adjacent); no matching Round 2 or Redpanda row | The generic `ZoneMapIndex` source is already on primary, but has no non-test caller. SQL numeric `ColumnarNumericSegments` already uses segment minima and maxima for production range pruning, so the generic index is not integrated with that path. Historical generic API measurements range from 10.7x faster for clustered equality to 4.13x slower for raw-value-copy build; candidates still require row verification. Do not reapply the old source commit or count these microbenchmarks as an end-to-end production gain. See [benchmark and disposition](BENCHMARK.md#rej-tu55-zone-map-unintegrated-new-api-001) and [history reconciliation](GOAL_PROGRESS.md). |
 
 The row map now covers **53 of 53** Tarantool entries. The five catalogs contain
-652 primary rows (653 audit IDs when supplementary Engine `CH-014b` is included).
+654 primary rows (655 audit IDs when supplementary Engine `CH-014b` is included).
 They overlap; owner, caller, test, benchmark, failure, and
 deduplication reconciliation across all five catalogs remains open. No fresh
 unique eligible-optimization count is claimed.
