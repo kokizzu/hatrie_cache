@@ -36053,3 +36053,11 @@ M052ae/controller/Go-test paths. The retained output is
 - Changed the FTS scope check to validate the stable `not added to the core` phrase while the self-test fixture uses the current 668-row total. `make -s test-fts-product-ideas-audit` then passed 15 cases; `make -s verify-fts-product-ideas` validated 66 sequential rows and local links; `make -s verify-fts-catalog-crosswalk` mapped 66/66 rows. Every target was immediately followed by the temporary audit, which returned exit `0`, `total: 0`, `remaining: []`.
 - `make -s verify-product-idea-crosswalk` passed exact 50/50 ClickHouse, 50/50 Materialize, and 53/53 Tarantool coverage; `make -s inspect-core-catalog-crosswalk` reported 88/151 Engine, 98/163 Backlog, and 120/154 Round 2 references. `make -s test-inspiration-crosswalk-audit` passed 4 cases. Each was immediately followed by a zero-result temporary audit. These are link-coverage counts, not eligible-optimization counts.
 - No Go tests, production benchmark, or candidate timing ran because neither new source row has a matching current production owner and workload. Repeated duplicate-recipe warnings came from unrelated dirty Makefile modules in the shared checkout.
+
+## command wire package tests cleanup — go-test-1798237636964516323
+
+- Test target: `make test-command-wire-package`; isolated Go package test `./hat/hatCommand` with mode `test`.
+- Result: exit code `0`; runner scratch removed: `true`.
+- Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1798237636964516323.log`.
+- Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
+- After recording CP4179, `make -s verify-benchmark-md-update` passed; its immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.

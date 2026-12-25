@@ -47498,6 +47498,34 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 - The paired-control receipt remains absent and the one-shot schedule is unconsumed. No task-owned temporary path was created; the six historical harness logs remain untouched. This is an environment deferral, not a control result. Do not reuse this sample or the closed five-sample calibration.
 - Reconsider the one-shot only after a fresh eligible strict `8/8` sample.
 
+## CP4179 — command response pool capacity screen — 2026-12-26
+
+The current `WriteResponseWire` production path builds a pooled protobuf
+`CommandResponse`, marshals it, and releases recursively pooled child messages.
+`releaseCommandResponseProto` clears references in `Responses` but retains the
+slice backing capacity without a bound. Capping that backing at 16 entries was
+screened as a possible high-water-memory reduction; no production or test-only
+candidate was applied.
+
+Catalog overlap is partial only: Redpanda RPD-017 covers immutable buffer
+handoff, not pooled child-array capacity; RPD-025 is a general memory-bandwidth
+principle; FTS-017 concerns segment writers absent from this repository. No
+exact catalog owner or current response-size distribution/profile supports the
+change. Releasing a large backing array could reduce retained memory but force
+allocations on repeated large batch responses, and current evidence cannot
+establish which tradeoff wins. Keep this idea parked until a representative
+caller profile demonstrates material retained-capacity pressure and a matched
+memory/latency/allocation comparison can preserve small-response behavior.
+
+The unchanged-source `make -s test-command-wire-package` passed the full
+`hat/hatCommand` suite (`0.019s`), including `TestWriteCommandResponseWireMatchesProtobufBytes` across empty, small, near-pool-cap, and oversized response values with a nested child. Its isolated runner removed scratch and the immediate owned-temp audit returned total `0`. No Go benchmark or candidate timing ran.
+
+Do not retry the closed `CANDIDATE-WIRE-RESPONSE-SIZE-PREPASS-001` or
+`DEFER-WIRE-REQUEST-RELEASE-SINGLE-PASS-001` A/A schedules unchanged. Both
+failed the 5% unchanged-source stability gate before candidate comparison;
+they are different methods from response-slice retention. The inbound-read
+buffer schedule also remains closed before candidate comparison.
+
 ## M052ae paired-control fresh host-gate deferral — 2026-12-22 15:52 SGT
 
 - A read-only sample at 15:52:48 SGT reported load1/load5/load15 `9.45/8.86/8.82`, with 11 runnable tasks on 32 logical CPUs. All three load windows exceeded the strict `<8` limit, and runnable tasks exceeded the limit of 8.
