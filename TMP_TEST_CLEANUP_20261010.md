@@ -36061,3 +36061,10 @@ M052ae/controller/Go-test paths. The retained output is
 - Durable output: `recovery-artifacts/wire-buffer-pool-20261204/go-test-1798237636964516323.log`.
 - Immediate `make optimization-tmp-current-status`: exit `0`, total `0`.
 - After recording CP4179, `make -s verify-benchmark-md-update` passed; its immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+
+## wire response path catalog-count documentation validation — 2026-12-26
+
+- Validation target: `make -s verify-benchmark-md-update`; result: exit `0`, `verify-benchmark-md-update: ok`.
+- The target's own `/tmp/hatrie-benchmark-md-test.*` scratch was removed by its exit trap; the immediate exact-prefix scan returned no paths.
+- Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`, `remaining: []`.
+- The Makefile emitted existing duplicate-recipe warnings from unrelated dirty modules. No wire package test or benchmark was rerun; CP4179's passing result was reused.

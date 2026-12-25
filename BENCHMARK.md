@@ -47526,6 +47526,33 @@ failed the 5% unchanged-source stability gate before candidate comparison;
 they are different methods from response-slice retention. The inbound-read
 buffer schedule also remains closed before candidate comparison.
 
+### 2026-12-26 complete-catalog count for the wire response path
+
+The inventory denominator is 668 primary rows plus 66 supplementary FTS rows:
+Product Idea Gaps 153; Engine Ideas 150 primary plus supplementary `CH-014b`
+(151 audited IDs); Backlog 163; Round 2 150 primary plus `C223a`–`C223d`
+(154 audited IDs); Redpanda 48; and supplementary FTS 66. This path-specific
+screen found no direct command-response pool owner in the four C/M/T catalogs,
+three related Redpanda rows, and one adjacent FTS row:
+
+| Catalog | Complete rows | Wire-path overlap found | Eligible for this path |
+| --- | ---: | --- | ---: |
+| Product Idea Gaps | 153 | No direct owner | 0 |
+| Engine Ideas | 150 primary (151 audited including `CH-014b`) | No direct owner | 0 |
+| Backlog | 163 | No direct owner | 0 |
+| Round 2 | 154 audited | No direct owner | 0 |
+| Redpanda | 48 | RPD-016, RPD-017, RPD-025 | 0 |
+| Supplementary FTS | 66 | FTS-017 | 0 |
+
+RPD-016 shares the command wire buffer pool but lacks a representative size or
+fragmentation profile; RPD-017 concerns immutable buffer handoff; RPD-025 is a
+general bandwidth lens without a named owner; and FTS-017 concerns segment
+writers absent from this repository. The wire-path eligible count is `0/4`
+identified related rows. This path-scoped count does not establish the global
+deduplicated eligible count, which remains open until source-row adoption and
+overlap reconciliation is complete. The saved package test above was not
+rerun for this documentation update.
+
 ## M052ae paired-control fresh host-gate deferral — 2026-12-22 15:52 SGT
 
 - A read-only sample at 15:52:48 SGT reported load1/load5/load15 `9.45/8.86/8.82`, with 11 runnable tasks on 32 logical CPUs. All three load windows exceeded the strict `<8` limit, and runnable tasks exceeded the limit of 8.

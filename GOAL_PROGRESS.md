@@ -68897,3 +68897,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - This does not yield the global unique count. Product Idea Gaps and Engine Ideas encode adoption in prose rather than a shared state marker; crosswalk coverage remains 88/151 Engine IDs, 98/163 Backlog IDs, and 120/154 Round 2 IDs. The 162 missing references are not eligibility counts. FTS 66/66 crosswalk coverage and Redpanda's 48-row source screen likewise do not classify all 668 primary rows by deduplicated eligibility.
 - No new test or benchmark ran; this was a read-only reconciliation using the saved checkpoints and current catalog markers. The full semantic source-to-source mapping remains open.
 - [x] 2026-12-26 06:40 (0:05) Counted all explicit pending markers and reconciled their existing row-level evidence; 0 are presently eligible, while the all-catalog deduplicated count remains unknown.
+
+## CP4181 — wire response path catalog count follow-up — 2026-12-26
+
+- Reused CP4179's passing wire-package test and production-path review; no test or benchmark was rerun. The complete source denominator is 668 primary rows plus 66 supplementary FTS rows. For the wire response pool, the four related or adjacent source rows are RPD-016, RPD-017, RPD-025, and FTS-017; none clears the current-owner, representative-workload, and behavior-preserving evidence gates (`0/4`). The Product Idea Gaps, Engine Ideas, Backlog, and Round 2 catalogs contain no direct command-response-pool owner in this screen.
+- This is the eligible count for the screened wire path, not the global unique eligible count. The global count remains unknown because source-row adoption and semantic overlap across the complete catalogs are still incomplete.
+- Publication evidence is in `BENCHMARK.md` under CP4179. The wire-path screen remains complete; the global catalog reconciliation checkbox stays open.
+- [x] 2026-12-26 06:57 (0:17) Added complete inventory denominators and the dated, path-specific `0/4` eligible count for the saved wire screen without repeating its passing test; documentation validation passed and owned temp paths were absent.
