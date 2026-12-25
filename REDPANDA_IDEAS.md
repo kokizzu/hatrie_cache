@@ -6,8 +6,8 @@ the November 2026 R2 report, the third pass adds three patterns from the
 current Redpanda documentation, and the fourth pass adds one pattern,
 bringing that screen to 32 rows. The fifth and sixth passes refined existing
 rows; a seventh current-source pass adds two; an eighth current-source pass
-adds one, a ninth adds two, and a tenth adds two. The 2026-12-26 source pass
-adds three more, for 42 rows total.
+adds one, a ninth adds two, and a tenth adds two. The 2026-12-26 source passes
+add four more in total, for 43 rows total.
 It remains a seed, far short of the hundreds-item Redpanda
 inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
@@ -117,6 +117,7 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-040 | For timestamp-based `ListOffsets` near a segment's end, read only the segment tail instead of scanning the full segment. | Redpanda 26.3.2 describes a Kafka log/index lookup. Hatrie has no Kafka `ListOffsets` path or append-log segment owner, so there is no matching caller, local test, or comparable benchmark. No RPD-040-specific failed attempt was found. | Excluded from this repository's current optimization scope: no matching owner or behavior-preserving local path exists. Do not add Kafka offset semantics to transfer this implementation. See [Redpanda 26.3.2 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/). |
 | RPD-041 | On partition movement and broker restart/rejoin, copy only recent local log data rather than the full partition log. | Redpanda 26.3.2 describes distributed replicated-log recovery. Hatrie's `hatPartition` plans resize mappings and `hatTopology` plans bucket primaries, but neither owns replicated append-log transfer or executes partition migration. No local migration caller, test, benchmark, or RPD-041-specific failed attempt was found. | Excluded: no matching distributed log owner or transfer contract exists. Do not introduce replication or migration semantics under the behavior-preserving optimization goal. See [Redpanda 26.3.2 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/). |
 | RPD-042 | Avoid retaining per-row-group metadata objects until Parquet file close. | `ExternalTables.WriteParquet` converts rows in batches of 8,192 through `parquet-go v0.32.0`; no non-test application caller or large-export retained-memory profile was found. The dependency writer retains row-group metadata for its footer. Forced flushes would change observable row-group layout and do not implement the dependency's internal retention change. No RPD-042-specific failed attempt was found; prior Arrow/Parquet import ownership A/A failures concern a different path. | Conditional/parked: no measured export workload or local writer mechanism currently matches the source change. Keep output layout and file behavior exact; revisit only with a real export caller, a measured large-file memory bottleneck, exact file/parity checks, and stable same-source controls. Do not treat import-side A/A failures as export evidence. See [Redpanda 26.3.2 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/). |
+| RPD-043 | Write Parquet column and offset page indexes so readers can skip non-matching pages and seek within selected row groups. | Redpanda 26.3.1 says its Iceberg translator writes Parquet column and offset indexes for efficient reader traversal. Hatrie's `ExternalTables.WriteParquet` uses `parquet-go v0.32.0`; the dependency defaults `SkipPageIndex` to false and writes both page-index sections. `ExternalTables.ImportParquet` reads all row groups and materializes all rows before registration, so Hatrie has no query path that consumes the indexes. `ZoneMapIndex` and `ColumnarNumericSegments` min/max pruning are related but separate in-memory owners. `TestExternalTablesWriteArrowAndParquet` and `BenchmarkExternalTablesExportTransfer` cover API behavior and transfer, not selective page reads; no non-test application caller was found. No RPD-043-specific attempt or matched page-read workload exists. The unintegrated T-U55 caller history and RPD-042's import-ownership A/A failures are adjacent but different methods. | Existing dependency-level overlap; do not add duplicate page-index generation. No Hatrie implementation candidate exists until a current selective Parquet-read workload or a measured missing writer option is found. Preserve exact rows, values, and errors if that path appears. Source: [Redpanda 26.3.1 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/). |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -149,8 +150,8 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 42-row screen classifies no implementation-ready candidates,
-twenty-one existing or partial overlaps, sixteen conditional or parked patterns,
+The current 43-row screen classifies no implementation-ready candidates,
+twenty-two existing or partial overlaps, sixteen conditional or parked patterns,
 and five exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row

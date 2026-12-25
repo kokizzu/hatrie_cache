@@ -12,7 +12,7 @@ not a count of unique, unimplemented, or eligible optimizations.
 | [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 88/151; 63 have no Product Idea Gaps link. | Source-to-source screens exist for a subset; adoption and eligibility still need row-level reconciliation. |
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 98/163; 65 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | Row-level semantic deduplication remains open. |
-| [Redpanda Ideas](REDPANDA_IDEAS.md) | 42 | 23 first-pass rows, five November 2026 R2 patterns, four earlier current-documentation patterns, seven 2026-12-25 source patterns, and three 2026-12-26 patterns; CP4163 rechecked the December 15 Summit claims against RPD-033/RPD-035 without adding duplicates. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
+| [Redpanda Ideas](REDPANDA_IDEAS.md) | 43 | 23 first-pass rows, five November 2026 R2 patterns, four earlier current-documentation patterns, seven 2026-12-25 source patterns, and four 2026-12-26 patterns; CP4163 rechecked the December 15 Summit claims against RPD-033/RPD-035 without adding duplicates. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
 | [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 58 | Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 58/58 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
@@ -284,12 +284,12 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 ## Redpanda screen disposition
 
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
-for all 42 source rows. Current classifications are:
+for all 43 source rows. Current classifications are:
 
-Current row counts: zero implementation-ready candidates, twenty-one existing
+Current row counts: zero implementation-ready candidates, twenty-two existing
 or partial overlaps, sixteen conditional or parked patterns, and five exclusions.
 
-- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-019`, `RPD-020`, `RPD-024`, `RPD-029`, `RPD-030`, `RPD-031`, `RPD-035`, `RPD-037`.
+- Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-019`, `RPD-020`, `RPD-024`, `RPD-029`, `RPD-030`, `RPD-031`, `RPD-035`, `RPD-037`, `RPD-043`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
   sequence-tagged flights in a bounded acknowledgement window (32 by default),
   and the receiver applies batches serially before sending acknowledgements.
@@ -560,12 +560,13 @@ or partial overlaps, sixteen conditional or parked patterns, and five exclusions
 - `RPD-039` maps to `hatFiber.fiberWaitQueue.wakeAll`, used by synchronous `Condition.Broadcast`, channel close, and wait-group completion. The queue drains FIFO and counts successful resumes. Splitting wakeups across slices can alter interleavings or return timing, and no large-fan-out comparison exists; do not change the contract from the Redpanda release note alone.
 - `RPD-040` is timestamp-based Kafka `ListOffsets` tail lookup; Hatrie has no Kafka log/offset owner. `RPD-041` is replicated-log partition movement and recovery; Hatrie has no corresponding transfer owner. Both are excluded from the current repository scope.
 - `RPD-042` concerns Parquet writer metadata retention. Hatrie's exporter has no measured application caller or large-export profile; forced flushes change row-group layout and do not implement the dependency-level retention change. Keep it parked, and do not conflate unrelated import A/A failures with export evidence.
+- `RPD-043` concerns Parquet page indexes. `ExternalTables.WriteParquet` already uses `parquet-go v0.32.0`, which writes column and offset indexes by default; `ImportParquet` materializes all rows and has no page-selective query path. `ZoneMapIndex` is an adjacent in-memory min/max index, not a Parquet reader. No page-index-specific attempt or application workload exists; the T-U55 no-caller history and RPD-042 import-ownership failures are different methods. Keep this as dependency overlap with no implementation candidate.
 - Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`, `RPD-042`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`, `RPD-040`–`RPD-041`.
 
 No Redpanda row is currently an implementation-ready optimization after this
 screen. The global cross-catalog eligible count remains unknown. Redpanda has
-39 screened rows, still far short of the hundreds of ideas in the larger goal.
+43 screened rows, still far short of the hundreds of ideas in the larger goal.
 
 ## Redpanda R2 second-pass mapping
 
