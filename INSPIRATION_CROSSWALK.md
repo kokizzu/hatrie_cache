@@ -13,7 +13,7 @@ not a count of unique, unimplemented, or eligible optimizations.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 98/163; 65 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | Row-level semantic deduplication remains open. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 43 | 23 first-pass rows, five November 2026 R2 patterns, four earlier current-documentation patterns, seven 2026-12-25 source patterns, and four 2026-12-26 patterns; CP4163 rechecked the December 15 Summit claims against RPD-033/RPD-035 without adding duplicates. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 58 | Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 58/58 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 59 | Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 59/59 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -30,11 +30,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 57 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 59 patterns from
 Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, and Vespa. Those patterns overlap
 the primary catalogs and one another; they are not added to the core 662 row
 total and do not change the unknown unique eligible count. Its catalog
-crosswalk validator maps all 58 rows. The 2026-12-20, 2026-12-25, and
+crosswalk validator maps all 59 rows. The 2026-12-20, 2026-12-25, and
 2026-12-26 current-source screens found no additional ready behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
 CP4161 added a conditional block-local Tantivy codec row, and CP4162 added a
@@ -45,6 +45,9 @@ these screens. CP4154's current-source FTS screen also checked Tantivy's
 membership-only constant scoring and posting rank, plus Lucene's Hunspell
 loader, against TT-024 and the Go ASCII lowercase path; none had a matching
 local implementation owner.
+CP4168 added Tantivy's reported cross-block posting seek bottleneck as a
+distinct parked row; Hatrie's Roaring membership path has no matching linear
+block walk or measured long-filter caller.
 Tantivy's WAND-family top-K pruning is one implementation candidate within
 ranked retrieval, not a separate product feature row. The supplementary
 Materialize I/O screen below records two patterns outside the core source-row
@@ -207,7 +210,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-058)
+## FTS primary-catalog deduplication (FTS-001 through FTS-059)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -280,6 +283,7 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-056 | `CH-U16` adaptive dictionaries are related but select whole-column storage, not block-local fast fields. | `CH-048` consumes dictionary-backed predicates and `CH-046` covers wire dictionary encoding; neither is a block-backed FTS storage codec. | `CH-51` owns `LowCardinalityStringColumn` and its whole-column dictionary layout. | `C216` selects dictionary layouts by cardinality and lookup shape, not per-block fast-field encoding. | None: no fast-field owner. | Tantivy PR #3179 describes bounded plain-string/byte blocks with local dictionaries and lazy block reads. Hatrie has no matching block-backed fast-field caller. CH-051 measured dictionary build 9.65x slower for 20,000 unique strings, with 6.8x more bytes/op and 600 KB vs. 560 KB retained; C216 generic dictionary reads were about 1.8x slower. No equivalent block-local trial or failure was found. | Conditional/parked as a distinct method only after a real column-backed FTS caller and workload exist. Require exact null/Unicode/order/update and serialization parity, bounded memory, and stable random/range-read comparison. Do not retry whole-column high-cardinality dictionary encoding. |
 | FTS-057 | `CH-U48` owns ranked FTS but has no segment-generated tie-breaker; `CH-U18` is primary-key mark pruning, not a sort key. | `CH-048` has typed predicate kernels, not per-segment FTS sort fields. | `CH-25`/`CH-26` own token postings; neither adds a stable generated sort field. | `T218` is an ordered TREE index, not a generated per-segment FTS tie-breaker. | None: no local FTS segment-sort owner. | Tantivy 0.27 can add generated tie-breaker fast fields with consecutive values per segment, random starting offsets, and values preserved across merges. Hatrie's `TokenPostingsIndex.MatchRankedInto` sorts by descending score then ascending row ID. No segment-backed fast-field owner, matched benchmark, or local tie-breaker attempt exists. FTS-022's filter-oriented physical sort is adjacent and not the same method. | Excluded from the behavior-preserving scope if used for ranking ties because it changes the existing row-ID tie order. The closed CH-U48 WAND A/A schedules are a separate pruning method; do not treat them as tie-breaker evidence or retry them unchanged. |
 | FTS-058 | No exact row; `CH-U48` is scored top-K output, not required-clause scorer construction. | No exact FTS scorer-cost row; `CH-048` evaluates typed SQL predicates. | `CH-25` shares `TokenPostingsIndex`; `TR-30`/`TR-31` estimate SQL index choices instead of FTS scorer build costs. | `M218` chooses point lookup versus arrangement scan, not Boolean clause build order. | None: no local Redpanda search scorer owner. | `TokenPostingsIndex.MatchAllInto` already seeds from the smallest-count bitmap, but Hatrie has no Boolean weight/scorer or regex/automaton clause-construction stage. `TestCH025TokenPostingsIndexSearchAndUpdates` checks exact membership; `BenchmarkCH025TokenPostings` measures materialized token matches, not scorer construction, and no non-test FTS caller was found. The Tantivy issue's 860 ms/0.011 ms report is not local evidence. The CH-U13 scratch-allocation A/A closed before candidate timing at 26.98%/37.12% arm spreads and 34.42% paired spread; it is a different method. No clause-order trial was found. | Adjacent to FTS-002's candidate-seed ordering but no transferable construction-cost owner. Keep parked; no implementation candidate. Do not retry the CH-U13 scratch method or schedule unchanged. Reopen only with a current mixed-cost FTS caller, exact output/order/error parity, and stable same-source scorer-construction measurements. |
+| FTS-059 | `CH-U48` and `CH-U13` share the text-posting family, but neither defines compressed posting-block traversal. | `CH-048` skips numeric column segments and `TT-022` uses a generic bitmap; neither owns a compressed FTS posting cursor. | `CH-25` shares `TokenPostingsIndex`; `TR-58` covers existing Roaring sparse-array lower-bound lookup, not a multi-block skip list. | `T221` is a separate BITSET index proposal, not a compressed posting cursor. | None: no Redpanda FTS or posting-block owner. | Tantivy issue #3287 reports linear advancement across posting blocks through a single-level skip list. Hatrie's `RoaringBitmap.findContainer` binary-searches sorted container keys, sparse containers use `roaringLowerBound`, and dense containers use direct bit tests. `MatchAllInto` scans the smallest-cardinality posting and probes membership in other postings. Existing Roaring boundary tests and lookup benchmarks do not measure long-filter conjunctions; no non-test FTS caller or matched workload was found. The CH-U13 scratch A/A closed before candidate timing at 26.98%/37.12% arm spreads and 34.42% paired spread, but it measures a different allocation method; no block-skip attempt was found. | Distinct topology from FTS-005's within-block search, but no local linear block walk or transferable current workload exists. Keep parked with no implementation candidate; do not retry the CH-U13 scratch schedule unchanged. Reconsider only for a current segmented-posting caller with exact membership/order/lifecycle parity and stable same-source long-filter controls. |
 
 ## Redpanda screen disposition
 
