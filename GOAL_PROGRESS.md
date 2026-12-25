@@ -68670,3 +68670,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-25 22:28 (0:03) Screened Vespa's composite map key/value index against Hatrie's current JSON path and map owners, existing benchmark evidence, and the FTS-011 no-retry history; selected a conditional sidecar candidate only.
 - [x] 2026-12-25 22:29 (0:05) Passed the 15-case audit self-test, 55-row FTS source audit, 55/55 crosswalk, benchmark Markdown validation, and diff check; owned-temp status was zero after each validator.
 - [x] 2026-12-25 22:34 (0:05) Published CP4158 as `13560e45be9fd9818ca9154c305626bedbb220a8`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+
+## CP4159 — Meilisearch v1.55 ranking-threshold screen — 2026-12-25
+
+- Screened Meilisearch v1.55's `rankingScoreThreshold` early stop. The source describes a performance improvement and explicitly warns that result ordering may change in some cases.
+- This is the existing FTS-042 mechanism, so updated its source evidence and crosswalk in place rather than adding a duplicate row. Hatrie's `TokenPostingsIndex.MatchRankedInto` returns exact deterministic top-K results and has no threshold option or caller. Adding a threshold would change result membership and may change order, so it is excluded from the behavior-preserving scope.
+- No local threshold implementation attempt or benchmark exists. The closed CH-U48 WAND calibration is a separate block-pruning method and is not threshold evidence. No production code, Go test, or benchmark changed or ran.
+- [x] 2026-12-25 22:41 (0:06) Screened the current Meilisearch source and reconciled it to FTS-042 without duplicating the row; recorded its ordering warning and the separate WAND failure boundary.
+- Post-edit validation passed the 15-case baseline audit self-test, 55-row FTS source audit, 55-row FTS crosswalk, and benchmark Markdown check; each validator was immediately followed by owned-temp status total `0`. Scoped `git diff --check` passed.
+- [x] 2026-12-25 22:43 (0:02) Validated the updated 55-row source and crosswalk plus benchmark Markdown; owned-temp checks were empty.
+- [ ] Publish CP4159 to verified `origin/master`, fetch, and verify zero ahead/behind.
