@@ -1,6 +1,6 @@
 # Inspiration Catalog Crosswalk
 
-Crosswalk revalidated: 2026-12-25. This is a working, evidence-backed
+Crosswalk revalidated: 2026-12-26. This is a working, evidence-backed
 crosswalk for the optimization goal. Source rows overlap; the gross row sum is
 not a count of unique, unimplemented, or eligible optimizations.
 
@@ -9,19 +9,19 @@ not a count of unique, unimplemented, or eligible optimizations.
 | Source | Rows | Current status evidence | Crosswalk state |
 | --- | ---: | --- | --- |
 | [Product Idea Gaps](PRODUCT_IDEA_GAPS.md) | 153 | 50 ClickHouse, 50 Materialize, 53 Tarantool; exact crosswalk audit coverage is 153/153. | Product-row coverage is complete; semantic deduplication across source catalogs remains open. |
-| [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 87/151; 64 have no Product Idea Gaps link. | Source-to-source screens exist for a subset; adoption and eligibility still need row-level reconciliation. |
-| [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 96/163; 67 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
-| [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 119/154; 35 have no Product Idea Gaps link. | Row-level semantic deduplication remains open. |
-| [Redpanda Ideas](REDPANDA_IDEAS.md) | 39 | 23 first-pass rows, five November 2026 R2 patterns, four earlier current-documentation patterns, and seven 2026-12-25 source patterns; source audit passes with sequential IDs and resolved local links. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 55 | Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 55/55 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 88/151; 63 have no Product Idea Gaps link. | Source-to-source screens exist for a subset; adoption and eligibility still need row-level reconciliation. |
+| [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 98/163; 65 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
+| [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | Row-level semantic deduplication remains open. |
+| [Redpanda Ideas](REDPANDA_IDEAS.md) | 42 | 23 first-pass rows, five November 2026 R2 patterns, four earlier current-documentation patterns, seven 2026-12-25 source patterns, and three 2026-12-26 patterns; source audit passes with sequential IDs and resolved local links. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 56 | Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 56/56 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
 (`CH-014b` and `C223a`–`C223d`) are included. The documented five-source total
-is 657 (`153 + 150 + 163 + 154 + 37`); it excludes supplementary `CH-014b` but
+is 662 (`153 + 150 + 163 + 154 + 42`); it excludes supplementary `CH-014b` but
 includes the four Round 2 suffix rows. These conventions count source rows,
-not unique ideas. The Product Idea Gaps audit leaves 166 unreferenced IDs
-across the other three core catalogs (`64 + 67 + 35`); those are link gaps,
+not unique ideas. The Product Idea Gaps audit leaves 162 unreferenced IDs
+across the other three core catalogs (`63 + 65 + 34`); those are link gaps,
 not counts of unimplemented or eligible optimizations. Cross-catalog matches
 can also be many-to-one, narrower than their source row, or already adopted.
 No deduplicated open or eligible count is claimed until that row-level
@@ -30,13 +30,15 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 52 patterns from
-Tantivy, Lucene, Elastic, Typesense, and Meilisearch. Those patterns overlap
-the primary catalogs and one another; they are not added to the core 657 row
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 56 patterns from
+Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, and Vespa. Those patterns overlap
+the primary catalogs and one another; they are not added to the core 662 row
 total and do not change the unknown unique eligible count. Its catalog
-crosswalk validator maps all 52 rows. The 2026-12-20 and 2026-12-25
-current-source screens found no additional ready behavior-preserving owner;
-CP4152 added two screened patterns, and CP4153 added two Lucene 10.6 patterns
+crosswalk validator maps all 56 rows. The 2026-12-20, 2026-12-25, and
+2026-12-26 current-source screens found no additional ready behavior-preserving owner;
+CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
+and CP4161 added a conditional block-local Tantivy codec row; no implementation
+candidate cleared this screen.
 screened against TT-024 and the Go ASCII lowercase path, without a local
 implementation candidate. CP4154 added three current-source FTS rows after
 screening Tantivy's membership-only constant scoring and posting rank, plus
@@ -203,7 +205,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-055)
+## FTS primary-catalog deduplication (FTS-001 through FTS-056)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -273,14 +275,15 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-053 | No exact Product Idea Gaps row; CH-U17's reusable integer membership representation is narrower than expression JIT. | CH-048 typed predicate kernels and CH-051 prepared regex programs are specialized, not general machine-code expression compilation. | TR-23 indexes deterministic derived values; it is not runtime code generation. | C213 caches immutable parsed SQL templates and explicitly excludes machine-code JIT; C214 is an additive Wasm UDF runtime, not this evaluator optimization. | None: no FTS expression engine. | `CompileSQLQuery` stores an immutable parsed template; `evalSQLExpr`/`evalSQLExprBatch` evaluate its expression tree. Native dataflow is a separate specialized plan. No current JIT workload or matched benchmark exists. T-U04's LuaJIT batch regression is a different stored-function interface and is not direct JIT-expression evidence. | Parked by C213's existing scope boundary. Do not add a runtime dependency or change the expression contract; reconsider only with a named hot workload, exact semantic parity, and stable controls. |
 | FTS-054 | `CH-U11`/`CH-U49` cover JSON-path skip-index advice and diagnostics, not aggregation-field interval summaries. | `CH-048` skips disjoint numeric predicate segments; it does not bulk-count grouped buckets. | `CH-22`/`CH-24` are pruning diagnostics, while `CH-38` covers aggregate state rather than interval skipping. | `C210` exposes a typed-table histogram snapshot but has no SQL executor consumer; `C236` reports skip decisions rather than accelerating bucket collection. | None: no matching distributed aggregation owner. | SQL has grouped aggregates and `WITH FILL`; numeric segment min/max metadata is currently used for predicate pruning. No aggregate-side interval summaries or filtered-row popcount path exists. `TypedTable.Histogram()` has no current SQL consumer. OpenSearch reports 28x p90 for pure date histograms and 40% lower p90 for histogram plus metrics on `http_logs`; these are not Hatrie measurements. The prior range-histogram planner regression is a distinct closed method. | Conditional only for an existing grouped time-bucket workload. Require exact filtered-row, NULL, ordering, and mixed-metric parity plus stable same-source controls; do not retry the distinct range-histogram planner. |
 | FTS-055 | `CH-U11` owns per-path skip-index advice; `CH-U49` explains selected JSON-path indexes. Neither indexes composite key/value pairs as one exact searchable value. | `CH-048` has typed predicate masks; it is not a dynamic-map pair index. | `CH-30` typed JSON subcolumns and `CH-45` map validation have different access/validation paths. | `C236` reports index choices; no exact map key/value composite index row was found. | None: no dynamic map key/value search owner. | `ColumnarMapColumn.Lookup` binary-searches sorted keys within each row. The existing `SQLJSONPathSkipIndex` is a per-path segment Bloom filter with exact row rechecks, not row-level pair postings. FTS-011's multi-path `JSON_EXISTS` candidate shares the map owner but is a different query shape; its v5 controls were unstable and v6 deferred before timing. Vespa reports over 100x on a Graviton 4 map-search experiment, with no comparable local workload. | Conditional internal index-sidecar candidate only for an existing hot JSON map query. Preserve current SQL syntax and exact fallback for unsupported or unindexed shapes. Require exact missing/null/update parity, bounded memory accounting, and stable same-source comparison; keep FTS-011's failed/host-gated schedule closures separate and do not retry them unchanged. |
+| FTS-056 | `CH-U16` adaptive dictionaries are related but select whole-column storage, not block-local fast fields. | `CH-048` consumes dictionary-backed predicates and `CH-046` covers wire dictionary encoding; neither is a block-backed FTS storage codec. | `CH-51` owns `LowCardinalityStringColumn` and its whole-column dictionary layout. | `C216` selects dictionary layouts by cardinality and lookup shape, not per-block fast-field encoding. | None: no fast-field owner. | Tantivy PR #3179 describes bounded plain-string/byte blocks with local dictionaries and lazy block reads. Hatrie has no matching block-backed fast-field caller. CH-051 measured dictionary build 9.65x slower for 20,000 unique strings, with 6.8x more bytes/op and 600 KB vs. 560 KB retained; C216 generic dictionary reads were about 1.8x slower. No equivalent block-local trial or failure was found. | Conditional/parked as a distinct method only after a real column-backed FTS caller and workload exist. Require exact null/Unicode/order/update and serialization parity, bounded memory, and stable random/range-read comparison. Do not retry whole-column high-cardinality dictionary encoding. |
 
 ## Redpanda screen disposition
 
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
-for all 39 source rows. Current classifications are:
+for all 42 source rows. Current classifications are:
 
 Current row counts: zero implementation-ready candidates, twenty-one existing
-or partial overlaps, fifteen conditional or parked patterns, and three exclusions.
+or partial overlaps, sixteen conditional or parked patterns, and five exclusions.
 
 - Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-019`, `RPD-020`, `RPD-024`, `RPD-029`, `RPD-030`, `RPD-031`, `RPD-035`, `RPD-037`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
@@ -551,8 +554,10 @@ or partial overlaps, fifteen conditional or parked patterns, and three exclusion
   [CH-015](STORAGE_TIER_MOVEMENT.md).
 - `RPD-038` maps to JSON manifest materialization, but no local benchmark covers wide manifests or peak memory; the MZ-48 64-space measurements are slower and include validation/checksum work. Preserve exact bytes, checksum, and atomic publication. The separate RPD-034 payload-streaming row and immutable-manifest clone-elision A/A closure are not the same method.
 - `RPD-039` maps to `hatFiber.fiberWaitQueue.wakeAll`, used by synchronous `Condition.Broadcast`, channel close, and wait-group completion. The queue drains FIFO and counts successful resumes. Splitting wakeups across slices can alter interleavings or return timing, and no large-fan-out comparison exists; do not change the contract from the Redpanda release note alone.
-- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`.
-- Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`.
+- `RPD-040` is timestamp-based Kafka `ListOffsets` tail lookup; Hatrie has no Kafka log/offset owner. `RPD-041` is replicated-log partition movement and recovery; Hatrie has no corresponding transfer owner. Both are excluded from the current repository scope.
+- `RPD-042` concerns Parquet writer metadata retention. Hatrie's exporter has no measured application caller or large-export profile; forced flushes change row-group layout and do not implement the dependency-level retention change. Keep it parked, and do not conflate unrelated import A/A failures with export evidence.
+- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`, `RPD-042`.
+- Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`, `RPD-040`–`RPD-041`.
 
 No Redpanda row is currently an implementation-ready optimization after this
 screen. The global cross-catalog eligible count remains unknown. Redpanda has
@@ -3023,7 +3028,7 @@ The closest existing owners are Engine MZ-029 and MZ-017. `SpillableArrangement`
 
 The later [Materialize v26.55.0 release notes](https://materialize.com/docs/releases/#v26-55-0), published to Cloud on 2026-12-17 and Self-Managed on 2026-12-18, report the buffer pool for materialized views that spill to disk. The Cloud-only TPC-H `lineitem` scale-factor-150 workload is about 900 million rows; the release reports first-hydration time reductions of 35–58% and rehydration reductions of 62–75%, while in-memory views hydrate at about the same speed. The pool also adapts its memory budget to cluster pressure; a well-compressing upsert source used 5–14% more peak memory in the reported tests. These are Materialize measurements, not Hatrie results. They strengthen the source evidence for MIO-001 and expose a memory tradeoff, but do not create a second row or make Hatrie's opt-in `SpillableArrangement` a current-path optimization.
 
-Adding a general buffer pool or completion-based lookup interface would introduce new residency and caller semantics. It is therefore ineligible for the current behavior-preserving optimization scope. Keep MIO-001 as one supplementary source idea for a future explicit out-of-core feature; do not count it among the five primary catalogs, the 657 core source rows, or eligible current-path optimizations. Do not retry the existing disk-resident MZ-029 index branch unchanged; its missing-base and 15.1x slower repeated-read disposition is recorded in `GOAL_PROGRESS.md` and `BENCHMARK.md`.
+Adding a general buffer pool or completion-based lookup interface would introduce new residency and caller semantics. It is therefore ineligible for the current behavior-preserving optimization scope. Keep MIO-001 as one supplementary source idea for a future explicit out-of-core feature; do not count it among the five primary catalogs, the 662 core source rows, or eligible current-path optimizations. Do not retry the existing disk-resident MZ-029 index branch unchanged; its missing-base and 15.1x slower repeated-read disposition is recorded in `GOAL_PROGRESS.md` and `BENCHMARK.md`.
 
 ### MIO-002 — parallel initial-source snapshots across independent partitions
 
@@ -3323,7 +3328,7 @@ production optimizations.
 | `T-U55` min/max zone-map data skipping | Engine `CH-002` (physical sparse-mark/part pruning, adjacent); Backlog `CH-06` (sparse-mark cache, adjacent); no matching Round 2 or Redpanda row | The generic `ZoneMapIndex` source is already on primary, but has no non-test caller. SQL numeric `ColumnarNumericSegments` already uses segment minima and maxima for production range pruning, so the generic index is not integrated with that path. Historical generic API measurements range from 10.7x faster for clustered equality to 4.13x slower for raw-value-copy build; candidates still require row verification. Do not reapply the old source commit or count these microbenchmarks as an end-to-end production gain. See [benchmark and disposition](BENCHMARK.md#rej-tu55-zone-map-unintegrated-new-api-001) and [history reconciliation](GOAL_PROGRESS.md). |
 
 The row map now covers **53 of 53** Tarantool entries. The five catalogs contain
-657 primary rows (658 audit IDs when supplementary Engine `CH-014b` is included).
+662 primary rows (663 audit IDs when supplementary Engine `CH-014b` is included).
 They overlap; owner, caller, test, benchmark, failure, and
 deduplication reconciliation across all five catalogs remains open. No fresh
 unique eligible-optimization count is claimed.

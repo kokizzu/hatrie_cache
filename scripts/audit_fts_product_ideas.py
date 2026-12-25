@@ -73,7 +73,7 @@ def validate_document(markdown: str, document: Path) -> list[str]:
 
     required_phrases = (
         "supplementary seed",
-        "not added to the core 657 row total",
+        "not added to the core 662 row total",
         "no unique eligible count",
         "Tantivy",
         "Lucene",
@@ -279,6 +279,13 @@ def run_self_test() -> int:
     fifty_five_crosswalk_ids, errors = validate_catalog_crosswalk(fifty_five_row_crosswalk)
     assert fifty_five_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 56)] and not errors
 
+    fifty_six_row_crosswalk = fifty_five_row_crosswalk.replace(
+        "FTS-001 through FTS-055",
+        "FTS-001 through FTS-056",
+    ) + "| FTS-056 | CH-U16 adjacent | CH-046/048 adjacent | CH-51 | C216 | none | block-local owner absent | conditional |\n"
+    fifty_six_crosswalk_ids, errors = validate_catalog_crosswalk(fifty_six_row_crosswalk)
+    assert fifty_six_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 57)] and not errors
+
     missing_crosswalk_row = valid_crosswalk.replace(
         "| FTS-003 | CH-U17 | CH-048 | CH-38; TR-26 | none | none | bitmap owner and test | no measured path |\n",
         "",
@@ -307,7 +314,7 @@ def run_self_test() -> int:
     assert any("eight table cells" in error for error in errors)
 
     primary_scope = (
-        "Supplementary seed, not added to the core 657 row total. "
+        "Supplementary seed, not added to the core 662 row total. "
         "No unique eligible count. Tantivy Lucene Elastic Typesense Meilisearch. "
         "docs.rs lucene.apache.org elastic.co typesense.org meilisearch.com\n"
         + "\n".join(

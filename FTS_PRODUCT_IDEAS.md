@@ -1,10 +1,10 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 53 patterns screened as of 2026-12-25.
+Status: supplementary seed map; 56 patterns screened as of 2026-12-26.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
-added to the core 657 row total. No unique eligible count is claimed. Source
+added to the core 662 row total. No unique eligible count is claimed. Source
 benchmarks describe their own products and workloads; their speedup figures
 are not Hatrie measurements.
 
@@ -69,6 +69,7 @@ are not Hatrie measurements.
 | FTS-053 | Tantivy 0.27 adds experimental `jitexpr` compilation for calculated expressions, including predicates over fast fields and computed aggregation values. | `CompiledSQLQuery` caches an immutable parsed SQL template, while `evalSQLExpr` and `evalSQLExprBatch` still evaluate the expression tree. Hatrie already has narrower typed predicate kernels, prepared regex and `IN` programs, and native dataflow plans; none is general machine-code JIT. No local JIT-vs-evaluator benchmark or current caller workload isolates this path. | Screened and parked: Round 2 C213 explicitly keeps machine-code JIT out of scope. Tantivy's changelog gives no local-transferable speed measurement. Do not add a JIT runtime or dependency under this checkpoint. Reconsider only after scope approval, a named hot expression workload, exact NULL/type/error/UDF parity, and stable same-source controls. C214's Wasm UDF and T-U04's Lua/runtime function work are adjacent, not equivalent owners. Source: https://docs.rs/crate/tantivy/0.27.0/source/CHANGELOG.md |
 | FTS-054 | OpenSearch doc-value skip indexes keep hierarchical min/max ranges per document interval. During date-histogram collection, they skip intervals outside a bucket, bulk-count filtered matches when all values fall in one bucket, and fall back to per-document work across bucket boundaries. | Hatrie's `ColumnarNumericSegments` already skips disjoint segments for numeric predicates, and SQL supports grouped aggregates and `WITH FILL`; there is no aggregate-side block index or filtered-row popcount path. `TypedTable.Histogram()` is an independent snapshot API with no current SQL executor caller. CH-U11 recommends JSON-path equality skip indexes, and Backlog CH-24 measures predicate-pruning usefulness; neither owns bucket collection. | Conditional aggregate-side candidate, not a measured Hatrie result. OpenSearch reports 28x p90 for a pure date histogram and 40% lower p90 for histogram plus metrics on its `http_logs` workload; those figures do not transfer to Hatrie. The prior range-histogram planner regression (+59.3% broad, +17.0% selective latency) is a distinct method and remains closed. Reconsider only for an existing grouped time-bucket workload, with exact filtered membership, NULL, ordering, and mixed-metric parity plus stable same-source controls. Source: https://opensearch.org/blog/beyond-filter-rewrite-how-doc-value-skip-indexes-accelerate-aggregations-in-opensearch/ |
 | FTS-055 | Vespa fast-search map fields index a single encoded key/value pair as one searchable value, avoiding per-document key/value subexpression intersections for supported map equality and numeric-range queries. | Hatrie's `ColumnarMapColumn` stores sorted per-row keys and values; `Lookup` binary-searches a row. The existing `SQLJSONPathSkipIndex` is a per-path segment Bloom filter and exact-checks candidate rows, so it is related but not a row-level composite pair posting. No local composite map-pair index was found. | Conditional internal index-sidecar candidate only for a measured current JSON map query. Preserve existing SQL syntax and exact fallback for unsupported or unindexed shapes. Vespa describes over 100x improvement in its Graviton 4 experiment but omits directly comparable Hatrie workload data. FTS-011's multi-path `JSON_EXISTS` row-local scan is a different method: v5 closed on unstable resource controls and v6 deferred at the host gate before timing. Do not retry either unchanged. Reconsider an index-sidecar candidate only with exact missing/null/key/value/update parity, bounded memory accounting, and stable same-source comparison against both the current path skip index and full scan. Source: https://blog.vespa.ai/fast-map-search/ |
+| FTS-056 | Tantivy's proposed PlainStr/PlainBytes fast-field codec stores string or byte values in bounded blocks, with block-local dictionaries, bitpacked codes and offsets, and lazy reads of a selected block. The cited PR establishes storage groundwork; its writer was not yet emitting these columns. | Hatrie's `LowCardinalityStringColumn` and `ColumnarBatch` use whole-column dictionary layouts, not block-backed FTS fast fields. CH-051's 20,000-unique-value build measured raw strings at 0.196 ms versus dictionary at 1.888 ms (9.65x slower); retained sizes were 560 KB and 600 KB, and dictionary construction used 6.8x more bytes/op. C216's generic dictionary reads were about 1.8x slower. No block-backed text fast-field owner or repeated-within-block caller workload was found. | Conditional/parked only as a distinct block-local codec. Do not retry whole-column dictionary encoding on high-cardinality unique input or change a global layout. Reconsider only for an existing column-backed FTS fast-field caller, with exact null/Unicode/order/update and serialization parity, bounded retained-memory accounting, random/range-read coverage, and stable same-source controls. Source: https://github.com/quickwit-oss/tantivy/pull/3179 |
 
 ## Screen result
 
@@ -85,7 +86,7 @@ sidecar candidate that still needs caller-level workload evidence, one locally
 preregistered posting-scratch experiment with a changed method still gated, the
 new multi-posting density proposal with no local measurement, and many ideas
 that have no matching owner or would alter query semantics. It
-does not select a production change. Reconcile these patterns against the 655
+does not select a production change. Reconcile these patterns against the 662
 core rows before claiming any unique or eligible total.
 
 The 2026-12-25 current-source screen adds FTS-043 through FTS-045. Keyset
@@ -253,6 +254,28 @@ count included the 2026-12-25 screened rows below.
   Neither is selected under this behavior-preserving goal.
 - No production code or benchmark changed. The supplementary FTS map now has
   55 rows; core source total remains 657 and Redpanda remains 39.
+
+## 2026-12-26 CP4161 Tantivy plain fast-field codec screen
+
+- Tantivy PR #3179 describes an opt-in PlainStr/PlainBytes fast-field layout
+  with bounded blocks, block-local dictionaries, bitpacked codes and offsets,
+  and lazy selected-block reads. In the cited PR, the storage format was
+  groundwork and the writer was not yet producing plain columns.
+- Hatrie's `LowCardinalityStringColumn` and `ColumnarBatch` have whole-column
+  dictionary layouts, not block-backed FTS fast fields. CH-051's 20,000-unique
+  build was 9.65x slower with dictionary encoding (1.888 ms vs. 0.196 ms),
+  retained 600 KB vs. 560 KB, and used 6.8x more bytes/op. C216's generic
+  dictionary reads were about 1.8x slower. These are related evidence against
+  retrying whole-column high-cardinality encoding, not a test of a distinct
+  block-local codec; no matching local fast-field owner or caller workload was
+  found.
+- Keep FTS-056 conditional and parked. No implementation is selected. Require
+  a current column-backed FTS fast-field caller, exact null/Unicode/order/update
+  and serialization parity, bounded memory accounting, random/range-read
+  coverage, and stable same-source controls before considering that distinct
+  method. No production code or benchmark changed or ran.
+- The supplementary FTS map now has 56 rows. The five-source total is 662
+  under the crosswalk's existing counting convention; FTS remains supplementary.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,
