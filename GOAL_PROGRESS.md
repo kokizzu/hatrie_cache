@@ -68745,7 +68745,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Documentation checks passed before and after the update. Post-edit: FTS self-test 15 cases, source audit 58 rows with local links resolved, crosswalk audit 58 rows mapped, and inspiration crosswalk self-test 4 cases. Each immediate owned-temp status check returned total `0`, remaining `[]`; scoped `git diff --check` passed and the old 57-row count labels are gone.
 - A combined multi-file documentation patch failed exact-context validation before writing; no files changed from that attempt. The same content was reapplied as smaller exact hunks.
 - [x] 2026-12-26 02:46 (0:07) Published CP4166 as `826a7cc1531eb710076db7443eadf12dd3d03f15`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
-- [ ] Continue source inventory with a distinct Redpanda or FTS mechanism; check transferability, local overlap, and prior failures before selecting any test-first candidate.
+- [x] 2026-12-26 03:01 (0:14) Continued source inventory with Redpanda RPD-043; confirmed the Parquet page-index behavior is already supplied by the local dependency and recorded the absent selective-read owner and prior-method boundaries.
 
 ## CP4167 — Redpanda Parquet page-index overlap screen — 2026-12-26
 
@@ -68759,4 +68759,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Optional `go doc` lookup of the Parquet writer was blocked by the command hook because `go` was outside its direct-command allowlist. No retry was made; the exact local v0.32.0 dependency `config.go` and `writer.go` were inspected with `rg` instead.
 - The crosswalk had a stale footer count of 39 while its source inventory had 42 rows; this screen reconciles the source and crosswalk to 43.
 - Two exact-context patch attempts failed before writing; both were checked with fresh reads and then reapplied as smaller hunks. The working changes are limited to this source row, count/crosswalk updates, and this progress record.
-- [ ] Publish CP4167 to verified `origin/master` and record its receipt.
+- [x] 2026-12-26 03:01 (0:14) Published CP4167 as `109e5ed4c54d551413bb1e70d637c4c499f6ea34`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [ ] Continue source inventory with a distinct Redpanda or FTS mechanism; check transferability, local overlap, and prior failures before selecting any test-first candidate.
