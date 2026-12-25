@@ -2782,6 +2782,50 @@ was found. See [MZ-15 API and measurements](MZ015_PROTOBUF_SCHEMA_REGISTRY.md),
 [saved benchmark](BENCHMARK.md#mz-015-protobuf-schema-registry), and [M229
 no-retry history](BENCHMARK.md#defer-m229-changefeed-schema-evolution-subscriber-check-001).
 
+### Backlog owner detail: MZ-16 durable Kafka source checkpoints
+
+Backlog `MZ-16` is the optional durable-checkpoint extension to the same
+`hatSql.KafkaTableSource` adapter described under Backlog `CH-46`; count the
+source adapter and checkpoint operations as one implementation family. Its
+`KafkaTableSourceCheckpointStore` atomically replaces one complete snapshot
+containing rows, per-partition offsets, and replay markers. `ApplyBatchWithCheckpoint`
+and `ConsumeOnceWithCheckpoint` persist that snapshot before a consumer offset
+is committed, while a failed store commit rolls the in-memory source back.
+`RestoreCheckpoint` restores the coupled state before consumption. A non-test
+search found the source constructor only at its definition and no caller
+outside the checkpoint implementation; there is no in-repository application
+caller.
+
+Focused tests cover coupled-state restore and replay, store-failure rollback,
+consumer-commit ordering, and invalid store/context inputs. The saved one-row
+benchmark uses a no-op store: normal `ApplyBatch` is 4,796 ns/op, 2,800 B/op,
+and 36 allocations; `ApplyBatchWithCheckpoint` is 5,992 ns/op, 3,728 B/op,
+and 49 allocations (1.25x CPU, 1.33x bytes, and 13 extra allocations). This
+is an opt-in durability cost and excludes durable-store I/O; it is not a
+current-caller speedup.
+
+Engine `MZ-013` persists command-journal source offsets with an applied journal
+sequence, a related but different owner; Engine `MZ-016` is source-schema
+evolution, an unrelated numeric collision. Product `M-U41` fingerprints
+webhook payloads rather than checkpointing Kafka offsets; Tarantool product
+row `T-U39` is a local-space changefeed, not a Kafka source adapter. Round 2
+`M228` is the closest restart proposal, but adds a separate command-journal
+API and checkpoint format; `C249` inspects offsets without committing a
+consumer position. Materialize I/O `MIO-002` concerns parallel initial
+snapshots, not ongoing source consumption. Redpanda `RPD-003` pipelines live
+gRPC replication, and FTS has no exact source-consumer owner (`FTS-029` batches
+text-index mutations instead).
+
+No MZ-16-specific failed implementation or rejected performance candidate was
+found. Keep M228's non-equivalent branch comparison and its stale-restore
+failure separate: exact SHA `2ff050bb4d73400c4d88b61a3b95863765c49509` can
+make `ChangefeedExactlyOnceConsumer.Restore` replace newer committed
+offset/frontier state, so do not retry that implementation unchanged. MZ-16
+is an additive, opt-in durability feature, not a behavior-preserving
+optimization of a current caller path. See [MZ-16 checkpoint semantics](MZ016_KAFKA_SOURCE_CHECKPOINT.md),
+[MZ-16 measurements](BENCHMARK.md#mz-016-durable-kafka-source-checkpoints),
+and the [separate M228 review](BENCHMARK.md#defer-m228-exactly-once-source-restart-new-api-contract-001).
+
 ## Round 2 M217/M218 — point-lookup arrangement and planner
 
 These two Round 2 rows form one opt-in SQL point-lookup family: M217 maintains
