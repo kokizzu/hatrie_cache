@@ -68735,3 +68735,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Disposition: screened out; no new FTS row, implementation candidate, or behavior change. Revisit only if an existing caller supplies deeply nested SQL and a baseline demonstrates repeated parse work or a material latency problem.
 - [x] 2026-12-26 02:11 (0:08) Validated CP4165 with scoped `git diff --check` and published the source screen as `4f4f3e6987102a38cb81150c74d44576972694c9`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
 - [ ] Continue current-source screening with a distinct Redpanda or Tantivy mechanism; record local overlap and prior failures before selecting any candidate.
+
+## CP4166 — Tantivy Boolean scorer-construction ordering screen — 2026-12-26
+
+- Tantivy issue [#3195](https://github.com/quickwit-oss/tantivy/issues/3195) proposes building required clauses by estimated refutation cost so a selective exact-term clause can stop expensive regex/automaton scorer construction. Its 200-segment, 1M-document report is about 860 ms versus 0.011 ms by clause order; this is upstream issue evidence, not a Hatrie result.
+- Local overlap: `TokenPostingsIndex.MatchAllInto` already uses the minimum-cardinality Roaring bitmap as its candidate seed (FTS-002). Hatrie has no BooleanQuery weight/scorer layer or regex/automaton FTS clauses; its token-posting API is an exact-membership path and has no non-test in-repository caller. This is adjacent to FTS-002 but a different stage.
+- Failure-history boundary: the CH-U13 `MatchAllInto` bounded-scratch A/A closed before candidate timing with 26.98% current-arm, 37.12% frozen-arm, and 34.42% paired-ratio spreads. It measures scratch allocation, not clause-construction order; do not retry it unchanged. No Hatrie clause-cost-order attempt or matching workload was found.
+- No local cost owner or matched workload exists, so FTS-058 is recorded as parked with no implementation candidate. Preserve exact result ordering and errors if a future caller provides such a scorer-construction path.
+- Documentation checks passed before and after the update. Post-edit: FTS self-test 15 cases, source audit 58 rows with local links resolved, crosswalk audit 58 rows mapped, and inspiration crosswalk self-test 4 cases. Each immediate owned-temp status check returned total `0`, remaining `[]`; scoped `git diff --check` passed and the old 57-row count labels are gone.
+- A combined multi-file documentation patch failed exact-context validation before writing; no files changed from that attempt. The same content was reapplied as smaller exact hunks.
+- [ ] Publish CP4166 to verified `origin/master` and record its receipt.
