@@ -68734,7 +68734,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No nested-SQL-parse benchmark or matched parse-time workload was found. `BenchmarkMZ010ParseSQLSubscriptionStatement` measures parsing a subscription statement, not nested SQL queries. The benchmark/failure-history search found no attempt for `Lex` or `parseSQLQueryTemplate`; SQL prepared-query-cache admission/eviction failures are unrelated and remain separate.
 - Disposition: screened out; no new FTS row, implementation candidate, or behavior change. Revisit only if an existing caller supplies deeply nested SQL and a baseline demonstrates repeated parse work or a material latency problem.
 - [x] 2026-12-26 02:11 (0:08) Validated CP4165 with scoped `git diff --check` and published the source screen as `4f4f3e6987102a38cb81150c74d44576972694c9`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
-- [ ] Continue current-source screening with a distinct Redpanda or Tantivy mechanism; record local overlap and prior failures before selecting any candidate.
+- [x] 2026-12-26 02:46 (0:07) Continued current-source screening with Tantivy FTS-058; recorded transferability, FTS-002 overlap, and the CH-U13 failure boundary in CP4166.
 
 ## CP4166 — Tantivy Boolean scorer-construction ordering screen — 2026-12-26
 
@@ -68744,4 +68744,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No local cost owner or matched workload exists, so FTS-058 is recorded as parked with no implementation candidate. Preserve exact result ordering and errors if a future caller provides such a scorer-construction path.
 - Documentation checks passed before and after the update. Post-edit: FTS self-test 15 cases, source audit 58 rows with local links resolved, crosswalk audit 58 rows mapped, and inspiration crosswalk self-test 4 cases. Each immediate owned-temp status check returned total `0`, remaining `[]`; scoped `git diff --check` passed and the old 57-row count labels are gone.
 - A combined multi-file documentation patch failed exact-context validation before writing; no files changed from that attempt. The same content was reapplied as smaller exact hunks.
-- [ ] Publish CP4166 to verified `origin/master` and record its receipt.
+- [x] 2026-12-26 02:46 (0:07) Published CP4166 as `826a7cc1531eb710076db7443eadf12dd3d03f15`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+- [ ] Continue source inventory with a distinct Redpanda or FTS mechanism; check transferability, local overlap, and prior failures before selecting any test-first candidate.
