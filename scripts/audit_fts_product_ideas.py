@@ -286,6 +286,13 @@ def run_self_test() -> int:
     fifty_six_crosswalk_ids, errors = validate_catalog_crosswalk(fifty_six_row_crosswalk)
     assert fifty_six_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 57)] and not errors
 
+    fifty_seven_row_crosswalk = fifty_six_row_crosswalk.replace(
+        "FTS-001 through FTS-056",
+        "FTS-001 through FTS-057",
+    ) + "| FTS-057 | CH-U48 adjacent | CH-048 adjacent | CH-25/26 adjacent | T218 adjacent | none | segment tie-breaker owner absent | excluded |\n"
+    fifty_seven_crosswalk_ids, errors = validate_catalog_crosswalk(fifty_seven_row_crosswalk)
+    assert fifty_seven_crosswalk_ids == [f"FTS-{number:03d}" for number in range(1, 58)] and not errors
+
     missing_crosswalk_row = valid_crosswalk.replace(
         "| FTS-003 | CH-U17 | CH-048 | CH-38; TR-26 | none | none | bitmap owner and test | no measured path |\n",
         "",
