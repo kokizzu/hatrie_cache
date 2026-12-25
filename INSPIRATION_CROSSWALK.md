@@ -296,10 +296,10 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 ## Redpanda screen disposition
 
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
-for all 45 source rows. Current classifications are:
+for all 46 source rows. Current classifications are:
 
 Current row counts: zero implementation-ready candidates, twenty-two existing
-or partial overlaps, eighteen conditional or parked patterns, and five exclusions.
+or partial overlaps, nineteen conditional or parked patterns, and five exclusions.
 
 - Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-019`, `RPD-020`, `RPD-024`, `RPD-029`, `RPD-030`, `RPD-031`, `RPD-035`, `RPD-037`, `RPD-043`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
@@ -575,7 +575,8 @@ or partial overlaps, eighteen conditional or parked patterns, and five exclusion
 - `RPD-043` concerns Parquet page indexes. `ExternalTables.WriteParquet` already uses `parquet-go v0.32.0`, which writes column and offset indexes by default; `ImportParquet` materializes all rows and has no page-selective query path. `ZoneMapIndex` is an adjacent in-memory min/max index, not a Parquet reader. No page-index-specific attempt or application workload exists; the T-U55 no-caller history and RPD-042 import-ownership failures are different methods. Keep this as dependency overlap with no implementation candidate.
 - `RPD-044` gates L0 garbage-collection health polling on activity; no matching Hatrie remote health poller or reconciler exists, and the Redpanda release gives no algorithm or comparable measurement. Keep parked until an existing monitor has an idle-poll cost to measure.
 - `RPD-045` coalesces L0 health probes from shard to broker scope; Hatrie has no broker/shard health topology. RPD-036's shared quota and RPD-039's waiter wake fan-out are different owners, not prior attempts. Keep parked until a current multi-shard monitor can preserve report freshness and errors under matched request-count/latency controls.
-- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`, `RPD-042`, `RPD-044`–`RPD-045`.
+- `RPD-046` concerns a Cloud Topics upload scheduler burning CPU when backlog is ineligible. Hatrie's rebuild and compaction workers use tickers, and its multipart uploader has no production caller. RPD-012 partition fairness and RPD-032 backlog-prioritized compaction are different mechanisms; T246 changes queue order and costs 1.37x at 1,024 ready items. No matching Hatrie busy-spin owner or failure attempt exists; keep parked.
+- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`, `RPD-042`, `RPD-044`–`RPD-046`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`, `RPD-040`–`RPD-041`.
 
 No Redpanda row is currently an implementation-ready optimization after this
