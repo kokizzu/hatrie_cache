@@ -70140,10 +70140,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   queue delay. Eight cases verified matched rows, scanned counts and
   probe calls. Three existing tests also passed per arm. Both temporary
   trees were removed and immediate audits were empty. See BENCHMARK.md.
-- [ ] Load 28.04/21.92/21.64 with 23 runnable exceeded 8/8. Qualify
-  uninstrumented FTS-082 via public SQL and race checks before timing.
+- [x] CP4260 completed the public SQL and race prerequisite after CP4259
+  observed load 28.04/21.92/21.64 with 23 runnable. Timing remains open below.
   No production change.
 - [x] At 23:28 SGT six catalog checks passed (0.77s combined). Adoption
   initially rejected the missing CP4259 reference. After recording it,
   the audit reconciled 772 IDs, 902 edges and 737 mechanisms, with 543
   represented, 85 excluded, 109 held and zero eligible.
+
+## CP4260 — FTS-082 public SQL parity — 2026-12-26
+
+- [x] At 23:32 SGT test-fts082-public-primary passed 11 cases against
+  archived 09aebfa53 in 81.62s. The two controller tests first failed on
+  the missing FTS082 protocol (7.58s). At 23:34 test-fts073-controls
+  passed all 41 tests in 51.96s, including a last-control rejection.
+- [x] At 23:35 SGT test-fts082-public passed both uninstrumented builds
+  in 96.25s. Verified exact public results, filter input and output counts,
+  pruning telemetry and the benchmark name. No production edits.
+- [x] At 23:37 SGT race-fts082-public passed the same 11 cases on both
+  builds in 125.77s. All three Go checks started without queue delay.
+  Verified private scratch removal and empty temporary audits after runs.
+- [ ] At 23:37 SGT load 22.11/24.73/23.44 with 16 runnable exceeded 8/8.
+  Keep benchmark-fts082-public-paired unused until host limits pass.
+  No timing receipts or production speedup claimed.

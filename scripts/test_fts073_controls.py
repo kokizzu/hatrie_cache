@@ -9,6 +9,36 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_fts082_public_contract(self):
+        spec = gate.FTS082
+        self.assertEqual(spec.cells, ("firstMiss", "saturated", "utf8", "long", "partial",
+                                      "absent", "limit", "single", "events"))
+        self.assertEqual(spec.duration, "1s")
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/fts082-001/controls.jsonl"))
+        lines = [f"--- PASS: TestFTS082Public/{cell} (0s)" for cell in (*spec.cells, "offset", "unicodeCI")]
+        gate.verify_checks("\n".join(lines), spec)
+        for line in lines:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks("\n".join(lines).replace(line, ""), spec)
+        for cell in spec.cells:
+            limit = 90 if cell == "events" else 105
+            for ns, size, count, expected in ((limit, 96, 3, True), (limit + 1, 96, 3, False),
+                                              (limit, 97, 3, False), (limit, 96, 4, False)):
+                self.assertEqual(gate.stable([((100, 96, 3), (ns, size, count))] * 10,
+                                             cell, spec), expected)
+
+    def test_fts082_last_control_blocks_reuse(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(gate.os, "fsync"):
+            path = Path(tmp) / "controls.jsonl"
+            calls = []
+            def measure(name):
+                calls.append(name)
+                return (106 if len(calls) == 189 else 100, 96, 3)
+            self.assertFalse(gate.json_schedule(path, measure, dict, {}, gate.FTS082))
+            self.assertEqual(len(calls), 189)
+            self.assertTrue(all(name.endswith("/primary") for name in calls))
+            self.assertFalse(path.with_name("comparison.jsonl").exists())
+
     def test_audit_end_to_end_synthetic(self):
         runs = []
         with tempfile.TemporaryDirectory() as tmp:

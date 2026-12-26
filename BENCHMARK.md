@@ -48397,3 +48397,18 @@ case before comparison. Repeat stability checks on comparison. Require
 at least 10% lower median time and median paired ratio at most 0.90 on
 the 20,000-row query, no regression above 5% elsewhere and no increase
 in median bytes or allocations. Do not retry C010 question-mark syntax.
+
+CP4260 uses `make -s test-fts082-public` and `make -s race-fts082-public`
+to compare the same queries on primary and a Go overlay. The public
+test checks exact projected rows and uses the original per-segment
+MayContainSubstring decision to predict EXPLAIN ANALYZE counts. The
+offset case has two matches. Unicode case-insensitive matching must
+retain the case variant without using byte-sensitive filters.
+
+On a clean synchronized master run `make -s benchmark-fts082-public-paired`
+under the exclusive scheduler when host limits pass. Both control arms
+use the same primary binary. Only after all nine controls pass can the
+second phase start. Fixture setup and EXPLAIN stay outside the timed
+ExecuteQueryParameters loop. Binary hashes and raw pairs go into
+controls.jsonl and comparison.jsonl under recovery-artifacts/fts082-001.
+Neither parity mode records timing receipts.

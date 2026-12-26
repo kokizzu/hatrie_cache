@@ -3,6 +3,20 @@
 test-fts082-probes:
 	bash scripts/test_primary_fixtures.sh fts082
 
+.PHONY: test-fts082-public-primary
+test-fts082-public-primary:
+	bash scripts/test_primary_fixtures.sh fts082-public
+
+.PHONY: test-fts082-public race-fts082-public benchmark-fts082-public-paired
+test-fts082-public:
+	python3 -B scripts/fts073_controls.py --fts082-parity
+
+race-fts082-public:
+	python3 -B scripts/fts073_controls.py --fts082-race
+
+benchmark-fts082-public-paired:
+	python3 -B scripts/fts073_controls.py --fts082
+
 .PHONY: test-rpd061-audit race-rpd061-audit
 test-rpd061-audit:
 	bash scripts/test_primary_fixtures.sh rpd061

@@ -38,6 +38,15 @@ RPD061 = Protocol(
     ("Delivery",), package="./hat/hatAudit", parity_prefix="Writer/", candidate="encoder", duration="1s")
 
 
+FTS082 = Protocol(
+    "BenchmarkFTS082Public", ("firstMiss", "saturated", "utf8", "long", "partial",
+                              "absent", "limit", "single", "events"),
+    Path("recovery-artifacts/fts082-001/controls.jsonl"), "TestFTS082",
+    ("Public/offset", "Public/unicodeCI"), parity_prefix="Public/", candidate="reuse",
+    test_pattern="^(TestFTS082Public|TestColumnarStringNGram|TestColumnarNGram|TestCH056UnicodeCILikeNGram)",
+    duration="1s")
+
+
 FTS081 = Protocol(
     "BenchmarkFTS081Parser", ("long", "short", "transposed", "missing", "explicit"),
     Path("recovery-artifacts/fts081-001/controls.jsonl"), "TestFTS081",
@@ -161,8 +170,9 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec.benchmark in (FTS081.benchmark, RPD061.benchmark):
-            targets = ("long", "short") if spec.benchmark == FTS081.benchmark else ("plain", "escaped")
+        targets = {FTS081.benchmark: ("long", "short"), RPD061.benchmark: ("plain", "escaped"),
+                   FTS082.benchmark: ("events",)}.get(spec.benchmark)
+        if targets:
             limit = 0.90 if cell in targets else 1.05
             return (median(b) <= limit * median(a) and median(ratios) <= limit
                     and all(median(row[i] for row in right) <= median(row[i] for row in left)
@@ -344,8 +354,35 @@ def audit_overlay(tmp):
     return f"-overlay={overlay}"
 
 
+def trigram_overlay(tmp):
+    root = Path("hat/hatSql").resolve()
+    source = root / "query.go"
+    target = root / "fts082_reuse.go"
+    text = source.read_text()
+    signature = "func sqlColumnarStringNGramMaterialize("
+    call = "filters[segmentIndex].MayContainSubstring(literal)"
+    if target.exists() or text.count(signature) != 1 or text.count(call) != 1:
+        raise RuntimeError("unexpected trigram layout")
+    pos = text.index("\n", text.index(signature))
+    if not text[:pos].endswith("{") or text.index(call) < pos:
+        raise RuntimeError("unexpected trigram materializer")
+    modified = Path(tmp) / "query.go"
+    modified.write_text(text[:pos] + "\n\tvar probes fts082Probes" +
+                        text[pos:].replace(call, "probes.mayContain(&filters[segmentIndex], literal)"))
+    overlay = Path(tmp) / "overlay.json"
+    overlay.write_text(json.dumps({"Replace": {
+        str(source): str(modified), str(target): str(root / "testdata" / target.name),
+    }}))
+    return f"-overlay={overlay}"
+
+
 def audit_run(parity_only=False):
-    spec = RPD061
+    return paired_binaries(RPD061, audit_overlay, parity_only)
+
+
+def paired_binaries(spec, overlay, parity_only=False, race=False):
+    if race and not parity_only:
+        raise ValueError("race builds cannot be timed")
     metadata = {}
     if not parity_only:
         for path in (spec.receipt, spec.receipt.with_name("comparison.jsonl")):
@@ -353,31 +390,39 @@ def audit_run(parity_only=False):
                 raise FileExistsError(path)
         metadata.update(initial=check_host(), head=primary(), benchmark=spec.benchmark,
                         go=subprocess.check_output(["go", "version"], text=True).strip())
-    with tempfile.TemporaryDirectory(prefix="rpd061-", dir="/tmp") as tmp:
+    with tempfile.TemporaryDirectory(prefix=spec.receipt.parent.name + "-", dir="/tmp") as tmp:
         try:
             env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOCACHE=tmp + "/cache",
                        GOWORK="off", GOFLAGS="")
             commands = {}
             for arm in ("primary", spec.candidate):
                 binary = Path(tmp) / (arm + ".test")
-                flags = [] if arm == "primary" else [audit_overlay(tmp)]
+                flags = [] if arm == "primary" else [overlay(tmp)]
+                if race:
+                    flags.append("-race")
                 subprocess.run(["go", "test", "-mod=readonly", *flags, "-c", "-o", binary,
                                 spec.package], check=True, env=env)
-                checks = subprocess.check_output([binary, "-test.v", "-test.cpu=1"],
-                                                 cwd=tmp, env=env, text=True)
+                args = [binary, "-test.v", "-test.cpu=1"]
+                if spec.test_pattern:
+                    args.append("-test.run=" + spec.test_pattern)
+                try:
+                    checks = subprocess.check_output(args, cwd=tmp, env=env, text=True)
+                except subprocess.CalledProcessError as error:
+                    print(error.output)
+                    raise
                 verify_checks(checks, spec)
                 names = subprocess.check_output([binary, "-test.list=^" + spec.benchmark + "$"],
                                                 cwd=tmp, env=env, text=True)
                 if spec.benchmark not in names.splitlines():
-                    raise RuntimeError("missing audit writer benchmark")
+                    raise RuntimeError(f"missing {spec.benchmark}")
                 with binary.open("rb") as stream:
                     metadata[arm + "_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
                 commands[arm] = binary
-                print(f"{arm}: package passed, verified {len(spec.cells)} cases and delivery")
+                print(f"{arm}: verified {len(spec.cells)} workloads and {len(spec.required)} extra checks")
             if parity_only:
                 return True
             if primary() != metadata["head"]:
-                raise RuntimeError("source changed during audit build")
+                raise RuntimeError("source changed during paired build")
             cpu, method = pin_to_least_busy_cpu()
             if cpu is None:
                 raise RuntimeError("no CPU available for pinning")
@@ -460,6 +505,9 @@ if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser(allow_abbrev=False)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--fts082", action="store_true")
+    group.add_argument("--fts082-parity", action="store_true")
+    group.add_argument("--fts082-race", action="store_true")
     group.add_argument("--rpd061-parity", action="store_true")
     group.add_argument("--rpd061", action="store_true")
     group.add_argument("--fts081-parity", action="store_true")
@@ -475,6 +523,9 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.fts082 or args.fts082_parity or args.fts082_race:
+            ok = paired_binaries(FTS082, trigram_overlay, not args.fts082, args.fts082_race)
+            raise SystemExit(0 if ok else 1)
         if args.rpd061 or args.rpd061_parity:
             raise SystemExit(0 if audit_run(args.rpd061_parity) else 1)
         if args.fts081_parity:

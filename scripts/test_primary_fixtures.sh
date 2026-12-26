@@ -17,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    fts082-public) fixtures=(hat/hatSql/fts082_public_test.go) ;;
     fts082) fixtures=(hat/hatSql/testdata/fts082_probe_test.go hat/hatSql/testdata/fts082_reuse.go) ;;
     rpd061|rpd061-race) fixtures=(hat/hatAudit/rpd061_writer_test.go) ;;
     fts081) fixtures=(hat/hatSql/fts081_suggestion_test.go) ;;
@@ -55,6 +56,10 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == fts082-public ]]; then
+    go test -mod=readonly -count=1 -v -run '^TestFTS082Public$' ./hat/hatSql
+    exit 0
+fi
 if [[ ${1:-} == fts082 ]]; then
     cd hat/hatSql
     cp testdata/fts082_probe_test.go .
