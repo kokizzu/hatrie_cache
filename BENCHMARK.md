@@ -2,6 +2,12 @@
 
 ## FTS073-EMPTY-DICTIONARY-001 — preregistered, untimed
 
+Validate the runner with `make -s test-fts073-controls`. On a clean,
+synchronized master use `make -s benchmark-fts073-controls` in the
+exclusive benchmark slot. Preserve the private one-shot record at
+`recovery-artifacts/fts073-001/receipt.jsonl`. Each measured arm records
+ns/op, B/op and allocs/op in that order. A claimed receipt prevents replay.
+
 Check correctness with `make -s test-fts073-primary-fixtures` before timing.
 Use `BenchmarkFTS073DictionaryEmpty` in the listed order. Each operation
 executes the complete SQL query and collects IDs. Exclude fixture setup.

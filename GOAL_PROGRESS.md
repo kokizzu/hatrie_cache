@@ -69364,5 +69364,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   The runner removed its scratch directory and the owned-temp audit was empty.
 - [x] Recorded FTS073-EMPTY-DICTIONARY-001 in BENCHMARK.md. Load averages
   15.16/16.17/16.75 exceeded the limit of 8. No receipt consumed.
-- [ ] Verify the one-shot runner and pass all unchanged controls before
-  implementing or measuring a candidate. No performance claim.
+- [x] Runner validation recorded in CP4215. Timing remains pending.
+
+## CP4215 — FTS-073 unchanged-source runner — 2026-12-26
+
+- [x] At 19:03 SGT, `test-fts073-controls` passed six tests (0.35s)
+  after the expected missing-module failure. Synthetic measurements
+  exercised six warmups, 120 measured calls, alternating order, memory
+  and spread limits, missing parity, partial results and replay refusal.
+  `verify-benchmark-md-update` passed. Temporary inventories were empty.
+- [ ] `benchmark-fts073-controls` stopped before setup in 0.10s on
+  fb442e885 with load 12.91/15.06/16.23 and 7 runnable on 32 CPUs.
+  No receipt, warmup or timing. Use the exclusive benchmark slot only
+  after the host clears the registered limits. All six real A/A controls
+  must pass before implementing or measuring the shortcut.
