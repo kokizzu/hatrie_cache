@@ -44,6 +44,14 @@ CALL_VARIANTS = {
 }
 
 
+SEGMENTS = Protocol(
+    "BenchmarkSegmentList", ("-1", "0", "1", "16", "256"),
+    Path("recovery-artifacts/segment-list-001/controls.jsonl"), "Test",
+    ("SegmentListErrors", "ListSegmentsReturnsOrderedValidatedSegments",
+     "InspectValidatesSegmentedSequenceContinuity"), package="./hat/hatJournal",
+    parity_prefix="SegmentListWorkloads/", candidate="direct", duration="1s")
+
+
 RPD066 = Protocol(
     "BenchmarkRPD066Public", ("missingPrefix", "missingSpace", "atTail", "one", "limit",
                               "exact", "after", "full", "mixed"),
@@ -190,6 +198,12 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
+        if spec.benchmark == SEGMENTS.benchmark:
+            count = max(0, int(cell))
+            saved = median(row[1] for row in left) - median(row[1] for row in right)
+            fewer = median(row[2] for row in left) - median(row[2] for row in right)
+            return (median(b) <= 1.05 * median(a) and median(ratios) <= 1.05
+                    and saved >= count * 48 * 0.9 and fewer >= int(count > 0))
         if spec.benchmark == RPD066.benchmark:
             # CP4261 requires 90% of the measured slot capacity back in median B/op.
             slots = {"missingPrefix": 1000, "missingSpace": 10000, "atTail": 1000}.get(cell, 0)
@@ -395,6 +409,29 @@ def call_overlay(tmp, arm):
     return f"-overlay={overlay}"
 
 
+def segment_overlay(tmp):
+    source = Path("hat/hatJournal/journal.go").resolve()
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "03ff35f45a8c2d3426f9da31b8b87dcd299b98e5f20fe6e1d647fe2d436f5f88":
+        raise RuntimeError("review segment descriptor changes before rebuilding")
+    text = raw.decode()
+    text = text[:text.index("type segment struct")] + text[text.index("// Segment identifies"):]
+    # The public API returns a non-nil empty slice even when the directory is absent.
+    start = text.index("\tout := make([]Segment, len(segments))")
+    result = "\tif segments == nil {\n\t\treturn []Segment{}, nil\n\t}\n\treturn segments, nil"
+    text = text[:start] + result + text[text.index("\n}", start):]
+    text = text.replace("[]segment", "[]Segment").replace("segment{", "Segment{")
+    text = text.replace("bounds segment,", "bounds Segment,")
+    for field in ("path", "start", "end", "compression"):
+        text = text.replace("." + field, "." + field.title())
+        text = text.replace(field + ": ", field.title() + ": ")
+    modified = Path(tmp) / source.name
+    modified.write_text(text)
+    overlay = Path(tmp) / "overlay.json"
+    overlay.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={overlay}"
+
+
 def replay_overlay(tmp):
     source = Path("hat/hatCache/journal_segments.go").resolve()
     text = source.read_text()
@@ -588,6 +625,7 @@ if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser(allow_abbrev=False)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--segments", choices=("parity", "race", "paired"))
     group.add_argument("--call", choices=CALL_VARIANTS)
     group.add_argument("--call-parity", action="store_true")
     group.add_argument("--call-race", action="store_true")
@@ -612,6 +650,9 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.segments:
+            ok = paired_binaries(SEGMENTS, segment_overlay, args.segments != "paired", args.segments == "race")
+            raise SystemExit(0 if ok else 1)
         if args.call or args.call_parity or args.call_race:
             spec = CALL_VARIANTS[args.call or "prepared"]
             ok = paired_binaries(spec, call_overlay, not args.call, args.call_race)

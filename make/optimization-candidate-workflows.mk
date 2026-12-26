@@ -14,6 +14,17 @@ race-call-variants:
 benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
 	python3 -B scripts/fts073_controls.py --call $(patsubst benchmark-call-%,%,$@)
 
+# Portable journal segment descriptor ownership
+.PHONY: test-segment-list race-segment-list benchmark-segment-list-paired
+test-segment-list:
+	python3 -B scripts/fts073_controls.py --segments parity
+
+race-segment-list:
+	python3 -B scripts/fts073_controls.py --segments race
+
+benchmark-segment-list-paired:
+	python3 -B scripts/fts073_controls.py --segments paired
+
 .PHONY: test-rpd066-replay race-rpd066-replay
 test-rpd066-replay:
 	bash scripts/test_primary_fixtures.sh rpd066

@@ -48529,3 +48529,39 @@ replay. The table lists the cases requiring the 10% improvement above.
 | benchmark-call-prepared | first, mixed | call-prepared-001 |
 | benchmark-call-bound | outside, long | call-bound-001 |
 | benchmark-call-combined | first, mixed, outside, long | call-combined-001 |
+
+### CP4266 — RP099 portable descriptor construction, schedule 001
+
+The public ListSegments currently copies the validated private descriptors
+into an equally long public slice. Build Segment values directly in the
+private listing helper and return the per-call result. Keep a non-nil
+empty result for a missing directory. The isolated overlay pins journal.go
+by digest and shares the descriptor type with Inspect. It changes neither
+the filename parser nor the sorting and file observation sequence.
+
+REJ-015 removed replay paths and slowed the 0/1/16 archive medians.
+JOURNAL-SEGMENT-BOUNDS-CUT-ALLOC-001 failed parser calibration. Keep both
+closed and preserve RP014's second open. This experiment addresses only
+the metadata copy before cache-specific conversion.
+
+Run make test-segment-list and make race-segment-list before timing. Both
+builds must pass the complete portable journal package. The five public
+ListSegments cases use missing (-1), empty (0) and 1/16/256 file directories
+with alternating plain and zstd names. File contents are never decoded by
+this API. Check exact fields, capacity, caller isolation and error order.
+
+Run make benchmark-segment-list-paired once on clean synchronized master
+after the host gate opens (all load averages below 8, at most 8 runnable).
+Use one pinned CPU and one-second samples. Warm and collect ten alternating
+AB/BA pairs per case on unchanged primary first. Require identical median
+bytes and allocations and paired median ratios within 5% of unity. For
+both phases keep max/min at most 1.05 for each time series and paired
+ratios. Stop if any control fails. Keep receipts in segment-list-001 under
+recovery-artifacts. Do not repeat a consumed schedule.
+
+For primary versus direct require no more than 5% slowdown in either
+median time or median paired ratio on any case. Nonempty cases must save
+at least one median allocation and 90% of 48 bytes per descriptor on
+64-bit Go. Empty and missing cases may not increase either heap metric.
+Reject any failed gate. No replay throughput inference from this listing
+workload. No timing or memory result yet.

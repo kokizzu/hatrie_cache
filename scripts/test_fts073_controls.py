@@ -9,6 +9,19 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_segment_list_contract(self):
+        self.check_pair(gate.SEGMENTS, gate.segment_overlay)
+        for cell in gate.SEGMENTS.cells:
+            count = max(0, int(cell))
+            saving = (48 * count * 9 + 9) // 10
+            allocs = 3 - int(count > 0)
+            for ns, saved, total, want in ((105, saving, allocs, True),
+                                           (106, saving, allocs, False),
+                                           (105, saving - 1, allocs, False),
+                                           (105, saving, allocs + 1, False)):
+                pairs = [((100, 20000, 3), (ns, 20000 - saved, total))] * 10
+                self.assertEqual(gate.stable(pairs, cell, gate.SEGMENTS), want, cell)
+
     def test_call_variant_contracts(self):
         targets = {"prepared": {"first", "mixed"}, "bound": {"outside", "long"},
                    "combined": {"first", "mixed", "outside", "long"}}
@@ -156,6 +169,9 @@ class Controls(unittest.TestCase):
                 cell, = [c for c in spec.cells if "-test.bench=" + gate.selector(spec, c) in args]
                 runs.append((args[3].stem, cell))
                 ns = 90 if args[3].stem == spec.candidate else 100
+                if protocol == gate.SEGMENTS and args[3].stem == "primary":
+                    size = 64 + max(0, int(cell)) * 48
+                    return f"{spec.benchmark}/{cell} 1000 {ns} ns/op {size} B/op 3 allocs/op"
                 return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 64 B/op 2 allocs/op"
 
             def run():

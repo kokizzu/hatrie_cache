@@ -70263,3 +70263,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   18 excluded). Globally 790 IDs map through 920 links to 753 mechanisms
   (545 represented, 94 excluded, 114 held, zero eligible). Temporary
   audits reported zero after every check.
+
+## CP4266 — RP099 portable journal descriptor copy — 2026-12-27
+
+- [x] At 00:26 on c8940c0db the unchanged hatJournal package passed
+  19 tests in 0.75s including the new public slice and error contracts.
+  Kept the rejected REJ-015 path change, parser calibration and RP014
+  single-scan proposal closed. No production edit.
+- [x] At 00:27 test-segment-list passed in 18.16s and at 00:28
+  race-segment-list passed in 26.73s. Both ran the package on primary and
+  the direct descriptor overlay, verifying five cases and three named
+  checks per build. No queue delay. Both private build trees removed.
+- [x] At 00:28 test-fts073-controls passed in 4.40s including synthetic
+  schedule, receipt and threshold checks. Temporary audits empty after
+  every run. Synthetic samples are excluded from performance evidence.
+- [ ] Qualify the separate ListSegments workload under CP4266 schedule
+  001. Load 18.37/16.65/19.56 with eight runnable exceeded the host
+  gate. No timing started or receipts created. This is a pending
+  experiment within RP099, with no new catalog ID or adoption claim.
