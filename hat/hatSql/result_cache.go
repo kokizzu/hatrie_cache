@@ -3,6 +3,7 @@ package hatSql
 import (
 	"context"
 	"errors"
+	"slices"
 	"sync"
 	"sync/atomic"
 
@@ -531,6 +532,23 @@ func cloneResultCacheValue(value interface{}) interface{} {
 
 func cloneResultCachePlanStep(step ExplainStep) ExplainStep {
 	clone := step
+	clone.Alternatives = slices.Clone(step.Alternatives)
+	clone.Notices = slices.Clone(step.Notices)
+	if step.Index != nil {
+		index := *step.Index
+		clone.Index = &index
+	}
+	if step.Pruning != nil {
+		pruning := *step.Pruning
+		clone.Pruning = &pruning
+	}
+	if step.PartitionOrder != nil {
+		// Typed results preserve the distinction between absent and empty fields.
+		order := *step.PartitionOrder
+		order.PartitionFields = slices.Clone(order.PartitionFields)
+		order.OrderFields = slices.Clone(order.OrderFields)
+		clone.PartitionOrder = &order
+	}
 	clone.Arrangements = cloneSQLArrangementMetadata(step.Arrangements)
 	clone.Projections = cloneExplainProjections(step.Projections)
 	clone.Lineage = make([]ColumnLineage, len(step.Lineage))

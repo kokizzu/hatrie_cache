@@ -70692,3 +70692,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   RUN='^TestSQL.*(Columnar|ConditionCache)' passed 179 tests in 2.34s.
   Temporary audits remained clear. Load 13.22/12.84/12.28 exceeded
   eight. No timing claim or new benchmark schedule.
+
+## CP4292 — CH-U08 result cache and MZ-050 plan isolation — 2026-12-27
+
+- [x] At 03:18 SGT on f8bda69bf, the agent-tools test target with
+  PKG=./hat/hatSql and RUN='^Test.*(ResultCache|PlanSnapshot)' passed
+  46 existing tests in 2.12s. Mutating a ResultCache.Execute hit
+  contaminated both plan and snapshot on the next hit (16.96s).
+  ExecuteVersioned also retained the executor's index pointer (18.50s).
+- [x] Use one copy routine for cached and snapshot steps. Copy alternatives,
+  notices, index, pruning and both partition-order slices. Snapshots also
+  isolate estimated cost and memory. Preserve historical empty versus nil
+  fields. Populated metadata can cost extra allocations to isolate readers.
+  Do not reuse the shallow copy or treat historical 256-row cache results
+  as evidence for diagnostic-heavy plans.
+- [x] At 03:20–03:21 all 48 tests passed normally (19.57s) and with
+  GOFLAGS=-race (42.84s). RUN='^Test.*(Explain|Materialized|OptimizerTrace|PartitionOrder)'
+  passed 80 tests in 2.04s. All temporary audits reported zero residue.
+  Load 14.20/13.11/12.44 exceeded eight. No speed claim.

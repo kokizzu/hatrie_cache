@@ -44,21 +44,16 @@ func cloneSQLPlanSnapshot(snapshot *SQLPlanSnapshot) *SQLPlanSnapshot {
 }
 
 func cloneSQLPlanSnapshotSteps(steps []ExplainStep) []ExplainStep {
-	cloned := cloneMaterializedExplainSteps(steps)
+	cloned := make([]ExplainStep, len(steps))
 	for index, step := range steps {
-		cloned[index].Alternatives = append([]ExplainAlternative(nil), step.Alternatives...)
-		cloned[index].Notices = append([]ExplainNotice(nil), step.Notices...)
-		if step.Pruning != nil {
-			pruning := *step.Pruning
-			cloned[index].Pruning = &pruning
+		// Snapshots historically normalize empty diagnostics to nil.
+		if len(step.Alternatives) == 0 {
+			step.Alternatives = nil
 		}
-		cloned[index].Lineage = make([]ColumnLineage, len(step.Lineage))
-		for lineageIndex, lineage := range step.Lineage {
-			cloned[index].Lineage[lineageIndex] = ColumnLineage{
-				Output:       lineage.Output,
-				SourceFields: append([]string(nil), lineage.SourceFields...),
-			}
+		if len(step.Notices) == 0 {
+			step.Notices = nil
 		}
+		cloned[index] = cloneResultCachePlanStep(step)
 	}
 	return cloned
 }
