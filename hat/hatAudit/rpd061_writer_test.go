@@ -66,18 +66,42 @@ func TestRPD061Delivery(t *testing.T) {
 	}
 }
 
-func TestRPD061Writer(t *testing.T) {
-	for _, tc := range []struct {
-		name   string
-		event  AuditEvent
-		redact bool
-	}{
+type rpd061Case struct {
+	name   string
+	event  AuditEvent
+	redact bool
+}
+
+func rpd061Cases() []rpd061Case {
+	return []rpd061Case{
 		{"plain", AuditEvent{Action: "read", OK: true}, false},
 		{"escaped", AuditEvent{Action: "write", Key: "<&>\xff\n", Message: "\u2028\t"}, false},
 		{"details", AuditEvent{Action: "update", Details: map[string]any{"z": 1, "a": "<&>"}}, false},
 		{"large", AuditEvent{Action: "import", Message: strings.Repeat("x", 65536)}, false},
 		{"redacted", AuditEvent{Action: "call", Key: "sample", Path: "/path?q=v"}, true},
-	} {
+		{"sink", AuditEvent{Action: "read", OK: true}, false},
+		{"writerless", AuditEvent{Action: "read", OK: true}, false},
+	}
+}
+
+func (tc rpd061Case) logger(t testing.TB, writer io.Writer, sink AuditSinkFunc) *AuditLogger {
+	t.Helper()
+	opts := AuditLoggerOptions{RedactSensitive: tc.redact}
+	switch tc.name {
+	case "sink":
+		opts.Sinks = []AuditSink{sink}
+	case "writerless":
+		writer = nil
+	}
+	logger, err := NewAuditLoggerWithOptions(writer, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return logger
+}
+
+func TestRPD061Writer(t *testing.T) {
+	for _, tc := range rpd061Cases() {
 		t.Run(tc.name, func(t *testing.T) {
 			event := tc.event
 			event.Time = "fixed"
@@ -90,20 +114,25 @@ func TestRPD061Writer(t *testing.T) {
 				t.Fatal(err)
 			}
 			writer := &rpd061Writer{}
-			opts := AuditLoggerOptions{RedactSensitive: tc.redact}
-			logger, err := NewAuditLoggerWithOptions(writer, opts)
-			if err != nil {
-				t.Fatal(err)
+			var delivered []AuditEvent
+			logger := tc.logger(t, writer, func(got AuditEvent) error {
+				delivered = append(delivered, got)
+				return nil
+			})
+			var expected []AuditEvent
+			if tc.name == "sink" {
+				expected = []AuditEvent{accepted}
 			}
-			if err := logger.Log(event); err != nil || writer.writes != 1 ||
-				!bytes.Equal(writer.Bytes(), append(data, '\n')) ||
+			writes, line := 1, append(data, '\n')
+			if tc.name == "writerless" {
+				writes, line = 0, nil
+			}
+			if err := logger.Log(event); err != nil || writer.writes != writes ||
+				!bytes.Equal(writer.Bytes(), line) || !reflect.DeepEqual(delivered, expected) ||
 				!reflect.DeepEqual(logger.Recent(1), []AuditEvent{accepted}) {
 				t.Fatalf("JSONL delivery or retention changed: %v", err)
 			}
-			logger, err = NewAuditLoggerWithOptions(io.Discard, opts)
-			if err != nil {
-				t.Fatal(err)
-			}
+			logger = tc.logger(t, io.Discard, func(AuditEvent) error { return nil })
 			log := func() {
 				if err := logger.Log(event); err != nil {
 					t.Fatal(err)
@@ -113,6 +142,28 @@ func TestRPD061Writer(t *testing.T) {
 				log()
 			}
 			t.Logf("allocs/op=%g", testing.AllocsPerRun(100, log))
+		})
+	}
+}
+
+func BenchmarkRPD061Writer(b *testing.B) {
+	for _, tc := range rpd061Cases() {
+		b.Run(tc.name, func(b *testing.B) {
+			logger := tc.logger(b, io.Discard, func(AuditEvent) error { return nil })
+			event := tc.event
+			event.Time = "fixed"
+			for range MaxRecentAuditEvents {
+				if err := logger.Log(event); err != nil {
+					b.Fatal(err)
+				}
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for range b.N {
+				if err := logger.Log(event); err != nil {
+					b.Fatal(err)
+				}
+			}
 		})
 	}
 }

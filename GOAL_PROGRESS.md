@@ -70112,3 +70112,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   mechanisms (542 represented, 82 excluded, 108 held, zero eligible).
 - [ ] Qualify RPD-061 under matched timing controls. Load
   16.55/21.32/24.99 with 12 runnable exceeded 8/8. No production change.
+
+## CP4258 — Seven audit writer workloads — 2026-12-26
+
+- [x] On a6c722db5 the new tests first failed on missing RPD061 and
+  audit_arm (23:10 SGT, 4.05s). At 23:12 SGT test-fts073-controls
+  passed 38 tests in 31.62s and then 39 in 4.34s with synthetic coverage
+  of all 301 calls, binary selection, alternating order and replay refusal.
+  A separate unstable final control prevented any candidate call. All
+  immediate temporary audits were empty. No synthetic timing is evidence
+  of performance.
+- [x] At 23:18 SGT test-rpd061-paired passed the full hatAudit package,
+  seven cases and delivery on both binaries. Shared queue 439.72s,
+  execution 18.42s. Verified scratch removal and zero temporary leftovers.
+- [ ] At 23:19 SGT load 20.07/20.83/22.00 with 9 runnable exceeded the
+  8/8 gate. Leave benchmark-rpd061-paired unused until the host qualifies.
+  Neither timing receipt exists. No production changes.

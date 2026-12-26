@@ -48349,3 +48349,18 @@ timing. Require the same stability on comparison, at least 10% lower
 median ns/op for plain and escaped, no slowdown above 5% elsewhere and
 no increase in median bytes or allocations. Keep file buffering, sink
 ordering, immediate error propagation and sampling unchanged.
+
+CP4258 adds `make -s test-rpd061-paired` to run the package suite in
+two binaries and verify benchmark registration without sampling. Both
+use the same fixture and call Log directly. Only the encoder binary
+uses a Go overlay. The sink control uses a discard writer with one
+successful sink. The writerless control retains the event in memory.
+
+Run `make -s benchmark-rpd061-paired` on a clean synchronized primary
+under the shared exclusive benchmark scheduler. After parity, pin both
+binaries to the same CPU. Use the primary binary for both control arms.
+Compare both median times and median paired ratios against the limits
+above. Store binary hashes, host samples and raw measurements under
+`recovery-artifacts/rpd061-001/` in controls.jsonl and comparison.jsonl.
+Existing receipts prevent replay. A failed host check before setup
+leaves the schedule unused.

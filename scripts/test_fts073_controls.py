@@ -9,6 +9,86 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_audit_end_to_end_synthetic(self):
+        runs = []
+        with tempfile.TemporaryDirectory() as tmp:
+            spec = replace(gate.RPD061, receipt=Path(tmp) / "controls.jsonl")
+
+            def build(args, **kwargs):
+                binary = args[args.index("-o") + 1]
+                self.assertEqual(any(str(arg).startswith("-overlay=") for arg in args),
+                                 binary.stem == "encoder")
+                binary.write_text(binary.stem)
+
+            def output(args, **kwargs):
+                if args == ["go", "version"]:
+                    return "test"
+                if args[1] == "-test.v":
+                    names = ["Delivery"] + ["Writer/" + cell for cell in spec.cells]
+                    return "\n".join(f"--- PASS: TestRPD061{name} (0s)" for name in names)
+                if args[1].startswith("-test.list="):
+                    return spec.benchmark
+                self.assertEqual(args[:3], ["taskset", "-c", "4"])
+                self.assertIn("-test.benchtime=1s", args)
+                self.assertIn("-test.cpu=1", args)
+                cell, = [c for c in spec.cells if "-test.bench=" + gate.selector(spec, c) in args]
+                runs.append((args[3].stem, cell))
+                ns = 90 if args[3].stem == "encoder" else 100
+                return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 64 B/op 2 allocs/op"
+
+            with (patch.object(gate, "RPD061", spec), patch.object(gate, "primary", return_value="head"),
+                  patch.object(gate, "check_host", return_value={}), patch.object(gate.os, "fsync"),
+                  patch.object(gate, "pin_to_least_busy_cpu", return_value=(4, "test")),
+                  patch.object(gate.subprocess, "run", side_effect=build),
+                  patch.object(gate.subprocess, "check_output", side_effect=output)):
+                self.assertTrue(gate.audit_run())
+                with self.assertRaises(FileExistsError):
+                    gate.audit_run()
+            self.assertEqual(len(runs), 301)
+            self.assertTrue(all(arm == "primary" for arm, _ in runs[:147]))
+            for cell in spec.cells:
+                self.assertEqual([arm for arm, name in runs[161:] if name == cell],
+                                 ["primary", "encoder", "encoder", "primary"] * 5)
+
+    def test_audit_binary_selection(self):
+        for arm in ("primary", "encoder"):
+            command, cell = gate.audit_arm("escaped/" + arm, {"primary": "A", "encoder": "B"})
+            self.assertEqual(command, "A" if arm == "primary" else "B")
+            self.assertEqual(cell, "escaped")
+        with self.assertRaises(KeyError):
+            gate.audit_arm("plain/unknown", {"primary": "A"})
+
+    def test_audit_writer_contract(self):
+        spec = gate.RPD061
+        self.assertEqual(spec.cells, ("plain", "escaped", "details", "large", "redacted", "sink", "writerless"))
+        self.assertEqual(spec.duration, "1s")
+        self.assertEqual(spec.package, "./hat/hatAudit")
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/rpd061-001/controls.jsonl"))
+        checks = ["Delivery"] + ["Writer/" + cell for cell in spec.cells]
+        output = "\n".join(f"--- PASS: TestRPD061{name} (0s)" for name in checks)
+        gate.verify_checks(output, spec)
+        for name in checks:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks(output.replace(name + " ", "missing "), spec)
+        for cell in spec.cells:
+            limit = 90 if cell in ("plain", "escaped") else 105
+            for ns, size, count, expected in ((limit, 64, 2, True), (limit+1, 64, 2, False),
+                                              (limit, 65, 2, False), (limit, 64, 3, False)):
+                self.assertEqual(gate.stable([((100, 64, 2), (ns, size, count))] * 10,
+                                             cell, spec), expected)
+
+    def test_audit_last_control_blocks_encoder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "controls.jsonl"
+            calls = []
+            def measure(cell):
+                calls.append(cell)
+                return (106 if len(calls) == 147 else 100, 64, 2)
+            self.assertFalse(gate.json_schedule(path, measure, lambda: "ok", {}, gate.RPD061))
+            self.assertEqual(len(calls), 147)
+            self.assertTrue(all(name.endswith("/primary") for name in calls))
+            self.assertFalse(path.with_name("comparison.jsonl").exists())
+
     def test_fts081_parser_contract(self):
         spec = gate.FTS081
         self.assertEqual(spec.cells, ("long", "short", "transposed", "missing", "explicit"))

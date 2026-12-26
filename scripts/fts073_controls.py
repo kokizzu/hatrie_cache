@@ -32,6 +32,12 @@ class Protocol:
     duration: str = "500ms"
 
 
+RPD061 = Protocol(
+    "BenchmarkRPD061Writer", ("plain", "escaped", "details", "large", "redacted", "sink", "writerless"),
+    Path("recovery-artifacts/rpd061-001/controls.jsonl"), "TestRPD061",
+    ("Delivery",), package="./hat/hatAudit", parity_prefix="Writer/", candidate="encoder", duration="1s")
+
+
 FTS081 = Protocol(
     "BenchmarkFTS081Parser", ("long", "short", "transposed", "missing", "explicit"),
     Path("recovery-artifacts/fts081-001/controls.jsonl"), "TestFTS081",
@@ -155,8 +161,9 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec.benchmark == FTS081.benchmark:
-            limit = 0.90 if cell in ("long", "short") else 1.05
+        if spec.benchmark in (FTS081.benchmark, RPD061.benchmark):
+            targets = ("long", "short") if spec.benchmark == FTS081.benchmark else ("plain", "escaped")
+            limit = 0.90 if cell in targets else 1.05
             return (median(b) <= limit * median(a) and median(ratios) <= limit
                     and all(median(row[i] for row in right) <= median(row[i] for row in left)
                             for i in (1, 2)))
@@ -318,6 +325,77 @@ def parser_parity():
     return True
 
 
+def audit_arm(name, commands):
+    cell, arm = name.rsplit("/", 1)
+    return commands[arm], cell
+
+
+def audit_overlay(tmp):
+    source = Path("hat/hatAudit/audit.go").resolve()
+    text = source.read_text()
+    marker = "if logger.writer != nil {"
+    if text.count(marker) != 1:
+        raise RuntimeError("unexpected audit writer layout")
+    modified = Path(tmp) / "audit.go"
+    modified.write_text(text.replace(marker, marker + """
+        if len(logger.sinks) == 0 { return json.NewEncoder(logger.writer).Encode(event) }"""))
+    overlay = Path(tmp) / "overlay.json"
+    overlay.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={overlay}"
+
+
+def audit_run(parity_only=False):
+    spec = RPD061
+    metadata = {}
+    if not parity_only:
+        for path in (spec.receipt, spec.receipt.with_name("comparison.jsonl")):
+            if path.exists():
+                raise FileExistsError(path)
+        metadata.update(initial=check_host(), head=primary(), benchmark=spec.benchmark,
+                        go=subprocess.check_output(["go", "version"], text=True).strip())
+    with tempfile.TemporaryDirectory(prefix="rpd061-", dir="/tmp") as tmp:
+        try:
+            env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOCACHE=tmp + "/cache",
+                       GOWORK="off", GOFLAGS="")
+            commands = {}
+            for arm in ("primary", spec.candidate):
+                binary = Path(tmp) / (arm + ".test")
+                flags = [] if arm == "primary" else [audit_overlay(tmp)]
+                subprocess.run(["go", "test", "-mod=readonly", *flags, "-c", "-o", binary,
+                                spec.package], check=True, env=env)
+                checks = subprocess.check_output([binary, "-test.v", "-test.cpu=1"],
+                                                 cwd=tmp, env=env, text=True)
+                verify_checks(checks, spec)
+                names = subprocess.check_output([binary, "-test.list=^" + spec.benchmark + "$"],
+                                                cwd=tmp, env=env, text=True)
+                if spec.benchmark not in names.splitlines():
+                    raise RuntimeError("missing audit writer benchmark")
+                with binary.open("rb") as stream:
+                    metadata[arm + "_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+                commands[arm] = binary
+                print(f"{arm}: package passed, verified {len(spec.cells)} cases and delivery")
+            if parity_only:
+                return True
+            if primary() != metadata["head"]:
+                raise RuntimeError("source changed during audit build")
+            cpu, method = pin_to_least_busy_cpu()
+            if cpu is None:
+                raise RuntimeError("no CPU available for pinning")
+            metadata.update(cpu=cpu, method=method, prewarm=check_host())
+            env["GOMAXPROCS"] = "1"
+
+            def measure(name):
+                binary, cell = audit_arm(name, commands)
+                args = ["taskset", "-c", str(cpu), binary, "-test.run=^$",
+                        f"-test.bench={selector(spec, cell)}", "-test.cpu=1", "-test.benchmem",
+                        f"-test.benchtime={spec.duration}", "-test.count=1"]
+                return parse(subprocess.check_output(args, cwd=tmp, env=env, text=True), cell, spec)
+
+            return json_schedule(spec.receipt, measure, check_host, metadata, spec)
+        finally:
+            print(f"cleanup_preview={tmp}")
+
+
 def run(spec=FTS073):
     if spec.receipt.exists():
         raise FileExistsError(spec.receipt)
@@ -382,6 +460,8 @@ if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser(allow_abbrev=False)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--rpd061-parity", action="store_true")
+    group.add_argument("--rpd061", action="store_true")
     group.add_argument("--fts081-parity", action="store_true")
     group.add_argument("--fts081", dest="spec", action="store_const", const=FTS081)
     group.add_argument("--tr31", dest="spec", action="store_const", const=TR31)
@@ -395,6 +475,8 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.rpd061 or args.rpd061_parity:
+            raise SystemExit(0 if audit_run(args.rpd061_parity) else 1)
         if args.fts081_parity:
             raise SystemExit(0 if parser_parity() else 1)
         raise SystemExit(0 if run(args.spec or FTS073) else 1)
