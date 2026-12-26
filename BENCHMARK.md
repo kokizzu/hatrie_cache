@@ -48692,3 +48692,31 @@ array on consecutive dense inputs. A late mismatch can still pay for
 most of an extra scan. No timing or byte savings established. Keep
 the prototype in testdata pending stable controls. Do not extrapolate
 these results to individual posting inserts.
+
+### CP4271 — FTS-104 public Add schedule 001
+
+Use make test-fts104-range and make race-fts104-range before timing.
+The isolated Go overlay uses the CP4270 helper and guards both input
+digests. Compare fresh receivers on the same prebuilt input. Parity
+checks cover exact scalar snapshots, immutable input shared between
+two independent receivers, and mutation of one after both finish.
+
+Run make benchmark-fts104-range-paired on clean synchronized master
+only with all load averages below 8 and at most 8 runnable tasks.
+Use one pinned CPU and one-second samples. Warm every case and collect
+ten alternating AB/BA pairs per case on the primary binary first.
+Require equal median B/op and allocations, and a median paired ratio
+within 5% of unity. Require max/min at most 1.05 for both time series
+and paired ratios in each phase. A failing control blocks all candidate
+timing. Preserve the single-use receipts under recovery-artifacts/fts104-001.
+
+| Public Add workload | Candidate time ceiling | Median heap requirements |
+| --- | ---: | --- |
+| Consecutive 4097, 8192, 65536 and 8192 starting at 63 | 90% | Lower B/op and at least 14 fewer allocations |
+| Single value and 4096 ascending | 105% | No growth in bytes or allocations |
+| Last pair swapped at 4096, 4097, 8192 and 65536 | 105% | No growth in bytes or allocations |
+| Early swap and crossing a container boundary at 8192 | 105% | No growth in bytes or allocations |
+
+Apply each ceiling to both the ratio of medians and the median paired
+ratio. All cases must pass. Reject regressions and keep production
+unchanged until the measured comparison and integration checks pass.

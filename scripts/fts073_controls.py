@@ -44,6 +44,17 @@ CALL_VARIANTS = {
 }
 
 
+FTS104_TARGETS = ("promotion", "dense", "full", "unaligned")
+FTS104 = Protocol(
+    "BenchmarkFTS104Range", ("scalar", "sparse", "promotion", "dense", "full", "late4096",
+                             "late4097", "late8192", "late65536", "early", "cross", "unaligned"),
+    Path("recovery-artifacts/fts104-001/controls.jsonl"), "Test",
+    ("FTS104DenseRange", "RoaringBitmapIsUsableByImporters", "RoaringBitmapLookupBoundaries",
+     "RoaringBitmapFixedBitmapBackingPreservesTransitions"), package="./hat/hatDataStructure",
+    parity_prefix="FTS104Workload/", candidate="direct", duration="1s",
+    test_pattern="^Test(FTS104(Workload|DenseRange)|RoaringBitmap(IsUsable|LookupBoundaries|FixedBitmap))")
+
+
 SEGMENTS = Protocol(
     "BenchmarkSegmentList", ("-1", "0", "1", "16", "256"),
     Path("recovery-artifacts/segment-list-001/controls.jsonl"), "Test",
@@ -198,6 +209,13 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
+        if spec.benchmark == FTS104.benchmark:
+            dense = cell in FTS104_TARGETS
+            limit = 0.90 if dense else 1.05
+            saved = median(row[1] for row in left) - median(row[1] for row in right)
+            fewer = median(row[2] for row in left) - median(row[2] for row in right)
+            return (median(b) <= limit * median(a) and median(ratios) <= limit
+                    and saved >= (1 if dense else 0) and fewer >= (14 if dense else 0))
         if spec.benchmark == SEGMENTS.benchmark:
             count = max(0, int(cell))
             saved = median(row[1] for row in left) - median(row[1] for row in right)
@@ -407,6 +425,25 @@ def call_overlay(tmp, arm):
     overlay = folder / "overlay.json"
     overlay.write_text(json.dumps({"Replace": {str(p): str(folder / p.name) for p in (source, target)}}))
     return f"-overlay={overlay}"
+
+
+def dense_range_overlay(tmp):
+    root = Path("hat/hatDataStructure").resolve()
+    source = root / "roaring.go"
+    helper = root / "testdata/fts104_range.go"
+    target = root / helper.name
+    raw = source.read_bytes()
+    if (target.exists()
+            or hashlib.sha256(raw).hexdigest() != "08a25b926e73c8ebb056a0320a85c21e085b3e28c3ab16fd14b6e5c762ff56c0"
+            or hashlib.sha256(helper.read_bytes()).hexdigest() != "92d445736fdd3b7de1eaf0244469261a7db1fc3b72b0bc9d03cf2c22e7e614a3"):
+        raise RuntimeError("review dense range inputs against CP4270 before timing")
+    anchor = "\tadded := 0"
+    guard = "\tif len(values) >= roaringBitmapArrayMaxSize && bitmap.fts104Build(value, values) { return len(values)+1 }\n"
+    modified = Path(tmp) / source.name
+    modified.write_text(raw.decode().replace(anchor, guard + anchor, 1))
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified), str(target): str(helper)}}))
+    return f"-overlay={config}"
 
 
 def segment_overlay(tmp):
@@ -625,6 +662,7 @@ if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser(allow_abbrev=False)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--fts104", choices=("parity", "race", "paired"))
     group.add_argument("--segments", choices=("parity", "race", "paired"))
     group.add_argument("--call", choices=CALL_VARIANTS)
     group.add_argument("--call-parity", action="store_true")
@@ -650,6 +688,9 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.fts104:
+            ok = paired_binaries(FTS104, dense_range_overlay, args.fts104 != "paired", args.fts104 == "race")
+            raise SystemExit(0 if ok else 1)
         if args.segments:
             ok = paired_binaries(SEGMENTS, segment_overlay, args.segments != "paired", args.segments == "race")
             raise SystemExit(0 if ok else 1)

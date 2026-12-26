@@ -792,7 +792,7 @@ that each mapping covers the source's full scope and remains current.
 | bitmap-container-promotion | FTS-101 | represented | CP4270 | Promotion and demotion thresholds preserve history-dependent layouts. |
 | full-block-marker | FTS-102 | excluded | CP4270 | A marker cannot replace exposed words in a mutable visitor contract. |
 | range-container-format | FTS-103 | excluded | CP4270 | A new portable range tag would change existing snapshots. |
-| dense-range-construction | FTS-104 | held | CP4270 | Direct construction preserved snapshots and reduced allocations. Require latency checks including late fallback. |
+| dense-range-construction | FTS-104 | held | CP4271 | CP4270 measured fewer allocations. Twelve public workloads passed parity and race checks. Time and bytes remain unverified. |
 | inverse-container-format | FTS-105 | excluded | CP4270 | An inverse array would change dense visitor and snapshot payloads. |
 | packed-nonzero-words | FTS-106 | excluded | CP4270 | Packed words cannot directly satisfy the borrowed contiguous slice. |
 | approximate-posting-count | FTS-107 | excluded | CP4270 | A statistical estimate cannot replace exact constant-time cardinality. |

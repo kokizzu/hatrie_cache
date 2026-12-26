@@ -70351,3 +70351,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] At 00:52 six catalog checks passed. All 812 IDs mapped via 942
   links to 772 mechanisms (547 represented, 108 excluded, 117 held,
   zero eligible). Temporary audits empty after every check.
+
+## CP4271 — FTS-104 public Add qualification — 2026-12-27
+
+- [x] At 00:55 the baseline passed 12 new workload cases in 3.67s.
+  The test-first runner check failed in 4.20s because FTS104 was
+  undefined in the shared synthetic fixture. After adding the protocol,
+  all 49 checks passed in 4.50s. Synthetic inputs are not measurements.
+- [x] At 00:56 test-fts104-range passed on primary and the isolated
+  direct build in 20.25s with zero queue delay. Each verified the
+  12 workloads and four required checks. Scratch removal verified.
+- [x] At 00:56 race-fts104-range passed on both builds in 39.50s
+  with zero queue delay. Both runs used Go 1.26.11 on linux/amd64
+  with production source from dcdcdb21a. Race scratch removed and
+  temporary audits empty after each check.
+- [ ] Run benchmark-fts104-range-paired when eligible. At 00:57 load
+  16.07/14.38/14.54 and ten runnable exceeded the 8/8 gate. No timing
+  or receipts. Keep the candidate in testdata pending measured results.

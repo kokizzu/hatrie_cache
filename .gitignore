@@ -71,6 +71,8 @@ dist/
 /recovery-artifacts/rpd066-001/comparison.jsonl
 /recovery-artifacts/segment-list-001/controls.jsonl
 /recovery-artifacts/segment-list-001/comparison.jsonl
+/recovery-artifacts/fts104-001/controls.jsonl
+/recovery-artifacts/fts104-001/comparison.jsonl
 
 # These historical runs contain local home-directory paths.
 /recovery-artifacts/mz025-registry-sharding-20261205/baseline-20261205T000845Z.log

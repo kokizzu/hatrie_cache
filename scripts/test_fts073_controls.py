@@ -9,6 +9,22 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_dense_range_contract(self):
+        spec = gate.FTS104
+        self.check_pair(spec, gate.dense_range_overlay)
+        self.assertEqual(len(spec.cells), 12)
+        for cell in spec.cells:
+            dense = cell in ("promotion", "dense", "full", "unaligned")
+            limit = 90 if dense else 105
+            allocs = 2 if dense else 16
+            size = 16383 if dense else 16384
+            for ns, heap, count, want in ((limit, size, allocs, True),
+                                          (limit+1, size, allocs, False),
+                                          (limit, size+1, allocs, False),
+                                          (limit, size, allocs+1, False)):
+                self.assertEqual(gate.stable([((100, 16384, 16), (ns, heap, count))]*10,
+                                             cell, spec), want, cell)
+
     def test_segment_list_contract(self):
         self.check_pair(gate.SEGMENTS, gate.segment_overlay)
         for cell in gate.SEGMENTS.cells:
@@ -169,6 +185,8 @@ class Controls(unittest.TestCase):
                 cell, = [c for c in spec.cells if "-test.bench=" + gate.selector(spec, c) in args]
                 runs.append((args[3].stem, cell))
                 ns = 90 if args[3].stem == spec.candidate else 100
+                if protocol == gate.FTS104 and args[3].stem == "primary":
+                    return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 16384 B/op 16 allocs/op"
                 if protocol == gate.SEGMENTS and args[3].stem == "primary":
                     size = 64 + max(0, int(cell)) * 48
                     return f"{spec.benchmark}/{cell} 1000 {ns} ns/op {size} B/op 3 allocs/op"

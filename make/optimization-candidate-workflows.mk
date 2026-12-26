@@ -24,6 +24,16 @@ inspect-producer-order:
 inspect-fts104-range:
 	bash scripts/test_primary_fixtures.sh fts104
 
+.PHONY: test-fts104-range race-fts104-range benchmark-fts104-range-paired
+test-fts104-range:
+	python3 -B scripts/fts073_controls.py --fts104 parity
+
+race-fts104-range:
+	python3 -B scripts/fts073_controls.py --fts104 race
+
+benchmark-fts104-range-paired:
+	python3 -B scripts/fts073_controls.py --fts104 paired
+
 # Ranked posting normalization
 .PHONY: inspect-fts093-length
 inspect-fts093-length:
