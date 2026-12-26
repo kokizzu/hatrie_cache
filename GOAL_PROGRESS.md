@@ -70886,3 +70886,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Screen removing the extra file path slice in scanCommandJournalSetWithEncryption
   while preserving every scan and error. RP099 concerns ListSegments,
   a separate descriptor conversion. Never skip excluded records.
+
+## CP4301 — Segmented journal replay boundaries — 2026-12-27 SGT
+
+- [x] On 48f221ec9 TestCommandJournalReplayRotationBoundary reproduces
+  CP4300 with four writes and one mutation per segment. Ordinary live
+  ReplayThrough requires afterSequence >= 3 in both cases. Tail,
+  ReplayWithProgress and reopened ReplayThrough agree on 0 when all
+  three archives remain and 2 with only the newest archive retained.
+  Tests check all four keys, the compacted error and absence of writes
+  below each boundary.
+- [x] writeCheckpointWithoutSyncLocked advances the writer's cached
+  compactedThrough at rotation. scanCommandJournalSetWithEncryption
+  checks and consumes later segment continuation checkpoints before
+  invoking the callback. Only the leading checkpoint contributes to
+  the scanned boundary. Changing the writer to accept older cursors
+  changes observable errors and mutations. Preserve both paths during
+  the scan allocation experiment. No production edit or timing claim.
+- [x] agent-tools test PKG=./hat/hatCache with
+  RUN='^Test(CommandJournalCachesReplay|CommandJournalReplay|SegmentedCommandJournal)'
+  passed 34 baseline checks at 04:10 (2.14s), 37 with the new cases
+  (14.33s) and 37 with per-key assertions at 04:11 (14.77s).
+  GOFLAGS=-race passed all 37 at 04:11 (32.81s). Temporary audits
+  clear after each run. Load 12.12/12.40/12.35 exceeded eight.
