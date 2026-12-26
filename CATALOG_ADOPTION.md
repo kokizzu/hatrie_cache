@@ -614,7 +614,7 @@ that each mapping covers the source's full scope and remains current.
 | logical-frontier | T-U53 | represented | CP4254 | LogicalFrontier tracks bounded named inputs. |
 | sparse-primary-index | T-U54 | represented | CP4254 | Generic SparsePrimaryIndex is distinct from SQL part pruning. |
 | zone-map-index | T-U55 | represented | CP4254 | ZoneMapIndex supplies generic min and max skipping. |
-| compact-listener | T-U02 | represented | CP4254 | Bounded peer listener handles authenticated versioned sessions. |
+| compact-listener | T-U02 RPD-103 | represented | CP4288 | Listener slots bound both pending handshakes and sessions. A failed handshake releases capacity. |
 | procedure-registry | T-U03 | represented | CP4254 | StoredProcedureRegistry binds names and versions. |
 | bounded-runtime | T-U04 | represented | CP4254 | Capability-free bytecode execution covers a restricted function subset. |
 | transaction-settings | T-U05 | represented | CP4254 | SQLSessionTransactionSettings validates session defaults. |
@@ -813,3 +813,10 @@ that each mapping covers the source's full scope and remains current.
 | bitmap-pair-direct-membership | FTS-111 CH-38 | held | CP4284 | Public and race checks passed for direct membership. Matched resource and latency controls remain open. |
 | compact-tail-prefix | RPD-102 | held | CP4286 | Full pull parity and race checks passed. Require matched latency, byte and allocation measurements. |
 | ranked-single-posting | FTS-112 CH-U48 | held | CP4287 | Skip the temporary union after resolving one ranked term. Five allocation wins, three ties. Await timing and bytes. |
+| connection-arrival-rate | RPD-104 | excluded | CP4288 | New burst admission policy per core. |
+| connection-address-cap | RPD-105 | excluded | CP4288 | No per-address listener limit or override contract. |
+| tcp-liveness | RPD-106 | excluded | CP4288 | Socket probes change session failure timing. |
+| peer-byte-pacing | RPD-107 RPD-108 | excluded | CP4288 | Both traffic directions require a new shared bandwidth policy. |
+| throughput-client-exemption | RPD-109 | excluded | CP4288 | Changes quota eligibility by client. |
+| throughput-command-selection | RPD-110 | excluded | CP4288 | Changes quota eligibility by operation. |
+| token-refill-threshold | RPD-111 | excluded | CP4288 | Deferred credit changes Allow and AllowN results. |

@@ -4,11 +4,107 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"net"
 	"sync/atomic"
 	"testing"
 	"time"
 )
+
+func TestCompactPeerListenerCapacityDuringHandshake(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	var calls atomic.Int32
+	server, err := NewCompactPeerListener(listener, CompactPeerListenerOptions{
+		MaxConnections: 1,
+		Authorize: func(ctx context.Context, _ net.Conn, _ CompactPeerHandshake) error {
+			if calls.Add(1) == 1 {
+				close(entered)
+				select {
+				case <-release:
+					return ErrCompactPeerHandshakeRejected
+				case <-ctx.Done():
+					return ctx.Err()
+				}
+			}
+			return nil
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() { done <- server.Serve(ctx) }()
+	defer func() {
+		_ = server.Close()
+		select {
+		case err := <-done:
+			if !errors.Is(err, ErrCompactPeerListenerClosed) {
+				t.Errorf("Serve: %v", err)
+			}
+		case <-ctx.Done():
+			t.Error("listener did not stop")
+		}
+	}()
+	dial := func() net.Conn {
+		t.Helper()
+		conn, err := (&net.Dialer{}).DialContext(ctx, "tcp", listener.Addr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return conn
+	}
+	expectClose := func(conn net.Conn) {
+		t.Helper()
+		deadline, _ := ctx.Deadline()
+		if err := conn.SetReadDeadline(deadline); err != nil {
+			t.Fatal(err)
+		}
+		if n, err := conn.Read(make([]byte, 1)); n != 0 || err != io.EOF {
+			t.Fatalf("expected close without data, got %d bytes and %v", n, err)
+		}
+	}
+
+	first := dial()
+	defer first.Close()
+	result := make(chan error, 1)
+	go func() {
+		_, err := PerformCompactPeerHandshake(ctx, first, CompactPeerHandshakeOptions{})
+		result <- err
+	}()
+	select {
+	case <-entered:
+	case <-ctx.Done():
+		t.Fatal("authorization did not start")
+	}
+	second := dial()
+	defer second.Close()
+	expectClose(second)
+	if s := server.Stats(); s.Accepted != 1 || s.Rejected != 1 || s.Active != 0 || s.HandshakeFailures != 0 || calls.Load() != 1 {
+		t.Fatalf("saturated listener: %+v, authorizations %d", s, calls.Load())
+	}
+	close(release)
+	if err := <-result; !errors.Is(err, ErrCompactPeerHandshakeRejected) {
+		t.Fatalf("expected authorization failure, got %v", err)
+	}
+	// The server releases its slot before closing the failed connection.
+	expectClose(first)
+	third := dial()
+	defer third.Close()
+	if _, err := PerformCompactPeerHandshake(ctx, third, CompactPeerHandshakeOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	if s := server.Stats(); s.Accepted != 2 || s.Rejected != 1 || s.AuthFailures != 1 || s.HandshakeFailures != 1 || calls.Load() != 2 {
+		t.Fatalf("recovered listener: %+v, authorizations %d", s, calls.Load())
+	}
+}
 
 func TestCompactPeerListenerNegotiatesAuthorizesAndServes(t *testing.T) {
 	listener, err := net.Listen("tcp", "127.0.0.1:0")

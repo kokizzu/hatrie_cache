@@ -70607,3 +70607,30 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Measure full ranked queries with fts112-paired. At 02:37 load
   13.23/12.73/13.36 and 11 runnable exceeded the gate. No receipt
   claimed. The candidate remains test-only.
+
+## CP4288 — peer connection and throughput controls — 2026-12-27
+
+- [x] On 3e9ddea7c at 02:41 SGT the agent-tools test target passed
+  ten existing TestCompactPeerListener checks in 0.96s. At 02:42
+  eleven passed in 0.96s including a one-slot TCP listener. A blocked
+  authorization held the slot before any active session. The listener
+  rejected the second connection and admitted a third after the
+  first failed authorization. Both temporary audits were empty.
+- [x] RPD-103 through RPD-111 cover nine controls. T-U02 already
+  implements the listener bound. Eight changes would alter admission,
+  pacing or disconnect behavior. No production or timing change.
+  The 111 Redpanda IDs split into 34 overlaps, 39 held and 38 excluded.
+- [x] At 02:45 all seven catalog checks passed. The ledger maps
+  844 IDs via 978 edges to 795 mechanisms (549 represented, 122
+  excluded, 124 held, zero eligible). The two directions of peer
+  byte pacing share one mechanism.
+- [x] At 02:52 race-t-peer-pool failed after 620.76s. The old frame
+  test counted gzip bytes as framing overhead and rejected 77 bytes.
+  The TLS 1.3 client stopped reading before the server could send
+  its missing-certificate alert on net.Pipe. The suite timed out
+  after ten minutes. The fixture now checks plain and compressed
+  payloads separately and drains the alert with bounded deadlines.
+  At 02:53 three focused checks passed in 1.00s, all 112 package
+  checks passed in 0.60s and race-t-peer-pool passed in 2.94s.
+  Scratch removal and temporary audits verified. Published the two
+  fixture corrections separately as 242d60ab8 at 02:54.

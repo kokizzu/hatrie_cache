@@ -21,7 +21,8 @@ CP4269 adds six producer and flush mechanisms for 83 rows.
 CP4272 adds eight reader and reclaim screens for 91 rows.
 CP4273 adds nine replication screens for 100 rows.
 CP4278 adds a binary tail reservation screen for 101 rows.
-CP4285 adds deferred compact decoding for 102 rows total. It remains a
+CP4285 adds deferred compact decoding for 102 rows.
+CP4288 screens nine connection and throughput controls for 111 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -196,6 +197,15 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-100 | [Bound follower catch-up during leadership transfer](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#raft_transfer_leader_recovery_timeout_ms) | T202 covers elections. No matching leadership transfer timer found under hat. | Exclude. A new timeout changes failure behavior and cannot be inferred from the digest recovery benchmark. |
 | RPD-101 | [Redpanda iobuf reserve_memory](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/bytes/iobuf.h) | marshalCommandJournalTailBinary grows a shared buffer. For scalar batches with a large endpoint, reuse commandJournalRequestBinarySize to reserve the wire bytes. TestRPD101Tail checks against the independent buffered encoder. | Hold for time and bytes. Six allocation wins and five ties. RPD-066 deals with filtered replay slots. Prior direct dynamic field encoding left envelope growth intact. Avoid a second dynamic serialization or a new size rejection. |
 | RPD-102 | [Redpanda iobuf append on fragment exhaustion](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/bytes/iobuf.h) | Grow only when the active fragment fills. For compact journal pulls, stage eight records locally before allocating the advertised count. TestRPD102Compact compares fallback, truncation and borrowed values with the current decoder. | Hold for race and paired full-pull costs. The compact scalar benchmark documents the abandoned arena but did not test a local prefix. RPD-101 reserves output and RPD-066 filters subscriptions. Keep the failed inbound protobuf pool calibration closed. |
+| RPD-103 | [Cap concurrent client connections](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_connections_max) | CompactPeerListener.Serve reserves MaxConnections slots before negotiation. TestCompactPeerListenerCapacityDuringHandshake checks refusal and recovery at one slot. | Represented by T-U02. Count pre-session handshakes too. Active alone would undercount. |
+| RPD-104 | [Limit new connections per core per second](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_connection_rate_limit) | Serve limits simultaneous handlers. The optional HTTP request limiter counts client requests on a different path. | Exclude arrival pacing and IP rate overrides. They change who connects during a burst. Preserve the closed rate-limiter calibration. |
+| RPD-105 | [Cap simultaneous connections by source address](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_connections_max_per_ip) | T-U02 shares one slot channel across peers. The caller supplies the listener and authorization policy. | Exclude per-IP slots and overrides. Peers sharing an address could lose currently accepted sessions. |
+| RPD-106 | [Tune idle time, probe interval and failure count](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_tcp_keepalive_timeout) | beginCompactPeerHandshakeDeadline clears the temporary deadline. CompactPeerSession reads from a caller-owned connection. | Exclude socket liveness changes. Earlier disconnects would affect in-flight calls. T240 cancellation is explicit. |
+| RPD-107 | [Budget incoming bytes per node](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_throughput_limit_node_in_bps) | CompactPeerSession.readLoop reads framed messages. TestCompactPeerSessionBoundsInboundHandlers covers concurrent handlers. | Exclude byte pacing. RPD-082 bounds individual requests and RPD-036 concerns cloud traffic. Waiting on input would also delay cancellation. |
+| RPD-108 | [Budget outgoing bytes per node](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_throughput_limit_node_out_bps) | CompactPeerSession.write serializes writes under writeMu, including compressed responses. | Exclude egress waits that could delay other frames or trigger timeouts. T-U37 applies to replication batches. |
+| RPD-109 | [Exempt the first matching client group from throughput limits](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_throughput_control) | T-U02 negotiates features and calls Authorize. A negotiated feature does not identify a client quota group. | Exclude an identity-based bypass. No compact peer bandwidth quota exists to optimize. |
+| RPD-110 | [Select commands subject to throughput control](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_throughput_controlled_api_keys) | CompactPeerSession.dispatch operates on compact requests. Cancellation has a dedicated branch in readLoop. | Exclude command-specific exemptions. Charging by command changes scheduling and requires an explicit policy. |
+| RPD-111 | [Refill a throughput bucket at a threshold](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_throughput_replenish_threshold) | RateLimiter.Allow credits elapsed time on access. TestRateLimiterRefillsTokensWithinWindow and TestRateLimiterAllowNIsAtomic protect fractional credit and batch admission. | Exclude quantized refill. Delaying credit can deny a previously admitted request. The lazy shard map result concerns construction only. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -228,9 +238,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 102-row screen classifies no implementation-ready candidates,
-thirty-three existing or partial overlaps, thirty-nine conditional or parked patterns,
-and thirty exclusions. RPD-002's remote upload/backup residual is now parked
+The current 111-row screen classifies no implementation-ready candidates,
+thirty-four existing or partial overlaps, thirty-nine conditional or parked patterns,
+and thirty-eight exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global
