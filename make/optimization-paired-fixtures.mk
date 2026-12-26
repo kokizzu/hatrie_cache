@@ -104,8 +104,8 @@ fts127-parity fts127-race fts127-paired fts128-parity fts128-race fts128-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # Materialized text index phrase and proximity lookup
-.PHONY: fts122-parity fts122-race fts122-paired fts123-parity fts123-race fts123-paired
-fts122-parity fts122-race fts122-paired fts123-parity fts123-race fts123-paired:
+.PHONY: fts122-parity fts122-race fts122-paired fts123-parity fts123-race fts123-paired fts142-parity fts142-race fts142-paired
+fts122-parity fts122-race fts122-paired fts123-parity fts123-race fts123-paired fts142-parity fts142-race fts142-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 .PHONY: inspect-fts111-membership

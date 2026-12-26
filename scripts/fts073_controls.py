@@ -119,6 +119,13 @@ FTS129 = Protocol(
      "CH056LiteralLikeBatchEvaluationUsesPreparedProgram"), parity_prefix="FTS129SQL/", candidate="anchors",
     duration="200ms", pairs=8, test_pattern="^Test(FTS129|CH056)")
 
+FTS142 = Protocol(
+    "BenchmarkFTS142Lookup", ("shortfall", "broken", "late", "spaced", "pair", "mixed", "missing", "single"),
+    Path("recovery-artifacts/fts142-001/controls.jsonl"), "Test",
+    FTS122.required + ("FTS142RepeatParity", "FTS136Analysis"), package=FTS122.package,
+    parity_prefix="FTS142Lookup/", candidate="runs", duration="200ms", pairs=8,
+    test_pattern=FTS122.test_pattern.replace("FTS122", "FTS122PositionParity|FTS142|FTS136Analysis"))
+
 FTS123 = Protocol(
     "BenchmarkFTS123Alignment", ("late", "third", "pastEnd", "between", "repeat", "first", "exhausted", "bounded"),
     Path("recovery-artifacts/fts123-001/controls.jsonl"), "Test",
@@ -386,6 +393,7 @@ STRICT_TARGETS = {
     FTS114.benchmark: ("first", "middle"),
     FTS122.benchmark: ("exhausted", "third"),
     FTS123.benchmark: ("late", "third", "pastEnd"),
+    FTS142.benchmark: ("shortfall", "broken", "late"),
     FTS127.benchmark: ("early", "late", "miss"),
     FTS128.benchmark: ("triple", "absent", "bounded"),
     RPD159.benchmark: ("fixed", "strings", "mixed"),
@@ -1212,6 +1220,55 @@ def position_inputs():
     return source, raw.decode()
 
 
+def repeat_overlay(tmp):
+    source, text = position_inputs()
+    fixture = source.with_name("fts142_repeat_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "ea289988b5e4687f5c8bed0f03f273482b5e1cbad889125e72a788101613e404":
+        raise RuntimeError("review repeated-term inputs against CP4324")
+    marker = "\tvar candidates []materializedTextPosting"
+    if text.count(marker) != 1:
+        raise RuntimeError("unexpected posting selection")
+    guard = '''	if len(queryPositions) > 1 {
+		term := queryPositions[0].Token
+		repeated := true
+		for _, p := range queryPositions[1:] {
+			if p.Token != term {
+				repeated = false
+				break
+			}
+		}
+		if repeated {
+			postings, ok := index.postings[term]
+			if !ok {
+				return nil
+			}
+			rows := make([]int, 0, len(postings))
+			for _, posting := range postings {
+				positions := posting.positions
+				if len(positions) < len(queryPositions) {
+					continue
+				}
+				// The greedy successor is the next occurrence of this term.
+				run := 1
+				for i := 1; i < len(positions); i++ {
+					if positions[i]-positions[i-1]-1 > maxGap {
+						run = 1
+						continue
+					}
+					run++
+					if run == len(queryPositions) {
+						rows = append(rows, posting.row)
+						break
+					}
+				}
+			}
+			return rows
+		}
+	}
+'''
+    return write_position_overlay(tmp, source, text.replace(marker, guard + marker))
+
+
 def alignment_overlay(tmp):
     source, text = position_inputs()
     fixture = source.with_name("fts123_alignment_test.go").read_bytes()
@@ -1668,7 +1725,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                     raise
                 verify_checks(checks, spec)
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark,
-                                      FTS123.benchmark, FTS127.benchmark, FTS128.benchmark, FTS129.benchmark,
+                                      FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS129.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
@@ -1781,6 +1838,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
+    group.add_argument("--fts142", choices=("parity", "race", "paired"))
     group.add_argument("--fts123", choices=("parity", "race", "paired"))
     group.add_argument("--fts127", choices=("parity", "race", "paired"))
     group.add_argument("--fts128", choices=("parity", "race", "paired"))
@@ -1875,6 +1933,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts127:
             ok = paired_binaries(FTS127, stream_pair_overlay, args.fts127 != "paired", args.fts127 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts142:
+            ok = paired_binaries(FTS142, repeat_overlay, args.fts142 != "paired", args.fts142 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts123:
             ok = paired_binaries(FTS123, alignment_overlay, args.fts123 != "paired", args.fts123 == "race")

@@ -71412,3 +71412,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] CP4322 timing and bytes still require stable unchanged controls.
   Load 15.34/14.14/14.02 with 13 runnable exceeds the gate. Reuse
   import evidence while the decoder, overlay and consumers are unchanged.
+
+## CP4324 — FTS-142 repeated-term positional lookup — 2026-12-27
+
+- [x] At 07:00 the original 13 checks passed in 0.92s. At 07:01
+  the expanded 23 passed in 1.63s before the overlay. Compare 32
+  unindexed SQL queries with indexed lookup over 256 eight-token
+  documents. Include accented case variants, two through nine
+  occurrences and gaps 0, 1, 2 and 8.
+- [x] Controller tests failed first on missing FTS142 (5.58s), then
+  all 83 passed (6.66s). Dry runs checked all three Make entries.
+- [x] At 07:02 fts142-parity passed within 42s (27.31s and 1.87s
+  builds). At 07:03 fts142-race passed within 57s (43.50s and 3.43s
+  builds). Both arms passed eight workloads and eight extra checks.
+  Five workloads saved one allocation and three tied. BENCHMARK.md
+  records all counts. Verified both scratch directories removed and
+  zero owned temporary paths after each run.
+- [x] All 15 audit cases and 142 FTS mappings passed. The ledger maps
+  922 IDs through 1,102 edges to 869 mechanisms (563 represented,
+  161 excluded, 145 held). Zero production eligible.
+- [ ] Hold fts142-paired at load 20.07/16.28/14.82 with 16 runnable.
+  Require stable unchanged controls before measuring time and bytes.

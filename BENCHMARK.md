@@ -49977,3 +49977,39 @@ The chart shows the reduction relative to primary 25ac8658b.
 | single | 26 | 24 | 2 | ████ 7.69% |
 
 Paired time and bytes remain unmeasured. No production change.
+
+## CP4324 — FTS-142 repeated-term positional lookup — 2026-12-27
+
+Compare public LookupText on 128 indexed rows per workload against
+8fef2219a. For two or more copies of one normalized term, the earliest
+successor is always the next position in the same posting. A gap beyond
+the limit separates runs. The first run of sufficient length qualifies
+the row exactly once. Keep mixed queries and single terms unchanged.
+Lucene's RepeatingIntervalsSource inspired the single iterator. Hatrie
+retains its own ordered per-step gap semantics.
+
+Require `make fts142-parity` and `make fts142-race` before
+`make fts142-paired`. On synchronized clean master pin one CPU with
+all load averages below eight and at most eight runnable. Use eight
+alternating 200 ms pairs per workload per phase. Bound arm and ratio
+spreads at 5%. Require unchanged pairs within 5% on time with identical
+bytes and allocations before comparing candidates. Require at least
+10% lower median time and median paired ratio on shortfall, broken
+and late. Allow at most 5% slowdown elsewhere. Reject increased bytes
+or allocations in any pair. Stop on first failure.
+
+Allocations per LookupText from five runs per arm. The chart shows the
+percentage reduction. Cloning matching rows still dominates allocations.
+
+| Workload | Primary | Runs | Saved | Reduction |
+|---|---:|---:|---:|---|
+| shortfall | 4 | 3 | 1 | █████████████ 25.00% |
+| broken | 4 | 3 | 1 | █████████████ 25.00% |
+| late | 261 | 260 | 1 |  0.38% |
+| spaced | 261 | 260 | 1 |  0.38% |
+| pair | 261 | 260 | 1 |  0.38% |
+| mixed | 261 | 261 | 0 |  0.00% |
+| missing | 2 | 2 | 0 |  0.00% |
+| single | 260 | 260 | 0 |  0.00% |
+
+Time and bytes per lookup await stable controls. Production is unchanged.

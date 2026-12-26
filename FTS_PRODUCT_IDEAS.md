@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 141 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 142 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -156,6 +156,7 @@ are not Hatrie measurements.
 | FTS-139 | [Tantivy separates on ASCII whitespace alone](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/tokenizer/whitespace_tokenizer.rs) | TT-024 finds go lang across Go-Lang and malformed UTF-8. Both separators would remain inside a word. | Exclude this specific FTS-027 boundary change. FTS-127 requires the existing Unicode boundaries. |
 | FTS-140 | [Tantivy finds successive regex matches and stops on an empty match](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/tokenizer/regex_tokenizer.rs) | A word regex using letters and decimal digits loses ² in 猫². TextTokens accepts every Unicode number category. | Exclude that narrower matcher. An exact letter-or-number expression duplicates the existing split and has no demonstrated benefit. |
 | FTS-141 | [Tantivy splits tokens fully covered by contiguous dictionary matches](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/tokenizer/split_compound_words.rs) | A dictionary containing go and lang splits golang. SQL returns ID 5 for golang and excludes it from go lang. | Exclude dictionary splitting. FTS-086 changes word forms and CP4210 concerned stale positions. Neither permits adding phrase hits. |
+| FTS-142 | [Lucene groups repeated occurrences in one interval iterator](https://raw.githubusercontent.com/apache/lucene/main/lucene/queries/src/java/org/apache/lucene/queries/intervals/RepeatingIntervalsSource.java) | TT-024 looks up the same row repeatedly for an all-equal query. Count consecutive acceptable gaps in one sorted position list and emit each qualifying row once. | Hold for paired time and bytes. FTS-122 and FTS-123 change general alignment. The closed TT-024 cursor trial joined distinct lists and CP4210 changed updates. Preserve query multiplicity. |
 
 ## Screen result
 
@@ -417,6 +418,7 @@ CP4314 adds capture offsets for 133 rows.
 CP4315 adds literal regex predicates for 134 rows.
 CP4320 adds bounded CONTAINS membership for 135 rows.
 CP4321 adds six Tantivy analysis decisions for 141 rows.
+CP4324 adds repeated-term lookup for 142 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

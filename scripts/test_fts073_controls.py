@@ -80,7 +80,7 @@ class Controls(unittest.TestCase):
 
     def test_strict_schedule_stops_after_first_failed_workload(self):
         for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.FTS112, gate.FTS113,
-                     gate.FTS114, gate.FTS122, gate.FTS123, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133, gate.FTS134, gate.FTS135, gate.RPD159, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.SUB001,
+                     gate.FTS114, gate.FTS122, gate.FTS123, gate.FTS142, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133, gate.FTS134, gate.FTS135, gate.RPD159, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.SUB001,
                      gate.JRN001, gate.JRN002, gate.JRN003):
             for comparison in (False, True):
                 with self.subTest(name=spec.benchmark, comparison=comparison), \
@@ -212,6 +212,9 @@ class Controls(unittest.TestCase):
 
     def test_sql_pair_stream(self):
         self.check_position_gate(gate.FTS127, gate.stream_pair_overlay, ("early", "late", "miss"))
+
+    def test_position_repeats(self):
+        self.check_position_gate(gate.FTS142, gate.repeat_overlay, ("shortfall", "broken", "late"))
 
     def test_position_alignment(self):
         self.check_position_gate(gate.FTS123, gate.alignment_overlay, ("late", "third", "pastEnd"))
@@ -572,7 +575,7 @@ class Controls(unittest.TestCase):
             pairs = 8 if protocol.benchmark in ("BenchmarkFTS109Public", "BenchmarkFTS110Count",
                                                 "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool",
                                                 "BenchmarkRPD102Pull", "BenchmarkFTS112Ranked",
-                                                "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS122Lookup",
+                                                "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS129SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
                                                 "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
                                                 "BenchmarkJRN002Payload", "BenchmarkJRN003Size") else 10
