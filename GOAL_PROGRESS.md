@@ -69136,3 +69136,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   MZ-035 and MVCC. See the December 24 primary worktree classification
   for the individual measurement gates. At 16:32 SGT the load averages
   were 19.72/20.68/21.22, above the strict 8/8/8 ceiling.
+
+## CP4201 — December 4 branch recovery helpers — 2026-12-26
+
+- All 17 helpers date to December 4. Twelve have no incoming references
+  in the current Makefiles, scripts or tracked runtime files. They inspect
+  retired branch tips, replay C233, reconstruct old checkpoints or check
+  the publication topology that preceded primary synchronization. CP2805
+  and CP2806 retain the historical comparison. Preserve the local files
+  under exact ignore rules. Remove the corresponding rule before reusing
+  a name for a maintained project tool.
+- [ ] Five helpers still have callers in make/branch-review.mk. Review
+  them with the root include. Keep the 28 candidate files visible.

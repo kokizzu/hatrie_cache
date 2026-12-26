@@ -42,3 +42,17 @@ dist/
 /recovery-artifacts/mz025-registry-sharding-20261205/baseline-20261205T000845Z.log
 /recovery-artifacts/mz025-registry-sharding-20261205/test-20261205T000635Z.log
 /recovery-artifacts/optimization-go-test-runner-20261208/test-20261214T2128SGT-red.log
+
+# Local helpers from the 2026-12-04 branch recovery. No current callers.
+/scripts/branch_incremental_publication_plan.py
+/scripts/branch_refresh_verified_upstream.py
+/scripts/branch_replay_c233_validation.py
+/scripts/branch_replay_evidence_index.py
+/scripts/branch_replay_find_chg02_tip.py
+/scripts/branch_replay_log_inspect.py
+/scripts/branch_replay_record_checkpoint.py
+/scripts/branch_replay_review_c233_diff.py
+/scripts/branch_replay_review_chg32.py
+/scripts/branch_replay_review_integration.py
+/scripts/branch_review_publication_preservation.py
+/scripts/branch_review_required_docs.py
