@@ -1,4 +1,4 @@
-"""One-shot SQL benchmark controls and gated bitmap JSON comparison."""
+"""One-shot SQL benchmark controls and gated JSON comparisons."""
 
 import argparse
 from dataclasses import dataclass
@@ -38,6 +38,11 @@ BITMAP = Protocol("BenchmarkSQLBitmapJSON",
                   ("empty", "single", "boundaries", "sparse", "dense", "mixed"),
                   Path("recovery-artifacts/bitmap-json-002/controls.jsonl"),
                   "TestSQLBitmap", ("AggregateAndSetFunctions", "JSONParity", "JSONAllocations"))
+IP_JSON = Protocol("BenchmarkSQLIPJSON",
+                   ("v4zero", "v4mixed", "v4max", "v6zero", "v6loop", "v6tie", "v6max", "v6mapped"),
+                   Path("recovery-artifacts/ip-json-001/controls.jsonl"),
+                   "TestSQL", ("IPJSONParity", "IPJSONAllocations", "IPTypesParseFormatAndOrder",
+                               "RowBinaryIPRoundTrip", "RowBinaryIPBitmapAndStats", "RowBinaryIPStreamRoundTrip"))
 
 
 def selector(spec, cell):
@@ -68,7 +73,7 @@ def parse(output, cell, spec=FTS073):
     return ns, int(match[2]), int(match[3])
 
 
-def stable(pairs, bitmap_cell=None):
+def stable(pairs, cell=None, spec=BITMAP):
     if len(pairs) != 10:
         return False
     left, right = zip(*pairs)
@@ -77,9 +82,14 @@ def stable(pairs, bitmap_cell=None):
     ratios = [y / x for x, y in zip(a, b)]
     if any(max(series) / min(series) > 1.05 for series in (a, b, ratios)):
         return False
-    if bitmap_cell is not None:
-        limit = 0.95 if bitmap_cell in ("dense", "mixed") else 1.03
-        saving = 0 if bitmap_cell == "empty" else 1
+    if cell is not None:
+        if spec == IP_JSON:
+            if cell not in spec.cells or any(row[2] != 1 for row in right):
+                return False
+            limit = 0.90 if cell in ("v4mixed", "v6tie") else 1.03
+        else:
+            limit = 0.95 if cell in ("dense", "mixed") else 1.03
+        saving = 0 if cell == "empty" else 1
         return (median(ratios) <= limit
                 and median(row[1] for row in right) <= median(row[1] for row in left)
                 and median(row[2] for row in right) + saving <= median(row[2] for row in left))
@@ -115,7 +125,7 @@ def schedule(path, measure, check, metadata, spec=FTS073, visitor=None):
                         record(cell=cell, pair=pair, arm=arm, measurement=values[arm])
                     record(cell=cell, pair=pair, host=check())
                     pairs.append((values["A"], values["B"]))
-                results[cell] = stable(pairs, cell if visitor is not None else None)
+                results[cell] = stable(pairs, cell if visitor is not None else None, spec)
         except BaseException as error:
             record(status="incomplete", reason=str(error))
             raise
@@ -124,7 +134,7 @@ def schedule(path, measure, check, metadata, spec=FTS073, visitor=None):
         return all(results.values())
 
 
-def bitmap_schedule(path, measure, check, metadata):
+def json_schedule(path, measure, check, metadata, spec):
     comparison = path.with_name("comparison.jsonl")
     if comparison.exists():
         raise FileExistsError(comparison)
@@ -133,12 +143,12 @@ def bitmap_schedule(path, measure, check, metadata):
         return measure(cell + "/primary")
 
     def visitor(cell):
-        return measure(cell + "/visitor")
+        return measure(cell + ("/append" if spec == IP_JSON else "/visitor"))
 
-    if not schedule(path, baseline, check, dict(metadata, phase="controls"), BITMAP):
+    if not schedule(path, baseline, check, dict(metadata, phase="controls"), spec):
         return False
     return schedule(comparison, baseline, check, dict(metadata, phase="comparison"),
-                    BITMAP, visitor=visitor)
+                    spec, visitor=visitor)
 
 
 def primary():
@@ -176,8 +186,12 @@ def run(spec=FTS073):
                 check_env["HATRIE_TR31_ALLOC_CONTROL"] = "1"
             if spec == BITMAP:
                 check_env["HATRIE_BITMAP_JSON_ALLOC"] = "1"
+            test_pattern = "^" + spec.test
+            if spec == IP_JSON:
+                check_env["HATRIE_IP_JSON_ALLOC"] = "1"
+                test_pattern = "^TestSQL(IP|RowBinaryIP)"
             checks = subprocess.check_output(
-                command + [f"-test.run=^{spec.test}", "-test.v"],
+                command + [f"-test.run={test_pattern}", "-test.v"],
                 cwd=tmp, env=check_env, text=True)
             verify_checks(checks, spec)
             with binary.open("rb") as stream:
@@ -193,8 +207,8 @@ def run(spec=FTS073):
                 benchmark=spec.benchmark,
                 head=head, cpu=cpu, method=method, initial=initial, sha256=digest,
                 go=subprocess.check_output(["go", "version"], text=True).strip())
-            if spec == BITMAP:
-                return bitmap_schedule(spec.receipt, measure, check_host, metadata)
+            if spec in (BITMAP, IP_JSON):
+                return json_schedule(spec.receipt, measure, check_host, metadata, spec)
             return schedule(spec.receipt, measure, check_host, metadata, spec)
         finally:
             print(f"cleanup_preview={tmp}")
@@ -202,7 +216,7 @@ def run(spec=FTS073):
 
 def verify_checks(output, spec=FTS073):
     required = list(spec.required)
-    prefix = "JSONParity/" if spec == BITMAP else "Workloads/"
+    prefix = {BITMAP: "JSONParity/", IP_JSON: "IPJSONParity/"}.get(spec, "Workloads/")
     required.extend(prefix + cell for cell in spec.cells)
     for name in required:
         if f"--- PASS: {spec.test}{name} " not in output:
@@ -215,6 +229,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--tr31", dest="spec", action="store_const", const=TR31)
     group.add_argument("--bitmap-json", dest="spec", action="store_const", const=BITMAP)
+    group.add_argument("--ip-json", dest="spec", action="store_const", const=IP_JSON)
     args = parser.parse_args()
     try:
         raise SystemExit(0 if run(args.spec or FTS073) else 1)

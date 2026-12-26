@@ -8,6 +8,63 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_ip_json_checks_and_selector(self):
+        spec = gate.IP_JSON
+        self.assertNotEqual(spec.receipt.parent, gate.BITMAP.receipt.parent)
+        self.assertEqual(spec.cells, ("v4zero", "v4mixed", "v4max", "v6zero",
+                                      "v6loop", "v6tie", "v6max", "v6mapped"))
+        self.assertEqual(gate.selector(spec, "v6tie/append"),
+                         "^BenchmarkSQLIPJSON$/^v6tie$/^append$")
+        line = "BenchmarkSQLIPJSON/v6tie/append  123  42.6 ns/op  24 B/op  1 allocs/op"
+        self.assertEqual(gate.parse(line, "v6tie/append", spec), (42.6, 24, 1))
+        with self.assertRaises(ValueError):
+            gate.parse(line, "v6tie/primary", spec)
+        names = ["IPJSONParity", "IPJSONAllocations", "IPTypesParseFormatAndOrder",
+                 "RowBinaryIPRoundTrip", "RowBinaryIPBitmapAndStats", "RowBinaryIPStreamRoundTrip"]
+        names.extend("IPJSONParity/" + cell for cell in spec.cells)
+        lines = [f"--- PASS: TestSQL{name} (0.01s)" for name in names]
+        gate.verify_checks("\n".join(lines), spec)
+        for omitted in lines:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks("\n".join(line for line in lines if line != omitted), spec)
+
+    def test_ip_json_limits(self):
+        def passes(cell, ns, size=24, allocs=1):
+            return gate.stable([((100, 24, 3), (ns, size, allocs))] * 10, cell, gate.IP_JSON)
+        for cell in ("v4mixed", "v6tie"):
+            self.assertTrue(passes(cell, 90))
+            self.assertFalse(passes(cell, 91))
+        self.assertTrue(passes("v4zero", 103))
+        self.assertFalse(passes("v4zero", 104))
+        self.assertFalse(passes("v6mapped", 90, size=25))
+        self.assertFalse(passes("v6max", 90, allocs=2))
+
+    def test_ip_json_controls_before_append(self):
+        for unstable in (True, False):
+            with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
+                calls = []
+
+                def sample(name):
+                    calls.append(name)
+                    if name.endswith("/append"):
+                        return (90, 16, 1)
+                    return (120 if unstable and len(calls) == 168 else 100, 24, 2)
+
+                path = Path(tmp) / "controls.jsonl"
+                self.assertEqual(gate.json_schedule(path, sample, lambda: "ok", {}, gate.IP_JSON),
+                                 not unstable)
+                self.assertTrue(all(c.endswith("/primary") for c in calls[:168]))
+                self.assertEqual(path.with_name("comparison.jsonl").exists(), not unstable)
+                if unstable:
+                    self.assertEqual(len(calls), 168)
+                else:
+                    for cell in gate.IP_JSON.cells:
+                        self.assertEqual(calls.count(cell + "/append"), 11)
+                    self.assertEqual(calls[-4:], ["v6mapped/primary", "v6mapped/append",
+                                                  "v6mapped/append", "v6mapped/primary"])
+                with self.assertRaises(FileExistsError):
+                    gate.json_schedule(path, sample, lambda: "ok", {}, gate.IP_JSON)
+
     def test_bitmap_thresholds(self):
         def passes(cell, ns=95, size=40, allocs=1):
             return gate.stable([((100, 40, 3), (ns, size, allocs))] * 10, cell)
@@ -48,7 +105,7 @@ class Controls(unittest.TestCase):
                     return (120 if unstable and len(calls) == 126 else 100, 20, 3)
 
                 path = Path(tmp) / "receipt.jsonl"
-                self.assertEqual(gate.bitmap_schedule(path, sample, lambda: "ok", {}), not unstable)
+                self.assertEqual(gate.json_schedule(path, sample, lambda: "ok", {}, gate.BITMAP), not unstable)
                 self.assertTrue(all(c.endswith("/primary") for c in calls[:126]))
                 if unstable:
                     self.assertEqual(len(calls), 126)
@@ -57,7 +114,7 @@ class Controls(unittest.TestCase):
                     self.assertEqual(calls[-4:], ["mixed/primary", "mixed/visitor",
                                                   "mixed/visitor", "mixed/primary"])
                 with self.assertRaises(FileExistsError):
-                    gate.bitmap_schedule(path, sample, lambda: "ok", {})
+                    gate.json_schedule(path, sample, lambda: "ok", {}, gate.BITMAP)
 
     def test_tr31_protocol_isolation(self):
         spec = gate.TR31

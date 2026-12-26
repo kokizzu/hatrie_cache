@@ -42,6 +42,19 @@ Use `BenchmarkSQLIPJSON` with the cells in table order, each tagged
 `primary` or `append`. Run all primary versus primary controls before
 any comparison. Keep receipts separate from bitmap JSON runs.
 
+Run `make -s benchmark-sql-ip-json-paired` in the exclusive benchmark
+slot on clean synchronized master. The runner requires the eight parity
+subtests, allocation screen, parse/order and three RowBinary checks.
+Each phase warms the relevant arms and records ten alternating pairs
+per cell using one pinned executable and 500 ms samples. The unchanged
+phase must pass every cell before any append warmup. For both phases,
+the largest time in each arm and the largest paired ratio must be at
+most 1.05× their respective minima. Controls require a median ratio
+within 5% and matching median bytes and allocations. Comparisons require
+one allocation in every append sample and a median allocation reduction.
+Preserve the one-shot controls.jsonl and comparison.jsonl receipts under
+`recovery-artifacts/ip-json-001/`. A pre-setup host refusal claims neither.
+
 ## SQL WITH FILL row clone allocation screen 001
 
 CH-043 and C217/C218 share the row copy in `cloneSQLFillRow`. The SQL

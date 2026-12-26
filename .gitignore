@@ -41,6 +41,8 @@ dist/
 /recovery-artifacts/tr31-scalar-001/receipt.jsonl
 /recovery-artifacts/bitmap-json-002/controls.jsonl
 /recovery-artifacts/bitmap-json-002/comparison.jsonl
+/recovery-artifacts/ip-json-001/controls.jsonl
+/recovery-artifacts/ip-json-001/comparison.jsonl
 
 # These historical runs contain local home-directory paths.
 /recovery-artifacts/mz025-registry-sharding-20261205/baseline-20261205T000845Z.log

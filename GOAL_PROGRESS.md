@@ -69571,4 +69571,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and immediate temp audits were empty.
 - [ ] Qualify CPU and B/op under the registered unchanged controls.
   Load 24.53/21.69/21.68 exceeded the limit of 8. No timing or production
-  change. Extend the paired runner with a separate IP receipt.
+  change. The paired runner is covered by CP4229.
+
+## CP4229 — CH-34 IP JSON paired runner — 2026-12-26
+
+- [x] Three new tests failed before the IP protocol was added. At 20:08
+  SGT all 13 runner tests passed in 1.91s, including exact selectors,
+  missing parity checks, time and allocation thresholds, replay refusal
+  and rejection of the final unstable control pair before append timing.
+  Verified ignore rules for the two receipts and an unrelated negative
+  control. Reused CP4228's unchanged Go fixture and allocation evidence.
+- [ ] On e3c76c9b0 with the pending runner the exclusive Make target
+  stopped before setup in 0.24s after 0.01s queueing. Load was
+  17.82/19.75/20.91 with 16 runnable on 32 CPUs. No receipts, scratch,
+  candidate timing or production changes. All immediate temp audits
+  were empty. Resume only after the published host limits pass.

@@ -40,6 +40,10 @@ test-fts073-primary-fixtures:
 	bash scripts/test_primary_fixtures.sh fts073
 
 # SQL benchmark controls and gated comparisons.
+.PHONY: benchmark-sql-ip-json-paired
+benchmark-sql-ip-json-paired:
+	python3 -B scripts/fts073_controls.py --ip-json
+
 .PHONY: benchmark-sql-bitmap-json-paired
 benchmark-sql-bitmap-json-paired:
 	python3 -B scripts/fts073_controls.py --bitmap-json
