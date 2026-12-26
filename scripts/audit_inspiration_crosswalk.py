@@ -147,6 +147,17 @@ def audit_crosswalk_sources(
         *(f"Inspiration Round 2 {error}" for error in round2_errors),
     ]
     linked = {name: set() for name in catalogs}
+    # Markdown renderers silently discard evidence after the last header cell.
+    owner_width = 0
+    for number, line in enumerate(crosswalk.splitlines(), 1):
+        cells = table_cells(line)
+        if not cells:
+            owner_width = 0
+        elif cells[0] in ("Inspiration Backlog row", "Backlog"):
+            owner_width = len(cells)
+        elif owner_width and len(cells) != owner_width:
+            errors.append(f"Backlog crosswalk line {number}: {len(cells)} cells, expected {owner_width}")
+
     active = False
     reference_columns: list[tuple[int, str]] = []
     for line_number, line in enumerate(crosswalk.splitlines(), 1):
@@ -279,7 +290,16 @@ def run_self_test() -> int:
         "source-to-source mappings and implementation status are not assessed by these counts."
     )
 
-    print("Inspiration crosswalk audit self-test: 4 cases passed")
+    owner_table = """| Inspiration Backlog row | Engine Ideas | Round 2 | Owner |
+| --- | --- | --- | --- |
+| `TR-19a` variant | none | none | implemented |
+"""
+    _, _, errors = audit_crosswalk_sources(engine, backlog, round2, owner_table)
+    assert not errors, errors
+    broken = owner_table.replace("implemented", "overlap | implemented")
+    _, _, errors = audit_crosswalk_sources(engine, backlog, round2, broken)
+    assert any("5 cells" in error for error in errors), errors
+    print("Inspiration crosswalk audit self-test: 6 cases passed")
     return 0
 
 
