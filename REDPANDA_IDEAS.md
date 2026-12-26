@@ -26,7 +26,8 @@ CP4288 screens nine connection and throughput controls for 111 rows.
 CP4295 adds six compaction controls for 117 rows.
 CP4300 adds five segment index decisions for 122 rows.
 CP4307 adds nine batch cache decisions for 131 rows.
-CP4310 adds seven compression decisions for 138 rows total. It remains a
+CP4310 adds seven compression decisions for 138 rows.
+CP4313 adds ten wire decisions for 148 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -237,6 +238,16 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-136 | [Yield during codec loops](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/compression/async_stream_zstd.cc) | Redpanda yields to a cooperative scheduler between codec steps. CompactProtocol.Read uses synchronous Go gzip reads. | Excluded. There is no corresponding reactor budget in this API. Adding cancellation would change error behavior. |
 | RPD-137 | [Manage paired LZ4 buffers](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/compression/lz4_decompression_buffers.cc) | The LZ4 allocator tracks aligned input and output allocations and distinguishes managed addresses on free. Go gzip exposes no allocator hook. | Excluded. Returned payload storage belongs to the caller and cannot be recycled at decoder close. |
 | RPD-138 | [Reset compressor sessions](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/compression/async_stream_zstd.cc) | Redpanda resets compression contexts separately from decompression. acquireCompactGzipWriter and releaseCompactGzipWriter already reset destinations and bound the idle cache to four. | Existing overlap. Preserve the incompressible fallback and explicit flags. The RP-017 encoder memory rejection rules out unmeasured expansion. |
+| RPD-139 | [Compare array count with remaining bytes](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/kafka/protocol/wire.h) | do_read_array checks the count before reserving. UnmarshalBatch can report a command limit before it reaches missing items. | Exclude early rejection. TestRPD139CountPrecedence advertises 256 requests with just one complete oversized command. Returning ErrCompactBatchInvalid hides ErrCompactBatchCommandTooLarge. |
+| RPD-140 | [Reserve array capacity once](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/kafka/protocol/wire.h) | do_read_array reserves the element count. UnmarshalBatch and UnmarshalBatchResponses already reserve the validated count up to 256. | Represented. Preserve the ordering of count and per-item validation. RPD-102 stages journal entries in a different decoder. |
+| RPD-141 | [Write elements directly to the parent encoder](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/kafka/protocol/wire.h) | write_array emits each element through a callback. NewCompactBatchHandlerWithProtocol copies each result before MarshalBatchResponses. | Hold without a non-test caller per CP4114. TestRPD139BatchCallbacks requires snapshots of reused bytes and both calls after an oversized first response. Do not replay CP2351. |
+| RPD-142 | [Share fragmented byte ranges](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/kafka/protocol/wire.h) | read_fragmented_nullable_flex_bytes shares input fragments. Both public batch decoders promise owned command and payload bytes. | Exclude borrowed slices. TestRPD139BatchOwnership clears the source before inspecting both results. RPD-017 addresses immutable owners. |
+| RPD-143 | [Bias flexible lengths by one](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/kafka/protocol/wire.h) | Nullable flexible bytes use zero for null and one for empty. appendCompactBatchBytes writes the actual length without a bias. | Exclude. Changing zero or any positive length changes the existing wire format and the following field boundary. |
+| RPD-144 | [Validate control characters while decoding](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/kafka/protocol/wire.h) | read_string_with_control_check validates a text field. Compact commands are byte strings checked for length. | Exclude. TestRPD139BatchOwnership preserves NUL and a non-UTF-8 command byte. Adding text restrictions changes acceptance. |
+| RPD-145 | [Backfill a reserved byte length](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/kafka/protocol/wire.h) | write_bytes_wrapped reserves a fixed int32 before writing the body. CompactProtocol.MarshalInto sizes a minimal variable-length prefix first. | Exclude a fixed placeholder on the wire. TestRPD139BatchOwnership distinguishes nonminimal outer lengths from accepted inner lengths. Moving the body would require a separate cost study. |
+| RPD-146 | [Preserve unknown tagged fields](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/kafka/protocol/wire.h) | consume_unknown_tag stores unknown fields by ID. CompactProtocol.decodeBody rejects unknown flags and bytes after the declared payload. | Exclude. Accepting extensions would change invalid-frame errors. Keep the existing response schema flag and bounds. |
+| RPD-147 | [Compute exact unsigned integer width](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/vint.h) | unsigned_vint::size counts seven-bit groups. compactUvarintSize already sizes request IDs, schema IDs and lengths before MarshalInto. | Represented. Preserve existing template boundary tests and the destination reuse contract. |
+| RPD-148 | [Accumulate integer groups while reading](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/vint.h) | var_decoder::accept combines each seven-bit group. readCompactUvarint checks the full outer encoding for minimal width. | Hold. REJ-COMPACT-PREFIX-NATIVE-001 increased the native frame. The packed variant tied native size only. Preserve overflow and read traces. Do not revive either schedule unchanged. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -269,9 +280,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 138-row screen classifies no implementation-ready candidates,
-forty-two existing or partial overlaps, forty-one conditional or parked patterns,
-and fifty-five exclusions. RPD-002's remote upload/backup residual is now parked
+The current 148-row screen classifies no implementation-ready candidates,
+forty-four existing or partial overlaps, forty-three conditional or parked patterns,
+and sixty-one exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

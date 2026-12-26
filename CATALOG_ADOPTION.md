@@ -864,3 +864,13 @@ that each mapping covers the source's full scope and remains current.
 | sql-like-match-all-null | FTS-130 | excluded | CP4312 | sqlLikeProgram.evaluate returns nil on NULL. evalSQLExpr returns false for NULL IS NOT NULL. |
 | sql-like-exact | FTS-131 | represented | CP4312 | sqlLikeParts compares value and pattern directly when the split has one element. |
 | sql-like-prefix-guard | FTS-132 | represented | CP4312 | sqlLikeParts checks an anchored prefix before walking the remaining literals. The middle pieces must still occur in order. |
+| compact-count-precheck | RPD-139 T238 | excluded | CP4313 | do_read_array checks the count before reserving. UnmarshalBatch can report a command limit before it reaches missing items. |
+| compact-array-reserve | RPD-140 T238 | represented | CP4313 | do_read_array reserves the element count. UnmarshalBatch and UnmarshalBatchResponses already reserve the validated count up to 256. |
+| compact-callback-encode | RPD-141 T238 | held | CP4313 | write_array emits each element through a callback. NewCompactBatchHandlerWithProtocol copies each result before MarshalBatchResponses. |
+| compact-borrowed-fields | RPD-142 T238 | excluded | CP4313 | read_fragmented_nullable_flex_bytes shares input fragments. Both public batch decoders promise owned command and payload bytes. |
+| compact-null-length | RPD-143 T238 | excluded | CP4313 | Nullable flexible bytes use zero for null and one for empty. appendCompactBatchBytes writes the actual length without a bias. |
+| compact-command-validation | RPD-144 T238 | excluded | CP4313 | read_string_with_control_check validates a text field. Compact commands are byte strings checked for length. |
+| compact-fixed-backfill | RPD-145 | excluded | CP4313 | write_bytes_wrapped reserves a fixed int32 before writing the body. CompactProtocol.MarshalInto sizes a minimal variable-length prefix first. |
+| compact-unknown-tags | RPD-146 | excluded | CP4313 | consume_unknown_tag stores unknown fields by ID. CompactProtocol.decodeBody rejects unknown flags and bytes after the declared payload. |
+| compact-varint-width | RPD-147 | represented | CP4313 | unsigned_vint::size counts seven-bit groups. compactUvarintSize already sizes request IDs, schema IDs and lengths before MarshalInto. |
+| compact-prefix-accumulation | RPD-148 | held | CP4313 | var_decoder::accept combines each seven-bit group. readCompactUvarint checks the full outer encoding for minimal width. |

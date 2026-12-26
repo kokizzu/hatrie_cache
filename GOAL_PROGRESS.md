@@ -71140,3 +71140,27 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run fts129-paired when load permits. Load 12.31/13.52/12.64
   exceeded eight. Require unchanged controls before candidate timing.
   No production changes.
+
+## CP4313 — RPD-139 through RPD-148 compact wire decisions — 2026-12-27
+
+- [x] Compared Redpanda kafka/protocol/wire.h and utils/vint.h with
+  T238 and CompactProtocol. Two overlaps, six exclusions and two holds.
+  No production change. No timing for incompatible changes. Keep the
+  CP2351 batch comparison and rejected accumulator schedule closed.
+- [x] At 05:32 SGT agent-tools test PKG=./hat/hatPeer
+  RUN='^Test(RPD139|T238|CompactProtocol|CompactRequestTemplate)'
+  passed 25 checks (1.05s). At 05:34 the expanded set passed 28
+  (1.10s) and GOFLAGS=-race passed 28 (2.92s). Cleanup clear.
+  A 256-item count followed by one oversized complete command returns
+  the command limit error before a missing item. Inner varints accept
+  redundant groups while the outer length must be minimal. Both
+  decoders own returned bytes. Later callbacks still run after oversized
+  results and reused handler buffers must be captured per call.
+- [x] At 05:33 replaced a stalled reverse-and-cut inspection with awk.
+  The command hook disallowed direct termination. A scoped Make target
+  verified the reader identity, stopped it and confirmed exit. Removed
+  its previewed private scratch and verified absence.
+- [x] At 05:35 nine audit tests passed. All 148 Redpanda and 132 FTS
+  rows mapped. The ledger maps 901 IDs through 1,081 edges to 849
+  mechanisms (561 represented, 150 excluded, 138 held). Zero eligible
+  for production. Host load 9.69/11.12/11.85 still exceeded eight.
