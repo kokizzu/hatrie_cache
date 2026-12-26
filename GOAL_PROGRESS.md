@@ -69586,3 +69586,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   17.82/19.75/20.91 with 16 runnable on 32 CPUs. No receipts, scratch,
   candidate timing or production changes. All immediate temp audits
   were empty. Resume only after the published host limits pass.
+
+## CP4230 — Redpanda and FTS source review — 2026-12-26
+
+- [x] On 2d6fb1e89 screened incremental fetch sessions, offset write
+  linger, selective common-word bigrams and reversed wildcard tokens.
+  RPD-056 needs new session behavior. Parked RPD-057 and FTS-077/078
+  with local evidence and retry conditions. No implementation selected.
+  Preserve C201 and CH-U13 closures. No new Go or timing results.
+- [x] At 20:14 SGT seven Redpanda and fifteen FTS audit cases passed.
+  Verified all 57 Redpanda IDs appear once in the disposition lists
+  (23 overlaps, 24 parked, 10 exclusions) and all 78 supplementary
+  FTS IDs are mapped. Core references remain 90/151, 106/163 and
+  120/154. Immediate temp audits were empty.
+- [ ] Continue expanding both inventories and reconciling adoption.
+  The 677 primary rows (678 including CH-014b) include overlapping
+  capabilities. Global eligibility remains unresolved.
