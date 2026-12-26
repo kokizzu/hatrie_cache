@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 134 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 135 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -149,6 +149,7 @@ are not Hatrie measurements.
 | FTS-132 | [Guard complex wildcard matches with a fixed prefix](https://raw.githubusercontent.com/elastic/elasticsearch/main/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/optimizer/rules/logical/ReplaceRegexMatch.java) | sqlLikeParts checks an anchored prefix before walking the remaining literals. The middle pieces must still occur in order. | Represented. TestFTS129Anchors covers multiple percent signs. A prefix alone cannot prove the residual match. |
 | FTS-133 | [Elasticsearch Grok extracts a capture by byte offsets](https://raw.githubusercontent.com/elastic/elasticsearch/main/libs/grok/src/main/java/org/elasticsearch/grok/GrokCaptureConfig.java) | SQL evalSQLRegexFunction builds every capture string even when the caller requests only one. Test byte offsets for multi-group patterns. | Hold for timing and bytes. CH-051 and FTS-009 prepare patterns. No prior capture-offset rejection found. Keep the original path for numbered captures with possible repetition padding. |
 | FTS-134 | [Lucene isolates singleton automata](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/automaton/CompiledAutomaton.java) and [ClickHouse detects trivial substrings](https://raw.githubusercontent.com/ClickHouse/ClickHouse/master/src/Common/OptimizedRegularExpression.cpp). | For SQL REGEXP, NOT REGEXP and REGEXP_LIKE, use substring search only when Go reports a complete literal equal to the source pattern. | Hold for timing and bytes. CH-051 prepares the pattern and FTS-133 extracts captures. No prior equivalent rejection found. A complete prefix alone would misclassify anchored patterns. |
+| FTS-135 | [Tantivy specializes intersections for short term scorers](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/intersection.rs). | SQL textContains can remove matched terms from its own query slice while streaming the value. Limit this to two through eight distinct terms. | Hold for public timing and bytes. CP1315 used a map and materialized value parts. FTS-127 checks ordered proximity. Leave the rejected single-term routes closed. |
 
 ## Screen result
 
@@ -408,6 +409,7 @@ CP4309 adds implicit SQL phrase positions for 128 rows.
 CP4312 adds four Elasticsearch wildcard decisions for 132 rows.
 CP4314 adds capture offsets for 133 rows.
 CP4315 adds literal regex predicates for 134 rows.
+CP4320 adds bounded CONTAINS membership for 135 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

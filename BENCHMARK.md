@@ -49891,3 +49891,55 @@ median time and median paired ratio on small, batch and medium, no
 more than 5% slowdown elsewhere and no bytes or allocation increase
 in any pair. Stop at first failure. Check end-to-end fallback saves
 before adoption. No time or bytes-per-operation result yet.
+
+## CP4320 — FTS-135 SQL CONTAINS membership — 2026-12-27
+
+[Tantivy intersection](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/intersection.rs)
+specializes the two shortest scorers when both are term scorers.
+Here the transfer is a small-query specialization for a scalar
+predicate, without a posting list. CP1315 and CP1316 recorded a
+remaining-term map and materialized value parts in 01b45dda9. That
+commit is absent from e077071dc's ancestry. Recover its 32-token early
+hit, 256-token late hit and both single-term misses as public SQL
+workloads. Its helper timings and allocation counts do not apply here.
+
+For two through eight distinct terms, the overlay streams the existing
+lowercased value through strings.FieldsFuncSeq with the same letter
+and number predicate. Swap each match with the last remaining term
+and shrink the private query slice. Exit once all are present.
+TextTokens and the single-term and larger-query paths stay unchanged.
+No phrase semantics or persistent token cache. FTS-127 requires order
+and gaps. Keep the closed single-token scans and calibrations closed.
+
+TestFTS135Membership compares against membership in exported TextTokens
+across 10,930 cases with malformed bytes, combining marks, Unicode,
+duplicates and missing terms, plus 90 cases spanning one to twelve
+terms with reversed and incomplete documents. BenchmarkFTS135SQL
+verifies each public projection on 64 text inputs and a NULL. The
+absent case requires one existing and one missing word. Eight matches
+the final eight terms and nine uses the first nine of a short document.
+
+Go 1.26.11 linux/amd64. Allocations per public query from
+testing.AllocsPerRun(5) in `make fts135-parity`. One block represents
+about five percentage points of allocation reduction.
+
+| Case | Primary | Remaining terms | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| early | 1182 | 414 | 768 | █████████████ 64.97% |
+| late | 1758 | 414 | 1344 | ███████████████ 76.45% |
+| absent | 1758 | 414 | 1344 | ███████████████ 76.45% |
+| eight | 1758 | 414 | 1344 | ███████████████ 76.45% |
+| nine | 1374 | 1374 | 0 |  0.00% |
+| single32 | 1182 | 1182 | 0 |  0.00% |
+| single256 | 1758 | 1758 | 0 |  0.00% |
+| unicode | 670 | 542 | 128 | ████ 19.10% |
+
+Require parity and `make fts135-race` before `make fts135-paired` on
+clean synchronized master. Pin one CPU with all load averages below
+eight and at most eight runnable. Use eight alternating 200 ms pairs
+per workload per phase. Cap both arm spreads and paired ratio spread
+at 5%. Each unchanged pair must match bytes and allocations and stay
+within 5% on time. Require at least 10% improvement in median time and
+median paired ratio for early, late, absent and eight. Allow at most
+5% slowdown elsewhere and no increase in bytes or allocations in any
+pair. Stop at first failure. Timing and bytes remain unmeasured.

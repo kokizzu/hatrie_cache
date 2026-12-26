@@ -71324,3 +71324,28 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   67 excluded). The ledger maps 913 IDs through 1,093 edges to
   860 mechanisms (563 represented, 155 excluded, 142 held). Zero
   production eligible. Load 18.34/18.01/17.64 still exceeds eight.
+
+## CP4320 — FTS-135 bounded CONTAINS membership — 2026-12-27
+
+- [x] Recovered the four CP1315 workloads from 01b45dda9. Its map
+  adaptation is outside the ancestry of current master e077071dc.
+  Reuse the inputs, not the timings. No changes to exported TextTokens
+  or the closed single-token scans. BENCHMARK.md records the different
+  streaming and query-slice approach.
+- [x] At 06:31 the existing 18 checks passed (1.99s), then the
+  expanded 28 checks passed (17.86s) before the overlay. At 06:32
+  controller tests failed first on missing FTS135 (5.14s), then all
+  80 passed (5.44s). Verified 29 and 30 scratch paths removed and
+  checked all three Make entries by dry run.
+- [x] At 06:33 fts135-parity passed in 57.52s (37.88s and 18.69s
+  builds). Each arm passed eight public workloads and six additional
+  checks including 11,020 membership comparisons. Five workloads
+  saved allocations and three tied. Verified exact scratch removal.
+- [x] At 06:35 fts135-race passed both arms (116.28s, builds 69.05s
+  and 41.05s). Verified scratch removal and empty owned-temp audits.
+  All 15 audit cases and 135 FTS mappings passed. The ledger maps
+  914 IDs through 1,094 edges to 861 mechanisms (563 represented,
+  155 excluded, 143 held). Zero production eligible.
+- [ ] Defer fts135-paired until host recovery. Load averages were
+  12.25/14.93/16.23 with 11 runnable. Require unchanged controls
+  before candidate timing. No production file changed.

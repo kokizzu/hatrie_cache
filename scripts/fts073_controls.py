@@ -76,6 +76,14 @@ FTS128 = Protocol(
     FTS127.required + ("FTS127SQL", "FTS128Ordinals"), parity_prefix="FTS128SQL/", candidate="ordinal",
     duration="200ms", pairs=8, test_pattern="^Test(FTS12[78]|SQLContainsPhrase)")
 
+FTS135 = Protocol(
+    "BenchmarkFTS135SQL", ("early", "late", "absent", "eight", "nine", "single32", "single256", "unicode"),
+    Path("recovery-artifacts/fts135-001/controls.jsonl"), "Test",
+    ("FTS135Membership", "FTS127Pairs", "FTS128Ordinals", "SQLContainsPhraseAndProximity",
+     "SQLContainsPhraseRejectsInvalidProximityDistance", "SQLContainsPhraseORUsesUnionIndex"),
+    parity_prefix="FTS135SQL/", candidate="remaining", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS135|SQLContainsPhrase|FTS127Pairs|FTS128)")
+
 FTS134 = Protocol(
     "BenchmarkFTS134SQL", ("hit", "miss", "unicode", "anchor", "fold", "invalid", "empty", "complex"),
     Path("recovery-artifacts/fts134-001/controls.jsonl"), "Test",
@@ -372,6 +380,7 @@ STRICT_TARGETS = {
     FTS123.benchmark: ("late", "third", "pastEnd"),
     FTS127.benchmark: ("early", "late", "miss"),
     FTS128.benchmark: ("triple", "absent", "bounded"),
+    FTS135.benchmark: ("early", "late", "absent", "eight"),
     FTS134.benchmark: ("hit", "miss", "unicode"),
     FTS133.benchmark: ("whole", "zero", "last"),
     FTS129.benchmark: ("suffix", "bookends"),
@@ -915,6 +924,41 @@ def spool_overlay(tmp):
         raise RuntimeError("unexpected spool reads")
     body = body.replace("io.ReadFull(spool.file,", "io.ReadFull(&spool.replay,")
     return write_position_overlay(tmp, source, text[:start] + reader + body + text[end:])
+
+
+def contains_overlay(tmp):
+    source = Path("hat/hatSql/text.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("fts135_contains_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "b2d11704507dad1931047fd3689f1b778d9a62ea643bc65a50b9d0e4ede290e6"
+            or hashlib.sha256(fixture).hexdigest() != "8cdbaff76901a50c023147197f583acfe3f0ec5cbecfa84f0490830326bcb693"):
+        raise RuntimeError("review CONTAINS inputs against CP4320")
+    text = raw.decode()
+    marker = "\tvalueTokens := make(map[string]struct{})"
+    if text.count(marker) != 1:
+        raise RuntimeError("unexpected CONTAINS membership scan")
+    guard = '''	// TextTokens gives us a fresh slice of distinct terms. Order does
+	// not matter after normalization, so remove matches by swapping.
+	if len(queryTokens) >= 2 && len(queryTokens) <= 8 {
+		for word := range strings.FieldsFuncSeq(strings.ToLower(value), func(r rune) bool {
+			return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+		}) {
+			for i, term := range queryTokens {
+				if word == term {
+					last := len(queryTokens) - 1
+					if last == 0 {
+						return true
+					}
+					queryTokens[i] = queryTokens[last]
+					queryTokens = queryTokens[:last]
+					break
+				}
+			}
+		}
+		return false
+	}
+'''
+    return write_position_overlay(tmp, source, text.replace(marker, guard + marker))
 
 
 def literal_regex_overlay(tmp):
@@ -1529,7 +1573,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                 verify_checks(checks, spec)
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS127.benchmark, FTS128.benchmark, FTS129.benchmark,
-                                      FTS133.benchmark, FTS134.benchmark,
+                                      FTS133.benchmark, FTS134.benchmark, FTS135.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
@@ -1644,6 +1688,7 @@ if __name__ == "__main__":
     group.add_argument("--fts123", choices=("parity", "race", "paired"))
     group.add_argument("--fts127", choices=("parity", "race", "paired"))
     group.add_argument("--fts128", choices=("parity", "race", "paired"))
+    group.add_argument("--fts135", choices=("parity", "race", "paired"))
     group.add_argument("--fts134", choices=("parity", "race", "paired"))
     group.add_argument("--fts133", choices=("parity", "race", "paired"))
     group.add_argument("--fts129", choices=("parity", "race", "paired"))
@@ -1709,6 +1754,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.sub001:
             ok = paired_binaries(SUB001, subscription_overlay, args.sub001 != "paired", args.sub001 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts135:
+            ok = paired_binaries(FTS135, contains_overlay, args.fts135 != "paired", args.fts135 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts134:
             ok = paired_binaries(FTS134, literal_regex_overlay, args.fts134 != "paired", args.fts134 == "race")
