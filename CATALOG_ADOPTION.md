@@ -628,7 +628,7 @@ that each mapping covers the source's full scope and remains current.
 | bucket-migration | T-U14 | represented | CP4254 | PlanBucketMigrations and migration state govern bucket movement. |
 | space-catalog | T-U15 | represented | CP4254 | SpaceCatalog names versioned sources and constraints. |
 | memtx-table | T-U16 | represented | CP4254 | MemtxTable bounds typed rows in memory. |
-| lsm-table | T-U17 | represented | CP4254 | LSMTable flushes bounded memtables into runs. |
+| lsm-table | T-U17 RPD-114 | represented | CP4295 | LSMTable flushes bounded memtables and folds newest records over all runs. |
 | volatile-cache | T-U18 | represented | CP4254 | VolatileCache provides memory-only LRU storage. |
 | tuple-field-journal | T-U19 | represented | CP4254 | TupleFieldOperationJournal persists bounded field edits. |
 | online-upgrade | T-U20 | represented | CP4254 | OnlineSpaceUpgrade tracks per-record conversion. |
@@ -666,7 +666,7 @@ that each mapping covers the source's full scope and remains current.
 | promotion-barrier | TR-03 | represented | CP4254 | ReplicaPromotionBarrier checks monotone catch-up. |
 | replication-filter | TR-04 | represented | CP4254 | HTTP replication filters literal key prefixes. |
 | target-fanout | RPD-094 TR-05 | represented | CP4273 | MaxInFlightTargets bounds target-group concurrency. |
-| compaction-debt-scheduler | TR-13 | represented | CP4254 | Retryable callbacks schedule compaction by debt. |
+| compaction-debt-scheduler | TR-13 RPD-117 | represented | CP4295 | CheckInterval polls debt and preserves retryable work. |
 | execution-row | TR-17 | represented | CP4254 | Single-source execution skips unnecessary row state and sizes projection maps. |
 | borrowed-rowbinary | TR-18 | represented | CP4254 | Borrowed field slices last until the next reader advance. |
 | field-offset-cache | TR-19 | represented | CP4254 | PrepareFieldOffsets caches schema offsets with mutation invalidation. |
@@ -826,3 +826,8 @@ that each mapping covers the source's full scope and remains current.
 | predicate-lead-cost | FTS-116 CH-013 C207 FTS-030 | excluded | CP4291 | Exclude. Bypassing selected fills changes observable cache statistics. C020 cold overhead does not establish a lead cost. |
 | predicate-local-eviction | FTS-117 CH-013 C207 FTS-030 | excluded | CP4291 | Exclude. Different victims change subsequent hit counts. C020 measured reuse without establishing lock contention. |
 | predicate-retired-segments | FTS-118 CH-013 C207 FTS-030 | excluded | CP4291 | Exclude. Guessing retirement changes Entries and reuse. Keep the M248 stale-result attempt closed and avoid a background lifecycle. |
+| adjacent-merge-range-count | RPD-112 | held | CP4295 | No local adjacent range planner. Scheduler concurrency counts workers. |
+| adjacent-merge-fan-in | RPD-113 T-U17 | excluded | CP4295 | Partial folds change run counts and snapshot bytes. |
+| private-lsm-value-borrow | RPD-114 T-U17 MZ-05 | held | CP4295 | Check duplicate-value copies separately from T216. Require caller evidence, exact parity and full-cycle costs. |
+| transaction-control-retirement | RPD-115 | excluded | CP4295 | Journal replay requires protected sequence boundaries. |
+| message-compaction-eligibility | RPD-116 | excluded | CP4295 | New eligibility deadlines differ from queue aging. |

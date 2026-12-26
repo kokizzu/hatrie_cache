@@ -22,7 +22,8 @@ CP4272 adds eight reader and reclaim screens for 91 rows.
 CP4273 adds nine replication screens for 100 rows.
 CP4278 adds a binary tail reservation screen for 101 rows.
 CP4285 adds deferred compact decoding for 102 rows.
-CP4288 screens nine connection and throughput controls for 111 rows total. It remains a
+CP4288 screens nine connection and throughput controls for 111 rows.
+CP4295 adds six compaction controls for 117 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -206,6 +207,12 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-109 | [Exempt the first matching client group from throughput limits](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_throughput_control) | T-U02 negotiates features and calls Authorize. A negotiated feature does not identify a client quota group. | Exclude an identity-based bypass. No compact peer bandwidth quota exists to optimize. |
 | RPD-110 | [Select commands subject to throughput control](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_throughput_controlled_api_keys) | CompactPeerSession.dispatch operates on compact requests. Cancellation has a dedicated branch in readLoop. | Exclude command-specific exemptions. Charging by command changes scheduling and requires an explicit policy. |
 | RPD-111 | [Refill a throughput bucket at a threshold](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_throughput_replenish_threshold) | RateLimiter.Allow credits elapsed time on access. TestRateLimiterRefillsTokensWithinWindow and TestRateLimiterAllowNIsAtomic protect fractional credit and batch admission. | Exclude quantized refill. Delaying credit can deny a previously admitted request. The lazy shard map result concerns construction only. |
+| RPD-112 | [Limit independent merge ranges per round](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#log_compaction_merge_max_ranges) | CompactionScheduler.Run drains named jobs. TestCompactionSchedulerCoalescesAndBoundsConcurrentJobs checks concurrency. RPD-013 concerns remote objects. | Hold. No adjacent range planner exists. MaxConcurrent limits workers, not total ranges. T216 lost 19% on full-cycle time. |
+| RPD-113 | [Cap segments combined into one output](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#log_compaction_merge_max_segments_per_range) | LSMTable.Compact folds every run. MaxRunsBeforeCompaction triggers writes but Flush can accumulate more. TestTU17LSMTableAutomaticCompactionIsBounded checks automatic folding. | Exclude partial merges. RunCount and snapshot bytes would change. T216 deferred work is closed. |
+| RPD-114 | [Track the newest record per key across segments](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#log_compaction_use_sliding_window) and [multi-segment key map](https://docs.redpanda.com/streaming/23.3/get-started/whats-new/) | LSMTable.compactRunsLocked retains the newest record and drops covered tombstones across all runs. TestRPD114CompactionSnapshot checks failed publication, exact wire and visitor ownership. | Partial overlap with T-U17. A bounded window differs from the full fold. Screen borrowing immutable values privately under the table lock instead of copying every obsolete value. Keep public ForEach independent. |
+| RPD-115 | [Remove eligible transactional control batches](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#log_compaction_tx_batch_removal_enabled) | CommandJournal.compactLocked respects outbox and projection sequence boundaries. TestCommandJournalProjectionWatermarkCapsSnapshotCompaction protects replay. | Exclude. No interchangeable transactional control batch exists. Selective record removal can create gaps. RPD-051 concerns key history. |
+| RPD-116 | [Bound the delay before compaction eligibility](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#max_compaction_lag_ms) | CH-027 observes queue age and CH-026 orders already queued jobs. TestCompactionSchedulerTimeAwareSelectionPrefersOlderQueuedWork checks selection. | Exclude forced eligibility. Changing when a message may be compacted is distinct from ordering eligible jobs. Time-aware selection was 1.009x slower. |
+| RPD-117 | [Trigger periodic compaction checks](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#log_compaction_interval_ms) | CompactionDebtScheduler.Run uses CheckInterval before testing debt. TestTR013CompactionDebtSchedulerRunStopsOnContext checks cancellation. | Existing cadence under TR-13. Preserve debt thresholds, cancellation and failure retention. RPD-032 controls backlog priority. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -238,9 +245,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 111-row screen classifies no implementation-ready candidates,
-thirty-four existing or partial overlaps, thirty-nine conditional or parked patterns,
-and thirty-eight exclusions. RPD-002's remote upload/backup residual is now parked
+The current 117-row screen classifies no implementation-ready candidates,
+thirty-six existing or partial overlaps, forty conditional or parked patterns,
+and forty-one exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

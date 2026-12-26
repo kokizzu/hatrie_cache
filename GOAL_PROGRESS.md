@@ -70746,3 +70746,29 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] At 03:25 the same filter passed 81 tests normally in 17.35s and
   under GOFLAGS=-race in 39.45s. CP4293 verified this exact Go change
   in the split full package suite at 03:28. Scratch audits were clear.
+
+## CP4295 — Redpanda compaction screen — 2026-12-27
+
+- [x] Screened six Redpanda controls against 4f130e8b4. The crosswalk
+  counts 36 overlaps, 40 held and 41 excluded, covering 117 distinct IDs.
+  Corrected the FTS summary table to 118. CH-026 ordering does not bound
+  adjacent ranges. TR-13 already checks debt periodically. Do not retry
+  T216 deferred scheduling. Full-cycle time was 1.19x immediate time.
+- [x] At 03:33 SGT nine existing TU17, SealedUpsertRun and spill checks
+  passed in 0.34s. At 03:34 adding TestRPD114CompactionSnapshot passed
+  ten tests normally (3.46s) and with GOFLAGS=-race (9.19s) through
+  agent-tools test PKG=./hat/hatDataStructure. Exact bytes and stats
+  survive a failed fold. Successful compaction after deletion matches
+  one fresh run. Public visitors cannot mutate stored values. All
+  immediate scratch audits returned zero.
+- [ ] RPD-114 internal borrowing stays held. ForEach copies even obsolete
+  values. NewSealedUpsertRun consumes values during sealing. No non-test
+  NewLSMTable caller was found. Require a representative consumer before
+  adoption. Compare disjoint, overlapping and deleted keys across the
+  whole lifecycle including compaction, reads and snapshots. Preserve
+  public visitor ownership. Load 10.31/10.50/11.25 exceeded eight.
+  No production change or timing run.
+- [x] At 03:36 corrected the stale declared total caught by the
+  Redpanda verifier. All seven catalog checks passed. 856 IDs map
+  through 1,009 links to 806 mechanisms. 550 represented, 128 held,
+  128 excluded and zero eligible for adoption.
