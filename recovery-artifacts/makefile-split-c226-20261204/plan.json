@@ -1,0 +1,16 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "planned",
+  "source": "Makefile",
+  "source_sha256": "eda60c8bcd9fc69eb5559ce8b40facf220bb463274eab5ee66082ceb1eed8da5",
+  "source_line_count": 15411,
+  "start_line": 7578,
+  "end_line": 8370,
+  "section_sha256": "687d45c9a14e162abecb05e7990f4ee3a23465d9a6986dc08266c8b6787f4fad",
+  "section_line_count": 793,
+  "module_sha256": "d3b863d52c2fd52f8ed51ad6b394c7470206ac473ecbc2b7f90c1d54d4855648",
+  "module_line_count": 792,
+  "separator_newlines": 1,
+  "destination": "make/c226-partition-journal-tail-restore.mk",
+  "include_line": "include make/c226-partition-journal-tail-restore.mk"
+}

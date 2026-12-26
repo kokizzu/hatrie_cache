@@ -69120,4 +69120,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Keep three logs with local home-directory paths private under exact ignore
   rules (two MZ-025 logs and the Go test runner red case). Retain 91 logs
   in Git. No tests or timings were repeated.
-- [ ] Reconcile four historical split plans and the remaining code changes.
+- [x] 2026-12-26 16:32 (0:01) Reconciled the four remaining historical
+  plans. Their status fields describe their original checkout only.
+  The 793-line C226 proposal matches the section hash of the rejected
+  plan-20261205.json. Do not replay it. The 5,990-line cleanup draft and
+  5,994-line applied plan predate the primary cleanup plan. The latter
+  historical input is referenced by scripts/publish_makefile_split.py.
+  Commit 50f884329 matches the separate safe-cleanup-primary plan.
+  The CH-048 plan matches the local module with thread CPU targets.
+  Published 7fb986ef4 has a different module hash. This record grants
+  no approval to publish that candidate or replay a split.
+- [ ] 47 source and workflow files remain. Preserve the branch review
+  module and root include plus 17 historical branch scripts for review.
+  The remaining 28 files span TT-011, TT-024, CH-038, CH-048, LIMIT BY,
+  MZ-035 and MVCC. See the December 24 primary worktree classification
+  for the individual measurement gates. At 16:32 SGT the load averages
+  were 19.72/20.68/21.22, above the strict 8/8/8 ceiling.

@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/safe-test-temporary-cleanup.mk",
+  "source_sha256": "8b19fee309b2c5f2c3f302fc673248e9dc95176b361f4a05489a2c15082b82ad",
+  "source_line_count": 6040,
+  "start_line": 5967,
+  "end_line": 6039,
+  "end_anchor": "include make/sql-feature-targets.mk",
+  "section_sha256": "b5490fb9213428b2a710df01c7b45238cb557e05e1f839e863e8a30d86157094",
+  "section_line_count": 73,
+  "module_sha256": "a7623450eca9da6edaee33f91469fc6f07f404025d2c4fe12ea6149aa54aa659",
+  "module_line_count": 72,
+  "separator_newlines": 1,
+  "destination": "make/sql-ch048-between-targets.mk",
+  "include_line": "include make/sql-ch048-between-targets.mk"
+}
