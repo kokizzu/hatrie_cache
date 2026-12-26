@@ -1,13 +1,88 @@
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_entries_run_stops_on_skipped_allocations(self):
+        # Exercise run() without building a binary or claiming a receipt.
+        spec = gate.ENTRIES
+        lines = ["--- PASS: Test" + name + " (0s)" for name in spec.required
+                 if name != "EntriesJSONAllocations"]
+        lines.extend("--- PASS: TestEntriesJSONWire/" + cell + " (0s)" for cell in spec.cells)
+        lines.append("--- SKIP: TestEntriesJSONAllocations (0s)")
+        with (tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp,
+              patch.object(gate, "check_host", return_value={}),
+              patch.object(gate, "primary", return_value="fixture"),
+              patch.object(gate, "pin_to_least_busy_cpu", return_value=(0, "fixture")),
+              patch.object(gate.subprocess, "run") as build,
+              patch.object(gate.subprocess, "check_output", return_value="\n".join(lines)) as checks):
+            with self.assertRaisesRegex(RuntimeError, "EntriesJSONAllocations"):
+                gate.run(replace(spec, receipt=Path(tmp) / "controls.jsonl"))
+            self.assertFalse(Path(checks.call_args.kwargs["cwd"]).exists())
+        self.assertEqual(build.call_args.args[0][-1], "./hat/hatMonitoring")
+        checks.assert_called_once()
+        self.assertIn("-test.run=^Test(ClientFetchesHealthAndEntries|EntriesJSON)", checks.call_args.args[0])
+        self.assertEqual(checks.call_args.kwargs["env"]["HATRIE_ENTRIES_JSON_ALLOC"], "1")
+
+    def test_entries_checks(self):
+        spec = gate.ENTRIES
+        self.assertEqual(spec.package, "./hat/hatMonitoring")
+        self.assertEqual(spec.allocation_env, "HATRIE_ENTRIES_JSON_ALLOC")
+        self.assertEqual(spec.cells, ("nil", "empty", "emptyAfter", "emptyNext",
+                                      "bothEmpty", "escaped", "full"))
+        self.assertEqual(gate.selector(spec, "full/direct"), "^BenchmarkEntriesJSON$/^full$/^direct$")
+        line = "BenchmarkEntriesJSON/full/direct  50  840 ns/op  300 B/op  3 allocs/op"
+        self.assertEqual(gate.parse(line, "full/direct", spec), (840, 300, 3))
+        names = ["EntriesJSONWire", "EntriesJSONEscapes", "EntriesJSONAllocations",
+                 "ClientFetchesHealthAndEntries"]
+        names.extend("EntriesJSONWire/" + cell for cell in spec.cells)
+        lines = [f"--- PASS: Test{name} (0.01s)" for name in names]
+        gate.verify_checks("\n".join(lines), spec)
+        for omitted in lines:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks("\n".join(line for line in lines if line != omitted), spec)
+
+    def test_entries_limits(self):
+        def passes(cell, ns, size=100, allocs=3):
+            return gate.stable([((100, 100, 6), (ns, size, allocs))] * 10, cell, gate.ENTRIES)
+        self.assertTrue(passes("full", 90))
+        self.assertFalse(passes("full", 91))
+        self.assertTrue(passes("empty", 103))
+        self.assertFalse(passes("escaped", 104))
+        self.assertFalse(passes("nil", 90, size=101))
+        self.assertFalse(passes("empty", 90, allocs=6))
+
+    def test_entries_require_all_controls(self):
+        for unstable in (True, False):
+            with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
+                path = Path(tmp) / "controls.jsonl"
+                calls = []
+
+                def sample(name):
+                    calls.append(name)
+                    if name.endswith("/direct"):
+                        return (85, 50, 3)
+                    return (115 if unstable and len(calls) == 147 else 100, 100, 6)
+
+                self.assertEqual(gate.json_schedule(path, sample, lambda: "ok", {}, gate.ENTRIES),
+                                 not unstable)
+                self.assertTrue(all(c.endswith("/primary") for c in calls[:147]))
+                self.assertEqual(path.with_name("comparison.jsonl").exists(), not unstable)
+                if unstable:
+                    self.assertEqual(len(calls), 147)
+                else:
+                    for cell in gate.ENTRIES.cells:
+                        self.assertEqual(calls.count(cell + "/direct"), 11)
+                    self.assertEqual(calls[-4:], ["full/primary", "full/direct", "full/direct", "full/primary"])
+                with self.assertRaises(FileExistsError):
+                    gate.json_schedule(path, sample, lambda: "ok", {}, gate.ENTRIES)
+
     def test_ip_json_checks_and_selector(self):
         spec = gate.IP_JSON
         self.assertNotEqual(spec.receipt.parent, gate.BITMAP.receipt.parent)

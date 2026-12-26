@@ -69618,3 +69618,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Qualify time and bytes under stable controls before any handler
   edit, then verify HTTP parity. Load 23.92/19.23/19.64 exceeded 8.
   See BENCHMARK.md for all seven results and acceptance limits.
+
+## CP4232 — Monitoring JSON paired runner — 2026-12-26
+
+- [x] Three tests first failed on missing monitoring support. At 20:22
+  SGT all 17 shared runner tests passed in 2.27s. Covered exact selectors,
+  all seven controls before direct timing, resource limits, replay refusal
+  and a simulated skipped allocation check through the package runner.
+  Verified both receipt ignore rules and an unrelated negative case.
+  Retained CP4231 Go evidence. No production edits.
+- [ ] On 0dbf89da6 with the pending runner the exclusive benchmark target
+  stopped before setup in 0.22s without queueing. Load 17.51/18.13/19.10
+  and 15 runnable on 32 CPUs exceeded the gate. No receipt or scratch
+  remained. Immediate temp audits were empty. Wait for the published
+  host limits before attempting time and heap comparisons.

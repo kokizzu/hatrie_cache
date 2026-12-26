@@ -1,4 +1,4 @@
-"""One-shot SQL benchmark controls and gated JSON comparisons."""
+"""One-shot benchmark controls and gated JSON comparisons."""
 
 import argparse
 from dataclasses import dataclass
@@ -24,6 +24,11 @@ class Protocol:
     receipt: Path
     test: str
     required: tuple[str, ...]
+    package: str = "./hat/hatSql"
+    allocation_env: str = ""
+    test_pattern: str = ""
+    parity_prefix: str = "Workloads/"
+    candidate: str = ""
 
 
 FTS073 = Protocol("BenchmarkFTS073DictionaryEmpty",
@@ -33,16 +38,28 @@ FTS073 = Protocol("BenchmarkFTS073DictionaryEmpty",
 TR31 = Protocol("BenchmarkTR31ScalarKey",
                 ("integer", "string", "retry", "reversed", "adaptive", "single"),
                 Path("recovery-artifacts/tr31-scalar-001/receipt.jsonl"),
-                "TestTR31AdaptiveKey", ("ProbeOrder", "ParameterError", "Workloads", "AllocationControl"))
+                "TestTR31AdaptiveKey", ("ProbeOrder", "ParameterError", "Workloads", "AllocationControl"),
+                allocation_env="HATRIE_TR31_ALLOC_CONTROL")
 BITMAP = Protocol("BenchmarkSQLBitmapJSON",
                   ("empty", "single", "boundaries", "sparse", "dense", "mixed"),
                   Path("recovery-artifacts/bitmap-json-002/controls.jsonl"),
-                  "TestSQLBitmap", ("AggregateAndSetFunctions", "JSONParity", "JSONAllocations"))
+                  "TestSQLBitmap", ("AggregateAndSetFunctions", "JSONParity", "JSONAllocations"),
+                  allocation_env="HATRIE_BITMAP_JSON_ALLOC", parity_prefix="JSONParity/", candidate="visitor")
 IP_JSON = Protocol("BenchmarkSQLIPJSON",
                    ("v4zero", "v4mixed", "v4max", "v6zero", "v6loop", "v6tie", "v6max", "v6mapped"),
                    Path("recovery-artifacts/ip-json-001/controls.jsonl"),
                    "TestSQL", ("IPJSONParity", "IPJSONAllocations", "IPTypesParseFormatAndOrder",
-                               "RowBinaryIPRoundTrip", "RowBinaryIPBitmapAndStats", "RowBinaryIPStreamRoundTrip"))
+                               "RowBinaryIPRoundTrip", "RowBinaryIPBitmapAndStats", "RowBinaryIPStreamRoundTrip"),
+                   allocation_env="HATRIE_IP_JSON_ALLOC", test_pattern="^TestSQL(IP|RowBinaryIP)",
+                   parity_prefix="IPJSONParity/", candidate="append")
+ENTRIES = Protocol("BenchmarkEntriesJSON",
+                   ("nil", "empty", "emptyAfter", "emptyNext", "bothEmpty", "escaped", "full"),
+                   Path("recovery-artifacts/entries-json-001/controls.jsonl"),
+                   "Test", ("EntriesJSONWire", "EntriesJSONEscapes", "EntriesJSONAllocations",
+                            "ClientFetchesHealthAndEntries"),
+                   package="./hat/hatMonitoring", allocation_env="HATRIE_ENTRIES_JSON_ALLOC",
+                   test_pattern="^Test(ClientFetchesHealthAndEntries|EntriesJSON)",
+                   parity_prefix="EntriesJSONWire/", candidate="direct")
 
 
 def selector(spec, cell):
@@ -83,13 +100,17 @@ def stable(pairs, cell=None, spec=BITMAP):
     if any(max(series) / min(series) > 1.05 for series in (a, b, ratios)):
         return False
     if cell is not None:
+        if cell not in spec.cells:
+            return False
         if spec == IP_JSON:
-            if cell not in spec.cells or any(row[2] != 1 for row in right):
+            if any(row[2] != 1 for row in right):
                 return False
             limit = 0.90 if cell in ("v4mixed", "v6tie") else 1.03
+        elif spec == ENTRIES:
+            limit = 0.90 if cell == "full" else 1.03
         else:
             limit = 0.95 if cell in ("dense", "mixed") else 1.03
-        saving = 0 if cell == "empty" else 1
+        saving = 0 if spec == BITMAP and cell == "empty" else 1
         return (median(ratios) <= limit
                 and median(row[1] for row in right) <= median(row[1] for row in left)
                 and median(row[2] for row in right) + saving <= median(row[2] for row in left))
@@ -143,7 +164,7 @@ def json_schedule(path, measure, check, metadata, spec):
         return measure(cell + "/primary")
 
     def visitor(cell):
-        return measure(cell + ("/append" if spec == IP_JSON else "/visitor"))
+        return measure(cell + "/" + spec.candidate)
 
     if not schedule(path, baseline, check, dict(metadata, phase="controls"), spec):
         return False
@@ -168,11 +189,11 @@ def run(spec=FTS073):
     initial = check_host()
     head = primary()
     with tempfile.TemporaryDirectory(prefix=spec.receipt.parent.name + "-aa-", dir="/tmp") as tmp:
-        binary = Path(tmp) / "sql.test"
+        binary = Path(tmp) / "benchmark.test"
         env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOCACHE=tmp + "/cache",
                    GOWORK="off", GOFLAGS="")
         try:
-            subprocess.run(["go", "test", "-mod=readonly", "-c", "-o", binary, "./hat/hatSql"],
+            subprocess.run(["go", "test", "-mod=readonly", "-c", "-o", binary, spec.package],
                            check=True, env=env)
             if primary() != head:
                 raise RuntimeError("source changed during build")
@@ -182,14 +203,9 @@ def run(spec=FTS073):
             env["GOMAXPROCS"] = "1"
             command = ["taskset", "-c", str(cpu), binary]
             check_env = env.copy()
-            if spec == TR31:
-                check_env["HATRIE_TR31_ALLOC_CONTROL"] = "1"
-            if spec == BITMAP:
-                check_env["HATRIE_BITMAP_JSON_ALLOC"] = "1"
-            test_pattern = "^" + spec.test
-            if spec == IP_JSON:
-                check_env["HATRIE_IP_JSON_ALLOC"] = "1"
-                test_pattern = "^TestSQL(IP|RowBinaryIP)"
+            if spec.allocation_env:
+                check_env[spec.allocation_env] = "1"
+            test_pattern = spec.test_pattern or "^" + spec.test
             checks = subprocess.check_output(
                 command + [f"-test.run={test_pattern}", "-test.v"],
                 cwd=tmp, env=check_env, text=True)
@@ -207,7 +223,7 @@ def run(spec=FTS073):
                 benchmark=spec.benchmark,
                 head=head, cpu=cpu, method=method, initial=initial, sha256=digest,
                 go=subprocess.check_output(["go", "version"], text=True).strip())
-            if spec in (BITMAP, IP_JSON):
+            if spec.candidate:
                 return json_schedule(spec.receipt, measure, check_host, metadata, spec)
             return schedule(spec.receipt, measure, check_host, metadata, spec)
         finally:
@@ -216,8 +232,7 @@ def run(spec=FTS073):
 
 def verify_checks(output, spec=FTS073):
     required = list(spec.required)
-    prefix = {BITMAP: "JSONParity/", IP_JSON: "IPJSONParity/"}.get(spec, "Workloads/")
-    required.extend(prefix + cell for cell in spec.cells)
+    required.extend(spec.parity_prefix + cell for cell in spec.cells)
     for name in required:
         if f"--- PASS: {spec.test}{name} " not in output:
             raise RuntimeError(f"missing parity check: {name}")
@@ -230,6 +245,7 @@ if __name__ == "__main__":
     group.add_argument("--tr31", dest="spec", action="store_const", const=TR31)
     group.add_argument("--bitmap-json", dest="spec", action="store_const", const=BITMAP)
     group.add_argument("--ip-json", dest="spec", action="store_const", const=IP_JSON)
+    group.add_argument("--entries-json", dest="spec", action="store_const", const=ENTRIES)
     args = parser.parse_args()
     try:
         raise SystemExit(0 if run(args.spec or FTS073) else 1)

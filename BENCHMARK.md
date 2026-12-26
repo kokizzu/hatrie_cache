@@ -42,6 +42,14 @@ claim. Use BenchmarkEntriesJSON with primary and direct arms, an
 independent receipt and the CP4229 host, spread and ten-pair order rules.
 Require stable controls on all seven pages before any candidate timing.
 
+Run `make -s benchmark-monitoring-entries-json-paired` in the exclusive
+benchmark slot on clean synchronized master. The runner compiles
+hatMonitoring and requires the client, wire, escape and allocation tests
+and every page subtest. It records controls.jsonl and comparison.jsonl
+under `recovery-artifacts/entries-json-001/`. An unstable control prevents
+even the direct encoder warmup. Each comparison must save at least one
+median allocation, including the empty page.
+
 ## CH-34 typed IP JSON screen 001
 
 Compare SQLIPv4 and SQLIPv6 MarshalJSON with netip.Addr.AppendTo into
