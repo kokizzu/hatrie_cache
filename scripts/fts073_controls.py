@@ -1,7 +1,7 @@
 """One-shot benchmark controls and gated JSON comparisons."""
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import json
 import math
@@ -311,6 +311,10 @@ RPD149 = Protocol(
      "PebbleStoreGenerationSaveSupportsEmptyJSONAndLazyReferences"),
     package="./hat/hatCache", parity_prefix="RPD149Spool/", candidate="window", duration="200ms", pairs=8,
     test_pattern="^Test(RPD149|PebbleStore(FullSaveSwitchesExactGenerations|GenerationSave))")
+
+RPD150 = replace(RPD149, candidate="metadata", receipt=Path("recovery-artifacts/rpd150-001/controls.jsonl"),
+                 required=RPD149.required + ("RPD150KeyOwnership",),
+                 test_pattern=RPD149.test_pattern.replace("RPD149", "RPD149|RPD150"))
 
 RPD132 = Protocol(
     "BenchmarkRPD132Read", ("small", "batch", "large", "noise", "empty", "plain", "exact", "corrupt"),
@@ -839,6 +843,49 @@ var idleCompactInflater = make(chan weak.Pointer[compactInflater], 1)
     config.write_text(json.dumps({"Replace": {
         str(source): str(modified), str(source.with_name(check.name)): str(check),
     }}))
+    return f"-overlay={config}"
+
+
+def metadata_overlay(tmp):
+    root = Path("hat/hatCache").resolve()
+    files = {
+        "pebble_generation.go": "c2845067a75711625b971c842f0ea32da36ed59cb9f41637a2c71aae7f7775cd",
+        "rpd149_spool_test.go": "69cd062f1da3e9c7a53e32bc353bcecfa47005011149e0d8f37407f84142bce5",
+        "rpd150_keys_test.go": "05dab286105f9a91b635dbe5218270e0159ff37a0c0c5ff8c34e5ecf52ae63a0",
+    }
+    replacements = {}
+    local = "var header [8]byte\n\tvar scratch []byte\n\t"
+    for name, digest in files.items():
+        source = root / name
+        raw = source.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise RuntimeError("review replay inputs against CP4318")
+        text = raw.decode()
+        if name == "pebble_generation.go":
+            text = text.replace("func (spool *pebbleRecordSpool) next()",
+                                "func (spool *pebbleRecordSpool) next(header *[8]byte, scratch *[]byte)")
+            text = text.replace("var header [8]byte\n\t_, err := io.ReadFull", "_, err := io.ReadFull")
+            text = text.replace("keyBytes := make([]byte, binary.BigEndian.Uint32(header[:4]))", """size := binary.BigEndian.Uint32(header[:4])
+	var keyBytes []byte
+	if size > 256 {
+		keyBytes = make([]byte, size)
+	} else {
+		if uint32(cap(*scratch)) < size {
+			*scratch = make([]byte, size)
+		}
+		keyBytes = (*scratch)[:size]
+	}""")
+            text = text.replace("replacementIndex := 0", local + "replacementIndex := 0")
+        else:
+            # The benchmark starts a fresh replay on every iteration.
+            text = text.replace("spool := rpd149Spool(t)", local + "spool := rpd149Spool(t)")
+            text = text.replace("var first []byte", local + "var first []byte")
+        text = text.replace("spool.next()", "spool.next(&header, &scratch)")
+        modified = Path(tmp) / name
+        modified.write_text(text)
+        replacements[str(source)] = str(modified)
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": replacements}))
     return f"-overlay={config}"
 
 
@@ -1407,10 +1454,10 @@ def spool_sample(output):
     return values
 
 
-def spool_heap(commands, tmp, env):
+def spool_heap(commands, tmp, env, spec=RPD149):
     settings = dict(env, RPD149_HEAP="concurrent", GOMAXPROCS="4", GODEBUG="memprofilerate=1")
     pairs = []
-    order = ("primary", RPD149.candidate)
+    order = ("primary", spec.candidate)
     for step in range(8):
         observations = {}
         for arm in (order if step % 2 == 0 else order[::-1]):
@@ -1424,13 +1471,13 @@ def spool_heap(commands, tmp, env):
         pairs.append(tuple(observations[arm] for arm in order))
         print("spool pair", step + 1, pairs[-1], flush=True)
     if not compact_heap_passes(pairs):
-        print("RPD-149 spool heap regression", flush=True)
+        print(spec.candidate, "spool heap gate failed", flush=True)
         return False
     return True
 
 
 def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
-    if heap and (spec not in (RPD132, RPD149) or not parity_only or race):
+    if heap and (spec not in (RPD132, RPD149, RPD150) or not parity_only or race):
         raise ValueError("heap checks require isolated non-race builds")
     if race and not parity_only:
         raise ValueError("race builds cannot be timed")
@@ -1498,8 +1545,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                 commands[arm] = binary
                 print(f"{arm}: verified {len(spec.cells)} workloads and {len(spec.required)} extra checks")
             if heap:
-                if spec == RPD149:
-                    return spool_heap(commands, tmp, env)
+                if spec in (RPD149, RPD150):
+                    return spool_heap(commands, tmp, env, spec)
                 return compact_heap(commands, tmp, env)
             if parity_only:
                 return True
@@ -1589,6 +1636,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd150", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
@@ -1636,6 +1684,10 @@ if __name__ == "__main__":
     try:
         if args.rpd102:
             ok = paired_binaries(RPD102, compact_prefix_overlay, args.rpd102 != "paired", args.rpd102 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd150:
+            ok = paired_binaries(RPD150, metadata_overlay, args.rpd150 != "paired", args.rpd150 == "race",
+                                 heap=args.rpd150 == "heap")
             raise SystemExit(0 if ok else 1)
         if args.rpd149:
             ok = spool_run(args.rpd149)

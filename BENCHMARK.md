@@ -49842,3 +49842,52 @@ replay again used 12,289 versus 11 reads. Its allocation sample was
 allocation gain or speedup. Close `rpd149-paired` before timing.
 Reconsider only a design that changes buffer ownership and avoids the
 larger spool allocation.
+
+## CP4318 — RPD-150 Pebble replay metadata — 2026-12-27
+
+[Redpanda continuous_batch_parser](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc)
+keeps header state for the parser and resets it between batches.
+Hatrie's fallback generation replay instead creates an eight-byte
+header and a temporary key slice for every record. The overlay gives
+one replay its own header and a key slice grown only when needed, up
+to 256 bytes. Larger keys still allocate separately. ReadFull must
+succeed before accessing either field. The returned string owns its
+bytes and payload ownership is unchanged. No changes to read order,
+spool layout, writer lifetime or the SST output buffer.
+
+Go 1.26.11 linux/amd64, primary 885bc0e41. `make rpd150-heap` first
+ran the same eight CP4316 cases, with fresh local storage on each
+replay. Counts use testing.AllocsPerRun(5) outside heap profiling.
+The graph shows allocation reduction, about five percentage points
+per block. The read count includes the final EOF probe on both arms.
+
+| Case | Reads each | Primary allocations | Metadata allocations | Saved | Reduction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| small | 1537 | 2049 | 1026 | 1023 | ██████████ 49.93% |
+| batch | 12289 | 16385 | 8194 | 8191 | ██████████ 49.99% |
+| medium | 769 | 1025 | 514 | 511 | ██████████ 49.85% |
+| empty | 1 | 1 | 1 | 0 |  0.00% |
+| one | 4 | 5 | 4 | 1 | ████ 20.00% |
+| zero | 33 | 49 | 18 | 31 | █████████████ 63.27% |
+| boundary | 13 | 17 | 10 | 7 | ████████ 41.18% |
+| large | 13 | 17 | 10 | 7 | ████████ 41.18% |
+
+All eight alternating four-save pairs passed the CP4317 constructor
+heap gate. Live spool bytes at capture, after ingest and after return
+were 263,392 / 992 / 0 on primary throughout. The overlay matched for
+pairs 1–7 and measured 263,376 / 976 / 0 for pair 8. Treat the 16-byte
+difference as noise. Both arms held 262,144 / 0 / 0 writer buffer
+bytes in every pair. This checks CP4317's retention failure, not
+transient allocations elsewhere in the save.
+
+Require parity and `make rpd150-race` before `make rpd150-paired`
+on clean synchronized master. Reuse BenchmarkRPD149Spool and its
+controls, with a separate receipt under rpd150-001. Pin one CPU,
+all load averages below eight, at most eight runnable. Use eight
+alternating 200 ms pairs per phase per workload. Cap each arm spread
+and ratio spread at 5%. Unchanged pairs must match bytes and
+allocations and agree within 5% on time. Require at least 10% lower
+median time and median paired ratio on small, batch and medium, no
+more than 5% slowdown elsewhere and no bytes or allocation increase
+in any pair. Stop at first failure. Check end-to-end fallback saves
+before adoption. No time or bytes-per-operation result yet.

@@ -28,7 +28,8 @@ CP4300 adds five segment index decisions for 122 rows.
 CP4307 adds nine batch cache decisions for 131 rows.
 CP4310 adds seven compression decisions for 138 rows.
 CP4313 adds ten wire decisions for 148 rows.
-CP4316 adds buffered generation replay for 149 rows total. It remains a
+CP4316 adds buffered generation replay for 149 rows.
+CP4318 adds replay metadata reuse for 150 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -250,6 +251,7 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-147 | [Compute exact unsigned integer width](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/vint.h) | unsigned_vint::size counts seven-bit groups. compactUvarintSize already sizes request IDs, schema IDs and lengths before MarshalInto. | Represented. Preserve existing template boundary tests and the destination reuse contract. |
 | RPD-148 | [Accumulate integer groups while reading](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/vint.h) | var_decoder::accept combines each seven-bit group. readCompactUvarint checks the full outer encoding for minimal width. | Hold. REJ-COMPACT-PREFIX-NATIVE-001 increased the native frame. The packed variant tied native size only. Preserve overflow and read traces. Do not revive either schedule unchanged. |
 | RPD-149 | [Buffer sequential segment reads](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/segment_reader.cc) | Redpanda segment_reader::data_stream configures a read buffer. After optimistic capture retries, buildPebbleGenerationSST replays a local file with three separate reads per nonempty record. RPD-055 instead prefetches remote chunks. | CP4317 rejected writer-buffer reuse. Four dirty saves retained 256 KiB extra buffer storage through ingestion in all eight pairs. Require different ownership and no spool growth before reconsideration. |
+| RPD-150 | [Scope batch header state to the parser](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc) | continuous_batch_parser resets its header between batches. Adapt that lifetime to one Pebble generation replay. Reuse a fixed header and key scratch up to 256 bytes, keeping returned keys and payloads independent. | Hold. CP4317 rejected extending the writer buffer lifetime. This reader leaves the spool layout and writer release unchanged. FTS-062 concerns the separate SST output buffer. Require independent allocation, heap and timing evidence. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -282,8 +284,8 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 149-row screen classifies no implementation-ready candidates,
-forty-four existing or partial overlaps, forty-four conditional or parked patterns,
+The current 150-row screen classifies no implementation-ready candidates,
+forty-four existing or partial overlaps, forty-five conditional or parked patterns,
 and sixty-one exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row

@@ -877,3 +877,4 @@ that each mapping covers the source's full scope and remains current.
 | sql-regex-capture-offsets | FTS-133 | held | CP4314 | Grok reads capture boundaries. SQL evalSQLRegexFunction builds all strings. Require paired time and byte checks for selective extraction. |
 | sql-regex-literal-match | FTS-134 | held | CP4315 | Use a byte search for plain literal boolean matches only. Anchored one-pass expressions can also report a complete prefix. Require paired timing and bytes. |
 | pebble-generation-read-window | RPD-149 | held | CP4317 | Reject CP4316 reuse. Four dirty saves held 256 KiB of buffers through ingestion in all eight pairs. Timing closed until ownership changes. |
+| pebble-replay-metadata | RPD-150 | held | CP4318 | Keep header and bounded key scratch local to a replay. No writer alias, read-ahead or change to spool layout. Require independent memory and timing checks. |

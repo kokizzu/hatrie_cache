@@ -71275,3 +71275,28 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   28 paths. The real rpd149-paired target stopped before builds or
   timing (0.14s). Keep RPD-149 held pending different ownership.
   The overlay never ran in production.
+
+## CP4318 — RPD-150 replay metadata reuse — 2026-12-27
+
+- [x] Reused CP4317 for unchanged generation coverage. At 06:17 the
+  expanded baseline passed 19 tests (15.08s). Added owned-key checks
+  across rewinds and size transitions, including 255, 256, 257 and
+  65,537 bytes, invalid UTF-8 and partial headers after valid records.
+- [x] The controller suite failed on the absent RPD150 protocol
+  (5.10s), then passed all 79 tests (5.57s). Verified 28 and 29
+  scratch paths absent. Dry-run checked all four Make entries.
+- [x] At 06:20 rpd150-heap passed in 94.03s (51.86s and 27.52s
+  builds). Both arms passed eight replay cases and ten extra checks.
+  Seven workloads saved allocations, one tied and all read counts
+  matched. Batch allocations fell from 16,385 to 8,194. Eight pairs
+  passed CP4317's four-save heap check. No extra writer buffers
+  remained at ingestion. See BENCHMARK.md for scope and counts.
+- [x] At 06:22 rpd150-race passed both arms (123.40s, builds 82.20s
+  and 35.12s). Verified both exact scratch paths absent and empty
+  owned-temp audits. Nine Redpanda audit tests passed. All 150 rows
+  mapped. The ledger maps 905 IDs through 1,085 edges to 853
+  mechanisms (561 represented, 150 excluded, 142 held). Zero
+  production eligible.
+- [ ] Defer rpd150-paired until host recovery (16.14/18.27/17.75,
+  13 runnable). Require unchanged controls, then paired time and bytes
+  and end-to-end fallback measurements. CP4317 remains closed.
