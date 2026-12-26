@@ -9,6 +9,41 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_strict_schedule_stops_after_first_failed_workload(self):
+        for spec in (gate.FTS109, gate.FTS110, gate.RPD101):
+            for comparison in (False, True):
+                with self.subTest(name=spec.benchmark, comparison=comparison), \
+                        tempfile.TemporaryDirectory() as tmp, patch.object(gate.os, "fsync"):
+                    path = Path(tmp) / "controls.jsonl"
+                    calls = []
+
+                    def measure(name):
+                        calls.append(name)
+                        cell, arm = name.split("/")
+                        if not comparison:
+                            return (100, 97 if len(calls) == len(spec.cells) + 32 else 96, 3)
+                        if arm == "primary":
+                            return 100, 96, 3
+                        return (106 if cell == spec.cells[1] else 90, 96, 3)
+
+                    self.assertFalse(gate.json_schedule(path, measure, dict, {}, spec))
+                    output = path.with_name("comparison.jsonl")
+                    self.assertEqual(output.exists(), comparison)
+                    # Warm all cases, then complete eight pairs on each of two cases.
+                    # A comparison also requires a full successful control phase.
+                    expected = len(spec.cells) + 32
+                    if comparison:
+                        expected += 18 * len(spec.cells)
+                    self.assertEqual(len(calls), expected)
+                    rows = (output if comparison else path).read_text().splitlines()
+                    receipt = json.loads(rows[-1])
+                    self.assertEqual(receipt["status"], "rejected")
+                    self.assertEqual(receipt["stable"], {spec.cells[0]: True, spec.cells[1]: False})
+                    self.assertEqual(receipt["unmeasured"], list(spec.cells[2:]))
+                    with self.assertRaises(FileExistsError):
+                        gate.json_schedule(path, measure, dict, {}, spec)
+                    self.assertEqual(len(calls), expected)
+
     def test_journal_tail_reservation(self):
         spec = gate.RPD101
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (11, 8, "200ms"))

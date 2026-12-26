@@ -48920,3 +48920,20 @@ These are single setup observations under load, not runtime samples.
 The extra 9.25s with no demonstrated eligibility gain ruled out a
 blanket cap. Do not replay unchanged. Keep the default build settings
 and record per-arm compile duration separately from benchmark time.
+
+### CP4282 — Stop after a rejected workload
+
+FTS-109, FTS-110 and RPD-101 now end a phase after the first failed
+workload completes all eight pairs. The single-use receipt records
+the completed results, rejected status and workloads without measured
+pairs. All warmups, host checks, thresholds and successful schedules
+stay unchanged. A rejected control never starts a candidate comparison.
+
+Synthetic runner calls including warmups with a failure on workload two
+are shown below. These counts measure scheduling only.
+
+| Protocol | Control failure before → after | Comparison failure before → after |
+| --- | ---: | ---: |
+| FTS-109 | 204 → 44 | 420 → 260 |
+| FTS-110 | 544 → 64 | 1120 → 640 |
+| RPD-101 | 187 → 43 | 385 → 241 |

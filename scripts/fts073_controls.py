@@ -358,6 +358,12 @@ def schedule(path, measure, check, metadata, spec=FTS073, visitor=None):
                     record(cell=cell, pair=pair, host=check())
                     pairs.append((values["A"], values["B"]))
                 results[cell] = stable(pairs, cell if visitor is not None else None, spec)
+                if spec.benchmark in STRICT_TARGETS and not results[cell]:
+                    remaining = spec.cells[len(results):]
+                    record(status="rejected", stable=results, unmeasured=remaining)
+                    print(f"{spec.benchmark}/{cell} rejected after {len(pairs)} pairs, "
+                          f"{len(remaining)} workloads left unmeasured")
+                    return False
         except BaseException as error:
             record(status="incomplete", reason=str(error))
             raise

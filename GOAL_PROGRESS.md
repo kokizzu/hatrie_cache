@@ -70513,5 +70513,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   initially failed on four protocols (3.87s). After rollback all 53
   test-fts073-controls tests passed in 4.47s. Both private directories
   removed and temporary audits empty. No benchmark receipts consumed.
-- [ ] Host load 12.76/11.91/12.34 still prevents timing. Review the
-  existing stop rule for failed FTS-109, FTS-110 and RPD-101 cells.
+- [ ] Host load 12.76/11.91/12.34 still prevents timing.
+
+## CP4282 — Stop failed benchmark schedules — 2026-12-27
+
+- [x] At 01:59 SGT test-fts073-controls reproduced six failures in
+  4.20s on 38dd96bd6. With the stop rule enforced all 54 tests passed
+  in 4.23s. FTS-109, FTS-110 and RPD-101 now preserve partial results
+  and skip subsequent measured pairs on rejection. The tests cover
+  control and comparison phases and refusal to replay either receipt.
+  Synthetic fixtures only. Both temporary audits were empty.
