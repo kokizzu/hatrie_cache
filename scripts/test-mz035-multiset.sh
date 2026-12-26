@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-go test ./hat/hatSql -run '^TestMZ035IncrementalMultiset' -count=1
+bash ./scripts/run-mz035-with-private-go-cache.sh go test ./hat/hatSql -run '^TestMZ035IncrementalMultiset' -count=1

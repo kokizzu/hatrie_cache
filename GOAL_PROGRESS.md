@@ -69157,3 +69157,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   file outside those prefixes. Verified it against the input, removed it
   and confirmed absence.
 - [ ] 28 candidate files remain subject to the December 24 measurement gates.
+
+## CP4202 — MZ-035 test isolation — 2026-12-26
+
+- The focused test, race and vet wrappers can ship independently. Each
+  forwards the existing Go arguments through the same tracked private-cache
+  helper used by test-mz035-package. This avoids the broken default cache
+  symlink recorded on December 17. The helper and selectors exist on master.
+- Reused the December 17 pre-change focused pass (0.007s), post-change pass
+  (0.013s), race pass (1.049s) and vet pass with scratch removal. The three
+  wrappers and helper have unchanged timestamps since those runs. Verified
+  all three Make dry runs, zero owned temporary paths and no MZ-035 scratch.
+- [ ] Keep both benchmark drivers with the candidate and benchmark fixture
+  pending matched timing. No timing was run for the wrapper change.
