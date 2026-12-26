@@ -510,10 +510,9 @@ func cloneResultCacheRow(row Row) Row {
 	return clone
 }
 
-func cloneResultCacheValue(value interface{}) interface{} {
+// Stored views and typed cache entries both need independent bitmap storage.
+func cloneStoredBitmapValue(value interface{}) interface{} {
 	switch value := value.(type) {
-	case []byte:
-		return append([]byte(nil), value...)
 	case SQLBitmap:
 		return SQLBitmap{bitmap: hatDataStructure.CloneRoaringBitmap(value.bitmap)}
 	case *SQLBitmap:
@@ -529,6 +528,14 @@ func cloneResultCacheValue(value interface{}) interface{} {
 		}
 		clone := hatDataStructure.CloneRoaringBitmap(*value)
 		return &clone
+	}
+	return value
+}
+
+func cloneResultCacheValue(value interface{}) interface{} {
+	switch value := value.(type) {
+	case []byte:
+		return append([]byte(nil), value...)
 	case Row:
 		return cloneResultCacheRow(value)
 	case map[string]interface{}:
@@ -544,7 +551,7 @@ func cloneResultCacheValue(value interface{}) interface{} {
 		}
 		return clone
 	}
-	return value
+	return cloneStoredBitmapValue(value)
 }
 
 func cloneResultCachePlanStep(step ExplainStep) ExplainStep {

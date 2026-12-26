@@ -70798,3 +70798,27 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] At 03:42 heavy TARGET=verify-sql-package passed in 11.99s
   (9.23s parallel and 2.59s pinned). Scratch removed, temporary audits
   clear. Host load 13.65/13.17/12.25 exceeded eight. No timing claim.
+
+## CP4297 — FTS-119 stored bitmap columns — 2026-12-27
+
+- [x] At 03:45 SGT on 8e03e7201 the existing 18 checks passed in
+  2.12s. TestStoredBitmapReaders failed on materialized and parameterized
+  views, job destinations and query subscription snapshots (17.83s).
+  Adding 3 to a returned BITMAP_AGG changed stored values to [2 3 4]
+  while Count still returned 2. The versioned result-cache fix alone
+  did not reach cloneQueryResult.
+- [x] Reuse compressed storage copying for top-level bitmap columns
+  while copying each row once. Preserve the existing general CloneRows
+  and non-bitmap value behavior. Independent bitmap storage costs extra
+  memory. Subscription updates also have an isolation check.
+- [x] At 03:46–03:47 agent-tools test PKG=./hat/hatSql with
+  RUN='^Test(FTS119|MaterializedViews|ParameterizedViews|QuerySubscriptions|JobScheduler|StoredBitmap)'
+  passed 23 checks normally (17.62s) and under GOFLAGS=-race (40.64s).
+  Heavy verify-sql-package passed in 12.90s (10.06s parallel and 2.65s
+  pinned). Scratch removed and all temporary audits clear. Load
+  10.64/11.57/11.79 exceeded eight. No timing claim.
+- [ ] Screen transfer of the private pending result from notifyChangedAt
+  to publishAt. Currently both clone the result before the independent
+  channel copy. Preserve resolver call count, failure atomicity,
+  unchanged revisions, frontier, differential and durable delivery.
+  Do not revive M248 sharing across subscriptions.

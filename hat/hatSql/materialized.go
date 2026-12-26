@@ -590,7 +590,16 @@ func normalizeMaterializedViewIdempotencyKeys(keys []string) []string {
 
 func cloneQueryResult(result QueryResult) QueryResult {
 	result.Columns = append([]string(nil), result.Columns...)
-	result.Rows = CloneRows(result.Rows)
+	if result.Rows != nil {
+		rows := make([]Row, len(result.Rows))
+		for i, row := range result.Rows {
+			rows[i] = make(Row, len(row))
+			for key, value := range row {
+				rows[i][key] = cloneStoredBitmapValue(value)
+			}
+		}
+		result.Rows = rows
+	}
 	result.Plan = cloneMaterializedExplainSteps(result.Plan)
 	result.PlanSnapshot = cloneSQLPlanSnapshot(result.PlanSnapshot)
 	result.OptimizerTrace = cloneSQLOptimizerTrace(result.OptimizerTrace)
