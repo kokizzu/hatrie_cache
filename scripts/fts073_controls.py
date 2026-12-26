@@ -45,6 +45,14 @@ CALL_VARIANTS = {
 }
 
 
+FTS112 = Protocol(
+    "BenchmarkFTS112Ranked", ("dense", "repeated", "partial", "sparse", "unicode", "multi", "miss", "empty"),
+    Path("recovery-artifacts/fts112-001/controls.jsonl"), "Test",
+    ("FTS112Lifecycle", "FTS112Concurrent", "CHU48RankedTokenPostingsIndexScoreOrder",
+     "CHU48RankedTokenPostingsIndexLifecycleAndConcurrentQueries"),
+    package="./hat/hatDataStructure", parity_prefix="FTS112Ranked/", candidate="single", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS112|CHU48RankedTokenPostingsIndex)")
+
 FTS111_CASES = tuple(shape + op for shape in ("dense", "mixed", "sparse", "empty")
                      for op in ("AND", "OR", "XOR"))
 FTS111 = Protocol(
@@ -222,6 +230,7 @@ RPD101 = Protocol(
     test_pattern="^Test(RPD101|CommandJournalTail(Binary|Structured)|MonitoringJournalTailNegotiatesBinaryAndJSON)")
 
 STRICT_TARGETS = {
+    FTS112.benchmark: ("dense", "repeated", "partial"),
     RPD102.benchmark: (),  # Resource savings, with the same time ceiling everywhere.
     FTS109.benchmark: FTS109_TARGETS,
     FTS110.benchmark: FTS110_CASES[:12],
@@ -503,6 +512,25 @@ def call_overlay(tmp, arm):
     return f"-overlay={overlay}"
 
 
+def ranked_posting_overlay(tmp):
+    source = Path("hat/hatDataStructure/chu48_ranked_token_postings_index.go").resolve()
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "9bdc65d04fae1cd83c49e21dad3d8f1658a006863e130a6d576e21a9374dc360":
+        raise RuntimeError("review ranked posting inputs against CP4287")
+    before, anchor, rest = raw.decode().partition("\tcandidates := NewRoaringBitmap()\n")
+    union, heap, after = rest.partition("\n\ttop := rankedTokenPostingsHeap{}")
+    if not anchor or not heap or "candidates.Add(row)" not in union:
+        raise RuntimeError("missing ranked union")
+    # Reuse the immutable posting only under the caller's read lock.
+    branch = ("\tif len(terms) == 1 {\n\t\tcandidates = index.postings[terms[0].termID]\n\t} else {\n"
+              + "".join("\t" + line for line in union.splitlines(True)) + "\t}\n")
+    modified = Path(tmp) / source.name
+    modified.write_text(before + anchor + branch + heap + after)
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={config}"
+
+
 def compact_prefix_overlay(tmp):
     root = Path("hat/hatCache").resolve()
     source = root / "journal_wire.go"
@@ -758,6 +786,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
+                if spec.benchmark == FTS112.benchmark and parity_only and not race:
+                    for line in checks.splitlines():
+                        if "FTS112 " in line and "allocs=" in line:
+                            print(arm, line.strip())
                 names = subprocess.check_output([binary, "-test.list=^" + spec.benchmark + "$"],
                                                 cwd=tmp, env=env, text=True)
                 if spec.benchmark not in names.splitlines():
@@ -854,6 +886,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
+    group.add_argument("--fts112", choices=("parity", "race", "paired"))
     group.add_argument("--fts111", choices=("parity", "race", "paired"))
     group.add_argument("--fts110", choices=("parity", "race", "paired"))
     group.add_argument("--fts109", choices=("parity", "race", "paired"))
@@ -888,6 +921,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts112:
+            ok = paired_binaries(FTS112, ranked_posting_overlay, args.fts112 != "paired", args.fts112 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts111:
             ok = paired_binaries(FTS111, bitmap_membership_overlay, args.fts111 != "paired", args.fts111 == "race")

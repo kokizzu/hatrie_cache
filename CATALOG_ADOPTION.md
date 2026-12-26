@@ -812,3 +812,4 @@ that each mapping covers the source's full scope and remains current.
 | journal-tail-wire-reservation | RPD-101 | held | CP4279 | Wire, HTTP and race parity passed. Await time and bytes for the sizing pass. |
 | bitmap-pair-direct-membership | FTS-111 CH-38 | held | CP4284 | Public and race checks passed for direct membership. Matched resource and latency controls remain open. |
 | compact-tail-prefix | RPD-102 | held | CP4286 | Full pull parity and race checks passed. Require matched latency, byte and allocation measurements. |
+| ranked-single-posting | FTS-112 CH-U48 | held | CP4287 | Skip the temporary union after resolving one ranked term. Five allocation wins, three ties. Await timing and bytes. |

@@ -44,7 +44,10 @@ benchmark-rpd101-tail-paired:
 inspect-producer-order:
 	bash scripts/test_primary_fixtures.sh producer-order
 
-# Roaring posting construction
+# Ranked and bitmap postings
+.PHONY: fts112-parity fts112-race fts112-paired
+fts112-parity fts112-race fts112-paired:
+	python3 -B scripts/fts073_controls.py --fts112 $(patsubst fts112-%,%,$@)
 .PHONY: inspect-fts111-membership
 inspect-fts111-membership:
 	bash scripts/test_primary_fixtures.sh fts111

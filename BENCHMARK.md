@@ -49040,3 +49040,38 @@ The first-position substitution switches family at the second record,
 but the first case remains a no-regression control per CP4285.
 Only second, eighth and ninth require the extra resource savings.
 No full pull timing or heap result yet.
+
+## CP4287 — FTS-112 ranked queries with one resolved term
+
+On 429603803 the ranked search unions postings into a temporary bitmap
+even when only one term resolves. The test overlay uses that posting
+under the existing read lock. It preserves repeated term weights,
+scoring order, heap and destination handling. The unstable CH-U48 WAND
+and output reuse controls remain closed. Neither tested this rewrite.
+
+Go 1.26.11 linux/amd64, 8,194 indexed rows, testing.AllocsPerRun(5)
+through MatchRanked with construction excluded. The prefix and nil
+destination checks compare row IDs and every score bit to the frozen
+exhaustive implementation. The partial query has two missing terms.
+
+| Query | Limit | Baseline allocs | Direct allocs | Saved (one block per four) |
+| --- | ---: | ---: | ---: | --- |
+| Dense | 10 | 43 | 23 | 20 █████ |
+| Repeated | 50 | 87 | 67 | 20 █████ |
+| Partial | 1 | 29 | 9 | 20 █████ |
+| Sparse | 10 | 31 | 23 | 8 ██ |
+| Unicode | 20 | 43 | 35 | 8 ██ |
+| Multi | 10 | 44 | 44 | 0  |
+| Miss | 10 | 2 | 2 | 0  |
+| Empty | 10 | 1 | 1 | 0  |
+
+Run `make fts112-parity` and `make fts112-race` before timing. On
+clean synchronized master use `make fts112-paired` with all load
+averages below 8 and at most eight runnable. Run all unchanged controls
+first with equal resources and every ratio within 5% of unity. Use one
+pinned CPU, eight alternating 200 ms pairs per workload and phase,
+and at most 5% spread in each arm and paired ratios. Require at least
+10% improvement in median time and median paired ratio for dense,
+repeated and partial queries and at most 5% slowdown elsewhere.
+Reject increased bytes or allocations in any pair. Stop on failure.
+The allocation screen alone establishes no latency improvement.

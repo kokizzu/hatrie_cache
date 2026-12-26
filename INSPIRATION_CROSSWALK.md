@@ -19,7 +19,7 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 102 | CP4285 screens early compact tail fallback. | Current overlaps and dispositions are recorded; the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 111 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 111/111 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 112 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 112/112 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 111 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 112 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 722-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 111 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 112 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-111)
+## FTS primary-catalog deduplication (FTS-001 through FTS-112)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -354,6 +354,7 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-109 | CH-U13 uses postings. | TT-022 indexes typed values. | TR-26 owns BitmapIndex. | T221 uses bitmap membership. | No posting layout. | BitmapIndex.Union rebuilds each row. TestFTS109DenseUnion combines two matching dense containers into owned words and counts set bits. A deleted bucket may still be dense below the promotion threshold. | Hold for matched time and bytes. Four dense pairs fell from 16 allocations to 2 in isolation. TR-26 intersection controls failed on a different operation. SQL row 51 and CH-025 do not return this mutable bitmap. |
 | FTS-110 | CH-U17 selects membership layouts. | CH-048 handles predicate masks. | CH-38 supplies SQL bitmap operations. | T221 uses bitmap membership. | No SQL count caller. | BITMAP_COUNT over BITMAP_AND, BITMAP_OR or BITMAP_XOR currently materializes the child. TestFTS110Count checks exact counts and input snapshots. The isolated candidate counts common bits once and derives union and XOR from both input counts. | Hold for race, time and bytes. CP4276 reduced allocations on 24 evaluator fixtures. FTS-003 shares intersection counting. The failed TR-26 controls and pending CH-38 selective probes target materialized sets. |
 | FTS-111 | CH-U17 covers IN sets. | TT-022 indexes typed values. | CH-38 owns bitmap functions. | T221 covers indexed membership. | No SQL expression probe. | BITMAP_CONTAINS over a pair of bitmaps builds a result used for one probe. TestFTS111Membership compares direct probes with materialized AND, OR and XOR. Keep both operand evaluations and their error order. | Hold for race, time and bytes. CP4283 observed zero allocations on all twelve evaluator cases. FTS-110 needs cardinality and CH-38 selective probes return full sets. Do not reuse the failed TR-26 intersection calibration. |
+| FTS-112 | CH-U48 owns ranked search. | TT-024 stores positions without BM25. | CH-25 supplies postings. | No ranked union owner. | No text scorer. | MatchRankedInto rebuilds a bitmap when one term resolves. TestFTS112Ranked checks exact score bits, ties and repeated query weights while reusing that posting under the read lock. | Hold for time and bytes. CP4287 found five allocation wins and three ties. CH-U48 WAND and output reuse failed controls on different mechanisms. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -381,7 +382,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 111 rows and maps 111/111 to the five
+The supplementary FTS inventory now has 112 rows and maps 112/112 to the five
 primary catalogs. The primary gross total is 722. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.

@@ -70590,3 +70590,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run benchmark-rpd102-pull-paired under CP4285. At 02:30
   load 12.47/14.78/14.38 with nine runnable exceeded the limits.
   No timing receipt claimed. Production remains unchanged.
+
+## CP4287 — single resolved ranked posting — 2026-12-27
+
+- [x] On 429603803 the agent-tools test target passed five existing
+  ranked checks at 02:33 SGT (0.36s), ten new parity checks at 02:34
+  (3.33s) and the concurrent update check (3.27s). The runner first
+  failed two tests in 55.93s on the missing protocol. At 02:36
+  test-fts073-controls passed all 57 in 4.78s after registration.
+- [x] At 02:36 fts112-parity passed in 20.45s (16.41s and 3.65s
+  compilation). At 02:37 fts112-race passed in 40.72s (27.11s and
+  8.84s compilation). Each build verified eight workloads and four
+  extra checks. Five allocation reductions and three ties are recorded
+  in BENCHMARK.md. Both scratch directories were removed and temporary
+  audits returned zero.
+- [ ] Measure full ranked queries with fts112-paired. At 02:37 load
+  13.23/12.73/13.36 and 11 runnable exceeded the gate. No receipt
+  claimed. The candidate remains test-only.
