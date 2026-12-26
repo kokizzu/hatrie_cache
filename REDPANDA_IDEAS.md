@@ -9,7 +9,8 @@ rows; a seventh current-source pass adds two; an eighth current-source pass
 adds one, a ninth adds two, and a tenth adds two. The 2026-12-26 source passes
 added eight, bringing the count to 47. CP4178 brought the count to 48. CP4185
 adds one distinct reader-handle cache pattern, for 49 rows. CP4186 adds the
-post-read-error CPU-spin case, for 50 rows total.
+post-read-error CPU-spin case, for 50 rows. CP4187 adds three distinct Cloud
+Topics storage patterns, for 53 rows total.
 It remains a seed, far short of the hundreds-item Redpanda
 inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
@@ -61,6 +62,12 @@ focused tests first, measure against stable controls, and reject regressions.
 - [How Redpanda Cloud Topics rethinks Kafka compaction](https://www.redpanda.com/blog/how-redpanda-cloud-topics-rethinks-kafka-compaction)
   describes multipart compaction output whose memory use is bounded by the
   configured part size, plus epoch-checked publication and resumable work.
+- [Redpanda Streaming 26.3](https://www.redpanda.com/blog/redpanda-streaming-26-3)
+  describes object-store full compaction and leaderless Cloud Topics writes;
+  both are screened below as behavior or architecture changes.
+- [Cloud Topics: the metastore](https://www.redpanda.com/blog/cloud-topics-metastore)
+  describes the replicated LSM metadata store and its object-store-backed
+  persistence layers; this storage-system design has no matching local owner.
 
 ## First-pass crosswalk
 
@@ -127,6 +134,9 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-048 | Give tiered_v2 objects a separate maximum reconciliation interval from Cloud Topics, allowing larger objects and fewer object-store requests. | Redpanda 26.3.2 sets a tiered_v2-specific maximum interval, default 2 minutes versus the Cloud Topics 10 seconds, and says this builds larger objects and reduces requests. Hatrie has no background remote-object reconciler; `UploadRemotePartMultipart` has tests and a benchmark but no production caller. `SQLJSONIndexRebuildWorker` and `CompactionDebtScheduler.Run` are local scheduled jobs with different ownership. | Park with no current-path candidate. RPD-004 and RPD-013 are adjacent reconciliation and batching patterns; RPD-034 streaming and RPD-046 ineligible-queue CPU are different methods. No RPD-048-specific Hatrie attempt or matched workload was found. Do not add a new reconciler or cadence setting. Reconsider only for a current production upload/reconciliation owner with object-size, request-count, and latency measurements, exact retention/order/retry/error/shutdown parity, and stable controls. Source: [Redpanda 26.3.2 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/). |
 | RPD-049 | Bound the per-shard cache of reusable Cloud Topics L1 reader handles and evict the oldest idle reader when its count cap is exceeded. | Redpanda's cluster properties document `cloud_topics_l1_reader_cache_max_size` (introduced in v26.2.1, default 128, maximum 10,000) and an idle-reader eviction timeout (default 60 seconds). Hatrie's `RemotePartCache` bounds immutable payload bytes and entry count; `StorageTierReader.Read` returns whole part bytes. Neither caches L1 reader handles, and no non-test local reader-cache caller was found. | RPD-011/018 cache-capacity controls and RPD-015 whole-part pinning are adjacent but manage different resources. No reader-handle cache attempt or matched repeated-open workload was found. Park with no implementation candidate until a current owner repeatedly opens expensive reader handles; require exact in-use/idle eviction, close, cancellation, and error parity plus matched open/read latency and retained-resource measurements. Source: [Redpanda cluster configuration properties](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/). |
 | RPD-050 | Stop partition state machines from spinning on CPU after a log-read error while waiting for the next Raft snapshot. | Redpanda v26.3.2 lists this as a state-machine bug fix but gives no cause, implementation, workload, or measurement. Hatrie's current primary has no replicated partition log or matching Raft state-machine read-error loop; its background SQL-index and compaction workers use timer-driven waits. | No RPD-050-specific Hatrie attempt or comparable error-path CPU workload was found. RPD-046's ineligible Cloud Topics upload backlog is a separate busy-loop condition and owner. Exclude from current scope because there is no matching local error loop; reconsider only if a current state machine shows repeated CPU use after a reproducible read error, with exact error/recovery behavior and stable idle/error CPU controls. Source: [Redpanda v26.3.2 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/). |
+| RPD-051 | Compact object-store-backed Cloud Topics across a full partition, retain the latest value for each key, and purge tombstones after the configured retention period. | Redpanda 26.3 adds full object-storage compaction. Hatrie's current primary has an opt-in `CompactionDebtScheduler` for LevelDB and a whole-payload `RemotePartCache`; it has no remote key-version log or partition-wide object compactor, and no non-test object-upload caller was found. | RPD-004/RPD-013 reconcile or merge remote files, RPD-031/RPD-032 bound or schedule local compaction, and RPD-034 streams remote output; none performs key-history retention. No exact Hatrie attempt or matched workload was found. Exclude because this changes historical-value and tombstone-retention behavior. Source: [Redpanda Streaming 26.3](https://www.redpanda.com/blog/redpanda-streaming-26-3). |
+| RPD-052 | Let any availability zone accept Cloud Topics writes directly to object storage, avoiding a single leader's cross-zone ingress path. | Redpanda 26.3 describes leaderless Cloud Topics writes and fewer cross-zone hops. Hatrie's current primary has no multi-zone topic writer or leaderless object-storage write path; `replicationGRPCStreamTarget` sends sequence-tagged flights through an ordered acknowledgement window. | RPD-003 is bounded ordered gRPC replication, not leaderless write ownership; RPD-022 explicitly relaxes durability timing, a different behavior. No exact local attempt or comparable workload was found. Exclude because adopting this architecture changes write ownership, acknowledgement, ordering, and failure behavior. Source: [Redpanda Streaming 26.3](https://www.redpanda.com/blog/redpanda-streaming-26-3). |
+| RPD-053 | Store offset-to-object metadata in a replicated LSM metastore whose WAL and manifest use Raft, whose SSTables live in object storage, and whose reads use a write-through local cache. | Redpanda describes per-metastore-partition LSM instances that track offsets, byte ranges, term boundaries, and compaction state; replicated manifests support failover and restore. Hatrie's `RemotePartRegistry` and `RemotePartCache` are bounded in-process helpers, not a durable replicated metadata store. | RPD-007/RPD-008/RPD-009 cover related metadata residency, demand load, and read boundaries but not a durable metadata service. No exact metastore attempt or workload exists; CH-020's copy-on-write map was rolled back after 1,024-entry replacement cost about 103 us, 213 KB, and 9 allocations versus about 20 ns and zero allocations for a raw map. Do not retry that map unchanged. Exclude because this adds distributed persistence, recovery, and freshness contracts. Source: [Cloud Topics: the metastore](https://www.redpanda.com/blog/cloud-topics-metastore). |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -159,9 +169,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 50-row screen classifies no implementation-ready candidates,
+The current 53-row screen classifies no implementation-ready candidates,
 twenty-three existing or partial overlaps, twenty-one conditional or parked patterns,
-and six exclusions. RPD-002's remote upload/backup residual is now parked
+and nine exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations; the global

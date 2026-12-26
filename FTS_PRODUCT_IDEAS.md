@@ -4,7 +4,7 @@ Status: supplementary seed map; 68 patterns screened as of 2026-12-26.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
-added to the core 670 row total. No unique eligible count is claimed. Source
+added to the core 673 row total. No unique eligible count is claimed. Source
 benchmarks describe their own products and workloads; their speedup figures
 are not Hatrie measurements.
 
@@ -98,7 +98,7 @@ sidecar candidate that still needs caller-level workload evidence, one locally
 preregistered posting-scratch experiment with a changed method still gated, the
 new multi-posting density proposal with no local measurement, and many ideas
 that have no matching owner or would alter query semantics. It
-does not select a production change. Reconcile these patterns against the 670
+does not select a production change. Reconcile these patterns against the 673
 core rows before claiming any unique or eligible total.
 
 The 2026-12-25 current-source screen adds FTS-043 through FTS-045. Keyset
