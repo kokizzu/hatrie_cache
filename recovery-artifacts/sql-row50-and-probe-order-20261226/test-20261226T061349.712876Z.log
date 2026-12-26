@@ -1,0 +1,8 @@
+=== RUN   TestSQLSecondaryBitmapProbeOrderUnchangedSourceAA
+    sql_secondary_index_probe_order_aa_linux_test.go:76: SQL_ROW50_AA_START fixtures=9 blocks=12 arms=ABBA arm_window=1s candidate_timing=false
+    sql_secondary_index_probe_order_aa_linux_test.go:79: SQL_ROW50_AA_FIXTURE_START name=and-two-control operation=AND postings=2
+    sql_secondary_index_probe_order_aa_linux_test.go:83: SQL_ROW50_AA_HOST_GATE fixture=and-two-control pair=01 arm=A load1=17.85 runnable=13 limit=16 pass=false
+    sql_secondary_index_probe_order_aa_linux_test.go:84: unchanged-source control deferred before fixture=and-two-control pair=1 arm=A; candidate timing remains prohibited
+--- SKIP: TestSQLSecondaryBitmapProbeOrderUnchangedSourceAA (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatCache	0.009s

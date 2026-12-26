@@ -69021,4 +69021,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - SQL 3/4-predicate tests returned exact ascending rows and retained the `INDEX INTERSECTION` plan. The test verified the candidate does not mutate the caller's posting slice. `make -s test-sql-secondary-indexes` passed; the immediate temp check returned total `0`, remaining `[]`. No production change or candidate timing ran.
 - [x] 2026-12-26 13:41 (0:05) Added and passed test-only parity coverage for the preregistered row 50 probe-order candidate and 3/4-predicate SQL characterization.
 - [x] 2026-12-26 13:43 (0:02) Published CP4192 as `0f9416d51f58bbc29c32f2181099a64035da3370`; post-push fetch confirmed exact `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
-- [ ] Run the preregistered unchanged-source A/A controls; record CPU, wall, and same-source allocation results before any candidate timing.
+- [ ] Qualify row-50 performance only with a materially different preregistered unchanged-source control method or controlled runtime; the current A/A schedule is closed at its host gate and candidate timing remains prohibited.
+
+## CP4193 — SQL row 50 A/A host-gate rejection — 2026-12-26
+
+- The pinned runner selected CPU 2 with `GOMAXPROCS=1`. Its first fixture gate observed load1 `17.85`, 13 runnable processes, limit 16, and rejected before the first timed arm. The test output is `SKIP` although Go returned `command_exit=0`; no CPU/wall/allocation controls or candidate timing ran.
+- Evidence is `recovery-artifacts/sql-row50-and-probe-order-20261226/test-20261226T061349.712876Z.log`. The runner removed its scratch (`scratch_removed=True`), and the immediate temp audit returned total `0`, remaining `[]`.
+- The complete target run took about 1m33s from launch through cleanup; the evidence log was created at 14:13:49 SGT and the run completed around 14:15 SGT. No 1-second measurement arm ran.
+- Two earlier target starts were stopped before Go execution by a duplicate-process guard that matched its own shell command line; the guard was corrected before the recorded gate attempt. Those starts produced no test or evidence files.
+- The preregistered failure rule retires this unchanged A/A schedule. Keep the parity test and result; do not repeat this schedule or run candidate timing. Reopen row 50 only after a distinct control method or controlled runtime is preregistered. Production remains unchanged.

@@ -43553,6 +43553,14 @@ prototype and its unchanged retry restriction remain closed.
 - Candidate comparison after stable A/A only: use the same fixtures, pinned CPU, runner, and 12-block schedule. Require exact ordinal and SQL result/plan parity; at least 10% median process-CPU improvement on one preregistered three/four-way target; no more than 5% median CPU or wall regression on any target or unchanged control; and no increase in `B/op` or `allocs/op`. If any gate fails, preserve the measured result, leave production unchanged, and close this candidate/schedule. If all gates pass, implement only the three-plus-posting probe order, then rerun focused parity, SQL package checks, representative AND/OR queries, and the same registered comparison. Roll back any correctness or performance regression.
 - Cleanup and evidence: test and benchmark runners must own their `/tmp` files and logs. After every run, immediately require `make -s optimization-tmp-current-status` to report `total: 0`, `remaining: []`; retain only the row-50 result logs under `recovery-artifacts/sql-row50-and-probe-order-20261226/`.
 
+#### SQL row-50 unchanged-source control — host-gate rejection — 2026-12-26
+
+- The pinned runner selected CPU 2, used `GOMAXPROCS=1`, and reached the first fixture's fresh host gate. The gate observed load1 `17.85`, 13 runnable processes, and a limit of 16; load1 exceeded the preregistered limit before any timed arm ran.
+- No same-source CPU, wall, `B/op`, or `allocs/op` control result exists, and no candidate timing ran. The Go test was skipped before arm A. Its `command_exit=0` is a Go skip result, not a passing stability control.
+- Evidence: `recovery-artifacts/sql-row50-and-probe-order-20261226/test-20261226T061349.712876Z.log`. The runner reported `scratch_removed=True`; the target's immediate temporary-file audit returned `total: 0`, `remaining: []`.
+- Two preceding target invocations stopped before launching Go because the duplicate-process guard matched the target shell's later `--run` argument. The guard was narrowed to active Go test/test-binary processes before the recorded gate attempt; those two invocations created no test run or evidence file.
+- The preregistered rule retires this schedule when a gate condition fails. Keep the test-first parity result, retire this unchanged A/A schedule, and do not time the candidate. Reopen only with a materially different preregistered control method or controlled runtime; no production change was made.
+
 <a id="candidate-tuple-multikey-set-small-scratch-001"></a>
 ### CANDIDATE-TUPLE-MULTIKEY-SET-SMALL-SCRATCH-001 — test-first and A/A preregistration — 2026-12-08
 
