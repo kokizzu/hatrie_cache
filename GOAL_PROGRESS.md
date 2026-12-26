@@ -69082,6 +69082,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Redpanda validator first exposed a stale declared count; its count text was
   corrected before the final passing audit. `git diff --check` passed. No Go
   tests or benchmarks ran.
-- [ ] Publish only the four owned documentation paths and verify the receipt
-  on the freshly fetched primary branch.
+- [x] 2026-12-26 16:04 (0:01) Published the four owned documentation paths as
+  `01984aa776771a1f86c74a7e266c9e1c74898a3b`; post-push fetch verified
+  `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Unrelated
+  tracked edits and untracked recovery artifacts remain untouched.
 - [ ] Continue at the next source row without dated identity/adoption evidence. Keep the global eligible count unknown until all primary-catalog identities and adoption edges reconcile.
