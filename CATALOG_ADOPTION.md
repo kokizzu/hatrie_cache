@@ -30,7 +30,7 @@ that each mapping covers the source's full scope and remains current.
 | projection-ddl | CH-011 | represented | CP4183 | Session-local projection management exists. Snapshot hits exclude build cost. |
 | predicate-cache | CH-013 C207 FTS-030 | represented | CP4183 | One versioned SQLQueryConditionCache. No application constructor caller. |
 | decompressed-block-cache | CH-014 CH-07 | represented | CP4183 | Default-off repeated projection cache. No configured production caller. |
-| mutation-dependency-queue | CH-014b CH-14 | represented | CP4183 | Ready heap already landed. No production constructor caller. |
+| mutation-dependency-queue | CH-006 CH-014b CH-14 | represented | CP4251 | Ready heap already landed. No production constructor caller. |
 | fill-gaps | CH-043 C217 | represented | CP4226 | Ordered SQL gap generation. Preserve the sparse clone rejection. |
 | fill-interpolation | CH-043 C218 | represented | CP4226 | Optional fill values add work beyond gap generation. |
 | historical-sql-read | MZ-008 M210 | represented | CP4226 | AsOfFrontier uses retained state. The comparison excludes snapshot construction. |
@@ -229,3 +229,44 @@ that each mapping covers the source's full scope and remains current.
 | live-term-count | FTS-076 | held | CP4220 | No count-only caller. Enumeration and rank are distinct. |
 | selective-bigrams | FTS-077 | held | CP4230 | Need exact all-rare fallback and unchanged phrase metadata. |
 | reverse-wildcard-index | FTS-078 | held | CP4230 | No reverse dictionary with matching collation, escape and update semantics. |
+| prewhere-stream | CH-001 | represented | CP4251 | Single-source streaming supports PREWHERE. Specialized plans can combine predicates. |
+| ordered-mark-pruning | CH-002 | represented | CP4251 | Ordered JSON and typed columnar marks prune literal ranges. |
+| physical-part-pruning | CH-002 | represented | CP4251 | Validated parts permit a single-part fast path. Preserve multi-part fallback. |
+| partition-predicate-forwarding | CH-003 | represented | CP4251 | Optional CACHE and KEYS resolver retains WHERE evaluation. CP3300 found no concrete backend. |
+| composite-mark-index | CH-U18 | represented | CP4251 | Caller-owned packed bounds support explicit NULL order and unsorted fallback. |
+| sparse-mark-cache | CH-06 | represented | CP4251 | Typed-table range metadata has an opt-in cache independent of physical pruning. |
+| skip-index-explain | CH-U49 C236 | represented | CP4251 | Direct JSON-path equality probes expose selected and rejected marks only. |
+| typed-row-expiry | CH-007 | represented | CP4251 | Indexed purge supports processing and event time with optional scheduled maintenance. |
+| typed-cell-expiry | CH-008 | represented | CP4251 | Cell masking covers reads and statistics. Physical purge emits updates. |
+| expired-row-rollup | CH-009 | represented | CP4251 | Explicit scheduler registration aggregates expired rows without historical replay. |
+| result-settings-fingerprint | CH-02 | represented | CP4251 | Explicit settings fingerprint participates in result-cache identity. |
+| result-cache-counters | C208 | represented | CP4251 | Hit, miss, bypass and eviction counters observe cache outcomes. |
+| namespace-admission-profile | CH-03 | represented | CP4251 | NamespaceQueryGovernor supports profile limits and dry runs. |
+| query-log-rotation | CH-04 | represented | CP4251 | Optional size and age limits bound SQLQueryLog archives. |
+| typed-storage-events | CH-05 | represented | CP4251 | Bounded in-memory event ring records part and merge activity. |
+| async-journal-dedup | CH-U01 CH-017 | represented | CP4251 | Durable keyed retries cost more. Keep persisted fingerprint compatibility. |
+| sql-mutation-dedup | CH-10 | represented | CP4251 | ExecuteSQLMutationIdempotent journals SQL retries separately. |
+| pipeline-insert-identity | C250 | represented | CP4251 | Optional durable AsyncInsertDeduplicator has no in-repository production constructor caller. |
+| async-http-wait | C203 | represented | CP4251 | Admission and durable completion remain distinct HTTP acknowledgment modes. |
+| projection-idempotency | C204 | represented | CP4251 | Projection and refreshed view metadata carry retry identity. |
+| external-order-runs | CH-U02 C228 | represented | CP4251 | Stable sorted runs serve direct external streams. |
+| external-distinct-runs | CH-U04 | represented | CP4251 | External distinct retains exact equality and NULL semantics across runs. |
+| group-merge-budget | C227 | represented | CP4251 | MaxGroupMergeBytes bounds decoded group merge inputs. |
+| external-window-stream | CH-U05 | represented | CP4251 | Direct external streams support bounded window state. |
+| qualify-stage | C220 | represented | CP4251 | Post-window filtering precedes DISTINCT, sorting and limits. |
+| incremental-frame-window | C225 | represented | CP4251 | Repeated ordered frames reuse incremental state. |
+| limit-with-ties | C221 | represented | CP4251 | Boundary ties extend SQL limits deterministically. |
+| journal-mutation-status | CH-U07 | represented | CP4251 | Journal sequences support restart-safe status. Live failure handles are process-local. |
+| mutation-progress | C238 | represented | CP4251 | Queue estimates derive remaining rows and elapsed progress at read time. |
+| projection-advice | CH-012 CH-17 CH-U10 | represented | CP4251 | Opt-in observations inform cost ranking. CP3335 found extra allocations and no production caller. |
+| projection-explain | C237 | represented | CP4251 | Explain reports selection and estimated IO independently of recommendations. |
+| aggregate-frame | CH-U03 C223c | represented | CP4251 | Bounded checksummed HAG1 frames carry versioned state. |
+| aggregate-registry | CH-U03 | represented | CP4251 | Typed dispatch validates exact kind and version with extra cost over direct framing. |
+| hll-register-merge | C223 C223a | represented | CP4251 | Matching precision allows per-register maxima. |
+| count-min-merge | C223 C223b | represented | CP4251 | Matching shapes allow saturating counter merges. |
+| tdigest-centroid-codec | C223 C223d | represented | CP4251 | Compact centroid frames validate order and compression before merging. |
+| bounded-topk-merge | C222 | represented | CP4251 | TopK.Merge combines partition states with bounded capacity. |
+| streaming-sketches | CH-039 | represented | CP4251 | Global approximate distinct and percentile queries stream. Grouped shapes retain fallback. |
+| sql-distinct-state | CH-U42 | represented | CP4251 | SQL HLL state and merge validate precision and empty inputs. |
+| aggregate-combinators | CH-038 CH-36 | represented | CP4251 | SQL supports conditional, OrNull and state operations on supported aggregates. |
+| filtered-aggregate-state | CH-038 CH-36 CH-U44 | represented | CP4251 | Filtered state and merge forms preserve arity checks and FILTER composition. |

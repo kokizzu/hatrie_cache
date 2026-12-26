@@ -69926,3 +69926,30 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   in 0.89s including 22 self-tests. Six immediate temp audits were empty.
 - [ ] Index the remaining 533 core IDs. Global eligibility is unknown.
   Continue inventory expansion independently. No production change.
+
+## CP4251 — ClickHouse ingestion, pruning, expiry and aggregate ownership — 2026-12-26
+
+- [x] Reconciled the four core source tables with INSPIRATION_CROSSWALK.md
+  and BENCHMARK.md. CP3300 separates CH-003 predicate forwarding from
+  CH-002 physical pruning, CH-U18 composite bounds and CH-06 mark caching.
+  CP4183's CH-014b ready heap belongs to the CH-006 dependency queue.
+  Journal status, C238 progress and TTL maintenance have separate owners.
+- [x] CH-U01 and CH-017 share durable async retries. The keyed retry
+  cost 1.27x CPU and bytes and 1.51x allocations versus unkeyed.
+  Keep CH-10 SQL retries, CP3315 pipeline identity, HTTP wait modes
+  and projection metadata distinct. C201's failed adaptive flush stays closed.
+- [x] CH-U02 and C228 share stable runs. DISTINCT, group merge budgets,
+  window streaming and QUALIFY cannot borrow the sort measurements.
+  CP3335's projection observations added 19 allocations per slow query.
+  C237 explains the choice independently.
+- [x] C223 and its variants describe sketch merges and HAG1 framing.
+  CH-U42 through CH-U44 document SQL coverage beyond the older C223 note.
+  CH-U43 already has a ledger entry. Engine CH-038 combinator coverage
+  does not qualify the separate selective bitmap experiment. At 22:12 SGT
+  load was 15.03/15.38/15.95 with 10 runnable, above the 8/8 gate.
+- [x] At 22:12 SGT six catalog checks passed in 0.76s including seven
+  adoption self-tests. Six immediate temporary-file audits returned zero.
+  Added 48 IDs and 54 links. Coverage is 275/760 IDs, 336 links and
+  245 mechanisms (128 represented, 50 excluded, 67 held).
+- [ ] Reconcile 485 remaining IDs before reporting global eligibility.
+  No production code changed or benchmark timing ran.
