@@ -45,6 +45,14 @@ CALL_VARIANTS = {
 }
 
 
+FTS113 = Protocol(
+    "BenchmarkFTS113Heap", ("large", "all", "exact", "replace", "one", "repeated", "custom", "miss"),
+    Path("recovery-artifacts/fts113-001/controls.jsonl"), "Test",
+    ("FTS113Nonfinite", "FTS112Lifecycle", "FTS112Concurrent", "CHU48RankedTokenPostingsIndexScoreOrder",
+     "CHU48RankedTokenPostingsIndexLifecycleAndConcurrentQueries"),
+    package="./hat/hatDataStructure", parity_prefix="FTS113Heap/", candidate="bulk", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS113|FTS112|CHU48RankedTokenPostingsIndex)")
+
 FTS112 = Protocol(
     "BenchmarkFTS112Ranked", ("dense", "repeated", "partial", "sparse", "unicode", "multi", "miss", "empty"),
     Path("recovery-artifacts/fts112-001/controls.jsonl"), "Test",
@@ -230,6 +238,7 @@ RPD101 = Protocol(
     test_pattern="^Test(RPD101|CommandJournalTail(Binary|Structured)|MonitoringJournalTailNegotiatesBinaryAndJSON)")
 
 STRICT_TARGETS = {
+    FTS113.benchmark: ("large", "all"),
     FTS112.benchmark: ("dense", "repeated", "partial"),
     RPD102.benchmark: (),  # Resource savings, with the same time ceiling everywhere.
     FTS109.benchmark: FTS109_TARGETS,
@@ -512,6 +521,29 @@ def call_overlay(tmp, arm):
     return f"-overlay={overlay}"
 
 
+def ranked_heap_overlay(tmp):
+    source = Path("hat/hatDataStructure/chu48_ranked_token_postings_index.go").resolve()
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "9bdc65d04fae1cd83c49e21dad3d8f1658a006863e130a6d576e21a9374dc360":
+        raise RuntimeError("review ranked heap inputs against CP4289")
+    push = "\t\t\theap.Push(&top, candidate)"
+    if raw.decode().count(push) != 1:
+        raise RuntimeError("missing unique ranked heap push")
+    # Custom K1 can produce unordered scores. Preserve incremental insertion there.
+    branch = ("\t\t\tif k1 != DefaultTokenPostingsRankK1 {\n"
+              "\t\t\t\theap.Push(&top, candidate)\n"
+              "\t\t\t} else {\n"
+              "\t\t\t\ttop = append(top, candidate)\n"
+              "\t\t\t\tif len(top) == limit {\n"
+              "\t\t\t\t\theap.Init(&top)\n"
+              "\t\t\t\t}\n\t\t\t}")
+    modified = Path(tmp) / source.name
+    modified.write_text(raw.decode().replace(push, branch))
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={config}"
+
+
 def ranked_posting_overlay(tmp):
     source = Path("hat/hatDataStructure/chu48_ranked_token_postings_index.go").resolve()
     raw = source.read_bytes()
@@ -786,9 +818,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark == FTS112.benchmark and parity_only and not race:
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark) and parity_only and not race:
+                    label = "FTS113 " if spec.benchmark == FTS113.benchmark else "FTS112 "
                     for line in checks.splitlines():
-                        if "FTS112 " in line and "allocs=" in line:
+                        if label in line and "allocs=" in line:
                             print(arm, line.strip())
                 names = subprocess.check_output([binary, "-test.list=^" + spec.benchmark + "$"],
                                                 cwd=tmp, env=env, text=True)
@@ -886,6 +919,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
+    group.add_argument("--fts113", choices=("parity", "race", "paired"))
     group.add_argument("--fts112", choices=("parity", "race", "paired"))
     group.add_argument("--fts111", choices=("parity", "race", "paired"))
     group.add_argument("--fts110", choices=("parity", "race", "paired"))
@@ -921,6 +955,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts113:
+            ok = paired_binaries(FTS113, ranked_heap_overlay, args.fts113 != "paired", args.fts113 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts112:
             ok = paired_binaries(FTS112, ranked_posting_overlay, args.fts112 != "paired", args.fts112 == "race")

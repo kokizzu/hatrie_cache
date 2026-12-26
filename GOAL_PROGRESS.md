@@ -70634,3 +70634,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   checks passed in 0.60s and race-t-peer-pool passed in 2.94s.
   Scratch removal and temporary audits verified. Published the two
   fixture corrections separately as 242d60ab8 at 02:54.
+
+## CP4289 — FTS-113 bulk ranked heap — 2026-12-27
+
+- [x] At 02:57 SGT on cfb3dc796 the agent-tools test target passed
+  16 existing checks in 0.41s and ten new checks in 3.24s. Rejected
+  unconditional bulk fill due to different ordering with NaN scores.
+  Two runner tests failed as expected before registration (4.56s).
+  At 02:58 test-fts073-controls passed all 58 in 4.62s.
+- [x] At 02:58 fts113-parity passed in 19.47s (15.56s and 3.41s
+  compilation). At 02:59 fts113-race passed in 38.09s (24.32s and
+  8.01s compilation). Both builds verified eight cases and five
+  additional checks. Six allocation wins and two ties in BENCHMARK.md.
+  At 03:00 fts112-parity verified the shared recipe in 19.61s
+  (15.79s and 3.43s compilation). All 16 prior readings matched.
+  Three private directories were removed and temporary audits were empty.
+- [ ] Measure FTS-113 time and bytes after the host gate passes.
+  At 03:00 load 12.54/11.41/11.81 and 11 runnable exceeded the limits.
+  The candidate remains test-only and no timing receipt was claimed.

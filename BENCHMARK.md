@@ -49075,3 +49075,45 @@ and at most 5% spread in each arm and paired ratios. Require at least
 repeated and partial queries and at most 5% slowdown elsewhere.
 Reject increased bytes or allocations in any pair. Stop on failure.
 The allocation screen alone establishes no latency improvement.
+
+## CP4289 — FTS-113 ranked heap initialization — 2026-12-27
+
+MatchRankedInto currently pushes each of the first K scored rows
+through heap.Interface. The isolated candidate appends those rows
+directly for the default normalized K1 and calls heap.Init when the
+limit is reached. Shorter results only need the existing final sort.
+The candidate leaves the union, scoring, replacements and output copy
+unchanged. It does not combine FTS-112, WAND or ranked output reuse.
+
+Reject unconditional bulk construction. TestFTS113Nonfinite uses
+four rows with term frequencies 1, 1, 16 and 1. With K1 set to
+MaxFloat64 and B set to 1 the third score is NaN. Sorting the
+incomplete five-slot buffer in posting order changes the result.
+Keep incremental pushes for custom K1. Check the exact returned row
+order and score bits for limits 1 through 5.
+
+Go 1.26.11 linux/amd64 on cfb3dc796, 8,194 documents, MatchRanked
+allocations per call via testing.AllocsPerRun(5). Index construction
+is excluded. Each block represents about 10% of baseline allocations
+saved, rounded to the nearest block.
+
+| Case | Limit | Current | Bulk | Saved | Reduction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| large | 4096 | 4140 | 44 | 4096 | ██████████ |
+| all | 10000 | 8241 | 47 | 8194 | ██████████ |
+| exact | 65 | 89 | 24 | 65 | ███████ |
+| replace | 100 | 136 | 36 | 100 | ███████ |
+| one | 1 | 28 | 27 | 1 | – |
+| repeated | 10 | 44 | 34 | 10 | ██ |
+| custom | 100 | 136 | 136 | 0 | – |
+| miss | 100 | 2 | 2 | 0 | – |
+
+Use `make fts113-parity` and `make fts113-race` before timing. On
+clean synchronized master, `make fts113-paired` requires load averages
+below 8 and at most 8 runnable. Pin one CPU for eight alternating
+200 ms pairs per case per phase. Finish all unchanged controls first.
+Require equal control resources and ratios within 5% of unity, and
+arm and ratio spreads within 5% throughout. Require at least 10%
+improvement in median time and paired ratio for large and all, at
+most 5% slowdown elsewhere and no byte or allocation increase in
+any pair. Stop at the first failure. No latency claim.
