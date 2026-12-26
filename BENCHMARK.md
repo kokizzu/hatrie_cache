@@ -49375,3 +49375,48 @@ match resources and stay within 5% of unity. Require at least 10%
 lower median time and median ratio for exhausted and third, at most
 5% slowdown elsewhere and no byte or allocation increase in any pair.
 Stop on first failure. No production change or latency claim.
+
+## CP4306 — FTS-123 exact phrase realignment — 2026-12-27
+
+Base 81ee5da06. Suppose a phrase starts at s and its first i terms
+matched consecutive positions. If the first occurrence of term i
+(zero-based) after s+i−1 is p > s+i, every later start t < p−i
+would require that term strictly between s+i−1 and p. There is no
+such occurrence. Seek the first remaining start at or above p−i.
+The equality case must be retained. Apply only with maxGap zero.
+For "alpha x alpha x beta" with one intervening word allowed,
+the second alpha matches and a fixed offset jump would miss it.
+Leave exhausted lists on the baseline path to isolate this from
+FTS-122. CP2838 changed membership across rows, a separate operation.
+
+TestFTS123ExactSQL compares five unindexed SQL phrase queries over
+eight documents with indexed LookupText. Retain CP4305's 17,496
+proximity comparisons. Each benchmark lookup uses 128 identical
+bodies with distinct IDs. Late and third match at the final start
+after 128 alphas or 64 alpha-beta pairs. PastEnd overshoots the
+last possible start. Between lands between starts. Repeat checks
+overlapping tokens. First, exhausted and bounded are controls.
+
+Require `make fts123-parity` and `make fts123-race` before timing.
+Run `make fts123-paired` on clean synchronized master with all load
+averages below eight and at most eight runnable. Pin one CPU. Use
+eight alternating 200 ms pairs per workload in each phase. Require
+both arm spreads and paired ratio spread within 5%. Every unchanged
+pair must match resources and be within 5% of unity. Require at least
+10% improvement in median time and median paired ratio for late,
+third and pastEnd, at most 5% slowdown elsewhere and no increase in
+bytes or allocations in any pair. Stop on first failure.
+
+Go 1.26.11 linux/amd64. `make fts123-parity` used testing.AllocsPerRun(5).
+All eight allocation differences were zero. No production edit or speed claim.
+
+| Workload | Baseline allocs | Realigned allocs | Saved |
+| --- | ---: | ---: | ---: |
+| late | 261 | 261 | 0 |
+| third | 261 | 261 | 0 |
+| pastEnd | 4 | 4 | 0 |
+| between | 261 | 261 | 0 |
+| repeat | 261 | 261 | 0 |
+| first | 261 | 261 | 0 |
+| exhausted | 4 | 4 | 0 |
+| bounded | 261 | 261 | 0 |

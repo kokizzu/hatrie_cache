@@ -63,6 +63,12 @@ FTS122 = Protocol(
     package="./hat/hatSchema", parity_prefix="FTS122Lookup/", candidate="stop", duration="200ms", pairs=8,
     test_pattern="^Test(FTS122|TT024TextIndex(IsOptIn|PreservesRepeated|Maintains|BinaryPersistence|Union))")
 
+FTS123 = Protocol(
+    "BenchmarkFTS123Alignment", ("late", "third", "pastEnd", "between", "repeat", "first", "exhausted", "bounded"),
+    Path("recovery-artifacts/fts123-001/controls.jsonl"), "Test",
+    FTS122.required + ("FTS123ExactSQL",), package=FTS122.package, parity_prefix="FTS123Alignment/",
+    candidate="align", duration="200ms", pairs=8, test_pattern=FTS122.test_pattern.replace("FTS122", "FTS12[23]"))
+
 FTS114 = Protocol(
     "BenchmarkFTS114Required", ("first", "middle", "last", "complete", "shortMiss", "shortHit", "unicode", "tokenless"),
     Path("recovery-artifacts/fts114-001/controls.jsonl"), "Test",
@@ -298,6 +304,7 @@ STRICT_TARGETS = {
     SUB001.benchmark: ("large", "fanout"),
     FTS114.benchmark: ("first", "middle"),
     FTS122.benchmark: ("exhausted", "third"),
+    FTS123.benchmark: ("late", "third", "pastEnd"),
     FTS113.benchmark: ("large", "all"),
     FTS112.benchmark: ("dense", "repeated", "partial"),
     RPD102.benchmark: (),  # Resource savings, with the same time ceiling everywhere.
@@ -702,23 +709,52 @@ def subscription_overlay(tmp):
     return f"-overlay={config}"
 
 
-def position_overlay(tmp):
+def position_inputs():
     source = Path("hat/hatSchema/text_index.go").resolve()
     raw = source.read_bytes()
     fixture = source.with_name("fts122_positions_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "f52d4553e278d613546cafea58c087fdc5e76280c65cad9101313b31894a8f2e"
             or hashlib.sha256(fixture).hexdigest() != "43333afce45ddc2863fd353ba94380ad73e52fd534e3e9a95f3d8e30b96a2959"):
         raise RuntimeError("review positional inputs against CP4305")
+    return source, raw.decode()
+
+
+def alignment_overlay(tmp):
+    source, text = position_inputs()
+    fixture = source.with_name("fts123_alignment_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "aebcd861d97bb12bd82fc347360434f6c74a3ed3396b2430b454d9192262de76":
+        raise RuntimeError("review alignment fixture against CP4306")
+    # After matching i consecutive positions, the next term at p
+    # cannot align with a start below p-i. Never skip for positive gaps.
+    loop = "for _, start := range positions[0] {"
+    miss = "if next >= len(nextPositions) || nextPositions[next]-last-1 > maxGap {"
+    if text.count(loop) != 1 or text.count(miss) != 1:
+        raise RuntimeError("unexpected position loop")
+    text = text.replace(loop, "starts := positions[0]\n\tfor len(starts) != 0 {\n"
+                        "\t\tstart := starts[0]\n\t\tstarts = starts[1:]")
+    text = text.replace(miss, miss + "\n\t\t\t\tif maxGap == 0 && next < len(nextPositions) && len(starts) > 0 {\n"
+                        "\t\t\t\t\ttarget := nextPositions[next] - queryIndex\n"
+                        "\t\t\t\t\tif starts[0] < target {\n"
+                        "\t\t\t\t\t\tstarts = starts[sort.SearchInts(starts, target):]\n"
+                        "\t\t\t\t\t}\n\t\t\t\t}")
+    return write_position_overlay(tmp, source, text)
+
+
+def position_overlay(tmp):
+    source, text = position_inputs()
     # Later starts cannot lower any preceding greedy successor. A gap
     # miss alone is recoverable, so keep trying starts in that case.
     old = "if next >= len(nextPositions) || nextPositions[next]-last-1 > maxGap {"
     new = ("if next >= len(nextPositions) {\n\t\t\t\treturn false\n\t\t\t}\n"
            "\t\t\tif nextPositions[next]-last-1 > maxGap {")
-    text = raw.decode()
     if text.count(old) != 1:
         raise RuntimeError("unexpected position check")
+    return write_position_overlay(tmp, source, text.replace(old, new))
+
+
+def write_position_overlay(tmp, source, text):
     modified = Path(tmp) / source.name
-    modified.write_text(text.replace(old, new))
+    modified.write_text(text)
     config = Path(tmp) / "overlay.json"
     config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
     return f"-overlay={config}"
@@ -1046,7 +1082,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark, SUB001.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark,
+                                      FTS123.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
@@ -1150,6 +1187,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
+    group.add_argument("--fts123", choices=("parity", "race", "paired"))
     group.add_argument("--sub001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
@@ -1202,6 +1240,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.sub001:
             ok = paired_binaries(SUB001, subscription_overlay, args.sub001 != "paired", args.sub001 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts123:
+            ok = paired_binaries(FTS123, alignment_overlay, args.fts123 != "paired", args.fts123 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts122:
             ok = paired_binaries(FTS122, position_overlay, args.fts122 != "paired", args.fts122 == "race")

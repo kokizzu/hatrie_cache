@@ -71003,3 +71003,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run fts122-paired after publication and host recovery. Load
   11.71/12.50/12.84 exceeded eight. Require stable unchanged controls
   before comparing latency and bytes. No speed claim.
+
+## CP4306 — Exact phrase lead realignment — 2026-12-27 SGT
+
+- [x] On 81ee5da06 agent-tools test PKG=./hat/hatSchema
+  RUN='^Test(FTS12[23]|TT024TextIndex(IsOptIn|PreservesRepeated|Maintains|BinaryPersistence|Union))'
+  passed 18 checks at 04:42 (0.76s), then 28 (1.39s). Added 40
+  exact-phrase SQL comparisons alongside the 17,496 CP4305 cases.
+  BENCHMARK.md records the safe lower bound and a bounded-gap
+  counterexample. Neither CP2838 nor FTS-122 is part of this candidate.
+- [x] test-fts073-controls first failed on missing FTS123 registration
+  (4.78s), then passed 65 checks at 04:43 (4.82s). Dry-run verified
+  the three new targets and fts122-parity. At 04:44 heavy TARGET=fts123-parity
+  passed eight workloads and seven checks per build in 25.65s
+  (23.50s and 1.56s compilation). At 04:45 heavy TARGET=fts123-race
+  passed both builds in 49.24s (40.42s and 3.88s compilation).
+  Scratch removed and cleanup audits clear. All allocations tied.
+- [ ] Run fts123-paired after clean publication and host recovery.
+  Load 16.16/13.17/12.87 exceeded eight. Require unchanged controls
+  before comparing late, third and pastEnd. No production change.
