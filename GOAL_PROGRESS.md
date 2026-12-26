@@ -71300,3 +71300,27 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Defer rpd150-paired until host recovery (16.14/18.27/17.75,
   13 runnable). Require unchanged controls, then paired time and bytes
   and end-to-end fallback measurements. CP4317 remains closed.
+
+## CP4319 — RPD-151 through RPD-158 journal parsing — 2026-12-27
+
+- [x] Compared Redpanda storage/parser.cc against active journal scan,
+  replay, tail and compaction on 077b1116b. RPD-154 shares RPD-118's
+  exclusion. Preserve REJ-CH004-TTG10-RANGED-REPLAY-SKIPS-EXCLUDED-CORRUPTION-001.
+  Ordinary replay can apply a prefix before a later error. Progress
+  replay checks the complete input first. No ranged shortcut retried.
+- [x] At 06:25 eight existing checks passed (2.18s). Added two
+  characterization tests. Ten checks passed normally at 06:26
+  (16.05s), then with GOFLAGS=-race at 06:27 (36.34s). Two TR008
+  reader checks passed (0.57s). All four owned-temp audits were empty.
+- [x] Reject verbatim retained-frame copying. Compaction rewrites
+  mixed-format records, normalizes a redundant length, emits a
+  checkpoint and drops a torn suffix. A complete malformed record
+  or invalid sequence must leave the old file intact. A visitor
+  failure returns the prior valid position. Parse failure returns
+  zero. Do not treat a terminated all-zero line as preallocation.
+  No production edits or timing for these incompatible changes.
+- [x] At 06:28 nine audit cases passed. All 158 Redpanda rows
+  occur exactly once in the classifications (46 overlaps, 45 held,
+  67 excluded). The ledger maps 913 IDs through 1,093 edges to
+  860 mechanisms (563 represented, 155 excluded, 142 held). Zero
+  production eligible. Load 18.34/18.01/17.64 still exceeds eight.

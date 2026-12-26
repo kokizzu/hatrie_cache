@@ -29,7 +29,8 @@ CP4307 adds nine batch cache decisions for 131 rows.
 CP4310 adds seven compression decisions for 138 rows.
 CP4313 adds ten wire decisions for 148 rows.
 CP4316 adds buffered generation replay for 149 rows.
-CP4318 adds replay metadata reuse for 150 rows total. It remains a
+CP4318 adds replay metadata reuse for 150 rows.
+CP4319 adds eight journal parser decisions for 158 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -252,6 +253,14 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-148 | [Accumulate integer groups while reading](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/vint.h) | var_decoder::accept combines each seven-bit group. readCompactUvarint checks the full outer encoding for minimal width. | Hold. REJ-COMPACT-PREFIX-NATIVE-001 increased the native frame. The packed variant tied native size only. Preserve overflow and read traces. Do not revive either schedule unchanged. |
 | RPD-149 | [Buffer sequential segment reads](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/segment_reader.cc) | Redpanda segment_reader::data_stream configures a read buffer. After optimistic capture retries, buildPebbleGenerationSST replays a local file with three separate reads per nonempty record. RPD-055 instead prefetches remote chunks. | CP4317 rejected writer-buffer reuse. Four dirty saves retained 256 KiB extra buffer storage through ingestion in all eight pairs. Require different ownership and no spool growth before reconsideration. |
 | RPD-150 | [Scope batch header state to the parser](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc) | continuous_batch_parser resets its header between batches. Adapt that lifetime to one Pebble generation replay. Reuse a fixed header and key scratch up to 256 bytes, keeping returned keys and payloads independent. | Hold. CP4317 rejected extending the writer buffer lifetime. This reader leaves the spool layout and writer release unchanged. FTS-062 concerns the separate SST output buffer. Require independent allocation, heap and timing evidence. |
+| RPD-151 | [Copy the accepted body after header transformation](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc) | copy_helper::run writes a new header and the original body. Hatrie rewrites accepted records in the selected format. | Exclude verbatim compaction. TestRPD151CompactionRewritesRetainedFrames demonstrates nonminimal binary lengths and mixed JSON and binary input. |
+| RPD-152 | [Return consumed bytes on partial success](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc) | continuous_batch_parser::consume can report a positive byte count despite a later failure. Hatrie distinguishes visitor refusal, parse errors and incomplete records. | Exclude a uniform partial count. TestRPD152JournalScanBoundaries requires a valid prefix for visitor errors but zero for malformed complete records. |
+| RPD-153 | [Detect preallocated zero headers](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc) | read_header_impl recognizes zero-filled preallocation. Hatrie dispatches nonmagic input to a JSON line reader. | Exclude treating zeros as end of file. TestRPD152JournalScanBoundaries rejects a terminated zero-filled line and preserves the original on compaction failure. |
+| RPD-154 | [Stop scanning at the consumer boundary](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc) | consume_header allows stop_parser before reading a body. A full Tail page still needs later validation and LastSequence. | Exclude under RPD-118. TestCommandJournalReplayValidatesExcludedSegments covers both sides of the cursor. Keep the M232 ranged replay rejection closed. |
+| RPD-155 | [Check header integrity separately before reading records](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc) | read_header_impl validates an independent header CRC. Hatrie's binary prefix carries magic and a variable-length size. | Exclude adding a checksum field. Existing records lack that field. TestJRN003Size also accepts nonminimal lengths. |
+| RPD-156 | [Require complete input before forwarding records](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc) | verify_read_iobuf checks exact length before copy_helper emits a batch. readCommandJournalBinaryEntry uses io.ReadFull before decode and callback. | Represented. TestRPD152JournalScanBoundaries checks every partial second frame. An incomplete active tail does not reach the visitor. |
+| RPD-157 | [Advance physical offsets from the declared batch size](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc) | consume_header advances the physical cursor for accepted and skipped batches. Hatrie can report encoded physical bytes separately from decoded lengths. | Exclude using logical size as physical progress. encryptedFrameReader.PhysicalBytes tracks consumed encoded frames. Preserve TR008 legacy and truncated tail handling. |
+| RPD-158 | [Buffer output until transform completion](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc) | copy_helper::run flushes the output stream after the copy loop. writeFileAtomicStream already buffers and flushes before sync, close and rename. | Represented. TestRPD152JournalScanBoundaries verifies that a later decode or sequence failure never publishes partial output. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -284,9 +293,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 150-row screen classifies no implementation-ready candidates,
-forty-four existing or partial overlaps, forty-five conditional or parked patterns,
-and sixty-one exclusions. RPD-002's remote upload/backup residual is now parked
+The current 158-row screen classifies no implementation-ready candidates,
+forty-six existing or partial overlaps, forty-five conditional or parked patterns,
+and sixty-seven exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

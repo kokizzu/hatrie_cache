@@ -834,7 +834,7 @@ that each mapping covers the source's full scope and remains current.
 | bitmap-result-isolation | FTS-119 CH-38 CH-U08 | represented | CP4296 | Copy compressed bitmap containers on typed result publication and retrieval. Preserve sparse and dense encoding. |
 | ranked-buffer-selection | FTS-120 CH-U48 | held | CP4299 | Repeated median trimming needs bounded scratch and evidence of frequent replacements. Preserve nonfinite order. |
 | ranked-equal-score-rejection | FTS-121 CH-U48 CH-25 | represented | CP4299 | Increasing posting IDs lose equal-score comparisons against the worst retained row once full. |
-| journal-prefix-seek | RPD-118 | excluded | CP4300 | maybe_track accumulates batch sizes between index entries. Hatrie Tail and ReplayThrough must detect damage before the cursor and past the target. |
+| journal-prefix-seek | RPD-118 RPD-154 | excluded | CP4319 | CP4300 indexed seeking and CP4319 consumer stop both bypass validation. Hatrie Tail and ReplayThrough must detect damage before the cursor and past the target. |
 | batch-time-monotonicity | RPD-119 | excluded | CP4300 | maybe_track compares consecutive time bounds. Journal ranges use sequence numbers. Sequence validation cannot establish monotone event times. |
 | derived-segment-index-rebuild | RPD-120 | excluded | CP4300 | materialize_index_from_file distinguishes a decoder failure from a short read. Hatrie uses authoritative archive records and filename bounds without a derived sidecar. |
 | clean-segment-index-flush | RPD-121 | excluded | CP4300 | flush checks _needs_persistence. Hatrie has no segment sidecar flush. Journal checkpoints advance replay state. |
@@ -878,3 +878,10 @@ that each mapping covers the source's full scope and remains current.
 | sql-regex-literal-match | FTS-134 | held | CP4315 | Use a byte search for plain literal boolean matches only. Anchored one-pass expressions can also report a complete prefix. Require paired timing and bytes. |
 | pebble-generation-read-window | RPD-149 | held | CP4317 | Reject CP4316 reuse. Four dirty saves held 256 KiB of buffers through ingestion in all eight pairs. Timing closed until ownership changes. |
 | pebble-replay-metadata | RPD-150 | held | CP4318 | Keep header and bounded key scratch local to a replay. No writer alias, read-ahead or change to spool layout. Require independent memory and timing checks. |
+| journal-copy-body | RPD-151 | excluded | CP4319 | copy_helper::run writes a new header and the original body. Hatrie rewrites accepted records in the selected format. |
+| journal-partial-result | RPD-152 | excluded | CP4319 | continuous_batch_parser::consume can report a positive byte count despite a later failure. Hatrie distinguishes visitor refusal, parse errors and incomplete records. |
+| journal-zero-padding | RPD-153 | excluded | CP4319 | read_header_impl recognizes zero-filled preallocation. Hatrie dispatches nonmagic input to a JSON line reader. |
+| journal-header-integrity | RPD-155 | excluded | CP4319 | read_header_impl validates an independent header CRC. Hatrie's binary prefix carries magic and a variable-length size. |
+| journal-complete-body | RPD-156 | represented | CP4319 | verify_read_iobuf checks exact length before copy_helper emits a batch. readCommandJournalBinaryEntry uses io.ReadFull before decode and callback. |
+| journal-physical-offset | RPD-157 | excluded | CP4319 | consume_header advances the physical cursor for accepted and skipped batches. Hatrie can report encoded physical bytes separately from decoded lengths. |
+| journal-transform-flush | RPD-158 | represented | CP4319 | copy_helper::run flushes the output stream after the copy loop. writeFileAtomicStream already buffers and flushes before sync, close and rename. |
