@@ -821,3 +821,4 @@ that each mapping covers the source's full scope and remains current.
 | throughput-command-selection | RPD-110 | excluded | CP4288 | Changes quota eligibility by operation. |
 | token-refill-threshold | RPD-111 | excluded | CP4288 | Deferred credit changes Allow and AllowN results. |
 | ranked-bulk-heap | FTS-113 CH-U48 | held | CP4289 | Default K1 bulk initialization passed parity and race. Preserve custom K1 insertion order. Timing and bytes remain open. |
+| required-token-miss | FTS-114 FTS-074 CH-25 | held | CP4290 | Stop MatchAllInto on missing required tokens. Distinct from distributed scheduling. Await timing and bytes. |

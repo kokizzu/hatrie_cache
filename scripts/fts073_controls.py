@@ -45,6 +45,14 @@ CALL_VARIANTS = {
 }
 
 
+FTS114 = Protocol(
+    "BenchmarkFTS114Required", ("first", "middle", "last", "complete", "shortMiss", "shortHit", "unicode", "tokenless"),
+    Path("recovery-artifacts/fts114-001/controls.jsonl"), "Test",
+    ("FTS114RequiredLifecycle", "CH025TokenPostingsIndexConcurrentMixedOperations",
+     "CH025TokenPostingsIndexZeroValueAndDensePosting", "CH025TokenPostingsIndexPublicAPI"),
+    package="./hat/hatDataStructure", parity_prefix="FTS114Required/", candidate="required", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS114|CH025TokenPostingsIndex)")
+
 FTS113 = Protocol(
     "BenchmarkFTS113Heap", ("large", "all", "exact", "replace", "one", "repeated", "custom", "miss"),
     Path("recovery-artifacts/fts113-001/controls.jsonl"), "Test",
@@ -238,6 +246,7 @@ RPD101 = Protocol(
     test_pattern="^Test(RPD101|CommandJournalTail(Binary|Structured)|MonitoringJournalTailNegotiatesBinaryAndJSON)")
 
 STRICT_TARGETS = {
+    FTS114.benchmark: ("first", "middle"),
     FTS113.benchmark: ("large", "all"),
     FTS112.benchmark: ("dense", "repeated", "partial"),
     RPD102.benchmark: (),  # Resource savings, with the same time ceiling everywhere.
@@ -519,6 +528,31 @@ def call_overlay(tmp, arm):
     overlay = folder / "overlay.json"
     overlay.write_text(json.dumps({"Replace": {str(p): str(folder / p.name) for p in (source, target)}}))
     return f"-overlay={overlay}"
+
+
+def required_posting_overlay(tmp):
+    source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "324ba0eef678dedbf6ce1976e1c32e9086f652a1d2b8855a1aac3d72e00ca462":
+        raise RuntimeError("review required posting inputs against CP4290")
+    lookup = ("\ttermIDs := index.lookupTermIDsLocked(tokens)\n"
+              "\tif len(termIDs) != len(tokens) {\n\t\treturn dst\n\t}")
+    if raw.decode().count(lookup) != 1:
+        raise RuntimeError("missing unique MatchAllInto lookup")
+    # MatchAnyInto still skips absent terms. MatchAllInto requires every term.
+    required = ("\tfirst, ok := index.termIDs[tokens[0]]\n"
+                "\tif !ok {\n\t\treturn dst\n\t}\n"
+                "\ttermIDs := make([]uint32, len(tokens))\n"
+                "\ttermIDs[0] = first\n"
+                "\tfor i, token := range tokens[1:] {\n"
+                "\t\tid, ok := index.termIDs[token]\n"
+                "\t\tif !ok {\n\t\t\treturn dst\n\t\t}\n"
+                "\t\ttermIDs[i+1] = id\n\t}")
+    modified = Path(tmp) / source.name
+    modified.write_text(raw.decode().replace(lookup, required))
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={config}"
 
 
 def ranked_heap_overlay(tmp):
@@ -818,8 +852,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark) and parity_only and not race:
-                    label = "FTS113 " if spec.benchmark == FTS113.benchmark else "FTS112 "
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark) and parity_only and not race:
+                    label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
                         if label in line and "allocs=" in line:
                             print(arm, line.strip())
@@ -919,6 +953,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
+    group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
     group.add_argument("--fts112", choices=("parity", "race", "paired"))
     group.add_argument("--fts111", choices=("parity", "race", "paired"))
@@ -955,6 +990,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts114:
+            ok = paired_binaries(FTS114, required_posting_overlay, args.fts114 != "paired", args.fts114 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts113:
             ok = paired_binaries(FTS113, ranked_heap_overlay, args.fts113 != "paired", args.fts113 == "race")

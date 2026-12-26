@@ -70652,3 +70652,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Measure FTS-113 time and bytes after the host gate passes.
   At 03:00 load 12.54/11.41/11.81 and 11 runnable exceeded the limits.
   The candidate remains test-only and no timing receipt was claimed.
+
+## CP4290 — FTS-114 required term lookup — 2026-12-27
+
+- [x] On 11383af57 at 03:03 SGT eight existing CH025 checks passed
+  in 0.39s. At 03:04 ten new checks passed in 3.59s on unchanged
+  production. Two runner tests failed before registration (4.80s).
+  At 03:05 test-fts073-controls passed all 59 tests in 15.03s.
+- [x] At 03:05 fts114-parity passed in 20.01s (16.16s and 3.41s
+  compilation). At 03:06 fts114-race passed in 37.61s (24.34s and
+  8.26s compilation). Each build passed eight workloads and four
+  additional checks. The long first miss saved one allocation. Seven
+  controls tied. At 03:06 fts113-parity matched all 16 prior readings
+  after the shared reporting change in 19.99s (16.00s and 3.50s
+  compilation). All three scratch paths and temporary audits were clear.
+- [ ] Qualify time and bytes via fts114-paired when the host permits.
+  At 03:06 load 16.45/12.97/12.15 with ten runnable exceeded the gate.
+  No receipt claimed and no production edit.

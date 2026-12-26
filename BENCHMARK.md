@@ -49117,3 +49117,40 @@ arm and ratio spreads within 5% throughout. Require at least 10%
 improvement in median time and paired ratio for large and all, at
 most 5% slowdown elsewhere and no byte or allocation increase in
 any pair. Stop at the first failure. No latency claim.
+
+## CP4290 — FTS-114 required term lookup — 2026-12-27
+
+On 11383af57 MatchAllInto looks up every normalized term before it
+compares the number found with the number requested. The test overlay
+returns the original destination on the first miss. It checks the
+first token before allocating the ID slice. Tokenization, sorting,
+deduplication, read lock, posting selection and MatchAnyInto are
+unchanged. The phrase resolver already stops on a miss but allocates
+its ID slice first. Keep the CH-U13 stack scratch controls closed.
+
+The long queries have 128 sorted distinct terms. From the loop bounds
+the overlay does 1, 64 or 128 lookups for first, middle and last
+misses. These counts exclude normalization and imply no timing result.
+Go 1.26.11 linux/amd64, testing.AllocsPerRun(5) on MatchAllInto with
+a one-row prefix and capacity eight. Each block is one allocation.
+
+| Case | Baseline | Candidate | Allocations per call |
+| --- | ---: | ---: | --- |
+| first | 6 | 5 | ██████ → █████ |
+| middle | 6 | 6 | ██████ → ██████ |
+| last | 6 | 6 | ██████ → ██████ |
+| complete | 7 | 7 | ███████ → ███████ |
+| shortMiss | 2 | 2 | ██ → ██ |
+| shortHit | 2 | 2 | ██ → ██ |
+| unicode | 3 | 3 | ███ → ███ |
+| tokenless | 1 | 1 | █ → █ |
+
+Run `make fts114-parity` and `make fts114-race` before timing. On
+clean synchronized master use `make fts114-paired` with all load
+averages below 8 and at most eight runnable. Pin one CPU and run
+eight alternating 200 ms pairs per case per phase. Complete unchanged
+controls first with equal resources and each ratio within 5% of
+unity. Require both arm spreads and paired ratio spread within 5%
+throughout. First and middle must each improve median time and
+median paired ratio by at least 10%. Allow at most 5% slowdown
+elsewhere and no per-pair byte or allocation increases. Stop on failure.

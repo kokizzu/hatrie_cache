@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 113 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 114 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -128,6 +128,7 @@ are not Hatrie measurements.
 | FTS-111 | [Lucene ConjunctionDISI bitset membership checks](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/ConjunctionDISI.java) | BITMAP_CONTAINS over a pair of bitmaps builds a result used for one probe. TestFTS111Membership compares direct probes with materialized AND, OR and XOR. Keep both operand evaluations and their error order. | Hold for race, time and bytes. CP4283 observed zero allocations on all twelve evaluator cases. FTS-110 needs cardinality and CH-38 selective probes return full sets. Do not reuse the failed TR-26 intersection calibration. |
 | FTS-112 | [Lucene BooleanQuery single scoring clause rewrite](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/BooleanQuery.java) | MatchRankedInto rebuilds a bitmap when one term resolves. TestFTS112Ranked checks exact score bits, ties and repeated query weights while reusing that posting under the read lock. | Hold for time and bytes. CP4287 found five allocation wins and three ties. CH-U48 WAND and output reuse failed controls on different mechanisms. |
 | FTS-113 | [Lucene PriorityQueue.addAll bottom-up heap construction](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/PriorityQueue.java) | MatchRankedInto can append the first K ranked rows and heapify once when full. TestFTS113Nonfinite shows why custom K1 must retain insertion order. | Hold for time and bytes. CP4289 recorded six allocation wins and two ties. FTS-112 skips a posting union. The closed CH-U48 output and WAND trials changed different stages. |
+| FTS-114 | [Lucene BooleanWeight.scorerSupplier stops at an absent required scorer](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/BooleanWeight.java) | MatchAllInto resolves sorted tokens through a helper that skips misses for MatchAnyInto. TestFTS114Required checks stopping on the first absent required token and delaying ID storage until the first hit. | Hold for latency and bytes. CP4290 saved one allocation on the long first miss. Keep the unstable CH-U13 scratch controls closed. FTS-058 changes clause ordering and FTS-074 also covers distributed warmup. |
 
 ## Screen result
 
@@ -377,6 +378,7 @@ CP4276 adds SQL set cardinality for 110 rows.
 CP4283 adds direct SQL bitmap membership for 111 rows.
 CP4287 adds ranked single-posting reuse for 112 rows.
 CP4289 adds ranked heap initialization for 113 rows.
+CP4290 adds required term lookup for 114 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,
