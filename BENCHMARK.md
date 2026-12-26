@@ -48412,3 +48412,42 @@ second phase start. Fixture setup and EXPLAIN stay outside the timed
 ExecuteQueryParameters loop. Binary hashes and raw pairs go into
 controls.jsonl and comparison.jsonl under recovery-artifacts/fts082-001.
 Neither parity mode records timing receipts.
+
+## RPD-066 filtered journal replay reservation — 2026-12-26
+
+`make -s test-rpd066-replay` compares archived 4d29671dc with a private
+copy that reserves replay slots only at the first matching append.
+The fixture contains five records across three prefixes. The values below
+are slice capacity times the 224-byte CommandJournalRecord size on this
+host. They exclude allocator rounding, nested data, channels and scan
+buffers. Bars show the fraction of reserved slot bytes saved.
+
+| Case | Primary bytes | Lazy bytes | Saved |
+| --- | ---: | ---: | --- |
+| missingPrefix | 224000 | 0 | ██████████ 100% |
+| missingSpace | 2240000 | 0 | ██████████ 100% |
+| atTail | 224000 | 0 | ██████████ 100% |
+| one | 224000 | 224000 | 0% |
+| limit | 224 | 224 | 0% |
+| exact | 448 | 448 | 0% |
+| after | 224 | 224 | 0% |
+
+The maximum replay limit applies to missingSpace. The default is 1,000
+for missingPrefix, atTail and one. Once a record matches, reservation
+stays unchanged. This is a private filtered replay change only. Keep
+the scan and gap checks even for an empty result.
+
+Before adoption compare uninstrumented Subscribe and SubscribeSpace on
+the same five records, draining returned matches and closing each reader
+inside timing. Use Buffer 4 for the seven cases above. The limit case
+must return the replay-limit error. Use Buffer 128 for a full-prefix
+match on 100 identical keys and a 100-record mixed-space replay. Verify
+replay-limit errors, exact records, cancellation and gap detection first.
+Require all load averages below 8 and at most 8 runnable. On one pinned
+worker use ten alternating AB/BA pairs per case at one second per arm.
+Both unchanged arms and paired time ratios must each stay within 5%
+max/min spread before comparison. Apply the same stability checks to
+comparison. Require at least 90% of the slot savings above in median
+B/op on each miss, no increase in median bytes or allocations elsewhere,
+and no slowdown above 5% by median time or median paired ratio. No
+production timing or heap result yet.

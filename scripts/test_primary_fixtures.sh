@@ -17,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    rpd066|rpd066-race) fixtures=(hat/hatCache/rpd066_replay_test.go) ;;
     fts082-public) fixtures=(hat/hatSql/fts082_public_test.go) ;;
     fts082) fixtures=(hat/hatSql/testdata/fts082_probe_test.go hat/hatSql/testdata/fts082_reuse.go) ;;
     rpd061|rpd061-race) fixtures=(hat/hatAudit/rpd061_writer_test.go) ;;
@@ -56,6 +57,29 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == rpd066 || ${1:-} == rpd066-race ]]; then
+    flags=()
+    if [[ $1 == rpd066-race ]]; then flags=(-race); fi
+    file=hat/hatCache/journal_segments.go
+    for arm in primary lazy; do
+        echo "arm=$arm"
+        if [[ $arm == lazy ]]; then
+            # Only move the private filtered replay reservation in the archive.
+            sed -i '/^func readCommandJournalKeyTailSetWithEncryption(/,/^}/ {
+                /tail.Entries = make(\[\]CommandJournalRecord, 0, limit)/d
+                /tail.Entries = append(tail.Entries,/i\        if limit > 0 \&\& len(tail.Entries) == 0 { tail.Entries = make([]CommandJournalRecord, 0, limit) }
+            }' "$file"
+            grep -Fq 'if limit > 0 && len(tail.Entries) == 0' "$file"
+        fi
+        RPD066_FIXTURE_ARM=$arm go test -mod=readonly "${flags[@]}" -count=1 -v \
+            -run '^Test(RPD066|CommandJournal(SpaceSubscription|SubscriptionKeyPrefix|SubscriptionWakesOnAppend|TailReportsCompactedBoundary))' ./hat/hatCache | tee "$arm.log"
+        grep -q '^--- PASS: TestRPD066LiveAfterMiss ' "$arm.log"
+        for cell in missingPrefix missingSpace atTail one limit exact after; do
+            grep -q -- "--- PASS: TestRPD066FilteredReplay/$cell " "$arm.log"
+        done
+    done
+    exit 0
+fi
 if [[ ${1:-} == fts082-public ]]; then
     go test -mod=readonly -count=1 -v -run '^TestFTS082Public$' ./hat/hatSql
     exit 0

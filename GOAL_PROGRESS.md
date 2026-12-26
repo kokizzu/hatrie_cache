@@ -70163,3 +70163,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] At 23:37 SGT load 22.11/24.73/23.44 with 16 runnable exceeded 8/8.
   Keep benchmark-fts082-public-paired unused until host limits pass.
   No timing receipts or production speedup claimed.
+
+## CP4261 — Redpanda fetch memory and scheduling — 2026-12-26
+
+- [x] RPD-066 through RPD-071 cover six fetch mechanisms. RPD-067 and
+  RPD-068 share the existing prefetch and append notification paths.
+  Debouncing and shared reader refusal would change behavior. Feedback
+  delay lacks a per-group signal.
+- [x] On 4d29671dc test-rpd066-replay passed 12 baseline checks in
+  43.19s by 23:42 SGT. Both archived arms passed those checks by 23:44
+  in 93.33s. Empty filtered replay avoided 224,000 or 2,240,000 bytes
+  of reserved slots. Four matching cases kept identical capacity.
+  Both scratch trees removed and immediate audits empty.
+- [x] At 23:46 SGT race-rpd066-replay passed both arms in 122.74s.
+  All three runs had zero queue delay. Scratch removed and audit empty.
+  Six catalog checks passed in 0.94s combined. 778 IDs and 908 mappings
+  cover 741 mechanisms (543 represented, 87 excluded, 111 held, zero
+  eligible). No production edits.
+- [ ] Verify RPD-066 public subscription heap and timing per BENCHMARK.md.
+  Load 20.82/23.41/22.81 with 17 runnable exceeded 8/8. No timing run.

@@ -74,7 +74,7 @@ that each mapping covers the source's full scope and remains current.
 | async-insert-buffer | RPD-001 CH-016 CH-09 | represented | CP3244 | AsyncInsertBuffer batches journal writes. Keep bounded visibility and durability semantics. |
 | partition-batching | RPD-001 C202 | represented | CP3244 | PartitionedAsyncBatcher has explicit caller-selected affinity. |
 | adaptive-insert-timeout | C201 | held | CP4230 | Adaptive flush cost 2.8–3.0× the static worker. Do not repeat unchanged. |
-| remote-prefetch-window | RPD-002 RPD-024 CH-U30 CH-16 | represented | CP3116 | One explicit bounded Prefetch path. Raising defaults changes loader traffic. |
+| remote-prefetch-window | RPD-002 RPD-024 RPD-067 CH-U30 CH-16 | represented | CP3116 | One explicit bounded Prefetch path. Raising defaults changes loader traffic. |
 | cache-wide-prefetch-limit | RPD-002 RPD-024 TT-015 | represented | CP3114 | MaxPrefetchConcurrency separately limits workers across simultaneous calls. |
 | parallel-backup-objects | RPD-002 | held | CP3116 | Parallel files could change error order and leave extra objects before manifest publication. |
 | upload-window | RPD-002 RPD-023 | excluded | CP3116 | Unordered completion changes persisted resume state and failure effects. |
@@ -132,7 +132,7 @@ that each mapping covers the source's full scope and remains current.
 | idle-gc-health | RPD-044 | held | CP4174 | No L0 monitor to gate on activity. |
 | broker-health-coalescing | RPD-045 | held | CP4174 | No per-shard probes to coalesce into a broker request. |
 | ineligible-upload-spin | RPD-046 | held | CP4176 | No matching upload scheduler spin loop. |
-| live-journal-notification | RPD-047 MZ-010 | represented | CP4177 | Subscribers receive append notifications. Preserve tested overflow errors. |
+| live-journal-notification | RPD-047 RPD-068 MZ-010 | represented | CP4177 | Subscribers receive append notifications. Preserve tested overflow errors. |
 | tier-reconcile-cadence | RPD-048 | held | CP4178 | No tier-specific periodic object reconciler. |
 | reader-handle-cache | RPD-049 | held | CP4185 | No measured reusable reader handle pool. Cached bytes are separate. |
 | log-error-spin | RPD-050 | excluded | CP4186 | No matching partition state machine waiting for a Raft signal. |
@@ -762,3 +762,7 @@ that each mapping covers the source's full scope and remains current.
 | stop-word-omission | FTS-084 | excluded | CP4259 | Removing common terms would cause false negatives. |
 | token-length-filter | FTS-085 | excluded | CP4259 | Length filtering loses required long terms. |
 | language-stemming | FTS-086 | excluded | CP4259 | Stems change exact token identity and ranking. |
+| filtered-replay-reservation | RPD-066 | held | CP4261 | Empty replay avoids reserving a full tail. Public timing and heap costs remain unverified. |
+| consumer-debounce | RPD-069 | excluded | CP4261 | Waiting for minimum bytes changes prompt delivery. |
+| fetch-delay-feedback | RPD-070 | held | CP4261 | No isolated scheduler utilization signal or measured target. |
+| shared-fetch-budget | RPD-071 | excluded | CP4261 | Shared admission changes independent subscriber limits. |

@@ -14,7 +14,8 @@ Topics storage patterns; CP4197 adds RPD-054 for R2's deficit-weighted
 reactor scheduler, bringing the total to 54. CP4220 adds chunk read-ahead
 and CP4230 adds incremental fetch sessions and offset write linger
 and CP4244 adds block reservations and overage reclamation for 59 rows.
-CP4257 adds six cluster property screens for 65 rows total. It remains a
+CP4257 adds six cluster property screens for 65 rows.
+CP4261 adds six fetch mechanisms for 71 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -152,6 +153,12 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-063 | [aggregate_metrics](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#aggregate_metrics) — Sum metric samples across selected labels. | The operator frontier exporter reports individual operator lag. TestMonitoringPrometheusMetricsExposeOperatorFrontierLag and the MZ-43 registry tests protect that distinction. | Exclude. Label removal changes monitoring output and summed lag cannot recover individual frontiers. CP4143 registry comparisons were within noise. |
 | RPD-064 | [cloud_io_admission_control_reservation](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#cloud_io_admission_control_reservation) — Reserve I/O slots by traffic group and reclaim idle lanes after a dwell interval. | TT-015 limits concurrent prefetch workers across calls. TestTT015RemotePartCacheGlobalPrefetchConcurrency covers the cap. Uploads do not share this pool. | Hold. No measured mixed read and upload contention on a shared owner. RPD-012 fair scheduling and RPD-036 byte quotas do not establish safe slot borrowing. |
 | RPD-065 | [cloud_topics_compaction_commit_interval_bytes](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#cloud_topics_compaction_commit_interval_bytes) — Commit accumulated output at an extent boundary after crossing a byte threshold. | CH-U35 tracks whole compaction jobs. TestCHU35CompactionControllerContextCancellationRequeues protects retries. RPD-006 fences replacement publication. | Exclude. Partial extent publication would change recovery and visibility. T216's slower full cycle gives no evidence for a new metastore protocol. |
+| RPD-066 | [Redpanda 25.1 fetch batch estimate](https://docs.redpanda.com/streaming/25.1/reference/properties/cluster-properties/#kafka_memory_batch_size_estimate_for_fetch) sizes anticipated read memory independently of concurrent demand. | The local analogue is a private filtered replay buffer. Defer allocating ReplayLimit slots until the first qualifying record. Keep the complete scan, compaction boundary, configured limit and live cursor. | Hold. TestRPD066FilteredReplay checks exact keys, prefixes, sequences and overflow. TT-040 compares different delivery counts and MZ-010 measures general subscriptions. No previous lazy reservation failure found. |
+| RPD-067 | [Per-request partition read concurrency](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#fetch_max_read_concurrency) bounds concurrent reads inside one fetch. | RemotePartCache.Prefetch already limits workers with MaxConcurrent. TestRemotePartCachePrefetchesWithBoundedConcurrency covers that scope. | Existing RPD-024 window. TT-015 separately limits simultaneous calls. The zero-latency prefetch regression still rules out raising defaults without evidence. |
+| RPD-068 | [Non-polling fetch](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#fetch_read_strategy) wakes a reader on new partition data. | CommandJournalSubscription.run receives append events and wake signals. TestCommandJournalSubscriptionWakesOnAppend uses a one-hour poll interval. | Existing RPD-047 notification path. Removing the fallback tick could delay close detection. MZ-010 replay samples do not measure idle CPU. |
+| RPD-069 | [Fixed read debounce](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#fetch_reads_debounce_timeout) waits for additional data below a requested byte minimum. | Journal subscribers specify a poll interval and event capacity without a minimum byte request. TestCommandJournalSubscriptionBroadcastsLiveAppend checks prompt fanout. | Exclude. A mandatory wait can delay delivery and change buffer overflow. RPD-057 concerns producer writes. No equivalent consumer threshold exists. |
+| RPD-070 | [Feedback-controlled fetch delay](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#fetch_pid_target_utilization_fraction) targets utilization of a scheduling group with [bounded debounce](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#fetch_pid_max_debounce_ms). | CommandJournalSubscription.poll has no dedicated reactor utilization signal. TestCommandJournalSubscriptionStopsWhenJournalCloses protects termination. | Hold. No measured polling bottleneck or comparable controller history. Process load cannot isolate subscriber demand. RPD-037 controls a separate quota. |
+| RPD-071 | [Shared fetch memory fraction](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_memory_share_for_fetch) budgets read buffers across requests. | CommandJournalSubscribeOptions.Buffer applies per reader. TestCommandJournalSubscriptionRejectsBufferOverflow checks individual admission. | Exclude a new global refusal or waiting policy. TT-015 limits workers, not bytes. RPD-066 preserves independent reader limits. No shared-budget result was found. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -184,9 +191,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 65-row screen classifies no implementation-ready candidates,
-twenty-four existing or partial overlaps, twenty-eight conditional or parked patterns,
-and thirteen exclusions. RPD-002's remote upload/backup residual is now parked
+The current 71-row screen classifies no implementation-ready candidates,
+twenty-six existing or partial overlaps, thirty conditional or parked patterns,
+and fifteen exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

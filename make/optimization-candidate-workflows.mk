@@ -1,4 +1,11 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-rpd066-replay race-rpd066-replay
+test-rpd066-replay:
+	bash scripts/test_primary_fixtures.sh rpd066
+
+race-rpd066-replay:
+	bash scripts/test_primary_fixtures.sh rpd066-race
+
 .PHONY: test-fts082-probes
 test-fts082-probes:
 	bash scripts/test_primary_fixtures.sh fts082
