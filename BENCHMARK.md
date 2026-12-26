@@ -1,5 +1,46 @@
 # Benchmark
 
+## SQL JSON snapshot export 001
+
+SQL.md lists ExportJSON and ExportNDJSON. Both use Get, which clones
+each row map before encoding. Try the immutable exportTable snapshot
+already used by WriteArrow, keeping the standard JSON encoders. CH-U21
+and CP4239 cover ingestion, CP4235 covers CSV record reuse. No previous
+snapshot export rejection for these two JSON methods was found.
+
+Require identical bytes, nil versus empty output, error type and message,
+callback behavior, detached output, and consistent replacement snapshots.
+Keep public Get unchanged. Compare ten calls per arm on empty, one,
+256 scalar and 256 sparse nested rows per format. Require three matching
+unchanged allocation pairs before alternating comparisons, no increase
+and at least one allocation saved per row in both large cases. Before
+adoption require race checks, the bitmap JSON host and ten-pair stability
+rules on all eight cells, no median byte or allocation growth, at most
+1.03× single or empty time and at least 10% lower median batch time.
+
+On 354cfb47b with the pending test fixture, Go 1.26.11 linux/amd64,
+`make test-sql-json-export` passed. All three comparisons agreed.
+Numbers are allocations per export. Each block represents about five
+percentage points saved.
+
+| Format | Rows | Primary | Snapshot | Saved | Reduction |
+| --- | --- | ---: | ---: | ---: | --- |
+| JSON | Empty | 3 | 2 | 33.3% | ███████ |
+| JSON | One | 11 | 7 | 36.4% | ███████ |
+| JSON | 256 scalar | 1,796 | 1,282 | 28.6% | ██████ |
+| JSON | 256 nested | 1,668 | 1,154 | 30.8% | ██████ |
+| NDJSON | Empty | 2 | 1 | 50.0% | ██████████ |
+| NDJSON | One | 11 | 7 | 36.4% | ███████ |
+| NDJSON | 256 scalar | 1,804 | 1,290 | 28.5% | ██████ |
+| NDJSON | 256 nested | 1,675 | 1,161 | 30.7% | ██████ |
+
+Public Register copies row maps and normalizes nil rows. Reader imports
+construct owned maps and reject JSON null records. Replacement publishes
+a new table under lock. Encoding holds no registry lock, so MarshalJSON
+can replace the table during delivery without changing the rows selected
+for this call. Preserve these invariants and recheck any new import path.
+No time or B/op result yet. Keep snapshot reuse test-only.
+
 ## SQL time-series streaming rejected on resolver errors — 2026-12-26
 
 The November 19 result in GOAL_PROGRESS.md (5.72× on 50,000 rows)

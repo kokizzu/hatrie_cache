@@ -69826,3 +69826,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue both inventories and adoption review. The 151 missing
   links and 679 gross primary rows (680 with CH-014b) do not establish
   global eligibility. No Go changes or performance measurements.
+
+## CP4245 — SQL JSON snapshot export — 2026-12-26
+
+- [x] On 354cfb47b three public import/export tests passed in 2.33s
+  after 171.45s queued. Both unchanged arms failed the intended savings
+  requirement on all four 256-row cells (18.01s, no wait).
+- [x] At 21:36 SGT test-sql-json-export passed 15 checks in 39.65s
+  without queueing. CP4245 keeps the public API untouched. Test-only
+  snapshot reuse saved 514 allocations per 256 rows for both encoders
+  and both batch shapes. See BENCHMARK.md for all eight comparisons.
+  Confirmed fixture scratch removal and three empty temp audits.
+- [x] At 21:42 SGT race-sql-json-export passed 18 checks including
+  concurrent replacement (251.95s queued, 68.92s running). Verified
+  scratch removal and zero owned temp files. Reused the uninstrumented
+  results for the unchanged allocation workload and candidate.
+- [ ] Qualify time and bytes on all eight workloads before adoption.
+  At 21:41 SGT load 13.71/14.56/15.41 exceeded eight.

@@ -1,4 +1,11 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-sql-json-export race-sql-json-export
+test-sql-json-export:
+	bash scripts/test_primary_fixtures.sh json-export
+
+race-sql-json-export:
+	bash scripts/test_primary_fixtures.sh json-export-race
+
 .PHONY: test-ch031-materialize-path
 test-ch031-materialize-path:
 	bash scripts/test_primary_fixtures.sh ch031-path

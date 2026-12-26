@@ -18,6 +18,7 @@ printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
     ch031-path) fixtures=(hat/hatSql/ch031_materialize_path_test.go) ;;
+    json-export|json-export-race) fixtures=(hat/hatSql/external_json_export_test.go) ;;
     json-import|json-import-race) fixtures=(hat/hatSql/external_json_import_recovery_test.go) ;;
     csv-import|csv-import-race) fixtures=(hat/hatSql/external_csv_recovery_test.go) ;;
     csv-export) fixtures=(hat/hatSql/external_csv_export_test.go) ;;
@@ -87,6 +88,19 @@ fi
 if [[ ${1:-} == csv-import ]]; then
     go test -count=1 -v -run '^Test(CSVImportRecovery|ExternalTablesRegisterCopiesCallerRows|ExternalTablesImportCSVReader|ExternalTablesImportExportAndScanCSVAndJSON|CH047Parallel|SQLRowBinaryParallel|StreamJSONEachRowAndCSV)' ./hat/hatSql | tee checks.log
     for name in CSVImportRecoveryParity CSVImportRecoveryParity/16 CSVImportRecoveryParity/8192 CSVImportRecoveryBudget CSVImportRecoveryContract ExternalTablesRegisterCopiesCallerRows; do
+        grep -Fq -- "--- PASS: Test$name " checks.log
+    done
+    exit 0
+fi
+if [[ ${1:-} == json-export || ${1:-} == json-export-race ]]; then
+    flags=()
+    alloc=1
+    if [[ $1 == json-export-race ]]; then
+        flags=(-race)
+        alloc=0
+    fi
+    HATRIE_JSON_EXPORT_ALLOC=$alloc go test "${flags[@]}" -count=1 -v -run '^Test(JSONExport|ExternalTablesImportExport)' ./hat/hatSql | tee checks.log
+    for name in JSONExport{Contract,ConcurrentReplacement}/{json,ndjson} JSONExportWorkloads/{json,ndjson}/{empty,one,scalar,nested}; do
         grep -Fq -- "--- PASS: Test$name " checks.log
     done
     exit 0
