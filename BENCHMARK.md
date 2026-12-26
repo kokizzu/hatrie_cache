@@ -49420,3 +49420,47 @@ All eight allocation differences were zero. No production edit or speed claim.
 | first | 261 | 261 | 0 |
 | exhausted | 4 | 4 | 0 |
 | bounded | 261 | 261 | 0 |
+
+## CP4308 — FTS-127 streaming two-term SQL predicates — 2026-12-27
+
+[Tantivy SimpleTokenStream](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/tokenizer/simple_tokenizer.rs)
+advances a token at a time. The test overlay keeps Go's whole-string
+lowercasing and Unicode letter and number predicates. For a two-term
+query the latest preceding first term minimizes the gap to the current
+second term. Test the second term before refreshing that position so
+one occurrence cannot match both terms. Longer queries retain the
+original greedy behavior. FTS-049 concerned case folding and the failed
+CH-U13 two-token calibration used encoded postings, outside this scan.
+
+TestFTS127Pairs checks 1,093 documents over three symbols, nine ordered
+pairs and five gaps against all possible position pairs. Include invalid
+UTF-8 separators, combining marks, numbers, repeated terms and negative
+gaps. BenchmarkFTS127SQL executes public SQL over 64 rows, checks the
+result shape and ordered IDs, and uses identical input in both builds.
+Early, late and miss use long values. Repeat and unicode check bounded
+gaps. Short, single and third cover small and fallback paths.
+
+Go 1.26.11 linux/amd64. Allocations per query from testing.AllocsPerRun(5)
+in `make fts127-parity`. No elapsed-time or bytes-per-query claim.
+
+| Workload | Baseline allocs | Streaming allocs | Saved |
+| --- | ---: | ---: | ---: |
+| early | 797 | 477 | 320 |
+| late | 797 | 477 | 320 |
+| miss | 666 | 346 | 320 |
+| repeat | 605 | 477 | 128 |
+| unicode | 538 | 410 | 128 |
+| short | 605 | 477 | 128 |
+| single | 605 | 605 | 0 |
+| third | 605 | 605 | 0 |
+
+Require parity and `make fts127-race` before `make fts127-paired`
+on clean synchronized master. All load averages must stay below eight
+at host checks with at most eight runnable. Pin one CPU. Use eight
+alternating 200 ms pairs per cell in each phase. Both arms and paired
+ratios must stay within 5% spread. Every unchanged pair must agree on
+resources and time within 5%. Require at least 10% lower median time
+and median paired ratio for early, late and miss. Allow at most 5%
+slowdown elsewhere and no increase in bytes or allocations in any
+pair. Stop at the first failure. Keep the production evaluator unchanged
+pending those results.

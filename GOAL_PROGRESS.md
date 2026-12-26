@@ -71038,3 +71038,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   verify-catalog-adoption mapped 878 IDs through 1,045 edges to 826
   mechanisms (555 represented, 139 excluded, 132 held). Zero unmapped
   and zero eligible for production.
+
+## CP4308 — FTS-127 streaming SQL pairs — 2026-12-27
+
+- [x] At 04:54 SGT agent-tools test PKG=./hat/hatSql
+  RUN='^Test(FTS127|SQLContainsPhrase)' passed seven original checks
+  (1.96s) then 17 with the fixture (16.86s). No production edit.
+- [x] test-fts073-controls failed before protocol registration (4.82s).
+  At 04:55 all 66 passed (14.21s). Dry-run verified the three Make targets.
+- [x] At 04:57 heavy TARGET=fts127-parity passed eight workloads and four
+  extra checks per build including 49,185 pair comparisons (75.27s,
+  builds 55.78s and 18.78s). BENCHMARK.md records 320 saved allocations
+  per long query. Primary and candidate scratch removed.
+- [x] At 04:59 heavy TARGET=fts127-race passed the same checks for both
+  builds (115.87s, builds 69.40s and 41.11s). Both temporary directories
+  verified absent and cleanup audits clear. The 15 FTS audit cases passed.
+  All 127 FTS rows mapped. Across 879 IDs and 1,046 edges the audit
+  found 827 mechanisms, 555 represented, 139 excluded and 133 held.
+- [ ] Run fts127-paired after host recovery. Load 11.70/12.28/12.21
+  exceeded eight. Require unchanged controls first. Zero production-ready
+  mechanisms. No production change or timing claim.

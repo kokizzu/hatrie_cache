@@ -851,3 +851,4 @@ that each mapping covers the source's full scope and remains current.
 | deferred-cache-index-drain | RPD-129 | excluded | CP4307 | do_pending_index_removals detaches a pending list before yielding. Invalidate synchronously removes a map entry. |
 | ordered-cache-erasure | RPD-130 | excluded | CP4307 | batch_cache_index::remove sorts offsets to reuse an ordered index cursor. RemotePartCache uses a Go map. |
 | cache-offset-coverage | RPD-131 | excluded | CP4307 | has_contiguous_coverage and contiguous_end follow adjacent offset ranges. Whole-part keys have no offset ordering. |
+| sql-two-term-stream | FTS-127 | held | CP4308 | SQL row rechecks can stream value tokens for two terms. Require matched controls and public SQL parity. |

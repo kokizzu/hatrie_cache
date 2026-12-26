@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 126 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 127 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -141,6 +141,7 @@ are not Hatrie measurements.
 | FTS-124 | [Lucene bounds phrase frequency by the least frequent constituent](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/ExactPhraseMatcher.java) | TT-024 returns boolean membership. CH-U48 scores individual terms. Neither has a competitive threshold for a phrase score. | Exclude. Introducing ranked phrases changes results. FTS-099 concerns the weight, not a frequency bound. Unstable WAND controls provide no speed evidence. |
 | FTS-125 | [Tantivy compacts intermediate position intersections in place](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/phrase_query/phrase_scorer.rs) | TT-024 takes position slices directly from the shared index. Mutating one could affect other readers and repeated terms. | Hold for private scratch and a measured long-phrase caller. Preserve positions under concurrent reads. The two-token CH-U13 shortcut failed calibration. |
 | FTS-126 | [Tantivy distinguishes intersection existence from counting occurrences](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/phrase_query/phrase_scorer.rs) | TT-024 returns at the first matching start. CH-U13 stops on the first aligned byte match. | Represented. Both paths avoid counting further occurrences. Preserve repeated terms and do not retry the closed direct-emit trial. |
+| FTS-127 | [Tantivy SimpleTokenStream advances one token at a time](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/tokenizer/simple_tokenizer.rs) | SQL textContainsProximity materializes every token position even for two terms. Keep the latest first term while streaming the value with Go's existing lowercase and letter-or-number rules. | Hold for FTS-127 public SQL controls. CH-U13's failed two-token calibration targeted encoded postings. FTS-049 targeted lowercase conversion. Neither changes this scan. |
 
 ## Screen result
 
@@ -395,6 +396,7 @@ CP4291 adds four Lucene cache mechanisms for 118 rows.
 CP4296 adds compressed bitmap ownership for 119 rows.
 CP4299 adds two Tantivy ranked collector decisions for 121 rows.
 CP4305 adds five Lucene and Tantivy phrase decisions for 126 rows.
+CP4308 adds streaming two-term SQL evaluation for 127 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,
