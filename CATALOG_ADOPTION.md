@@ -892,3 +892,4 @@ that each mapping covers the source's full scope and remains current.
 | sql-text-space-only | FTS-139 | excluded | CP4321 | TT-024 finds go lang across Go-Lang and malformed UTF-8. Both separators would remain inside a word. |
 | sql-text-regex-decimal | FTS-140 | excluded | CP4321 | A word regex using letters and decimal digits loses ² in 猫². TextTokens accepts every Unicode number category. |
 | sql-text-dictionary-split | FTS-141 | excluded | CP4321 | A dictionary containing go and lang splits golang. SQL returns ID 5 for golang and excludes it from go lang. |
+| rowbinary-buffered-field | RPD-159 | held | CP4322 | CH-50 is the stream format. Decode buffered fixed fields and copy strings directly with caller read state preserved. Require matched timing and bytes. |

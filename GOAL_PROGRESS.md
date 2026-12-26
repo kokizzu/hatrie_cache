@@ -71367,3 +71367,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   161 excluded, 143 held). Zero production eligible.
 - [ ] FTS-135 timing remains deferred at load 11.85/12.44/14.87.
   No production change or speedup claim.
+
+## CP4322 — RPD-159 buffered RowBinary decoding — 2026-12-27
+
+- [x] Three existing stream checks passed at 06:44 in 2.83s. The expanded
+  suite passed 13 checks at 06:46 in 17.15s before the overlay. The
+  controller failed first on missing RPD159 (5.16s), then caught a
+  module-level return (0.20s). Fixed CLI dispatch and passed all 81
+  checks in 5.34s. All three Make entries passed dry runs.
+- [x] At 06:48 rpd159-parity passed in about 63s (41.48s and 19.29s
+  builds). Each arm passed eight workloads and four additional checks.
+  Six allocation counts improved, two tied. BENCHMARK.md records the
+  full comparison. At 06:50 rpd159-race passed both arms in about 2m
+  (74.68s and 43.02s builds). Verified both temporary directories
+  removed and all test-owned prefix audits empty.
+- [x] Nine Redpanda audit cases passed. Fixed the stale 158-row total
+  caught by validation. All 159 Redpanda and 141 FTS mappings passed.
+  The ledger maps 921 IDs through 1,101 edges to 868 mechanisms
+  (563 represented, 161 excluded, 144 held). Zero production eligible.
+- [ ] Defer rpd159-paired at load 12.86/13.56/14.07 with nine runnable.
+  Require stable unchanged controls, matched time and bytes, then
+  verify hatCache CH-050 imports on both arms before production use.

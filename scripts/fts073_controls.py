@@ -76,6 +76,14 @@ FTS128 = Protocol(
     FTS127.required + ("FTS127SQL", "FTS128Ordinals"), parity_prefix="FTS128SQL/", candidate="ordinal",
     duration="200ms", pairs=8, test_pattern="^Test(FTS12[78]|SQLContainsPhrase)")
 
+RPD159 = Protocol(
+    "BenchmarkRPD159Stream", ("fixed", "strings", "mixed", "tiny", "large", "bytes", "empty", "single"),
+    Path("recovery-artifacts/rpd159-001/controls.jsonl"), "Test",
+    ("RPD159Boundaries", "SQLRowBinaryStreamRoundTripsTypedRows",
+     "SQLRowBinaryStreamFinishesEmptyWithColumnMetadata", "SQLRowBinaryStreamReaderDecodesRowsIncrementally"),
+    parity_prefix="RPD159Stream/", candidate="buffered", duration="200ms", pairs=8,
+    test_pattern="^Test(RPD159|SQLRowBinaryStream)")
+
 FTS135 = Protocol(
     "BenchmarkFTS135SQL", ("early", "late", "absent", "eight", "nine", "single32", "single256", "unicode"),
     Path("recovery-artifacts/fts135-001/controls.jsonl"), "Test",
@@ -380,6 +388,7 @@ STRICT_TARGETS = {
     FTS123.benchmark: ("late", "third", "pastEnd"),
     FTS127.benchmark: ("early", "late", "miss"),
     FTS128.benchmark: ("triple", "absent", "bounded"),
+    RPD159.benchmark: ("fixed", "strings", "mixed"),
     FTS135.benchmark: ("early", "late", "absent", "eight"),
     FTS134.benchmark: ("hit", "miss", "unicode"),
     FTS133.benchmark: ("whole", "zero", "last"),
@@ -924,6 +933,45 @@ def spool_overlay(tmp):
         raise RuntimeError("unexpected spool reads")
     body = body.replace("io.ReadFull(spool.file,", "io.ReadFull(&spool.replay,")
     return write_position_overlay(tmp, source, text[:start] + reader + body + text[end:])
+
+
+def buffered_row_overlay(tmp):
+    source = Path("hat/hatSql/row_binary_stream.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("rpd159_buffered_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "8bd0a5adb9adf8a26083281e2a86b95691b7e6996956c0d995c4261b9ff479a2"
+            or hashlib.sha256(fixture).hexdigest() != "5e04d3468e987325a9e9193d9dc8454ff41b4c9100806b55961ae5c6e4983420"):
+        raise RuntimeError("review RowBinary inputs against CP4322")
+    text = raw.decode()
+    fixed = "\t\tvar fixed [32]byte"
+    string = "\t\tvalue := make([]byte, int(length))"
+    if text.count(fixed) != 1 or text.count(string) != 1:
+        raise RuntimeError("unexpected RowBinary decode sites")
+    text = text.replace(fixed, '''		if reader.Buffered() >= size {
+			data, _ := reader.Peek(size)
+			value, _, err := decodeSQLRowBinaryValue(kind, data, 0, row, column)
+			consumeBufferedValue(reader, size)
+			return value, err
+		}
+''' + fixed)
+    text = text.replace(string, '''		if kind == SQLRowBinaryString && length > 0 && length <= uint64(reader.Buffered()) {
+			data, _ := reader.Peek(int(length))
+			value := string(data)
+			consumeBufferedValue(reader, int(length))
+			return value, nil
+		}
+''' + string)
+    text += '''
+// The complete nonempty value is buffered. Keep UnreadByte working on
+// caller-supplied readers just as it does after io.ReadFull.
+func consumeBufferedValue(reader *bufio.Reader, size int) {
+	if size > 1 {
+		_, _ = reader.Discard(size - 1)
+	}
+	_, _ = reader.ReadByte()
+}
+'''
+    return write_position_overlay(tmp, source, text)
 
 
 def contains_overlay(tmp):
@@ -1573,7 +1621,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                 verify_checks(checks, spec)
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS127.benchmark, FTS128.benchmark, FTS129.benchmark,
-                                      FTS133.benchmark, FTS134.benchmark, FTS135.benchmark,
+                                      FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
@@ -1688,6 +1736,7 @@ if __name__ == "__main__":
     group.add_argument("--fts123", choices=("parity", "race", "paired"))
     group.add_argument("--fts127", choices=("parity", "race", "paired"))
     group.add_argument("--fts128", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd159", choices=("parity", "race", "paired"))
     group.add_argument("--fts135", choices=("parity", "race", "paired"))
     group.add_argument("--fts134", choices=("parity", "race", "paired"))
     group.add_argument("--fts133", choices=("parity", "race", "paired"))
@@ -1754,6 +1803,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.sub001:
             ok = paired_binaries(SUB001, subscription_overlay, args.sub001 != "paired", args.sub001 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd159:
+            ok = paired_binaries(RPD159, buffered_row_overlay, args.rpd159 != "paired", args.rpd159 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts135:
             ok = paired_binaries(FTS135, contains_overlay, args.fts135 != "paired", args.fts135 == "race")

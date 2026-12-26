@@ -49943,3 +49943,37 @@ within 5% on time. Require at least 10% improvement in median time and
 median paired ratio for early, late, absent and eight. Allow at most
 5% slowdown elsewhere and no increase in bytes or allocations in any
 pair. Stop at first failure. Timing and bytes remain unmeasured.
+
+## CP4322 — RPD-159 buffered RowBinary decoding — 2026-12-27
+
+Compare public SQLRowBinaryStreamReader construction and complete iteration
+against the same encoded input. Decode fixed fields and copy strings directly
+from a complete buffered span. Preserve partial reads, empty strings, bytes
+and JSON on the original path. Consume the last byte with ReadByte so a
+caller-supplied buffer still supports UnreadByte. No borrowed value escapes.
+
+Require `make rpd159-parity` and `make rpd159-race` before `make rpd159-paired`.
+On clean synchronized master require all load averages below eight and at
+most eight runnable. Pin one CPU. Run eight alternating 200 ms pairs per
+cell per phase, unchanged source first. Require both arm spreads and paired
+ratio spread within 5%, unchanged times within 5% per pair and identical
+resources. Require 10% lower median time and median paired ratio for fixed,
+strings and mixed. Allow at most 5% slower elsewhere. No pair may increase
+bytes or allocations. Stop on first failure. Verify imports before adoption.
+
+Allocations per complete decode from five runs per arm, 128 rows except
+single. Tiny uses a 16-byte reader. Large strings exceed the default buffer.
+The chart shows the reduction relative to primary 25ac8658b.
+
+| Workload | Primary | Buffered | Saved | Reduction |
+|---|---:|---:|---:|---|
+| fixed | 660 | 404 | 256 | ███████████████████ 38.79% |
+| strings | 659 | 531 | 128 | ██████████ 19.42% |
+| mixed | 788 | 533 | 255 | ████████████████ 32.36% |
+| tiny | 788 | 660 | 128 | ████████ 16.24% |
+| large | 658 | 658 | 0 |  0.00% |
+| bytes | 530 | 530 | 0 |  0.00% |
+| empty | 404 | 276 | 128 | ████████████████ 31.68% |
+| single | 26 | 24 | 2 | ████ 7.69% |
+
+Paired time and bytes remain unmeasured. No production change.

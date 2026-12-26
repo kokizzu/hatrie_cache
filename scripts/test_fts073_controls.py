@@ -80,7 +80,7 @@ class Controls(unittest.TestCase):
 
     def test_strict_schedule_stops_after_first_failed_workload(self):
         for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.FTS112, gate.FTS113,
-                     gate.FTS114, gate.FTS122, gate.FTS123, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133, gate.FTS134, gate.FTS135, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.SUB001,
+                     gate.FTS114, gate.FTS122, gate.FTS123, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133, gate.FTS134, gate.FTS135, gate.RPD159, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.SUB001,
                      gate.JRN001, gate.JRN002, gate.JRN003):
             for comparison in (False, True):
                 with self.subTest(name=spec.benchmark, comparison=comparison), \
@@ -175,6 +175,9 @@ class Controls(unittest.TestCase):
 
     def test_pebble_spool(self):
         self.check_position_gate(gate.RPD149, gate.spool_overlay, ("small", "batch", "medium"))
+
+    def test_buffered_rowbinary(self):
+        self.check_position_gate(gate.RPD159, gate.buffered_row_overlay, ("fixed", "strings", "mixed"))
 
     def test_contains_terms(self):
         self.check_position_gate(gate.FTS135, gate.contains_overlay, ("early", "late", "absent", "eight"))
@@ -554,7 +557,7 @@ class Controls(unittest.TestCase):
                                                 "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool",
                                                 "BenchmarkRPD102Pull", "BenchmarkFTS112Ranked",
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS122Lookup",
-                                                "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS129SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS135SQL",
+                                                "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS129SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
                                                 "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
                                                 "BenchmarkJRN002Payload", "BenchmarkJRN003Size") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))
