@@ -70860,4 +70860,29 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   After registration verify-catalog-adoption passed with 859 IDs,
   1,017 edges and 809 mechanisms. Of these, 552 are represented, 129
   held and 128 excluded, leaving zero eligible.
-- [ ] Continue source review beyond 121 FTS and 117 Redpanda patterns.
+- [x] CP4300 continued source review beyond 121 FTS and 117 Redpanda patterns.
+
+## CP4300 — Segment index transfer and replay validation — 2026-12-27 SGT
+
+- [x] Reviewed Redpanda segment_index.cc on c5e6bdde2. RPD-118–121
+  excluded. RPD-122 has partial overlap with RPD-075 in the single-pass
+  archive size ledger. The ranged M232 branch is still rejected. Its
+  label is distinct from the message-checkpoint catalog mechanism.
+- [x] At 04:04 the agent-tools test baseline for ./hat/hatCache passed
+  nine segmented journal and tail-limit checks in 20.65s. At 04:05
+  the page corruption fixture passed 12 checks in 14.07s. Extending
+  to replay on the writer failed in 14.15s at 04:06 because rotation
+  advanced compactedThrough to 3. Reopening rebuilt the retained
+  boundary. Keep the live-writer difference separate for contract review.
+- [x] TestCommandJournalReplayValidatesExcludedSegments now checks both
+  sides of a range after recovery, including partial application and
+  progress pre-scan behavior. RUN='^Test(SegmentedCommandJournal|CommandJournalTailLimit|CommandJournalReplayValidatesExcludedSegments)'
+  passed 12 checks normally at 04:06 (14.91s) and with GOFLAGS=-race
+  at 04:07 (45.26s). Scratch audits clear. Redpanda parser passed nine
+  cases, 122 Redpanda and 121 FTS rows verified, benchmark Markdown passed.
+  Load 12.42/12.42/12.34. No production changes or timing claim.
+  verify-catalog-adoption mapped 864 IDs across 1,023 edges to 814
+  mechanisms. 553 represented, 132 excluded, 129 held, zero eligible.
+- [ ] Screen removing the extra file path slice in scanCommandJournalSetWithEncryption
+  while preserving every scan and error. RP099 concerns ListSegments,
+  a separate descriptor conversion. Never skip excluded records.

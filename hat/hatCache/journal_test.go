@@ -3062,6 +3062,92 @@ func TestSegmentedCommandJournalRecoversPartialActiveTail(t *testing.T) {
 	}
 }
 
+// Both tail and replay must validate archives outside the selected range.
+func TestCommandJournalReplayValidatesExcludedSegments(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		archive int
+		after   uint64
+	}{
+		{"before cursor", 0, 2},
+		{"after full page", 2, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "commands.journal")
+			options := CommandJournalOptions{
+				Format: DefaultCommandJournalFormat, GroupCommitMaxBatch: 1,
+				SegmentMaxBytes: 1, RetainedSegments: 8,
+			}
+			writer, err := OpenCommandJournalWithOptions(path, options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			ht := newTestTrie(t)
+			for i := 1; i <= 4; i++ {
+				if r := writer.ExecuteCommand(ht, CacheCommandRequest{Command: "SETSTR", Key: fmt.Sprintf("k%d", i), Value: "v"}); !r.OK {
+					writer.Close()
+					t.Fatalf("write %d: %#v", i, r)
+				}
+			}
+			if err := writer.Close(); err != nil {
+				t.Fatal(err)
+			}
+			// Recovery rebuilds the retained boundary across all segments.
+			journal, err := OpenCommandJournalWithOptions(path, options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				if err := journal.Close(); err != nil {
+					t.Error(err)
+				}
+			})
+			page, err := journal.Tail(tc.after, 1)
+			if err != nil || len(page.Entries) != 1 || page.Entries[0].Sequence != tc.after+1 || !page.HasMore || page.LastSequence != 4 {
+				t.Fatalf("healthy page = %#v, %v", page, err)
+			}
+			target := tc.after + 1
+			key := fmt.Sprintf("k%d", target)
+			healthy := newTestTrie(t)
+			if seq, err := journal.ReplayThrough(healthy, tc.after, target); err != nil || seq != target || healthy.GetString(key) != "v" {
+				t.Fatalf("healthy replay = %d, %v, value %q", seq, err, healthy.GetString(key))
+			}
+			segments, err := listCommandJournalSegments(path)
+			if err != nil || len(segments) != 3 {
+				t.Fatalf("archives = %v, %v", segments, err)
+			}
+			file, err := os.OpenFile(segments[tc.archive].path, os.O_APPEND|os.O_WRONLY, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, writeErr := file.WriteString("hcji")
+			if err := errors.Join(writeErr, file.Close()); err != nil {
+				t.Fatal(err)
+			}
+			got, err := journal.Tail(tc.after, 1)
+			if err == nil || !strings.Contains(err.Error(), "archived journal segment") || !strings.Contains(err.Error(), "is truncated") || !reflect.DeepEqual(got, CommandJournalTail{}) {
+				t.Fatalf("damaged page = %#v, %v", got, err)
+			}
+			for _, progress := range []bool{false, true} {
+				replay := journal.ReplayThrough
+				want := ""
+				if progress {
+					// The progress pre-scan detects either error before applying.
+					replay = journal.ReplayWithProgress
+				} else if tc.archive == 2 {
+					// Ordinary replay applies the valid prefix before a later error.
+					want = "v"
+				}
+				dst := newTestTrie(t)
+				seq, replayErr := replay(dst, tc.after, target)
+				if replayErr == nil || replayErr.Error() != err.Error() || seq != 0 || dst.GetString(key) != want {
+					t.Fatalf("progress=%v replay = %d, %v, value %q, want 0, %v, %q", progress, seq, replayErr, dst.GetString(key), err, want)
+				}
+			}
+		})
+	}
+}
+
 func TestSegmentedCommandJournalRejectsPartialArchivedSegment(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "commands.journal")
 	options := CommandJournalOptions{

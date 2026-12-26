@@ -23,7 +23,8 @@ CP4273 adds nine replication screens for 100 rows.
 CP4278 adds a binary tail reservation screen for 101 rows.
 CP4285 adds deferred compact decoding for 102 rows.
 CP4288 screens nine connection and throughput controls for 111 rows.
-CP4295 adds six compaction controls for 117 rows total. It remains a
+CP4295 adds six compaction controls for 117 rows.
+CP4300 adds five segment index decisions for 122 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -213,6 +214,11 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-115 | [Remove eligible transactional control batches](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#log_compaction_tx_batch_removal_enabled) | CommandJournal.compactLocked respects outbox and projection sequence boundaries. TestCommandJournalProjectionWatermarkCapsSnapshotCompaction protects replay. | Exclude. No interchangeable transactional control batch exists. Selective record removal can create gaps. RPD-051 concerns key history. |
 | RPD-116 | [Bound the delay before compaction eligibility](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#max_compaction_lag_ms) | CH-027 observes queue age and CH-026 orders already queued jobs. TestCompactionSchedulerTimeAwareSelectionPrefersOlderQueuedWork checks selection. | Exclude forced eligibility. Changing when a message may be compacted is distinct from ordering eligible jobs. Time-aware selection was 1.009x slower. |
 | RPD-117 | [Trigger periodic compaction checks](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#log_compaction_interval_ms) | CompactionDebtScheduler.Run uses CheckInterval before testing debt. TestTR013CompactionDebtSchedulerRunStopsOnContext checks cancellation. | Existing cadence under TR-13. Preserve debt thresholds, cancellation and failure retention. RPD-032 controls backlog priority. |
+| RPD-118 | [Sample byte positions for nearest-offset reads](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/segment_index.cc) | maybe_track accumulates batch sizes between index entries. Hatrie Tail and ReplayThrough must detect damage before the cursor and past the target. | Exclude skipping archives. TestCommandJournalReplayValidatesExcludedSegments restores the missing M232 regression coverage. RPD-076 addresses concurrency. |
+| RPD-119 | [Track whether batch timestamps remain ordered](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/segment_index.cc) | maybe_track compares consecutive time bounds. Journal ranges use sequence numbers. Sequence validation cannot establish monotone event times. | Exclude. No time-seek caller. RPD-040 concerns reading a segment tail, not maintaining an order flag. |
+| RPD-120 | [Rebuild an unreadable derived segment index](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/segment_index.cc) | materialize_index_from_file distinguishes a decoder failure from a short read. Hatrie uses authoritative archive records and filename bounds without a derived sidecar. | Exclude treating damaged archives as rebuildable hints. Misnamed bounds and partial archives must still fail. Keep M232 closed. |
+| RPD-121 | [Skip persistence of clean segment indexes](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/segment_index.cc) | flush checks _needs_persistence. Hatrie has no segment sidecar flush. Journal checkpoints advance replay state. | Exclude. Suppressing a journal checkpoint on index cleanliness would conflate independent durability obligations. RPD-083 limits flush rate. |
+| RPD-122 | [Cache segment index file sizes](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/segment_index.cc) | disk_usage reuses size metadata. pruneSegmentsLocked reads each archive size once and reuses sizes while subtracting victims under the byte budget. | Partial overlap with RPD-075. Keep reuse within one prune pass. Cross-call caching could miss replacement, truncation or a stat error. Preserve outbox and projection pins. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -245,9 +251,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 117-row screen classifies no implementation-ready candidates,
-thirty-six existing or partial overlaps, forty conditional or parked patterns,
-and forty-one exclusions. RPD-002's remote upload/backup residual is now parked
+The current 122-row screen classifies no implementation-ready candidates,
+thirty-seven existing or partial overlaps, forty conditional or parked patterns,
+and forty-five exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

@@ -834,3 +834,8 @@ that each mapping covers the source's full scope and remains current.
 | bitmap-result-isolation | FTS-119 CH-38 CH-U08 | represented | CP4296 | Copy compressed bitmap containers on typed result publication and retrieval. Preserve sparse and dense encoding. |
 | ranked-buffer-selection | FTS-120 CH-U48 | held | CP4299 | Repeated median trimming needs bounded scratch and evidence of frequent replacements. Preserve nonfinite order. |
 | ranked-equal-score-rejection | FTS-121 CH-U48 CH-25 | represented | CP4299 | Increasing posting IDs lose equal-score comparisons against the worst retained row once full. |
+| journal-prefix-seek | RPD-118 | excluded | CP4300 | maybe_track accumulates batch sizes between index entries. Hatrie Tail and ReplayThrough must detect damage before the cursor and past the target. |
+| batch-time-monotonicity | RPD-119 | excluded | CP4300 | maybe_track compares consecutive time bounds. Journal ranges use sequence numbers. Sequence validation cannot establish monotone event times. |
+| derived-segment-index-rebuild | RPD-120 | excluded | CP4300 | materialize_index_from_file distinguishes a decoder failure from a short read. Hatrie uses authoritative archive records and filename bounds without a derived sidecar. |
+| clean-segment-index-flush | RPD-121 | excluded | CP4300 | flush checks _needs_persistence. Hatrie has no segment sidecar flush. Journal checkpoints advance replay state. |
+| archive-size-reuse | RPD-122 RPD-075 | represented | CP4300 | disk_usage reuses size metadata. pruneSegmentsLocked reads each archive size once and reuses sizes while subtracting victims under the byte budget. |

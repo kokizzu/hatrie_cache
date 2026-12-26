@@ -43122,6 +43122,13 @@ current-primary coverage, preserve corruption rejection, and compare the full
 recovery path including journal open. Do not retry this exact ranged-scan
 candidate unchanged. No candidate source or benchmark result was retained.
 
+CP4300 (2026-12-27) restored TestCommandJournalReplayValidatesExcludedSegments
+on current master. After reopen it damages an archive outside the requested
+range on either side and checks Tail, ReplayThrough and ReplayWithProgress.
+Ordinary replay can apply an earlier valid prefix before a later error.
+Progress replay detects the error in its first scan. The historical candidate
+remains rejected. No performance measurements were reused.
+
 <a id="t047g-durable-participant-state"></a>
 ## T047g Durable Participant State
 
