@@ -69002,7 +69002,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No TR-18-specific failed candidate was found. RPD-017's separate wire-transfer and inbound-buffer unchanged-source A/A schedules closed before candidate timing; preserve their no-retry conditions and do not reuse them as TR-18 evidence.
 - Documentation-only. Existing focused tests and benchmark evidence were reused; no Go test or benchmark ran. `make -s test-inspiration-crosswalk-audit` passed four cases and `make -s verify-inspiration-backlog` confirmed 163 unique IDs. Each Make invocation was immediately followed by `make -s optimization-tmp-current-status`, returning total `0`, remaining `[]`; `git diff --check` passed. Existing duplicate-recipe warnings came from unrelated dirty Makefiles.
 - [x] 2026-12-26 11:27 (0:04) Reconciled TR-18/TR-018 identity, adjacent source edges, saved correctness and performance evidence, and the RPD-017 no-retry boundary.
-- [ ] Publish the scoped TR-18 crosswalk/checkpoint to verified `origin/master`.
+- [x] 2026-12-26 12:24 (0:04) Published the scoped TR-18 crosswalk/checkpoint as `c44f6c0d32f97639921f6a1ff915c8b5729a8b42`; this commit is an ancestor of the freshly verified `origin/master`. Reconciled the stale checkbox from existing publication evidence without repeating the row review.
 - [ ] Continue at the next source row without dated identity/adoption evidence. Keep the global eligible count unknown until all primary-catalog identities and adoption edges reconcile.
 
 ## CP4191 — SQL row 50 AND probe-order preregistration — 2026-12-26
