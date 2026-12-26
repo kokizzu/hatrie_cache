@@ -50,6 +50,49 @@ under `recovery-artifacts/entries-json-001/`. An unstable control prevents
 even the direct encoder warmup. Each comparison must save at least one
 median allocation, including the empty page.
 
+## SQL JSON byte import recovery 002
+
+Reject unchanged SQL-JSON-IMPORT-OWNED-ROWS-001 for JSON on cb3924841.
+Its allocation tests passed but StreamSQLExternalSource exposed nil maps
+for the first and last rows of `[null,{"value":null},{},null]`. Public
+Register copies each such row into an empty map. Get masks the difference
+by cloning again. Keep TestJSONImportStreamNullRows as the regression.
+The old HOLD-CHU21-NDJSON-LARGE-CONTROL-001 traversal stays closed.
+
+Only transfer maps created inside byte import. Normalize nil JSON rows
+before publication, retain NDJSON object validation and bytes.Split,
+and keep public Register unchanged. Require exact streaming, snapshot,
+failure and alias parity and at least 128 fewer allocations at 128 rows
+for each format. Use the original 16 and 8,192 row fixtures and add a
+mixed null-row JSON control. Require stable unchanged arms under the
+bitmap JSON host and ten-pair rules before timing. Require no median
+time regression at 8,192 rows, at most 1.02× on small and mixed cases,
+no median heap or allocation regression and strict reductions in both
+on large inputs. Recheck race, vet and package parity before adoption.
+
+On cb3924841 with the corrected test fixture, Go 1.26.11 linux/amd64,
+`make test-sql-json-import-recovery` passed. Each arm performs five
+imports of 128 rows into fresh registries. Both use the same field
+values and include a nullable field. The separate mixed control includes
+whole null rows. Each block below represents one percentage point saved.
+
+| Input | Primary allocs/op | Corrected allocs/op | Reduction | Savings |
+| --- | ---: | ---: | ---: | --- |
+| JSON | 2,351 | 2,094 | 10.9% | ███████████ |
+| NDJSON | 2,725 | 2,468 | 9.4% | █████████ |
+
+Historical comparison only. Recomputed seven paired time ratios per
+cell from November 20 candidate-json-small and candidate-json-large.
+Those workloads lacked whole null rows. The original candidate failed
+the new streaming check, so these measurements cannot qualify recovery.
+
+| Input | Rows | Median candidate / control | Slowest ratio |
+| --- | ---: | ---: | ---: |
+| JSON | 16 | 0.8668 | 0.9418 |
+| NDJSON | 16 | 0.8975 | 1.0478 |
+| JSON | 8,192 | 0.8812 | 1.0487 |
+| NDJSON | 8,192 | 0.8862 | 1.0396 |
+
 ## SQL CSV byte import recovery 001
 
 CP4237 found that master 4af991a17 still calls ReadAll and Register.

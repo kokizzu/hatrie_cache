@@ -1,4 +1,11 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-sql-json-import-recovery race-sql-json-import-recovery
+test-sql-json-import-recovery:
+	bash scripts/test_primary_fixtures.sh json-import
+
+race-sql-json-import-recovery:
+	bash scripts/test_primary_fixtures.sh json-import-race
+
 .PHONY: test-sql-csv-import-recovery
 test-sql-csv-import-recovery:
 	bash scripts/test_primary_fixtures.sh csv-import

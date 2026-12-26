@@ -17,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    json-import|json-import-race) fixtures=(hat/hatSql/external_json_import_recovery_test.go) ;;
     csv-import|csv-import-race) fixtures=(hat/hatSql/external_csv_recovery_test.go) ;;
     csv-export) fixtures=(hat/hatSql/external_csv_export_test.go) ;;
     entries-json) fixtures=(hat/hatMonitoring/entries_json_test.go) ;;
@@ -49,6 +50,24 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == json-import || ${1:-} == json-import-race ]]; then
+    flags=()
+    required=(JSONImportStreamNullRows ExternalTablesRegisterCopiesCallerRows
+              ExternalTablesImportJSONPreservesLegacySemantics
+              ExternalTablesImportJSONFailureAtomicityAndValidationOrder
+              ExternalTablesImportJSONInputAndGetOwnership ExternalTablesImportJSONConcurrentSnapshots
+              JSONImportWorkloads/{json16,json8192,ndjson16,ndjson8192,mixed})
+    if [[ $1 == json-import-race ]]; then
+        flags=(-race -skip '^TestExternalTablesImportJSONOwnedRegistrationAllocationBudget$')
+    else
+        required+=(ExternalTablesImportJSONOwnedRegistrationAllocationBudget/{json,ndjson})
+    fi
+    go test "${flags[@]}" -count=1 -v -run '^Test(JSONImport|ExternalTablesImportJSON|ExternalTablesRegisterCopiesCallerRows|ExternalTablesImportExport)' ./hat/hatSql | tee checks.log
+    for name in "${required[@]}"; do
+        grep -Fq -- "--- PASS: Test$name " checks.log
+    done
+    exit 0
+fi
 if [[ ${1:-} == csv-import-race ]]; then
     # Allocation counts under race instrumentation are not comparable.
     go test -race -count=1 -v -run '^Test(CSVImportRecovery(Parity|Contract)|ExternalTablesRegisterCopiesCallerRows)$' ./hat/hatSql | tee checks.log

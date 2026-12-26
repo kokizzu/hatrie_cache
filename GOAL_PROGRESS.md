@@ -69733,3 +69733,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   exceeded the limits. No receipt or timing. Require stable controls and
   matched measurements, then package parity and renewed race and vet
   checks on any production change.
+
+## CP4239 — JSON and NDJSON byte import recovery — 2026-12-26
+
+- [x] Verified cb3924841 still clones parsed maps in public Register.
+  Recovered local November tests and 56 benchmark samples from the
+  third parent of ef1dd4ffb without restoring any stash. Baseline
+  contracts passed and both savings assertions failed as expected
+  (21.77s). The original ownership transfer then failed the new stream
+  check in 20.70s. Reject that JSON version despite its allocation
+  savings. It exposed nil maps where streaming callers expect empty maps.
+  Preserve the existing NDJSON traversal and null-object rejection.
+- [x] By 21:00 SGT test-sql-json-import-recovery passed 27 checks in
+  43.96s with fresh empty maps for null rows. Each 128-row format saved
+  257 allocations. See BENCHMARK.md for counts and historical outliers.
+  Package vet passed in 20.66s and race-sql-json-import-recovery passed
+  24 checks in 81.05s by 21:01. No heavy queue waits. Verified both
+  scratch removals and five empty immediate temp audits.
+- [ ] Add stable paired controls for the five corrected workloads and
+  verify package parity before adopting either path. Load was
+  25.63/24.99/22.42 against 8. No new timing or production change.
