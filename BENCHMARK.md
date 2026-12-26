@@ -48286,3 +48286,33 @@ within 5% max/min spread for every input before a matched candidate run.
 Require at least 10% lower median ns/op on both implicit alias cases,
 no median slowdown above 5% elsewhere and no increase in B/op or allocs/op.
 Keep the separate hatCache CALL path out of this comparison.
+
+### FTS-081 public parser parity and allocations — 2026-12-26
+
+`make -s test-fts081-parser` on 085f1dba0 with the CP4256 fixtures
+checks `SELECT name <alias> FROM CACHE('users')` through
+`ParseSQLQueryWithCache` with a zero-capacity cache. A temporary Go
+overlay gives both arms the same indirect dispatch. The candidate
+remains test-only. The test compares complete query trees and errors,
+checks helper calls separately, then measures 100 parses per arm via
+`testing.AllocsPerRun`. The chart shows allocations saved per parse,
+one block per two allocations. A dash means no change.
+
+| Alias | Helper calls | Primary allocs/op | Bounded allocs/op | Saved | Savings |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `customer_display_name` | 1 | 48 | 22 | 26 | █████████████ |
+| `total` | 1 | 47 | 21 | 26 | █████████████ |
+| `FRMO` | 2 | 67 | 11 | 56 | ████████████████████████████ |
+| `GROU` | 2 | 67 | 11 | 56 | ████████████████████████████ |
+| `AS GROU` | 0 | 18 | 18 | 0 | - |
+
+Both invalid queries retained the original diagnostics at line 1,
+columns 13 to 17, including suggestions FROM and GROUP respectively.
+The explicit alias bypassed suggestion matching. No bytes or time
+comparison was obtained. The CP4255 criteria above remain in force.
+
+`make -s benchmark-fts081-parser-paired` stopped before build on
+load 33.86/32.95/28.99 with 7 runnable tasks. No receipt was created.
+Resume on a clean synchronized primary after the host gate opens.
+The runner requires all five cases to pass unchanged controls before
+candidate timing and checks both median times and median paired ratios.

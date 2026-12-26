@@ -29,6 +29,14 @@ class Protocol:
     test_pattern: str = ""
     parity_prefix: str = "Workloads/"
     candidate: str = ""
+    duration: str = "500ms"
+
+
+FTS081 = Protocol(
+    "BenchmarkFTS081Parser", ("long", "short", "transposed", "missing", "explicit"),
+    Path("recovery-artifacts/fts081-001/controls.jsonl"), "TestFTS081",
+    ("Suggestions", "Aliases", "Parity", "Allocations"),
+    parity_prefix="Parser/", candidate="bounded", duration="1s")
 
 
 FTS073 = Protocol("BenchmarkFTS073DictionaryEmpty",
@@ -147,6 +155,11 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
+        if spec.benchmark == FTS081.benchmark:
+            limit = 0.90 if cell in ("long", "short") else 1.05
+            return (median(b) <= limit * median(a) and median(ratios) <= limit
+                    and all(median(row[i] for row in right) <= median(row[i] for row in left)
+                            for i in (1, 2)))
         if spec.benchmark in (CH031_PATH.benchmark, JSON_EXPORT.benchmark):
             small = cell.rsplit("/", 1)[-1] in ("one", "empty")
             limit = 1.03 if small else 0.90
@@ -262,6 +275,49 @@ def primary():
     return head
 
 
+def parser_overlay(tmp):
+    root = Path("hat/hatSql").resolve()
+    source = root / "query.go"
+    target = root / "fts081_parser_test.go"
+    text = source.read_text()
+    signature = "func nearestSQLName(value string, candidates []string) string {"
+    if text.count(signature) != 1 or target.exists():
+        raise RuntimeError("unexpected FTS-081 parser layout")
+    modified = Path(tmp) / "query.go"
+    modified.write_text(text.replace(signature, "var nearestSQLName = fts081Original\n\n"
+                                     + signature.replace("nearestSQLName", "fts081Original")))
+    overlay = Path(tmp) / "overlay.json"
+    overlay.write_text(json.dumps({"Replace": {
+        str(source): str(modified),
+        str(target): str(root / "testdata" / target.name),
+    }}))
+    return f"-overlay={overlay}"
+
+
+def parser_parity():
+    with tempfile.TemporaryDirectory(prefix="fts081-parser-", dir="/tmp") as tmp:
+        try:
+            env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOCACHE=tmp + "/cache",
+                       GOWORK="off", GOFLAGS="")
+            binary = Path(tmp) / "parser.test"
+            subprocess.run(["go", "test", "-mod=readonly", parser_overlay(tmp), "-c",
+                            "-o", binary, FTS081.package], check=True, env=env)
+            output = subprocess.run([binary, "-test.run=^TestFTS081", "-test.v", "-test.cpu=1"],
+                                    cwd=tmp, env=env, stdout=subprocess.PIPE, text=True)
+            print(output.stdout)
+            output.check_returncode()
+            verify_checks(output.stdout, FTS081)
+            names = subprocess.check_output([binary, "-test.list=^BenchmarkFTS081Parser$"],
+                                            cwd=tmp, env=env, text=True)
+            if FTS081.benchmark not in names.splitlines():
+                raise RuntimeError("missing FTS081 parser benchmark")
+        finally:
+            print(f"cleanup_preview={tmp}")
+    if Path(tmp).exists():
+        raise RuntimeError("parser scratch remains")
+    return True
+
+
 def run(spec=FTS073):
     if spec.receipt.exists():
         raise FileExistsError(spec.receipt)
@@ -272,7 +328,8 @@ def run(spec=FTS073):
         env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOCACHE=tmp + "/cache",
                    GOWORK="off", GOFLAGS="")
         try:
-            subprocess.run(["go", "test", "-mod=readonly", "-c", "-o", binary, spec.package],
+            flags = [parser_overlay(tmp)] if spec == FTS081 else []
+            subprocess.run(["go", "test", "-mod=readonly", *flags, "-c", "-o", binary, spec.package],
                            check=True, env=env)
             if primary() != head:
                 raise RuntimeError("source changed during build")
@@ -294,7 +351,7 @@ def run(spec=FTS073):
 
             def measure(cell):
                 args = ["-test.run=^$", f"-test.bench={selector(spec, cell)}",
-                        "-test.cpu=1", "-test.benchmem", "-test.benchtime=500ms", "-test.count=1"]
+                        "-test.cpu=1", "-test.benchmem", f"-test.benchtime={spec.duration}", "-test.count=1"]
                 output = subprocess.check_output(command + args, cwd=tmp, env=env, text=True)
                 return parse(output, cell, spec)
 
@@ -325,6 +382,8 @@ if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser(allow_abbrev=False)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--fts081-parity", action="store_true")
+    group.add_argument("--fts081", dest="spec", action="store_const", const=FTS081)
     group.add_argument("--tr31", dest="spec", action="store_const", const=TR31)
     group.add_argument("--bitmap-json", dest="spec", action="store_const", const=BITMAP)
     group.add_argument("--ip-json", dest="spec", action="store_const", const=IP_JSON)
@@ -336,6 +395,8 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.fts081_parity:
+            raise SystemExit(0 if parser_parity() else 1)
         raise SystemExit(0 if run(args.spec or FTS073) else 1)
     except (RuntimeError, FileExistsError) as error:
         raise SystemExit(str(error))

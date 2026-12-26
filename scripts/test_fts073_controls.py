@@ -9,6 +9,45 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_fts081_parser_contract(self):
+        spec = gate.FTS081
+        self.assertEqual(spec.cells, ("long", "short", "transposed", "missing", "explicit"))
+        self.assertEqual(spec.duration, "1s")
+        self.assertEqual(gate.FTS073.duration, "500ms")
+        self.assertEqual(gate.selector(spec, "short/bounded"), "^BenchmarkFTS081Parser$/^short$/^bounded$")
+        checks = ["Suggestions", "Aliases", "Parity", "Allocations"]
+        checks.extend("Parser/" + case for case in spec.cells)
+        output = "\n".join(f"--- PASS: TestFTS081{name} (0s)" for name in checks)
+        gate.verify_checks(output, spec)
+        for name in checks:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks(output.replace(f"PASS: TestFTS081{name} ", f"SKIP: TestFTS081{name} "), spec)
+
+    def test_fts081_parser_limits(self):
+        for cell in gate.FTS081.cells:
+            def passes(ns, size=200, allocations=8):
+                pairs = [((100, 200, 8), (ns, size, allocations))] * 10
+                return gate.stable(pairs, cell, gate.FTS081)
+            limit = 90 if cell in ("short", "long") else 105
+            self.assertTrue(passes(limit))
+            self.assertFalse(passes(limit + 1))
+            self.assertFalse(passes(limit, size=201))
+            self.assertFalse(passes(limit, allocations=9))
+
+    def test_fts081_last_control_prevents_timing(self):
+        with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
+            path = Path(tmp) / "controls.jsonl"
+            calls = []
+            def measure(name):
+                calls.append(name)
+                return (110 if len(calls) == 105 else 100, 128, 4)
+            self.assertFalse(gate.json_schedule(path, measure, lambda: "ok", {}, gate.FTS081))
+            self.assertEqual(len(calls), 105)
+            self.assertTrue(all(name.endswith("/primary") for name in calls))
+            self.assertFalse(path.with_name("comparison.jsonl").exists())
+            with self.assertRaises(FileExistsError):
+                gate.json_schedule(path, measure, lambda: "ok", {}, gate.FTS081)
+
     def test_json_export_checks(self):
         spec = gate.JSON_EXPORT
         self.assertEqual(spec.receipt, Path("recovery-artifacts/json-export-001/controls.jsonl"))

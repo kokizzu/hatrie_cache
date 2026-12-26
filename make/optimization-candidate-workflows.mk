@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-fts081-parser
+test-fts081-parser:
+	python3 -B scripts/fts073_controls.py --fts081-parity
+
 .PHONY: test-fts081-primary
 test-fts081-primary:
 	bash scripts/test_primary_fixtures.sh fts081
@@ -78,6 +82,10 @@ test-fts073-primary-fixtures:
 	bash scripts/test_primary_fixtures.sh fts073
 
 # SQL and monitoring benchmark controls and gated comparisons.
+.PHONY: benchmark-fts081-parser-paired
+benchmark-fts081-parser-paired:
+	python3 -B scripts/fts073_controls.py --fts081
+
 .PHONY: benchmark-sql-json-export-paired
 benchmark-sql-json-export-paired:
 	python3 -B scripts/fts073_controls.py --json-export

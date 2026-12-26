@@ -70075,3 +70075,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   self-tests. Nine catalog scratch audits including the failed check
   were empty. FTS now has 81 rows. All 761 IDs map to 726 mechanisms
   through 891 edges, with 106 held and zero ready for implementation.
+
+## CP4256 — FTS-081 uncached parser comparison — 2026-12-26
+
+- [x] On 085f1dba0 added controller tests before the protocol. The
+  initial test-fts073-controls run failed in 8.60s with FTS081 absent.
+  All 35 passed in 60.46s by 22:46 SGT including skipped parity cases,
+  resource limits, replay prevention and an unstable last control.
+- [x] At 22:46 SGT test-fts081-parser passed in 78.61s with no queue.
+  The overlay compared both complete outcomes on all five inputs
+  and confirmed benchmark discovery. Long and short aliases each
+  saved 26 allocations per parse. Both typo cases saved 56 and the
+  explicit control was unchanged. See BENCHMARK.md. No production edit.
+- [ ] At 22:46 SGT benchmark-fts081-parser-paired stopped in 0.24s
+  before setup at 33.86/32.95/28.99 with 7 runnable. No receipt or
+  timing. Both planned receipt ignores matched and an unrelated name
+  did not. Four immediate temporary audits were empty. Verified removal
+  of the overlay directory. Run the published schedule once load permits.

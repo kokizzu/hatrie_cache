@@ -750,4 +750,4 @@ that each mapping covers the source's full scope and remains current.
 | durable-sequence | T250 | represented | CP4254 | DurableSequence persists a candidate before advancing. |
 | posting-update-repair | TT-024 | held | CP4254 | CP4210 rejected stale positions after an update. |
 | roaring-snapshot-decode | TR-58 | held | CP4254 | Lookup timings do not validate decoding. Require materially different stable controls. |
-| suggestion-edit-band | FTS-081 | held | CP4255 | Exact helper parity and lower allocations. Public query timing awaits stable controls. |
+| suggestion-edit-band | FTS-081 | held | CP4256 | Exact parser parity on five cases and fewer implicit alias allocations. Public query timing awaits stable controls. |
