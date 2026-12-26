@@ -70928,7 +70928,33 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Defer jrn001-paired until host recovery and clean publication.
   Load 11.60/12.49/12.38 exceeded eight. Require unchanged controls
   and the CP4302 byte, allocation and latency gates.
-- [ ] Screen reuse of the bounded commandJournalReadBuffer across
+- [x] CP4303 screened reuse of the bounded commandJournalReadBuffer across
   segment boundaries in a single scan. Check retained binary payload
   ownership, oversized records and mixed formats first. Keep the
   CP4302 path slice unchanged for independent attribution.
+
+## CP4303 — Bounded journal payload reuse — 2026-12-27 SGT
+
+- [x] At 04:20 on ebeef734b agent-tools test PKG=./hat/hatCache
+  RUN='^Test(JRN00[12]|TR008EncryptedSegmentedJournal|CommandJournal(Binary|PayloadBuffer|Replay|RejectsOversized|DefaultWrites)|SegmentedCommandJournal)'
+  passed 58 checks (2.66s). At 04:21 the first mixed-format fixture
+  lacked the required continuation checkpoint before sequence 2
+  (15.72s). Corrected the fixture and passed 59 checks at 04:22
+  (19.00s). The runner suite failed on missing JRN002 registration
+  (32.33s), then passed all 62 at 04:23 (4.97s).
+- [x] readBytes borrows the idempotency fingerprint. Keep the per-file
+  lifetime for files with fingerprints, dynamic fields or outbox data.
+  The private overlay only shares bounded storage across other files
+  in the same scan. No production edit. CP4302 path handling unchanged.
+- [x] heavy TARGET=jrn002-parity at 04:24 passed eight workloads and
+  nine required checks per build (58.13s, compilation 40.87s and 15.73s).
+  heavy TARGET=jrn002-race at 04:26 passed both builds (111.63s,
+  compilation 73.38s and 32.22s). Scratch removed, temporary audits
+  clear. verify-benchmark-md-update passed. BENCHMARK.md records seven
+  allocation reductions and one tie, including 497 to 465 for recovery.
+- [ ] Run jrn002-paired on clean synchronized master after host recovery.
+  Load 13.31/13.64/12.83 exceeded eight. Require unchanged controls
+  before measuring bytes and latency. No timing claim.
+- [ ] Screen readCommandJournalRecordSize separately. Its only caller
+  uses the raw prefix length. Preserve EOF, error, overlong encoding and
+  reader consumption behavior. Keep RP002 complete-buffer work closed.

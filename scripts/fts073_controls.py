@@ -263,7 +263,15 @@ JRN001 = Protocol(
     package="./hat/hatCache", parity_prefix="JRN001Scan/", candidate="direct", duration="200ms", pairs=8,
     test_pattern="^Test(JRN001|TR008EncryptedSegmentedJournal|CommandJournalReplay|SegmentedCommandJournal)")
 
+JRN002 = Protocol(
+    "BenchmarkJRN002Payload", JRN001.cells, Path("recovery-artifacts/jrn002-001/controls.jsonl"), "Test",
+    JRN001.required + ("JRN002RetainedEntries", "CommandJournalPayloadBufferDoesNotRetainOversizedPayload",
+                       "CommandJournalBinaryEntryReaderPreservesEntriesWhenReusingPayloadBuffer"),
+    package=JRN001.package, parity_prefix=JRN001.parity_prefix, candidate="shared", duration="200ms", pairs=8,
+    test_pattern="^Test(JRN00[12]|TR008EncryptedSegmentedJournal|CommandJournal(Binary|PayloadBuffer|Replay|RejectsOversized|DefaultWrites)|SegmentedCommandJournal)")
+
 STRICT_TARGETS = {
+    JRN002.benchmark: (),
     JRN001.benchmark: (),
     SUB001.benchmark: ("large", "fanout"),
     FTS114.benchmark: ("first", "middle"),
@@ -321,6 +329,9 @@ def stable(pairs, cell=None, spec=BITMAP):
             return False
         if spec.benchmark in STRICT_TARGETS:
             limit = 0.90 if cell in STRICT_TARGETS[spec.benchmark] else 1.05
+            if spec.benchmark == JRN002.benchmark and cell in ("many", "late"):
+                if any(x[1] - y[1] < 1024 or x[2] - y[2] < 32 for x, y in pairs):
+                    return False
             if spec.benchmark == JRN001.benchmark and cell in ("many", "late"):
                 if any(x[1] - y[1] < 512 or x[2] <= y[2] for x, y in pairs):
                     return False
@@ -551,6 +562,46 @@ def call_overlay(tmp, arm):
     overlay = folder / "overlay.json"
     overlay.write_text(json.dumps({"Replace": {str(p): str(folder / p.name) for p in (source, target)}}))
     return f"-overlay={overlay}"
+
+
+def journal_payload_overlay(tmp):
+    root = Path("hat/hatCache").resolve()
+    inputs = {}
+    for name, digest in (
+        ("journal.go", "0bab40495f431fac562ad00fca574ff5d3bb1bb03e0ffb00f0ad52be8fda714c"),
+        ("journal_segments.go", "d626f31e21fb00a42c13537d2d538385202de541649642502fbf5e0eb6a46e2f"),
+        ("jrn001_scan_test.go", "dac878987bf6cec04ad5842d6636488091d932559275bcb1c0b1efcacd9e9636"),
+        ("jrn002_payload_test.go", "69cd78f295038f54fbfe6e4bd8e1755e9cc22bc3f0ab407373a737d22decea67"),
+    ):
+        raw = (root / name).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise RuntimeError(f"review {name} against CP4303")
+        inputs[name] = raw.decode()
+    journal = inputs["journal.go"]
+    start = journal.index("func scanCommandJournalEntriesWithEncryption(")
+    body = journal.index("\n", start)
+    signature = journal[start:body].replace("EntriesWithEncryption(path string,",
+                                          "EntriesBuffered(path string, readBuffer *commandJournalReadBuffer,")
+    journal = (journal[:body] + "\n\treturn scanCommandJournalEntriesBuffered(path, &commandJournalReadBuffer{}, encryption, visit)\n}\n\n"
+               + signature + journal[body:].replace("\tvar readBuffer commandJournalReadBuffer\n", "", 1)
+               .replace("readCommandJournalEntryBuffered(reader, &readBuffer)", "readCommandJournalEntryBuffered(reader, readBuffer)", 1))
+    segments = inputs["journal_segments.go"]
+    segments = segments.replace("\tfor fileIndex, filePath := range files {",
+                                "\tvar scratch commandJournalReadBuffer\n\tfor fileIndex, filePath := range files {\n\t\tretain := false", 1)
+    segments = segments.replace("scanCommandJournalEntriesWithEncryption(filePath, encryption, func(entry commandJournalEntry) error {",
+                                "scanCommandJournalEntriesBuffered(filePath, &scratch, encryption, func(entry commandJournalEntry) error {\n"
+                                "\t\t\tif len(entry.IdempotencyFingerprint) != 0 || entry.Outbox != nil || entry.Request.Values != nil || entry.Request.Pairs != nil {\n"
+                                "\t\t\t\tretain = true\n\t\t\t}", 1)
+    segments = segments.replace("\t\tif fileIndex < len(segments) {",
+                                "\t\tif retain {\n\t\t\tscratch.payload = nil\n\t\t}\n\t\tif fileIndex < len(segments) {", 1)
+    replacements = {}
+    for name, text in (("journal.go", journal), ("journal_segments.go", segments)):
+        modified = Path(tmp) / name
+        modified.write_text(text)
+        replacements[str(root / name)] = str(modified)
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": replacements}))
+    return f"-overlay={config}"
 
 
 def journal_scan_overlay(tmp):
@@ -925,7 +976,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     raise
                 verify_checks(checks, spec)
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, SUB001.benchmark,
-                                      JRN001.benchmark) and parity_only and not race:
+                                      JRN001.benchmark, JRN002.benchmark) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
                         if label in line and "allocs=" in line:
@@ -1029,6 +1080,7 @@ if __name__ == "__main__":
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--sub001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
+    group.add_argument("--jrn002", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
     group.add_argument("--fts112", choices=("parity", "race", "paired"))
     group.add_argument("--fts111", choices=("parity", "race", "paired"))
@@ -1065,6 +1117,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.jrn002:
+            ok = paired_binaries(JRN002, journal_payload_overlay, args.jrn002 != "paired", args.jrn002 == "race")
             raise SystemExit(0 if ok else 1)
         if args.jrn001:
             ok = paired_binaries(JRN001, journal_scan_overlay, args.jrn001 != "paired", args.jrn001 == "race")

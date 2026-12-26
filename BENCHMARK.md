@@ -49245,3 +49245,46 @@ Each block marks one allocation saved per operation.
 No latency or byte measurements yet. The largest relative allocation
 reduction is below 1%. Keep the overlay out of production pending
 stable matched measurements.
+
+## CP4303 — JRN002 journal payload reuse — 2026-12-27
+
+Base ebeef734b, Go 1.26.11 linux/amd64. Reuse the CP4302 fixtures
+and their eight workloads including full recovery. Keep the baseline
+path list and every archive check. The isolated build shares one
+commandJournalReadBuffer across files of a single segmented scan.
+Keep the existing 1 MiB reuse limit and standalone oversized reads.
+Discard scratch at the file boundary after any fingerprint, outbox,
+dynamic values or pairs. The binary fingerprint can point into the
+payload. Unconditional reuse risks overwriting retained records.
+TestJRN002RetainedEntries compares complete retained callbacks after
+reading adjacent fingerprints, a nested map, JSON, an oversized binary
+value and the active file. M232 excluded-record skipping stays closed.
+
+Require `make jrn002-parity` and `make jrn002-race` before timing.
+Run `make jrn002-paired` on clean synchronized master with all three
+load averages below eight and no more than eight runnable. Pin one CPU.
+Require eight alternating 200 ms pairs per workload per phase. Both arm
+spreads and paired ratio spread must stay within 5%. First run identical
+sources with equal bytes and allocations and each ratio within 5% of
+one. Require at least 32 fewer allocations and 1,024 fewer bytes per
+operation on every many and late pair (32 archives). Allow no resource
+increase in any pair and at most 5% slowdown in median time and median
+paired ratio on every workload. Stop on first failure.
+
+`make jrn002-parity` uses the unchanged JRN001 testing.AllocsPerRun(5)
+fixture. Each block represents one percentage point saved, rounded.
+
+| Workload | Baseline allocs | Shared allocs | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| active | 17 | 17 | 0 | 0.00% |
+| one | 47 | 45 | 2 | 4.26% ████|
+| many | 741 | 678 | 63 | 8.50% █████████|
+| late | 736 | 673 | 63 | 8.56% █████████|
+| zstd | 182 | 174 | 8 | 4.40% ████|
+| replay | 219 | 203 | 16 | 7.31% ███████|
+| progress | 425 | 393 | 32 | 7.53% ████████|
+| recovery | 497 | 465 | 32 | 6.44% ██████|
+
+The two 32-archive reads each saved 63 allocations. Full recovery
+saved 32. No byte or latency claim. Keep this test-only until the
+paired measurements satisfy all gates.
