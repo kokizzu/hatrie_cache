@@ -48906,3 +48906,17 @@ comparison limits. The benchmark measures encoding, excluding fixture
 construction and HTTP. The control regression injects a byte mismatch
 in the final unchanged pair and verifies that candidate timing never
 starts. The overlay requires the reviewed encoder and prototype hashes.
+
+### CP4281 — Rejected two-worker cold build — 2026-12-27
+
+On f79b0aac3 the agent-tools heavy target ran test-fts109-union with
+fresh private caches. Each build verified twelve workloads plus two
+checks on both binaries. Default compilation finished in 19.96s.
+With Go build flags -p=2 and compiler GOMAXPROCS=2 the run took
+29.21s (22.75s primary compile and 6.05s candidate compile). The
+one-minute load samples before and after were 10.76 and 10.66 for
+default, 10.28 and 10.99 for bounded. Neither met the timing gate.
+These are single setup observations under load, not runtime samples.
+The extra 9.25s with no demonstrated eligibility gain ruled out a
+blanket cap. Do not replay unchanged. Keep the default build settings
+and record per-arm compile duration separately from benchmark time.

@@ -234,6 +234,8 @@ class Controls(unittest.TestCase):
 
             def build(args, **kwargs):
                 binary = args[args.index("-o") + 1]
+                self.assertNotIn("-p=2", args)
+                self.assertEqual(kwargs["env"].get("GOMAXPROCS"), gate.os.environ.get("GOMAXPROCS"))
                 self.assertEqual(any(str(arg).startswith("-overlay=") for arg in args),
                                  binary.stem == spec.candidate)
                 built.append(binary.stem)
@@ -243,11 +245,14 @@ class Controls(unittest.TestCase):
                 if args == ["go", "version"]:
                     return "test"
                 if args[1] == "-test.v":
+                    self.assertIn("-test.cpu=1", args)
+                    self.assertEqual(kwargs["env"].get("GOMAXPROCS"), gate.os.environ.get("GOMAXPROCS"))
                     names = list(spec.required) + [spec.parity_prefix + cell for cell in spec.cells]
                     return "\n".join(f"--- PASS: {spec.test}{name} (0s)" for name in names)
                 if args[1].startswith("-test.list="):
                     return spec.benchmark
                 self.assertEqual(args[:3], ["taskset", "-c", "4"])
+                self.assertEqual(kwargs["env"]["GOMAXPROCS"], "1")
                 self.assertIn("-test.benchtime=" + spec.duration, args)
                 self.assertIn("-test.cpu=1", args)
                 cell, = [c for c in spec.cells if "-test.bench=" + gate.selector(spec, c) in args]
@@ -275,6 +280,9 @@ class Controls(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     run()
             self.assertEqual(built, ["primary", spec.candidate])
+            metadata = json.loads(spec.receipt.read_text().splitlines()[0])["metadata"]
+            for arm in built:
+                self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
             pairs = 8 if protocol.benchmark in ("BenchmarkFTS109Public", "BenchmarkFTS110Count", "BenchmarkRPD101Tail") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))
             controls = (2*pairs + 1) * len(spec.cells)

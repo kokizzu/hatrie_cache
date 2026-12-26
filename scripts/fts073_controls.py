@@ -661,8 +661,14 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     flags.append(overlay(tmp, arm) if spec.benchmark == "BenchmarkFTS087Call" else overlay(tmp))
                 if race:
                     flags.append("-race")
-                subprocess.run(["go", "test", "-mod=readonly", *flags, "-c", "-o", binary,
-                                spec.package], check=True, env=env)
+                started = time.monotonic()
+                try:
+                    subprocess.run(["go", "test", "-mod=readonly", *flags, "-c", "-o", binary,
+                                    spec.package], check=True, env=env)
+                finally:
+                    elapsed = time.monotonic() - started
+                    metadata[arm + "_compile_seconds"] = elapsed
+                    print(f"{arm}: compilation elapsed {elapsed:.2f}s", flush=True)
                 args = [binary, "-test.v", "-test.cpu=1"]
                 if spec.test_pattern:
                     args.append("-test.run=" + spec.test_pattern)

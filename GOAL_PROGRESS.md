@@ -70503,3 +70503,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   previews matched across the boundary. test-fts073-controls passed
   all 53 tests in 4.49s through the new include. The temporary plan
   was removed and the temporary audit was empty. No recipe changed.
+
+## CP4281 — Paired build cost — 2026-12-27
+
+- [x] At 01:57 SGT rejected the two-worker compiler experiment after
+  test-fts109-union took 29.21s versus 19.96s with the default. Both
+  passed identical parity checks. See BENCHMARK.md for load and build
+  details. Retained elapsed compile reporting only. The new expectations
+  initially failed on four protocols (3.87s). After rollback all 53
+  test-fts073-controls tests passed in 4.47s. Both private directories
+  removed and temporary audits empty. No benchmark receipts consumed.
+- [ ] Host load 12.76/11.91/12.34 still prevents timing. Review the
+  existing stop rule for failed FTS-109, FTS-110 and RPD-101 cells.
