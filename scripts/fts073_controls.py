@@ -1,5 +1,7 @@
-"""One-shot unchanged-source controls for FTS073-EMPTY-DICTIONARY-001."""
+"""One-shot unchanged-source SQL controls for FTS-073 and TR-31."""
 
+import argparse
+from dataclasses import dataclass
 import hashlib
 import json
 import math
@@ -15,9 +17,23 @@ from ch038_bitmap_setops_paired_benchmark import pin_to_least_busy_cpu
 from t_u50_benchmark_gate import inspect_host_gate
 
 
-CELLS = ("first", "last", "absent", "legacy", "nonempty", "stream-last")
-BENCH = "BenchmarkFTS073DictionaryEmpty"
-RECEIPT = Path("recovery-artifacts/fts073-001/receipt.jsonl")
+@dataclass(frozen=True)
+class Protocol:
+    benchmark: str
+    cells: tuple[str, ...]
+    receipt: Path
+    test: str
+    required: tuple[str, ...]
+
+
+FTS073 = Protocol("BenchmarkFTS073DictionaryEmpty",
+                  ("first", "last", "absent", "legacy", "nonempty", "stream-last"),
+                  Path("recovery-artifacts/fts073-001/receipt.jsonl"),
+                  "TestFTS073Dictionary", ("EmptyEquality", "MalformedOffsets", "Workloads"))
+TR31 = Protocol("BenchmarkTR31ScalarKey",
+                ("integer", "string", "retry", "reversed", "adaptive", "single"),
+                Path("recovery-artifacts/tr31-scalar-001/receipt.jsonl"),
+                "TestTR31AdaptiveKey", ("ProbeOrder", "ParameterError", "Workloads", "AllocationControl"))
 
 
 def host(text, cpus):
@@ -31,9 +47,9 @@ def check_host():
     return host(Path("/proc/loadavg").read_text(), os.cpu_count())
 
 
-def parse(output, cell):
+def parse(output, cell, spec=FTS073):
     lines = [line for line in output.splitlines() if line.startswith("Benchmark")]
-    pattern = (rf"{BENCH}/{re.escape(cell)}\s+[1-9]\d*\s+([\d.]+) ns/op"
+    pattern = (rf"{spec.benchmark}/{re.escape(cell)}\s+[1-9]\d*\s+([\d.]+) ns/op"
                r"\s+(\d+) B/op\s+(\d+) allocs/op\s*")
     match = re.fullmatch(pattern, lines[0]) if len(lines) == 1 else None
     if not match:
@@ -57,10 +73,10 @@ def stable(pairs):
                     for i in (1, 2)))
 
 
-def schedule(path, measure, check, metadata):
+def schedule(path, measure, check, metadata, spec=FTS073):
     if path.exists():
         raise FileExistsError(path)
-    for cell in CELLS:
+    for cell in spec.cells:
         measure(cell)
     warm = check()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -72,7 +88,7 @@ def schedule(path, measure, check, metadata):
         record(metadata=metadata, postwarm=warm)
         results = {}
         try:
-            for cell in CELLS:
+            for cell in spec.cells:
                 pairs = []
                 for pair in range(1, 11):
                     values = {}
@@ -101,12 +117,12 @@ def primary():
     return head
 
 
-def run():
-    if RECEIPT.exists():
-        raise FileExistsError(RECEIPT)
+def run(spec=FTS073):
+    if spec.receipt.exists():
+        raise FileExistsError(spec.receipt)
     initial = check_host()
     head = primary()
-    with tempfile.TemporaryDirectory(prefix="fts073-aa-", dir="/tmp") as tmp:
+    with tempfile.TemporaryDirectory(prefix=spec.receipt.parent.name + "-aa-", dir="/tmp") as tmp:
         binary = Path(tmp) / "sql.test"
         env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOCACHE=tmp + "/cache",
                    GOWORK="off", GOFLAGS="")
@@ -121,36 +137,41 @@ def run():
             env["GOMAXPROCS"] = "1"
             command = ["taskset", "-c", str(cpu), binary]
             checks = subprocess.check_output(
-                command + ["-test.run=^TestFTS073Dictionary", "-test.v"],
-                cwd=tmp, env=env, text=True)
-            verify_checks(checks)
+                command + [f"-test.run=^{spec.test}", "-test.v"],
+                cwd=tmp, env=dict(env, HATRIE_TR31_ALLOC_CONTROL="1") if spec == TR31 else env,
+                text=True)
+            verify_checks(checks, spec)
             with binary.open("rb") as stream:
                 digest = hashlib.file_digest(stream, "sha256").hexdigest()
 
             def measure(cell):
-                args = ["-test.run=^$", f"-test.bench=^{BENCH}$/^{cell}$",
+                args = ["-test.run=^$", f"-test.bench=^{spec.benchmark}$/^{cell}$",
                         "-test.cpu=1", "-test.benchmem", "-test.benchtime=500ms", "-test.count=1"]
                 output = subprocess.check_output(command + args, cwd=tmp, env=env, text=True)
-                return parse(output, cell)
+                return parse(output, cell, spec)
 
-            return schedule(RECEIPT, measure, check_host, dict(
+            return schedule(spec.receipt, measure, check_host, dict(
+                benchmark=spec.benchmark,
                 head=head, cpu=cpu, method=method, initial=initial, sha256=digest,
-                go=subprocess.check_output(["go", "version"], text=True).strip()))
+                go=subprocess.check_output(["go", "version"], text=True).strip()), spec)
         finally:
             print(f"cleanup_preview={tmp}")
 
 
-def verify_checks(output):
-    required = ["EmptyEquality", "MalformedOffsets", "Workloads"]
-    required.extend("Workloads/" + cell for cell in CELLS)
+def verify_checks(output, spec=FTS073):
+    required = list(spec.required)
+    required.extend("Workloads/" + cell for cell in spec.cells)
     for name in required:
-        if f"--- PASS: TestFTS073Dictionary{name} " not in output:
+        if f"--- PASS: {spec.test}{name} " not in output:
             raise RuntimeError(f"missing parity check: {name}")
 
 
 if __name__ == "__main__":
     os.umask(0o077)
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--tr31", action="store_true")
+    args = parser.parse_args()
     try:
-        raise SystemExit(0 if run() else 1)
+        raise SystemExit(0 if run(TR31 if args.tr31 else FTS073) else 1)
     except (RuntimeError, FileExistsError) as error:
         raise SystemExit(str(error))

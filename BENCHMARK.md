@@ -1,5 +1,46 @@
 # Benchmark
 
+## TR31-SCALAR-001 — built-in scalar guard
+
+Only consider eliding the unused pre-probe key for an exact built-in
+`string` or `int64` literal with adaptive feedback disabled. Preserve
+both formatting calls for other dynamic types and keep the explanation
+path intact. The blanket shortcut below remains rejected.
+
+Use `make -s test-tr31-primary-fixtures` for parity and a preliminary
+allocation check. Each cell runs the full parameterized SQL entry point
+against two 256-row posting maps. Return exactly ID 7. Probe the rare
+integer, rare string, unavailable string then integer, or reversed
+string comparison. Controls exercise adaptive feedback and direct
+single equality. Check three alternating pairs of independent fixtures
+with 100 calls per arm using Go's AllocsPerRun. Require matching counts.
+This check cannot establish latency stability.
+
+Before a candidate, calibrate `BenchmarkTR31ScalarKey` on one unchanged
+binary. Apply the FTS073-EMPTY-DICTIONARY-001 host, pinning, warmup,
+ten-pair order, fresh-process, spread, median and memory requirements
+to the six TR-31 cells in declaration order. Use a separate one-shot
+receipt. For the subsequent matched baseline and candidate comparison
+require at least one fewer allocation and median paired time ratio ≤ 0.97
+on integer, string and reversed, with no increase in median bytes or
+allocations and no time ratio above 1.03 anywhere. Retain the stability
+and exact parity requirements. Report all controls and partial results.
+
+Run `make -s benchmark-tr31-scalar-controls` in the exclusive benchmark
+slot. Preserve `recovery-artifacts/tr31-scalar-001/receipt.jsonl`.
+At d2e16fa8c with the pending fixture (Go 1.26.11, linux/amd64),
+all three alternating pairs returned the following counts. The load
+gate stopped the latency run before setup. Both arms use identical code.
+
+| SQL cell | Allocations per query A | Allocations per query B |
+| --- | ---: | ---: |
+| integer | 58 | 58 |
+| string | 60 | 60 |
+| retry | 71 | 71 |
+| reversed | 60 | 60 |
+| adaptive | 116 | 116 |
+| single | 28 | 28 |
+
 ## TR-31 adaptive key formatting — correctness rejection, 2026-12-26
 
 Do not skip all adaptive key construction when feedback is off.

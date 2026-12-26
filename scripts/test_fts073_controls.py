@@ -8,9 +8,30 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_tr31_protocol_isolation(self):
+        spec = gate.TR31
+        self.assertNotEqual(spec.receipt, gate.FTS073.receipt)
+        self.assertEqual(spec.cells, ("integer", "string", "retry", "reversed", "adaptive", "single"))
+        output = "BenchmarkTR31ScalarKey/string  52  123.5 ns/op  600 B/op  8 allocs/op"
+        self.assertEqual(gate.parse(output, "string", spec), (123.5, 600, 8))
+        with self.assertRaises(ValueError):
+            gate.parse(output, "string")
+        names = ["ProbeOrder", "ParameterError", "Workloads", "AllocationControl"]
+        names.extend("Workloads/" + cell for cell in spec.cells)
+        lines = [f"--- PASS: TestTR31AdaptiveKey{name} (0.01s)" for name in names]
+        gate.verify_checks("\n".join(lines), spec)
+        for omitted in lines:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks("\n".join(line for line in lines if line != omitted), spec)
+        with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
+            sample = Mock(return_value=(100, 1, 1))
+            self.assertTrue(gate.schedule(Path(tmp) / "test", sample, lambda: "ok", {}, spec))
+            self.assertEqual([call.args[0] for call in sample.call_args_list],
+                             list(spec.cells) + [cell for cell in spec.cells for _ in range(20)])
+
     def test_missing_parity_prevents_timing(self):
         names = ["EmptyEquality", "MalformedOffsets", "Workloads"]
-        names.extend("Workloads/" + cell for cell in gate.CELLS)
+        names.extend("Workloads/" + cell for cell in gate.FTS073.cells)
         output = [f"--- PASS: TestFTS073Dictionary{name} (0.01s)" for name in names]
         gate.verify_checks("\n".join(output))
         for missing in output:
@@ -54,7 +75,7 @@ class Controls(unittest.TestCase):
             rows = [json.loads(line) for line in path.read_text().splitlines()]
             measured = [r for r in rows if "arm" in r]
             self.assertEqual([r["cell"] for r in measured],
-                             [c for c in gate.CELLS for _ in range(20)])
+                             [c for c in gate.FTS073.cells for _ in range(20)])
             self.assertEqual("".join(r["arm"] for r in measured), "ABBA" * 30)
             with self.assertRaises(FileExistsError):
                 gate.schedule(path, sample, check, {})

@@ -69411,3 +69411,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   timing. Existing adaptive and hint coverage ran alongside the fixtures.
 - [ ] Assess only a distinct built-in scalar guard with matched baseline
   and unchanged controls. Preserve all custom formatting and error paths.
+
+## CP4218 — TR31-SCALAR-001 unchanged allocation controls — 2026-12-26
+
+- [x] At 19:15 SGT on d2e16fa8c, `test-tr31-primary-fixtures` passed
+  eleven correctness tests and a separate allocation calibration in
+  45.70s with no queue. All 18 pairs agreed. See BENCHMARK.md for counts.
+  The six SQL workloads check probe order and exact results twice.
+- [x] At 19:16 SGT, seven shared control tests passed in 0.60s after
+  the expected missing TR31 protocol failure. The two schedules have
+  separate receipts, test requirements and benchmark names. Private
+  scratch scans and immediate owned-temp audits were empty.
+- [ ] `benchmark-tr31-scalar-controls` stopped before setup in 0.13s
+  at load 19.78/21.63/19.22, 16 runnable on 32 CPUs. Receipt absent.
+  Require stable unchanged timing before trying the scalar guard.
+  No candidate, production change or measured latency improvement.

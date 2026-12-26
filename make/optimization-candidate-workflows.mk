@@ -27,7 +27,11 @@ test-limit-by-primary-fixtures:
 test-fts073-primary-fixtures:
 	bash scripts/test_primary_fixtures.sh fts073
 
-# FTS-073 empty dictionary SQL unchanged-source controls.
+# FTS-073 and TR-31 SQL unchanged-source controls.
+.PHONY: benchmark-tr31-scalar-controls
+benchmark-tr31-scalar-controls:
+	python3 -B scripts/fts073_controls.py --tr31
+
 .PHONY: test-fts073-controls benchmark-fts073-controls
 test-fts073-controls:
 	python3 -B -m unittest discover -s scripts -p 'test_fts073_controls.py' -v
