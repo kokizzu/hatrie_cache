@@ -69714,3 +69714,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Qualify the recovered import against primary and bounded reader
   using stable paired controls, then check race, vet and package parity.
   Load 25.50/21.84/20.76 exceeded 8. No production change or timing.
+
+## CP4238 — CSV import controls and race checks — 2026-12-26
+
+- [x] On 6934ecc85 three new tests failed on missing CSV import
+  support. At 20:53 SGT all 23 shared runner tests passed in 2.80s.
+  Checked exact selectors, skipped tests, both median time limits,
+  heap and allocation thresholds, replay refusal and an unstable last
+  reader control preventing all candidate timing. Verified both receipt
+  ignore rules and a negative case.
+- [x] The isolated race-sql-csv-import-recovery target passed in 79.61s
+  at 20:53, including concurrent snapshots and large inputs. At 20:54
+  vet-tr037-deadlock-detection ran go vet ./hat/hatSql successfully in
+  18.22s. Neither queued. Reused CP4237's uninstrumented allocation
+  results. Verified scratch removal and five empty immediate temp audits.
+- [ ] The exclusive benchmark-sql-csv-import-paired target stopped before
+  setup in 0.22s without queueing. Load 21.33/21.15/20.70 and 11 runnable
+  exceeded the limits. No receipt or timing. Require stable controls and
+  matched measurements, then package parity and renewed race and vet
+  checks on any production change.

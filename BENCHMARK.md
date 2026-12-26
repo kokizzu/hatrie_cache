@@ -70,6 +70,18 @@ and strictly lower B/op and allocations on the large case. Require at
 most 1.05× reader median time and bytes. Run race, vet and package
 checks before adoption. Historical results cannot qualify this build.
 
+Run `benchmark-sql-csv-import-paired` in the exclusive benchmark slot on
+clean synchronized master. Require all twelve parity subtests, the
+allocation budget, snapshot contract and public registration isolation.
+First compare each baseline to itself (16/primary, 8192/primary and
+8192/reader). Only after all three pass may the same pinned binary warm
+and time recovered against each baseline. Check both the median paired
+time ratio and the ratio of median times against the limits above.
+Keep controls.jsonl and comparison.jsonl under
+`recovery-artifacts/csv-import-001/`. Do not replay a claimed run.
+Use `race-sql-csv-import-recovery` for the independent race check.
+Run the allocation budget without race instrumentation.
+
 On 4af991a17 with the pending fixture, Go 1.26.11 linux/amd64,
 `make test-sql-csv-import-recovery` passed. Five calls per arm on
 128 multiline-fixture rows, including a new registry on each call,

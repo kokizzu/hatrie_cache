@@ -9,6 +9,71 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_csv_import_required_checks(self):
+        spec = gate.CSV_IMPORT
+        self.assertEqual(spec.cells, ("16/primary", "8192/primary", "8192/reader"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/csv-import-001/controls.jsonl"))
+        self.assertEqual(spec.test_pattern, "^Test(CSVImportRecovery|ExternalTablesRegisterCopiesCallerRows)")
+        self.assertEqual(gate.selector(spec, "8192/reader"), "^BenchmarkCSVImportRecovery$/^8192$/^reader$")
+        line = "BenchmarkCSVImportRecovery/8192/recovered  10  4500000 ns/op  3567816 B/op  49188 allocs/op"
+        self.assertEqual(gate.parse(line, "8192/recovered", spec), (4500000, 3567816, 49188))
+        names = ["CSVImportRecoveryParity", "CSVImportRecoveryContract", "CSVImportRecoveryBudget",
+                 "ExternalTablesRegisterCopiesCallerRows"]
+        names.extend("CSVImportRecoveryParity/" + case for case in
+                     ("empty", "header", "trim", "duplicate", "parseFirst", "nameLast", "badName",
+                      "lateWidth", "blank", "escaped", "16", "8192"))
+        checks = "\n".join(f"--- PASS: Test{name} (0s)" for name in names)
+        gate.verify_checks(checks, spec)
+        for name in names:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks(checks.replace(f"PASS: Test{name} ", f"SKIP: Test{name} "), spec)
+
+    def test_csv_import_limits(self):
+        def passes(cell, ns, size, allocations):
+            return gate.stable([((100, 100, 10), (ns, size, allocations))] * 10,
+                               cell, gate.CSV_IMPORT)
+        for cell in ("16/primary", "8192/primary", "8192/reader"):
+            limit = 105 if cell.endswith("/reader") else 100
+            size = 99 if cell == "8192/primary" else limit
+            count = 9 if cell == "8192/primary" else 10
+            self.assertTrue(passes(cell, limit, size, count))
+            self.assertFalse(passes(cell, limit + 1, size, count))
+            self.assertFalse(passes(cell, limit, size + 1, count))
+            if cell.endswith("/primary"):
+                self.assertFalse(passes(cell, limit, size, count + 1))
+        # Paired median is 1.0, but the ratio of medians is 1.01.
+        pairs = ([((100, 100, 10), (100, 100, 10))] * 4
+                 + [((100, 100, 10), (101, 100, 10))] * 2
+                 + [((102, 100, 10), (102, 100, 10))] * 4)
+        self.assertFalse(gate.stable(pairs, "16/primary", gate.CSV_IMPORT))
+
+    def test_csv_import_reader_control_before_recovery(self):
+        spec = gate.CSV_IMPORT
+        for unstable in (True, False):
+            with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
+                path = Path(tmp) / "controls.jsonl"
+                calls = []
+
+                def sample(cell):
+                    calls.append(cell)
+                    if unstable and len(calls) == 63:
+                        return 110, 100, 10
+                    return (90, 90, 9) if cell.endswith("/recovered") else (100, 100, 10)
+
+                self.assertEqual(gate.json_schedule(path, sample, dict, {}, spec), not unstable)
+                for cell in spec.cells:
+                    self.assertEqual(calls[:63].count(cell), 21)
+                self.assertEqual(path.with_name("comparison.jsonl").exists(), not unstable)
+                if unstable:
+                    self.assertEqual(len(calls), 63)
+                else:
+                    self.assertEqual(calls.count("16/recovered"), 11)
+                    self.assertEqual(calls.count("8192/recovered"), 22)
+                    self.assertEqual(calls[-4:], ["8192/reader", "8192/recovered",
+                                                  "8192/recovered", "8192/reader"])
+                with self.assertRaises(FileExistsError):
+                    gate.json_schedule(path, sample, dict, {}, spec)
+
     def test_csv_export_checks(self):
         spec = gate.CSV_EXPORT
         self.assertEqual(spec.package, "./hat/hatSql")

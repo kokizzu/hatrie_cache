@@ -3,6 +3,10 @@
 test-sql-csv-import-recovery:
 	bash scripts/test_primary_fixtures.sh csv-import
 
+.PHONY: race-sql-csv-import-recovery
+race-sql-csv-import-recovery:
+	bash scripts/test_primary_fixtures.sh csv-import-race
+
 .PHONY: test-sql-csv-export-primary
 test-sql-csv-export-primary:
 	bash scripts/test_primary_fixtures.sh csv-export
@@ -52,6 +56,10 @@ test-fts073-primary-fixtures:
 	bash scripts/test_primary_fixtures.sh fts073
 
 # SQL and monitoring benchmark controls and gated comparisons.
+.PHONY: benchmark-sql-csv-import-paired
+benchmark-sql-csv-import-paired:
+	python3 -B scripts/fts073_controls.py --csv-import
+
 .PHONY: benchmark-sql-csv-export-paired
 benchmark-sql-csv-export-paired:
 	python3 -B scripts/fts073_controls.py --csv-export

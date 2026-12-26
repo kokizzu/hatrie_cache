@@ -68,6 +68,13 @@ CSV_EXPORT = Protocol("BenchmarkCSVExport",
                       allocation_env="HATRIE_CSV_EXPORT_ALLOC",
                       test_pattern="^Test(CSVExport|ExternalTablesImportExportAndScanCSVAndJSON)",
                       parity_prefix="CSVExportReuse/", candidate="reuse")
+CSV_IMPORT = Protocol(
+    "BenchmarkCSVImportRecovery", ("16/primary", "8192/primary", "8192/reader"),
+    Path("recovery-artifacts/csv-import-001/controls.jsonl"), "Test",
+    ("CSVImportRecoveryParity", "CSVImportRecoveryContract", "CSVImportRecoveryBudget",
+     "ExternalTablesRegisterCopiesCallerRows"),
+    test_pattern="^Test(CSVImportRecovery|ExternalTablesRegisterCopiesCallerRows)",
+    parity_prefix="CSVImportRecoveryParity/", candidate="recovered")
 
 
 def selector(spec, cell):
@@ -110,6 +117,18 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
+        if spec.benchmark == CSV_IMPORT.benchmark:
+            reader = cell == "8192/reader"
+            limit = 1.05 if reader else 1.0
+            if median(ratios) > limit or median(b) > limit * median(a):
+                return False
+            old_bytes, old_count = (median(row[i] for row in left) for i in (1, 2))
+            new_bytes, new_count = (median(row[i] for row in right) for i in (1, 2))
+            if reader:
+                return new_bytes <= limit * old_bytes
+            if cell == "8192/primary":
+                return new_bytes < old_bytes and new_count < old_count
+            return new_bytes <= old_bytes and new_count <= old_count
         if spec == IP_JSON:
             if any(row[2] != 1 for row in right):
                 return False
@@ -175,9 +194,13 @@ def json_schedule(path, measure, check, metadata, spec):
         raise FileExistsError(comparison)
 
     def baseline(cell):
+        if spec.benchmark == CSV_IMPORT.benchmark:
+            return measure(cell)
         return measure(cell + "/primary")
 
     def visitor(cell):
+        if spec.benchmark == CSV_IMPORT.benchmark:
+            cell = cell.split("/")[0]
         return measure(cell + "/" + spec.candidate)
 
     if not schedule(path, baseline, check, dict(metadata, phase="controls"), spec):
@@ -246,7 +269,11 @@ def run(spec=FTS073):
 
 def verify_checks(output, spec=FTS073):
     required = list(spec.required)
-    required.extend(spec.parity_prefix + cell for cell in spec.cells)
+    cases = spec.cells
+    if spec.benchmark == CSV_IMPORT.benchmark:
+        cases = ("empty", "header", "trim", "duplicate", "parseFirst", "nameLast",
+                 "badName", "lateWidth", "blank", "escaped", "16", "8192")
+    required.extend(spec.parity_prefix + cell for cell in cases)
     for name in required:
         if f"--- PASS: {spec.test}{name} " not in output:
             raise RuntimeError(f"missing parity check: {name}")
@@ -261,6 +288,7 @@ if __name__ == "__main__":
     group.add_argument("--ip-json", dest="spec", action="store_const", const=IP_JSON)
     group.add_argument("--entries-json", dest="spec", action="store_const", const=ENTRIES)
     group.add_argument("--csv-export", dest="spec", action="store_const", const=CSV_EXPORT)
+    group.add_argument("--csv-import", dest="spec", action="store_const", const=CSV_IMPORT)
     args = parser.parse_args()
     try:
         raise SystemExit(0 if run(args.spec or FTS073) else 1)
