@@ -17,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    fts081) fixtures=(hat/hatSql/fts081_suggestion_test.go) ;;
     ch031-path) fixtures=(hat/hatSql/ch031_materialize_path_test.go) ;;
     json-export|json-export-race) fixtures=(hat/hatSql/external_json_export_test.go) ;;
     json-import|json-import-race) fixtures=(hat/hatSql/external_json_import_recovery_test.go) ;;
@@ -52,6 +53,15 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == fts081 ]]; then
+    go test -count=1 -v -run '^Test(FTS081|LintSQLReturnsParserDiagnosticRange)' ./hat/hatSql | tee checks.log
+    grep -q '^--- PASS: TestFTS081Suggestions ' checks.log
+    grep -q '^--- PASS: TestFTS081Aliases ' checks.log
+    grep -q '^--- PASS: TestFTS081Parity ' checks.log
+    grep -q '^--- PASS: TestFTS081Allocations ' checks.log
+    grep -q '^--- PASS: TestLintSQLReturnsParserDiagnosticRange ' checks.log
+    exit 0
+fi
 if [[ ${1:-} == ch031-path ]]; then
     go test -count=1 -v -run '^Test(CH031MaterializePath|CH031TypedJSONSubcolumn|CH031AutomaticJSONSubcolumn|M046TypedJSONSubcolumn)' ./hat/hatSql | tee checks.log
     for name in CH031MaterializePath{Parity,Allocations}/{one,text,decoded,nested} CH031AutomaticJSONSubcolumnPromotesAfterThresholdAndTracksGeneration CH031TypedJSONSubcolumnSQLPath; do

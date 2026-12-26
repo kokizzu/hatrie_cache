@@ -70054,3 +70054,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   count reviewed mechanisms, not measured speedups or complete APIs.
 - [ ] Expand Redpanda and FTS inventories and revisit held experiments
   only when their individual prerequisites are met.
+
+## CP4255 — Lucene competitive edit bounds for SQL aliases — 2026-12-26
+
+- [x] Screened FTS-081 against hatSql/query.go and hatCache/sql.go.
+  Valid implicit aliases reach sqlSuspectedClauseTypo. CALL names have
+  separate inputs. No matching closure in the benchmark or progress logs.
+- [x] On 49255b868 the shared heavy runner's test-fts081-primary passed
+  the three baseline checks in 43.87s at 22:36 SGT. After adding the
+  test-only banded candidate all five checks passed in 42.18s by 22:39.
+  Neither run queued. Both private directories were removed and both
+  immediate temporary-file audits were empty. No production change.
+- [x] Checked 10,000 deterministic random inputs, three cutoffs, byte
+  and casing boundaries, ties and public baseline alias behavior.
+  Six helper inputs each saved 26 allocations per call. See BENCHMARK.md.
+- [ ] Qualify FTS-081 on the public parser after unchanged controls.
+  Load 28.95/28.94/26.35 with 13 runnable exceeded 8/8 at 22:39 SGT.
+- [x] At 22:40 SGT corrected the missing FTS scope statement caught by
+  verify-fts-product-ideas. Seven catalog checks passed including 22
+  self-tests. Nine catalog scratch audits including the failed check
+  were empty. FTS now has 81 rows. All 761 IDs map to 726 mechanisms
+  through 891 edges, with 106 held and zero ready for implementation.

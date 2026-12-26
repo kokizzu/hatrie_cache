@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-fts081-primary
+test-fts081-primary:
+	bash scripts/test_primary_fixtures.sh fts081
+
 .PHONY: test-sql-json-export race-sql-json-export
 test-sql-json-export:
 	bash scripts/test_primary_fixtures.sh json-export

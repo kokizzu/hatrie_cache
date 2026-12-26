@@ -14,12 +14,12 @@ review evidence below.
 
 | Source | Rows | Current status evidence | Crosswalk state |
 | --- | ---: | --- | --- |
-| [Product Idea Gaps](PRODUCT_IDEA_GAPS.md) | 153 | 50 ClickHouse, 50 Materialize, 53 Tarantool; exact crosswalk audit coverage is 153/153. | Product-row coverage is complete; semantic deduplication across source catalogs remains open. |
-| [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 90/151; 61 have no Product Idea Gaps link. | Source-to-source screens exist for a subset; adoption and eligibility still need row-level reconciliation. |
+| [Product Idea Gaps](PRODUCT_IDEA_GAPS.md) | 153 | 50 ClickHouse, 50 Materialize, 53 Tarantool; exact crosswalk audit coverage is 153/153. | Product-row coverage is complete; CP4254 reconciled the catalog. |
+| [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 90/151; 61 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
-| [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | Row-level semantic deduplication remains open. |
-| [Redpanda Ideas](REDPANDA_IDEAS.md) | 59 | CP4244 adds disk reservation blocks and overage reclamation. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 80 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 80/80 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
+| [Redpanda Ideas](REDPANDA_IDEAS.md) | 59 | CP4244 adds disk reservation blocks and overage reclamation. | Current overlaps and dispositions are recorded; the inventory is still below the hundreds requested. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 81 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 81/81 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -30,17 +30,17 @@ not unique ideas. The Product Idea Gaps audit leaves 151 unreferenced IDs
 across the other three core catalogs (`61 + 56 + 34`); those are link gaps,
 not counts of unimplemented or eligible optimizations. Cross-catalog matches
 can also be many-to-one, narrower than their source row, or already adopted.
-No deduplicated open or eligible count is claimed until that row-level
-reconciliation is complete. `INSPIRATION.md` is a separate combined checklist,
+See [the adoption ledger](CATALOG_ADOPTION.md) for the deduplicated
+mechanisms. `INSPIRATION.md` is a separate combined checklist,
 not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 80 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 81 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
-the 679-row primary gross total and do not change the unknown unique eligible
-count. Its catalog crosswalk validator maps all 80 rows. The 2026-12-20,
+the 679-row primary gross total and are included in the adoption ledger
+audit. Its catalog crosswalk validator maps all 81 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -69,7 +69,7 @@ row; Hatrie has no segment scorer that can retain the same kind of buffer.
 Tantivy's WAND-family top-K pruning is one implementation candidate within
 ranked retrieval, not a separate product feature row. The supplementary
 Materialize I/O screen below records two patterns outside the core source-row
-total; they do not change the unknown unique eligible count.
+total; both overlap existing mechanisms.
 
 The current Redpanda inventory contains 53 rows. CP4187's 51–53 rows are
 included in that source-local count; the source audit checks sequential IDs
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-080)
+## FTS primary-catalog deduplication (FTS-001 through FTS-081)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -323,6 +323,7 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-078 | CH-U13 has no reverse term keys. | TT-024 preserves token positions. | CH-25 is a forward token index. | T218 supports generic ordered ranges. | No reverse index. | Solr reverses leading-wildcard terms. CH-056 checks complete field suffixes under SQL semantics. | Park without a compatible reverse dictionary. FTS-021 and FTS-072 address different predicates. |
 | FTS-079 | CH-U48 owns BM25. | TT-024 positional lookup lacks ranking. | CH-25 has separate union and intersection methods. | C222 and M216 use different Top-K owners. | None for scoring. | MatchRankedInto builds a union before a heap threshold exists. No application caller found. | Park. A threshold switch needs strict per-clause bounds and tie parity. Preserve both failed FTS-001 controls. |
 | FTS-080 | CH-U48 holds decoded term counts. | TT-024 stores positions. | CH-25 unranked membership needs no counts. | T221 bitmap membership is adjacent. | RPD-035 batch compression has no scoring iterator. | tokenPostingsBM25Score gates frequency access on query membership. Lifecycle tests cover updates. | Partial overlap only. No decode cost or failed decoder experiment found. Ranked output-reuse failures are separate. |
+| FTS-081 | CH-U48 ranks documents, not parser names. | CH-048 compares column values. | TR-31 preserves diagnostic formatting on a different path. | C213 caches compiled handles after parsing. | No matching fuzzy name lookup. | hatSql.nearestSQLName checks implicit aliases and errors. TestFTS081Parity compares the bounded candidate with primary. | Hold for matched parser controls. No earlier edit-distance closure found. Keep hatCache CALL suggestions separate. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -350,10 +351,10 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 80 rows and maps 80/80 to the five
+The supplementary FTS inventory now has 81 rows and maps 81/81 to the five
 primary catalogs. The primary gross total is 679. The global deduplicated
-eligible count remains unknown because primary-catalog adoption and identity
-edges are still incomplete.
+eligible count is zero under the current adoption criteria. FTS-081 needs
+stable timing controls.
 
 ## Redpanda screen disposition
 
@@ -652,7 +653,7 @@ or partial overlaps, twenty-six conditional or parked patterns, and ten exclusio
 - `RPD-059` reclaims extra space after overshoot. RPD-011 concerns prospective cache headroom. No safe periodic victim set was found for CH-U25 or pinned cache entries.
 
 No Redpanda row is currently an implementation-ready optimization after this
-screen. The global cross-catalog eligible count remains unknown. Redpanda has
+screen. See the adoption ledger for current eligibility. Redpanda has
 59 screened rows, still far short of the hundreds of ideas in the larger goal.
 
 ## Redpanda R2 second-pass mapping

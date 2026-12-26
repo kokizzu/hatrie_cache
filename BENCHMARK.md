@@ -48252,3 +48252,37 @@ three at 8/8.32, two at 10/10.6 and three at 12/12.48. The paired median is
 1.04 with 1.92% spread, but the wall-time medians give 1.06. The previous
 check accepted the sample. The corrected check rejects it. No calibration
 or candidate timing ran. The one-shot schedule remains deferred.
+
+## FTS-081 SQL suggestion bounds — 2026-12-26
+
+On 49255b868, `make -s test-fts081-primary` runs an isolated hatSql
+fixture. TestFTS081Allocations calls both helpers with the same ordered
+13 clause names, 100 runs per input via testing.AllocsPerRun. Each block
+in the last two columns represents one allocation. A dash means zero.
+
+| Input | Primary allocs/op | Bounded allocs/op | Primary | Bounded |
+| --- | ---: | ---: | --- | --- |
+| `customer_display_name` | 27 | 1 | ███████████████████████████ | █ |
+| `total` | 27 | 1 | ███████████████████████████ | █ |
+| `FRMO` | 26 | 0 | ██████████████████████████ | - |
+| `GROUP` | 26 | 0 | ██████████████████████████ | - |
+| `GROU` | 26 | 0 | ██████████████████████████ | - |
+| `ſet` | 27 | 1 | ███████████████████████████ | █ |
+
+Uppercase conversion is included. This does not measure bytes, CPU,
+wall time or total query cost. GROUP is a helper control because the
+parser recognizes the keyword directly. The test-only candidate preserves
+byte comparisons after Unicode uppercase conversion and keeps ties at
+the current best distance. Discarding ties would change alias parsing.
+
+Before production, compare uncached ParseSQLQueryWithCache calls using
+a zero-capacity cache on the same sources as TestFTS081Aliases. Include
+valid short and long aliases, both typo failures and explicit AS control.
+Compare complete parsed results and diagnostic fields before timing.
+Require all three load averages below 8 and at most 8 runnable tasks.
+Run ten alternating AB/BA pairs of unchanged sources per input, one
+second per arm with one worker. Require both arms and paired ratios
+within 5% max/min spread for every input before a matched candidate run.
+Require at least 10% lower median ns/op on both implicit alias cases,
+no median slowdown above 5% elsewhere and no increase in B/op or allocs/op.
+Keep the separate hatCache CALL path out of this comparison.
