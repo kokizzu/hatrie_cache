@@ -48849,3 +48849,43 @@ both median time and median paired ratio. The remaining twenty tolerate
 at most 5% slowdown. Each candidate pair must avoid byte and allocation
 increases. The runner tests include a synthetic byte mismatch in the last
 unchanged pair and confirm no candidate comparison starts in that case.
+
+## RPD-101 scalar binary journal tail reservation — CP4278
+
+`make inspect-rpd101-tail` tested 38bd93f39 and a temporary candidate
+on the same inputs. Each cell uses testing.AllocsPerRun(5). Both builds
+matched the buffered reference byte for byte. The one-record and large
+cases use 3 KiB values. Compact uses 10,000 four-byte values. Other
+nonempty cases use 256 records. Early has only one large value at the
+start. Late has one small value followed by large values.
+
+| Case | Wire bytes | Baseline allocs/op | Reserved allocs/op |
+| --- | ---: | ---: | ---: |
+| empty | 10 | 1 | 1 |
+| one | 3103 | 2 | 1 |
+| compact | 249895 | 1 | 1 |
+| varint127 | 37783 | 7 | 1 |
+| varint128 | 38295 | 7 | 1 |
+| large | 791959 | 19 | 1 |
+| overLimit | 1054103 | 19 | 19 |
+| early | 5783 | 1 | 1 |
+| late | 70807 | 9 | 1 |
+| dynamic | 71090 | 10 | 10 |
+| optional | 71070 | 9 | 1 |
+
+The prototype sizes scalar records when either endpoint value has at
+least 64 bytes. It retains the original estimate for dynamic fields,
+invalid sequences, sizing failures and estimates over 1 MiB. That bound
+limits reservation only. It must never truncate or reject encoded data.
+The earlier direct dynamic field benchmark addressed temporary payloads,
+not response growth. No previous rejection of this scalar sizing pass
+was found in the benchmark or recovery register.
+
+Require race and HTTP parity before adoption. On one pinned CPU with
+all load averages below 8 and at most 8 runnable, run eight alternating
+200 ms pairs per case. Require all unchanged controls first with matching
+resources and individual ratios within 5%. Require arm and ratio spreads
+within 5% for both phases. Require median time and median paired ratios
+at least 10% better for large, varint127, varint128, late and optional,
+at most 5% slower elsewhere and no byte or allocation increases. Stop on
+unstable controls or regressions. No throughput or latency claim yet.

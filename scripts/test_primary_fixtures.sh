@@ -17,6 +17,8 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    rpd101) mkdir -p "$scratch/hat/hatCache/testdata"
+            fixtures=(hat/hatCache/rpd101_tail_test.go hat/hatCache/testdata/rpd101_tail.go) ;;
     fts110) mkdir -p "$scratch/hat/hatSql/testdata"
             fixtures=(hat/hatSql/fts110_count_test.go hat/hatSql/testdata/fts110_count.go) ;;
     fts109) fixtures=(hat/hatDataStructure/fts109_dense_union_test.go) ;;
@@ -65,6 +67,21 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == rpd101 ]]; then
+    cd hat/hatCache
+    printf '%s  journal_wire.go\n' 734b568c7d05cb71c34dd224ad7ca54770bd399a65c7d10a10666a7f5f745dbd | sha256sum -c -
+    for arm in primary reserved; do
+        if [[ $arm == reserved ]]; then
+            cp testdata/rpd101_tail.go .
+            sed -i '42i\	initialCapacity = rpd101Capacity(tail, initialCapacity)' journal_wire.go
+            grep -Fq 'initialCapacity = rpd101Capacity(tail, initialCapacity)' journal_wire.go
+        fi
+        printf 'arm=%s\n' "$arm"
+        go test -mod=readonly -count=1 -v -run '^Test(RPD101|CommandJournalTail(Binary|Structured)|MonitoringJournalTailNegotiatesBinaryAndJSON)' . | tee "$scratch/$arm.log"
+        test "$(grep -c 'wire=.*allocs=' "$scratch/$arm.log")" -eq 11
+    done
+    exit 0
+fi
 if [[ ${1:-} == fts110 ]]; then
     cd hat/hatSql
     printf '%s  bitmap_aggregates.go\n' 79aedf9750a68790bdec4df0d4e884ac3494f5a9e6155ac60d5a09703f8929e1 | sha256sum -c -

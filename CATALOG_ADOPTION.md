@@ -809,3 +809,4 @@ that each mapping covers the source's full scope and remains current.
 | cross-core-raft-quota | RPD-099 | excluded | CP4273 | Requires shard service groups. |
 | transfer-catchup-timeout | RPD-100 | excluded | CP4273 | Adds a leadership transfer failure condition. |
 | dense-bitmap-pair-union | FTS-109 | held | CP4275 | Public parity and race checks passed on twelve workloads. Await stable timing and bytes. |
+| journal-tail-wire-reservation | RPD-101 | held | CP4278 | Byte parity passed. Six allocation reductions, five ties. Check sizing pass time and bytes before adoption. |

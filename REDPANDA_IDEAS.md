@@ -19,7 +19,8 @@ CP4261 brought the inventory to 71 rows with six fetch mechanisms.
 CP4265 adds six storage mechanisms for 77 rows.
 CP4269 adds six producer and flush mechanisms for 83 rows.
 CP4272 adds eight reader and reclaim screens for 91 rows.
-CP4273 adds nine replication screens for 100 rows total. It remains a
+CP4273 adds nine replication screens for 100 rows.
+CP4278 adds a binary tail reservation screen for 101 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -192,6 +193,7 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-098 | [Predict when waiting will attract more writes](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#raft_replicate_batcher_mode) | TR-07 reacts to queue depth. TestTR007AdaptiveGroupCommitWindowUsesQueuePressure preserves the idle window. | Park the predictor. RPD-057 covers recent arrivals. C201 adaptive flush regressed 2.8–3.0× and TR-007 measured concurrent writers only. |
 | RPD-099 | [Limit cross-core Raft messages](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#raft_smp_max_non_local_requests) | RPD-020 covers shard ownership. HTTPReplicator routes by target without a Seastar service group. | Exclude. Adding a cross-core dispatcher requires a new scheduling model. |
 | RPD-100 | [Bound follower catch-up during leadership transfer](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#raft_transfer_leader_recovery_timeout_ms) | T202 covers elections. No matching leadership transfer timer found under hat. | Exclude. A new timeout changes failure behavior and cannot be inferred from the digest recovery benchmark. |
+| RPD-101 | [Redpanda iobuf reserve_memory](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/bytes/iobuf.h) | marshalCommandJournalTailBinary grows a shared buffer. For scalar batches with a large endpoint, reuse commandJournalRequestBinarySize to reserve the wire bytes. TestRPD101Tail checks against the independent buffered encoder. | Hold for time and bytes. Six allocation wins and five ties. RPD-066 deals with filtered replay slots. Prior direct dynamic field encoding left envelope growth intact. Avoid a second dynamic serialization or a new size rejection. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -224,8 +226,8 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 100-row screen classifies no implementation-ready candidates,
-thirty-three existing or partial overlaps, thirty-seven conditional or parked patterns,
+The current 101-row screen classifies no implementation-ready candidates,
+thirty-three existing or partial overlaps, thirty-eight conditional or parked patterns,
 and thirty exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row

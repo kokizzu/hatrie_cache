@@ -70462,3 +70462,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Load averages 12.75/14.82/13.53 exceeded the limit of 8.
   No timing schedule consumed. Run benchmark-fts110-count-paired
   on clean synchronized master when eligible. No production edits.
+
+## CP4278 — Binary journal tail reservation — 2026-12-27
+
+- [x] On 38bd93f39 the agent-tools test target passed five existing
+  checks in 2.06s and 13 new checks in 14.10s before the prototype.
+  At 01:40 SGT inspect-rpd101-tail passed in 54.87s with identical
+  wire bytes on 11 cases, six allocation reductions and five ties.
+  The large case fell from 19 allocations to one. All temporary audits
+  returned zero and the private build directory was removed.
+- [ ] Verify RPD-101 race and HTTP parity, then time the sizing pass per
+  BENCHMARK.md. Load 14.31/13.19/13.02 exceeded 8. No production edits.
+- [x] At 01:41 all six catalog checks passed with empty temporary audits.
+  Redpanda has 33 overlaps, 38 parked and 30 excluded across 101 unique
+  IDs. All 832 IDs map via 964 edges to 785 mechanisms, with 549
+  represented, 115 excluded, 121 held and zero eligible.

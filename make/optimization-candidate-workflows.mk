@@ -14,6 +14,11 @@ race-call-variants:
 benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
 	python3 -B scripts/fts073_controls.py --call $(patsubst benchmark-call-%,%,$@)
 
+# Journal tail encoding
+.PHONY: inspect-rpd101-tail
+inspect-rpd101-tail:
+	bash scripts/test_primary_fixtures.sh rpd101
+
 # Journal producer retry semantics
 .PHONY: inspect-producer-order
 inspect-producer-order:
