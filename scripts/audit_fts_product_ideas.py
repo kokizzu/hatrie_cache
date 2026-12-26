@@ -321,7 +321,7 @@ def run_self_test() -> int:
     assert any("eight table cells" in error for error in errors)
 
     primary_scope = (
-        "Supplementary seed, not added to the core 669 row total. "
+        "Supplementary seed, not added to the core 670 row total. "
         "No unique eligible count. Tantivy Lucene Elastic Typesense Meilisearch. "
         "docs.rs lucene.apache.org elastic.co typesense.org meilisearch.com\n"
         + "\n".join(
