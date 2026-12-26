@@ -68923,3 +68923,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No Go test or benchmark ran. Existing recorded tests and measurements were reused. Documentation validation and exact diff review passed; the immediate owned-temp audit reported `total: 0`, `remaining: []`. No source or candidate schedule changed.
 - [x] 2026-12-26 08:04 (0:20) Reconciled the first five unlinked primary Engine rows plus supplementary `CH-014b`: 0/5 and 0/1 currently eligible, with exact overlap notes recorded. Validation and the owned-temp audit passed; the checkpoint was published.
 - Publication receipt: CP4183 commit `7ccf2ece7b5cbbb1a6050148a9a404390d32030a` is on `origin/master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+
+## CP4184 — Product CH-U45/C221 current-primary reconciliation — 2026-12-26
+
+- Corrected Product Idea Gaps `CH-U45`: current primary implements explicit `LIMIT n WITH TIES`, including finite-limit/`ORDER BY` validation, materialized and external-spill boundary expansion, and unchanged ordinary no-ties paths.
+- Deduplicated Product `CH-U45` and Round 2 `C221` as one additive SQL feature. The focused tests cover ties, `OFFSET`, zero limit, spill, row streaming, and invalid forms. The saved no-tie benchmark compares different executors (ordinary Top-N versus materialized sort), so it is not evidence of a performance gain. Keep null/collation and bounded-memory follow-ups distinct.
+- Test-first verification: `make -s test-limit-with-ties-local-clean` exited 0 before the documentation edit. The exact `/tmp/go-build*` inventory was unchanged, and the immediate owned-temp status returned `total: 0`, `remaining: []`.
+- Post-edit `test-inspiration-crosswalk-audit`, `verify-product-idea-crosswalk`, `verify-inspiration`, `verify-benchmark-md-update`, `verify-limit-with-ties-doc-local-clean`, and `inspect-core-catalog-crosswalk` passed. Reverse Product-reference counts stayed Engine 88/151, Backlog 98/163, and Round 2 120/154; these are link counts, not semantic deduplication totals. No Go source, test, or benchmark changed. The all-catalog item remains open and the global unique eligible count remains unknown.
+- [ ] Publish the CH-U45/C221 reconciliation and its checkpoint on verified `origin/master`.
