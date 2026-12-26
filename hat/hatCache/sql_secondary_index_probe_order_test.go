@@ -1,0 +1,225 @@
+package hatCache
+
+import (
+	"reflect"
+	"sort"
+	"testing"
+
+	"hatrie_cache/hat/hatDataStructure"
+)
+
+func TestSQLSecondaryBitmapProbeOrderCandidateParity(t *testing.T) {
+	cases := []struct {
+		name     string
+		postings []hatDataStructure.RoaringBitmap
+	}{
+		{name: "no postings"},
+		{name: "two empty", postings: row50TestPostings([]int{0, 0}, nil)},
+		{name: "two disjoint", postings: row50TestPostings([]int{8, 9}, nil)},
+		{name: "three adverse probe order", postings: row50TestPostings([]int{5, 80, 20}, []uint32{1, 65536, 131072})},
+		{name: "four equal cardinalities", postings: row50TestPostings([]int{128, 128, 128, 128}, []uint32{7, 65543, 131079})},
+		{name: "matches across high-word containers", postings: row50TestPostings([]int{16, 19, 23}, []uint32{0, 65535, 65536, 131071, 131072, 0x70000001})},
+		{name: "array and bitmap promotion boundary", postings: row50PromotionBoundaryPostings()},
+		{name: "sixteen postings", postings: row50SizedPostings(16)},
+		{name: "seventeen-posting fallback", postings: row50SizedPostings(17)},
+	}
+
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			for orderIndex, postings := range row50TestPostingOrders(test.postings) {
+				before := append([]hatDataStructure.RoaringBitmap(nil), postings...)
+				want := row50ExpectedIntersection(postings)
+				got := sqlSecondaryBitmapOrdinalsProbeOrderCandidateTestOnly(postings)
+				if !reflect.DeepEqual(got, want) {
+					t.Fatalf("order %d candidate = %v, want exact sorted intersection %v", orderIndex, got, want)
+				}
+				baseline := sqlSecondaryBitmapOrdinals("AND", postings)
+				if !reflect.DeepEqual(got, baseline) {
+					t.Fatalf("order %d candidate = %v, current helper = %v", orderIndex, got, baseline)
+				}
+				if !reflect.DeepEqual(postings, before) {
+					t.Fatalf("order %d candidate mutated caller posting slice", orderIndex)
+				}
+			}
+		})
+	}
+}
+
+func TestSQLBitmapSecondaryIndexThreeAndFourPredicateIntersections(t *testing.T) {
+	t.Parallel()
+	trie := newTestTrie(t)
+	trie.UpsertString("jobs", `[
+  {"id":1,"a":"x","b":"x","c":"x","d":"x"},
+  {"id":2,"a":"x","b":"x","c":"y","d":"x"},
+  {"id":3,"a":"x","b":"y","c":"x","d":"x"},
+  {"id":4,"a":"y","b":"x","c":"x","d":"x"},
+  {"id":5,"a":"x","b":"x","c":"x","d":"y"},
+  {"id":6,"a":"x","b":"x","c":"x","d":"x"}
+]`)
+	for _, field := range []string{"a", "b", "c", "d"} {
+		if err := trie.CreateSQLJSONBitmapIndex("jobs", field); err != nil {
+			t.Fatalf("CreateSQLJSONBitmapIndex(%q) error = %v", field, err)
+		}
+	}
+
+	threePredicate := "FROM CACHE('jobs') AS job WHERE job.a = 'x' AND job.b = 'x' AND job.c = 'x' SELECT job.id ORDER BY job.id"
+	result, err := ExecuteSQLQuery(threePredicate, trie)
+	if err != nil {
+		t.Fatalf("three-predicate intersection error = %v", err)
+	}
+	if len(result.Rows) != 3 || result.Rows[0]["id"] != float64(1) || result.Rows[1]["id"] != float64(5) || result.Rows[2]["id"] != float64(6) {
+		t.Fatalf("three-predicate rows = %#v, want ids 1, 5, and 6", result.Rows)
+	}
+	assertSQLSecondaryIndexPlan(t, "INDEX INTERSECTION", threePredicate, trie)
+
+	fourPredicate := "FROM CACHE('jobs') AS job WHERE job.a = 'x' AND job.b = 'x' AND job.c = 'x' AND job.d = 'x' SELECT job.id ORDER BY job.id"
+	result, err = ExecuteSQLQuery(fourPredicate, trie)
+	if err != nil {
+		t.Fatalf("four-predicate intersection error = %v", err)
+	}
+	if len(result.Rows) != 2 || result.Rows[0]["id"] != float64(1) || result.Rows[1]["id"] != float64(6) {
+		t.Fatalf("four-predicate rows = %#v, want ids 1 and 6", result.Rows)
+	}
+	assertSQLSecondaryIndexPlan(t, "INDEX INTERSECTION", fourPredicate, trie)
+}
+
+func sqlSecondaryBitmapOrdinalsProbeOrderCandidateTestOnly(postings []hatDataStructure.RoaringBitmap) []uint32 {
+	if len(postings) < 3 || len(postings) > 16 {
+		return sqlSecondaryBitmapOrdinals("AND", postings)
+	}
+
+	base := 0
+	for index := 1; index < len(postings); index++ {
+		if postings[index].Count() < postings[base].Count() {
+			base = index
+		}
+	}
+
+	var probes [15]hatDataStructure.RoaringBitmap
+	probeCount := 0
+	for index, posting := range postings {
+		if index != base {
+			probes[probeCount] = posting
+			probeCount++
+		}
+	}
+	for index := 1; index < probeCount; index++ {
+		posting := probes[index]
+		insert := index
+		for insert > 0 && probes[insert-1].Count() > posting.Count() {
+			probes[insert] = probes[insert-1]
+			insert--
+		}
+		probes[insert] = posting
+	}
+
+	candidates := postings[base].Values()
+	matched := candidates[:0]
+	for _, ordinal := range candidates {
+		present := true
+		for index := 0; index < probeCount; index++ {
+			if !probes[index].Contains(ordinal) {
+				present = false
+				break
+			}
+		}
+		if present {
+			matched = append(matched, ordinal)
+		}
+	}
+	return matched
+}
+
+func row50TestPostings(cardinalities []int, shared []uint32) []hatDataStructure.RoaringBitmap {
+	postings := make([]hatDataStructure.RoaringBitmap, len(cardinalities))
+	for postingIndex, cardinality := range cardinalities {
+		for _, ordinal := range shared {
+			postings[postingIndex].Add(ordinal)
+		}
+		localOrdinal := uint32(0)
+		for postings[postingIndex].Count() < uint64(cardinality) {
+			ordinal := uint32(100+postingIndex)<<16 | localOrdinal
+			postings[postingIndex].Add(ordinal)
+			localOrdinal++
+		}
+	}
+	return postings
+}
+
+func row50PromotionBoundaryPostings() []hatDataStructure.RoaringBitmap {
+	postings := make([]hatDataStructure.RoaringBitmap, 3)
+	for ordinal := uint32(0); ordinal < 4097; ordinal++ {
+		postings[0].Add(ordinal)
+	}
+	for ordinal := uint32(0); ordinal < 4096; ordinal++ {
+		postings[1].Add(ordinal)
+	}
+	for ordinal := uint32(0); ordinal < 4096; ordinal += 2 {
+		postings[2].Add(ordinal)
+	}
+	return postings
+}
+
+func row50SizedPostings(count int) []hatDataStructure.RoaringBitmap {
+	cardinalities := make([]int, count)
+	for index := range cardinalities {
+		cardinalities[index] = 64 + index
+	}
+	return row50TestPostings(cardinalities, []uint32{7, 65543, 131079})
+}
+
+func row50TestPostingOrders(postings []hatDataStructure.RoaringBitmap) [][]hatDataStructure.RoaringBitmap {
+	if len(postings) <= 4 {
+		orders := make([][]hatDataStructure.RoaringBitmap, 0)
+		current := append([]hatDataStructure.RoaringBitmap(nil), postings...)
+		var permute func(int)
+		permute = func(index int) {
+			if index == len(current) {
+				orders = append(orders, append([]hatDataStructure.RoaringBitmap(nil), current...))
+				return
+			}
+			for candidate := index; candidate < len(current); candidate++ {
+				current[index], current[candidate] = current[candidate], current[index]
+				permute(index + 1)
+				current[index], current[candidate] = current[candidate], current[index]
+			}
+		}
+		permute(0)
+		return orders
+	}
+
+	orders := make([][]hatDataStructure.RoaringBitmap, 0, len(postings)+1)
+	orders = append(orders, append([]hatDataStructure.RoaringBitmap(nil), postings...))
+	reversed := append([]hatDataStructure.RoaringBitmap(nil), postings...)
+	for left, right := 0, len(reversed)-1; left < right; left, right = left+1, right-1 {
+		reversed[left], reversed[right] = reversed[right], reversed[left]
+	}
+	orders = append(orders, reversed)
+	for shift := 1; shift < len(postings); shift++ {
+		rotated := make([]hatDataStructure.RoaringBitmap, len(postings))
+		copy(rotated, postings[shift:])
+		copy(rotated[len(postings)-shift:], postings[:shift])
+		orders = append(orders, rotated)
+	}
+	return orders
+}
+
+func row50ExpectedIntersection(postings []hatDataStructure.RoaringBitmap) []uint32 {
+	if len(postings) == 0 {
+		return []uint32{}
+	}
+	occurrences := make(map[uint32]int)
+	for _, posting := range postings {
+		for _, ordinal := range posting.Values() {
+			occurrences[ordinal]++
+		}
+	}
+	want := make([]uint32, 0)
+	for ordinal, count := range occurrences {
+		if count == len(postings) {
+			want = append(want, ordinal)
+		}
+	}
+	sort.Slice(want, func(left, right int) bool { return want[left] < want[right] })
+	return want
+}
