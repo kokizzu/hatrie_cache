@@ -71252,7 +71252,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Nine Redpanda audit tests passed. All 149 Redpanda rows mapped.
   The ledger maps 904 IDs via 1,084 edges to 852 mechanisms (561
   represented, 150 excluded, 141 held). Zero production eligible.
-- [ ] Check peak and retained memory on concurrent dirty saves. Gate
-  rpd149-paired on stable unchanged controls after host recovery
-  (20.56/19.73/17.42 and 20 runnable). Require end-to-end timing
-  before production. No production changes or paired runs in CP4316.
+- [x] CP4317 checked memory during concurrent dirty saves. Closed
+  rpd149-paired and full fallback timing after the memory regression.
+  The earlier host gate (20.56/19.73/17.42 and 20 runnable) no longer
+  controls this rejected version. No production changes or paired timing.
+
+## CP4317 — RPD-149 concurrent save heap rejection — 2026-12-27
+
+- [x] At 06:10 the two new controller checks failed first on absent
+  heap helpers (5.65s). At 06:12 all 77 passed (5.63s). Verified
+  the dry-run command and 28 scratch paths absent after each run.
+- [x] At 06:13 rpd149-heap ran 69.96s including builds of 45.68s and
+  18.79s. Both arms passed eight replay workloads and nine checks.
+  All 16 profiles verified restored keys. The gate rejected the
+  candidate (Make exit 2). All eight pairs increased sampled capture
+  heap by 240–288 bytes and kept four extra 64 KiB buffers live
+  after ingestion. Buffer retention ended at save completion.
+  See BENCHMARK.md for paired measurements. Verified the exact
+  scratch path absent and the owned-temp audit empty.
+- [x] The timing closure test failed on missing spool_run (5.32s).
+  At 06:13 all 78 tests passed (5.48s). Both scratch checks cleared
+  28 paths. The real rpd149-paired target stopped before builds or
+  timing (0.14s). Keep RPD-149 held pending different ownership.
+  The overlay never ran in production.

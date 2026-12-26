@@ -1387,9 +1387,51 @@ def compact_heap(commands, tmp, env):
     return passed
 
 
+def spool_run(mode):
+    if mode == "paired":
+        raise RuntimeError("RPD-149 timing closed by CP4317 after spool buffer retention regression")
+    return paired_binaries(RPD149, spool_overlay, True, mode == "race", heap=mode == "heap")
+
+
+def spool_sample(output):
+    lines = [line for line in output.splitlines() if "RPD149-heap " in line]
+    match = re.fullmatch(r".*RPD149-heap capture=(\d+) ingest=(\d+) released=(\d+) buffers=(\d+),(\d+),(\d+)",
+                         lines[0]) if len(lines) == 1 else None
+    if not match or "--- PASS: TestPebbleSpoolHeap " not in output:
+        raise ValueError("missing spool heap observation")
+    values = tuple(map(int, match.groups()))
+    capture, ingest, released, initial, held, final = values
+    if (initial != 4 * 65536 or capture <= initial or ingest <= held or released < final
+            or any(n > initial or n % 65536 for n in (held, final))):
+        raise ValueError("invalid spool buffer counts")
+    return values
+
+
+def spool_heap(commands, tmp, env):
+    settings = dict(env, RPD149_HEAP="concurrent", GOMAXPROCS="4", GODEBUG="memprofilerate=1")
+    pairs = []
+    order = ("primary", RPD149.candidate)
+    for step in range(8):
+        observations = {}
+        for arm in (order if step % 2 == 0 else order[::-1]):
+            result = subprocess.run([commands[arm], "-test.v", "-test.cpu=4",
+                                     "-test.run=^TestPebbleSpoolHeap$", "-test.timeout=90s"],
+                                    cwd=tmp, env=settings, text=True, stdout=subprocess.PIPE)
+            if result.returncode:
+                print(result.stdout)
+                result.check_returncode()
+            observations[arm] = spool_sample(result.stdout)
+        pairs.append(tuple(observations[arm] for arm in order))
+        print("spool pair", step + 1, pairs[-1], flush=True)
+    if not compact_heap_passes(pairs):
+        print("RPD-149 spool heap regression", flush=True)
+        return False
+    return True
+
+
 def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
-    if heap and (spec != RPD132 or not parity_only or race):
-        raise ValueError("compact heap requires isolated non-race builds")
+    if heap and (spec not in (RPD132, RPD149) or not parity_only or race):
+        raise ValueError("heap checks require isolated non-race builds")
     if race and not parity_only:
         raise ValueError("race builds cannot be timed")
     metadata = {}
@@ -1456,6 +1498,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                 commands[arm] = binary
                 print(f"{arm}: verified {len(spec.cells)} workloads and {len(spec.required)} extra checks")
             if heap:
+                if spec == RPD149:
+                    return spool_heap(commands, tmp, env)
                 return compact_heap(commands, tmp, env)
             if parity_only:
                 return True
@@ -1545,7 +1589,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
-    group.add_argument("--rpd149", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
@@ -1594,7 +1638,7 @@ if __name__ == "__main__":
             ok = paired_binaries(RPD102, compact_prefix_overlay, args.rpd102 != "paired", args.rpd102 == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd149:
-            ok = paired_binaries(RPD149, spool_overlay, args.rpd149 != "paired", args.rpd149 == "race")
+            ok = spool_run(args.rpd149)
             raise SystemExit(0 if ok else 1)
         if args.rpd132:
             ok = compact_run(args.rpd132)

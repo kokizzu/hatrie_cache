@@ -9,6 +9,38 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_closed_spool_timing(self):
+        with patch.object(gate, "paired_binaries") as build:
+            with self.assertRaisesRegex(RuntimeError, "CP4317"):
+                gate.spool_run("paired")
+            build.assert_not_called()
+            gate.spool_run("heap")
+            build.assert_called_once_with(gate.RPD149, gate.spool_overlay, True, False, heap=True)
+
+    def test_spool_profile(self):
+        line = "RPD149-heap capture=263000 ingest=600 released=0 buffers=262144,0,0\n"
+        passed = "--- PASS: TestPebbleSpoolHeap (1.00s)\n"
+        self.assertEqual(gate.spool_sample(line + passed), (263000, 600, 0, 262144, 0, 0))
+        for invalid in (line, passed, line + line + passed, line.replace("262144", "0") + passed,
+                        line.replace("600", "0") + passed, line.replace("262144,0", "262144,262144") + passed):
+            with self.assertRaises(ValueError):
+                gate.spool_sample(invalid)
+
+    def test_spool_order(self):
+        calls = []
+
+        def run(args, env, **kwargs):
+            self.assertEqual(env["RPD149_HEAP"], "concurrent")
+            self.assertEqual(env["GODEBUG"], "memprofilerate=1")
+            calls.append(args[0])
+            extra = 262144 if len(calls) == 15 else 0
+            line = f"RPD149-heap capture=263000 ingest={600+extra} released=0 buffers=262144,{extra},0\n"
+            return Mock(returncode=0, stdout=line + "--- PASS: TestPebbleSpoolHeap (1.00s)\n")
+
+        with patch.object(gate.subprocess, "run", run), patch("builtins.print"):
+            self.assertFalse(gate.spool_heap({"primary": "a", "window": "b"}, ".", {}))
+        self.assertEqual(calls, list("abba" * 4))
+
     def test_closed_compact_timing(self):
         with patch.object(gate, "paired_binaries") as build:
             with self.assertRaisesRegex(RuntimeError, "CP4311"):

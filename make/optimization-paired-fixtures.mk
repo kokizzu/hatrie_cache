@@ -15,8 +15,8 @@ benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
 	python3 -B scripts/fts073_controls.py --call $(patsubst benchmark-call-%,%,$@)
 
 # Pebble generation replay
-.PHONY: rpd149-parity rpd149-race rpd149-paired
-rpd149-parity rpd149-race rpd149-paired:
+.PHONY: rpd149-parity rpd149-race rpd149-heap rpd149-paired
+rpd149-parity rpd149-race rpd149-heap rpd149-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # Compact peer payload decoding

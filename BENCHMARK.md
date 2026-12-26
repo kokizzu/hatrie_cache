@@ -49797,3 +49797,48 @@ Require unchanged pairs to match bytes and allocations and stay within
 ratio for small, batch and medium, at most 5% slowdown elsewhere,
 and no increase in bytes or allocations in any pair. Stop at first
 failure.
+
+## CP4317 — Reject RPD-149 writer buffer retention — 2026-12-27
+
+`make rpd149-heap` compared CP4316 against 3ada48979 on Go 1.26.11
+linux/amd64. Eight alternating pairs used fresh processes with four
+CPUs and GODEBUG=memprofilerate=1. Each process forced four separate
+Pebble stores through two dirty captures and a fallback. Each trie had
+a changing key and a stable 1 KiB value. All stores reloaded both values.
+
+Count live bytes allocated under newPebbleRecordSpool after three
+collections at each barrier. Include freed sites and verify exactly
+four 64 KiB allocations. Capture pauses before writer flush. Ingest
+pauses after replay and ingestion but before activation. Released
+follows all four Save returns. The largest sampled spool footprint
+was at capture. These are phase samples, not process peak RSS.
+Reject any increase at any barrier, including buffer-only counts.
+
+| Pair | Capture base | Window | Delta | Ingest base | Window | Delta | Released base | Window |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 263392 | 263648 | 256 | 992 | 263392 | 262400 | 0 | 0 |
+| 2 | 263392 | 263648 | 256 | 992 | 263392 | 262400 | 0 | 0 |
+| 3 | 263408 | 263648 | 240 | 1008 | 263392 | 262384 | 16 | 0 |
+| 4 | 263392 | 263648 | 256 | 992 | 263392 | 262400 | 0 | 0 |
+| 5 | 263392 | 263632 | 240 | 992 | 263376 | 262384 | 0 | 0 |
+| 6 | 263392 | 263648 | 256 | 992 | 263392 | 262400 | 0 | 0 |
+| 7 | 263360 | 263648 | 288 | 960 | 263392 | 262432 | 0 | 0 |
+| 8 | 263392 | 263648 | 256 | 992 | 263392 | 262400 | 0 | 0 |
+
+Live writer buffers alone in all eight pairs (each block is 64 KiB)
+
+```text
+Phase       Primary      Window
+Capture     ████ 256     ████ 256
+Ingest           0       ████ 256
+Released         0              0
+```
+
+All eight pairs regressed at capture and ingest. The reader keeps the
+flushed buffer reachable through the deferred spool removal. This
+extends its lifetime without leaking it after Save. The 4,096-record
+replay again used 12,289 versus 11 reads. Its allocation sample was
+16,386 versus 16,385 this time, within one of CP4316. No claim of an
+allocation gain or speedup. Close `rpd149-paired` before timing.
+Reconsider only a design that changes buffer ownership and avoids the
+larger spool allocation.
