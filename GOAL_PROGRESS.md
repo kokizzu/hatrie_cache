@@ -69087,3 +69087,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. Unrelated
   tracked edits and untracked recovery artifacts remain untouched.
 - [ ] Continue at the next source row without dated identity/adoption evidence. Keep the global eligible count unknown until all primary-catalog identities and adoption edges reconcile.
+
+## CP4198 — Quickwit single-segment reads — 2026-12-26
+
+- [x] 2026-12-26 16:23 (0:00) Validated FTS-075 against all five catalogs.
+  The cache copies loader bytes on misses to isolate later mutations.
+  CH-021 measured cache hits, so its 1.19× slowdown cannot quantify this copy.
+  Park until exclusive ownership and a measured bottleneck are established.
+  No production change or timing. FTS and crosswalk self-tests passed 15 and
+  4 cases. Both audits passed for 75 rows. Each temporary check returned zero.
+  The 674 primary rows include 54 Redpanda entries. Unique eligibility is open.

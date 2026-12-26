@@ -1,10 +1,10 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 71 patterns screened as of 2026-12-26.
+Status: supplementary seed map; 75 patterns screened as of 2026-12-26.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
-added to the core 673 row total. No unique eligible count is claimed. Source
+added to the core 674 row total. No unique eligible count is claimed. Source
 benchmarks describe their own products and workloads; their speedup figures
 are not Hatrie measurements.
 
@@ -88,6 +88,7 @@ are not Hatrie measurements.
 | FTS-072 | Elastic's columnar `*term*` wildcard rewrite uses substring search instead of an automaton; Elastic reports 2.3× faster execution on its workload. Source: [How query rewrite rules made Elasticsearch scans 2.3x faster](https://www.elastic.co/search-labs/blog/query-rewrite-columnar-storage-elasticsearch). | Hatrie's binary SQL `LIKE` matcher already walks literal pattern parts with `strings.Index`; CH-056 prepares the parts once, and `ColumnarStringNGramBloomSegment` can skip impossible `%literal%` segments before exact matching. The saved CH-056 microbenchmark is 4.72× faster after pattern preparation, not a SIMD comparison or an Elastic-equivalent columnar scan. The NGram query benchmark exists but has no recorded result in `BENCHMARK.md`. | Existing same-path overlap, not a new candidate. No failed Hatrie attempt is recorded for Elastic's SIMD rewrite specifically; CH-056 is a successful existing pattern-preparation optimization. No new local speedup is inferred from Elastic's 2.3×. Preserve current `LIKE`, collation, NULL, and wildcard behavior; do not add a duplicate substring path without a measured gap. |
 | FTS-073 | Elastic rewrites `field == ""` to test adjacent column offsets, avoiding string-byte access; it reports 1.6× faster execution on its columnar workload. Source: [How query rewrite rules made Elasticsearch scans 2.3x faster](https://www.elastic.co/search-labs/blog/query-rewrite-columnar-storage-elasticsearch). | Hatrie's optional packed `DictionaryColumn` stores `PackedValueData` and `ValueOffsets`; `sqlDictionaryCode` currently checks dictionary values through `ValueAt` before row codes are matched. `TestColumnarBatchPackDictionaryValuesRoundTrip` covers an empty packed value, but no focused SQL equality test or saved empty-string query benchmark exists. `BenchmarkColumnarDictionaryValuesPackedLookup` measures generic row reads. | A narrow test-first candidate may check empty-value offsets for an already packed dictionary, but `ValueAt` is already a zero-copy slice and no Hatrie performance gain is established. No exact empty-offset attempt failed. CH-051's 20k-unique whole-column dictionary build regression was 9.65× slower with 6.8× more bytes/op; C216 generic dictionary reads were about 1.8× slower. These are adjacent representation results, not rejection of this query-specific method. Keep implementation and timing deferred until malformed-offset/NULL/equality parity passes and unchanged-source controls are stable; do not reuse the source's 1.6× as local evidence. |
 | FTS-074 | Quickwit schedules distributed split searches using current node load, gives result merging priority over split searches, and aborts split warmup when a required term is missing. Source: [Quickwit changelog](https://github.com/quickwit-oss/quickwit/blob/main/CHANGELOG.md). | Hatrie's `TokenPostingsIndex.MatchRankedInto` searches one local postings index. There is no distributed searcher, split scheduler, or node-load scheduling owner. | No exact local attempt or matched search workload exists. RPD-019 partition scheduling and RPD-032 compaction policy are different owners; the closed CH-U48 WAND A/A schedules test scorer pruning, not distributed task scheduling, and must not be retried as such. Park with no implementation candidate until a current distributed search owner exists. |
+| FTS-075 | Quickwit's changelog lists `Storage::get_slice` as zero-copy for single-segment bodies (PR #6336), avoiding a body-copy/reassembly step when a requested stored range is already contiguous. The source gives no quantitative result. Source: [Quickwit changelog](https://github.com/quickwit-oss/quickwit/blob/main/CHANGELOG.md). | Hatrie has no segment-backed FTS storage reader. `RemotePartCacheLoader` returns `[]byte`; `RemotePartCache.load` intentionally copies once into cache-owned memory so later loader mutation cannot change cached bytes, and hits return the owned slice. `StorageTierReader.Read` uses that path. `RemoteTableFunctionResolver.fetchRemoteTableRows` reads a network stream with `io.ReadAll`, not an existing contiguous storage slice. | No exact remote-cache copy-elimination attempt or copy-specific benchmark was found. CH-021's remote-cache wrapper measured 1.19× slower than direct cache access but did not isolate the ownership copy. TR-018's borrowed RowBinary reader is a different successful API with an explicit slice lifetime; RPD-017's wire-buffer attempts are a different boundary. Park with no behavior-preserving implementation: removing the cache's one ownership copy would expose loader-owned memory and weaken the existing isolation contract. Reconsider only if a current caller can transfer exclusive ownership safely and profiling shows the copy is material; require exact size/checksum/error/cancellation parity and stable same-source controls. Do not treat Quickwit's unquantified result as local evidence. |
 
 ## Screen result
 
@@ -321,6 +322,13 @@ packed-dictionary equality candidate with no local measurement; FTS-074 has no
 distributed search owner. This screen adds no implementation-ready FTS change.
 The supplementary map now has 74 rows; the global deduplicated eligible count
 remains unknown.
+
+CP4198 adds FTS-075 for Quickwit's single-segment storage-slice copy avoidance.
+Hatrie's remote-part cache intentionally copies loader bytes once to preserve
+ownership isolation, while its HTTP table reader consumes a stream. No exact
+copy-removal attempt or matching performance profile exists. The new source
+row is parked with no behavior-preserving implementation candidate; the map
+now has 75 rows and the global deduplicated eligible count remains unknown.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,
