@@ -49660,3 +49660,43 @@ and stay within 5% on time. Require a 10% improvement in median time
 and median paired ratio for suffix and bookends, at most 5% slowdown
 elsewhere, and no increase in bytes or allocations in any pair.
 Stop on first failure.
+
+## CP4314 — FTS-133 SQL REGEXP_EXTRACT — 2026-12-27
+
+[Elasticsearch GrokCaptureConfig](https://raw.githubusercontent.com/elastic/elasticsearch/main/libs/grok/src/main/java/org/elasticsearch/grok/GrokCaptureConfig.java)
+reads capture boundaries. CH-051 and FTS-009 already handle pattern
+preparation. No earlier selective capture attempt was found in the
+benchmark and failure history. For two or more groups the test overlay
+uses FindStringIndex for the full match and FindStringSubmatchIndex
+for numbered groups. Keep the original numbered path for patterns
+containing a left brace because zero repetitions can require padding.
+Check for no match before validating the group number. An unmatched
+optional capture still returns an empty string.
+
+TestFTS133CaptureParity checks 460 dynamic selections against Go regexp,
+including unavailable groups, Unicode, invalid bytes and empty captures.
+BenchmarkFTS133SQL verifies every row of each public query with 64 text
+values and one NULL. Go 1.26.11 linux/amd64, testing.AllocsPerRun(5)
+from `make fts133-parity`. Four workloads saved one allocation per
+non-null input. Time and bytes remain unmeasured.
+
+| Workload | Primary | Offsets | Saved |
+| --- | ---: | ---: | ---: |
+| whole | 508 | 444 | 64 |
+| zero | 508 | 444 | 64 |
+| last | 508 | 444 | 64 |
+| single | 436 | 436 | 0 |
+| optional | 434 | 370 | 64 |
+| padded | 385 | 385 | 0 |
+| missing | 306 | 306 | 0 |
+| empty | 361 | 361 | 0 |
+
+Require parity and `make fts133-race` before `make fts133-paired` on
+clean synchronized master. Pin one CPU with all load averages below
+eight and at most eight runnable. Collect eight alternating 200 ms
+pairs per workload per phase. Limit each arm's spread and paired
+ratio spread to 5%. Unchanged pairs must match bytes and allocations
+and agree within 5% on time. Require at least 10% improvement in
+median time and median paired ratio for whole, zero and last. Allow
+at most 5% slowdown elsewhere and no increases in bytes or allocations
+in any pair. Stop on the first failure.

@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 132 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 133 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -147,6 +147,7 @@ are not Hatrie measurements.
 | FTS-130 | [Replace match-all patterns with a non-null test](https://raw.githubusercontent.com/elastic/elasticsearch/main/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/optimizer/rules/logical/ReplaceRegexMatch.java) | sqlLikeProgram.evaluate returns nil on NULL. evalSQLExpr returns false for NULL IS NOT NULL. | Exclude a general expression rewrite. A filter can hide this distinction but a projection exposes it. Preserve CH-056 null checks. |
 | FTS-131 | [Reduce exact wildcard patterns to equality](https://raw.githubusercontent.com/elastic/elasticsearch/main/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/optimizer/rules/logical/ReplaceRegexMatch.java) | sqlLikeParts compares value and pattern directly when the split has one element. | Represented. TestCH056PreparedLikePreservesPatternSemantics covers exact and literal underscores. Keep string conversion and collation before equality. |
 | FTS-132 | [Guard complex wildcard matches with a fixed prefix](https://raw.githubusercontent.com/elastic/elasticsearch/main/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/optimizer/rules/logical/ReplaceRegexMatch.java) | sqlLikeParts checks an anchored prefix before walking the remaining literals. The middle pieces must still occur in order. | Represented. TestFTS129Anchors covers multiple percent signs. A prefix alone cannot prove the residual match. |
+| FTS-133 | [Elasticsearch Grok extracts a capture by byte offsets](https://raw.githubusercontent.com/elastic/elasticsearch/main/libs/grok/src/main/java/org/elasticsearch/grok/GrokCaptureConfig.java) | SQL evalSQLRegexFunction builds every capture string even when the caller requests only one. Test byte offsets for multi-group patterns. | Hold for timing and bytes. CH-051 and FTS-009 prepare patterns. No prior capture-offset rejection found. Keep the original path for numbered captures with possible repetition padding. |
 
 ## Screen result
 
@@ -404,6 +405,7 @@ CP4305 adds five Lucene and Tantivy phrase decisions for 126 rows.
 CP4308 adds streaming two-term SQL evaluation for 127 rows.
 CP4309 adds implicit SQL phrase positions for 128 rows.
 CP4312 adds four Elasticsearch wildcard decisions for 132 rows.
+CP4314 adds capture offsets for 133 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

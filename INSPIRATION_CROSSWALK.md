@@ -19,7 +19,7 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 148 | CP4313 checks compact wire decisions. | Current overlaps and dispositions are recorded; the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 132 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 132/132 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 133 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 133/133 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 132 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 133 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 768-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 132 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 133 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-132)
+## FTS primary-catalog deduplication (FTS-001 through FTS-133)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -375,6 +375,7 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-130 | No standalone LIKE rewrite. | No corresponding wildcard rule. | CH-056 prepares literal patterns. | C216 concerns dictionary layout. | No SQL matcher. | sqlLikeProgram.evaluate returns nil on NULL. evalSQLExpr returns false for NULL IS NOT NULL. | Exclude a general expression rewrite. A filter can hide this distinction but a projection exposes it. Preserve CH-056 null checks. |
 | FTS-131 | No standalone LIKE rewrite. | No corresponding wildcard rule. | CH-056 prepares literal patterns. | C216 concerns dictionary layout. | No SQL matcher. | sqlLikeParts compares value and pattern directly when the split has one element. | Represented. TestCH056PreparedLikePreservesPatternSemantics covers exact and literal underscores. Keep string conversion and collation before equality. |
 | FTS-132 | No standalone LIKE rewrite. | No corresponding wildcard rule. | CH-056 prepares literal patterns. | C216 concerns dictionary layout. | No SQL matcher. | sqlLikeParts checks an anchored prefix before walking the remaining literals. The middle pieces must still occur in order. | Represented. TestFTS129Anchors covers multiple percent signs. A prefix alone cannot prove the residual match. |
+| FTS-133 | No equivalent capture row. | No corresponding offset rule. | CH-051 prepares literal regexes. | No extraction shortcut. | No matching group selection. | SQL evalSQLRegexFunction builds every capture string even when the caller requests only one. Test byte offsets for multi-group patterns. | Hold for timing and bytes. CH-051 and FTS-009 prepare patterns. No prior capture-offset rejection found. Keep the original path for numbered captures with possible repetition padding. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -402,7 +403,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 132 rows and maps 132/132 to the five
+The supplementary FTS inventory now has 133 rows and maps 133/133 to the five
 primary catalogs. The primary gross total is 768. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.

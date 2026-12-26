@@ -71164,3 +71164,30 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   rows mapped. The ledger maps 901 IDs through 1,081 edges to 849
   mechanisms (561 represented, 150 excluded, 138 held). Zero eligible
   for production. Host load 9.69/11.12/11.85 still exceeded eight.
+
+## CP4314 — FTS-133 SQL capture offsets — 2026-12-27
+
+- [x] Reviewed the sole untracked file, fts133_capture_test.go. It
+  contains the interrupted characterization and benchmark fixture.
+  Keep it in Git. No production file changed.
+- [x] Six existing regex checks passed before adding the fixture.
+  After the interrupted session lost its receipt, the focused helper
+  confirmed 16 tests at 05:41 (0.48s cached). The controller suite
+  failed first on the missing FTS133 protocol (5.43s), then all 73
+  passed (5.48s). Verified all 25 and 26 scratch paths absent and
+  all three Make entry points by dry run.
+- [x] At 05:43 fts133-parity passed in 64.62s (primary build 43.92s,
+  offsets 20.11s). Both passed eight workloads and seven extra checks.
+  Four queries saved 64 allocations each, four were unchanged. See
+  BENCHMARK.md for the table and criteria. Verified scratch removal.
+- [x] The 15 audit cases and 133 FTS mappings passed. The initial
+  adoption audit identified the missing CP4314 heading.
+  With the checkpoint present, verification mapped 902 IDs through
+  1,082 edges to 850 mechanisms (561 represented, 150 excluded,
+  139 held). Zero eligible for production.
+- [x] At 05:45 fts133-race passed both arms in 129.78s (builds
+  71.81s and 53.05s). Verified the exact scratch path absent and
+  optimization-tmp-current-status empty.
+- [ ] Run fts133-paired only after host recovery. Load averages
+  16.58/14.97/13.18 and 13 runnable exceeded the limits. No timing
+  or byte comparison started. Require unchanged controls first.
