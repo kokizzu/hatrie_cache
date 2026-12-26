@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 110 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 111 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -125,6 +125,7 @@ are not Hatrie measurements.
 | FTS-108 | [Lucene RoaringDocIdSet increasing-ID builder](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/RoaringDocIdSet.java) | RoaringBitmap.Add accepts arbitrary order and suppresses duplicates. TestFTS104DenseRange checks duplicate batches and interior repeats. | Hold only a guarded sparse append. Original and paired-reference Roaring append calibrations failed. Do not retry unchanged or reject unordered input. |
 | FTS-109 | [Lucene FixedBitSet aligned word OR](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/FixedBitSet.java) | BitmapIndex.Union rebuilds each row. TestFTS109DenseUnion combines two matching dense containers into owned words and counts set bits. A deleted bucket may still be dense below the promotion threshold. | Hold for matched time and bytes. Four dense pairs fell from 16 allocations to 2 in isolation. TR-26 intersection controls failed on a different operation. SQL row 51 and CH-025 do not return this mutable bitmap. |
 | FTS-110 | [Lucene FixedBitSet intersectionCount and unionCount](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/FixedBitSet.java) | BITMAP_COUNT over BITMAP_AND, BITMAP_OR or BITMAP_XOR currently materializes the child. TestFTS110Count checks exact counts and input snapshots. The isolated candidate counts common bits once and derives union and XOR from both input counts. | Hold for race, time and bytes. CP4276 reduced allocations on 24 evaluator fixtures. FTS-003 shares intersection counting. The failed TR-26 controls and pending CH-38 selective probes target materialized sets. |
+| FTS-111 | [Lucene ConjunctionDISI bitset membership checks](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/ConjunctionDISI.java) | BITMAP_CONTAINS over a pair of bitmaps builds a result used for one probe. TestFTS111Membership compares direct probes with materialized AND, OR and XOR. Keep both operand evaluations and their error order. | Hold for race, time and bytes. CP4283 observed zero allocations on all twelve evaluator cases. FTS-110 needs cardinality and CH-38 selective probes return full sets. Do not reuse the failed TR-26 intersection calibration. |
 
 ## Screen result
 
@@ -371,6 +372,7 @@ CP4270 adds eight Lucene document set patterns for 108 rows. The
 bulk range probe needs stable timing before adoption.
 CP4274 adds the dense union probe for 109 rows.
 CP4276 adds SQL set cardinality for 110 rows.
+CP4283 adds direct SQL bitmap membership for 111 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

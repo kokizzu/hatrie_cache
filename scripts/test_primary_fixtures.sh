@@ -19,6 +19,8 @@ git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
     rpd101) mkdir -p "$scratch/hat/hatCache/testdata"
             fixtures=(hat/hatCache/rpd101_tail_test.go hat/hatCache/testdata/rpd101_tail.go) ;;
+    fts111) mkdir -p "$scratch/hat/hatSql/testdata"
+            fixtures=(hat/hatSql/fts111_membership_test.go hat/hatSql/testdata/fts111_membership.go) ;;
     fts110) mkdir -p "$scratch/hat/hatSql/testdata"
             fixtures=(hat/hatSql/fts110_count_test.go hat/hatSql/testdata/fts110_count.go) ;;
     fts109) fixtures=(hat/hatDataStructure/fts109_dense_union_test.go) ;;
@@ -82,18 +84,28 @@ if [[ ${1:-} == rpd101 ]]; then
     done
     exit 0
 fi
-if [[ ${1:-} == fts110 ]]; then
+if [[ ${1:-} == fts110 || ${1:-} == fts111 ]]; then
     cd hat/hatSql
+    pattern=FTS110Count
+    cases=24
+    if [[ $1 == fts111 ]]; then
+        pattern=FTS111
+        cases=12
+    fi
     printf '%s  bitmap_aggregates.go\n' 79aedf9750a68790bdec4df0d4e884ac3494f5a9e6155ac60d5a09703f8929e1 | sha256sum -c -
     for arm in primary fused; do
-        if [[ $arm == fused ]]; then
+        if [[ $arm == fused && $1 == fts111 ]]; then
+            cp testdata/fts111_membership.go .
+            sed -i '107i\		if child := expr.args[0]; expr.args[1].kind == "literal" \&\& child.kind == "func" \&\& len(child.args) == 2 { switch child.name { case "BITMAP_AND", "BITMAP_OR", "BITMAP_XOR": return fts111Contains(child, expr.args[1], group, row) } }' bitmap_aggregates.go
+            grep -Fq 'return fts111Contains(child, expr.args[1], group, row)' bitmap_aggregates.go
+        elif [[ $arm == fused ]]; then
             cp testdata/fts110_count.go .
             sed -i '95i\		if child := expr.args[0]; child.kind == "func" \&\& len(child.args) == 2 { switch child.name { case "BITMAP_AND", "BITMAP_OR", "BITMAP_XOR": return fts110Count(child, group, row) } }' bitmap_aggregates.go
             grep -Fq 'return fts110Count(child, group, row)' bitmap_aggregates.go
         fi
         printf 'arm=%s\n' "$arm"
-        go test -mod=readonly -count=1 -v -run '^Test(FTS110Count|SQLBitmapAggregateAndSetFunctions|SQLBitmapFunctionsRejectInvalidValues)' . | tee "$scratch/$arm.log"
-        test "$(grep -c 'allocs=' "$scratch/$arm.log")" -eq 24
+        go test -mod=readonly -count=1 -v -run "^Test($pattern|SQLBitmapAggregateAndSetFunctions|SQLBitmapFunctionsRejectInvalidValues)" . | tee "$scratch/$arm.log"
+        test "$(grep -c 'allocs=' "$scratch/$arm.log")" -eq "$cases"
     done
     exit 0
 fi

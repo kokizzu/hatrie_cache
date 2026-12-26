@@ -48937,3 +48937,37 @@ are shown below. These counts measure scheduling only.
 | FTS-109 | 204 → 44 | 420 → 260 |
 | FTS-110 | 544 → 64 | 1120 → 640 |
 | RPD-101 | 187 → 43 | 385 → 241 |
+
+## CP4283 — FTS-111 direct SQL bitmap membership — 2026-12-27
+
+`make inspect-fts111-membership` compares 8c911ea2a with a test-only
+branch for BITMAP_CONTAINS over binary AND, OR or XOR with a literal
+probe. Both child operands are evaluated before checking NULL. Only
+the membership probes may short circuit. Other expressions retain
+their original evaluation path. No production change.
+
+Allocations per evalSQLExpr over prebuilt operands with member 2,
+testing.AllocsPerRun(5). Parsing and input setup are excluded.
+
+| Shape | AND before → after | OR before → after | XOR before → after |
+| --- | ---: | ---: | ---: |
+| Empty | 1 → 0 | 1 → 0 | 1 → 0 |
+| Sparse | 7 → 0 | 7 → 0 | 5 → 0 |
+| Mixed | 7 → 0 | 21 → 0 | 19 → 0 |
+| Dense | 21 → 0 | 21 → 0 | 19 → 0 |
+
+Each arm also checked nine probes per case through ExecuteSQLQuery,
+including maximum uint32, and checked input snapshots and 27 error
+or NULL cases. No previous rejection of this count-independent path
+was found. Keep CH-38 materialization, FTS-110 counts and failed TR-26
+index intersection controls separate.
+
+Before adoption require race and public parity for parameter bindings,
+nested sets, plain membership and nonliteral probes. Compare all twelve
+cells plus these controls with eight alternating 200 ms pairs per arm
+on one pinned CPU. Require load averages below 8 and at most 8 runnable.
+Run all unchanged controls first with matching resources and each ratio
+within 5% of unity. Each phase requires arm and ratio spreads within 5%.
+Require median time and paired ratio at least 10% better on dense and
+mixed cases, at most 5% slower elsewhere and no increase in bytes or
+allocations. Stop on unstable controls or regression.

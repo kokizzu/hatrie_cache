@@ -70523,3 +70523,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and skip subsequent measured pairs on rejection. The tests cover
   control and comparison phases and refusal to replay either receipt.
   Synthetic fixtures only. Both temporary audits were empty.
+
+## CP4283 — SQL set membership — 2026-12-27
+
+- [x] At 02:02 SGT on 8c911ea2a the agent-tools test target passed
+  nine existing SQL checks in 2.19s and 14 new checks in 18.07s.
+  At 02:04 inspect-fts111-membership passed in 58.20s. Each build
+  matched the materialized reference on 108 public queries and 27
+  NULL and error cases. All twelve direct probe cases used zero
+  evaluator allocations. See BENCHMARK.md for the baseline and limits.
+- [x] At 02:05 inspect-fts110-count passed in 80.21s after the
+  shared fixture script changed. All 48 allocation readings matched
+  CP4276. Both private directories were removed and audits were empty.
+- [ ] Check FTS-111 race and extended query parity before paired
+  timing. Load 19.66/16.32/13.80 exceeded 8. No production edits.
+- [x] At 02:06 all six catalog checks passed. The adoption check
+  initially reported the missing CP4283 entry and passed once it
+  was recorded. All 833 IDs map via 966 edges to 786 mechanisms
+  (549 represented, 115 excluded, 122 held, zero eligible).
