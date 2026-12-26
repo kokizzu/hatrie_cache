@@ -69887,3 +69887,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   CH-014b and 80 FTS rows). Use existing reviews before new screens.
   The 151 direct Product link gaps are a separate measure. Global
   eligibility stays unknown pending complete coverage and review.
+
+## CP4249 — Redpanda ownership and related catalog IDs — 2026-12-26
+
+- [x] Reused published reviews on 406bae623 to link the remaining 57
+  Redpanda IDs and 21 other IDs. The 59 Redpanda source dispositions
+  still partition into 23 overlaps, 26 held and ten excluded. The
+  mechanism ledger separates existing functionality from residual work.
+  These 73 additional mechanisms yield no new eligible candidate.
+- [x] Corrected seven Redpanda rows. Engine CH-015 owns MinAccesses,
+  even where the benchmark function says C245. Round 2 C245 is vertical
+  TTL deletion. Backlog CH-15 and CH-U29 cover storage tier movement.
+  Preserved historical benchmark names and measurements.
+- [x] At 22:01 SGT verify-catalog-adoption passed in 0.20s with
+  141/760 IDs, 177 edges and 119 mechanisms (68 represented, 36 held,
+  15 excluded). Seven audit tests and four related catalog checks passed
+  in 0.55s. All immediate owned-temp checks returned zero.
+- [ ] Reconcile 619 remaining IDs, including 77 supplementary FTS rows.
+  Keep global eligibility unknown. No production or timing change.

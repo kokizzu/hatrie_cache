@@ -535,7 +535,7 @@ or partial overlaps, twenty-six conditional or parked patterns, and ten exclusio
   memory workload are identified. See [CH-008](REMOTE_PART_CACHE.md),
   [CH-021](CH021_OBJECT_STORAGE_TIERING.md), [C243](C243_REMOTE_PART_CACHE.md),
   and [benchmark history](BENCHMARK.md).
-- `RPD-009` partially overlaps CH-015's age-based tier placement and CH-021's
+- `RPD-009` partially overlaps Backlog CH-15's age-based tier placement and CH-021's
   explicit local/object reader. `StorageTierPolicy.Select` chooses a placement
   from caller-supplied part age; `StorageTierReader.Read` chooses a source from
   caller-supplied `StorageTierReadPart.Tier`. Neither publishes a boundary
@@ -548,7 +548,7 @@ or partial overlaps, twenty-six conditional or parked patterns, and ten exclusio
   sequence; `AsOfFrontier` requests an immutable source view; ordered-source
   resolvers order rows within one source. None selects between ingest and
   reconciled layouts. CH-021 measured its wrapper at 1.07x slower for local
-  reads and 1.19x slower for a remote-cache hit. CH-015's 256-part move planner
+  reads and 1.19x slower for a remote-cache hit. Backlog CH-15's 256-part move planner
   is 25,142 ns/op, 35,368 B/op, and four allocations, while the selector control
   for the same 256 parts is 3,534 ns/op and allocation-free; these are not a
   matched boundary comparison. No RPD-009-specific failure or workload is
@@ -618,7 +618,7 @@ or partial overlaps, twenty-six conditional or parked patterns, and ten exclusio
   parked `RPD-004`, so it is deduplicated there rather than counted as another
   candidate. CH-U32 plans and deletes old unreachable whole objects; it does
   not read or combine live parts. CH-U33 gates publication of one immutable
-  part, while CH-015 plans whole-part tier moves and delegates the actual copy
+  part, while Backlog CH-15 plans whole-part tier moves and delegates the actual copy
   to its caller. `CompactionScheduler` only runs caller-supplied callbacks.
   Existing tests cover GC reachability/deletion, quorum/fencing, and partial
   tier-move progress; corresponding benchmarks use no-op stores or measure
@@ -629,7 +629,7 @@ or partial overlaps, twenty-six conditional or parked patterns, and ten exclusio
   byte, request-count, latency, and retention-cost measurements. See
   [RPD-004](REDPANDA_IDEAS.md), [CH-U32](CHU32_REMOTE_PART_GC.md),
   [CH-U33](CHU33_REMOTE_PART_PUBLICATION.md), and
-  [CH-015](STORAGE_TIER_MOVEMENT.md).
+  [Backlog CH-15](STORAGE_TIER_MOVEMENT.md).
 - `RPD-038` maps to JSON manifest materialization, but no local benchmark covers wide manifests or peak memory; the MZ-48 64-space measurements are slower and include validation/checksum work. Preserve exact bytes, checksum, and atomic publication. The separate RPD-034 payload-streaming row and immutable-manifest clone-elision A/A closure are not the same method.
 - `RPD-039` maps to `hatFiber.fiberWaitQueue.wakeAll`, used by synchronous `Condition.Broadcast`, channel close, and wait-group completion. The queue drains FIFO and counts successful resumes. Splitting wakeups across slices can alter interleavings or return timing, and no large-fan-out comparison exists; do not change the contract from the Redpanda release note alone.
 - `RPD-040` is timestamp-based Kafka `ListOffsets` tail lookup; Hatrie has no Kafka log/offset owner. `RPD-041` is replicated-log partition movement and recovery; Hatrie has no corresponding transfer owner. Both are excluded from the current repository scope.
