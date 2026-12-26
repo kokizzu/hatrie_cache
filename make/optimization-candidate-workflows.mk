@@ -20,6 +20,10 @@ inspect-producer-order:
 	bash scripts/test_primary_fixtures.sh producer-order
 
 # Roaring posting construction
+.PHONY: inspect-fts110-count
+inspect-fts110-count:
+	bash scripts/test_primary_fixtures.sh fts110
+
 .PHONY: inspect-fts109-union
 inspect-fts109-union:
 	bash scripts/test_primary_fixtures.sh fts109

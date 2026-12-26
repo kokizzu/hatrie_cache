@@ -17,6 +17,8 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    fts110) mkdir -p "$scratch/hat/hatSql/testdata"
+            fixtures=(hat/hatSql/fts110_count_test.go hat/hatSql/testdata/fts110_count.go) ;;
     fts109) fixtures=(hat/hatDataStructure/fts109_dense_union_test.go) ;;
     fts104) mkdir -p "$scratch/hat/hatDataStructure/testdata"
             fixtures=(hat/hatDataStructure/fts104_dense_range_test.go hat/hatDataStructure/testdata/fts104_range.go) ;;
@@ -63,6 +65,21 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == fts110 ]]; then
+    cd hat/hatSql
+    printf '%s  bitmap_aggregates.go\n' 79aedf9750a68790bdec4df0d4e884ac3494f5a9e6155ac60d5a09703f8929e1 | sha256sum -c -
+    for arm in primary fused; do
+        if [[ $arm == fused ]]; then
+            cp testdata/fts110_count.go .
+            sed -i '95i\		if child := expr.args[0]; child.kind == "func" \&\& len(child.args) == 2 { switch child.name { case "BITMAP_AND", "BITMAP_OR", "BITMAP_XOR": return fts110Count(child, group, row) } }' bitmap_aggregates.go
+            grep -Fq 'return fts110Count(child, group, row)' bitmap_aggregates.go
+        fi
+        printf 'arm=%s\n' "$arm"
+        go test -mod=readonly -count=1 -v -run '^Test(FTS110Count|SQLBitmapAggregateAndSetFunctions|SQLBitmapFunctionsRejectInvalidValues)' . | tee "$scratch/$arm.log"
+        test "$(grep -c 'allocs=' "$scratch/$arm.log")" -eq 24
+    done
+    exit 0
+fi
 if [[ ${1:-} == fts109 ]]; then
     go test -mod=readonly -count=1 -v -run '^Test(FTS109DenseUnion|TR026BitmapIndex)' ./hat/hatDataStructure
     exit 0

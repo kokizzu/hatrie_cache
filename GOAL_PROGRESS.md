@@ -70430,3 +70430,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Temporary audits were empty and both build directories were removed.
 - [ ] Host load 11.57/11.46/12.12 prevented timing. No schedule consumed
   or production changes. Use benchmark-fts109-union-paired per CP4274.
+
+## CP4276 — SQL bitmap cardinality — 2026-12-27
+
+- [x] On 99541615c the agent-tools test target ran 18 SQL bitmap checks
+  in 17.16s with one unrelated opt-in JSON allocation check skipped.
+  All 26 new checks passed on unchanged SQL in 17.19s. At 01:26 SGT
+  inspect-fts110-count passed both builds in 55.13s including the
+  existing aggregate and invalid-value SQL tests. All 24 allocation
+  comparisons improved. See BENCHMARK.md for the full matrix.
+  The isolated build directory was removed and temporary audits empty.
+- [ ] Qualify FTS-110 public dispatch, race, time and bytes before adoption.
+  Host load 15.36/13.29/12.60 with 14 runnable prevented timing. No
+  production edits or retries of closed intersection schedules.
+- [x] At 01:26 all six catalog targets passed with empty temporary audits.
+  The 110 FTS entries include the existing intersection-count mechanism
+  shared by FTS-003 and CH-38. All 831 IDs map via 963 edges to 784
+  mechanisms (549 represented, 115 excluded, 120 held, zero eligible).

@@ -48790,3 +48790,40 @@ spread and median checks. The new per-pair check rejects it. Candidate
 comparisons require both median ratios and ratios of medians within the
 specified limits, with no per-pair resource increase. Other protocols
 retain their original ten pairs. No public timing result yet.
+
+## FTS-110 SQL bitmap count fusion — CP4276 — 2026-12-27
+
+`make inspect-fts110-count` compares unchanged 99541615c with the same
+SQL evaluator plus a temporary count branch. Each cell reports baseline
+→ candidate allocations per evalSQLExpr call over already built operands
+using testing.AllocsPerRun(5). Fixture setup, SQL parsing and aggregation
+are outside the allocation measurement.
+
+| Input | AND | OR | XOR |
+| --- | ---: | ---: | ---: |
+| overlap | 20 → 1 | 21 → 1 | 18 → 1 |
+| same | 20 → 1 | 20 → 1 | 3 → 0 |
+| disjoint | 3 → 0 | 20 → 1 | 20 → 1 |
+| maximum | 5 → 0 | 20 → 1 | 20 → 1 |
+| differentHigh | 3 → 2 | 36 → 35 | 36 → 35 |
+| crossing | 32 → 31 | 32 → 31 | 7 → 6 |
+| sparse | 18 → 17 | 20 → 19 | 5 → 4 |
+| empty | 1 → 0 | 1 → 0 | 1 → 0 |
+
+The first four inputs use one dense container per side with equal high
+words. Count the intersection with popcount, then subtract it once for
+union or twice for XOR from the sum of operand cardinalities. The last
+four still build the set but skip boxing it as an intermediate argument.
+Preserve left-to-right errors even with a NULL left operand. Return the
+original bitmap for callers that request the set. The TR-26 failed
+intersection controls and CH-38 selective probe schedule remain separate.
+
+Before adoption, check exact public SQL and race parity, including
+mixed sparse/dense, aggregate FILTER, nested sets, diagnostics and plain
+BITMAP_COUNT. Compare all 24 cells plus these controls on one pinned CPU.
+Require load averages below 8 and at most 8 runnable, eight alternating
+200 ms pairs, all unchanged controls first. Require each arm and ratio
+spread within 5%, individual control ratios within 5% and equal resources.
+Require at least 10% lower median time on each dense cell, at most 5%
+slowdown on others and no byte or allocation increases. Stop on instability.
+No timing, byte or end-to-end speed claim.
