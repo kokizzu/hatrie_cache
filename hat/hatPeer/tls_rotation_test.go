@@ -11,6 +11,7 @@ import (
 	"math/big"
 	"net"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 )
@@ -83,9 +84,30 @@ func TestCompactPeerMutualTLSRequiresClientCertificate(t *testing.T) {
 		t.Fatalf("NewCompactPeerMutualTLSConfig() error = %v", err)
 	}
 	clientConfig := &tls.Config{RootCAs: roots, ServerName: "peer.example", MinVersion: tls.VersionTLS13}
-	_, serverErr, clientErr := compactPeerTLSHandshake(t, serverConfig, clientConfig)
-	if serverErr == nil || clientErr == nil {
-		t.Fatalf("missing-client handshake errors = server %v, client %v, want both errors", serverErr, clientErr)
+	serverConn, clientConn := net.Pipe()
+	defer serverConn.Close()
+	defer clientConn.Close()
+	deadline := time.Now().Add(5 * time.Second)
+	if err := serverConn.SetDeadline(deadline); err != nil {
+		t.Fatal(err)
+	}
+	if err := clientConn.SetDeadline(deadline); err != nil {
+		t.Fatal(err)
+	}
+	server := tls.Server(serverConn, serverConfig)
+	client := tls.Client(clientConn, clientConfig)
+	result := make(chan error, 1)
+	go func() { result <- server.Handshake() }()
+	clientErr := client.Handshake()
+	if clientErr == nil {
+		// TLS 1.3 can finish on the client before the server checks its
+		// certificate. Drain the alert before waiting on the unbuffered pipe.
+		_, clientErr = client.Read(make([]byte, 1))
+	}
+	serverErr := <-result
+	if serverErr == nil || !strings.Contains(serverErr.Error(), "client didn't provide a certificate") ||
+		clientErr == nil || !strings.Contains(clientErr.Error(), "certificate required") {
+		t.Fatalf("missing-client certificate rejection: server %v, client %v", serverErr, clientErr)
 	}
 }
 

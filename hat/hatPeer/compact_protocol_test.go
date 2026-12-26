@@ -9,6 +9,13 @@ import (
 )
 
 func TestCompactProtocolRoundTrip(t *testing.T) {
+	for _, flags := range []byte{2, 2 | CompactFrameFlagPayloadCompressed} {
+		checkCompactProtocolRoundTrip(t, flags)
+	}
+}
+
+func checkCompactProtocolRoundTrip(t *testing.T, flags byte) {
+	t.Helper()
 	protocol, err := NewCompactProtocol(CompactProtocolOptions{})
 	if err != nil {
 		t.Fatal(err)
@@ -16,7 +23,7 @@ func TestCompactProtocolRoundTrip(t *testing.T) {
 	want := CompactFrame{
 		Kind:      CompactRequest,
 		RequestID: 17,
-		Flags:     3,
+		Flags:     flags,
 		Command:   []byte("SETSTR"),
 		Payload:   []byte(`{"key":"orders:1","value":"ready"}`),
 	}
@@ -24,7 +31,14 @@ func TestCompactProtocolRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(encoded) == 0 || len(encoded) >= len(want.Payload)+len(want.Command)+32 {
+	wirePayload := want.Payload
+	if flags&CompactFrameFlagPayloadCompressed != 0 {
+		wirePayload, err = gzipCompactPayload(want.Payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(encoded) == 0 || len(encoded) >= len(wirePayload)+len(want.Command)+32 {
 		t.Fatalf("unexpected compact frame size %d", len(encoded))
 	}
 	if encoded[1] != compactProtocolMagic0 || encoded[2] != compactProtocolMagic1 {
