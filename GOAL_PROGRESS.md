@@ -69207,9 +69207,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   All 13 Python controller tests passed (0.18s), as did fixture syntax and
   benchmark Markdown validation. Scratch removal and immediate temporary
   inventories were clean after all runs, including failures.
-- [ ] The production token update and its companion parity edits remain
-  local. No closed calibration was repeated. Require a controlled runtime
-  or a materially different preregistered method before timing.
+- [x] CP4210 rejected the local token update and preserved its repair
+  coverage. No closed calibration was repeated.
 
 ## CP4205 — CH-048 dynamic BETWEEN test isolation — 2026-12-26
 
@@ -69291,3 +69290,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   All ten paired harness tests passed after it (0.32s). The paired AA
   and candidate Make targets both reported schedule 002 closed before
   host inspection (controller exit 3, Make exit 2). No timing ran.
+
+## CP4210 — TT-024 stale posting repair — 2026-12-26
+
+- [x] At 18:09 SGT, `test-tt024-primary-fixtures` through the shared
+  heavy runner passed the public Upsert repair cases on 3bbc01f9b but
+  failed with the local text index overlaid (76.37s). A deliberately
+  stale position survived and LookupText missed the updated phrase.
+  Removed the production prototype. No ordinary corruption is inferred.
+- [x] The standalone delta prototype also failed the stale-position
+  case (37.08s). Retained missing-posting coverage and compared the
+  stored positions to the required ones in the test helper. At 18:11
+  SGT all 11 checks passed (35.17s). Verified all three private scratch
+  directories removed and immediate temporary inventories empty.
+  Timing remains deferred under the BENCHMARK.md conditions.

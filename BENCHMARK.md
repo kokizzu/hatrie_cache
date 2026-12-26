@@ -47462,6 +47462,18 @@ and the exact `/tmp/hatrie-rpd011-*` scan was empty.
 
 ## CANDIDATE-TT024-UPSERT-TOKEN-DELTA-THREAD-CPU-001 — preregistered — 2026-12-19
 
+CP4210, 2026-12-26. Rejected the unpublished production delta on defensive
+repair parity. With a deliberately stale position for alpha, updating
+"alpha beta" to "alpha gamma" lost the exact phrase match. Primary
+3bbc01f9b repaired the posting and matched a cold rebuild. This fixture
+does not imply that normal writes produce stale positions. Do not retry
+the existence-only check. Only the test prototype now compares actual
+stored positions with the desired positions. No timing ran. The historical
+controls remain closed and any new comparison still requires a controlled
+runtime or materially different preregistration, stable controls, exact
+parity, at least 10% median update CPU improvement and the existing
+allocation and wall-time limits.
+
 - Candidate owner: `MaterializedSource.Upsert` maintains the materialized text index through `replaceTextIndexesLocked` and `materializedTextIndex.replace`. The token-delta prototype preserves shared postings and edits only changed terms. Focused exact-parity tests, including repair of a missing unchanged posting, passed in CP3764. No non-test in-repository constructor caller was found, so any result is limited to this library API and synthetic indexed-update workload; it is not application-level performance evidence.
 - Prior schedule: the 4,096-update and 65,536-update wall-clock controls and the materially longer 524,288-update/eight-pair control are closed at instability. The latest unchanged-source A/A spreads were 16.40% for arm A, 12.27% for arm B, and 12.14% for paired ratios. No candidate timing ran. Do not retry any of those schedules or their wall-clock method unchanged.
 - Revised workload: rebuild the same deterministic 8,192-row index outside timing, with three shared terms and one middle row toggling its rare token. Run 131,072 updates per arm for eight alternating AB/BA pairs. Lock the measurement goroutine to its OS thread, pin the runner to one allowed CPU, use `GOMAXPROCS=1`, disable automatic GC only during each timed arm, and preserve exact index parity checks before and after every pair.

@@ -7,6 +7,35 @@ import (
 )
 
 func TestTT024TextIndexUpdateDeltaParity(t *testing.T) {
+	t.Run("repairs missing unchanged posting", func(t *testing.T) {
+		const value = "alpha beta"
+		baseline := &materializedTextIndex{postings: make(map[string][]materializedTextPosting)}
+		candidate := &materializedTextIndex{postings: make(map[string][]materializedTextPosting)}
+		baseline.add(0, value)
+		candidate.add(0, value)
+		baseline.remove(0, "alpha")
+		candidate.remove(0, "alpha")
+
+		baseline.remove(0, value)
+		baseline.add(0, value)
+		tt024TextIndexUpdateDelta(candidate, 0, value, value)
+		if !reflect.DeepEqual(candidate, baseline) {
+			t.Fatalf("unchanged update did not restore a missing posting: candidate=%#v baseline=%#v", candidate, baseline)
+		}
+	})
+
+	t.Run("repairs stale shared position", func(t *testing.T) {
+		candidate := &materializedTextIndex{postings: make(map[string][]materializedTextPosting)}
+		candidate.add(0, "alpha beta")
+		candidate.postings["alpha"][0].positions[0] = 99
+		tt024TextIndexUpdateDelta(candidate, 0, "alpha beta", "alpha gamma")
+		want := &materializedTextIndex{postings: make(map[string][]materializedTextPosting)}
+		want.add(0, "alpha gamma")
+		if !reflect.DeepEqual(candidate, want) {
+			t.Fatal("delta update retained a stale position for a shared token")
+		}
+	})
+
 	values := []interface{}{
 		"alpha beta alpha",
 		"gamma alpha",
@@ -151,13 +180,13 @@ func TestTT024TextIndexUpsertDeltaPublicParity(t *testing.T) {
 func tt024TextIndexUpdateDelta(index *materializedTextIndex, row int, before, after interface{}) {
 	oldPositions := materializedTextPositions(before)
 	newPositions := materializedTextPositions(after)
-	for token, old := range oldPositions {
+	for token := range oldPositions {
 		positions, exists := newPositions[token]
 		if !exists {
 			tt024TextIndexRemovePosting(index, row, token)
 			continue
 		}
-		if !tt024TextPositionsEqual(old, positions) || !tt024TextIndexHasPosting(index, row, token) {
+		if !tt024TextIndexPostingMatches(index, row, token, positions) {
 			tt024TextIndexSetPosting(index, row, token, positions)
 		}
 		delete(newPositions, token)
@@ -179,10 +208,10 @@ func tt024TextPositionsEqual(left, right []int) bool {
 	return true
 }
 
-func tt024TextIndexHasPosting(index *materializedTextIndex, row int, token string) bool {
+func tt024TextIndexPostingMatches(index *materializedTextIndex, row int, token string, positions []int) bool {
 	postings := index.postings[token]
 	at := sort.Search(len(postings), func(offset int) bool { return postings[offset].row >= row })
-	return at < len(postings) && postings[at].row == row
+	return at < len(postings) && postings[at].row == row && tt024TextPositionsEqual(postings[at].positions, positions)
 }
 
 func tt024TextIndexRemovePosting(index *materializedTextIndex, row int, token string) {

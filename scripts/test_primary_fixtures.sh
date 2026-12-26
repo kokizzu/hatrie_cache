@@ -24,7 +24,9 @@ case ${1:-restore-multiset} in
                      hat/hatSql/ch048_between_options_test.go)
            # Only the staged parity cases belong with the committed planner.
            git show :hat/hatSql/ch048_between_predicate_test.go > "$scratch/hat/hatSql/ch048_between_predicate_test.go" ;;
-    tt024) fixtures=(hat/hatSchema/tt024_text_index_update_delta_aa_test.go
+    tt024) fixtures=(hat/hatSchema/tt024_text_index_repair_test.go
+                     hat/hatSchema/tt024_text_index_update_delta_test.go
+                     hat/hatSchema/tt024_text_index_update_delta_aa_test.go
                      hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go) ;;
     restore-multiset) fixtures=(hat/hatCache/backup_partition_restore_test.go
                                hat/hatSql/mz035_incremental_multiset_benchmark_test.go) ;;
@@ -71,6 +73,14 @@ if [[ ${1:-} == ch048 ]]; then
     exit 0
 fi
 if [[ ${1:-} == tt024 ]]; then
+    go test -count=1 -v -run '^TestTT024TextIndexUpsertRepairsSharedPosting$' ./hat/hatSchema | tee repair.log
+    grep -q '^--- PASS: TestTT024TextIndexUpsertRepairsSharedPosting ' repair.log
+    if ! cmp -s hat/hatSchema/text_index.go "$repo/hat/hatSchema/text_index.go"; then
+        echo 'arm=candidate'
+        cp -- "$repo/hat/hatSchema/text_index.go" hat/hatSchema/text_index.go
+        go test -count=1 -v -run '^TestTT024TextIndexUpsertRepairsSharedPosting$' ./hat/hatSchema
+        git -C "$repo" show "$base:hat/hatSchema/text_index.go" > hat/hatSchema/text_index.go
+    fi
     go test -count=1 -v -run '^TestTT024TextIndex(UpdateDeltaHarness.*|UpdateDeltaParity|UpsertDeltaPublicParity|UpdateDeltaThreadCPU(Accounting|ReadsPinnedThread|ScheduleAndHostGate|ControlAndCandidateGates))$' \
         ./hat/hatSchema | tee checks.log
     grep -q '^--- PASS: TestTT024TextIndexUpdateDeltaHarnessSetupParity ' checks.log
