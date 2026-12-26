@@ -71119,3 +71119,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (5.23s), then 71 controller tests passed (5.08s). The rpd132-paired
   entry point rejected the closed schedule in 0.12s without creating
   either receipt. Test directories verified absent and cleanup clear.
+
+## CP4312 — FTS-129 through FTS-132 SQL LIKE — 2026-12-27
+
+- [x] At 05:23 SGT agent-tools test PKG=./hat/hatSql RUN='^Test(FTS129|CH056)'
+  passed 15 checks (2.00s), then 25 at 05:24 (17.29s). Controller tests
+  failed on missing FTS129 registration (4.86s). At 05:25
+  test-fts073-controls passed 72 cases (5.31s). Dry-run checked all three
+  targets. FTS-130 would change NULL results. FTS-131 and FTS-132
+  already exist in sqlLikeParts.
+- [x] At 05:26 heavy TARGET=fts129-parity passed eight workloads and
+  eight additional checks per build including 116,281 wildcard pairs
+  (80.93s, builds 61.55s and 18.75s). All allocation counts tied.
+- [x] At 05:28 heavy TARGET=fts129-race passed the same checks in
+  114.92s (68.78s and 41.31s builds). Both temporary directories
+  verified absent and cleanup audits clear. All 15 FTS audit cases
+  passed. All 132 FTS rows mapped. The ledger maps 891 IDs through
+  1,065 edges to 839 mechanisms (559 represented, 144 excluded and
+  136 held). Zero ready for production.
+- [ ] Run fts129-paired when load permits. Load 12.31/13.52/12.64
+  exceeded eight. Require unchanged controls before candidate timing.
+  No production changes.

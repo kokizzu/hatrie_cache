@@ -67,6 +67,11 @@ inspect-producer-order:
 fts112-parity fts112-race fts112-paired fts113-parity fts113-race fts113-paired fts114-parity fts114-race fts114-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
+# SQL LIKE wildcard matching
+.PHONY: fts129-parity fts129-race fts129-paired
+fts129-parity fts129-race fts129-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 # SQL phrase and proximity evaluation
 .PHONY: fts127-parity fts127-race fts127-paired fts128-parity fts128-race fts128-paired
 fts127-parity fts127-race fts127-paired fts128-parity fts128-race fts128-paired:

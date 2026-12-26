@@ -49615,3 +49615,48 @@ general concurrency benefit. The earlier six saved warm allocations
 do not satisfy the retained-memory gate. Reject this design and retire
 `rpd132-paired` before timing. Keep both the permanent and weak slots
 closed unless a materially different ownership strategy is proposed.
+
+## CP4312 — FTS-129 single-percent SQL LIKE — 2026-12-27
+
+[Elasticsearch ReplaceRegexMatch](https://raw.githubusercontent.com/elastic/elasticsearch/main/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/optimizer/rules/logical/ReplaceRegexMatch.java)
+uses StartsWith and EndsWith for pure prefix and suffix wildcards.
+In Hatrie both anchors already pass before the literal walk. For exactly
+one percent, the remaining condition is that the two literals fit without
+overlap. Thus ab%bc rejects abc but accepts abbc. The test overlay returns
+that length check in sqlLikeParts. Multiple wildcards retain the original
+walk. CH-056 prepares patterns, FTS-072 handles substring matching and
+FTS-082 checks segment filters. No earlier attempt in the benchmark or
+recovery history targeted this second scan.
+
+TestFTS129Anchors compares prepared and dynamic matching against recursive
+wildcard expansion for all 341 strings of length zero through four over
+a, b, underscore and percent as both values and patterns (116,281 pairs).
+Also check Unicode folding, normalization, malformed bytes and backslashes.
+BenchmarkFTS129SQL uses 64 non-null values and one NULL in the middle,
+checking all selected IDs in order. Suffix and bookends end in tail after
+32 KiB of filler. Miss has the same filler without the suffix. Other cases
+cover short values, overlapping and adjacent anchors, contains and equality.
+
+Go 1.26.11 linux/amd64. Public query allocations from testing.AllocsPerRun(5)
+in `make fts129-parity`. No allocation improvement. Time and bytes unmeasured.
+
+| Workload | Primary | Anchors | Saved |
+| --- | ---: | ---: | ---: |
+| suffix | 148 | 148 | 0 |
+| bookends | 148 | 148 | 0 |
+| prefix | 148 | 148 | 0 |
+| miss | 20 | 20 | 0 |
+| overlap | 20 | 20 | 0 |
+| adjacent | 148 | 148 | 0 |
+| contains | 148 | 148 | 0 |
+| exact | 148 | 148 | 0 |
+
+Require parity and `make fts129-race` before `make fts129-paired` on
+clean synchronized master. Pin one CPU with all load averages below
+eight and at most eight runnable. Collect eight alternating 200 ms
+pairs per workload in each phase. Limit both arm spreads and ratio
+spread to 5%. Each unchanged pair must agree on bytes and allocations
+and stay within 5% on time. Require a 10% improvement in median time
+and median paired ratio for suffix and bookends, at most 5% slowdown
+elsewhere, and no increase in bytes or allocations in any pair.
+Stop on first failure.

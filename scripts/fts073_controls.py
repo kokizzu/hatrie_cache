@@ -76,6 +76,15 @@ FTS128 = Protocol(
     FTS127.required + ("FTS127SQL", "FTS128Ordinals"), parity_prefix="FTS128SQL/", candidate="ordinal",
     duration="200ms", pairs=8, test_pattern="^Test(FTS12[78]|SQLContainsPhrase)")
 
+FTS129 = Protocol(
+    "BenchmarkFTS129SQL", ("suffix", "bookends", "prefix", "miss", "overlap", "adjacent", "contains", "exact"),
+    Path("recovery-artifacts/fts129-001/controls.jsonl"), "Test",
+    ("FTS129Anchors", "CH056LiteralLikeIsPrepared", "CH056DynamicLikePatternRemainsUnprepared",
+     "CH056PreparedLikePreservesPatternSemantics", "CH056PreparedLikeBindsParametersAndPreservesNulls",
+     "CH056LiteralLikeColumnarMatcherUsesPreparedProgram", "CH056UnicodeCILikeNGramDoesNotSkipCaseVariantSegment",
+     "CH056LiteralLikeBatchEvaluationUsesPreparedProgram"), parity_prefix="FTS129SQL/", candidate="anchors",
+    duration="200ms", pairs=8, test_pattern="^Test(FTS129|CH056)")
+
 FTS123 = Protocol(
     "BenchmarkFTS123Alignment", ("late", "third", "pastEnd", "between", "repeat", "first", "exhausted", "bounded"),
     Path("recovery-artifacts/fts123-001/controls.jsonl"), "Test",
@@ -329,6 +338,7 @@ STRICT_TARGETS = {
     FTS123.benchmark: ("late", "third", "pastEnd"),
     FTS127.benchmark: ("early", "late", "miss"),
     FTS128.benchmark: ("triple", "absent", "bounded"),
+    FTS129.benchmark: ("suffix", "bookends"),
     FTS113.benchmark: ("large", "all"),
     FTS112.benchmark: ("dense", "repeated", "partial"),
     RPD102.benchmark: (),  # Resource savings, with the same time ceiling everywhere.
@@ -797,6 +807,26 @@ var idleCompactInflater = make(chan weak.Pointer[compactInflater], 1)
         str(source): str(modified), str(source.with_name(check.name)): str(check),
     }}))
     return f"-overlay={config}"
+
+
+def anchor_overlay(tmp):
+    source = Path("hat/hatSql/query.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("fts129_anchors_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "d5978fab3103d60994b0ed251a182152c5d03cd8db3b532c1dab343fc576c754"
+            or hashlib.sha256(fixture).hexdigest() != "03b1a8e54738387de09c56f810afc2b4ac423bc030778a497bdc98e07232b974"):
+        raise RuntimeError("review LIKE inputs against CP4312")
+    text = raw.decode()
+    start = text.index("func sqlLikeParts(")
+    end = text.index("func sqlLikePrefix(", start)
+    method = text[start:end]
+    marker = "\tposition := 0\n"
+    if method.count(marker) != 1:
+        raise RuntimeError("unexpected LIKE scan")
+    # The prefix and suffix have already matched. A single percent
+    # permits any gap, including an empty gap, but never overlapping bytes.
+    guard = "\tif len(parts) == 2 {\n\t\treturn len(value) >= len(parts[0])+len(parts[1])\n\t}\n"
+    return write_position_overlay(tmp, source, text[:start] + method.replace(marker, guard + marker) + text[end:])
 
 
 def ordinal_overlay(tmp):
@@ -1287,7 +1317,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                     raise
                 verify_checks(checks, spec)
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark,
-                                      FTS123.benchmark, FTS127.benchmark, FTS128.benchmark, RPD132.benchmark, SUB001.benchmark,
+                                      FTS123.benchmark, FTS127.benchmark, FTS128.benchmark, FTS129.benchmark,
+                                      RPD132.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
@@ -1397,6 +1428,7 @@ if __name__ == "__main__":
     group.add_argument("--fts123", choices=("parity", "race", "paired"))
     group.add_argument("--fts127", choices=("parity", "race", "paired"))
     group.add_argument("--fts128", choices=("parity", "race", "paired"))
+    group.add_argument("--fts129", choices=("parity", "race", "paired"))
     group.add_argument("--sub001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
@@ -1452,6 +1484,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.sub001:
             ok = paired_binaries(SUB001, subscription_overlay, args.sub001 != "paired", args.sub001 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts129:
+            ok = paired_binaries(FTS129, anchor_overlay, args.fts129 != "paired", args.fts129 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts128:
             ok = paired_binaries(FTS128, ordinal_overlay, args.fts128 != "paired", args.fts128 == "race")

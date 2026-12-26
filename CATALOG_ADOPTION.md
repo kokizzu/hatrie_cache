@@ -860,3 +860,7 @@ that each mapping covers the source's full scope and remains current.
 | compact-codec-yield | RPD-136 TR-44 | excluded | CP4310 | Redpanda yields to a cooperative scheduler between codec steps. CompactProtocol.Read uses synchronous Go gzip reads. |
 | compact-paired-buffers | RPD-137 TR-44 | excluded | CP4310 | The LZ4 allocator tracks aligned input and output allocations and distinguishes managed addresses on free. Go gzip exposes no allocator hook. |
 | compact-writer-reuse | RPD-138 TR-44 | represented | CP4310 | Redpanda resets compression contexts separately from decompression. acquireCompactGzipWriter and releaseCompactGzipWriter already reset destinations and bound the idle cache to four. |
+| sql-like-single-gap | FTS-129 | held | CP4312 | sqlLikeParts verifies both ends and then repeats a substring search. For one percent, the two anchored lengths must fit without overlap. |
+| sql-like-match-all-null | FTS-130 | excluded | CP4312 | sqlLikeProgram.evaluate returns nil on NULL. evalSQLExpr returns false for NULL IS NOT NULL. |
+| sql-like-exact | FTS-131 | represented | CP4312 | sqlLikeParts compares value and pattern directly when the split has one element. |
+| sql-like-prefix-guard | FTS-132 | represented | CP4312 | sqlLikeParts checks an anchored prefix before walking the remaining literals. The middle pieces must still occur in order. |
