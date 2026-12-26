@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 121 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 126 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -136,6 +136,11 @@ are not Hatrie measurements.
 | FTS-119 | [Lucene FixedBitSet.clone copies the backing words](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/FixedBitSet.java) | ExecuteSQLQueryParameters returned BITMAP_AGG values sharing mutable containers across versioned cache hits. TestFTS119BitmapAggregateCache isolates sparse and dense values. TestFTS119TypedBitmapCache covers nested raw and wrapped pointers. | CP4296 copies compressed storage directly. Replaying members can change dense containers below the promotion threshold. No timing claim. Keep the unstable snapshot restore and CH-U08 automatic integration trials closed. |
 | FTS-120 | [Tantivy TopDocs trims a 2K buffer by median selection](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/collector/top_score_collector.rs) | MatchRankedInto repairs a K-entry heap after each competitive replacement. FTS-113 only changes initial construction. | Hold. Require a replacement-heavy caller and a bounded scratch plan before testing. TestFTS113Nonfinite rules out unrestricted reordering. Keep the unstable WAND controls closed. |
 | FTS-121 | [Tantivy TopNComputer.push rejects equal scores in increasing document order](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/collector/top_score_collector.rs) | visitTokenPostingRows traverses sorted container keys, sparse values and ascending dense bits. Once full, the ranked heap rejects ties because every later row has a larger ID. | Already represented by rankedTokenPostingsBetter. Preserve the row tie break even for reverse insertion. This is a post-score decision, distinct from failed WAND calibration. |
+| FTS-122 | [Lucene stops on exhaustion of a required position stream](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/ExactPhraseMatcher.java) | materializedTextPositionsMatch tries later starts even when no successor exists. Each greedy successor is monotone in its predecessor. | Hold FTS-122 for paired measurements. A gap miss can recover. The failed TT-024 cursor calibration concerned row lookup. |
+| FTS-123 | [Lucene advances the lead position to compensate for an overshoot](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/ExactPhraseMatcher.java) | TT-024 checks every start after a gap miss. An exact phrase could seek a new start by subtracting the term offset. | Hold for exact-only proof and late-hit workloads. Applying fixed offsets to bounded gaps can skip matches. Keep CP2838 closed. |
+| FTS-124 | [Lucene bounds phrase frequency by the least frequent constituent](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/ExactPhraseMatcher.java) | TT-024 returns boolean membership. CH-U48 scores individual terms. Neither has a competitive threshold for a phrase score. | Exclude. Introducing ranked phrases changes results. FTS-099 concerns the weight, not a frequency bound. Unstable WAND controls provide no speed evidence. |
+| FTS-125 | [Tantivy compacts intermediate position intersections in place](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/phrase_query/phrase_scorer.rs) | TT-024 takes position slices directly from the shared index. Mutating one could affect other readers and repeated terms. | Hold for private scratch and a measured long-phrase caller. Preserve positions under concurrent reads. The two-token CH-U13 shortcut failed calibration. |
+| FTS-126 | [Tantivy distinguishes intersection existence from counting occurrences](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/phrase_query/phrase_scorer.rs) | TT-024 returns at the first matching start. CH-U13 stops on the first aligned byte match. | Represented. Both paths avoid counting further occurrences. Preserve repeated terms and do not retry the closed direct-emit trial. |
 
 ## Screen result
 
@@ -389,6 +394,7 @@ CP4290 adds required term lookup for 114 rows.
 CP4291 adds four Lucene cache mechanisms for 118 rows.
 CP4296 adds compressed bitmap ownership for 119 rows.
 CP4299 adds two Tantivy ranked collector decisions for 121 rows.
+CP4305 adds five Lucene and Tantivy phrase decisions for 126 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

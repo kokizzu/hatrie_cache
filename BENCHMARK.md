@@ -49333,3 +49333,45 @@ Each block marks one percentage point saved, rounded.
 Both 32-archive tails saved one allocation per decoded record.
 Recovery includes journal open, replay into a fresh trie and close.
 No byte or latency claim. No production change.
+
+## CP4305 — FTS-122 exhausted phrase positions — 2026-12-27
+
+Base 9d57970dc. In materializedTextPositionsMatch each successive
+token takes the first position strictly after its predecessor. Moving
+the start later cannot lower a successor. Once a required list has no
+successor, later starts cannot match. A gap that is too wide can still
+close on a later start. The overlay returns false only on exhaustion.
+The CP2838 cursor experiment changed posting lookup between rows,
+not position matching within a row. Keep that schedule closed.
+
+TestFTS122PositionParity compares public LookupText with unindexed SQL
+for all 729 six-token documents over three terms, eight three-token
+queries and gaps 0, 1 and 3. Each benchmark lookup uses 128 rows.
+Exhausted places beta before 128 alphas. Third places gamma before
+64 alpha-beta pairs. Late ends 128 alphas with beta. Gap matches
+only on a later start. Repeated, short reverse order, absent and
+single terms cover the other branches.
+
+Go 1.26.11 linux/amd64. `make fts122-parity` ran testing.AllocsPerRun(5).
+All eight allocation differences are zero.
+
+| Workload | Baseline allocs | Early exit allocs | Saved |
+| --- | ---: | ---: | ---: |
+| exhausted | 4 | 4 | 0 |
+| third | 4 | 4 | 0 |
+| late | 261 | 261 | 0 |
+| gap | 261 | 261 | 0 |
+| repeated | 261 | 261 | 0 |
+| short | 4 | 4 | 0 |
+| missing | 2 | 2 | 0 |
+| single | 260 | 260 | 0 |
+
+Require parity and `make fts122-race` before timing. Run
+`make fts122-paired` on clean synchronized master, load averages
+below eight, at most eight runnable, one pinned CPU. Use eight
+alternating 200 ms pairs per workload per phase. Require both arm
+spreads and paired ratio spread within 5%. Each unchanged pair must
+match resources and stay within 5% of unity. Require at least 10%
+lower median time and median ratio for exhausted and third, at most
+5% slowdown elsewhere and no byte or allocation increase in any pair.
+Stop on first failure. No production change or latency claim.

@@ -54,6 +54,15 @@ SUB001 = Protocol(
     parity_prefix="SUB001Transfer/", candidate="transfer", duration="200ms", pairs=8,
     test_pattern="^Test(SUB001|QuerySubscription|QueryDifferentialSubscription|StoredBitmap)")
 
+FTS122 = Protocol(
+    "BenchmarkFTS122Lookup", ("exhausted", "third", "late", "gap", "repeated", "short", "missing", "single"),
+    Path("recovery-artifacts/fts122-001/controls.jsonl"), "Test",
+    ("FTS122PositionParity", "TT024TextIndexIsOptInAndPreservesSQLPhraseSemantics",
+     "TT024TextIndexPreservesRepeatedTokenPositions", "TT024TextIndexMaintainsInsertAndUpsert",
+     "TT024TextIndexBinaryPersistenceRoundTripAndValidation", "TT024TextIndexUnionAdapterDeduplicatesAndPreservesSourceOrder"),
+    package="./hat/hatSchema", parity_prefix="FTS122Lookup/", candidate="stop", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS122|TT024TextIndex(IsOptIn|PreservesRepeated|Maintains|BinaryPersistence|Union))")
+
 FTS114 = Protocol(
     "BenchmarkFTS114Required", ("first", "middle", "last", "complete", "shortMiss", "shortHit", "unicode", "tokenless"),
     Path("recovery-artifacts/fts114-001/controls.jsonl"), "Test",
@@ -288,6 +297,7 @@ STRICT_TARGETS = {
     JRN001.benchmark: (),
     SUB001.benchmark: ("large", "fanout"),
     FTS114.benchmark: ("first", "middle"),
+    FTS122.benchmark: ("exhausted", "third"),
     FTS113.benchmark: ("large", "all"),
     FTS112.benchmark: ("dense", "repeated", "partial"),
     RPD102.benchmark: (),  # Resource savings, with the same time ceiling everywhere.
@@ -692,6 +702,28 @@ def subscription_overlay(tmp):
     return f"-overlay={config}"
 
 
+def position_overlay(tmp):
+    source = Path("hat/hatSchema/text_index.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("fts122_positions_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "f52d4553e278d613546cafea58c087fdc5e76280c65cad9101313b31894a8f2e"
+            or hashlib.sha256(fixture).hexdigest() != "43333afce45ddc2863fd353ba94380ad73e52fd534e3e9a95f3d8e30b96a2959"):
+        raise RuntimeError("review positional inputs against CP4305")
+    # Later starts cannot lower any preceding greedy successor. A gap
+    # miss alone is recoverable, so keep trying starts in that case.
+    old = "if next >= len(nextPositions) || nextPositions[next]-last-1 > maxGap {"
+    new = ("if next >= len(nextPositions) {\n\t\t\t\treturn false\n\t\t\t}\n"
+           "\t\t\tif nextPositions[next]-last-1 > maxGap {")
+    text = raw.decode()
+    if text.count(old) != 1:
+        raise RuntimeError("unexpected position check")
+    modified = Path(tmp) / source.name
+    modified.write_text(text.replace(old, new))
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={config}"
+
+
 def required_posting_overlay(tmp):
     source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
     raw = source.read_bytes()
@@ -1014,7 +1046,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, SUB001.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
@@ -1117,6 +1149,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
+    group.add_argument("--fts122", choices=("parity", "race", "paired"))
     group.add_argument("--sub001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
@@ -1169,6 +1202,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.sub001:
             ok = paired_binaries(SUB001, subscription_overlay, args.sub001 != "paired", args.sub001 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts122:
+            ok = paired_binaries(FTS122, position_overlay, args.fts122 != "paired", args.fts122 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts114:
             ok = paired_binaries(FTS114, required_posting_overlay, args.fts114 != "paired", args.fts114 == "race")

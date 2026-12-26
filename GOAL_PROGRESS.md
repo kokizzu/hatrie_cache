@@ -70978,3 +70978,28 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run jrn003-paired only after synchronization and host recovery.
   Load 15.76/15.13/13.58 exceeded eight. Require unchanged controls
   before timing. Do not combine with JRN001 or JRN002.
+
+## CP4305 — Lucene and Tantivy phrase positions — 2026-12-27 SGT
+
+- [x] Screened FTS-122 through FTS-126 on 9d57970dc. Lucene position
+  exhaustion transfers to TT-024 within a row. Keep lead realignment
+  separate and exact-only. Phrase frequency scoring has no equivalent
+  caller. Tantivy in-place compaction requires private storage. Boolean
+  first-hit termination is already present. Keep CP2838 and CP4250 closed.
+- [x] Agent-tools test PKG=./hat/hatSchema with
+  RUN='^Test(FTS122|TT024TextIndex(IsOptIn|PreservesRepeated|Maintains|BinaryPersistence|Union))'
+  passed eight checks at 04:36 (1.55s) then 18 at 04:37 (1.51s).
+  The unindexed SQL comparison covers 17,496 document and query cases.
+  test-fts073-controls failed first on missing FTS122 registration
+  (4.75s), then passed 64 checks at 04:38 (5.06s).
+- [x] At 04:39 heavy TARGET=fts122-parity verified eight workloads and
+  six required checks per build in 25.76s (23.73s and 1.52s compilation).
+  At 04:40 heavy TARGET=fts122-race passed both builds in 47.93s
+  (40.15s and 2.92s compilation). All allocations tied. Scratch removed
+  and temporary audits clear. FTS parser passed 15 cases, 126 rows
+  mapped and benchmark Markdown verified. No production change.
+  verify-catalog-adoption reconciled 869 IDs through 1,036 edges to
+  819 mechanisms. 554 represented, 133 excluded, 132 held, zero eligible.
+- [ ] Run fts122-paired after publication and host recovery. Load
+  11.71/12.50/12.84 exceeded eight. Require stable unchanged controls
+  before comparing latency and bytes. No speed claim.

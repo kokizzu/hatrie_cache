@@ -839,3 +839,8 @@ that each mapping covers the source's full scope and remains current.
 | derived-segment-index-rebuild | RPD-120 | excluded | CP4300 | materialize_index_from_file distinguishes a decoder failure from a short read. Hatrie uses authoritative archive records and filename bounds without a derived sidecar. |
 | clean-segment-index-flush | RPD-121 | excluded | CP4300 | flush checks _needs_persistence. Hatrie has no segment sidecar flush. Journal checkpoints advance replay state. |
 | archive-size-reuse | RPD-122 RPD-075 | represented | CP4300 | disk_usage reuses size metadata. pruneSegmentsLocked reads each archive size once and reuses sizes while subtracting victims under the byte budget. |
+| phrase-position-exhaustion | FTS-122 TT-024 CH-26 | held | CP4305 | materializedTextPositionsMatch tries later starts even when no successor exists. Each greedy successor is monotone in its predecessor. |
+| phrase-lead-realignment | FTS-123 TT-024 CH-26 | held | CP4305 | TT-024 checks every start after a gap miss. An exact phrase could seek a new start by subtracting the term offset. |
+| phrase-frequency-ceiling | FTS-124 | excluded | CP4305 | TT-024 returns boolean membership. CH-U48 scores individual terms. Neither has a competitive threshold for a phrase score. |
+| phrase-position-compaction | FTS-125 TT-024 | held | CP4305 | TT-024 takes position slices directly from the shared index. Mutating one could affect other readers and repeated terms. |
+| phrase-existence-only | FTS-126 TT-024 CH-U13 CH-26 | represented | CP4305 | TT-024 returns at the first matching start. CH-U13 stops on the first aligned byte match. |

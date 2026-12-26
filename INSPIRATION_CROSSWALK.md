@@ -19,7 +19,7 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 122 | CP4300 checks segment index decisions. | Current overlaps and dispositions are recorded; the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 121 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 121/121 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 126 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 126/126 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 121 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 126 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 742-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 121 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 126 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-121)
+## FTS primary-catalog deduplication (FTS-001 through FTS-126)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -364,6 +364,11 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-119 | CH-U08 owns result caching. | TT-022 indexes typed values. | CH-38 owns SQLBitmap. | C208 observes cache usage. | RPD-017 shares immutable fragments only. | ExecuteSQLQueryParameters returned BITMAP_AGG values sharing mutable containers across versioned cache hits. TestFTS119BitmapAggregateCache isolates sparse and dense values. TestFTS119TypedBitmapCache covers nested raw and wrapped pointers. | CP4296 copies compressed storage directly. Replaying members can change dense containers below the promotion threshold. No timing claim. Keep the unstable snapshot restore and CH-U08 automatic integration trials closed. |
 | FTS-120 | CH-U48 owns ranked results. | TT-024 indexes positions. | CH-25 supplies ordered postings. | C222 merges aggregate summaries. | No BM25 collector. | MatchRankedInto repairs a K-entry heap after each competitive replacement. FTS-113 only changes initial construction. | Hold. Require a replacement-heavy caller and a bounded scratch plan before testing. TestFTS113Nonfinite rules out unrestricted reordering. Keep the unstable WAND controls closed. |
 | FTS-121 | CH-U48 owns ranked results. | TT-024 indexes positions. | CH-25 supplies ordered postings. | C222 merges aggregate summaries. | No BM25 collector. | visitTokenPostingRows traverses sorted container keys, sparse values and ascending dense bits. Once full, the ranked heap rejects ties because every later row has a larger ID. | Already represented by rankedTokenPostingsBetter. Preserve the row tie break even for reverse insertion. This is a post-score decision, distinct from failed WAND calibration. |
+| FTS-122 | CH-U13 uses encoded sequences. | TT-024 owns within-row positions. | CH-26 covers positional matching. | No phrase scorer. | No positional scorer. | materializedTextPositionsMatch tries later starts even when no successor exists. Each greedy successor is monotone in its predecessor. | Hold FTS-122 for paired measurements. A gap miss can recover. The failed TT-024 cursor calibration concerned row lookup. |
+| FTS-123 | CH-U13 uses encoded sequences. | TT-024 owns within-row positions. | CH-26 covers positional matching. | No phrase scorer. | No positional scorer. | TT-024 checks every start after a gap miss. An exact phrase could seek a new start by subtracting the term offset. | Hold for exact-only proof and late-hit workloads. Applying fixed offsets to bounded gaps can skip matches. Keep CP2838 closed. |
+| FTS-124 | CH-U48 scores token matches. | TT-024 owns within-row positions. | CH-26 covers positional matching. | No phrase scorer. | No positional scorer. | TT-024 returns boolean membership. CH-U48 scores individual terms. Neither has a competitive threshold for a phrase score. | Exclude. Introducing ranked phrases changes results. FTS-099 concerns the weight, not a frequency bound. Unstable WAND controls provide no speed evidence. |
+| FTS-125 | CH-U13 uses encoded sequences. | TT-024 owns within-row positions. | CH-26 covers positional matching. | No phrase scorer. | No positional scorer. | TT-024 takes position slices directly from the shared index. Mutating one could affect other readers and repeated terms. | Hold for private scratch and a measured long-phrase caller. Preserve positions under concurrent reads. The two-token CH-U13 shortcut failed calibration. |
+| FTS-126 | CH-U13 uses encoded sequences. | TT-024 owns within-row positions. | CH-26 covers positional matching. | No phrase scorer. | No positional scorer. | TT-024 returns at the first matching start. CH-U13 stops on the first aligned byte match. | Represented. Both paths avoid counting further occurrences. Preserve repeated terms and do not retry the closed direct-emit trial. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -391,7 +396,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 121 rows and maps 121/121 to the five
+The supplementary FTS inventory now has 126 rows and maps 126/126 to the five
 primary catalogs. The primary gross total is 742. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.
