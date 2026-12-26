@@ -41,6 +41,15 @@ can replace the table during delivery without changing the rows selected
 for this call. Preserve these invariants and recheck any new import path.
 No time or B/op result yet. Keep snapshot reuse test-only.
 
+Run `make benchmark-sql-json-export-paired` on clean synchronized
+master under the exclusive benchmark scheduler. Require all 12 named
+checks with allocation assertions enabled. All eight unchanged controls
+must pass before candidate warmup. Both the median paired time ratio
+and the ratio of median times must meet each limit. Keep at least 256
+fewer median allocations per batch. The two generated receipts live
+under `recovery-artifacts/json-export-001/`. The initial host check
+on 2026-12-26 stopped before compilation or sampling.
+
 ## SQL time-series streaming rejected on resolver errors — 2026-12-26
 
 The November 19 result in GOAL_PROGRESS.md (5.72× on 50,000 rows)

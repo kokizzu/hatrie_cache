@@ -85,6 +85,14 @@ JSON_IMPORT = Protocol(
         for fmt in ("json", "ndjson")),
     test_pattern="^Test(JSONImport|ExternalTablesImportJSON|ExternalTablesRegisterCopiesCallerRows)",
     parity_prefix="JSONImportWorkloads/", candidate="owned")
+JSON_EXPORT = Protocol(
+    "BenchmarkJSONExport",
+    tuple(f"{fmt}/{cell}" for fmt in ("json", "ndjson") for cell in ("empty", "one", "scalar", "nested")),
+    Path("recovery-artifacts/json-export-001/controls.jsonl"), "Test",
+    tuple(f"JSONExport{kind}/{fmt}" for kind in ("Contract", "ConcurrentReplacement")
+          for fmt in ("json", "ndjson")),
+    allocation_env="HATRIE_JSON_EXPORT_ALLOC", test_pattern="^Test(JSONExport|ExternalTablesImportExport)",
+    parity_prefix="JSONExportWorkloads/", candidate="snapshot")
 CH031_CELLS = ("one", "text", "decoded", "nested")
 CH031_PATH = Protocol(
     "BenchmarkCH031MaterializePath", CH031_CELLS,
@@ -139,9 +147,11 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec.benchmark == CH031_PATH.benchmark:
-            limit = 1.03 if cell == "one" else 0.90
-            saving = 0 if cell == "one" else 4095
+        if spec.benchmark in (CH031_PATH.benchmark, JSON_EXPORT.benchmark):
+            small = cell.rsplit("/", 1)[-1] in ("one", "empty")
+            limit = 1.03 if small else 0.90
+            batch_saving = 256 if spec.benchmark == JSON_EXPORT.benchmark else 4095
+            saving = 0 if small else batch_saving
             return (median(ratios) <= limit and median(b) <= limit * median(a)
                     and median(row[1] for row in right) <= median(row[1] for row in left)
                     and median(row[2] for row in right) + saving <= median(row[2] for row in left))
@@ -323,6 +333,7 @@ if __name__ == "__main__":
     group.add_argument("--csv-import", dest="spec", action="store_const", const=CSV_IMPORT)
     group.add_argument("--json-import", dest="spec", action="store_const", const=JSON_IMPORT)
     group.add_argument("--ch031-path", dest="spec", action="store_const", const=CH031_PATH)
+    group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
         raise SystemExit(0 if run(args.spec or FTS073) else 1)

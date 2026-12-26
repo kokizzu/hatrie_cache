@@ -9,6 +9,38 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_json_export_checks(self):
+        spec = gate.JSON_EXPORT
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/json-export-001/controls.jsonl"))
+        self.assertEqual(spec.allocation_env, "HATRIE_JSON_EXPORT_ALLOC")
+        self.assertEqual(spec.cells, ("json/empty", "json/one", "json/scalar", "json/nested",
+                                      "ndjson/empty", "ndjson/one", "ndjson/scalar", "ndjson/nested"))
+        cell = "ndjson/nested/snapshot"
+        self.assertEqual(gate.selector(spec, cell), "^BenchmarkJSONExport$/^ndjson$/^nested$/^snapshot$")
+        line = "BenchmarkJSONExport/ndjson/nested/snapshot  100  100000 ns/op  32000 B/op  1161 allocs/op"
+        self.assertEqual(gate.parse(line, cell, spec), (100000, 32000, 1161))
+        names = [f"JSONExport{kind}/{fmt}" for fmt in ("json", "ndjson")
+                 for kind in ("Contract", "ConcurrentReplacement")]
+        names.extend("JSONExportWorkloads/" + path for path in spec.cells)
+        checks = "\n".join(f"--- PASS: Test{name} (0s)" for name in names)
+        gate.verify_checks(checks, spec)
+        for name in names:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks(checks.replace(f"PASS: Test{name} ", f"SKIP: Test{name} "), spec)
+
+    def test_json_export_limits(self):
+        def passes(cell, ns, count, size=100):
+            return gate.stable([((100, 100, 500), (ns, size, count))] * 10, cell, gate.JSON_EXPORT)
+        for cell in gate.JSON_EXPORT.cells:
+            limit, count = (103, 500) if cell.endswith(("/one", "/empty")) else (90, 244)
+            self.assertTrue(passes(cell, limit, count))
+            self.assertFalse(passes(cell, limit + 1, count))
+            self.assertFalse(passes(cell, limit, count + 1))
+            self.assertFalse(passes(cell, limit, count, 101))
+
+    def test_json_export_last_control_before_snapshot(self):
+        self.check_control_order(gate.JSON_EXPORT, "ndjson/nested", "snapshot")
+
     def test_ch031_checks(self):
         spec = gate.CH031_PATH
         self.assertEqual(spec.cells, ("one", "text", "decoded", "nested"))

@@ -69843,3 +69843,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   results for the unchanged allocation workload and candidate.
 - [ ] Qualify time and bytes on all eight workloads before adoption.
   At 21:41 SGT load 13.71/14.56/15.41 exceeded eight.
+
+## CP4246 — SQL JSON export paired controls — 2026-12-26
+
+- [x] On 20b07dc35 the three new protocol tests errored before
+  implementation. All 32 passed afterward (7.25s). Verified that
+  missing parity checks, an unstable final control, time regressions,
+  byte growth and insufficient allocation savings fail the gate.
+  Only controls.jsonl and comparison.jsonl are ignored for this run.
+- [ ] At 21:45 SGT benchmark-sql-json-export-paired stopped in 0.15s
+  at 17.25/15.71/15.67 load and 46 runnable. Require loads below eight
+  and at most eight runnable. No timing or receipts. Both test runs
+  and the host check left zero owned scratch files. Preserve CP4245's
+  allocation and race results until the input or implementation changes.
