@@ -19,7 +19,7 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 131 | CP4307 checks batch cache decisions. | Current overlaps and dispositions are recorded; the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 127 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 127/127 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 128 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 128/128 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 127 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 128 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 751-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 127 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 128 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-127)
+## FTS primary-catalog deduplication (FTS-001 through FTS-128)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -370,6 +370,7 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-125 | CH-U13 uses encoded sequences. | TT-024 owns within-row positions. | CH-26 covers positional matching. | No phrase scorer. | No positional scorer. | TT-024 takes position slices directly from the shared index. Mutating one could affect other readers and repeated terms. | Hold for private scratch and a measured long-phrase caller. Preserve positions under concurrent reads. The two-token CH-U13 shortcut failed calibration. |
 | FTS-126 | CH-U13 uses encoded sequences. | TT-024 owns within-row positions. | CH-26 covers positional matching. | No phrase scorer. | No positional scorer. | TT-024 returns at the first matching start. CH-U13 stops on the first aligned byte match. | Represented. Both paths avoid counting further occurrences. Preserve repeated terms and do not retry the closed direct-emit trial. |
 | FTS-127 | CH-U13 encodes postings. | TT-024 consumes positions from the index. | CH-26 owns positional matching. | No token stream. | No SQL token stream. | SQL textContainsProximity materializes every token position even for two terms. Keep the latest first term while streaming the value with Go's existing lowercase and letter-or-number rules. | Hold for FTS-127 public SQL controls. CH-U13's failed two-token calibration targeted encoded postings. FTS-049 targeted lowercase conversion. Neither changes this scan. |
+| FTS-128 | CH-U13 encodes sparse offsets. | TT-024 stores per-term postings. | CH-26 matches positions. | No equivalent SQL scan. | No equivalent SQL scan. | SQL textContainsProximity can derive each position from its slice index. TextTokenPositions emits a dense sequence even for repeated terms and punctuation. | Hold for FTS-128 controls. Preserve greedy per-step gaps. FTS-127 streams two-term values only. The closed CH-U13 two-token trial read encoded postings. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -397,7 +398,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 127 rows and maps 127/127 to the five
+The supplementary FTS inventory now has 128 rows and maps 128/128 to the five
 primary catalogs. The primary gross total is 751. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.

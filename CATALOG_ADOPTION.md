@@ -852,3 +852,4 @@ that each mapping covers the source's full scope and remains current.
 | ordered-cache-erasure | RPD-130 | excluded | CP4307 | batch_cache_index::remove sorts offsets to reuse an ordered index cursor. RemotePartCache uses a Go map. |
 | cache-offset-coverage | RPD-131 | excluded | CP4307 | has_contiguous_coverage and contiguous_end follow adjacent offset ranges. Whole-part keys have no offset ordering. |
 | sql-two-term-stream | FTS-127 | held | CP4308 | SQL row rechecks can stream value tokens for two terms. Require matched controls and public SQL parity. |
+| sql-dense-token-positions | FTS-128 | held | CP4309 | Dense SQL value and query token slices supply implicit offsets at every length. Sparse indexed postings still need positions. |

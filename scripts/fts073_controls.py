@@ -70,6 +70,12 @@ FTS127 = Protocol(
      "SQLContainsPhraseORUsesUnionIndex"), parity_prefix="FTS127SQL/", candidate="stream",
     duration="200ms", pairs=8, test_pattern="^Test(FTS127|SQLContainsPhrase)")
 
+FTS128 = Protocol(
+    "BenchmarkFTS128SQL", ("triple", "absent", "bounded", "greedy", "overlap", "unicode", "single", "pair"),
+    Path("recovery-artifacts/fts128-001/controls.jsonl"), "Test",
+    FTS127.required + ("FTS127SQL", "FTS128Ordinals"), parity_prefix="FTS128SQL/", candidate="ordinal",
+    duration="200ms", pairs=8, test_pattern="^Test(FTS12[78]|SQLContainsPhrase)")
+
 FTS123 = Protocol(
     "BenchmarkFTS123Alignment", ("late", "third", "pastEnd", "between", "repeat", "first", "exhausted", "bounded"),
     Path("recovery-artifacts/fts123-001/controls.jsonl"), "Test",
@@ -313,6 +319,7 @@ STRICT_TARGETS = {
     FTS122.benchmark: ("exhausted", "third"),
     FTS123.benchmark: ("late", "third", "pastEnd"),
     FTS127.benchmark: ("early", "late", "miss"),
+    FTS128.benchmark: ("triple", "absent", "bounded"),
     FTS113.benchmark: ("large", "all"),
     FTS112.benchmark: ("dense", "repeated", "partial"),
     RPD102.benchmark: (),  # Resource savings, with the same time ceiling everywhere.
@@ -715,6 +722,37 @@ def subscription_overlay(tmp):
     config = Path(tmp) / "overlay.json"
     config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
     return f"-overlay={config}"
+
+
+def ordinal_overlay(tmp):
+    source = Path("hat/hatSql/text_phrase.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("fts128_ordinals_test.go").read_bytes()
+    runner = source.with_name("fts127_stream_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "42b3071d12dc39878e765e1293e84d8f6701c77bc40cfd378cb1387fcb8d8d6d"
+            or hashlib.sha256(fixture).hexdigest() != "75f4af1e2afcc0295519380d22a196ebf6f0ff10b60606cafdf8e6d155a815bd"
+            or hashlib.sha256(runner).hexdigest() != "645a9d22a4616c493eae57e2cd89ffafc07d687e2e27a80c1793a9e1ab4d700a"):
+        raise RuntimeError("review SQL ordinal inputs against CP4309")
+    text = raw.decode()
+    # Share the exact normalized split with the exported position API.
+    start = text.index("strings.FieldsFunc(")
+    end = text.index("\n\tif len(parts)", start)
+    helper = "\nfunc sqlPhraseParts(value string) []string {\n\treturn " + text[start:end] + "\n}\n"
+    text = text[:start] + "sqlPhraseParts(value)" + text[end:] + helper
+    for old, new in (
+        ("valueTokens := TextTokenPositions(value)", "valueTokens := sqlPhraseParts(value)"),
+        ("queryTokens := TextTokenPositions(query)", "queryTokens := sqlPhraseParts(query)"),
+        ("valueToken.Token != queryTokens[0].Token", "valueToken != queryTokens[0]"),
+        ("lastPosition := valueToken.Position", "lastPosition := start"),
+        ("positionGap := valueTokens[valueIndex].Position", "positionGap := valueIndex"),
+        ("valueTokens[valueIndex].Token == queryTokens[queryIndex].Token",
+         "valueTokens[valueIndex] == queryTokens[queryIndex]"),
+        ("lastPosition = valueTokens[valueIndex].Position", "lastPosition = valueIndex"),
+    ):
+        if text.count(old) != 1:
+            raise RuntimeError("unexpected SQL phrase position path")
+        text = text.replace(old, new)
+    return write_position_overlay(tmp, source, text)
 
 
 def stream_pair_overlay(tmp):
@@ -1124,7 +1162,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     raise
                 verify_checks(checks, spec)
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark,
-                                      FTS123.benchmark, FTS127.benchmark, SUB001.benchmark,
+                                      FTS123.benchmark, FTS127.benchmark, FTS128.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
@@ -1230,6 +1268,7 @@ if __name__ == "__main__":
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
     group.add_argument("--fts123", choices=("parity", "race", "paired"))
     group.add_argument("--fts127", choices=("parity", "race", "paired"))
+    group.add_argument("--fts128", choices=("parity", "race", "paired"))
     group.add_argument("--sub001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
@@ -1282,6 +1321,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.sub001:
             ok = paired_binaries(SUB001, subscription_overlay, args.sub001 != "paired", args.sub001 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts128:
+            ok = paired_binaries(FTS128, ordinal_overlay, args.fts128 != "paired", args.fts128 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts127:
             ok = paired_binaries(FTS127, stream_pair_overlay, args.fts127 != "paired", args.fts127 == "race")

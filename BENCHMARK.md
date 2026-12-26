@@ -49464,3 +49464,50 @@ and median paired ratio for early, late and miss. Allow at most 5%
 slowdown elsewhere and no increase in bytes or allocations in any
 pair. Stop at the first failure. Keep the production evaluator unchanged
 pending those results.
+
+## CP4309 — FTS-128 implicit SQL phrase positions — 2026-12-27
+
+[Tantivy PhraseQuery::new](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/phrase_query/phrase_query.rs)
+uses the index of each term as its default offset. Only that observation
+transfers here. Hatrie counts intervening tokens separately for each
+successive pair and picks the earliest successor. The overlay uses
+the same FieldsFunc split as TextTokenPositions for both inputs and
+keeps duplicate terms. Each token's index equals its position. Reading
+that index directly avoids both position arrays without changing the
+public position API. This property does not hold for sparse postings.
+The closed CH-U13 pair calibration concerned encoded postings. Compare
+FTS-128 against unchanged primary independently of the FTS-127 stream.
+
+TestFTS128Ordinals checks 371 values, ten queries and five gaps against
+a reference built from exported positions. The 18,550 cases include
+repeated words, empty strings, malformed UTF-8, Unicode and negative gaps.
+Retain FTS-127's 49,185 pair cases. BenchmarkFTS128SQL reuses its public
+64-row runner with ordered ID checks. Triple and absent exercise a long
+three-term hit and miss. Bounded matches four terms with one gap each.
+Greedy guards the first successor rule. Overlap, unicode, single and
+pair cover repeated starts, normalization and shorter queries.
+
+Go 1.26.11 linux/amd64. Allocations per query from testing.AllocsPerRun(5)
+in `make fts128-parity`. The counts exclude setup and include SQL execution
+and result validation. Time and bytes remain unmeasured.
+
+| Workload | Baseline allocs | Implicit positions allocs | Saved |
+| --- | ---: | ---: | ---: |
+| triple | 797 | 669 | 128 |
+| absent | 602 | 474 | 128 |
+| bounded | 797 | 669 | 128 |
+| greedy | 474 | 346 | 128 |
+| overlap | 605 | 477 | 128 |
+| unicode | 669 | 541 | 128 |
+| single | 605 | 477 | 128 |
+| pair | 605 | 477 | 128 |
+
+Require parity and `make fts128-race` before `make fts128-paired` on
+clean synchronized master. Require load averages below eight and at
+most eight runnable. Pin one CPU and collect eight alternating 200 ms
+pairs per workload in each phase. Limit both arm spreads and paired
+ratio spread to 5%. Require unchanged pairs to match resources exactly
+and times within 5%. Require at least 10% improvement in median time
+and median paired ratio on triple, absent and bounded, at most 5%
+slowdown elsewhere and no increase in bytes or allocations in any pair.
+Stop at first failure. Reassess overlap before combining with FTS-127.

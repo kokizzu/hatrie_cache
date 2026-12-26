@@ -71058,3 +71058,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run fts127-paired after host recovery. Load 11.70/12.28/12.21
   exceeded eight. Require unchanged controls first. Zero production-ready
   mechanisms. No production change or timing claim.
+
+## CP4309 — FTS-128 implicit SQL phrase positions — 2026-12-27
+
+- [x] At 05:01 SGT agent-tools test PKG=./hat/hatSql
+  RUN='^Test(FTS12[78]|SQLContainsPhrase)' passed 17 baseline checks
+  (2.03s). At 05:02 it passed 27 with the new fixture (16.77s).
+  The public greedy counterexample rejects "a b b x c" for "a b c"
+  at gap one. Keep that result even though the second b could match.
+- [x] At 05:02 test-fts073-controls reported missing FTS128 in two tests
+  (4.90s). After registration all 67 passed at 05:03 (5.69s). Dry-run
+  checked all three new targets and fts127-parity. Cleanup audits clear.
+- [x] At 05:04 heavy TARGET=fts128-parity verified eight workloads
+  and six additional checks per build in 56.91s (38.03s and 18.12s
+  compilation). All eight saved 128 allocations per 64-row query.
+  At 05:06 heavy TARGET=fts128-race passed the same checks in 116.85s
+  (69.59s and 41.68s compilation). Both scratch paths verified absent.
+- [x] All 15 FTS audit cases passed and 128 FTS rows mapped. The ledger
+  mapped 880 IDs through 1,047 edges to 828 mechanisms (555 represented,
+  139 excluded, 134 held). Zero eligible for production.
+- [ ] Run fts128-paired after host recovery. Load 15.08/15.44/13.67
+  exceeded eight. Require unchanged controls before candidate timing.
+  No production edit. FTS-127 remains an independent alternative.
