@@ -342,6 +342,11 @@ RPD149 = Protocol(
     package="./hat/hatCache", parity_prefix="RPD149Spool/", candidate="window", duration="200ms", pairs=8,
     test_pattern="^Test(RPD149|PebbleStore(FullSaveSwitchesExactGenerations|GenerationSave))")
 
+RPD167 = replace(RPD149, benchmark="BenchmarkRPD167Capture", candidate="header",
+                 receipt=Path("recovery-artifacts/rpd167-001/controls.jsonl"),
+                 required=RPD149.required + ("RPD167HeaderBoundary",), parity_prefix="RPD167Capture/",
+                 test_pattern="^Test(RPD167|RPD149(Truncated|ReadError|Fallback)|PebbleStore(FullSaveSwitchesExactGenerations|GenerationSave))")
+
 RPD150 = replace(RPD149, candidate="metadata", receipt=Path("recovery-artifacts/rpd150-001/controls.jsonl"),
                  required=RPD149.required + ("RPD150KeyOwnership",),
                  test_pattern=RPD149.test_pattern.replace("RPD149", "RPD149|RPD150"))
@@ -417,6 +422,7 @@ STRICT_TARGETS = {
     FTS111.benchmark: FTS111_CASES[:6],
     RPD101.benchmark: ("large", "varint127", "varint128", "late", "optional"),
     RPD149.benchmark: ("small", "batch", "medium"),
+    RPD167.benchmark: ("small", "batch", "medium"),
     RPD132.benchmark: ("small", "batch", "noise"),
 }
 
@@ -878,6 +884,30 @@ var idleCompactInflater = make(chan weak.Pointer[compactInflater], 1)
         str(source): str(modified), str(source.with_name(check.name)): str(check),
     }}))
     return f"-overlay={config}"
+
+
+def capture_header_overlay(tmp):
+    source = Path("hat/hatCache/pebble_generation.go").resolve()
+    raw = source.read_bytes()
+    cases = source.with_name("rpd149_spool_test.go").read_bytes()
+    fixture = source.with_name("rpd167_capture_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "c2845067a75711625b971c842f0ea32da36ed59cb9f41637a2c71aae7f7775cd"
+            or hashlib.sha256(cases).hexdigest() != "69cd062f1da3e9c7a53e32bc353bcecfa47005011149e0d8f37407f84142bce5"
+            or hashlib.sha256(fixture).hexdigest() != "77f33dd32c28154ccfa7b80aaa4696a83f4fec18cfa098827b6cd940abb0b65b"):
+        raise RuntimeError("review spool capture inputs against CP4327")
+    text = raw.decode()
+    marker = "\tvar header [8]byte\n\tbinary.BigEndian.PutUint32(header[:4], uint32(len(key)))"
+    if text.count(marker) != 1:
+        raise RuntimeError("unexpected spool header")
+    guard = '''	header := spool.writer.AvailableBuffer()
+	if cap(header) < 8 {
+		// Preserve split writes and the original flush error boundary.
+		header = make([]byte, 8)
+	} else {
+		header = header[:8]
+	}
+	binary.BigEndian.PutUint32(header[:4], uint32(len(key)))'''
+    return write_position_overlay(tmp, source, text.replace(marker, guard))
 
 
 def metadata_overlay(tmp):
@@ -1684,6 +1714,12 @@ def compact_heap(commands, tmp, env):
     return passed
 
 
+def capture_header_run(mode):
+    if mode == "paired":
+        raise RuntimeError("RPD-167 timing closed by CP4327 after two constructor heap mismatches")
+    return paired_binaries(RPD167, capture_header_overlay, True, mode == "race", heap=mode == "heap")
+
+
 def spool_run(mode):
     if mode == "paired":
         raise RuntimeError("RPD-149 timing closed by CP4317 after spool buffer retention regression")
@@ -1727,7 +1763,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
-    if heap and (spec not in (RPD132, RPD149, RPD150) or not parity_only or race):
+    if heap and (spec not in (RPD132, RPD149, RPD150, RPD167) or not parity_only or race):
         raise ValueError("heap checks require isolated non-race builds")
     if race and not parity_only:
         raise ValueError("race builds cannot be timed")
@@ -1780,7 +1816,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, RPD159.benchmark,
-                                      RPD132.benchmark, RPD149.benchmark, SUB001.benchmark,
+                                      RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
@@ -1795,7 +1831,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                 commands[arm] = binary
                 print(f"{arm}: verified {len(spec.cells)} workloads and {len(spec.required)} extra checks")
             if heap:
-                if spec in (RPD149, RPD150):
+                if spec in (RPD149, RPD150, RPD167):
                     return spool_heap(commands, tmp, env, spec)
                 return compact_heap(commands, tmp, env)
             if parity_only:
@@ -1886,6 +1922,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd167", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd150", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
@@ -1938,6 +1975,9 @@ if __name__ == "__main__":
     try:
         if args.rpd102:
             ok = paired_binaries(RPD102, compact_prefix_overlay, args.rpd102 != "paired", args.rpd102 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd167:
+            ok = capture_header_run(args.rpd167)
             raise SystemExit(0 if ok else 1)
         if args.rpd150:
             ok = paired_binaries(RPD150, metadata_overlay, args.rpd150 != "paired", args.rpd150 == "race",

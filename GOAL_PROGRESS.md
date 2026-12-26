@@ -71473,3 +71473,27 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   edges to 879 mechanisms (566 represented, 167 excluded, 146 held).
   Zero production eligible. No production change.
 - [ ] FTS-143 timing remains deferred at load 17.22/17.03/16.42.
+
+## CP4327 — RPD-167 Pebble capture headers — 2026-12-27
+
+- [x] At 07:22 nine existing tests passed after 161.08s in the shared
+  queue and 2.34s execution. The expanded 19 passed in 14.80s before
+  the overlay. TestRPD167HeaderBoundary checks exact frames, sticky
+  short writes and counts with zero through nine bytes available.
+- [x] The controller failed first on missing RPD167 (5.46s), then all
+  85 checks passed at 07:23 (5.50s). Dry runs verified four targets.
+- [x] At 07:27 rpd167-heap waited 145.22s and ran for 90.57s
+  (68.40s and 16.56s builds). Both arms passed eight workloads and
+  ten extra checks. Batch allocations fell from 4,096 to zero. Reject
+  the schedule because constructor bytes rose by 32 in pair 2 and
+  16 in pair 7. Writer-buffer counts matched. BENCHMARK.md records
+  the complete result. No race or timing run after this failure.
+- [x] At 07:28 the closure regression test failed on missing dispatch
+  (36.56s suite), then all 86 passed in 5.62s. rpd167-paired refused
+  timing as intended in 0.12s. No receipt created. Verified scratch
+  removal and empty owned-temp audits. No production change.
+- [x] Nine Redpanda audit cases and all 167 Redpanda and 145 FTS rows
+  passed. The ledger maps 933 IDs through 1,113 edges to 880 mechanisms
+  (566 represented, 167 excluded, 147 held). Zero production eligible.
+- [ ] Revisit RPD-167 only with a materially different preregistered
+  constructor profile and stable unchanged controls. Keep CP4317 closed.

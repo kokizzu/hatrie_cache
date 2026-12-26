@@ -904,3 +904,4 @@ that each mapping covers the source's full scope and remains current.
 | journal-pinned-prefix | RPD-164 | represented | CP4326 | Reclaim categorization stops when the dirty offset exceeds max_removable. Hatrie stops at an inclusive outbox pin or beyond the minimum projection watermark. |
 | journal-combined-cutoff | RPD-165 | represented | CP4326 | retention_offset takes the greater size or time offset. Hatrie combines count and bytes by removing until both pass, subject to pins. |
 | journal-pressure-roll | RPD-166 | excluded | CP4326 | Reclaim categorization reports force_roll for an active segment within reach. Hatrie keeps active bytes outside pruneSegmentsLocked and rotates separately. |
+| pebble-capture-header-reservation | RPD-167 | held | CP4327 | Encode the fixed spool header directly into available writer space while keeping split writes and the original release point. Timing closed on constructor heap pairs 2 and 7. |

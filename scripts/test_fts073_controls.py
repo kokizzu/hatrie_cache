@@ -9,6 +9,14 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_closed_capture_timing(self):
+        with patch.object(gate, "paired_binaries") as build:
+            with self.assertRaisesRegex(RuntimeError, "CP4327"):
+                gate.capture_header_run("paired")
+            build.assert_not_called()
+            gate.capture_header_run("heap")
+            build.assert_called_once_with(gate.RPD167, gate.capture_header_overlay, True, False, heap=True)
+
     def test_closed_spool_timing(self):
         with patch.object(gate, "paired_binaries") as build:
             with self.assertRaisesRegex(RuntimeError, "CP4317"):
@@ -80,7 +88,7 @@ class Controls(unittest.TestCase):
 
     def test_strict_schedule_stops_after_first_failed_workload(self):
         for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.FTS112, gate.FTS113,
-                     gate.FTS114, gate.FTS122, gate.FTS123, gate.FTS142, gate.FTS127, gate.FTS128, gate.FTS143, gate.FTS129, gate.FTS133, gate.FTS134, gate.FTS135, gate.RPD159, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.SUB001,
+                     gate.FTS114, gate.FTS122, gate.FTS123, gate.FTS142, gate.FTS127, gate.FTS128, gate.FTS143, gate.FTS129, gate.FTS133, gate.FTS134, gate.FTS135, gate.RPD159, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.RPD167, gate.SUB001,
                      gate.JRN001, gate.JRN002, gate.JRN003):
             for comparison in (False, True):
                 with self.subTest(name=spec.benchmark, comparison=comparison), \
@@ -167,6 +175,10 @@ class Controls(unittest.TestCase):
 
     def test_compact_reader_reuse(self):
         self.check_position_gate(gate.RPD132, gate.compact_reader_overlay, ("small", "batch", "noise"))
+
+    def test_capture_header(self):
+        self.check_position_gate(gate.RPD167, gate.capture_header_overlay, ("small", "batch", "medium"))
+        self.assertNotIn(gate.RPD167.receipt, (gate.RPD149.receipt, gate.RPD150.receipt))
 
     def test_spool_metadata(self):
         self.check_position_gate(gate.RPD150, gate.metadata_overlay, ("small", "batch", "medium"))
@@ -576,7 +588,7 @@ class Controls(unittest.TestCase):
             for arm in built:
                 self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
             pairs = 8 if protocol.benchmark in ("BenchmarkFTS109Public", "BenchmarkFTS110Count",
-                                                "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool",
+                                                "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
                                                 "BenchmarkRPD102Pull", "BenchmarkFTS112Ranked",
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",

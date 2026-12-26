@@ -50048,3 +50048,65 @@ use the original matcher.
 | bounded | 605 | 605 | 0 |  0.00% |
 
 Time and bytes per query await stable controls. Production is unchanged.
+
+## CP4327 — RPD-167 Pebble capture headers — 2026-12-27
+
+Compare against e2fa1e0fe on CP4316's eight input shapes. Seek to offset
+zero, append the records to the existing capture file and flush. Validate
+the initial file against independently encoded big-endian lengths, keys
+and payloads before measuring. Exclude fixture generation and readback.
+The overlay writes the eight-byte header into AvailableBuffer only when it
+fits. Otherwise use a separate header to preserve split writes and flush
+errors. Keep the writer lifetime unchanged. CP4317's replay stays closed.
+
+Use `make rpd167-heap` for parity and eight alternating pairs of four
+concurrent saves under CP4317's constructor profile. Reject any increase
+in live constructor bytes or live writer buffers at capture, after ingest
+or after return in any pair. Require `make rpd167-race` and a passed heap
+gate before `make rpd167-paired`. Use clean synchronized master, one pinned
+CPU, all load averages below eight and at most eight runnable. Require
+eight alternating 200 ms pairs per case per phase. Cap each arm spread
+and paired ratio spread at 5%. Unchanged pairs must agree on bytes and
+allocations and stay within 5% on time. Then require at least 10% lower
+median time and paired median ratio on small, batch and medium, at most
+5% slowdown elsewhere and no added bytes or allocations in any pair.
+Stop at the first failed gate. Verify full fallback save costs separately.
+
+### CP4327 result — closed at constructor heap gate
+
+Allocations per capture from five runs. Each block represents five percent
+fewer allocations. Empty has no allocations in either arm.
+
+| Case | Primary | Header | Saved | Reduction |
+|---|---:|---:|---:|---|
+| small | 512 | 0 | 512 | ████████████████████ 100% |
+| batch | 4096 | 0 | 4096 | ████████████████████ 100% |
+| medium | 256 | 0 | 256 | ████████████████████ 100% |
+| empty | 0 | 0 | 0 |  0% |
+| one | 1 | 0 | 1 | ████████████████████ 100% |
+| zero | 16 | 0 | 16 | ████████████████████ 100% |
+| boundary | 4 | 3 | 1 | █████ 25% |
+| large | 4 | 0 | 4 | ████████████████████ 100% |
+
+Live constructor bytes across four simultaneous saves in fresh processes.
+Both arms held 262,144 writer-buffer bytes at capture and zero at the
+other two barriers in every pair. The profile excludes append allocations.
+
+| Pair | Capture base | Header | Ingest base | Header | Released base | Header |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 263392 | 263392 | 992 | 992 | 0 | 0 |
+| 2 | 263360 | 263392 | 960 | 992 | 0 | 0 |
+| 3 | 263392 | 263392 | 992 | 992 | 0 | 0 |
+| 4 | 263392 | 263392 | 992 | 992 | 0 | 0 |
+| 5 | 263392 | 263392 | 992 | 992 | 0 | 0 |
+| 6 | 263392 | 263392 | 992 | 992 | 0 | 0 |
+| 7 | 263392 | 263408 | 992 | 1008 | 0 | 16 |
+| 8 | 263392 | 263392 | 992 | 992 | 0 | 0 |
+
+Pair 2 added 32 bytes at capture and ingest. Pair 7 added 16 bytes at
+all three barriers. The constructor itself was unchanged. These are
+gate failures with unresolved attribution. CP4317 showed similar small
+variations alongside a separate 256 KiB retention issue. Stop before
+race or timing. The paired target refuses this schedule. Require a
+different preregistered method that isolates constructor variation
+with unchanged controls before reconsidering. No production change.

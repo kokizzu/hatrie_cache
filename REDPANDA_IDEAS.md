@@ -32,7 +32,8 @@ CP4316 adds buffered generation replay for 149 rows.
 CP4318 adds replay metadata reuse for 150 rows.
 CP4319 adds eight journal parser decisions for 158 rows.
 CP4322 adds buffered RowBinary decoding for 159 rows.
-CP4326 adds seven retention decisions for 166 rows total. It remains a
+CP4326 adds seven retention decisions for 166 rows.
+CP4327 adds Pebble capture header reservation for 167 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -271,6 +272,7 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-164 | [Stop at the first segment beyond the removable offset](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/disk_log_impl.cc) | Reclaim categorization stops when the dirty offset exceeds max_removable. Hatrie stops at an inclusive outbox pin or beyond the minimum projection watermark. | Represented. outboxInclusive and projectionInclusive differ at sequence 20. The prior projection minimum calibration remains on hold. |
 | RPD-165 | [Combine independent retention cutoffs](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/disk_log_impl.cc) | retention_offset takes the greater size or time offset. Hatrie combines count and bytes by removing until both pass, subject to pins. | Represented for count and bytes. countWins and bytesWin exercise both directions. Preserve the RP012 stat-error checks. |
 | RPD-166 | [Report a partially collectible active segment for forced rotation](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/disk_log_impl.cc) | Reclaim categorization reports force_roll for an active segment within reach. Hatrie keeps active bytes outside pruneSegmentsLocked and rotates separately. | Exclude pressure-driven rotation. Every boundary case preserves the active file. RPD-073 already records how changed boundaries affect retained history. |
+| RPD-167 | [Reserve a contiguous span in the current fragment](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/bytes/iobuf.cc) | Adapt iobuf::reserve to the fixed eight-byte Pebble capture header. Use the current writer tail only when it fits, and retain split writes otherwise. | Hold. CP4327 closed timing after two constructor heap mismatches despite fewer append allocations. RPD-145 concerns a variable wire length, RPD-150 reads metadata and CP4317 rejected keeping a writer buffer alive during replay. No change to ownership or release points here. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -303,8 +305,8 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 166-row screen classifies no implementation-ready candidates,
-forty-nine existing or partial overlaps, forty-six conditional or parked patterns,
+The current 167-row screen classifies no implementation-ready candidates,
+forty-nine existing or partial overlaps, forty-seven conditional or parked patterns,
 and seventy-one exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
