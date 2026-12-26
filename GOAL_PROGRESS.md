@@ -69013,4 +69013,5 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No test, benchmark, candidate timing, or production edit ran for this preregistration. The only code-history evidence reused is the already-reviewed current source and existing parity test; unavailable direct-traversal results and CH-060 timings are explicitly excluded.
 - Documentation validation: `make -s verify-benchmark-md-update` passed; each immediate `make -s optimization-tmp-current-status` check reported `total: 0`, `remaining: []`. `git diff --check` passed. Existing unrelated dirty paths remain preserved.
 - [x] 2026-12-26 13:03 (0:06) Preregistered and validated the distinct SQL row 50 probe-order candidate, test-first parity cases, controlled unchanged-source schedule, and adoption/rollback gates.
-- [ ] Publish this preregistration only after validation; then begin candidate test-first parity before any timing.
+- [x] 2026-12-26 13:05 (0:02) Published CP4191 as `39a57f40aff0a5ac3af728b9445f0fc6b0545124`; post-push fetch confirmed exact `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
+- [ ] Begin candidate test-first parity on current primary before any timing.
