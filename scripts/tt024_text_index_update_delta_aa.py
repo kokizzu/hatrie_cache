@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import subprocess
@@ -24,6 +25,15 @@ CONTROL_PASS_MARKER = "TT024_AA_CONTROL=PASS"
 CONTROL_DEFER_MARKER = "TT024_AA_CONTROL=DEFER"
 CANDIDATE_PASS_MARKER = "TT024_AA_CANDIDATE=PASS"
 CANDIDATE_DEFER_MARKER = "TT024_AA_CANDIDATE=DEFER"
+THREAD_CPU_PAIR_COUNT = 8
+THREAD_CPU_UPDATE_COUNT = 131_072
+THREAD_CPU_TEST_RUN = r"^TestTT024TextIndexUpdateDeltaThreadCPUCalibration$"
+THREAD_CPU_EVIDENCE_DIR = "recovery-artifacts/tt024-text-index-update-delta-thread-cpu-20261219"
+THREAD_CPU_PHASE_ENV = "HATRIE_TT024_TEXT_INDEX_UPDATE_DELTA_THREAD_CPU_PHASE"
+THREAD_CPU_CONTROL_PASS_MARKER = "TT024_THREAD_CPU_CONTROL=PASS"
+THREAD_CPU_CONTROL_DEFER_MARKER = "TT024_THREAD_CPU_CONTROL=DEFER"
+THREAD_CPU_CANDIDATE_PASS_MARKER = "TT024_THREAD_CPU_CANDIDATE=PASS"
+THREAD_CPU_CANDIDATE_DEFER_MARKER = "TT024_THREAD_CPU_CANDIDATE=DEFER"
 
 
 def inspect_host_gate(loadavg_text: str, logical_cpus: int) -> tuple[HostSample, tuple[str, ...]]:
@@ -61,6 +71,30 @@ def build_runner_command(repo: Path, phase: str) -> list[str]:
         "--verbose",
         "--evidence",
         EVIDENCE_DIR,
+    ]
+
+
+def build_thread_cpu_runner_command(repo: Path, phase: str) -> list[str]:
+    """Build the Linux thread-CPU calibration runner with a pinned OS thread."""
+    if phase != "full":
+        raise ValueError(f"unsupported TT-024 thread-CPU phase: {phase}")
+    return [
+        sys.executable,
+        str(repo / "scripts/optimization_go_test_runner.py"),
+        "--mode",
+        "test",
+        "--package",
+        "./hat/hatSchema",
+        "--run",
+        THREAD_CPU_TEST_RUN,
+        "--cpu",
+        "1",
+        "--gomaxprocs",
+        "1",
+        "--pin-one-cpu",
+        "--verbose",
+        "--evidence",
+        THREAD_CPU_EVIDENCE_DIR,
     ]
 
 
@@ -142,7 +176,7 @@ def _run_phase(repo: Path, phase: str) -> tuple[int | None, str]:
     return result.returncode, result.stdout
 
 
-def main() -> int:
+def main_wall_clock() -> int:
     repo = Path(__file__).resolve().parents[1]
     status, output = _run_phase(repo, "full")
     if status is None:
@@ -166,5 +200,93 @@ def main() -> int:
     return 0
 
 
+def main_thread_cpu() -> int:
+    """Run the one-shot, thread-CPU schedule after a fresh external host gate."""
+    repo = Path(__file__).resolve().parents[1]
+    try:
+        sample, failures = inspect_current_host()
+    except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        print(
+            f"thread_cpu_host_gate=error reason={error}; runner_not_invoked",
+            file=sys.stderr,
+        )
+        return 1
+
+    if failures:
+        print(
+            f"thread_cpu_host_gate=defer load={sample.load_text} "
+            f"runnable={sample.runnable} cpus={sample.cpus} limit=8/8 on 32 CPUs "
+            f"failed={','.join(failures)}; runner_not_invoked",
+            flush=True,
+        )
+        return 0
+
+    print(
+        f"thread_cpu_host_gate=pass load={sample.load_text} "
+        f"runnable={sample.runnable} cpus={sample.cpus} limit=8/8",
+        flush=True,
+    )
+    environment = os.environ.copy()
+    environment[THREAD_CPU_PHASE_ENV] = "full"
+    try:
+        result = subprocess.run(
+            build_thread_cpu_runner_command(repo, "full"),
+            cwd=repo,
+            env=environment,
+            capture_output=True,
+            check=False,
+            text=True,
+        )
+    except OSError as error:
+        print(f"thread_cpu_runner=error reason={error}", file=sys.stderr)
+        if not audit_owned_tmp(repo):
+            return 2
+        return 1
+
+    if result.stdout:
+        print(result.stdout, end="" if result.stdout.endswith("\n") else "\n")
+    if result.stderr:
+        print(result.stderr, end="" if result.stderr.endswith("\n") else "\n", file=sys.stderr)
+    if not audit_owned_tmp(repo):
+        return 2
+    if result.returncode != 0:
+        if THREAD_CPU_CONTROL_PASS_MARKER in result.stdout:
+            print("thread_cpu_candidate=reject reason=runner_failed_after_stable_control", flush=True)
+        else:
+            print("thread_cpu_candidate_not_run reason=control_failed_or_runner_error", flush=True)
+        return result.returncode
+    if THREAD_CPU_CONTROL_DEFER_MARKER in result.stdout:
+        print("thread_cpu_calibration=deferred reason=control_internal_host_gate", flush=True)
+        return 0
+    if THREAD_CPU_CANDIDATE_DEFER_MARKER in result.stdout:
+        print("thread_cpu_candidate=deferred reason=candidate_internal_host_gate", flush=True)
+        return 0
+    if (
+        THREAD_CPU_CONTROL_PASS_MARKER not in result.stdout
+        or THREAD_CPU_CANDIDATE_PASS_MARKER not in result.stdout
+    ):
+        print("thread_cpu_calibration=error reason=pass_receipt_missing", flush=True)
+        return 2
+    return 0
+
+
+def main() -> int:
+    """Keep the historical wall-clock controller entry point for callers/tests."""
+    return main_wall_clock()
+
+
+def main_cli(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--thread-cpu",
+        action="store_true",
+        help="run the preregistered Linux thread-CPU schedule",
+    )
+    args = parser.parse_args(argv)
+    if args.thread_cpu:
+        return main_thread_cpu()
+    return main_wall_clock()
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main_cli())

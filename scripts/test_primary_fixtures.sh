@@ -15,13 +15,28 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
-for fixture in hat/hatCache/backup_partition_restore_test.go \
-               hat/hatSql/mz035_incremental_multiset_benchmark_test.go; do
+case ${1:-restore-multiset} in
+    tt024) fixtures=(hat/hatSchema/tt024_text_index_update_delta_aa_test.go
+                     hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go) ;;
+    restore-multiset) fixtures=(hat/hatCache/backup_partition_restore_test.go
+                               hat/hatSql/mz035_incremental_multiset_benchmark_test.go) ;;
+    *) exit 2 ;;
+esac
+for fixture in "${fixtures[@]}"; do
     cp -- "$fixture" "$scratch/$fixture"
 done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == tt024 ]]; then
+    go test -count=1 -v -run '^TestTT024TextIndex(UpdateDeltaHarness.*|UpdateDeltaParity|UpsertDeltaPublicParity|UpdateDeltaThreadCPU(Accounting|ReadsPinnedThread|ScheduleAndHostGate|ControlAndCandidateGates))$' \
+        ./hat/hatSchema | tee checks.log
+    grep -q '^--- PASS: TestTT024TextIndexUpdateDeltaHarnessSetupParity ' checks.log
+    if [[ $(go env GOOS) == linux ]]; then
+        grep -q '^--- PASS: TestTT024TextIndexUpdateDeltaThreadCPUControlAndCandidateGates ' checks.log
+    fi
+    exit 0
+fi
 restore=TestRestoreBackupBundlePointInTimeSkipsExpiredDuplicateSnapshotKeys
 go test -count=1 -v -run "^($restore|TestMZ035IncrementalMultiset.*)$" \
     ./hat/hatCache ./hat/hatSql | tee checks.log

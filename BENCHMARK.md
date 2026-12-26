@@ -47599,3 +47599,18 @@ rerun for this documentation update.
 - No TT-024 runner was active. No test, setup, A/A arm, baseline timing, or candidate timing started; this is an environment deferral, not a control result or candidate rejection. No task-owned temporary path was created.
 - A direct `taskset` affinity query was rejected by PreToolUse because dynamic `taskset` arguments require a Makefile target. No bypass was attempted; the checked-in runner's affinity implementation was inspected instead.
 - Lower TT-024's priority. Reopen only with a genuinely controlled runtime or a materially different preregistered method. Preserve exact index parity, the stable unchanged-source control gates, the at-least-10% median update CPU improvement, unchanged-or-lower bytes and allocations, and the registered wall-time safety limit. Do not retry the existing one-shot schedule unchanged.
+
+### TT-024 wall-time gate regression — 2026-12-26
+
+The Linux evaluator previously checked only the median of paired wall-time
+ratios and their spread. The registered wall-time limit also requires the
+candidate median divided by the baseline median to be at most 1.05.
+The evaluator now checks both medians and retains the paired spread limit.
+The summary reports the ratio of medians as `median_wall_ratio` and the
+median of ratios as `median_paired_wall_ratio`.
+
+The synthetic regression uses eight baseline/candidate pairs in milliseconds:
+three at 8/8.32, two at 10/10.6 and three at 12/12.48. The paired median is
+1.04 with 1.92% spread, but the wall-time medians give 1.06. The previous
+check accepted the sample. The corrected check rejects it. No calibration
+or candidate timing ran. The one-shot schedule remains deferred.

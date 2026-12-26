@@ -58,5 +58,25 @@ test-tt024-text-index-update-delta-aa-go-harness: optimization-tt024-text-index-
 		--verbose \
 		--evidence recovery-artifacts/tt024-text-index-update-delta-aa-20261214
 
+.PHONY: optimization-tt024-text-index-update-delta-thread-cpu-fixture-syntax test-tt024-text-index-update-delta-thread-cpu-go-harness
+optimization-tt024-text-index-update-delta-thread-cpu-fixture-syntax:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
+		--fixture hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go
+
+test-tt024-text-index-update-delta-thread-cpu-go-harness: optimization-tt024-text-index-update-delta-thread-cpu-fixture-syntax
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_go_test_runner.py \
+		--mode test \
+		--package ./hat/hatSchema \
+		--run '^TestTT024TextIndexUpdateDeltaThreadCPU' \
+		--cpu 1 \
+		--gomaxprocs 1 \
+		--pin-one-cpu \
+		--verbose \
+		--evidence recovery-artifacts/tt024-text-index-update-delta-thread-cpu-20261219
+
+.PHONY: benchmark-tt024-text-index-update-delta-thread-cpu
+benchmark-tt024-text-index-update-delta-thread-cpu:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/tt024_text_index_update_delta_aa.py --thread-cpu
+
 benchmark-tt024-text-index-update-delta-aa:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/tt024_text_index_update_delta_aa.py

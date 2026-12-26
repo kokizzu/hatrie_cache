@@ -145,6 +145,103 @@ class TT024TextIndexUpdateDeltaAATests(unittest.TestCase):
         self.assertEqual(audit.call_count, 1)
         self.assertIn("candidate_result=deferred", output.getvalue())
 
+    def test_thread_cpu_schedule_matches_preregistration(self) -> None:
+        self.assertEqual(aa.THREAD_CPU_PAIR_COUNT, 8)
+        self.assertEqual(aa.THREAD_CPU_UPDATE_COUNT, 131_072)
+        self.assertEqual(
+            aa.THREAD_CPU_TEST_RUN,
+            "^TestTT024TextIndexUpdateDeltaThreadCPUCalibration$",
+        )
+        self.assertEqual(
+            aa.THREAD_CPU_EVIDENCE_DIR,
+            "recovery-artifacts/tt024-text-index-update-delta-thread-cpu-20261219",
+        )
+
+    def test_thread_cpu_runner_is_pinned_and_selects_new_calibration(self) -> None:
+        command = aa.build_thread_cpu_runner_command(Path("/repo"), "full")
+
+        self.assertIn("scripts/optimization_go_test_runner.py", command[1])
+        self.assertEqual(command[command.index("--mode") + 1], "test")
+        self.assertEqual(command[command.index("--package") + 1], "./hat/hatSchema")
+        self.assertEqual(
+            command[command.index("--run") + 1], aa.THREAD_CPU_TEST_RUN
+        )
+        self.assertEqual(command[command.index("--cpu") + 1], "1")
+        self.assertEqual(command[command.index("--gomaxprocs") + 1], "1")
+        self.assertIn("--pin-one-cpu", command)
+        self.assertEqual(
+            command[command.index("--evidence") + 1], aa.THREAD_CPU_EVIDENCE_DIR
+        )
+
+    def test_thread_cpu_cli_selects_thread_cpu_controller(self) -> None:
+        with mock.patch.object(aa, "main_thread_cpu", return_value=0) as run:
+            self.assertEqual(aa.main_cli(["--thread-cpu"]), 0)
+        run.assert_called_once_with()
+
+    def test_thread_cpu_outer_host_gate_defers_before_runner(self) -> None:
+        sample = HostSample(8.1, 1.0, 1.0, 1, 32)
+        output = io.StringIO()
+        with (
+            mock.patch.object(
+                aa, "inspect_current_host", return_value=(sample, ("load1",))
+            ),
+            mock.patch.object(aa.subprocess, "run") as runner,
+            contextlib.redirect_stdout(output),
+        ):
+            self.assertEqual(aa.main_thread_cpu(), 0)
+        runner.assert_not_called()
+        self.assertIn("thread_cpu_host_gate=defer", output.getvalue())
+        self.assertIn("runner_not_invoked", output.getvalue())
+
+    def test_thread_cpu_success_requires_both_receipts_and_audits(self) -> None:
+        sample = HostSample(1.0, 2.0, 3.0, 2, 32)
+        output = io.StringIO()
+        run_output = (
+            f"{aa.THREAD_CPU_CONTROL_PASS_MARKER}\n"
+            f"{aa.THREAD_CPU_CANDIDATE_PASS_MARKER}\n"
+        )
+        with (
+            mock.patch.object(
+                aa, "inspect_current_host", return_value=(sample, ())
+            ),
+            mock.patch.object(
+                aa.subprocess,
+                "run",
+                return_value=mock.Mock(returncode=0, stdout=run_output, stderr=""),
+            ) as runner,
+            mock.patch.object(aa, "audit_owned_tmp", return_value=True) as audit,
+            contextlib.redirect_stdout(output),
+        ):
+            self.assertEqual(aa.main_thread_cpu(), 0)
+        runner.assert_called_once()
+        audit.assert_called_once_with(aa.Path(aa.__file__).resolve().parents[1])
+        self.assertEqual(
+            runner.call_args.kwargs["env"][aa.THREAD_CPU_PHASE_ENV], "full"
+        )
+
+    def test_thread_cpu_runner_must_pass_owned_temp_audit(self) -> None:
+        sample = HostSample(1.0, 2.0, 3.0, 2, 32)
+        output = io.StringIO()
+        run_output = (
+            f"{aa.THREAD_CPU_CONTROL_PASS_MARKER}\n"
+            f"{aa.THREAD_CPU_CANDIDATE_PASS_MARKER}\n"
+        )
+        with (
+            mock.patch.object(
+                aa, "inspect_current_host", return_value=(sample, ())
+            ),
+            mock.patch.object(
+                aa.subprocess,
+                "run",
+                return_value=mock.Mock(returncode=0, stdout=run_output, stderr=""),
+            ) as runner,
+            mock.patch.object(aa, "audit_owned_tmp", return_value=False) as audit,
+            contextlib.redirect_stdout(output),
+        ):
+            self.assertEqual(aa.main_thread_cpu(), 2)
+        runner.assert_called_once()
+        audit.assert_called_once_with(aa.Path(aa.__file__).resolve().parents[1])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

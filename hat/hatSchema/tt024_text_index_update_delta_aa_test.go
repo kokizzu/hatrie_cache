@@ -262,7 +262,7 @@ func tt024AARebuildIndex(values []interface{}) *materializedTextIndex {
 }
 
 func tt024AACandidateUpdate(index *materializedTextIndex, row int, before, after interface{}) {
-	index.replace(row, before, after)
+	tt024TextIndexUpdateDelta(index, row, before, after)
 }
 
 func tt024AAReferenceUpdate(index *materializedTextIndex, row int, before, after interface{}) {

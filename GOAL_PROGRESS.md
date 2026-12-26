@@ -69189,3 +69189,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] TT-011 and MZ-035 production edits still need matched measurements.
   Keep the other candidate gates in force. The fixture check excludes
   all local production changes.
+
+## CP4204 — TT-024 standalone test build and wall-time gate — 2026-12-26
+
+- [x] 2026-12-26 17:05 (0:15) The shared heavy scheduler queued
+  test-tt024-primary-fixtures for 693.89s. Compilation on 383dcf042 failed
+  in 27.11s because the test used index.replace from an unpublished edit.
+  The harness now calls the existing test-only tt024TextIndexUpdateDelta.
+  The isolated archive includes the two harness files and committed production
+  code. This avoids picking up the local replacement for the parity helper.
+- After the build fix, nine tests passed and the new synthetic regression
+  failed in a 60.85s run. The median paired ratio (1.04) masked a 1.06 ratio
+  of median wall times. Both gates are enforced and reported separately.
+  The corrected Go 1.26.11 run passed all ten checks in 26.93s.
+- The shared fixture runner changed, so the original restore/multiset mode
+  was rechecked in 51.90s. Its ten tests and benchmark discovery passed.
+  All 13 Python controller tests passed (0.18s), as did fixture syntax and
+  benchmark Markdown validation. Scratch removal and immediate temporary
+  inventories were clean after all runs, including failures.
+- [ ] The production token update and its companion parity edits remain
+  local. No closed calibration was repeated. Require a controlled runtime
+  or a materially different preregistered method before timing.
