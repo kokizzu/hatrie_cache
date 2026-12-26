@@ -70955,6 +70955,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run jrn002-paired on clean synchronized master after host recovery.
   Load 13.31/13.64/12.83 exceeded eight. Require unchanged controls
   before measuring bytes and latency. No timing claim.
-- [ ] Screen readCommandJournalRecordSize separately. Its only caller
+- [x] CP4304 screened readCommandJournalRecordSize separately. Its only caller
   uses the raw prefix length. Preserve EOF, error, overlong encoding and
   reader consumption behavior. Keep RP002 complete-buffer work closed.
+
+## CP4304 — Binary journal size prefix — 2026-12-27 SGT
+
+- [x] On 1f935a7f6 agent-tools test PKG=./hat/hatCache with
+  RUN='^Test(JRN00[123]|TR008EncryptedSegmentedJournal|CommandJournal(Binary|PayloadBuffer|Replay|RejectsOversized|DefaultWrites)|SegmentedCommandJournal)'
+  passed 59 checks at 04:28 (2.53s), then 60 at 04:29 (14.85s).
+  TestJRN003Size covers all ten accepted widths, partial prefixes,
+  exact errors, overflow and the next byte. test-fts073-controls
+  failed first on missing JRN003 registration (3.96s), then passed
+  all 63 tests at 04:30 (4.90s). Dry-run verified all three targets.
+- [x] heavy TARGET=jrn003-parity at 04:31 passed eight workloads and
+  eleven required checks per build (58.53s, compilation 41.02s and
+  15.96s). heavy TARGET=jrn003-race at 04:33 passed both builds
+  (141.78s, compilation 103.03s and 32.73s). Temporary audits clear,
+  both private roots removed. verify-benchmark-md-update passed.
+  BENCHMARK.md records eight allocation reductions of 4.95–8.83%.
+  The fixed array is confined to an overlay. No production change.
+- [ ] Run jrn003-paired only after synchronization and host recovery.
+  Load 15.76/15.13/13.58 exceeded eight. Require unchanged controls
+  before timing. Do not combine with JRN001 or JRN002.

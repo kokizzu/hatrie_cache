@@ -270,7 +270,20 @@ JRN002 = Protocol(
     package=JRN001.package, parity_prefix=JRN001.parity_prefix, candidate="shared", duration="200ms", pairs=8,
     test_pattern="^Test(JRN00[12]|TR008EncryptedSegmentedJournal|CommandJournal(Binary|PayloadBuffer|Replay|RejectsOversized|DefaultWrites)|SegmentedCommandJournal)")
 
+JRN003 = Protocol(
+    "BenchmarkJRN003Size", JRN001.cells, Path("recovery-artifacts/jrn003-001/controls.jsonl"), "Test",
+    JRN002.required + ("JRN003Size", "CommandJournalRejectsOversizedBinaryRecordBeforeAllocation"),
+    package=JRN001.package, parity_prefix=JRN001.parity_prefix, candidate="fixed", duration="200ms", pairs=8,
+    test_pattern=JRN002.test_pattern.replace("JRN00[12]", "JRN00[123]"))
+
+JOURNAL_SAVINGS = {
+    JRN001.benchmark: (512, 1),
+    JRN002.benchmark: (1024, 32),
+    JRN003.benchmark: (512, 64),
+}
+
 STRICT_TARGETS = {
+    JRN003.benchmark: (),
     JRN002.benchmark: (),
     JRN001.benchmark: (),
     SUB001.benchmark: ("large", "fanout"),
@@ -329,11 +342,9 @@ def stable(pairs, cell=None, spec=BITMAP):
             return False
         if spec.benchmark in STRICT_TARGETS:
             limit = 0.90 if cell in STRICT_TARGETS[spec.benchmark] else 1.05
-            if spec.benchmark == JRN002.benchmark and cell in ("many", "late"):
-                if any(x[1] - y[1] < 1024 or x[2] - y[2] < 32 for x, y in pairs):
-                    return False
-            if spec.benchmark == JRN001.benchmark and cell in ("many", "late"):
-                if any(x[1] - y[1] < 512 or x[2] <= y[2] for x, y in pairs):
+            if spec.benchmark in JOURNAL_SAVINGS and cell in ("many", "late"):
+                min_bytes, min_allocs = JOURNAL_SAVINGS[spec.benchmark]
+                if any(x[1] - y[1] < min_bytes or x[2] - y[2] < min_allocs for x, y in pairs):
                     return False
             if spec.benchmark == RPD102.benchmark and cell in ("second", "eighth", "ninth"):
                 if any(x[1] - y[1] < 480000 or x[2] <= y[2] for x, y in pairs):
@@ -562,6 +573,34 @@ def call_overlay(tmp, arm):
     overlay = folder / "overlay.json"
     overlay.write_text(json.dumps({"Replace": {str(p): str(folder / p.name) for p in (source, target)}}))
     return f"-overlay={overlay}"
+
+
+def journal_size_overlay(tmp):
+    source = Path("hat/hatCache/journal.go").resolve()
+    raw = source.read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "0bab40495f431fac562ad00fca574ff5d3bb1bb03e0ffb00f0ad52be8fda714c"
+            or hashlib.sha256(source.with_name("jrn001_scan_test.go").read_bytes()).hexdigest()
+            != "dac878987bf6cec04ad5842d6636488091d932559275bcb1c0b1efcacd9e9636"
+            or hashlib.sha256(source.with_name("jrn003_size_test.go").read_bytes()).hexdigest()
+            != "ed05b6e8d002011392dc262d1f244aaaea22eb74858c343500bb3166b0ba5bee"):
+        raise RuntimeError("review journal size inputs against CP4304")
+    text = raw.decode()
+    start = text.index("func readCommandJournalRecordSize(")
+    end = text.index("\n}", start)
+    # Keep the existing byte reader, Uvarint decoder and error paths.
+    helper = (text[start:end].replace("uint64, []byte,", "uint64, int,")
+              .replace("var raw []byte", "var raw [binary.MaxVarintLen64]byte")
+              .replace("for shift := uint(0); shift < 64; shift += 7 {", "for i := range raw {")
+              .replace("raw = append(raw, value)", "raw[i] = value")
+              .replace("binary.Uvarint(raw)", "binary.Uvarint(raw[:i+1])")
+              .replace("return size, raw,", "return size, n,")
+              .replace("return 0, nil, false,", "return 0, 0, false,"))
+    text = text[:start].replace("bytesRead += len(sizeBytes)", "bytesRead += sizeBytes") + helper + text[end:]
+    modified = Path(tmp) / source.name
+    modified.write_text(text)
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={config}"
 
 
 def journal_payload_overlay(tmp):
@@ -976,7 +1015,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     raise
                 verify_checks(checks, spec)
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, SUB001.benchmark,
-                                      JRN001.benchmark, JRN002.benchmark) and parity_only and not race:
+                                      *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
                         if label in line and "allocs=" in line:
@@ -1081,6 +1120,7 @@ if __name__ == "__main__":
     group.add_argument("--sub001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
+    group.add_argument("--jrn003", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
     group.add_argument("--fts112", choices=("parity", "race", "paired"))
     group.add_argument("--fts111", choices=("parity", "race", "paired"))
@@ -1117,6 +1157,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.jrn003:
+            ok = paired_binaries(JRN003, journal_size_overlay, args.jrn003 != "paired", args.jrn003 == "race")
             raise SystemExit(0 if ok else 1)
         if args.jrn002:
             ok = paired_binaries(JRN002, journal_payload_overlay, args.jrn002 != "paired", args.jrn002 == "race")

@@ -49288,3 +49288,48 @@ fixture. Each block represents one percentage point saved, rounded.
 The two 32-archive reads each saved 63 allocations. Full recovery
 saved 32. No byte or latency claim. Keep this test-only until the
 paired measurements satisfy all gates.
+
+## CP4304 — JRN003 binary journal record length — 2026-12-27
+
+Base 1f935a7f6, Go 1.26.11 linux/amd64. Compare the unchanged CP4302
+workloads against an isolated build with a ten-byte local array in
+readCommandJournalRecordSize. Return the consumed count to its sole
+caller. Keep ReadByte, binary.Uvarint and the existing validation order.
+Neither JRN001 direct path iteration nor JRN002 payload reuse is enabled.
+RP002 concerns a different complete-buffer reader.
+
+TestJRN003Size feeds one byte at a time through readCommandJournalEntry.
+It checks accepted widths 1–10 including redundant encodings, ten
+partial prefixes with three read outcomes apiece, maximum uint64,
+overflow, continuation beyond ten bytes and unread following data.
+Keep the mixed-format, retained-record and excluded-archive checks.
+
+Require `make jrn003-parity` and `make jrn003-race` before timing.
+Run `make jrn003-paired` only on clean synchronized master with all
+load averages below eight and at most eight runnable. Pin one CPU.
+Use eight alternating 200 ms pairs per workload per phase. Both arm
+spreads and the paired ratio spread must stay within 5%. Require
+unchanged-source controls with identical resources and every ratio
+within 5% of one. The many and late fixtures each read 33 mutations
+and 32 checkpoints. Require at least 64 allocations and 512 bytes
+saved per operation in each of their pairs. Allow no allocation or
+byte increases in any pair and at most 5% slowdown in median time
+and median ratio for each workload. Stop on first failure.
+
+`make jrn003-parity` uses the JRN001 testing.AllocsPerRun(5) fixture.
+Each block marks one percentage point saved, rounded.
+
+| Workload | Baseline allocs | Fixed allocs | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| active | 17 | 16 | 1 | 5.88% ██████ |
+| one | 47 | 44 | 3 | 6.38% ██████ |
+| many | 741 | 676 | 65 | 8.77% █████████ |
+| late | 736 | 671 | 65 | 8.83% █████████ |
+| zstd | 182 | 173 | 9 | 4.95% █████ |
+| replay | 219 | 202 | 17 | 7.76% ████████ |
+| progress | 425 | 391 | 34 | 8.00% ████████ |
+| recovery | 497 | 461 | 36 | 7.24% ███████ |
+
+Both 32-archive tails saved one allocation per decoded record.
+Recovery includes journal open, replay into a fresh trie and close.
+No byte or latency claim. No production change.

@@ -34,6 +34,10 @@ jrn001-parity jrn001-race jrn001-paired:
 jrn002-parity jrn002-race jrn002-paired:
 	python3 -B scripts/fts073_controls.py --jrn002 $(patsubst jrn002-%,%,$@)
 
+.PHONY: jrn003-parity jrn003-race jrn003-paired
+jrn003-parity jrn003-race jrn003-paired:
+	python3 -B scripts/fts073_controls.py --jrn003 $(patsubst jrn003-%,%,$@)
+
 .PHONY: inspect-rpd101-tail
 inspect-rpd101-tail:
 	bash scripts/test_primary_fixtures.sh rpd101
