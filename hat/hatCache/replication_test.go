@@ -4321,6 +4321,9 @@ func TestReplicationFallbackAggregationEntryLimit(t *testing.T) {
 		wantLimit int
 	}{
 		{name: "default aggregates two pages", pageSize: 1024, maxBytes: DefaultReplicationBatchMaxBytes, wantLimit: 2048},
+		{name: "one byte short of two pages", pageSize: 7, maxBytes: 2*7*96 - 1, wantLimit: 7},
+		{name: "exactly two pages", pageSize: 7, maxBytes: 2 * 7 * 96, wantLimit: 14},
+		{name: "ten pages of budget still cap at two", pageSize: 7, maxBytes: 10 * 7 * 96, wantLimit: 14},
 		{name: "small byte limit keeps one page", pageSize: 1024, maxBytes: 64 << 10, wantLimit: 1024},
 		{name: "disabled byte limit keeps one page", pageSize: 1024, maxBytes: 0, wantLimit: 1024},
 		{name: "large page cannot overflow", pageSize: math.MaxInt, maxBytes: math.MaxInt, wantLimit: math.MaxInt},

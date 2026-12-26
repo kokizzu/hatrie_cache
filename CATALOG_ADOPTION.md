@@ -79,7 +79,7 @@ that each mapping covers the source's full scope and remains current.
 | parallel-backup-objects | RPD-002 | held | CP3116 | Parallel files could change error order and leave extra objects before manifest publication. |
 | upload-window | RPD-002 RPD-023 | excluded | CP3116 | Unordered completion changes persisted resume state and failure effects. |
 | multipart-resume | RPD-023 RPD-034 CH-U31 | represented | CP3244 | Sequential whole-input upload persists progress per part. |
-| replication-ack-window | RPD-003 TR-05 | represented | CP3117 | Live gRPC replication already pipelines sequenced flights with ordered application. |
+| replication-ack-window | RPD-003 RPD-092 TR-05 | represented | CP4273 | Live gRPC replication already pipelines sequenced flights with ordered application. |
 | remote-segment-rewrite | RPD-004 RPD-013 | held | CP3128 | Both require the same absent remote rewriter. Generic compaction never merges object payloads. |
 | sorted-arrangement-range | RPD-005 MZ-038 | represented | CP3119 | Binary search and stable cursor cover ordered in-memory reads. |
 | remote-record-colocation | RPD-005 | held | CP3119 | No existing remote layout owner to colocate records for reads. |
@@ -142,8 +142,8 @@ that each mapping covers the source's full scope and remains current.
 | reactor-deficit-scheduling | RPD-054 | held | CP4197 | Local cooperative scheduler has no comparable reactor workload. |
 | speculative-chunk-prefetch | RPD-055 | held | CP4220 | Loader calls and bandwidth would change. Keep the zero-latency regression closed. |
 | incremental-fetch-sessions | RPD-056 | excluded | CP4230 | Kafka session state and eviction are absent from journal subscriptions. |
-| sparse-offset-linger | RPD-057 | held | CP4230 | Interarrival gaps differ from queue pressure. Preserve the C201 regression. |
-| queue-pressure-commit | RPD-057 TR-07 | represented | CP4230 | Adaptive group commit preserves the configured window for an idle queue. |
+| sparse-offset-linger | RPD-057 RPD-098 | held | CP4273 | Interarrival gaps differ from queue pressure. Preserve the C201 regression. |
+| queue-pressure-commit | RPD-057 RPD-098 TR-07 | represented | CP4273 | Adaptive group commit preserves the configured window for an idle queue. |
 | ranked-postings | CH-U48 FTS-001 FTS-019 FTS-097 FTS-098 FTS-100 | represented | CP4267 | CP3237 ranking already shares corpus statistics and bounded query weights without explanation trees. |
 | block-max-pruning | FTS-001 | held | CP3237 | Exact WAND parity passed. Both unchanged controls failed before timing. |
 | minimum-posting-seed | FTS-002 FTS-058 CH-25 | represented | CP3237 | MatchAllInto starts with the smallest bitmap. No scorer object is built. |
@@ -665,7 +665,7 @@ that each mapping covers the source's full scope and remains current.
 | replication-quorum | TR-02 | represented | CP4254 | ReplicateCommandWithQuorum acknowledges local and synchronous replica writes. |
 | promotion-barrier | TR-03 | represented | CP4254 | ReplicaPromotionBarrier checks monotone catch-up. |
 | replication-filter | TR-04 | represented | CP4254 | HTTP replication filters literal key prefixes. |
-| target-fanout | TR-05 | represented | CP4254 | MaxInFlightTargets bounds target-group concurrency. |
+| target-fanout | RPD-094 TR-05 | represented | CP4273 | MaxInFlightTargets bounds target-group concurrency. |
 | compaction-debt-scheduler | TR-13 | represented | CP4254 | Retryable callbacks schedule compaction by debt. |
 | execution-row | TR-17 | represented | CP4254 | Single-source execution skips unnecessary row state and sizes projection maps. |
 | borrowed-rowbinary | TR-18 | represented | CP4254 | Borrowed field slices last until the next reader advance. |
@@ -802,3 +802,9 @@ that each mapping covers the source's full scope and remains current.
 | reclaim-byte-floor | RPD-089 | excluded | CP4272 | A larger minimum may evict an additional visible key. |
 | reclaim-byte-ceiling | RPD-090 | excluded | CP4272 | Capping eviction before all required victims changes retained keys. |
 | roll-cache-invalidation | RPD-091 | excluded | CP4272 | Journal rotation cannot invalidate unrelated cached parts. |
+| fallback-page-staging | RPD-093 | represented | CP4273 | Two estimated pages maximum before payload splitting. Ten pages rejected for peak memory. |
+| replica-flush-deadline | RPD-095 | held | CP4273 | A group collection window does not bound dirty log age. |
+| replica-dirty-threshold | RPD-096 | held | CP4273 | No dirty byte workload justifies a new flush trigger yet. |
+| replication-payload-split | RPD-097 | represented | CP4273 | Outgoing batch estimates govern splitting separately from the scan page limit. |
+| cross-core-raft-quota | RPD-099 | excluded | CP4273 | Requires shard service groups. |
+| transfer-catchup-timeout | RPD-100 | excluded | CP4273 | Adds a leadership transfer failure condition. |

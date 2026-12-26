@@ -18,7 +18,8 @@ CP4257 adds six cluster property screens for 65 rows.
 CP4261 brought the inventory to 71 rows with six fetch mechanisms.
 CP4265 adds six storage mechanisms for 77 rows.
 CP4269 adds six producer and flush mechanisms for 83 rows.
-CP4272 adds eight reader and reclaim screens for 91 rows total. It remains a
+CP4272 adds eight reader and reclaim screens for 91 rows.
+CP4273 adds nine replication screens for 100 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -182,6 +183,15 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-089 | [Minimum bytes per reclaim](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#reclaim_min_size) | TestRemotePartCacheReclaimBoundaries/oneVictim loads one byte into a full cache. Evicting one two-byte part suffices. | Exclude mandatory larger batches. Extra eviction would remove the newer key. Preserve the RPD-011 priority and recency rules. |
 | RPD-090 | [Maximum bytes per reclaim](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#reclaim_max_size) | TestRemotePartCacheReclaimBoundaries/pinnedShortfall evicts four bytes then bypasses admission. The oversize control evicts none. | Exclude stopping early at a fixed byte cap. It changes survivors even for a miss returned uncached. Keep the rejected numeric-gap scan closed. |
 | RPD-091 | [Release cached batches on a segment roll](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#release_cache_on_segment_roll) | CommandJournal.rotateSegmentLocked archives journal records. RemotePartCache uses immutable object identity. TestRemotePartCacheC243UsesImmutableChecksumKey covers version isolation. | Exclude coupling rotation to payload invalidation. RPD-072 rotates local files and supplies no cache ownership link. |
+| RPD-092 | [Cap outstanding follower appends](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#raft_max_inflight_follower_append_entries_requests_per_shard) | RPD-003 and TR-05 bound ordered gRPC flights. | Partial overlap. A shared shard quota would couple independent targets. Keep ordered replies. |
+| RPD-093 | [Limit memory for recovery reads](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#raft_max_recovery_memory) | replicationFallbackAggregationEntryLimit permits two scan pages only when their estimate fits. TestReplicationFallbackAggregationEntryLimit pins both sides of the threshold. | Partial overlap. This bounds staging per request only. BENCHMARK.md rejected ten pages for peak memory. |
+| RPD-094 | [Bound simultaneous recoveries](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#raft_recovery_concurrency_per_shard) | TR-05 limits target fanout. TestHTTPReplicatorSyncAllChecksDigestTargetsConcurrently covers parallel digest probes. | Partial overlap. A node-wide scheduler would need separate fairness and cancellation evidence. |
+| RPD-095 | [Force periodic replica flushes](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#raft_replica_max_flush_delay_ms) | CommandJournal.runGroupCommit bounds collection time. It has no independent dirty replica clock in that loop. | Park. Collection time does not guarantee disk completion. Preserve the sync-before-ack tests from RPD-083. |
+| RPD-096 | [Flush on accumulated unsynced bytes](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#raft_replica_max_pending_flush_bytes) | GroupCommitMaxBatch counts jobs. TR-50 counts queued replication bytes, a different lifetime. | Park pending evidence of large dirty batches and identical failure propagation. RPD-022 rules out early acknowledgement. |
+| RPD-097 | [Bound cached replication requests by size](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#raft_replicate_batch_window_size) | splitReplicationTaskGroupsByMaxBytes limits estimated outgoing batches. TestHTTPReplicatorSplitsSyncBatchesByEstimatedBytes covers the split. | Partial overlap. Preserve separate staging and payload bounds. The rejected ten-page attempt staged data before splitting. |
+| RPD-098 | [Predict when waiting will attract more writes](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#raft_replicate_batcher_mode) | TR-07 reacts to queue depth. TestTR007AdaptiveGroupCommitWindowUsesQueuePressure preserves the idle window. | Park the predictor. RPD-057 covers recent arrivals. C201 adaptive flush regressed 2.8–3.0× and TR-007 measured concurrent writers only. |
+| RPD-099 | [Limit cross-core Raft messages](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#raft_smp_max_non_local_requests) | RPD-020 covers shard ownership. HTTPReplicator routes by target without a Seastar service group. | Exclude. Adding a cross-core dispatcher requires a new scheduling model. |
+| RPD-100 | [Bound follower catch-up during leadership transfer](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#raft_transfer_leader_recovery_timeout_ms) | T202 covers elections. No matching leadership transfer timer found under hat. | Exclude. A new timeout changes failure behavior and cannot be inferred from the digest recovery benchmark. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -214,9 +224,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 91-row screen classifies no implementation-ready candidates,
-twenty-nine existing or partial overlaps, thirty-four conditional or parked patterns,
-and twenty-eight exclusions. RPD-002's remote upload/backup residual is now parked
+The current 100-row screen classifies no implementation-ready candidates,
+thirty-three existing or partial overlaps, thirty-seven conditional or parked patterns,
+and thirty exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

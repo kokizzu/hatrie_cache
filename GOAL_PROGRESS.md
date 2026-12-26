@@ -70383,3 +70383,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   rows comprise 29 overlaps, 34 parked and 28 excluded. Globally 820
   IDs map through 950 links to 777 mechanisms (547 represented, 113
   excluded, 117 held, zero eligible). Temporary audits empty.
+
+## CP4273 — Replication limits and recovery staging — 2026-12-27
+
+- [x] At 01:07 SGT the agent-tools test target for hat/hatCache passed
+  16 baseline cases in 2.20s and 19 after characterization in 14.50s.
+  Covered fallback aggregation, bounded writes, concurrent digest targets,
+  estimated byte splits and TR007 adaptive commits. Both temporary audits
+  were empty. Seven entries at 96 estimated bytes each require 1,344 bytes
+  to aggregate two pages. One byte less retains one page. Ten pages of
+  budget still allow only two, preserving the earlier memory rollback.
+- [x] Screened RPD-092 through RPD-100 against the existing contracts.
+  No production change or new speed claim. Only master exists upstream.
+- [ ] FTS-104 timing deferred at load 11.38/12.03/13.27 with ten runnable.
+- [x] At 01:08 all six catalog checks passed with empty temporary audits.
+  Redpanda has 33 overlaps, 37 parked and 30 excluded across 100 unique
+  IDs. Globally 829 IDs map via 960 links to 783 mechanisms, with 549
+  represented, 115 excluded, 119 held and zero eligible.
