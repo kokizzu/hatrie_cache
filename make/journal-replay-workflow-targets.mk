@@ -69,3 +69,7 @@ commit-replay-progress:
 .PHONY: push-replay-progress
 push-replay-progress:
 	bash ./scripts/commit-replay-progress.sh push
+
+.PHONY: inspect-t042-context
+inspect-t042-context:
+	bash ./scripts/inspect-t042-context.sh

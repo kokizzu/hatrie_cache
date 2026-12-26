@@ -24,3 +24,7 @@ audit-engine-surface-makefile:
 
 audit-engine-surface-delivery:
 	DETAIL=delivery bash scripts/audit-engine-surface.sh
+
+.PHONY: inspect-readme-links
+inspect-readme-links:
+	sh ./scripts/inspect-readme-links.sh

@@ -48,10 +48,6 @@ include make/sql-audit-tooling-targets.mk
 
 include make/serialization-targets.mk
 
-.PHONY: inspect-t042-context
-inspect-t042-context:
-	bash ./scripts/inspect-t042-context.sh
-
 
 
 
@@ -115,10 +111,6 @@ commit-sql-grouping-sets:
 	sh ./scripts/commit-sql-grouping-sets.sh
 include make/external-integration-targets.mk
 
-.PHONY: inspect-allocation-path
-inspect-allocation-path:
-	sh ./scripts/inspect-allocation-path.sh
-
 include make/memory-compaction-safety-targets.mk
 
 include make/sql-index-targets.mk
@@ -165,15 +157,7 @@ include make/sql-whatif-targets.mk
 
 include make/async-command-workflow-targets.mk
 
-.PHONY: inspect-readme-links
-inspect-readme-links:
-	sh ./scripts/inspect-readme-links.sh
-
 include make/sql-subscription-frontier-targets.mk
-
-.PHONY: inspect-sql-constraint
-inspect-sql-constraint:
-	sh ./scripts/inspect-sql-surface.sh constraint
 
 include make/command-surface-inspection-targets.mk
 

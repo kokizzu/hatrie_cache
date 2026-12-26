@@ -25,3 +25,7 @@ inspect-memory-compaction-safety:
 .PHONY: deliver-memory-compaction-safety
 deliver-memory-compaction-safety:
 	sh ./scripts/deliver-memory-compaction-safety.sh
+
+.PHONY: inspect-allocation-path
+inspect-allocation-path:
+	sh ./scripts/inspect-allocation-path.sh

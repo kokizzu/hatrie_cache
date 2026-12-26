@@ -69632,3 +69632,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and 15 runnable on 32 CPUs exceeded the gate. No receipt or scratch
   remained. Immediate temp audits were empty. Wait for the published
   host limits before attempting time and heap comparisons.
+
+## CP4233 — Makefile inspection commands — 2026-12-26
+
+- [x] Moved four phony inspection commands into journal replay, memory
+  compaction, engine audit and SQL surface modules. The root is now
+  232 lines and 7447 bytes. Kept delivery workflows and the patch-parts
+  benchmark in place because scripts stage or patch the root directly.
+- [x] On 70b974f66 before and after the split, the default dry run and
+  all 13 root recipe dry runs matched. The four real inspections returned
+  identical lines after sorting. Both passes took about four seconds each
+  including empty temp audits after every command. No delivery script ran.
+- [ ] Timing stays deferred. At 20:27 SGT load was 18.57/18.23/18.89
+  with 14 runnable, above the unchanged host limits.

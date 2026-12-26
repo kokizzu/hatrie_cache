@@ -65,3 +65,7 @@ inspect-doc-tails:
 
 inspect-projection-worktree:
 	sh ./scripts/inspect-projection-worktree.sh
+
+.PHONY: inspect-sql-constraint
+inspect-sql-constraint:
+	sh ./scripts/inspect-sql-surface.sh constraint
