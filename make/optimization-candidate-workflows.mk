@@ -48,6 +48,10 @@ test-fts073-primary-fixtures:
 	bash scripts/test_primary_fixtures.sh fts073
 
 # SQL and monitoring benchmark controls and gated comparisons.
+.PHONY: benchmark-sql-csv-export-paired
+benchmark-sql-csv-export-paired:
+	python3 -B scripts/fts073_controls.py --csv-export
+
 .PHONY: benchmark-monitoring-entries-json-paired
 benchmark-monitoring-entries-json-paired:
 	python3 -B scripts/fts073_controls.py --entries-json

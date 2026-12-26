@@ -9,6 +9,63 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_csv_export_checks(self):
+        spec = gate.CSV_EXPORT
+        self.assertEqual(spec.package, "./hat/hatSql")
+        self.assertEqual(spec.cells, ("header", "one", "text", "mixed", "sparse"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/csv-export-001/controls.jsonl"))
+        self.assertEqual(spec.allocation_env, "HATRIE_CSV_EXPORT_ALLOC")
+        self.assertEqual(spec.test_pattern, "^Test(CSVExport|ExternalTablesImportExportAndScanCSVAndJSON)")
+        self.assertEqual(gate.selector(spec, "mixed/reuse"), "^BenchmarkCSVExport$/^mixed$/^reuse$")
+        line = "BenchmarkCSVExport/mixed/reuse  50  840 ns/op  300 B/op  1021 allocs/op"
+        self.assertEqual(gate.parse(line, "mixed/reuse", spec), (840, 300, 1021))
+        names = ["CSVExportSnapshot", "CSVExportReuse", "CSVExportAllocations",
+                 "ExternalTablesImportExportAndScanCSVAndJSON"]
+        names.extend("CSVExportReuse/" + cell for cell in spec.cells)
+        output = "\n".join(f"--- PASS: Test{name} (0s)" for name in names)
+        gate.verify_checks(output, spec)
+        for name in names:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks(output.replace(f"PASS: Test{name} ", f"SKIP: Test{name} "), spec)
+
+    def test_csv_export_limits(self):
+        def passes(cell, ns, size=100, allocations=80):
+            return gate.stable([((100, 100, 100), (ns, size, allocations))] * 10,
+                               cell, gate.CSV_EXPORT)
+        for cell in ("text", "mixed", "sparse", "header", "one"):
+            limit = 90 if cell in ("text", "mixed") else 103
+            count = 100 if cell in ("header", "one") else 80
+            self.assertTrue(passes(cell, limit, allocations=count))
+            self.assertFalse(passes(cell, limit + 1))
+            self.assertFalse(passes(cell, limit, size=101))
+            self.assertFalse(passes(cell, limit, allocations=count + 1))
+
+    def test_csv_export_control_order(self):
+        spec = gate.CSV_EXPORT
+        for unstable in (True, False):
+            with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
+                path = Path(tmp) / "controls.jsonl"
+                calls = []
+
+                def sample(cell):
+                    calls.append(cell)
+                    if unstable and len(calls) == 105:
+                        return 110, 100, 100
+                    return (90, 100, 80) if cell.endswith("/reuse") else (100, 100, 100)
+
+                self.assertEqual(gate.json_schedule(path, sample, dict, {}, spec), not unstable)
+                self.assertTrue(all(c.endswith("/primary") for c in calls[:105]))
+                self.assertEqual(path.with_name("comparison.jsonl").exists(), not unstable)
+                if unstable:
+                    self.assertEqual(len(calls), 105)
+                else:
+                    for cell in spec.cells:
+                        self.assertEqual(calls.count(cell + "/reuse"), 11)
+                    self.assertEqual(calls[-4:], ["sparse/primary", "sparse/reuse",
+                                                  "sparse/reuse", "sparse/primary"])
+                with self.assertRaises(FileExistsError):
+                    gate.json_schedule(path, sample, dict, {}, spec)
+
     def test_entries_run_stops_on_skipped_allocations(self):
         # Exercise run() without building a binary or claiming a receipt.
         spec = gate.ENTRIES

@@ -60,6 +60,14 @@ ENTRIES = Protocol("BenchmarkEntriesJSON",
                    package="./hat/hatMonitoring", allocation_env="HATRIE_ENTRIES_JSON_ALLOC",
                    test_pattern="^Test(ClientFetchesHealthAndEntries|EntriesJSON)",
                    parity_prefix="EntriesJSONWire/", candidate="direct")
+CSV_EXPORT = Protocol("BenchmarkCSVExport",
+                      ("header", "one", "text", "mixed", "sparse"),
+                      Path("recovery-artifacts/csv-export-001/controls.jsonl"),
+                      "Test", ("CSVExportSnapshot", "CSVExportReuse", "CSVExportAllocations",
+                               "ExternalTablesImportExportAndScanCSVAndJSON"),
+                      allocation_env="HATRIE_CSV_EXPORT_ALLOC",
+                      test_pattern="^Test(CSVExport|ExternalTablesImportExportAndScanCSVAndJSON)",
+                      parity_prefix="CSVExportReuse/", candidate="reuse")
 
 
 def selector(spec, cell):
@@ -108,12 +116,18 @@ def stable(pairs, cell=None, spec=BITMAP):
             limit = 0.90 if cell in ("v4mixed", "v6tie") else 1.03
         elif spec == ENTRIES:
             limit = 0.90 if cell == "full" else 1.03
+        elif spec == CSV_EXPORT:
+            limit = 0.90 if cell in ("text", "mixed") else 1.03
         else:
             limit = 0.95 if cell in ("dense", "mixed") else 1.03
-        saving = 0 if spec == BITMAP and cell == "empty" else 1
+        allocations = median(row[2] for row in left)
+        if spec == CSV_EXPORT:
+            budget = allocations if cell in ("header", "one") else 0.8 * allocations
+        else:
+            budget = allocations if spec == BITMAP and cell == "empty" else allocations - 1
         return (median(ratios) <= limit
                 and median(row[1] for row in right) <= median(row[1] for row in left)
-                and median(row[2] for row in right) + saving <= median(row[2] for row in left))
+                and median(row[2] for row in right) <= budget)
     return (0.95 <= median(ratios) <= 1.05
             and all(median(row[i] for row in left) == median(row[i] for row in right)
                     for i in (1, 2)))
@@ -246,6 +260,7 @@ if __name__ == "__main__":
     group.add_argument("--bitmap-json", dest="spec", action="store_const", const=BITMAP)
     group.add_argument("--ip-json", dest="spec", action="store_const", const=IP_JSON)
     group.add_argument("--entries-json", dest="spec", action="store_const", const=ENTRIES)
+    group.add_argument("--csv-export", dest="spec", action="store_const", const=CSV_EXPORT)
     args = parser.parse_args()
     try:
         raise SystemExit(0 if run(args.spec or FTS073) else 1)

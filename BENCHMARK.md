@@ -86,6 +86,16 @@ absent and nil fields. The snapshot is still copied. No new production
 call site was found beyond the documented public API. Time and heap
 bytes remain unqualified. Keep the candidate test-only.
 
+Run `benchmark-sql-csv-export-paired` in the exclusive benchmark slot on
+clean synchronized master. The runner requires the snapshot, reuse,
+allocation and existing import/export tests plus each of the five parity
+subtests. It uses the same pinned binary for both phases. All five
+primary/primary controls must pass before any reuse warmup. Each phase
+uses ten alternating pairs per cell under the bitmap JSON timing rules.
+Recheck the allocation limits on median allocs/op. Keep controls.jsonl
+and comparison.jsonl under `recovery-artifacts/csv-export-001/` and
+do not repeat a claimed run.
+
 ## CH-34 typed IP JSON screen 001
 
 Compare SQLIPv4 and SQLIPv6 MarshalJSON with netip.Addr.AppendTo into

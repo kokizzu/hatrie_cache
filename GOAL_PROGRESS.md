@@ -69678,3 +69678,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Add paired runner coverage and require stable unchanged controls
   before time and heap qualification. Load 34.75/25.46/21.24 exceeded
   the limit of 8. No production edits or speed claim.
+
+## CP4236 — CSV export paired runner — 2026-12-26
+
+- [x] On ae65c4bf3 three new tests failed on missing CSV support.
+  At 20:42 SGT all 20 runner tests passed in 2.31s. Checked skipped
+  parity and allocation tests, thresholds for each workload, alternating
+  order, refusal to replay and rejection of an unstable final control
+  before reuse timing. Verified the two receipt ignore rules and a
+  negative case. Reused CP4235's unchanged Go fixture results.
+- [ ] The exclusive benchmark-sql-csv-export-paired target stopped at
+  the host check before setup in 0.24s with no queue. Load was
+  18.05/22.40/20.86 with 12 runnable on 32 CPUs. No scratch or receipt
+  remained. All three immediate temp audits were empty. Wait for the
+  registered host limits before time and heap qualification.
