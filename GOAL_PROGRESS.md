@@ -70182,3 +70182,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   eligible). No production edits.
 - [ ] Verify RPD-066 public subscription heap and timing per BENCHMARK.md.
   Load 20.82/23.41/22.81 with 17 runnable exceeded 8/8. No timing run.
+
+## CP4262 — RPD-066 public replay qualification — 2026-12-26
+
+- [x] At 23:51 SGT test-rpd066-replay on archived 55b56872e passed nine
+  new public cases on both arms in 94.29s. Verified prefix and exact
+  space results, exclusive sequence bounds, live marker order after
+  draining, cancellation, replay-limit rejection and compaction errors.
+- [x] The two new controller tests first failed on the missing RPD066
+  protocol (23:50 SGT, 48.80s). At 23:52 test-fts073-controls passed
+  all 43 tests in 5.74s including byte thresholds and rejection of the
+  final unstable control before candidate timing.
+- [x] At 23:53 test-rpd066-public passed both benchmark builds in 74.90s.
+  The overlay moves only the private filtered tail reservation. Each
+  build verified the nine public cases, filtered replay and live delivery.
+- [x] At 23:55 SGT race-rpd066-public passed both arms in 143.87s.
+  All three Go checks had zero queue delay. Verified private directories
+  removed and temporary audits empty after every check.
+- [ ] Load 26.31/29.04/26.07 with 17 runnable exceeded 8/8. Defer
+  benchmark-rpd066-public-paired until host limits pass. No receipts,
+  heap measurement, timing claim or production edits.

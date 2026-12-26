@@ -48451,3 +48451,21 @@ comparison. Require at least 90% of the slot savings above in median
 B/op on each miss, no increase in median bytes or allocations elsewhere,
 and no slowdown above 5% by median time or median paired ratio. No
 production timing or heap result yet.
+
+CP4262 adds `make -s test-rpd066-public` and `make -s race-rpd066-public`.
+The nine public cases check the replay sequence and payload, then send a
+matching live marker and cancel the reader. The replay-limit case expects
+an error without a subscription. The two additional checks cover filtered
+slot counts, compaction gaps and a live append following a miss.
+
+Run `make -s benchmark-rpd066-public-paired` on a clean synchronized
+primary under the exclusive benchmark scheduler when host limits pass.
+Journal setup is outside timing. Each timed iteration opens a subscription,
+drains the expected records and closes it, or verifies the replay-limit
+error. No live markers are appended during timing. The CP4261 thresholds
+require median savings of 201,600 B/op for missingPrefix and atTail and
+2,016,000 B/op for missingSpace. The primary binary runs both control
+arms. After all controls pass, compare primary with the lazy binary.
+The runner records hashes, host observations and measurements under
+recovery-artifacts/rpd066-001 in controls.jsonl and comparison.jsonl.
+Existing receipts prevent replay.

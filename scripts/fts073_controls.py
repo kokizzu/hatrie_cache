@@ -32,6 +32,14 @@ class Protocol:
     duration: str = "500ms"
 
 
+RPD066 = Protocol(
+    "BenchmarkRPD066Public", ("missingPrefix", "missingSpace", "atTail", "one", "limit",
+                              "exact", "after", "full", "mixed"),
+    Path("recovery-artifacts/rpd066-001/controls.jsonl"), "TestRPD066",
+    ("FilteredReplay", "LiveAfterMiss"), package="./hat/hatCache", parity_prefix="Public/",
+    candidate="lazy", test_pattern="^TestRPD066", duration="1s")
+
+
 RPD061 = Protocol(
     "BenchmarkRPD061Writer", ("plain", "escaped", "details", "large", "redacted", "sink", "writerless"),
     Path("recovery-artifacts/rpd061-001/controls.jsonl"), "TestRPD061",
@@ -170,6 +178,13 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
+        if spec.benchmark == RPD066.benchmark:
+            # CP4261 requires 90% of the measured slot capacity back in median B/op.
+            slots = {"missingPrefix": 1000, "missingSpace": 10000, "atTail": 1000}.get(cell, 0)
+            saved = median(row[1] for row in left) - median(row[1] for row in right)
+            return (median(b) <= 1.05 * median(a) and median(ratios) <= 1.05
+                    and saved >= slots * 224 * 9 / 10
+                    and median(row[2] for row in right) <= median(row[2] for row in left))
         targets = {FTS081.benchmark: ("long", "short"), RPD061.benchmark: ("plain", "escaped"),
                    FTS082.benchmark: ("events",)}.get(spec.benchmark)
         if targets:
@@ -340,6 +355,24 @@ def audit_arm(name, commands):
     return commands[arm], cell
 
 
+def replay_overlay(tmp):
+    source = Path("hat/hatCache/journal_segments.go").resolve()
+    text = source.read_text()
+    start = text.index("func readCommandJournalKeyTailSetWithEncryption(")
+    end = text.index("\n}", start)
+    body = text[start:end]
+    reserve = "\t\ttail.Entries = make([]CommandJournalRecord, 0, limit)\n"
+    append = "\t\ttail.Entries = append(tail.Entries,"
+    if body.count(reserve) != 1 or body.count(append) != 1 or body.index(reserve) > body.index(append):
+        raise RuntimeError("unexpected filtered replay layout")
+    lazy = "\t\tif limit > 0 && len(tail.Entries) == 0 {\n\t" + reserve + "\t\t}\n"
+    modified = Path(tmp) / source.name
+    modified.write_text(text[:start] + body.replace(reserve, "").replace(append, lazy + append) + text[end:])
+    overlay = Path(tmp) / "overlay.json"
+    overlay.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={overlay}"
+
+
 def audit_overlay(tmp):
     source = Path("hat/hatAudit/audit.go").resolve()
     text = source.read_text()
@@ -405,8 +438,11 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                 args = [binary, "-test.v", "-test.cpu=1"]
                 if spec.test_pattern:
                     args.append("-test.run=" + spec.test_pattern)
+                check_env = env
+                if spec.benchmark == RPD066.benchmark:
+                    check_env = dict(env, RPD066_FIXTURE_ARM=arm)
                 try:
-                    checks = subprocess.check_output(args, cwd=tmp, env=env, text=True)
+                    checks = subprocess.check_output(args, cwd=tmp, env=check_env, text=True)
                 except subprocess.CalledProcessError as error:
                     print(error.output)
                     raise
@@ -505,6 +541,9 @@ if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser(allow_abbrev=False)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--rpd066", action="store_true")
+    group.add_argument("--rpd066-parity", action="store_true")
+    group.add_argument("--rpd066-race", action="store_true")
     group.add_argument("--fts082", action="store_true")
     group.add_argument("--fts082-parity", action="store_true")
     group.add_argument("--fts082-race", action="store_true")
@@ -523,6 +562,9 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.rpd066 or args.rpd066_parity or args.rpd066_race:
+            ok = paired_binaries(RPD066, replay_overlay, not args.rpd066, args.rpd066_race)
+            raise SystemExit(0 if ok else 1)
         if args.fts082 or args.fts082_parity or args.fts082_race:
             ok = paired_binaries(FTS082, trigram_overlay, not args.fts082, args.fts082_race)
             raise SystemExit(0 if ok else 1)

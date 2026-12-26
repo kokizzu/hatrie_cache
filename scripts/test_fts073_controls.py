@@ -9,6 +9,40 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_replay_gate(self):
+        spec = gate.RPD066
+        self.assertEqual(spec.cells, ("missingPrefix", "missingSpace", "atTail", "one", "limit",
+                                      "exact", "after", "full", "mixed"))
+        self.assertEqual(spec.duration, "1s")
+        self.assertEqual(spec.package, "./hat/hatCache")
+        lines = ["--- PASS: TestRPD066FilteredReplay (0s)", "--- PASS: TestRPD066LiveAfterMiss (0s)"]
+        lines.extend(f"--- PASS: TestRPD066Public/{cell} (0s)" for cell in spec.cells)
+        gate.verify_checks("\n".join(lines), spec)
+        for line in lines:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks("\n".join(lines).replace(line, ""), spec)
+        for cell in spec.cells:
+            saving = {"missingPrefix": 201600, "missingSpace": 2016000, "atTail": 201600}.get(cell, 0)
+            def passes(ns=105, extra=0, allocs=30):
+                return gate.stable([((100, 3000000, 30), (ns, 3000000-saving+extra, allocs))] * 10,
+                                   cell, spec)
+            self.assertTrue(passes())
+            self.assertFalse(passes(ns=106))
+            self.assertFalse(passes(extra=1))
+            self.assertFalse(passes(allocs=31))
+
+    def test_replay_control_barrier(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(gate.os, "fsync"):
+            path = Path(tmp) / "controls.jsonl"
+            calls = []
+            def unstable(name):
+                calls.append(name)
+                return (106 if len(calls) == 189 else 100, 4096, 3)
+            self.assertFalse(gate.json_schedule(path, unstable, dict, {}, gate.RPD066))
+            self.assertEqual(len(calls), 189)
+            self.assertTrue(all(name.endswith("/primary") for name in calls))
+            self.assertFalse(path.with_name("comparison.jsonl").exists())
+
     def test_fts082_public_contract(self):
         spec = gate.FTS082
         self.assertEqual(spec.cells, ("firstMiss", "saturated", "utf8", "long", "partial",

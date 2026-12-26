@@ -17,7 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    rpd066|rpd066-race) fixtures=(hat/hatCache/rpd066_replay_test.go) ;;
+    rpd066|rpd066-race) fixtures=(hat/hatCache/rpd066_replay_test.go hat/hatCache/rpd066_public_test.go) ;;
     fts082-public) fixtures=(hat/hatSql/fts082_public_test.go) ;;
     fts082) fixtures=(hat/hatSql/testdata/fts082_probe_test.go hat/hatSql/testdata/fts082_reuse.go) ;;
     rpd061|rpd061-race) fixtures=(hat/hatAudit/rpd061_writer_test.go) ;;

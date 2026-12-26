@@ -762,7 +762,7 @@ that each mapping covers the source's full scope and remains current.
 | stop-word-omission | FTS-084 | excluded | CP4259 | Removing common terms would cause false negatives. |
 | token-length-filter | FTS-085 | excluded | CP4259 | Length filtering loses required long terms. |
 | language-stemming | FTS-086 | excluded | CP4259 | Stems change exact token identity and ranking. |
-| filtered-replay-reservation | RPD-066 | held | CP4261 | Empty replay avoids reserving a full tail. Public timing and heap costs remain unverified. |
+| filtered-replay-reservation | RPD-066 | held | CP4262 | Nine public cases passed normal and race on both builds. Public timing and heap costs remain unverified. |
 | consumer-debounce | RPD-069 | excluded | CP4261 | Waiting for minimum bytes changes prompt delivery. |
 | fetch-delay-feedback | RPD-070 | held | CP4261 | No isolated scheduler utilization signal or measured target. |
 | shared-fetch-budget | RPD-071 | excluded | CP4261 | Shared admission changes independent subscriber limits. |
