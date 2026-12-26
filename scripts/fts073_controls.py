@@ -254,7 +254,17 @@ RPD101 = Protocol(
     package="./hat/hatCache", parity_prefix="RPD101Tail/", candidate="reserved", duration="200ms", pairs=8,
     test_pattern="^Test(RPD101|CommandJournalTail(Binary|Structured)|MonitoringJournalTailNegotiatesBinaryAndJSON)")
 
+JRN001 = Protocol(
+    "BenchmarkJRN001Scan", ("active", "one", "many", "late", "zstd", "replay", "progress", "recovery"),
+    Path("recovery-artifacts/jrn001-001/controls.jsonl"), "Test",
+    ("CommandJournalReplayRotationBoundary", "CommandJournalReplayValidatesExcludedSegments",
+     "SegmentedCommandJournalRecoversPartialActiveTail", "SegmentedCommandJournalRejectsMisnamedSegmentBounds",
+     "SegmentedCommandJournalZstdCompressionReplaysAndInspects", "TR008EncryptedSegmentedJournalReplaysAndInspects"),
+    package="./hat/hatCache", parity_prefix="JRN001Scan/", candidate="direct", duration="200ms", pairs=8,
+    test_pattern="^Test(JRN001|TR008EncryptedSegmentedJournal|CommandJournalReplay|SegmentedCommandJournal)")
+
 STRICT_TARGETS = {
+    JRN001.benchmark: (),
     SUB001.benchmark: ("large", "fanout"),
     FTS114.benchmark: ("first", "middle"),
     FTS113.benchmark: ("large", "all"),
@@ -311,6 +321,9 @@ def stable(pairs, cell=None, spec=BITMAP):
             return False
         if spec.benchmark in STRICT_TARGETS:
             limit = 0.90 if cell in STRICT_TARGETS[spec.benchmark] else 1.05
+            if spec.benchmark == JRN001.benchmark and cell in ("many", "late"):
+                if any(x[1] - y[1] < 512 or x[2] <= y[2] for x, y in pairs):
+                    return False
             if spec.benchmark == RPD102.benchmark and cell in ("second", "eighth", "ninth"):
                 if any(x[1] - y[1] < 480000 or x[2] <= y[2] for x, y in pairs):
                     return False
@@ -538,6 +551,30 @@ def call_overlay(tmp, arm):
     overlay = folder / "overlay.json"
     overlay.write_text(json.dumps({"Replace": {str(p): str(folder / p.name) for p in (source, target)}}))
     return f"-overlay={overlay}"
+
+
+def journal_scan_overlay(tmp):
+    source = Path("hat/hatCache/journal_segments.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("jrn001_scan_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "d626f31e21fb00a42c13537d2d538385202de541649642502fbf5e0eb6a46e2f"
+            or hashlib.sha256(fixture).hexdigest() != "dac878987bf6cec04ad5842d6636488091d932559275bcb1c0b1efcacd9e9636"):
+        raise RuntimeError("review journal scan inputs against CP4302")
+    text = raw.decode()
+    start = text.index("\tfiles := make([]string, 0, len(segments)+1)")
+    end = text.index("\tvar previousSequence uint64", start)
+    text = text[:start] + text[end:]
+    text = text.replace("for fileIndex, filePath := range files {",
+                        "for fileIndex := 0; fileIndex <= len(segments); fileIndex++ {\n"
+                        "\t\tfilePath := path\n"
+                        "\t\tif fileIndex < len(segments) {\n"
+                        "\t\t\tfilePath = segments[fileIndex].path\n"
+                        "\t\t}", 1)
+    modified = Path(tmp) / source.name
+    modified.write_text(text)
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={config}"
 
 
 def subscription_overlay(tmp):
@@ -887,7 +924,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, SUB001.benchmark) and parity_only and not race:
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, SUB001.benchmark,
+                                      JRN001.benchmark) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
                         if label in line and "allocs=" in line:
@@ -990,6 +1028,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--sub001", choices=("parity", "race", "paired"))
+    group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
     group.add_argument("--fts112", choices=("parity", "race", "paired"))
     group.add_argument("--fts111", choices=("parity", "race", "paired"))
@@ -1026,6 +1065,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.jrn001:
+            ok = paired_binaries(JRN001, journal_scan_overlay, args.jrn001 != "paired", args.jrn001 == "race")
             raise SystemExit(0 if ok else 1)
         if args.sub001:
             ok = paired_binaries(SUB001, subscription_overlay, args.sub001 != "paired", args.sub001 == "race")

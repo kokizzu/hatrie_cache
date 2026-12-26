@@ -25,6 +25,11 @@ race-rpd102-pull:
 benchmark-rpd102-pull-paired:
 	python3 -B scripts/fts073_controls.py --rpd102 paired
 
+# Segmented journal scans
+.PHONY: jrn001-parity jrn001-race jrn001-paired
+jrn001-parity jrn001-race jrn001-paired:
+	python3 -B scripts/fts073_controls.py --jrn001 $(patsubst jrn001-%,%,$@)
+
 .PHONY: inspect-rpd101-tail
 inspect-rpd101-tail:
 	bash scripts/test_primary_fixtures.sh rpd101

@@ -70883,7 +70883,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Load 12.42/12.42/12.34. No production changes or timing claim.
   verify-catalog-adoption mapped 864 IDs across 1,023 edges to 814
   mechanisms. 553 represented, 132 excluded, 129 held, zero eligible.
-- [ ] Screen removing the extra file path slice in scanCommandJournalSetWithEncryption
+- [x] CP4302 screened removing the extra file path slice in scanCommandJournalSetWithEncryption
   while preserving every scan and error. RP099 concerns ListSegments,
   a separate descriptor conversion. Never skip excluded records.
 
@@ -70909,3 +70909,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (14.33s) and 37 with per-key assertions at 04:11 (14.77s).
   GOFLAGS=-race passed all 37 at 04:11 (32.81s). Temporary audits
   clear after each run. Load 12.12/12.40/12.35 exceeded eight.
+
+## CP4302 — Journal path allocation screen — 2026-12-27 SGT
+
+- [x] On fe8cf1bc9 agent-tools test PKG=./hat/hatCache with
+  RUN='^Test(JRN001|TR008EncryptedSegmentedJournal|CommandJournalReplay|SegmentedCommandJournal)'
+  passed 37 baseline checks at 04:13 (2.22s) and 46 at 04:14 (14.66s)
+  with eight journal workloads. test-fts073-controls first failed on
+  missing JRN001 registration (3.99s) then passed 61 tests at 04:15
+  (4.93s). Dry-run confirmed parity, race and paired targets.
+- [x] At 04:16 heavy TARGET=jrn001-parity passed eight workloads and
+  six required checks per build in 58.04s (40.64s and 15.89s compilation).
+  At 04:18 heavy TARGET=jrn001-race passed both builds in 113.33s
+  (74.77s and 32.62s compilation). Private scratch removed, cleanup
+  audits clear. verify-benchmark-md-update passed. BENCHMARK.md shows
+  six allocation reductions of 0.13–0.55% and two ties. No production
+  edit. The candidate leaves the entire record scan intact.
+- [ ] Defer jrn001-paired until host recovery and clean publication.
+  Load 11.60/12.49/12.38 exceeded eight. Require unchanged controls
+  and the CP4302 byte, allocation and latency gates.
+- [ ] Screen reuse of the bounded commandJournalReadBuffer across
+  segment boundaries in a single scan. Check retained binary payload
+  ownership, oversized records and mixed formats first. Keep the
+  CP4302 path slice unchanged for independent attribution.

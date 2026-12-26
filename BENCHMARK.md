@@ -49199,3 +49199,49 @@ both phases. Require at least 10% improvement in median time and median
 paired ratio for large and fanout, at most 5% slowdown elsewhere and
 no increase in bytes or allocations in any pair. Stop on first failure.
 No production change or latency claim.
+
+## CP4302 — JRN001 segmented journal scan — 2026-12-27
+
+Base fe8cf1bc9, Go 1.26.11 linux/amd64. Read each path directly
+from the sorted segment descriptors and visit the active path last.
+The candidate is a Go overlay. Preserve checkpoint handling, record
+decoding, filename validation, file size checks and callback order.
+RP099 addresses descriptor construction. M232 skipped corruption
+outside replay bounds and remains rejected.
+
+Use real binary SETSTR records with one mutation per archive plus
+one active record. Tail reads all entries for active, one, many and
+zstd (0, 1, 32 and 4 archives). Late requests one entry after sequence
+31 with 32 archives and checks HasMore. Replay and progress each
+use eight archives and a fresh trie. Recovery also includes open and
+close. Require exact records or replayed keys and both CP4300 and
+CP4301 checks, including race builds.
+
+Run `make jrn001-paired` only on clean synchronized master after parity
+and race pass. Require all load averages below eight, at most eight
+runnable and one pinned CPU. Use eight alternating 200 ms pairs per
+workload per phase. Require both arm spreads and paired ratio spread
+within 5%. Unchanged controls must match bytes and allocations exactly
+and every ratio must be within 5% of one. In comparisons require at
+least 512 B/op and one allocation saved for both many and late in every
+pair (32 archive path headers on amd64). Allow no resource increase
+in any pair and at most 5% slowdown in medians and median ratios for
+every workload. Stop at first failure.
+
+`make jrn001-parity` ran testing.AllocsPerRun(5) per workload.
+Each block marks one allocation saved per operation.
+
+| Workload | Baseline allocs | Direct allocs | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| active | 17 | 17 | 0 | 0.00% |
+| one | 47 | 47 | 0 | 0.00% |
+| many | 741 | 740 | 1 | 0.13% █ |
+| late | 736 | 735 | 1 | 0.14% █ |
+| zstd | 182 | 181 | 1 | 0.55% █ |
+| replay | 219 | 218 | 1 | 0.46% █ |
+| progress | 425 | 423 | 2 | 0.47% █ █ |
+| recovery | 497 | 495 | 2 | 0.40% █ █ |
+
+No latency or byte measurements yet. The largest relative allocation
+reduction is below 1%. Keep the overlay out of production pending
+stable matched measurements.
