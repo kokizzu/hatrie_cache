@@ -69442,3 +69442,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   returned zero. Reused prior measurements. No Go or timing changes.
 - [ ] Continue canonical ownership review outside this batch. The 162
   direct reference gaps cannot establish global eligibility.
+
+## CP4220 — sequential read-ahead and exact term counts — 2026-12-26
+
+- [x] Screened RPD-055 and FTS-076 against current source, tests and
+  prior attempts. Explicit whole-part prefetch regressed at zero latency.
+  There is no matching sequential chunk reader or count-only term caller.
+  Both parked. No candidate or new timing. See the source links and
+  retry conditions in REDPANDA_IDEAS.md and FTS_PRODUCT_IDEAS.md.
+- [x] At 19:24 SGT seven Redpanda and fifteen FTS audit cases passed.
+  Corrected the Redpanda count wording after the first check missed it.
+  Verified 55 sequential Redpanda IDs (23 overlaps, 23 parked, nine
+  exclusions) and all 76 supplementary FTS mappings. Core direct links
+  unchanged at 88/151, 98/163 and 120/154. Every temp audit returned zero.
+- [ ] Continue both source inventories. Gross primary count is 675,
+  or 676 audit IDs with CH-014b. Global eligibility remains unresolved.

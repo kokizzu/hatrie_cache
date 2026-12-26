@@ -11,7 +11,8 @@ added eight, bringing the count to 47. CP4178 brought the count to 48. CP4185
 adds one distinct reader-handle cache pattern, for 49 rows. CP4186 adds the
 post-read-error CPU-spin case, for 50 rows. CP4187 adds three distinct Cloud
 Topics storage patterns; CP4197 adds RPD-054 for R2's deficit-weighted
-reactor scheduler, for 54 rows total. It remains a
+reactor scheduler, bringing the total to 54. CP4220 adds chunk read-ahead
+for 55 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -138,6 +139,7 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-052 | Let any availability zone accept Cloud Topics writes directly to object storage, avoiding a single leader's cross-zone ingress path. | Redpanda 26.3 describes leaderless Cloud Topics writes and fewer cross-zone hops. Hatrie's current primary has no multi-zone topic writer or leaderless object-storage write path; `replicationGRPCStreamTarget` sends sequence-tagged flights through an ordered acknowledgement window. | RPD-003 is bounded ordered gRPC replication, not leaderless write ownership; RPD-022 explicitly relaxes durability timing, a different behavior. No exact local attempt or comparable workload was found. Exclude because adopting this architecture changes write ownership, acknowledgement, ordering, and failure behavior. Source: [Redpanda Streaming 26.3](https://www.redpanda.com/blog/redpanda-streaming-26-3). |
 | RPD-053 | Store offset-to-object metadata in a replicated LSM metastore whose WAL and manifest use Raft, whose SSTables live in object storage, and whose reads use a write-through local cache. | Redpanda describes per-metastore-partition LSM instances that track offsets, byte ranges, term boundaries, and compaction state; replicated manifests support failover and restore. Hatrie's `RemotePartRegistry` and `RemotePartCache` are bounded in-process helpers, not a durable replicated metadata store. | RPD-007/RPD-008/RPD-009 cover related metadata residency, demand load, and read boundaries but not a durable metadata service. No exact metastore attempt or workload exists; CH-020's copy-on-write map was rolled back after 1,024-entry replacement cost about 103 us, 213 KB, and 9 allocations versus about 20 ns and zero allocations for a raw map. Do not retry that map unchanged. Exclude because this adds distributed persistence, recovery, and freshness contracts. Source: [Cloud Topics: the metastore](https://www.redpanda.com/blog/cloud-topics-metastore). |
 | RPD-054 | Schedule reactor work classes with deficit-weighted round robin and cap each reactor tick at 64 coroutine resumes. | Redpanda R2 describes one reactor per core, staged I/O completions, work-class queues, and DWRR scheduling with up to 64 resumes per tick. Hatrie's `hatFiber.Scheduler` is a bounded, caller-driven FIFO round-robin scheduler with optional per-tenant step quotas; it has no reactor, I/O completion queues, or DWRR class weights. No non-test in-repository scheduler caller was found. `BenchmarkTU30StacklessScheduler` and `BenchmarkTT033TenantStepQuota` measure the existing scheduler, not DWRR. | RPD-019's adaptive partition concurrency, RPD-028's movable background workers, and RPD-039's waiter wake fan-out are adjacent but distinct scheduling layers. No RPD-054-specific attempt or failure exists. The rolled-back T042 partition-replay variants and C201 adaptive flush regression do not test DWRR; keep their no-retry boundaries separate. Park until a current production caller demonstrates scheduler overhead or unfair service, then require exact callback/fairness/cancellation parity and stable mixed-workload controls. Source: [R2: The engine of engines](https://www.redpanda.com/blog/r2-the-engine-of-engines). |
+| RPD-055 | [Redpanda 24.3 chunk prefetch](https://docs.redpanda.com/streaming/24.3/reference/properties/object-storage-properties/) lets a demand download trigger a configurable number of following chunks. Zero disables speculation. | RPD-010 covers requested ranges and RPD-024 bounds explicit parallel work. `RemotePartCache.Prefetch` validates and deduplicates supplied whole-part references. Its tests cover bounded concurrency, duplicate requests and stopping on errors. No next-chunk address or sequential reader contract exists there. | Park. Speculation changes loader calls, I/O and eviction. [Whole-part prefetch](REMOTE_PART_PREFETCH.md) was 1.49x slower without latency and 1.99x faster with a modeled 100 us delay. Neither result measures automatic read-ahead. Reopen only for an existing sequential range caller with an explicit speculative budget and measured wasted bytes, cache displacement and cancellation parity. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -170,8 +172,8 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 54-row screen classifies no implementation-ready candidates,
-twenty-three existing or partial overlaps, twenty-two conditional or parked patterns,
+The current 55-row screen classifies no implementation-ready candidates,
+twenty-three existing or partial overlaps, twenty-three conditional or parked patterns,
 and nine exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
