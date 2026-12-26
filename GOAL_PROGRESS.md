@@ -70492,3 +70492,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Load 11.55/13.07/12.89 with ten runnable prevented timing.
   Use benchmark-rpd101-tail-paired on clean synchronized master under
   CP4278 controls. No production edits or timing schedule consumed.
+
+## CP4280 — Split paired fixtures and controls — 2026-12-27
+
+- [x] At 01:52 SGT makefile-split-plan, makefile-split-apply and
+  makefile-split-verify extracted lines 1–274 of the 454-line
+  optimization-candidate-workflows.mk from bd90f44d0. The new
+  optimization-paired-fixtures.mk has 273 lines and the including
+  module has 182. Exact reconstruction passed. Six root Make recipe
+  previews matched across the boundary. test-fts073-controls passed
+  all 53 tests in 4.49s through the new include. The temporary plan
+  was removed and the temporary audit was empty. No recipe changed.
