@@ -229,7 +229,7 @@ that each mapping covers the source's full scope and remains current.
 | live-term-count | FTS-076 | held | CP4220 | No count-only caller. Enumeration and rank are distinct. |
 | selective-bigrams | FTS-077 | held | CP4230 | Need exact all-rare fallback and unchanged phrase metadata. |
 | reverse-wildcard-index | FTS-078 | held | CP4230 | No reverse dictionary with matching collation, escape and update semantics. |
-| prewhere-stream | CH-001 | represented | CP4251 | Single-source streaming supports PREWHERE. Specialized plans can combine predicates. |
+| prewhere-stream | CH-001 CH-U19 | represented | CP4252 | Single-source streaming supports PREWHERE. Specialized plans can combine predicates. |
 | ordered-mark-pruning | CH-002 | represented | CP4251 | Ordered JSON and typed columnar marks prune literal ranges. |
 | physical-part-pruning | CH-002 | represented | CP4251 | Validated parts permit a single-part fast path. Preserve multi-part fallback. |
 | partition-predicate-forwarding | CH-003 | represented | CP4251 | Optional CACHE and KEYS resolver retains WHERE evaluation. CP3300 found no concrete backend. |
@@ -245,7 +245,7 @@ that each mapping covers the source's full scope and remains current.
 | query-log-rotation | CH-04 | represented | CP4251 | Optional size and age limits bound SQLQueryLog archives. |
 | typed-storage-events | CH-05 | represented | CP4251 | Bounded in-memory event ring records part and merge activity. |
 | async-journal-dedup | CH-U01 CH-017 | represented | CP4251 | Durable keyed retries cost more. Keep persisted fingerprint compatibility. |
-| sql-mutation-dedup | CH-10 | represented | CP4251 | ExecuteSQLMutationIdempotent journals SQL retries separately. |
+| sql-mutation-dedup | CH-10 CH-U34 | represented | CP4252 | ExecuteSQLMutationIdempotent journals SQL retries separately. |
 | pipeline-insert-identity | C250 | represented | CP4251 | Optional durable AsyncInsertDeduplicator has no in-repository production constructor caller. |
 | async-http-wait | C203 | represented | CP4251 | Admission and durable completion remain distinct HTTP acknowledgment modes. |
 | projection-idempotency | C204 | represented | CP4251 | Projection and refreshed view metadata carry retry identity. |
@@ -255,7 +255,7 @@ that each mapping covers the source's full scope and remains current.
 | external-window-stream | CH-U05 | represented | CP4251 | Direct external streams support bounded window state. |
 | qualify-stage | C220 | represented | CP4251 | Post-window filtering precedes DISTINCT, sorting and limits. |
 | incremental-frame-window | C225 | represented | CP4251 | Repeated ordered frames reuse incremental state. |
-| limit-with-ties | C221 | represented | CP4251 | Boundary ties extend SQL limits deterministically. |
+| limit-with-ties | C221 CH-U45 | represented | CP4252 | Boundary ties extend SQL limits deterministically. |
 | journal-mutation-status | CH-U07 | represented | CP4251 | Journal sequences support restart-safe status. Live failure handles are process-local. |
 | mutation-progress | C238 | represented | CP4251 | Queue estimates derive remaining rows and elapsed progress at read time. |
 | projection-advice | CH-012 CH-17 CH-U10 | represented | CP4251 | Opt-in observations inform cost ranking. CP3335 found extra allocations and no production caller. |
@@ -270,3 +270,121 @@ that each mapping covers the source's full scope and remains current.
 | sql-distinct-state | CH-U42 | represented | CP4251 | SQL HLL state and merge validate precision and empty inputs. |
 | aggregate-combinators | CH-038 CH-36 | represented | CP4251 | SQL supports conditional, OrNull and state operations on supported aggregates. |
 | filtered-aggregate-state | CH-038 CH-36 CH-U44 | represented | CP4251 | Filtered state and merge forms preserve arity checks and FILTER composition. |
+| replica-repair-plan | CH-019 | represented | CP4252 | BuildReplicaPartRepairPlan orders bounded repairs from verified catalogs. |
+| repair-metadata-copy | CH-019 | held | CP4252 | CP3339 closed metadata copy reduction at unstable unchanged controls. |
+| incremental-part-objects | CH-022 TT-008 TR-09 | represented | CP4252 | Content-addressed changed objects and manifest chains support incremental backups. |
+| backup-file-integrity | TT-009 CH-U50 TR-11 | represented | CP4252 | Per-file hashes and sizes bind the verified backup. |
+| backup-log-boundary | CH-U50 TR-11 | represented | CP4252 | A consistent immutable file set binds exact part and WAL boundaries. |
+| backup-chunks | C241 | represented | CP4252 | Optional fixed-size chunks deduplicate below whole-file granularity. |
+| backup-attachment | C240 | represented | CP4252 | Read-only attachment queries backup data in place. |
+| parallel-restore | C242 | represented | CP4252 | Independent verified parts can copy concurrently. |
+| selective-restore | CH-023 | represented | CP4252 | Validated partitions or prefixes support atomic subset restore. |
+| part-quarantine | CH-024 | represented | CP4252 | PartCatalog verifies attach and restore around bounded detach. |
+| cache-checksum-validation | C244 | represented | CP4252 | PartManifest verifies part and column identity before reuse. |
+| backup-object-encryption | CH-49 | represented | CP4252 | Object storage supports authenticated payload and manifest rotation. |
+| compaction-priority-score | CH-025 | represented | CP4252 | CompactionPriorityPolicy weighs lag against reclaimable bytes. |
+| compaction-queue-priority | CH-U27 | represented | CP4252 | ScheduleWithPriority orders queued work by explicit priority. |
+| compaction-selection | CH-026 | represented | CP4252 | SelectionPolicy offers size-tiered and time-aware choices. |
+| compaction-control | CH-U35 | represented | CP4252 | CompactionController coalesces bounded targets and exposes job state. |
+| compaction-age | CH-027 | represented | CP4252 | Scheduler timestamps expose queue and work age. |
+| compaction-metrics | C239 | represented | CP4252 | Backlog and amplification describe maintenance costs. |
+| mutation-admission-window | CH-13 | represented | CP4252 | SQL mutation admission checks maintenance windows. |
+| system-parts | CH-U36 | represented | CP4252 | Provider supplies bounded deterministic part metadata. |
+| system-mutations | CH-U37 | represented | CP4252 | Provider supplies lifecycle rows by mutation identity. |
+| query-workers | CH-028 | represented | CP4252 | Per-query max_threads limits worker concurrency. |
+| identity-quota | CH-029 | represented | CP4252 | Sliding windows charge caller identities for resource use. |
+| query-step-limit | CH-030 | represented | CP4252 | MaxExecutionSteps checks cooperative executor work. |
+| query-shape-limits | C232 | represented | CP4252 | Row, join and intermediate limits constrain query complexity. |
+| query-cpu-budget | C233 | represented | CP4252 | CPU budgets use cooperative cancellation. |
+| memory-overcommit-wait | C230 | represented | CP4252 | Query admission can wait for memory before cancellation. |
+| workload-budgets | C231 | represented | CP4252 | Workload groups bound concurrency and memory per class. |
+| workload-priority | CH-U39 | represented | CP4252 | SQLWorkloadAdmission selects pending work by priority and class weights. |
+| table-memory-admission | CH-U24 | represented | CP4252 | Schema budgets limit logical rows across upsert and column batches. |
+| query-terminal-log | CH-031 | represented | CP4252 | SQLQueryManager can retain status as privacy-safe JSON lines. |
+| query-log-sampling | CH-U38 | represented | CP4252 | Seeded sampling bounds exported log volume. |
+| query-samples | CH-032 | represented | CP4252 | Sampled records expose query CPU, blocking and row counters. |
+| stage-profiler | C234 | represented | CP4252 | Stage records include elapsed time and bytes with optional boundary allocations. |
+| operator-memory-profile | CH-U26 | represented | CP4252 | RecordMemory aggregates bounded operator counters. |
+| part-task-profile | C235 | represented | CP4252 | Read and write profiles aggregate by part and column. |
+| distributed-fanout | CH-033 | represented | CP4252 | ExecuteSQLDistributedQuery bounds work and orders shard results. |
+| replica-range-read | CH-034 | represented | CP4252 | Round-robin assignment permits range retries. |
+| replica-partition-read | CH-20 | represented | CP4252 | Caller-assigned partitions stop on reader failure. |
+| ordered-limit-stop | CH-21 | represented | CP4252 | Ordered sources can stop early when source budgets permit. |
+| pruning-explain | CH-22 | represented | CP4252 | ExplainStep.Pruning reports scan and index decisions. |
+| skip-index-residual | CH-24 | represented | CP4252 | Residual counters describe usefulness in explain output. |
+| prefix-advice | CH-23 | represented | CP4252 | PrimaryPrefixRecommendations ranks equality before range without changing keys. |
+| skip-index-advice | CH-U11 | represented | CP4252 | SkipIndexRecommendations ranks supported JSON paths without installing indexes. |
+| index-rebuild-queue | CH-U12 | represented | CP4252 | SQLIndexRebuildQueue supports bounded priority scheduling. |
+| projection-refresh-status | CH-18 | represented | CP4252 | IncrementalProjectionRunner reports process-local lag and failures. |
+| view-budget | CH-19 | represented | CP4252 | Materialized view creation and refresh enforce storage admission. |
+| result-cache-entrypoints | CH-U08 | represented | CP4252 | ConfigureSQLResultCache opts materialized HatTrie queries into caching. |
+| result-cache-restore | CH-U09 | represented | CP4252 | Persist and Restore check versioned warm-start entries. |
+| result-dependencies | CH-U40 | represented | CP4252 | ResultCache indexes opt-in dependencies and restores them on reload. |
+| subquery-cache-scope | C205 | represented | CP4252 | Subqueries can control cache use independently. |
+| cache-determinism | C206 | represented | CP4252 | Eligibility excludes nondeterministic expressions. |
+| prepared-template-storage | CH-U41 | represented | CP4252 | Persistent prepared templates check schema versions. |
+| compiled-handles | C213 | represented | CP4252 | Compiled handles have bounded count and estimated bytes. |
+| column-statistics | C209 | represented | CP4252 | TypedTable.Stats records counts, extrema and nulls. |
+| column-histogram | C210 | represented | CP4252 | TypedTable.Histogram estimates selectivity. |
+| cardinality-join-order | C211 | represented | CP4252 | SourceCardinalityResolver informs ordering with deterministic fallback. |
+| typed-join-probe | C212 | represented | CP4252 | Numeric and boolean hash probes can avoid canonical strings. |
+| wasm-functions | C214 | represented | CP4252 | User functions run with explicit resource bounds. |
+| sql-dictionary-snapshot | CH-049 C215 | represented | CP4252 | Immutable refresh retains last good data under staleness limits. |
+| sql-dictionary-functions | CH-049 CH-U47 | represented | CP4252 | DICT_GET, DICT_GET_OR_DEFAULT and DICT_HAS expose miss behavior. |
+| sql-dictionary-pin | CH-U47 | held | CP4252 | The SQL function registry lacks expected-version checks. Separate pinned lookups do not cover it. |
+| dictionary-layout | C216 | represented | CP4252 | Cardinality and lookup shape guide layout choice. |
+| dictionary-cache | CH-27 | represented | CP4252 | Bounded hatDictionary offers batch refresh and optional stale fallback. |
+| dictionary-version | CH-28 | represented | CP4252 | VersionedSource supports pinned refresh and lookup provenance. |
+| dictionary-point-join | CH-29 | represented | CP4252 | EXTERNAL point joins can require a matching dictionary version. |
+| sql-asof | CH-036 CH-U46 | represented | CP4252 | Keyed temporal SQL matching supports constrained ASOF and ASOF LEFT joins. |
+| temporal-cursor | CH-43 | represented | CP4252 | TemporalTable.AsOfJoin reuses cursors with binary-search fallback. |
+| interval-treap | CH-44 | represented | CP4252 | Embedded subtree metadata replaces sorted interval bucket rebuilding. |
+| broadcast-planning | CH-45 | represented | CP4252 | GlobalJoinBroadcastPlanner bounds reuse by size and epoch. |
+| array-expansion | CH-037 | represented | CP4252 | Direct arrays and explicit nested paths support row expansion. |
+| spill-hash-partitions | C226 | represented | CP4252 | Partitioned hash joins spill bounded runs. |
+| join-overflow | C229 | represented | CP4252 | Auto, reject and spill preserve exact output without truncation. |
+| spill-bloom | CH-U14 | represented | CP4252 | SpillBloom filters bounded spill joins. |
+| runtime-join-bloom | CH-U14 | represented | CP4252 | Streaming CACHE equality joins can skip probes on definite misses. |
+| group-limit | C219 | represented | CP4252 | LIMIT BY bounds per-group output. |
+| group-limit-early-callback | C219 | held | CP4252 | CP4207 rejected early output that lost or delayed an ordered-source error. |
+| arg-extreme | CH-040 C224 | represented | CP4252 | Base argMin and argMax preserve deterministic ties and stream eligible global queries. |
+| arg-extreme-state | CH-37 | represented | CP4252 | Serialized scalar states support matching merge functions. |
+| grouping-sets | CH-041 | represented | CP4252 | Eligible grouping sets share one-pass state. |
+| sample-pushdown | CH-042 | represented | CP4252 | SampledSourceResolver enables repeatable storage sampling. |
+| sql-bitmap | CH-38 | represented | CP4252 | SQL bitmap aggregation and exact set operations exist. |
+| bitmap-selective-probes | CH-38 | held | CP4252 | CP4212 preserved AND and XOR work pending schedule 002. Engine CH-038 is unrelated. |
+| bitmap-json-sizing | CH-38 | held | CP4252 | CP4222 requires stable controls for exact-size output. |
+| adaptive-distinct | CH-39 | represented | CP4252 | AUTO_COUNT_DISTINCT promotes exact keys to HLL after the configured limit. |
+| bounded-group-array | CH-41 | represented | CP4252 | Literal limits stop evaluation after the first accepted values. |
+| window-exclusion | CH-42 | represented | CP4252 | Aggregate and arg-extreme windows support group frames and exclusions. |
+| json-scalar-materialization | CH-U20 C248 | represented | CP4252 | Requested paths materialize into aligned scalar columns with presence and validity bits. |
+| json-path-promotion | CH-31 C248 | represented | CP4252 | Repeated paths can be promoted with source generation checks. |
+| json-scalar-adapter | CH-044 C248 | represented | CP4252 | Bounded HatTrie adapter falls back on cold paths. |
+| json-scalar-topn | CH-U20 | represented | CP4252 | Bounded JSON_VALUE ordering can consume typed paths. |
+| json-scalar-group | CH-U20 | represented | CP4252 | Narrow JSON_VALUE grouped counts reuse scalar columns. |
+| map-path-projection | CH-045 CH-30 | represented | CP4252 | Optional map resolver receives only supported object-rooted paths. |
+| json-path-construction | CH-31 | held | CP4252 | CP4242 requires stable paired controls before timing path reuse. |
+| columnar-framing | CH-046 | represented | CP4252 | Typed HTTP blocks use per-column framing. |
+| adaptive-numeric-codecs | C247 | represented | CP4252 | Delta and Gorilla encoding retain raw fallback. |
+| parallel-format-parse | CH-047 | represented | CP4252 | NDJSON and CSV parsing can run in parallel with ordered results. |
+| stream-record-import | CH-U21 | represented | CP4252 | CSV and JSONEachRow readers bound ingestion one record at a time. |
+| csv-import-recovery | CH-U21 | held | CP4252 | CP4238 deferred matched bounded-reader controls. |
+| json-import-recovery | CH-U21 | held | CP4252 | CP4240 requires null-row parity and stable controls on five workloads. |
+| column-batch-append | CH-U22 | represented | CP4252 | AppendColumnar validates complete scalar batches. |
+| async-queue-monitor | CH-U23 | represented | CP4252 | Queue registry exposes status and flush controls. |
+| columnar-predicates | CH-048 | represented | CP4252 | Direct string, literal range and null kernels retain fallback. |
+| field-bound-between | CH-048 | held | CP4252 | CP4208 rejected the field-bound kernel after a result budget violation. |
+| decimal-kernels | CH-U15 | represented | CP4252 | Fixed-width arithmetic checks overflow and compares decimal words. |
+| decimal-codecs | CH-32 | represented | CP4252 | RowBinary carries Decimal128 and Decimal256 schema metadata. |
+| uuid-fixed-storage | CH-33 | held | CP4252 | Reverted after slower physical scans and more expensive public reads. Do not retry unchanged. |
+| typed-ip | CH-34 | represented | CP4252 | RowBinary supports typed IPv4 and IPv6 values. |
+| typed-ip-json | CH-34 | held | CP4252 | CP4229 deferred CPU and allocation controls for JSON output. |
+| enum-codecs | CH-35 | represented | CP4252 | Enum8 and Enum16 enforce schema labels and codes. |
+| adaptive-dictionary | CH-U16 | represented | CP4252 | A bounded first batch informs typed-table string admission. |
+| packed-string-column | CH-51 | represented | CP4252 | LowCardinalityStringColumn packs codes and supports HLC1 snapshots. |
+| adaptive-uint-set | CH-U17 | represented | CP4252 | Uint64Set selects an exact sorted, bitmap or hash layout. |
+| kafka-batch-adapter | CH-46 | represented | CP4252 | Atomic batch application and partition checkpoints support replay. |
+| offset-inspection | C249 | represented | CP4252 | Read-only offset inspection leaves consumer position unchanged. |
+| remote-table-ranges | CH-47 | represented | CP4252 | RemoteTableFunctionResolver handles HTTP ranges and S3 endpoint mapping. |
+| schema-inference | CH-48 | represented | CP4252 | Bounded inference uses conservative JSON fallback. |
+| rowbinary-stream | CH-50 | represented | CP4252 | HTTP output and bounded embedded or HTTP input use RowBinary. |

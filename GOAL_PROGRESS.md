@@ -69953,3 +69953,37 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   245 mechanisms (128 represented, 50 excluded, 67 held).
 - [ ] Reconcile 485 remaining IDs before reporting global eligibility.
   No production code changed or benchmark timing ran.
+
+## CP4252 — Remaining ClickHouse adoption and rejection records — 2026-12-26
+
+- [x] Used the four primary tables and INSPIRATION_CROSSWALK.md to
+  separate adoption from further optimization. CH-U19, CH-U34 and
+  CH-U45 extend the existing PREWHERE, SQL retry and WITH TIES rows.
+  CH-022 shares incremental objects with TT-008 and TR-09. TT-009
+  covers file integrity while CH-U50 and TR-11 also bind WAL boundaries.
+  C241 chunks, C242 restore workers and CH-023 selection are distinct.
+- [x] Corrected two stale Product gaps. In hat/hatSql, result_cache.go
+  exposes InvalidateDependency and result_cache_persistence.go rebuilds
+  the index. chu40_dependency_invalidation_test.go covers selective
+  removal, persistence and default-off behavior. BENCHMARK.md records
+  256.2 ns/op default, 270.0 versioned with dependencies and 262.1
+  explicit, all 344 B/op and three allocations on one-row hits.
+  external_dictionary_test.go covers registry functions, refresh failure
+  and expiry. The CH-28 version pin is separate from CH-049 and C215.
+- [x] Keep CH-33 fixed UUID storage closed. Physical scans took 1.99x
+  and public reads 2.93x with 48 additional B/op. CP4207 lost or delayed
+  source errors on early LIMIT BY callbacks. CP4208 returned 21 rows
+  under a one-byte result budget. CP3339 closed the metadata-copy
+  controls. None of these failures invalidates the underlying APIs.
+- [x] CP4212 selective bitmap work belongs to Backlog CH-38. Keep it
+  separate from Engine CH-038 combinators and CP4222 JSON sizing.
+  C248 covers reusable scalar paths with fallback, not arbitrary maps.
+  At 22:18 SGT load 21.89/17.81/16.68 and 16 runnable exceeded 8/8.
+- [x] At 22:18 SGT the six catalog checks passed in 1.08s including
+  seven adoption tests. Six immediate temporary-file audits returned zero.
+  Direct ID comparison found all 206 ClickHouse rows indexed (51 Engine,
+  50 Product, 51 Backlog, 54 Round 2). Added 112 ClickHouse IDs and
+  four related backup IDs. Coverage is 391/760 IDs, 470 edges and 363
+  mechanisms (235 represented, 50 excluded, 78 held).
+- [ ] Reconcile the remaining 369 IDs before deriving global eligibility.
+  This documentation checkpoint has no new performance measurements.
