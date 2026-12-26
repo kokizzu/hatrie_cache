@@ -71101,6 +71101,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] At 05:15 nine audit tests passed. All 138 Redpanda and 128 FTS
   rows mapped. 887 IDs and 1,061 edges yield 835 mechanisms, with
   557 represented, 143 excluded, 135 held and zero ready for production.
-- [ ] Compare RPD-132 cold and concurrent retained heap. Run rpd132-paired
-  only after host recovery and pass unchanged controls before comparison.
-  Load 10.08/11.30/12.18 exceeded eight. Keep the strong slot closed.
+- [x] CP4311 compared RPD-132 retained heap and rejected the weak slot.
+  Timing superseded by the memory regression. Keep both slots closed.
+
+## CP4311 — Compact reader retention — 2026-12-27
+
+- [x] At 05:18 SGT test-fts073-controls failed on the missing heap
+  parser (5.22s), then passed 69 tests at 05:19 (5.78s). Dry-run
+  verified heap and paired targets.
+- [x] At 05:19 agent-tools heavy TARGET=rpd132-heap verified eight
+  workloads and eight checks per build before profiling (15.65s and
+  1.23s builds, 19.24s total). The gate failed as recorded in
+  BENCHMARK.md. All eight cold pairs retained 136 additional bytes
+  including startup. Two concurrent pairs also increased after release.
+  The overlay never entered production. No timing or rollback required.
+- [x] At 05:20 the timing closure test failed on missing compact_run
+  (5.23s), then 71 controller tests passed (5.08s). The rpd132-paired
+  entry point rejected the closed schedule in 0.12s without creating
+  either receipt. Test directories verified absent and cleanup clear.

@@ -1189,7 +1189,55 @@ def audit_run(parity_only=False):
     return paired_binaries(RPD061, audit_overlay, parity_only)
 
 
-def paired_binaries(spec, overlay, parity_only=False, race=False):
+def compact_run(mode):
+    if mode == "paired":
+        raise RuntimeError("RPD-132 timing closed by CP4311 after retained heap regression")
+    return paired_binaries(RPD132, compact_reader_overlay, True, mode == "race", heap=mode == "heap")
+
+
+def compact_heap_sample(output, mode):
+    lines = [line for line in output.splitlines() if "RPD132-heap " in line]
+    match = re.fullmatch(r".*RPD132-heap (cold|concurrent) startup=(\d+) held=(\d+) released=(\d+)",
+                         lines[0]) if len(lines) == 1 else None
+    if (not match or match[1] != mode or int(match[2]) == 0
+            or int(match[3]) < 12288 * (8 if mode == "concurrent" else 1)
+            or "--- PASS: TestCompactReadRetainedHeap " not in output):
+        raise ValueError("missing or invalid compact heap observation")
+    return tuple(map(int, match.groups()[1:]))
+
+
+def compact_heap_passes(pairs):
+    return len(pairs) == 8 and all(all(y <= x for x, y in zip(a, b, strict=True)) for a, b in pairs)
+
+
+def compact_heap(commands, tmp, env):
+    # One process per observation. Never collect timing under heap profiling.
+    passed = True
+    for mode in ("cold", "concurrent"):
+        settings = dict(env, RPD132_HEAP=mode, GOMAXPROCS="4", GODEBUG="memprofilerate=1")
+        pairs = []
+        for step in range(8):
+            observations = {}
+            order = ("primary", RPD132.candidate)
+            for arm in (order if step % 2 == 0 else order[::-1]):
+                result = subprocess.run([commands[arm], "-test.v", "-test.cpu=4",
+                                         "-test.run=^TestCompactReadRetainedHeap$"],
+                                        cwd=tmp, env=settings, text=True, stdout=subprocess.PIPE)
+                if result.returncode:
+                    print(result.stdout)
+                    result.check_returncode()
+                observations[arm] = compact_heap_sample(result.stdout, mode)
+            pairs.append(tuple(observations[arm] for arm in order))
+        print(mode, "primary/candidate startup,held,released", pairs, flush=True)
+        if not compact_heap_passes(pairs):
+            print(mode, "retained heap regression", flush=True)
+            passed = False
+    return passed
+
+
+def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
+    if heap and (spec != RPD132 or not parity_only or race):
+        raise ValueError("compact heap requires isolated non-race builds")
     if race and not parity_only:
         raise ValueError("race builds cannot be timed")
     metadata = {}
@@ -1253,6 +1301,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     metadata[arm + "_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
                 commands[arm] = binary
                 print(f"{arm}: verified {len(spec.cells)} workloads and {len(spec.required)} extra checks")
+            if heap:
+                return compact_heap(commands, tmp, env)
             if parity_only:
                 return True
             if primary() != metadata["head"]:
@@ -1341,7 +1391,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
-    group.add_argument("--rpd132", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
     group.add_argument("--fts123", choices=("parity", "race", "paired"))
@@ -1386,7 +1436,7 @@ if __name__ == "__main__":
             ok = paired_binaries(RPD102, compact_prefix_overlay, args.rpd102 != "paired", args.rpd102 == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd132:
-            ok = paired_binaries(RPD132, compact_reader_overlay, args.rpd132 != "paired", args.rpd132 == "race")
+            ok = compact_run(args.rpd132)
             raise SystemExit(0 if ok else 1)
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")

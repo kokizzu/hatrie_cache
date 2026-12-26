@@ -9,6 +9,43 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_closed_compact_timing(self):
+        with patch.object(gate, "paired_binaries") as build:
+            with self.assertRaisesRegex(RuntimeError, "CP4311"):
+                gate.compact_run("paired")
+            build.assert_not_called()
+            gate.compact_run("heap")
+            build.assert_called_once_with(gate.RPD132, gate.compact_reader_overlay, True, False, heap=True)
+
+    def test_compact_heap_order(self):
+        calls = []
+
+        def run(args, env, **kwargs):
+            mode = env["RPD132_HEAP"]
+            calls.append((mode, args[0]))
+            self.assertEqual(env["GODEBUG"], "memprofilerate=1")
+            held = 12288 if mode == "cold" else 98304
+            extra = 16 if len(calls) == 31 else 0
+            line = f"RPD132-heap {mode} startup=144 held={held} released={extra}\n"
+            return Mock(returncode=0, stdout=line + "--- PASS: TestCompactReadRetainedHeap (0.01s)\n")
+
+        with patch.object(gate.subprocess, "run", run), patch("builtins.print"):
+            self.assertFalse(gate.compact_heap({"primary": "a", "weak": "b"}, ".", {}))
+        self.assertEqual(calls, [(mode, arm) for mode in ("cold", "concurrent") for arm in "abba"*4])
+
+    def test_compact_heap(self):
+        line = "    fixture.go:13: RPD132-heap cold startup=144 held=12288 released=0\n"
+        passed = "--- PASS: TestCompactReadRetainedHeap (0.01s)\n"
+        self.assertEqual(gate.compact_heap_sample(line + passed, "cold"), (144, 12288, 0))
+        for invalid in (line, passed, line + line + passed, line.replace("cold", "concurrent") + passed,
+                        line.replace("12288", "0") + passed, line.replace("144", "0") + passed):
+            with self.assertRaises(ValueError):
+                gate.compact_heap_sample(invalid, "cold")
+        base = (144, 12288, 0)
+        for sample in (base, (160, 12288, 0), (144, 12289, 0), (144, 12288, 1)):
+            self.assertEqual(gate.compact_heap_passes([(base, base)] * 7 + [(base, sample)]), sample == base)
+        self.assertFalse(gate.compact_heap_passes([(base, base)] * 7))
+
     def test_strict_schedule_stops_after_first_failed_workload(self):
         for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.FTS112, gate.FTS113,
                      gate.FTS114, gate.FTS122, gate.FTS123, gate.FTS127, gate.FTS128, gate.RPD101, gate.RPD102, gate.RPD132, gate.SUB001,

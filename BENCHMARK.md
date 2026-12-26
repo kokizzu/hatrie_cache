@@ -49565,3 +49565,53 @@ for small, batch and noise, at most 5% slowdown elsewhere and no increase
 in bytes or allocations in any pair. Stop at first failure. Require a
 separate cold and concurrent retained-heap comparison before adoption.
 No timing or retained-heap improvement claimed.
+
+## CP4311 — Reject RPD-132 weak reader slot — 2026-12-27
+
+`make rpd132-heap` compared the CP4310 overlay against b1b64daba on
+Go 1.26.11 linux/amd64. Each pair ran in two fresh processes with four
+CPUs and GODEBUG=memprofilerate=1 from startup. Eight pairs alternated
+primary first and weak first. Cold reads one 12 KiB compressed-frame
+payload. Concurrent releases eight workers together for 16 reads each
+of the same frame. No speed measurements were made under profiling.
+
+Count live heap bytes at compact_compression.go package initialization
+and under CompactProtocol.Read separately. Exclude unrelated process
+allocations. Force three collections before each snapshot because
+MemProfile can lag two cycles. Require the initial profile to contain
+codec startup allocations and no prior reads. Verify history allocations
+and the expected payload volume. Keep one output per worker alive for
+the positive control, then clear all outputs. Every held-minus-released
+difference matched the 12,288 or 98,304 expected payload bytes.
+
+Reject any pair with an increase at startup, while held or after release.
+The initialization cost alone rose from 144 to 264 bytes in all 16 pairs.
+The following read-stack counts exclude that fixed cost. Delta is weak
+minus primary after release, in bytes.
+
+| Workload | Pair | Primary held | Weak held | Primary released | Weak released | Delta |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| cold | 1 | 12288 | 12304 | 0 | 16 | 16 |
+| cold | 2 | 12288 | 12304 | 0 | 16 | 16 |
+| cold | 3 | 12288 | 12304 | 0 | 16 | 16 |
+| cold | 4 | 12288 | 12304 | 0 | 16 | 16 |
+| cold | 5 | 12288 | 12304 | 0 | 16 | 16 |
+| cold | 6 | 12288 | 12304 | 0 | 16 | 16 |
+| cold | 7 | 12288 | 12304 | 0 | 16 | 16 |
+| cold | 8 | 12288 | 12304 | 0 | 16 | 16 |
+| concurrent | 1 | 99424 | 98592 | 1120 | 288 | -832 |
+| concurrent | 2 | 98528 | 98480 | 224 | 176 | -48 |
+| concurrent | 3 | 98576 | 98320 | 272 | 16 | -256 |
+| concurrent | 4 | 98576 | 98592 | 272 | 288 | 16 |
+| concurrent | 5 | 98464 | 98368 | 160 | 64 | -96 |
+| concurrent | 6 | 99200 | 98432 | 896 | 128 | -768 |
+| concurrent | 7 | 98352 | 98320 | 48 | 16 | -32 |
+| concurrent | 8 | 98528 | 98704 | 224 | 400 | 176 |
+
+The weak reference allowed the inflater to expire, but the channel and
+bookkeeping still cost 136 additional bytes in every cold pair. Concurrent
+read-stack differences varied and two pairs increased. Do not infer a
+general concurrency benefit. The earlier six saved warm allocations
+do not satisfy the retained-memory gate. Reject this design and retire
+`rpd132-paired` before timing. Keep both the permanent and weak slots
+closed unless a materially different ownership strategy is proposed.
