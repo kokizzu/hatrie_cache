@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the preregistered paired TT-011 restore calibration or comparison."""
+"""Retain the TT-011 paired protocol for review. Schedule 002 is closed."""
 
 from __future__ import annotations
 
@@ -299,7 +299,12 @@ def run_benchmark(
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=("aa", "compare"), required=True)
-    args = parser.parse_args()
+    parser.parse_args()
+    print("schedule=002 closed reason=snapshot_error_precedence_CP4209 runner_not_invoked")
+    return 3
+
+
+def run_protocol(args: argparse.Namespace) -> int:
     repo = Path(__file__).resolve().parents[1]
     try:
         initial_sample, initial_failures = inspect_current_host()

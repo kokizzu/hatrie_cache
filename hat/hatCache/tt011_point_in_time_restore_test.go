@@ -1,6 +1,9 @@
 package hatCache
 
 import (
+	"encoding/base64"
+	"errors"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -151,6 +154,23 @@ func TestRestoreBackupBundlePointInTimeRejectsSequenceBeforeSnapshot(t *testing.
 	if err == nil || !containsRestoreError(err, "before snapshot checkpoint") {
 		t.Fatalf("RestoreBackupBundle(before snapshot) error = %v", err)
 	}
+
+	t.Run("invalid snapshot bytes take precedence", func(t *testing.T) {
+		// Padding ends the first 1024 encoded bytes. The next quartet
+		// cannot belong to the same base64 value, even across reads.
+		encoded := strings.Repeat("A", 1020) + "YQ==Yg=="
+		snapshot := []byte(`{"version":1,"journal_sequence":2,"entries":[{"key":"one","type":"bytes","bytes":"` + encoded + `"}]}`)
+		broken := rebuildBackupBundleWithSnapshot(t, bundlePath, snapshot)
+		destination := filepath.Join(t.TempDir(), "restored")
+		_, err := RestoreBackupBundle(broken, destination, BackupBundleRestoreOptions{MaxJournalSequence: 1})
+		var corrupt base64.CorruptInputError
+		if !errors.As(err, &corrupt) {
+			t.Fatalf("expected malformed snapshot bytes before checkpoint error, got %v", err)
+		}
+		if _, err := os.Stat(destination); !os.IsNotExist(err) {
+			t.Fatalf("expected unpublished destination, stat error = %v", err)
+		}
+	})
 }
 
 func TestRestoreBackupBundlePointInTimeRejectsSequenceAfterBackup(t *testing.T) {

@@ -3,6 +3,10 @@
 test-optimization-primary-fixtures:
 	bash scripts/test_primary_fixtures.sh
 
+.PHONY: test-tt011-primary-fixtures
+test-tt011-primary-fixtures:
+	bash scripts/test_primary_fixtures.sh tt011
+
 .PHONY: test-tt024-primary-fixtures
 test-tt024-primary-fixtures:
 	bash scripts/test_primary_fixtures.sh tt024

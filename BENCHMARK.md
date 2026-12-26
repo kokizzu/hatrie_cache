@@ -31962,7 +31962,18 @@ BenchmarkTT011RestorePointInTime-32    10  3554853 ns/op  420585 B/op  1589 allo
 BenchmarkTT011RestorePointInTime-32    10  3372322 ns/op  422644 B/op  1591 allocs/op
 ```
 
-### TT011-PIT-PAIRED-2S-10PAIR-002 (preregistered; no timing run yet)
+### TT011-PIT-PAIRED-2S-10PAIR-002 (closed for snapshot error precedence)
+
+CP4209, 2026-12-26. The metadata-only scan changed the error returned by
+`RestoreBackupBundle` for a JSON snapshot at checkpoint 2 and requested
+sequence 1. A bytes entry had padding at the end of the first 1024 encoded
+bytes followed by another quartet. The streaming check accepted each chunk,
+but the full loader rejected the value with `base64.CorruptInputError`.
+The shortcut reported the checkpoint error first. Reverted before timing.
+Keep this protocol closed. Any new design must preserve full snapshot
+validation and error precedence, including the regression in
+`TestRestoreBackupBundlePointInTimeRejectsSequenceBeforeSnapshot`.
+The historical plan follows.
 
 This schedule replaces the separated `10x`/`count=5` comparison above. Run the
 default complete-restore control and point-in-time restore as separate

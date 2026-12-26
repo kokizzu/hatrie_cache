@@ -19,6 +19,16 @@ from tt011_restore_paired_benchmark import (
 
 
 class TT011PairedBenchmarkTests(unittest.TestCase):
+    def test_retired_metadata_scan_stops_before_host_inspection(self) -> None:
+        for mode in ("aa", "compare"):
+            with (
+                self.subTest(mode=mode),
+                mock.patch("sys.argv", ["runner", "--mode", mode]),
+                mock.patch.object(paired, "inspect_current_host", side_effect=OSError()) as host,
+            ):
+                self.assertEqual(paired.main(), 3)
+                host.assert_not_called()
+
     def test_pair_schedule_alternates_arm_order_for_each_workload(self) -> None:
         schedule = build_pair_schedule(2)
 

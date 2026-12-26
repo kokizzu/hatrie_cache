@@ -3,6 +3,7 @@
 set -euo pipefail
 umask 077
 base=$(git rev-parse HEAD)
+repo=$PWD
 scratch=$(mktemp -d /tmp/hatrie-primary-fixtures.XXXXXXXX)
 cleanup() {
     printf 'cleanup_preview=%s\n' "$scratch"
@@ -16,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    tt011) fixtures=(hat/hatCache/tt011_point_in_time_restore_test.go) ;;
     limit-by) fixtures=(hat/hatSql/limit_by_source_error_test.go)
               git show :hat/hatSql/limit_by_test.go > "$scratch/hat/hatSql/limit_by_test.go" ;;
     ch048) fixtures=(hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go
@@ -34,6 +36,22 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == tt011 ]]; then
+    source_file=hat/hatCache/backup_restore.go
+    for arm in primary candidate; do
+        if [[ $arm == candidate ]]; then
+            if cmp -s "$source_file" "$repo/$source_file"; then
+                echo 'candidate identical to primary, reusing primary result'
+                break
+            fi
+            cp -- "$repo/$source_file" "$source_file"
+        fi
+        echo "arm=$arm"
+        go test -count=1 -v -run '^TestRestoreBackupBundlePointInTime' ./hat/hatCache | tee checks.log
+        grep -q 'PASS: TestRestoreBackupBundlePointInTimeRejectsSequenceBeforeSnapshot/invalid_snapshot_bytes_take_precedence ' checks.log
+    done
+    exit 0
+fi
 if [[ ${1:-} == limit-by ]]; then
     go test -count=1 -v -run '^TestSQLLimitBy' ./hat/hatSql | tee checks.log
     grep -q '^--- PASS: TestSQLLimitByIndexedOrderCallbackPreservesConfiguredBudgetFallback ' checks.log

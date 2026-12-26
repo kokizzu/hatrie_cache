@@ -69275,3 +69275,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   closure guard. All ten controller checks passed after the change (0.43s).
   `benchmark-ch048-between-thread-cpu` refused schedule 002 before launch
   (controller exit 3, Make exit 2). No calibration or timing ran.
+
+## CP4209 — Reject TT-011 metadata-only snapshot scan — 2026-12-26
+
+- [x] At 18:02 SGT, `test-tt011-primary-fixtures` passed on 9ecc3f305
+  and failed with only the local restore file overlaid (69.60s total).
+  A malformed byte value spanning decoder reads lost its corruption
+  error to the later checkpoint check. See BENCHMARK.md for the input.
+- [x] Removed the unpublished shortcut. At 18:04 SGT the same target
+  passed all five point-in-time tests (87.06s), including the corruption
+  error and absent destination. The runner verified identical sources
+  and avoided a second compile. Both private scratch directories were
+  removed. Immediate temporary inventories were empty.
+- [x] Both mocked modes reached host inspection before the closure guard.
+  All ten paired harness tests passed after it (0.32s). The paired AA
+  and candidate Make targets both reported schedule 002 closed before
+  host inspection (controller exit 3, Make exit 2). No timing ran.
