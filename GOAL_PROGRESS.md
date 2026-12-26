@@ -68914,3 +68914,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - No Go test or benchmark ran. The inventory command `make -s inspect-core-catalog-crosswalk` and the immediate owned-temp audit both completed; the audit reported `total: 0`, `remaining: []`. No source or candidate schedule changed.
 - [x] 2026-12-26 07:44 (0:04) Screened the 34 Round 2 rows without direct Product references; found 0 currently eligible under the existing production-path and behavior-preservation gate. Catalog validation passed, the owned-temp audit was empty, and the checkpoint was published.
 - Publication receipt: CP4182 commit `0237da5c05bb8e8feee6dfec44ba052e5802e74d` is on `origin/master`; post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
+
+## CP4183 — first five unlinked Engine rows — 2026-12-26
+
+- Reused existing current-primary evidence for Engine `CH-004`, `CH-010`, `CH-011`, `CH-013`, and `CH-014` rather than repeating their tests or benchmarks. Recorded their exact/adjacent catalog relationships, caller limits, measured tradeoffs, and prior holds in `INSPIRATION_CROSSWALK.md`.
+- Deduplicated `CH-013` with Round 2 `C207` and FTS `FTS-030`; deduplicated `CH-014` with Backlog `CH-07`. Supplementary Engine `CH-014b` is the same mutation-dependency-graph owner as Backlog `CH-14`, distinct from `CH-014`; the queue has no non-test constructor caller.
+- Result: `0/5` primary Engine rows and `0/1` supplementary Engine audit row currently eligible under the existing-path and behavior-preservation gate. No direct Product reference denominator changed; the global eligible count remains unknown.
+- No Go test or benchmark ran. Existing recorded tests and measurements were reused. Documentation validation and exact diff review passed; the immediate owned-temp audit reported `total: 0`, `remaining: []`. Publication is pending.

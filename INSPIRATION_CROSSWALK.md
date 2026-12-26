@@ -3571,3 +3571,29 @@ does not assert that every one of these IDs has an exact semantic counterpart
 in another catalog, and it does not reduce the 34-row Product-reference gap.
 The global deduplicated eligible count remains unknown until all source-row
 identity edges and adoption states are reconciled.
+
+### Engine CH-004/CH-010/CH-011/CH-013/CH-014 source reconciliation — CP4183
+
+These are the first five primary Engine IDs in the current no-direct-Product-
+reference list. Their exact overlap and eligibility state is:
+
+| Engine row | Cross-catalog identity | Current-primary evidence and disposition |
+| --- | --- | --- |
+| `CH-004` | No exact Product or Round 2 row. Backlog `CH-04` is query-log rotation, not `FINAL`. | Explicit `FINAL` semantics add query behavior. Native pushdown is opt-in, and no non-test source implements `SQLFinalSourceResolver`; the synthetic speedup does not establish an application path. Exclude. |
+| `CH-010` | No exact Product row. Backlog `CH-18` is projection refresh status; Round 2 `T224` is conditional-index admission. | `GeneratedMode` is opt-in and has no non-test application caller or SQL DDL integration. The current explicit-default path is neutral in bytes/allocations; the proposed copy-depth change remains held. Exclude. |
+| `CH-011` | No exact Product row. Backlog `CH-18`/`CH-19` and Round 2 `C204` are related projection concerns, not this owner. | Projection create/drop/refresh adds SQL-session behavior and has no in-repository application caller. The synthetic snapshot hit does not measure build/refresh or an existing application path; notification coalescing remains held for semantic and single-notification cost. Exclude. |
+| `CH-013` | Round 2 `C207` and FTS `FTS-030` are the same bounded source-version predicate-match cache owner. | The opt-in cache has no non-test constructor caller. Existing cold/warm samples are not a paired A/A; preserve the source-version bypass rules. Deduplicate once under `CH-013`/`C207`; exclude from current-path eligibility. |
+| `CH-014` | Backlog `CH-07` is the exact decompressed-column cache owner. It is distinct from Engine `CH-014b` and Backlog `CH-14`. | The decompressed-block cache is default-off, requires compressed batches, and has no non-test in-repository configuration. The repeated full-range result includes a retained 1,073,152-byte layout cost; the selective probe was not a win. Deduplicate with `CH-07`; exclude. |
+
+Supplementary Engine `CH-014b` is outside the 668 primary-row sum but is part
+of the 151 Engine audit IDs. It is the same mutation-dependency-graph owner as
+Backlog `CH-14`, not the decompressed-block cache in `CH-014`. The ready-heap
+path has a large empty-poll microbenchmark win, but the queue is opt-in and a
+search found no non-test `NewSQLMutationDependencyQueue` caller. Deduplicate
+the two IDs to one represented capability and exclude it from remaining
+current-path eligibility.
+
+This batch has `0/5` eligible primary Engine rows and `0/1` supplementary
+Engine audit rows. It does not change direct Product-reference totals (Engine
+remains 88/151), and it does not close the remaining Engine, Backlog, Redpanda,
+or FTS identity edges or establish the global eligible count.
