@@ -69661,3 +69661,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue linked-row review. Zero new candidates in these four rows.
   Global eligibility remains unresolved. No production changes or timing
   runs. Host load 19.14/19.19/19.07 exceeded 8.
+
+## CP4235 — External table CSV export — 2026-12-26
+
+- [x] On e82d408e2 the agent-tools test baseline passed both CSV tests
+  in 18.77s before prototyping. Kept Get and tested record reuse and
+  built-in string handling. No export-specific rejection found. The
+  CH-U21 and SQLCSV import paths are separate. Pivot grouping had no
+  in-tree application caller and was set aside.
+- [x] At 20:37 SGT test-sql-csv-export-primary passed in 41.52s. The
+  final fixture with five explicit parity cases and benchmark entry
+  points passed at 20:39 in 81.84s. Neither heavy run queued. Both
+  confirmed 33.4–66.3% fewer allocations for 256 rows, with no output
+  capacity increase. See BENCHMARK.md for controls and per-case counts.
+  Verified both scratch removals and three empty immediate temp audits.
+- [ ] Add paired runner coverage and require stable unchanged controls
+  before time and heap qualification. Load 34.75/25.46/21.24 exceeded
+  the limit of 8. No production edits or speed claim.

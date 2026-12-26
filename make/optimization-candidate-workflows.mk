@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-sql-csv-export-primary
+test-sql-csv-export-primary:
+	bash scripts/test_primary_fixtures.sh csv-export
+
 .PHONY: test-monitoring-entries-json-primary
 test-monitoring-entries-json-primary:
 	bash scripts/test_primary_fixtures.sh entries-json

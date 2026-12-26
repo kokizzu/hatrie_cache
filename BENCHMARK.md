@@ -50,6 +50,42 @@ under `recovery-artifacts/entries-json-001/`. An unstable control prevents
 even the direct encoder warmup. Each comparison must save at least one
 median allocation, including the empty page.
 
+## SQL CSV export screen 001
+
+CH-U21 covers streaming input. SQLCSV-IMPORT-READALL-REUSE-001 changed
+byte import. Neither measures the public ExportCSV example in SQL.md.
+No previous rejection of export record reuse was found. Keep Get and
+the snapshot contract. Test one call-local record with every cell
+overwritten, passing exact strings through and formatting other values
+as before. Require identical bytes, errors and independently owned output.
+
+On header only, one text row and 256 rows each of text, mixed and sparse
+data, require three identical unchanged allocation pairs (20 calls per
+arm) before three alternating comparisons. Allow no allocation or output
+capacity increase in any cell and require at least 20% fewer allocations
+in each 256-row case. Before promotion require the bitmap JSON host and
+pairing rules, stable controls on all five workloads, no median B/op
+increase, at most 1.03× median time per cell and at least 10% lower
+median time on text and mixed batches.
+
+On e82d408e2 with the test fixture, Go 1.26.11 linux/amd64, all three
+allocation pairs per workload agreed. Values are allocations per export
+including Get. Each block represents about five percentage points saved.
+
+| Input | Primary | Reuse | Reduction | Savings |
+| --- | ---: | ---: | ---: | --- |
+| Header only | 4 | 4 | 0.0% |  |
+| One text row | 11 | 8 | 27.3% | █████ |
+| 256 text | 1542 | 519 | 66.3% | █████████████ |
+| 256 mixed | 1532 | 1021 | 33.4% | ███████ |
+| 256 sparse | 1158 | 519 | 55.2% | ███████████ |
+
+Run `make test-sql-csv-export-primary` to reproduce. The cases use three
+columns and cover quoted text, integers and booleans, and alternating
+absent and nil fields. The snapshot is still copied. No new production
+call site was found beyond the documented public API. Time and heap
+bytes remain unqualified. Keep the candidate test-only.
+
 ## CH-34 typed IP JSON screen 001
 
 Compare SQLIPv4 and SQLIPv6 MarshalJSON with netip.Addr.AppendTo into
