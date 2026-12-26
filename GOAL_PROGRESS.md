@@ -69318,3 +69318,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Superseded the earlier outstanding MZ-035 timing requests for
   this design. No timing ran. The unchanged dispatch now calls the
   generic path for mixed keys. Do not count it as a candidate result.
+
+## CP4212 — Preserve pending measurements on a clean primary — 2026-12-26
+
+- [x] At 18:19 SGT the CH-038 controller tests exposed identical candidate
+  and baseline sources reaching Go setup and missing parity receipts being
+  accepted. All 18 harness tests passed after the guards (0.20s).
+  The real `test-ch038-bitmap-setops-parity` run waited 1619.50s for the
+  scheduler and ran 36.79s. All three tests passed, including explicit
+  passes for all nine workload cells and the uint32 boundary case.
+  Temporary audits returned zero and the exact scratch was removed.
+- [x] At 18:48 SGT saved the final two unstaged source edits separately
+  in local Git stashes on 44fe227ed. Matched each complete diff and blob
+  to the original and verified no staged changes. Exact IDs and restore
+  commands are in the private checklist. No candidate was accepted.
+- [ ] CH-038 selective AND/XOR. Restore the CP4212 bitmap stash before
+  schedule 002. The receipt is absent. Load 19.19/16.12/17.29 exceeded
+  the strict gate. No calibration or timing ran. Keep 001 closed.
+- [ ] MVCC snapshot reads. Restore the CP4212 MVCC stash separately.
+  Recheck the CP3841 conditions and match the five-sample baseline.
+  A clean primary benchmark cannot qualify this candidate.

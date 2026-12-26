@@ -23,6 +23,41 @@ from ch038_bitmap_setops_paired_benchmark import (
 
 
 class CH038PairedBenchmarkTests(unittest.TestCase):
+    def test_identical_overlay_stops_before_go_or_receipt(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="hatrie-ch038-schedule-test-") as scratch:
+            root = Path(scratch)
+            def archive(repo, workspace):
+                for name in paired.CANDIDATE_SOURCE_FILES + paired.FIXTURE_FILES:
+                    path = workspace / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("same source")
+
+            archive(root, root)
+            with (
+                mock.patch.object(paired, "_report_host_gate", return_value=True),
+                mock.patch.object(paired, "archive_primary", side_effect=archive),
+                mock.patch.object(paired, "verify_parity", side_effect=AssertionError("started Go")),
+                mock.patch.object(paired, "claim_schedule_receipt") as claim,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "identical"):
+                    paired.run_workflow(root, root)
+                claim.assert_not_called()
+
+    def test_parity_requires_all_workloads_and_boundary_passes(self) -> None:
+        name = "TestCH038BitmapSetOpsBenchmarkParity"
+        cases = [name, *(name + "/" + case for case in WORKLOADS), name + "/uint32-container-boundaries"]
+        with mock.patch.object(paired, "_run_go_command") as run:
+            for missing in [*cases, None]:
+                output = "\n".join(f"    --- PASS: {case} (0.00s)" for case in cases if case != missing)
+                run.return_value = subprocess.CompletedProcess([], 0, output, ""), 0.0
+                with self.subTest(missing=missing):
+                    if missing is None:
+                        paired.verify_parity({"candidate": Path(".")}, Path("."))
+                        self.assertIn("-v", run.call_args.args[1])
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "missing parity"):
+                            paired.verify_parity({"candidate": Path(".")}, Path("."))
+
     def test_schedule_alternates_arms_for_all_nine_workloads(self) -> None:
         schedule = build_pair_schedule(2)
 

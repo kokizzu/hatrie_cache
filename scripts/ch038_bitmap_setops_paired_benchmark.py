@@ -373,10 +373,21 @@ def _run_go_command(
     return result, elapsed
 
 
+def require_parity_passes(output: str, name: str) -> None:
+    test = "TestCH038BitmapSetOpsBenchmarkParity"
+    required = {test, test + "/uint32-container-boundaries"}
+    required.update(test + "/" + case for case in WORKLOADS)
+    passed = set(re.findall(r"^[ \t]*--- PASS: (\S+) ", output, re.MULTILINE))
+    missing = required - passed
+    if missing:
+        raise RuntimeError(f"{name} missing parity passes: {', '.join(sorted(missing))}")
+
+
 def verify_parity(workspaces: dict[str, Path], private_temp: Path) -> None:
     command = [
         "go",
         "test",
+        "-v",
         "-run",
         "^TestCH038BitmapSetOpsBenchmarkParity$",
         "-count=1",
@@ -386,6 +397,7 @@ def verify_parity(workspaces: dict[str, Path], private_temp: Path) -> None:
         result, elapsed = _run_go_command(
             workspace, command, private_temp, f"parity workspace={name}"
         )
+        require_parity_passes(result.stdout, name)
         print(f"parity workspace={name} result=pass wall_seconds={elapsed:.3f}", flush=True)
         if result.stdout.strip():
             print(result.stdout, end="")
@@ -537,6 +549,11 @@ def run_workflow(
     for workspace in (baseline_workspace, candidate_workspace):
         overlay_files(repo, workspace, FIXTURE_FILES)
     overlay_files(repo, candidate_workspace, CANDIDATE_SOURCE_FILES)
+    if all(
+        (baseline_workspace / path).read_bytes() == (candidate_workspace / path).read_bytes()
+        for path in CANDIDATE_SOURCE_FILES
+    ):
+        raise RuntimeError("identical bitmap sources, restore the pending candidate before timing")
 
     workspaces = {"baseline": baseline_workspace, "candidate": candidate_workspace}
     verify_parity(workspaces, private_temp)

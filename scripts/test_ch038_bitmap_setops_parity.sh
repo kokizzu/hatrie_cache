@@ -25,4 +25,7 @@ export GOTMPDIR="$scratch_dir/go-tmp"
 export GOCACHE="$scratch_dir/go-cache"
 mkdir -p "$TMPDIR" "$GOTMPDIR" "$GOCACHE"
 
-go test -count=1 -run '^(TestCH038BitmapSetOpsBenchmarkParity|TestSQLBitmapSetOperationsMatchReferenceAcrossContainerShapes|TestSQLBitmapIntersectionUsesTheSmallerOperand)$' ./hat/hatSql
+go test -v -count=1 -run '^(TestCH038BitmapSetOpsBenchmarkParity|TestSQLBitmapSetOperationsMatchReferenceAcrossContainerShapes|TestSQLBitmapIntersectionUsesTheSmallerOperand)$' ./hat/hatSql | tee "$scratch_dir/parity.log"
+PYTHONPATH=scripts python3 -B -c 'import sys
+from ch038_bitmap_setops_paired_benchmark import require_parity_passes
+require_parity_passes(sys.stdin.read(), "worktree")' < "$scratch_dir/parity.log"
