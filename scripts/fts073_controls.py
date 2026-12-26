@@ -202,6 +202,16 @@ CH031_PATH = Protocol(
     parity_prefix="CH031MaterializePathParity/", candidate="once")
 
 
+RPD102 = Protocol(
+    "BenchmarkRPD102Pull", ("empty", "one", "eight", "nine", "uniform", "first", "second",
+                            "eighth", "ninth", "tenth", "last"),
+    Path("recovery-artifacts/rpd102-001/controls.jsonl"), "Test",
+    ("RPD102Fields", "RPD102Malformed", "RPD102Compact", "RPD102Allocations",
+     "CommandJournalTailCompactScalarPullFallsBack", "CommandJournalTailCompactStringOwnsStoredValue",
+     "CommandJournalTailCompactScalarPullAppliesAndReplays"),
+    package="./hat/hatCache", parity_prefix="RPD102Pull/", candidate="prefix", duration="200ms", pairs=8,
+    test_pattern="^Test(RPD102|CommandJournalTailCompact|CompactCommandJournalRecordStaysSmall)")
+
 RPD101 = Protocol(
     "BenchmarkRPD101Tail", ("empty", "one", "compact", "varint127", "varint128", "large",
                             "overLimit", "early", "late", "dynamic", "optional"),
@@ -212,6 +222,7 @@ RPD101 = Protocol(
     test_pattern="^Test(RPD101|CommandJournalTail(Binary|Structured)|MonitoringJournalTailNegotiatesBinaryAndJSON)")
 
 STRICT_TARGETS = {
+    RPD102.benchmark: (),  # Resource savings, with the same time ceiling everywhere.
     FTS109.benchmark: FTS109_TARGETS,
     FTS110.benchmark: FTS110_CASES[:12],
     FTS111.benchmark: FTS111_CASES[:6],
@@ -263,6 +274,9 @@ def stable(pairs, cell=None, spec=BITMAP):
             return False
         if spec.benchmark in STRICT_TARGETS:
             limit = 0.90 if cell in STRICT_TARGETS[spec.benchmark] else 1.05
+            if spec.benchmark == RPD102.benchmark and cell in ("second", "eighth", "ninth"):
+                if any(x[1] - y[1] < 480000 or x[2] <= y[2] for x, y in pairs):
+                    return False
             return (median(b) <= limit * median(a) and median(ratios) <= limit
                     and all(y[i] <= x[i] for x, y in pairs for i in (1, 2)))
         if spec.benchmark == FTS104.benchmark:
@@ -487,6 +501,26 @@ def call_overlay(tmp, arm):
     overlay = folder / "overlay.json"
     overlay.write_text(json.dumps({"Replace": {str(p): str(folder / p.name) for p in (source, target)}}))
     return f"-overlay={overlay}"
+
+
+def compact_prefix_overlay(tmp):
+    root = Path("hat/hatCache").resolve()
+    source = root / "journal_wire.go"
+    raw = source.read_bytes()
+    fixture = (root / "rpd102_compact_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "734b568c7d05cb71c34dd224ad7ca54770bd399a65c7d10a10666a7f5f745dbd"
+            or hashlib.sha256(fixture).hexdigest() != "0104826fae4b85a93bd7f4b7ffb5880027746072473fa18d3138af4a35f9585d"):
+        raise RuntimeError("review compact pull inputs against CP4285")
+    # Keep the original decoder available to the parity oracle in both builds.
+    anchor = "decodeCommandJournalTailCompactBinaryData(data)"
+    _, marker, body = fixture.decode().partition("func rpd102Decode(")
+    if not marker or raw.decode().count(anchor) != 1:
+        raise RuntimeError("missing compact prefix decoder or unique pull call")
+    modified = Path(tmp) / source.name
+    modified.write_text(raw.decode().replace(anchor, "rpd102Prefix(data)") + "\nfunc rpd102Prefix(" + body)
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={config}"
 
 
 def tail_reservation_overlay(tmp):
@@ -818,6 +852,7 @@ if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser(allow_abbrev=False)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
     group.add_argument("--fts111", choices=("parity", "race", "paired"))
     group.add_argument("--fts110", choices=("parity", "race", "paired"))
@@ -848,6 +883,9 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.rpd102:
+            ok = paired_binaries(RPD102, compact_prefix_overlay, args.rpd102 != "paired", args.rpd102 == "race")
+            raise SystemExit(0 if ok else 1)
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")
             raise SystemExit(0 if ok else 1)

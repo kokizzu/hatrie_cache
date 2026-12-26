@@ -10,7 +10,7 @@ import fts073_controls as gate
 
 class Controls(unittest.TestCase):
     def test_strict_schedule_stops_after_first_failed_workload(self):
-        for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.RPD101):
+        for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.RPD101, gate.RPD102):
             for comparison in (False, True):
                 with self.subTest(name=spec.benchmark, comparison=comparison), \
                         tempfile.TemporaryDirectory() as tmp, patch.object(gate.os, "fsync"):
@@ -43,6 +43,22 @@ class Controls(unittest.TestCase):
                     with self.assertRaises(FileExistsError):
                         gate.json_schedule(path, measure, dict, {}, spec)
                     self.assertEqual(len(calls), expected)
+
+    def test_journal_compact_prefix(self):
+        spec = gate.RPD102
+        self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (11, 8, "200ms"))
+        self.check_pair(spec, gate.compact_prefix_overlay)
+        for cell in spec.cells:
+            early = cell in ("second", "eighth", "ninth")
+            size, allocs = (64, 2) if early else (480064, 3)
+            base = (100, 480064, 3)
+            good = (105, size, allocs)
+            self.assertTrue(gate.stable([(base, good)] * 8, cell, spec))
+            for bad in ((106, size, allocs), (105, size+1, allocs), (105, size, allocs+1)):
+                self.assertFalse(gate.stable([(base, bad)] * 8, cell, spec))
+                if bad[0] == 105:
+                    self.assertFalse(gate.stable([(base, good)] * 7 + [(base, bad)], cell, spec))
+        self.check_last_resource_mismatch(spec, 187)
 
     def test_journal_tail_reservation(self):
         spec = gate.RPD101
@@ -305,6 +321,8 @@ class Controls(unittest.TestCase):
                 cell, = [c for c in spec.cells if "-test.bench=" + gate.selector(spec, c) in args]
                 runs.append((args[3].stem, cell))
                 ns = 90 if args[3].stem == spec.candidate else 100
+                if protocol == gate.RPD102 and args[3].stem == "primary":
+                    return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 480064 B/op 3 allocs/op"
                 if protocol == gate.FTS104 and args[3].stem == "primary":
                     return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 16384 B/op 16 allocs/op"
                 if protocol == gate.SEGMENTS and args[3].stem == "primary":
@@ -331,7 +349,8 @@ class Controls(unittest.TestCase):
             for arm in built:
                 self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
             pairs = 8 if protocol.benchmark in ("BenchmarkFTS109Public", "BenchmarkFTS110Count",
-                                                "BenchmarkFTS111Membership", "BenchmarkRPD101Tail") else 10
+                                                "BenchmarkFTS111Membership", "BenchmarkRPD101Tail",
+                                                "BenchmarkRPD102Pull") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))
             controls = (2*pairs + 1) * len(spec.cells)
             self.assertTrue(all(arm == "primary" for arm, _ in runs[:controls]))

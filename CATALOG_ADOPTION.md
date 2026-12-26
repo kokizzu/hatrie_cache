@@ -811,4 +811,4 @@ that each mapping covers the source's full scope and remains current.
 | dense-bitmap-pair-union | FTS-109 | held | CP4275 | Public parity and race checks passed on twelve workloads. Await stable timing and bytes. |
 | journal-tail-wire-reservation | RPD-101 | held | CP4279 | Wire, HTTP and race parity passed. Await time and bytes for the sizing pass. |
 | bitmap-pair-direct-membership | FTS-111 CH-38 | held | CP4284 | Public and race checks passed for direct membership. Matched resource and latency controls remain open. |
-| compact-tail-prefix | RPD-102 | held | CP4285 | Delay the compact slice until the ninth accepted record. Require race and full pull measurements. |
+| compact-tail-prefix | RPD-102 | held | CP4286 | Full pull parity and race checks passed. Require matched latency, byte and allocation measurements. |

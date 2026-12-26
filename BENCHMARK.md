@@ -49021,3 +49021,22 @@ arm spreads and ratio spread within 5% throughout. For substitutions
 Require no increase in bytes or allocations elsewhere and at most 5%
 increase in both median time and median paired ratio everywhere.
 Stop on any failure. No timing, byte or production adoption claim.
+
+### CP4286 — RPD-102 full pull verification
+
+On 2d641dee1, `make test-rpd102-pull` and `make race-rpd102-pull`
+passed in 59.50s and 114.52s. The overlay checks both source hashes
+and changes only the speculative call in the pull decoder. Both builds
+use the original compact decoder and its full fallback as the reference.
+Checks cover known and unknown lengths, trailing data, every truncation
+of four ten-record bodies, zero sequences, seven optional or structured
+fields at four positions, legacy envelopes, replay and string ownership.
+
+Run `make benchmark-rpd102-pull-paired` on clean synchronized master
+under CP4285. Each timed iteration reads a prebuilt body with known
+length through decodeCommandJournalTailBinaryPullResponse and includes
+any full fallback. It excludes encoding, transport, WAL and apply.
+The first-position substitution switches family at the second record,
+but the first case remains a no-regression control per CP4285.
+Only second, eighth and ninth require the extra resource savings.
+No full pull timing or heap result yet.

@@ -15,6 +15,16 @@ benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
 	python3 -B scripts/fts073_controls.py --call $(patsubst benchmark-call-%,%,$@)
 
 # Journal tail encoding
+.PHONY: test-rpd102-pull race-rpd102-pull benchmark-rpd102-pull-paired
+test-rpd102-pull:
+	python3 -B scripts/fts073_controls.py --rpd102 parity
+
+race-rpd102-pull:
+	python3 -B scripts/fts073_controls.py --rpd102 race
+
+benchmark-rpd102-pull-paired:
+	python3 -B scripts/fts073_controls.py --rpd102 paired
+
 .PHONY: inspect-rpd101-tail
 inspect-rpd101-tail:
 	bash scripts/test_primary_fixtures.sh rpd101

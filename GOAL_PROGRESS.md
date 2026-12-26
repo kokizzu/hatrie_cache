@@ -70569,9 +70569,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   a 135.40s shared benchmark wait. Temporary audits were empty.
   Early mixed-family fallback saved one compact allocation in each of
   three 10,000-record cases. See BENCHMARK.md for scope and gates.
-- [ ] Check RPD-102 extended pull and race parity before timing.
+- [x] Check RPD-102 extended pull and race parity before timing.
   Load 12.70/13.84/14.06 exceeded 8. Production remains unchanged.
 - [x] Reconciled 834 IDs via 967 edges to 787 mechanisms (549
   represented, 115 excluded, 123 held, zero eligible). The initial
   Redpanda audit missed the required “rows total” declaration. Restored
   that wording for the 102-row inventory.
+
+## CP4286 — RPD-102 full pull and race parity — 2026-12-27
+
+- [x] At 02:26 SGT on 2d641dee1 the agent-tools test target passed
+  14 new hatCache checks in 15.06s. The missing RPD102 protocol
+  initially caused 12 runner errors in 4.06s. At 02:27 all 56
+  test-fts073-controls tests passed in 4.82s after registration.
+- [x] At 02:28 test-rpd102-pull passed in 59.50s (42.36s and
+  16.04s compilation). At 02:30 race-rpd102-pull passed in 114.52s
+  (73.32s and 32.37s compilation). Both arms verified 11 workloads
+  and seven extra checks in each run. Both temporary directories
+  were removed and all temporary audits were empty.
+- [ ] Run benchmark-rpd102-pull-paired under CP4285. At 02:30
+  load 12.47/14.78/14.38 with nine runnable exceeded the limits.
+  No timing receipt claimed. Production remains unchanged.
