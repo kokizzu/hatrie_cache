@@ -69033,7 +69033,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4195 — Backlog TR-22 identity and adoption reconciliation — 2026-12-26
 
-- Added the missing `TR-22` crosswalk row after `TR-21`/`TR-21a`. Engine `TT-021` is online equality-index construction and `TT-041` is SQL JSON rebuild resume; Round 2 `M219` batches background index creation and `M220` retires indexes after readers drain; Product `CH-U12` schedules skip-index rebuilds and `T-U24` tracks conditional-index readiness. FTS segment writing and Redpanda remote merge are also adjacent, not this verifier.
+- Added the missing `TR-22` crosswalk row after `TR-21`/`TR-21a`. Backlog `TR-21` covers online equality-index construction. Engine `TT-021` is spatial indexing and `TT-041` is SQL JSON rebuild resume; Round 2 `M219` batches background index creation and `M220` retires indexes after readers drain; Product `CH-U12` schedules skip-index rebuilds and `T-U24` tracks conditional-index readiness. FTS segment writing and Redpanda remote merge are also adjacent, not this verifier.
 - Current-primary evidence is the optional `SQLIndexRebuildRequest.Verify` callback, its three success/failure/skip tests, and the saved five-sample no-op comparison (3,209 vs. 3,005 ns/op, 819 vs. 844 B/op, 8 allocs both). No non-test in-repository caller was found. This additive API is implemented capability, not an eligible current-path optimization; no TR-22-specific failed attempt was found.
 - `make -s test-inspiration-crosswalk-audit` passed four self-test cases; `make -s inspect-core-catalog-crosswalk` completed with Product-reference totals Engine 88/151, Backlog 98/163, Round 2 120/154; `make -s verify-inspiration-backlog` confirmed 163 unique backlog IDs. Each Make validation was immediately followed by `make -s optimization-tmp-current-status`, returning `total: 0`, `remaining: []`. `git diff --check` passed. Temporary update scratch was removed and verified absent. No Go test or benchmark reran; saved evidence was reused.
 - [x] 2026-12-26 14:48 (0:13) Reconciled and validated Backlog TR-22 against current implementation, saved tests and measurements, catalog neighbors, and failed-attempt history; no new eligible candidate.
@@ -69378,3 +69378,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   No receipt, warmup or timing. Use the exclusive benchmark slot only
   after the host clears the registered limits. All six real A/A controls
   must pass before implementing or measuring the shortcut.
+
+## CP4216 — TR-30 and TR-31 equality planner ownership — 2026-12-26
+
+- [x] Reconciled the statistics provider and its automatic SQL consumer.
+  Both are adopted. Their 10k and 20k results describe one planner
+  optimization on different workloads. Retained the single-index control
+  regression, adaptive scan cost and prior generic stats-cache rejections
+  in the crosswalk. Corrected CP4195's TR-22 neighbor to TR-21. TT-021
+  is the spatial R-tree. No new implementation qualified.
+- [x] At 19:06 SGT four crosswalk self-tests passed. Backlog validation
+  found 163 unique IDs. Direct Product links stayed at 88/151 Engine,
+  98/163 Backlog and 120/154 Round 2. All three temp audits were empty.
+  Reused saved measurements and inspected current source and tests.
+- [ ] Global eligibility remains unresolved. A distinct follow-up is
+  redundant adaptive key formatting for ordinary scalar equality terms
+  when feedback is off. First characterize custom formatting side effects,
+  explanation text, fallback order and errors before considering a change.
