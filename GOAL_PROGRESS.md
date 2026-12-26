@@ -69472,3 +69472,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Validate CPU and heap costs under stable controls before promotion.
   Load 48.14/37.78/27.18 exceeded the timing gate. No production code
   changed. The CH-038 set-operation candidate remains separate.
+
+## CP4222 — paired bitmap JSON runner — 2026-12-26
+
+- [x] At 19:35 SGT ten shared runner tests passed (1.18s) after the
+  three new tests exposed missing comparison support. Synthetic checks
+  covered the exact nested selectors, parity requirements, rejection
+  of an unstable final control pair before visitor timing, replay refusal,
+  alternating order and the time, allocation and byte limits.
+- [ ] On 9503009a1 with the pending runner, the paired Make target
+  stopped before setup in 0.17s at 34.42/35.40/28.65 load and 21 runnable
+  on 32 CPUs. No receipt or scratch remained. Resume only after the
+  published host limits pass. CP4221 allocation evidence remains valid.
+  No candidate timing or production change.

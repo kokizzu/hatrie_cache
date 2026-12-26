@@ -8,6 +8,57 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_bitmap_thresholds(self):
+        def passes(cell, ns=95, size=40, allocs=1):
+            return gate.stable([((100, 40, 3), (ns, size, allocs))] * 10, cell)
+        self.assertTrue(passes("dense"))
+        self.assertFalse(passes("dense", 96))
+        self.assertFalse(passes("mixed", 96))
+        self.assertTrue(passes("single", 103))
+        self.assertFalse(passes("single", 104))
+        self.assertFalse(passes("sparse", size=41))
+        self.assertFalse(passes("single", allocs=3))
+        self.assertTrue(passes("empty", allocs=3))
+        self.assertFalse(passes("empty", allocs=4))
+
+    def test_bitmap_selection_and_parity(self):
+        spec = gate.BITMAP
+        self.assertEqual(gate.selector(spec, "dense/visitor"),
+                         "^BenchmarkSQLBitmapJSON$/^dense$/^visitor$")
+        line = "BenchmarkSQLBitmapJSON/dense/visitor  42  123 ns/op  70 B/op  1 allocs/op"
+        self.assertEqual(gate.parse(line, "dense/visitor", spec), (123, 70, 1))
+        with self.assertRaises(ValueError):
+            gate.parse(line, "dense/primary", spec)
+        names = ["AggregateAndSetFunctions", "JSONParity", "JSONAllocations"]
+        names.extend("JSONParity/" + cell for cell in spec.cells)
+        lines = [f"--- PASS: TestSQLBitmap{name} (0.01s)" for name in names]
+        gate.verify_checks("\n".join(lines), spec)
+        for omitted in lines:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks("\n".join(line for line in lines if line != omitted), spec)
+
+    def test_bitmap_requires_all_controls_before_visitor(self):
+        for unstable in (True, False):
+            with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
+                calls = []
+                def sample(name):
+                    calls.append(name)
+                    if name.endswith("/visitor"):
+                        return (90, 10, 1)
+                    return (120 if unstable and len(calls) == 126 else 100, 20, 3)
+
+                path = Path(tmp) / "receipt.jsonl"
+                self.assertEqual(gate.bitmap_schedule(path, sample, lambda: "ok", {}), not unstable)
+                self.assertTrue(all(c.endswith("/primary") for c in calls[:126]))
+                if unstable:
+                    self.assertEqual(len(calls), 126)
+                else:
+                    self.assertEqual(calls.count("mixed/visitor"), 11)
+                    self.assertEqual(calls[-4:], ["mixed/primary", "mixed/visitor",
+                                                  "mixed/visitor", "mixed/primary"])
+                with self.assertRaises(FileExistsError):
+                    gate.bitmap_schedule(path, sample, lambda: "ok", {})
+
     def test_tr31_protocol_isolation(self):
         spec = gate.TR31
         self.assertNotEqual(spec.receipt, gate.FTS073.receipt)

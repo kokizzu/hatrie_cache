@@ -49,6 +49,15 @@ primary versus visitor only after stable controls. Require no median
 B/op increase, median time ratios ≤ 1.03 everywhere and ≤ 0.95 for
 dense and mixed inputs. Recheck parity after any production change.
 
+Run `make -s benchmark-sql-bitmap-json-paired` in the exclusive benchmark
+slot on clean synchronized master. The runner checks aggregate output,
+all parity cells and allocations before timing. Both phases share the
+same executable and CPU. The comparison warms each implementation once
+per cell after all six controls pass. Arm A always measures primary.
+Arm B measures primary in controls and the visitor in comparison.
+Preserve the independent `controls.jsonl` and `comparison.jsonl` records
+in `recovery-artifacts/bitmap-json-002/`. Do not repeat a claimed run.
+
 ## TR31-SCALAR-001 — built-in scalar guard
 
 Only consider eliding the unused pre-probe key for an exact built-in
