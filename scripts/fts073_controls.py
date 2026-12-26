@@ -192,7 +192,20 @@ CH031_PATH = Protocol(
     parity_prefix="CH031MaterializePathParity/", candidate="once")
 
 
-BITMAP_TARGETS = {FTS109.benchmark: FTS109_TARGETS, FTS110.benchmark: FTS110_CASES[:12]}
+RPD101 = Protocol(
+    "BenchmarkRPD101Tail", ("empty", "one", "compact", "varint127", "varint128", "large",
+                            "overLimit", "early", "late", "dynamic", "optional"),
+    Path("recovery-artifacts/rpd101-001/controls.jsonl"), "Test",
+    ("RPD101HTTP", "RPD101Sequence", "MonitoringJournalTailNegotiatesBinaryAndJSON",
+     "CommandJournalTailBinaryAcceptsLegacyEnvelope", "CommandJournalTailStructuredBinaryMatchesBufferedEncoding"),
+    package="./hat/hatCache", parity_prefix="RPD101Tail/", candidate="reserved", duration="200ms", pairs=8,
+    test_pattern="^Test(RPD101|CommandJournalTail(Binary|Structured)|MonitoringJournalTailNegotiatesBinaryAndJSON)")
+
+STRICT_TARGETS = {
+    FTS109.benchmark: FTS109_TARGETS,
+    FTS110.benchmark: FTS110_CASES[:12],
+    RPD101.benchmark: ("large", "varint127", "varint128", "late", "optional"),
+}
 
 
 def selector(spec, cell):
@@ -232,13 +245,13 @@ def stable(pairs, cell=None, spec=BITMAP):
     ratios = [y / x for x, y in zip(a, b)]
     if any(max(series) / min(series) > 1.05 for series in (a, b, ratios)):
         return False
-    if cell is None and spec.benchmark in BITMAP_TARGETS:
+    if cell is None and spec.benchmark in STRICT_TARGETS:
         return all(0.95 <= y[0] / x[0] <= 1.05 and x[1:] == y[1:] for x, y in pairs)
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec.benchmark in BITMAP_TARGETS:
-            limit = 0.90 if cell in BITMAP_TARGETS[spec.benchmark] else 1.05
+        if spec.benchmark in STRICT_TARGETS:
+            limit = 0.90 if cell in STRICT_TARGETS[spec.benchmark] else 1.05
             return (median(b) <= limit * median(a) and median(ratios) <= limit
                     and all(y[i] <= x[i] for x, y in pairs for i in (1, 2)))
         if spec.benchmark == FTS104.benchmark:
@@ -457,6 +470,27 @@ def call_overlay(tmp, arm):
     overlay = folder / "overlay.json"
     overlay.write_text(json.dumps({"Replace": {str(p): str(folder / p.name) for p in (source, target)}}))
     return f"-overlay={overlay}"
+
+
+def tail_reservation_overlay(tmp):
+    root = Path("hat/hatCache").resolve()
+    source = root / "journal_wire.go"
+    helper = root / "testdata/rpd101_tail.go"
+    target = root / helper.name
+    raw = source.read_bytes()
+    if (target.exists()
+            or hashlib.sha256(raw).hexdigest() != "734b568c7d05cb71c34dd224ad7ca54770bd399a65c7d10a10666a7f5f745dbd"
+            or hashlib.sha256(helper.read_bytes()).hexdigest() != "121def1d1d2ae5f03906bbbf7c0d519da4b181b3c063595b581609d72f0c5ff2"):
+        raise RuntimeError("review tail inputs against CP4278 before timing")
+    anchor = "\twriter := newBinaryFieldWriter(commandJournalTailBinaryMagic, initialCapacity)"
+    guard = "\tinitialCapacity = rpd101Capacity(tail, initialCapacity)\n"
+    if raw.decode().count(anchor) != 1:
+        raise RuntimeError("expected one journal tail buffer allocation")
+    modified = Path(tmp) / source.name
+    modified.write_text(raw.decode().replace(anchor, guard + anchor, 1))
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified), str(target): str(helper)}}))
+    return f"-overlay={config}"
 
 
 def bitmap_count_overlay(tmp):
@@ -735,6 +769,7 @@ if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser(allow_abbrev=False)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--rpd101", choices=("parity", "race", "paired"))
     group.add_argument("--fts110", choices=("parity", "race", "paired"))
     group.add_argument("--fts109", choices=("parity", "race", "paired"))
     group.add_argument("--fts104", choices=("parity", "race", "paired"))
@@ -763,6 +798,9 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.rpd101:
+            ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")
+            raise SystemExit(0 if ok else 1)
         if args.fts110:
             ok = paired_binaries(FTS110, bitmap_count_overlay, args.fts110 != "paired", args.fts110 == "race")
             raise SystemExit(0 if ok else 1)

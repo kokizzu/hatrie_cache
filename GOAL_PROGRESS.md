@@ -70477,3 +70477,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Redpanda has 33 overlaps, 38 parked and 30 excluded across 101 unique
   IDs. All 832 IDs map via 964 edges to 785 mechanisms, with 549
   represented, 115 excluded, 121 held and zero eligible.
+
+## CP4279 — Binary journal HTTP parity — 2026-12-27
+
+- [x] At 01:44 SGT on fba97c489 the agent-tools test target passed
+  TestRPD101HTTP and eight subtests in 13.88s. The new control test
+  failed as expected without the protocol in 4.17s. At 01:45
+  test-fts073-controls passed all 53 tests in 4.47s.
+- [x] At 01:47 test-rpd101-tail passed after a 40.66s scheduler wait
+  and 89.78s execution. At 01:49 race-rpd101-tail passed in 110.47s.
+  Both binaries passed eleven wire workloads and five additional checks
+  per build. Temporary audits empty and both private directories removed.
+  Reuse these results until source, build recipe or fixture changes.
+- [ ] Load 11.55/13.07/12.89 with ten runnable prevented timing.
+  Use benchmark-rpd101-tail-paired on clean synchronized master under
+  CP4278 controls. No production edits or timing schedule consumed.

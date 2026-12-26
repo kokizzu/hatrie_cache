@@ -48889,3 +48889,20 @@ within 5% for both phases. Require median time and median paired ratios
 at least 10% better for large, varint127, varint128, late and optional,
 at most 5% slower elsewhere and no byte or allocation increases. Stop on
 unstable controls or regressions. No throughput or latency claim yet.
+
+### CP4279 HTTP and race coverage for RPD-101
+
+Use `make test-rpd101-tail` and `make race-rpd101-tail` to compare
+unchanged and reserved binaries. Each runs the eleven wire fixtures,
+sequence rejection, legacy decoding, structured byte equivalence,
+HTTP negotiation and TestRPD101HTTP. The latter exercises eight
+GET /api/journal pages from a real temporary journal, including 63
+and 64 byte values, 127 and 128 byte values, a limited first page
+and an empty final page. It checks the binary body against the
+buffered encoder, content type, content length, Vary and pagination.
+
+Use `make benchmark-rpd101-tail-paired` under the CP4278 host and
+comparison limits. The benchmark measures encoding, excluding fixture
+construction and HTTP. The control regression injects a byte mismatch
+in the final unchanged pair and verifies that candidate timing never
+starts. The overlay requires the reviewed encoder and prototype hashes.

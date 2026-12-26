@@ -19,6 +19,16 @@ benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
 inspect-rpd101-tail:
 	bash scripts/test_primary_fixtures.sh rpd101
 
+.PHONY: test-rpd101-tail race-rpd101-tail benchmark-rpd101-tail-paired
+test-rpd101-tail:
+	python3 -B scripts/fts073_controls.py --rpd101 parity
+
+race-rpd101-tail:
+	python3 -B scripts/fts073_controls.py --rpd101 race
+
+benchmark-rpd101-tail-paired:
+	python3 -B scripts/fts073_controls.py --rpd101 paired
+
 # Journal producer retry semantics
 .PHONY: inspect-producer-order
 inspect-producer-order:
