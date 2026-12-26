@@ -69223,9 +69223,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Nine simulated controller tests passed in 0.40s. Fixture syntax
   passed after correcting the embedded resolver formatting. Temporary
   inventories returned zero. No calibration or production change.
-- [ ] Keep the planner assertion with the local field-bound implementation.
-  The previous 256-row control pairs do not qualify the 4096-row workload.
-  Require a fresh host gate and complete stable controls before timing.
+- [x] CP4208 retired the field-bound implementation and its planner
+  assertion after a result-budget regression. Partial controls are unusable.
 
 ## CP4206 — Indexed LIMIT BY callback qualification — 2026-12-26
 
@@ -69259,3 +69258,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   `benchmark-sql-limit-by-indexed-callback-aa` reported v3 closed and
   runner_not_invoked (controller exit 3, Make exit 2). No timings taken.
   Do not retry this design. See BENCHMARK.md for the required parity.
+
+## CP4208 — Reject field-bound BETWEEN admission — 2026-12-26
+
+- [x] Primary 2369a6b3c passed 13 checks via `test-ch048-primary-fixtures`
+  (829.22s queued, 48.66s run). The candidate failed `test-ch048-between`
+  (877.33s queued, 67.80s run). It returned 21 rows despite a one-byte
+  result budget. Mixed literal and column bounds, PREWHERE, intermediate
+  rows and execution steps matched on this fixture.
+- [x] Removed the admission hunk and candidate-only shape assertion.
+  At 17:58 SGT both files matched primary. The 13 isolated checks passed
+  (76.91s) and the working-tree suite passed (76.37s queued, 42.82s run).
+  Both modes used the shared heavy runner. All scratch directories were
+  removed and immediate temporary audits returned zero.
+- [x] The controller returned success on simulated deferral before the
+  closure guard. All ten controller checks passed after the change (0.43s).
+  `benchmark-ch048-between-thread-cpu` refused schedule 002 before launch
+  (controller exit 3, Make exit 2). No calibration or timing ran.

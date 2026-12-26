@@ -135,6 +135,12 @@ def run_phase(repo: Path, phase: str) -> tuple[int | None, str]:
 
 
 def main() -> int:
+    print("schedule=002 closed reason=result_byte_budget_CP4208 runner_not_invoked")
+    return 3
+
+
+def evaluate_calibration() -> int:
+    """Retain the receipt checks for tests of the retired protocol."""
     repo = Path(__file__).resolve().parents[1]
     status, output = run_phase(repo, "full")
     if status is None:

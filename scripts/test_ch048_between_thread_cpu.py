@@ -12,6 +12,11 @@ import benchmark_ch048_thread_cpu as ch048
 
 
 class CH048ThreadCPUControllerTests(unittest.TestCase):
+    def test_schedule_002_closed_before_host_or_runner(self) -> None:
+        with mock.patch.object(ch048, "run_phase", return_value=(None, "")) as phase:
+            self.assertEqual(ch048.main(), 3)
+            phase.assert_not_called()
+
     def test_registered_workload_and_phase_constants(self) -> None:
         self.assertEqual(ch048.PAIR_COUNT, 8)
         self.assertEqual(ch048.QUERY_COUNTS, {256: 4096, 4096: 256})
@@ -71,7 +76,7 @@ class CH048ThreadCPUControllerTests(unittest.TestCase):
             mock.patch.object(ch048, "audit_owned_tmp", return_value=True) as audit,
             contextlib.redirect_stdout(output),
         ):
-            status = ch048.main()
+            status = ch048.evaluate_calibration()
         self.assertEqual(status, 0)
         self.assertEqual(runner.call_count, 1)
         self.assertEqual(audit.call_count, 1)
@@ -90,7 +95,7 @@ class CH048ThreadCPUControllerTests(unittest.TestCase):
             mock.patch.object(ch048, "audit_owned_tmp", return_value=True) as audit,
             contextlib.redirect_stdout(output),
         ):
-            status = ch048.main()
+            status = ch048.evaluate_calibration()
         self.assertEqual(status, 1)
         runner.assert_called_once()
         audit.assert_called_once()
@@ -106,7 +111,7 @@ class CH048ThreadCPUControllerTests(unittest.TestCase):
             mock.patch.object(ch048, "audit_owned_tmp", return_value=True) as audit,
             contextlib.redirect_stdout(output),
         ):
-            status = ch048.main()
+            status = ch048.evaluate_calibration()
         self.assertEqual(status, 0)
         runner.assert_called_once()
         audit.assert_called_once()
@@ -124,7 +129,7 @@ class CH048ThreadCPUControllerTests(unittest.TestCase):
             mock.patch.object(ch048, "audit_owned_tmp", return_value=True) as audit,
             contextlib.redirect_stdout(output),
         ):
-            status = ch048.main()
+            status = ch048.evaluate_calibration()
         self.assertEqual(status, 0)
         runner.assert_called_once()
         audit.assert_called_once()

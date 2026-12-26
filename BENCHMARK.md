@@ -44437,6 +44437,15 @@ implementation.
 
 ### CANDIDATE-CH048-DYNAMIC-NUMERIC-BETWEEN-FIELD-BOUNDS-002 — thread-CPU control preregistered — 2026-12-21
 
+**Closed by CP4208 on 2026-12-26.** The 256-row dynamic field-bound
+query through `ExecuteSQLQueryContext` with `MaxResultBytes: 1` returned
+21 rows and no error on the candidate. Primary 2369a6b3c returned zero
+rows and the one-byte budget error. Reverted the unpublished admission
+change. Do not resume the historical schedule or reuse its partial controls.
+Require budget parity in `TestCH048DynamicBetweenOptionsParity` and
+complete fresh controls for any materially different design. No candidate
+timing qualified.
+
 - This is a new protocol after schedule 001 closed on wall-clock spread. Do not rerun its 500 ms Go benchmark schedule, its result file, or its measurements. The current field-bound production hunk remains unaccepted.
 - Retired schedule 001's legacy `dynamic-aa` script entry point; it now exits 2 before host inspection or runner startup. Added a stub-runner regression proving the closed mode cannot launch timing; schedule 002 remains the active dynamic BETWEEN calibration plan.
 - Use a Linux-only calibration test that locks the measurement goroutine to one OS thread and measures `syscall.Getrusage(syscall.RUSAGE_THREAD)` user-plus-system CPU time, alongside monotonic wall time. This removes descheduling pauses from the primary clock while retaining wall time as a latency guard. Pin the runner to one allowed CPU and use `GOMAXPROCS=1` and `-cpu=1`.
