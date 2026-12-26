@@ -7,6 +7,10 @@ test-optimization-primary-fixtures:
 test-tt024-primary-fixtures:
 	bash scripts/test_primary_fixtures.sh tt024
 
+.PHONY: test-ch048-primary-fixtures
+test-ch048-primary-fixtures:
+	bash scripts/test_primary_fixtures.sh ch048
+
 .PHONY: benchmark-command-response-size-aa
 benchmark-command-response-size-aa:
 	GOMAXPROCS=1 \

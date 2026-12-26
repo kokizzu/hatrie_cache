@@ -69210,3 +69210,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] The production token update and its companion parity edits remain
   local. No closed calibration was repeated. Require a controlled runtime
   or a materially different preregistered method before timing.
+
+## CP4205 — CH-048 dynamic BETWEEN test isolation — 2026-12-26
+
+- [x] At 17:19 SGT, verified the parity fixture against primary 2e5e77ce2
+  with `make -s test-ch048-primary-fixtures` through the shared heavy runner.
+  The first run waited 355.33s and ran 46.76s. Eleven checks passed but
+  the unsupported expression silently used rows. Equal results alone
+  could therefore qualify a row-vs-row comparison. Reject row resolution
+  during untimed candidate parity and retain the measured resolver.
+  All 12 checks then passed in 80.20s. Both scratch directories were removed.
+- [x] Nine simulated controller tests passed in 0.40s. Fixture syntax
+  passed after correcting the embedded resolver formatting. Temporary
+  inventories returned zero. No calibration or production change.
+- [ ] Keep the planner assertion with the local field-bound implementation.
+  The previous 256-row control pairs do not qualify the 4096-row workload.
+  Require a fresh host gate and complete stable controls before timing.

@@ -7,4 +7,5 @@ cleanup() {
 }
 trap cleanup EXIT
 
-GOCACHE="$cache_dir" go test ./hat/hatSql -run '^TestCH048(DictionaryBetween|NumericBetween)' -count=1
+test_pattern="${CH048_BETWEEN_TEST_PATTERN:-^TestCH048(DictionaryBetween|NumericBetween|DynamicBetween)}"
+GOCACHE="$cache_dir" go test ./hat/hatSql -run "$test_pattern" -count=1

@@ -183,6 +183,195 @@ func TestCH048BetweenQueryExecutionPreservesResults(t *testing.T) {
 	}
 }
 
+const ch048DynamicBetweenQuery = `FROM CACHE('events') AS src WHERE src.value BETWEEN src.lower AND src.upper SELECT src.id`
+
+type ch048DynamicBetweenRowResolver struct {
+	rows []Row
+}
+
+func (resolver ch048DynamicBetweenRowResolver) ResolveSQLSource(string, string) ([]Row, error) {
+	return resolver.rows, nil
+}
+
+type ch048DynamicBetweenHybridResolver struct {
+	ch048DynamicBetweenRowResolver
+	batch ColumnarBatch
+}
+
+func (resolver ch048DynamicBetweenHybridResolver) ResolveSQLColumnarSource(string, string, []string) (ColumnarBatch, bool, error) {
+	return resolver.batch, true, nil
+}
+
+func ch048RunDynamicBetweenQuery(query *sqlQuery, resolver SQLSourceResolver) (SQLQueryResult, error) {
+	control, cancel, err := newSQLExecutionControl(context.Background(), SQLQueryOptions{})
+	if err != nil {
+		return SQLQueryResult{}, err
+	}
+	defer cancel()
+	return executeSQLQueryWithMetricsOuter(query, resolver, nil, nil, control, nil)
+}
+
+func newCH048DynamicBetweenFixture(rows int) (ColumnarBatch, []Row) {
+	ids := make([]interface{}, rows)
+	values := make([]interface{}, rows)
+	lowers := make([]interface{}, rows)
+	uppers := make([]interface{}, rows)
+	resolved := make([]Row, rows)
+	for row := 0; row < rows; row++ {
+		id := int64(row)
+		value := float64(row)
+		lower := float64(row)
+		upper := float64(row)
+		if row%16 != 0 {
+			lower = float64(row + 1)
+			upper = float64(row + 1)
+		}
+		switch row {
+		case 3:
+			value = math.NaN()
+			lower, upper = 3, 3
+		case 4:
+			lower = math.NaN()
+		case 6:
+			upper = math.NaN()
+		case 8:
+			value, upper = math.Inf(1), math.Inf(1)
+		case 9:
+			value, lower = math.Inf(-1), math.Inf(-1)
+		case 10:
+			value = math.Copysign(0, -1)
+			lower, upper = 0, 0
+		case 12:
+			lower, upper = 13, 11
+		case 17:
+			values[row] = nil
+		case 18:
+			lowers[row] = nil
+		case 19:
+			uppers[row] = nil
+		}
+		if values[row] == nil && row != 17 {
+			values[row] = value
+		}
+		if lowers[row] == nil && row != 18 {
+			lowers[row] = lower
+		}
+		if uppers[row] == nil && row != 19 {
+			uppers[row] = upper
+		}
+		ids[row] = id
+		resolved[row] = Row{"id": id, "value": values[row], "lower": lowers[row], "upper": uppers[row]}
+	}
+	batch := ColumnarBatch{
+		Columns: map[string][]interface{}{
+			"id": ids, "value": values, "lower": lowers, "upper": uppers,
+		},
+		Rows: rows,
+	}
+	batch.PackNumericColumns()
+	return batch, resolved
+}
+
+func TestCH048DynamicBetweenFullQueryParity(t *testing.T) {
+	batch, rows := newCH048DynamicBetweenFixture(4096)
+	query, err := parseSQLQueryParameters(ch048DynamicBetweenQuery+` LIMIT 2 OFFSET 3`, nil)
+	if err != nil {
+		t.Fatalf("parseSQLQueryParameters() error = %v", err)
+	}
+	if len(batch.NumericColumns) != 4 {
+		t.Fatalf("packed numeric fields = %d, want 4", len(batch.NumericColumns))
+	}
+	matcher := sqlColumnarQueryRowsMatcher(query, batch, nil)
+	matchedIDs := make([]interface{}, 0, 300)
+	for row := 0; row < batch.Rows; row++ {
+		got, err := matcher(row)
+		if err != nil {
+			t.Fatalf("columnar matcher(%d) error = %v", row, err)
+		}
+		rowValue := newSQLColumnarSourceExecRow(query.from.alias, &batch, row)
+		wantValue, evalErr := evalSQLStreamExpr(query.where, rowValue, nil)
+		if evalErr != nil {
+			t.Fatalf("general evaluator(%d) error = %v", row, evalErr)
+		}
+		want := sqlTruthy(wantValue)
+		if got != want {
+			t.Fatalf("matcher(%d) = %t, general evaluator = %t", row, got, want)
+		}
+		if got {
+			matchedIDs = append(matchedIDs, rows[row]["id"])
+		}
+	}
+	if got, _ := matcher(3); !got {
+		t.Fatal("NaN value no longer follows the current BETWEEN comparator behavior")
+	}
+	if got, _ := matcher(12); got {
+		t.Fatal("reversed row-specific bounds unexpectedly matched")
+	}
+	if got, _ := matcher(17); got {
+		t.Fatal("NULL value unexpectedly matched BETWEEN")
+	}
+	if got, _ := matcher(18); got {
+		t.Fatal("NULL lower bound unexpectedly matched BETWEEN")
+	}
+	if got, _ := matcher(19); got {
+		t.Fatal("NULL upper bound unexpectedly matched BETWEEN")
+	}
+
+	if len(matchedIDs) < 5 {
+		t.Fatalf("fixture produced only %d matching rows", len(matchedIDs))
+	}
+	wantRows := []SQLRow{{"id": matchedIDs[3]}, {"id": matchedIDs[4]}}
+	rowQuery, err := parseSQLQueryParameters(ch048DynamicBetweenQuery+` LIMIT 2 OFFSET 3`, nil)
+	if err != nil {
+		t.Fatalf("parseSQLQueryParameters(row-only) error = %v", err)
+	}
+	rowResult, err := ch048RunDynamicBetweenQuery(rowQuery, ch048DynamicBetweenRowResolver{rows: rows})
+	if err != nil {
+		t.Fatalf("row-only query error = %v", err)
+	}
+	hybridQuery, err := parseSQLQueryParameters(ch048DynamicBetweenQuery+` LIMIT 2 OFFSET 3`, nil)
+	if err != nil {
+		t.Fatalf("parseSQLQueryParameters(hybrid) error = %v", err)
+	}
+	hybridResult, err := ch048RunDynamicBetweenQuery(hybridQuery, ch048DynamicBetweenHybridResolver{
+		ch048DynamicBetweenRowResolver: ch048DynamicBetweenRowResolver{rows: rows},
+		batch:                          batch,
+	})
+	if err != nil {
+		t.Fatalf("hybrid query error = %v", err)
+	}
+	if !reflect.DeepEqual(rowResult.Columns, []string{"id"}) || !reflect.DeepEqual(rowResult.Rows, wantRows) {
+		t.Fatalf("row-only result = columns %v rows %#v, want columns [id] rows %#v", rowResult.Columns, rowResult.Rows, wantRows)
+	}
+	if !reflect.DeepEqual(hybridResult.Columns, rowResult.Columns) || !reflect.DeepEqual(hybridResult.Rows, rowResult.Rows) {
+		t.Fatalf("hybrid result differs from row-only result: columns %v rows %#v; want %v %#v", hybridResult.Columns, hybridResult.Rows, rowResult.Columns, rowResult.Rows)
+	}
+}
+
+func TestCH048DynamicBetweenMixedNumericTypes(t *testing.T) {
+	batch := ColumnarBatch{Columns: map[string][]interface{}{
+		"id":    {int64(0), int64(1)},
+		"value": {int64(9007199254740993), int64(3)},
+		"lower": {float64(9007199254740992), float64(4)},
+		"upper": {float64(9007199254740994), float64(5)},
+	}, Rows: 2}
+	batch.PackNumericColumns()
+	query, err := parseSQLQueryParameters(ch048DynamicBetweenQuery, nil)
+	if err != nil {
+		t.Fatalf("parseSQLQueryParameters() error = %v", err)
+	}
+	matcher := sqlColumnarQueryRowsMatcher(query, batch, nil)
+	for row, want := range []bool{true, false} {
+		got, err := matcher(row)
+		if err != nil {
+			t.Fatalf("matcher(%d) error = %v", row, err)
+		}
+		if got != want {
+			t.Fatalf("matcher(%d) = %t, want %t", row, got, want)
+		}
+	}
+}
+
 type ch048BetweenBenchmarkCase struct {
 	name  string
 	query string
