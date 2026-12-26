@@ -4,12 +4,6 @@ inspect-sql-cache-locks:
 inspect-sql-result-cache:
 	sh ./scripts/inspect-sql-result-cache.sh
 
-test-sql-result-cache:
-	sh ./scripts/test-sql-result-cache.sh
-
-benchmark-sql-result-cache:
-	sh ./scripts/benchmark-sql-result-cache.sh
-
 format-sql-result-cache-clone:
 	sh ./scripts/format-sql-result-cache-clone.sh
 

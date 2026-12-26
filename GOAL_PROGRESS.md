@@ -69503,3 +69503,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   batches (6.5s and 10.1s including immediate empty temp audits).
   No Go or benchmark change. Remaining root delivery recipes need
   separate review because scripts directly inspect or stage Makefile.
+
+### CP4224 — 2026-12-26 19:45 SGT — Make recipe overrides
+
+- [x] Removed 35 overrides across five included files. Before and after
+  `make -n` on all 33 affected targets produced the same 34 commands,
+  including the test prerequisite. Warning lines dropped from 70 to zero.
+  The set of phony targets was unchanged. The first comparison caught
+  a different cleanup preview script. Kept the effective
+  `cleanup-test-tmp.sh preview` and removed the shadowed definition.
+- [x] Passed `make -s` inspections inspect-open-ideas, audit-next-engine-idea,
+  inspect-core-catalog-crosswalk and test-fts073-controls (10 tests).
+  Immediate temp audits were empty. Delivery and cleanup commands were
+  dry-run only. No production changes. Load above 8 deferred timing.

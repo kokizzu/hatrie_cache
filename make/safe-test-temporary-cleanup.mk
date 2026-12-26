@@ -1,7 +1,5 @@
 # BEGIN safe test temporary cleanup
 .PHONY: cleanup-test-tmp-preview cleanup-test-tmp cleanup-hatrie-tmp-audit-preview cleanup-hatrie-tmp commit-cleanup-tooling push-cleanup-tooling
-cleanup-test-tmp-preview:
-	bash ./scripts/cleanup-test-tmp.sh preview
 cleanup-test-tmp:
 	bash ./scripts/cleanup-test-tmp.sh apply
 cleanup-hatrie-tmp-audit-preview:
@@ -15,9 +13,6 @@ push-cleanup-tooling:
 # END safe test temporary cleanup
 
 .PHONY: test
-test:
-	bash ./scripts/test-all.sh
-
 include make/m049-m050-targets.mk
 
 .PHONY: format-m052
@@ -109,18 +104,6 @@ benchmark-m054-baseline:
 
 verify-m054:
 	@bash scripts/verify-m054.sh
-
-tmp-hatrie-plan:
-	bash scripts/cleanup-hatrie-tmp-safe.sh plan
-
-tmp-hatrie-clean:
-	bash scripts/cleanup-hatrie-tmp-safe.sh apply
-
-tmp-hatrie-plan:
-	bash scripts/cleanup-hatrie-tmp-safe.sh plan
-
-tmp-hatrie-clean:
-	bash scripts/cleanup-hatrie-tmp-safe.sh apply
 
 tmp-hatrie-plan:
 	bash scripts/cleanup-hatrie-tmp-safe.sh plan
@@ -2045,8 +2028,6 @@ commit-tu04-runtime:
 
 push-tu04-runtime:
 	bash scripts/push-tu04-runtime.sh
-audit-hatrie-tmp:
-	bash scripts/audit-hatrie-tmp.sh
 test-c244-isolated:
 	bash scripts/test-c244-isolated.sh
 format-c244-isolated:
@@ -2404,18 +2385,6 @@ review-ch045-map-subcolumns:
 verify-ledger-corrections:
 	bash scripts/verify-ledger-corrections.sh
 
-.PHONY: stage-ledger-corrections
-stage-ledger-corrections:
-	bash scripts/stage-ledger-corrections.sh
-
-.PHONY: commit-ledger-corrections
-commit-ledger-corrections:
-	bash scripts/commit-ledger-corrections.sh
-
-.PHONY: push-ledger-corrections
-push-ledger-corrections:
-	bash scripts/push-ledger-corrections.sh
-
 .PHONY: list-open-inspiration-ideas
 .PHONY: inspect-ch046-wire-protocol
 test-ch046-native-wire-protocol:
@@ -2455,13 +2424,7 @@ push-ch046-native-wire-protocol:
 	bash scripts/push-ch046-native-wire-protocol.sh
 
 .PHONY: test-mz028-adaptive-arrangement
-test-mz028-adaptive-arrangement:
-	bash scripts/mz028-adaptive-arrangement.sh test
-
 .PHONY: race-mz028-adaptive-arrangement
-race-mz028-adaptive-arrangement:
-	bash scripts/mz028-adaptive-arrangement.sh race
-
 .PHONY: test-mz028-adaptive-arrangement-aggregate
 test-mz028-adaptive-arrangement-aggregate:
 	bash scripts/mz028-adaptive-arrangement.sh aggregate
@@ -2475,25 +2438,13 @@ benchmark-mz028-adaptive-arrangement:
 	bash scripts/mz028-adaptive-arrangement.sh benchmark
 
 .PHONY: format-mz028-adaptive-arrangement
-format-mz028-adaptive-arrangement:
-	bash scripts/mz028-adaptive-arrangement.sh format
-
 .PHONY: verify-mz028-adaptive-arrangement
 verify-mz028-adaptive-arrangement:
 	bash scripts/verify-mz028-adaptive-arrangement.sh
 
 .PHONY: stage-mz028-adaptive-arrangement
-stage-mz028-adaptive-arrangement:
-	bash scripts/stage-mz028-adaptive-arrangement.sh
-
 .PHONY: commit-mz028-adaptive-arrangement
-commit-mz028-adaptive-arrangement:
-	bash scripts/commit-mz028-adaptive-arrangement.sh
-
 .PHONY: push-mz028-adaptive-arrangement
-push-mz028-adaptive-arrangement:
-	bash scripts/push-mz028-adaptive-arrangement.sh
-
 
 
 
@@ -2766,9 +2717,6 @@ commit-tt028-upsert:
 
 push-tt028-upsert:
 	bash scripts/push-tt028-upsert.sh
-
-inspect-open-ideas:
-	bash scripts/inspect-open-ideas.sh OPEN
 
 
 test-ch046-compression:
@@ -3740,9 +3688,6 @@ benchmark-next-ch041-before:
 
 benchmark-next-ch041-after:
 	bash scripts/benchmark-ch041-after.sh
-
-audit-next-engine-idea:
-	bash scripts/audit-next-engine-idea.sh
 
 
 test-mz028-batched-merge:
