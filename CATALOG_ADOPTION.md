@@ -113,7 +113,7 @@ that each mapping covers the source's full scope and remains current.
 | local-allocation-cache | RPD-027 | held | CP3113 | No measured allocator contention beyond the existing Go runtime. |
 | blocking-work-isolation | RPD-028 | held | CP3113 | No identified maintenance task blocking foreground progress. |
 | remote-load-coalescing | RPD-029 CH-U30 | represented | CP3236 | Concurrent readers share one active load per validated key, including failures. |
-| replica-region-preference | RPD-030 | represented | CP3236 | Consistency filters run before preferred-region ranking and fallback. |
+| replica-region-preference | RPD-030 FTS-025 | represented | CP3236 | Consistency filters run before preferred-region ranking and fallback. |
 | temporary-compaction-memory | RPD-031 | represented | CP3236 | MemoryCompactionOptions limits replacement storage during rebuild. |
 | compaction-key-map | RPD-031 | held | CP3236 | Pending job and temporary byte limits do not identify a shard key map to optimize. |
 | compaction-backlog-priority | RPD-032 | held | CP3291 | No representative caller with competing eligible partitions. |
@@ -144,3 +144,88 @@ that each mapping covers the source's full scope and remains current.
 | incremental-fetch-sessions | RPD-056 | excluded | CP4230 | Kafka session state and eviction are absent from journal subscriptions. |
 | sparse-offset-linger | RPD-057 | held | CP4230 | Interarrival gaps differ from queue pressure. Preserve the C201 regression. |
 | queue-pressure-commit | RPD-057 TR-07 | represented | CP4230 | Adaptive group commit preserves the configured window for an idle queue. |
+| ranked-postings | CH-U48 FTS-001 FTS-019 | represented | CP3237 | MatchRankedInto scores term frequency and document length with deterministic ties. |
+| block-max-pruning | FTS-001 | held | CP3237 | Exact WAND parity passed. Both unchanged controls failed before timing. |
+| minimum-posting-seed | FTS-002 FTS-058 CH-25 | represented | CP3237 | MatchAllInto starts with the smallest bitmap. No scorer object is built. |
+| intersection-cardinality | FTS-003 | held | CP3237 | Dense Roaring containers exist. Require a measured count-only caller. |
+| range-docset-seek | FTS-004 | excluded | CP3237 | TokenPostingsIndex has no range docset query. |
+| roaring-lower-bound | FTS-005 TR-58 | represented | CP3237 | Sparse membership uses the existing lower bound. |
+| intersection-seek-scratch | FTS-005 | held | CP3237 | Keep the failed eight-pair schedule closed. Revised scratch needs stable controls. |
+| saturated-postings | FTS-006 | held | CP3238 | Need a repeated full-cardinality workload and exact live membership. |
+| excluded-term-union | FTS-007 | excluded | CP3238 | MatchAll and MatchAny accept only positive terms. |
+| positional-intersection | FTS-008 FTS-019 TT-024 CH-26 | represented | CP3238 | Intersect short postings before checking phrase and proximity positions. |
+| literal-regex-preparation | FTS-009 | represented | CP3238 | SQL prepares literal regexes. Phrase regexes would add query semantics. |
+| automaton-warmup | FTS-010 | excluded | CP3238 | No dictionary automaton warmup path. |
+| multipath-existence | FTS-011 | held | CP4250 | Preserve mixed predicates. The v5 resource mismatch and v6 runnable gate closed both schedules. |
+| packed-field-unpacking | FTS-012 | held | CP3239 | No measured bit-packed search column. Decimal result masks are separate. |
+| arm-vector-filter | FTS-013 | held | CP3239 | Require an ARM workload and portable fallback parity. |
+| sparse-column-rank | FTS-014 | excluded | CP3239 | Sparse primary marks identify scan windows rather than optional values. |
+| multivalue-range | FTS-015 | excluded | CP3239 | The array resolver handles equality. Range semantics would extend the API. |
+| lazy-automaton-stream | FTS-016 | excluded | CP3240 | Sorted prefix keys have no automaton payload stream to defer. |
+| segment-writer-copy | FTS-017 | excluded | CP3240 | Caller-owned text snapshots have no comparable segment flush path. |
+| facet-ordinal-counts | FTS-018 | excluded | CP3240 | No terms facet collector for direct counts or low-cardinality lanes. |
+| facet-bucket-selection | FTS-018 | excluded | CP3240 | No facet bucket IDs or segment-local selection operator. |
+| token-membership | FTS-019 CH-25 | represented | CP3240 | TokenPostingsIndex stores row membership independently of scoring and positions. |
+| adjacent-term-pairs | FTS-019 FTS-020 CH-U13 | represented | CP3240 | Adjacent pairs plus row tokens support exact contiguous phrases. |
+| phrase-direct-emit | FTS-020 | held | CP4250 | The two-token shortcut passed parity but did not clear controls. |
+| sorted-prefix-search | FTS-021 FTS-026 TT-024 | represented | CP3241 | Explicit CONTAINS_PREFIX searches sorted token keys. |
+| source-reordering | FTS-022 | excluded | CP3241 | Physical clustering must preserve observable source order. |
+| combined-search-fields | FTS-023 | excluded | CP3241 | Combining fields changes phrase boundaries and positions. |
+| shard-pruning | FTS-024 CH-035 | represented | CP3241 | The distributed adapter must prove a shard cannot match. |
+| sticky-search-routing | FTS-025 | held | CP3241 | Region preference does not bind repeated searches to a cache. No measured caller. |
+| implicit-prefix-infix | FTS-026 | excluded | CP3242 | Changing default membership would change results. |
+| identifier-tokenization | FTS-027 | excluded | CP3242 | New separators change token IDs and positions. |
+| explicit-text-fields | FTS-028 TT-024 | represented | CP3242 | BuildTextIndex already selects one field. |
+| bulk-text-build | FTS-029 TT-024 | represented | CP3242 | The one-pass build exists. Preserve incremental update visibility. |
+| set-term-deduplication | FTS-031 CH-25 | represented | CP3294 | Set-style terms are already deduplicated. Preserve ranked query frequency. |
+| terms-histogram-fusion | FTS-032 | excluded | CP3349 | No search collector composes term facets and histograms. |
+| nested-bucket-pruning | FTS-033 | excluded | CP3349 | No nested bucket ordering or per-segment facet thresholds. |
+| aggregation-merge | FTS-034 | held | CP3349 | Worker-local SQL states merge already. Require a merge-specific profile. |
+| term-ordinal-cardinality | FTS-035 | excluded | CP3349 | No per-segment nested cardinality collector. Preserve sketch semantics. |
+| metric-accumulator-lanes | FTS-036 | held | CP4164 | No measured lane owner. Keep closed SQL ordinal 6 approaches separate. |
+| paged-term-map | FTS-037 | excluded | CP3349 | No nested high-cardinality term map. |
+| nested-memory-accounting | FTS-038 | excluded | CP3349 | SQL group limits do not traverse nested facet buckets. |
+| density-aware-union | FTS-039 | held | CP4250 | CP3942 closed unchanged controls before timing MatchAnyInto. |
+| range-complement | FTS-040 | held | CP4150 | Initial NOT BETWEEN complement admitted NaN. Preserve NULL and ordering checks. |
+| lazy-query-graph | FTS-041 | excluded | CP4150 | Current query terms are flat. Graph traversal would require new semantics. |
+| score-cutoff | FTS-042 | excluded | CP4150 | Dropping low scorers changes exact top-K membership. |
+| keyset-pages | FTS-043 | represented | CP4151 | Direct and partitioned SQL keyset pages already exist. Snapshot binding is optional. |
+| disk-search-compression | FTS-044 | held | CP4151 | No measured disk-backed search consumer of the persisted HTI1 frame. |
+| grouped-hash-probing | FTS-045 | held | CP4151 | Require a high-cardinality probe profile distinct from dictionary grouping. |
+| batched-core-deletion | FTS-046 | represented | CP4152 | INTERNALBATCH supports deletes. No equivalent text index batch mutation contract. |
+| search-lock-contention | FTS-047 | held | CP4152 | Neither a transferable method nor a measured lock bottleneck was identified. |
+| sparse-docvalues-overlay | FTS-048 | excluded | CP4153 | No segment-backed numeric or binary DocValues store. |
+| ascii-lowercase | FTS-049 | represented | CP4153 | TextTokenPositions uses the standard library ASCII path. |
+| constant-score-elision | FTS-050 | held | CP4154 | Unranked membership already bypasses scoring. No redundant scorer wrapper found. |
+| hunspell-load | FTS-051 | excluded | CP4154 | Dimension dictionaries do not load analyzer lexicons. |
+| posting-rank | FTS-052 | held | CP4154 | No consumer asks for the count below a document ID. |
+| calculated-field-jit | FTS-053 | excluded | CP4156 | C213 keeps machine-code generation outside the execution contract. |
+| bucket-skip-index | FTS-054 | held | CP4157 | Need a grouped time-bucket workload and safe aggregate skip bounds. |
+| map-entry-index | FTS-055 | held | CP4158 | Require a hot exact key and value predicate with measured maintenance cost. |
+| plain-string-blocks | FTS-056 | held | CP4161 | Need a compatible column-backed caller and encoding evidence. |
+| generated-ranking-ties | FTS-057 | excluded | CP4162 | Generated segment order could replace deterministic row-ID ties. |
+| required-clause-construction | FTS-058 | excluded | CP4166 | No Boolean scorer builder to reorder before allocation. |
+| cross-block-posting-seek | FTS-059 | excluded | CP4168 | No matching linear block walk. Within-container lookup belongs to TR-58. |
+| boxed-scorer-buffer | FTS-060 | excluded | CP4169 | No boxed AND scorer retaining term storage. |
+| term-block-prefix | FTS-061 | excluded | CP4170 | No owned V3 term-key blocks or compatible version transition. |
+| posting-metadata-packing | FTS-061 | excluded | CP4170 | No V3 TermInfo columns for base and bit-width encoding. |
+| separator-capacity | FTS-062 | excluded | CP4171 | No shortening SSTable builder retaining separator buffers. |
+| random-string-decode | FTS-063 | held | CP4172 | Compact row codes already index dictionary values. Need a measured repeated decode. |
+| sort-key-lookup | FTS-064 | held | CP4173 | Require a matching string sort path and equivalent collation and NULL behavior. |
+| nested-dictionary-aggregation | FTS-065 | excluded | CP4175 | Flat dictionary groups lack the nested collector targeted by the proposal. |
+| composite-aggregation | FTS-066 | excluded | CP4178 | No composite collector or cursor consumer. |
+| unordered-segment-top-k | FTS-067 | held | CP4185 | No segment merger. Preserve score bits and equal-score tie order. |
+| competitive-top-n | FTS-068 | represented | CP4186 | The current columnar SQL path already uses the evolving threshold. |
+| bulk-aggregation-collection | FTS-069 | held | CP4187 | Block traversal exists on the screened path. No matching dispatch cost shown. |
+| sql-tdigest | FTS-070 CH-40 | represented | CP4187 | APPROX_TDIGEST_PERCENTILE uses the existing bounded digest. |
+| tdigest-state-merge | FTS-070 CH-U43 | represented | CP4187 | SQL exposes state creation and merge with compression checks. |
+| gk-quantiles | CH-40 | excluded | CP4250 | A separate GK implementation would add new estimator semantics. |
+| digest-replacement | FTS-070 | excluded | CP4187 | Switching digest algorithms can change estimates and serialized state. |
+| approximate-sparse-retrieval | FTS-071 | excluded | CP4187 | Approximate neural search requires a new result contract. |
+| wildcard-substring | FTS-072 | represented | CP4197 | SQL LIKE already uses literal substring search and prepared pattern parts. |
+| empty-dictionary-offsets | FTS-073 | held | CP4215 | Test-only packed equality requires stable controls including malformed and NULL cases. |
+| split-search-scheduling | FTS-074 | held | CP4197 | No distributed split scheduler or merge-priority workload. |
+| segment-slice-borrow | FTS-075 | held | CP4198 | Cache copies isolate loader ownership. Require proven exclusive transfer. |
+| live-term-count | FTS-076 | held | CP4220 | No count-only caller. Enumeration and rank are distinct. |
+| selective-bigrams | FTS-077 | held | CP4230 | Need exact all-rare fallback and unchanged phrase metadata. |
+| reverse-wildcard-index | FTS-078 | held | CP4230 | No reverse dictionary with matching collation, escape and update semantics. |

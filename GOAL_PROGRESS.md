@@ -69905,3 +69905,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   in 0.55s. All immediate owned-temp checks returned zero.
 - [ ] Reconcile 619 remaining IDs, including 77 supplementary FTS rows.
   Keep global eligibility unknown. No production or timing change.
+
+## CP4250 — FTS adoption and failed-attempt reconciliation — 2026-12-26
+
+- [x] Reused the FTS_PRODUCT_IDEAS.md evidence and five-way source
+  mappings on 71d7f2c2d. FTS-011 v5 differed by 24 bytes and one
+  allocation across four queries. Its v6 runnable gate closed before
+  setup. FTS-020 direct emission failed the 5% spread limit on all six
+  controls. CP3942 closed FTS-039 with four-rare arm spreads of 19.61%
+  and 17.05%. Preserve these closures. No candidate timings inferred.
+- [x] Keep FTS-069 specific to the columnar aggregation path. CP4215
+  remains the control runner for FTS-073. Backlog CH-40 documents
+  t-digest, and CH-U43 exposes its state and merge. No separate GK
+  implementation was identified in hatSql or hatDataStructure. Adding
+  a new estimator would change behavior.
+- [x] At 22:06 SGT verified 80/80 FTS entries, including 77 newly
+  indexed IDs plus nine associated core IDs. The six-catalog index
+  now maps 227/760 IDs through 282 edges to 204 mechanisms. Of these
+  87 are represented, 50 excluded and 67 held. Six Make checks passed
+  in 0.89s including 22 self-tests. Six immediate temp audits were empty.
+- [ ] Index the remaining 533 core IDs. Global eligibility is unknown.
+  Continue inventory expansion independently. No production change.
