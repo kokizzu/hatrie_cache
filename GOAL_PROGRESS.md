@@ -68950,4 +68950,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - Updated the five-source total to 670 and supplementary FTS coverage to 68/68. The global deduplicated eligible count remains unknown.
 - Baseline before edits: FTS self-test passed 15 cases; FTS audit passed at 67; Redpanda audit passed at 49; FTS crosswalk passed at 67. Each immediate owned-temp audit returned `total: 0, remaining: []`. The pre-existing dirty root Makefile emits duplicate-recipe warnings; the validators still exited successfully.
 - [x] 2026-12-26 09:30 (0:09) Validated the 68-row FTS inventory/crosswalk, 50-row Redpanda inventory, 15-case FTS audit, Markdown diff, and owned-temp state; every validator passed and each owned-temp audit returned `total: 0, remaining: []`.
-- [ ] Publish CP4186 to upstream `master` and verify zero ahead/behind.
+- [x] 2026-12-26 09:33 (0:03) Published CP4186 as `f5549e31e9e371525670337b33bfff53f56d68ef`; fresh fetch verified `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind.
+
+## CP4187 — Additional Redpanda and FTS/Tantivy source inventory — 2026-12-26
+
+- Continue beyond RPD-050 and FTS-068 without duplicating existing rows. Screen sourced Redpanda and leading FTS/Tantivy mechanisms for transferability, current-primary overlap, local performance evidence, and exact failed-attempt history. Record source links and keep implementation deferred unless a distinct candidate clears the screen.
+- [ ] Find and screen additional Redpanda mechanisms against the current primary and failure ledger.
+- [ ] Find and screen additional FTS/Tantivy mechanisms against the current primary and failure ledger.
+- [ ] Update the relevant catalogs and crosswalk with distinct rows, exclusions, overlaps, and reconciled counts; validate and clean owned temporary files.
