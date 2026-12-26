@@ -3,10 +3,56 @@ package hatSql
 import (
 	"bytes"
 	"errors"
+	"io"
 	"strconv"
 	"sync"
 	"testing"
 )
+
+type quotaPartialWriter struct {
+	bytes.Buffer
+}
+
+func (w *quotaPartialWriter) Write(data []byte) (int, error) {
+	n, _ := w.Buffer.Write(data[:len(data)/2])
+	return n, io.ErrShortWrite
+}
+
+func TestSQLSpillQuotaPartialWriteLeavesExactSiblingCapacity(t *testing.T) {
+	quota := newSQLSpillQuota(7)
+	firstAvailable, secondAvailable := int64(6), int64(5)
+	var firstSink quotaPartialWriter
+	var secondSink bytes.Buffer
+	first := sqlSpillBudgetWriter{writer: &firstSink, available: &firstAvailable, quota: quota, path: "first"}
+	second := sqlSpillBudgetWriter{writer: &secondSink, available: &secondAvailable, quota: quota, path: "second"}
+
+	n, err := first.Write([]byte("abcdef"))
+	if n != 3 || err != io.ErrShortWrite || firstAvailable != 3 || quota.usedBytes() != 3 || firstSink.String() != "abc" {
+		t.Fatalf("short write = %d, %v, remaining %d, charged %d, output %q", n, err, firstAvailable, quota.usedBytes(), &firstSink)
+	}
+	// A rejected reservation must restore the operator budget before retry.
+	n, err = second.Write([]byte("12345"))
+	if n != 0 || err != errSQLQuerySpillDiskBudget || secondAvailable != 5 || quota.usedBytes() != 3 || secondSink.Len() != 0 {
+		t.Fatalf("rejection = %d, %v, remaining %d, charged %d, output %q", n, err, secondAvailable, quota.usedBytes(), &secondSink)
+	}
+	n, err = second.Write([]byte("1234"))
+	if n != 4 || err != nil || secondAvailable != 1 || quota.usedBytes() != 7 || secondSink.String() != "1234" {
+		t.Fatalf("exact fit = %d, %v, remaining %d, charged %d, output %q", n, err, secondAvailable, quota.usedBytes(), &secondSink)
+	}
+	// Both limits are exceeded. Preserve the operator error even when
+	// the query error also wraps it.
+	if n, err := second.Write([]byte("56")); n != 0 || err != errSQLSpillDiskBudget {
+		t.Fatalf("operator limit = %d, %v", n, err)
+	}
+	quota.release("first")
+	if got := quota.usedBytes(); got != 4 {
+		t.Fatalf("remaining sibling charge = %d, want 4", got)
+	}
+	quota.release("second")
+	if got := quota.usedBytes(); got != 0 {
+		t.Fatalf("remaining query charge = %d, want 0", got)
+	}
+}
 
 func TestSQLSpillQuotaSharedByWriters(t *testing.T) {
 	quota := newSQLSpillQuota(5)

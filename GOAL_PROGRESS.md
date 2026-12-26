@@ -69856,3 +69856,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and at most eight runnable. No timing or receipts. Both test runs
   and the host check left zero owned scratch files. Preserve CP4245's
   allocation and race results until the input or implementation changes.
+
+## CP4247 — CH-U25 query spill ownership — 2026-12-26
+
+- [x] On cb757d1af verified that SQL already enforces MaxQuerySpillBytes
+  separately from the standalone FIFO budget. Corrected the Product row
+  and guide. Kept the cumulative allowance timing hold and error identity
+  rejection separate. No production change or new eligible optimization.
+- [x] At 21:50 SGT the focused agent-tools test runs passed nine SQL
+  checks before edits (17.51s), eight standalone checks (0.28s) and
+  ten SQL checks afterward (20.19s), with no queue waits. New coverage
+  verifies exact sibling capacity after a short write, rejection refunds
+  and error precedence. RPD-058 still needs an exact fallback and
+  measured contention. Three catalog audits passed in 0.30s. All six
+  owned-temp audits returned zero.
+- [ ] Continue cross-catalog adoption review. This resolves one quota
+  ownership discrepancy without changing the 151 direct link gaps.

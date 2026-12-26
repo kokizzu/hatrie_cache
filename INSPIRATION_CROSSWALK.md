@@ -3804,3 +3804,21 @@ No new candidate qualified. Preserve the following evidence boundaries.
   byte ImportCSV were missing from 4af991a17. Treat the combined recovery
   as one pending candidate until current performance gates pass. The
   two historical comparisons in BENCHMARK.md use different controls.
+
+### Query spill ownership — CP4247
+
+- Product CH-U25 has one SQL owner. A positive MaxQuerySpillBytes
+  creates sqlSpillQuota. Writers charge live bytes by file. Tests cover
+  sort, DISTINCT, grouping, hash join, short writes and concurrent use.
+  The 128-row sort in BENCHMARK.md reports 12,983,863 ns enabled versus
+  13,752,939 disabled, within storage noise. No new speedup qualifies.
+- The separate hatSpill.Budget has no in-tree production caller. Its
+  FIFO reservation can wait, whereas SQL rejects excess immediately.
+  Do not count it as a second adoption of the SQL path. CH-029 limits
+  query usage by identity. T-U43, C230 and C231 bound memory.
+- RPD-058 cannot withhold unused block tails from sibling writers.
+  TestSQLSpillQuotaPartialWriteLeavesExactSiblingCapacity checks exact
+  admission and operator error precedence. RPD-059 cannot reclaim live
+  runs. Neither supplies a new eligible owner. Keep the cumulative
+  context allowance separate and held under HOLD-CHU25-DEFAULT-MEMORY-TIMING-001.
+  Its earlier error wrapping lost identity (REJ-CHU25-SHARED-ERROR-001).
