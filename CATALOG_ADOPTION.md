@@ -894,3 +894,6 @@ that each mapping covers the source's full scope and remains current.
 | sql-text-dictionary-split | FTS-141 | excluded | CP4321 | A dictionary containing go and lang splits golang. SQL returns ID 5 for golang and excludes it from go lang. |
 | rowbinary-buffered-field | RPD-159 | held | CP4322 | CH-50 is the stream format. Decode buffered fixed fields and copy strings directly with caller read state preserved. Require matched timing and bytes. |
 | repeated-term-position-run | FTS-142 | held | CP4324 | Scan a single posting list for repeated query terms. Reset after excessive adjacent gaps. Keep FTS-122 exhaustion and FTS-123 alignment separate. |
+| sql-exact-phrase-prefix-table | FTS-143 | held | CP4325 | SQL CONTAINS_PHRASE can stream exact runs of 3–32 tokens using a bounded prefix table to recover overlaps. |
+| sql-aggregate-interval-gap | FTS-144 | excluded | CP4325 | At gap one, a x b y c matches a b c while a x y b c fails. Both spans have width five and two skipped words. |
+| sql-unordered-proximity | FTS-145 | excluded | CP4325 | CONTAINS_PROXIMITY rejects c b a for a b c even at gap two. Ignoring order admits a new row. |

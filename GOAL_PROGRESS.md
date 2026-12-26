@@ -71433,3 +71433,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   161 excluded, 145 held). Zero production eligible.
 - [ ] Hold fts142-paired at load 20.07/16.28/14.82 with 16 runnable.
   Require stable unchanged controls before measuring time and bytes.
+
+## CP4325 — FTS-143 through FTS-145 SQL phrase rules — 2026-12-27
+
+- [x] At 07:05 the existing 27 SQL checks passed in 2.33s. The expanded
+  baseline passed 42 checks at 07:06 in 19.27s. TestFTS143Overlap checks
+  30,720 document/query pairs against bit windows. TestFTS143GapRules
+  separates aggregate gaps, ordering and greedy successor behavior.
+- [x] The controller failed first on missing FTS143 (5.47s). At 07:07
+  all 84 tests passed in 5.68s. Dry runs verified three Make entries.
+- [x] At 07:09 fts143-parity passed in about 90s (66.43s and 19.66s
+  builds). At 07:11 fts143-race passed in about 150s (71.96s and
+  69.15s builds). Both arms verified eight workloads and nine extra
+  checks. Five workloads saved allocations and three tied. BENCHMARK.md
+  records the counts. Verified both scratch directories removed and
+  empty owned-temp audits after each run.
+- [x] All 15 audit cases and 145 FTS mappings passed. The ledger maps
+  925 IDs through 1,105 edges to 872 mechanisms (563 represented,
+  163 excluded, 146 held). Zero production eligible.
+- [ ] Defer fts143-paired at load 21.20/19.41/16.75 with 15 runnable.
+  Require unchanged controls before matched time and byte comparisons.

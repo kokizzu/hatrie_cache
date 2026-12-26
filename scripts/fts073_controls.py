@@ -76,6 +76,13 @@ FTS128 = Protocol(
     FTS127.required + ("FTS127SQL", "FTS128Ordinals"), parity_prefix="FTS128SQL/", candidate="ordinal",
     duration="200ms", pairs=8, test_pattern="^Test(FTS12[78]|SQLContainsPhrase)")
 
+FTS143 = Protocol(
+    "BenchmarkFTS143SQL", ("early", "late", "absent", "overlap", "unicode", "long", "pair", "bounded"),
+    Path("recovery-artifacts/fts143-001/controls.jsonl"), "Test",
+    FTS128.required + ("FTS128SQL", "FTS143Overlap", "FTS143GapRules"),
+    parity_prefix="FTS143SQL/", candidate="prefix", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS12[78]|FTS143|SQLContainsPhrase)")
+
 RPD159 = Protocol(
     "BenchmarkRPD159Stream", ("fixed", "strings", "mixed", "tiny", "large", "bytes", "empty", "single"),
     Path("recovery-artifacts/rpd159-001/controls.jsonl"), "Test",
@@ -396,6 +403,7 @@ STRICT_TARGETS = {
     FTS142.benchmark: ("shortfall", "broken", "late"),
     FTS127.benchmark: ("early", "late", "miss"),
     FTS128.benchmark: ("triple", "absent", "bounded"),
+    FTS143.benchmark: ("early", "late", "absent"),
     RPD159.benchmark: ("fixed", "strings", "mixed"),
     FTS135.benchmark: ("early", "late", "absent", "eight"),
     FTS134.benchmark: ("hit", "miss", "unicode"),
@@ -1146,7 +1154,7 @@ def anchor_overlay(tmp):
     return write_position_overlay(tmp, source, text[:start] + method.replace(marker, guard + marker) + text[end:])
 
 
-def ordinal_overlay(tmp):
+def sql_phrase_inputs():
     source = Path("hat/hatSql/text_phrase.go").resolve()
     raw = source.read_bytes()
     fixture = source.with_name("fts128_ordinals_test.go").read_bytes()
@@ -1155,7 +1163,52 @@ def ordinal_overlay(tmp):
             or hashlib.sha256(fixture).hexdigest() != "75f4af1e2afcc0295519380d22a196ebf6f0ff10b60606cafdf8e6d155a815bd"
             or hashlib.sha256(runner).hexdigest() != "645a9d22a4616c493eae57e2cd89ffafc07d687e2e27a80c1793a9e1ab4d700a"):
         raise RuntimeError("review SQL ordinal inputs against CP4309")
-    text = raw.decode()
+    return source, raw.decode()
+
+
+def phrase_overlay(tmp):
+    source, text = sql_phrase_inputs()
+    fixture = source.with_name("fts143_phrase_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "d6abd84a3f51d15d49b0160940a66fb1184ba150d7639db2178e5e06e9ff10a3":
+        raise RuntimeError("review SQL phrase inputs against CP4325")
+    marker = "\tvalueTokens := TextTokenPositions(value)\n\tqueryTokens := TextTokenPositions(query)"
+    if text.count(marker) != 1:
+        raise RuntimeError("unexpected SQL phrase scan")
+    guard = '''	queryTokens := TextTokenPositions(query)
+	if maxGap == 0 && len(queryTokens) >= 3 && len(queryTokens) <= 32 {
+		// Longest proper prefix that also ends at each query position.
+		var prefix [32]int
+		for i, j := 1, 0; i < len(queryTokens); i++ {
+			for j > 0 && queryTokens[i].Token != queryTokens[j].Token {
+				j = prefix[j-1]
+			}
+			if queryTokens[i].Token == queryTokens[j].Token {
+				j++
+			}
+			prefix[i] = j
+		}
+		matched := 0
+		for word := range strings.FieldsFuncSeq(strings.ToLower(value), func(r rune) bool {
+			return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+		}) {
+			for matched > 0 && word != queryTokens[matched].Token {
+				matched = prefix[matched-1]
+			}
+			if word == queryTokens[matched].Token {
+				matched++
+				if matched == len(queryTokens) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	valueTokens := TextTokenPositions(value)'''
+    return write_position_overlay(tmp, source, text.replace(marker, guard))
+
+
+def ordinal_overlay(tmp):
+    source, text = sql_phrase_inputs()
     # Share the exact normalized split with the exported position API.
     start = text.index("strings.FieldsFunc(")
     end = text.index("\n\tif len(parts)", start)
@@ -1725,7 +1778,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                     raise
                 verify_checks(checks, spec)
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark,
-                                      FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS129.benchmark,
+                                      FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
@@ -1841,6 +1894,7 @@ if __name__ == "__main__":
     group.add_argument("--fts142", choices=("parity", "race", "paired"))
     group.add_argument("--fts123", choices=("parity", "race", "paired"))
     group.add_argument("--fts127", choices=("parity", "race", "paired"))
+    group.add_argument("--fts143", choices=("parity", "race", "paired"))
     group.add_argument("--fts128", choices=("parity", "race", "paired"))
     group.add_argument("--rpd159", choices=("parity", "race", "paired", "imports", "importrace"))
     group.add_argument("--fts135", choices=("parity", "race", "paired"))
@@ -1927,6 +1981,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts129:
             ok = paired_binaries(FTS129, anchor_overlay, args.fts129 != "paired", args.fts129 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts143:
+            ok = paired_binaries(FTS143, phrase_overlay, args.fts143 != "paired", args.fts143 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts128:
             ok = paired_binaries(FTS128, ordinal_overlay, args.fts128 != "paired", args.fts128 == "race")

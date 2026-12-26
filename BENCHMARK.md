@@ -50013,3 +50013,38 @@ percentage reduction. Cloning matching rows still dominates allocations.
 | single | 260 | 260 | 0 |  0.00% |
 
 Time and bytes per lookup await stable controls. Production is unchanged.
+
+## CP4325 — FTS-143 exact SQL phrases — 2026-12-27
+
+Use public SQL on 64 rows against b38d1e8b5. Adapt the adjacent interval
+requirement from Lucene BlockIntervalsSource to a streaming token scan.
+The bounded Knuth-Morris-Pratt prefix table is a local choice. It retains
+overlapping starts without replaying document tokens. Restrict it to 3–32
+query tokens and zero gap. Preserve normalization and the greedy fallback.
+
+Require `make fts143-parity` and `make fts143-race` before
+`make fts143-paired` on clean synchronized master. Pin one CPU with all
+load averages below eight and at most eight runnable. Use eight alternating
+200 ms pairs per workload per phase. Cap arm and paired ratio spreads at
+5%. Require unchanged times within 5% per pair with identical bytes and
+allocation counts. Only then compare candidates. Require at least 10%
+lower median time and median paired ratio on early, late and absent.
+Reject any pair with increased bytes or allocations and any other workload
+with over 5% slowdown. Stop on first failure.
+
+Allocations per 64-row SQL query from five runs per arm. The chart shows
+the percentage reduction. The 33-term, two-term and positive-gap cases
+use the original matcher.
+
+| Workload | Primary | Prefix table | Saved | Reduction |
+|---|---:|---:|---:|---|
+| early | 862 | 477 | 385 | ██████████████████████ 44.66% |
+| late | 862 | 477 | 385 | ██████████████████████ 44.66% |
+| absent | 667 | 346 | 321 | ████████████████████████ 48.13% |
+| overlap | 605 | 477 | 128 | ███████████ 21.16% |
+| unicode | 669 | 541 | 128 | ██████████ 19.13% |
+| long | 733 | 733 | 0 |  0.00% |
+| pair | 605 | 605 | 0 |  0.00% |
+| bounded | 605 | 605 | 0 |  0.00% |
+
+Time and bytes per query await stable controls. Production is unchanged.
