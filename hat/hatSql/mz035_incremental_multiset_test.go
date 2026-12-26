@@ -10,6 +10,31 @@ import (
 
 const incrementalMultisetRandomizedTestBatchLimit = 8
 
+func TestMZ035IncrementalMultisetRepeatedRowConflict(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		row  Row
+	}{
+		{"shared NaN", Row{"value": math.NaN()}},
+		{"typed nil bytes", Row{"value": []byte(nil)}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// Reuse the same map for both occurrences. The generic path
+			// validates against a clone, never the caller's map identity.
+			updates := []DifferentialRow{
+				{Key: "a", Diff: 1, Row: tc.row},
+				{Key: "b", Diff: 1, Row: Row{"value": 2}},
+				{Key: "a", Diff: 1, Row: tc.row},
+			}
+			multiset := NewIncrementalMultiset()
+			changes, err := multiset.Apply(updates)
+			if !errors.Is(err, ErrIncrementalMultisetRowConflict) || len(changes) != 0 || len(multiset.Snapshot()) != 0 {
+				t.Fatalf("got error %v, %d changes and %d retained rows, want atomic row conflict", err, len(changes), len(multiset.Snapshot()))
+			}
+		})
+	}
+}
+
 func TestMZ035IncrementalMultisetPreservesMultiplicityAndEmitsDeltas(t *testing.T) {
 	multiset := NewIncrementalMultiset()
 	row := Row{"id": int64(1), "value": "alpha"}

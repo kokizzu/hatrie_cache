@@ -69304,3 +69304,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   SGT all 11 checks passed (35.17s). Verified all three private scratch
   directories removed and immediate temporary inventories empty.
   Timing remains deferred under the BENCHMARK.md conditions.
+
+## CP4211 — MZ-035 mixed-key row conflicts — 2026-12-26
+
+- [x] At 18:15 SGT, `test-optimization-primary-fixtures` through the
+  heavy runner passed on 7a568bb56 and failed with the small-batch
+  production overlay (79.48s). Reused NaN and typed nil byte rows both
+  bypassed conflict detection. The candidate retained two rows instead
+  of rejecting the batch atomically.
+- [x] Removed the unpublished small-batch implementation. At 18:16 SGT
+  all 11 checks and benchmark discovery passed (53.69s). Both scratch
+  directories were removed and temporary inventories were empty.
+- [x] Superseded the earlier outstanding MZ-035 timing requests for
+  this design. No timing ran. The unchanged dispatch now calls the
+  generic path for mixed keys. Do not count it as a candidate result.

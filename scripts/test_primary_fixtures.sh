@@ -29,6 +29,7 @@ case ${1:-restore-multiset} in
                      hat/hatSchema/tt024_text_index_update_delta_aa_test.go
                      hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go) ;;
     restore-multiset) fixtures=(hat/hatCache/backup_partition_restore_test.go
+                               hat/hatSql/mz035_incremental_multiset_test.go
                                hat/hatSql/mz035_incremental_multiset_benchmark_test.go) ;;
     *) exit 2 ;;
 esac
@@ -94,6 +95,14 @@ go test -count=1 -v -run "^($restore|TestMZ035IncrementalMultiset.*)$" \
     ./hat/hatCache ./hat/hatSql | tee checks.log
 grep -q "^--- PASS: $restore " checks.log
 grep -q '^--- PASS: TestMZ035IncrementalMultiset' checks.log
+grep -q '^--- PASS: TestMZ035IncrementalMultisetRepeatedRowConflict ' checks.log
+source_file=hat/hatSql/mz035_incremental_multiset.go
+if ! cmp -s "$source_file" "$repo/$source_file"; then
+    echo 'arm=multiset-candidate'
+    cp -- "$repo/$source_file" "$source_file"
+    go test -count=1 -v -run '^TestMZ035IncrementalMultiset' ./hat/hatSql
+    git -C "$repo" show "$base:$source_file" > "$source_file"
+fi
 # Confirm benchmark discovery without taking a timing sample.
 go test -list '^BenchmarkMZ035' ./hat/hatSql | tee benchmarks.log
 for name in IncrementalMultisetApply RebuildMultisetBaseline SmallBatchConsolidation; do

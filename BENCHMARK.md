@@ -47499,6 +47499,16 @@ allocation and wall-time limits.
 
 ## MZ-035 bounded mixed-key small-batch timing — fresh host-gate deferral — 2026-12-22 16:43 SGT
 
+**Superseded by CP4211 on 2026-12-26.** Reject the deferred-clone
+implementation before timing. For three positive updates keyed a, b, a,
+reusing the same row map for a with either NaN or a typed nil byte slice
+returned two changes and retained two rows. Primary 7a568bb56 reported
+`ErrIncrementalMultisetRowConflict` and kept the multiset empty. Comparing
+the incoming map to itself bypassed the comparison against a cloned row.
+NaN differs from itself across copies, and cloning normalizes nil bytes to
+an empty slice. Do not retry this shortcut. Future designs must preserve
+the conflict and atomicity checks before matched measurements.
+
 - A fresh read-only sample at 16:43:31 SGT reported load1/load5/load15 `10.37/11.06/10.15`, with 20 runnable tasks on 32 CPUs. The strict `8/8` load and runnable limits failed.
 - The same-input GenericMap/ApplyDispatch benchmark was not invoked. No Go process was active; multiple unrelated Make jobs were running. No benchmark setup, timing arm, candidate edit, or production edit started.
 - An exact `/tmp/hatrie-mz035-go.*` scan was empty. No task-owned temporary path was created.
