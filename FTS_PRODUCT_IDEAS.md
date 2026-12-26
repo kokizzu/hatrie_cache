@@ -1,10 +1,10 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 119 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 121 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
-added to the core 721 row total. This map alone gives no unique eligible count.
+added to the core 737 row total. This map alone gives no unique eligible count.
 See CATALOG_ADOPTION.md for the six-catalog audit. Source
 benchmarks describe their own products and workloads; their speedup figures
 are not Hatrie measurements.
@@ -134,6 +134,8 @@ are not Hatrie measurements.
 | FTS-117 | [Lucene LRUQueryCache: Divide cache capacity across independent LRU partitions](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/LRUQueryCache.java) | SQLQueryConditionCache.put evicts the global oldest entry. With capacity two, two keys mapped to the same single-slot partition would evict one early. | Exclude. Different victims change subsequent hit counts. C020 measured reuse without establishing lock contention. |
 | FTS-118 | [Lucene LRUQueryCache: Queue stale segment entries for deferred cleanup](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/LRUQueryCache.java) | SQLQueryConditionCache keys include source versions. No segment close event identifies an unreachable version. Bounds and version tests cover retention and bypass. | Exclude. Guessing retirement changes Entries and reuse. Keep the M248 stale-result attempt closed and avoid a background lifecycle. |
 | FTS-119 | [Lucene FixedBitSet.clone copies the backing words](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/FixedBitSet.java) | ExecuteSQLQueryParameters returned BITMAP_AGG values sharing mutable containers across versioned cache hits. TestFTS119BitmapAggregateCache isolates sparse and dense values. TestFTS119TypedBitmapCache covers nested raw and wrapped pointers. | CP4296 copies compressed storage directly. Replaying members can change dense containers below the promotion threshold. No timing claim. Keep the unstable snapshot restore and CH-U08 automatic integration trials closed. |
+| FTS-120 | [Tantivy TopDocs trims a 2K buffer by median selection](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/collector/top_score_collector.rs) | MatchRankedInto repairs a K-entry heap after each competitive replacement. FTS-113 only changes initial construction. | Hold. Require a replacement-heavy caller and a bounded scratch plan before testing. TestFTS113Nonfinite rules out unrestricted reordering. Keep the unstable WAND controls closed. |
+| FTS-121 | [Tantivy TopNComputer.push rejects equal scores in increasing document order](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/collector/top_score_collector.rs) | visitTokenPostingRows traverses sorted container keys, sparse values and ascending dense bits. Once full, the ranked heap rejects ties because every later row has a larger ID. | Already represented by rankedTokenPostingsBetter. Preserve the row tie break even for reverse insertion. This is a post-score decision, distinct from failed WAND calibration. |
 
 ## Screen result
 
@@ -386,6 +388,7 @@ CP4289 adds ranked heap initialization for 113 rows.
 CP4290 adds required term lookup for 114 rows.
 CP4291 adds four Lucene cache mechanisms for 118 rows.
 CP4296 adds compressed bitmap ownership for 119 rows.
+CP4299 adds two Tantivy ranked collector decisions for 121 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

@@ -70843,3 +70843,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run sub001-paired after publication and host recovery. At 03:57
   load 12.04/13.77/12.83 exceeded eight. Require the unchanged controls
   and all CP4298 thresholds before considering adoption.
+
+## CP4299 — Tantivy ranked collection — 2026-12-27 SGT
+
+- [x] FTS-120 and FTS-121 distinguish repeated selection from rejecting
+  a tied score after evaluating it. On 055d20fd9 the latter is already
+  implicit in ordered posting iteration and the heap comparator. The
+  former would need a replacement-heavy workload, a scratch bound and
+  a fallback for unordered scores. FTS-113 builds the initial heap only.
+  No production change or timing claim. Load 10.07/11.97/12.33 at 04:01.
+- [x] At 04:01 agent-tools test PKG=./hat/hatDataStructure with
+  RUN='^Test(FTS113Nonfinite|CHU48RankedOutputReuseCandidateParity)$'
+  passed 12 checks in 0.35s. Temporary audit clear. The FTS parser passed
+  15 cases and both inventory checks covered 121 rows. The adoption
+  audit detected the missing checkpoint before this entry was added.
+  After registration verify-catalog-adoption passed with 859 IDs,
+  1,017 edges and 809 mechanisms. Of these, 552 are represented, 129
+  held and 128 excluded, leaving zero eligible.
+- [ ] Continue source review beyond 121 FTS and 117 Redpanda patterns.

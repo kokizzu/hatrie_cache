@@ -832,3 +832,5 @@ that each mapping covers the source's full scope and remains current.
 | transaction-control-retirement | RPD-115 | excluded | CP4295 | Journal replay requires protected sequence boundaries. |
 | message-compaction-eligibility | RPD-116 | excluded | CP4295 | New eligibility deadlines differ from queue aging. |
 | bitmap-result-isolation | FTS-119 CH-38 CH-U08 | represented | CP4296 | Copy compressed bitmap containers on typed result publication and retrieval. Preserve sparse and dense encoding. |
+| ranked-buffer-selection | FTS-120 CH-U48 | held | CP4299 | Repeated median trimming needs bounded scratch and evidence of frequent replacements. Preserve nonfinite order. |
+| ranked-equal-score-rejection | FTS-121 CH-U48 CH-25 | represented | CP4299 | Increasing posting IDs lose equal-score comparisons against the worst retained row once full. |
