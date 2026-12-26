@@ -604,45 +604,11 @@ func cloneQueryResult(result QueryResult) QueryResult {
 func cloneMaterializedExplainSteps(steps []ExplainStep) []ExplainStep {
 	cloned := make([]ExplainStep, len(steps))
 	for index, step := range steps {
-		cloned[index] = step
-		cloned[index].Arrangements = cloneSQLArrangementMetadata(step.Arrangements)
-		cloned[index].Projections = cloneExplainProjections(step.Projections)
-		cloned[index].EstimatedRows = cloneMaterializedInt(step.EstimatedRows)
-		cloned[index].ActualInputRows = cloneMaterializedInt(step.ActualInputRows)
-		cloned[index].ActualOutputRows = cloneMaterializedInt(step.ActualOutputRows)
-		cloned[index].ActualInputBytes = cloneMaterializedInt(step.ActualInputBytes)
-		cloned[index].ActualOutputBytes = cloneMaterializedInt(step.ActualOutputBytes)
-		cloned[index].EstimateErrorRows = cloneMaterializedInt(step.EstimateErrorRows)
-		cloned[index].EstimateErrorPercent = cloneMaterializedFloat64(step.EstimateErrorPercent)
-		cloned[index].ElapsedNanos = cloneMaterializedInt64(step.ElapsedNanos)
+		cloned[index] = cloneStoredPlanStep(step)
 	}
 	return cloned
 }
 
 func cloneExplainProjections(projections []ExplainProjection) []ExplainProjection {
 	return append([]ExplainProjection(nil), projections...)
-}
-
-func cloneMaterializedInt(value *int) *int {
-	if value == nil {
-		return nil
-	}
-	cloned := *value
-	return &cloned
-}
-
-func cloneMaterializedInt64(value *int64) *int64 {
-	if value == nil {
-		return nil
-	}
-	cloned := *value
-	return &cloned
-}
-
-func cloneMaterializedFloat64(value *float64) *float64 {
-	if value == nil {
-		return nil
-	}
-	cloned := *value
-	return &cloned
 }

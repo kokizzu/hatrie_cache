@@ -70728,3 +70728,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   including both runner checks with 32 host CPUs and one pinned CPU.
   Both scratch directories were removed and temporary audits were clear.
   This checks correctness only. Benchmark controls remain separate.
+
+## CP4294 — stored SQL plan ownership — 2026-12-27
+
+- [x] At 03:23 SGT on a13db52f1, agent-tools test PKG=./hat/hatSql
+  RUN='^Test.*(Materialized|JobScheduler|QueryAlert|StoredPlan|ResultCache|PlanSnapshot)'
+  passed 76 existing tests in 2.07s. With seeded plans, four public
+  readers failed mutation isolation in 17.79s at 03:24. MaterializedViews.Get,
+  JobScheduler.Destination and both job and alert History methods returned
+  nested fields shared with stored data. The fixture checks reader behavior,
+  including fallback plans, without assuming every query emits diagnostics.
+- [x] Reuse the CP4292 copier while preserving nil and empty lineage
+  separately for stored results and cache hits. Populated diagnostics
+  and lineage require independent allocations. Keep the rejected CH-U08
+  automatic integration designs closed. No timing claim under load
+  9.88/11.12/11.71 above the limit of eight.
+- [x] At 03:25 the same filter passed 81 tests normally in 17.35s and
+  under GOFLAGS=-race in 39.45s. CP4293 verified this exact Go change
+  in the split full package suite at 03:28. Scratch audits were clear.

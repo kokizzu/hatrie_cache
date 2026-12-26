@@ -531,6 +531,14 @@ func cloneResultCacheValue(value interface{}) interface{} {
 }
 
 func cloneResultCachePlanStep(step ExplainStep) ExplainStep {
+	return cloneStoredPlanStepWithLineage(step, true)
+}
+
+func cloneStoredPlanStep(step ExplainStep) ExplainStep {
+	return cloneStoredPlanStepWithLineage(step, false)
+}
+
+func cloneStoredPlanStepWithLineage(step ExplainStep, normalizeLineage bool) ExplainStep {
 	clone := step
 	clone.Alternatives = slices.Clone(step.Alternatives)
 	clone.Notices = slices.Clone(step.Notices)
@@ -551,9 +559,17 @@ func cloneResultCachePlanStep(step ExplainStep) ExplainStep {
 	}
 	clone.Arrangements = cloneSQLArrangementMetadata(step.Arrangements)
 	clone.Projections = cloneExplainProjections(step.Projections)
-	clone.Lineage = make([]ColumnLineage, len(step.Lineage))
-	for index, lineage := range step.Lineage {
-		clone.Lineage[index] = ColumnLineage{Output: lineage.Output, SourceFields: append([]string(nil), lineage.SourceFields...)}
+	// Cache hits and plan snapshots normalize empty lineage. Views and
+	// histories preserve nil and empty slices as stored.
+	if normalizeLineage || step.Lineage != nil {
+		clone.Lineage = make([]ColumnLineage, len(step.Lineage))
+		for index, lineage := range step.Lineage {
+			if normalizeLineage && len(lineage.SourceFields) == 0 {
+				lineage.SourceFields = nil
+			}
+			lineage.SourceFields = slices.Clone(lineage.SourceFields)
+			clone.Lineage[index] = lineage
+		}
 	}
 	clone.EstimatedRows = cloneResultCacheInt(step.EstimatedRows)
 	clone.EstimatedCost = cloneResultCacheInt(step.EstimatedCost)
