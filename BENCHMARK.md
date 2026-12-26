@@ -1,5 +1,25 @@
 # Benchmark
 
+## SQL time-series streaming rejected on resolver errors — 2026-12-26
+
+The November 19 result in GOAL_PROGRESS.md (5.72× on 50,000 rows)
+does not qualify the saved streaming path for adoption. On b7df893f2
+the SQL time-series source matched the original base exactly. The
+recovered change referenced five absent GROUP BY ALL and ORDER BY ALL
+flags. Removing only those guards allowed testing a plain two-field
+CACHE projection with no grouping, ordering, parameters or rolling mean.
+
+| Dual resolver, one observation | QueryTimeSeries on master | Streaming candidate |
+| --- | --- | --- |
+| Resolve succeeds, stream fails after delivery | One bucket, count 1, sum 2 | Late stream failure |
+| Resolve fails, stream succeeds | Original source error, no output | One bucket, count 1, sum 2 |
+
+Rejected before timing. TestQueryTimeSeriesResolverErrors covers both
+directions. Keep the original resolution path for arbitrary resolvers.
+Retry only with equivalent source selection, snapshot and error behavior.
+This finding concerns SQL input delivery, separate from C217 gap fill
+and the closed BucketTimeSeries UTC conversion experiment.
+
 ## Monitoring entries JSON screen 001
 
 The HTTP entries handler passes a concrete EntriesResponse through

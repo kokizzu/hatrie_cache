@@ -69797,3 +69797,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   0.00s and stopped in 0.21s at load 11.58/14.09/18.19, five runnable.
   Require all three loads below eight and at most eight runnable.
   No samples, receipt or scratch remained. No production change.
+
+## CP4243 — SQL time-series recovery rejected — 2026-12-26
+
+- [x] Compared the November 19 streaming work in local snapshot
+  ef1dd4ffb with b7df893f2. TestQueryTimeSeriesResolverErrors passed
+  before edits (17.71s). Exact SQL recovery failed to build on five
+  absent parser fields (1.27s). Omitting those checks for the plain
+  projection exposed two changed error outcomes (17.49s). See
+  BENCHMARK.md. No timing, cache adapter port or production adoption.
+- [x] At 21:24 SGT restored the original SQL blob 6353b9a8d.
+  All three SQL checks passed on rerun (0.42s), plus both cache
+  time-series checks (2.46s). No queue waits. Five immediate owned
+  temp audits returned zero. Retained only tests and documentation.
