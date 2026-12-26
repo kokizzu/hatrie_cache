@@ -1,6 +1,8 @@
 package hatCache
 
 import (
+	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -22,12 +24,19 @@ func rpd149Live(t *testing.T) (int64, int64) {
 		t.Fatal("incomplete spool profile")
 	}
 	var live, buffers, allocated int64
+	var sites map[string]int64
+	if os.Getenv("RPD167_PROFILE") == "sites" {
+		sites = make(map[string]int64)
+	}
 	for _, rec := range profile[:n] {
 		frames := runtime.CallersFrames(rec.Stack())
 		for {
 			frame, more := frames.Next()
 			if strings.HasSuffix(frame.Function, "/hatCache.newPebbleRecordSpool") {
 				live += rec.InUseBytes()
+				if sites != nil && rec.InUseBytes() != 0 {
+					sites[rpd167Site(rec)] += rec.InUseBytes()
+				}
 				if rec.AllocObjects > 0 && rec.AllocBytes == rec.AllocObjects*(64<<10) {
 					allocated += rec.AllocBytes
 					buffers += rec.InUseBytes()
@@ -42,7 +51,27 @@ func rpd149Live(t *testing.T) (int64, int64) {
 	if allocated != 4*(64<<10) {
 		t.Fatalf("expected four spool buffers, recorded %d bytes", allocated)
 	}
+	if sites != nil {
+		data, err := json.Marshal(sites)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("RPD167-sites %s", data)
+	}
 	return live, buffers
+}
+
+func rpd167Site(rec runtime.MemProfileRecord) string {
+	frames := runtime.CallersFrames(rec.Stack())
+	var stack []string
+	for {
+		frame, more := frames.Next()
+		stack = append(stack, fmt.Sprintf("%s:%d", frame.Function, frame.Line))
+		if !more || strings.HasSuffix(frame.Function, "/hatCache.newPebbleRecordSpool") {
+			break
+		}
+	}
+	return fmt.Sprintf("%s@%d", strings.Join(stack, ">"), rec.AllocBytes/rec.AllocObjects)
 }
 
 func TestPebbleSpoolHeap(t *testing.T) {

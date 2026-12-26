@@ -50110,3 +50110,35 @@ variations alongside a separate 256 KiB retention issue. Stop before
 race or timing. The paired target refuses this schedule. Require a
 different preregistered method that isolates constructor variation
 with unchanged controls before reconsidering. No production change.
+
+## CP4328 — RPD-167 unchanged constructor controls — 2026-12-27
+
+Preregistered at 07:32 SGT. Build one primary test binary without an
+overlay. Run eight pairs of fresh processes with four concurrent dirty
+saves, four CPUs and exhaustive profiling. At capture, ingest and
+release, group live bytes by stack through the constructor and object
+size from the existing snapshots. Require exact agreement with raw
+totals, writer bytes of 262144/0/0 and correct reloads. Require identical
+histograms across all 16 observations per phase. Report every difference
+from the first process. No outlier removal, extra samples, candidate
+execution, timing or receipt. CP4317 and CP4327 remain closed.
+
+The unchanged controls failed on Go 1.26.11 linux/amd64. Each block
+counts one process. All values are raw live bytes.
+
+| Processes | Capture | Ingest | Released | Frequency |
+| --- | ---: | ---: | ---: | --- |
+| 1, 2, 3, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16 | 263392 | 992 | 0 | █████████████ 13 |
+| 4, 5 | 263376 | 976 | 0 | ██ 2 |
+| 10 | 263360 | 960 | 0 | █ 1 |
+
+Only the filename allocation in os.CreateTemp (os/tempfile.go line 48,
+called from pebble_generation.go line 289) varied. The decimal random
+suffix has variable width. Compared with process 1, processes 4 and 5
+each replaced one 96-byte string with an 80-byte string at both live
+barriers. Process 10 replaced two. All 16 passed reload and exact writer
+checks. This explains the variation in this control run only. CP4327
+lacked site profiles and its release discrepancy did not recur. Keep
+timing closed. A future control could fix the parent path length so
+all possible suffix widths fit one allocation class. Retain all sites
+and the exact release check.

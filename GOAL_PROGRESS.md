@@ -71497,3 +71497,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (566 represented, 167 excluded, 147 held). Zero production eligible.
 - [ ] Revisit RPD-167 only with a materially different preregistered
   constructor profile and stable unchanged controls. Keep CP4317 closed.
+
+## CP4328 — RPD-167 unchanged constructor controls — 2026-12-27
+
+- [x] At 07:33 SGT make test-rpd167-profile failed on the missing
+  module (0.15s), then passed all three checks (0.25s).
+- [x] At 07:45 the shared heavy runner for make rpd167-profile
+  finished after 680.42s queued and 21.80s running (17.19s build,
+  4.34s controls). All 16 reloads and buffer checks passed. The gate
+  correctly refused three differing profiles. BENCHMARK.md records
+  the 80/96-byte filename allocations. Verified temporary directory
+  removal and empty owned-temp audits. No production changes.
+- [ ] Require a different fixed-width path fixture and stable controls
+  before further evaluation. The earlier release mismatch remains open.

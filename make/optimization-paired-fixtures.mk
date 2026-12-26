@@ -15,6 +15,13 @@ benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
 	python3 -B scripts/fts073_controls.py --call $(patsubst benchmark-call-%,%,$@)
 
 # Pebble generation capture and replay
+.PHONY: test-rpd167-profile rpd167-profile
+test-rpd167-profile:
+	python3 -B -m unittest discover -s scripts -p 'test_rpd167_profile.py' -v
+
+rpd167-profile:
+	python3 -B scripts/rpd167_profile.py
+
 .PHONY: rpd167-parity rpd167-race rpd167-heap rpd167-paired
 rpd167-parity rpd167-race rpd167-heap rpd167-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
