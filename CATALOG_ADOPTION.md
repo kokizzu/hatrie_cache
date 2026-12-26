@@ -43,7 +43,7 @@ that each mapping covers the source's full scope and remains current.
 | priority-fairness | TT-048 T246 | represented | CP4226 | Optional ordering changes delivery and costs 1.37× on ready items. |
 | named-settings | CH-050 CH-01 | represented | CP4227 | Shared settings registry with no active caller and additional lookup cost. |
 | request-quorum | CH-018 CH-11 TR-02 | represented | CP4227 | Request-level enforcement exists. Keep the error-precedence attempt closed. |
-| storage-key-pin | TR-16 | represented | CP4227 | Pins change eviction eligibility. TT-018 manages separate page residency. |
+| storage-key-pin | TR-16 RPD-123 | represented | CP4227 | Pins change eviction eligibility. TT-018 manages separate page residency. |
 | online-index-build | TR-21 TR-21a | represented | CP4227 | MaterializedSource.BuildSecondaryIndex already covers the online build. |
 | covering-equality | TT-019 TR-24 T225 | represented | CP4227 | Shared covering index. Earlier wrapper deferrals stand. |
 | bitmap-membership | TT-022 TR-26 T221 | represented | CP4227 | Shared typed BitmapIndex. Both unchanged control failures stand. |
@@ -88,7 +88,7 @@ that each mapping covers the source's full scope and remains current.
 | atomic-remote-rewrite | RPD-006 | held | CP3120 | Separate publication and garbage collection lack an integrated cutover owner. |
 | part-reference-registry | RPD-007 CH-020 | represented | CP3121 | Generation-fenced references share metadata without replica transport. |
 | archived-metadata | RPD-007 RPD-008 | held | CP3122 | No hot and archived manifest split with lazy metadata paging. |
-| whole-part-cache | RPD-008 RPD-015 CH-U30 CH-08 C243 | represented | CP3123 | Immutable checksum-keyed parts load on demand and support pinning. |
+| whole-part-cache | RPD-008 RPD-015 CH-U30 CH-08 C243 RPD-124 | represented | CP3123 | Immutable checksum-keyed parts load on demand and support pinning. |
 | explicit-tier-read | RPD-008 RPD-009 CH-021 | represented | CP3578 | StorageTierReader dispatches explicit local or remote reads without automatic cutover. |
 | age-tier-movement | RPD-009 CH-U29 CH-15 TR-12 | represented | CP3124 | Age selects placement. The move executor delegates copying and publication. |
 | layout-routing-boundary | RPD-009 | held | CP3124 | No published boundary between ingest and rewritten data. |
@@ -844,3 +844,10 @@ that each mapping covers the source's full scope and remains current.
 | phrase-frequency-ceiling | FTS-124 | excluded | CP4305 | TT-024 returns boolean membership. CH-U48 scores individual terms. Neither has a competitive threshold for a phrase score. |
 | phrase-position-compaction | FTS-125 TT-024 | held | CP4305 | TT-024 takes position slices directly from the shared index. Mutating one could affect other readers and repeated terms. |
 | phrase-existence-only | FTS-126 TT-024 CH-U13 CH-26 | represented | CP4305 | TT-024 returns at the first matching start. CH-U13 stops on the first aligned byte match. |
+| remote-entry-invalidation | RPD-125 | represented | CP4307 | Reclaim invalidates the range before index removal. Invalidate drops accounting immediately while live handles retain their original entry. |
+| optional-read-promotion | RPD-126 | excluded | CP4307 | batch_cache_index::read supports skip_lru_promote. Prefetch calls Get and updates both recency and priority. |
+| shared-batch-range | RPD-127 | excluded | CP4307 | put groups small batches and dedicates a range to a large batch. Hatrie admits and charges individual parts. |
+| dirty-offset-interval | RPD-128 | excluded | CP4307 | dirty_tracker records increasing dirty offsets and advances the clean boundary. Remote parts are immutable. |
+| deferred-cache-index-drain | RPD-129 | excluded | CP4307 | do_pending_index_removals detaches a pending list before yielding. Invalidate synchronously removes a map entry. |
+| ordered-cache-erasure | RPD-130 | excluded | CP4307 | batch_cache_index::remove sorts offsets to reuse an ordered index cursor. RemotePartCache uses a Go map. |
+| cache-offset-coverage | RPD-131 | excluded | CP4307 | has_contiguous_coverage and contiguous_end follow adjacent offset ranges. Whole-part keys have no offset ordering. |

@@ -50,6 +50,104 @@ func TestRemotePartCacheDeduplicatesLoadsAndTracksStats(t *testing.T) {
 	}
 }
 
+func TestRemotePartCachePrefetchPromotion(t *testing.T) {
+	ref := func(name string) hatStorage.RemotePartReference {
+		t.Helper()
+		r, err := hatStorage.NewRemotePartReference("s3://bucket/"+name, name+".json", "sha256:"+name, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	a, b, c := ref("a"), ref("b"), ref("c")
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name     string
+		priority int
+		retouchB bool
+	}{
+		{"refresh recency", 0, false},
+		{"raise priority", 1, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cache, err := hatStorage.NewRemotePartCache(hatStorage.RemotePartCacheOptions{MaxBytes: 2, MaxEntries: 2})
+			if err != nil {
+				t.Fatal(err)
+			}
+			loader := func(context.Context, hatStorage.RemotePartReference) ([]byte, error) {
+				return []byte("x"), nil
+			}
+			get := func(r hatStorage.RemotePartReference) {
+				t.Helper()
+				if _, err := cache.Get(ctx, r, 0, loader); err != nil {
+					t.Fatal(err)
+				}
+			}
+			get(a)
+			get(b)
+			opts := hatStorage.RemotePartPrefetchOptions{Priority: tc.priority, MaxConcurrent: 1}
+			if err := cache.Prefetch(ctx, []hatStorage.RemotePartReference{a, a}, opts, loader); err != nil {
+				t.Fatal(err)
+			}
+			wantHits := uint64(1)
+			if tc.retouchB {
+				get(b)
+				wantHits++
+			}
+			get(c)
+			stats := cache.Stats()
+			if stats.Hits != wantHits || stats.Loads != 3 || stats.Evictions != 1 || stats.Entries != 2 || stats.Bytes != 2 {
+				t.Fatalf("unexpected statistics: %+v", stats)
+			}
+			if cache.Invalidate(b) || !cache.Invalidate(a) || !cache.Invalidate(c) {
+				t.Fatal("expected only the promoted part and the new part to remain")
+			}
+		})
+	}
+}
+
+func TestRemotePartCacheReleaseAfterReplacement(t *testing.T) {
+	ctx := context.Background()
+	cache, err := hatStorage.NewRemotePartCache(hatStorage.RemotePartCacheOptions{MaxBytes: 1, MaxEntries: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := hatStorage.NewRemotePartReference("s3://bucket/a", "a.json", "sha256:a", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := hatStorage.NewRemotePartReference("s3://bucket/b", "b.json", "sha256:b", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf := []byte("a")
+	loader := func(context.Context, hatStorage.RemotePartReference) ([]byte, error) { return buf, nil }
+	old, err := cache.Acquire(ctx, a, 0, loader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer old.Release()
+	if !cache.Invalidate(a) || cache.Stats().Bytes != 0 {
+		t.Fatal("invalidated entry still accounted")
+	}
+	current, err := cache.Acquire(ctx, a, 0, loader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer current.Release()
+	buf[0] = 'b'
+	if string(old.Bytes()) != "a" || string(current.Bytes()) != "a" {
+		t.Fatal("loader storage escaped into a handle")
+	}
+	old.Release()
+	if data, err := cache.Get(ctx, b, 0, loader); err != nil || string(data) != "b" {
+		t.Fatalf("uncached read = %q, %v", data, err)
+	}
+	if stats := cache.Stats(); stats.Uncached != 1 || stats.Evictions != 0 || stats.Loads != 3 || !cache.Invalidate(a) {
+		t.Fatalf("old release affected the new pin: %+v", stats)
+	}
+}
+
 func TestRemotePartCacheReclaimBoundaries(t *testing.T) {
 	for _, tc := range []struct {
 		name      string

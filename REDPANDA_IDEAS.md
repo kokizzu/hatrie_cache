@@ -24,7 +24,8 @@ CP4278 adds a binary tail reservation screen for 101 rows.
 CP4285 adds deferred compact decoding for 102 rows.
 CP4288 screens nine connection and throughput controls for 111 rows.
 CP4295 adds six compaction controls for 117 rows.
-CP4300 adds five segment index decisions for 122 rows total. It remains a
+CP4300 adds five segment index decisions for 122 rows.
+CP4307 adds nine batch cache decisions for 131 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -219,6 +220,15 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-120 | [Rebuild an unreadable derived segment index](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/segment_index.cc) | materialize_index_from_file distinguishes a decoder failure from a short read. Hatrie uses authoritative archive records and filename bounds without a derived sidecar. | Exclude treating damaged archives as rebuildable hints. Misnamed bounds and partial archives must still fail. Keep M232 closed. |
 | RPD-121 | [Skip persistence of clean segment indexes](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/segment_index.cc) | flush checks _needs_persistence. Hatrie has no segment sidecar flush. Journal checkpoints advance replay state. | Exclude. Suppressing a journal checkpoint on index cleanliness would conflate independent durability obligations. RPD-083 limits flush rate. |
 | RPD-122 | [Cache segment index file sizes](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/segment_index.cc) | disk_usage reuses size metadata. pruneSegmentsLocked reads each archive size once and reuses sizes while subtracting victims under the byte budget. | Partial overlap with RPD-075. Keep reuse within one prune pass. Cross-call caching could miss replacement, truncation or a stat error. Preserve outbox and projection pins. |
+| RPD-123 | [Skip pinned ranges during reclaim](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/batch_cache.cc) | reclaim skips pinned ranges. RemotePartCache.makeRoomLocked skips pinned entries before comparing priority and recency. | Existing overlap with TR-16. Releasing an invalidated handle must leave its replacement pinned. Keep both RPD-011 calibration attempts closed. |
+| RPD-124 | [Copy on admission and share on read](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/batch_cache.cc) | range::add copies batch data and range::batch shares the arena. RemotePartCache.load copies loader bytes and serves immutable views. | Existing whole-part ownership. Borrowing loader storage fails when the loader reuses its buffer. |
+| RPD-125 | [Invalidate before retiring references](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/batch_cache.cc) | Reclaim invalidates the range before index removal. Invalidate drops accounting immediately while live handles retain their original entry. | Partial overlap. TestRemotePartCacheReleaseAfterReplacement protects the identity of the replacement. |
+| RPD-126 | [Skip promotion for selected reads](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/batch_cache.cc) | batch_cache_index::read supports skip_lru_promote. Prefetch calls Get and updates both recency and priority. | Excluded. TestRemotePartCachePrefetchPromotion requires B to leave after prefetching A and loading C. Suppressing promotion can evict A. |
+| RPD-127 | [Pack small batches into shared ranges](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/batch_cache.cc) | put groups small batches and dedicates a range to a large batch. Hatrie admits and charges individual parts. | Excluded. Group eviction changes victims and a retained view could keep unrelated bytes live. Oversized parts bypass retention here. |
+| RPD-128 | [Track dirty offsets as a bounded interval](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/batch_cache.cc) | dirty_tracker records increasing dirty offsets and advances the clean boundary. Remote parts are immutable. | Excluded. There is no dirty writeback interval to maintain. |
+| RPD-129 | [Yield between deferred index removals](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/batch_cache.cc) | do_pending_index_removals detaches a pending list before yielding. Invalidate synchronously removes a map entry. | Excluded. There is no separate stale index to drain. Delaying map deletion would expose stale hits or remove a replacement. |
+| RPD-130 | [Reuse the erase iterator for sorted offsets](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/batch_cache.cc) | batch_cache_index::remove sorts offsets to reuse an ordered index cursor. RemotePartCache uses a Go map. | Excluded. The map has no ordered cursor and sorting cannot avoid tree descents here. |
+| RPD-131 | [Check contiguous coverage from index metadata](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/batch_cache.cc) | has_contiguous_coverage and contiguous_end follow adjacent offset ranges. Whole-part keys have no offset ordering. | Excluded. M232 also requires corruption checks across journal records as recorded in CP4300. Metadata alone cannot replace those reads. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -251,9 +261,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 122-row screen classifies no implementation-ready candidates,
-thirty-seven existing or partial overlaps, forty conditional or parked patterns,
-and forty-five exclusions. RPD-002's remote upload/backup residual is now parked
+The current 131-row screen classifies no implementation-ready candidates,
+forty existing or partial overlaps, forty conditional or parked patterns,
+and fifty-one exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

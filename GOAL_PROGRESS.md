@@ -71022,3 +71022,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run fts123-paired after clean publication and host recovery.
   Load 16.16/13.17/12.87 exceeded eight. Require unchanged controls
   before comparing late, third and pastEnd. No production change.
+
+## CP4307 Remote part cache ownership and promotion — 2026-12-27
+
+- [x] Screened Redpanda batch_cache.cc in RPD-123 through RPD-131.
+  Three overlaps and six exclusions. No production change. RPD-011
+  schedule 002 failed the 5% control gate with spreads of 10.62%,
+  6.34% and 17.60% for 1, 16 and 64 victims. No retry or timing.
+- [x] At 04:48 SGT the agent-tools test target for ./hat/hatStorage
+  RUN='^Test(RemotePartCache|C245RemotePartCache|TT015RemotePartCache)'
+  passed 28 baseline checks (6.98s) and 32 after adding promotion and
+  replacement cases (1.70s). GOFLAGS=-race passed 32 (12.76s).
+  At 04:50 optimization-tmp-current-status reported zero leftovers.
+- [x] At 04:51 the nine audit self-tests and all inventory checks passed.
+  verify-catalog-adoption mapped 878 IDs through 1,045 edges to 826
+  mechanisms (555 represented, 139 excluded, 132 held). Zero unmapped
+  and zero eligible for production.
