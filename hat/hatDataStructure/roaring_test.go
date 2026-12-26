@@ -7,6 +7,44 @@ import (
 	"hatrie_cache/hat/hatDataStructure"
 )
 
+func TestRoaringBitmapCloneOwnershipAndCost(t *testing.T) {
+	source := hatDataStructure.NewRoaringBitmap()
+	for i := uint32(0); i <= hatDataStructure.RoaringBitmapArrayMaxSize; i++ {
+		source.Add(i)
+	}
+	source.Remove(1, 2)
+	source.Add(1<<16, 1<<16+2)
+	want := source.Snapshot()
+	var clone hatDataStructure.RoaringBitmap
+	direct := testing.AllocsPerRun(100, func() {
+		clone = hatDataStructure.CloneRoaringBitmap(source)
+	})
+	if !reflect.DeepEqual(clone.Snapshot(), want) {
+		t.Fatal("clone changed container encoding")
+	}
+	clone.Remove(0, 1<<16)
+	source.Add(1, 1<<16+1)
+	if !source.Contains(0) || !source.Contains(1<<16) || clone.Contains(1) || clone.Contains(1<<16+1) {
+		t.Fatal("source and clone share storage")
+	}
+	// Compare against a portable copy of the same initial representation.
+	original, err := hatDataStructure.NewRoaringBitmapFromSnapshot(want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	portable := testing.AllocsPerRun(100, func() {
+		clone, err = hatDataStructure.NewRoaringBitmapFromSnapshot(original.Snapshot())
+		if err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Logf("direct %.0f allocations, portable %.0f", direct, portable)
+	// One container slice, one dense block and one sparse array.
+	if direct > 3 || direct >= portable {
+		t.Fatalf("direct %.0f allocations, portable %.0f", direct, portable)
+	}
+}
+
 func TestRoaringBitmapIsUsableByImporters(t *testing.T) {
 	bitmap := hatDataStructure.NewRoaringBitmap()
 	if got := bitmap.Add(0, 1, 65535, 65536, 1<<31); got != 5 {

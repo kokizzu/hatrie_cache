@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 118 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 119 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -133,6 +133,7 @@ are not Hatrie measurements.
 | FTS-116 | [Lucene LRUQueryCache: Bypass expensive cache construction relative to leadCost](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/LRUQueryCache.java) | sqlColumnarConditionMatches scans the whole batch on a miss. It has no lead iterator estimating the subset needed by a conjunction. | Exclude. Bypassing selected fills changes observable cache statistics. C020 cold overhead does not establish a lead cost. |
 | FTS-117 | [Lucene LRUQueryCache: Divide cache capacity across independent LRU partitions](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/LRUQueryCache.java) | SQLQueryConditionCache.put evicts the global oldest entry. With capacity two, two keys mapped to the same single-slot partition would evict one early. | Exclude. Different victims change subsequent hit counts. C020 measured reuse without establishing lock contention. |
 | FTS-118 | [Lucene LRUQueryCache: Queue stale segment entries for deferred cleanup](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/LRUQueryCache.java) | SQLQueryConditionCache keys include source versions. No segment close event identifies an unreachable version. Bounds and version tests cover retention and bypass. | Exclude. Guessing retirement changes Entries and reuse. Keep the M248 stale-result attempt closed and avoid a background lifecycle. |
+| FTS-119 | [Lucene FixedBitSet.clone copies the backing words](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/FixedBitSet.java) | ExecuteSQLQueryParameters returned BITMAP_AGG values sharing mutable containers across versioned cache hits. TestFTS119BitmapAggregateCache isolates sparse and dense values. TestFTS119TypedBitmapCache covers nested raw and wrapped pointers. | CP4296 copies compressed storage directly. Replaying members can change dense containers below the promotion threshold. No timing claim. Keep the unstable snapshot restore and CH-U08 automatic integration trials closed. |
 
 ## Screen result
 
@@ -384,6 +385,7 @@ CP4287 adds ranked single-posting reuse for 112 rows.
 CP4289 adds ranked heap initialization for 113 rows.
 CP4290 adds required term lookup for 114 rows.
 CP4291 adds four Lucene cache mechanisms for 118 rows.
+CP4296 adds compressed bitmap ownership for 119 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

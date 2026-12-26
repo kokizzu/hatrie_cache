@@ -831,3 +831,4 @@ that each mapping covers the source's full scope and remains current.
 | private-lsm-value-borrow | RPD-114 T-U17 MZ-05 | held | CP4295 | Check duplicate-value copies separately from T216. Require caller evidence, exact parity and full-cycle costs. |
 | transaction-control-retirement | RPD-115 | excluded | CP4295 | Journal replay requires protected sequence boundaries. |
 | message-compaction-eligibility | RPD-116 | excluded | CP4295 | New eligibility deadlines differ from queue aging. |
+| bitmap-result-isolation | FTS-119 CH-38 CH-U08 | represented | CP4296 | Copy compressed bitmap containers on typed result publication and retrieval. Preserve sparse and dense encoding. |

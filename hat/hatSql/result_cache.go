@@ -7,6 +7,8 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"hatrie_cache/hat/hatDataStructure"
+
 	json "github.com/goccy/go-json"
 )
 
@@ -512,6 +514,21 @@ func cloneResultCacheValue(value interface{}) interface{} {
 	switch value := value.(type) {
 	case []byte:
 		return append([]byte(nil), value...)
+	case SQLBitmap:
+		return SQLBitmap{bitmap: hatDataStructure.CloneRoaringBitmap(value.bitmap)}
+	case *SQLBitmap:
+		if value == nil {
+			return value
+		}
+		return &SQLBitmap{bitmap: hatDataStructure.CloneRoaringBitmap(value.bitmap)}
+	case hatDataStructure.RoaringBitmap:
+		return hatDataStructure.CloneRoaringBitmap(value)
+	case *hatDataStructure.RoaringBitmap:
+		if value == nil {
+			return value
+		}
+		clone := hatDataStructure.CloneRoaringBitmap(*value)
+		return &clone
 	case Row:
 		return cloneResultCacheRow(value)
 	case map[string]interface{}:

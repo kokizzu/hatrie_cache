@@ -70772,3 +70772,29 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Redpanda verifier. All seven catalog checks passed. 856 IDs map
   through 1,009 links to 806 mechanisms. 550 represented, 128 held,
   128 excluded and zero eligible for adoption.
+
+## CP4296 — FTS-119 cached bitmap ownership — 2026-12-27
+
+- [x] On 99263f68a the existing bitmap and cache filter reported 60
+  tests including one skip in 2.13s. At 03:39 SGT new ExecuteSQLQueryParameters
+  checks failed for both 3 and 4,097 members. Mutations of the initial
+  result and hits leaked to later readers despite only one source call.
+  The nested raw and typed copy test also failed (17.95s).
+- [x] CloneRoaringBitmap copies private compressed storage for typed
+  cache publication and retrieval. Preserve pointer forms, typed nils
+  and dense containers below the promotion threshold. The old shallow
+  copy was unsafe. Independent storage necessarily costs memory.
+  TestRoaringBitmapCloneOwnershipAndCost checks 100 copies of one dense
+  and one sparse container against snapshot and restore. Direct cloning
+  used at most three allocations and fewer than the portable copy.
+  Keep the failed Roaring timing calibrations closed.
+- [x] At 03:40–03:42 agent-tools test on ./hat/hatSql with
+  RUN='^Test(FTS119|ExecuteSQLResultCache|ResultCache|SQLBitmapAggregate)'
+  passed 20 tests normally (19.73s) and under race (42.60s). On
+  ./hat/hatDataStructure the RoaringBitmap filter reported 36 tests
+  including two disabled calibrations (3.43s). The clone race test
+  passed in 9.25s. Pass one package per invocation. The combined
+  argument was rejected before tests started.
+- [x] At 03:42 heavy TARGET=verify-sql-package passed in 11.99s
+  (9.23s parallel and 2.59s pinned). Scratch removed, temporary audits
+  clear. Host load 13.65/13.17/12.25 exceeded eight. No timing claim.

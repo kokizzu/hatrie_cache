@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"math/bits"
+	"slices"
 )
 
 const (
@@ -72,6 +73,22 @@ type roaringBitmapContainer struct {
 
 // NewRoaringBitmap creates an empty bitmap.
 func NewRoaringBitmap() RoaringBitmap { return RoaringBitmap{} }
+
+// CloneRoaringBitmap returns an independent copy with the same sparse and
+// dense containers. Replaying members can lose a dense container's layout
+// between the promotion and demotion thresholds.
+func CloneRoaringBitmap(bitmap RoaringBitmap) RoaringBitmap {
+	bitmap.containers = slices.Clone(bitmap.containers)
+	for i := range bitmap.containers {
+		container := &bitmap.containers[i]
+		container.values = slices.Clone(container.values)
+		if container.bits != nil {
+			words := *container.bits
+			container.bits = &words
+		}
+	}
+	return bitmap
+}
 
 // ValidateRoaringBitmapSnapshot verifies a portable bitmap representation.
 func ValidateRoaringBitmapSnapshot(snapshot RoaringBitmapSnapshot) error {
