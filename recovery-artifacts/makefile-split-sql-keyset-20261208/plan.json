@@ -1,0 +1,18 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "rejected",
+  "review_reason": "The 186-line range included unrelated memory-API and SQL prefix-index targets; it was not applied.",
+  "source": "Makefile",
+  "source_sha256": "a8da7dc61ca9140e2e47b8ffc9a6a94411805d61f543406490fed2a4c5c99da4",
+  "source_line_count": 5940,
+  "start_line": 3140,
+  "end_line": 3325,
+  "end_anchor": ".PHONY: inspect-sql-prefix-index-delivery-script",
+  "section_sha256": "faa8e968953a858fa2b2ad459fd0530879e480bee3dd2dab4be361b6602481f4",
+  "section_line_count": 186,
+  "module_sha256": "70805a5f7a0de403122b57c812a3a6bb0d21a72823b6b10936dc43219fce5249",
+  "module_line_count": 183,
+  "separator_newlines": 3,
+  "destination": "make/sql-keyset-targets.mk",
+  "include_line": "include make/sql-keyset-targets.mk"
+}

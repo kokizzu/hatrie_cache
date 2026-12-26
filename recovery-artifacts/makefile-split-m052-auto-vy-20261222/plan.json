@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "519a9d47b6d2995236665ca0fab2f222e6e843407c74ef20a8d69dace929a830",
+  "source_line_count": 6428,
+  "start_line": 604,
+  "end_line": 700,
+  "end_anchor": ".PHONY: inspect-engine-ideas",
+  "section_sha256": "5a03fb872174e4fa5939b439f6b5404113ccb4cfeaf944930153367fc576eaff",
+  "section_line_count": 97,
+  "module_sha256": "5782b28150a345fb8b0035b91519e4f084d85a2dc511a64837be3af76bf6270f",
+  "module_line_count": 96,
+  "separator_newlines": 1,
+  "destination": "make/sql-auto-native-m052-vy-targets.mk",
+  "include_line": "include make/sql-auto-native-m052-vy-targets.mk"
+}

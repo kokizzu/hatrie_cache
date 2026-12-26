@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "7ae76650f51178c75e376c5c3aa058fa78d48de59184b64b860fc9bca6a10a1a",
+  "source_line_count": 7727,
+  "start_line": 7258,
+  "end_line": 7330,
+  "end_anchor": "test-ch030-map-c203:",
+  "section_sha256": "4fbd88ca927f779ad22bdfcbe0dc6c3c2073e517b26218e995c2c269ae686147",
+  "section_line_count": 73,
+  "module_sha256": "4fbd88ca927f779ad22bdfcbe0dc6c3c2073e517b26218e995c2c269ae686147",
+  "module_line_count": 73,
+  "separator_newlines": 0,
+  "destination": "make/sql-dictionary-ch027-c028-targets.mk",
+  "include_line": "include make/sql-dictionary-ch027-c028-targets.mk"
+}

@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "52f5518368b9d7edbb4a1aa4761c196738a869d577165288610211a39bb7b9de",
+  "source_line_count": 7272,
+  "start_line": 387,
+  "end_line": 485,
+  "end_anchor": ".PHONY: test-m052b-dataflow-fragments",
+  "section_sha256": "295c7f640eeead2110d9c44d9d84dfc0f023e37ae72ebf8c848e99c99de5ea0a",
+  "section_line_count": 99,
+  "module_sha256": "295c7f640eeead2110d9c44d9d84dfc0f023e37ae72ebf8c848e99c99de5ea0a",
+  "module_line_count": 99,
+  "separator_newlines": 0,
+  "destination": "make/incremental-window-m065-extensions-targets.mk",
+  "include_line": "include make/incremental-window-m065-extensions-targets.mk"
+}

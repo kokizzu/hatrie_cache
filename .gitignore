@@ -34,3 +34,6 @@ luikore__hat-trie/test-driver
 # Local generated artifacts
 build/
 dist/
+
+# Local checkout recovery metadata refers to a private Git stash.
+/recovery-artifacts/branch-merge/active-review-worktree-stash.json

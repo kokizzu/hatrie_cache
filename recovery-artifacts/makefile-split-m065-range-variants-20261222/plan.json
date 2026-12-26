@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "e6a660fd5d0eb6e13bf3670c1bc516aed01f20e98bb4ac9722163d90c7605640",
+  "source_line_count": 7174,
+  "start_line": 492,
+  "end_line": 686,
+  "end_anchor": ".PHONY: benchmark-differential-except",
+  "section_sha256": "cbb0133a46143abe2adedb84daa77ff1db8c5fc8bbf9d5d04848c5ed38982769",
+  "section_line_count": 195,
+  "module_sha256": "3dea528f5813f9af836bd072bee4a93e62b18855cb4d79b4007c78056341391c",
+  "module_line_count": 194,
+  "separator_newlines": 1,
+  "destination": "make/incremental-range-window-m065-targets.mk",
+  "include_line": "include make/incremental-range-window-m065-targets.mk"
+}

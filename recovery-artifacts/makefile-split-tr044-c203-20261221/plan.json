@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "5afbf99242c00c54ba9c7d8197eee69806196ed9ab46a34bad3ca691563ac899",
+  "source_line_count": 7514,
+  "start_line": 7468,
+  "end_line": 7498,
+  "end_anchor": "include make/sql-low-cardinality-ch051-c203-targets.mk",
+  "section_sha256": "66d530f4269a3c64c05288d6f7137bd2ad3cca1617ff3ba263df5476d4a28a18",
+  "section_line_count": 31,
+  "module_sha256": "4dd68601069c42e1a7820988aa7b5ab14d0de5739d61c97b099786b0952818b5",
+  "module_line_count": 30,
+  "separator_newlines": 1,
+  "destination": "make/peer-protocol-tr044-c203-targets.mk",
+  "include_line": "include make/peer-protocol-tr044-c203-targets.mk"
+}

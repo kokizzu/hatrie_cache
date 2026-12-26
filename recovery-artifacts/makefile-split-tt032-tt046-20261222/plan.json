@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "cb3c12f5cc87570a5451093907edc9e470d29bda3d67457f84bc1f4e9a5daab0",
+  "source_line_count": 6173,
+  "start_line": 1725,
+  "end_line": 1827,
+  "end_anchor": ".PHONY: benchmark-ch027-scheduler-observability",
+  "section_sha256": "3ed7f65c42dcbfedd06d8a49a681398076e3925f3873715da296a2cb14e111d1",
+  "section_line_count": 103,
+  "module_sha256": "4ceefdd38b823e40649bf12150287afd12bef57604e9c04be75b170bb73acdec",
+  "module_line_count": 102,
+  "separator_newlines": 1,
+  "destination": "make/tarantool-tt032-tt046-operations-targets.mk",
+  "include_line": "include make/tarantool-tt032-tt046-operations-targets.mk"
+}

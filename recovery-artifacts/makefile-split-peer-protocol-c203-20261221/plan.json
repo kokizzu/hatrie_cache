@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "04ab490b5658ce2e2a4945a8bd56a71376b89373411c66966b9bfe631b980aa2",
+  "source_line_count": 7607,
+  "start_line": 7500,
+  "end_line": 7594,
+  "end_anchor": ".PHONY: test-ordered-index-c203",
+  "section_sha256": "e2632a0c49b30ddaddb1332a55cafd79f127172f424c49ade95ed39e870374ce",
+  "section_line_count": 95,
+  "module_sha256": "102568236d727d1f1401dba4e8ab32d4a98950c4754d5fb8c4be16d5cbd7b64d",
+  "module_line_count": 94,
+  "separator_newlines": 1,
+  "destination": "make/peer-protocol-c203-targets.mk",
+  "include_line": "include make/peer-protocol-c203-targets.mk"
+}

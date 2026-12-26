@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "7391267345558d4f3dd5536d7cf838431d3d6e8c67d58c54eea8e86c95f9109a",
+  "source_line_count": 7451,
+  "start_line": 279,
+  "end_line": 366,
+  "end_anchor": ".PHONY: inspect-timestamp-next",
+  "section_sha256": "97b0686835f17026bee4fd8fcb497715df0abefde0329b80dcc1029cec750c4e",
+  "section_line_count": 88,
+  "module_sha256": "364cd587ddca046e0b4b1f91e6cac6e16229cae1456fdd08b3824a81bf22d48d",
+  "module_line_count": 86,
+  "separator_newlines": 2,
+  "destination": "make/c153-c154-rollout-targets.mk",
+  "include_line": "include make/c153-c154-rollout-targets.mk"
+}

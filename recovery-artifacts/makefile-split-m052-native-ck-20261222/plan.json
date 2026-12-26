@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "606f7094feeab836da3043e7d182e93d68d6a953b8254bcb792c477e3e88d8d7",
+  "source_line_count": 6981,
+  "start_line": 600,
+  "end_line": 889,
+  "end_anchor": ".PHONY: test-m052l-native-string-group benchmark-m052l-native-string-group benchmark-m052l-native-string-group-baseline format-m052l-native-string-group test-race-m052l-native-string-group vet-m052l-native-string-group review-m052l-native-string-group commit-m052l-native-string-group push-m052l-native-string-group",
+  "section_sha256": "e88191841f33407d38a10fcf19196a3dd957c1a772c526a1ec4e4dd58bf95416",
+  "section_line_count": 290,
+  "module_sha256": "e88191841f33407d38a10fcf19196a3dd957c1a772c526a1ec4e4dd58bf95416",
+  "module_line_count": 290,
+  "separator_newlines": 0,
+  "destination": "make/sql-native-dataflow-m052-ck-targets.mk",
+  "include_line": "include make/sql-native-dataflow-m052-ck-targets.mk"
+}

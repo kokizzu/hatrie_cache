@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "c4204c899f6bd770d667101695736ad3c383e64a137f44a20d698d7162621076",
+  "source_line_count": 6360,
+  "start_line": 1293,
+  "end_line": 1553,
+  "end_anchor": "audit-persisted-compression:",
+  "section_sha256": "92e2f2cbe84c0f9dc83342ea6f1aeb487cda98d96ddd7d9f4a17e136b983ec01",
+  "section_line_count": 261,
+  "module_sha256": "ccce48109fec50553b1d666b0ea8735b13a5d899fb4e98bdc235e358c68228fa",
+  "module_line_count": 260,
+  "separator_newlines": 1,
+  "destination": "make/sql-columnar-optimization-targets.mk",
+  "include_line": "include make/sql-columnar-optimization-targets.mk"
+}

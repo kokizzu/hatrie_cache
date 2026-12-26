@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "2c01fa33a411bc50a5e643078b565f62dbdd3d1ac86a3ba5de3faa3d12ca2a80",
+  "source_line_count": 7366,
+  "start_line": 354,
+  "end_line": 448,
+  "end_anchor": "include make/incremental-window-m065-targets.mk",
+  "section_sha256": "dda17436746f6ec5ef32f29096fa9321331167b77c58bc30f1bdfe1e3d1c5864",
+  "section_line_count": 95,
+  "module_sha256": "dda17436746f6ec5ef32f29096fa9321331167b77c58bc30f1bdfe1e3d1c5864",
+  "module_line_count": 95,
+  "separator_newlines": 0,
+  "destination": "make/frontier-dataflow-targets.mk",
+  "include_line": "include make/frontier-dataflow-targets.mk"
+}

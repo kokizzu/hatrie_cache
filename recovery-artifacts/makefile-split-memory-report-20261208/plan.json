@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "117fb28cd9f9039f61bba70fb062ec4f5472f837467ca49b09410e1b26723390",
+  "source_line_count": 5887,
+  "start_line": 3141,
+  "end_line": 3237,
+  "end_anchor": "format-sql-prefix-index:",
+  "section_sha256": "56252bf09ef5e2bdfbce68748cf03f880a093f2c3acc8add888dc9ad81c92b90",
+  "section_line_count": 97,
+  "module_sha256": "92bc7377726fad8a08898d298ce2fc708514ae13d8db0f8d976c75d7e05ceced",
+  "module_line_count": 96,
+  "separator_newlines": 1,
+  "destination": "make/memory-report-targets.mk",
+  "include_line": "include make/memory-report-targets.mk"
+}

@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "a8da7dc61ca9140e2e47b8ffc9a6a94411805d61f543406490fed2a4c5c99da4",
+  "source_line_count": 5940,
+  "start_line": 3140,
+  "end_line": 3194,
+  "end_anchor": "inspect-memory-apis:",
+  "section_sha256": "f8e876a8ca2aac75353d1de8ee26cf3394cad943c2c6af527f9257c8bc109b19",
+  "section_line_count": 55,
+  "module_sha256": "f8e876a8ca2aac75353d1de8ee26cf3394cad943c2c6af527f9257c8bc109b19",
+  "module_line_count": 55,
+  "separator_newlines": 0,
+  "destination": "make/sql-keyset-targets.mk",
+  "include_line": "include make/sql-keyset-targets.mk"
+}

@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "8eb5abc66adef637ac4c140c27e06a4aeaa0709ff6ef7bbcdacee21566888796",
+  "source_line_count": 6255,
+  "start_line": 1712,
+  "end_line": 1795,
+  "end_anchor": ".PHONY: commit-expiration-deadline-cleaner",
+  "section_sha256": "c645101e68c1010983646d4b008992ab871305fdf025aae82444764f79c8d783",
+  "section_line_count": 84,
+  "module_sha256": "93ee7457fbd4710992f6f1f626a30574adcaf8b18400f277e3bfda142f0e79e7",
+  "module_line_count": 83,
+  "separator_newlines": 1,
+  "destination": "make/backup-selective-restore-resume-targets.mk",
+  "include_line": "include make/backup-selective-restore-resume-targets.mk"
+}

@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "909671bd04241b39deed17de90ba52fb8d9b347658f68b8c314cba581e05ffec",
+  "source_line_count": 7485,
+  "start_line": 7220,
+  "end_line": 7256,
+  "end_anchor": ".PHONY: test-ch027-external-dictionary-c203",
+  "section_sha256": "58bf6ae65560d441c991eadf113aeaacd110191cfeff9fd26ec1952d32ad2ce7",
+  "section_line_count": 37,
+  "module_sha256": "21111bdba6e0f02f4db710cc739e014eb1cfd3748eacc044366ce66b183684ea",
+  "module_line_count": 35,
+  "separator_newlines": 2,
+  "destination": "make/backup-ch022-incremental-part-targets.mk",
+  "include_line": "include make/backup-ch022-incremental-part-targets.mk"
+}

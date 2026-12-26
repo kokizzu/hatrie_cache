@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "d59e90187611006706bd9f46f1faff039c40b7ff072b148a8b615ca2de0fa91c",
+  "source_line_count": 6101,
+  "start_line": 1860,
+  "end_line": 1913,
+  "end_anchor": "test-sql-execution-arena:",
+  "section_sha256": "e00197d0f262d903d3657a6c964f6d83187ee8afbf16648678e68303687c387f",
+  "section_line_count": 54,
+  "module_sha256": "0d7d04387956c5027bf9a7a11f0c391422219b05d9f549766e1a109a5c3da8fe",
+  "module_line_count": 53,
+  "separator_newlines": 1,
+  "destination": "make/sql-columnar-execution-targets.mk",
+  "include_line": "include make/sql-columnar-execution-targets.mk"
+}

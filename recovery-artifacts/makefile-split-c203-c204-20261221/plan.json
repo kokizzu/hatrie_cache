@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "b952d912079d9f9f6a1725773557d7b58d67418de64e5d754e269c2d7a3cf28e",
+  "source_line_count": 7788,
+  "start_line": 7716,
+  "end_line": 7778,
+  "end_anchor": "include make/c207-c211-fastpath-targets.mk",
+  "section_sha256": "82add9a918ba4cd19768f2a1dca84798facd6b9a8a0dcd6e7152c4d78598b9f3",
+  "section_line_count": 63,
+  "module_sha256": "f5eab3a3d74d0f33483c9e0804d72b4be063845b2698753f55f3447228b652f6",
+  "module_line_count": 62,
+  "separator_newlines": 1,
+  "destination": "make/sql-index-c203-c204-targets.mk",
+  "include_line": "include make/sql-index-c203-c204-targets.mk"
+}

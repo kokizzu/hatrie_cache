@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "d73de5987306d68cfda9dadc0316bfc814659e541657a0f292ca501bd00aef33",
+  "source_line_count": 6049,
+  "start_line": 5607,
+  "end_line": 5718,
+  "end_anchor": ".PHONY: format-compression-negotiation test-compression-negotiation test-race-compression-negotiation benchmark-compression-negotiation deliver-compression-negotiation commit-compression-negotiation push-compression-negotiation",
+  "section_sha256": "c839708b23eddfc8b04aa6b8805372bdf590fe2fcce428e319191afca1e15574",
+  "section_line_count": 112,
+  "module_sha256": "4d8dea6a14644dd43c39fa431678b3558cbcdd73c9b88079ba1d36b6c075c764",
+  "module_line_count": 111,
+  "separator_newlines": 1,
+  "destination": "make/storage-layout-targets.mk",
+  "include_line": "include make/storage-layout-targets.mk"
+}

@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "19bd9a4fbdf701d2014bffacc5afb3dbeabb33f8bfd2738b717cebc3b4f3e716",
+  "source_line_count": 6333,
+  "start_line": 1638,
+  "end_line": 1717,
+  "end_anchor": ".PHONY: test-mz022-index-readiness",
+  "section_sha256": "306850c2a85849d41a28fd21c3171663a9623e4e3b251850589a4c5934576d45",
+  "section_line_count": 80,
+  "module_sha256": "7b0b997da45ace7f9a88487071841cad0fa3fe8107f8351e90324024cff2b764",
+  "module_line_count": 79,
+  "separator_newlines": 1,
+  "destination": "make/mz018-mz019-resource-pools-targets.mk",
+  "include_line": "include make/mz018-mz019-resource-pools-targets.mk"
+}

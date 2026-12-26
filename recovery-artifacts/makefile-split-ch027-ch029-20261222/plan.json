@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "f3f363c22c8fc5219ff4e38f1937134e174e8b7c71dece88e9398d57e7ccb897",
+  "source_line_count": 6072,
+  "start_line": 1727,
+  "end_line": 1824,
+  "end_anchor": "test-tg42-key-watchers:",
+  "section_sha256": "dfdc854020576a29e984d060ab2827bba5b0118535d9899c0309b65c9e75c642",
+  "section_line_count": 98,
+  "module_sha256": "dfdc854020576a29e984d060ab2827bba5b0118535d9899c0309b65c9e75c642",
+  "module_line_count": 98,
+  "separator_newlines": 0,
+  "destination": "make/sql-query-resource-ch027-ch029-targets.mk",
+  "include_line": "include make/sql-query-resource-ch027-ch029-targets.mk"
+}

@@ -69097,3 +69097,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   No production change or timing. FTS and crosswalk self-tests passed 15 and
   4 cases. Both audits passed for 75 rows. Each temporary check returned zero.
   The 674 primary rows include 54 Redpanda entries. Unique eligibility is open.
+
+## CP4199 — Primary checkout cleanup — 2026-12-26
+
+- Started with 23 modified and 150 untracked files using full directory expansion.
+  Reused the December 24 classification. Of 31 untracked split plans, 24 match
+  the committed module SHA-256 today and two match the original modules in
+  c6fc7762f and cd022a332. Retain the rejected 186-line SQL keyset cut too,
+  since it included unrelated targets. No split was reapplied.
+- The local active-review stash manifest refers to an existing 35-path stash.
+  Ignore only that manifest and preserve the stash. Keep other recovery files
+  visible, including CH-048 (matches local edits only), the C226 draft and
+  both safe-test-cleanup plans pending reconciliation.
+- [ ] Review the remaining logs, plans, code and workflow changes in cohorts.

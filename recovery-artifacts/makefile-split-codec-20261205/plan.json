@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "ff3b0a0592d216adeb5ea490e78adea3d5e5c44888004dd7e30b677c87891263",
+  "source_line_count": 15063,
+  "start_line": 14656,
+  "end_line": 14767,
+  "end_anchor": "test-topk-c222:",
+  "section_sha256": "73a6614c169e5af6f67d7e18a418ef5239e68a654003436e61675eeb9402110e",
+  "section_line_count": 112,
+  "module_sha256": "ceb221cd0ade7f1cbd00023e3451f0223866ea2692cddb0f02a4a85903f4f53a",
+  "module_line_count": 111,
+  "separator_newlines": 1,
+  "destination": "make/codec-feature-targets.mk",
+  "include_line": "include make/codec-feature-targets.mk"
+}

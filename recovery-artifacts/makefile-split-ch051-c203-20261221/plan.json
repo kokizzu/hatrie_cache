@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "ee64b97d2324a685d36f6f8735d19ff026e9b544e37bd62a6a61261ca0f7523b",
+  "source_line_count": 7655,
+  "start_line": 7499,
+  "end_line": 7547,
+  "end_anchor": "test-tr051-c203:",
+  "section_sha256": "9ba9687dceda5271970c5921f282e1371e3e2b26a35548d6053e659086d31867",
+  "section_line_count": 49,
+  "module_sha256": "9ba9687dceda5271970c5921f282e1371e3e2b26a35548d6053e659086d31867",
+  "module_line_count": 49,
+  "separator_newlines": 0,
+  "destination": "make/sql-low-cardinality-ch051-c203-targets.mk",
+  "include_line": "include make/sql-low-cardinality-ch051-c203-targets.mk"
+}

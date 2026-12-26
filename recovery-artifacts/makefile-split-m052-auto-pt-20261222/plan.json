@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "d10f335bb5ed1a066f8e4109226057f6a7648bf6259927caa77ff83fc2a6d71f",
+  "source_line_count": 6570,
+  "start_line": 603,
+  "end_line": 745,
+  "end_anchor": ".PHONY: test-m052v-auto-native-scalar-limit benchmark-m052v-auto-native-scalar-limit format-m052v-auto-native-scalar-limit test-race-m052v-auto-native-scalar-limit vet-m052v-auto-native-scalar-limit review-m052v-auto-native-scalar-limit commit-m052v-auto-native-scalar-limit push-m052v-auto-native-scalar-limit",
+  "section_sha256": "3272a67371b7f323104da72d6f3e613e6169ff296c14e55d126aec37b37a1c40",
+  "section_line_count": 143,
+  "module_sha256": "3272a67371b7f323104da72d6f3e613e6169ff296c14e55d126aec37b37a1c40",
+  "module_line_count": 143,
+  "separator_newlines": 0,
+  "destination": "make/sql-auto-native-m052-pt-targets.mk",
+  "include_line": "include make/sql-auto-native-m052-pt-targets.mk"
+}

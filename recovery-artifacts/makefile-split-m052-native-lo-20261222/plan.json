@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied-normalized",
+  "source": "make/c015-simd.mk",
+  "source_sha256": "b372f477037d74d56ec89edf8c4b4b2e2ebc84bfab89cb0a40c7fceb38417097",
+  "source_line_count": 6692,
+  "start_line": 601,
+  "end_line": 724,
+  "end_anchor": ".PHONY: test-m052p-auto-native-dataflow",
+  "section_sha256": "36fdf94d82baff7db9faea61d2317b2bbace4debf17dfdae49ec8669d55dfbfe",
+  "section_line_count": 124,
+  "module_sha256": "6cb0796efab9fd7d99f9f169108f8996bf14652d34a240462c5147c5e0f87962",
+  "module_line_count": 123,
+  "separator_newlines": 1,
+  "destination": "make/sql-native-dataflow-m052-lo-targets.mk",
+  "include_line": "include make/sql-native-dataflow-m052-lo-targets.mk"
+}

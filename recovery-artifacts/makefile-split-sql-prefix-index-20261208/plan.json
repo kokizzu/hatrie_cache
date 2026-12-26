@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "ebc3876d2d80ccdbe4f77814aac7a82e9af9a85be9898fc153d2b24d6b17e683",
+  "source_line_count": 5793,
+  "start_line": 3143,
+  "end_line": 3179,
+  "end_anchor": "inspect-sql-prefix-index-delivery-script:",
+  "section_sha256": "a5ee510a3a69b704becaac585a98e9cdd30dd8c83053f100b1697e247273f93c",
+  "section_line_count": 37,
+  "module_sha256": "a5ee510a3a69b704becaac585a98e9cdd30dd8c83053f100b1697e247273f93c",
+  "module_line_count": 37,
+  "separator_newlines": 0,
+  "destination": "make/sql-prefix-index-targets.mk",
+  "include_line": "include make/sql-prefix-index-targets.mk"
+}

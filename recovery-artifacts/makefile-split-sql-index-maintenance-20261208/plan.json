@@ -1,0 +1,17 @@
+{
+  "operation": "extract-section-to-include",
+  "status": "applied",
+  "source": "Makefile",
+  "source_sha256": "55e9a2aa207df17608b294261a03aff104f556fb35efb2032a0c9629950b02a9",
+  "source_line_count": 5409,
+  "start_line": 765,
+  "end_line": 852,
+  "end_anchor": "show-concurrency-coverage:",
+  "section_sha256": "982ecb23efec16bcbb26aef1336e8b72748574d150b0e2dcd60ed5965857b56f",
+  "section_line_count": 88,
+  "module_sha256": "0edfee19cd2516f77b012cec04cf3fd036eee760b4382299cd46cce87febaa3f",
+  "module_line_count": 87,
+  "separator_newlines": 1,
+  "destination": "make/sql-index-maintenance-targets.mk",
+  "include_line": "include make/sql-index-maintenance-targets.mk"
+}
