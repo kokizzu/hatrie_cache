@@ -48827,3 +48827,25 @@ spread within 5%, individual control ratios within 5% and equal resources.
 Require at least 10% lower median time on each dense cell, at most 5%
 slowdown on others and no byte or allocation increases. Stop on instability.
 No timing, byte or end-to-end speed claim.
+
+### CP4277 public SQL count parity and paired controls
+
+Run `make test-fts110-count` and `make race-fts110-count` for the
+unchanged and fused binaries. The Go overlay checks both source hashes
+and only intercepts BITMAP_COUNT with a binary AND, OR or XOR child.
+TestFTS110Public calls ExecuteSQLQuery for every case. It compares the
+whole result row with the expected int64 or NULL and checks the exact
+error text for wrong operand types, including a NULL left argument.
+
+On clean synchronized master use `make benchmark-fts110-count-paired`
+under the CP4276 limits. The 24 evaluator benchmarks use prebuilt SQL
+bitmaps as in the allocation screen. The eight additional controls
+measure ExecuteSQLQuery including parsing for mixed operands in both
+orders, nesting, a plain count, aggregate FILTER, NULL and two failures.
+Keep the two workload types separate when reporting latency.
+
+The first twelve evaluator cells require at least 10% improvement in
+both median time and median paired ratio. The remaining twenty tolerate
+at most 5% slowdown. Each candidate pair must avoid byte and allocation
+increases. The runner tests include a synthetic byte mismatch in the last
+unchanged pair and confirm no candidate comparison starts in that case.

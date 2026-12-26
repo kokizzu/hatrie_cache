@@ -70447,3 +70447,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   The 110 FTS entries include the existing intersection-count mechanism
   shared by FTS-003 and CH-38. All 831 IDs map via 963 edges to 784
   mechanisms (549 represented, 115 excluded, 120 held, zero eligible).
+
+## CP4277 — Public SQL bitmap count verification — 2026-12-27
+
+- [x] On b0469797b the unchanged agent-tools test target passed all 32
+  public cases plus the parent in 17.22s at 01:29 SGT. The control test
+  initially failed on the missing FTS110 protocol in 52.96s. At 01:31
+  test-fts073-controls passed all 52 tests in 6.34s after implementation.
+- [x] At 01:32 test-fts110-count passed in 61.58s. At 01:35
+  race-fts110-count passed in 144.70s. Each verified 32 public SQL
+  workloads and four additional checks per binary. The two private
+  build directories were removed. Temporary audits returned zero.
+  Reuse this evidence while the source and fixtures remain unchanged.
+- [ ] Load averages 12.75/14.82/13.53 exceeded the limit of 8.
+  No timing schedule consumed. Run benchmark-fts110-count-paired
+  on clean synchronized master when eligible. No production edits.

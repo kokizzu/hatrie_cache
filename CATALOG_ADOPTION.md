@@ -147,7 +147,7 @@ that each mapping covers the source's full scope and remains current.
 | ranked-postings | CH-U48 FTS-001 FTS-019 FTS-097 FTS-098 FTS-100 | represented | CP4267 | CP3237 ranking already shares corpus statistics and bounded query weights without explanation trees. |
 | block-max-pruning | FTS-001 | held | CP3237 | Exact WAND parity passed. Both unchanged controls failed before timing. |
 | minimum-posting-seed | FTS-002 FTS-058 CH-25 | represented | CP3237 | MatchAllInto starts with the smallest bitmap. No scorer object is built. |
-| intersection-cardinality | FTS-003 FTS-110 CH-38 | held | CP4276 | SQL count fusion reduced allocations. Verify time and bytes separately. No token search speed claim. |
+| intersection-cardinality | FTS-003 FTS-110 CH-38 | held | CP4277 | SQL count fusion passed public and race checks. Timing and bytes remain open. No token search speed claim. |
 | range-docset-seek | FTS-004 | excluded | CP3237 | TokenPostingsIndex has no range docset query. |
 | roaring-lower-bound | FTS-005 TR-58 | represented | CP3237 | Sparse membership uses the existing lower bound. |
 | intersection-seek-scratch | FTS-005 | held | CP3237 | Keep the failed eight-pair schedule closed. Revised scratch needs stable controls. |

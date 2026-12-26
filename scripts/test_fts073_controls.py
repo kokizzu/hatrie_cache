@@ -9,6 +9,29 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_sql_bitmap_count(self):
+        spec = gate.FTS110
+        self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (32, 8, "200ms"))
+        self.check_pair(spec, gate.bitmap_count_overlay)
+        a = (100, 96, 3)
+        for cell in spec.cells:
+            limit = 90 if cell.startswith(("overlap", "same", "disjoint", "maximum")) else 105
+            for value, passed in (((limit, 96, 3), True), ((limit+1, 96, 3), False),
+                                  ((limit, 97, 3), False), ((limit, 96, 4), False)):
+                self.assertEqual(gate.stable([(a, value)]*8, cell, spec), passed, cell)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(gate.os, "fsync"):
+            path = Path(tmp) / "controls.jsonl"
+            calls = []
+
+            def measure(name):
+                calls.append(name)
+                return (100, 97 if len(calls) == 544 else 96, 3)
+
+            self.assertFalse(gate.json_schedule(path, measure, dict, {}, spec))
+            self.assertEqual(len(calls), 544)
+            self.assertTrue(all(name.endswith("/primary") for name in calls))
+            self.assertFalse(path.with_name("comparison.jsonl").exists())
+
     def test_dense_union_individual_controls(self):
         a = (100, 96, 3)
         for outlier in ((106, 96, 3), (102, 97, 3), (102, 96, 4)):
@@ -237,7 +260,7 @@ class Controls(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     run()
             self.assertEqual(built, ["primary", spec.candidate])
-            pairs = 8 if protocol == gate.FTS109 else 10
+            pairs = 8 if protocol.benchmark in ("BenchmarkFTS109Public", "BenchmarkFTS110Count") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))
             controls = (2*pairs + 1) * len(spec.cells)
             self.assertTrue(all(arm == "primary" for arm, _ in runs[:controls]))

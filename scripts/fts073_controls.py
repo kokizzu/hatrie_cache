@@ -45,6 +45,18 @@ CALL_VARIANTS = {
 }
 
 
+FTS110_CASES = tuple(shape + op for shape in ("overlap", "same", "disjoint", "maximum",
+                                              "differentHigh", "crossing", "sparse", "empty")
+                     for op in ("AND", "OR", "XOR"))
+FTS110 = Protocol(
+    "BenchmarkFTS110Count", FTS110_CASES + ("mixed", "reverse", "nested", "plain", "filter",
+                                            "null", "diagnostic", "leftError"),
+    Path("recovery-artifacts/fts110-001/controls.jsonl"), "Test",
+    ("FTS110Count", "FTS110CountErrors", "SQLBitmapAggregateAndSetFunctions",
+     "SQLBitmapFunctionsRejectInvalidValues"),
+    parity_prefix="FTS110Public/", candidate="fused", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS110Public|FTS110Count|FTS110CountErrors|SQLBitmapAggregateAndSetFunctions|SQLBitmapFunctionsRejectInvalidValues)$")
+
 FTS109_TARGETS = ("overlap", "disjoint", "maxRow", "sameRows")
 FTS109 = Protocol(
     "BenchmarkFTS109Public", FTS109_TARGETS + ("afterDelete", "sparse", "differentHigh", "crossing",
@@ -180,6 +192,9 @@ CH031_PATH = Protocol(
     parity_prefix="CH031MaterializePathParity/", candidate="once")
 
 
+BITMAP_TARGETS = {FTS109.benchmark: FTS109_TARGETS, FTS110.benchmark: FTS110_CASES[:12]}
+
+
 def selector(spec, cell):
     return "/".join(f"^{re.escape(part)}$" for part in [spec.benchmark, *cell.split("/")])
 
@@ -217,13 +232,13 @@ def stable(pairs, cell=None, spec=BITMAP):
     ratios = [y / x for x, y in zip(a, b)]
     if any(max(series) / min(series) > 1.05 for series in (a, b, ratios)):
         return False
-    if cell is None and spec.benchmark == FTS109.benchmark:
+    if cell is None and spec.benchmark in BITMAP_TARGETS:
         return all(0.95 <= y[0] / x[0] <= 1.05 and x[1:] == y[1:] for x, y in pairs)
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec.benchmark == FTS109.benchmark:
-            limit = 0.90 if cell in FTS109_TARGETS else 1.05
+        if spec.benchmark in BITMAP_TARGETS:
+            limit = 0.90 if cell in BITMAP_TARGETS[spec.benchmark] else 1.05
             return (median(b) <= limit * median(a) and median(ratios) <= limit
                     and all(y[i] <= x[i] for x, y in pairs for i in (1, 2)))
         if spec.benchmark == FTS104.benchmark:
@@ -442,6 +457,29 @@ def call_overlay(tmp, arm):
     overlay = folder / "overlay.json"
     overlay.write_text(json.dumps({"Replace": {str(p): str(folder / p.name) for p in (source, target)}}))
     return f"-overlay={overlay}"
+
+
+def bitmap_count_overlay(tmp):
+    root = Path("hat/hatSql").resolve()
+    source = root / "bitmap_aggregates.go"
+    helper = root / "testdata/fts110_count.go"
+    target = root / helper.name
+    raw = source.read_bytes()
+    if (target.exists()
+            or hashlib.sha256(raw).hexdigest() != "79aedf9750a68790bdec4df0d4e884ac3494f5a9e6155ac60d5a09703f8929e1"
+            or hashlib.sha256(helper.read_bytes()).hexdigest() != "2e552d8307337797b46ea066fb3a1c0350efa1ed8c534dbced52f9ec7384aaca"):
+        raise RuntimeError("review count inputs against CP4276 before timing")
+    anchor = "\t\tbitmap, null, err := evalSQLBitmapArgument(expr.args[0], group, row)"
+    guard = ('\t\tif child := expr.args[0]; child.kind == "func" && len(child.args) == 2 {\n'
+             '\t\t\tswitch child.name {\n'
+             '\t\t\tcase "BITMAP_AND", "BITMAP_OR", "BITMAP_XOR":\n'
+             '\t\t\t\treturn fts110Count(child, group, row)\n'
+             '\t\t\t}\n\t\t}\n')
+    modified = Path(tmp) / source.name
+    modified.write_text(raw.decode().replace(anchor, guard + anchor, 1))
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified), str(target): str(helper)}}))
+    return f"-overlay={config}"
 
 
 def dense_union_overlay(tmp):
@@ -697,6 +735,7 @@ if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser(allow_abbrev=False)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--fts110", choices=("parity", "race", "paired"))
     group.add_argument("--fts109", choices=("parity", "race", "paired"))
     group.add_argument("--fts104", choices=("parity", "race", "paired"))
     group.add_argument("--segments", choices=("parity", "race", "paired"))
@@ -724,6 +763,9 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.fts110:
+            ok = paired_binaries(FTS110, bitmap_count_overlay, args.fts110 != "paired", args.fts110 == "race")
+            raise SystemExit(0 if ok else 1)
         if args.fts109:
             ok = paired_binaries(FTS109, dense_union_overlay, args.fts109 != "paired", args.fts109 == "race")
             raise SystemExit(0 if ok else 1)
