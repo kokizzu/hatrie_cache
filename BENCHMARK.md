@@ -1,5 +1,40 @@
 # Benchmark
 
+## FTS073-EMPTY-DICTIONARY-001 — preregistered, untimed
+
+Check correctness with `make -s test-fts073-primary-fixtures` before timing.
+Use `BenchmarkFTS073DictionaryEmpty` in the listed order. Each operation
+executes the complete SQL query and collects IDs. Exclude fixture setup.
+Use 4,096 rows with packed codes (17 × row modulo 1,024), distinct
+`team-%04d` values and packed strings unless specified.
+
+| Cell | Predicate and layout | Expected hits |
+| --- | --- | ---: |
+| first | Empty string at code 0 | 4 |
+| last | Empty string at code 1023 | 4 |
+| absent | Empty string missing | 0 |
+| legacy | Like last with unpacked strings | 4 |
+| nonempty | Unmodified values, match team-1023 | 4 |
+| stream-last | Like last through ExecuteSQLQueryRows | 4 |
+
+Run unchanged controls first. Pin both arms to the same CPU with
+`GOMAXPROCS=1`, `-cpu=1 -benchmem -benchtime=500ms -count=1` and no tests.
+Use a fresh process per exact cell and arm from one identical executable.
+Require 32 CPUs, all three load averages below 8 and at most 8 runnable
+tasks before setup, after one discarded warmup per cell and after each
+pair. Claim a durable one-shot receipt before the first measured pair.
+Run ten pairs per cell alternating AB and BA, starting with AB. Close the
+schedule on a partial or unstable measured run. Keep every observation.
+
+For every cell require max/min ≤ 1.05 for each arm's ns/op and the
+paired B/A ratios, median ratio in [0.95, 1.05] and equal median B/op
+and allocs/op. Only after all controls pass may an offset-based empty
+comparison be implemented. Require exact result and error parity again.
+Compare baseline A with candidate B under the same protocol using separate
+builds with identical settings. Retain the spread limits, require median
+paired B/A ≤ 0.95 for both last and absent and ≤ 1.03 elsewhere, and
+allow no median byte or allocation increase in any cell.
+
 ## M250 Temporal Join Frontier Alignment
 
 Command: `make benchmark-m250` (`go test ./hat/hatSql -run '^$' -bench '^BenchmarkM250(Direct|Aligned)TemporalJoin$' -benchmem -cpu=1 -count=5`)

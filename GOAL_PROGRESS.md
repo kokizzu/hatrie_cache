@@ -69352,6 +69352,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   All 75 supplementary FTS rows map to the catalogs. The 162 missing
   direct Product links do not establish eligibility. Global identity and
   adoption reconciliation remains open.
-- [ ] No implementation-ready change from this single path. Before any
-  offset shortcut, preregister stable unchanged-source controls and
-  require parity with these tests. No benchmark or production edit ran.
+- [x] Preregistered unchanged-source controls in CP4214. No timing or
+  production change at this checkpoint.
+
+## CP4214 — FTS-073 SQL workload validation — 2026-12-26
+
+- [x] At 19:00 SGT, `test-fts073-primary-fixtures` on 41dd6f81b passed
+  six tests via the heavy runner (39.24s queued, 40.10s run). Verified
+  dictionary layout, codes, query text and repeated ordered output for
+  all six cells. Go listed BenchmarkFTS073DictionaryEmpty without timing.
+  The runner removed its scratch directory and the owned-temp audit was empty.
+- [x] Recorded FTS073-EMPTY-DICTIONARY-001 in BENCHMARK.md. Load averages
+  15.16/16.17/16.75 exceeded the limit of 8. No receipt consumed.
+- [ ] Verify the one-shot runner and pass all unchanged controls before
+  implementing or measuring a candidate. No performance claim.
