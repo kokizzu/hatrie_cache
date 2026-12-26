@@ -212,6 +212,26 @@ def audit_crosswalk_sources(
     return summary, missing, errors
 
 
+def missing_engine_owners(crosswalk: str, gaps: list[str]) -> list[str]:
+    """Check explicit owner records, never infer adoption from adjacent mentions."""
+    owners: set[str] = set()
+    section = ""
+    for line in crosswalk.splitlines():
+        if line.startswith("#"):
+            section = ""
+            if line.startswith("### Engine owner detail: "):
+                section = line.removeprefix("### Engine owner detail: ").split(" ", 1)[0]
+            continue
+        cells = table_cells(line)
+        if cells and cells[0] and any(cells[1:]):
+            identifier = cells[0].split()[0].strip("`")
+            if ENGINE_ID.fullmatch(identifier):
+                owners.add(identifier)
+        elif section and line.strip() and not cells:
+            owners.add(section)
+    return sorted(set(gaps) - owners)
+
+
 def coverage_note() -> str:
     return (
         "Counts above are Product Idea Gaps crosswalk references only; "
@@ -299,7 +319,19 @@ def run_self_test() -> int:
     broken = owner_table.replace("implemented", "overlap | implemented")
     _, _, errors = audit_crosswalk_sources(engine, backlog, round2, broken)
     assert any("5 cells" in error for error in errors), errors
-    print("Inspiration crosswalk audit self-test: 6 cases passed")
+    owners = """| `CH-014` cache | adopted |
+| `CH-014` cache | reviewed again |
+### Engine owner detail: MZ-038 sorted order
+Evidence for the arrangement.
+
+| `T245` queue | Engine `TT-048` |
+| `CH-014b` | |
+"""
+    gaps = ["CH-014", "CH-014b", "MZ-038", "TT-048"]
+    assert missing_engine_owners(owners, gaps) == ["CH-014b", "TT-048"]
+    assert not missing_engine_owners(owners + "| `CH-014b` | queue |\n", ["CH-014b"])
+    assert missing_engine_owners("### Engine owner detail: MZ-038 sorted order\n", ["MZ-038"]) == ["MZ-038"]
+    print("Inspiration crosswalk audit self-test: 9 cases passed")
     return 0
 
 
@@ -322,6 +354,11 @@ def main() -> int:
         print(f"{name}: {linked}/{total} rows referenced by Product Idea Gaps crosswalk")
         if missing[name]:
             print(f"  unreferenced: {', '.join(missing[name])}")
+    gaps = missing["Engine Ideas"]
+    absent = missing_engine_owners(crosswalk, gaps)
+    print(f"Explicit owner records for unlinked Engine IDs: {len(gaps) - len(absent)}/{len(gaps)}")
+    if absent:
+        errors.append(f"missing Engine owner records: {', '.join(absent)}")
     for error in errors:
         print(f"error: {error}", file=sys.stderr)
     if errors:

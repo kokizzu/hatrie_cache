@@ -3677,3 +3677,35 @@ This batch has `0/5` eligible primary Engine rows and `0/1` supplementary
 Engine audit rows. It does not change direct Product-reference totals (Engine
 remains 88/151), and it does not close the remaining Engine, Backlog, Redpanda,
 or FTS identity edges or establish the global eligible count.
+
+### Unlinked Engine owner index — CP4226
+
+At efdcae55f, 55 of the 63 Engine IDs without a direct Product reference
+already had an Engine-led evidence row or owner section. The remaining
+eight have the following owners. The audit counts distinct IDs with
+records, regardless of how many tables describe them. It does not infer
+adoption or eligibility from a mention in another row.
+
+| Engine ID | Canonical owner and adoption | Evidence and exclusion |
+| --- | --- | --- |
+| `CH-014b` | Backlog CH-14 mutation dependency queue, distinct from CH-014 decompression. | CP4183 found no application constructor caller. The ready-heap gain is already represented. |
+| `CH-043` | C217 gap generation and C218 optional interpolation share the SQL fill executor. | CP3250/3251 cover both features. CP4225 rejected the shallow map clone after sparse allocations tripled. CH-43 ASOF JOIN is separate. |
+| `MZ-008` | M210 historical SQL reads use AsOfFrontier. MZ-44 adds a separate session token. | CP3596 and the M210 row cover live versus historical reads at 2,768 versus 2,770 ns, excluding snapshot construction. Keep CP1888's additive patch closed. |
+| `MZ-029` | MZ-01 mutable SpillableArrangement and its advisory reopen index. | CP3657 found no application caller. Count the existing 2.06× reopen gain once. The disk-resident alternative cost 15.1× on repeated reads. |
+| `TT-002` | C153 partition ownership vote collection. Durable automatic topology publication remains open. | The C153 row records the synthetic latency and allocation tradeoff and CP678 rollback. Adding the metadata log changes behavior. |
+| `TT-005` | RaftConfigurationState manages voter and learner membership independently of TT-002 partition votes and TR-01 leader leases. | See the membership evidence below. No production caller or equivalent operation to accelerate. |
+| `TT-020` | T218 inclusive composite OrderedIndex.Range. TR-25 is a separate SQL resolver. | T218 records the existing 44,680 versus 56,991 ns middle scan and no application constructor caller. |
+| `TT-048` | T245 visibility leases and T246 optional fairness share PriorityVisibilityQueue. | T245 already landed. T246 changes order and costs 1.37× for ready items. AckToken fusion failed unchanged controls. |
+
+CP1858 and CP2219 deferred two historical TT-005 patches. Primary now
+contains the [membership state machine](hat/hatTopology/tt005_raft_configuration.go).
+No other non-test Go file references RaftConfiguration or the proposal
+methods. [Tests](hat/hatTopology/tt005_raft_configuration_test.go) cover
+joint majorities, learner changes, stale entries and snapshot isolation.
+The [five-sample measurements](TT005_RAFT_CONFIGURATION.md#benchmark)
+compare stable quorum at 283.4–286.5 ns with joint quorum at 634.8–644.6 ns.
+These operations enforce different guarantees. Keep both patches closed.
+
+This batch yields zero new candidates across eight rows. The 63/63 owner
+record check is structural. Direct Product references remain 88/151 for
+Engine. Neither count resolves global eligibility.

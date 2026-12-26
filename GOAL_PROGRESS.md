@@ -69529,3 +69529,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   pairs agreed. Sparse allocations rose from two to six per copy with
   no reduction on the other five inputs. Kept only test coverage and
   the isolated reproduction. No production change or timing run.
+
+## CP4226 — Engine owner records — 2026-12-26
+
+- [x] On efdcae55f the new audit fixture failed on the missing helper.
+  After implementation it identified eight missing owner records among
+  63 Engine IDs without a Product link. Reused existing source reviews,
+  reconciled the TT-005 historical deferrals with current membership
+  code and recorded eight exclusions in INSPIRATION_CROSSWALK.md.
+- [x] At 19:55 SGT nine audit cases passed. Owner coverage reached
+  63/63 and Product coverage remained 153/153. Direct links stayed at
+  88/151, 98/163 and 120/154. All owned-temp checks were empty.
+- [ ] Review the 14 Backlog IDs without individual records in the initial
+  structural scan. Keep semantic eligibility separate from coverage.
