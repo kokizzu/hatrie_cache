@@ -1,9 +1,12 @@
 package hatCache
 
 import (
+	"bufio"
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -194,6 +197,55 @@ func TestExecuteSQLRowBinaryInsertRejectsMalformedBatchBeforeApplyingIt(t *testi
 	exists := trie.ExecuteCommand(CacheCommandRequest{Command: "EXISTS", Key: "import:valid"})
 	if !exists.OK || exists.Value != "0" {
 		t.Fatalf("valid row after rejected batch = %#v", exists)
+	}
+}
+
+func TestExecuteSQLRowBinaryInsertBufferedBoundaries(t *testing.T) {
+	for _, kind := range []hatSql.SQLRowBinaryType{hatSql.SQLRowBinaryInt64, hatSql.SQLRowBinaryString} {
+		rows := make([]hatSql.SQLRow, 10)
+		for i := range rows {
+			var value any = int64(9000 + i)
+			if kind == hatSql.SQLRowBinaryString {
+				value = strings.Repeat(string(rune('a'+i)), 30+i)
+			}
+			rows[i] = hatSql.SQLRow{"key": fmt.Sprintf("buffered:%d", i), "value": value}
+		}
+		wire := ch050EncodeStream(t, []hatSql.SQLRowBinaryColumn{
+			{Name: "key", Type: hatSql.SQLRowBinaryString},
+			{Name: "value", Type: kind},
+		}, rows)
+		for _, size := range []int{16, 64, 4096} {
+			for _, cut := range []int{0, 1} {
+				t.Run(fmt.Sprintf("type%d/buffer%d/cut%d", kind, size, cut), func(t *testing.T) {
+					trie := newTestTrie(t)
+					input := bufio.NewReaderSize(bytes.NewReader(wire[:len(wire)-cut]), size)
+					result, err := ExecuteSQLRowBinaryInsert(context.Background(), trie,
+						"INSERT INTO CACHE(key, value)", input, SQLRowBinaryImportOptions{BatchSize: 4})
+					wantRows, wantBatches := 10, 3
+					if cut != 0 {
+						wantRows, wantBatches = 8, 2
+						if !errors.Is(err, io.ErrUnexpectedEOF) || !strings.Contains(err.Error(), "row 9 column \"value\"") {
+							t.Fatalf("unexpected truncation error %v", err)
+						}
+					} else if err != nil {
+						t.Fatal(err)
+					}
+					if result.Affected != wantRows || result.Batches != wantBatches {
+						t.Fatalf("got %#v, want %d rows in %d batches", result, wantRows, wantBatches)
+					}
+					for i, row := range rows {
+						command, want := "GETSTR", fmt.Sprint(row["value"])
+						if i >= wantRows {
+							command, want = "EXISTS", "0"
+						}
+						got := trie.ExecuteCommand(CacheCommandRequest{Command: command, Key: row["key"].(string)})
+						if !got.OK || got.Value != want {
+							t.Fatalf("row %d got %#v, want %q", i, got, want)
+						}
+					}
+				})
+			}
+		}
 	}
 }
 

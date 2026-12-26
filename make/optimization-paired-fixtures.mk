@@ -74,8 +74,8 @@ fts112-parity fts112-race fts112-paired fts113-parity fts113-race fts113-paired 
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # SQL RowBinary stream decoding
-.PHONY: rpd159-parity rpd159-race rpd159-paired
-rpd159-parity rpd159-race rpd159-paired:
+.PHONY: rpd159-parity rpd159-race rpd159-paired rpd159-imports rpd159-importrace
+rpd159-parity rpd159-race rpd159-paired rpd159-imports rpd159-importrace:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # SQL token membership

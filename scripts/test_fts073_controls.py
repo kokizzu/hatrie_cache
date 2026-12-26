@@ -176,6 +176,22 @@ class Controls(unittest.TestCase):
     def test_pebble_spool(self):
         self.check_position_gate(gate.RPD149, gate.spool_overlay, ("small", "batch", "medium"))
 
+    def test_rowbinary_import_coverage(self):
+        prefix = "TestExecuteSQLRowBinaryInsert"
+        names = ["TestMonitoringSQLRowBinaryImport", prefix + "BufferedBoundaries"]
+        names.extend(prefix + "BufferedBoundaries/" + str(i) for i in range(12))
+        names.extend(prefix + "ConvertsEveryScalarType/" + str(i) for i in range(17))
+        names.append("TestMonitoringSQLRowBinaryImportFailsClosedForObjectGrant")
+        names.extend("TestOther" + str(i) for i in range(12))
+        lines = ["--- PASS: " + name + " (0.01s)" for name in names]
+        required = {names[0], names[1], "TestMonitoringSQLRowBinaryImportFailsClosedForObjectGrant"}
+        self.assertEqual(gate.import_passes("\n".join(lines), required), set(names))
+        for bad in (lines[:-1], lines[1:] + [lines[-1]], lines[1:] + ["--- PASS: Other (0.00s)"],
+                    lines + ["--- SKIP: TestExtra (0.00s)"], lines[:2] + lines[3:] + ["--- PASS: TestOther99 (0.00s)"],
+                    lines[:31] + lines[32:] + ["--- PASS: TestOther99 (0.00s)"]):
+            with self.assertRaises(RuntimeError):
+                gate.import_passes("\n".join(bad), required)
+
     def test_buffered_rowbinary(self):
         self.check_position_gate(gate.RPD159, gate.buffered_row_overlay, ("fixed", "strings", "mixed"))
 

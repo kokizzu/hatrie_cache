@@ -935,6 +935,54 @@ def spool_overlay(tmp):
     return write_position_overlay(tmp, source, text[:start] + reader + body + text[end:])
 
 
+def import_passes(output, required):
+    passed = re.findall(r"^\s*--- PASS: (\S+) ", output, re.MULTILINE)
+    names = set(passed)
+    prefix = "TestExecuteSQLRowBinaryInsert"
+    if ("--- SKIP:" in output or len(names) != len(passed) or len(names) < 44
+            or not required.issubset(names)
+            or sum(n.startswith(prefix + "BufferedBoundaries/") for n in names) < 12
+            or sum(n.startswith(prefix + "ConvertsEveryScalarType/") for n in names) < 17):
+        raise RuntimeError("incomplete RowBinary import coverage")
+    return names
+
+
+def buffered_row_imports(race):
+    fixture = Path("hat/hatCache/ch050_row_binary_import_test.go")
+    required = set(re.findall(r"^func (Test\w+)\(", fixture.read_text(), re.MULTILINE))
+    if len(required) < 14:
+        raise RuntimeError("missing RowBinary import tests")
+    required.add("TestMonitoringSQLRowBinaryImportFailsClosedForObjectGrant")
+    pattern = "^(" + "|".join(sorted(required)) + ")$"
+    with tempfile.TemporaryDirectory(prefix="rpd159-import-", dir="/tmp") as tmp:
+        try:
+            env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOWORK="off", GOFLAGS="")
+            overlay = buffered_row_overlay(tmp)
+            for arm in ("primary", "buffered"):
+                args = ["go", "test", "-mod=readonly", "-count=1", "-v", "-run", pattern]
+                if race:
+                    args.append("-race")
+                if arm == "buffered":
+                    args.append(overlay)
+                started = time.monotonic()
+                try:
+                    result = subprocess.run([*args, "./hat/hatCache"], env=env,
+                                            stdout=subprocess.PIPE, text=True)
+                    if result.returncode:
+                        print(result.stdout[-3000:])
+                        result.check_returncode()
+                    names = import_passes(result.stdout, required)
+                    if arm == "primary":
+                        baseline = names
+                    elif names != baseline:
+                        raise RuntimeError("RowBinary import test sets differ")
+                    print(f"{arm}: verified {len(names)} import checks", flush=True)
+                finally:
+                    print(f"{arm}: elapsed {time.monotonic() - started:.2f}s", flush=True)
+        finally:
+            print(f"cleanup_preview={tmp}")
+
+
 def buffered_row_overlay(tmp):
     source = Path("hat/hatSql/row_binary_stream.go").resolve()
     raw = source.read_bytes()
@@ -1736,7 +1784,7 @@ if __name__ == "__main__":
     group.add_argument("--fts123", choices=("parity", "race", "paired"))
     group.add_argument("--fts127", choices=("parity", "race", "paired"))
     group.add_argument("--fts128", choices=("parity", "race", "paired"))
-    group.add_argument("--rpd159", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd159", choices=("parity", "race", "paired", "imports", "importrace"))
     group.add_argument("--fts135", choices=("parity", "race", "paired"))
     group.add_argument("--fts134", choices=("parity", "race", "paired"))
     group.add_argument("--fts133", choices=("parity", "race", "paired"))
@@ -1805,6 +1853,9 @@ if __name__ == "__main__":
             ok = paired_binaries(SUB001, subscription_overlay, args.sub001 != "paired", args.sub001 == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd159:
+            if args.rpd159 in ("imports", "importrace"):
+                buffered_row_imports(args.rpd159 == "importrace")
+                raise SystemExit(0)
             ok = paired_binaries(RPD159, buffered_row_overlay, args.rpd159 != "paired", args.rpd159 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts135:

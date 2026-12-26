@@ -71388,3 +71388,27 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Defer rpd159-paired at load 12.86/13.56/14.07 with nine runnable.
   Require stable unchanged controls, matched time and bytes, then
   verify hatCache CH-050 imports on both arms before production use.
+
+## CP4323 — RPD-159 cache and HTTP import parity — 2026-12-27
+
+- [x] At 06:52 the primary import selection passed 31 checks in 2.29s.
+  At 06:53 it passed 44 in 15.10s. Added 12 boundary cases for string
+  and int64 imports through 16, 64 and 4096 byte buffers. Truncating
+  the final value preserves the first eight rows in two committed
+  batches and leaves both rows of the pending batch absent.
+- [x] The controller test failed on missing import_passes (5.40s).
+  All 82 then passed in 22.95s, but the first live run stopped after
+  2.12s on primary. The original selector includes 17 scalar cases and
+  a separate grant denial in tr047_object_grants_test.go. Require
+  that check by name instead of expecting 18 scalar cases. Controller
+  tests passed again in 29.63s. Both new Make entries passed dry runs.
+- [x] At 06:56 make rpd159-imports verified the same 44 checks on
+  primary (2.07s) and the CP4322 overlay (20.69s), including HTTP
+  handler responses, stored values, limits and refusal paths.
+  These durations include compilation and do not measure throughput.
+- [x] At 06:57 make rpd159-importrace passed all 44 checks on both
+  arms (34.36s primary, 49.04s buffered). Verified all three import
+  scratch directories removed and zero owned paths after each run.
+- [ ] CP4322 timing and bytes still require stable unchanged controls.
+  Load 15.34/14.14/14.02 with 13 runnable exceeds the gate. Reuse
+  import evidence while the decoder, overlay and consumers are unchanged.
