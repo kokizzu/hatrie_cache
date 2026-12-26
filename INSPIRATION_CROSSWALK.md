@@ -1075,6 +1075,13 @@ query shapes. CH-045 map-subcolumn pruning is a separate map layout. Engine
 `CH-031` means persistent SQL query log and is a numeric-ID collision, not this
 Backlog item.
 
+CP4241 tests parsing a normalized path once inside MaterializeJSONSubcolumn.
+This affects construction in observeCanonicalLocked before cache insertion.
+On 4,096 text documents it saved 4,095 allocations. No cache-hit or query
+speedup follows from that count. Adoption awaits matched timing and heap
+checks. Keep the public single-document JSONPathValue scratch attempt
+closed after its November unchanged-source failure.
+
 The test-only `ResolvePromotedBatch` canonical-key reuse candidate is closed:
 its one-path current/candidate arms spread 11.689%/7.427% and paired spread
 19.846%, beyond the 5% gates. The apparent 5.48% median improvement is

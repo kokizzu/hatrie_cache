@@ -17,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    ch031-path) fixtures=(hat/hatSql/ch031_materialize_path_test.go) ;;
     json-import|json-import-race) fixtures=(hat/hatSql/external_json_import_recovery_test.go) ;;
     csv-import|csv-import-race) fixtures=(hat/hatSql/external_csv_recovery_test.go) ;;
     csv-export) fixtures=(hat/hatSql/external_csv_export_test.go) ;;
@@ -50,6 +51,13 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == ch031-path ]]; then
+    go test -count=1 -v -run '^Test(CH031MaterializePath|CH031TypedJSONSubcolumn|CH031AutomaticJSONSubcolumn|M046TypedJSONSubcolumn)' ./hat/hatSql | tee checks.log
+    for name in CH031MaterializePath{Parity,Allocations}/{one,text,decoded,nested} CH031AutomaticJSONSubcolumnPromotesAfterThresholdAndTracksGeneration CH031TypedJSONSubcolumnSQLPath; do
+        grep -Fq -- "--- PASS: Test$name " checks.log
+    done
+    exit 0
+fi
 if [[ ${1:-} == json-import || ${1:-} == json-import-race ]]; then
     flags=()
     required=(JSONImportStreamNullRows ExternalTablesRegisterCopiesCallerRows

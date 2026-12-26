@@ -69768,3 +69768,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   20.98/22.97/22.18 and 16 runnable exceeded 8. No receipts or scratch
   remained. Three immediate temp audits were empty. Wait for stable
   controls, matched measurements and package parity before adoption.
+
+## CP4241 — CH-31 JSON path reuse during construction — 2026-12-26
+
+- [x] Recovered both failed Arrow/Parquet calibration schedules from
+  ef1dd4ffb and the November checkpoints. Recorded their closure in
+  BENCHMARK.md without replay. Neither timed the proposed transfer.
+- [x] On 9bbba2152 the agent-tools baseline waited 24.44s and ran
+  20.81s. The three batch savings assertions failed as expected.
+  By 21:12 SGT test-ch031-materialize-path passed 34 checks in 50.36s
+  without queueing, including malformed path and input, exact compact
+  output, promotion and generation tests. Saved 4,095 allocations per
+  text or decoded batch and 12,285 per nested batch. Single row flat.
+  Verified scratch removal and both empty immediate temp audits.
+- [ ] Add paired controls and verify timing and bytes on all four
+  workloads before promotion. Load 24.18/22.62/22.06 exceeded 8.
+  Keep the candidate test-only. Automatic promotion remains opt-in.

@@ -50,6 +50,40 @@ under `recovery-artifacts/entries-json-001/`. An unstable control prevents
 even the direct encoder warmup. Each comparison must save at least one
 median allocation, including the empty page.
 
+## CH031 materialize path 001
+
+Backlog CH-31 calls MaterializeJSONSubcolumn when a path reaches its
+promotion threshold. Parse the normalized path once per nonempty batch,
+then call sqlJSONPathValue with the same segments for each document.
+Keep normalization, error order and the empty case. No global cache.
+This addresses construction, separate from cached batch lookup,
+literal SQL planning and public single-call JSONPathValue stack scratch.
+Keep those closed calibration schedules retired.
+
+Require exact compact columns, errors, missing and null handling.
+Compare five calls per allocation arm. Require no single-row increase
+and at least 4,095 fewer allocations per 4,096 rows for text, decoded
+and nested inputs. Before adoption require stable unchanged controls
+under the bitmap JSON host and ten-pair rules, no increase in median
+bytes or allocations, at most 1.03× single-row median time and at
+least 10% lower median time on each batch. Verify promotion, generation
+invalidation, SQL fallback and the cache adapter after any source edit.
+
+On 9bbba2152 with the test fixture, Go 1.26.11 linux/amd64,
+`make test-ch031-materialize-path` passed. The text batch reproduces
+BenchmarkCH031JSONSubcolumnMaterialize. All batches have 4,096 documents.
+Each block represents about five percent of the original allocations.
+
+| Input | Primary allocs/op | Once allocs/op | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| One text row | 13 | 13 | 0 |  |
+| Text | 40,955 | 36,860 | 4,095 | ██ |
+| Decoded | 4,102 | 7 | 4,095 | ████████████████████ |
+| Nested | 12,298 | 13 | 12,285 | ████████████████████ |
+
+The nested case visits an indexed array and a quoted member. Text
+documents still incur JSON decoding. No CPU or byte savings claimed.
+
 ## SQL JSON byte import recovery 002
 
 Reject unchanged SQL-JSON-IMPORT-OWNED-ROWS-001 for JSON on cb3924841.
@@ -43898,6 +43932,18 @@ commands.
 - Evidence and cleanup: the measured summaries and runner cleanup are recorded in `GOAL_PROGRESS.md` and the 2026-11-14 CH-060 sections of `TMP_TEST_CLEANUP_20261010.md`. The old checkpoint references raw logs under `recovery-artifacts/branch-merge/exact-commits/154287119786/8ee7f4e588f7/`, but those files were not present in that path during this review; retain the documented medians as historical summaries, not a fresh or independently replayable measurement. The cleanup notes report runner scratch/cache removal and an immediate temp inventory of one standing Makefile/script dependency only. No benchmark was rerun here.
 
 ## Failed optimization attempt register
+
+### SQL-COLUMNAR-IMPORT-OWNED-ROWS-001 — recovered rejection
+
+Keep the Arrow and Parquet registration shortcut closed. The November 20
+parser expected a CPU suffix missing from Go 1.26 single-CPU output.
+Three of four recovered unchanged controls missed the 0.99–1.01 band.
+On November 22 the same-process rerun also failed. Paired spreads were
+19.29%, 18.29%, 49.46% and 25.32% for Arrow/16, Parquet/16, Arrow/8192
+and Parquet/8192 against 3%. Neither run timed the candidate. Both paths
+still use Register. Require a materially changed design or documented
+runtime or workload change justifying stability before revisiting all
+four cases. Do not infer an importer slowdown from control noise.
 
 ### REJ-CH043-FILL-CLONE-001 — 2026-12-26
 

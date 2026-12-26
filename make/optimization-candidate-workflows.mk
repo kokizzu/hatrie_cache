@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-ch031-materialize-path
+test-ch031-materialize-path:
+	bash scripts/test_primary_fixtures.sh ch031-path
+
 .PHONY: test-sql-json-import-recovery race-sql-json-import-recovery
 test-sql-json-import-recovery:
 	bash scripts/test_primary_fixtures.sh json-import
