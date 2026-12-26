@@ -69457,3 +69457,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   unchanged at 88/151, 98/163 and 120/154. Every temp audit returned zero.
 - [ ] Continue both source inventories. Gross primary count is 675,
   or 676 audit IDs with CH-014b. Global eligibility remains unresolved.
+
+## CP4221 — SQL bitmap JSON output — 2026-12-26
+
+- [x] On 4a9ce4b5b the isolated primary aggregate and JSON parity tests
+  passed at 19:29 SGT (92.21s). The upper-bound visitor passed parity
+  and allocation checks at 19:30 (57.47s) but retained excess capacity
+  in three cases. Removed that sizing method and recorded the rejection.
+- [x] At 19:32 the exact-size test-only visitor passed the same checks
+  plus exact capacity in 58.92s. Empty encoding fell from two allocations
+  to one, nonempty from three to one. All three runs used the shared heavy
+  slot without queueing. Each scratch removal and immediate temp audit
+  was verified. Full measurements and timing criteria are in BENCHMARK.md.
+- [ ] Validate CPU and heap costs under stable controls before promotion.
+  Load 48.14/37.78/27.18 exceeded the timing gate. No production code
+  changed. The CH-038 set-operation candidate remains separate.

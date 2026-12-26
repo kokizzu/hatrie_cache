@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-sql-bitmap-json-primary
+test-sql-bitmap-json-primary:
+	bash scripts/test_primary_fixtures.sh bitmap-json
+
 .PHONY: test-tr31-primary-fixtures
 test-tr31-primary-fixtures:
 	bash scripts/test_primary_fixtures.sh tr31

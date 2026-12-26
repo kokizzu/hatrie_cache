@@ -1,5 +1,54 @@
 # Benchmark
 
+## SQL bitmap JSON allocation screen 001
+
+Compare `SQLBitmap.MarshalJSON` on current primary with a test-only
+Roaring container visitor that writes sorted decimal members directly.
+Exercise empty, singleton, digit and word boundaries, sparse, dense
+and mixed inputs. Verify exact bytes against `json.Marshal(bitmap.Values())`,
+independent output ownership and nested row encoding. Preserve the
+existing BITMAP_AGG SQL test. This is separate from CH-038 set operations
+and snapshot decoding.
+
+Use three alternating pairs of 100 encodes per arm with Go AllocsPerRun.
+Run identical baseline pairs first. Require equal baseline allocation
+counts, no candidate allocation increase on any input and at least one
+allocation saved on every nonempty input. Check output capacity separately
+because preallocation can retain excess memory. Do not promote on counts
+alone. Require stable unchanged timing and matched ns/op and B/op controls
+before production adoption.
+
+The container upper-bound version passed byte parity and reduced nonempty
+allocations from three to one. Reject this sizing method. Output capacity
+grew from 64 to 78 bytes at boundaries, 40,960 to 49,153 dense and
+131,072 to 139,290 mixed. Screen 002 counts actual decimal transitions
+in sorted members before encoding. Retain screen 001's gates and require
+output capacity to equal encoded length on all six cases.
+
+### SQL bitmap JSON screen 002, 2026-12-26
+
+On 4a9ce4b5b with the pending test fixture, Go 1.26.11 linux/amd64,
+`make -s test-sql-bitmap-json-primary` passed all 18 baseline pairs
+and 18 comparisons. Every visitor buffer had capacity equal to its
+length. Capacity is the exposed slice limit, not allocator B/op.
+
+| Case | Primary allocs | Visitor allocs | Primary capacity | Visitor capacity |
+| --- | ---: | ---: | ---: | ---: |
+| Empty | 2 | 1 | 8 | 2 |
+| Single | 3 | 1 | 8 | 3 |
+| Boundaries | 3 | 1 | 64 | 55 |
+| Sparse | 3 | 1 | 3,072 | 2,744 |
+| Dense | 3 | 1 | 40,960 | 39,851 |
+| Mixed | 3 | 1 | 131,072 | 129,986 |
+
+Timing remains open. Use `BenchmarkSQLBitmapJSON` with the same six
+fixtures in declaration order. Apply the FTS073-EMPTY-DICTIONARY-001
+host, pinning, warmup, ten-pair order, spread and unchanged-source gates
+to primary versus primary first, using an independent receipt. Compare
+primary versus visitor only after stable controls. Require no median
+B/op increase, median time ratios ≤ 1.03 everywhere and ≤ 0.95 for
+dense and mixed inputs. Recheck parity after any production change.
+
 ## TR31-SCALAR-001 — built-in scalar guard
 
 Only consider eliding the unused pre-probe key for an exact built-in
