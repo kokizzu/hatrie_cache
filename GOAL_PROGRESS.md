@@ -69338,3 +69338,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] MVCC snapshot reads. Restore the CP4212 MVCC stash separately.
   Recheck the CP3841 conditions and match the five-sample baseline.
   A clean primary benchmark cannot qualify this candidate.
+
+## CP4213 — FTS-073 empty dictionary comparison baseline — 2026-12-26
+
+- [x] At 18:53 SGT, `test-fts073-primary-fixtures` on 743cc1434 via
+  the shared heavy runner passed five tests (14.45s queued, 43.26s run).
+  Materialized and streamed SQL each passed 16 comparisons covering
+  legacy, packed values, packed codes and nullable plain columns, plus
+  four malformed offset cases. Row fallback would fail the fixture.
+  Verified scratch removal and empty temporary inventories.
+- [x] Validated 153 Product, 150 primary Engine, 163 Backlog, 154 Round 2
+  and 54 Redpanda rows (674 gross). The Engine audit also includes CH-014b.
+  All 75 supplementary FTS rows map to the catalogs. The 162 missing
+  direct Product links do not establish eligibility. Global identity and
+  adoption reconciliation remains open.
+- [ ] No implementation-ready change from this single path. Before any
+  offset shortcut, preregister stable unchanged-source controls and
+  require parity with these tests. No benchmark or production edit ran.

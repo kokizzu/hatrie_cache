@@ -19,6 +19,10 @@ test-ch048-primary-fixtures:
 test-limit-by-primary-fixtures:
 	bash scripts/test_primary_fixtures.sh limit-by
 
+.PHONY: test-fts073-primary-fixtures
+test-fts073-primary-fixtures:
+	bash scripts/test_primary_fixtures.sh fts073
+
 .PHONY: benchmark-command-response-size-aa
 benchmark-command-response-size-aa:
 	GOMAXPROCS=1 \

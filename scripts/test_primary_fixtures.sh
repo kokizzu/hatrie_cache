@@ -17,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    fts073) fixtures=(hat/hatSql/fts073_dictionary_empty_test.go) ;;
     tt011) fixtures=(hat/hatCache/tt011_point_in_time_restore_test.go) ;;
     limit-by) fixtures=(hat/hatSql/limit_by_source_error_test.go)
               git show :hat/hatSql/limit_by_test.go > "$scratch/hat/hatSql/limit_by_test.go" ;;
@@ -39,6 +40,13 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == fts073 ]]; then
+    go test -count=1 -v -run '^Test(FTS073Dictionary.*|ColumnarBatchPackDictionaryValuesRoundTrip|PackedDictionaryValuesSQLAndVerticalMerge|DictionaryValuesValidRejectsMalformedPackedOffsets)$' ./hat/hatSql | tee checks.log
+    for name in EmptyEquality MalformedOffsets; do
+        grep -q "^--- PASS: TestFTS073Dictionary$name " checks.log
+    done
+    exit 0
+fi
 if [[ ${1:-} == tt011 ]]; then
     source_file=hat/hatCache/backup_restore.go
     for arm in primary candidate; do
