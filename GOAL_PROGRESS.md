@@ -69226,3 +69226,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Keep the planner assertion with the local field-bound implementation.
   The previous 256-row control pairs do not qualify the 4096-row workload.
   Require a fresh host gate and complete stable controls before timing.
+
+## CP4206 — Indexed LIMIT BY callback qualification — 2026-12-26
+
+- [x] At 17:22 SGT, `test-limit-by-primary-fixtures` passed 14 Go tests
+  against primary 622b488d9 and verified benchmark discovery in 47.23s.
+  Configured source, result and sort budgets preserve materialized fallback
+  without emitting partial rows. The two ordered-stream assertions stay
+  local with the unqualified planner change.
+- [x] The simulated runner started control A after a successful process
+  with no matching tests. Reproduced in 0.22s. Require explicit passes for
+  early stop, nullable-key parity and budget fallback from the same binary
+  before either control. All seven runner tests passed in 0.15s. Verified
+  removal of fixture and patch scratch and empty temporary inventories.
+- [ ] No workload timing. Load 31.71/25.33/22.87 exceeds 8/8/8. Keep v1
+  and v2 closed. Use the v3 Make controller only with the candidate tests,
+  a fresh host check and stable unchanged-source controls.

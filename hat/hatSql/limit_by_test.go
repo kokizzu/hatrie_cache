@@ -3,6 +3,7 @@ package hatSql
 import (
 	"context"
 	"reflect"
+	"sort"
 	"strconv"
 	"testing"
 )
@@ -42,6 +43,39 @@ func (resolver *limitByStreamingResolver) StreamSQLSource(ctx context.Context, n
 		}
 	}
 	return nil
+}
+
+type limitByOrderedStreamingResolver struct {
+	rows         []SQLRow
+	resolveCalls int
+	streamCalls  int
+	streamedRows int
+	trackCalls   bool
+}
+
+func (resolver *limitByOrderedStreamingResolver) ResolveSQLSource(name, key string) ([]SQLRow, error) {
+	if resolver.trackCalls {
+		resolver.resolveCalls++
+	}
+	return resolver.rows, nil
+}
+
+func (resolver *limitByOrderedStreamingResolver) StreamSQLOrderedSource(ctx context.Context, name, key, field string, desc, nullsFirst, nullsLast bool, visit func(SQLRow) error) (bool, error) {
+	if resolver.trackCalls {
+		resolver.streamCalls++
+	}
+	for _, row := range resolver.rows {
+		if err := ctx.Err(); err != nil {
+			return true, err
+		}
+		if resolver.trackCalls {
+			resolver.streamedRows++
+		}
+		if err := visit(row); err != nil {
+			return true, err
+		}
+	}
+	return true, nil
 }
 
 func TestSQLLimitByKeepsGlobalOrderAndCapsEachGroup(t *testing.T) {
@@ -275,6 +309,49 @@ func TestSQLLimitByCallbackFallbackPreservesStableOrderAndCollation(t *testing.T
 	}
 }
 
+func TestSQLLimitByIndexedOrderCallbackPreservesConfiguredBudgetFallback(t *testing.T) {
+	rows := []SQLRow{
+		{"region": "us", "score": int64(10)},
+		{"region": "us", "score": int64(9)},
+		{"region": "eu", "score": int64(8)},
+		{"region": "eu", "score": int64(7)},
+		{"region": "apac", "score": int64(6)},
+		{"region": "ca", "score": int64(5)},
+	}
+	query := `FROM CACHE('events') AS src
+		SELECT src.region AS region, src.score AS score
+		ORDER BY src.score DESC
+		LIMIT 1 BY src.region
+		LIMIT 2 OFFSET 1`
+	tests := []struct {
+		name    string
+		options SQLQueryOptions
+	}{
+		{name: "source row limit", options: SQLQueryOptions{MaxRows: 2}},
+		{name: "result byte limit", options: SQLQueryOptions{MaxResultBytes: 1}},
+		{name: "sort memory limit", options: SQLQueryOptions{MaxSortBytes: 1}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			resolver := &limitByOrderedStreamingResolver{rows: rows, trackCalls: true}
+			callbacks := 0
+			err := ExecuteSQLQueryRows(context.Background(), query, resolver, nil, test.options, func(_ []string, _ SQLRow) error {
+				callbacks++
+				return nil
+			})
+			if err == nil {
+				t.Fatal("query exceeded its configured budget without an error")
+			}
+			if callbacks != 0 {
+				t.Fatalf("callbacks = %d, want 0 when a configured budget fails", callbacks)
+			}
+			if resolver.resolveCalls != 1 || resolver.streamCalls != 0 {
+				t.Fatalf("source calls = resolve %d, ordered stream %d; configured budgets should retain the materialized fallback", resolver.resolveCalls, resolver.streamCalls)
+			}
+		})
+	}
+}
+
 func TestSQLLimitByFallbackPreservesLateProjectionError(t *testing.T) {
 	resolver := &limitByStreamingResolver{
 		rows: []SQLRow{
@@ -411,4 +488,48 @@ func BenchmarkSQLLimitBy(b *testing.B) {
 			}
 		}
 	})
+}
+
+func BenchmarkSQLLimitByIndexedCallback(b *testing.B) {
+	rows := make([]SQLRow, 10000)
+	for index := range rows {
+		rows[index] = SQLRow{
+			"region": "region-" + strconv.Itoa(index%100),
+			"score":  int64((index * 7919) % 100000),
+		}
+	}
+	sort.SliceStable(rows, func(left, right int) bool {
+		return rows[left]["score"].(int64) > rows[right]["score"].(int64)
+	})
+	query := `FROM CACHE('events') AS src
+		SELECT src.region AS region, src.score AS score
+		ORDER BY src.score DESC
+		LIMIT 2 BY src.region
+		LIMIT 200`
+
+	benchmarks := []struct {
+		name     string
+		resolver SQLSourceResolver
+	}{
+		{name: "control", resolver: &limitByStreamingResolver{rows: rows}},
+		{name: "candidate", resolver: &limitByOrderedStreamingResolver{rows: rows}},
+	}
+	for _, benchmark := range benchmarks {
+		b.Run(benchmark.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for range b.N {
+				emitted := 0
+				err := ExecuteSQLQueryRows(context.Background(), query, benchmark.resolver, nil, SQLQueryOptions{}, func(_ []string, _ SQLRow) error {
+					emitted++
+					return nil
+				})
+				if err != nil {
+					b.Fatal(err)
+				}
+				if emitted != 200 {
+					b.Fatalf("result rows = %d, want 200", emitted)
+				}
+			}
+		})
+	}
 }

@@ -44,7 +44,7 @@ show-sql-source-execution:
 test-sql-plan-guards:
 	sh ./scripts/test-sql-plan-guards.sh
 
-.PHONY: test-sql-limit-by race-sql-limit-by benchmark-sql-limit-by benchmark-sql-limit-by-callback benchmark-sql-limit-by-all
+.PHONY: test-sql-limit-by race-sql-limit-by benchmark-sql-limit-by benchmark-sql-limit-by-callback benchmark-sql-limit-by-all benchmark-sql-limit-by-indexed-callback-aa test-sql-limit-by-indexed-callback-aa-runner
 test-sql-limit-by:
 	sh ./scripts/test-sql-limit-by.sh
 
@@ -156,6 +156,12 @@ benchmark-sql-limit-by-callback:
 
 benchmark-sql-limit-by-all:
 	LIMIT_BY_BENCH_MODE=all sh ./scripts/benchmark-sql-limit-by.sh
+
+benchmark-sql-limit-by-indexed-callback-aa:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/sql_limit_by_indexed_callback_aa.py
+
+test-sql-limit-by-indexed-callback-aa-runner:
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/sql_limit_by_indexed_callback_aa_test.py
 
 stage-sql-limit-by:
 	sh ./scripts/commit-sql-limit-by.sh stage
