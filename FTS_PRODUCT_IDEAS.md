@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 86 patterns screened as of 2026-12-26.
+Status: supplementary seed map; 92 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -101,6 +101,12 @@ are not Hatrie measurements.
 | FTS-084 | [Tantivy StopWordFilter](https://docs.rs/tantivy/latest/src/tantivy/tokenizer/stop_word_filter/mod.rs.html) shares a hash set of omitted terms. | TokenBloomFilter.AddText records every letter or digit word. Dropping a common word can turn a required hit into a miss. | Exclude. FTS-077 adds selected bigrams while retaining the original tokens. No failed timing run can justify dropping them. |
 | FTS-085 | [Tantivy RemoveLongFilter](https://docs.rs/tantivy/latest/src/tantivy/tokenizer/remove_long.rs.html) skips terms at or above a configured byte length. | TokenPostingsIndex.MatchAllInto requires every indexed term regardless of byte length. A cap would hide long keys, including multibyte words. | Exclude. The CH-U13 scratch experiment did not authorize term loss. |
 | FTS-086 | [Tantivy Stemmer](https://docs.rs/tantivy/latest/tantivy/tokenizer/struct.Stemmer.html) maps lowercased terms through a language-specific stemmer. | TextTokenPositions preserves distinct normalized words. Merging inflections changes phrase matches, frequency and rank. | Exclude. FTS-049 accelerates existing case handling. TT-024 update failures concern stale positions, not token equivalence. |
+| FTS-087 | [Lucene FuzzySuggester](https://lucene.apache.org/core/10_3_1/suggest/org/apache/lucene/search/suggest/analyzing/FuzzySuggester.html) separates suggestion analysis at index build from query analysis. | Prepare the eight uppercase CALL field spellings once and map the winner back to its original spelling. Leave the hatCache distance algorithm intact. | Hold. TestFTS087Call compares exact CompileSQL diagnostics. FTS-081 concerns hatSql aliases and a banded matrix. No prior field normalization failure found. |
+| FTS-088 | [DirectSpellChecker maximum query length](https://lucene.apache.org/core/10_3_1/suggest/org/apache/lucene/search/spell/DirectSpellChecker.html#setMaxQueryLength(int)) limits expensive suggestions. | Derive the limit from the longest normalized CALL field plus two. The lexer accepts ASCII identifiers. Beyond that length even the shortest edit script needs three edits. | Hold. TestFTS087Call covers both sides of the cutoff. FTS-081 uses per-candidate bounds in a separate package. No arbitrary input cap or rejected query. |
+| FTS-089 | [DirectSpellChecker minimum prefix](https://lucene.apache.org/core/10_3_1/suggest/org/apache/lucene/search/spell/DirectSpellChecker.html#setMinPrefix(int)) rejects candidates that differ at the start. | TestFTS087Call/first needs key for xey. | Exclude. A required first character drops a verified diagnostic. No timing can resolve this mismatch. |
+| FTS-090 | [DirectSpellChecker minimum query length](https://lucene.apache.org/core/10_3_1/suggest/org/apache/lucene/search/spell/DirectSpellChecker.html#setMinQueryLength(int)) suppresses suggestions on short terms. | TestFTS087Call/short still suggests key for ke. | Exclude the four-character default. The FTS-088 upper bound relies on impossible matches and gives no lower-bound exemption here. |
+| FTS-091 | [FuzzySuggester transpositions](https://lucene.apache.org/core/10_3_1/suggest/org/apache/lucene/search/suggest/analyzing/FuzzySuggester.html) can count adjacent swaps as a single edit. | TestFTS087Call/threeEdits has no winner for xroirity. A swap and substitution would admit priority at distance two. | Exclude. FTS-081 preserves ordinary edit costs. Changing them alters visible output. |
+| FTS-092 | [DirectSpellChecker frequency threshold](https://lucene.apache.org/core/10_3_1/suggest/org/apache/lucene/search/spell/DirectSpellChecker.html#setThresholdFrequency(float)) filters infrequent suggestions. | No usage threshold defines valid CALL fields. In TestFTS087Call/tie, valuex is equally close to value and values. | Exclude. Removing either candidate breaks tie suppression. CH-U48 document ranking gives no field-name frequency evidence. |
 
 ## Screen result
 
@@ -340,7 +346,7 @@ Hatrie's remote-part cache intentionally copies loader bytes once to preserve
 ownership isolation, while its HTTP table reader consumes a stream. No exact
 copy-removal attempt or matching performance profile exists. The new source
 row is parked with no behavior-preserving implementation candidate; the map
-now includes FTS-077 selective pairs and FTS-078 reversed tokens. CP4244 adds two Lucene mechanisms for 80 rows. CP4255 adds bounded suggestion matching for 81 rows. CP4259 adds five query and token mechanisms for 86 rows.
+now includes FTS-077 selective pairs and FTS-078 reversed tokens. CP4244 adds two Lucene mechanisms for 80 rows. CP4255 adds bounded suggestion matching for 81 rows. CP4259 adds five query and token mechanisms for 86 rows. CP4263 adds six Lucene suggestion mechanisms for 92 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

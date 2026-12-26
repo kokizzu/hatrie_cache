@@ -70202,3 +70202,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Load 26.31/29.04/26.07 with 17 runnable exceeded 8/8. Defer
   benchmark-rpd066-public-paired until host limits pass. No receipts,
   heap measurement, timing claim or production edits.
+
+## CP4263 — Lucene suggestions and CALL diagnostics — 2026-12-27
+
+- [x] By 00:00 SGT test-fts087-call verified seven initial CompileSQL
+  cases against archived 0fed6b934 in 57.00s. Six errors used 34–35
+  allocations per call. A valid GET used nine.
+- [x] At 00:01 the extended fixture could not copy into a directory
+  absent from the archive (0.45s). Create it inside private scratch.
+  At 00:03 the primary arm rejected the proposed no-suggestion result
+  for kyeq (83.13s). Deleting y then replacing q yields key in two
+  edits. Keep the corrected case. Neither failure ran candidate code.
+  All three temporary trees were removed and immediate audits empty.
+- [x] By 00:05 SGT test-fts087-call passed all 11 public cases on
+  primary, prepared names, length cutoff and both together in 92.33s.
+  No queue delay. Scratch removed and immediate audit empty. Prepared
+  names saved eight allocations per invalid call. The cutoff saved 23
+  on both overlong names. Valid GET stayed at nine. See BENCHMARK.md.
+- [ ] Qualify FTS-087 and FTS-088 with race and paired controls. Load
+  22.12/27.71/26.93 with 10 runnable exceeded 8/8. No production change.
+- [x] Six catalog checks passed at 00:05 SGT in 0.86s combined. All
+  784 IDs mapped via 914 edges to 747 mechanisms (543 represented,
+  91 excluded, 113 held, zero eligible). Four new exclusions protect
+  the existing diagnostic contract.

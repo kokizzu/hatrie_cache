@@ -48469,3 +48469,43 @@ arms. After all controls pass, compare primary with the lazy binary.
 The runner records hashes, host observations and measurements under
 recovery-artifacts/rpd066-001 in controls.jsonl and comparison.jsonl.
 Existing receipts prevent replay.
+
+## FTS-087 and FTS-088 CALL suggestions — 2026-12-27
+
+`make -s test-fts087-call` on 0fed6b934 ran CompileSQL in four isolated
+builds from the same archive. Prepared uses uppercase field spellings
+and restores the original spelling of the winning field. Bound skips
+the search for ASCII identifiers longer than 14 bytes (longest name
+plus two edits). Each cell reports allocations per call from 100 runs.
+One block is one allocation saved by the combination against primary.
+
+| Case | Primary | Prepared | Bound | Combined | Saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| first | 35 | 27 | 35 | 27 | ████████ |
+| short | 35 | 27 | 35 | 27 | ████████ |
+| mixed | 34 | 26 | 34 | 26 | ████████ |
+| tie | 34 | 26 | 34 | 26 | ████████ |
+| transpose | 34 | 26 | 34 | 26 | ████████ |
+| deleteReplace | 34 | 26 | 34 | 26 | ████████ |
+| threeEdits | 33 | 25 | 33 | 25 | ████████ |
+| boundary | 33 | 25 | 33 | 25 | ████████ |
+| outside | 33 | 25 | 10 | 10 | ███████████████████████ |
+| long | 35 | 27 | 12 | 12 | ███████████████████████ |
+| valid | 9 | 9 | 9 | 9 | 0 |
+
+The candidate builds initialize the table once outside the measured
+calls. These counts exclude process startup. They do not establish a
+latency improvement. The initial three-edit fixture was wrong because
+kyeq becomes key by deleting y and replacing q. Keep deleteReplace
+and the corrected xroirity case as separate regressions.
+
+Before promotion verify race parity and compare each variant separately
+against primary on these eleven CompileSQL cases. Use a pinned worker,
+one second per arm and ten alternating AB/BA pairs per case. Require
+all three load averages below 8 and at most 8 runnable. Each unchanged
+arm and the paired ratios must have max/min at most 1.05 on every case
+before comparison. Repeat stability checks on comparison. Require
+median time and paired median ratio at least 10% better on first and
+mixed for preparation, outside and long for the cutoff, and all four
+for their combination. Allow at most 5% slower elsewhere, with no
+increase in median bytes or allocations on any case.
