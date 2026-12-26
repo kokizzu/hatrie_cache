@@ -48651,3 +48651,44 @@ refresh insertion order. RPD-078's LRU would instead keep A after
 ABAC. The inspect-producer-order target runs the testdata fixture
 against an isolated FIFO correction. It does not validate a production
 fix. Keep retry semantics separate from throughput measurements.
+
+### CP4270 — FTS-104 contiguous Roaring bulk construction
+
+Limit the prototype to a new empty bitmap and a validated consecutive
+batch larger than 4096 within one 16-bit container. Fall back before
+mutation for duplicates, wrap, gaps, reuse and boundary crossings.
+Preserve ordered values, visitor words, Info, snapshots and counts.
+This bypasses promotion for a known dense batch. It does not retry the
+failed sparse append calibration or the snapshot decoding schedules.
+
+Check allocations with testing.AllocsPerRun on prebuilt inputs and
+fresh receivers. Require fewer allocations on promotion and full-block
+cases and no increase on controls. Do not infer latency from counts.
+Require separate stable controls on the integrated API before adoption.
+
+At 4096 elements the first reference incorrectly reused a promoted
+container after deletion. A fresh insertion is sparse at that size.
+Rebuilding the scalar reference with identical operations fixed parity.
+
+Go 1.26.11 linux/amd64, source 321344153, make inspect-fts104-range.
+Each profile uses ten runs after warmup. The chart shows primary and
+candidate allocations per call, one block per allocation. lateSwap
+exchanges only the last two inputs.
+
+| Shape | Values | Primary | Direct | Primary / direct |
+| --- | ---: | ---: | ---: | --- |
+| ascending | 1 | 2 | 2 | ██ / ██ |
+| ascending | 4096 | 14 | 14 | ██████████████ / ██████████████ |
+| lateSwap | 4096 | 14 | 14 | ██████████████ / ██████████████ |
+| ascending | 4097 | 16 | 2 | ████████████████ / ██ |
+| lateSwap | 4097 | 16 | 16 | ████████████████ / ████████████████ |
+| ascending | 8192 | 16 | 2 | ████████████████ / ██ |
+| lateSwap | 8192 | 16 | 16 | ████████████████ / ████████████████ |
+| ascending | 65536 | 16 | 2 | ████████████████ / ██ |
+| lateSwap | 65536 | 16 | 16 | ████████████████ / ████████████████ |
+
+The prototype avoids allocating and growing the intermediate sparse
+array on consecutive dense inputs. A late mismatch can still pay for
+most of an extra scan. No timing or byte savings established. Keep
+the prototype in testdata pending stable controls. Do not extrapolate
+these results to individual posting inserts.

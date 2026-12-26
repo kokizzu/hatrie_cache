@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 100 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 108 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -115,6 +115,14 @@ are not Hatrie measurements.
 | FTS-098 | [Tantivy for_terms](https://docs.rs/tantivy/latest/src/tantivy/query/bm25.rs.html) uses corpus token and document totals to compute mean field length once per weight. | MatchRankedInto reads totalLength and the live document count under the read lock. TestCHU48RankedTokenPostingsIndexScoreOrder covers a replacement changing the average. | Represented by CH-U48. A stale mean changes scores even when the matching document stays unchanged. |
 | FTS-099 | [Tantivy phrase weight](https://docs.rs/tantivy/latest/src/tantivy/query/bm25.rs.html) sums constituent IDFs into one weight for a phrase. | CH-U13 matches exact positions. TestCHU48RankedTokenPostingsIndex admits rows matching only one query term and scores each term separately. | Exclude replacing ranked OR with a phrase weight. The WAND trials preserve term contributions and remain closed. |
 | FTS-100 | [Tantivy for_one_term_without_explain](https://docs.rs/tantivy/latest/src/tantivy/query/bm25.rs.html) omits the explanation tree during weight construction. | MatchRankedInto already stores only term ID, query weight and IDF in tokenPostingsRankTerm. TestCHU48RankedTokenPostingsIndex checks public row and score output. | Represented by CH-U48. FTS-050 skips scoring entirely. The held singleton scorer is a different experiment. |
+| FTS-101 | [Lucene RoaringDocIdSet sparse to dense promotion](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/RoaringDocIdSet.java) | RoaringBitmap splits high and low 16-bit words. TestRoaringBitmapFixedBitmapBackingPreservesTransitions covers promotion above 4096 and demotion at 2048. | Represented. Preserve hysteresis. CP4270 corrected a fixture that compared different histories. |
+| FTS-102 | [Lucene RoaringDocIdSet full block singleton](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/RoaringDocIdSet.java) | TestFTS104DenseRange/full checks the full 1024-word visitor payload, then removes a middle bit. | Exclude a marker exposed in place of words. FTS-006 skips scorer work and does not validate a storage change. |
+| FTS-103 | [Lucene RoaringDocIdSet continuous range encoding](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/RoaringDocIdSet.java) | TestFTS104DenseRange/unaligned checks exact snapshots and visitor contents before and after punching a hole. | Exclude a new range snapshot kind. The held single-decode restore work requires identical validation and formats. |
+| FTS-104 | [Lucene RoaringDocIdSet bulk range insertion](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/RoaringDocIdSet.java) | TestFTS104DenseRange validates the public variadic Add path in a disposable build. Complete consecutive dense batches use two allocations versus sixteen at three sizes. | Hold for timing including late disorder. This concerns the bulk API and AddOne wrapper. CH-25 single-row postings do not receive this speedup. |
+| FTS-105 | [Lucene RoaringDocIdSet inverse sparse block](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/RoaringDocIdSet.java) | TestFTS104DenseRange/nearlyFull covers a 65535-element block and a second missing value. | Exclude emitting missing IDs instead of the required bitmap. FTS-040 complements a numeric query result, a different stage. |
+| FTS-106 | [Lucene SparseFixedBitSet packed nonzero words](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/SparseFixedBitSet.java) | VisitContainers lends a contiguous bitset. TestFTS104DenseRange/promotion verifies all words, including zeroes. | Exclude replacing the borrowed slice with a packed word list. The failed snapshot calibration supplies no evidence for decompression on each visit. |
+| FTS-107 | [Lucene SparseFixedBitSet occupancy estimate](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/SparseFixedBitSet.java) | RoaringBitmap.Count reads an exact maintained counter. TestFTS104AllocationProfile checks each build against the input cardinality. | Exclude approximate counts. FTS-039 uses posting totals for strategy selection and still requires exact output. |
+| FTS-108 | [Lucene RoaringDocIdSet increasing-ID builder](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/RoaringDocIdSet.java) | RoaringBitmap.Add accepts arbitrary order and suppresses duplicates. TestFTS104DenseRange checks duplicate batches and interior repeats. | Hold only a guarded sparse append. Original and paired-reference Roaring append calibrations failed. Do not retry unchanged or reject unordered input. |
 
 ## Screen result
 
@@ -357,6 +365,8 @@ row is parked with no behavior-preserving implementation candidate; the map
 now includes FTS-077 selective pairs and FTS-078 reversed tokens. CP4244 adds two Lucene mechanisms for 80 rows. CP4255 adds bounded suggestion matching for 81 rows. CP4259 adds five query and token mechanisms for 86 rows. CP4263 adds six Lucene suggestion mechanisms for 92 rows.
 CP4267 adds eight BM25 mechanisms for 100 rows. The two arithmetic
 shortcuts failed the public score contract before timing.
+CP4270 adds eight Lucene document set patterns for 108 rows. The
+bulk range probe needs stable timing before adoption.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

@@ -789,3 +789,11 @@ that each mapping covers the source's full scope and remains current.
 | producer-validation-elision | RPD-081 | excluded | CP4269 | Transport metadata cannot establish command validity. |
 | command-request-byte-limit | RPD-082 | represented | CP4269 | HTTP command admission already bounds incoming requests. |
 | flush-credit-budget | RPD-083 | excluded | CP4269 | Exhausted flush credits can extend the configured commit window. |
+| bitmap-container-promotion | FTS-101 | represented | CP4270 | Promotion and demotion thresholds preserve history-dependent layouts. |
+| full-block-marker | FTS-102 | excluded | CP4270 | A marker cannot replace exposed words in a mutable visitor contract. |
+| range-container-format | FTS-103 | excluded | CP4270 | A new portable range tag would change existing snapshots. |
+| dense-range-construction | FTS-104 | held | CP4270 | Direct construction preserved snapshots and reduced allocations. Require latency checks including late fallback. |
+| inverse-container-format | FTS-105 | excluded | CP4270 | An inverse array would change dense visitor and snapshot payloads. |
+| packed-nonzero-words | FTS-106 | excluded | CP4270 | Packed words cannot directly satisfy the borrowed contiguous slice. |
+| approximate-posting-count | FTS-107 | excluded | CP4270 | A statistical estimate cannot replace exact constant-time cardinality. |
+| ordered-sparse-append | FTS-108 | held | CP4270 | The two sparse append controls closed before candidate timing. |

@@ -19,7 +19,7 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 83 | CP4269 adds six producer and flush screens. | Current overlaps and dispositions are recorded; the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 100 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 100/100 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 108 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 108/108 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 100 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 108 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 703-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 100 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 108 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-100)
+## FTS primary-catalog deduplication (FTS-001 through FTS-108)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -343,6 +343,14 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-098 | CH-U48 owns ranking. | TT-024 stores positions without BM25. | CH-25 postings alone lack corpus length. | No BM25 weight owner. | No ranked text scorer. | MatchRankedInto reads totalLength and the live document count under the read lock. TestCHU48RankedTokenPostingsIndexScoreOrder covers a replacement changing the average. | Represented by CH-U48. A stale mean changes scores even when the matching document stays unchanged. |
 | FTS-099 | CH-U48 ranks individual terms. | TT-024 stores positions without BM25. | CH-26 positional matching differs from scoring. | No BM25 weight owner. | No ranked text scorer. | CH-U13 matches exact positions. TestCHU48RankedTokenPostingsIndex admits rows matching only one query term and scores each term separately. | Exclude replacing ranked OR with a phrase weight. The WAND trials preserve term contributions and remain closed. |
 | FTS-100 | CH-U48 owns ranking. | TT-024 stores positions without BM25. | CH-25 has no explanation objects. | No BM25 weight owner. | No ranked text scorer. | MatchRankedInto already stores only term ID, query weight and IDF in tokenPostingsRankTerm. TestCHU48RankedTokenPostingsIndex checks public row and score output. | Represented by CH-U48. FTS-050 skips scoring entirely. The held singleton scorer is a different experiment. |
+| FTS-101 | CH-U13 uses postings. | TT-022 indexes typed values. | TR-58 owns Roaring storage. | T221 uses bitmap membership. | No posting layout. | RoaringBitmap splits high and low 16-bit words. TestRoaringBitmapFixedBitmapBackingPreservesTransitions covers promotion above 4096 and demotion at 2048. | Represented. Preserve hysteresis. CP4270 corrected a fixture that compared different histories. |
+| FTS-102 | CH-U13 uses postings. | TT-022 indexes typed values. | TR-58 owns Roaring storage. | T221 uses bitmap membership. | No posting layout. | TestFTS104DenseRange/full checks the full 1024-word visitor payload, then removes a middle bit. | Exclude a marker exposed in place of words. FTS-006 skips scorer work and does not validate a storage change. |
+| FTS-103 | CH-U13 uses postings. | TT-022 indexes typed values. | TR-58 owns Roaring storage. | T221 uses bitmap membership. | No posting layout. | TestFTS104DenseRange/unaligned checks exact snapshots and visitor contents before and after punching a hole. | Exclude a new range snapshot kind. The held single-decode restore work requires identical validation and formats. |
+| FTS-104 | CH-U13 uses postings. | TT-022 indexes typed values. | TR-58 owns Roaring storage. | T221 uses bitmap membership. | No posting layout. | TestFTS104DenseRange validates the public variadic Add path in a disposable build. Complete consecutive dense batches use two allocations versus sixteen at three sizes. | Hold for timing including late disorder. This concerns the bulk API and AddOne wrapper. CH-25 single-row postings do not receive this speedup. |
+| FTS-105 | CH-U13 uses postings. | TT-022 indexes typed values. | TR-58 owns Roaring storage. | T221 uses bitmap membership. | No posting layout. | TestFTS104DenseRange/nearlyFull covers a 65535-element block and a second missing value. | Exclude emitting missing IDs instead of the required bitmap. FTS-040 complements a numeric query result, a different stage. |
+| FTS-106 | CH-U13 uses postings. | TT-022 indexes typed values. | TR-58 owns Roaring storage. | T221 uses bitmap membership. | No posting layout. | VisitContainers lends a contiguous bitset. TestFTS104DenseRange/promotion verifies all words, including zeroes. | Exclude replacing the borrowed slice with a packed word list. The failed snapshot calibration supplies no evidence for decompression on each visit. |
+| FTS-107 | CH-U13 uses postings. | TT-022 indexes typed values. | TR-58 owns Roaring storage. | T221 uses bitmap membership. | No posting layout. | RoaringBitmap.Count reads an exact maintained counter. TestFTS104AllocationProfile checks each build against the input cardinality. | Exclude approximate counts. FTS-039 uses posting totals for strategy selection and still requires exact output. |
+| FTS-108 | CH-U13 uses postings. | TT-022 indexes typed values. | TR-58 owns Roaring storage. | T221 uses bitmap membership. | No posting layout. | RoaringBitmap.Add accepts arbitrary order and suppresses duplicates. TestFTS104DenseRange checks duplicate batches and interior repeats. | Hold only a guarded sparse append. Original and paired-reference Roaring append calibrations failed. Do not retry unchanged or reject unordered input. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -370,7 +378,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 100 rows and maps 100/100 to the five
+The supplementary FTS inventory now has 108 rows and maps 108/108 to the five
 primary catalogs. The primary gross total is 703. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.

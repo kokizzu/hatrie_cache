@@ -70331,3 +70331,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   links, 764 mechanisms comprise 546 represented, 103 excluded and
   115 held. Zero eligible for implementation. No timing on this host
   with load 9.61/12.74/15.82 above the limit.
+
+## CP4270 — Lucene document set transfer — 2026-12-27
+
+- [x] Three current bitmap tests passed (0.31s). At 00:49 the new
+  baseline failed one case (3.57s). The oracle compared 4096 fresh
+  values with a previously promoted bitmap after deletion. Rebuilding
+  both in insertion order fixed the fixture. All 13 checks passed
+  (3.45s). No production edits. Temporary audits empty.
+- [x] At 00:51 inspect-fts104-range passed both builds on 321344153
+  in 19.47s with zero queue delay. Nine layout cases and nine allocation
+  profiles per build. Temporary tree removed and audit empty.
+- [x] FTS-101 through FTS-108 cover one existing layout transition,
+  five incompatible substitutions and two held mechanisms. Keep the
+  sparse append controls closed. See BENCHMARK.md for the fixture fix.
+- [ ] Measure FTS-104 time and bytes with stable unchanged controls
+  including the last-pair swap. Host load 13.45/11.59/14.24 exceeded
+  the limit. No production change or latency claim.
+- [x] At 00:52 six catalog checks passed. All 812 IDs mapped via 942
+  links to 772 mechanisms (547 represented, 108 excluded, 117 held,
+  zero eligible). Temporary audits empty after every check.

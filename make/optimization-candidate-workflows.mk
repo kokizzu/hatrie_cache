@@ -19,6 +19,11 @@ benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
 inspect-producer-order:
 	bash scripts/test_primary_fixtures.sh producer-order
 
+# Roaring posting construction
+.PHONY: inspect-fts104-range
+inspect-fts104-range:
+	bash scripts/test_primary_fixtures.sh fts104
+
 # Ranked posting normalization
 .PHONY: inspect-fts093-length
 inspect-fts093-length:

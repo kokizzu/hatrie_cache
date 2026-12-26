@@ -17,6 +17,8 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    fts104) mkdir -p "$scratch/hat/hatDataStructure/testdata"
+            fixtures=(hat/hatDataStructure/fts104_dense_range_test.go hat/hatDataStructure/testdata/fts104_range.go) ;;
     producer-order) fixtures=(hat/hatCache/testdata/producer_order_test.go) ;;
     fts087) mkdir -p "$scratch/hat/hatCache/testdata"
             fixtures=(hat/hatCache/fts087_call_test.go hat/hatCache/testdata/fts087_fields.go) ;;
@@ -60,6 +62,22 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == fts104 ]]; then
+    cd hat/hatDataStructure
+    for arm in primary direct; do
+        if [[ $arm == direct ]]; then
+            cp testdata/fts104_range.go .
+            test "$(grep -Fc 'added := 0' roaring.go)" = 1
+            sed -i '/added := 0/i\	if len(values) >= roaringBitmapArrayMaxSize \&\& bitmap.fts104Build(value, values) { return len(values)+1 }' roaring.go
+            grep -Fq 'bitmap.fts104Build(value, values)' roaring.go
+        fi
+        echo "arm=$arm"
+        go test -mod=readonly -count=1 -v -run '^Test(FTS104|RoaringBitmap(IsUsable|FixedBitmap|LookupBoundaries))' . | tee "$scratch/$arm.log"
+        grep -Fq -- '--- PASS: TestFTS104DenseRange ' "$scratch/$arm.log"
+        grep -Fq -- '--- PASS: TestFTS104AllocationProfile ' "$scratch/$arm.log"
+    done
+    exit 0
+fi
 if [[ ${1:-} == producer-order ]]; then
     cd hat/hatCache
     cp testdata/producer_order_test.go .
