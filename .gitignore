@@ -56,3 +56,11 @@ dist/
 /scripts/branch_replay_review_integration.py
 /scripts/branch_review_publication_preservation.py
 /scripts/branch_review_required_docs.py
+
+# Optional branch-review targets and their checkout-specific recovery scripts.
+/make/branch-review.mk
+/scripts/branch_review_find_makefile_split.py
+/scripts/branch_review_inspect_saved_context.py
+/scripts/branch_review_preserve_master.py
+/scripts/branch_review_record_cp2816.py
+/scripts/branch_review_restore_cleanup_history.py

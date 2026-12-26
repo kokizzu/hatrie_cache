@@ -69146,5 +69146,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and CP2806 retain the historical comparison. Preserve the local files
   under exact ignore rules. Remove the corresponding rule before reusing
   a name for a maintained project tool.
-- [ ] Five helpers still have callers in make/branch-review.mk. Review
-  them with the root include. Keep the 28 candidate files visible.
+- [x] 2026-12-26 16:39 (0:02) The five remaining helpers use checkout
+  history, private stashes or old checkpoint data. The local branch-review
+  module and its scripts are preserved by six exact exclusions. With a
+  missing module substituted in the Makefile input, the dry run of
+  optimization-tmp-current-status failed before the guard and passed after.
+  With the module present, make -n branch-review-find-makefile-split printed
+  the same command before and after. No recovery operation ran. Each owned
+  temp check returned zero. The failed Make stdin run also left an 8,468-byte
+  file outside those prefixes. Verified it against the input, removed it
+  and confirmed absence.
+- [ ] 28 candidate files remain subject to the December 24 measurement gates.

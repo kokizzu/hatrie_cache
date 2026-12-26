@@ -271,4 +271,8 @@ include make/m246-targets.mk
 include make/t248-targets.mk
 include make/t234-targets.mk
 include make/benchmark-verification-targets.mk
+# Recovery targets depend on this checkout's private stashes and tags.
+ifneq ($(wildcard make/branch-review.mk),)
+include make/branch-review.mk
+endif
 include make/resume-state.mk
