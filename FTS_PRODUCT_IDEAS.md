@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 135 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 141 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -150,6 +150,12 @@ are not Hatrie measurements.
 | FTS-133 | [Elasticsearch Grok extracts a capture by byte offsets](https://raw.githubusercontent.com/elastic/elasticsearch/main/libs/grok/src/main/java/org/elasticsearch/grok/GrokCaptureConfig.java) | SQL evalSQLRegexFunction builds every capture string even when the caller requests only one. Test byte offsets for multi-group patterns. | Hold for timing and bytes. CH-051 and FTS-009 prepare patterns. No prior capture-offset rejection found. Keep the original path for numbered captures with possible repetition padding. |
 | FTS-134 | [Lucene isolates singleton automata](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/automaton/CompiledAutomaton.java) and [ClickHouse detects trivial substrings](https://raw.githubusercontent.com/ClickHouse/ClickHouse/master/src/Common/OptimizedRegularExpression.cpp). | For SQL REGEXP, NOT REGEXP and REGEXP_LIKE, use substring search only when Go reports a complete literal equal to the source pattern. | Hold for timing and bytes. CH-051 prepares the pattern and FTS-133 extracts captures. No prior equivalent rejection found. A complete prefix alone would misclassify anchored patterns. |
 | FTS-135 | [Tantivy specializes intersections for short term scorers](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/intersection.rs). | SQL textContains can remove matched terms from its own query slice while streaming the value. Limit this to two through eight distinct terms. | Hold for public timing and bytes. CP1315 used a map and materialized value parts. FTS-127 checks ordered proximity. Leave the rejected single-term routes closed. |
+| FTS-136 | [Tantivy folds non-ASCII characters into ASCII equivalents](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/tokenizer/ascii_folding_filter.rs) | TextTokens lowercases CAFÉ but keeps café distinct from cafe. The two phrases select different IDs. | Exclude accent folding. FTS-049 already covers lowercase conversion. Its single-token calibration cannot justify merging terms. |
+| FTS-137 | [Tantivy retains only tokens made entirely of ASCII letters and digits](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/tokenizer/alphanum_only.rs) | TextTokenPositions retains 猫² at position one. Dropping it destroys a two-term match. | Exclude ASCII-only filtering. FTS-084 removes dictionary entries instead. Neither filter preserves all positions. |
+| FTS-138 | [Tantivy emits one unprocessed token per value](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/tokenizer/raw_tokenizer.rs) | TextTokens returns nil for !!! and multiple words for CAFÉ_猫². Raw values would change both outputs. | Exclude whole-field tokenization. FTS-135 depends on distinct normalized terms. |
+| FTS-139 | [Tantivy separates on ASCII whitespace alone](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/tokenizer/whitespace_tokenizer.rs) | TT-024 finds go lang across Go-Lang and malformed UTF-8. Both separators would remain inside a word. | Exclude this specific FTS-027 boundary change. FTS-127 requires the existing Unicode boundaries. |
+| FTS-140 | [Tantivy finds successive regex matches and stops on an empty match](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/tokenizer/regex_tokenizer.rs) | A word regex using letters and decimal digits loses ² in 猫². TextTokens accepts every Unicode number category. | Exclude that narrower matcher. An exact letter-or-number expression duplicates the existing split and has no demonstrated benefit. |
+| FTS-141 | [Tantivy splits tokens fully covered by contiguous dictionary matches](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/tokenizer/split_compound_words.rs) | A dictionary containing go and lang splits golang. SQL returns ID 5 for golang and excludes it from go lang. | Exclude dictionary splitting. FTS-086 changes word forms and CP4210 concerned stale positions. Neither permits adding phrase hits. |
 
 ## Screen result
 
@@ -410,6 +416,7 @@ CP4312 adds four Elasticsearch wildcard decisions for 132 rows.
 CP4314 adds capture offsets for 133 rows.
 CP4315 adds literal regex predicates for 134 rows.
 CP4320 adds bounded CONTAINS membership for 135 rows.
+CP4321 adds six Tantivy analysis decisions for 141 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

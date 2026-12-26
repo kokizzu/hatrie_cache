@@ -71349,3 +71349,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Defer fts135-paired until host recovery. Load averages were
   12.25/14.93/16.23 with 11 runnable. Require unchanged controls
   before candidate timing. No production file changed.
+
+## CP4321 — Tantivy analysis boundaries, FTS-136 through FTS-141 — 2026-12-27
+
+- [x] At 06:39 four existing TT-024 checks passed in 3.67s. At 06:40
+  the focused hatSchema suite passed eight checks in 1.42s and under
+  the race detector in 3.70s. Each owned-temp audit returned zero.
+- [x] TestFTS136Analysis checks distinct tokens and dense positions,
+  plus five exact SQL phrase results across scans, built indexes and
+  binary restoration. Both index states also passed direct lookups.
+  Accent folding, ASCII filtering, raw fields, whitespace splitting,
+  decimal-only number matching and dictionary splitting would change
+  tokens or results. Exclude these substitutions before timing.
+  Keep the single-token calibration and CP4210 rollback closed.
+- [x] All 15 audit cases and 141 FTS mappings passed. The ledger maps
+  920 IDs through 1,100 edges to 867 mechanisms (563 represented,
+  161 excluded, 143 held). Zero production eligible.
+- [ ] FTS-135 timing remains deferred at load 11.85/12.44/14.87.
+  No production change or speedup claim.

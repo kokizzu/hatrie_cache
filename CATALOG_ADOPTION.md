@@ -886,3 +886,9 @@ that each mapping covers the source's full scope and remains current.
 | journal-physical-offset | RPD-157 | excluded | CP4319 | consume_header advances the physical cursor for accepted and skipped batches. Hatrie can report encoded physical bytes separately from decoded lengths. |
 | journal-transform-flush | RPD-158 | represented | CP4319 | copy_helper::run flushes the output stream after the copy loop. writeFileAtomicStream already buffers and flushes before sync, close and rename. |
 | sql-contains-remaining-slice | FTS-135 | held | CP4320 | Stream normalized words and remove matches from a bounded query slice. CP1315 used a map. Keep single-term calibrations closed. |
+| sql-text-accent-fold | FTS-136 | excluded | CP4321 | TextTokens lowercases CAFÉ but keeps café distinct from cafe. The two phrases select different IDs. |
+| sql-text-ascii-only | FTS-137 | excluded | CP4321 | TextTokenPositions retains 猫² at position one. Dropping it destroys a two-term match. |
+| sql-text-raw-field | FTS-138 | excluded | CP4321 | TextTokens returns nil for !!! and multiple words for CAFÉ_猫². Raw values would change both outputs. |
+| sql-text-space-only | FTS-139 | excluded | CP4321 | TT-024 finds go lang across Go-Lang and malformed UTF-8. Both separators would remain inside a word. |
+| sql-text-regex-decimal | FTS-140 | excluded | CP4321 | A word regex using letters and decimal digits loses ² in 猫². TextTokens accepts every Unicode number category. |
+| sql-text-dictionary-split | FTS-141 | excluded | CP4321 | A dictionary containing go and lang splits golang. SQL returns ID 5 for golang and excludes it from go lang. |

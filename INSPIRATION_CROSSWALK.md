@@ -19,7 +19,7 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 158 | CP4319 checks journal parser decisions. | Current overlaps and dispositions are recorded; the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 135 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 135/135 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 141 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 141/141 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 135 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 141 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 778-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 135 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 141 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-135)
+## FTS primary-catalog deduplication (FTS-001 through FTS-141)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -378,6 +378,12 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-133 | No equivalent capture row. | No corresponding offset rule. | CH-051 prepares literal regexes. | No extraction shortcut. | No matching group selection. | SQL evalSQLRegexFunction builds every capture string even when the caller requests only one. Test byte offsets for multi-group patterns. | Hold for timing and bytes. CH-051 and FTS-009 prepare patterns. No prior capture-offset rejection found. Keep the original path for numbered captures with possible repetition padding. |
 | FTS-134 | No matching literal regex bypass. | No equivalent regex rule. | CH-051 prepares patterns. | No equivalent predicate shortcut. | No matching regex dispatch. | For SQL REGEXP, NOT REGEXP and REGEXP_LIKE, use substring search only when Go reports a complete literal equal to the source pattern. | Hold for timing and bytes. CH-051 prepares the pattern and FTS-133 extracts captures. No prior equivalent rejection found. A complete prefix alone would misclassify anchored patterns. |
 | FTS-135 | CH-U13 concerns postings. | TT-024 stores positions. | No equivalent scan of remaining terms. | No equivalent scalar membership shortcut. | No matching text evaluator. | SQL textContains can remove matched terms from its own query slice while streaming the value. Limit this to two through eight distinct terms. | Hold for public timing and bytes. CP1315 used a map and materialized value parts. FTS-127 checks ordered proximity. Leave the rejected single-term routes closed. |
+| FTS-136 | CH-U13 consumes postings. | TT-024 stores positions. | No equivalent analyzer substitution. | No matching SQL token rule. | No equivalent text analyzer. | TextTokens lowercases CAFÉ but keeps café distinct from cafe. The two phrases select different IDs. | Exclude accent folding. FTS-049 already covers lowercase conversion. Its single-token calibration cannot justify merging terms. |
+| FTS-137 | CH-U13 consumes postings. | TT-024 stores positions. | No equivalent analyzer substitution. | No matching SQL token rule. | No equivalent text analyzer. | TextTokenPositions retains 猫² at position one. Dropping it destroys a two-term match. | Exclude ASCII-only filtering. FTS-084 removes dictionary entries instead. Neither filter preserves all positions. |
+| FTS-138 | CH-U13 consumes postings. | TT-024 stores positions. | No equivalent analyzer substitution. | No matching SQL token rule. | No equivalent text analyzer. | TextTokens returns nil for !!! and multiple words for CAFÉ_猫². Raw values would change both outputs. | Exclude whole-field tokenization. FTS-135 depends on distinct normalized terms. |
+| FTS-139 | CH-U13 consumes postings. | TT-024 stores positions. | No equivalent analyzer substitution. | No matching SQL token rule. | No equivalent text analyzer. | TT-024 finds go lang across Go-Lang and malformed UTF-8. Both separators would remain inside a word. | Exclude this specific FTS-027 boundary change. FTS-127 requires the existing Unicode boundaries. |
+| FTS-140 | CH-U13 consumes postings. | TT-024 stores positions. | No equivalent analyzer substitution. | No matching SQL token rule. | No equivalent text analyzer. | A word regex using letters and decimal digits loses ² in 猫². TextTokens accepts every Unicode number category. | Exclude that narrower matcher. An exact letter-or-number expression duplicates the existing split and has no demonstrated benefit. |
+| FTS-141 | CH-U13 consumes postings. | TT-024 stores positions. | No equivalent analyzer substitution. | No matching SQL token rule. | No equivalent text analyzer. | A dictionary containing go and lang splits golang. SQL returns ID 5 for golang and excludes it from go lang. | Exclude dictionary splitting. FTS-086 changes word forms and CP4210 concerned stale positions. Neither permits adding phrase hits. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -405,7 +411,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 135 rows and maps 135/135 to the five
+The supplementary FTS inventory now has 141 rows and maps 141/141 to the five
 primary catalogs. The primary gross total is 778. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.
