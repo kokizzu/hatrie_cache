@@ -69485,3 +69485,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   on 32 CPUs. No receipt or scratch remained. Resume only after the
   published host limits pass. CP4221 allocation evidence remains valid.
   No candidate timing or production change.
+
+## CP4223 — SQL inspection Makefile split and recovery — 2026-12-26
+
+- [x] Reproduced the CP3200 missing pagination helper through
+  `make -s inspect-sql-pagination` on beb65bc05. Recovered eleven
+  inspection helpers from the pre-replay recovery tag. Updated the
+  projection helper's obsolete Makefile line range to a symbol search.
+  Added read-only T042, document-tail and prefix-delivery inspections
+  for three commands with no recovered script. No delivery script ran.
+- [x] Moved nine recipes into SQL inspection, surface and prefix modules.
+  Root shrank from 278 lines / 8,574 bytes to 248 / 7,832. Expanding the
+  three touched includes preserved every nonblank noncomment line in
+  order. Twelve dry-run commands matched byte for byte, including the
+  same 70 existing warning lines. Formatting was previewed only.
+- [x] At 19:40 SGT all 27 distinct read-only inspections passed in two
+  batches (6.5s and 10.1s including immediate empty temp audits).
+  No Go or benchmark change. Remaining root delivery recipes need
+  separate review because scripts directly inspect or stage Makefile.

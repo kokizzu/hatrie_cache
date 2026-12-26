@@ -59,3 +59,9 @@ inspect-sql-projection-core:
 
 inspect-sql-contracts-core:
 	sh ./scripts/inspect-sql-contracts-core.sh
+
+inspect-doc-tails:
+	sh ./scripts/inspect-doc-tails.sh
+
+inspect-projection-worktree:
+	sh ./scripts/inspect-projection-worktree.sh

@@ -35,3 +35,5 @@ push-sql-borrowed-prefix-index:
 
 
 .PHONY: inspect-sql-prefix-index-delivery-script
+inspect-sql-prefix-index-delivery-script:
+	sh ./scripts/inspect-sql-prefix-index-delivery-script.sh

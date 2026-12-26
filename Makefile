@@ -161,12 +161,6 @@ include make/command-idempotency-targets.mk
 
 include make/sql-surface-audit-targets.mk
 
-inspect-doc-tails:
-	sh ./scripts/inspect-doc-tails.sh
-
-inspect-projection-worktree:
-	sh ./scripts/inspect-projection-worktree.sh
-
 include make/sql-whatif-targets.mk
 
 include make/async-command-workflow-targets.mk
@@ -185,36 +179,12 @@ include make/command-surface-inspection-targets.mk
 
 include make/async-http-workflow-targets.mk
 
-.PHONY: inspect-sql-runtime-join
-inspect-sql-runtime-join:
-	sh ./scripts/inspect-sql-runtime-join.sh
-
-.PHONY: inspect-sql-bloom-api
-inspect-sql-bloom-api:
-	sh ./scripts/inspect-sql-bloom-api.sh
-
-.PHONY: inspect-sql-pagination
-inspect-sql-pagination:
-	sh ./scripts/inspect-sql-pagination.sh
-
-.PHONY: inspect-ordered-source
-inspect-ordered-source:
-	sh ./scripts/inspect-ordered-source.sh
-
-.PHONY: inspect-keyset-index
-inspect-keyset-index:
-	sh ./scripts/inspect-keyset-index.sh
-
-.PHONY: format-sql-keyset
-format-sql-keyset:
-	sh ./scripts/format-sql-keyset.sh
+include make/sql-query-inspection-targets.mk
 
 include make/sql-keyset-targets.mk
 include make/memory-report-targets.mk
 
 include make/sql-prefix-index-targets.mk
-inspect-sql-prefix-index-delivery-script:
-	sh ./scripts/inspect-sql-prefix-index-delivery-script.sh
 include make/sql-type-encoding-targets.mk
 
 include make/sql-decimal-workflow-targets.mk
