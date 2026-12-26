@@ -6,6 +6,12 @@ not a count of unique, unimplemented, or eligible optimizations.
 
 ## Source inventory
 
+The [adoption ledger](CATALOG_ADOPTION.md) groups reviewed source IDs
+by mechanism. Run `make verify-catalog-adoption` for coverage, outstanding
+IDs and the eligibility gate. This separate index includes CH-014b and
+the supplementary FTS inventory. Missing ledger links may already have
+review evidence below.
+
 | Source | Rows | Current status evidence | Crosswalk state |
 | --- | ---: | --- | --- |
 | [Product Idea Gaps](PRODUCT_IDEA_GAPS.md) | 153 | 50 ClickHouse, 50 Materialize, 53 Tarantool; exact crosswalk audit coverage is 153/153. | Product-row coverage is complete; semantic deduplication across source catalogs remains open. |

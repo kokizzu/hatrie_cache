@@ -69872,3 +69872,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   owned-temp audits returned zero.
 - [ ] Continue cross-catalog adoption review. This resolves one quota
   ownership discrepancy without changing the 151 direct link gaps.
+
+## CP4248 — Six-catalog adoption ledger — 2026-12-26
+
+- [x] On 2403709ce reused CP3661, CP4183, CP4226, CP4227, CP4234,
+  CP4244 and CP4247. CATALOG_ADOPTION.md links 63 distinct source IDs
+  to 46 mechanisms via 70 edges. Of these mechanisms 39 are represented,
+  four held and three excluded. No new eligible implementation identified.
+- [x] At 21:55 SGT test-catalog-adoption failed first on the missing
+  module and passed all seven cases after implementation. The final
+  verify-catalog-adoption run took 0.20s. Five related catalog checks
+  passed in 0.50s. Immediate temp audits were empty.
+- [ ] Index the remaining 697 of 760 audited IDs (679 primary rows plus
+  CH-014b and 80 FTS rows). Use existing reviews before new screens.
+  The 151 direct Product link gaps are a separate measure. Global
+  eligibility stays unknown pending complete coverage and review.

@@ -13,3 +13,11 @@ test-inspiration-crosswalk-audit:
 
 inspect-core-catalog-crosswalk:
 	python3 ./scripts/audit_inspiration_crosswalk.py
+
+# Canonical mechanisms and adoption across all six inventories
+.PHONY: test-catalog-adoption verify-catalog-adoption
+test-catalog-adoption:
+	python3 -B -m unittest discover -s scripts -p 'test_catalog_adoption.py'
+
+verify-catalog-adoption:
+	python3 -B scripts/audit_catalog_adoption.py
