@@ -69557,3 +69557,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Backlog. Temporary audits returned zero. Reused saved measurements.
 - [ ] Continue semantic review of linked rows across catalogs. The 152
   direct-reference gaps (61 + 57 + 34) are not an eligibility estimate.
+
+## CP4228 — CH-34 typed IP JSON — 2026-12-26
+
+- [x] At 20:03 SGT on 97bfc5550 the isolated baseline passed eight
+  canonical output and ownership cases plus existing parsing, ordering
+  and RowBinary tests (62.53s). The earlier typed IP codec comparison
+  excluded formatting. Found no prior rejection of this JSON change.
+- [x] At 20:04 SGT the same checks plus allocation controls passed
+  (45.16s). Test-only AppendTo reduced allocations from 2–4 to one in
+  all eight cells. See BENCHMARK.md for the matched results. Both heavy
+  runs started without queueing. Both scratch removals were verified
+  and immediate temp audits were empty.
+- [ ] Qualify CPU and B/op under the registered unchanged controls.
+  Load 24.53/21.69/21.68 exceeded the limit of 8. No timing or production
+  change. Extend the paired runner with a separate IP receipt.

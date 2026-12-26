@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-sql-ip-json-primary
+test-sql-ip-json-primary:
+	bash scripts/test_primary_fixtures.sh ip-json
+
 .PHONY: test-sql-fill-clone-primary
 test-sql-fill-clone-primary:
 	bash scripts/test_primary_fixtures.sh fill-clone

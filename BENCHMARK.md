@@ -1,5 +1,47 @@
 # Benchmark
 
+## CH-34 typed IP JSON screen 001
+
+Compare SQLIPv4 and SQLIPv6 MarshalJSON with netip.Addr.AppendTo into
+quoted stack scratch followed by one owned output copy. Only zone-free
+addresses constructed from raw bytes qualify. Their canonical text needs
+no JSON escaping. CH-34's four-row RowBinary numbers exclude formatting.
+Engine CH-034 replica reads and CH-33 UUID storage are separate paths.
+No prior rejection of this IP JSON approach was found.
+
+First verify canonical bytes, independent buffers, nested SQL rows and
+the existing parse, order and RowBinary tests. Include IPv4 zero, mixed
+and maximum values and IPv6 zero, loopback, equal compression runs,
+maximum and manually constructed IPv4-mapped values. Require three
+unchanged pairs of 100 calls per arm to agree on each input before
+comparing three alternating pairs. Require one allocation per new result,
+strict savings and no increase in returned capacity on every input.
+Before promotion require stable unchanged controls on all eight cells,
+then matched time and heap measurements under the bitmap JSON host and
+pairing rules. Require no median B/op increase, at most 1.03× median
+time per cell and at least 10% lower median time on v4mixed and v6tie.
+
+On 97bfc5550 with the pending fixture, Go 1.26.11 linux/amd64,
+`make -s test-sql-ip-json-primary` passed all 24 unchanged pairs and
+24 comparisons. Each row gives the identical result across three pairs.
+Capacity is the returned slice capacity in bytes. Heap B/op and CPU
+remain unmeasured. The test-only encoder leaves production unchanged.
+
+| Case | Primary allocs | Append allocs | Primary capacity | Append capacity |
+| --- | ---: | ---: | ---: | ---: |
+| v4zero | 2 | 1 | 16 | 9 |
+| v4mixed | 2 | 1 | 16 | 11 |
+| v4max | 2 | 1 | 24 | 17 |
+| v6zero | 3 | 1 | 8 | 4 |
+| v6loop | 3 | 1 | 8 | 5 |
+| v6tie | 2 | 1 | 24 | 17 |
+| v6max | 4 | 1 | 48 | 41 |
+| v6mapped | 2 | 1 | 24 | 18 |
+
+Use `BenchmarkSQLIPJSON` with the cells in table order, each tagged
+`primary` or `append`. Run all primary versus primary controls before
+any comparison. Keep receipts separate from bitmap JSON runs.
+
 ## SQL WITH FILL row clone allocation screen 001
 
 CH-043 and C217/C218 share the row copy in `cloneSQLFillRow`. The SQL
