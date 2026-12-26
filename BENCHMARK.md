@@ -1,5 +1,42 @@
 # Benchmark
 
+## SQL WITH FILL row clone allocation screen 001
+
+CH-043 and C217/C218 share the row copy in `cloneSQLFillRow`. The SQL
+executor builds a template from the selected columns. Public FillSQLRows
+also accepts caller-owned templates and rows with arbitrary spare capacity.
+Compare the current shallow copy to Go maps.Clone in a test fixture only.
+Preserve nil, top-level map independence, nested aliases and timestamp
+replacement. Cover 1, 2, 8, 9 and 32 columns plus two keys in a map
+created with a 1024-entry hint. Check the existing SQL and interpolation
+cases first. No earlier row clone rejection found in the attempt register.
+
+Use three pairs of 100 calls per arm via testing.AllocsPerRun, with
+unchanged pairs first and alternating order. Require equal unchanged
+counts, no allocation increase anywhere, at least one allocation saved
+on a common narrow template and no copying of unused sparse capacity.
+Reject on any miss before timing. A pass would still require unchanged
+controls and matched end-to-end time and bytes before production use.
+
+On 9498200c7 with the pending test fixture, Go 1.26.11 linux/amd64,
+`make -s test-sql-fill-clone-primary` passed ownership checks and all
+18 unchanged pairs. Counts below are allocations per shallow copy,
+identical across the three order-normalized comparisons for each input.
+Pairs 0–2 in the first block are primary against itself. In the second
+block primary runs first in pairs 0 and 2 and second in pair 1.
+
+| Columns | Initial map hint | Primary | maps.Clone |
+| ---: | ---: | ---: | ---: |
+| 1 | 1 | 2 | 2 |
+| 2 | 2 | 2 | 2 |
+| 8 | 8 | 2 | 2 |
+| 9 | 9 | 4 | 4 |
+| 32 | 32 | 4 | 4 |
+| 2 | 1024 | 2 | 6 |
+
+Rejected before CPU timing. The sparse input tripled allocations and
+the narrow templates saved none. No B/op or latency claim.
+
 ## SQL bitmap JSON allocation screen 001
 
 Compare `SQLBitmap.MarshalJSON` on current primary with a test-only
@@ -43602,6 +43639,14 @@ commands.
 - Evidence and cleanup: the measured summaries and runner cleanup are recorded in `GOAL_PROGRESS.md` and the 2026-11-14 CH-060 sections of `TMP_TEST_CLEANUP_20261010.md`. The old checkpoint references raw logs under `recovery-artifacts/branch-merge/exact-commits/154287119786/8ee7f4e588f7/`, but those files were not present in that path during this review; retain the documented medians as historical summaries, not a fresh or independently replayable measurement. The cleanup notes report runner scratch/cache removal and an immediate temp inventory of one standing Makefile/script dependency only. No benchmark was rerun here.
 
 ## Failed optimization attempt register
+
+### REJ-CH043-FILL-CLONE-001 — 2026-12-26
+
+Do not replace the general row copy with maps.Clone unchanged. See the
+[six-case allocation screen](#sql-with-fill-row-clone-allocation-screen-001).
+Go 1.26.11 clones the backing tables including spare groups. Reconsider
+only with a different sizing strategy or runtime and retain the sparse
+case, nil behavior, independent output maps and shared nested values.
 
 <a id="defer-t241-role-space-auth-new-behavior-001"></a>
 ### DEFER-T241-ROLE-SPACE-AUTH-NEW-BEHAVIOR-001 — recovered scope and evidence deferral (CP1969, 2026-11-17)

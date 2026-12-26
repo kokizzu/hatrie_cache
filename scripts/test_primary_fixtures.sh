@@ -17,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    fill-clone) fixtures=(hat/hatSql/with_fill_clone_test.go) ;;
     bitmap-json) fixtures=(hat/hatSql/bitmap_json_test.go) ;;
     tr31) fixtures=(hat/hatSql/tr31_adaptive_key_test.go
                     hat/hatSql/tr31_scalar_workload_test.go) ;;
@@ -44,6 +45,13 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == fill-clone ]]; then
+    HATRIE_FILL_CLONE_SCREEN=1 go test -count=1 -v -run '^Test(FillSQLRows|SQLWithFill|C218|SQLFillClone)' ./hat/hatSql | tee checks.log
+    for name in FillSQLRowsAddsMissingOrderedTimeBuckets SQLWithFillEnforcesResultLimit C218WithFillSQLSyntaxInterpolatesProjectedValues SQLFillCloneOwnership; do
+        grep -Fq -- "--- PASS: Test$name " checks.log
+    done
+    exit 0
+fi
 if [[ ${1:-} == bitmap-json ]]; then
     go test -count=1 -v -run '^TestSQLBitmap(AggregateAndSetFunctions|JSON.*)$' ./hat/hatSql | tee checks.log
     grep -Fq -- '--- PASS: TestSQLBitmapAggregateAndSetFunctions ' checks.log

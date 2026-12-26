@@ -69516,3 +69516,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   inspect-core-catalog-crosswalk and test-fts073-controls (10 tests).
   Immediate temp audits were empty. Delivery and cleanup commands were
   dry-run only. No production changes. Load above 8 deferred timing.
+
+## CP4225 — SQL WITH FILL row clone — 2026-12-26
+
+- [x] Reused CP3250/3251's CH-043 and C217/C218 mapping. Screened the
+  shared template and input copy separately from ASOF JOIN. On 9498200c7
+  the isolated primary fill, SQL, interpolation and six ownership cases
+  passed at 19:49 SGT (41.58s). The fixture comparison passed parity
+  at 19:50 (43.24s). Both used the heavy slot without queueing. Verified
+  both scratch removals and zero remaining owned temporary files.
+- [x] Closed REJ-CH043-FILL-CLONE-001 in BENCHMARK.md. All 18 unchanged
+  pairs agreed. Sparse allocations rose from two to six per copy with
+  no reduction on the other five inputs. Kept only test coverage and
+  the isolated reproduction. No production change or timing run.
