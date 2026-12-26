@@ -13,7 +13,7 @@ post-read-error CPU-spin case, for 50 rows. CP4187 adds three distinct Cloud
 Topics storage patterns; CP4197 adds RPD-054 for R2's deficit-weighted
 reactor scheduler, bringing the total to 54. CP4220 adds chunk read-ahead
 and CP4230 adds incremental fetch sessions and offset write linger
-for 57 rows total. It remains a
+and CP4244 adds block reservations and overage reclamation for 59 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -143,6 +143,8 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-055 | [Redpanda 24.3 chunk prefetch](https://docs.redpanda.com/streaming/24.3/reference/properties/object-storage-properties/) lets a demand download trigger a configurable number of following chunks. Zero disables speculation. | RPD-010 covers requested ranges and RPD-024 bounds explicit parallel work. `RemotePartCache.Prefetch` validates and deduplicates supplied whole-part references. Its tests cover bounded concurrency, duplicate requests and stopping on errors. No next-chunk address or sequential reader contract exists there. | Park. Speculation changes loader calls, I/O and eviction. [Whole-part prefetch](REMOTE_PART_PREFETCH.md) was 1.49x slower without latency and 1.99x faster with a modeled 100 us delay. Neither result measures automatic read-ahead. Reopen only for an existing sequential range caller with an explicit speculative budget and measured wasted bytes, cache displacement and cancellation parity. |
 | RPD-056 | [Incremental fetch sessions](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#fetch_session_eviction_timeout_ms) retain partition selections at the broker so consumers can omit unchanged selections. Idle sessions expire. | CommandJournal.Subscribe and SubscribeSpace replay a sequence and deliver live entries, optionally filtered by space. Tests in journal_subscription_test.go cover replay, cancellation and overflow. RPD-047 concerns wakeups, RPD-029 shared reads. Neither implements a partition delta protocol. | Exclude. No matching server-side Kafka fetch session or failed delta-cache attempt found. Per-record delivery does not measure request bytes. Session identity, expiry and recovery after eviction would add protocol behavior. Preserve the prior overflow rejection. |
 | RPD-057 | [Group coordinator append linger](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#group_coordinator_append_linger_ms) batches nearby offset writes, sends isolated writes immediately and excludes transactional writes. | TR-07 adaptiveGroupCommitWindow uses current queue depth and retains the full configured window when no other job waits. TestTR007AdaptiveGroupCommitWindowUsesQueuePressure fixes that behavior. RPD-001 covers size and age batching. Neither uses recent interarrival gaps. | Park. TR-007 measured 1.12× on 16 writers with a no-op sync hook, not sparse offset commits. C201 adaptive async flush was reverted at 2.8–3.0× slower. No matching coordinator caller found. Require an existing compatible batching policy and matched sparse and burst latency, sync counts, ordering and durability checks. |
+| RPD-058 | [Refill disk reservations in blocks](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#datalake_scheduler_disk_reservation_block_size) when a translator scheduler exhausts its local share. | CH-U25 sqlSpillQuota.reserve charges exact live bytes per path under one query mutex. TestSQLSpillQuotaTracksLiveBytesAndReleasesPath checks release. C230 and C231 cover memory admission. | Park. Unused block tails could deny a sibling spill. No scheduler-level disk allocator or matching failed block experiment found. Require measured lock pressure and exact fallback, refunds and cleanup. The 0.94× quota CPU ratio is within noise. |
+| RPD-059 | [Multiply the disk overage](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#datalake_disk_usage_overage_coeff) to reclaim extra space for writes between monitor ticks. | RPD-011 trims before pressure. This acts after excess usage. RemotePartCache.makeRoomLocked evicts on admission and TestRemotePartCachePinsAndEvictsLowestPriorityFirst protects victim choice. CH-U25 holds live spill files. | Park. No matching periodic reclaim loop with disposable victims found. Early eviction changes cache hits and live spills cannot be dropped. Require an existing compatible policy and measured overshoot. Neither unstable RPD-011 control measured periodic reclamation. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -175,8 +177,8 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 57-row screen classifies no implementation-ready candidates,
-twenty-three existing or partial overlaps, twenty-four conditional or parked patterns,
+The current 59-row screen classifies no implementation-ready candidates,
+twenty-three existing or partial overlaps, twenty-six conditional or parked patterns,
 and ten exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row

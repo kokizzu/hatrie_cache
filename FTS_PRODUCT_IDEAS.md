@@ -1,10 +1,10 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 78 patterns screened as of 2026-12-26.
+Status: supplementary seed map; 80 patterns screened as of 2026-12-26.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
-added to the core 677 row total. No unique eligible count is claimed. Source
+added to the core 679 row total. No unique eligible count is claimed. Source
 benchmarks describe their own products and workloads; their speedup figures
 are not Hatrie measurements.
 
@@ -92,6 +92,8 @@ are not Hatrie measurements.
 | FTS-076 | [Lucene TermWeight.count](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/TermQuery.java) uses a single term's document frequency on a leaf without deletions. Missing terms count as zero. With deletions it falls back to live matching. | `TokenPostingsIndex` updates membership on replacement and deletion. `RoaringBitmap.Count` already supplies cardinality to size output buffers. `TestCH025TokenPostingsIndexSearchAndUpdates` checks changing membership. No production caller was found that materializes single-token rows solely for their length. | Park. Returning a count cannot satisfy the row-ID API. FTS-003 counts intersections and FTS-052 ranks below a target. The FT031 API audit and CH025 materialization benchmark supply no count-only latency evidence. Keep the failed TR-026 intersection calibration separate. Require an existing count consumer and parity for missing, replaced and deleted rows under the same read lock. |
 | FTS-077 | Lucene [CommonGramsFilter](https://lucene.apache.org/core/9_8_0/analysis/common/org/apache/lucene/analysis/commongrams/CommonGramsFilter.html) emits extra pairs only when at least one adjacent token is a designated common word. | CH-U13 tracks all adjacent pairs. rarestPhrasePostingLocked treats any absent pair as proof of no match. PhraseInfo reports the pair count and encoded footprint. TestCHU13PhrasePostingsIndexMatchesContiguousNormalizedTokens covers contiguous results. | Park. Omitting pairs without a fallback creates false negatives and changes reported metadata. The saved 105,344-byte pair payload measures full indexing. FTS-020 and the closed two-term emission calibration do not test selective admission. Require unchanged stats and a verified fallback for all-rare queries before measuring memory and update costs. |
 | FTS-078 | Solr's [Reversed Wildcard Filter](https://solr.apache.org/guide/solr/9_11/indexing-guide/filters.html#reversed-wildcard-filter) can reverse tokens to turn leading-wildcard searches into prefix lookups. | CH-056 prepares LIKE parts and the binary matcher checks suffixes directly. TestCH056UnicodeCILikeNGramDoesNotSkipCaseVariantSegment protects case-insensitive scans. TokenPostingsIndex indexes normalized tokens, not reversed complete SQL field values. | Park. FTS-021 indexes forward prefixes and FTS-072 covers substring scans. Neither supplies a suffix dictionary. The 4.72× preparation result does not measure reverse indexing. No exact failed attempt or caller with a reverse index found. Require equivalent escaping, collation, NULL and update behavior and account for extra index memory. |
+| FTS-079 | [Lucene #12589](https://lucene.apache.org/core/10_3_1/changes/Changes.html) can switch a disjunction to conjunction when the competitive score requires multiple matches. | CH-U48 MatchRankedInto unions postings before the heap fills. The threshold is unavailable at union construction. FTS-001 WAND skips on score bounds. A two-clause switch would instead intersect the remaining rows only after neither clause alone can compete. | Park. No ranked production caller found. Require exact bounds with repeated query terms, equal scores and row-ID ties, plus measured skew. TestCHU48WANDCandidateRandomizedLifecycleParity is adjacent. Both WAND controls failed stability and remain closed. |
+| FTS-080 | [Lucene #12668](https://lucene.apache.org/core/10_3_1/changes/Changes.html) defers frequency decoding in impact-aware postings iterators. | CH-U48 stores document frequencies in memory. tokenPostingsBM25Score reads a term frequency only after query membership. MatchAnyInto does no scoring. FTS-050 bypasses scoring entirely. | Partial overlap. No compressed frequency stream to decode. TestCHU48RankedTokenPostingsIndexLifecycleAndConcurrentQueries covers updates. No matching decode failure found. The two failed ranked output-reuse controls concern result copying. Revisit only for an existing encoded source with measured unnecessary decoding. |
 
 ## Screen result
 
@@ -331,7 +333,7 @@ Hatrie's remote-part cache intentionally copies loader bytes once to preserve
 ownership isolation, while its HTTP table reader consumes a stream. No exact
 copy-removal attempt or matching performance profile exists. The new source
 row is parked with no behavior-preserving implementation candidate; the map
-now includes FTS-077 selective pairs and FTS-078 reversed tokens (78 rows) and the global deduplicated eligible count remains unknown.
+now includes FTS-077 selective pairs and FTS-078 reversed tokens. CP4244 adds two Lucene mechanisms for 80 rows. The global deduplicated eligible count remains unknown.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

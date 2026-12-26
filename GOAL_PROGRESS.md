@@ -69810,3 +69810,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   All three SQL checks passed on rerun (0.42s), plus both cache
   time-series checks (2.46s). No queue waits. Five immediate owned
   temp audits returned zero. Retained only tests and documentation.
+
+## CP4244 — Redpanda storage and Lucene scoring — 2026-12-26
+
+- [x] On 4ed03906b parked RPD-058/059 and FTS-079. FTS-080
+  partially overlaps in-memory scoring. No production candidate
+  qualified. Preserve CH-U25 exact live bytes and pinned cache entries.
+  Leave RPD-011, WAND and ranked output-reuse controls closed.
+- [x] At 21:29 SGT verified all 59 Redpanda IDs occur once across
+  23 overlaps, 26 parked and ten exclusions. All 80 supplementary
+  FTS rows are mapped. Seven Make checks passed in 0.64s including
+  seven Redpanda and 15 FTS self-test cases. All temp audits empty.
+  Corrected stale Backlog coverage after CP4237. The 153 Product rows
+  link 90/151 Engine, 107/163 Backlog and 120/154 Round 2 IDs.
+- [ ] Continue both inventories and adoption review. The 151 missing
+  links and 679 gross primary rows (680 with CH-014b) do not establish
+  global eligibility. No Go changes or performance measurements.
