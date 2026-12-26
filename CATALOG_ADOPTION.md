@@ -242,7 +242,7 @@ that each mapping covers the source's full scope and remains current.
 | result-settings-fingerprint | CH-02 | represented | CP4251 | Explicit settings fingerprint participates in result-cache identity. |
 | result-cache-counters | C208 | represented | CP4251 | Hit, miss, bypass and eviction counters observe cache outcomes. |
 | namespace-admission-profile | CH-03 | represented | CP4251 | NamespaceQueryGovernor supports profile limits and dry runs. |
-| query-log-rotation | CH-04 | represented | CP4251 | Optional size and age limits bound SQLQueryLog archives. |
+| query-log-rotation | CH-04 M-U25 | represented | CP4253 | Optional size and age limits bound SQLQueryLog archives. |
 | typed-storage-events | CH-05 | represented | CP4251 | Bounded in-memory event ring records part and merge activity. |
 | async-journal-dedup | CH-U01 CH-017 | represented | CP4251 | Durable keyed retries cost more. Keep persisted fingerprint compatibility. |
 | sql-mutation-dedup | CH-10 CH-U34 | represented | CP4252 | ExecuteSQLMutationIdempotent journals SQL retries separately. |
@@ -300,8 +300,8 @@ that each mapping covers the source's full scope and remains current.
 | workload-budgets | C231 | represented | CP4252 | Workload groups bound concurrency and memory per class. |
 | workload-priority | CH-U39 | represented | CP4252 | SQLWorkloadAdmission selects pending work by priority and class weights. |
 | table-memory-admission | CH-U24 | represented | CP4252 | Schema budgets limit logical rows across upsert and column batches. |
-| query-terminal-log | CH-031 | represented | CP4252 | SQLQueryManager can retain status as privacy-safe JSON lines. |
-| query-log-sampling | CH-U38 | represented | CP4252 | Seeded sampling bounds exported log volume. |
+| query-terminal-log | CH-031 M-U25 | represented | CP4253 | SQLQueryManager can retain status as privacy-safe JSON lines. |
+| query-log-sampling | CH-U38 M-U25 | represented | CP4253 | Seeded sampling bounds exported log volume. |
 | query-samples | CH-032 | represented | CP4252 | Sampled records expose query CPU, blocking and row counters. |
 | stage-profiler | C234 | represented | CP4252 | Stage records include elapsed time and bytes with optional boundary allocations. |
 | operator-memory-profile | CH-U26 | represented | CP4252 | RecordMemory aggregates bounded operator counters. |
@@ -310,11 +310,11 @@ that each mapping covers the source's full scope and remains current.
 | replica-range-read | CH-034 | represented | CP4252 | Round-robin assignment permits range retries. |
 | replica-partition-read | CH-20 | represented | CP4252 | Caller-assigned partitions stop on reader failure. |
 | ordered-limit-stop | CH-21 | represented | CP4252 | Ordered sources can stop early when source budgets permit. |
-| pruning-explain | CH-22 | represented | CP4252 | ExplainStep.Pruning reports scan and index decisions. |
+| pruning-explain | CH-22 M238 | represented | CP4253 | ExplainStep.Pruning reports scan and index decisions. |
 | skip-index-residual | CH-24 | represented | CP4252 | Residual counters describe usefulness in explain output. |
 | prefix-advice | CH-23 | represented | CP4252 | PrimaryPrefixRecommendations ranks equality before range without changing keys. |
 | skip-index-advice | CH-U11 | represented | CP4252 | SkipIndexRecommendations ranks supported JSON paths without installing indexes. |
-| index-rebuild-queue | CH-U12 | represented | CP4252 | SQLIndexRebuildQueue supports bounded priority scheduling. |
+| index-rebuild-queue | CH-U12 MZ-34 | represented | CP4253 | SQLIndexRebuildQueue supports bounded priority scheduling. |
 | projection-refresh-status | CH-18 | represented | CP4252 | IncrementalProjectionRunner reports process-local lag and failures. |
 | view-budget | CH-19 | represented | CP4252 | Materialized view creation and refresh enforce storage admission. |
 | result-cache-entrypoints | CH-U08 | represented | CP4252 | ConfigureSQLResultCache opts materialized HatTrie queries into caching. |
@@ -323,7 +323,7 @@ that each mapping covers the source's full scope and remains current.
 | subquery-cache-scope | C205 | represented | CP4252 | Subqueries can control cache use independently. |
 | cache-determinism | C206 | represented | CP4252 | Eligibility excludes nondeterministic expressions. |
 | prepared-template-storage | CH-U41 | represented | CP4252 | Persistent prepared templates check schema versions. |
-| compiled-handles | C213 | represented | CP4252 | Compiled handles have bounded count and estimated bytes. |
+| compiled-handles | C213 MZ-045 | represented | CP4253 | Compiled handles have bounded count and estimated bytes. |
 | column-statistics | C209 | represented | CP4252 | TypedTable.Stats records counts, extrema and nulls. |
 | column-histogram | C210 | represented | CP4252 | TypedTable.Histogram estimates selectivity. |
 | cardinality-join-order | C211 | represented | CP4252 | SourceCardinalityResolver informs ordering with deterministic fallback. |
@@ -388,3 +388,188 @@ that each mapping covers the source's full scope and remains current.
 | remote-table-ranges | CH-47 | represented | CP4252 | RemoteTableFunctionResolver handles HTTP ranges and S3 endpoint mapping. |
 | schema-inference | CH-48 | represented | CP4252 | Bounded inference uses conservative JSON fallback. |
 | rowbinary-stream | CH-50 | represented | CP4252 | HTTP output and bounded embedded or HTTP input use RowBinary. |
+| persist-shard | MZ-001 | represented | CP4253 | DurablePersistShard provides bounded local persistence. |
+| snapshot-gate | MZ-002 | represented | CP4253 | SnapshotFrontierGate validates fixed inputs before releasing a snapshot. |
+| restore-progress | MZ-003 | represented | CP4253 | Snapshot restore reports byte and entry progress with atomic cancellation. |
+| restore-checkpoint | MZ-003 | represented | CP4253 | Bundle and repository restores can checkpoint a source-bound plan. |
+| retention-scheduler | MZ-004 MZ-03 | represented | CP4253 | FrontierCompactionScheduler coordinates retention and logical compaction. |
+| typed-change-hold | MZ-005 MZ-02 | represented | CP4253 | TypedTableChangeReadHold pins change history and exposes since and upper bounds. |
+| generic-antichain | MZ-006 | represented | CP4253 | Generic Antichain removes dominated timestamps. |
+| flat-antichain | MZ-08 | represented | CP4253 | FrontierAntichain stores bounded flat frontiers. |
+| source-frontier-check | MZ-007 | represented | CP4253 | SQLSourceFrontierResolver checks availability and readiness. |
+| temporal-validity | MZ-009 | represented | CP4253 | VALID_AT evaluates half-open intervals. |
+| journal-sink | MZ-011 | represented | CP4253 | CommandJournalSink supports bounded delivery. |
+| journal-sink-transaction | MZ-012 MZ-45 | represented | CP4253 | Sink commits output and journal watermark together. |
+| journal-source-checkpoint | MZ-013 | represented | CP4253 | CommandJournalSourceCheckpointCoordinator persists source progress. |
+| upsert-consolidation | MZ-014 | represented | CP4253 | UpsertBatch retains the last value per key. |
+| cdc-normalization | MZ-015 | represented | CP4253 | NormalizeCDCEnvelope validates dynamic changes. |
+| rolling-schema | MZ-016 | represented | CP4253 | CheckRollingCompatibility accepts compatible additive fields. |
+| partition-hydration | MZ-017 | represented | CP4253 | Snapshot and Pebble loaders dispatch independent partitions. |
+| manager-compute-pool | MZ-018 | represented | CP4253 | SQLQueryManager can dispatch work to a bounded compute pool. |
+| namespace-compute-pool | MZ-019 | represented | CP4253 | NamespaceQueryGovernor isolates workers and queues by namespace. |
+| scheduler-resize | MZ-020 | represented | CP4253 | ResizableScheduler changes the target while work is in flight. |
+| replica-handoff | MZ-021 | represented | CP4253 | ReplicaHotHandoff coordinates bounded snapshot installation. |
+| json-index-ready | MZ-022 | represented | CP4253 | WaitSQLJSONIndexReady waits with cancellation. |
+| cluster-index-placement | MZ-023 | represented | CP4253 | ComputeCluster scopes equality and range index selection. |
+| arrangement-scoring | MZ-024 | represented | CP4253 | EXPLAIN scores existing arrangements for a workload. |
+| arrangement-sharing | MZ-025 | represented | CP4253 | TypedTableAggregateArrangements shares canonical definitions. |
+| arrangement-registry-sharding | MZ-025 | held | CP4253 | Parallel Acquire sharding closed at unstable A/A. |
+| active-definition-count | MZ-025 | held | CP4253 | Registry counter candidate remains unverified. Do not repeat the closed 12-pair schedule. |
+| group-dictionaries | MZ-026 | represented | CP4253 | Typed aggregate grouping can encode dictionary values. |
+| arrangement-memory | MZ-027 M243 | represented | CP4253 | Aggregate stats expose retained memory by component. |
+| aggregate-group-order | MZ-028 | represented | CP4253 | Cached sorted group references support delta insertion and merge. |
+| delta-join | MZ-030 M215 | represented | CP4253 | IncrementalJoin applies signed inner-join changes. |
+| skew-routing | MZ-031 | represented | CP4253 | Heavy-key tracking informs deterministic exchange routing. |
+| late-reclocking | MZ-032 | represented | CP4253 | Remap sidecar preserves monotone input and processing frontiers. |
+| local-oracle | MZ-033 | represented | CP4253 | TimestampOracle assigns process-local timestamps. |
+| global-oracle | MZ-033 | represented | CP4253 | GlobalTimestampOracle fences epochs and assigns contiguous ranges. |
+| signed-operators | MZ-034 | represented | CP4253 | Differential operators propagate signed rows. |
+| incremental-multiset | MZ-035 | represented | CP4253 | IncrementalMultiset preserves multiplicity and row conflicts. |
+| multiset-small-batch | MZ-035 | held | CP4253 | CP4211 rejected the mixed-key shortcut for NaN and typed nil byte rows. |
+| fixpoint-worklist | MZ-036 | represented | CP4253 | RunFixpoint provides a bounded FIFO worklist. |
+| weighted-topk | MZ-037 M-U30 MZ-31 M216 | represented | CP4253 | IncrementalTopK maintains signed weights and rank changes. Automatic planner wiring remains open. |
+| incremental-distinct | MZ-039 | represented | CP4253 | Signed changes update distinct membership. |
+| incremental-percentile | MZ-040 | represented | CP4253 | Weighted order statistics support exact percentile updates. |
+| view-staleness | MZ-041 | represented | CP4253 | Refresh tasks can report maximum staleness. |
+| view-selective-refresh | MZ-042 M236 | represented | CP4253 | RefreshChanged selects views through the reverse dependency index. |
+| cross-object-ddl | MZ-043 | excluded | CP4253 | Atomic source, view, index and sink DDL would add a transaction contract. |
+| explain-cost | MZ-044 | represented | CP4253 | EXPLAIN COST estimates operator CPU and memory. |
+| explain-workload-reuse | MZ-045 | represented | CP4253 | EXPLAIN shares one workload across recursive scan and join advice. |
+| arrangement-plan-cache | MZ-045 M214 | represented | CP4253 | SQLArrangementPlanCache reuses metadata across compatible plans. |
+| frontier-cancellation | MZ-046 | represented | CP4253 | NewFrontierCancellation ties context lifetime to progress. |
+| cluster-routing | MZ-047 | represented | CP4253 | Managed queries can target named compute clusters. |
+| connector-rotation | MZ-048 | represented | CP4253 | ConnectorRegistry serializes connector resource rotation. |
+| resumable-export | MZ-049 | represented | CP4253 | Journal snapshot export supports resumption from immutable data. |
+| journal-branch | MZ-050 | represented | CP4253 | BranchAt replays an isolated in-memory timeline. |
+| connector-checkpoint | M-U01 | represented | CP4253 | ConnectorRegistry persists bounded lifecycle status. |
+| catalog-compatibility | M-U02 MZ-016 | represented | CP4253 | Fingerprints and compatibility plans govern schema changes. |
+| source-snapshot-pages | M-U03 | represented | CP4253 | Authenticated paging bounds external snapshot ingestion. |
+| multi-source-snapshot | M-U04 | represented | CP4253 | SQLMultiSourceSnapshotCoordinator captures authenticated source state. |
+| arrangement-recovery | M-U05 | represented | CP4253 | Typed table recovery can capture and restore arrangements separately. |
+| differential-window | M-U06 | represented | CP4253 | Weighted windows handle retractions and late rows. |
+| late-data-policy | M-U07 | represented | CP4253 | DifferentialDataflow enforces lateness and correction policy. |
+| temporal-join-compaction | M-U08 | represented | CP4253 | Compact checks safe eviction against both sides of the join. |
+| frontier-snapshot | M-U09 | represented | CP4253 | FrontierRegistry saves bounded durable snapshots. |
+| temporal-compaction-advice | M-U10 | represented | CP4253 | Update, byte and frontier thresholds inform compaction. |
+| arrangement-advisor | M-U11 | represented | CP4253 | Aggregate and join advice checks exact reuse and hydration state. |
+| arrangement-explain | M-U12 M238 | represented | CP4253 | Explain metadata includes arrangement keys and reuse. |
+| scan-cardinality | M-U13 | represented | CP4253 | Available source and JSON index statistics inform scan estimates. |
+| object-dependencies | M-U14 | represented | CP4253 | Versioned catalog rows expose objects and dependencies. |
+| source-status | M-U15 | represented | CP4253 | SHOW SOURCE STATUS reports bounded readiness and lag. |
+| session-view-transaction | M-U16 | represented | CP4253 | ApplyViewChanges stages dependent session views before publication. |
+| projection-backfill | M-U17 | represented | CP4253 | BackfillAtFrontier coordinates partition handoff. |
+| sink-commit-ledger | M-U18 | represented | CP4253 | SQLSinkExactlyOnceLedger passes explicit commit identities. |
+| source-transactions | M-U19 MZ-17 | represented | CP4253 | SQLSourceTransactionEnvelope groups mutations across relations. |
+| connection-resources | M-U20 | represented | CP4253 | ResourceRegistry bounds named connection resources. |
+| role-catalog | M-U21 | represented | CP4253 | RoleCatalog manages ownership and namespace hierarchy. |
+| connector-retry-journal | M-U22 | represented | CP4253 | Transaction intents and outcomes support bounded retries. |
+| cluster-admission | M-U23 M221 | represented | CP4253 | SQLClusterAdmission isolates named serving and maintenance budgets. |
+| cluster-classes | M-U24 | represented | CP4253 | Class and priority affect cluster admission. |
+| metrics-catalog | M-U26 | represented | CP4253 | SQLDataflowMetricsCatalog bounds source, compute and sink records. |
+| logical-publication | M-U27 | represented | CP4253 | SQLPublication exposes fixed-schema contiguous changes. |
+| expression-monotonicity | M-U28 | represented | CP4253 | AnalyzeSQLExpressionMonotonicity reports proven expression properties. |
+| recursive-retractions | M-U29 MZ-41 | represented | CP4253 | IncrementalRecursiveReachability emits signed changes. |
+| aggregate-retraction | M-U31 | represented | CP4253 | Aggregate capabilities opt into retraction and serialization. |
+| function-purity | M-U32 | represented | CP4253 | Validated metadata declares determinism and purity. |
+| frontier-retention | M-U33 M246 | represented | CP4253 | FrontierRetentionRegistry supports history leases and age or byte policies. |
+| subscription-cancel | M-U34 | represented | CP4253 | Acknowledged cancellation supports checkpoint resumption. |
+| snapshot-readiness | M-U35 | represented | CP4253 | SQLSnapshotReadinessRegistry bounds waiting for object readiness. |
+| arrangement-hydration | M-U36 | represented | CP4253 | Join and aggregate hydration expose status and cancellation. |
+| compaction-diagnostics | M-U37 | represented | CP4253 | CompactionDiagnostics reports per-arrangement activity. |
+| part-catalog-checkpoint | M-U38 | represented | CP4253 | PartCatalog checkpoints preserve immutable part state. |
+| partition-order-metadata | M-U39 | represented | CP4253 | SQLPartitionOrderRegistry exposes declared ordering. |
+| schema-registry | M-U40 MZ-016 | represented | CP4253 | SourceSchemaRegistry indexes source versions and fingerprints. |
+| webhook-dedup | M-U41 | represented | CP4253 | WebhookEventDeduplicator checks event identity and payload. |
+| connector-pause | M-U42 | represented | CP4253 | Paused connector checkpoints retain opaque offsets. |
+| sink-lag | M-U43 | represented | CP4253 | SinkBackpressureRegistry tracks emitted and acknowledged frontiers. |
+| visibility-barrier | M-U44 | represented | CP4253 | SQLDataflowVisibilityCoordinator gates publication across flows. |
+| join-alternative-selection | M-U45 | represented | CP4253 | SelectTypedTableJoinArrangement scores exact alternatives without mutating the registry. |
+| differential-checkpoint | M-U46 | represented | CP4253 | HDF1 serializes typed differential state with integrity checks. |
+| subscription-progress-frame | M-U47 | represented | CP4253 | QPF1 carries bounded progress-only records. |
+| connector-remediation | M-U48 | represented | CP4253 | Health remediation bounds retries and supports cancellation. |
+| catalog-migrations | M-U49 | represented | CP4253 | Dependency validation precedes serial migration and recovery. |
+| frontier-backup | M-U50 | represented | CP4253 | Binary manifest describes restore order and journal boundaries. |
+| sorted-dictionary | MZ-026 | represented | CP4253 | Sorted arrangements can admit and demote dictionary strings. |
+| vector-group-codes | MZ-026 | represented | CP4253 | Binary grouping consumes trusted dictionary codes directly. |
+| frontier-debt | MZ-04 | represented | CP4253 | FrontierRetentionSnapshot reports blocked progress and compaction debt. |
+| sealed-upsert-run | MZ-05 | represented | CP4253 | SealedUpsertRun uses bounded front-coded sorted records. |
+| backup-safe-gc | MZ-06 | represented | CP4253 | ObjectStoreTarget plans collection against retained backup objects. |
+| source-lag-gate | MZ-07 | represented | CP4253 | FrontierBackpressure gates inputs explicitly. |
+| timestamp-domain-lease | MZ-09 | represented | CP4253 | Fenced leases enforce monotone watermarks. |
+| source-cutover | MZ-10 | represented | CP4253 | Generation fences and acknowledgments coordinate snapshot cutover. |
+| kafka-frontier | MZ-11 | represented | CP4253 | Partition offsets and watermarks support detached snapshots. |
+| consumer-fence | MZ-12 | represented | CP4253 | ConsumerGroupFence rejects stale generations. |
+| kafka-debezium | MZ-13 | represented | CP4253 | Kafka JSON decoding normalizes Debezium operations. |
+| avro-source | MZ-14 | represented | CP4253 | Bounded schema ID cache coalesces fetches for Avro decoding. |
+| protobuf-source | MZ-15 | represented | CP4253 | Descriptor and message-path caches support framed Protobuf records. |
+| kafka-checkpoint | MZ-16 M228 | represented | CP4253 | Existing Kafka path couples rows, offsets and replay markers. |
+| source-wait | MZ-18 | represented | CP4253 | Queries can wait for a required source frontier. |
+| kafka-pause | MZ-19 | represented | CP4253 | Checkpoints preserve Kafka ingestion lifecycle across fenced generations. |
+| sink-two-phase | MZ-20 | represented | CP4253 | SQLSinkTwoPhaseCoordinator persists prepared state. |
+| sink-identity | MZ-21 | represented | CP4253 | Frontier-derived identities survive retries. |
+| adaptive-sink-batch | MZ-22 | held | CP4253 | Rejected at 1.032x CPU and 1.074x heap on 100 records. |
+| sink-audit | MZ-23 | represented | CP4253 | SQLSinkDeliveryAudit records delivery and frontier state. |
+| tail-cursor | MZ-24 | represented | CP4253 | Resumable TAIL cursors track subscription position. |
+| subscription-heartbeat | MZ-25 | represented | CP4253 | Heartbeat and EmitProgress signal progress without data. |
+| subscription-export | MZ-26 | represented | CP4253 | ExportSnapshotsAt fixes the requested frontier. |
+| lease-diagnostics | MZ-27 | represented | CP4253 | ActiveLeases reports outstanding compaction pins. |
+| temporal-interval-index | MZ-28 | represented | CP4253 | SQLTemporalIntervalArrangement indexes intervals per key. |
+| incremental-interval-join | MZ-29 | represented | CP4253 | IncrementalIntervalJoin updates differential interval matches. |
+| lookup-join-cache | MZ-30 | represented | CP4253 | SQLLookupJoinCache keys point candidates by frontier. CP4135 found no production constructor caller. |
+| arrangement-cost-model | MZ-32 | represented | CP4253 | SQLArrangementCostModel scores reuse alternatives. |
+| dataflow-index-advice | MZ-33 | represented | CP4253 | SQLDataflowIndexAdvisor recommends indexes from observations. |
+| arrangement-locality | MZ-35 | represented | CP4253 | Advisory hints affect arrangement selection. |
+| operator-placement | MZ-36 | represented | CP4253 | PlanDataflowOperatorPlacement plans constrained assignments. |
+| exchange-batching | MZ-37 | represented | CP4253 | WorkerLocalExchange bounds partition buffers per worker. |
+| pipeline-resize | MZ-38 | represented | CP4253 | ResizablePipeline scales pipeline workers separately from scheduler targets. |
+| operator-yield | MZ-39 | represented | CP4253 | OperatorYieldEvery remains off by default. CP4136 measured a slowdown at quantum 64. |
+| recursive-limits | MZ-40 | represented | CP4253 | ApplyWithOptions bounds traversal, depth, sources and updates. |
+| pipeline-graph | MZ-42 | represented | CP4253 | DataflowGraph and Pipeline.Describe expose dependency and stage metadata. |
+| operator-frontier | MZ-43 | represented | CP4253 | OperatorFrontierRegistry tracks lag independently of SQL progress counters. |
+| snapshot-fence | MZ-44 | represented | CP4253 | SQLSnapshotTokenCodec carries session snapshot identity into AsOfFrontier. |
+| schema-barrier | MZ-46 | represented | CP4253 | Prepare, acknowledge and commit coordinate schema changes. |
+| timeline-reconciliation | MZ-47 | represented | CP4253 | Recovery planner compares recorded progress and requests replay when needed. |
+| space-catalog-migration | MZ-48 | represented | CP4253 | SpaceCatalog publishes normalized checksummed manifests. |
+| schema-quarantine | MZ-49 | represented | CP4253 | Bounded callbacks handle incompatible decoded rows. |
+| plan-frontiers | MZ-50 M239 | represented | CP4253 | SQLPlanSnapshot reports required frontiers and query start time. |
+| changefeed-progress | M201 M209 | represented | CP4253 | ChangefeedFrontier publishes monotone progress. |
+| changefeed-checkpoint | M202 | represented | CP4253 | Persisted ChangefeedCheckpoint binds progress to a source. |
+| snapshot-free-subscription | M203 | represented | CP4253 | Consumers with state may omit initial snapshots. |
+| subscription-bound | M204 | represented | CP4253 | An exclusive upper sequence limits delivery. |
+| subscription-order | M205 | represented | CP4253 | DeterministicOrder sorts within differential batch phases. |
+| upsert-envelope | M206 | represented | CP4253 | UpsertEnvelope validates stable keys and current row images. |
+| debezium-output | M207 | represented | CP4253 | DebeziumChangefeed emits before and after images for declared keys. |
+| differential-fold | M208 M213 | represented | CP4253 | Consolidate equal signed updates before downstream delivery. |
+| subscription-frontiers | M209 | represented | CP4253 | Stream consumers observe monotone logical bounds. |
+| asof-bounds | M211 | represented | CP4253 | Reads outside the retained half-open interval fail. |
+| logical-compaction | M212 | represented | CP4253 | CompactThrough folds earlier updates at a monotone frontier. |
+| maintained-point-index | M217 | represented | CP4253 | Point lookups retain complete maintained rows. |
+| point-lookup-planner | M218 | represented | CP4253 | Planner chooses between point access and arrangement scan. |
+| background-index | M219 | represented | CP4253 | Background builds expose progress frontiers. |
+| index-retirement | M220 | represented | CP4253 | Retirement waits for dependent readers. |
+| replicated-compute | M222 | excluded | CP4253 | New high availability API doubled bytes and allocations for two replicas. |
+| view-hydration-state | M223 | excluded | CP4253 | Serialized lifecycle fields alter the status contract. |
+| hydration-eta | M224 | held | CP4253 | Requires the deferred view state machine. |
+| persistent-shard-lease | M225 | represented | CP4253 | PersistentShardLease fences shard ownership. |
+| durable-frontier-consensus | M226 | excluded | CP4253 | New persistence API. Earlier restore variants could regress fences. |
+| first-live-frontier | M227 | excluded | CP4253 | New checkpoint metadata changes recovery behavior. |
+| journal-offset-restart | M228 | excluded | CP4253 | The proposed journal API adds restart semantics beyond Kafka. |
+| changefeed-schema-relaxation | M229 | excluded | CP4253 | Typed feeds require exact schema versions. |
+| blocking-changefeed | M230 | excluded | CP4253 | Blocking on lag changes subscriber overflow behavior. |
+| upsert-output-identity | M231 | excluded | CP4253 | Per-record identities extend the commit-level transaction contract. |
+| message-checkpoint | M232 | excluded | CP4253 | Numeric progress cannot establish exact-message replay. |
+| sink-retry-executor | M233 | held | CP4253 | No current production ledger caller or disconnected retry executor. |
+| pending-output-queue | M234 | held | CP4253 | Frontier tracking owns no payloads and no production caller needs this queue. |
+| view-invalidation-index | M235 | held | CP4253 | Reverse-index v3 controls exceeded the five percent spread limit. |
+| generic-refresh-callback | M236 | excluded | CP4253 | Generic callbacks would require a new graph API. |
+| first-read-hydration | M237 | excluded | CP4253 | Lazy first reads would change eager creation and error timing. |
+| sql-explain-graph | M240 | represented | CP4253 | Existing ExplainDataflowGraph covers nested and pipeline edges. |
+| exchange-explain | M240 | excluded | CP4253 | Adding exchange edges changes versioned JSON and DOT output. |
+| optimizer-trace | M241 | represented | CP4253 | Bounded trace records rule decisions. |
+| operator-metrics | M242 | represented | CP4253 | ObserveOperator records cumulative updates and batches. |
+| arrangement-debt | M244 | represented | CP4253 | CompactionStats measures saturated sequence distance. |
+| progress-metrics | M245 | represented | CP4253 | ObserveProgress records frontier throughput and latency. |
+| expired-resume | M247 | represented | CP4253 | QuerySubscriptionCheckpointValidator identifies expired history. |
+| maintained-expression-cache | M248 | held | CP4253 | Retired after stale-flight and resolver-call behavior failures. |
+| read-subscription-fence | M249 | represented | CP4253 | Consistency fence binds point reads to subsequent subscriptions. |
+| temporal-alignment | M250 | represented | CP4253 | DifferentialTemporalJoinAligned waits on both inputs. |

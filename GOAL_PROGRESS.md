@@ -69987,3 +69987,34 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   mechanisms (235 represented, 50 excluded, 78 held).
 - [ ] Reconcile the remaining 369 IDs before deriving global eligibility.
   This documentation checkpoint has no new performance measurements.
+
+## CP4253 — Materialize adoption and closed experiments — 2026-12-26
+
+- [x] Matched Engine, Product, Backlog and Round 2 IDs against the
+  Materialize sections of INSPIRATION_CROSSWALK.md. MZ-037, M-U30,
+  MZ-31 and M216 share IncrementalTopK. MZ-030 and M215 share the
+  differential join. CP4135's MZ-30 point cache has a separate lifetime.
+  Count M-U25 against existing query history, rotation and sampling.
+- [x] MZ-045 already reuses EXPLAIN workload analysis. The recorded
+  three-join comparison improved from 12,109 to 6,476 ns/op and 122
+  to 62 allocations. Count that gain once. M214 covers metadata reuse
+  and C213 covers compiled handles. Clarified M-U45 using
+  typed_table_join_arrangement_selection.go and the deterministic
+  selection and ambiguous-alternative cases in its M-U45 tests.
+- [x] Keep MZ-025 parallel Acquire sharding separate from Active counts.
+  BENCHMARK.md closes both at unstable controls. M235 v3 paired spreads
+  reached 7.26% and 6.45% against 5%. MZ-22's 100-record sink replay
+  cost 1.032x CPU and 1.074x transient heap. CP4211 rejected the MZ-035
+  shortcut after missed row conflicts. Do not repeat those experiments.
+- [x] Preserve Round 2 exclusions for behavior changes including M227
+  restart metadata, M230 overflow and M240 exchange output. M236 has
+  selective refresh today. Its proposed callback is a separate API.
+  M248 remains closed after stale-flight and resolver-call failures.
+  At 22:24 SGT load 27.03/27.19/21.95 exceeded the 8/8 timing gate.
+- [x] At 22:24 SGT all six catalog checks passed in 0.79s including
+  seven adoption tests. Six immediate scratch audits were empty.
+  Direct comparison confirmed all 50 Materialize IDs per source table.
+  Added 194 IDs and 212 edges for 585/760 IDs, 682 edges and 548
+  mechanisms (398 represented, 63 excluded, 87 held).
+- [ ] Reconcile 175 remaining Tarantool IDs and review residual coverage
+  before deriving global eligibility. No production changes or new timing.
