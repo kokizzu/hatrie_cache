@@ -300,6 +300,18 @@ RPD102 = Protocol(
     package="./hat/hatCache", parity_prefix="RPD102Pull/", candidate="prefix", duration="200ms", pairs=8,
     test_pattern="^Test(RPD102|CommandJournalTailCompact|CompactCommandJournalRecordStaysSmall)")
 
+RPD149 = Protocol(
+    "BenchmarkRPD149Spool", ("small", "batch", "medium", "empty", "one", "zero", "boundary", "large"),
+    Path("recovery-artifacts/rpd149-001/controls.jsonl"), "Test",
+    ("RPD149Truncated", "RPD149ReadError", "RPD149Fallback", "PebbleStoreFullSaveSwitchesExactGenerations",
+     "PebbleStoreGenerationSaveCrashBeforeActivationKeepsOldState",
+     "PebbleStoreGenerationSaveCrashAfterActivationKeepsNewState",
+     "PebbleStoreGenerationSaveReconcilesConcurrentMutations",
+     "PebbleStoreGenerationSaveReconcilesConcurrentPartitionMutations",
+     "PebbleStoreGenerationSaveSupportsEmptyJSONAndLazyReferences"),
+    package="./hat/hatCache", parity_prefix="RPD149Spool/", candidate="window", duration="200ms", pairs=8,
+    test_pattern="^Test(RPD149|PebbleStore(FullSaveSwitchesExactGenerations|GenerationSave))")
+
 RPD132 = Protocol(
     "BenchmarkRPD132Read", ("small", "batch", "large", "noise", "empty", "plain", "exact", "corrupt"),
     Path("recovery-artifacts/rpd132-001/controls.jsonl"), "Test",
@@ -366,6 +378,7 @@ STRICT_TARGETS = {
     FTS110.benchmark: FTS110_CASES[:12],
     FTS111.benchmark: FTS111_CASES[:6],
     RPD101.benchmark: ("large", "varint127", "varint128", "late", "optional"),
+    RPD149.benchmark: ("small", "batch", "medium"),
     RPD132.benchmark: ("small", "batch", "noise"),
 }
 
@@ -827,6 +840,34 @@ var idleCompactInflater = make(chan weak.Pointer[compactInflater], 1)
         str(source): str(modified), str(source.with_name(check.name)): str(check),
     }}))
     return f"-overlay={config}"
+
+
+def spool_overlay(tmp):
+    source = Path("hat/hatCache/pebble_generation.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("rpd149_spool_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "c2845067a75711625b971c842f0ea32da36ed59cb9f41637a2c71aae7f7775cd"
+            or hashlib.sha256(fixture).hexdigest() != "69cd062f1da3e9c7a53e32bc353bcecfa47005011149e0d8f37407f84142bce5"):
+        raise RuntimeError("review spool inputs against CP4316")
+    # Reuse the exact reader tested with a simultaneous byte and error return.
+    code = fixture.decode()
+    reader = code[code.index("type rpd149Window struct"):code.index("type rpd149ErrorReader struct")]
+    reader = reader.replace("rpd149Window", "pebbleReplayWindow")
+    text = raw.decode().replace("type pebbleRecordSpool struct {",
+                                "type pebbleRecordSpool struct {\n\treplay pebbleReplayWindow", 1)
+    start = text.index("func (spool *pebbleRecordSpool) rewind()")
+    end = text.index("func (spool *pebbleRecordSpool) remove()")
+    body = text[start:end].replace("spool.writer = nil", """// No further writes after flushing the spool.
+		spool.replay.window = spool.writer.AvailableBuffer()
+		spool.writer = nil""")
+    body = body.replace("_, err := spool.file.Seek", """spool.replay = pebbleReplayWindow{
+		src: spool.file, window: spool.replay.window[:0],
+	}
+	_, err := spool.file.Seek""")
+    if body.count("io.ReadFull(spool.file,") != 3:
+        raise RuntimeError("unexpected spool reads")
+    body = body.replace("io.ReadFull(spool.file,", "io.ReadFull(&spool.replay,")
+    return write_position_overlay(tmp, source, text[:start] + reader + body + text[end:])
 
 
 def literal_regex_overlay(tmp):
@@ -1400,7 +1441,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS127.benchmark, FTS128.benchmark, FTS129.benchmark,
                                       FTS133.benchmark, FTS134.benchmark,
-                                      RPD132.benchmark, SUB001.benchmark,
+                                      RPD132.benchmark, RPD149.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
@@ -1504,6 +1545,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd149", choices=("parity", "race", "paired"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
@@ -1550,6 +1592,9 @@ if __name__ == "__main__":
     try:
         if args.rpd102:
             ok = paired_binaries(RPD102, compact_prefix_overlay, args.rpd102 != "paired", args.rpd102 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd149:
+            ok = paired_binaries(RPD149, spool_overlay, args.rpd149 != "paired", args.rpd149 == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd132:
             ok = compact_run(args.rpd132)

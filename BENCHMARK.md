@@ -49744,3 +49744,56 @@ and agree within 5% on time. Require at least 10% improvement in median
 time and median paired ratio for hit, miss and unicode. Allow at most
 5% slowdown elsewhere and no increase in bytes or allocations in any
 pair. Stop at the first failure.
+
+## CP4316 — RPD-149 buffered Pebble fallback replay — 2026-12-27
+
+[Redpanda segment_reader::data_stream](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/segment_reader.cc)
+configures a sequential file input buffer. RPD-055 covers remote chunk
+prefetch. Here the local Pebble generation save falls back to a spool
+after repeated concurrent mutations. buildPebbleGenerationSST normally
+reads an eight-byte header, then the key and the payload separately.
+After Flush the writer never writes again. The test overlay reuses its
+64 KiB available buffer across reads, resets on rewind and reads large
+destinations directly when the window is exhausted.
+
+Go 1.26.11 linux/amd64, `make rpd149-parity`. Each replay starts at
+offset zero and checks every 11-byte key and value, retained first
+payload and final EOF. Check all 15 shorter lengths of a 15-byte record
+separately, including EOF versus ErrUnexpectedEOF at field boundaries.
+The four boundary records each occupy exactly 64 KiB with framing.
+Allocations use testing.AllocsPerRun(5). A separate replay on a locked
+OS thread samples Linux /proc/thread-self/io syscr. Verify consecutive
+samples differ by one and subtract that diagnostic read. A negative
+result means unavailable. Counts include the final EOF probe and
+measure read calls, not physical disk I/O. Each block represents about
+five percentage points fewer reads.
+
+| Case | Records | Value bytes | Primary reads | Window reads | Allocations each | Read reduction |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| small | 512 | 32 | 1537 | 2 | 2049 | ████████████████████ 99.87% |
+| batch | 4096 | 128 | 12289 | 11 | 16385 | ████████████████████ 99.91% |
+| medium | 256 | 1024 | 769 | 6 | 1025 | ████████████████████ 99.22% |
+| empty | 0 | 0 | 1 | 1 | 1 |  0.00% |
+| one | 1 | 32 | 4 | 2 | 5 | ██████████ 50.00% |
+| zero | 16 | 0 | 33 | 2 | 49 | ███████████████████ 93.94% |
+| boundary | 4 | 65517 | 13 | 5 | 17 | ████████████ 61.54% |
+| large | 4 | 131072 | 13 | 9 | 17 | ██████ 30.77% |
+
+Timing and bytes remain unmeasured. The replay excludes capture and
+SST ingestion. The window extends the lifetime of 64 KiB per active
+spool and adds reader state. Before adoption, require peak and retained
+memory checks during concurrent dirty saves, end-to-end fallback
+measurements and error-path parity. The first refill prototype lost
+a simultaneous error. TestRPD149ReadError caught unexpected EOF instead
+of io.ErrClosedPipe. The revised reader returns the error on draining
+the final buffered bytes. Do not retry the original refill logic.
+
+Require parity and `make rpd149-race` before `make rpd149-paired` on
+clean synchronized master. Pin one CPU with all load averages below
+eight and at most eight runnable. Use eight alternating 200 ms pairs
+per workload per phase. Limit both arm spreads and ratio spread to 5%.
+Require unchanged pairs to match bytes and allocations and stay within
+5% on time. Require a 10% gain on both median time and median paired
+ratio for small, batch and medium, at most 5% slowdown elsewhere,
+and no increase in bytes or allocations in any pair. Stop at first
+failure.

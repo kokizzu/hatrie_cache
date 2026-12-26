@@ -71213,3 +71213,46 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Defer fts134-paired until host recovery. Load averages were
   12.31/14.60/13.66 with 10 runnable. No paired run started.
   Require unchanged controls before measuring the candidate.
+
+## CP4316 — RPD-149 Pebble generation replay — 2026-12-27
+
+- [x] Skipped HTTP binary stream reader reuse. No production caller
+  appeared since the earlier screen. The Pebble generation fallback
+  has a caller after repeated dirty captures. No previous buffered
+  spool replay attempt found in benchmark or failure history.
+- [x] At 05:55 six existing generation checks passed in 2.55s.
+  At 05:56 the expanded baseline passed 16 tests in 15.49s including
+  every truncation of a 15-byte record. The controller tests failed
+  first on missing RPD149 (6.10s), then all 75 passed (6.26s).
+  Verified 27 and 28 scratch directories removed and the three Make
+  entries by dry run.
+- [x] The initial parity run at 05:58 took 65.30s (43.89s and 18.53s
+  builds). Initial race passed at 06:01 in 126.27s (85.29s and
+  35.30s builds). Both scratch paths were removed. These results
+  missed a failure case. Reject the initial refill logic.
+- [x] TestRPD149ReadError reproduced unexpected EOF in place of
+  io.ErrClosedPipe when a refill returned six bytes with an error
+  (16.58s). Keep the error through partial drains. At 06:02 all
+  17 focused checks passed (16.75s) and test-fts073-controls passed
+  75 tests (5.36s). Verified 28 scratch directories absent. Rebuild
+  both arms for parity and race because the reader changed.
+- [x] At 06:04 corrected rpd149-parity passed eight workloads and
+  eight additional checks per arm. Waited 82.53s for a slot, ran
+  60.75s (43.31s and 16.30s builds). All 16 observations matched
+  the first comparison. Batch reads fell from 12,289 to 11 with
+  16,385 allocations per replay in either version. Verified removal.
+- [x] At 06:05 added TestRPD149Fallback because an existing mutation
+  test can succeed on retry without using the spool. Force both dirty
+  attempts, update, delete and insert during fallback, reload all 256
+  keys and check cleanup. Primary passed 18 tests in 15.90s. All 75
+  controller tests passed in 6.82s with 28 scratch paths absent.
+- [x] At 06:08 rpd149-race passed eight workloads and nine additional
+  checks per arm including forced fallback in 152.88s (79.26s and
+  67.76s builds). Verified removal and empty owned-temp audit.
+  Nine Redpanda audit tests passed. All 149 Redpanda rows mapped.
+  The ledger maps 904 IDs via 1,084 edges to 852 mechanisms (561
+  represented, 150 excluded, 141 held). Zero production eligible.
+- [ ] Check peak and retained memory on concurrent dirty saves. Gate
+  rpd149-paired on stable unchanged controls after host recovery
+  (20.56/19.73/17.42 and 20 runnable). Require end-to-end timing
+  before production. No production changes or paired runs in CP4316.

@@ -876,3 +876,4 @@ that each mapping covers the source's full scope and remains current.
 | compact-prefix-accumulation | RPD-148 | held | CP4313 | var_decoder::accept combines each seven-bit group. readCompactUvarint checks the full outer encoding for minimal width. |
 | sql-regex-capture-offsets | FTS-133 | held | CP4314 | Grok reads capture boundaries. SQL evalSQLRegexFunction builds all strings. Require paired time and byte checks for selective extraction. |
 | sql-regex-literal-match | FTS-134 | held | CP4315 | Use a byte search for plain literal boolean matches only. Anchored one-pass expressions can also report a complete prefix. Require paired timing and bytes. |
+| pebble-generation-read-window | RPD-149 | held | CP4316 | Buffer local fallback spool reads across record boundaries. Validate read counts, field truncation, retention and paired performance before adoption. |

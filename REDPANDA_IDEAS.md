@@ -27,7 +27,8 @@ CP4295 adds six compaction controls for 117 rows.
 CP4300 adds five segment index decisions for 122 rows.
 CP4307 adds nine batch cache decisions for 131 rows.
 CP4310 adds seven compression decisions for 138 rows.
-CP4313 adds ten wire decisions for 148 rows total. It remains a
+CP4313 adds ten wire decisions for 148 rows.
+CP4316 adds buffered generation replay for 149 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -248,6 +249,7 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-146 | [Preserve unknown tagged fields](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/kafka/protocol/wire.h) | consume_unknown_tag stores unknown fields by ID. CompactProtocol.decodeBody rejects unknown flags and bytes after the declared payload. | Exclude. Accepting extensions would change invalid-frame errors. Keep the existing response schema flag and bounds. |
 | RPD-147 | [Compute exact unsigned integer width](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/vint.h) | unsigned_vint::size counts seven-bit groups. compactUvarintSize already sizes request IDs, schema IDs and lengths before MarshalInto. | Represented. Preserve existing template boundary tests and the destination reuse contract. |
 | RPD-148 | [Accumulate integer groups while reading](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/vint.h) | var_decoder::accept combines each seven-bit group. readCompactUvarint checks the full outer encoding for minimal width. | Hold. REJ-COMPACT-PREFIX-NATIVE-001 increased the native frame. The packed variant tied native size only. Preserve overflow and read traces. Do not revive either schedule unchanged. |
+| RPD-149 | [Buffer sequential segment reads](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/segment_reader.cc) | Redpanda segment_reader::data_stream configures a read buffer. After optimistic capture retries, buildPebbleGenerationSST replays a local file with three separate reads per nonempty record. RPD-055 instead prefetches remote chunks. | Hold. Test reuse of the flushed writer buffer and preserve field-specific EOF behavior. No previous spool replay rejection found. Require paired timing, memory and end-to-end evidence before adoption. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -280,8 +282,8 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 148-row screen classifies no implementation-ready candidates,
-forty-four existing or partial overlaps, forty-three conditional or parked patterns,
+The current 149-row screen classifies no implementation-ready candidates,
+forty-four existing or partial overlaps, forty-four conditional or parked patterns,
 and sixty-one exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
