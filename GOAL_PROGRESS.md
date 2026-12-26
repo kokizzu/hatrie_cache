@@ -69645,3 +69645,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   including empty temp audits after every command. No delivery script ran.
 - [ ] Timing stays deferred. At 20:27 SGT load was 18.57/18.23/18.89
   with 14 runnable, above the unchanged host limits.
+
+## CP4234 — Delete bitmap ownership — 2026-12-26
+
+- [x] On faa143ed7, separated CH-12 and CH-005 SQL state from the
+  CH-U06 standalone codec and Round 2 C245 TTL scan. Corrected five
+  cache references to Engine CH-015. Preserved the failed run encoding
+  and sibling-load results in INSPIRATION_CROSSWALK.md.
+- [x] By 20:31 SGT the agent-tools test target passed 11 hatDataStructure
+  tests in 8.29s and 13 hatSql tests in 19.31s, both without queueing.
+  Covered sparse and legacy decoding, TTL, SQL compaction, restore and
+  manifest parity. At 20:32 both crosswalk checks passed in 0.22s total
+  with 153 unique Product rows and unchanged 90/106/120 reference counts.
+  All four immediate temp audits were empty.
+- [ ] Continue linked-row review. Zero new candidates in these four rows.
+  Global eligibility remains unresolved. No production changes or timing
+  runs. Host load 19.14/19.19/19.07 exceeded 8.

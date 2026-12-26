@@ -399,7 +399,7 @@ or partial overlaps, twenty-four conditional or parked patterns, and ten exclusi
   found. A caller can still construct separate instances with separate budgets,
   but no current owner or stranded-capacity profile demonstrates that problem.
   CH-008 measures warm hits (66.79 ns/op, zero bytes/allocations) against a
-  direct 64 KiB copy; it does not measure budget sharing. CH-015/C245's
+  direct 64 KiB copy; it does not measure budget sharing. CH-015's
   `MinAccesses` admission is a distinct mechanism: its cold path measured 1.095x
   the CPU and one extra byte, not a failure of capacity sharing. Do not retry
   it unchanged as a capacity fix. No RPD-018-specific failed implementation or
@@ -518,7 +518,7 @@ or partial overlaps, twenty-four conditional or parked patterns, and ten exclusi
   these APIs and no current historical-metadata owner. The focused CH-021 test
   verifies repeated reads of one part use one loader call. CH-008's warm 64 KiB
   cache hit is 66.79 ns/op versus 9,723 ns/op for direct loading (145.6x), with
-  65,536 data bytes retained. C245's opt-in `MinAccesses: 2` admission prevents
+  65,536 data bytes retained. CH-015's opt-in `MinAccesses: 2` admission prevents
   one-off whole-part retention; the measured cold path costs 10,143 ns/op versus
   9,263 ns/op for eager admission, while the default remains unchanged. The
   related C243 per-miss SHA-256 check was rolled back at about 3.6x slower with
@@ -557,7 +557,7 @@ or partial overlaps, twenty-four conditional or parked patterns, and ten exclusi
   parallel replica-range coordinator accepts an injected callback over opaque
   replica ranges, not an object-store range API. Existing tests cover whole-part
   loads, single-flight caching, and bounded prefetch, not byte-range requests.
-  CH-008/C245 benchmark history measures whole-part cache paths; there is no
+  CH-008/CH-015 benchmark history measures whole-part cache paths; there is no
   matched short-range/full-object workload. No RPD-010-specific failed attempt
   was found; C243's per-miss digest rollback is unrelated whole-part validation.
   RPD-015's chunk-cache residual depends on this same range-capable owner and is
@@ -583,7 +583,7 @@ or partial overlaps, twenty-four conditional or parked patterns, and ten exclusi
   production stayed unchanged. Do not retry either schedule
   unchanged. Reopen only with a materially different preregistered control
   method and a representative high-occupancy workload. CH-008 measures warm
-  hits and C245 measures cold admission (about 9.5% slower with
+  hits and CH-015 measures cold admission (about 9.5% slower with
   `MinAccesses: 2`); neither is an eviction/headroom candidate comparison.
   Keep the residual open only for a measured workload that shows scan cost or
   transient-memory pressure, while preserving victim order and avoiding a new
@@ -723,7 +723,7 @@ exclusions; the current fourth-pass totals are recorded above.
   count. This remains the existing remote-range pattern rather than a new row.
   Hatrie's `RemotePartCacheLoader` and `StorageTierReader.Read` still consume
   whole parts, with no non-test reader caller or object-range adapter; the
-  current CH-008/C245 results therefore cannot validate this optimization.
+  current CH-008/CH-015 results therefore cannot validate this optimization.
   Adding partial-range loader/cache behavior would change the storage contract.
 - Redpanda's per-database uncompressed LSM block-cache size and parallel SST
   pre-open settings are owner-specific. Hatrie's decoded columnar-block cache
@@ -784,7 +784,7 @@ acceptance gates; consult each source row before counting it as adopted.
 | `CH-U03` versioned partial aggregate wire states | Engine `CH-038`, `CH-039`; Backlog `CH-36`; Round 2 `C223`, `C223a`–`C223d` | Same aggregate-state family. `C223c` covers versioned transfer envelopes and `C223d` compact TDigest state; SQL `State`/`Merge` syntax in `CH-36` and `CH-U42`–`CH-U44` is a separate surface. Keep codec framing, sketch merge semantics, and SQL operators distinct. |
 | `CH-U04` external `DISTINCT` spill | Round 2 `C227`, `C228` | Related external-run substrate only: `C227` spills aggregate state and `C228` sorts runs, while `DISTINCT` must preserve exact equality, NULL, and deduplication semantics. |
 | `CH-U05` external window state | Round 2 `C220` (adjacent), `C225` | Adjacent window-query stages, not duplicate: CH-U05 streams bounded window state for direct `EXTERNAL` sources; C220 filters projected window values with post-window `QUALIFY` and keeps its callback path materialized. C225 covers repeated ordered frame state, not the same external spill path. Do not use C220's nested-query comparison as external-streaming evidence. |
-| `CH-U06` persistent lightweight delete bitmap | Engine `CH-005`; Backlog `CH-12`; Round 2 `C245` | Same bitmap family: `CH-005`/`CH-12` cover persistent delete state and compaction, while `C245` applies a vertical deletion read. Automatic typed-table part-manifest wiring remains a separate integration gap. |
+| `CH-U06` persistent lightweight delete bitmap | Engine `CH-005`; Backlog `CH-12`; Round 2 `C245` | CH-U06 owns the standalone HTDB1 codec used for persistence of the bitmap that C245 mutates. CH-12 owns a separate SQL mask, saved by CH-005 in HTDP1. See CP4234 below for the distinct operations and measurement boundaries. |
 | `CH-U07` mutation wait/status lifecycle | Engine `CH-006`; Backlog `CH-14`; Round 2 `C238` | Same mutation lifecycle family. The durable queue and terminal state are distinct from `C238`'s derived read-time progress estimates and `CH-14`'s dependency scheduling. |
 | `CH-U10` feedback-driven projection selection | Engine `CH-012`; Backlog `CH-17`; Round 2 `C237` | `CH-012` and `CH-17` directly overlap on projection advice. `C237` explains projection choice and is related observability, not the advisor itself. Current primary's `SQLProjectionAdvisor` records bounded diagnostics only when a caller explicitly sets the option; no non-test in-repository caller was found. The enabled query benchmark is `+0.5%` median CPU (within noise), `+5.6%` allocated bytes, and `+19` allocations per observed slow query; the default nil path is unchanged. Explicit `CostBasedRecommendations` is `1.01x` time and `1.23x` bytes with the same allocations, and never changes planning. The forecast API and ranking branch attempts were rejected as additive behavior and/or slower (`CP2399`/`CP2401`); do not retry them. This is diagnostic/advisory work, not a measured current-path optimization. Keep automatic planner action parked until a production caller workload and exact plan-equivalence evidence exist. See [advisor measurements](BENCHMARK.md#ch-17-workload-driven-projection-advisor), [cost-based ranking](BENCHMARK.md#ch-012-projection-advisor-cost), and [CP2399/CP2401](GOAL_PROGRESS.md#L53930). |
 | `CH-U11` data-skipping-index selection; `CH-U49` skip-index diagnostics | Backlog `CH-22`, `CH-23`, `CH-24`; Round 2 `C236` | `CH-23` is primary-key tuning; `CH-22`/`CH-24` and `C236` cover explain/telemetry. They are neighboring selection and observability tasks, not duplicate implementations. |
@@ -3744,3 +3744,31 @@ No new candidate qualified in these 14 rows. The audit verifies explicit
 records for all 61 unlinked Engine and 57 unlinked Backlog IDs. CP4182
 covers the 34 unlinked Round 2 IDs. These counts do not establish the
 global number of eligible optimizations.
+
+### Delete bitmap ownership — CP4234
+
+Four linked rows describe two representations with four separate operations.
+No new candidate qualified. Preserve the following evidence boundaries.
+
+- Backlog CH-12 packs the opt-in SQL patch mask in `typedTableDeleteBitmap`.
+  The existing compaction scheduler consumes that mask. At 100,000 rows
+  CH012_DELETE_BITMAP.md reports 13,568 versus 106,496 B/op for storage
+  construction. The earlier November 22 control v5 failed sibling load
+  (100% p95 against 25%). Keep that timing schedule closed.
+- Engine CH-005 saves this SQL state with an ordered key fingerprint.
+  `MarshalPatchStateWithManifest` binds the snapshot on request. No
+  automatic manifest caller was found. CH005_COMPACT_DELETE_BITMAP.md
+  records 2.19× slower cold marshal and 3.41× slower cold restore despite
+  the smaller snapshot. Preserve v1 reads and atomic mismatch rejection.
+- Product CH-U06 owns `hatDataStructure.PersistentDeleteBitmap`. The
+  adaptive codec in CH005_ADAPTIVE_DELETE_BITMAP.md belongs here despite
+  the filename. Its sparse round trip went from 114,148 to 47,658 ns.
+  Preserve legacy dense decoding. Keep the separate hatStorage run codec
+  closed per CHU06-LARGE-RUN-ENCODING-BOUND-001 in GOAL_PROGRESS.md.
+  It rejected 16,385 adjacent deletes under its own 64 MiB limit.
+- Round 2 C245 scans keys and expiry times against that standalone mask.
+  `ApplyVerticalTTLDeletesInto` took 114,738 ns with caller-owned storage
+  versus 2,155,322 ns reading full rows in BENCHMARK.md. No application
+  caller was found for this API or the standalone constructor. The
+  `BenchmarkC245RemotePartCacheCold` name instead identifies Engine
+  CH-015 admission, which has no TTL deletion dependency.
