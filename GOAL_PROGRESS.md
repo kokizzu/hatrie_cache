@@ -70710,3 +70710,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   GOFLAGS=-race (42.84s). RUN='^Test.*(Explain|Materialized|OptimizerTrace|PartitionOrder)'
   passed 80 tests in 2.04s. All temporary audits reported zero residue.
   Load 14.20/13.11/12.44 exceeded eight. No speed claim.
+
+## CP4293 — SQL package verification — 2026-12-27
+
+- [x] At 03:26 SGT on a13db52f1 with stored plan changes under review,
+  agent-tools test PKG=./hat/hatSql RUN='.' failed in 10.55s.
+  CH030 and CH037 runner assertions need one pinned CPU and the original
+  CPU count. The private umask also masked the deliberately insecure file
+  mode in the MU018 test. Direct test-mu018-exactly-once-sink passed
+  in 2.13s. Do not run all tests pinned because parallel decoding needs
+  multiple workers.
+- [x] Follow the earlier MZ035 split using make -s verify-sql-package
+  on Linux with taskset. Pin just the two runner checks and reuse the
+  Go build cache. At 03:28 both phases passed (10.28s and 2.59s).
+  After making the fixture mode explicit inside t.TempDir, agent-tools
+  heavy TARGET=verify-sql-package passed in 14.61s (11.63s and 2.79s)
+  including both runner checks with 32 host CPUs and one pinned CPU.
+  Both scratch directories were removed and temporary audits were clear.
+  This checks correctness only. Benchmark controls remain separate.

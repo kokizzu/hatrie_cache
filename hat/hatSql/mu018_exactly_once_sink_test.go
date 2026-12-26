@@ -326,8 +326,12 @@ func TestSQLSinkExactlyOnceDeduplicatesConcurrentSameKey(t *testing.T) {
 
 func TestFileSQLSinkExactlyOnceCheckpointStoreRejectsInsecureFiles(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "sink-checkpoints.json")
-	if err := os.WriteFile(path, []byte(`{"checkpoints":{}}`), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(`{"checkpoints":{}}`), 0o600); err != nil {
 		t.Fatalf("WriteFile() error = %v", err)
+	}
+	// A restrictive umask would otherwise leave this fixture private.
+	if err := os.Chmod(path, 0o644); err != nil {
+		t.Fatalf("Chmod() error = %v", err)
 	}
 	store, err := hatSql.NewFileSQLSinkExactlyOnceCheckpointStore(path)
 	if err != nil {

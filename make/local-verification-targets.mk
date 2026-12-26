@@ -11,6 +11,11 @@ verify-local-contract:
 verify-go:
 	./scripts/verify-go.sh
 
+# SQL tests include both parallel decoding and single-CPU runner contracts.
+.PHONY: verify-sql-package
+verify-sql-package:
+	python3 -B scripts/verify-sql-package.py
+
 verify-race:
 	./scripts/verify-race.sh
 
