@@ -70556,3 +70556,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Time and measure bytes using benchmark-fts111-membership-paired
   under CP4283. Host load 19.66/17.07/14.70 with 14 runnable at
   02:14 exceeded the limits. No receipt claimed or production edit.
+
+## CP4285 — delayed compact journal allocation — 2026-12-27
+
+- [x] At 02:18 SGT on 230ca7b01 six existing hatCache tests passed
+  in 2.10s. At 02:19 the unchanged decoder failed the three expected
+  allocation checks in 14.35s. The first test-only build missed the
+  errors import (1.92s). After correction 22 checks passed in 15.75s.
+- [x] At 02:22 the agent-tools test target for TestRPD102,
+  TestCommandJournalTailCompact and TestCompactCommandJournalRecordStaysSmall
+  passed 22 checks with legacy and pull comparisons in 14.29s after
+  a 135.40s shared benchmark wait. Temporary audits were empty.
+  Early mixed-family fallback saved one compact allocation in each of
+  three 10,000-record cases. See BENCHMARK.md for scope and gates.
+- [ ] Check RPD-102 extended pull and race parity before timing.
+  Load 12.70/13.84/14.06 exceeded 8. Production remains unchanged.
+- [x] Reconciled 834 IDs via 967 edges to 787 mechanisms (549
+  represented, 115 excluded, 123 held, zero eligible). The initial
+  Redpanda audit missed the required “rows total” declaration. Restored
+  that wording for the 102-row inventory.

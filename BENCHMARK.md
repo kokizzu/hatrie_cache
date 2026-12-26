@@ -48990,3 +48990,34 @@ parsing and execution via ExecuteSQLQueryParameters with the bound
 case using 2. Report the two groups separately. The six dense and
 mixed cases must each meet both 10% improvement thresholds.
 No timing or bytes result yet.
+
+## CP4285 — RPD-102 compact journal pull fallback — 2026-12-27
+
+The compact scalar tail benchmark documents an abandoned slice when
+a later command changes family. Redpanda iobuf append grows when its
+active fragment fills. Here the test decoder uses eight local records
+and only reserves the full slice after accepting record nine. Short
+successful tails copy into an exact slice after trailing validation.
+Empty tails retain nil storage. The full decoder still restarts at
+the beginning on fallback. The closed protobuf pool experiment used a
+different owner and failed unchanged controls. No pool is used here.
+
+On 230ca7b01, Go 1.26.11 linux/amd64, TestRPD102Allocations compared
+prebuilt SETINT bodies with one SETSTR substitution. AllocsPerRun(5)
+covers only the speculative compact decoder. For 10,000 records the
+allocation count fell from 1 to 0 at substitutions 2, 8 and 9. No
+increase was allowed at 1, 10 or 10,000 or on homogeneous batches of
+0, 1, 8, 9 and 10,000. TestRPD102Compact checks both wire versions,
+truncations, trailing data, input integrity and the current pull result.
+
+Before adoption require race and pull parity including malformed records,
+optional fields and structured values. Compare full pulls including body
+reads and fallback on the same eleven cases. Require all load averages
+below 8 and at most 8 runnable. Use eight alternating 200 ms pairs on
+one pinned CPU. Run unchanged controls for all cases first with matching
+bytes and allocations and each ratio within 5% of unity. Require both
+arm spreads and ratio spread within 5% throughout. For substitutions
+2, 8 and 9 require at least one allocation and 480,000 B/op saved.
+Require no increase in bytes or allocations elsewhere and at most 5%
+increase in both median time and median paired ratio everywhere.
+Stop on any failure. No timing, byte or production adoption claim.
