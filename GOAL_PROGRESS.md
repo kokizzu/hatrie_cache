@@ -70245,3 +70245,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run all three CP4263 timing schedules when host limits pass.
   Load 17.22/23.33/25.24 with eight runnable exceeded the load limit.
   No receipts created. Production remains unchanged.
+
+## CP4265 — Journal storage review — 2026-12-27
+
+- [x] Screened RPD-072 through RPD-077 against journal_segments.go,
+  archive validation, outbox pins and the Journal Byte-Budget Retention
+  benchmark. That workload never deletes files. The RPD-060 append
+  chunk experiment does not measure segment rotation.
+- [x] Two mechanisms already exist. Three would change pruning or write
+  admission. Parallel startup needs independent streams and evidence of
+  contention. No production edits or new performance claims.
+- [ ] Timing remains deferred. Load 12.49/16.89/21.84 with 12 runnable
+  exceeded the 8/8 gate. Keep existing schedules intact.
+- [x] At 00:22 the six catalog checks passed after correcting a second
+  total declaration that made the Redpanda audit read 71 instead of 77.
+  Redpanda classifications cover 77 unique IDs (28 overlap, 31 parked,
+  18 excluded). Globally 790 IDs map through 920 links to 753 mechanisms
+  (545 represented, 94 excluded, 114 held, zero eligible). Temporary
+  audits reported zero after every check.

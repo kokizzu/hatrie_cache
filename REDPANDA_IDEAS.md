@@ -15,7 +15,8 @@ reactor scheduler, bringing the total to 54. CP4220 adds chunk read-ahead
 and CP4230 adds incremental fetch sessions and offset write linger
 and CP4244 adds block reservations and overage reclamation for 59 rows.
 CP4257 adds six cluster property screens for 65 rows.
-CP4261 adds six fetch mechanisms for 71 rows total. It remains a
+CP4261 brought the inventory to 71 rows with six fetch mechanisms.
+CP4265 adds six storage mechanisms for 77 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -159,6 +160,12 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-069 | [Fixed read debounce](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#fetch_reads_debounce_timeout) waits for additional data below a requested byte minimum. | Journal subscribers specify a poll interval and event capacity without a minimum byte request. TestCommandJournalSubscriptionBroadcastsLiveAppend checks prompt fanout. | Exclude. A mandatory wait can delay delivery and change buffer overflow. RPD-057 concerns producer writes. No equivalent consumer threshold exists. |
 | RPD-070 | [Feedback-controlled fetch delay](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#fetch_pid_target_utilization_fraction) targets utilization of a scheduling group with [bounded debounce](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#fetch_pid_max_debounce_ms). | CommandJournalSubscription.poll has no dedicated reactor utilization signal. TestCommandJournalSubscriptionStopsWhenJournalCloses protects termination. | Hold. No measured polling bottleneck or comparable controller history. Process load cannot isolate subscriber demand. RPD-037 controls a separate quota. |
 | RPD-071 | [Shared fetch memory fraction](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_memory_share_for_fetch) budgets read buffers across requests. | CommandJournalSubscribeOptions.Buffer applies per reader. TestCommandJournalSubscriptionRejectsBufferOverflow checks individual admission. | Exclude a new global refusal or waiting policy. TT-015 limits workers, not bytes. RPD-066 preserves independent reader limits. No shared-budget result was found. |
+| RPD-072 | [Size-based segment roll](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#log_segment_size) | rotateSegmentIfFullLocked checks SegmentMaxBytes on the active file. TestSegmentedCommandJournalPrunesOldestWholeSegments covers the resulting archives. | Represented. RPD-060 compared append chunks within a file. Its 64 KiB slowdown gives no reason to alter segment boundaries. |
+| RPD-073 | [Randomize roll thresholds across partitions](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#log_segment_size_jitter_percent) | Journal options select a fixed threshold. TestSegmentedCommandJournalRetainsCatchUpAcrossSnapshotCompaction exercises replay across those boundaries. | Exclude. Jitter changes which whole records survive count-based pruning. No measured synchronized roll bottleneck was found. |
+| RPD-074 | [Roll a segment by lifetime](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#log_segment_ms) | rotateSegmentLocked supports explicit rotation. TestSegmentedCommandJournalPinsUnacknowledgedOutboxRecords covers protected archives. | Exclude. A timer adds rotations and can advance pruning on sparse journals. SQL query-log rotation has no journal replay obligation. |
+| RPD-075 | [Limit retained log bytes](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#retention_bytes) | pruneSegmentsLocked stats archives under RetainedBytes and respects outbox and projection pins. TestSegmentedCommandJournalRetainsWithinByteBudget covers the limit. | Represented. BenchmarkSegmentedCommandJournalRetention measures scans without deletion. Skipping stats would hide errors or stale sizes. No equivalent faster scan established. |
+| RPD-076 | [Bound startup replay across independent partitions](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#storage_max_concurrent_replay) | scanCommandJournalSetWithEncryption carries previousSequence across files. TestSegmentedCommandJournalRejectsMisnamedSegmentBounds covers archive validation. | Park until independent journals share a measured startup queue. One ordered stream cannot freely reorder callbacks or first errors. Preserve the excluded-segment validation covered by RPD-066. |
+| RPD-077 | [Reserve disk capacity by partition segment count](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#storage_reserve_min_segments) | TT-016 checks free space before saves. RetainedSegments governs deletion in pruneSegmentsLocked. Neither reserves space for future appends. | Exclude. A new capacity requirement could reject successful writes. RPD-058 concerns spill accounting. No journal reservation timing can justify changing admission. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -191,9 +198,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 71-row screen classifies no implementation-ready candidates,
-twenty-six existing or partial overlaps, thirty conditional or parked patterns,
-and fifteen exclusions. RPD-002's remote upload/backup residual is now parked
+The current 77-row screen classifies no implementation-ready candidates,
+twenty-eight existing or partial overlaps, thirty-one conditional or parked patterns,
+and eighteen exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

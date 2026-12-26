@@ -772,3 +772,9 @@ that each mapping covers the source's full scope and remains current.
 | short-query-suppression | FTS-090 | excluded | CP4263 | A minimum length of four hides key for ke. |
 | swap-edit-cost | FTS-091 | excluded | CP4263 | Treating a swap as one edit admits priority for xroirity. |
 | suggestion-frequency-filter | FTS-092 | excluded | CP4263 | Dropping candidates changes tie suppression on valuex. |
+| journal-size-roll | RPD-072 | represented | CP4265 | Configured byte thresholds already rotate active journal files. |
+| journal-roll-jitter | RPD-073 | excluded | CP4265 | Varying archive boundaries changes count-based retention. |
+| journal-age-roll | RPD-074 | excluded | CP4265 | Time-based rotation changes sparse journal archive lifetimes. |
+| journal-byte-retention | RPD-075 | represented | CP4265 | Archive byte accounting already honors protected segments. |
+| partition-replay-concurrency | RPD-076 | held | CP4265 | A single journal needs ordered checkpoint validation and callbacks. |
+| journal-segment-reserve | RPD-077 | excluded | CP4265 | A new segment reserve could reject writes that currently succeed. |
