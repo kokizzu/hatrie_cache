@@ -9,6 +9,63 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_json_import_required_checks(self):
+        spec = gate.JSON_IMPORT
+        self.assertEqual(spec.cells, ("json16", "json8192", "ndjson16", "ndjson8192", "mixed"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/json-import-002/controls.jsonl"))
+        self.assertEqual(spec.test_pattern, "^Test(JSONImport|ExternalTablesImportJSON|ExternalTablesRegisterCopiesCallerRows)")
+        self.assertEqual(gate.selector(spec, "json16/owned"), "^BenchmarkJSONImportRecovery$/^json16$/^owned$")
+        line = "BenchmarkJSONImportRecovery/ndjson8192/owned  10  12000000 ns/op  5400000 B/op  150000 allocs/op"
+        self.assertEqual(gate.parse(line, "ndjson8192/owned", spec), (12000000, 5400000, 150000))
+        names = ["JSONImportStreamNullRows", "ExternalTablesRegisterCopiesCallerRows"]
+        names.extend("JSONImportWorkloads/" + cell for cell in spec.cells)
+        for check in ("OwnedRegistrationAllocationBudget", "PreservesLegacySemantics",
+                      "FailureAtomicityAndValidationOrder", "InputAndGetOwnership", "ConcurrentSnapshots"):
+            for fmt in ("json", "ndjson"):
+                names.append(f"ExternalTablesImportJSON{check}/{fmt}")
+        output = "\n".join(f"--- PASS: Test{name} (0s)" for name in names)
+        gate.verify_checks(output, spec)
+        for name in names:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks(output.replace(f"PASS: Test{name} ", f"SKIP: Test{name} "), spec)
+
+    def test_json_import_limits(self):
+        def passes(cell, ns, size, count):
+            return gate.stable([((100, 100, 10), (ns, size, count))] * 10, cell, gate.JSON_IMPORT)
+        for cell in ("json16", "ndjson16", "mixed", "json8192", "ndjson8192"):
+            limit, size, count = (100, 99, 9) if cell.endswith("8192") else (102, 100, 10)
+            self.assertTrue(passes(cell, limit, size, count))
+            self.assertFalse(passes(cell, limit + 1, size, count))
+            self.assertFalse(passes(cell, limit, size + 1, count))
+            self.assertFalse(passes(cell, limit, size, count + 1))
+        pairs = ([((100, 100, 10), (100, 90, 9))] * 4
+                 + [((100, 100, 10), (101, 90, 9))] * 2
+                 + [((102, 100, 10), (102, 90, 9))] * 4)
+        self.assertFalse(gate.stable(pairs, "json8192", gate.JSON_IMPORT))
+
+    def test_json_import_mixed_control_before_owned(self):
+        spec = gate.JSON_IMPORT
+        for unstable in (True, False):
+            with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
+                path = Path(tmp) / "controls.jsonl"
+                calls = []
+
+                def sample(cell):
+                    calls.append(cell)
+                    if unstable and len(calls) == 105:
+                        return 110, 100, 10
+                    return (90, 90, 9) if cell.endswith("/owned") else (100, 100, 10)
+
+                self.assertEqual(gate.json_schedule(path, sample, dict, {}, spec), not unstable)
+                self.assertEqual(path.with_name("comparison.jsonl").exists(), not unstable)
+                for cell in spec.cells:
+                    self.assertEqual(calls[:105].count(cell + "/primary"), 21)
+                    self.assertEqual(calls.count(cell + "/owned"), 0 if unstable else 11)
+                if not unstable:
+                    self.assertEqual(calls[-4:], ["mixed/primary", "mixed/owned", "mixed/owned", "mixed/primary"])
+                with self.assertRaises(FileExistsError):
+                    gate.json_schedule(path, sample, dict, {}, spec)
+
     def test_csv_import_required_checks(self):
         spec = gate.CSV_IMPORT
         self.assertEqual(spec.cells, ("16/primary", "8192/primary", "8192/reader"))

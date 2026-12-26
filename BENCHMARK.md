@@ -70,6 +70,15 @@ time regression at 8,192 rows, at most 1.02× on small and mixed cases,
 no median heap or allocation regression and strict reductions in both
 on large inputs. Recheck race, vet and package parity before adoption.
 
+Run `benchmark-sql-json-import-paired` in the exclusive benchmark slot
+on clean synchronized master. Require the streaming null-row regression,
+caller isolation, both formats' allocation, semantics, failure, ownership
+and concurrency checks, and all five workload parity checks. Complete
+primary versus primary for every workload before any owned-row warmup.
+Use the same pinned binary and check both the median of paired ratios
+and the ratio of median times. Keep controls.jsonl and comparison.jsonl
+in `recovery-artifacts/json-import-002/`. Do not repeat a claimed run.
+
 On cb3924841 with the corrected test fixture, Go 1.26.11 linux/amd64,
 `make test-sql-json-import-recovery` passed. Each arm performs five
 imports of 128 rows into fresh registries. Both use the same field

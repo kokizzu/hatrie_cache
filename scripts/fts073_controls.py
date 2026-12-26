@@ -75,6 +75,16 @@ CSV_IMPORT = Protocol(
      "ExternalTablesRegisterCopiesCallerRows"),
     test_pattern="^Test(CSVImportRecovery|ExternalTablesRegisterCopiesCallerRows)",
     parity_prefix="CSVImportRecoveryParity/", candidate="recovered")
+JSON_IMPORT = Protocol(
+    "BenchmarkJSONImportRecovery", ("json16", "json8192", "ndjson16", "ndjson8192", "mixed"),
+    Path("recovery-artifacts/json-import-002/controls.jsonl"), "Test",
+    ("JSONImportStreamNullRows", "ExternalTablesRegisterCopiesCallerRows") + tuple(
+        f"ExternalTablesImportJSON{check}/{fmt}"
+        for check in ("OwnedRegistrationAllocationBudget", "PreservesLegacySemantics",
+                      "FailureAtomicityAndValidationOrder", "InputAndGetOwnership", "ConcurrentSnapshots")
+        for fmt in ("json", "ndjson")),
+    test_pattern="^Test(JSONImport|ExternalTablesImportJSON|ExternalTablesRegisterCopiesCallerRows)",
+    parity_prefix="JSONImportWorkloads/", candidate="owned")
 
 
 def selector(spec, cell):
@@ -117,16 +127,20 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec.benchmark == CSV_IMPORT.benchmark:
+        if spec.benchmark in (CSV_IMPORT.benchmark, JSON_IMPORT.benchmark):
             reader = cell == "8192/reader"
-            limit = 1.05 if reader else 1.0
+            large = cell in ("8192/primary", "json8192", "ndjson8192")
+            if spec.benchmark == JSON_IMPORT.benchmark:
+                limit = 1.0 if large else 1.02
+            else:
+                limit = 1.05 if reader else 1.0
             if median(ratios) > limit or median(b) > limit * median(a):
                 return False
             old_bytes, old_count = (median(row[i] for row in left) for i in (1, 2))
             new_bytes, new_count = (median(row[i] for row in right) for i in (1, 2))
             if reader:
                 return new_bytes <= limit * old_bytes
-            if cell == "8192/primary":
+            if large:
                 return new_bytes < old_bytes and new_count < old_count
             return new_bytes <= old_bytes and new_count <= old_count
         if spec == IP_JSON:
@@ -289,6 +303,7 @@ if __name__ == "__main__":
     group.add_argument("--entries-json", dest="spec", action="store_const", const=ENTRIES)
     group.add_argument("--csv-export", dest="spec", action="store_const", const=CSV_EXPORT)
     group.add_argument("--csv-import", dest="spec", action="store_const", const=CSV_IMPORT)
+    group.add_argument("--json-import", dest="spec", action="store_const", const=JSON_IMPORT)
     args = parser.parse_args()
     try:
         raise SystemExit(0 if run(args.spec or FTS073) else 1)

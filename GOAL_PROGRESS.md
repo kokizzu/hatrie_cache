@@ -69753,3 +69753,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Add stable paired controls for the five corrected workloads and
   verify package parity before adopting either path. Load was
   25.63/24.99/22.42 against 8. No new timing or production change.
+
+## CP4240 — Paired JSON and NDJSON import runner — 2026-12-26
+
+- [x] Three tests failed on missing JSON import support before the
+  change. At 21:05 SGT on 353036283 with the pending runner all 26
+  test-fts073-controls cases passed in 3.12s. Covered 17 required
+  checks, both time medians, strict large-input savings, replay refusal
+  and an unstable final mixed-row control preventing candidate timing.
+  Verified both receipt ignore rules and an unrelated negative case.
+  Reused CP4239's unchanged Go fixture, race and vet results.
+- [ ] The exclusive benchmark-sql-json-import-paired target waited
+  15.89s for the slot and stopped in 0.24s before setup. Host load
+  20.98/22.97/22.18 and 16 runnable exceeded 8. No receipts or scratch
+  remained. Three immediate temp audits were empty. Wait for stable
+  controls, matched measurements and package parity before adoption.
