@@ -17,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    csv-import) fixtures=(hat/hatSql/external_csv_recovery_test.go) ;;
     csv-export) fixtures=(hat/hatSql/external_csv_export_test.go) ;;
     entries-json) fixtures=(hat/hatMonitoring/entries_json_test.go) ;;
     ip-json) fixtures=(hat/hatSql/ip_json_test.go) ;;
@@ -48,6 +49,13 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == csv-import ]]; then
+    go test -count=1 -v -run '^Test(CSVImportRecovery|ExternalTablesRegisterCopiesCallerRows|ExternalTablesImportCSVReader|ExternalTablesImportExportAndScanCSVAndJSON|CH047Parallel|SQLRowBinaryParallel|StreamJSONEachRowAndCSV)' ./hat/hatSql | tee checks.log
+    for name in CSVImportRecoveryParity CSVImportRecoveryParity/16 CSVImportRecoveryParity/8192 CSVImportRecoveryBudget CSVImportRecoveryContract ExternalTablesRegisterCopiesCallerRows; do
+        grep -Fq -- "--- PASS: Test$name " checks.log
+    done
+    exit 0
+fi
 if [[ ${1:-} == csv-export ]]; then
     HATRIE_CSV_EXPORT_ALLOC=1 go test -count=1 -v -run '^Test(CSVExport|ExternalTablesImportExportAndScanCSVAndJSON)' ./hat/hatSql | tee checks.log
     for name in CSVExportSnapshot CSVExportReuse CSVExportAllocations ExternalTablesImportExportAndScanCSVAndJSON; do

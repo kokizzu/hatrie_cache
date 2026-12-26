@@ -69692,3 +69692,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   18.05/22.40/20.86 with 12 runnable on 32 CPUs. No scratch or receipt
   remained. All three immediate temp audits were empty. Wait for the
   registered host limits before time and heap qualification.
+
+## CP4237 — Recover missing CSV byte import work — 2026-12-26
+
+- [x] Verified 4af991a17 still uses ReadAll and public Register. The
+  older local acceptances did not reach this implementation. Recovered
+  the parser from preserved snapshot ef1dd4ffb and inspected its third
+  parent for tests and 70 historical samples without restoring the
+  stash. Used the existing registerExternalTable helper in tests only.
+  See BENCHMARK.md for independent controls and recalculated ratios.
+- [x] Baseline at 20:47 SGT passed 28 checks with one expected budget
+  failure (1,181 vs 1,181 allocations, 19.53s). The two additional
+  large-field, ownership and concurrent snapshot tests passed in 19.26s.
+  At 20:49 the isolated test-sql-csv-import-recovery target passed 33
+  checks in 49.19s without queueing. Verified scratch removal. The
+  fixture saved 386 allocations over 128 rows with identical snapshots.
+- [x] Both catalog checks passed in 0.16s. CH-U21 now explicitly links
+  adjacent Backlog CH-47. Coverage is 153 Product rows and 90/151,
+  107/163 and 120/154 direct links. The 151 gaps do not imply eligibility.
+  All five immediate temp audits were empty.
+- [ ] Qualify the recovered import against primary and bounded reader
+  using stable paired controls, then check race, vet and package parity.
+  Load 25.50/21.84/20.76 exceeded 8. No production change or timing.

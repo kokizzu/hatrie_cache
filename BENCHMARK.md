@@ -50,6 +50,50 @@ under `recovery-artifacts/entries-json-001/`. An unstable control prevents
 even the direct encoder warmup. Each comparison must save at least one
 median allocation, including the empty page.
 
+## SQL CSV byte import recovery 001
+
+CP4237 found that master 4af991a17 still calls ReadAll and Register.
+The November SQLCSV-IMPORT-READALL-REUSE-001 and SQLCSV-IMPORT-OWNED-ROWS-001
+acceptances were local. Recover the two together in a test fixture using
+the existing private registration helper with cloneRows disabled only
+for fresh importer-owned maps. Keep header errors pending until the
+parser finishes, preserve parse errors, unbounded fields, atomic replacement
+and detached snapshots. Public Register must still clone caller maps.
+
+Require exact output and errors, plus at least one allocation saved per
+row versus current ImportCSV at 128 rows. Reuse the original 16 and 8,192
+row multiline inputs. Before promotion require stable unchanged controls
+under the bitmap JSON host and ten-pair rules. Compare full publication
+against primary at both sizes and the bounded reader at 8,192 rows.
+Require no median time, B/op or allocation regression against primary
+and strictly lower B/op and allocations on the large case. Require at
+most 1.05× reader median time and bytes. Run race, vet and package
+checks before adoption. Historical results cannot qualify this build.
+
+On 4af991a17 with the pending fixture, Go 1.26.11 linux/amd64,
+`make test-sql-csv-import-recovery` passed. Five calls per arm on
+128 multiline-fixture rows, including a new registry on each call,
+measured 1,181 allocations for primary and 795 for recovery (−32.7%).
+
+| 128 rows | Allocations | Approximate count, 50 per block |
+| --- | ---: | --- |
+| Primary | 1,181 | ████████████████████████ |
+| Recovery | 795 | ████████████████ |
+
+Historical audit only. Recomputed medians of seven alternating paired
+ratios per row from November 20 paired-large, paired-small, paired-reader
+and owned-registration candidate-large and candidate-small logs. Each
+ratio divides the local change by its own control. Do not multiply
+these ratios or infer a current latency gain.
+
+| Change / control | Rows | ns/op | B/op | allocs/op |
+| --- | ---: | ---: | ---: | ---: |
+| Reuse / ReadAll | 16 | 0.8799 | 0.8806 | 0.8929 |
+| Reuse / ReadAll | 8,192 | 0.9443 | 0.8701 | 0.8889 |
+| Reuse / bounded reader | 8,192 | 0.8643 | 0.9420 | 0.8889 |
+| Owned / cloning registration | 16 | 0.6988 | 0.6851 | 0.7843 |
+| Owned / cloning registration | 8,192 | 0.6845 | 0.5587 | 0.7501 |
+
 ## SQL CSV export screen 001
 
 CH-U21 covers streaming input. SQLCSV-IMPORT-READALL-REUSE-001 changed
