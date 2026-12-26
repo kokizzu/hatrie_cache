@@ -17,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    rpd061|rpd061-race) fixtures=(hat/hatAudit/rpd061_writer_test.go) ;;
     fts081) fixtures=(hat/hatSql/fts081_suggestion_test.go) ;;
     ch031-path) fixtures=(hat/hatSql/ch031_materialize_path_test.go) ;;
     json-export|json-export-race) fixtures=(hat/hatSql/external_json_export_test.go) ;;
@@ -53,6 +54,26 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == rpd061 || ${1:-} == rpd061-race ]]; then
+    flags=()
+    if [[ $1 == rpd061-race ]]; then flags=(-race); fi
+    source_file=hat/hatAudit/audit.go
+    for arm in primary encoder; do
+        echo "arm=$arm"
+        if [[ $arm == encoder ]]; then
+            # Change only the archived copy. Sink delivery distinguishes marshal and writer errors.
+            test "$(grep -Fc 'if logger.writer != nil {' "$source_file")" = 1
+            sed -i '/if logger.writer != nil {/a\        if len(logger.sinks) == 0 { return json.NewEncoder(logger.writer).Encode(event) }' "$source_file"
+            grep -Fq 'return json.NewEncoder(logger.writer).Encode(event)' "$source_file"
+        fi
+        go test "${flags[@]}" -count=1 -v ./hat/hatAudit | tee "$arm.log"
+        grep -q '^--- PASS: TestRPD061Delivery ' "$arm.log"
+        for cell in plain escaped details large redacted; do
+            grep -q -- "--- PASS: TestRPD061Writer/$cell " "$arm.log"
+        done
+    done
+    exit 0
+fi
 if [[ ${1:-} == fts081 ]]; then
     go test -count=1 -v -run '^Test(FTS081|LintSQLReturnsParserDiagnosticRange)' ./hat/hatSql | tee checks.log
     grep -q '^--- PASS: TestFTS081Suggestions ' checks.log

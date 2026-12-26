@@ -1,4 +1,11 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-rpd061-audit race-rpd061-audit
+test-rpd061-audit:
+	bash scripts/test_primary_fixtures.sh rpd061
+
+race-rpd061-audit:
+	bash scripts/test_primary_fixtures.sh rpd061-race
+
 .PHONY: test-fts081-parser
 test-fts081-parser:
 	python3 -B scripts/fts073_controls.py --fts081-parity

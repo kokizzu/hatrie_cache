@@ -48316,3 +48316,36 @@ load 33.86/32.95/28.99 with 7 runnable tasks. No receipt was created.
 Resume on a clean synchronized primary after the host gate opens.
 The runner requires all five cases to pass unchanged controls before
 candidate timing and checks both median times and median paired ratios.
+
+## RPD-061 synchronous audit writer — 2026-12-26
+
+`make -s test-rpd061-audit` on 89bd44e76 runs the full hatAudit tests
+on an archived primary and then changes only the disposable copy.
+When a writer exists and there are no sinks, the candidate sends one
+line through go-json v0.10.6 NewEncoder instead of copying Marshal
+output and appending a newline. Sink delivery keeps its original path
+because writer failures allow sink processing while encoding errors do
+not. TestRPD061Delivery verifies both errors and subsequent recovery.
+
+TestRPD061Writer compares exact bytes, write count and retained events,
+then measures 100 accepted calls to Log per case with a fixed timestamp,
+a full recent-event ring and io.Discard. One block is one allocation.
+
+| Event | Primary allocs/op | Encoder allocs/op | Primary | Encoder |
+| --- | ---: | ---: | --- | --- |
+| plain | 3 | 1 | ███ | █ |
+| escaped | 3 | 1 | ███ | █ |
+| details | 4 | 2 | ████ | ██ |
+| large | 3 | 1 | ███ | █ |
+| redacted | 3 | 1 | ███ | █ |
+
+No timing or B/op result yet. Before adoption, run race checks and
+compare the same five cases plus writer-with-sink and writerless controls.
+Keep input construction outside timing. Require three load averages
+below 8 and at most 8 runnable tasks. Run ten alternating AB/BA pairs
+per case, one worker, one second per arm. Require both unchanged arms
+and paired ratios within 5% max/min spread on every case before candidate
+timing. Require the same stability on comparison, at least 10% lower
+median ns/op for plain and escaped, no slowdown above 5% elsewhere and
+no increase in median bytes or allocations. Keep file buffering, sink
+ordering, immediate error propagation and sampling unchanged.

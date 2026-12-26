@@ -13,7 +13,8 @@ post-read-error CPU-spin case, for 50 rows. CP4187 adds three distinct Cloud
 Topics storage patterns; CP4197 adds RPD-054 for R2's deficit-weighted
 reactor scheduler, bringing the total to 54. CP4220 adds chunk read-ahead
 and CP4230 adds incremental fetch sessions and offset write linger
-and CP4244 adds block reservations and overage reclamation for 59 rows total. It remains a
+and CP4244 adds block reservations and overage reclamation for 59 rows.
+CP4257 adds six cluster property screens for 65 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -145,6 +146,12 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-057 | [Group coordinator append linger](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#group_coordinator_append_linger_ms) batches nearby offset writes, sends isolated writes immediately and excludes transactional writes. | TR-07 adaptiveGroupCommitWindow uses current queue depth and retains the full configured window when no other job waits. TestTR007AdaptiveGroupCommitWindowUsesQueuePressure fixes that behavior. RPD-001 covers size and age batching. Neither uses recent interarrival gaps. | Park. TR-007 measured 1.12× on 16 writers with a no-op sync hook, not sparse offset commits. C201 adaptive async flush was reverted at 2.8–3.0× slower. No matching coordinator caller found. Require an existing compatible batching policy and matched sparse and burst latency, sync counts, ordering and durability checks. |
 | RPD-058 | [Refill disk reservations in blocks](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#datalake_scheduler_disk_reservation_block_size) when a translator scheduler exhausts its local share. | CH-U25 sqlSpillQuota.reserve charges exact live bytes per path under one query mutex. TestSQLSpillQuotaTracksLiveBytesAndReleasesPath checks release. C230 and C231 cover memory admission. | Park. Unused block tails could deny a sibling spill. No scheduler-level disk allocator or matching failed block experiment found. Require measured lock pressure and exact fallback, refunds and cleanup. The 0.94× quota CPU ratio is within noise. |
 | RPD-059 | [Multiply the disk overage](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#datalake_disk_usage_overage_coeff) to reclaim extra space for writes between monitor ticks. | RPD-011 trims before pressure. This acts after excess usage. RemotePartCache.makeRoomLocked evicts on admission and TestRemotePartCachePinsAndEvictsLowestPriorityFirst protects victim choice. CH-U25 holds live spill files. | Park. No matching periodic reclaim loop with disposable victims found. Early eviction changes cache hits and live spills cannot be dropped. Require an existing compatible policy and measured overshoot. Neither unstable RPD-011 control measured periodic reclamation. |
+| RPD-060 | [append_chunk_size](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#append_chunk_size) — Tune append size to balance disk calls against buffering. | CommandJournal already uses 128 KiB batches and one final sync. TestCompactCommandJournalRecordBatchLaterChunkFailureRollsBack covers partial failure. | Represented. BenchmarkJournalWALChunkSize10K shows 64 KiB was 1.07x slower and 256 KiB used 1.76x more heap than 128 KiB. Keep this separate from RPD-057 flush timing. |
+| RPD-061 | [audit_client_max_buffer_size](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#audit_client_max_buffer_size) — Bound the memory used by the audit client. | Hatrie writes synchronous JSONL. Instead of introducing a queue or cap, test eliminating the intermediate line copy in AuditLogger.Log when no export sink exists. HTTP monitoring and gRPC call this path. | Hold. TestRPD061Writer saved two allocations per accepted event in five cases. No matching prior encoder failure found. TR-48 sampling and the T242 context hook do not measure JSONL formatting. Require stable controls. |
+| RPD-062 | [audit_queue_drain_interval_ms](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#audit_queue_drain_interval_ms) — Batch audit delivery on a drain timer. | TestRPD061Delivery observes immediate writer errors and continued sink delivery. Encoding failures suppress sink calls. | Exclude. A timer changes failure visibility and shutdown loss. TR-48 sampling is optional and cannot authorize delayed writes. |
+| RPD-063 | [aggregate_metrics](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#aggregate_metrics) — Sum metric samples across selected labels. | The operator frontier exporter reports individual operator lag. TestMonitoringPrometheusMetricsExposeOperatorFrontierLag and the MZ-43 registry tests protect that distinction. | Exclude. Label removal changes monitoring output and summed lag cannot recover individual frontiers. CP4143 registry comparisons were within noise. |
+| RPD-064 | [cloud_io_admission_control_reservation](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#cloud_io_admission_control_reservation) — Reserve I/O slots by traffic group and reclaim idle lanes after a dwell interval. | TT-015 limits concurrent prefetch workers across calls. TestTT015RemotePartCacheGlobalPrefetchConcurrency covers the cap. Uploads do not share this pool. | Hold. No measured mixed read and upload contention on a shared owner. RPD-012 fair scheduling and RPD-036 byte quotas do not establish safe slot borrowing. |
+| RPD-065 | [cloud_topics_compaction_commit_interval_bytes](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#cloud_topics_compaction_commit_interval_bytes) — Commit accumulated output at an extent boundary after crossing a byte threshold. | CH-U35 tracks whole compaction jobs. TestCHU35CompactionControllerContextCancellationRequeues protects retries. RPD-006 fences replacement publication. | Exclude. Partial extent publication would change recovery and visibility. T216's slower full cycle gives no evidence for a new metastore protocol. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -177,13 +184,13 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 59-row screen classifies no implementation-ready candidates,
-twenty-three existing or partial overlaps, twenty-six conditional or parked patterns,
-and ten exclusions. RPD-002's remote upload/backup residual is now parked
+The current 65-row screen classifies no implementation-ready candidates,
+twenty-four existing or partial overlaps, twenty-eight conditional or parked patterns,
+and thirteen exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
-dispositions, not unique implementation-ready optimizations; the global
-cross-catalog eligible count remains unknown.
+dispositions, not unique implementation-ready optimizations. The global
+count is maintained in [the ledger](CATALOG_ADOPTION.md).
 
 ## 2026-12-26 CP4197 — Redpanda R2 runtime screen
 

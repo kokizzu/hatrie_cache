@@ -751,3 +751,9 @@ that each mapping covers the source's full scope and remains current.
 | posting-update-repair | TT-024 | held | CP4254 | CP4210 rejected stale positions after an update. |
 | roaring-snapshot-decode | TR-58 | held | CP4254 | Lookup timings do not validate decoding. Require materially different stable controls. |
 | suggestion-edit-band | FTS-081 | held | CP4256 | Exact parser parity on five cases and fewer implicit alias allocations. Public query timing awaits stable controls. |
+| wal-append-chunks | RPD-060 | represented | CP4257 | Existing 128 KiB chunks balance heap and write count while preserving a single final sync. |
+| audit-line-buffer | RPD-061 | held | CP4257 | Direct JSONL encoding saved two allocations in writer-only tests. Timing remains open. |
+| audit-timer-drain | RPD-062 | excluded | CP4257 | Delayed delivery changes synchronous error reporting. |
+| label-aggregation | RPD-063 | excluded | CP4257 | Aggregation loses per-operator lag visibility. |
+| reserved-io-lanes | RPD-064 | held | CP4257 | Prefetch and upload do not share a measured worker pool. |
+| extent-commit | RPD-065 | excluded | CP4257 | Committing partial compaction output changes recovery boundaries. |

@@ -70092,3 +70092,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   timing. Both planned receipt ignores matched and an unrelated name
   did not. Four immediate temporary audits were empty. Verified removal
   of the overlay directory. Run the published schedule once load permits.
+
+## CP4257 — Redpanda resource controls and audit writer — 2026-12-26
+
+- [x] Added RPD-060 through RPD-065 from the Redpanda cluster properties.
+  Existing WAL chunk tests and the 10k-record comparison support retaining
+  128 KiB. Timer batching, collapsing labels and incremental publication
+  change behavior. No shared slot owner was found for reservation lanes.
+- [x] On 89bd44e76 test-rpd061-audit passed all 13 baseline hatAudit
+  checks by 22:52 SGT in 16.37s. Extended the fixture and compared
+  primary and direct encoding in a private copy by 22:53 in 17.40s.
+  No queue delay. Both scratch directories were removed and immediate
+  temporary audits were empty. All five writer cases saved two allocations
+  per accepted event. See BENCHMARK.md for scope and the timing plan.
+- [x] At 23:07 SGT race-rpd061-audit passed both archived arms after
+  652.45s queued and 24.43s running. Scratch removed and temporary audit
+  empty. Six catalog checks passed in 0.89s after correcting the obsolete
+  unknown-count assertion. The ledger maps 767 IDs via 897 links to 732
+  mechanisms (542 represented, 82 excluded, 108 held, zero eligible).
+- [ ] Qualify RPD-061 under matched timing controls. Load
+  16.55/21.32/24.99 with 12 runnable exceeded 8/8. No production change.

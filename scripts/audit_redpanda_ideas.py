@@ -63,7 +63,7 @@ def validate_document(markdown: str, document: Path) -> list[str]:
         "second pass adds five patterns",
         "third pass adds three patterns",
         "fourth pass adds one pattern",
-        "global cross-catalog eligible count remains unknown",
+        "global count is maintained in [the ledger](catalog_adoption.md)",
     )
     for phrase in required_phrases:
         if phrase not in normalized:
@@ -113,7 +113,7 @@ def run_self_test() -> int:
         "First pass recorded 23 rows; second pass adds five patterns; "
         "third pass adds three patterns; fourth pass adds one pattern, "
         "for 32 rows total. "
-        "The global cross-catalog eligible count remains unknown. "
+        "The global count is maintained in [the ledger](CATALOG_ADOPTION.md). "
         "https://docs.redpanda.com "
         "https://www.redpanda.com\n"
         + rows
@@ -134,7 +134,12 @@ def run_self_test() -> int:
     errors = validate_document(missing_host, ROOT / "REDPANDA_IDEAS.md")
     assert any("official source host missing" in error for error in errors)
 
-    print("Redpanda idea audit self-test: 7 cases passed")
+    stale = document.replace("count is maintained in [the ledger](CATALOG_ADOPTION.md)",
+                             "cross-catalog eligible count remains unknown")
+    errors = validate_document(stale, DOCUMENT)
+    assert any("scope phrase missing" in error for error in errors)
+
+    print("Redpanda idea audit self-test: 9 cases passed")
     return 0
 
 
