@@ -30,12 +30,13 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 68 patterns from
-Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, and Vespa. Those patterns overlap
-the primary catalogs and one another; they are not added to the core 670 row
-total and do not change the unknown unique eligible count. Its catalog
-crosswalk validator maps all 68 rows. The 2026-12-20, 2026-12-25, and
-2026-12-26 current-source screens found no additional ready behavior-preserving owner;
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 71 patterns from
+Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, and Vespa. Those
+patterns overlap the primary catalogs and one another; they are not added to
+the 673-row primary gross total and do not change the unknown unique eligible
+count. Its catalog crosswalk validator maps all 71 rows. The 2026-12-20,
+2026-12-25, and 2026-12-26 current-source screens found no additional ready
+behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
 CP4161 added a conditional block-local Tantivy codec row, and CP4162 added a
 separate generated tie-breaker field row after deduplicating current automaton
@@ -47,6 +48,9 @@ CP4186 added RPD-050 for Redpanda's post-read-error CPU-spin fix and FTS-068
 for Elastic's min-competitive TopN threshold. Hatrie has no matching Redpanda
 Raft error loop; the Elastic threshold already overlaps the current SQL
 columnar Top-N path. Neither adds an implementation candidate.
+CP4187 added RPD-051 through RPD-053 and FTS-069 through FTS-071. All six
+were screened against current owners, adoption, benchmark evidence, and prior
+failures; none clears the behavior-preserving implementation gate.
 CP4154's current-source FTS screen also checked Tantivy's
 membership-only constant scoring and posting rank, plus Lucene's Hunspell
 loader, against TT-024 and the Go ASCII lowercase path; none had a matching
@@ -61,12 +65,12 @@ ranked retrieval, not a separate product feature row. The supplementary
 Materialize I/O screen below records two patterns outside the core source-row
 total; they do not change the unknown unique eligible count.
 
-The 2026-12-25 eighth Redpanda source pass brought that inventory to 35 rows;
-CP4154's ninth pass adds two current-source patterns, for 37 rows. These are
-source-local counts; the source audit checks sequential IDs and local links.
-The row-level semantic crosswalk remains incomplete, so no current unique
-eligible count is claimed. The historical 847 open-or-unverified figure is
-not a fresh count.
+The current Redpanda inventory contains 53 rows. CP4187's 51–53 rows are
+included in that source-local count; the source audit checks sequential IDs
+and local links. The primary gross total is 673 rows, excluding supplementary
+Engine ID `CH-014b`. The row-level semantic/adoption crosswalk remains
+incomplete, so no current unique eligible count is claimed. The historical
+847 open-or-unverified figure is not a fresh count.
 
 ### Combined checklist M065 — incremental window maintenance
 
@@ -1698,25 +1702,29 @@ opt-in APIs out of the behavior-preserving optimization count. Evidence:
 
 ## Remaining crosswalk work
 
-- Map every remaining row in Engine Ideas, Inspiration Backlog, and Inspiration
-  Round 2 to current implementation owners, tests, benchmark evidence, prior
-  failures, and overlapping IDs. Engine rows `CH-018` through `CH-023` and
-  `MZ-035` have earlier engine-only screens; `TT-029` through `TT-047` and
-  `TT-049` are screened in the table below. TT-048 is mapped under the separate
-  T246 source-to-source review. These source-to-source screens do not alter the
-  reverse-reference count, which tracks links from Product Idea Gaps only. Exact
-  Product Idea Gaps row coverage remains 153/153 (CP3243).
+- Reconcile source-row identity and adoption against current implementation
+  owners, tests, benchmark evidence, prior failures, and overlap. Product Idea
+  Gaps coverage is exact at 153/153. CP4187's current reverse-reference audit
+  reports Engine 88/151, Backlog 98/163, and Round 2 120/154: 63, 65, and 34
+  rows respectively lack a direct Product Idea Gaps reference (162 total).
+  These are link gaps, not eligibility counts. The stale Engine locator IDs
+  `CH-018`, `CH-019`, `CH-020`, `CH-022`, and `CH-023` were screened in
+  CP3652–CP3653; CP4183's first five rows overlap the CP3652 review and are not
+  a new slice. CP4182 screened all 34 unlinked Round 2 rows at 0/34
+  eligible. Continue with the remaining Backlog identity/adoption evidence and
+  any source rows not already covered by a dated review.
 - Historical audit on 2026-12-19 after the TT-049 source mapping: 87/151
   Engine Ideas, 95/163 Backlog, and 111/154 Round 2 audit IDs were referenced
   by Product Idea Gaps. It listed 64, 68, and 43 unreferenced IDs respectively
-  (175 total); those counts are superseded by the 2026-12-23 result below.
-- Latest audit rerun on 2026-12-23 after the T235/T236 source mapping: 87/151
+  (175 total); those counts are superseded by the 2026-12-23 historical
+  snapshot, which is itself superseded by the current CP4187 audit above.
+- Prior audit rerun on 2026-12-23 after the T235/T236 source mapping: 87/151
   Engine Ideas, 96/163 Backlog, and 119/154 Round 2 audit IDs are referenced
   by Product Idea Gaps. It lists 64, 67, and 35 unreferenced IDs respectively
   (166 total). The TT-029 through TT-047 and
   TT-049 screens, MZ-035, and source-to-source T246/TT-048 reviews do not
-  change these reverse-reference counts. The `verify-inspiration` audit still
-  finds 652 primary catalog IDs. These audit
+  change these reverse-reference counts. These are historical counts and are
+  superseded by CP4187 above. These audit
   IDs include supplementary entries:
   Engine Ideas has 150 primary rows
   plus `CH-014b`, and Round 2 has 150 primary rows plus `C223a`–`C223d`. These
@@ -1728,14 +1736,13 @@ opt-in APIs out of the behavior-preserving optimization count. Evidence:
   The corrected parser reads both
   inline labeled references and the Materialize table's dedicated catalog
   columns; the CP3243–CP3247 totals omitted those columns.
-  Every remaining row still needs source-level status, owner, caller, test,
-  benchmark, failure, and overlap reconciliation.
-- Reconcile source checkboxes with current-primary code before counting open
+- Product Idea Gaps reverse-reference counts do not encode adoption. Reconcile
+  source checkboxes and prose with current-primary code before counting open
   ideas; keep rejected, deferred, adopted, and unverified states distinct.
-- Continue expanding the 32-row Redpanda catalog and recover any additional FTS-product source
-  ideas from repository history and the goal notes; map each new row to a
-  current owner, tests, benchmark evidence, failures, and overlaps before
-  counting it as eligible.
+- Redpanda currently has 53 rows and the supplementary FTS map has 71. Expand
+  either inventory only when a distinct source mechanism is found; map it to
+  current owners, tests, benchmark evidence, failures, and overlaps before
+  considering implementation.
 - Derive a unique eligible count only after that mapping is complete.
 
 ### Direct overlaps without a Product Idea Gaps row
@@ -3383,7 +3390,7 @@ production optimizations.
 | `T-U55` min/max zone-map data skipping | Engine `CH-002` (physical sparse-mark/part pruning, adjacent); Backlog `CH-06` (sparse-mark cache, adjacent); no matching Round 2 or Redpanda row | The generic `ZoneMapIndex` source is already on primary, but has no non-test caller. SQL numeric `ColumnarNumericSegments` already uses segment minima and maxima for production range pruning, so the generic index is not integrated with that path. Historical generic API measurements range from 10.7x faster for clustered equality to 4.13x slower for raw-value-copy build; candidates still require row verification. Do not reapply the old source commit or count these microbenchmarks as an end-to-end production gain. See [benchmark and disposition](BENCHMARK.md#rej-tu55-zone-map-unintegrated-new-api-001) and [history reconciliation](GOAL_PROGRESS.md). |
 
 The row map now covers **53 of 53** Tarantool entries. The five catalogs contain
-669 primary rows (670 audit IDs when supplementary Engine `CH-014b` is included).
+673 primary rows (674 audit IDs when supplementary Engine `CH-014b` is included).
 They overlap; owner, caller, test, benchmark, failure, and
 deduplication reconciliation across all five catalogs remains open. No fresh
 unique eligible-optimization count is claimed.
