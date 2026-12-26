@@ -1,0 +1,4 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch030_dynamic_map_exists_aa_test.go:224:55: undefined: initial
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL

@@ -1,0 +1,50 @@
+=== RUN   TestCH030DynamicMapExistsAAHostGateParsing
+--- PASS: TestCH030DynamicMapExistsAAHostGateParsing (0.00s)
+=== RUN   TestCH030DynamicMapExistsAAResourcesEqual
+=== RUN   TestCH030DynamicMapExistsAAResourcesEqual/same_reported_integer_metrics
+=== RUN   TestCH030DynamicMapExistsAAResourcesEqual/same_reported_metrics_across_rounding_boundary
+=== RUN   TestCH030DynamicMapExistsAAResourcesEqual/different_reported_bytes
+=== RUN   TestCH030DynamicMapExistsAAResourcesEqual/different_reported_allocations
+=== RUN   TestCH030DynamicMapExistsAAResourcesEqual/empty_arm
+--- PASS: TestCH030DynamicMapExistsAAResourcesEqual (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAResourcesEqual/same_reported_integer_metrics (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAResourcesEqual/same_reported_metrics_across_rounding_boundary (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAResourcesEqual/different_reported_bytes (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAResourcesEqual/different_reported_allocations (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAResourcesEqual/empty_arm (0.00s)
+=== RUN   TestCH030DynamicMapExistsAASetup
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_1024_presence_10_paths_1
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_1024_presence_10_paths_2
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_1024_presence_10_paths_8
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_1024_presence_10_paths_32
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_1024_presence_75_paths_1
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_1024_presence_75_paths_2
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_1024_presence_75_paths_8
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_1024_presence_75_paths_32
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_10000_presence_10_paths_1
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_10000_presence_10_paths_2
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_10000_presence_10_paths_8
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_10000_presence_10_paths_32
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_10000_presence_75_paths_1
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_10000_presence_75_paths_2
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_10000_presence_75_paths_8
+=== RUN   TestCH030DynamicMapExistsAASetup/rows_10000_presence_75_paths_32
+--- PASS: TestCH030DynamicMapExistsAASetup (1.27s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_1024_presence_10_paths_1 (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_1024_presence_10_paths_2 (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_1024_presence_10_paths_8 (0.01s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_1024_presence_10_paths_32 (0.03s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_1024_presence_75_paths_1 (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_1024_presence_75_paths_2 (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_1024_presence_75_paths_8 (0.01s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_1024_presence_75_paths_32 (0.06s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_10000_presence_10_paths_1 (0.01s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_10000_presence_10_paths_2 (0.01s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_10000_presence_10_paths_8 (0.05s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_10000_presence_10_paths_32 (0.29s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_10000_presence_75_paths_1 (0.01s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_10000_presence_75_paths_2 (0.03s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_10000_presence_75_paths_8 (0.08s)
+    --- PASS: TestCH030DynamicMapExistsAASetup/rows_10000_presence_75_paths_32 (0.66s)
+PASS
+ok  	hatrie_cache/hat/hatSql	1.282s

@@ -1,0 +1,50 @@
+=== RUN   TestCH030ExecutionStepsRejectsExcessWork
+--- PASS: TestCH030ExecutionStepsRejectsExcessWork (0.00s)
+=== RUN   TestCH030ExecutionStepsBoundQuery
+--- PASS: TestCH030ExecutionStepsBoundQuery (0.00s)
+=== RUN   TestCH030ExecutionStepsRejectsNegativeBudget
+--- PASS: TestCH030ExecutionStepsRejectsNegativeBudget (0.00s)
+=== RUN   TestCH030ExecutionStepsDisablesResultCache
+--- PASS: TestCH030ExecutionStepsDisablesResultCache (0.00s)
+=== RUN   TestCH030JSONPathLiteralEvaluation
+--- PASS: TestCH030JSONPathLiteralEvaluation (0.00s)
+=== RUN   TestCH030JSONPathParameterIsPrepared
+--- PASS: TestCH030JSONPathParameterIsPrepared (0.00s)
+=== RUN   TestCH030JSONPathDynamicPathFallsBackToRuntimeParsing
+--- PASS: TestCH030JSONPathDynamicPathFallsBackToRuntimeParsing (0.00s)
+=== RUN   TestCH030JSONPathInvalidLiteralKeepsEvaluationError
+--- PASS: TestCH030JSONPathInvalidLiteralKeepsEvaluationError (0.00s)
+=== RUN   TestCH030MapColumnLookupPreservesMissingAndNull
+--- PASS: TestCH030MapColumnLookupPreservesMissingAndNull (0.00s)
+=== RUN   TestCH030MapColumnRejectsMalformedLayout
+--- PASS: TestCH030MapColumnRejectsMalformedLayout (0.00s)
+=== RUN   TestCH030MapSubcolumnQueryUsesSelectedPathsAndMatchesRowExecution
+--- PASS: TestCH030MapSubcolumnQueryUsesSelectedPathsAndMatchesRowExecution (0.00s)
+=== RUN   TestCH030MapSubcolumnQueryPreservesNullAndMissingResults
+--- PASS: TestCH030MapSubcolumnQueryPreservesNullAndMissingResults (0.00s)
+=== RUN   TestCH030DynamicMapExistsCandidateParity
+=== RUN   TestCH030DynamicMapExistsCandidateParity/2_paths
+=== RUN   TestCH030DynamicMapExistsCandidateParity/8_paths
+=== RUN   TestCH030DynamicMapExistsCandidateParity/32_paths
+--- PASS: TestCH030DynamicMapExistsCandidateParity (0.00s)
+    --- PASS: TestCH030DynamicMapExistsCandidateParity/2_paths (0.00s)
+    --- PASS: TestCH030DynamicMapExistsCandidateParity/8_paths (0.00s)
+    --- PASS: TestCH030DynamicMapExistsCandidateParity/32_paths (0.00s)
+=== RUN   TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes
+=== RUN   TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one')
+=== RUN   TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one')_OR_JSON_EXISTS(src.doc,_'$.profile.two')
+=== RUN   TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one')_OR_src.id_=_2
+=== RUN   TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one')_AND_JSON_EXISTS(src.doc,_'$.two')
+=== RUN   TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one')_OR_JSON_EXISTS(src.other,_'$.two')
+=== RUN   TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one')_OR_JSON_EXISTS(src.doc,_src.path)
+=== RUN   TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one')_OR_JSON_VALUE(src.doc,_'$.two')_=_'yes'
+--- PASS: TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes (0.00s)
+    --- PASS: TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one') (0.00s)
+    --- PASS: TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one')_OR_JSON_EXISTS(src.doc,_'$.profile.two') (0.00s)
+    --- PASS: TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one')_OR_src.id_=_2 (0.00s)
+    --- PASS: TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one')_AND_JSON_EXISTS(src.doc,_'$.two') (0.00s)
+    --- PASS: TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one')_OR_JSON_EXISTS(src.other,_'$.two') (0.00s)
+    --- PASS: TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one')_OR_JSON_EXISTS(src.doc,_src.path) (0.00s)
+    --- PASS: TestCH030DynamicMapExistsCandidateRejectsUnsupportedShapes/JSON_EXISTS(src.doc,_'$.one')_OR_JSON_VALUE(src.doc,_'$.two')_=_'yes' (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.009s

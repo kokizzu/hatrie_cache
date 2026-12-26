@@ -1,0 +1,7 @@
+# hatrie_cache/hat/hatSchema [hatrie_cache/hat/hatSchema.test]
+hat/hatSchema/tt024_text_proximity_index_test.go:128:22: cannot use rows (variable of type []Row) as []hatSql.Row value in argument to assertTT024IDs
+hat/hatSchema/tt024_text_proximity_index_test.go:163:21: cannot use rows (variable of type []Row) as []hatSql.Row value in argument to assertTT024IDs
+ok  	hatrie_cache/hat/hatSql	0.096s
+ok  	hatrie_cache/hat/hatCache	0.111s
+FAIL	hatrie_cache/hat/hatSchema [build failed]
+FAIL

@@ -1,0 +1,6 @@
+=== RUN   TestTT024TextIndexUpdateDeltaThreadCPUCalibration
+    tt024_text_index_update_delta_thread_cpu_linux_test.go:48: TT024_THREAD_CPU_CONTROL=DEFER stage=setup pair=0 load=8.92/7.74/7.62 runnable=7 cpus=32 failed=load1
+    tt024_text_index_update_delta_thread_cpu_linux_test.go:48: fresh internal 8/8 host gate deferred before setup or next pair
+--- SKIP: TestTT024TextIndexUpdateDeltaThreadCPUCalibration (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSchema	0.004s

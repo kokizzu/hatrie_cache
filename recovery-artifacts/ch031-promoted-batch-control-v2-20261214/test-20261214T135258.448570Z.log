@@ -1,0 +1,41 @@
+=== RUN   TestCH031PromotedBatchControlV2
+    ch031_promoted_batch_control_v2_test.go:33: CH031V2 gate phase=control point=before workload=1 pair=1 load=6.51/6.04/6.56 runnable=8 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:77: CH031V2 arm workload=1 phase=control pair=1 side=same_a ns/op=515 B/op=752 allocs/op=4
+    ch031_promoted_batch_control_v2_test.go:79: CH031V2 arm workload=1 phase=control pair=1 side=same_b ns/op=499 B/op=752 allocs/op=4
+    ch031_promoted_batch_control_v2_test.go:81: CH031V2 gate phase=control point=after workload=1 pair=1 load=6.63/6.07/6.57 runnable=5 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:33: CH031V2 gate phase=control point=before workload=1 pair=2 load=6.63/6.07/6.57 runnable=4 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:77: CH031V2 arm workload=1 phase=control pair=2 side=same_a ns/op=504 B/op=752 allocs/op=4
+    ch031_promoted_batch_control_v2_test.go:79: CH031V2 arm workload=1 phase=control pair=2 side=same_b ns/op=503 B/op=752 allocs/op=4
+    ch031_promoted_batch_control_v2_test.go:81: CH031V2 gate phase=control point=after workload=1 pair=2 load=6.68/6.10/6.58 runnable=8 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:33: CH031V2 gate phase=control point=before workload=1 pair=3 load=6.68/6.10/6.58 runnable=7 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:77: CH031V2 arm workload=1 phase=control pair=3 side=same_a ns/op=515 B/op=752 allocs/op=4
+    ch031_promoted_batch_control_v2_test.go:79: CH031V2 arm workload=1 phase=control pair=3 side=same_b ns/op=509 B/op=752 allocs/op=4
+    ch031_promoted_batch_control_v2_test.go:81: CH031V2 gate phase=control point=after workload=1 pair=3 load=6.94/6.16/6.59 runnable=5 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:33: CH031V2 gate phase=control point=before workload=1 pair=4 load=6.94/6.16/6.59 runnable=5 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:77: CH031V2 arm workload=1 phase=control pair=4 side=same_a ns/op=505 B/op=752 allocs/op=4
+    ch031_promoted_batch_control_v2_test.go:79: CH031V2 arm workload=1 phase=control pair=4 side=same_b ns/op=527 B/op=752 allocs/op=4
+    ch031_promoted_batch_control_v2_test.go:81: CH031V2 gate phase=control point=after workload=1 pair=4 load=6.87/6.16/6.59 runnable=4 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:33: CH031V2 gate phase=control point=before workload=2 pair=1 load=6.87/6.16/6.59 runnable=3 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:77: CH031V2 arm workload=2 phase=control pair=1 side=same_a ns/op=818 B/op=1104 allocs/op=5
+    ch031_promoted_batch_control_v2_test.go:79: CH031V2 arm workload=2 phase=control pair=1 side=same_b ns/op=809 B/op=1104 allocs/op=5
+    ch031_promoted_batch_control_v2_test.go:81: CH031V2 gate phase=control point=after workload=2 pair=1 load=7.20/6.24/6.61 runnable=7 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:33: CH031V2 gate phase=control point=before workload=2 pair=2 load=7.20/6.24/6.61 runnable=6 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:77: CH031V2 arm workload=2 phase=control pair=2 side=same_a ns/op=917 B/op=1104 allocs/op=5
+    ch031_promoted_batch_control_v2_test.go:79: CH031V2 arm workload=2 phase=control pair=2 side=same_b ns/op=790 B/op=1104 allocs/op=5
+    ch031_promoted_batch_control_v2_test.go:81: CH031V2 gate phase=control point=after workload=2 pair=2 load=7.77/6.40/6.66 runnable=5 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:33: CH031V2 gate phase=control point=before workload=2 pair=3 load=7.77/6.40/6.66 runnable=4 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:77: CH031V2 arm workload=2 phase=control pair=3 side=same_a ns/op=866 B/op=1104 allocs/op=5
+    ch031_promoted_batch_control_v2_test.go:79: CH031V2 arm workload=2 phase=control pair=3 side=same_b ns/op=836 B/op=1104 allocs/op=5
+    ch031_promoted_batch_control_v2_test.go:81: CH031V2 gate phase=control point=after workload=2 pair=3 load=7.63/6.39/6.66 runnable=4 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:33: CH031V2 gate phase=control point=before workload=2 pair=4 load=7.63/6.39/6.66 runnable=3 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:77: CH031V2 arm workload=2 phase=control pair=4 side=same_a ns/op=793 B/op=1104 allocs/op=5
+    ch031_promoted_batch_control_v2_test.go:79: CH031V2 arm workload=2 phase=control pair=4 side=same_b ns/op=888 B/op=1104 allocs/op=5
+    ch031_promoted_batch_control_v2_test.go:81: CH031V2 gate phase=control point=after workload=2 pair=4 load=7.58/6.40/6.66 runnable=4 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:33: CH031V2 gate phase=control point=before workload=4 pair=1 load=7.58/6.40/6.66 runnable=6 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:77: CH031V2 arm workload=4 phase=control pair=1 side=same_a ns/op=1585 B/op=1936 allocs/op=7
+    ch031_promoted_batch_control_v2_test.go:79: CH031V2 arm workload=4 phase=control pair=1 side=same_b ns/op=1476 B/op=1936 allocs/op=7
+    ch031_promoted_batch_control_v2_test.go:81: CH031V2 gate phase=control point=after workload=4 pair=1 load=7.57/6.44/6.67 runnable=11 cpus=32 status=skip failed=runnable
+    ch031_promoted_batch_control_v2_test.go:81: CH031V2 host gate failed at after workload=4 pair=1: runnable
+--- SKIP: TestCH031PromotedBatchControlV2 (59.25s)
+PASS
+ok  	hatrie_cache/hat/hatSql	59.261s

@@ -1,0 +1,13 @@
+=== RUN   TestCH031PromotedBatchControlV2
+    ch031_promoted_batch_control_v2_test.go:33: CH031V2 gate phase=control point=before workload=1 pair=1 load=5.87/6.31/6.89 runnable=3 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:77: CH031V2 arm workload=1 phase=control pair=1 side=same_a ns/op=535 B/op=752 allocs/op=4
+    ch031_promoted_batch_control_v2_test.go:79: CH031V2 arm workload=1 phase=control pair=1 side=same_b ns/op=519 B/op=752 allocs/op=4
+    ch031_promoted_batch_control_v2_test.go:81: CH031V2 gate phase=control point=after workload=1 pair=1 load=6.12/6.36/6.91 runnable=4 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:33: CH031V2 gate phase=control point=before workload=1 pair=2 load=6.12/6.36/6.91 runnable=3 cpus=32 status=pass failed=
+    ch031_promoted_batch_control_v2_test.go:77: CH031V2 arm workload=1 phase=control pair=2 side=same_a ns/op=507 B/op=752 allocs/op=4
+    ch031_promoted_batch_control_v2_test.go:79: CH031V2 arm workload=1 phase=control pair=2 side=same_b ns/op=533 B/op=752 allocs/op=4
+    ch031_promoted_batch_control_v2_test.go:81: CH031V2 gate phase=control point=after workload=1 pair=2 load=5.95/6.32/6.89 runnable=9 cpus=32 status=skip failed=runnable
+    ch031_promoted_batch_control_v2_test.go:81: CH031V2 host gate failed at after workload=1 pair=2: runnable
+--- SKIP: TestCH031PromotedBatchControlV2 (11.77s)
+PASS
+ok  	hatrie_cache/hat/hatSql	11.775s

@@ -1,0 +1,11 @@
+=== RUN   TestTT024TextIndexUpdateDeltaThreadCPUCalibration
+    tt024_text_index_update_delta_thread_cpu_linux_test.go:38: thread-CPU calibration is opt-in through the host-gated Make target
+--- SKIP: TestTT024TextIndexUpdateDeltaThreadCPUCalibration (0.00s)
+=== RUN   TestTT024TextIndexUpdateDeltaThreadCPUAccounting
+--- PASS: TestTT024TextIndexUpdateDeltaThreadCPUAccounting (0.00s)
+=== RUN   TestTT024TextIndexUpdateDeltaThreadCPUScheduleAndHostGate
+--- PASS: TestTT024TextIndexUpdateDeltaThreadCPUScheduleAndHostGate (0.00s)
+=== RUN   TestTT024TextIndexUpdateDeltaThreadCPUControlAndCandidateGates
+--- PASS: TestTT024TextIndexUpdateDeltaThreadCPUControlAndCandidateGates (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSchema	0.004s

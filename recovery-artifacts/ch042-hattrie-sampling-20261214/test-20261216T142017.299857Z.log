@@ -1,0 +1,16 @@
+=== RUN   TestCH042HatTrieTableSampleMeasurement
+    ch042_hattrie_sampling_test.go:598: host_gate=pass stage=before setup load=3.19/3.35/4.64 runnable=4 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch042_hattrie_sampling_test.go:651: host_gate=pass stage=before pair 1 load=3.19/3.35/4.64 runnable=3 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch042_hattrie_sampling_test.go:651: host_gate=pass stage=before pair 2 load=3.19/3.35/4.64 runnable=4 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch042_hattrie_sampling_test.go:651: host_gate=pass stage=before pair 3 load=3.10/3.33/4.63 runnable=4 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch042_hattrie_sampling_test.go:651: host_gate=pass stage=before pair 4 load=3.10/3.33/4.63 runnable=4 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch042_hattrie_sampling_test.go:651: host_gate=pass stage=before pair 5 load=3.09/3.32/4.62 runnable=7 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch042_hattrie_sampling_test.go:651: host_gate=pass stage=before pair 6 load=3.09/3.32/4.62 runnable=3 host_cpus=32 process_cpus=1 gomaxprocs=1
+    ch042_hattrie_sampling_test.go:688: phase=control checksum=b7eef64aa6ab7594 ns_per_query A=[1.332350052631579e+07 1.3028564220779222e+07 1.318615680263158e+07 1.3168290789473685e+07 1.3738038438356165e+07 1.408487647887324e+07] B=[1.3307954434210526e+07 1.3090693688311689e+07 1.2964409782051282e+07 1.5288362621212121e+07 1.3348632533333333e+07 1.330428355263158e+07] A_over_B=[1.0011681804429162 0.9952539209142186 1.0171042896906342 0.8613277376874288 1.0291719697916946 1.0586723007784407] spreads=0.0811/0.1793/0.2291
+    ch042_hattrie_sampling_test.go:689: phase=control median_bytes_per_query A=[9.126984e+06 9.126984e+06 9.126984e+06 9.126984e+06 9.126984e+06 9.126984e+06] B=[9.126984e+06 9.126984e+06 9.126984e+06 9.126984e+06 9.126984e+06 9.126984e+06] median_allocs_per_query A=[132047 132047 132047 132047 132047 132047] B=[132047 132047 132047 132047 132047 132047]
+    ch042_hattrie_sampling_test.go:694: phase=control p80_bytes_per_query A=[9.126984e+06 9.126984e+06 9.126984e+06 9.126984e+06 9.126984e+06 9.126984e+06] B=[9.126984e+06 9.126984e+06 9.126984e+06 9.126984e+06 9.126984e+06 9.126984e+06] p80_allocs_per_query A=[132047 132047 132047 132047 132047 132047] B=[132047 132047 132047 132047 132047 132047]
+    ch042_hattrie_sampling_test.go:700: measurement spread exceeded 5%; close this schedule before using its result
+--- FAIL: TestCH042HatTrieTableSampleMeasurement (14.61s)
+FAIL
+FAIL	hatrie_cache/hat/hatCache	14.616s
+FAIL

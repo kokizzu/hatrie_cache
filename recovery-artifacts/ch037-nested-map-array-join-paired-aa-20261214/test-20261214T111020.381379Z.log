@@ -1,0 +1,6 @@
+=== RUN   TestCH037NestedMapArrayJoinPairedAA
+    ch037_nested_map_array_join_paired_aa_test.go:167: host_gate=defer stage=before setup load=10.72/7.44/6.54 runnable=5 cpus=32 failed=load1
+    ch037_nested_map_array_join_paired_aa_test.go:168: host gate deferred before setup; no timing samples collected
+--- SKIP: TestCH037NestedMapArrayJoinPairedAA (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.007s

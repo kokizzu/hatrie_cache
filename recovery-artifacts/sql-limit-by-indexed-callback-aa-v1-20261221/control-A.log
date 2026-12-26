@@ -1,0 +1,10 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkSQLLimitByIndexedCallback/control         	      40	   8795648 ns/op	 8690663 B/op	   41653 allocs/op
+BenchmarkSQLLimitByIndexedCallback/control         	      44	   8722265 ns/op	 8690668 B/op	   41654 allocs/op
+BenchmarkSQLLimitByIndexedCallback/control         	      44	   8737572 ns/op	 8690686 B/op	   41654 allocs/op
+BenchmarkSQLLimitByIndexedCallback/control         	      42	   8905394 ns/op	 8690683 B/op	   41654 allocs/op
+BenchmarkSQLLimitByIndexedCallback/control         	      44	   8225800 ns/op	 8690676 B/op	   41654 allocs/op
+PASS

@@ -1,0 +1,54 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatDataStructure
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkFrontierReadHoldSafeSince/active=0 	146183290	         8.275 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=0 	146073802	         8.201 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=0 	130537981	         8.235 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=0 	139738042	         8.355 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=0 	145163305	         8.149 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=0 	125739404	         8.779 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=0 	149543972	         8.087 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=0 	139475632	         8.555 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=1 	30807122	        36.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=1 	32949325	        35.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=1 	33965360	        34.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=1 	34513099	        36.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=1 	33665424	        35.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=1 	33548815	        35.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=1 	34038661	        34.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=1 	34380939	        34.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=8 	24717568	        49.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=8 	23546467	        49.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=8 	24574215	        50.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=8 	23194255	        50.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=8 	24837590	        49.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=8 	24420193	        49.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=8 	24180199	        50.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=8 	24583705	        50.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=64         	 2395878	       488.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=64         	 2539615	       481.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=64         	 2472927	       524.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=64         	 2330049	       498.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=64         	 2618287	       470.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=64         	 2470480	       502.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=64         	 2148908	       486.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSince/active=64         	 2499225	       462.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSinceReadHeavy          	  154892	      7790 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSinceReadHeavy          	  149888	      7917 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSinceReadHeavy          	  152116	      7418 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSinceReadHeavy          	  151791	      7957 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSinceReadHeavy          	  155994	      8078 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSinceReadHeavy          	  154040	      7666 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSinceReadHeavy          	  145598	      7434 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldSafeSinceReadHeavy          	  158143	      7784 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldMinimumAdvance64            	50552374	        24.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldMinimumAdvance64            	51388726	        24.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldMinimumAdvance64            	52073439	        24.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldMinimumAdvance64            	51279074	        23.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldMinimumAdvance64            	52337991	        24.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldMinimumAdvance64            	51319669	        23.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldMinimumAdvance64            	50175884	        24.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFrontierReadHoldMinimumAdvance64            	50807708	        23.71 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatDataStructure	69.907s

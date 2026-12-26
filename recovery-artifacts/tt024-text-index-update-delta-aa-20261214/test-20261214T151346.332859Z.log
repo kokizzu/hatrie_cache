@@ -1,0 +1,8 @@
+=== RUN   TestTT024TextIndexUpdateDeltaHarnessSetupParity
+--- PASS: TestTT024TextIndexUpdateDeltaHarnessSetupParity (0.07s)
+=== RUN   TestTT024TextIndexUpdateDeltaHarnessHostGate
+--- PASS: TestTT024TextIndexUpdateDeltaHarnessHostGate (0.00s)
+=== RUN   TestTT024TextIndexUpdateDeltaHarnessSpread
+--- PASS: TestTT024TextIndexUpdateDeltaHarnessSpread (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSchema	0.083s

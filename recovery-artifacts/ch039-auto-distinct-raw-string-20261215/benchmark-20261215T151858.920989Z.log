@@ -1,0 +1,26 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkSQLAutoDistinct/approx-low-32         	     750	   1572618 ns/op	  342465 B/op	   20027 allocs/op
+BenchmarkSQLAutoDistinct/approx-low-32         	     751	   1569608 ns/op	  342449 B/op	   20027 allocs/op
+BenchmarkSQLAutoDistinct/approx-low-32         	     750	   1565539 ns/op	  342442 B/op	   20027 allocs/op
+BenchmarkSQLAutoDistinct/approx-low-32         	     717	   1560363 ns/op	  342443 B/op	   20027 allocs/op
+BenchmarkSQLAutoDistinct/approx-low-32         	     763	   1544046 ns/op	  342446 B/op	   20027 allocs/op
+BenchmarkSQLAutoDistinct/auto-low-exact-32     	     764	   1574386 ns/op	  333319 B/op	   20037 allocs/op
+BenchmarkSQLAutoDistinct/auto-low-exact-32     	     742	   1561556 ns/op	  333319 B/op	   20037 allocs/op
+BenchmarkSQLAutoDistinct/auto-low-exact-32     	     728	   1570230 ns/op	  333314 B/op	   20037 allocs/op
+BenchmarkSQLAutoDistinct/auto-low-exact-32     	     732	   1573154 ns/op	  333312 B/op	   20037 allocs/op
+BenchmarkSQLAutoDistinct/auto-low-exact-32     	     752	   1566960 ns/op	  333314 B/op	   20037 allocs/op
+BenchmarkSQLAutoDistinct/approx-high-32        	     721	   1599751 ns/op	  342453 B/op	   20028 allocs/op
+BenchmarkSQLAutoDistinct/approx-high-32        	     736	   1619245 ns/op	  342455 B/op	   20028 allocs/op
+BenchmarkSQLAutoDistinct/approx-high-32        	     740	   1621314 ns/op	  342456 B/op	   20028 allocs/op
+BenchmarkSQLAutoDistinct/approx-high-32        	     729	   1623633 ns/op	  342457 B/op	   20028 allocs/op
+BenchmarkSQLAutoDistinct/approx-high-32        	     727	   1613652 ns/op	  342458 B/op	   20028 allocs/op
+BenchmarkSQLAutoDistinct/auto-high-hll-32      	     718	   1658789 ns/op	  356333 B/op	   20042 allocs/op
+BenchmarkSQLAutoDistinct/auto-high-hll-32      	     698	   1641859 ns/op	  356333 B/op	   20042 allocs/op
+BenchmarkSQLAutoDistinct/auto-high-hll-32      	     718	   1677187 ns/op	  356332 B/op	   20042 allocs/op
+BenchmarkSQLAutoDistinct/auto-high-hll-32      	     684	   1662559 ns/op	  356327 B/op	   20042 allocs/op
+BenchmarkSQLAutoDistinct/auto-high-hll-32      	     706	   1649714 ns/op	  356328 B/op	   20042 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	26.828s

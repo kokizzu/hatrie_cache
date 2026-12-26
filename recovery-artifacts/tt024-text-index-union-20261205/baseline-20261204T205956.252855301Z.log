@@ -1,0 +1,30 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSchema
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkTT024TextIndexUnion/sparse_40         	    3950	     61229 ns/op	   35512 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/sparse_40         	    4014	     64164 ns/op	   35512 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/sparse_40         	    5685	     55443 ns/op	   35512 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/sparse_40         	    4524	     54749 ns/op	   35512 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/sparse_40         	    4482	     53079 ns/op	   35512 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/sparse_40         	    6112	     45139 ns/op	   35512 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/sparse_40         	    5314	     46136 ns/op	   35512 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/sparse_40         	    7680	     45846 ns/op	   35512 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/overlap_40        	    5850	     45066 ns/op	   35592 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/overlap_40        	    4682	     46874 ns/op	   35592 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/overlap_40        	    7156	     47538 ns/op	   35592 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/overlap_40        	    8283	     42979 ns/op	   35592 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/overlap_40        	    5607	     45544 ns/op	   35592 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/overlap_40        	    4732	     50904 ns/op	   35592 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/overlap_40        	    5244	     44894 ns/op	   35592 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/overlap_40        	    7180	     45545 ns/op	   35592 B/op	      96 allocs/op
+BenchmarkTT024TextIndexUnion/dense_90          	      10	  20119949 ns/op	 6936184 B/op	   36029 allocs/op
+BenchmarkTT024TextIndexUnion/dense_90          	      12	  20332014 ns/op	 6936184 B/op	   36029 allocs/op
+BenchmarkTT024TextIndexUnion/dense_90          	      15	  21762537 ns/op	 6936184 B/op	   36029 allocs/op
+BenchmarkTT024TextIndexUnion/dense_90          	       9	  23878822 ns/op	 6936184 B/op	   36029 allocs/op
+BenchmarkTT024TextIndexUnion/dense_90          	       9	  23642519 ns/op	 6936184 B/op	   36029 allocs/op
+BenchmarkTT024TextIndexUnion/dense_90          	       9	  25487159 ns/op	 6936184 B/op	   36029 allocs/op
+BenchmarkTT024TextIndexUnion/dense_90          	      14	  21552924 ns/op	 6936184 B/op	   36029 allocs/op
+BenchmarkTT024TextIndexUnion/dense_90          	      10	  23034254 ns/op	 6936184 B/op	   36029 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSchema	8.407s

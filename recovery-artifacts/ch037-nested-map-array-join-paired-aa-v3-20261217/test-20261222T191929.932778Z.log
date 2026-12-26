@@ -1,0 +1,8 @@
+=== RUN   TestCH037NestedMapArrayJoinPairedAAV3
+    ch037_nested_map_array_join_paired_aa_v3_test.go:200: host_gate=pass stage=before setup load=5.23/4.45/5.14 runnable=4 cpus=32
+    ch037_nested_map_array_join_paired_aa_v3_test.go:212: host_gate=pass stage=before inner pair 1 resources load=5.23/4.45/5.14 runnable=3 cpus=32
+    ch037_nested_map_array_join_paired_aa_v3_test.go:235: inner pair 1 raw resources differ: A=68613568 bytes/417919 mallocs B=68613520 bytes/417918 mallocs
+--- FAIL: TestCH037NestedMapArrayJoinPairedAAV3 (0.15s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	0.162s
+FAIL

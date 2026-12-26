@@ -1,0 +1,26 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatCache
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkSQLSelectedJSONProjection/selected_batch         	     277	   8862817 ns/op	 2974405 B/op	   81953 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_batch         	     262	   9018271 ns/op	 2974403 B/op	   81953 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_batch         	     254	   8925948 ns/op	 2974403 B/op	   81953 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_batch         	     272	   8886539 ns/op	 2974403 B/op	   81953 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_batch         	     272	   8717796 ns/op	 2974404 B/op	   81953 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_batch       	     210	  10412955 ns/op	 3846875 B/op	   82029 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_batch       	     241	   9732738 ns/op	 3846876 B/op	   82029 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_batch       	     242	  10260892 ns/op	 3846875 B/op	   82029 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_batch       	     252	   9708658 ns/op	 3846875 B/op	   82029 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_batch       	     249	   9568923 ns/op	 3846875 B/op	   82029 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_query         	    2408	    837978 ns/op	 1144466 B/op	    6198 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_query         	    2764	    998411 ns/op	 1144466 B/op	    6198 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_query         	    2674	    879161 ns/op	 1144465 B/op	    6198 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_query         	    2445	    873679 ns/op	 1144465 B/op	    6198 allocs/op
+BenchmarkSQLSelectedJSONProjection/selected_query         	    2779	    875243 ns/op	 1144465 B/op	    6198 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_query       	    1633	   1361212 ns/op	 1244578 B/op	   12344 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_query       	    1708	   1446520 ns/op	 1244578 B/op	   12344 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_query       	    1672	   1422842 ns/op	 1244578 B/op	   12344 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_query       	    1748	   1354458 ns/op	 1244578 B/op	   12344 allocs/op
+BenchmarkSQLSelectedJSONProjection/all_fields_query       	    1684	   1356093 ns/op	 1244578 B/op	   12344 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatCache	58.013s

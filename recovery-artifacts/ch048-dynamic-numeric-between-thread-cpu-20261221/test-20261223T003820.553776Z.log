@@ -1,0 +1,6 @@
+=== RUN   TestCH048DynamicBetweenThreadCPUCalibration
+    ch048_dynamic_between_thread_cpu_linux_test.go:53: CH048_THREAD_CPU_HOST_GATE phase=control stage=setup pair=0 defer load=4.29/5.92/6.89 runnable=6 cpus=1 failed=cpus
+    ch048_dynamic_between_thread_cpu_linux_test.go:54: CH048_THREAD_CPU_CONTROL=DEFER
+--- PASS: TestCH048DynamicBetweenThreadCPUCalibration (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.006s

@@ -69110,3 +69110,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   visible, including CH-048 (matches local edits only), the C226 draft and
   both safe-test-cleanup plans pending reconciliation.
 - [ ] Review the remaining logs, plans, code and workflow changes in cohorts.
+
+## CP4200 — Retain historical test and benchmark output — 2026-12-26
+
+- Reviewed 94 local logs. The earlier classification lists all seven that
+  lacked a separate citation. Keep those as historical diagnostics alongside
+  the cited runs, including failures and incomplete controls. They establish
+  no new performance claim. Preserve Go's CPU field padding verbatim.
+- Keep three logs with local home-directory paths private under exact ignore
+  rules (two MZ-025 logs and the Go test runner red case). Retain 91 logs
+  in Git. No tests or timings were repeated.
+- [ ] Reconcile four historical split plans and the remaining code changes.

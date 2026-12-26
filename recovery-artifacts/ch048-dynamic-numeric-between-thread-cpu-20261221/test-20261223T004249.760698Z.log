@@ -1,0 +1,4 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go:521:16: undefined: ch048DynamicBetweenThreadCPUCountOnline
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL

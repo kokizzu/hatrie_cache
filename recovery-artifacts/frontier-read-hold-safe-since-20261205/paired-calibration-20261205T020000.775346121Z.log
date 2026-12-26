@@ -1,0 +1,58 @@
+--- FAIL: TestFrontierReadHoldSafeSincePairedCalibration (5.58s)
+    --- FAIL: TestFrontierReadHoldSafeSincePairedCalibration/active=0 (0.08s)
+        frontier_read_hold_paired_test.go:138: active=0 pair=1 production=9.484 ns/op reference=11.142 ns/op ratio=0.85122
+        frontier_read_hold_paired_test.go:138: active=0 pair=2 production=9.843 ns/op reference=9.612 ns/op ratio=1.02405
+        frontier_read_hold_paired_test.go:138: active=0 pair=3 production=9.163 ns/op reference=11.958 ns/op ratio=0.76632
+        frontier_read_hold_paired_test.go:138: active=0 pair=4 production=9.175 ns/op reference=10.110 ns/op ratio=0.90757
+        frontier_read_hold_paired_test.go:138: active=0 pair=5 production=9.180 ns/op reference=11.026 ns/op ratio=0.83263
+        frontier_read_hold_paired_test.go:138: active=0 pair=6 production=9.108 ns/op reference=9.354 ns/op ratio=0.97370
+        frontier_read_hold_paired_test.go:138: active=0 pair=7 production=10.299 ns/op reference=9.805 ns/op ratio=1.05039
+        frontier_read_hold_paired_test.go:138: active=0 pair=8 production=10.356 ns/op reference=11.661 ns/op ratio=0.88803
+        frontier_read_hold_paired_test.go:141: paired stability active=0 ratios=[0.8512213865016073 1.0240485073462247 0.7663174402094858 0.9075731309806631 0.8326331484917909 0.9736997011033242 1.050387626151624 0.8880318409093326] spread=37.07%
+        frontier_read_hold_paired_test.go:141: paired ratio spread for active=0 = 37.07%, want <= 5%
+    --- FAIL: TestFrontierReadHoldSafeSincePairedCalibration/active=1 (0.30s)
+        frontier_read_hold_paired_test.go:138: active=1 pair=1 production=38.020 ns/op reference=37.226 ns/op ratio=1.02134
+        frontier_read_hold_paired_test.go:138: active=1 pair=2 production=36.935 ns/op reference=36.743 ns/op ratio=1.00523
+        frontier_read_hold_paired_test.go:138: active=1 pair=3 production=36.928 ns/op reference=37.242 ns/op ratio=0.99157
+        frontier_read_hold_paired_test.go:138: active=1 pair=4 production=36.952 ns/op reference=40.440 ns/op ratio=0.91376
+        frontier_read_hold_paired_test.go:138: active=1 pair=5 production=37.331 ns/op reference=37.554 ns/op ratio=0.99407
+        frontier_read_hold_paired_test.go:138: active=1 pair=6 production=37.311 ns/op reference=37.797 ns/op ratio=0.98714
+        frontier_read_hold_paired_test.go:138: active=1 pair=7 production=37.197 ns/op reference=38.613 ns/op ratio=0.96332
+        frontier_read_hold_paired_test.go:138: active=1 pair=8 production=38.157 ns/op reference=38.411 ns/op ratio=0.99341
+        frontier_read_hold_paired_test.go:141: paired stability active=1 ratios=[1.0213400049513843 1.0052266946750397 0.991567400061844 0.9137585831030327 0.9940744713315144 0.9871381988409156 0.9633242975234007 0.9934073762739483] spread=11.77%
+        frontier_read_hold_paired_test.go:141: paired ratio spread for active=1 = 11.77%, want <= 5%
+    --- FAIL: TestFrontierReadHoldSafeSincePairedCalibration/active=8 (0.43s)
+        frontier_read_hold_paired_test.go:138: active=8 pair=1 production=55.311 ns/op reference=54.512 ns/op ratio=1.01464
+        frontier_read_hold_paired_test.go:138: active=8 pair=2 production=53.131 ns/op reference=53.336 ns/op ratio=0.99617
+        frontier_read_hold_paired_test.go:138: active=8 pair=3 production=53.521 ns/op reference=52.205 ns/op ratio=1.02522
+        frontier_read_hold_paired_test.go:138: active=8 pair=4 production=52.119 ns/op reference=54.285 ns/op ratio=0.96009
+        frontier_read_hold_paired_test.go:138: active=8 pair=5 production=52.182 ns/op reference=53.475 ns/op ratio=0.97581
+        frontier_read_hold_paired_test.go:138: active=8 pair=6 production=52.259 ns/op reference=51.726 ns/op ratio=1.01030
+        frontier_read_hold_paired_test.go:138: active=8 pair=7 production=54.583 ns/op reference=53.507 ns/op ratio=1.02011
+        frontier_read_hold_paired_test.go:138: active=8 pair=8 production=53.928 ns/op reference=52.985 ns/op ratio=1.01781
+        frontier_read_hold_paired_test.go:141: paired stability active=8 ratios=[1.0146418263038641 0.9961668471085647 1.0252167046790497 0.9600920585771846 0.9758142179716172 1.0102971709951656 1.0201097150438745 1.0178090547785377] spread=6.78%
+        frontier_read_hold_paired_test.go:141: paired ratio spread for active=8 = 6.78%, want <= 5%
+    --- FAIL: TestFrontierReadHoldSafeSincePairedCalibration/active=64 (4.08s)
+        frontier_read_hold_paired_test.go:138: active=64 pair=1 production=533.488 ns/op reference=491.124 ns/op ratio=1.08626
+        frontier_read_hold_paired_test.go:138: active=64 pair=2 production=514.018 ns/op reference=482.989 ns/op ratio=1.06425
+        frontier_read_hold_paired_test.go:138: active=64 pair=3 production=505.657 ns/op reference=555.278 ns/op ratio=0.91064
+        frontier_read_hold_paired_test.go:138: active=64 pair=4 production=508.403 ns/op reference=498.828 ns/op ratio=1.01919
+        frontier_read_hold_paired_test.go:138: active=64 pair=5 production=499.522 ns/op reference=493.877 ns/op ratio=1.01143
+        frontier_read_hold_paired_test.go:138: active=64 pair=6 production=507.550 ns/op reference=498.484 ns/op ratio=1.01819
+        frontier_read_hold_paired_test.go:138: active=64 pair=7 production=506.184 ns/op reference=548.007 ns/op ratio=0.92368
+        frontier_read_hold_paired_test.go:138: active=64 pair=8 production=528.304 ns/op reference=487.582 ns/op ratio=1.08352
+        frontier_read_hold_paired_test.go:141: paired stability active=64 ratios=[1.0862606303380962 1.0642452408115397 0.910638074882722 1.0191946145943422 1.0114290618453676 1.0181871102976157 0.9236811526797634 1.0835179074258308] spread=19.29%
+        frontier_read_hold_paired_test.go:141: paired ratio spread for active=64 = 19.29%, want <= 5%
+    frontier_read_hold_paired_test.go:163: read-heavy pair=1 production=8234.116 ns/epoch reference=7627.005 ns/epoch ratio=1.07960
+    frontier_read_hold_paired_test.go:163: read-heavy pair=2 production=7644.160 ns/epoch reference=7750.579 ns/epoch ratio=0.98627
+    frontier_read_hold_paired_test.go:163: read-heavy pair=3 production=8643.509 ns/epoch reference=8600.916 ns/epoch ratio=1.00495
+    frontier_read_hold_paired_test.go:163: read-heavy pair=4 production=9257.382 ns/epoch reference=8949.399 ns/epoch ratio=1.03441
+    frontier_read_hold_paired_test.go:163: read-heavy pair=5 production=9407.158 ns/epoch reference=9724.412 ns/epoch ratio=0.96738
+    frontier_read_hold_paired_test.go:163: read-heavy pair=6 production=10155.514 ns/epoch reference=8763.498 ns/epoch ratio=1.15884
+    frontier_read_hold_paired_test.go:163: read-heavy pair=7 production=9136.926 ns/epoch reference=8914.988 ns/epoch ratio=1.02489
+    frontier_read_hold_paired_test.go:163: read-heavy pair=8 production=7926.749 ns/epoch reference=7917.327 ns/epoch ratio=1.00119
+    frontier_read_hold_paired_test.go:165: paired stability read-heavy-64x16 ratios=[1.0796001009780325 0.9862695415728178 1.0049521703258621 1.0344137514840104 0.9673754676915074 1.158842481419121 1.0248949516276422 1.0011900733368706] spread=19.79%
+    frontier_read_hold_paired_test.go:165: paired ratio spread for read-heavy-64x16 = 19.79%, want <= 5%
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	5.587s
+FAIL

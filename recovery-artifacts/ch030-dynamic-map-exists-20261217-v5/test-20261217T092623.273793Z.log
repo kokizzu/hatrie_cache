@@ -1,0 +1,52 @@
+=== RUN   TestCH030DynamicMapExistsAAV5FixedResourceArm
+--- PASS: TestCH030DynamicMapExistsAAV5FixedResourceArm (0.00s)
+=== RUN   TestCH030DynamicMapExistsAAV5ResourcesEqual
+=== RUN   TestCH030DynamicMapExistsAAV5ResourcesEqual/raw_totals_and_fixed_work_match
+=== RUN   TestCH030DynamicMapExistsAAV5ResourcesEqual/one_raw_byte_differs
+=== RUN   TestCH030DynamicMapExistsAAV5ResourcesEqual/one_allocation_differs
+=== RUN   TestCH030DynamicMapExistsAAV5ResourcesEqual/query_counts_differ
+=== RUN   TestCH030DynamicMapExistsAAV5ResourcesEqual/empty_arm
+--- PASS: TestCH030DynamicMapExistsAAV5ResourcesEqual (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAV5ResourcesEqual/raw_totals_and_fixed_work_match (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAV5ResourcesEqual/one_raw_byte_differs (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAV5ResourcesEqual/one_allocation_differs (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAV5ResourcesEqual/query_counts_differ (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAV5ResourcesEqual/empty_arm (0.00s)
+=== RUN   TestCH030DynamicMapExistsAAV5CompleteExecutorParity
+=== RUN   TestCH030DynamicMapExistsAAV5CompleteExecutorParity/presence_10_paths_2
+=== RUN   TestCH030DynamicMapExistsAAV5CompleteExecutorParity/presence_10_paths_8
+=== RUN   TestCH030DynamicMapExistsAAV5CompleteExecutorParity/presence_10_paths_32
+=== RUN   TestCH030DynamicMapExistsAAV5CompleteExecutorParity/presence_75_paths_2
+=== RUN   TestCH030DynamicMapExistsAAV5CompleteExecutorParity/presence_75_paths_8
+=== RUN   TestCH030DynamicMapExistsAAV5CompleteExecutorParity/presence_75_paths_32
+--- PASS: TestCH030DynamicMapExistsAAV5CompleteExecutorParity (1.25s)
+    --- PASS: TestCH030DynamicMapExistsAAV5CompleteExecutorParity/presence_10_paths_2 (0.02s)
+    --- PASS: TestCH030DynamicMapExistsAAV5CompleteExecutorParity/presence_10_paths_8 (0.06s)
+    --- PASS: TestCH030DynamicMapExistsAAV5CompleteExecutorParity/presence_10_paths_32 (0.31s)
+    --- PASS: TestCH030DynamicMapExistsAAV5CompleteExecutorParity/presence_75_paths_2 (0.03s)
+    --- PASS: TestCH030DynamicMapExistsAAV5CompleteExecutorParity/presence_75_paths_8 (0.11s)
+    --- PASS: TestCH030DynamicMapExistsAAV5CompleteExecutorParity/presence_75_paths_32 (0.72s)
+=== RUN   TestCH030DynamicMapExistsAAV5Schedule
+--- PASS: TestCH030DynamicMapExistsAAV5Schedule (0.00s)
+=== RUN   TestCH030DynamicMapExistsAAV5OptInGate
+--- PASS: TestCH030DynamicMapExistsAAV5OptInGate (0.00s)
+=== RUN   TestCH030DynamicMapExistsAAV5BlockMeans
+--- PASS: TestCH030DynamicMapExistsAAV5BlockMeans (0.00s)
+=== RUN   TestCH030DynamicMapExistsAAV5Median
+--- PASS: TestCH030DynamicMapExistsAAV5Median (0.00s)
+=== RUN   TestCH030DynamicMapExistsAAV5CandidateResourcesNoWorse
+=== RUN   TestCH030DynamicMapExistsAAV5CandidateResourcesNoWorse/equal
+=== RUN   TestCH030DynamicMapExistsAAV5CandidateResourcesNoWorse/lower_totals
+=== RUN   TestCH030DynamicMapExistsAAV5CandidateResourcesNoWorse/more_bytes
+=== RUN   TestCH030DynamicMapExistsAAV5CandidateResourcesNoWorse/more_allocations
+=== RUN   TestCH030DynamicMapExistsAAV5CandidateResourcesNoWorse/different_work
+--- PASS: TestCH030DynamicMapExistsAAV5CandidateResourcesNoWorse (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAV5CandidateResourcesNoWorse/equal (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAV5CandidateResourcesNoWorse/lower_totals (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAV5CandidateResourcesNoWorse/more_bytes (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAV5CandidateResourcesNoWorse/more_allocations (0.00s)
+    --- PASS: TestCH030DynamicMapExistsAAV5CandidateResourcesNoWorse/different_work (0.00s)
+=== RUN   TestCH030DynamicMapExistsAAV5TimedArm
+--- PASS: TestCH030DynamicMapExistsAAV5TimedArm (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	1.272s

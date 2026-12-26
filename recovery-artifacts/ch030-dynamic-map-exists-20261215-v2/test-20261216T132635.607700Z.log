@@ -1,0 +1,17 @@
+=== RUN   TestCH030DynamicMapExistsUnchangedSourceAA
+    ch030_dynamic_map_exists_aa_test.go:188: host_gate=pass stage=before setup load=6.80/5.88/6.33 runnable=3 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:196: host_gate=pass stage=before workload setup load=6.80/5.88/6.33 runnable=4 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 1 load=6.80/5.88/6.33 runnable=1 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 2 load=6.74/5.88/6.33 runnable=2 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 3 load=6.68/5.88/6.33 runnable=3 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 4 load=6.68/5.88/6.33 runnable=3 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 5 load=6.86/5.94/6.34 runnable=2 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 6 load=6.71/5.92/6.34 runnable=5 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 7 load=7.14/6.02/6.37 runnable=6 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 8 load=7.13/6.04/6.37 runnable=4 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:266: closed unstable cell rows=1024 presence=10 paths=2 ns/op A=[1.0417507126496616e+06 1.0209886464285714e+06 1.06182674044586e+06 1.0256478338461538e+06 1.0927257820862916e+06 1.0292545987654321e+06 1.0299748671472708e+06 1.077922286099138e+06] B=[1.0130431681012658e+06 1.0415587444039562e+06 1.0442952818371607e+06 1.0852197977223427e+06 1.169128875511397e+06 1.0322286217750259e+06 1.0225015963208993e+06 1.0319663243940176e+06] ratio=[1.0283379281874059 0.980250659805889 1.0167878366527303 0.9451060844989942 0.9346495540179989 0.9971188330309233 1.0073088109136077 1.0445324237998814] spreads=0.0703/0.1541/0.1176
+    ch030_dynamic_map_exists_aa_test.go:267: A/A stability spread exceeded 5%; close this schedule before candidate timing
+--- FAIL: TestCH030DynamicMapExistsUnchangedSourceAA (32.03s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	32.033s
+FAIL

@@ -1,0 +1,155 @@
+command: go test -count=8 -run ^$ -bench BenchmarkCH048NumericNotBetweenAABaseline -benchmem -benchtime 1s ./hat/hatSql
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-a         	     784	   1495864 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-a         	     694	   1526259 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-a         	     582	   1817664 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-a         	     885	   1701107 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-a         	     728	   1566845 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-a         	     644	   1611257 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-a         	     760	   1649351 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-a         	     816	   1924066 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-b         	     747	   1673244 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-b         	     669	   1805479 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-b         	     727	   1619007 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-b         	     777	   1774212 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-b         	     837	   1745449 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-b         	     693	   1793569 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-b         	     823	   1559323 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/zero/baseline-b         	     685	   1589747 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-a          	     584	   1777286 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-a          	     450	   2279403 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-a          	     498	   2362980 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-a          	     547	   2364289 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-a          	     577	   2337163 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-a          	     531	   2394927 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-a          	     699	   1672123 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-a          	     774	   1614183 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-b          	     831	   1687296 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-b          	     709	   1599393 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-b          	     621	   1731323 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-b          	     789	   1732323 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-b          	     614	   1793590 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-b          	     698	   1910503 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-b          	     588	   1887753 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/one/baseline-b          	     687	   1593336 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-a         	     704	   1807874 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-a         	     750	   1611812 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-a         	     668	   1661654 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-a         	     873	   1654263 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-a         	     739	   1913906 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-a         	     750	   1692337 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-a         	     714	   1778411 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-a         	     850	   1663546 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-b         	     763	   1691259 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-b         	     626	   1859367 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-b         	     818	   2509236 ns/op	      4096 rows/op	  555012 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-b         	     675	   1741910 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-b         	     714	   1956386 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-b         	     668	   1837122 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-b         	     709	   1694343 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/half/baseline-b         	     817	   1721871 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-a          	     662	   2316066 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-a          	     759	   1870131 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-a          	     691	   1550533 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-a          	     790	   1855709 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-a          	     837	   1576783 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-a          	     694	   2069523 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-a          	     752	   1693530 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-a          	     628	   1641357 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-b          	     668	   1609245 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-b          	     805	   1651502 ns/op	      4096 rows/op	  555010 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-b          	     712	   1829107 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-b          	     762	   2003555 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-b          	     764	   1810514 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-b          	     766	   1704985 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-b          	     674	   2375989 ns/op	      4096 rows/op	  555012 B/op	   12032 allocs/op
+BenchmarkCH048NumericNotBetweenAABaseline/all/baseline-b          	     532	   2055045 ns/op	      4096 rows/op	  555011 B/op	   12032 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	105.890s
+python3 scripts/optimization_tmp_status.py
+{
+  "owned_prefix": "hatrie-go-test-values.",
+  "owned_prefixes": [
+    "hatrie-go-test-values.",
+    "hatrie-sql-in-"
+  ],
+  "remaining": [],
+  "total": 0
+}
+Makefile:260: warning: overriding recipe for target 'format-chu02-c242'
+Makefile:221: warning: ignoring old recipe for target 'format-chu02-c242'
+Makefile:264: warning: overriding recipe for target 'test-chu02-c242'
+Makefile:225: warning: ignoring old recipe for target 'test-chu02-c242'
+Makefile:268: warning: overriding recipe for target 'benchmark-chu02-c242'
+Makefile:229: warning: ignoring old recipe for target 'benchmark-chu02-c242'
+Makefile:272: warning: overriding recipe for target 'test-chu02-package-c242'
+Makefile:233: warning: ignoring old recipe for target 'test-chu02-package-c242'
+Makefile:276: warning: overriding recipe for target 'race-chu02-c242'
+Makefile:237: warning: ignoring old recipe for target 'race-chu02-c242'
+Makefile:280: warning: overriding recipe for target 'vet-chu02-c242'
+Makefile:241: warning: ignoring old recipe for target 'vet-chu02-c242'
+Makefile:284: warning: overriding recipe for target 'memory-chu02-c242'
+Makefile:245: warning: ignoring old recipe for target 'memory-chu02-c242'
+Makefile:288: warning: overriding recipe for target 'stage-chu02-c242'
+Makefile:249: warning: ignoring old recipe for target 'stage-chu02-c242'
+Makefile:292: warning: overriding recipe for target 'commit-chu02-c242'
+Makefile:253: warning: ignoring old recipe for target 'commit-chu02-c242'
+Makefile:296: warning: overriding recipe for target 'push-chu02-c242'
+Makefile:257: warning: ignoring old recipe for target 'push-chu02-c242'
+Makefile:2927: warning: overriding recipe for target 'test-sql-result-cache'
+Makefile:2876: warning: ignoring old recipe for target 'test-sql-result-cache'
+Makefile:2933: warning: overriding recipe for target 'benchmark-sql-result-cache'
+Makefile:2879: warning: ignoring old recipe for target 'benchmark-sql-result-cache'
+Makefile:6460: warning: overriding recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6444: warning: ignoring old recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6464: warning: overriding recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6448: warning: ignoring old recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6468: warning: overriding recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6452: warning: ignoring old recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6472: warning: overriding recipe for target 'push-sql-row-binary-codec-accounting'
+Makefile:6456: warning: ignoring old recipe for target 'push-sql-row-binary-codec-accounting'
+Makefile:8568: warning: overriding recipe for target 'cleanup-test-tmp-preview'
+Makefile:7593: warning: ignoring old recipe for target 'cleanup-test-tmp-preview'
+Makefile:8572: warning: overriding recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/tt048-priority-visibility-queue.mk:4157: warning: ignoring old recipe for target 'cleanup-hatrie-tmp-audit-preview'
+Makefile:8758: warning: overriding recipe for target 'tmp-hatrie-plan'
+Makefile:8752: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+Makefile:8761: warning: overriding recipe for target 'tmp-hatrie-clean'
+Makefile:8755: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+Makefile:8764: warning: overriding recipe for target 'tmp-hatrie-plan'
+Makefile:8758: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+Makefile:8767: warning: overriding recipe for target 'tmp-hatrie-clean'
+Makefile:8761: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+Makefile:8785: warning: overriding recipe for target 'test'
+Makefile:8583: warning: ignoring old recipe for target 'test'
+Makefile:10701: warning: overriding recipe for target 'audit-hatrie-tmp'
+Makefile:10100: warning: ignoring old recipe for target 'audit-hatrie-tmp'
+Makefile:12382: warning: overriding recipe for target 'inspect-open-ideas'
+Makefile:11423: warning: ignoring old recipe for target 'inspect-open-ideas'
+Makefile:12399: warning: overriding recipe for target 'audit-next-engine-idea'
+make/c015-simd.mk:2125: warning: ignoring old recipe for target 'audit-next-engine-idea'
+Makefile:12409: warning: overriding recipe for target 'test-mz028-adaptive-arrangement'
+Makefile:11111: warning: ignoring old recipe for target 'test-mz028-adaptive-arrangement'
+Makefile:12412: warning: overriding recipe for target 'format-mz028-adaptive-arrangement'
+Makefile:11131: warning: ignoring old recipe for target 'format-mz028-adaptive-arrangement'
+Makefile:12418: warning: overriding recipe for target 'race-mz028-adaptive-arrangement'
+Makefile:11115: warning: ignoring old recipe for target 'race-mz028-adaptive-arrangement'
+Makefile:12427: warning: overriding recipe for target 'stage-mz028-adaptive-arrangement'
+Makefile:11139: warning: ignoring old recipe for target 'stage-mz028-adaptive-arrangement'
+Makefile:12430: warning: overriding recipe for target 'commit-mz028-adaptive-arrangement'
+Makefile:11143: warning: ignoring old recipe for target 'commit-mz028-adaptive-arrangement'
+Makefile:12433: warning: overriding recipe for target 'push-mz028-adaptive-arrangement'
+Makefile:11147: warning: ignoring old recipe for target 'push-mz028-adaptive-arrangement'
+Makefile:13745: warning: overriding recipe for target 'stage-ledger-corrections'
+Makefile:11061: warning: ignoring old recipe for target 'stage-ledger-corrections'
+Makefile:13747: warning: overriding recipe for target 'commit-ledger-corrections'
+Makefile:11065: warning: ignoring old recipe for target 'commit-ledger-corrections'
+Makefile:13749: warning: overriding recipe for target 'push-ledger-corrections'
+Makefile:11069: warning: ignoring old recipe for target 'push-ledger-corrections'
+exit_code: 0
+scratch_removed: true
+tmp_status_exit: 0
+tmp_status_total: 0

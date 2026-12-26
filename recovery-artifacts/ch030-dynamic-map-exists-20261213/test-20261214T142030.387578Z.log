@@ -1,0 +1,15 @@
+=== RUN   TestCH030DynamicMapExistsUnchangedSourceAA
+    ch030_dynamic_map_exists_aa_test.go:188: host_gate=pass stage=before setup load=5.80/6.34/6.52 runnable=4 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:196: host_gate=pass stage=before workload setup load=5.80/6.34/6.52 runnable=6 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 1 load=5.80/6.34/6.52 runnable=6 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 2 load=5.97/6.37/6.53 runnable=3 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 3 load=5.97/6.37/6.53 runnable=2 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 4 load=5.82/6.33/6.51 runnable=3 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 5 load=5.82/6.33/6.51 runnable=8 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:228: host_gate=pass stage=before pair 6 load=5.82/6.33/6.51 runnable=5 cpus=32
+    ch030_dynamic_map_exists_aa_test.go:266: closed unstable cell rows=1024 presence=10 paths=1 ns/op A=[505893.2948912494 483438.22426292894 451908.43289652053 553830.365799668 477954.51982799807 468963.2386310361] B=[574117.3482501435 468281.4213483146 458810.0394495413 480356.5698511762 525242.8115485564 501373.0255639098] ratio=[0.881167058325559 1.0323668679209472 0.9849575947350651 1.1529567836893653 0.909968702701252 0.9353579365455064] spreads=0.2255/0.2513/0.3084
+    ch030_dynamic_map_exists_aa_test.go:267: A/A stability spread exceeded 5%; close this schedule before candidate timing
+--- FAIL: TestCH030DynamicMapExistsUnchangedSourceAA (12.02s)
+FAIL
+FAIL	hatrie_cache/hat/hatSql	12.024s
+FAIL

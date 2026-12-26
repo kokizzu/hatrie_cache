@@ -1,0 +1,14 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go:18:14: undefined: ch048DynamicBetweenThreadCPUElapsedNS
+hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go:25:15: undefined: ch048DynamicBetweenThreadCPUElapsedNS
+hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go:31:5: undefined: ch048DynamicBetweenThreadCPUPairCount
+hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go:32:39: undefined: ch048DynamicBetweenThreadCPUPairCount
+hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go:34:24: undefined: ch048DynamicBetweenThreadCPUQueryCounts
+hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go:35:60: undefined: ch048DynamicBetweenThreadCPUQueryCounts
+hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go:37:25: undefined: ch048DynamicBetweenThreadCPUPairCount
+hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go:38:20: undefined: ch048DynamicBetweenThreadCPUPairSides
+hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go:48:27: undefined: ch048DynamicBetweenThreadCPUInspectHostGate
+hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go:55:21: undefined: ch048DynamicBetweenThreadCPUInspectHostGate
+hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go:55:21: too many errors
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL

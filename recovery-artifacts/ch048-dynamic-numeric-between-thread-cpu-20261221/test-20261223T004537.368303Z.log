@@ -1,0 +1,18 @@
+=== RUN   TestCH048DynamicBetweenThreadCPUAccounting
+--- PASS: TestCH048DynamicBetweenThreadCPUAccounting (0.00s)
+=== RUN   TestCH048DynamicBetweenThreadCPUScheduleAndHostGate
+=== RUN   TestCH048DynamicBetweenThreadCPUScheduleAndHostGate/all_cpus
+=== RUN   TestCH048DynamicBetweenThreadCPUScheduleAndHostGate/ranges_and_singleton
+=== RUN   TestCH048DynamicBetweenThreadCPUScheduleAndHostGate/empty
+=== RUN   TestCH048DynamicBetweenThreadCPUScheduleAndHostGate/descending_range
+=== RUN   TestCH048DynamicBetweenThreadCPUScheduleAndHostGate/overlapping_ranges
+--- PASS: TestCH048DynamicBetweenThreadCPUScheduleAndHostGate (0.00s)
+    --- PASS: TestCH048DynamicBetweenThreadCPUScheduleAndHostGate/all_cpus (0.00s)
+    --- PASS: TestCH048DynamicBetweenThreadCPUScheduleAndHostGate/ranges_and_singleton (0.00s)
+    --- PASS: TestCH048DynamicBetweenThreadCPUScheduleAndHostGate/empty (0.00s)
+    --- PASS: TestCH048DynamicBetweenThreadCPUScheduleAndHostGate/descending_range (0.00s)
+    --- PASS: TestCH048DynamicBetweenThreadCPUScheduleAndHostGate/overlapping_ranges (0.00s)
+=== RUN   TestCH048DynamicBetweenThreadCPUControlAndCandidateGates
+--- PASS: TestCH048DynamicBetweenThreadCPUControlAndCandidateGates (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.005s

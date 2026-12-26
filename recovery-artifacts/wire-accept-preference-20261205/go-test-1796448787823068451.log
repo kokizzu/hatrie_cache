@@ -1,0 +1,111 @@
+command: go test -count=1 -run ^TestCommandWireAcceptPreferencePairedAA$ ./hat/hatCommand
+--- FAIL: TestCommandWireAcceptPreferencePairedAA (3.15s)
+    --- FAIL: TestCommandWireAcceptPreferencePairedAA/typical_quality (0.75s)
+        wire_accept_paired_test.go:160: pair=1 baseline=243.26 ns/op candidate=231.89 ns/op ratio=0.95324
+        wire_accept_paired_test.go:160: pair=2 baseline=234.83 ns/op candidate=230.77 ns/op ratio=0.98271
+        wire_accept_paired_test.go:160: pair=3 baseline=235.70 ns/op candidate=232.95 ns/op ratio=0.98835
+        wire_accept_paired_test.go:160: pair=4 baseline=236.92 ns/op candidate=233.42 ns/op ratio=0.98521
+        wire_accept_paired_test.go:160: pair=5 baseline=233.88 ns/op candidate=233.88 ns/op ratio=1.00001
+        wire_accept_paired_test.go:160: pair=6 baseline=238.31 ns/op candidate=233.10 ns/op ratio=0.97815
+        wire_accept_paired_test.go:160: pair=7 baseline=243.40 ns/op candidate=232.08 ns/op ratio=0.95349
+        wire_accept_paired_test.go:160: pair=8 baseline=243.15 ns/op candidate=229.74 ns/op ratio=0.94485
+        wire_accept_paired_test.go:162: A/A median production/reference ratio=0.98043 spread=5.84%
+        wire_accept_paired_test.go:164: paired A/A unstable: median ratio 0.98043, spread 5.84%; require median within 5% of 1 and spread at most 5%
+    --- FAIL: TestCommandWireAcceptPreferencePairedAA/long_mixed (2.14s)
+        wire_accept_paired_test.go:160: pair=1 baseline=663.26 ns/op candidate=712.56 ns/op ratio=1.07433
+        wire_accept_paired_test.go:160: pair=2 baseline=628.84 ns/op candidate=697.60 ns/op ratio=1.10934
+        wire_accept_paired_test.go:160: pair=3 baseline=620.16 ns/op candidate=597.57 ns/op ratio=0.96358
+        wire_accept_paired_test.go:160: pair=4 baseline=612.10 ns/op candidate=595.82 ns/op ratio=0.97340
+        wire_accept_paired_test.go:160: pair=5 baseline=625.53 ns/op candidate=677.78 ns/op ratio=1.08352
+        wire_accept_paired_test.go:160: pair=6 baseline=844.89 ns/op candidate=765.88 ns/op ratio=0.90649
+        wire_accept_paired_test.go:160: pair=7 baseline=667.20 ns/op candidate=663.88 ns/op ratio=0.99503
+        wire_accept_paired_test.go:160: pair=8 baseline=667.50 ns/op candidate=660.35 ns/op ratio=0.98929
+        wire_accept_paired_test.go:162: A/A median production/reference ratio=0.99216 spread=22.38%
+        wire_accept_paired_test.go:164: paired A/A unstable: median ratio 0.99216, spread 22.38%; require median within 5% of 1 and spread at most 5%
+FAIL
+FAIL	hatrie_cache/hat/hatCommand	3.150s
+FAIL
+python3 scripts/optimization_tmp_status.py
+{
+  "owned_prefix": "hatrie-go-test-values.",
+  "owned_prefixes": [
+    "hatrie-go-test-values.",
+    "hatrie-sql-in-"
+  ],
+  "remaining": [],
+  "total": 0
+}
+Makefile:260: warning: overriding recipe for target 'format-chu02-c242'
+Makefile:221: warning: ignoring old recipe for target 'format-chu02-c242'
+Makefile:264: warning: overriding recipe for target 'test-chu02-c242'
+Makefile:225: warning: ignoring old recipe for target 'test-chu02-c242'
+Makefile:268: warning: overriding recipe for target 'benchmark-chu02-c242'
+Makefile:229: warning: ignoring old recipe for target 'benchmark-chu02-c242'
+Makefile:272: warning: overriding recipe for target 'test-chu02-package-c242'
+Makefile:233: warning: ignoring old recipe for target 'test-chu02-package-c242'
+Makefile:276: warning: overriding recipe for target 'race-chu02-c242'
+Makefile:237: warning: ignoring old recipe for target 'race-chu02-c242'
+Makefile:280: warning: overriding recipe for target 'vet-chu02-c242'
+Makefile:241: warning: ignoring old recipe for target 'vet-chu02-c242'
+Makefile:284: warning: overriding recipe for target 'memory-chu02-c242'
+Makefile:245: warning: ignoring old recipe for target 'memory-chu02-c242'
+Makefile:288: warning: overriding recipe for target 'stage-chu02-c242'
+Makefile:249: warning: ignoring old recipe for target 'stage-chu02-c242'
+Makefile:292: warning: overriding recipe for target 'commit-chu02-c242'
+Makefile:253: warning: ignoring old recipe for target 'commit-chu02-c242'
+Makefile:296: warning: overriding recipe for target 'push-chu02-c242'
+Makefile:257: warning: ignoring old recipe for target 'push-chu02-c242'
+Makefile:2927: warning: overriding recipe for target 'test-sql-result-cache'
+Makefile:2876: warning: ignoring old recipe for target 'test-sql-result-cache'
+Makefile:2933: warning: overriding recipe for target 'benchmark-sql-result-cache'
+Makefile:2879: warning: ignoring old recipe for target 'benchmark-sql-result-cache'
+Makefile:6460: warning: overriding recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6444: warning: ignoring old recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6464: warning: overriding recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6448: warning: ignoring old recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6468: warning: overriding recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6452: warning: ignoring old recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6472: warning: overriding recipe for target 'push-sql-row-binary-codec-accounting'
+Makefile:6456: warning: ignoring old recipe for target 'push-sql-row-binary-codec-accounting'
+Makefile:8568: warning: overriding recipe for target 'cleanup-test-tmp-preview'
+Makefile:7593: warning: ignoring old recipe for target 'cleanup-test-tmp-preview'
+Makefile:8572: warning: overriding recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/tt048-priority-visibility-queue.mk:4157: warning: ignoring old recipe for target 'cleanup-hatrie-tmp-audit-preview'
+Makefile:8758: warning: overriding recipe for target 'tmp-hatrie-plan'
+Makefile:8752: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+Makefile:8761: warning: overriding recipe for target 'tmp-hatrie-clean'
+Makefile:8755: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+Makefile:8764: warning: overriding recipe for target 'tmp-hatrie-plan'
+Makefile:8758: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+Makefile:8767: warning: overriding recipe for target 'tmp-hatrie-clean'
+Makefile:8761: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+Makefile:8785: warning: overriding recipe for target 'test'
+Makefile:8583: warning: ignoring old recipe for target 'test'
+Makefile:10701: warning: overriding recipe for target 'audit-hatrie-tmp'
+Makefile:10100: warning: ignoring old recipe for target 'audit-hatrie-tmp'
+Makefile:12382: warning: overriding recipe for target 'inspect-open-ideas'
+Makefile:11423: warning: ignoring old recipe for target 'inspect-open-ideas'
+Makefile:12399: warning: overriding recipe for target 'audit-next-engine-idea'
+make/c015-simd.mk:2125: warning: ignoring old recipe for target 'audit-next-engine-idea'
+Makefile:12409: warning: overriding recipe for target 'test-mz028-adaptive-arrangement'
+Makefile:11111: warning: ignoring old recipe for target 'test-mz028-adaptive-arrangement'
+Makefile:12412: warning: overriding recipe for target 'format-mz028-adaptive-arrangement'
+Makefile:11131: warning: ignoring old recipe for target 'format-mz028-adaptive-arrangement'
+Makefile:12418: warning: overriding recipe for target 'race-mz028-adaptive-arrangement'
+Makefile:11115: warning: ignoring old recipe for target 'race-mz028-adaptive-arrangement'
+Makefile:12427: warning: overriding recipe for target 'stage-mz028-adaptive-arrangement'
+Makefile:11139: warning: ignoring old recipe for target 'stage-mz028-adaptive-arrangement'
+Makefile:12430: warning: overriding recipe for target 'commit-mz028-adaptive-arrangement'
+Makefile:11143: warning: ignoring old recipe for target 'commit-mz028-adaptive-arrangement'
+Makefile:12433: warning: overriding recipe for target 'push-mz028-adaptive-arrangement'
+Makefile:11147: warning: ignoring old recipe for target 'push-mz028-adaptive-arrangement'
+Makefile:13745: warning: overriding recipe for target 'stage-ledger-corrections'
+Makefile:11061: warning: ignoring old recipe for target 'stage-ledger-corrections'
+Makefile:13747: warning: overriding recipe for target 'commit-ledger-corrections'
+Makefile:11065: warning: ignoring old recipe for target 'commit-ledger-corrections'
+Makefile:13749: warning: overriding recipe for target 'push-ledger-corrections'
+Makefile:11069: warning: ignoring old recipe for target 'push-ledger-corrections'
+exit_code: 1
+scratch_removed: true
+tmp_status_exit: 0
+tmp_status_total: 0

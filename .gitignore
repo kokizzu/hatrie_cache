@@ -37,3 +37,8 @@ dist/
 
 # Local checkout recovery metadata refers to a private Git stash.
 /recovery-artifacts/branch-merge/active-review-worktree-stash.json
+
+# These historical runs contain local home-directory paths.
+/recovery-artifacts/mz025-registry-sharding-20261205/baseline-20261205T000845Z.log
+/recovery-artifacts/mz025-registry-sharding-20261205/test-20261205T000635Z.log
+/recovery-artifacts/optimization-go-test-runner-20261208/test-20261214T2128SGT-red.log

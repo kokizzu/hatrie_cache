@@ -1,0 +1,6 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch039_auto_distinct_raw_string_candidate_test.go:69:22: undefined: newSQLAutoDistinctRawStringCandidateState
+hat/hatSql/ch039_auto_distinct_raw_string_candidate_test.go:105:22: undefined: newSQLAutoDistinctRawStringCandidateState
+hat/hatSql/ch039_auto_distinct_raw_string_candidate_test.go:126:116: undefined: sqlAutoDistinctRawStringCandidateState
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL

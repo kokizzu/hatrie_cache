@@ -1,0 +1,16 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkSQLSummingMergeColumnCapacity/sparse         	   10000	    546997 ns/op	  244305 B/op	    3078 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/sparse         	   10000	    606782 ns/op	  244305 B/op	    3078 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/sparse         	    8908	    564891 ns/op	  244305 B/op	    3078 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/sparse         	   10000	    592085 ns/op	  244305 B/op	    3078 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/sparse         	    8991	    568758 ns/op	  244305 B/op	    3078 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/dense          	    9432	    653336 ns/op	  248401 B/op	    3590 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/dense          	    8852	    624853 ns/op	  248401 B/op	    3590 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/dense          	    9031	    610475 ns/op	  248401 B/op	    3590 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/dense          	    9015	    655003 ns/op	  248401 B/op	    3590 allocs/op
+BenchmarkSQLSummingMergeColumnCapacity/dense          	    9231	    633848 ns/op	  248401 B/op	    3590 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	57.266s

@@ -1,0 +1,155 @@
+command: go test -count=8 -run ^$ -bench BenchmarkCommandResponseMarshalSizeAABaseline -benchmem -benchtime 200ms ./hat/hatCommand
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatCommand
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-a         	  827768	       353.7 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-a         	  460228	       590.1 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-a         	  599385	       344.5 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-a         	  700665	       343.2 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-a         	  736902	       358.5 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-a         	  743605	       333.8 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-a         	  810230	       339.1 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-a         	  662048	       349.1 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-b         	  755104	       339.3 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-b         	  835197	       350.5 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-b         	  642306	       359.3 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-b         	  746598	       459.3 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-b         	  429590	       542.4 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-b         	  760526	       383.0 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-b         	  819666	       434.9 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/small/baseline-b         	  784440	       407.5 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-a         	    4150	     56684 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-a         	    4527	     55798 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-a         	    4843	     73780 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-a         	    4173	     55456 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-a         	    4954	     60321 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-a         	    4081	     56274 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-a         	    4594	     53809 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-a         	    4186	     57033 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-b         	    4448	     56467 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-b         	    4471	     66909 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-b         	    4398	     61934 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-b         	    4288	     57275 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-b         	    3871	     57735 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-b         	    4275	     57992 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-b         	    4406	     55473 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/below-pool-cap/baseline-b         	    5580	     41263 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-a         	     976	    225210 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-a         	     986	    218154 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-a         	    1131	    255776 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-a         	    1082	    218558 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-a         	    1014	    206840 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-a         	    1090	    206393 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-a         	    1068	    226194 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-a         	    1046	    204664 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-b         	    1100	    220006 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-b         	    1011	    225403 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-b         	    1039	    244261 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-b         	    1040	    207749 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-b         	    1148	    192749 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-b         	    1129	    195315 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-b         	    1170	    187340 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/above-pool-cap/baseline-b         	    1263	    185289 ns/op	 1056768 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-a                  	      86	   2651626 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-a                  	      96	   2600005 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-a                  	      98	   2824307 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-a                  	      86	   2913209 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-a                  	      90	   2771381 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-a                  	      92	   2767149 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-a                  	      94	   2716785 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-a                  	      98	   2587242 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-b                  	      94	   2731012 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-b                  	      99	   2590915 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-b                  	      90	   2787262 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-b                  	      93	   2639100 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-b                  	      97	   2604825 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-b                  	      81	   2686131 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-b                  	      96	   2674242 ns/op	16785408 B/op	       1 allocs/op
+BenchmarkCommandResponseMarshalSizeAABaseline/large/baseline-b                  	     100	   2560853 ns/op	16785408 B/op	       1 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatCommand	17.685s
+python3 scripts/optimization_tmp_status.py
+{
+  "owned_prefix": "hatrie-go-test-values.",
+  "owned_prefixes": [
+    "hatrie-go-test-values.",
+    "hatrie-sql-in-"
+  ],
+  "remaining": [],
+  "total": 0
+}
+Makefile:260: warning: overriding recipe for target 'format-chu02-c242'
+Makefile:221: warning: ignoring old recipe for target 'format-chu02-c242'
+Makefile:264: warning: overriding recipe for target 'test-chu02-c242'
+Makefile:225: warning: ignoring old recipe for target 'test-chu02-c242'
+Makefile:268: warning: overriding recipe for target 'benchmark-chu02-c242'
+Makefile:229: warning: ignoring old recipe for target 'benchmark-chu02-c242'
+Makefile:272: warning: overriding recipe for target 'test-chu02-package-c242'
+Makefile:233: warning: ignoring old recipe for target 'test-chu02-package-c242'
+Makefile:276: warning: overriding recipe for target 'race-chu02-c242'
+Makefile:237: warning: ignoring old recipe for target 'race-chu02-c242'
+Makefile:280: warning: overriding recipe for target 'vet-chu02-c242'
+Makefile:241: warning: ignoring old recipe for target 'vet-chu02-c242'
+Makefile:284: warning: overriding recipe for target 'memory-chu02-c242'
+Makefile:245: warning: ignoring old recipe for target 'memory-chu02-c242'
+Makefile:288: warning: overriding recipe for target 'stage-chu02-c242'
+Makefile:249: warning: ignoring old recipe for target 'stage-chu02-c242'
+Makefile:292: warning: overriding recipe for target 'commit-chu02-c242'
+Makefile:253: warning: ignoring old recipe for target 'commit-chu02-c242'
+Makefile:296: warning: overriding recipe for target 'push-chu02-c242'
+Makefile:257: warning: ignoring old recipe for target 'push-chu02-c242'
+Makefile:2927: warning: overriding recipe for target 'test-sql-result-cache'
+Makefile:2876: warning: ignoring old recipe for target 'test-sql-result-cache'
+Makefile:2933: warning: overriding recipe for target 'benchmark-sql-result-cache'
+Makefile:2879: warning: ignoring old recipe for target 'benchmark-sql-result-cache'
+Makefile:6460: warning: overriding recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6444: warning: ignoring old recipe for target 'benchmark-sql-row-binary-codec-accounting'
+Makefile:6464: warning: overriding recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6448: warning: ignoring old recipe for target 'deliver-sql-row-binary-codec-accounting'
+Makefile:6468: warning: overriding recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6452: warning: ignoring old recipe for target 'commit-sql-row-binary-codec-accounting'
+Makefile:6472: warning: overriding recipe for target 'push-sql-row-binary-codec-accounting'
+Makefile:6456: warning: ignoring old recipe for target 'push-sql-row-binary-codec-accounting'
+Makefile:8568: warning: overriding recipe for target 'cleanup-test-tmp-preview'
+Makefile:7593: warning: ignoring old recipe for target 'cleanup-test-tmp-preview'
+Makefile:8572: warning: overriding recipe for target 'cleanup-hatrie-tmp-audit-preview'
+make/tt048-priority-visibility-queue.mk:4157: warning: ignoring old recipe for target 'cleanup-hatrie-tmp-audit-preview'
+Makefile:8758: warning: overriding recipe for target 'tmp-hatrie-plan'
+Makefile:8752: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+Makefile:8761: warning: overriding recipe for target 'tmp-hatrie-clean'
+Makefile:8755: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+Makefile:8764: warning: overriding recipe for target 'tmp-hatrie-plan'
+Makefile:8758: warning: ignoring old recipe for target 'tmp-hatrie-plan'
+Makefile:8767: warning: overriding recipe for target 'tmp-hatrie-clean'
+Makefile:8761: warning: ignoring old recipe for target 'tmp-hatrie-clean'
+Makefile:8785: warning: overriding recipe for target 'test'
+Makefile:8583: warning: ignoring old recipe for target 'test'
+Makefile:10701: warning: overriding recipe for target 'audit-hatrie-tmp'
+Makefile:10100: warning: ignoring old recipe for target 'audit-hatrie-tmp'
+Makefile:12382: warning: overriding recipe for target 'inspect-open-ideas'
+Makefile:11423: warning: ignoring old recipe for target 'inspect-open-ideas'
+Makefile:12399: warning: overriding recipe for target 'audit-next-engine-idea'
+make/c015-simd.mk:2125: warning: ignoring old recipe for target 'audit-next-engine-idea'
+Makefile:12409: warning: overriding recipe for target 'test-mz028-adaptive-arrangement'
+Makefile:11111: warning: ignoring old recipe for target 'test-mz028-adaptive-arrangement'
+Makefile:12412: warning: overriding recipe for target 'format-mz028-adaptive-arrangement'
+Makefile:11131: warning: ignoring old recipe for target 'format-mz028-adaptive-arrangement'
+Makefile:12418: warning: overriding recipe for target 'race-mz028-adaptive-arrangement'
+Makefile:11115: warning: ignoring old recipe for target 'race-mz028-adaptive-arrangement'
+Makefile:12427: warning: overriding recipe for target 'stage-mz028-adaptive-arrangement'
+Makefile:11139: warning: ignoring old recipe for target 'stage-mz028-adaptive-arrangement'
+Makefile:12430: warning: overriding recipe for target 'commit-mz028-adaptive-arrangement'
+Makefile:11143: warning: ignoring old recipe for target 'commit-mz028-adaptive-arrangement'
+Makefile:12433: warning: overriding recipe for target 'push-mz028-adaptive-arrangement'
+Makefile:11147: warning: ignoring old recipe for target 'push-mz028-adaptive-arrangement'
+Makefile:13745: warning: overriding recipe for target 'stage-ledger-corrections'
+Makefile:11061: warning: ignoring old recipe for target 'stage-ledger-corrections'
+Makefile:13747: warning: overriding recipe for target 'commit-ledger-corrections'
+Makefile:11065: warning: ignoring old recipe for target 'commit-ledger-corrections'
+Makefile:13749: warning: overriding recipe for target 'push-ledger-corrections'
+Makefile:11069: warning: ignoring old recipe for target 'push-ledger-corrections'
+exit_code: 0
+scratch_removed: true
+tmp_status_exit: 0
+tmp_status_total: 0

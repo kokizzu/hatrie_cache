@@ -1,0 +1,6 @@
+=== RUN   TestCH031PromotedBatchControlV2
+    ch031_promoted_batch_control_v2_test.go:33: CH031V2 gate phase=control point=before workload=1 pair=1 load=14.03/9.24/7.89 runnable=12 cpus=32 status=skip failed=load1,load5,runnable
+    ch031_promoted_batch_control_v2_test.go:33: CH031V2 host gate failed at before workload=1 pair=1: load1,load5,runnable
+--- SKIP: TestCH031PromotedBatchControlV2 (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.007s

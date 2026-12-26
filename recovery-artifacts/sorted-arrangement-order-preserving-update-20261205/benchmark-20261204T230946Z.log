@@ -1,0 +1,22 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkSortedArrangementBulkUpdatePreservingOrder    	    1435	    811799 ns/op	  407017 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdatePreservingOrder    	    1372	    771558 ns/op	  407016 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdatePreservingOrder    	    1512	    744004 ns/op	  407016 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdatePreservingOrder    	    1562	    810343 ns/op	  407016 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdatePreservingOrder    	    1468	    742773 ns/op	  407016 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdatePreservingOrder    	    1616	    782312 ns/op	  407016 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdatePreservingOrder    	    1527	    800299 ns/op	  407016 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdatePreservingOrder    	    1482	    757248 ns/op	  407016 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdateOrderChangeControl 	     321	   3488616 ns/op	  407020 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdateOrderChangeControl 	     345	   3967243 ns/op	  407021 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdateOrderChangeControl 	     273	   4493272 ns/op	  407021 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdateOrderChangeControl 	     274	   4011139 ns/op	  407021 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdateOrderChangeControl 	     313	   3765732 ns/op	  407021 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdateOrderChangeControl 	     288	   3553974 ns/op	  407020 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdateOrderChangeControl 	     346	   3624501 ns/op	  407020 B/op	     278 allocs/op
+BenchmarkSortedArrangementBulkUpdateOrderChangeControl 	     336	   4231491 ns/op	  407021 B/op	     278 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	23.215s

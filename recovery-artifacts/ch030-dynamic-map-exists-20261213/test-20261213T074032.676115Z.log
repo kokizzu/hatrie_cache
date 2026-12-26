@@ -1,0 +1,5 @@
+# hatrie_cache/hat/hatSql
+# [hatrie_cache/hat/hatSql]
+hat/hatSql/ch030_dynamic_map_exists_aa_test.go:198:74: (*testing.common).Fatalf format %d has arg a[pair].bytesPerScan of wrong type float64
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL

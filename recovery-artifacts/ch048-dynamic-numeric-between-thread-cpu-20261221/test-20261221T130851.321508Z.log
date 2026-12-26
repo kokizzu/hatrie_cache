@@ -1,0 +1,8 @@
+=== RUN   TestCH048DynamicBetweenThreadCPUAccounting
+--- PASS: TestCH048DynamicBetweenThreadCPUAccounting (0.00s)
+=== RUN   TestCH048DynamicBetweenThreadCPUScheduleAndHostGate
+--- PASS: TestCH048DynamicBetweenThreadCPUScheduleAndHostGate (0.00s)
+=== RUN   TestCH048DynamicBetweenThreadCPUControlAndCandidateGates
+--- PASS: TestCH048DynamicBetweenThreadCPUControlAndCandidateGates (0.00s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.006s

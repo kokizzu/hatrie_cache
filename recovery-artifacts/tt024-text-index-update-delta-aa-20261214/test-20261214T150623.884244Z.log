@@ -1,0 +1,11 @@
+# hatrie_cache/hat/hatSchema [hatrie_cache/hat/hatSchema.test]
+hat/hatSchema/tt024_text_index_update_delta_aa_test.go:9:23: undefined: tt024AABuildIndex
+hat/hatSchema/tt024_text_index_update_delta_aa_test.go:13:2: undefined: tt024AACandidateUpdate
+hat/hatSchema/tt024_text_index_update_delta_aa_test.go:16:10: undefined: tt024AARebuildIndex
+hat/hatSchema/tt024_text_index_update_delta_aa_test.go:26:27: undefined: tt024AAInspectHostGate
+hat/hatSchema/tt024_text_index_update_delta_aa_test.go:34:21: undefined: tt024AAInspectHostGate
+hat/hatSchema/tt024_text_index_update_delta_aa_test.go:41:17: undefined: tt024AAInspectHostGate
+hat/hatSchema/tt024_text_index_update_delta_aa_test.go:47:12: undefined: tt024AASpreadPercent
+hat/hatSchema/tt024_text_index_update_delta_aa_test.go:50:12: undefined: tt024AASpreadPercent
+FAIL	hatrie_cache/hat/hatSchema [build failed]
+FAIL

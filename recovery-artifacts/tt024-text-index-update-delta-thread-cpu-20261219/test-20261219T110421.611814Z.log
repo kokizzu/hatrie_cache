@@ -1,0 +1,14 @@
+# hatrie_cache/hat/hatSchema [hatrie_cache/hat/hatSchema.test]
+hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go:19:14: undefined: tt024AAThreadCPUElapsedNS
+hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go:26:15: undefined: tt024AAThreadCPUElapsedNS
+hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go:32:5: undefined: tt024AAThreadCPUPairCount
+hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go:33:39: undefined: tt024AAThreadCPUPairCount
+hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go:35:5: undefined: tt024AAThreadCPUUpdateCount
+hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go:36:49: undefined: tt024AAThreadCPUUpdateCount
+hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go:38:25: undefined: tt024AAThreadCPUPairCount
+hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go:39:34: undefined: tt024AAThreadCPUPairSides
+hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go:40:38: undefined: tt024AAThreadCPUPairSides
+hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go:67:20: undefined: tt024AAThreadCPUArmResult
+hat/hatSchema/tt024_text_index_update_delta_thread_cpu_linux_test.go:67:20: too many errors
+FAIL	hatrie_cache/hat/hatSchema [build failed]
+FAIL

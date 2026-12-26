@@ -1,0 +1,26 @@
+goos: linux
+goarch: amd64
+pkg: hatrie_cache/hat/hatSql
+cpu: AMD Ryzen 9 5950X 16-Core Processor            
+BenchmarkMZ038SortedArrangementOffsetPageBaseline 	  128066	      9317 ns/op	    4480 B/op	      33 allocs/op
+BenchmarkMZ038SortedArrangementOffsetPageBaseline 	  126199	      9108 ns/op	    4480 B/op	      33 allocs/op
+BenchmarkMZ038SortedArrangementOffsetPageBaseline 	  123720	      8893 ns/op	    4480 B/op	      33 allocs/op
+BenchmarkMZ038SortedArrangementOffsetPageBaseline 	  146618	      9682 ns/op	    4480 B/op	      33 allocs/op
+BenchmarkMZ038SortedArrangementOffsetPageBaseline 	  136618	      8433 ns/op	    4480 B/op	      33 allocs/op
+BenchmarkMZ038SortedArrangementFullScanBaseline   	     172	   7944432 ns/op	 1361417 B/op	   10001 allocs/op
+BenchmarkMZ038SortedArrangementFullScanBaseline   	     146	   8263666 ns/op	 1361419 B/op	   10001 allocs/op
+BenchmarkMZ038SortedArrangementFullScanBaseline   	     135	   7897913 ns/op	 1361418 B/op	   10001 allocs/op
+BenchmarkMZ038SortedArrangementFullScanBaseline   	     166	   7299134 ns/op	 1361417 B/op	   10001 allocs/op
+BenchmarkMZ038SortedArrangementFullScanBaseline   	     142	   8022561 ns/op	 1361418 B/op	   10001 allocs/op
+BenchmarkMZ038SortedArrangementRowsRange          	  106484	     10599 ns/op	    4480 B/op	      33 allocs/op
+BenchmarkMZ038SortedArrangementRowsRange          	  116688	     10723 ns/op	    4480 B/op	      33 allocs/op
+BenchmarkMZ038SortedArrangementRowsRange          	  108630	     10529 ns/op	    4480 B/op	      33 allocs/op
+BenchmarkMZ038SortedArrangementRowsRange          	  112869	     10411 ns/op	    4480 B/op	      33 allocs/op
+BenchmarkMZ038SortedArrangementRowsRange          	  122929	      9243 ns/op	    4480 B/op	      33 allocs/op
+BenchmarkTypedTableSortedArrangementRowsPage      	  494472	      2544 ns/op	    1376 B/op	      11 allocs/op
+BenchmarkTypedTableSortedArrangementRowsPage      	  421924	      2696 ns/op	    1376 B/op	      11 allocs/op
+BenchmarkTypedTableSortedArrangementRowsPage      	  419863	      2891 ns/op	    1376 B/op	      11 allocs/op
+BenchmarkTypedTableSortedArrangementRowsPage      	  481531	      2776 ns/op	    1376 B/op	      11 allocs/op
+BenchmarkTypedTableSortedArrangementRowsPage      	  388011	      2878 ns/op	    1376 B/op	      11 allocs/op
+PASS
+ok  	hatrie_cache/hat/hatSql	38.006s

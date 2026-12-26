@@ -1,0 +1,5 @@
+--- FAIL: TestFrontierReadHoldSafeSinceMinimumTransitions (0.00s)
+    frontier_read_hold_test.go:197: SafeSince after advancing sole hold = 9, want 10
+FAIL
+FAIL	hatrie_cache/hat/hatDataStructure	0.003s
+FAIL

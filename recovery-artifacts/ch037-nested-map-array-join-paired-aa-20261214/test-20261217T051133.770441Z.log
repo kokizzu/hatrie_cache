@@ -1,0 +1,56 @@
+=== RUN   TestCH037ArrayJoinTraversesNestedRowElements
+--- PASS: TestCH037ArrayJoinTraversesNestedRowElements (0.00s)
+=== RUN   TestCH037ArrayJoinTraversesStringKeyedMapElements
+--- PASS: TestCH037ArrayJoinTraversesStringKeyedMapElements (0.00s)
+=== RUN   TestCH037ArrayJoinTraversesNestedStringKeyedMapElements
+--- PASS: TestCH037ArrayJoinTraversesNestedStringKeyedMapElements (0.00s)
+=== RUN   TestCH037ArrayJoinNestedMapFieldLookupPreservesPresence
+--- PASS: TestCH037ArrayJoinNestedMapFieldLookupPreservesPresence (0.00s)
+=== RUN   TestCH037ArrayJoinElementsPreserveReflectionSemantics
+=== RUN   TestCH037ArrayJoinElementsPreserveReflectionSemantics/nil_interface
+=== RUN   TestCH037ArrayJoinElementsPreserveReflectionSemantics/typed_nil_slice
+=== RUN   TestCH037ArrayJoinElementsPreserveReflectionSemantics/empty_slice
+=== RUN   TestCH037ArrayJoinElementsPreserveReflectionSemantics/interface_slice
+=== RUN   TestCH037ArrayJoinElementsPreserveReflectionSemantics/named_slice
+=== RUN   TestCH037ArrayJoinElementsPreserveReflectionSemantics/array
+=== RUN   TestCH037ArrayJoinElementsPreserveReflectionSemantics/scalar
+--- PASS: TestCH037ArrayJoinElementsPreserveReflectionSemantics (0.00s)
+    --- PASS: TestCH037ArrayJoinElementsPreserveReflectionSemantics/nil_interface (0.00s)
+    --- PASS: TestCH037ArrayJoinElementsPreserveReflectionSemantics/typed_nil_slice (0.00s)
+    --- PASS: TestCH037ArrayJoinElementsPreserveReflectionSemantics/empty_slice (0.00s)
+    --- PASS: TestCH037ArrayJoinElementsPreserveReflectionSemantics/interface_slice (0.00s)
+    --- PASS: TestCH037ArrayJoinElementsPreserveReflectionSemantics/named_slice (0.00s)
+    --- PASS: TestCH037ArrayJoinElementsPreserveReflectionSemantics/array (0.00s)
+    --- PASS: TestCH037ArrayJoinElementsPreserveReflectionSemantics/scalar (0.00s)
+=== RUN   TestCH037NestedMapArrayJoinPairedAAHostGateParsing
+=== RUN   TestCH037NestedMapArrayJoinPairedAAHostGateParsing/eligible_boundary
+=== RUN   TestCH037NestedMapArrayJoinPairedAAHostGateParsing/load_limits
+=== RUN   TestCH037NestedMapArrayJoinPairedAAHostGateParsing/runnable_limit
+=== RUN   TestCH037NestedMapArrayJoinPairedAAHostGateParsing/cpu_count
+=== RUN   TestCH037NestedMapArrayJoinPairedAAHostGateParsing/malformed_load
+=== RUN   TestCH037NestedMapArrayJoinPairedAAHostGateParsing/infinite_load
+--- PASS: TestCH037NestedMapArrayJoinPairedAAHostGateParsing (0.00s)
+    --- PASS: TestCH037NestedMapArrayJoinPairedAAHostGateParsing/eligible_boundary (0.00s)
+    --- PASS: TestCH037NestedMapArrayJoinPairedAAHostGateParsing/load_limits (0.00s)
+    --- PASS: TestCH037NestedMapArrayJoinPairedAAHostGateParsing/runnable_limit (0.00s)
+    --- PASS: TestCH037NestedMapArrayJoinPairedAAHostGateParsing/cpu_count (0.00s)
+    --- PASS: TestCH037NestedMapArrayJoinPairedAAHostGateParsing/malformed_load (0.00s)
+    --- PASS: TestCH037NestedMapArrayJoinPairedAAHostGateParsing/infinite_load (0.00s)
+=== RUN   TestCH037NestedMapArrayJoinPairedAAResourceEquality
+=== RUN   TestCH037NestedMapArrayJoinPairedAAResourceEquality/same_rounded_byte_and_allocation_counts
+=== RUN   TestCH037NestedMapArrayJoinPairedAAResourceEquality/different_rounded_bytes
+=== RUN   TestCH037NestedMapArrayJoinPairedAAResourceEquality/different_rounded_allocations
+=== RUN   TestCH037NestedMapArrayJoinPairedAAResourceEquality/empty_arm
+--- PASS: TestCH037NestedMapArrayJoinPairedAAResourceEquality (0.00s)
+    --- PASS: TestCH037NestedMapArrayJoinPairedAAResourceEquality/same_rounded_byte_and_allocation_counts (0.00s)
+    --- PASS: TestCH037NestedMapArrayJoinPairedAAResourceEquality/different_rounded_bytes (0.00s)
+    --- PASS: TestCH037NestedMapArrayJoinPairedAAResourceEquality/different_rounded_allocations (0.00s)
+    --- PASS: TestCH037NestedMapArrayJoinPairedAAResourceEquality/empty_arm (0.00s)
+=== RUN   TestCH037NestedMapArrayJoinPairedAASpread
+--- PASS: TestCH037NestedMapArrayJoinPairedAASpread (0.00s)
+=== RUN   TestCH037NestedMapArrayJoinPairedAAResourceStability
+--- PASS: TestCH037NestedMapArrayJoinPairedAAResourceStability (0.00s)
+=== RUN   TestCH037NestedMapArrayJoinPairedAASetup
+--- PASS: TestCH037NestedMapArrayJoinPairedAASetup (0.10s)
+PASS
+ok  	hatrie_cache/hat/hatSql	0.113s

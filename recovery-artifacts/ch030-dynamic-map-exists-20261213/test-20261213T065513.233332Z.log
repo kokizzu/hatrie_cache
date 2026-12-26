@@ -1,0 +1,7 @@
+# hatrie_cache/hat/hatSql [hatrie_cache/hat/hatSql.test]
+hat/hatSql/ch030_multi_path_map_exists_test.go:26:23: undefined: ch030DynamicMapExistsCandidatePaths
+hat/hatSql/ch030_multi_path_map_exists_test.go:62:15: undefined: ch030DynamicMapExistsCandidateMatch
+hat/hatSql/ch030_multi_path_map_exists_test.go:87:9: undefined: ch030DynamicMapExistsCandidateMatch
+hat/hatSql/ch030_multi_path_map_exists_test.go:122:19: undefined: ch030DynamicMapExistsCandidatePaths
+FAIL	hatrie_cache/hat/hatSql [build failed]
+FAIL
