@@ -70018,3 +70018,39 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   mechanisms (398 represented, 63 excluded, 87 held).
 - [ ] Reconcile 175 remaining Tarantool IDs and review residual coverage
   before deriving global eligibility. No production changes or new timing.
+
+## CP4254 — Tarantool adoption and six-catalog eligibility — 2026-12-26
+
+- [x] Compared Engine, Product, Backlog and Round 2 with the existing
+  INSPIRATION_CROSSWALK.md reviews and BENCHMARK.md dispositions.
+  TT-042 and TR-10 share restore staging with MZ-003. TT-050 reuses
+  C209 and C210 statistics. TR-30 and TR-31 share one planner result
+  (CP4216). T217 cannot transfer AppendColumnar timing to ColumnarSpace.
+- [x] Corrected TT-033 against hat/hatFiber/scheduler.go and
+  tt033_tenant_quota_test.go. The tests cover tenant limits, fairness
+  and slot reuse after reap. Steps do not measure CPU time. Restored
+  the initial risk from a1ae105b3. The published default comparison
+  was 1,152 versus 1,170 ns/op, both allocation-free.
+- [x] T-U37 has optional apply hooks in hat/hatCache/grpc.go and
+  journal_pull.go. T209 relay overload would change delivery. TT-004
+  still lacks atomic cluster rollback despite journal acknowledgments.
+  Keep T211 closed for durability changes and 2.57–6.26% regressions.
+  T216's full cycle took 1.19x time and 37.4% more bytes. CP4209 and
+  CP4210 rejected restore and posting changes on correctness.
+- [x] Separate held experiments from shipped paths. CP4217 observed
+  formatting effects, while CP4218 passed allocation checks only.
+  CP4212 snapshot reuse and bitmap probes still require matched timing.
+  Load 26.83/28.82/24.80 with 13 runnable at 22:31 SGT exceeded 8/8.
+- [x] At 22:32 SGT direct comparison found 50 Engine, 53 Product,
+  62 Backlog and 50 Round 2 Tarantool IDs, all mapped. The residual
+  check moved M208 to MZ-035 multiset state, kept M213 consolidation
+  separate and linked CH-46 with MZ-16 checkpointing per CP4127.
+  Six catalog checks passed in 0.70s including seven adoption tests.
+  Rechecking adoption after correcting those links took 0.18s.
+  All seven immediate temporary-file audits returned zero.
+- [x] All 760 IDs map through 890 edges to 725 mechanisms. Of these,
+  541 are represented, 79 excluded and 105 held. Zero are unresolved
+  or eligible under the current ledger criteria. These classifications
+  count reviewed mechanisms, not measured speedups or complete APIs.
+- [ ] Expand Redpanda and FTS inventories and revisit held experiments
+  only when their individual prerequisites are met.

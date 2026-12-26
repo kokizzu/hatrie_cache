@@ -42,7 +42,7 @@ that each mapping covers the source's full scope and remains current.
 | visibility-lease | TT-048 T245 | represented | CP4226 | PriorityVisibilityQueue already leases work. AckToken controls failed. |
 | priority-fairness | TT-048 T246 | represented | CP4226 | Optional ordering changes delivery and costs 1.37× on ready items. |
 | named-settings | CH-050 CH-01 | represented | CP4227 | Shared settings registry with no active caller and additional lookup cost. |
-| request-quorum | CH-018 CH-11 | represented | CP4227 | Request-level enforcement exists. Keep the error-precedence attempt closed. |
+| request-quorum | CH-018 CH-11 TR-02 | represented | CP4227 | Request-level enforcement exists. Keep the error-precedence attempt closed. |
 | storage-key-pin | TR-16 | represented | CP4227 | Pins change eviction eligibility. TT-018 manages separate page residency. |
 | online-index-build | TR-21 TR-21a | represented | CP4227 | MaterializedSource.BuildSecondaryIndex already covers the online build. |
 | covering-equality | TT-019 TR-24 T225 | represented | CP4227 | Shared covering index. Earlier wrapper deferrals stand. |
@@ -79,7 +79,7 @@ that each mapping covers the source's full scope and remains current.
 | parallel-backup-objects | RPD-002 | held | CP3116 | Parallel files could change error order and leave extra objects before manifest publication. |
 | upload-window | RPD-002 RPD-023 | excluded | CP3116 | Unordered completion changes persisted resume state and failure effects. |
 | multipart-resume | RPD-023 RPD-034 CH-U31 | represented | CP3244 | Sequential whole-input upload persists progress per part. |
-| replication-ack-window | RPD-003 | represented | CP3117 | Live gRPC replication already pipelines sequenced flights with ordered application. |
+| replication-ack-window | RPD-003 TR-05 | represented | CP3117 | Live gRPC replication already pipelines sequenced flights with ordered application. |
 | remote-segment-rewrite | RPD-004 RPD-013 | held | CP3128 | Both require the same absent remote rewriter. Generic compaction never merges object payloads. |
 | sorted-arrangement-range | RPD-005 MZ-038 | represented | CP3119 | Binary search and stable cursor cover ordered in-memory reads. |
 | remote-record-colocation | RPD-005 | held | CP3119 | No existing remote layout owner to colocate records for reads. |
@@ -90,7 +90,7 @@ that each mapping covers the source's full scope and remains current.
 | archived-metadata | RPD-007 RPD-008 | held | CP3122 | No hot and archived manifest split with lazy metadata paging. |
 | whole-part-cache | RPD-008 RPD-015 CH-U30 CH-08 C243 | represented | CP3123 | Immutable checksum-keyed parts load on demand and support pinning. |
 | explicit-tier-read | RPD-008 RPD-009 CH-021 | represented | CP3578 | StorageTierReader dispatches explicit local or remote reads without automatic cutover. |
-| age-tier-movement | RPD-009 CH-U29 CH-15 | represented | CP3124 | Age selects placement. The move executor delegates copying and publication. |
+| age-tier-movement | RPD-009 CH-U29 CH-15 TR-12 | represented | CP3124 | Age selects placement. The move executor delegates copying and publication. |
 | layout-routing-boundary | RPD-009 | held | CP3124 | No published boundary between ingest and rewritten data. |
 | ranged-object-read | RPD-010 RPD-015 | held | CP3130 | Chunk caching requires range-aware loading and validation. Current keys identify whole parts. |
 | cache-admission-frequency | CH-015 | represented | CP3306 | MinAccesses suppresses one-hit retention. Cold admission was slower. |
@@ -98,7 +98,7 @@ that each mapping covers the source's full scope and remains current.
 | proactive-cache-trim | RPD-011 | held | CP3126 | No high-occupancy caller. Preserve both unstable control closures. |
 | partition-upload-fairness | RPD-012 | held | CP3127 | No active partition-aware archive queue or fairness measurements. |
 | compaction-concurrency | RPD-014 | represented | CP3129 | MaxConcurrent bounds callbacks rather than starting an object reconciler. |
-| compaction-admission | RPD-014 RPD-031 | represented | CP3236 | Pending byte and job limits apply before dispatch. |
+| compaction-admission | RPD-014 RPD-031 TT-014 | represented | CP3236 | Pending byte and job limits apply before dispatch. |
 | wire-buffer-reuse | RPD-016 | represented | CP3131 | Variable-capacity pool drops oversized buffers. |
 | wire-size-classes | RPD-016 | held | CP3131 | Need a measured size distribution and retained-heap benefit. |
 | synchronous-buffer-borrow | RPD-017 | represented | CP3132 | Borrowed views expire with serialization. Public conversions still copy. |
@@ -122,7 +122,7 @@ that each mapping covers the source's full scope and remains current.
 | batch-wire-compression | RPD-035 | represented | CP4151 | Public request compression already handles serialized command batches. Compact peer negotiation is separate. |
 | broker-recompression | RPD-035 | excluded | CP4163 | Changing the codec before storage could change message size rejection. |
 | cloud-throughput-quota | RPD-036 | held | CP4154 | No matching node-wide cloud operation owner across shards. |
-| compaction-io-deadline | RPD-037 CH-U28 | represented | CP4154 | Compaction throttle waits until the calculated deadline or cancellation. |
+| compaction-io-deadline | RPD-037 CH-U28 TT-014 | represented | CP4154 | Compaction throttle waits until the calculated deadline or cancellation. |
 | manifest-fragmentation | RPD-038 | held | CP4156 | Require a large manifest workload and unchanged encoding and checksums. |
 | staggered-wakeups | RPD-039 | held | CP4156 | Deferral could change FIFO interleavings and the Broadcast count. |
 | segment-tail-time-lookup | RPD-040 | excluded | CP4161 | No Kafka timestamp offset lookup over indexed log segments. |
@@ -324,8 +324,8 @@ that each mapping covers the source's full scope and remains current.
 | cache-determinism | C206 | represented | CP4252 | Eligibility excludes nondeterministic expressions. |
 | prepared-template-storage | CH-U41 | represented | CP4252 | Persistent prepared templates check schema versions. |
 | compiled-handles | C213 MZ-045 | represented | CP4253 | Compiled handles have bounded count and estimated bytes. |
-| column-statistics | C209 | represented | CP4252 | TypedTable.Stats records counts, extrema and nulls. |
-| column-histogram | C210 | represented | CP4252 | TypedTable.Histogram estimates selectivity. |
+| column-statistics | C209 TT-050 | represented | CP4252 | TypedTable.Stats records counts, extrema and nulls. |
+| column-histogram | C210 TT-050 | represented | CP4252 | TypedTable.Histogram estimates selectivity. |
 | cardinality-join-order | C211 | represented | CP4252 | SourceCardinalityResolver informs ordering with deterministic fallback. |
 | typed-join-probe | C212 | represented | CP4252 | Numeric and boolean hash probes can avoid canonical strings. |
 | wasm-functions | C214 | represented | CP4252 | User functions run with explicit resource bounds. |
@@ -370,7 +370,7 @@ that each mapping covers the source's full scope and remains current.
 | stream-record-import | CH-U21 | represented | CP4252 | CSV and JSONEachRow readers bound ingestion one record at a time. |
 | csv-import-recovery | CH-U21 | held | CP4252 | CP4238 deferred matched bounded-reader controls. |
 | json-import-recovery | CH-U21 | held | CP4252 | CP4240 requires null-row parity and stable controls on five workloads. |
-| column-batch-append | CH-U22 | represented | CP4252 | AppendColumnar validates complete scalar batches. |
+| column-batch-append | CH-U22 T217 | represented | CP4252 | AppendColumnar validates complete scalar batches. |
 | async-queue-monitor | CH-U23 | represented | CP4252 | Queue registry exposes status and flush controls. |
 | columnar-predicates | CH-048 | represented | CP4252 | Direct string, literal range and null kernels retain fallback. |
 | field-bound-between | CH-048 | held | CP4252 | CP4208 rejected the field-bound kernel after a result budget violation. |
@@ -383,7 +383,7 @@ that each mapping covers the source's full scope and remains current.
 | adaptive-dictionary | CH-U16 | represented | CP4252 | A bounded first batch informs typed-table string admission. |
 | packed-string-column | CH-51 | represented | CP4252 | LowCardinalityStringColumn packs codes and supports HLC1 snapshots. |
 | adaptive-uint-set | CH-U17 | represented | CP4252 | Uint64Set selects an exact sorted, bitmap or hash layout. |
-| kafka-batch-adapter | CH-46 | represented | CP4252 | Atomic batch application and partition checkpoints support replay. |
+| kafka-batch-adapter | CH-46 | represented | CP4254 | KafkaTableSource provides bounded polling and atomic batch application. |
 | offset-inspection | C249 | represented | CP4252 | Read-only offset inspection leaves consumer position unchanged. |
 | remote-table-ranges | CH-47 | represented | CP4252 | RemoteTableFunctionResolver handles HTTP ranges and S3 endpoint mapping. |
 | schema-inference | CH-48 | represented | CP4252 | Bounded inference uses conservative JSON fallback. |
@@ -391,7 +391,7 @@ that each mapping covers the source's full scope and remains current.
 | persist-shard | MZ-001 | represented | CP4253 | DurablePersistShard provides bounded local persistence. |
 | snapshot-gate | MZ-002 | represented | CP4253 | SnapshotFrontierGate validates fixed inputs before releasing a snapshot. |
 | restore-progress | MZ-003 | represented | CP4253 | Snapshot restore reports byte and entry progress with atomic cancellation. |
-| restore-checkpoint | MZ-003 | represented | CP4253 | Bundle and repository restores can checkpoint a source-bound plan. |
+| restore-checkpoint | MZ-003 TT-042 TR-10 | represented | CP4253 | Bundle and repository restores can checkpoint a source-bound plan. |
 | retention-scheduler | MZ-004 MZ-03 | represented | CP4253 | FrontierCompactionScheduler coordinates retention and logical compaction. |
 | typed-change-hold | MZ-005 MZ-02 | represented | CP4253 | TypedTableChangeReadHold pins change history and exposes since and upper bounds. |
 | generic-antichain | MZ-006 | represented | CP4253 | Generic Antichain removes dominated timestamps. |
@@ -424,7 +424,7 @@ that each mapping covers the source's full scope and remains current.
 | local-oracle | MZ-033 | represented | CP4253 | TimestampOracle assigns process-local timestamps. |
 | global-oracle | MZ-033 | represented | CP4253 | GlobalTimestampOracle fences epochs and assigns contiguous ranges. |
 | signed-operators | MZ-034 | represented | CP4253 | Differential operators propagate signed rows. |
-| incremental-multiset | MZ-035 | represented | CP4253 | IncrementalMultiset preserves multiplicity and row conflicts. |
+| incremental-multiset | MZ-035 M208 | represented | CP4254 | IncrementalMultiset preserves multiplicity and row conflicts. |
 | multiset-small-batch | MZ-035 | held | CP4253 | CP4211 rejected the mixed-key shortcut for NaN and typed nil byte rows. |
 | fixpoint-worklist | MZ-036 | represented | CP4253 | RunFixpoint provides a bounded FIFO worklist. |
 | weighted-topk | MZ-037 M-U30 MZ-31 M216 | represented | CP4253 | IncrementalTopK maintains signed weights and rank changes. Automatic planner wiring remains open. |
@@ -502,7 +502,7 @@ that each mapping covers the source's full scope and remains current.
 | kafka-debezium | MZ-13 | represented | CP4253 | Kafka JSON decoding normalizes Debezium operations. |
 | avro-source | MZ-14 | represented | CP4253 | Bounded schema ID cache coalesces fetches for Avro decoding. |
 | protobuf-source | MZ-15 | represented | CP4253 | Descriptor and message-path caches support framed Protobuf records. |
-| kafka-checkpoint | MZ-16 M228 | represented | CP4253 | Existing Kafka path couples rows, offsets and replay markers. |
+| kafka-checkpoint | CH-46 MZ-16 M228 | represented | CP4254 | Existing Kafka path couples rows, offsets and replay markers. |
 | source-wait | MZ-18 | represented | CP4253 | Queries can wait for a required source frontier. |
 | kafka-pause | MZ-19 | represented | CP4253 | Checkpoints preserve Kafka ingestion lifecycle across fenced generations. |
 | sink-two-phase | MZ-20 | represented | CP4253 | SQLSinkTwoPhaseCoordinator persists prepared state. |
@@ -539,7 +539,7 @@ that each mapping covers the source's full scope and remains current.
 | subscription-order | M205 | represented | CP4253 | DeterministicOrder sorts within differential batch phases. |
 | upsert-envelope | M206 | represented | CP4253 | UpsertEnvelope validates stable keys and current row images. |
 | debezium-output | M207 | represented | CP4253 | DebeziumChangefeed emits before and after images for declared keys. |
-| differential-fold | M208 M213 | represented | CP4253 | Consolidate equal signed updates before downstream delivery. |
+| differential-fold | M213 | represented | CP4254 | Consolidate equal signed updates before downstream delivery. |
 | subscription-frontiers | M209 | represented | CP4253 | Stream consumers observe monotone logical bounds. |
 | asof-bounds | M211 | represented | CP4253 | Reads outside the retained half-open interval fail. |
 | logical-compaction | M212 | represented | CP4253 | CompactThrough folds earlier updates at a monotone frontier. |
@@ -573,3 +573,180 @@ that each mapping covers the source's full scope and remains current.
 | maintained-expression-cache | M248 | held | CP4253 | Retired after stale-flight and resolver-call behavior failures. |
 | read-subscription-fence | M249 | represented | CP4253 | Consistency fence binds point reads to subsequent subscriptions. |
 | temporal-alignment | M250 | represented | CP4253 | DifferentialTemporalJoinAligned waits on both inputs. |
+| bucket-rebalance | TT-001 | represented | CP4254 | PlanAutomaticBucketRebalance computes target assignments. |
+| failover-route-cache | TT-003 | represented | CP4254 | FailoverRouteCache fences routing by generation. |
+| journal-write-quorum | TT-004 T-U10 T201 | represented | CP4254 | JournalWriteQuorum tracks exact sequence and fence acknowledgments before caller commit. |
+| atomic-cluster-commit | TT-004 | excluded | CP4254 | Acknowledgments alone cannot roll back applied writes across the cluster. |
+| hot-standby | TT-006 | represented | CP4254 | HotStandby supports bounded WAL catch-up. |
+| snapshot-wal-join | TT-007 | represented | CP4254 | JoinCommandJournalSnapshot validates the snapshot before replay. |
+| prefix-backup | TT-010 | represented | CP4254 | Explicit logical prefixes constrain snapshot contents. |
+| incremental-restore-cutoff | TT-011 | represented | CP4254 | Snapshot bundles support committed journal sequence cutoffs. |
+| restore-metadata-scan | TT-011 | held | CP4254 | CP4209 rejected changed error precedence on corrupt snapshot values. |
+| space-store-selection | TT-012 | represented | CP4254 | PersistentSpaceStoreSet binds configured engines to named stores. |
+| tuple-range-cache | TT-013 | represented | CP4254 | RangeTupleCache supports bounded range reuse. |
+| save-reserve | TT-016 | represented | CP4254 | LevelDB and Pebble saves check optional free-space reserves. |
+| native-run-bloom | TT-017 TR-14 | represented | CP4254 | Native persistent Bloom policy filters new runs. |
+| page-index-residency | TT-018 | represented | CP4254 | PageIndexResidency bounds retained pages by entries and bytes. |
+| packed-spatial | TT-021 T220 | represented | CP4254 | PackedRTree supplies immutable bounding-box search. |
+| mutable-spatial | TT-021 | represented | CP4254 | MutablePackedRTree overlays a delta on packed data. |
+| sql-spatial | TT-021 | represented | CP4254 | BuildSpatialIndex supplies candidates for geographic SQL predicates. |
+| spatial-snapshot | TT-021 | represented | CP4254 | HSI1 snapshots validate materialized spatial indexes. |
+| raw-string-equality | TT-023 | represented | CP4254 | Homogeneous JSON string indexes avoid typed encoding. Mixed types retain fallback. |
+| online-unique | TT-025 | represented | CP4254 | BuildUniqueIndex checks duplicate non-null values. |
+| generated-dependencies | TT-027 | represented | CP4254 | NewValidatedMaterializedSource precomputes generated column order. |
+| upsert-conflicts | TT-028 | represented | CP4254 | MaterializedSource.Upsert handles maintained-key conflicts. |
+| replace-triggers | TT-029 | represented | CP4254 | Pure before transforms precede apply and ordered after actions remain transactional. |
+| atomic-space-ddl | TT-030 | represented | CP4254 | SpaceCatalog.ApplyAtomic publishes validated catalog changes. |
+| grpc-command-stream | TT-031 | represented | CP4254 | CommandStream and CommandBatchStream return ordered responses. |
+| fiber-quotas | TT-033 | represented | CP4254 | SpawnForTenant bounds retained fibers and steps per Run. |
+| scheduler-drain | TT-034 | represented | CP4254 | Scheduler context and bounded drain permit cooperative cancellation. |
+| command-timeout | TT-035 | represented | CP4254 | HTTP and gRPC commands share optional timeouts. |
+| storage-scheduler-stats | TT-036 | represented | CP4254 | CompactionScheduler.Stats reports maintenance activity. |
+| audit-redaction | TT-037 | represented | CP4254 | Audit records are redacted before retention and output. |
+| command-grants | TT-038 | represented | CP4254 | Policy checks apply roles and rules to monitored commands. |
+| auth-overlap | TT-039 | represented | CP4254 | Previous tokens expire after a configured overlap. |
+| space-journal-feed | TT-040 | represented | CP4254 | SubscribeSpace filters exact space keys while retaining global journal position. |
+| index-restart | TT-041 | represented | CP4254 | SQL JSON rebuild checkpoints recover across restarts. |
+| maintenance-command-gate | TT-043 | represented | CP4254 | Default-off public command gating preserves reads. |
+| planner-analyze | TT-050 | represented | CP4254 | Versioned ANALYZE statistics inform what-if planning. |
+| planner-stats-snapshot | TT-050 | represented | CP4254 | HPS1 snapshots verify source identity. |
+| peer-cooldown | T-U52 | represented | CP4254 | ConnectionPool can increase cooldown after failures. |
+| logical-frontier | T-U53 | represented | CP4254 | LogicalFrontier tracks bounded named inputs. |
+| sparse-primary-index | T-U54 | represented | CP4254 | Generic SparsePrimaryIndex is distinct from SQL part pruning. |
+| zone-map-index | T-U55 | represented | CP4254 | ZoneMapIndex supplies generic min and max skipping. |
+| compact-listener | T-U02 | represented | CP4254 | Bounded peer listener handles authenticated versioned sessions. |
+| procedure-registry | T-U03 | represented | CP4254 | StoredProcedureRegistry binds names and versions. |
+| bounded-runtime | T-U04 | represented | CP4254 | Capability-free bytecode execution covers a restricted function subset. |
+| transaction-settings | T-U05 | represented | CP4254 | SQLSessionTransactionSettings validates session defaults. |
+| replica-write-gate | T-U06 | represented | CP4254 | ReplicaWriteGate controls external mutation admission. |
+| replica-rpo | T-U07 | represented | CP4254 | Clock-independent replica status computes safe progress gaps. |
+| snapshot-coordinate | T-U08 TR-10 | represented | CP4254 | WriteSnapshotWithManifest binds exact journal sequence, size and digest. |
+| bootstrap-coordinator | T-U09 T206 | represented | CP4254 | SnapshotWALBootstrapCoordinator checkpoints deterministic bootstrap progress. |
+| space-conflict-policy | T-U11 TR-06 | represented | CP4254 | ConflictPolicyRegistry selects policies per space. |
+| automatic-failover | T-U12 | represented | CP4254 | AutomaticFailoverCoordinator manages opt-in promotion. |
+| membership-journal | T-U13 T207 | represented | CP4254 | MembershipJournal fences generation changes, eviction and rejoin. |
+| bucket-migration | T-U14 | represented | CP4254 | PlanBucketMigrations and migration state govern bucket movement. |
+| space-catalog | T-U15 | represented | CP4254 | SpaceCatalog names versioned sources and constraints. |
+| memtx-table | T-U16 | represented | CP4254 | MemtxTable bounds typed rows in memory. |
+| lsm-table | T-U17 | represented | CP4254 | LSMTable flushes bounded memtables into runs. |
+| volatile-cache | T-U18 | represented | CP4254 | VolatileCache provides memory-only LRU storage. |
+| tuple-field-journal | T-U19 | represented | CP4254 | TupleFieldOperationJournal persists bounded field edits. |
+| online-upgrade | T-U20 | represented | CP4254 | OnlineSpaceUpgrade tracks per-record conversion. |
+| versioned-migrations | T-U21 | represented | CP4254 | VersionedMigrationManager executes named plans. |
+| cross-index-unique | T-U22 | represented | CP4254 | UniqueConstraintSet coordinates constraints under one lock. |
+| tuple-multikey | T-U23 | represented | CP4254 | Typed tuple keys preserve type and duplicate handling. |
+| conditional-catalog | T-U24 | represented | CP4254 | ConditionalIndexCatalog maintains predicate-selected entries. |
+| spatial-catalog | T-U25 | represented | CP4254 | RTreeSpaceCatalog manages named spatial definitions. |
+| index-hints | T-U26 T226 | represented | CP4254 | SQLIndexHint supports FORCE and FORBID with strategy inspection. |
+| hinted-query-cost | T226 | held | CP4254 | Selection timing cannot establish hinted execution gains without a caller. |
+| config-watch | T-U27 T-U50 | represented | CP4254 | ConfigWatchLog supplies authenticated versioned replay with prefix filtering. |
+| peer-lifecycle | T-U28 | represented | CP4254 | Compact sessions and pooled connections expose lifecycle callbacks. |
+| stream-recovery | T-U29 | represented | CP4254 | StreamTransactionRecovery protects bounded transaction state. |
+| fiber-scheduler | T-U30 | represented | CP4254 | Scheduler runs bounded stackless continuations. |
+| fiber-channel | T-U31 | represented | CP4254 | Cooperative channels and conditions coordinate continuations. |
+| function-grants | T-U33 | represented | CP4254 | RoleCatalog can restrict function access. |
+| space-sync-policy | T-U34 | represented | CP4254 | SpaceSyncPolicyRegistry associates WAL sync policies with spaces. |
+| backup-rotation | T-U36 | represented | CP4254 | BackupRotationPolicy governs incremental repository retention. |
+| applier-throttle | T-U37 | represented | CP4254 | Optional HTTP journal and gRPC apply hooks pace ordered batches. |
+| conflict-log | T-U38 | represented | CP4254 | ConflictIntrospectionLog retains bounded conflict records. |
+| typed-space-feed | T-U39 | represented | CP4254 | SpaceChangefeed publishes changes against a fixed schema. |
+| tuple-capabilities | T-U40 | represented | CP4254 | TupleFormat advertises compatible format capabilities. |
+| ordered-snapshot-cursor | T-U41 TR-42 | represented | CP4254 | OrderedIndex.SnapshotCursor provides stable iteration. |
+| cursor-pagination | T-U42 TR-42 | represented | CP4254 | Pagination codec binds continuation to namespace and schema. |
+| space-memory | T-U43 | represented | CP4254 | SpaceMemoryQuota reserves caller-declared bytes. |
+| runtime-memory | T-U44 | represented | CP4254 | Read-only runtime metrics describe memory use and fragmentation. |
+| space-metrics | T-U45 | represented | CP4254 | SpaceOperationMetrics exposes per-space counters. |
+| index-hotkeys | T-U46 | represented | CP4254 | Tracker estimates cardinality and hot keys within bounds. |
+| peer-pool-cancellation | T-U47 TR-40 | represented | CP4254 | DoWithLifecycleContext composes caller and pool cancellation. |
+| peer-retries | T-U48 | represented | CP4254 | RetryPolicy restricts bounded retries by method. |
+| hedged-read | T-U49 | represented | CP4254 | ExecuteReplicaHedged bounds concurrent replica requests. |
+| leader-lease | TR-01 T203 | represented | CP4254 | LeaderLeaseStore.WithFence validates monotone leadership tokens. |
+| raft-lease-integration | TR-01 | excluded | CP4254 | Transport and durable consensus integration exceed the lease primitive. |
+| replication-quorum | TR-02 | represented | CP4254 | ReplicateCommandWithQuorum acknowledges local and synchronous replica writes. |
+| promotion-barrier | TR-03 | represented | CP4254 | ReplicaPromotionBarrier checks monotone catch-up. |
+| replication-filter | TR-04 | represented | CP4254 | HTTP replication filters literal key prefixes. |
+| target-fanout | TR-05 | represented | CP4254 | MaxInFlightTargets bounds target-group concurrency. |
+| compaction-debt-scheduler | TR-13 | represented | CP4254 | Retryable callbacks schedule compaction by debt. |
+| execution-row | TR-17 | represented | CP4254 | Single-source execution skips unnecessary row state and sizes projection maps. |
+| borrowed-rowbinary | TR-18 | represented | CP4254 | Borrowed field slices last until the next reader advance. |
+| field-offset-cache | TR-19 | represented | CP4254 | PrepareFieldOffsets caches schema offsets with mutation invalidation. |
+| plain-value-dispatch | TR-19a | represented | CP4254 | ColumnarBatch.Value specializes plain columns. |
+| rebuild-verify | TR-22 | represented | CP4254 | Verify callback checks completed rebuilds. |
+| functional-index | TR-23 T223 | represented | CP4254 | BuildFunctionalIndex supports generation-checked SQL access. |
+| sql-composite-prefix | TR-25 | represented | CP4254 | SQLIndexInt64 uses leading equalities and one final range. |
+| spatial-source | TR-27 | represented | CP4254 | RTreeSpatialSource serves bounded geographic lookups. |
+| reverse-iterator | TR-29 | represented | CP4254 | OrderedIndex supports reverse seeks and LastSnapshotCursor. |
+| equality-planner | TR-30 TR-31 | represented | CP4254 | CP4216 links posting estimates and ranked conjunct selection as one planner optimization. |
+| probe-format-elision | TR-31 | held | CP4254 | CP4217 observed formatting effects on custom literals. |
+| builtin-scalar-probe | TR-31 | held | CP4254 | CP4218 allocation controls passed. Timing needs stable host controls. |
+| string-cas | TR-32 | represented | CP4254 | CompareAndSwapString conditionally replaces the current value. |
+| mutation-before-rows | TR-33 | represented | CP4254 | RETURNING mutations can expose prior images in BeforeRows. |
+| transaction-savepoints | TR-34 | represented | CP4254 | Savepoints retain private snapshots. |
+| typed-mvcc | TR-35 | represented | CP4254 | Explicit compaction retains typed-table read versions. |
+| mvcc-snapshot-reuse | TR-35 | held | CP4254 | CP4212 preserved the separate candidate pending matched measurements. |
+| readonly-transaction | TR-36 | represented | CP4254 | SQLTransactionOptions.ReadOnly limits writes. |
+| transaction-timeout | TR-38 | represented | CP4254 | SQLTransactionOptions.Timeout bounds the transaction. |
+| network-cursor | TR-42 | excluded | CP4254 | Generic net.box flow control would add a protocol. |
+| peer-response-schema | TR-43 | represented | CP4254 | Compact peers negotiate response schemas. |
+| peer-template | TR-43a T239 | represented | CP4254 | CallTemplate reuses CompactRequestTemplate metadata. |
+| peer-frame-reuse | TR-43b T238 | represented | CP4254 | MarshalInto reuses bounded plain writer buffers including batch frames. |
+| peer-gzip | TR-44 | represented | CP4254 | Threshold and frame flags control bounded gzip. |
+| peer-breaker | TR-45 | represented | CP4254 | CompactPeerCircuitBreaker gates peer calls. |
+| replication-breaker | TR-45 | represented | CP4254 | Target health controls replication attempts. |
+| schema-discovery | TR-46 | represented | CP4254 | HSD1 binds discovery to schema and protocol. |
+| object-grants | TR-47 | represented | CP4254 | AuthorizeObject applies explicit object rules. |
+| audit-sampling | TR-48 | represented | CP4254 | Sample successful events while preserving failures and sink delivery. |
+| queue-cutover | TR-49 | represented | CP4254 | Fenced ownership protects online partition migration. |
+| replication-byte-limit | TR-50 | represented | CP4254 | Estimated resident bytes bound async replication with durable outbox fallback. |
+| peer-compression-features | TR-51 | represented | CP4254 | Listener sessions check shared compression support. |
+| small-ordered-index | TR-52 | represented | CP4254 | Linear storage promotes above 32 entries. |
+| inline-postings | TR-53 | represented | CP4254 | Shared u64PostingList handles inline values. Keep wider layout rejection. |
+| single-compaction-task | TR-54 | represented | CP4254 | Run bypasses worker setup for one task while preserving retry. |
+| single-replica | TR-55 | represented | CP4254 | ExecuteParallelReplicaRead directly handles a sole replica. |
+| single-read-quorum | TR-56 | represented | CP4254 | ExecuteReadQuorum specializes singleton reads. |
+| small-upsert-batch | TR-57 | represented | CP4254 | UpsertBatch promotes on the seventeenth distinct key. |
+| space-quorum | T201 | represented | CP4254 | SpaceWriteQuorum chooses policy for the target space. |
+| shard-election | T202 | represented | CP4254 | ElectionStore supports shard leader election. |
+| supervised-failover | T204 | represented | CP4254 | SupervisedFailoverCoordinator tracks explicit operator decisions. |
+| replica-lsn | T205 | represented | CP4254 | ReplicaLSNMetrics records per-space lag and throughput. |
+| anonymous-member | T208 | excluded | CP4254 | Anonymous membership changes quorum participation. |
+| relay-lag-drop | T209 | excluded | CP4254 | Relay admission could drop non-durable work. |
+| conflict-hook | T210 | excluded | CP4254 | A source-aware callback adds new conflict semantics. |
+| wal-disable-sync | T211 | excluded | CP4254 | Rejected durability change also regressed current workloads. |
+| ack-retention | T212 | held | CP4254 | No replication consumer for the acknowledgment registry. |
+| scheduled-snapshots | T213 | held | CP4254 | Background publication has no current caller. |
+| snapshot-transfer | T214 | represented | CP4254 | Existing HTTP snapshot transport supports separate filesystems. |
+| direct-snapshot-stream | T214 | held | CP4254 | In-memory comparison does not qualify the proposed direct APIs. |
+| space-engine-selector | T215 | held | CP4254 | Separate typed primitives do not establish a current selector caller. |
+| deferred-lsm-compaction | T216 | held | CP4254 | Complete cycle took 1.19x time and 37.4 percent more bytes. |
+| columnar-space | T217 | held | CP4254 | Standalone ColumnarSpace lacks a caller. Append and upsert semantics differ. |
+| generic-hash | T219 | represented | CP4254 | HashIndex already provides average constant-time access. |
+| packed-hash | T219 | held | CP4254 | Generic lookup timing cannot qualify the immutable packed candidate. |
+| spatial-tree | T220 | represented | CP4254 | RTree provides bounding-box queries alongside packed storage. |
+| json-multikey | T222 | represented | CP4254 | ARRAY_CONTAINS rechecks indexed candidates and preserves fallback. |
+| json-partial | T224 | represented | CP4254 | SQL JSON lookup must match both configured equalities. |
+| partial-index-cost | T224 | held | CP4254 | No registration caller or retained lookup and update comparison. |
+| field-validation | T227 | excluded | CP4254 | Rejected because admitted enum and value shapes changed. |
+| versioned-read-conversion | T228 | excluded | CP4254 | New compatibility reads change the tuple contract. |
+| space-before-hook | T229 | excluded | CP4254 | Branch-only Space callback is distinct from pure row transforms. |
+| replace-changefeed | T230 | excluded | CP4254 | Replacement image hooks would extend the event API. |
+| after-replace-audit | T231 | excluded | CP4254 | New audit callback would add transaction behavior. |
+| nested-transaction | T232 | excluded | CP4254 | Nested rollback depends on rejected hook contracts. |
+| transaction-yield | T233 | excluded | CP4254 | Yielding inside MVCC transactions changes semantics. |
+| early-write-conflict | T234 | represented | CP4254 | Competing transactional writes support early detection. |
+| application-worker-pool | T235 | held | CP4254 | No caller and claimed gain conflicts with displayed timing. |
+| worker-mailbox | T236 | held | CP4254 | No consumer or retained implementation to compare. |
+| pool-health-hook | T237 | excluded | CP4254 | Health callbacks change idle recovery behavior. |
+| peer-batch | T238 | represented | CP4254 | CallBatch preserves command order and bounded item results. |
+| peer-cancel-frame | T240 TR-40 | represented | CP4254 | Opt-in remote cancellation sends a best-effort reserved request. |
+| compact-grant-enforcement | T241 | excluded | CP4254 | Wiring object grants into compact sessions changes authorization. |
+| audit-logger | T242 TT-037 | represented | CP4254 | Optional AuditLogger serves command, SQL and admin paths. |
+| audit-context-hook | T242 | held | CP4254 | Health endpoint measurements missed the actual audited path. |
+| mutual-tls | T243 | represented | CP4254 | Mutual TLS supports certificate rotation. |
+| queue-delay | T244 | represented | CP4254 | Delay and visibility queues support scheduled availability. |
+| queue-dedup | T247 | represented | CP4254 | Client identities deduplicate submitted tasks. |
+| dead-letter | T248 | represented | CP4254 | Failed tasks retain retry counts and can route to dead letters. |
+| queue-stats | T249 | represented | CP4254 | Queue snapshots expose capacity, age, retry and lag. |
+| durable-sequence | T250 | represented | CP4254 | DurableSequence persists a candidate before advancing. |
+| posting-update-repair | TT-024 | held | CP4254 | CP4210 rejected stale positions after an update. |
+| roaring-snapshot-decode | TR-58 | held | CP4254 | Lookup timings do not validate decoding. Require materially different stable controls. |
