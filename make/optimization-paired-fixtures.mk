@@ -67,6 +67,11 @@ inspect-producer-order:
 fts112-parity fts112-race fts112-paired fts113-parity fts113-race fts113-paired fts114-parity fts114-race fts114-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
+# SQL regular expression predicates
+.PHONY: fts134-parity fts134-race fts134-paired
+fts134-parity fts134-race fts134-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 # SQL regular expression extraction
 .PHONY: fts133-parity fts133-race fts133-paired
 fts133-parity fts133-race fts133-paired:

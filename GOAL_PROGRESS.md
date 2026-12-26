@@ -71191,3 +71191,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run fts133-paired only after host recovery. Load averages
   16.58/14.97/13.18 and 13 runnable exceeded the limits. No timing
   or byte comparison started. Require unchanged controls first.
+
+## CP4315 — FTS-134 SQL literal regex predicates — 2026-12-27
+
+- [x] At 05:47 six baseline regex tests passed in 2.03s. Go caught an
+  extra failure-message argument in the new fixture (17.87s). Corrected
+  it and passed 16 tests in 17.57s before writing the overlay.
+- [x] At 05:49 test-fts073-controls failed first on the missing FTS134
+  protocol (5.54s), then passed 74 tests (5.25s). Confirmed all 26 and
+  27 scratch paths absent. Dry-run checked the three Make entries.
+- [x] At 05:50 fts134-parity passed both arms in 60.61s (builds
+  40.45s and 19.56s). All eight public workloads and seven additional
+  checks passed, including 2,340 boolean comparisons. Allocations
+  matched throughout. Verified scratch removal. BENCHMARK.md records
+  the source links, unsafe anchor shortcut and timing plan.
+- [x] At 05:52 fts134-race passed both arms in 116.76s (builds
+  70.58s and 41.28s). Verified the exact scratch path absent and the
+  owned-temp audit empty. All 15 audit cases and 134 FTS mappings
+  passed. The ledger maps 903 IDs through 1,083 edges to 851 mechanisms
+  (561 represented, 150 excluded, 140 held). Zero production eligible.
+- [ ] Defer fts134-paired until host recovery. Load averages were
+  12.31/14.60/13.66 with 10 runnable. No paired run started.
+  Require unchanged controls before measuring the candidate.

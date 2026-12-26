@@ -875,3 +875,4 @@ that each mapping covers the source's full scope and remains current.
 | compact-varint-width | RPD-147 | represented | CP4313 | unsigned_vint::size counts seven-bit groups. compactUvarintSize already sizes request IDs, schema IDs and lengths before MarshalInto. |
 | compact-prefix-accumulation | RPD-148 | held | CP4313 | var_decoder::accept combines each seven-bit group. readCompactUvarint checks the full outer encoding for minimal width. |
 | sql-regex-capture-offsets | FTS-133 | held | CP4314 | Grok reads capture boundaries. SQL evalSQLRegexFunction builds all strings. Require paired time and byte checks for selective extraction. |
+| sql-regex-literal-match | FTS-134 | held | CP4315 | Use a byte search for plain literal boolean matches only. Anchored one-pass expressions can also report a complete prefix. Require paired timing and bytes. |

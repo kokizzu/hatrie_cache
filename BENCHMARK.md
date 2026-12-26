@@ -49700,3 +49700,47 @@ and agree within 5% on time. Require at least 10% improvement in
 median time and median paired ratio for whole, zero and last. Allow
 at most 5% slowdown elsewhere and no increases in bytes or allocations
 in any pair. Stop on the first failure.
+
+## CP4315 — FTS-134 SQL literal regex predicates — 2026-12-27
+
+[Lucene CompiledAutomaton](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/automaton/CompiledAutomaton.java)
+selects a separate path for languages with one term.
+[ClickHouse OptimizedRegularExpression](https://raw.githubusercontent.com/ClickHouse/ClickHouse/master/src/Common/OptimizedRegularExpression.cpp)
+recognizes trivial substring searches. SQL REGEXP searches within a
+value, so term equality would be wrong. The overlay uses strings.Contains
+only when LiteralPrefix reports a complete literal equal to the pattern
+text. Do not use completeness alone. Go's onePassPrefix can return
+abc and true for ^abc$, but xabc must fail that expression. Keep regex
+matching for replacement runes because invalid UTF-8 can match them.
+
+CH-051 prepares literal regexes. FTS-133 selects captures. Neither
+bypasses boolean matching, and the failure history has no equivalent
+attempt. No change to columnar filters or extraction. TestFTS134LiteralParity
+checks 20 patterns on 13 values with absent, matching and stale programs
+across REGEXP_LIKE, REGEXP and NOT REGEXP (2,340 comparisons).
+BenchmarkFTS134SQL checks 64 values and a NULL through REGEXP_LIKE.
+
+Go 1.26.11 linux/amd64. Allocations per public query from
+testing.AllocsPerRun(5) in `make fts134-parity`. No difference
+on any workload. Time and bytes remain unmeasured.
+
+| Workload | Primary | Literal |
+| --- | ---: | ---: |
+| hit | 304 | 304 |
+| miss | 304 | 304 |
+| unicode | 298 | 298 |
+| anchor | 320 | 320 |
+| fold | 296 | 296 |
+| invalid | 296 | 296 |
+| empty | 296 | 296 |
+| complex | 336 | 336 |
+
+Require parity and `make fts134-race` before `make fts134-paired`
+on clean synchronized master. Pin one CPU with all load averages below
+eight and at most eight runnable. Use eight alternating 200 ms pairs
+per workload per phase. Cap both arm spreads and paired ratio spread
+at 5%. Each unchanged pair must have equal allocation and byte counts
+and agree within 5% on time. Require at least 10% improvement in median
+time and median paired ratio for hit, miss and unicode. Allow at most
+5% slowdown elsewhere and no increase in bytes or allocations in any
+pair. Stop at the first failure.
