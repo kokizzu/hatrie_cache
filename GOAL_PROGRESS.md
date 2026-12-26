@@ -69391,7 +69391,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   found 163 unique IDs. Direct Product links stayed at 88/151 Engine,
   98/163 Backlog and 120/154 Round 2. All three temp audits were empty.
   Reused saved measurements and inspected current source and tests.
-- [ ] Global eligibility remains unresolved. A distinct follow-up is
-  redundant adaptive key formatting for ordinary scalar equality terms
-  when feedback is off. First characterize custom formatting side effects,
-  explanation text, fallback order and errors before considering a change.
+- [x] CP4217 characterized TR-31 formatting and fallback. Global catalog
+  eligibility remains unresolved.
+
+## CP4217 — TR-31 bound parameter formatting — 2026-12-26
+
+- [x] At 19:11 SGT, ten focused tests passed on e8525de2c via
+  `test-tr31-primary-fixtures` (47.33s, no queue). The first run
+  (76.20s) exposed an incorrect expectation in the public error test.
+  With indexed=false the helper returns the probe error and the public
+  query proceeds to a scan whose error takes precedence. Confirmed the
+  source and corrected the assertion. Both private directories were
+  removed and both immediate owned-temp audits returned zero.
+- [x] Rejected blanket formatting elision before implementation. The
+  public parameter case observed estimate-kind, estimate-id, format,
+  probe-kind, scan. Helper cases cover reversed equality, scalar text,
+  equal estimates, unavailability, nil metrics and probe failure.
+  See BENCHMARK.md for the no-retry boundary. No production edits or
+  timing. Existing adaptive and hint coverage ran alongside the fixtures.
+- [ ] Assess only a distinct built-in scalar guard with matched baseline
+  and unchanged controls. Preserve all custom formatting and error paths.

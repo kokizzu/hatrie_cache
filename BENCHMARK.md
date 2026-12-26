@@ -1,5 +1,21 @@
 # Benchmark
 
+## TR-31 adaptive key formatting — correctness rejection, 2026-12-26
+
+Do not skip all adaptive key construction when feedback is off.
+The indexed AND planner formats a bound literal with `%#v` before
+probing. A caller's `GoString` method observes that call. On an
+unavailable first probe the planner formats the literal again for the
+rejection explanation, even without metrics. Moving both calls after
+the probe or merging them changes the observable sequence.
+
+`make -s test-tr31-primary-fixtures` checks the helper and public SQL
+parameter path. No candidate timing ran. The historical TR-31 benchmark
+compares planner strategies and cannot establish a formatting gain.
+A future experiment must preserve custom and nested formatters, adaptive
+feedback, error precedence, stable ties and explanation text. Restrict
+any formatting elision to proven inert built-in scalar types.
+
 ## FTS073-EMPTY-DICTIONARY-001 — preregistered, untimed
 
 Validate the runner with `make -s test-fts073-controls`. On a clean,

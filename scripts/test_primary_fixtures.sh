@@ -17,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    tr31) fixtures=(hat/hatSql/tr31_adaptive_key_test.go) ;;
     fts073) fixtures=(hat/hatSql/fts073_dictionary_empty_test.go
                       hat/hatSql/fts073_dictionary_workload_test.go) ;;
     tt011) fixtures=(hat/hatCache/tt011_point_in_time_restore_test.go) ;;
@@ -41,6 +42,13 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == tr31 ]]; then
+    go test -count=1 -v -run '^Test(TR31AdaptiveKey|AdaptivePlanner|SQLIndexHint|ExplainAnalyzePublishesRejectedOptimizerAlternatives|ExplainAnalyzeMarksSelectedOptimizerAlternative)' ./hat/hatSql | tee checks.log
+    for name in ProbeOrder ParameterError; do
+        grep -Fq -- "--- PASS: TestTR31AdaptiveKey$name " checks.log
+    done
+    exit 0
+fi
 if [[ ${1:-} == fts073 ]]; then
     go test -count=1 -v -run '^Test(FTS073Dictionary.*|ColumnarBatchPackDictionaryValuesRoundTrip|PackedDictionaryValuesSQLAndVerticalMerge|DictionaryValuesValidRejectsMalformedPackedOffsets)$' ./hat/hatSql | tee checks.log
     for name in EmptyEquality MalformedOffsets Workloads; do

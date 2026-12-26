@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-tr31-primary-fixtures
+test-tr31-primary-fixtures:
+	bash scripts/test_primary_fixtures.sh tr31
+
 .PHONY: test-optimization-primary-fixtures
 test-optimization-primary-fixtures:
 	bash scripts/test_primary_fixtures.sh
