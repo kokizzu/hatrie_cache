@@ -69047,4 +69047,41 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - The first temporary updater plan hit a Python syntax error from a quote in its row literal; it made no repository edit. The literal was corrected, the plan passed, and the single-row placement was applied and verified.
 - `make -s test-inspiration-crosswalk-audit` passed four cases; `make -s inspect-core-catalog-crosswalk` completed with Engine 88/151, Backlog 98/163, and Round 2 120/154 Product-reference counts; `make -s verify-inspiration-backlog` confirmed 163 unique IDs. Every validation was immediately followed by `make -s optimization-tmp-current-status`, returning total `0`, remaining `[]`. `git diff --check` passed; temporary update scratch was removed after validation.
 - [x] 2026-12-26 15:05 (0:10) Reconciled and validated Backlog TR-25 with current planner ownership, saved correctness/performance evidence, catalog neighbors, and the CP3458 allocation-gate rejection; no new implementation candidate.
+
+## CP4197 — Redpanda and FTS/Tantivy current-source screen — 2026-12-26
+
+- Redpanda R2's DWRR work-class scheduling is now RPD-054. The local bounded
+  `hatFiber.Scheduler` already uses FIFO round-robin and optional per-tenant
+  step quotas, but has no reactor, DWRR queue, or non-test in-repository
+  caller. Existing scheduler benchmarks do not measure DWRR. No exact attempt
+  failed; T042 parallel replay and C201 adaptive flush remain separate,
+  closed methods.
+- Elastic's columnar wildcard rewrite is FTS-072. Hatrie's `sqlLikeParts`
+  already uses `strings.Index`, CH-056 prepares pattern parts, and the
+  optional NGram segment filter skips impossible `%literal%` blocks. The
+  saved 4.72x CH-056 result covers scalar pattern preparation, not Elastic's
+  SIMD columnar workload.
+- Elastic's empty-string offset check is FTS-073. Packed `DictionaryColumn`
+  has `ValueOffsets`; the current predicate reads values with `ValueAt`.
+  Existing tests cover an empty packed value but not focused SQL empty-value
+  equality. No query measurement or exact failed attempt exists. CH-051 and
+  C216 results are adjacent dictionary evidence only. Keep a narrow
+  test-first candidate deferred until exact malformed-offset/NULL/equality
+  parity and stable unchanged-source controls pass.
+- Quickwit's load-aware split-search scheduling is FTS-074. Hatrie has no
+  distributed searcher or split scheduler; WAND calibration failures concern
+  scorer pruning and are not scheduler evidence. The latest Tantivy main
+  changelog items remain mapped to existing FTS rows.
+- Current counts are 674 primary rows (Redpanda 54) and 74 supplementary FTS
+  rows. The global deduplicated eligible count remains unknown. No production
+  code, Go tests, or benchmarks ran for this documentation screen.
+- [x] 2026-12-26 16:02 (0:05) Validated CP4197: the FTS self-test passed 15
+  cases, the FTS source and crosswalk audits mapped 74/74, the Redpanda audit
+  verified 54/54, and the crosswalk self-test passed four cases. Every Make
+  validation was followed by an owned-temporary audit reporting zero. The
+  Redpanda validator first exposed a stale declared count; its count text was
+  corrected before the final passing audit. `git diff --check` passed. No Go
+  tests or benchmarks ran.
+- [ ] Publish only the four owned documentation paths and verify the receipt
+  on the freshly fetched primary branch.
 - [ ] Continue at the next source row without dated identity/adoption evidence. Keep the global eligible count unknown until all primary-catalog identities and adoption edges reconcile.

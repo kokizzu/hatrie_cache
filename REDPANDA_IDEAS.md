@@ -10,9 +10,9 @@ adds one, a ninth adds two, and a tenth adds two. The 2026-12-26 source passes
 added eight, bringing the count to 47. CP4178 brought the count to 48. CP4185
 adds one distinct reader-handle cache pattern, for 49 rows. CP4186 adds the
 post-read-error CPU-spin case, for 50 rows. CP4187 adds three distinct Cloud
-Topics storage patterns, for 53 rows total.
-It remains a seed, far short of the hundreds-item Redpanda
-inventory requested by the larger goal. A pattern is not implementation approval:
+Topics storage patterns; CP4197 adds RPD-054 for R2's deficit-weighted
+reactor scheduler, for 54 rows total. It remains a
+seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
 
@@ -137,6 +137,7 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-051 | Compact object-store-backed Cloud Topics across a full partition, retain the latest value for each key, and purge tombstones after the configured retention period. | Redpanda 26.3 adds full object-storage compaction. Hatrie's current primary has an opt-in `CompactionDebtScheduler` for LevelDB and a whole-payload `RemotePartCache`; it has no remote key-version log or partition-wide object compactor, and no non-test object-upload caller was found. | RPD-004/RPD-013 reconcile or merge remote files, RPD-031/RPD-032 bound or schedule local compaction, and RPD-034 streams remote output; none performs key-history retention. No exact Hatrie attempt or matched workload was found. Exclude because this changes historical-value and tombstone-retention behavior. Source: [Redpanda Streaming 26.3](https://www.redpanda.com/blog/redpanda-streaming-26-3). |
 | RPD-052 | Let any availability zone accept Cloud Topics writes directly to object storage, avoiding a single leader's cross-zone ingress path. | Redpanda 26.3 describes leaderless Cloud Topics writes and fewer cross-zone hops. Hatrie's current primary has no multi-zone topic writer or leaderless object-storage write path; `replicationGRPCStreamTarget` sends sequence-tagged flights through an ordered acknowledgement window. | RPD-003 is bounded ordered gRPC replication, not leaderless write ownership; RPD-022 explicitly relaxes durability timing, a different behavior. No exact local attempt or comparable workload was found. Exclude because adopting this architecture changes write ownership, acknowledgement, ordering, and failure behavior. Source: [Redpanda Streaming 26.3](https://www.redpanda.com/blog/redpanda-streaming-26-3). |
 | RPD-053 | Store offset-to-object metadata in a replicated LSM metastore whose WAL and manifest use Raft, whose SSTables live in object storage, and whose reads use a write-through local cache. | Redpanda describes per-metastore-partition LSM instances that track offsets, byte ranges, term boundaries, and compaction state; replicated manifests support failover and restore. Hatrie's `RemotePartRegistry` and `RemotePartCache` are bounded in-process helpers, not a durable replicated metadata store. | RPD-007/RPD-008/RPD-009 cover related metadata residency, demand load, and read boundaries but not a durable metadata service. No exact metastore attempt or workload exists; CH-020's copy-on-write map was rolled back after 1,024-entry replacement cost about 103 us, 213 KB, and 9 allocations versus about 20 ns and zero allocations for a raw map. Do not retry that map unchanged. Exclude because this adds distributed persistence, recovery, and freshness contracts. Source: [Cloud Topics: the metastore](https://www.redpanda.com/blog/cloud-topics-metastore). |
+| RPD-054 | Schedule reactor work classes with deficit-weighted round robin and cap each reactor tick at 64 coroutine resumes. | Redpanda R2 describes one reactor per core, staged I/O completions, work-class queues, and DWRR scheduling with up to 64 resumes per tick. Hatrie's `hatFiber.Scheduler` is a bounded, caller-driven FIFO round-robin scheduler with optional per-tenant step quotas; it has no reactor, I/O completion queues, or DWRR class weights. No non-test in-repository scheduler caller was found. `BenchmarkTU30StacklessScheduler` and `BenchmarkTT033TenantStepQuota` measure the existing scheduler, not DWRR. | RPD-019's adaptive partition concurrency, RPD-028's movable background workers, and RPD-039's waiter wake fan-out are adjacent but distinct scheduling layers. No RPD-054-specific attempt or failure exists. The rolled-back T042 partition-replay variants and C201 adaptive flush regression do not test DWRR; keep their no-retry boundaries separate. Park until a current production caller demonstrates scheduler overhead or unfair service, then require exact callback/fairness/cancellation parity and stable mixed-workload controls. Source: [R2: The engine of engines](https://www.redpanda.com/blog/r2-the-engine-of-engines). |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -169,13 +170,29 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 53-row screen classifies no implementation-ready candidates,
-twenty-three existing or partial overlaps, twenty-one conditional or parked patterns,
+The current 54-row screen classifies no implementation-ready candidates,
+twenty-three existing or partial overlaps, twenty-two conditional or parked patterns,
 and nine exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations; the global
 cross-catalog eligible count remains unknown.
+
+## 2026-12-26 CP4197 — Redpanda R2 runtime screen
+
+- R2's DWRR work-class scheduler is recorded as RPD-054. The local bounded
+  `hatFiber.Scheduler` already uses round-robin order and supports per-tenant
+  step quotas, but there is no reactor, DWRR queue, or non-test scheduler
+  caller. Its existing benchmarks are not DWRR comparisons.
+- R2's deterministic simulation, virtual clock, TLA+/Lean checks, and
+  accelerator-specific runtime are correctness/runtime architecture rather
+  than a transferable Go hot-path optimization. The allocator and movable
+  worker models remain covered by RPD-027/028. R2's workload results are not
+  Hatrie measurements.
+- The exact DWRR attempt history is empty. T042 partition replay and C201
+  adaptive flush failures are separate methods and remain closed on their own
+  terms. No Go tests, production benchmarks, or code changes ran for this
+  documentation screen.
 
 ## Current documentation reconciliation — fifth pass
 

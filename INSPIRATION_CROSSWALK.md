@@ -12,13 +12,13 @@ not a count of unique, unimplemented, or eligible optimizations.
 | [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 88/151; 63 have no Product Idea Gaps link. | Source-to-source screens exist for a subset; adoption and eligibility still need row-level reconciliation. |
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 98/163; 65 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | Row-level semantic deduplication remains open. |
-| [Redpanda Ideas](REDPANDA_IDEAS.md) | 53 | 23 first-pass rows, five November 2026 R2 patterns, four earlier current-documentation patterns, seven 2026-12-25 source patterns, and fourteen 2026-12-26 source patterns; CP4163 rechecked the December 15 Summit claims against RPD-033/RPD-035 without adding duplicates. CP4187 adds three Cloud Topics storage patterns, all excluded for new retention or distributed-storage behavior. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 71 | Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 71/71 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [Redpanda Ideas](REDPANDA_IDEAS.md) | 54 | CP4197 adds R2's DWRR reactor scheduler after screening the local fiber scheduler, callers, tests, benchmarks, and failed-attempt history. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 74 | Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 74/74 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
 (`CH-014b` and `C223a`–`C223d`) are included. The documented five-source total
-is 673 (`153 + 150 + 163 + 154 + 53`); it excludes supplementary `CH-014b` but
+is 674 (`153 + 150 + 163 + 154 + 54`); it excludes supplementary `CH-014b` but
 includes the four Round 2 suffix rows. These conventions count source rows,
 not unique ideas. The Product Idea Gaps audit leaves 162 unreferenced IDs
 across the other three core catalogs (`63 + 65 + 34`); those are link gaps,
@@ -30,11 +30,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 71 patterns from
-Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, and Vespa. Those
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 74 patterns from
+Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
-the 673-row primary gross total and do not change the unknown unique eligible
-count. Its catalog crosswalk validator maps all 71 rows. The 2026-12-20,
+the 674-row primary gross total and do not change the unknown unique eligible
+count. Its catalog crosswalk validator maps all 74 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -222,7 +222,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-071)
+## FTS primary-catalog deduplication (FTS-001 through FTS-074)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -308,8 +308,11 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-069 | `CH-U44` has SQL aggregate combinators, not a bulk collector. | `MZ-026` has block-oriented dictionary `GROUP BY`, a partial SQL-path overlap. | `CH-38` supplies SQL aggregate functions, not per-document collector dispatch. | `C223` covers mergeable aggregate states, not the collection loop. | `RPD-025` is a profiling lens, not an aggregation collector. | OpenSearch 3.4 reports 5–40% gains from batching Lucene aggregation collection to amortize virtual calls. Hatrie's columnar group paths already scan 1,024-row blocks and update local aggregate state; no equivalent per-document virtual collector interface exists. The 2.57 ms vs 4.54 ms MZ-026 result compares code-keyed grouping with the row executor, not collector dispatch. No exact bulk-collector attempt exists. CH-042's fixed 16-query resource A/A stopped at resource mismatch before timing (CP3491); its separate per-query A/A closed on instability before candidate timing (CP3513). Both are different methods. | Separate from FTS-032's fused terms×histogram collector and FTS-036's accumulator lanes. Park: block traversal already exists, but the upstream virtual-dispatch cost has no matching local owner or workload. Require exact SQL result/order/NULL/error parity and stable same-path controls if profiling later finds that cost. |
 | FTS-070 | `CH-U43` implements opt-in t-digest SQL state/merge, the same percentile family. | `MZ-040` is an exact incremental percentile treap, not an approximate digest implementation. | `CH-40` already compares GK and t-digest percentile variants. | `C223d` is the compact t-digest state codec, not query timing. | None: no Redpanda percentile aggregation owner. | OpenSearch 3.4 reports about 2× high-cardinality and up to 30× low-cardinality speedups after switching from `AVLTreeDigest` to `MergingDigest`. Hatrie's current t-digest benchmark is 3.946 ms, 35,200 B/op, 38 allocs versus GK at 2.935 ms, 17,528 B/op, 36 allocs; it does not measure MergingDigest. The local p99.9 example also shows different approximate answers: GK returns 10,900,000 where the exact tail and current t-digest return 1,000,000. The strict-right-tail A/A closed at unstable unchanged-source controls in CP3266; no candidate timing ran. | Same existing percentile owner family as CH-U43/CH-40, but an algorithm replacement can change estimates, merges, and serialized states. Park and do not retry the closed eight-pair/two-second A/A unchanged; no behavior-preserving candidate is established. |
 | FTS-071 | `CH-U48` is exact lexical ranked search, not neural sparse retrieval. | `TT-024` is positional lexical indexing, not a sparse-vector model or SEISMIC index. | `CH-25` owns token postings, not neural embeddings or approximate semantic search. | `C222` is aggregate top-K, not neural retrieval. | None: no Redpanda neural sparse search owner. | OpenSearch 3.9 reports native SEISMIC retrieval at 6–32× query speed with matched recall and 2.1–3.7× faster indexing on 138M documents. Hatrie has no embeddings, neural sparse vectors, SEISMIC block summaries, or approximate-recall query; `TokenPostingsIndex.MatchRankedInto` scores exact lexical terms. No comparable local workload or failed candidate exists. | Exclude from this behavior-preserving optimization set: it requires a new index and semantic/approximation contract. The source result is not transferable to Hatrie's lexical index. |
+| FTS-072 | No standalone Product row; Backlog CH-056 owns prepared SQL `LIKE`. | No matching Engine row; MZ-026 is grouped SQL, not substring search. | CH-056 is the existing prepared literal `LIKE` path. | No direct Round 2 row; C216 concerns dictionary layout. | None: no Redpanda substring-search owner. | Elastic's `*term*` columnar rewrite replaces automaton work with substring search and reports 2.3×. Hatrie's `sqlLikeParts` already calls `strings.Index`, CH-056 prepares literal pattern parts, and optional NGram segments prune impossible `%literal%` blocks. The CH-056 4.72× local result is a scalar pattern-preparation comparison, not SIMD evidence; the NGram benchmark has no saved result. No exact failed attempt exists. | Existing same-path overlap; no new implementation selected. Preserve SQL LIKE and collation semantics, and do not claim Elastic's speedup locally. |
+| FTS-073 | CH-U16 is adjacent low-cardinality storage, not empty-string equality filtering. | MZ-026 groups dictionary codes; it does not optimize empty-string equality. | CH-051 is the adjacent whole-column dictionary owner. | C216 selects dictionary layout by lookup shape, not an empty-string predicate. | None: no Redpanda string-offset predicate owner. | Hatrie's packed `DictionaryColumn` has contiguous `ValueOffsets`; `sqlDictionaryCode` currently reads values through `ValueAt`. The packed round-trip test includes an empty value, but no focused SQL equality test or saved query benchmark exists. No exact empty-offset attempt failed. CH-051's unique-string build was 9.65× slower with 6.8× more bytes/op; C216's generic reads were about 1.8× slower. Those are adjacent representation results, not this method. | Conditional test-first candidate only: restrict any future path to validated packed dictionaries, preserve malformed-offset/NULL/equality semantics, and pass stable unchanged-source controls before candidate timing. No local performance gain is established. |
+| FTS-074 | No exact Product Idea row for distributed search scheduling. | No distributed search Engine owner; Hatrie's search path is in-process. | CH-25 is a local postings structure, not split-search scheduling. | C222 top-K is a result operator, not a cluster scheduler. | RPD-019 partition work and RPD-032 compaction scheduling are adjacent, separate owners. | Quickwit schedules split searches using node load, prioritizes result merging, and can stop warmup when a required term is absent. Hatrie has no distributed searcher or split scheduler. No exact local attempt or workload exists; CH-U48 WAND failures concern pruning and are not scheduler evidence. | Park with no implementation candidate until a local distributed search owner exists; do not retry WAND schedules as scheduling evidence. |
 
-## FTS/OpenSearch screen disposition
+## FTS/OpenSearch and Quickwit screen disposition
 
 CP4187 screened FTS-069 through FTS-071. Their local result is `0/3`
 implementation-ready candidates: FTS-069 has no matching virtual-dispatch
@@ -325,16 +328,28 @@ The supplementary FTS inventory now has 71 rows and maps 71/71 to the five
 primary catalogs. The primary gross total remains 673. This screen does not
 settle the global deduplicated eligible count: the crosswalk still has
 unreconciled adoption/identity edges across the primary catalogs, and FTS
-cross-links do not resolve those gaps. Only the three new FTS rows are counted
-here, with zero eligible candidates.
+cross-links do not resolve those gaps. Only the three CP4187 FTS rows are
+counted in that screen, with zero eligible candidates.
+
+CP4197 screened FTS-072 through FTS-074. FTS-072 is already represented by
+Hatrie's prepared SQL LIKE and optional NGram segment filter. FTS-073 has a
+possible packed-dictionary empty-string check, but zero-copy `ValueAt` means
+the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
+no distributed search owner. The current source screen adds no
+implementation-ready FTS change.
+
+The supplementary FTS inventory now has 74 rows and maps 74/74 to the five
+primary catalogs. The primary gross total is 674. The global deduplicated
+eligible count remains unknown because primary-catalog adoption and identity
+edges are still incomplete.
 
 ## Redpanda screen disposition
 
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
-for all 53 source rows. Current classifications are:
+for all 54 source rows. Current classifications are:
 
 Current row counts: zero implementation-ready candidates, twenty-three existing
-or partial overlaps, twenty-one conditional or parked patterns, and nine exclusions.
+or partial overlaps, twenty-two conditional or parked patterns, and nine exclusions.
 
 - Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-019`, `RPD-020`, `RPD-024`, `RPD-029`, `RPD-030`, `RPD-031`, `RPD-035`, `RPD-037`, `RPD-043`, `RPD-047`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
@@ -612,15 +627,16 @@ or partial overlaps, twenty-one conditional or parked patterns, and nine exclusi
 - `RPD-045` coalesces L0 health probes from shard to broker scope; Hatrie has no broker/shard health topology. RPD-036's shared quota and RPD-039's waiter wake fan-out are different owners, not prior attempts. Keep parked until a current multi-shard monitor can preserve report freshness and errors under matched request-count/latency controls.
 - `RPD-046` concerns a Cloud Topics upload scheduler burning CPU when backlog is ineligible. Hatrie's rebuild and compaction workers use tickers, and its multipart uploader has no production caller. RPD-012 partition fairness and RPD-032 backlog-prioritized compaction are different mechanisms; T246 changes queue order and costs 1.37x at 1,024 ready items. No matching Hatrie busy-spin owner or failure attempt exists; keep parked.
 - `RPD-047` has a local event-driven analogue: successful journal commands notify live subscriptions immediately, with tests for live, group-commit, and batch appends. The local benchmark is per-record delivery, not the Redpanda p99 comparison; no Kafka Fetch or read-committed consumer caller exists. Preserve overflow errors; a previous rejected change removed that tested behavior. Count this as existing overlap, not a new candidate.
-- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`, `RPD-042`, `RPD-044`–`RPD-046`, `RPD-048`–`RPD-049`.
+- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`, `RPD-042`, `RPD-044`–`RPD-046`, `RPD-048`–`RPD-049`, `RPD-054`.
 - Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`, `RPD-040`–`RPD-041`, `RPD-050`–`RPD-053`.
 - `RPD-051` is Redpanda's object-store full compaction that keeps the latest key value and later removes tombstones. Hatrie has no remote key-history compactor; RPD-004/013/034 cover file reconciliation or output, while RPD-031/032 cover local compaction bounds and scheduling. No exact attempt exists, and this changes retention behavior.
 - `RPD-052` is leaderless cross-AZ Cloud Topics ingress. Hatrie has no multi-zone object writer; RPD-003's ordered gRPC replication and RPD-022's durability relaxation are different mechanisms. No exact attempt or comparable workload exists; exclude because write ownership, acknowledgements, and failure behavior would change.
 - `RPD-053` is a replicated LSM metastore with object-store SSTables/manifests and a write-through cache. `RemotePartRegistry`/`RemotePartCache` are bounded in-process helpers; RPD-007/008/009 are related metadata ideas without a durable store. No exact attempt exists. CH-020's copy-on-write map rollback is distinct; don't retry it as a metastore result.
+- `RPD-054` maps to Redpanda R2's DWRR scheduler, but Hatrie's local fiber scheduler is bounded round-robin with tenant step quotas and no reactor or non-test in-repository caller. RPD-019/028/039 are adjacent layers. No DWRR attempt exists; T042 and C201 failures are separate methods and remain closed.
 
 No Redpanda row is currently an implementation-ready optimization after this
 screen. The global cross-catalog eligible count remains unknown. Redpanda has
-50 screened rows, still far short of the hundreds of ideas in the larger goal.
+54 screened rows, still far short of the hundreds of ideas in the larger goal.
 
 ## Redpanda R2 second-pass mapping
 
