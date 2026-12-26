@@ -11,7 +11,7 @@ import fts073_controls as gate
 class Controls(unittest.TestCase):
     def test_strict_schedule_stops_after_first_failed_workload(self):
         for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.FTS112, gate.FTS113,
-                     gate.FTS114, gate.RPD101, gate.RPD102):
+                     gate.FTS114, gate.RPD101, gate.RPD102, gate.SUB001):
             for comparison in (False, True):
                 with self.subTest(name=spec.benchmark, comparison=comparison), \
                         tempfile.TemporaryDirectory() as tmp, patch.object(gate.os, "fsync"):
@@ -44,6 +44,17 @@ class Controls(unittest.TestCase):
                     with self.assertRaises(FileExistsError):
                         gate.json_schedule(path, measure, dict, {}, spec)
                     self.assertEqual(len(calls), expected)
+
+    def test_subscription_transfer(self):
+        spec = gate.SUB001
+        self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (8, 8, "200ms"))
+        self.check_pair(spec, gate.subscription_overlay)
+        for cell in spec.cells:
+            limit = 90 if cell in ("large", "fanout") else 105
+            for value, passed in (((limit, 96, 3), True), ((limit+1, 96, 3), False),
+                                  ((limit, 97, 3), False), ((limit, 96, 4), False)):
+                self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec), passed, cell)
+        self.check_last_resource_mismatch(spec, 136)
 
     def test_required_posting_miss(self):
         spec = gate.FTS114
@@ -385,7 +396,8 @@ class Controls(unittest.TestCase):
             pairs = 8 if protocol.benchmark in ("BenchmarkFTS109Public", "BenchmarkFTS110Count",
                                                 "BenchmarkFTS111Membership", "BenchmarkRPD101Tail",
                                                 "BenchmarkRPD102Pull", "BenchmarkFTS112Ranked",
-                                                "BenchmarkFTS113Heap", "BenchmarkFTS114Required") else 10
+                                                "BenchmarkFTS113Heap", "BenchmarkFTS114Required",
+                                                "BenchmarkSUB001Transfer") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))
             controls = (2*pairs + 1) * len(spec.cells)
             self.assertTrue(all(arm == "primary" for arm, _ in runs[:controls]))

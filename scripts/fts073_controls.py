@@ -45,6 +45,15 @@ CALL_VARIANTS = {
 }
 
 
+SUB001 = Protocol(
+    "BenchmarkSUB001Transfer", ("large", "fanout", "one", "bitmap", "coalesced", "durable", "unchanged", "unrelated"),
+    Path("recovery-artifacts/sub001-001/controls.jsonl"), "Test",
+    ("SUB001FailureAtomicity", "QuerySubscriptionsPreserveSnapshotsWhenRefreshFails",
+     "QuerySubscriptionFrontierHonorsAsOfUpToAndProgress", "QueryDifferentialSubscriptionMarksResetAfterCoalescing",
+     "QueryDifferentialSubscriptionPreservesMultiplicityAndTypes", "StoredBitmapReaders/subscription"),
+    parity_prefix="SUB001Transfer/", candidate="transfer", duration="200ms", pairs=8,
+    test_pattern="^Test(SUB001|QuerySubscription|QueryDifferentialSubscription|StoredBitmap)")
+
 FTS114 = Protocol(
     "BenchmarkFTS114Required", ("first", "middle", "last", "complete", "shortMiss", "shortHit", "unicode", "tokenless"),
     Path("recovery-artifacts/fts114-001/controls.jsonl"), "Test",
@@ -246,6 +255,7 @@ RPD101 = Protocol(
     test_pattern="^Test(RPD101|CommandJournalTail(Binary|Structured)|MonitoringJournalTailNegotiatesBinaryAndJSON)")
 
 STRICT_TARGETS = {
+    SUB001.benchmark: ("large", "fanout"),
     FTS114.benchmark: ("first", "middle"),
     FTS113.benchmark: ("large", "all"),
     FTS112.benchmark: ("dense", "repeated", "partial"),
@@ -530,6 +540,31 @@ def call_overlay(tmp, arm):
     return f"-overlay={overlay}"
 
 
+def subscription_overlay(tmp):
+    source = Path("hat/hatSql/subscription.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("sub001_transfer_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "7604bdc3bacff5616a5c7440d160671e9942aeec7cb1d3ec7f4324db8954265e"
+            or hashlib.sha256(fixture).hexdigest() != "13362565f8a5e5c5a21d015dca57732cfd3bb0118e079daf5b509c157741c985"):
+        raise RuntimeError("review subscription inputs against CP4298")
+    # Only the staged refresh owns its result. Keep the ordinary helper defensive.
+    text = raw.decode()
+    for old, new in (
+        ("update.subscription.publishAt(update.result,", "update.subscription.publishOwnedAt(update.result,"),
+        ("subscription.publishAt(result, 0, false)", "subscription.publishOwnedAt(cloneQueryResult(result), 0, false)"),
+        ("func (subscription *QuerySubscription) publishAt(", "func (subscription *QuerySubscription) publishOwnedAt("),
+        ("subscription.snapshot.Result = cloneQueryResult(result)", "subscription.snapshot.Result = result"),
+    ):
+        if text.count(old) != 1:
+            raise RuntimeError("subscription publication path changed")
+        text = text.replace(old, new)
+    modified = Path(tmp) / source.name
+    modified.write_text(text)
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={config}"
+
+
 def required_posting_overlay(tmp):
     source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
     raw = source.read_bytes()
@@ -712,7 +747,7 @@ def dense_range_overlay(tmp):
     target = root / helper.name
     raw = source.read_bytes()
     if (target.exists()
-            or hashlib.sha256(raw).hexdigest() != "08a25b926e73c8ebb056a0320a85c21e085b3e28c3ab16fd14b6e5c762ff56c0"
+            or hashlib.sha256(raw).hexdigest() != "c51d06c8fa39df35112f35ab59a17e636a8954131ac1e88a5a1adadd561b6112"
             or hashlib.sha256(helper.read_bytes()).hexdigest() != "92d445736fdd3b7de1eaf0244469261a7db1fc3b72b0bc9d03cf2c22e7e614a3"):
         raise RuntimeError("review dense range inputs against CP4270 before timing")
     anchor = "\tadded := 0"
@@ -852,7 +887,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark) and parity_only and not race:
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, SUB001.benchmark) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
                         if label in line and "allocs=" in line:
@@ -954,6 +989,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
+    group.add_argument("--sub001", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
     group.add_argument("--fts112", choices=("parity", "race", "paired"))
     group.add_argument("--fts111", choices=("parity", "race", "paired"))
@@ -990,6 +1026,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.sub001:
+            ok = paired_binaries(SUB001, subscription_overlay, args.sub001 != "paired", args.sub001 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts114:
             ok = paired_binaries(FTS114, required_posting_overlay, args.fts114 != "paired", args.fts114 == "race")

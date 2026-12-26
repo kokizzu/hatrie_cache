@@ -70817,8 +70817,29 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Heavy verify-sql-package passed in 12.90s (10.06s parallel and 2.65s
   pinned). Scratch removed and all temporary audits clear. Load
   10.64/11.57/11.79 exceeded eight. No timing claim.
-- [ ] Screen transfer of the private pending result from notifyChangedAt
+- [x] CP4298 screened transfer of the private pending result from notifyChangedAt
   to publishAt. Currently both clone the result before the independent
   channel copy. Preserve resolver call count, failure atomicity,
   unchanged revisions, frontier, differential and durable delivery.
   Do not revive M248 sharing across subscriptions.
+
+## CP4298 — Subscription refresh transfer screen — 2026-12-27 SGT
+
+- [x] At 03:50 the focused SQL baseline passed 21 tests in 1.90s.
+  With SUB001 characterization it passed 31 tests in 17.73s and again
+  in 17.48s after separating queue drain from coalescing.
+- [x] Runner checks failed first in 5.81s on two missing SUB001 cases
+  and the stale FTS104 guard. Reviewed the Roaring copy helper and
+  import change since 99263f68a before updating the digest. Add was
+  unchanged. All 60 runner tests passed in 4.89s. At 03:56
+  test-fts104-range passed 12 workloads and four checks per build
+  in 19.61s (15.97s and 3.25s compilation).
+- [x] At 03:53 sub001-parity passed eight workloads and six checks
+  per build in 59.38s (39.71s and 19.03s compilation). At 03:55
+  sub001-race passed both builds in 116.26s (69.77s and 41.61s
+  compilation). Scratch removed and temporary audits clear.
+  BENCHMARK.md records six allocation reductions and two ties.
+  No production edit or speed claim.
+- [ ] Run sub001-paired after publication and host recovery. At 03:57
+  load 12.04/13.77/12.83 exceeded eight. Require the unchanged controls
+  and all CP4298 thresholds before considering adoption.

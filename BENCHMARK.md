@@ -49154,3 +49154,41 @@ unity. Require both arm spreads and paired ratio spread within 5%
 throughout. First and middle must each improve median time and
 median paired ratio by at least 10%. Allow at most 5% slowdown
 elsewhere and no per-pair byte or allocation increases. Stop on failure.
+
+## CP4298 — SUB001 subscription refresh ownership — 2026-12-27
+
+On cbbba90ae, notifyChangedAt stages one private result per subscription
+until every resolver succeeds. The overlay transfers that staged result
+to the snapshot under lock, keeping the independent channel copy.
+The ordinary publish helper still copies its input. M248 sharing stays
+closed. Calls remain independent even when all eight queries are identical.
+
+Go 1.26.11 linux/amd64. `make sub001-parity` runs testing.AllocsPerRun(5)
+on NotifyChangedAt with increasing frontiers. Changed workloads alternate
+the first value. Large has 512 rows, fanout eight subscriptions of 64 rows,
+one a single row and bitmap a 64-row BITMAP_AGG. The remaining cases use
+32 rows. Coalesced leaves the one-slot queue full. Durable uses an
+in-memory sink. Unchanged repeats identical input and unrelated changes
+a different dependency. Each block represents one percentage point saved.
+
+| Workload | Baseline allocs | Transfer allocs | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| large | 4125 | 3099 | 1026 | 24.9% █████████████████████████ |
+| fanout | 4314 | 3274 | 1040 | 24.1% ████████████████████████ |
+| one | 36 | 32 | 4 | 11.1% ███████████ |
+| bitmap | 255 | 248 | 7 | 2.7% ███ |
+| coalesced | 284 | 218 | 66 | 23.2% ███████████████████████ |
+| durable | 284 | 218 | 66 | 23.2% ███████████████████████ |
+| unchanged | 254 | 254 | 0 | 0.0% |
+| unrelated | 1 | 1 | 0 | 0.0% |
+
+Require `make sub001-race` and exact parity before timing. Run
+`make sub001-paired` only on clean synchronized master with all three
+load averages below eight and at most eight runnable. Pin one CPU.
+Run eight alternating 200 ms pairs per cell in each phase. First compare
+unchanged arms with identical resources and each ratio within 5% of
+one. Require both arm spreads and paired ratio spread within 5% in
+both phases. Require at least 10% improvement in median time and median
+paired ratio for large and fanout, at most 5% slowdown elsewhere and
+no increase in bytes or allocations in any pair. Stop on first failure.
+No production change or latency claim.
