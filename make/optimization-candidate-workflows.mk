@@ -14,6 +14,11 @@ race-call-variants:
 benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
 	python3 -B scripts/fts073_controls.py --call $(patsubst benchmark-call-%,%,$@)
 
+# Ranked posting normalization
+.PHONY: inspect-fts093-length
+inspect-fts093-length:
+	python3 -B scripts/inspect_fts093_length.py
+
 # Portable journal segment descriptor ownership
 .PHONY: test-segment-list race-segment-list benchmark-segment-list-paired
 test-segment-list:

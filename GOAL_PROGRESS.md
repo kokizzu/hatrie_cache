@@ -70297,3 +70297,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   mapped. The 798 IDs have 928 links to 758 distinct mechanisms
   (545 represented, 98 excluded, 115 held, zero eligible). No
   temporary leftovers detected.
+
+## CP4268 — Query-local BM25 normalization — 2026-12-27
+
+- [x] At 00:37 unchanged production passed six focused tests in 4.45s.
+  The CH-025 fixture has 2,119 adjacent length repeats among 2,143
+  sparse hits and 95,760 among 100,000 dense hits. An alternating
+  fixture has zero among 256. Temporary audit empty.
+- [x] At 00:38 inspect-fts093-length completed in 23.95s with zero
+  queue delay on Go 1.26.11 linux/amd64. Primary took 19.30s and the
+  isolated build reused its cache in 4.38s. Six tests passed per arm,
+  including exact row and score bits against the original scorer.
+  Scratch removal verified and temporary audit empty.
+- [x] Rejected the one-entry cache before timing. MatchRankedInto
+  grew from 736 to 768 stack bytes. The overlay never touched production.
+  Keep this attempt closed. See BENCHMARK.md for counts and frame chart.

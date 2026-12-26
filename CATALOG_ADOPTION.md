@@ -778,7 +778,7 @@ that each mapping covers the source's full scope and remains current.
 | journal-byte-retention | RPD-075 | represented | CP4265 | Archive byte accounting already honors protected segments. |
 | partition-replay-concurrency | RPD-076 | held | CP4265 | A single journal needs ordered checkpoint validation and callbacks. |
 | journal-segment-reserve | RPD-077 | excluded | CP4265 | A new segment reserve could reject writes that currently succeed. |
-| query-length-normalization | FTS-093 | held | CP4267 | Exact length reuse needs a workload and must reflect the current corpus. |
+| query-length-normalization | FTS-093 | held | CP4268 | Previous-length reuse passed parity but grew the root frame by 32 bytes. Require a different design. |
 | lossy-length-buckets | FTS-094 | excluded | CP4267 | Merging adjacent lengths can turn a strict score order into an ID tie. |
 | folded-frequency-weight | FTS-095 | excluded | CP4267 | Folding the saturation factor changes a finite score for go go. |
 | inverse-norm-saturation | FTS-096 | excluded | CP4267 | The reciprocal subtraction form fails finite score parity. |

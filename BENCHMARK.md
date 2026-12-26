@@ -48581,3 +48581,48 @@ weight change the result. Do not retry either expression unchanged.
 This finite case is separate from the single-term NaN failure.
 TestCHU48RankedTokenPostingsIndexAdjacentLengths also rules out merging
 lengths 256 and 257. No performance measurements for these exclusions.
+
+### CP4268 — FTS-093 exact previous-length normalization
+
+Before candidate evaluation, require exact parity with the original
+exhaustive scorer on the 100k CH-025 corpus, all three CH-U48 query
+shapes, alternating and uniform lengths, replacement, deletion and no
+matches. Keep float64 order, custom parameters, prefix and error behavior.
+Reuse only the immediately preceding nonzero document length and norm
+within a query. Preserve the original helper for the test oracle.
+
+Reject a larger native MatchRankedInto stack frame on linux/amd64 before
+timing, as for the earlier single-term dispatch. Compare the entry PUSHQ
+and SUBQ reservation from both binaries built with the same Go settings.
+No source tuning to move costs out of view. A passing frame check alone
+does not authorize adoption. Require race parity and a separate stable
+paired timing and heap protocol including the zero-hit control. REJ-016
+concerned caching normalized token text, a different operation.
+
+The Go 1.26.11 linux/amd64 inspection on 48b86a1e8 used the same
+test package, flags and build cache for both binaries. Six tests passed
+on each build. The following counts are adjacent equal lengths in the
+posting union. They show opportunities to reuse a calculation only.
+
+| Query or fixture | Rows | Repeats | Calculations needed |
+| --- | ---: | ---: | ---: |
+| needle rare | 2143 | 2119 | 24 |
+| common needle | 100000 | 95760 | 4240 |
+| common needle rare | 100000 | 95760 | 4240 |
+| alternating | 256 | 0 | 256 |
+| uniform | 256 | 255 | 1 |
+| after delete | 255 | 254 | 1 |
+| absent | 0 | 0 | 0 |
+
+MatchRankedInto entry frame (one block per 32 bytes)
+
+```text
+primary ███████████████████████ 736 B
+cached  ████████████████████████ 768 B
+```
+
+Reject this candidate. It adds 32 bytes to the root frame, including
+when no length repeats. No timing, heap or race qualification followed.
+The inspection target records the decision for reproducibility. Do not
+rerun the same approach unchanged. Require a materially different design
+that avoids frame growth. The original scorer remains in production.
