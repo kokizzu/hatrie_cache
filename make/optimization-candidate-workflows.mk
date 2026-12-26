@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-monitoring-entries-json-primary
+test-monitoring-entries-json-primary:
+	bash scripts/test_primary_fixtures.sh entries-json
+
 .PHONY: test-sql-ip-json-primary
 test-sql-ip-json-primary:
 	bash scripts/test_primary_fixtures.sh ip-json

@@ -1,5 +1,47 @@
 # Benchmark
 
+## Monitoring entries JSON screen 001
+
+The HTTP entries handler passes a concrete EntriesResponse through
+writeJSONStatus and jsonwire.Marshal. The type already marshals its own
+cursor-aware object. Compare that path to calling its MarshalJSON once
+for this response type only. Include the final newline in both arms.
+This addresses serialization after cursor pagination. T-U42 covers
+cursor semantics. The closed local partition page experiment changed
+row selection and supplies no evidence about encoding.
+
+Require exact bytes and independent output for nil and empty entry
+lists, each explicit empty cursor, both together, escaped input including
+invalid UTF-8, and a 256-entry page. Check cursor presence separately.
+Use three unchanged pairs of 100 calls per arm on each fixture before
+three alternating comparisons. Require equal control allocation counts
+and at least one allocation saved everywhere. Before production, require
+matched CPU and B/op under stable unchanged controls, no median byte
+increase, median time ratios at most 1.03 in each case and at most 0.90
+for the full page. Verify the actual HTTP route before and after any
+production change including status, headers, body and error handling.
+
+On 9e6e5c997 with the pending fixture, Go 1.26.11 linux/amd64,
+`make -s test-monitoring-entries-json-primary` passed the seven cases,
+256 byte substitutions in keys, previews and cursors, and the monitoring
+client test. All 21 unchanged pairs agreed. The three alternating pairs
+gave the same allocation counts per page for each case.
+
+| Page | Current allocations | Direct allocations |
+| --- | ---: | ---: |
+| nil | 6 | 4 |
+| empty | 6 | 3 |
+| emptyAfter | 6 | 3 |
+| emptyNext | 6 | 3 |
+| bothEmpty | 6 | 3 |
+| escaped | 6 | 3 |
+| full | 6 | 3 |
+
+The fixture measures body encoding only. No handler change or latency
+claim. Use BenchmarkEntriesJSON with primary and direct arms, an
+independent receipt and the CP4229 host, spread and ten-pair order rules.
+Require stable controls on all seven pages before any candidate timing.
+
 ## CH-34 typed IP JSON screen 001
 
 Compare SQLIPv4 and SQLIPv6 MarshalJSON with netip.Addr.AppendTo into

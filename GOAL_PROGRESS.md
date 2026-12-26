@@ -69602,3 +69602,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue expanding both inventories and reconciling adoption.
   The 677 primary rows (678 including CH-014b) include overlapping
   capabilities. Global eligibility remains unresolved.
+
+## CP4231 — Monitoring entries JSON — 2026-12-26
+
+- [x] On 9e6e5c997 verified the handleEntries to writeJSONStatus path.
+  The test-only candidate calls EntriesResponse.MarshalJSON directly
+  and keeps the final newline. This leaves page selection unchanged.
+  No matching failed serialization attempt found. The separate local
+  partition page calibration remains closed.
+- [x] At 20:18 SGT the isolated baseline passed in 17.32s. The second
+  run passed in 16.94s including byte parity, ownership, 256 escape
+  cases, client coverage and 21 unchanged allocation pairs. The full
+  page fell from six allocations to three. Both heavy jobs started
+  without queueing. Verified scratch removals and empty temp audits.
+- [ ] Qualify time and bytes under stable controls before any handler
+  edit, then verify HTTP parity. Load 23.92/19.23/19.64 exceeded 8.
+  See BENCHMARK.md for all seven results and acceptance limits.
