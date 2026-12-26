@@ -69004,3 +69004,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-26 11:27 (0:04) Reconciled TR-18/TR-018 identity, adjacent source edges, saved correctness and performance evidence, and the RPD-017 no-retry boundary.
 - [ ] Publish the scoped TR-18 crosswalk/checkpoint to verified `origin/master`.
 - [ ] Continue at the next source row without dated identity/adoption evidence. Keep the global eligible count unknown until all primary-catalog identities and adoption edges reconcile.
+
+## CP4191 — SQL row 50 AND probe-order preregistration — 2026-12-26
+
+- Preregistered `CANDIDATE-SQL-ROW50-AND-PROBE-ORDER-001`: for three through sixteen postings, copy the secondary bitmap headers into a fixed local array and order the existing exact membership probes by ascending posting cardinality while retaining the current smallest-posting candidate list. Two-posting AND, more than sixteen postings, and OR remain unchanged. This changes probe order only; it does not add direct bitmap-container traversal, container merging, a new public API, or representation state.
+- The historical direct-traversal source and raw measurements remain unavailable. No historical values or CH-060 AND control values were reused. Cancel this candidate if recovered source evidence shows the same cardinality-ordered membership method.
+- Preregistered test-first parity, deterministic row-50 AND fixtures, and a controlled A/A gate: one pinned CPU, `GOMAXPROCS=1`, 12 ABBA blocks, 1-second arm windows, process CPU and wall spread <=5%, and identical same-source bytes/allocations. No candidate timing is allowed until those unchanged-source controls pass. Candidate adoption requires exact rows/order/plan parity, >=10% median CPU improvement on a designated 3/4-way target, <=5% CPU/wall regression on every workload, and no allocation increase; otherwise record and close without production changes.
+- No test, benchmark, candidate timing, or production edit ran for this preregistration. The only code-history evidence reused is the already-reviewed current source and existing parity test; unavailable direct-traversal results and CH-060 timings are explicitly excluded.
+- Documentation validation: `make -s verify-benchmark-md-update` passed; each immediate `make -s optimization-tmp-current-status` check reported `total: 0`, `remaining: []`. `git diff --check` passed. Existing unrelated dirty paths remain preserved.
+- [x] 2026-12-26 13:03 (0:06) Preregistered and validated the distinct SQL row 50 probe-order candidate, test-first parity cases, controlled unchanged-source schedule, and adoption/rollback gates.
+- [ ] Publish this preregistration only after validation; then begin candidate test-first parity before any timing.
