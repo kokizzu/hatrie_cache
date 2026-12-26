@@ -18,13 +18,13 @@ review evidence below.
 | [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 90/151; 61 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
-| [Redpanda Ideas](REDPANDA_IDEAS.md) | 83 | CP4269 adds six producer and flush screens. | Current overlaps and dispositions are recorded; the inventory is still below the hundreds requested. |
+| [Redpanda Ideas](REDPANDA_IDEAS.md) | 91 | CP4272 adds eight reader and reclaim screens. | Current overlaps and dispositions are recorded; the inventory is still below the hundreds requested. |
 | [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 108 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 108/108 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
 (`CH-014b` and `C223a`–`C223d`) are included. The documented five-source total
-is 703 (`153 + 150 + 163 + 154 + 83`); it excludes supplementary `CH-014b` but
+is 711 (`153 + 150 + 163 + 154 + 91`); it excludes supplementary `CH-014b` but
 includes the four Round 2 suffix rows. These conventions count source rows,
 not unique ideas. The Product Idea Gaps audit leaves 151 unreferenced IDs
 across the other three core catalogs (`61 + 56 + 34`); those are link gaps,
@@ -39,7 +39,7 @@ The repository has no primary Tantivy idea catalog. The supplementary
 [full-text search product map](FTS_PRODUCT_IDEAS.md) records 108 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
-the 703-row primary gross total and are included in the adoption ledger
+the 711-row primary gross total and are included in the adoption ledger
 audit. Its catalog crosswalk validator maps all 108 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
@@ -379,17 +379,17 @@ no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
 The supplementary FTS inventory now has 108 rows and maps 108/108 to the five
-primary catalogs. The primary gross total is 703. The global deduplicated
+primary catalogs. The primary gross total is 711. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.
 
 ## Redpanda screen disposition
 
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
-for all 83 source rows. Current classifications are:
+for all 91 source rows. Current classifications are:
 
 Current row counts: zero implementation-ready candidates, twenty-nine existing
-or partial overlaps, thirty-one conditional or parked patterns, and twenty-three exclusions.
+or partial overlaps, thirty-four conditional or parked patterns, and twenty-eight exclusions.
 
 - Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-019`, `RPD-020`, `RPD-024`, `RPD-029`, `RPD-030`, `RPD-031`, `RPD-035`, `RPD-037`, `RPD-043`, `RPD-047`, `RPD-060`, `RPD-067`, `RPD-068`, `RPD-072`, `RPD-075`, `RPD-082`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
@@ -667,8 +667,8 @@ or partial overlaps, thirty-one conditional or parked patterns, and twenty-three
 - `RPD-045` coalesces L0 health probes from shard to broker scope; Hatrie has no broker/shard health topology. RPD-036's shared quota and RPD-039's waiter wake fan-out are different owners, not prior attempts. Keep parked until a current multi-shard monitor can preserve report freshness and errors under matched request-count/latency controls.
 - `RPD-046` concerns a Cloud Topics upload scheduler burning CPU when backlog is ineligible. Hatrie's rebuild and compaction workers use tickers, and its multipart uploader has no production caller. RPD-012 partition fairness and RPD-032 backlog-prioritized compaction are different mechanisms; T246 changes queue order and costs 1.37x at 1,024 ready items. No matching Hatrie busy-spin owner or failure attempt exists; keep parked.
 - `RPD-047` has a local event-driven analogue: successful journal commands notify live subscriptions immediately, with tests for live, group-commit, and batch appends. The local benchmark is per-record delivery, not the Redpanda p99 comparison; no Kafka Fetch or read-committed consumer caller exists. Preserve overflow errors; a previous rejected change removed that tested behavior. Count this as existing overlap, not a new candidate.
-- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`, `RPD-042`, `RPD-044`–`RPD-046`, `RPD-048`–`RPD-049`, `RPD-054`–`RPD-055`, `RPD-057`–`RPD-059`, `RPD-061`, `RPD-064`, `RPD-066`, `RPD-070`, `RPD-076`.
-- Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`, `RPD-040`–`RPD-041`, `RPD-050`–`RPD-053`, `RPD-056`, `RPD-062`, `RPD-063`, `RPD-065`, `RPD-069`, `RPD-071`, `RPD-073`, `RPD-074`, `RPD-077`, `RPD-078`–`RPD-081`, `RPD-083`.
+- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`, `RPD-042`, `RPD-044`–`RPD-046`, `RPD-048`–`RPD-049`, `RPD-054`–`RPD-055`, `RPD-057`–`RPD-059`, `RPD-061`, `RPD-064`, `RPD-066`, `RPD-070`, `RPD-076`, `RPD-084`–`RPD-086`.
+- Excluded from the current contract or default behavior: `RPD-021`–`RPD-023`, `RPD-040`–`RPD-041`, `RPD-050`–`RPD-053`, `RPD-056`, `RPD-062`, `RPD-063`, `RPD-065`, `RPD-069`, `RPD-071`, `RPD-073`, `RPD-074`, `RPD-077`, `RPD-078`–`RPD-081`, `RPD-083`, `RPD-087`–`RPD-091`.
 - `RPD-051` is Redpanda's object-store full compaction that keeps the latest key value and later removes tombstones. Hatrie has no remote key-history compactor; RPD-004/013/034 cover file reconciliation or output, while RPD-031/032 cover local compaction bounds and scheduling. No exact attempt exists, and this changes retention behavior.
 - `RPD-052` is leaderless cross-AZ Cloud Topics ingress. Hatrie has no multi-zone object writer; RPD-003's ordered gRPC replication and RPD-022's durability relaxation are different mechanisms. No exact attempt or comparable workload exists; exclude because write ownership, acknowledgements, and failure behavior would change.
 - `RPD-053` is a replicated LSM metastore with object-store SSTables/manifests and a write-through cache. `RemotePartRegistry`/`RemotePartCache` are bounded in-process helpers; RPD-007/008/009 are related metadata ideas without a durable store. No exact attempt exists. CH-020's copy-on-write map rollback is distinct; don't retry it as a metastore result.
@@ -678,6 +678,10 @@ or partial overlaps, thirty-one conditional or parked patterns, and twenty-three
 - `RPD-057` uses interarrival gaps to bypass linger for sparse writes. TR-07 uses queue pressure and retains its configured idle window. Keep the C201 adaptive flush regression separate.
 - `RPD-058` refills local disk reservations. CH-U25 requires exact query-wide live bytes. C230/C231 memory admission cannot justify rounding disk charges.
 - `RPD-059` reclaims extra space after overshoot. RPD-011 concerns prospective cache headroom. No safe periodic victim set was found for CH-U25 or pinned cache entries.
+- CP4272 maps RPD-084 and RPD-085 to the missing reader pool in
+  RPD-049 and RPD-086 to proactive reclamation in RPD-011. RPD-087
+  through RPD-091 would change observable retention or couple unrelated
+  cache and journal lifetimes. See TestRemotePartCacheReclaimBoundaries.
 - CP4269 excludes LRU eviction, session reset, a producer retry barrier,
   selective validation and delaying sync for flush credits. RPD-082 is
   already represented by HTTP request limits. The capacity-two FIFO
@@ -698,7 +702,7 @@ or partial overlaps, thirty-one conditional or parked patterns, and twenty-three
 
 No Redpanda row is currently an implementation-ready optimization after this
 screen. See the adoption ledger for current eligibility. Redpanda has
-83 screened rows, still far short of the hundreds of ideas in the larger goal.
+91 screened rows, still far short of the hundreds of ideas in the larger goal.
 
 ## Redpanda R2 second-pass mapping
 
@@ -3496,7 +3500,7 @@ production optimizations.
 | `T-U55` min/max zone-map data skipping | Engine `CH-002` (physical sparse-mark/part pruning, adjacent); Backlog `CH-06` (sparse-mark cache, adjacent); no matching Round 2 or Redpanda row | The generic `ZoneMapIndex` source is already on primary, but has no non-test caller. SQL numeric `ColumnarNumericSegments` already uses segment minima and maxima for production range pruning, so the generic index is not integrated with that path. Historical generic API measurements range from 10.7x faster for clustered equality to 4.13x slower for raw-value-copy build; candidates still require row verification. Do not reapply the old source commit or count these microbenchmarks as an end-to-end production gain. See [benchmark and disposition](BENCHMARK.md#rej-tu55-zone-map-unintegrated-new-api-001) and [history reconciliation](GOAL_PROGRESS.md). |
 
 The row map now covers **53 of 53** Tarantool entries. The five catalogs contain
-703 primary rows (704 audit IDs when supplementary Engine `CH-014b` is included).
+711 primary rows (712 audit IDs when supplementary Engine `CH-014b` is included).
 The adoption ledger separates these overlapping IDs from distinct
 mechanisms. Run `make verify-catalog-adoption` to check the
 current eligible count.

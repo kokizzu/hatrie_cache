@@ -4,7 +4,7 @@ Status: supplementary seed map; 108 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
-added to the core 703 row total. This map alone gives no unique eligible count.
+added to the core 711 row total. This map alone gives no unique eligible count.
 See CATALOG_ADOPTION.md for the six-catalog audit. Source
 benchmarks describe their own products and workloads; their speedup figures
 are not Hatrie measurements.

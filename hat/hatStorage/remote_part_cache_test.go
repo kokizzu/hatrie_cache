@@ -50,6 +50,75 @@ func TestRemotePartCacheDeduplicatesLoadsAndTracksStats(t *testing.T) {
 	}
 }
 
+func TestRemotePartCacheReclaimBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		incoming  uint64
+		evictions uint64
+		bytes     uint64
+		admitted  bool
+	}{
+		{"oneVictim", 1, 1, 7, true},
+		{"twoVictims", 3, 2, 7, true},
+		{"exactFit", 4, 2, 8, true},
+		{"pinnedShortfall", 5, 2, 4, false},
+		{"oversize", 9, 0, 8, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cache, err := hatStorage.NewRemotePartCache(hatStorage.RemotePartCacheOptions{MaxBytes: 8, MaxEntries: 8})
+			if err != nil {
+				t.Fatal(err)
+			}
+			ref := func(name string, size uint64) hatStorage.RemotePartReference {
+				t.Helper()
+				r, err := hatStorage.NewRemotePartReference("s3://bucket/"+name, name+".json", "sha256:"+name, size)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return r
+			}
+			load := func(_ context.Context, r hatStorage.RemotePartReference) ([]byte, error) {
+				return make([]byte, r.SizeBytes()), nil
+			}
+			ctx := context.Background()
+			pin, err := cache.Acquire(ctx, ref("pinned", 4), 0, load)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer pin.Release()
+			older, newer := ref("older", 2), ref("newer", 2)
+			for _, r := range []hatStorage.RemotePartReference{older, newer} {
+				if _, err := cache.Get(ctx, r, 1, load); err != nil {
+					t.Fatal(err)
+				}
+			}
+			incoming := ref("new", tc.incoming)
+			data, err := cache.Get(ctx, incoming, 2, load)
+			if err != nil || uint64(len(data)) != tc.incoming || len(pin.Bytes()) != 4 {
+				t.Fatalf("incoming size=%d pinned=%d err=%v", len(data), len(pin.Bytes()), err)
+			}
+			want := hatStorage.RemotePartCacheStats{
+				Entries: 3 - int(tc.evictions), Bytes: tc.bytes, Misses: 4, Loads: 4,
+				Admissions: 3, Evictions: tc.evictions, Uncached: 1,
+			}
+			if tc.admitted {
+				want.Entries++
+				want.Admissions++
+				want.Uncached--
+			}
+			if got := cache.Stats(); got != want {
+				t.Fatalf("stats=%+v want %+v", got, want)
+			}
+			// Invalidate probes membership without a miss that could evict another key.
+			if cache.Invalidate(older) != (tc.evictions == 0) ||
+				cache.Invalidate(newer) != (tc.evictions < 2) ||
+				cache.Invalidate(incoming) != tc.admitted || cache.Stats().Bytes != 4 {
+				t.Fatal("unexpected surviving entries")
+			}
+		})
+	}
+}
+
 func TestRemotePartCachePinsAndEvictsLowestPriorityFirst(t *testing.T) {
 	cache, err := hatStorage.NewRemotePartCache(hatStorage.RemotePartCacheOptions{MaxBytes: 6, MaxEntries: 2})
 	if err != nil {

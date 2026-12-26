@@ -95,7 +95,7 @@ that each mapping covers the source's full scope and remains current.
 | ranged-object-read | RPD-010 RPD-015 | held | CP3130 | Chunk caching requires range-aware loading and validation. Current keys identify whole parts. |
 | cache-admission-frequency | CH-015 | represented | CP3306 | MinAccesses suppresses one-hit retention. Cold admission was slower. |
 | cache-budget | RPD-011 RPD-018 CH-U30 CH-08 | represented | CP3133 | Per-instance byte and entry ceilings share space across keys and protect pinned entries. |
-| proactive-cache-trim | RPD-011 | held | CP3126 | No high-occupancy caller. Preserve both unstable control closures. |
+| proactive-cache-trim | RPD-011 RPD-086 | held | CP4272 | No high-occupancy caller. Preserve both unstable control closures. |
 | partition-upload-fairness | RPD-012 | held | CP3127 | No active partition-aware archive queue or fairness measurements. |
 | compaction-concurrency | RPD-014 | represented | CP3129 | MaxConcurrent bounds callbacks rather than starting an object reconciler. |
 | compaction-admission | RPD-014 RPD-031 TT-014 | represented | CP3236 | Pending byte and job limits apply before dispatch. |
@@ -134,7 +134,7 @@ that each mapping covers the source's full scope and remains current.
 | ineligible-upload-spin | RPD-046 | held | CP4176 | No matching upload scheduler spin loop. |
 | live-journal-notification | RPD-047 RPD-068 MZ-010 | represented | CP4177 | Subscribers receive append notifications. Preserve tested overflow errors. |
 | tier-reconcile-cadence | RPD-048 | held | CP4178 | No tier-specific periodic object reconciler. |
-| reader-handle-cache | RPD-049 | held | CP4185 | No measured reusable reader handle pool. Cached bytes are separate. |
+| reader-handle-cache | RPD-049 RPD-084 RPD-085 | held | CP4272 | No measured reusable reader handle pool. Cached bytes are separate. |
 | log-error-spin | RPD-050 | excluded | CP4186 | No matching partition state machine waiting for a Raft signal. |
 | remote-key-compaction | RPD-051 | excluded | CP4187 | Latest-key retention and tombstone expiry would change history. |
 | leaderless-object-writes | RPD-052 | excluded | CP4187 | Cross-zone direct acceptance changes write ownership. |
@@ -797,3 +797,8 @@ that each mapping covers the source's full scope and remains current.
 | packed-nonzero-words | FTS-106 | excluded | CP4270 | Packed words cannot directly satisfy the borrowed contiguous slice. |
 | approximate-posting-count | FTS-107 | excluded | CP4270 | A statistical estimate cannot replace exact constant-time cardinality. |
 | ordered-sparse-append | FTS-108 | held | CP4270 | The two sparse append controls closed before candidate timing. |
+| reclaim-burst-growth | RPD-087 | excluded | CP4272 | Burst-based overeviction changes hits and victim counts. |
+| reclaim-quiet-reset | RPD-088 | excluded | CP4272 | Elapsed time cannot change required reclamation. |
+| reclaim-byte-floor | RPD-089 | excluded | CP4272 | A larger minimum may evict an additional visible key. |
+| reclaim-byte-ceiling | RPD-090 | excluded | CP4272 | Capping eviction before all required victims changes retained keys. |
+| roll-cache-invalidation | RPD-091 | excluded | CP4272 | Journal rotation cannot invalidate unrelated cached parts. |

@@ -70368,3 +70368,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run benchmark-fts104-range-paired when eligible. At 00:57 load
   16.07/14.38/14.54 and ten runnable exceeded the 8/8 gate. No timing
   or receipts. Keep the candidate in testdata pending measured results.
+
+## CP4272 — Reader cache and reclaim policy — 2026-12-27
+
+- [x] At 01:00 the original remote-part and C245 cache tests passed
+  (20 checks, 6.21s). At 01:01 the expanded suite passed 26 checks
+  in 1.65s on eb057fd18. Temporary audits empty after each run.
+- [x] Added five public eviction cases and screened RPD-084 to RPD-091.
+  Three aliases remain parked and five substitutions change semantics.
+  See BENCHMARK.md for the distinction between pinned shortfall and
+  oversized bypass. No production edit or repeated eviction experiment.
+- [ ] Timing remains deferred at load 13.04/13.25/14.05 with ten runnable.
+- [x] At 01:02 all six catalog checks passed. The 91 unique Redpanda
+  rows comprise 29 overlaps, 34 parked and 28 excluded. Globally 820
+  IDs map through 950 links to 777 mechanisms (547 represented, 113
+  excluded, 117 held, zero eligible). Temporary audits empty.

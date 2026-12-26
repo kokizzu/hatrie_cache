@@ -48720,3 +48720,25 @@ timing. Preserve the single-use receipts under recovery-artifacts/fts104-001.
 Apply each ceiling to both the ratio of medians and the median paired
 ratio. All cases must pass. Reject regressions and keep production
 unchanged until the measured comparison and integration checks pass.
+
+### CP4272 — Reclaim policy compatibility before timing
+
+TestRemotePartCacheReclaimBoundaries starts each case at eight bytes
+with four pinned and two equal-priority parts of two bytes each. The
+public Get always returns the requested bytes. Stats and Invalidate
+distinguish the resulting entries without loading missing parts.
+
+| Incoming bytes | Evictions | Retained bytes | Incoming admitted |
+| ---: | ---: | ---: | --- |
+| 1 | 1 | 7 | yes |
+| 3 | 2 | 7 | yes |
+| 4 | 2 | 8 | yes |
+| 5 | 2 | 4 | no |
+| 9 | 0 | 8 | no |
+
+A speculative admission check that rejects the five-byte request before
+eviction would leave two extra entries. A minimum reclaim of four bytes
+would remove a needed survivor on the one-byte request. A two-byte cap
+would prevent the three-byte admission if applied across the whole call.
+Exclude these policies without timing. The RPD-011 schedules and the
+numeric-gap eviction rejection remain closed.

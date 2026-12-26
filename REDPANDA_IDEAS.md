@@ -17,7 +17,8 @@ and CP4244 adds block reservations and overage reclamation for 59 rows.
 CP4257 adds six cluster property screens for 65 rows.
 CP4261 brought the inventory to 71 rows with six fetch mechanisms.
 CP4265 adds six storage mechanisms for 77 rows.
-CP4269 adds six producer and flush mechanisms for 83 rows total. It remains a
+CP4269 adds six producer and flush mechanisms for 83 rows.
+CP4272 adds eight reader and reclaim screens for 91 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -173,6 +174,14 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-081 | [Selectively relax compressed batch validation](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_produce_batch_validation) | validatePublicCommandBatchPayload validates command structure. TestMonitoringHandlerRejectsInvalidInternalReplicationBatchWithoutPartialMutation protects the separate replication path. | Exclude validation based on compression metadata. Neither a timestamp nor the codec proves command validity. Keep RPD-035 recompression closed. |
 | RPD-082 | [Bound each incoming request](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_request_max_bytes) | The HTTP command endpoint already limits input. TestMonitoringHandlerRejectsOneByteOversizedJSONCommandRequest and TestMonitoringHandlerRejectsOversizedGzipCommandRequest cover boundary failures. | Represented at HTTP admission. Keep existing thresholds. This differs from TR-50 aggregate queue bytes and RPD-035 codec changes. |
 | RPD-083 | [Rate-limit flushes with burst credits](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kvstore_flush_interval) | TestCommandJournalGroupCommitAcknowledgesOnlyAfterSync protects durability. TR-07 bounds batching by the configured window and current queue pressure. | Exclude delaying sync beyond that window. RPD-057 already tracks queue pressure. The slower C201 adaptive insert timer gives no support for a new delay. |
+| RPD-084 | [Expire idle readers](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#readers_cache_eviction_timeout_ms) | StorageTierReader reads whole parts. RemotePartHandle.Release releases a pin, not a pooled reader. | Park with RPD-049. No measured reader-open workload. Evicting the payload on release would change future loads. |
+| RPD-085 | [Soft per-partition reader count](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#readers_cache_target_max_size) | RemotePartCacheOptions.MaxEntries is a hard payload limit. TestRemotePartCachePinsAndEvictsLowestPriorityFirst covers protected entries. | Park with RPD-049. No pooled partition reader owner. Do not relax hard payload limits or repeat the RPD-011 controls. |
+| RPD-086 | [Background free-memory reserve](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#reclaim_batch_cache_min_free) | makeRoomLocked accounts retained bytes on admission. TestRemotePartCacheReclaimBoundaries/exactFit permits the full budget. | Park under RPD-011 proactive trim. Process memory pressure is not an input. Both multi-victim controls remain closed. |
+| RPD-087 | [Grow reclaim size after closely spaced requests](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#reclaim_growth_window) | TestRemotePartCacheReclaimBoundaries/oneVictim leaves the newer unpinned part resident. No recent-pressure counter affects selection. | Exclude extra victims based on elapsed time. The numeric-gap eviction attempt also failed work limits. |
+| RPD-088 | [Reset reclaim size after a quiet interval](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#reclaim_stable_window) | TestRemotePartCacheReclaimBoundaries/twoVictims requires both evictions on one request irrespective of elapsed time. | Exclude time-dependent reset as an admission rule. RPD-011 has no stable high-occupancy result to justify a separate scheduler. |
+| RPD-089 | [Minimum bytes per reclaim](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#reclaim_min_size) | TestRemotePartCacheReclaimBoundaries/oneVictim loads one byte into a full cache. Evicting one two-byte part suffices. | Exclude mandatory larger batches. Extra eviction would remove the newer key. Preserve the RPD-011 priority and recency rules. |
+| RPD-090 | [Maximum bytes per reclaim](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#reclaim_max_size) | TestRemotePartCacheReclaimBoundaries/pinnedShortfall evicts four bytes then bypasses admission. The oversize control evicts none. | Exclude stopping early at a fixed byte cap. It changes survivors even for a miss returned uncached. Keep the rejected numeric-gap scan closed. |
+| RPD-091 | [Release cached batches on a segment roll](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#release_cache_on_segment_roll) | CommandJournal.rotateSegmentLocked archives journal records. RemotePartCache uses immutable object identity. TestRemotePartCacheC243UsesImmutableChecksumKey covers version isolation. | Exclude coupling rotation to payload invalidation. RPD-072 rotates local files and supplies no cache ownership link. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -205,9 +214,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 83-row screen classifies no implementation-ready candidates,
-twenty-nine existing or partial overlaps, thirty-one conditional or parked patterns,
-and twenty-three exclusions. RPD-002's remote upload/backup residual is now parked
+The current 91-row screen classifies no implementation-ready candidates,
+twenty-nine existing or partial overlaps, thirty-four conditional or parked patterns,
+and twenty-eight exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global
