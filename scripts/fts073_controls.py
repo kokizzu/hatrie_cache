@@ -273,6 +273,15 @@ RPD102 = Protocol(
     package="./hat/hatCache", parity_prefix="RPD102Pull/", candidate="prefix", duration="200ms", pairs=8,
     test_pattern="^Test(RPD102|CommandJournalTailCompact|CompactCommandJournalRecordStaysSmall)")
 
+RPD132 = Protocol(
+    "BenchmarkRPD132Read", ("small", "batch", "large", "noise", "empty", "plain", "exact", "corrupt"),
+    Path("recovery-artifacts/rpd132-001/controls.jsonl"), "Test",
+    ("RPD132Recovery", "RPD132Idle", "RPD132Concurrent", "CompactProtocolPayloadCompression", "CompactProtocolCompressionIsDefaultOff",
+     "CompactProtocolRejectsOversizedCompressedPayload", "CompactProtocolRejectsMalformedCompressedPayload",
+     "CompactPeerSessionPayloadCompression"), package="./hat/hatPeer", parity_prefix="RPD132Read/",
+    candidate="weak", duration="200ms", pairs=8,
+    test_pattern="^Test(RPD132|CompactProtocol|CompactPeerSessionPayloadCompression)")
+
 RPD101 = Protocol(
     "BenchmarkRPD101Tail", ("empty", "one", "compact", "varint127", "varint128", "large",
                             "overLimit", "early", "late", "dynamic", "optional"),
@@ -327,6 +336,7 @@ STRICT_TARGETS = {
     FTS110.benchmark: FTS110_CASES[:12],
     FTS111.benchmark: FTS111_CASES[:6],
     RPD101.benchmark: ("large", "varint127", "varint128", "late", "optional"),
+    RPD132.benchmark: ("small", "batch", "noise"),
 }
 
 
@@ -721,6 +731,71 @@ def subscription_overlay(tmp):
     modified.write_text(text)
     config = Path(tmp) / "overlay.json"
     config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={config}"
+
+
+def compact_reader_overlay(tmp):
+    source = Path("hat/hatPeer/compact_compression.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("rpd132_read_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "33c05410b2543f1b24def6a5caf92d3e4924988f7df269b262e7b07190bbafd1"
+            or hashlib.sha256(fixture).hexdigest() != "46d7c50fed2fd8465b02328fc1af958154b260342c9c0a9afb76895443f05e19"):
+        raise RuntimeError("review compact reader against CP4310")
+    text = raw.decode().replace('import (', 'import (\n\t"weak"', 1)
+    text += """
+type compactInflater struct {
+    input bytes.Reader
+    decoder gzip.Reader
+}
+
+var idleCompactInflater = make(chan weak.Pointer[compactInflater], 1)
+"""
+    acquire = """var state *compactInflater
+    select {
+    case idle := <-idleCompactInflater:
+        state = idle.Value()
+    default:
+    }
+    if state == nil {
+        state = new(compactInflater)
+    }
+    source, reader := &state.input, &state.decoder
+    source.Reset(payload)
+    err := reader.Reset(source)"""
+    # Never cache a failed decoder. Drop references to frame storage and
+    # optional header data before publishing a successfully closed reader.
+    release = """source.Reset(nil)
+    reader.Header = gzip.Header{}
+    select {
+    case idleCompactInflater <- weak.Make(state):
+    default:
+    }
+    return decoded, nil"""
+    for old, new in (("source := bytes.NewReader(payload)\n\treader, err := gzip.NewReader(source)", acquire),
+                     ("return decoded, nil", release)):
+        if text.count(old) != 1:
+            raise RuntimeError("unexpected compact gzip decoder")
+        text = text.replace(old, new)
+    # Check the actual slot, then restore the expired entry to exercise
+    # fallback on the following public read. This is a runtime-specific gate.
+    probe = """runtime.GC()
+    select {
+    case idle := <-idleCompactInflater:
+        if idle.Value() != nil {
+            t.Fatal("idle inflater still live after collection")
+        }
+        idleCompactInflater <- idle
+    default:
+        t.Fatal("missing idle inflater slot")
+    }"""
+    modified = Path(tmp) / source.name
+    modified.write_text(text)
+    check = Path(tmp) / "rpd132_read_test.go"
+    check.write_text(fixture.decode().replace("runtime.GC()", probe))
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {
+        str(source): str(modified), str(source.with_name(check.name)): str(check),
+    }}))
     return f"-overlay={config}"
 
 
@@ -1150,6 +1225,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     metadata[arm + "_compile_seconds"] = elapsed
                     print(f"{arm}: compilation elapsed {elapsed:.2f}s", flush=True)
                 args = [binary, "-test.v", "-test.cpu=1"]
+                if race and spec == RPD132:
+                    args = [binary, "-test.v", "-test.cpu=4", "-test.parallel=8"]
                 if spec.test_pattern:
                     args.append("-test.run=" + spec.test_pattern)
                 check_env = env
@@ -1162,7 +1239,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
                     raise
                 verify_checks(checks, spec)
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark,
-                                      FTS123.benchmark, FTS127.benchmark, FTS128.benchmark, SUB001.benchmark,
+                                      FTS123.benchmark, FTS127.benchmark, FTS128.benchmark, RPD132.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
@@ -1264,6 +1341,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd132", choices=("parity", "race", "paired"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
     group.add_argument("--fts123", choices=("parity", "race", "paired"))
@@ -1306,6 +1384,9 @@ if __name__ == "__main__":
     try:
         if args.rpd102:
             ok = paired_binaries(RPD102, compact_prefix_overlay, args.rpd102 != "paired", args.rpd102 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd132:
+            ok = paired_binaries(RPD132, compact_reader_overlay, args.rpd132 != "paired", args.rpd132 == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")

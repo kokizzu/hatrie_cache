@@ -11,7 +11,7 @@ import fts073_controls as gate
 class Controls(unittest.TestCase):
     def test_strict_schedule_stops_after_first_failed_workload(self):
         for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.FTS112, gate.FTS113,
-                     gate.FTS114, gate.FTS122, gate.FTS123, gate.FTS127, gate.FTS128, gate.RPD101, gate.RPD102, gate.SUB001,
+                     gate.FTS114, gate.FTS122, gate.FTS123, gate.FTS127, gate.FTS128, gate.RPD101, gate.RPD102, gate.RPD132, gate.SUB001,
                      gate.JRN001, gate.JRN002, gate.JRN003):
             for comparison in (False, True):
                 with self.subTest(name=spec.benchmark, comparison=comparison), \
@@ -95,6 +95,9 @@ class Controls(unittest.TestCase):
 
     def test_position_exhaustion(self):
         self.check_position_gate(gate.FTS122, gate.position_overlay, ("exhausted", "third"))
+
+    def test_compact_reader_reuse(self):
+        self.check_position_gate(gate.RPD132, gate.compact_reader_overlay, ("small", "batch", "noise"))
 
     def test_sql_term_ordinals(self):
         self.check_position_gate(gate.FTS128, gate.ordinal_overlay, ("triple", "absent", "bounded"))
@@ -459,7 +462,7 @@ class Controls(unittest.TestCase):
             for arm in built:
                 self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
             pairs = 8 if protocol.benchmark in ("BenchmarkFTS109Public", "BenchmarkFTS110Count",
-                                                "BenchmarkFTS111Membership", "BenchmarkRPD101Tail",
+                                                "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read",
                                                 "BenchmarkRPD102Pull", "BenchmarkFTS112Ranked",
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS122Lookup",
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL",

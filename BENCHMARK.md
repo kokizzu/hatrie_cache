@@ -49511,3 +49511,57 @@ and times within 5%. Require at least 10% improvement in median time
 and median paired ratio on triple, absent and bounded, at most 5%
 slowdown elsewhere and no increase in bytes or allocations in any pair.
 Stop at first failure. Reassess overlap before combining with FTS-127.
+
+## CP4310 — RPD-132 compact gzip reader reuse — 2026-12-27
+
+[Redpanda resets leased Zstd contexts](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/compression/async_stream_zstd.cc).
+CompactProtocol.Read already has a bounded frame and a distinct decoded
+payload. The overlay resets a gzip.Reader over a reusable bytes.Reader
+and resets Multistream(false) on every frame. It only offers a reader
+back after checking size, read, close and trailing input, clearing the
+input and gzip header first. Channel operations never wait for capacity.
+
+Rejected the first strong single-slot version despite the savings below.
+Go 1.26.11 flate initializes dict.hist with maxMatchOffset (32 KiB).
+Keeping the decoder reachable retains that history, including previous
+decoded data, across idle collections. This is a source-derived lower
+bound on storage, not a measured heap delta. The earlier RP-017 zstd
+encoder retention result applies to a different codec and direction.
+
+The replacement holds one weak pointer. TestRPD132Idle observed the
+expired slot after a forced collection and verified the next public read
+against a still-live prior result. This runtime observation cannot guarantee
+collection at any particular time. TestRPD132Recovery checks header and
+trailer truncation, checksum, extra bytes, concatenated members, size
+limits and success after each failure. Race builds use four CPUs and
+eight parallel subtests. TestRPD132Read checks payload independence.
+
+Allocations per public Read from testing.AllocsPerRun(5) on linux/amd64.
+Both runs used identical frames with forced compression except plain.
+Small uses 64 bytes, batch 12 KiB, large 128 KiB, noise 8 KiB of seeded
+random input, exact 4 KiB at its inflation limit, plain 128 bytes and
+corrupt a damaged trailer on 1 KiB. Empty carries an empty gzip member.
+The corrupt path discards its state. Combining the input and decoder in
+one allocation saves one even on that path.
+
+| Workload | Primary | Strong (rejected) | Weak | Saved vs primary |
+| --- | ---: | ---: | ---: | ---: |
+| small | 11 | 5 | 5 | 6 |
+| batch | 21 | 15 | 15 | 6 |
+| large | 28 | 22 | 22 | 6 |
+| noise | 20 | 14 | 14 | 6 |
+| empty | 11 | 5 | 5 | 6 |
+| plain | 3 | 3 | 3 | 0 |
+| exact | 19 | 13 | 13 | 6 |
+| corrupt | 16 | 15 | 15 | 1 |
+
+Require `make rpd132-parity` and `make rpd132-race` before
+`make rpd132-paired` on clean synchronized master. Pin one CPU with
+load averages below eight and at most eight runnable. Use eight alternating
+200 ms pairs per case per phase. Limit both arm spreads and ratio spread
+to 5%. Each unchanged pair must agree on resources and within 5% on time.
+Require at least 10% improvement in median time and median paired ratio
+for small, batch and noise, at most 5% slowdown elsewhere and no increase
+in bytes or allocations in any pair. Stop at first failure. Require a
+separate cold and concurrent retained-heap comparison before adoption.
+No timing or retained-heap improvement claimed.

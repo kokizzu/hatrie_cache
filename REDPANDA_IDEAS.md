@@ -25,7 +25,8 @@ CP4285 adds deferred compact decoding for 102 rows.
 CP4288 screens nine connection and throughput controls for 111 rows.
 CP4295 adds six compaction controls for 117 rows.
 CP4300 adds five segment index decisions for 122 rows.
-CP4307 adds nine batch cache decisions for 131 rows total. It remains a
+CP4307 adds nine batch cache decisions for 131 rows.
+CP4310 adds seven compression decisions for 138 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -229,6 +230,13 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-129 | [Yield between deferred index removals](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/batch_cache.cc) | do_pending_index_removals detaches a pending list before yielding. Invalidate synchronously removes a map entry. | Excluded. There is no separate stale index to drain. Delaying map deletion would expose stale hits or remove a replacement. |
 | RPD-130 | [Reuse the erase iterator for sorted offsets](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/batch_cache.cc) | batch_cache_index::remove sorts offsets to reuse an ordered index cursor. RemotePartCache uses a Go map. | Excluded. The map has no ordered cursor and sorting cannot avoid tree descents here. |
 | RPD-131 | [Check contiguous coverage from index metadata](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/batch_cache.cc) | has_contiguous_coverage and contiguous_end follow adjacent offset ranges. Whole-part keys have no offset ordering. | Excluded. M232 also requires corruption checks across journal records as recorded in CP4300. Metadata alone cannot replace those reads. |
+| RPD-132 | [Reuse decompression contexts](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/compression/async_stream_zstd.cc) | Redpanda resets a leased Zstd context. CompactProtocol.decodePayload creates a gzip reader for each compressed frame. | Hold the weak single-slot overlay for matched timing and memory checks. Reject the strong slot because it retains the inflater history. See CP4310 and the separate RP-017 encoder rejection. |
+| RPD-133 | [Verify compressed stream completion](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/compression/async_stream_zstd.cc) | Redpanda checks the final decompression return code. CompactProtocol reads through the gzip trailer with Multistream(false) and rejects trailing bytes. | Partial overlap. Keep the inflated-size error ahead of validation errors and preserve checksum errors. RPD-081 does not justify relaxing validation. |
+| RPD-134 | [Emit decompressed chunks](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/compression/gzip_stream_decompression.cc) | A gzip read returns a chunked iobuf. CompactFrame.Payload exposes one independent byte slice after complete validation. | Excluded. Early delivery would expose unverified bytes. Reassembling chunks would still require contiguous output. |
+| RPD-135 | [Pledge source size before compression](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/compression/async_stream_zstd.cc) | Redpanda supplies the input size to ZSTD_CCtx_setPledgedSrcSize. Compact payload length is known but gzip.Writer has no equivalent setting. | Excluded. Replacing the wire codec would change frame compatibility. Keep TR-44 gzip negotiation. |
+| RPD-136 | [Yield during codec loops](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/compression/async_stream_zstd.cc) | Redpanda yields to a cooperative scheduler between codec steps. CompactProtocol.Read uses synchronous Go gzip reads. | Excluded. There is no corresponding reactor budget in this API. Adding cancellation would change error behavior. |
+| RPD-137 | [Manage paired LZ4 buffers](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/compression/lz4_decompression_buffers.cc) | The LZ4 allocator tracks aligned input and output allocations and distinguishes managed addresses on free. Go gzip exposes no allocator hook. | Excluded. Returned payload storage belongs to the caller and cannot be recycled at decoder close. |
+| RPD-138 | [Reset compressor sessions](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/compression/async_stream_zstd.cc) | Redpanda resets compression contexts separately from decompression. acquireCompactGzipWriter and releaseCompactGzipWriter already reset destinations and bound the idle cache to four. | Existing overlap. Preserve the incompressible fallback and explicit flags. The RP-017 encoder memory rejection rules out unmeasured expansion. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -261,9 +269,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 131-row screen classifies no implementation-ready candidates,
-forty existing or partial overlaps, forty conditional or parked patterns,
-and fifty-one exclusions. RPD-002's remote upload/backup residual is now parked
+The current 138-row screen classifies no implementation-ready candidates,
+forty-two existing or partial overlaps, forty-one conditional or parked patterns,
+and fifty-five exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

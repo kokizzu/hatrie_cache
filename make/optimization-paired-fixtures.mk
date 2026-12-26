@@ -14,6 +14,11 @@ race-call-variants:
 benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
 	python3 -B scripts/fts073_controls.py --call $(patsubst benchmark-call-%,%,$@)
 
+# Compact peer payload decoding
+.PHONY: rpd132-parity rpd132-race rpd132-paired
+rpd132-parity rpd132-race rpd132-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 # Journal tail encoding
 .PHONY: test-rpd102-pull race-rpd102-pull benchmark-rpd102-pull-paired
 test-rpd102-pull:

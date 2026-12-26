@@ -71080,3 +71080,27 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run fts128-paired after host recovery. Load 15.08/15.44/13.67
   exceeded eight. Require unchanged controls before candidate timing.
   No production edit. FTS-127 remains an independent alternative.
+
+## CP4310 — RPD-132 through RPD-138 compact compression — 2026-12-27
+
+- [x] At 05:09 SGT agent-tools test PKG=./hat/hatPeer
+  RUN='^Test(RPD132|CompactProtocol|CompactPeerSessionPayloadCompression)'
+  passed 18 checks (0.58s), then 37 with fixtures (0.97s at 05:10).
+  test-fts073-controls failed on missing RPD132 (4.82s), then passed
+  68 tests (38.60s at 05:11). Dry-run checked all three targets.
+- [x] At 05:12 heavy TARGET=rpd132-parity passed both builds in 17.16s
+  (15.59s and 1.15s compilation). rpd132-race passed in 29.02s
+  (22.13s and 2.24s compilation). Rejected permanent decoder retention
+  and removed the strong slot from the overlay. See BENCHMARK.md.
+- [x] At 05:13 added an idle collection test. All 38 baseline checks
+  passed (1.04s) and 68 controller checks passed (5.07s). The weak
+  overlay passed parity in 16.85s (15.30s and 1.15s builds) and race
+  at 05:14 in 27.23s (20.58s and 2.04s builds). Eight workloads and
+  eight extra checks per build. All four scratch directories verified
+  absent and cleanup audits clear. No production changes.
+- [x] At 05:15 nine audit tests passed. All 138 Redpanda and 128 FTS
+  rows mapped. 887 IDs and 1,061 edges yield 835 mechanisms, with
+  557 represented, 143 excluded, 135 held and zero ready for production.
+- [ ] Compare RPD-132 cold and concurrent retained heap. Run rpd132-paired
+  only after host recovery and pass unchanged controls before comparison.
+  Load 10.08/11.30/12.18 exceeded eight. Keep the strong slot closed.

@@ -853,3 +853,10 @@ that each mapping covers the source's full scope and remains current.
 | cache-offset-coverage | RPD-131 | excluded | CP4307 | has_contiguous_coverage and contiguous_end follow adjacent offset ranges. Whole-part keys have no offset ordering. |
 | sql-two-term-stream | FTS-127 | held | CP4308 | SQL row rechecks can stream value tokens for two terms. Require matched controls and public SQL parity. |
 | sql-dense-token-positions | FTS-128 | held | CP4309 | Dense SQL value and query token slices supply implicit offsets at every length. Sparse indexed postings still need positions. |
+| compact-inflater-reuse | RPD-132 TR-44 | held | CP4310 | Redpanda resets a leased Zstd context. CompactProtocol.decodePayload creates a gzip reader for each compressed frame. |
+| compact-stream-completion | RPD-133 TR-44 | represented | CP4310 | Redpanda checks the final decompression return code. CompactProtocol reads through the gzip trailer with Multistream(false) and rejects trailing bytes. |
+| compact-chunk-delivery | RPD-134 TR-44 | excluded | CP4310 | A gzip read returns a chunked iobuf. CompactFrame.Payload exposes one independent byte slice after complete validation. |
+| compact-pledged-size | RPD-135 TR-44 | excluded | CP4310 | Redpanda supplies the input size to ZSTD_CCtx_setPledgedSrcSize. Compact payload length is known but gzip.Writer has no equivalent setting. |
+| compact-codec-yield | RPD-136 TR-44 | excluded | CP4310 | Redpanda yields to a cooperative scheduler between codec steps. CompactProtocol.Read uses synchronous Go gzip reads. |
+| compact-paired-buffers | RPD-137 TR-44 | excluded | CP4310 | The LZ4 allocator tracks aligned input and output allocations and distinguishes managed addresses on free. Go gzip exposes no allocator hook. |
+| compact-writer-reuse | RPD-138 TR-44 | represented | CP4310 | Redpanda resets compression contexts separately from decompression. acquireCompactGzipWriter and releaseCompactGzipWriter already reset destinations and bound the idle cache to four. |
