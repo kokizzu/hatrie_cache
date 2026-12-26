@@ -17,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    fts109) fixtures=(hat/hatDataStructure/fts109_dense_union_test.go) ;;
     fts104) mkdir -p "$scratch/hat/hatDataStructure/testdata"
             fixtures=(hat/hatDataStructure/fts104_dense_range_test.go hat/hatDataStructure/testdata/fts104_range.go) ;;
     producer-order) fixtures=(hat/hatCache/testdata/producer_order_test.go) ;;
@@ -62,6 +63,10 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == fts109 ]]; then
+    go test -mod=readonly -count=1 -v -run '^Test(FTS109DenseUnion|TR026BitmapIndex)' ./hat/hatDataStructure
+    exit 0
+fi
 if [[ ${1:-} == fts104 ]]; then
     cd hat/hatDataStructure
     for arm in primary direct; do

@@ -48742,3 +48742,33 @@ would remove a needed survivor on the one-byte request. A two-byte cap
 would prevent the three-byte admission if applied across the whole call.
 Exclude these policies without timing. The RPD-011 schedules and the
 numeric-gap eviction rejection remain closed.
+
+## FTS-109 dense pair union allocation screen — 2026-12-27
+
+Run `make inspect-fts109-union` against a44aea62e. The test-only
+prototype compares aligned word OR plus population count with the
+existing row-wise BitmapIndex.Union on the same buckets. Each arm
+retains the result and uses testing.AllocsPerRun with ten runs.
+
+| Input per bucket | Offset | Baseline allocs/op | Prototype allocs/op |
+| --- | ---: | ---: | ---: |
+| 8,192 overlapping | 2,048 | 16 | 2 |
+| 32,768 disjoint | 32,768 | 16 | 2 |
+| 4,097 reaching the uint32 maximum | 4,095 | 16 | 2 |
+| 4,097 identical rows | 0 | 16 | 2 |
+
+The fast path needs two single dense containers with the same high
+word and at least one cardinality above 4,096. Two formerly dense
+inputs with identical 4,096 survivors must yield an array on rebuild.
+Keep the original path there. The TR-26 intersection control failures
+do not qualify this distinct operation. No timing or byte claim.
+
+Before adoption, compare isolated public builds on all eight fixtures,
+including afterDelete, sparse, differentHigh and crossing. Include
+single, missing, repeated and three-key workloads. Require snapshot,
+ownership, race and value parity. Use an idle host (load averages below
+8, runnable at most 8), paired alternating unchanged arms first, eight
+200 ms samples per arm at one CPU, each spread and paired deviations
+within 5%. Require at least 10% lower median time on each dense pair,
+no fallback median slowdown above 5% and no byte or allocation increase
+anywhere. Stop on unstable controls or regressions.

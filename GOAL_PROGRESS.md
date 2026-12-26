@@ -70400,3 +70400,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Redpanda has 33 overlaps, 37 parked and 30 excluded across 100 unique
   IDs. Globally 829 IDs map via 960 links to 783 mechanisms, with 549
   represented, 115 excluded, 119 held and zero eligible.
+
+## CP4274 — Dense pair union — 2026-12-27
+
+- [x] At 01:12 SGT the agent-tools test target passed 31 TR026BitmapIndex
+  checks on unchanged a44aea62e in 0.40s. The isolated inspect-fts109-union
+  target passed in 16.26s. Eight fixtures crossed seven key lists, plus
+  nil receiver coverage. Values, Info, snapshots and input ownership
+  matched. Four dense pairs used 2 allocations each versus 16. Both
+  temporary audits were empty and the isolated scratch was removed.
+- [ ] Test public dispatch and race parity, then qualify time and bytes
+  per BENCHMARK.md. Load 12.59/11.37/12.50 with 11 runnable prevented
+  timing. No production edits.
+- [x] At 01:13 all six catalog checks passed. All 830 IDs mapped through
+  961 edges to 784 mechanisms (549 represented, 115 excluded, 120 held,
+  zero eligible). Temporary audits remained empty.
