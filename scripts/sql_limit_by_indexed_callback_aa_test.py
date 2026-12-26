@@ -28,6 +28,16 @@ def output(label: str, values: tuple[tuple[int, int, int], ...]) -> str:
 
 
 class IndexedCallbackBenchmarkParserTest(unittest.TestCase):
+    def test_v3_closed_before_process_check_or_compile(self) -> None:
+        with (
+            mock.patch.object(runner, "active_sql_test_processes", return_value=[]) as processes,
+            mock.patch.object(runner, "existing_evidence", return_value=False),
+            mock.patch.object(runner, "run_schedule", return_value=0) as schedule,
+        ):
+            self.assertEqual(runner.main(), 3)
+            processes.assert_not_called()
+            schedule.assert_not_called()
+
     def test_parity_requires_all_three_passes_and_success(self) -> None:
         lines = [f"--- PASS: {name} (0.00s)" for name in runner.PARITY_TESTS]
         with mock.patch.object(runner.subprocess, "run") as run:

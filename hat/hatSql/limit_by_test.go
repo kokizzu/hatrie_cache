@@ -309,6 +309,85 @@ func TestSQLLimitByCallbackFallbackPreservesStableOrderAndCollation(t *testing.T
 	}
 }
 
+func TestSQLLimitByIndexedOrderCallbackPreservesGlobalLimitAndOffset(t *testing.T) {
+	resolver := &limitByOrderedStreamingResolver{trackCalls: true, rows: []SQLRow{
+		{"region": "us", "score": int64(10)},
+		{"region": "us", "score": int64(9)},
+		{"region": "eu", "score": int64(8)},
+		{"region": "eu", "score": int64(7)},
+		{"region": "apac", "score": int64(6)},
+		{"region": "ca", "score": int64(5)},
+	}}
+	var got []SQLRow
+	err := ExecuteSQLQueryRows(context.Background(), `FROM CACHE('events') AS src
+		SELECT src.region AS region, src.score AS score
+		ORDER BY src.score DESC
+		LIMIT 1 BY src.region
+		LIMIT 2 OFFSET 1`, resolver, nil, SQLQueryOptions{}, func(_ []string, row SQLRow) error {
+		got = append(got, row)
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("ExecuteSQLQueryRows() error = %v", err)
+	}
+	want := []SQLRow{
+		{"region": "eu", "score": int64(8)},
+		{"region": "apac", "score": int64(6)},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("rows = %#v, want %#v", got, want)
+	}
+	if resolver.resolveCalls != 1 || resolver.streamCalls != 0 {
+		t.Fatalf("source calls = resolve %d, ordered stream %d, want materialized fallback", resolver.resolveCalls, resolver.streamCalls)
+	}
+}
+
+func TestSQLLimitByIndexedOrderCallbackMatchesMaterializedWithUnselectedNullableGroupKey(t *testing.T) {
+	rows := []SQLRow{
+		{"region": nil, "id": "null-first", "score": int64(12)},
+		{"region": "us", "id": "us-first", "score": int64(10)},
+		{"region": "us", "id": "us-second", "score": int64(9)},
+		{"region": nil, "id": "null-second", "score": int64(8)},
+		{"region": "eu", "id": "eu-first", "score": int64(8)},
+		{"region": "eu", "id": "eu-second", "score": int64(7)},
+		{"region": "", "id": "empty-region", "score": int64(6)},
+		{"region": "us", "id": "us-third", "score": int64(5)},
+	}
+	sort.SliceStable(rows, func(left, right int) bool {
+		return rows[left]["score"].(int64) > rows[right]["score"].(int64)
+	})
+	query := `FROM CACHE('events') AS src
+		SELECT src.id AS id, src.score AS score
+		ORDER BY src.score DESC
+		LIMIT 2 BY src.region
+		LIMIT 4 OFFSET 1`
+
+	resolver := &limitByOrderedStreamingResolver{trackCalls: true, rows: rows}
+	want, err := ExecuteSQLQuery(query, resolver)
+	if err != nil {
+		t.Fatalf("materialized ExecuteSQLQuery() error = %v", err)
+	}
+	resolver.resolveCalls = 0
+	resolver.streamCalls = 0
+	resolver.streamedRows = 0
+	var columns []string
+	var got []SQLRow
+	err = ExecuteSQLQueryRows(context.Background(), query, resolver, nil, SQLQueryOptions{}, func(gotColumns []string, row SQLRow) error {
+		columns = append([]string(nil), gotColumns...)
+		got = append(got, row)
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("streaming ExecuteSQLQueryRows() error = %v", err)
+	}
+	if !reflect.DeepEqual(columns, want.Columns) || !reflect.DeepEqual(got, want.Rows) {
+		t.Fatalf("streamed result = columns %#v rows %#v, materialized result = columns %#v rows %#v", columns, got, want.Columns, want.Rows)
+	}
+	if resolver.resolveCalls != 1 || resolver.streamCalls != 0 {
+		t.Fatalf("source calls = resolve %d, ordered stream %d, want materialized fallback", resolver.resolveCalls, resolver.streamCalls)
+	}
+}
+
 func TestSQLLimitByIndexedOrderCallbackPreservesConfiguredBudgetFallback(t *testing.T) {
 	rows := []SQLRow{
 		{"region": "us", "score": int64(10)},
@@ -516,6 +595,9 @@ func BenchmarkSQLLimitByIndexedCallback(b *testing.B) {
 	}
 	for _, benchmark := range benchmarks {
 		b.Run(benchmark.name, func(b *testing.B) {
+			if benchmark.name == "candidate" {
+				b.Skip("CP4207: ordered streaming lost late errors and emitted partial results")
+			}
 			b.ReportAllocs()
 			for range b.N {
 				emitted := 0

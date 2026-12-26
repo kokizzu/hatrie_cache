@@ -2654,7 +2654,18 @@ calibration needs a materially different preregistered method; meanwhile no
 candidate comparison is qualified.
 
 <a id="sql-limit-by-indexed-callback-aa"></a>
-### Indexed ordered callback candidate — v3 host-gate deferrals
+### Indexed ordered callback candidate — v3 rejected for incorrect results
+
+**CP4207, 2026-12-26.** An ordered CACHE source supplied one row and
+then failed. For `LIMIT 1 BY src.region` with a global limit of 1, the
+early stop returned success after one callback. With a global limit of 2,
+the error propagated after one callback. Primary f8a7deb68 returned the
+source error with zero callbacks in both cases. The candidate violated
+the all-or-error behavior before timing and was rolled back locally.
+No speedup was measured. The v3 controller is closed, superseding the
+historical retry guidance below. Do not retry this design with a quieter
+host. A different design must preserve both errors and callback visibility
+under `TestSQLLimitByPreservesLateOrderedSourceError` before calibration.
 
 This is a separate candidate schedule from the unstable general callback
 calibrations above. It compares the unchanged materialized callback path with

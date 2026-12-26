@@ -16,7 +16,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    limit-by) fixtures=()
+    limit-by) fixtures=(hat/hatSql/limit_by_source_error_test.go)
               git show :hat/hatSql/limit_by_test.go > "$scratch/hat/hatSql/limit_by_test.go" ;;
     ch048) fixtures=(hat/hatSql/ch048_dynamic_between_thread_cpu_linux_test.go)
            # Only the staged parity cases belong with the committed planner.
@@ -36,6 +36,7 @@ export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GO
 if [[ ${1:-} == limit-by ]]; then
     go test -count=1 -v -run '^TestSQLLimitBy' ./hat/hatSql | tee checks.log
     grep -q '^--- PASS: TestSQLLimitByIndexedOrderCallbackPreservesConfiguredBudgetFallback ' checks.log
+    grep -q '^--- PASS: TestSQLLimitByPreservesLateOrderedSourceError ' checks.log
     go test -list '^BenchmarkSQLLimitByIndexedCallback$' ./hat/hatSql | tee benchmarks.log
     grep -Fxq BenchmarkSQLLimitByIndexedCallback benchmarks.log
     exit 0

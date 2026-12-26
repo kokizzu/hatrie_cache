@@ -17,7 +17,8 @@ from t_u50_benchmark_gate import HostSample, inspect_host_gate
 
 
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE = "recovery-artifacts/sql-limit-by-indexed-callback-aa-v3-20261221"
+SCHEDULE = "v3"
+EVIDENCE = f"recovery-artifacts/sql-limit-by-indexed-callback-aa-{SCHEDULE}-20261221"
 BENCHTIME = "1s"
 SAMPLE_COUNT = 5
 COMPILE_PARALLELISM = 2
@@ -324,6 +325,9 @@ def run_schedule() -> int:
 
 
 def main() -> int:
+    if SCHEDULE in {"v1", "v2", "v3"}:
+        print(f"schedule={SCHEDULE} closed see=CP4207 runner_not_invoked")
+        return 3
     try:
         active = active_sql_test_processes()
     except RuntimeError as error:

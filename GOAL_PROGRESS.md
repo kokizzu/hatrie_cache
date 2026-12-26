@@ -69239,6 +69239,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   early stop, nullable-key parity and budget fallback from the same binary
   before either control. All seven runner tests passed in 0.15s. Verified
   removal of fixture and patch scratch and empty temporary inventories.
-- [ ] No workload timing. Load 31.71/25.33/22.87 exceeds 8/8/8. Keep v1
-  and v2 closed. Use the v3 Make controller only with the candidate tests,
-  a fresh host check and stable unchanged-source controls.
+- [x] No workload timing. Load 31.71/25.33/22.87 exceeded 8/8/8. CP4207
+  supersedes the v3 timing plan after a correctness failure.
+
+## CP4207 — Reject indexed LIMIT BY early emission — 2026-12-26
+
+- [x] At 17:31 SGT, primary f8a7deb68 passed 15 tests via
+  `test-limit-by-primary-fixtures` (253.02s queue, 84.73s run). The local
+  candidate failed `test-sql-limit-by` (241.77s queue, 79.31s run).
+  LIMIT 1 swallowed a late ordered-source error. LIMIT 2 returned it
+  after emitting one row. Primary returned the error before any callback.
+- [x] Removed only the five local LIMIT BY planner/executor hunks. Kept
+  the CH-048 edit separate. Retained offset, nullable group and error
+  coverage. At 17:36 SGT all 17 isolated checks passed (160.87s queue,
+  90.13s run) and the working-tree suite passed (160.25s queue, 81.06s
+  run). Both modes used the shared heavy runner. Verified scratch removal.
+- [x] The controller originally entered the mocked schedule without a
+  closure check. All eight tests passed after the guard (0.21s).
+  `benchmark-sql-limit-by-indexed-callback-aa` reported v3 closed and
+  runner_not_invoked (controller exit 3, Make exit 2). No timings taken.
+  Do not retry this design. See BENCHMARK.md for the required parity.
