@@ -9,6 +9,54 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_call_variant_contracts(self):
+        targets = {"prepared": {"first", "mixed"}, "bound": {"outside", "long"},
+                   "combined": {"first", "mixed", "outside", "long"}}
+        self.assertEqual(set(gate.CALL_VARIANTS), set(targets))
+        for arm, spec in gate.CALL_VARIANTS.items():
+            self.assertEqual(spec.candidate, arm)
+            self.assertEqual(spec.receipt, Path(f"recovery-artifacts/call-{arm}-001/controls.jsonl"))
+            self.assertEqual(spec.duration, "1s")
+            self.assertEqual(spec.cells, ("first", "short", "mixed", "tie", "transpose", "deleteReplace",
+                                          "threeEdits", "boundary", "outside", "long", "valid"))
+            checks = ["--- PASS: TestFTS087Concurrent (0s)"]
+            checks.extend(f"--- PASS: TestFTS087Call/{cell} (0s)" for cell in spec.cells)
+            gate.verify_checks("\n".join(checks), spec)
+            for check in checks:
+                with self.assertRaises(RuntimeError):
+                    gate.verify_checks("\n".join(checks).replace(check, ""), spec)
+            for cell in spec.cells:
+                limit = 90 if cell in targets[arm] else 105
+                for ns, size, count, want in ((limit, 64, 4, True), (limit+1, 64, 4, False),
+                                              (limit, 65, 4, False), (limit, 64, 5, False)):
+                    self.assertEqual(gate.stable([((100, 64, 4), (ns, size, count))]*10,
+                                                 cell, spec), want, (arm, cell))
+
+    def test_call_overlay_switches(self):
+        for arm in ("prepared", "bound", "combined"):
+            with tempfile.TemporaryDirectory() as tmp:
+                flag = gate.call_overlay(tmp, arm)
+                files = json.loads(Path(flag.removeprefix("-overlay=")).read_text())["Replace"]
+                sources = {Path(k).name: Path(v).read_text() for k, v in files.items()}
+                self.assertEqual(set(sources), {"sql.go", "fts087_fields.go"})
+                self.assertEqual(sources["sql.go"].count("fts087Suggest(argument.name.text)"), 1)
+                helper = sources["fts087_fields.go"]
+                self.assertEqual("fts087Prepare = true" in helper, arm != "bound")
+                self.assertEqual("fts088Bound = true" in helper, arm != "prepared")
+
+    def test_call_unstable_controls_stop_all_variants(self):
+        for spec in gate.CALL_VARIANTS.values():
+            with tempfile.TemporaryDirectory() as tmp, patch.object(gate.os, "fsync"):
+                calls = []
+                def sample(name):
+                    calls.append(name)
+                    return (106 if len(calls) == 231 else 100, 64, 3)
+                path = Path(tmp) / "controls.jsonl"
+                self.assertFalse(gate.json_schedule(path, sample, dict, {}, spec))
+                self.assertEqual(len(calls), 231)
+                self.assertTrue(all(name.endswith("/primary") for name in calls))
+                self.assertFalse(path.with_name("comparison.jsonl").exists())
+
     def test_replay_gate(self):
         spec = gate.RPD066
         self.assertEqual(spec.cells, ("missingPrefix", "missingSpace", "atTail", "one", "limit",
@@ -74,22 +122,32 @@ class Controls(unittest.TestCase):
             self.assertFalse(path.with_name("comparison.jsonl").exists())
 
     def test_audit_end_to_end_synthetic(self):
+        self.check_pair(gate.RPD061, gate.audit_overlay)
+
+    def test_call_end_to_end_synthetic(self):
+        for spec in gate.CALL_VARIANTS.values():
+            with self.subTest(candidate=spec.candidate):
+                self.check_pair(spec, gate.call_overlay)
+
+    def check_pair(self, protocol, overlay):
         runs = []
+        built = []
         with tempfile.TemporaryDirectory() as tmp:
-            spec = replace(gate.RPD061, receipt=Path(tmp) / "controls.jsonl")
+            spec = replace(protocol, receipt=Path(tmp) / "controls.jsonl")
 
             def build(args, **kwargs):
                 binary = args[args.index("-o") + 1]
                 self.assertEqual(any(str(arg).startswith("-overlay=") for arg in args),
-                                 binary.stem == "encoder")
+                                 binary.stem == spec.candidate)
+                built.append(binary.stem)
                 binary.write_text(binary.stem)
 
             def output(args, **kwargs):
                 if args == ["go", "version"]:
                     return "test"
                 if args[1] == "-test.v":
-                    names = ["Delivery"] + ["Writer/" + cell for cell in spec.cells]
-                    return "\n".join(f"--- PASS: TestRPD061{name} (0s)" for name in names)
+                    names = list(spec.required) + [spec.parity_prefix + cell for cell in spec.cells]
+                    return "\n".join(f"--- PASS: {spec.test}{name} (0s)" for name in names)
                 if args[1].startswith("-test.list="):
                     return spec.benchmark
                 self.assertEqual(args[:3], ["taskset", "-c", "4"])
@@ -97,22 +155,30 @@ class Controls(unittest.TestCase):
                 self.assertIn("-test.cpu=1", args)
                 cell, = [c for c in spec.cells if "-test.bench=" + gate.selector(spec, c) in args]
                 runs.append((args[3].stem, cell))
-                ns = 90 if args[3].stem == "encoder" else 100
+                ns = 90 if args[3].stem == spec.candidate else 100
                 return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 64 B/op 2 allocs/op"
 
-            with (patch.object(gate, "RPD061", spec), patch.object(gate, "primary", return_value="head"),
+            def run():
+                if protocol == gate.RPD061:
+                    with patch.object(gate, "RPD061", spec):
+                        return gate.audit_run()
+                return gate.paired_binaries(spec, overlay)
+
+            with (patch.object(gate, "primary", return_value="head"),
                   patch.object(gate, "check_host", return_value={}), patch.object(gate.os, "fsync"),
                   patch.object(gate, "pin_to_least_busy_cpu", return_value=(4, "test")),
                   patch.object(gate.subprocess, "run", side_effect=build),
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
-                self.assertTrue(gate.audit_run())
+                self.assertTrue(run())
                 with self.assertRaises(FileExistsError):
-                    gate.audit_run()
-            self.assertEqual(len(runs), 301)
-            self.assertTrue(all(arm == "primary" for arm, _ in runs[:147]))
+                    run()
+            self.assertEqual(built, ["primary", spec.candidate])
+            self.assertEqual(len(runs), 43 * len(spec.cells))
+            self.assertTrue(all(arm == "primary" for arm, _ in runs[:21 * len(spec.cells)]))
+            measured = runs[23 * len(spec.cells):]
             for cell in spec.cells:
-                self.assertEqual([arm for arm, name in runs[161:] if name == cell],
-                                 ["primary", "encoder", "encoder", "primary"] * 5)
+                self.assertEqual([arm for arm, name in measured if name == cell],
+                                 ["primary", spec.candidate, spec.candidate, "primary"] * 5)
 
     def test_audit_binary_selection(self):
         for arm in ("primary", "encoder"):

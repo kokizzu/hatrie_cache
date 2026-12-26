@@ -32,6 +32,18 @@ class Protocol:
     duration: str = "500ms"
 
 
+CALL_TARGETS = {"prepared": ("first", "mixed"), "bound": ("outside", "long"),
+                "combined": ("first", "mixed", "outside", "long")}
+CALL_VARIANTS = {
+    arm: Protocol("BenchmarkFTS087Call", ("first", "short", "mixed", "tie", "transpose", "deleteReplace",
+                                         "threeEdits", "boundary", "outside", "long", "valid"),
+                  Path(f"recovery-artifacts/call-{arm}-001/controls.jsonl"), "TestFTS087",
+                  ("Concurrent",), package="./hat/hatCache", parity_prefix="Call/", candidate=arm,
+                  test_pattern="^Test(FTS087|CompileSQLCall|FormatSQLDiagnostic)", duration="1s")
+    for arm in CALL_TARGETS
+}
+
+
 RPD066 = Protocol(
     "BenchmarkRPD066Public", ("missingPrefix", "missingSpace", "atTail", "one", "limit",
                               "exact", "after", "full", "mixed"),
@@ -187,6 +199,8 @@ def stable(pairs, cell=None, spec=BITMAP):
                     and median(row[2] for row in right) <= median(row[2] for row in left))
         targets = {FTS081.benchmark: ("long", "short"), RPD061.benchmark: ("plain", "escaped"),
                    FTS082.benchmark: ("events",)}.get(spec.benchmark)
+        if spec.benchmark == "BenchmarkFTS087Call":
+            targets = CALL_TARGETS[spec.candidate]
         if targets:
             limit = 0.90 if cell in targets else 1.05
             return (median(b) <= limit * median(a) and median(ratios) <= limit
@@ -355,6 +369,32 @@ def audit_arm(name, commands):
     return commands[arm], cell
 
 
+def call_overlay(tmp, arm):
+    if arm not in CALL_VARIANTS:
+        raise ValueError("unexpected CALL variant")
+    root = Path("hat/hatCache").resolve()
+    source = root / "sql.go"
+    target = root / "fts087_fields.go"
+    text = source.read_text()
+    helper = (root / "testdata" / target.name).read_text()
+    call = "nearestSQLName(argument.name.text, sqlCallFields)"
+    if target.exists() or text.count(call) != 1:
+        raise RuntimeError("unexpected CALL field lookup")
+    for switch, enabled in (("fts087Prepare", arm != "bound"), ("fts088Bound", arm != "prepared")):
+        original = f"const {switch} = false"
+        if helper.count(original) != 1:
+            raise RuntimeError("unexpected CALL fixture switch")
+        if enabled:
+            helper = helper.replace(original, f"const {switch} = true")
+    folder = Path(tmp) / arm
+    folder.mkdir()
+    (folder / source.name).write_text(text.replace(call, "fts087Suggest(argument.name.text)"))
+    (folder / target.name).write_text(helper)
+    overlay = folder / "overlay.json"
+    overlay.write_text(json.dumps({"Replace": {str(p): str(folder / p.name) for p in (source, target)}}))
+    return f"-overlay={overlay}"
+
+
 def replay_overlay(tmp):
     source = Path("hat/hatCache/journal_segments.go").resolve()
     text = source.read_text()
@@ -428,9 +468,16 @@ def paired_binaries(spec, overlay, parity_only=False, race=False):
             env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOCACHE=tmp + "/cache",
                        GOWORK="off", GOFLAGS="")
             commands = {}
-            for arm in ("primary", spec.candidate):
+            # Share the private build cache across all CALL parity checks.
+            # A timed schedule always has exactly one selected candidate.
+            arms = (spec.candidate,)
+            if parity_only and spec.benchmark == "BenchmarkFTS087Call":
+                arms = tuple(CALL_VARIANTS)
+            for arm in ("primary", *arms):
                 binary = Path(tmp) / (arm + ".test")
-                flags = [] if arm == "primary" else [overlay(tmp)]
+                flags = []
+                if arm != "primary":
+                    flags.append(overlay(tmp, arm) if spec.benchmark == "BenchmarkFTS087Call" else overlay(tmp))
                 if race:
                     flags.append("-race")
                 subprocess.run(["go", "test", "-mod=readonly", *flags, "-c", "-o", binary,
@@ -541,6 +588,9 @@ if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser(allow_abbrev=False)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--call", choices=CALL_VARIANTS)
+    group.add_argument("--call-parity", action="store_true")
+    group.add_argument("--call-race", action="store_true")
     group.add_argument("--rpd066", action="store_true")
     group.add_argument("--rpd066-parity", action="store_true")
     group.add_argument("--rpd066-race", action="store_true")
@@ -562,6 +612,10 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.call or args.call_parity or args.call_race:
+            spec = CALL_VARIANTS[args.call or "prepared"]
+            ok = paired_binaries(spec, call_overlay, not args.call, args.call_race)
+            raise SystemExit(0 if ok else 1)
         if args.rpd066 or args.rpd066_parity or args.rpd066_race:
             ok = paired_binaries(RPD066, replay_overlay, not args.rpd066, args.rpd066_race)
             raise SystemExit(0 if ok else 1)

@@ -766,8 +766,8 @@ that each mapping covers the source's full scope and remains current.
 | consumer-debounce | RPD-069 | excluded | CP4261 | Waiting for minimum bytes changes prompt delivery. |
 | fetch-delay-feedback | RPD-070 | held | CP4261 | No isolated scheduler utilization signal or measured target. |
 | shared-fetch-budget | RPD-071 | excluded | CP4261 | Shared admission changes independent subscriber limits. |
-| call-field-normalization | FTS-087 | held | CP4263 | Precomputed uppercase names save eight allocations per invalid CALL. Timing pending. |
-| call-vocabulary-cutoff | FTS-088 | held | CP4263 | A whole-vocabulary bound saves 23 allocations on overlong names. Timing pending. |
+| call-field-normalization | FTS-087 | held | CP4264 | Precomputed uppercase names save eight allocations per invalid CALL. Race passed. Timing pending. |
+| call-vocabulary-cutoff | FTS-088 | held | CP4264 | A whole-vocabulary bound saves 23 allocations on overlong names. Race passed. Timing pending. |
 | required-typo-prefix | FTS-089 | excluded | CP4263 | A prefix requirement suppresses key for xey. |
 | short-query-suppression | FTS-090 | excluded | CP4263 | A minimum length of four hides key for ke. |
 | swap-edit-cost | FTS-091 | excluded | CP4263 | Treating a swap as one edit admits priority for xroirity. |

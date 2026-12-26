@@ -59,6 +59,12 @@ dist/
 /recovery-artifacts/fts081-001/comparison.jsonl
 /recovery-artifacts/fts082-001/controls.jsonl
 /recovery-artifacts/fts082-001/comparison.jsonl
+/recovery-artifacts/call-prepared-001/controls.jsonl
+/recovery-artifacts/call-prepared-001/comparison.jsonl
+/recovery-artifacts/call-bound-001/controls.jsonl
+/recovery-artifacts/call-bound-001/comparison.jsonl
+/recovery-artifacts/call-combined-001/controls.jsonl
+/recovery-artifacts/call-combined-001/comparison.jsonl
 /recovery-artifacts/rpd061-001/controls.jsonl
 /recovery-artifacts/rpd061-001/comparison.jsonl
 /recovery-artifacts/rpd066-001/controls.jsonl

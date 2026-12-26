@@ -70219,9 +70219,29 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   No queue delay. Scratch removed and immediate audit empty. Prepared
   names saved eight allocations per invalid call. The cutoff saved 23
   on both overlong names. Valid GET stayed at nine. See BENCHMARK.md.
-- [ ] Qualify FTS-087 and FTS-088 with race and paired controls. Load
+- [x] CP4264 verified race parity and built paired controls. Prior load
   22.12/27.71/26.93 with 10 runnable exceeded 8/8. No production change.
 - [x] Six catalog checks passed at 00:05 SGT in 0.86s combined. All
   784 IDs mapped via 914 edges to 747 mechanisms (543 represented,
   91 excluded, 113 held, zero eligible). Four new exclusions protect
   the existing diagnostic contract.
+
+## CP4264 — Separate CALL suggestion comparisons — 2026-12-27
+
+- [x] On 81a15e578 three controller tests failed first on missing
+  CALL_VARIANTS and call_overlay at 00:08 SGT (4.87s). At 00:09
+  test-fts073-controls passed 46 checks in 6.81s. At 00:10 the expanded
+  suite passed 47 checks in 5.28s. Synthetic tests cover all three
+  schedules, rejection at the last control, binary selection, order,
+  replay prevention and the distinct acceptance thresholds.
+- [x] At 00:11 test-call-variants passed primary, prepared, bound and
+  combined builds in 129.56s. Each verified 11 public cases and concurrent
+  comparisons against the unchanged helper. The three benchmark target
+  dry runs selected their intended variants (0.30s).
+- [x] At 00:14 race-call-variants passed all four builds in 190.08s.
+  Both Go runs shared their respective private build cache across variants
+  with zero queue delay. Scratch removal verified and temporary audits
+  empty after each run.
+- [ ] Run all three CP4263 timing schedules when host limits pass.
+  Load 17.22/23.33/25.24 with eight runnable exceeded the load limit.
+  No receipts created. Production remains unchanged.

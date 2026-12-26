@@ -48509,3 +48509,23 @@ median time and paired median ratio at least 10% better on first and
 mixed for preparation, outside and long for the cutoff, and all four
 for their combination. Allow at most 5% slower elsewhere, with no
 increase in median bytes or allocations on any case.
+
+CP4264 uses `make -s test-call-variants` and `make -s race-call-variants`
+for the primary build and all three variants. Each build runs the same
+eleven cases. Eight concurrent readers also check four mutations of
+each of the eight field names against the original suggestion helper.
+The benchmark builds each SQL string before resetting the timer and
+checks the command or diagnostic suggestion on every call.
+
+Run the following targets separately under the exclusive scheduler on
+a clean synchronized master once the host passes. Each target warms
+and times the unchanged primary against itself before allowing the
+selected comparison. The per-variant directory under recovery-artifacts
+holds controls.jsonl and comparison.jsonl. Existing receipts prevent
+replay. The table lists the cases requiring the 10% improvement above.
+
+| Target | Required cases | Directory |
+| --- | --- | --- |
+| benchmark-call-prepared | first, mixed | call-prepared-001 |
+| benchmark-call-bound | outside, long | call-bound-001 |
+| benchmark-call-combined | first, mixed, outside, long | call-combined-001 |

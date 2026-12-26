@@ -3,6 +3,17 @@
 test-fts087-call:
 	bash scripts/test_primary_fixtures.sh fts087
 
+.PHONY: test-call-variants race-call-variants
+test-call-variants:
+	python3 -B scripts/fts073_controls.py --call-parity
+
+race-call-variants:
+	python3 -B scripts/fts073_controls.py --call-race
+
+.PHONY: benchmark-call-prepared benchmark-call-bound benchmark-call-combined
+benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
+	python3 -B scripts/fts073_controls.py --call $(patsubst benchmark-call-%,%,$@)
+
 .PHONY: test-rpd066-replay race-rpd066-replay
 test-rpd066-replay:
 	bash scripts/test_primary_fixtures.sh rpd066
