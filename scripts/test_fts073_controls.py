@@ -9,6 +9,40 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_ch031_checks(self):
+        spec = gate.CH031_PATH
+        self.assertEqual(spec.cells, ("one", "text", "decoded", "nested"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/ch031-path-001/controls.jsonl"))
+        self.assertEqual(gate.selector(spec, "nested/once"), "^BenchmarkCH031MaterializePath$/^nested$/^once$")
+        line = "BenchmarkCH031MaterializePath/decoded/once  200  110000 ns/op  131072 B/op  7 allocs/op"
+        self.assertEqual(gate.parse(line, "decoded/once", spec), (110000, 131072, 7))
+        names = ["CH031AutomaticJSONSubcolumnPromotesAfterThresholdAndTracksGeneration",
+                 "CH031AutomaticJSONSubcolumnEvictsAndInvalidatesBoundedEntries",
+                 "CH031TypedJSONSubcolumnSQLPath", "CH031TypedJSONSubcolumnFallsBackWhenUnavailable"]
+        names.extend("CH031MaterializePathAllocations/" + cell for cell in spec.cells)
+        names.extend("CH031MaterializePathParity/" + cell for cell in
+                     (*spec.cells, "empty", "invalid", "badPathFirst", "decodeFirst", "nullMissing",
+                      "root", "object", "escaped", "array"))
+        checks = "\n".join(f"--- PASS: Test{name} (0s)" for name in names)
+        gate.verify_checks(checks, spec)
+        for name in names:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks(checks.replace(f"PASS: Test{name} ", f"SKIP: Test{name} "), spec)
+
+    def test_ch031_limits(self):
+        def passes(cell, ns, size=100, count=7):
+            return gate.stable([((100, 100, 4102), (ns, size, count))] * 10, cell, gate.CH031_PATH)
+        for cell in ("one", "text", "decoded", "nested"):
+            limit, count = (103, 4102) if cell == "one" else (90, 7)
+            self.assertTrue(passes(cell, limit, count=count))
+            self.assertFalse(passes(cell, limit + 1))
+            self.assertFalse(passes(cell, limit, size=101))
+            self.assertFalse(passes(cell, limit, count=count + 1))
+        pairs = ([((100, 100, 4102), (90, 90, 7))] * 4
+                 + [((100, 100, 4102), (91, 90, 7))] * 2
+                 + [((102, 100, 4102), (91, 90, 7))] * 4)
+        self.assertFalse(gate.stable(pairs, "text", gate.CH031_PATH))
+
     def test_json_import_required_checks(self):
         spec = gate.JSON_IMPORT
         self.assertEqual(spec.cells, ("json16", "json8192", "ndjson16", "ndjson8192", "mixed"))
@@ -44,7 +78,13 @@ class Controls(unittest.TestCase):
         self.assertFalse(gate.stable(pairs, "json8192", gate.JSON_IMPORT))
 
     def test_json_import_mixed_control_before_owned(self):
-        spec = gate.JSON_IMPORT
+        self.check_control_order(gate.JSON_IMPORT, "mixed", "owned")
+
+    def test_ch031_nested_control_before_once(self):
+        self.check_control_order(gate.CH031_PATH, "nested", "once")
+
+    def check_control_order(self, spec, last, candidate):
+        controls = len(spec.cells) * 21
         for unstable in (True, False):
             with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
                 path = Path(tmp) / "controls.jsonl"
@@ -52,17 +92,18 @@ class Controls(unittest.TestCase):
 
                 def sample(cell):
                     calls.append(cell)
-                    if unstable and len(calls) == 105:
-                        return 110, 100, 10
-                    return (90, 90, 9) if cell.endswith("/owned") else (100, 100, 10)
+                    if unstable and len(calls) == controls:
+                        return 110, 100, 4102
+                    return (90, 90, 7) if cell.endswith("/" + candidate) else (100, 100, 4102)
 
                 self.assertEqual(gate.json_schedule(path, sample, dict, {}, spec), not unstable)
                 self.assertEqual(path.with_name("comparison.jsonl").exists(), not unstable)
                 for cell in spec.cells:
-                    self.assertEqual(calls[:105].count(cell + "/primary"), 21)
-                    self.assertEqual(calls.count(cell + "/owned"), 0 if unstable else 11)
+                    self.assertEqual(calls[:controls].count(cell + "/primary"), 21)
+                    self.assertEqual(calls.count(cell + "/" + candidate), 0 if unstable else 11)
                 if not unstable:
-                    self.assertEqual(calls[-4:], ["mixed/primary", "mixed/owned", "mixed/owned", "mixed/primary"])
+                    self.assertEqual(calls[-4:], [last + "/" + arm for arm in
+                                                  ("primary", candidate, candidate, "primary")])
                 with self.assertRaises(FileExistsError):
                     gate.json_schedule(path, sample, dict, {}, spec)
 

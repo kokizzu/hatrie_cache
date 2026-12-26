@@ -85,6 +85,18 @@ JSON_IMPORT = Protocol(
         for fmt in ("json", "ndjson")),
     test_pattern="^Test(JSONImport|ExternalTablesImportJSON|ExternalTablesRegisterCopiesCallerRows)",
     parity_prefix="JSONImportWorkloads/", candidate="owned")
+CH031_CELLS = ("one", "text", "decoded", "nested")
+CH031_PATH = Protocol(
+    "BenchmarkCH031MaterializePath", CH031_CELLS,
+    Path("recovery-artifacts/ch031-path-001/controls.jsonl"), "Test",
+    ("CH031AutomaticJSONSubcolumnPromotesAfterThresholdAndTracksGeneration",
+     "CH031AutomaticJSONSubcolumnEvictsAndInvalidatesBoundedEntries",
+     "CH031TypedJSONSubcolumnSQLPath", "CH031TypedJSONSubcolumnFallsBackWhenUnavailable")
+    + tuple("CH031MaterializePathAllocations/" + cell for cell in CH031_CELLS)
+    + tuple("CH031MaterializePathParity/" + case for case in
+            ("empty", "invalid", "badPathFirst", "decodeFirst", "nullMissing", "root", "object", "escaped", "array")),
+    test_pattern="^Test(CH031MaterializePath|CH031TypedJSONSubcolumn|CH031AutomaticJSONSubcolumn|M046TypedJSONSubcolumn)",
+    parity_prefix="CH031MaterializePathParity/", candidate="once")
 
 
 def selector(spec, cell):
@@ -127,6 +139,12 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
+        if spec.benchmark == CH031_PATH.benchmark:
+            limit = 1.03 if cell == "one" else 0.90
+            saving = 0 if cell == "one" else 4095
+            return (median(ratios) <= limit and median(b) <= limit * median(a)
+                    and median(row[1] for row in right) <= median(row[1] for row in left)
+                    and median(row[2] for row in right) + saving <= median(row[2] for row in left))
         if spec.benchmark in (CSV_IMPORT.benchmark, JSON_IMPORT.benchmark):
             reader = cell == "8192/reader"
             large = cell in ("8192/primary", "json8192", "ndjson8192")
@@ -304,6 +322,7 @@ if __name__ == "__main__":
     group.add_argument("--csv-export", dest="spec", action="store_const", const=CSV_EXPORT)
     group.add_argument("--csv-import", dest="spec", action="store_const", const=CSV_IMPORT)
     group.add_argument("--json-import", dest="spec", action="store_const", const=JSON_IMPORT)
+    group.add_argument("--ch031-path", dest="spec", action="store_const", const=CH031_PATH)
     args = parser.parse_args()
     try:
         raise SystemExit(0 if run(args.spec or FTS073) else 1)

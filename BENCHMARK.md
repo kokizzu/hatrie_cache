@@ -69,6 +69,15 @@ bytes or allocations, at most 1.03× single-row median time and at
 least 10% lower median time on each batch. Verify promotion, generation
 invalidation, SQL fallback and the cache adapter after any source edit.
 
+Run `make benchmark-ch031-materialize-path-paired` on clean primary.
+Require 21 named checks, then ten unchanged pairs on each of one,
+text, decoded and nested before warming the once arm. Apply the time
+limits above to both the median paired ratio and the ratio of medians.
+Enforce the allocation savings above on median allocs/op too.
+Keep controls.jsonl and comparison.jsonl separately under
+`recovery-artifacts/ch031-path-001/`. The first host check on
+2026-12-26 stopped before sampling. No timing or byte result yet.
+
 On 9bbba2152 with the test fixture, Go 1.26.11 linux/amd64,
 `make test-ch031-materialize-path` passed. The text batch reproduces
 BenchmarkCH031JSONSubcolumnMaterialize. All batches have 4,096 documents.

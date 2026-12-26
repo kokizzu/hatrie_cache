@@ -69781,6 +69781,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   output, promotion and generation tests. Saved 4,095 allocations per
   text or decoded batch and 12,285 per nested batch. Single row flat.
   Verified scratch removal and both empty immediate temp audits.
-- [ ] Add paired controls and verify timing and bytes on all four
+- [ ] Verify timing and bytes on all four
   workloads before promotion. Load 24.18/22.62/22.06 exceeded 8.
   Keep the candidate test-only. Automatic promotion remains opt-in.
+
+## CP4242 — CH-31 paired controls — 2026-12-26
+
+- [x] Added benchmark-ch031-materialize-path-paired. On 8bc60100a
+  the three CH044 cache adapter checks passed (17.85s). Reused CP4241
+  for unchanged Go fixtures. All three new runner tests failed before
+  wiring the protocol (2.88s). All 29 passed afterward (3.12s),
+  including rejection of a noisy final control before candidate warmup.
+  Temp audits returned zero. Only the two generated receipts are ignored.
+- [ ] Qualify time and bytes. At 21:18 SGT the benchmark wrapper waited
+  0.00s and stopped in 0.21s at load 11.58/14.09/18.19, five runnable.
+  Require all three loads below eight and at most eight runnable.
+  No samples, receipt or scratch remained. No production change.
