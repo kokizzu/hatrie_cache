@@ -69540,5 +69540,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] At 19:55 SGT nine audit cases passed. Owner coverage reached
   63/63 and Product coverage remained 153/153. Direct links stayed at
   88/151, 98/163 and 120/154. All owned-temp checks were empty.
-- [ ] Review the 14 Backlog IDs without individual records in the initial
+- [x] Review the 14 Backlog IDs without individual records in the initial
   structural scan. Keep semantic eligibility separate from coverage.
+
+## CP4227 — Backlog owners and corrected Product references — 2026-12-26
+
+- [x] On bf4fa2707 a fixture reproduced skipped bare Engine and Backlog
+  IDs. Fixed reversed segment fields in the first attempt. A second
+  fixture exposed a missed inline label and a false link from an unrelated
+  table. Scoped reference parsing to Product rows and retained legacy
+  locator exclusions. Recovered two Engine and eight Backlog references.
+- [x] Six of the 14 Backlog IDs already had direct Product references.
+  Recorded all 14 owners and dispositions. No new candidate qualified.
+  At 19:59 SGT 12 audit cases passed, with 153 unique Product rows and
+  163 unique Backlog IDs. Owner coverage was 61/61 Engine and 57/57
+  Backlog. Temporary audits returned zero. Reused saved measurements.
+- [ ] Continue semantic review of linked rows across catalogs. The 152
+  direct-reference gaps (61 + 57 + 34) are not an eligibility estimate.

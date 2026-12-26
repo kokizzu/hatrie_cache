@@ -174,7 +174,7 @@ def audit_crosswalk_sources(
         if header_columns:
             reference_columns = header_columns
             continue
-        if not reference_columns or all(set(cell) <= {"-", ":", " "} for cell in cells):
+        if not reference_columns or not re.match(r"^`?(?:CH|M|T)-U\d+\b", cells[0]):
             continue
         for column_index, column_catalog in reference_columns:
             if column_index >= len(cells):
@@ -182,9 +182,18 @@ def audit_crosswalk_sources(
                 continue
             if column_catalog == "labeled":
                 labeled_segments: list[tuple[str, str]] = []
-                for segment in cells[column_index].split(";"):
+                for segment in re.split(r";|\.\s+(?=(?:Engine|Backlog|Round\s+2)\b)", cells[column_index], flags=re.I):
                     label = REFERENCE_LABEL.match(segment)
                     if label is None:
+                        # A bare hyphenated ID carries its catalog in its width.
+                        # Unprefixed T072-style locators can refer to legacy work.
+                        first = re.match(r"\s*`?([A-Za-z]+-\d+[a-zA-Z]?)\b", segment)
+                        if first:
+                            identifier = first.group(1)
+                            if ENGINE_ID.fullmatch(identifier):
+                                labeled_segments.append((segment, "Engine Ideas"))
+                            elif BACKLOG_ID.fullmatch(identifier):
+                                labeled_segments.append((segment, "Inspiration Backlog"))
                         continue
                     label_name = label.group(1).casefold().replace(" ", "")
                     catalog = {
@@ -212,24 +221,33 @@ def audit_crosswalk_sources(
     return summary, missing, errors
 
 
-def missing_engine_owners(crosswalk: str, gaps: list[str]) -> list[str]:
+def missing_owners(crosswalk: str, gaps: list[str], name: str, pattern: re.Pattern[str]) -> list[str]:
     """Check explicit owner records, never infer adoption from adjacent mentions."""
     owners: set[str] = set()
     section = ""
+    prefix = f"### {name} owner detail: "
     for line in crosswalk.splitlines():
         if line.startswith("#"):
             section = ""
-            if line.startswith("### Engine owner detail: "):
-                section = line.removeprefix("### Engine owner detail: ").split(" ", 1)[0]
+            if line.startswith(prefix):
+                section = line.removeprefix(prefix).split(" ", 1)[0]
             continue
         cells = table_cells(line)
         if cells and cells[0] and any(cells[1:]):
             identifier = cells[0].split()[0].strip("`")
-            if ENGINE_ID.fullmatch(identifier):
+            if pattern.fullmatch(identifier):
                 owners.add(identifier)
         elif section and line.strip() and not cells:
             owners.add(section)
     return sorted(set(gaps) - owners)
+
+
+def missing_engine_owners(crosswalk: str, gaps: list[str]) -> list[str]:
+    return missing_owners(crosswalk, gaps, "Engine", ENGINE_ID)
+
+
+def missing_backlog_owners(crosswalk: str, gaps: list[str]) -> list[str]:
+    return missing_owners(crosswalk, gaps, "Backlog", BACKLOG_ID)
 
 
 def coverage_note() -> str:
@@ -294,6 +312,22 @@ def run_self_test() -> int:
     assert "M201" not in wide_missing["Inspiration Round 2"]
     assert not wide_errors, wide_errors
 
+    bare = """## Tarantool cross-catalog links — fixture
+| Product Idea Gaps row | Related rows in other catalogs | Crosswalk note |
+| `T-U32` | `TR-19a` context; `CH-01`–`CH-02`; `TT-024` adjacent; `T072` legacy | Engine `CH-001` |
+| `T-U35` | `TR-19a` repeated; Round 2 `C201` | Backlog `TR-99` |
+"""
+    counts, _, errors = audit_crosswalk_sources(engine, backlog, round2, bare)
+    assert not errors and list(counts.values()) == [(4, 1), (3, 3), (8, 1)], (counts, errors)
+    inline = bare.splitlines()[:2] + [
+        "| `T-U28` | `TT-024` adjacent. Backlog `CH-01` related | none |",
+        "",
+        "| Other | Details | Evidence |",
+        "| Other | `CH-02` | note |",
+    ]
+    _, missing, errors = audit_crosswalk_sources(engine, backlog, round2, "\n".join(inline))
+    assert not errors and missing["Inspiration Backlog"] == ["CH-02", "TR-19a"], missing
+
     partial = crosswalk.replace("Engine `TT-024`", "Engine `TT-999`, legacy T056")
     summary, missing, errors = audit_crosswalk_sources(engine, backlog, round2, partial)
     assert "TT-024" in missing["Engine Ideas"]
@@ -331,7 +365,8 @@ Evidence for the arrangement.
     assert missing_engine_owners(owners, gaps) == ["CH-014b", "TT-048"]
     assert not missing_engine_owners(owners + "| `CH-014b` | queue |\n", ["CH-014b"])
     assert missing_engine_owners("### Engine owner detail: MZ-038 sorted order\n", ["MZ-038"]) == ["MZ-038"]
-    print("Inspiration crosswalk audit self-test: 9 cases passed")
+    assert missing_backlog_owners(owner_table, ["TR-19", "TR-19a"]) == ["TR-19"]
+    print("Inspiration crosswalk audit self-test: 12 cases passed")
     return 0
 
 
@@ -354,11 +389,15 @@ def main() -> int:
         print(f"{name}: {linked}/{total} rows referenced by Product Idea Gaps crosswalk")
         if missing[name]:
             print(f"  unreferenced: {', '.join(missing[name])}")
-    gaps = missing["Engine Ideas"]
-    absent = missing_engine_owners(crosswalk, gaps)
-    print(f"Explicit owner records for unlinked Engine IDs: {len(gaps) - len(absent)}/{len(gaps)}")
-    if absent:
-        errors.append(f"missing Engine owner records: {', '.join(absent)}")
+    for catalog, name, check in (
+        ("Engine Ideas", "Engine", missing_engine_owners),
+        ("Inspiration Backlog", "Backlog", missing_backlog_owners),
+    ):
+        gaps = missing[catalog]
+        absent = check(crosswalk, gaps)
+        print(f"Explicit owner records for unlinked {name} IDs: {len(gaps) - len(absent)}/{len(gaps)}")
+        if absent:
+            errors.append(f"missing {name} owner records: {', '.join(absent)}")
     for error in errors:
         print(f"error: {error}", file=sys.stderr)
     if errors:

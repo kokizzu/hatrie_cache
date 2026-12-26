@@ -9,8 +9,8 @@ not a count of unique, unimplemented, or eligible optimizations.
 | Source | Rows | Current status evidence | Crosswalk state |
 | --- | ---: | --- | --- |
 | [Product Idea Gaps](PRODUCT_IDEA_GAPS.md) | 153 | 50 ClickHouse, 50 Materialize, 53 Tarantool; exact crosswalk audit coverage is 153/153. | Product-row coverage is complete; semantic deduplication across source catalogs remains open. |
-| [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 88/151; 63 have no Product Idea Gaps link. | Source-to-source screens exist for a subset; adoption and eligibility still need row-level reconciliation. |
-| [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 98/163; 65 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
+| [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 90/151; 61 have no Product Idea Gaps link. | Source-to-source screens exist for a subset; adoption and eligibility still need row-level reconciliation. |
+| [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 106/163; 57 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | Row-level semantic deduplication remains open. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 55 | CP4220 adds speculative chunk read-ahead and retains the whole-part prefetch tradeoff. | Current overlaps and dispositions are recorded; global deduplication remains open and the inventory is still below the hundreds requested. |
 | [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 76 | Tantivy, Lucene, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 76/76 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
@@ -20,8 +20,8 @@ The four core catalogs contain 621 audited IDs when both supplementary groups
 (`CH-014b` and `C223a`–`C223d`) are included. The documented five-source total
 is 675 (`153 + 150 + 163 + 154 + 55`); it excludes supplementary `CH-014b` but
 includes the four Round 2 suffix rows. These conventions count source rows,
-not unique ideas. The Product Idea Gaps audit leaves 162 unreferenced IDs
-across the other three core catalogs (`63 + 65 + 34`); those are link gaps,
+not unique ideas. The Product Idea Gaps audit leaves 152 unreferenced IDs
+across the other three core catalogs (`61 + 57 + 34`); those are link gaps,
 not counts of unimplemented or eligible optimizations. Cross-catalog matches
 can also be many-to-one, narrower than their source row, or already adopted.
 No deduplicated open or eligible count is claimed until that row-level
@@ -1723,9 +1723,9 @@ opt-in APIs out of the behavior-preserving optimization count. Evidence:
 
 - Reconcile source-row identity and adoption against current implementation
   owners, tests, benchmark evidence, prior failures, and overlap. Product Idea
-  Gaps coverage is exact at 153/153. CP4187's current reverse-reference audit
-  reports Engine 88/151, Backlog 98/163, and Round 2 120/154: 63, 65, and 34
-  rows respectively lack a direct Product Idea Gaps reference (162 total).
+  Gaps coverage is exact at 153/153. CP4227's reverse-reference audit
+  reports Engine 90/151, Backlog 106/163, and Round 2 120/154. Respectively
+  61, 57, and 34 rows lack a direct Product Idea Gaps reference (152 total).
   These are link gaps, not eligibility counts. The stale Engine locator IDs
   `CH-018`, `CH-019`, `CH-020`, `CH-022`, and `CH-023` were screened in
   CP3652–CP3653; CP4183's first five rows overlap the CP3652 review and are not
@@ -3709,3 +3709,34 @@ These operations enforce different guarantees. Keep both patches closed.
 This batch yields zero new candidates across eight rows. The 63/63 owner
 record check is structural. Direct Product references remain 88/151 for
 Engine. Neither count resolves global eligibility.
+
+### Backlog owner reconciliation — CP4227
+
+The previous audit missed reference cells or segments starting with
+bare catalog IDs. Counting these within Product rows recovered TT-011,
+TT-029, MZ-35, TR-08, TR-15, TR-20, TR-28, TR-39, TR-41 and TR-55.
+Six of the 14 apparent Backlog owner gaps already had Product links.
+The eight other rows below now have individual records. Count shared
+implementations once, even where a single Product row cites several.
+
+| Backlog | Implementation and relationship | Evidence and disposition |
+| --- | --- | --- |
+| CH-01 | CH-050 named settings registry | CP3595 found no application caller. Inherited lookup has management overhead. |
+| CH-07 | CH-014 decompressed block cache | CP4183 records the repeat-read benefit, retained layout and selective miss. Default off without a confirmed caller. |
+| CH-11 | CH-018 request insert quorum | CP3309 records durability latency and the closed error-precedence change. |
+| TR-16 | Storage key pins prevent SpillCold eviction. TT-018 manages page-index residency separately. | TR016_STORAGE_PINNING.md reports 16.74 versus 11.48 ns with an unrelated pin. Matching pins change admission. |
+| TR-21a | TR-21 MaterializedSource.BuildSecondaryIndex | TR021_ONLINE_SECONDARY_INDEX.md records an existing 2.95× build gain. No non-test method call found. |
+| TR-24 | TT-019 and T225 covering equality index | The projected-read gain is already represented. Preserve the CP1954/2063/2210 deferrals for earlier wrappers. |
+| TR-26 | TT-022 and T221 typed bitmap index | Seed membership and dense intersection both failed unchanged controls. Do not repeat those schedules. |
+| TR-37 | TT-049 optional SQLRowLockManager wait-for graph | TR-037 records 504.5 versus 345.6 ns acquire/release and two extra allocations for deadlock detection. |
+| TR-08 | T-U35 encrypted WAL and key rotation | Same optional journal format and checkpoint path. Count once under T-U35. |
+| TR-15 | T-U45 is adjacent operation telemetry | Pebble inspection copies existing counters. TR-015 measured 0.18% higher median time on an empty store. |
+| TR-20 | TT-026 versioned tuples | T-U40 negotiation is separate. Keep the T228 compatibility reader closed per the TR-20 retry record. |
+| TR-28 | T-U42 cursor contract, signed SQL keyset tokens | TR-028 reports 1.71× encode time and higher bytes in both directions. Signing changes the contract. |
+| TR-39 | T-U32 implements generation-safe fiber-local context | The pool proposal stays open. No non-test NewLocal caller or matched pool baseline. CP3160/3162 record the setup cost and cleanup guarantees. |
+| TR-41 | TT-032 multiplexed streams | T-U48 retry policy is separate. Four workers cost 127,010 versus 106,548 ns for 32 missing-key reads. Preserve ordered defaults. |
+
+No new candidate qualified in these 14 rows. The audit verifies explicit
+records for all 61 unlinked Engine and 57 unlinked Backlog IDs. CP4182
+covers the 34 unlinked Round 2 IDs. These counts do not establish the
+global number of eligible optimizations.
