@@ -298,6 +298,84 @@ func rebuildBackupBundleWithJournal(t testing.TB, bundlePath string, journalPath
 	return output
 }
 
+func TestRestoreBackupBundlePointInTimeSkipsExpiredDuplicateSnapshotKeys(t *testing.T) {
+	source := newTestTrie(t)
+	defer source.Destroy()
+	journal, err := OpenCommandJournal(filepath.Join(t.TempDir(), "commands.journal"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if response := journal.ExecuteCommand(source, CacheCommandRequest{Command: "SETSTR", Key: "snapshot", Value: "checkpoint"}); !response.OK {
+		t.Fatalf("snapshot SETSTR response = %#v", response)
+	}
+	baseBundlePath := filepath.Join(t.TempDir(), "base.tar.gz")
+	if _, err := CreateBackupBundle(baseBundlePath, source, journal, BackupBundleOptions{SnapshotFormat: SnapshotFormatJSON}); err != nil {
+		t.Fatalf("CreateBackupBundle() error = %v", err)
+	}
+	if response := journal.ExecuteCommand(source, CacheCommandRequest{Command: "SETSTR", Key: "state", Value: "point-in-time"}); !response.OK {
+		t.Fatalf("point-in-time SETSTR response = %#v", response)
+	}
+	if response := journal.ExecuteCommand(source, CacheCommandRequest{Command: "SETSTR", Key: "future", Value: "must-not-restore"}); !response.OK {
+		t.Fatalf("future SETSTR response = %#v", response)
+	}
+	journalPath := journal.path
+	if err := journal.Close(); err != nil {
+		t.Fatalf("Close() error = %v", err)
+	}
+	bundlePath := rebuildBackupBundleWithJournal(t, baseBundlePath, journalPath)
+	snapshot := []byte(`{"version":1,"journal_sequence":1,"entries":[{"key":"expired","type":"string","string":"old","expires_at":"2000-01-01T00:00:00Z"},{"key":"expired","type":"string","string":"new","expires_at":"2000-01-01T00:00:00Z"}]}`)
+	bundlePath = rebuildBackupBundleWithSnapshot(t, bundlePath, snapshot)
+
+	report, err := RestoreBackupBundle(bundlePath, filepath.Join(t.TempDir(), "restored"), BackupBundleRestoreOptions{MaxJournalSequence: 2})
+	if err != nil {
+		t.Fatalf("RestoreBackupBundle(point-in-time with expired duplicate snapshot keys) error = %v", err)
+	}
+	if report.JournalSequence != 2 || report.RecoveredKeys != 1 {
+		t.Fatalf("restore report sequence/keys = %d/%d, want 2/1", report.JournalSequence, report.RecoveredKeys)
+	}
+}
+
+func rebuildBackupBundleWithSnapshot(t *testing.T, bundlePath string, snapshot []byte) string {
+	t.Helper()
+	manifest, err := readBackupBundleManifest(bundlePath)
+	if err != nil {
+		t.Fatalf("readBackupBundleManifest() error = %v", err)
+	}
+	if manifest.Consistency == nil {
+		t.Fatal("backup manifest has no consistency metadata")
+	}
+	partSequence := manifest.Consistency.PartSequence
+	files := readBackupBundleFiles(t, bundlePath)
+	files[backupBundleSnapshotPath] = snapshot
+	for index := range manifest.Files {
+		data, ok := files[manifest.Files[index].Path]
+		if !ok {
+			t.Fatalf("backup bundle is missing %s", manifest.Files[index].Path)
+		}
+		manifest.Files[index] = backupBundleBytesInfo(manifest.Files[index].Path, data)
+	}
+	manifest.Consistency, err = hatBackup.BuildBundleConsistencyAtPartSequence(manifest, partSequence)
+	if err != nil {
+		t.Fatalf("BuildBundleConsistencyAtPartSequence() error = %v", err)
+	}
+	manifestData, err := jsonwire.Marshal(manifest)
+	if err != nil {
+		t.Fatalf("jsonwire.Marshal(manifest) error = %v", err)
+	}
+	manifestData = append(manifestData, '\n')
+	payloads := make([]backupBundlePayloadFile, 0, len(manifest.Files))
+	for _, file := range manifest.Files {
+		payloads = append(payloads, backupBundlePayloadFile{name: file.Path, data: files[file.Path]})
+	}
+	output := filepath.Join(t.TempDir(), "snapshot-rewritten.tar.gz")
+	if err := writeFileAtomicStream(output, func(writer io.Writer) error {
+		return writeBackupBundlePayloadTarGzip(writer, payloads, manifestData, manifest.CreatedAt)
+	}); err != nil {
+		t.Fatalf("writeBackupBundlePayloadTarGzip() error = %v", err)
+	}
+	return output
+}
+
 func TestRestoreBackupBundleRejectsPartitionSubsetForPebbleCheckpoint(t *testing.T) {
 	source := CreateHatTrie()
 	defer source.Destroy()

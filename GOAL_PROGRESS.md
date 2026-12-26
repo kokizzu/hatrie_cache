@@ -69168,5 +69168,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (0.013s), race pass (1.049s) and vet pass with scratch removal. The three
   wrappers and helper have unchanged timestamps since those runs. Verified
   all three Make dry runs, zero owned temporary paths and no MZ-035 scratch.
-- [ ] Keep both benchmark drivers with the candidate and benchmark fixture
-  pending matched timing. No timing was run for the wrapper change.
+- [x] CP4203 separated the benchmark fixture and both drivers from the
+  production change after confirming the fixture works on primary.
+
+## CP4203 — TT-011 and MZ-035 fixtures on committed code — 2026-12-26
+
+- [x] 2026-12-26 16:46 (0:04) Ran `test-optimization-primary-fixtures` through
+  the shared Make heavy job scheduler
+  against 52740f937 with only the two test files copied into the archive.
+  The first attempt failed at setup in 1.17s because the archive omitted
+  internal packages. Including the tracked internal tree fixed setup.
+  The corrected run took 91.73s with Go 1.26.11 and a private cold cache.
+  The expired duplicate snapshot restore case passed (hatCache 0.038s)
+  and nine MZ-035 tests passed (hatSql 0.021s). Both scratch directories
+  were removed and the immediate temporary inventories returned zero.
+- The current primary already provides applyGenericBatch and Apply.
+  Go discovered all three expected benchmark names. Both driver dry runs
+  selected their intended scripts. CP3618 records the earlier five-sample
+  baseline. No timings were collected here.
+- [ ] TT-011 and MZ-035 production edits still need matched measurements.
+  Keep the other candidate gates in force. The fixture check excludes
+  all local production changes.

@@ -1,3 +1,8 @@
+# Verify pending test fixtures independently of production edits.
+.PHONY: test-optimization-primary-fixtures
+test-optimization-primary-fixtures:
+	bash scripts/test_primary_fixtures.sh
+
 .PHONY: benchmark-command-response-size-aa
 benchmark-command-response-size-aa:
 	GOMAXPROCS=1 \
