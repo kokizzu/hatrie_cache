@@ -783,3 +783,9 @@ that each mapping covers the source's full scope and remains current.
 | folded-frequency-weight | FTS-095 | excluded | CP4267 | Folding the saturation factor changes a finite score for go go. |
 | inverse-norm-saturation | FTS-096 | excluded | CP4267 | The reciprocal subtraction form fails finite score parity. |
 | phrase-idf-sum | FTS-099 | excluded | CP4267 | A phrase weight cannot replace independent per-term contributions. |
+| producer-lru-eviction | RPD-078 | excluded | CP4269 | Access recency would change which retry increments the counter. |
+| producer-session-reset | RPD-079 | excluded | CP4269 | Clearing retry identity on reconnect loses durable protection. |
+| producer-retry-barrier | RPD-080 | excluded | CP4269 | Journal admission lacks a producer session ordering later calls. |
+| producer-validation-elision | RPD-081 | excluded | CP4269 | Transport metadata cannot establish command validity. |
+| command-request-byte-limit | RPD-082 | represented | CP4269 | HTTP command admission already bounds incoming requests. |
+| flush-credit-budget | RPD-083 | excluded | CP4269 | Exhausted flush credits can extend the configured commit window. |

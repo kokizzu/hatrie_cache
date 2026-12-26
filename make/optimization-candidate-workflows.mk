@@ -14,6 +14,11 @@ race-call-variants:
 benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
 	python3 -B scripts/fts073_controls.py --call $(patsubst benchmark-call-%,%,$@)
 
+# Journal producer retry semantics
+.PHONY: inspect-producer-order
+inspect-producer-order:
+	bash scripts/test_primary_fixtures.sh producer-order
+
 # Ranked posting normalization
 .PHONY: inspect-fts093-length
 inspect-fts093-length:

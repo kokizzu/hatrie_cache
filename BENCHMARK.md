@@ -48626,3 +48626,28 @@ when no length repeats. No timing, heap or race qualification followed.
 The inspection target records the decision for reproducibility. Do not
 rerun the same approach unchanged. Require a materially different design
 that avoids frame growth. The original scorer remains in production.
+
+### CP4269 — Journal retry eviction at capacity two
+
+CHU01_DURABLE_ASYNC_INSERT_DEDUP.md specifies insertion order. On
+a1fd3b84d, commandIdempotencyState.remember advances orderIndex while
+the map still has room. Inserting B consumes A's eviction slot. C then
+evicts B instead of A. This makes the older key suppress a new execution
+while a retry of the newer key can increment the counter twice.
+
+Each row uses a fresh public journal, a single counter, an INC of one
+and the listed idempotency keys. Sequence counts committed writes.
+
+| Keys | Primary | Expected FIFO | Isolated correction |
+| --- | ---: | ---: | ---: |
+| ABA | 2 | 2 | 2 |
+| ABCA | 3 | 4 | 4 |
+| ABCB | 4 | 3 | 3 |
+| ABACA | 3 | 4 | 4 |
+| ABACB | 4 | 3 | 3 |
+
+The capacity-one regression passed on both builds. A hit must not
+refresh insertion order. RPD-078's LRU would instead keep A after
+ABAC. The inspect-producer-order target runs the testdata fixture
+against an isolated FIFO correction. It does not validate a production
+fix. Keep retry semantics separate from throughput measurements.

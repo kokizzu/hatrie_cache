@@ -70312,3 +70312,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Rejected the one-entry cache before timing. MatchRankedInto
   grew from 736 to 768 stack bytes. The overlay never touched production.
   Keep this attempt closed. See BENCHMARK.md for counts and frame chart.
+
+## CP4269 — Producer retry and flush review — 2026-12-27
+
+- [x] Screened RPD-078 through RPD-083. One existing HTTP limit,
+  five exclusions. Keep session identity, ordering, validation and
+  durability changes out of the optimization path.
+- [x] At 00:43 on a1fd3b84d all 11 existing journal idempotency
+  checks passed in 14.39s. Four of five new public FIFO cases failed
+  in 2.27s. See BENCHMARK.md for the sequence table.
+- [x] At 00:44 inspect-producer-order passed existing checks and all
+  five probes in an isolated archive in 38.56s with no queue delay.
+  Scratch removal verified. All temporary audits empty.
+- [ ] Production still advances the eviction cursor before capacity.
+  Resolve separately because changing retry acceptance changes writes.
+  Check reopen, group commit and retention before any deployment.
+- [x] At 00:45 all six catalog checks passed. Across 804 IDs and 934
+  links, 764 mechanisms comprise 546 represented, 103 excluded and
+  115 held. Zero eligible for implementation. No timing on this host
+  with load 9.61/12.74/15.82 above the limit.

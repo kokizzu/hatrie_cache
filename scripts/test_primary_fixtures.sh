@@ -17,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    producer-order) fixtures=(hat/hatCache/testdata/producer_order_test.go) ;;
     fts087) mkdir -p "$scratch/hat/hatCache/testdata"
             fixtures=(hat/hatCache/fts087_call_test.go hat/hatCache/testdata/fts087_fields.go) ;;
     rpd066|rpd066-race) fixtures=(hat/hatCache/rpd066_replay_test.go hat/hatCache/rpd066_public_test.go) ;;
@@ -59,6 +60,19 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == producer-order ]]; then
+    cd hat/hatCache
+    cp testdata/producer_order_test.go .
+    # Only the disposable archive gets the proposed FIFO correction.
+    file=command_idempotency.go
+    test "$(grep -Fc 'for state.orderIndex < len(state.order) {' "$file")" = 1
+    sed -i 's/for state.orderIndex < len(state.order) {/for len(state.entries) >= state.capacity \&\& state.orderIndex < len(state.order) {/' "$file"
+    go test -mod=readonly -count=1 -v -run '^TestCommandJournalIdempotency' . | tee "$scratch/results"
+    for keys in ABA ABCA ABCB ABACA ABACB; do
+        grep -Fq -- "--- PASS: TestCommandJournalIdempotencyInsertionOrder/$keys " "$scratch/results"
+    done
+    exit 0
+fi
 if [[ ${1:-} == fts087 ]]; then
     cd hat/hatCache
     for arm in primary prepared bound combined; do

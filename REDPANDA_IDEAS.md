@@ -16,7 +16,8 @@ and CP4230 adds incremental fetch sessions and offset write linger
 and CP4244 adds block reservations and overage reclamation for 59 rows.
 CP4257 adds six cluster property screens for 65 rows.
 CP4261 brought the inventory to 71 rows with six fetch mechanisms.
-CP4265 adds six storage mechanisms for 77 rows total. It remains a
+CP4265 adds six storage mechanisms for 77 rows.
+CP4269 adds six producer and flush mechanisms for 83 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -166,6 +167,12 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-075 | [Limit retained log bytes](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#retention_bytes) | pruneSegmentsLocked stats archives under RetainedBytes and respects outbox and projection pins. TestSegmentedCommandJournalRetainsWithinByteBudget covers the limit. | Represented. BenchmarkSegmentedCommandJournalRetention measures scans without deletion. Skipping stats would hide errors or stale sizes. No equivalent faster scan established. |
 | RPD-076 | [Bound startup replay across independent partitions](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#storage_max_concurrent_replay) | scanCommandJournalSetWithEncryption carries previousSequence across files. TestSegmentedCommandJournalRejectsMisnamedSegmentBounds covers archive validation. | Park until independent journals share a measured startup queue. One ordered stream cannot freely reorder callbacks or first errors. Preserve the excluded-segment validation covered by RPD-066. |
 | RPD-077 | [Reserve disk capacity by partition segment count](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#storage_reserve_min_segments) | TT-016 checks free space before saves. RetainedSegments governs deletion in pruneSegmentsLocked. Neither reserves space for future appends. | Exclude. A new capacity requirement could reject successful writes. RPD-058 concerns spill accounting. No journal reservation timing can justify changing admission. |
+| RPD-078 | [Evict least recently used producer IDs](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#max_concurrent_producer_ids) | CommandJournal promises insertion order. With capacity two and ABAC, a hit on A must leave B retained. The RPD-078 probe also exposes a separate premature cursor advance on ABC. | Exclude LRU. TestCommandJournalIdempotencyInsertionOrder distinguishes the documented rule from primary. The capacity-one test missed this defect. |
+| RPD-079 | [Session-scoped retry identity](https://docs.redpanda.com/streaming/current/develop/produce-data/idempotent-producers/) | TestCommandJournalIdempotencySurvivesReopen requires retained retries to survive a new process opening the journal. CH-U01 also persists request identity. | Exclude session-only retention. Avoiding replay reconstruction would admit duplicate mutations. Keyed overhead cannot justify weaker recovery. |
+| RPD-080 | [Hold subsequent requests behind a retry](https://docs.redpanda.com/streaming/current/develop/produce-data/idempotent-producers/) | processIdempotentGroupCommitLocked aliases identical pending keys and rejects conflicts. TestCommandJournalIdempotencyGroupCommitRejectsSameBatchConflict covers this path. | Exclude a client-side replay queue. A transport retry cannot assume ownership of later independent calls. T-U48 restricts retryable methods. |
+| RPD-081 | [Selectively relax compressed batch validation](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_produce_batch_validation) | validatePublicCommandBatchPayload validates command structure. TestMonitoringHandlerRejectsInvalidInternalReplicationBatchWithoutPartialMutation protects the separate replication path. | Exclude validation based on compression metadata. Neither a timestamp nor the codec proves command validity. Keep RPD-035 recompression closed. |
+| RPD-082 | [Bound each incoming request](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kafka_request_max_bytes) | The HTTP command endpoint already limits input. TestMonitoringHandlerRejectsOneByteOversizedJSONCommandRequest and TestMonitoringHandlerRejectsOversizedGzipCommandRequest cover boundary failures. | Represented at HTTP admission. Keep existing thresholds. This differs from TR-50 aggregate queue bytes and RPD-035 codec changes. |
+| RPD-083 | [Rate-limit flushes with burst credits](https://docs.redpanda.com/streaming/current/reference/properties/cluster-properties/#kvstore_flush_interval) | TestCommandJournalGroupCommitAcknowledgesOnlyAfterSync protects durability. TR-07 bounds batching by the configured window and current queue pressure. | Exclude delaying sync beyond that window. RPD-057 already tracks queue pressure. The slower C201 adaptive insert timer gives no support for a new delay. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -198,9 +205,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 77-row screen classifies no implementation-ready candidates,
-twenty-eight existing or partial overlaps, thirty-one conditional or parked patterns,
-and eighteen exclusions. RPD-002's remote upload/backup residual is now parked
+The current 83-row screen classifies no implementation-ready candidates,
+twenty-nine existing or partial overlaps, thirty-one conditional or parked patterns,
+and twenty-three exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global
