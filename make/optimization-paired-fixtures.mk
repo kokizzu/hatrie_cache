@@ -39,6 +39,16 @@ inspect-producer-order:
 inspect-fts111-membership:
 	bash scripts/test_primary_fixtures.sh fts111
 
+.PHONY: test-fts111-membership race-fts111-membership benchmark-fts111-membership-paired
+test-fts111-membership:
+	python3 -B scripts/fts073_controls.py --fts111 parity
+
+race-fts111-membership:
+	python3 -B scripts/fts073_controls.py --fts111 race
+
+benchmark-fts111-membership-paired:
+	python3 -B scripts/fts073_controls.py --fts111 paired
+
 .PHONY: inspect-fts110-count
 inspect-fts110-count:
 	bash scripts/test_primary_fixtures.sh fts110

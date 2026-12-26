@@ -10,7 +10,7 @@ import fts073_controls as gate
 
 class Controls(unittest.TestCase):
     def test_strict_schedule_stops_after_first_failed_workload(self):
-        for spec in (gate.FTS109, gate.FTS110, gate.RPD101):
+        for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.RPD101):
             for comparison in (False, True):
                 with self.subTest(name=spec.benchmark, comparison=comparison), \
                         tempfile.TemporaryDirectory() as tmp, patch.object(gate.os, "fsync"):
@@ -55,6 +55,18 @@ class Controls(unittest.TestCase):
                                   ((limit, 97, 3), False), ((limit, 96, 4), False)):
                 self.assertEqual(gate.stable([(a, value)]*8, cell, spec), passed, cell)
         self.check_last_resource_mismatch(spec, 187)
+
+    def test_sql_bitmap_membership(self):
+        spec = gate.FTS111
+        self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (16, 8, "200ms"))
+        self.check_pair(spec, gate.bitmap_membership_overlay)
+        a = (100, 96, 3)
+        for cell in spec.cells:
+            limit = 90 if cell.startswith(("dense", "mixed")) else 105
+            for value, passed in (((limit, 96, 3), True), ((limit+1, 96, 3), False),
+                                  ((limit, 97, 3), False), ((limit, 96, 4), False)):
+                self.assertEqual(gate.stable([(a, value)]*8, cell, spec), passed, cell)
+        self.check_last_resource_mismatch(spec, 272)
 
     def test_sql_bitmap_count(self):
         spec = gate.FTS110
@@ -318,7 +330,8 @@ class Controls(unittest.TestCase):
             metadata = json.loads(spec.receipt.read_text().splitlines()[0])["metadata"]
             for arm in built:
                 self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
-            pairs = 8 if protocol.benchmark in ("BenchmarkFTS109Public", "BenchmarkFTS110Count", "BenchmarkRPD101Tail") else 10
+            pairs = 8 if protocol.benchmark in ("BenchmarkFTS109Public", "BenchmarkFTS110Count",
+                                                "BenchmarkFTS111Membership", "BenchmarkRPD101Tail") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))
             controls = (2*pairs + 1) * len(spec.cells)
             self.assertTrue(all(arm == "primary" for arm, _ in runs[:controls]))

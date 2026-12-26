@@ -48971,3 +48971,22 @@ within 5% of unity. Each phase requires arm and ratio spreads within 5%.
 Require median time and paired ratio at least 10% better on dense and
 mixed cases, at most 5% slower elsewhere and no increase in bytes or
 allocations. Stop on unstable controls or regression.
+
+### CP4284 extended FTS-111 parity and timing protocol
+
+On 4e618c976, `make test-fts111-membership` and
+`make race-fts111-membership` passed in 61.98s and 115.82s.
+Each build passed all 16 public cases and four additional suites.
+The overlay verifies the source and helper hashes before inserting
+the CP4283 guard inside BITMAP_CONTAINS after the arity check.
+The same parameterized SQL returned true, false, NULL and true
+when rebound to 2, 3, NULL and 2. Nested sets, plain membership
+and a column probe also matched their expected rows.
+
+Run `make benchmark-fts111-membership-paired` only on clean,
+synchronized master under the CP4283 limits. The twelve evaluator
+cases use prebuilt operands and member 2. The four controls include
+parsing and execution via ExecuteSQLQueryParameters with the bound
+case using 2. Report the two groups separately. The six dense and
+mixed cases must each meet both 10% improvement thresholds.
+No timing or bytes result yet.

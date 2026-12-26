@@ -810,4 +810,4 @@ that each mapping covers the source's full scope and remains current.
 | transfer-catchup-timeout | RPD-100 | excluded | CP4273 | Adds a leadership transfer failure condition. |
 | dense-bitmap-pair-union | FTS-109 | held | CP4275 | Public parity and race checks passed on twelve workloads. Await stable timing and bytes. |
 | journal-tail-wire-reservation | RPD-101 | held | CP4279 | Wire, HTTP and race parity passed. Await time and bytes for the sizing pass. |
-| bitmap-pair-direct-membership | FTS-111 CH-38 | held | CP4283 | Literal probes skip set construction. Require race and matched resource and latency controls. |
+| bitmap-pair-direct-membership | FTS-111 CH-38 | held | CP4284 | Public and race checks passed for direct membership. Matched resource and latency controls remain open. |

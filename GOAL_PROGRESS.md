@@ -70535,9 +70535,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] At 02:05 inspect-fts110-count passed in 80.21s after the
   shared fixture script changed. All 48 allocation readings matched
   CP4276. Both private directories were removed and audits were empty.
-- [ ] Check FTS-111 race and extended query parity before paired
+- [x] Check FTS-111 race and extended query parity before paired
   timing. Load 19.66/16.32/13.80 exceeded 8. No production edits.
 - [x] At 02:06 all six catalog checks passed. The adoption check
   initially reported the missing CP4283 entry and passed once it
   was recorded. All 833 IDs map via 966 edges to 786 mechanisms
   (549 represented, 115 excluded, 122 held, zero eligible).
+
+## CP4284 — FTS-111 extended parity — 2026-12-27
+
+- [x] At 02:10 SGT the agent-tools test target passed all 17
+  TestFTS111Public checks on unchanged code in 17.10s. Two runner
+  tests then failed on the missing protocol in 4.40s. At 02:11
+  test-fts073-controls passed all 55 tests in 5.64s after registration.
+- [x] At 02:12 test-fts111-membership passed in 61.98s (40.80s
+  primary and 20.53s candidate compilation). At 02:14
+  race-fts111-membership passed in 115.82s (69.20s and 41.51s).
+  Each build verified 16 workloads and four extra checks. Both
+  temporary directories were removed and all audits were empty.
+- [ ] Time and measure bytes using benchmark-fts111-membership-paired
+  under CP4283. Host load 19.66/17.07/14.70 with 14 runnable at
+  02:14 exceeded the limits. No receipt claimed or production edit.

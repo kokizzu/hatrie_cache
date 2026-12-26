@@ -45,6 +45,16 @@ CALL_VARIANTS = {
 }
 
 
+FTS111_CASES = tuple(shape + op for shape in ("dense", "mixed", "sparse", "empty")
+                     for op in ("AND", "OR", "XOR"))
+FTS111 = Protocol(
+    "BenchmarkFTS111Membership", FTS111_CASES + ("nested", "plain", "column", "bound"),
+    Path("recovery-artifacts/fts111-001/controls.jsonl"), "Test",
+    ("FTS111Membership", "FTS111Errors", "SQLBitmapAggregateAndSetFunctions",
+     "SQLBitmapFunctionsRejectInvalidValues"),
+    parity_prefix="FTS111Public/", candidate="direct", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS111Public|FTS111Membership|FTS111Errors|SQLBitmapAggregateAndSetFunctions|SQLBitmapFunctionsRejectInvalidValues)$")
+
 FTS110_CASES = tuple(shape + op for shape in ("overlap", "same", "disjoint", "maximum",
                                               "differentHigh", "crossing", "sparse", "empty")
                      for op in ("AND", "OR", "XOR"))
@@ -204,6 +214,7 @@ RPD101 = Protocol(
 STRICT_TARGETS = {
     FTS109.benchmark: FTS109_TARGETS,
     FTS110.benchmark: FTS110_CASES[:12],
+    FTS111.benchmark: FTS111_CASES[:6],
     RPD101.benchmark: ("large", "varint127", "varint128", "late", "optional"),
 }
 
@@ -499,6 +510,32 @@ def tail_reservation_overlay(tmp):
     return f"-overlay={config}"
 
 
+def bitmap_membership_overlay(tmp):
+    root = Path("hat/hatSql").resolve()
+    source = root / "bitmap_aggregates.go"
+    helper = root / "testdata/fts111_membership.go"
+    target = root / helper.name
+    raw = source.read_bytes()
+    if (target.exists()
+            or hashlib.sha256(raw).hexdigest() != "79aedf9750a68790bdec4df0d4e884ac3494f5a9e6155ac60d5a09703f8929e1"
+            or hashlib.sha256(helper.read_bytes()).hexdigest() != "f39657c391a3d6b6474a83ca193220f2a75fde1bb902a7bf2bb216ea1866eb70"):
+        raise RuntimeError("review membership inputs against CP4283 before timing")
+    before, case, body = raw.decode().partition('case "BITMAP_CONTAINS":')
+    anchor = "\t\tbitmap, null, err := evalSQLBitmapArgument(expr.args[0], group, row)"
+    if not case or body.count(anchor) != 1:
+        raise RuntimeError("missing unique membership anchor")
+    guard = ('\t\tif child := expr.args[0]; expr.args[1].kind == "literal" && child.kind == "func" && len(child.args) == 2 {\n'
+             '\t\t\tswitch child.name {\n'
+             '\t\t\tcase "BITMAP_AND", "BITMAP_OR", "BITMAP_XOR":\n'
+             '\t\t\t\treturn fts111Contains(child, expr.args[1], group, row)\n'
+             '\t\t\t}\n\t\t}\n')
+    modified = Path(tmp) / source.name
+    modified.write_text(before + case + body.replace(anchor, guard + anchor, 1))
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified), str(target): str(helper)}}))
+    return f"-overlay={config}"
+
+
 def bitmap_count_overlay(tmp):
     root = Path("hat/hatSql").resolve()
     source = root / "bitmap_aggregates.go"
@@ -782,6 +819,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(allow_abbrev=False)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
+    group.add_argument("--fts111", choices=("parity", "race", "paired"))
     group.add_argument("--fts110", choices=("parity", "race", "paired"))
     group.add_argument("--fts109", choices=("parity", "race", "paired"))
     group.add_argument("--fts104", choices=("parity", "race", "paired"))
@@ -812,6 +850,9 @@ if __name__ == "__main__":
     try:
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts111:
+            ok = paired_binaries(FTS111, bitmap_membership_overlay, args.fts111 != "paired", args.fts111 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts110:
             ok = paired_binaries(FTS110, bitmap_count_overlay, args.fts110 != "paired", args.fts110 == "race")
