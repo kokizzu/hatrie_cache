@@ -30,6 +30,7 @@ class Protocol:
     parity_prefix: str = "Workloads/"
     candidate: str = ""
     duration: str = "500ms"
+    pairs: int = 10
 
 
 CALL_TARGETS = {"prepared": ("first", "mixed"), "bound": ("outside", "long"),
@@ -43,6 +44,16 @@ CALL_VARIANTS = {
     for arm in CALL_TARGETS
 }
 
+
+FTS109_TARGETS = ("overlap", "disjoint", "maxRow", "sameRows")
+FTS109 = Protocol(
+    "BenchmarkFTS109Public", FTS109_TARGETS + ("afterDelete", "sparse", "differentHigh", "crossing",
+                                               "single", "missing", "repeated", "three"),
+    Path("recovery-artifacts/fts109-001/controls.jsonl"), "Test",
+    ("TR026BitmapIndexUnionIntersectionAndVisit", "TR026BitmapIndexNilAndEmptyInputs"),
+    package="./hat/hatDataStructure", parity_prefix="FTS109Public/", candidate="wordOR",
+    duration="200ms", pairs=8,
+    test_pattern="^Test(FTS109Public|TR026BitmapIndexUnionIntersectionAndVisit|TR026BitmapIndexNilAndEmptyInputs)$")
 
 FTS104_TARGETS = ("promotion", "dense", "full", "unaligned")
 FTS104 = Protocol(
@@ -198,7 +209,7 @@ def parse(output, cell, spec=FTS073):
 
 
 def stable(pairs, cell=None, spec=BITMAP):
-    if len(pairs) != 10:
+    if len(pairs) != spec.pairs:
         return False
     left, right = zip(*pairs)
     a = [row[0] for row in left]
@@ -206,9 +217,15 @@ def stable(pairs, cell=None, spec=BITMAP):
     ratios = [y / x for x, y in zip(a, b)]
     if any(max(series) / min(series) > 1.05 for series in (a, b, ratios)):
         return False
+    if cell is None and spec.benchmark == FTS109.benchmark:
+        return all(0.95 <= y[0] / x[0] <= 1.05 and x[1:] == y[1:] for x, y in pairs)
     if cell is not None:
         if cell not in spec.cells:
             return False
+        if spec.benchmark == FTS109.benchmark:
+            limit = 0.90 if cell in FTS109_TARGETS else 1.05
+            return (median(b) <= limit * median(a) and median(ratios) <= limit
+                    and all(y[i] <= x[i] for x, y in pairs for i in (1, 2)))
         if spec.benchmark == FTS104.benchmark:
             dense = cell in FTS104_TARGETS
             limit = 0.90 if dense else 1.05
@@ -304,7 +321,7 @@ def schedule(path, measure, check, metadata, spec=FTS073, visitor=None):
         try:
             for cell in spec.cells:
                 pairs = []
-                for pair in range(1, 11):
+                for pair in range(1, spec.pairs + 1):
                     values = {}
                     for arm in ("AB" if pair % 2 else "BA"):
                         run_arm = visitor if visitor is not None and arm == "B" else measure
@@ -425,6 +442,24 @@ def call_overlay(tmp, arm):
     overlay = folder / "overlay.json"
     overlay.write_text(json.dumps({"Replace": {str(p): str(folder / p.name) for p in (source, target)}}))
     return f"-overlay={overlay}"
+
+
+def dense_union_overlay(tmp):
+    """Inline only the reviewed fast path. Leave the original fallback intact."""
+    root = Path("hat/hatDataStructure").resolve()
+    source = root / "tr026_bitmap_index.go"
+    raw = source.read_bytes()
+    fixture = (root / "fts109_dense_union_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "ad6e72bb995c6565c0906c2a4661a372bd590b1f1c0bcc690c679e8c91de44a0"
+            or hashlib.sha256(fixture).hexdigest() != "cedbb123184a64a70577366cd42444060406ec0bbe864ff79294971ede8a6112"):
+        raise RuntimeError("review dense union inputs against CP4274 before timing")
+    body = fixture.decode().split(" RoaringBitmap {\n", 1)[1].split("\treturn index.Union(keys...)", 1)[0]
+    anchor = "func (index *BitmapIndex[K]) Union(keys ...K) RoaringBitmap {\n"
+    modified = Path(tmp) / source.name
+    modified.write_text(raw.decode().replace(anchor, anchor + body, 1))
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={config}"
 
 
 def dense_range_overlay(tmp):
@@ -662,6 +697,7 @@ if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser(allow_abbrev=False)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--fts109", choices=("parity", "race", "paired"))
     group.add_argument("--fts104", choices=("parity", "race", "paired"))
     group.add_argument("--segments", choices=("parity", "race", "paired"))
     group.add_argument("--call", choices=CALL_VARIANTS)
@@ -688,6 +724,9 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.fts109:
+            ok = paired_binaries(FTS109, dense_union_overlay, args.fts109 != "paired", args.fts109 == "race")
+            raise SystemExit(0 if ok else 1)
         if args.fts104:
             ok = paired_binaries(FTS104, dense_range_overlay, args.fts104 != "paired", args.fts104 == "race")
             raise SystemExit(0 if ok else 1)

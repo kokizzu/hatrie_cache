@@ -24,6 +24,16 @@ inspect-producer-order:
 inspect-fts109-union:
 	bash scripts/test_primary_fixtures.sh fts109
 
+.PHONY: test-fts109-union race-fts109-union benchmark-fts109-union-paired
+test-fts109-union:
+	python3 -B scripts/fts073_controls.py --fts109 parity
+
+race-fts109-union:
+	python3 -B scripts/fts073_controls.py --fts109 race
+
+benchmark-fts109-union-paired:
+	python3 -B scripts/fts073_controls.py --fts109 paired
+
 .PHONY: inspect-fts104-range
 inspect-fts104-range:
 	bash scripts/test_primary_fixtures.sh fts104

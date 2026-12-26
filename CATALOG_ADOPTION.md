@@ -808,4 +808,4 @@ that each mapping covers the source's full scope and remains current.
 | replication-payload-split | RPD-097 | represented | CP4273 | Outgoing batch estimates govern splitting separately from the scan page limit. |
 | cross-core-raft-quota | RPD-099 | excluded | CP4273 | Requires shard service groups. |
 | transfer-catchup-timeout | RPD-100 | excluded | CP4273 | Adds a leadership transfer failure condition. |
-| dense-bitmap-pair-union | FTS-109 | held | CP4274 | Exact layout and allocation checks passed. Verify public dispatch costs and fallback workloads before adoption. |
+| dense-bitmap-pair-union | FTS-109 | held | CP4275 | Public parity and race checks passed on twelve workloads. Await stable timing and bytes. |

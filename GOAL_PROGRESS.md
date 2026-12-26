@@ -70415,3 +70415,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] At 01:13 all six catalog checks passed. All 830 IDs mapped through
   961 edges to 784 mechanisms (549 represented, 115 excluded, 120 held,
   zero eligible). Temporary audits remained empty.
+
+## CP4275 — Public bitmap union controls — 2026-12-27
+
+- [x] On 312b2e9cb, 49 runner checks passed in 4.82s. New protocol
+  tests initially failed as expected without FTS109. Unchanged public
+  Go tests passed 15 checks in 3.47s. At 01:18 SGT test-fts109-union
+  passed in 20.06s and at 01:19 race-fts109-union passed in 38.83s.
+  Both verified twelve workloads and two TR026 checks per build.
+  The runner suite took 37.25s on its first green run. An extra
+  individual-pair regression reproduced the hidden outlier in 3.88s.
+  At 01:20 test-fts073-controls passed all 51 tests in 4.10s after the
+  FTS-109-only gate fix. The Go builds were unchanged by this fix.
+  Temporary audits were empty and both build directories were removed.
+- [ ] Host load 11.57/11.46/12.12 prevented timing. No schedule consumed
+  or production changes. Use benchmark-fts109-union-paired per CP4274.

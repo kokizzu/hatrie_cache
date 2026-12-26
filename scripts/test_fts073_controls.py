@@ -9,6 +9,36 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_dense_union_individual_controls(self):
+        a = (100, 96, 3)
+        for outlier in ((106, 96, 3), (102, 97, 3), (102, 96, 4)):
+            pairs = [(a, (102, 96, 3))] * 7 + [(a, outlier)]
+            self.assertFalse(gate.stable(pairs, spec=gate.FTS109))
+
+    def test_dense_union_contract(self):
+        spec = gate.FTS109
+        self.assertEqual((len(spec.cells), spec.pairs, spec.duration), (12, 8, "200ms"))
+        self.check_pair(spec, gate.dense_union_overlay)
+        for cell in spec.cells:
+            limit = 90 if cell in ("overlap", "disjoint", "maxRow", "sameRows") else 105
+            for ns, size, count, passed in ((limit, 96, 3, True), (limit+1, 96, 3, False),
+                                             (limit, 97, 3, False), (limit, 96, 4, False)):
+                pair = ((100, 96, 3), (ns, size, count))
+                self.assertEqual(gate.stable([pair]*8, cell, spec), passed)
+                self.assertFalse(gate.stable([pair]*7, cell, spec))
+        with tempfile.TemporaryDirectory() as tmp, patch.object(gate.os, "fsync"):
+            path = Path(tmp) / "controls.jsonl"
+            calls = []
+
+            def measure(name):
+                calls.append(name)
+                return (106 if len(calls) == 204 else 100, 96, 3)
+
+            self.assertFalse(gate.json_schedule(path, measure, dict, {}, spec))
+            self.assertEqual(len(calls), 204)
+            self.assertTrue(all(name.endswith("/primary") for name in calls))
+            self.assertFalse(path.with_name("comparison.jsonl").exists())
+
     def test_dense_range_contract(self):
         spec = gate.FTS104
         self.check_pair(spec, gate.dense_range_overlay)
@@ -180,7 +210,7 @@ class Controls(unittest.TestCase):
                 if args[1].startswith("-test.list="):
                     return spec.benchmark
                 self.assertEqual(args[:3], ["taskset", "-c", "4"])
-                self.assertIn("-test.benchtime=1s", args)
+                self.assertIn("-test.benchtime=" + spec.duration, args)
                 self.assertIn("-test.cpu=1", args)
                 cell, = [c for c in spec.cells if "-test.bench=" + gate.selector(spec, c) in args]
                 runs.append((args[3].stem, cell))
@@ -207,12 +237,14 @@ class Controls(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     run()
             self.assertEqual(built, ["primary", spec.candidate])
-            self.assertEqual(len(runs), 43 * len(spec.cells))
-            self.assertTrue(all(arm == "primary" for arm, _ in runs[:21 * len(spec.cells)]))
-            measured = runs[23 * len(spec.cells):]
+            pairs = 8 if protocol == gate.FTS109 else 10
+            self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))
+            controls = (2*pairs + 1) * len(spec.cells)
+            self.assertTrue(all(arm == "primary" for arm, _ in runs[:controls]))
+            measured = runs[controls + 2 * len(spec.cells):]
             for cell in spec.cells:
                 self.assertEqual([arm for arm, name in measured if name == cell],
-                                 ["primary", spec.candidate, spec.candidate, "primary"] * 5)
+                                 ["primary", spec.candidate, spec.candidate, "primary"] * (pairs // 2))
 
     def test_audit_binary_selection(self):
         for arm in ("primary", "encoder"):

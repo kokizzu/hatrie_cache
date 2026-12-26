@@ -48772,3 +48772,21 @@ ownership, race and value parity. Use an idle host (load averages below
 within 5%. Require at least 10% lower median time on each dense pair,
 no fallback median slowdown above 5% and no byte or allocation increase
 anywhere. Stop on unstable controls or regressions.
+
+### FTS-109 public dispatch controls — CP4275
+
+The candidate overlay inserts the hash-checked CP4274 word loop into
+BitmapIndex.Union with the original fallback. TestFTS109Public rebuilds
+expected sets from input rows independently of either implementation.
+Both builds passed `make test-fts109-union` and `make race-fts109-union`
+for the eight fixture shapes plus single, missing, repeated and three-key
+calls. Each build also passed the existing TR026 union and nil checks.
+
+Use `make benchmark-fts109-union-paired` on clean synchronized master
+only when the host limits above pass. FTS-109 checks every unchanged
+pair for a ratio in [0.95, 1.05] and identical bytes and allocations.
+A synthetic 1.06 ratio alongside seven 1.02 ratios passed the original
+spread and median checks. The new per-pair check rejects it. Candidate
+comparisons require both median ratios and ratios of medians within the
+specified limits, with no per-pair resource increase. Other protocols
+retain their original ten pairs. No public timing result yet.
