@@ -48364,3 +48364,36 @@ above. Store binary hashes, host samples and raw measurements under
 `recovery-artifacts/rpd061-001/` in controls.jsonl and comparison.jsonl.
 Existing receipts prevent replay. A failed host check before setup
 leaves the schedule unused.
+
+## FTS-082 query-local trigram probes — 2026-12-26
+
+`make -s test-fts082-probes` counts calls to newColumnarStringBloomProbe
+after sidecar setup on ba646889e. Both arms use the same temporary
+instrumentation. The second arm reuses up to eight three-byte probes
+by offset within a single literal, building each only when needed.
+Each case returns the same single matching row. Each segment has one row.
+Bars show the fraction of baseline probe calls avoided, rounded to 5%.
+
+| Case | Primary | Reuse | Rows scanned in both | Calls avoided |
+| --- | ---: | ---: | ---: | --- |
+| firstMiss | 82 | 4 | 1 | ███████████████████ 95% |
+| saturated | 316 | 4 | 79 | ████████████████████ 99% |
+| utf8 | 81 | 3 | 1 | ███████████████████ 96% |
+| long | 3002 | 2378 | 79 | ████ 21% |
+| partial | 15 | 1 | 64 | ███████████████████ 93% |
+| absent | 0 | 0 | 79 | n/a |
+| limit | 4 | 4 | 1 | 0% |
+| single | 4 | 4 | 1 | 0% |
+
+These counts exclude the cost of checking the cache. Before adoption
+remove instrumentation and compare ExecuteQueryParameters on the same
+eight shapes plus the existing 20,000-row workload with 256-row segments.
+Check exact rows, scan metrics, false positives, OFFSET, LIMIT and Unicode
+case-insensitive fallback under normal and race tests first. Require all
+load averages below 8 and at most 8 runnable tasks. Use one pinned worker,
+ten alternating AB/BA pairs per workload, one second per arm. Require
+unchanged arms and paired time ratios within 5% max/min spread on every
+case before comparison. Repeat stability checks on comparison. Require
+at least 10% lower median time and median paired ratio at most 0.90 on
+the 20,000-row query, no regression above 5% elsewhere and no increase
+in median bytes or allocations. Do not retry C010 question-mark syntax.

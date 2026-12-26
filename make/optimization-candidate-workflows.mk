@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-fts082-probes
+test-fts082-probes:
+	bash scripts/test_primary_fixtures.sh fts082
+
 .PHONY: test-rpd061-audit race-rpd061-audit
 test-rpd061-audit:
 	bash scripts/test_primary_fixtures.sh rpd061

@@ -17,6 +17,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    fts082) fixtures=(hat/hatSql/testdata/fts082_probe_test.go hat/hatSql/testdata/fts082_reuse.go) ;;
     rpd061|rpd061-race) fixtures=(hat/hatAudit/rpd061_writer_test.go) ;;
     fts081) fixtures=(hat/hatSql/fts081_suggestion_test.go) ;;
     ch031-path) fixtures=(hat/hatSql/ch031_materialize_path_test.go) ;;
@@ -54,6 +55,26 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == fts082 ]]; then
+    cd hat/hatSql
+    cp testdata/fts082_probe_test.go .
+    sed -i '/^func newColumnarStringBloomProbe(value string) columnarStringBloomProbe {$/a\    FTS082Calls++' contracts.go
+    echo 'var FTS082Calls int' >> contracts.go
+    for arm in primary reuse; do
+        echo "arm=$arm"
+        if [[ $arm == reuse ]]; then
+            cp testdata/fts082_reuse.go .
+            sed -i '/^func sqlColumnarStringNGramMaterialize(/a\    var probes fts082Probes
+                s/filters\[segmentIndex\]\.MayContainSubstring(literal)/probes.mayContain(\&filters[segmentIndex], literal)/' query.go
+            grep -Fq 'probes.mayContain(&filters[segmentIndex], literal)' query.go
+        fi
+        FTS082_ARM=$arm go test -count=1 -v -run '^(TestFTS082|TestColumnarStringNGram|TestColumnarNGram|TestCH056UnicodeCILikeNGram)' . | tee "$arm.log"
+        for cell in firstMiss saturated utf8 long partial absent limit single; do
+            grep -q -- "--- PASS: TestFTS082/$cell " "$arm.log"
+        done
+    done
+    exit 0
+fi
 if [[ ${1:-} == rpd061 || ${1:-} == rpd061-race ]]; then
     flags=()
     if [[ $1 == rpd061-race ]]; then flags=(-race); fi

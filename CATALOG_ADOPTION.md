@@ -757,3 +757,8 @@ that each mapping covers the source's full scope and remains current.
 | label-aggregation | RPD-063 | excluded | CP4257 | Aggregation loses per-operator lag visibility. |
 | reserved-io-lanes | RPD-064 | held | CP4257 | Prefetch and upload do not share a measured worker pool. |
 | extent-commit | RPD-065 | excluded | CP4257 | Committing partial compaction output changes recovery boundaries. |
+| trigram-query-probes | FTS-082 | held | CP4259 | Eight cases preserved rows and scan counts. Fewer hashes need matched timing. |
+| trigram-window | FTS-083 | represented | CP4259 | Add already walks fixed byte windows with no offset list. |
+| stop-word-omission | FTS-084 | excluded | CP4259 | Removing common terms would cause false negatives. |
+| token-length-filter | FTS-085 | excluded | CP4259 | Length filtering loses required long terms. |
+| language-stemming | FTS-086 | excluded | CP4259 | Stems change exact token identity and ranking. |

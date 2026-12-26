@@ -70128,3 +70128,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] At 23:19 SGT load 20.07/20.83/22.00 with 9 runnable exceeded the
   8/8 gate. Leave benchmark-rpd061-paired unused until the host qualifies.
   Neither timing receipt exists. No production changes.
+
+## CP4259 — FTS query probes and token filters — 2026-12-26
+
+- [x] Screened FTS-082 through FTS-086. Direct byte windows already
+  exist. Stop lists, length cutoffs and stemming change exact membership.
+  The C010 parameter fixture failed before execution. FTS-082 uses literal
+  SQL and isolates probe reuse from the FTS-072 exact match.
+- [x] At 23:25 SGT test-fts082-probes on ba646889e passed the instrumented
+  baseline in 57.63s. At 23:27 the two-arm run passed in 59.27s without
+  queue delay. Eight cases verified matched rows, scanned counts and
+  probe calls. Three existing tests also passed per arm. Both temporary
+  trees were removed and immediate audits were empty. See BENCHMARK.md.
+- [ ] Load 28.04/21.92/21.64 with 23 runnable exceeded 8/8. Qualify
+  uninstrumented FTS-082 via public SQL and race checks before timing.
+  No production change.
+- [x] At 23:28 SGT six catalog checks passed (0.77s combined). Adoption
+  initially rejected the missing CP4259 reference. After recording it,
+  the audit reconciled 772 IDs, 902 edges and 737 mechanisms, with 543
+  represented, 85 excluded, 109 held and zero eligible.

@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 81 patterns screened as of 2026-12-26.
+Status: supplementary seed map; 86 patterns screened as of 2026-12-26.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -96,6 +96,11 @@ are not Hatrie measurements.
 | FTS-079 | [Lucene #12589](https://lucene.apache.org/core/10_3_1/changes/Changes.html) can switch a disjunction to conjunction when the competitive score requires multiple matches. | CH-U48 MatchRankedInto unions postings before the heap fills. The threshold is unavailable at union construction. FTS-001 WAND skips on score bounds. A two-clause switch would instead intersect the remaining rows only after neither clause alone can compete. | Park. No ranked production caller found. Require exact bounds with repeated query terms, equal scores and row-ID ties, plus measured skew. TestCHU48WANDCandidateRandomizedLifecycleParity is adjacent. Both WAND controls failed stability and remain closed. |
 | FTS-080 | [Lucene #12668](https://lucene.apache.org/core/10_3_1/changes/Changes.html) defers frequency decoding in impact-aware postings iterators. | CH-U48 stores document frequencies in memory. tokenPostingsBM25Score reads a term frequency only after query membership. MatchAnyInto does no scoring. FTS-050 bypasses scoring entirely. | Partial overlap. No compressed frequency stream to decode. TestCHU48RankedTokenPostingsIndexLifecycleAndConcurrentQueries covers updates. No matching decode failure found. The two failed ranked output-reuse controls concern result copying. Revisit only for an existing encoded source with measured unnecessary decoding. |
 | FTS-081 | [Lucene FuzzyTermsEnum](https://github.com/apache/lucene/blob/main/lucene/core/src/java/org/apache/lucene/search/FuzzyTermsEnum.java) lowers the maximum edit distance when weaker terms cannot compete. | hatSql.nearestSQLName checks implicit aliases and syntax suggestions. The local test uses an inclusive byte-distance band after uppercasing so equal distances still suppress suggestions. No automaton or term dictionary is required. | Hold. CP4255 measured 26 fewer allocations per helper call. No prior distance failure found. CP4256 verified five parser cases. Require stable controls and matched timing before production. |
+| FTS-082 | [Elastic wildcard approximation](https://www.elastic.co/blog/find-strings-within-strings-faster-with-the-new-elasticsearch-wildcard-field) builds a query from trigrams before exact verification. | Hatrie uses byte trigrams for binary LIKE. The local experiment memoizes the first eight probe triples lazily per literal across segments. FTS-072 already covers final substring evaluation. | Hold for matched timing. C010 verified pruning, not probe reuse. Its unsupported question-mark fixture failed before execution. No matching reuse failure found. |
+| FTS-083 | [Tantivy NgramTokenizer](https://docs.rs/tantivy/latest/src/tantivy/tokenizer/ngram_tokenizer.rs.html) bounds stored character boundaries by maximum gram length plus one. | ColumnarStringNGramBloomSegment.Add already slices fixed three-byte windows without a boundary list. | Represented by direct offsets. A codepoint window would invalidate existing byte filters. No separate indexing speed claim. |
+| FTS-084 | [Tantivy StopWordFilter](https://docs.rs/tantivy/latest/src/tantivy/tokenizer/stop_word_filter/mod.rs.html) shares a hash set of omitted terms. | TokenBloomFilter.AddText records every letter or digit word. Dropping a common word can turn a required hit into a miss. | Exclude. FTS-077 adds selected bigrams while retaining the original tokens. No failed timing run can justify dropping them. |
+| FTS-085 | [Tantivy RemoveLongFilter](https://docs.rs/tantivy/latest/src/tantivy/tokenizer/remove_long.rs.html) skips terms at or above a configured byte length. | TokenPostingsIndex.MatchAllInto requires every indexed term regardless of byte length. A cap would hide long keys, including multibyte words. | Exclude. The CH-U13 scratch experiment did not authorize term loss. |
+| FTS-086 | [Tantivy Stemmer](https://docs.rs/tantivy/latest/tantivy/tokenizer/struct.Stemmer.html) maps lowercased terms through a language-specific stemmer. | TextTokenPositions preserves distinct normalized words. Merging inflections changes phrase matches, frequency and rank. | Exclude. FTS-049 accelerates existing case handling. TT-024 update failures concern stale positions, not token equivalence. |
 
 ## Screen result
 
@@ -335,7 +340,7 @@ Hatrie's remote-part cache intentionally copies loader bytes once to preserve
 ownership isolation, while its HTTP table reader consumes a stream. No exact
 copy-removal attempt or matching performance profile exists. The new source
 row is parked with no behavior-preserving implementation candidate; the map
-now includes FTS-077 selective pairs and FTS-078 reversed tokens. CP4244 adds two Lucene mechanisms for 80 rows. CP4255 adds bounded suggestion matching for 81 rows.
+now includes FTS-077 selective pairs and FTS-078 reversed tokens. CP4244 adds two Lucene mechanisms for 80 rows. CP4255 adds bounded suggestion matching for 81 rows. CP4259 adds five query and token mechanisms for 86 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,
