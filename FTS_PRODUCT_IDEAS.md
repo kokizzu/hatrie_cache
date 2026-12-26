@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 92 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 100 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -107,6 +107,14 @@ are not Hatrie measurements.
 | FTS-090 | [DirectSpellChecker minimum query length](https://lucene.apache.org/core/10_3_1/suggest/org/apache/lucene/search/spell/DirectSpellChecker.html#setMinQueryLength(int)) suppresses suggestions on short terms. | TestFTS087Call/short still suggests key for ke. | Exclude the four-character default. The FTS-088 upper bound relies on impossible matches and gives no lower-bound exemption here. |
 | FTS-091 | [FuzzySuggester transpositions](https://lucene.apache.org/core/10_3_1/suggest/org/apache/lucene/search/suggest/analyzing/FuzzySuggester.html) can count adjacent swaps as a single edit. | TestFTS087Call/threeEdits has no winner for xroirity. A swap and substitution would admit priority at distance two. | Exclude. FTS-081 preserves ordinary edit costs. Changing them alters visible output. |
 | FTS-092 | [DirectSpellChecker frequency threshold](https://lucene.apache.org/core/10_3_1/suggest/org/apache/lucene/search/spell/DirectSpellChecker.html#setThresholdFrequency(float)) filters infrequent suggestions. | No usage threshold defines valid CALL fields. In TestFTS087Call/tie, valuex is equally close to value and values. | Exclude. Removing either candidate breaks tie suppression. CH-U48 document ranking gives no field-name frequency evidence. |
+| FTS-093 | [Tantivy compute_tf_cache](https://docs.rs/tantivy/latest/src/tantivy/query/bm25.rs.html) caches normalization by field length ID. | TestCHU48RankedTokenPostingsIndexScoreOrder changes the corpus average while preserving the matched document. | Hold an exact query-local length cache until length reuse justifies its setup. Avoid cross-query reuse and the failed single-term dispatch. |
+| FTS-094 | [Lucene LENGTH_TABLE](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/similarities/BM25Similarity.java) decodes byte-sized norms to a bounded length table. | TestCHU48RankedTokenPostingsIndexAdjacentLengths ranks the shorter 256-token row ahead of the lower ID with 257 tokens. | Exclude lossy length buckets. A collision would reverse these rows. FTS-093 retains exact lengths. |
+| FTS-095 | [Tantivy Bm25Weight](https://docs.rs/tantivy/latest/src/tantivy/query/bm25.rs.html) folds the saturation multiplier into the score weight before applying the frequency ratio. | TestCHU48RankedTokenPostingsIndexScoreOrder observes different finite score bits when moving k1+1 ahead of term frequency. | Reject the reassociation. The earlier direct-ID scorer also broke NaN parity. No timing warranted. |
+| FTS-096 | [Lucene doScore](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/similarities/BM25Similarity.java) uses an inverse norm and subtraction to evaluate saturation. | TestCHU48RankedTokenPostingsIndexScoreOrder distinguishes the reciprocal subtraction form even with float64 and the local scale restored. | Reject. It changes exact score bits. The guarded single-term resource hold gives no exemption. |
+| FTS-097 | [Lucene query-term saturation](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/similarities/BM25Similarity.java) bounds the effect of repeated query terms with k3. | tokenPostingsBM25QueryWeight already uses k3=8. TestCHU48RankedTokenPostingsIndexScoreOrder requires the weight for two occurrences. | Represented by CH-U48. FTS-031 set deduplication cannot erase ranking multiplicity. |
+| FTS-098 | [Tantivy for_terms](https://docs.rs/tantivy/latest/src/tantivy/query/bm25.rs.html) uses corpus token and document totals to compute mean field length once per weight. | MatchRankedInto reads totalLength and the live document count under the read lock. TestCHU48RankedTokenPostingsIndexScoreOrder covers a replacement changing the average. | Represented by CH-U48. A stale mean changes scores even when the matching document stays unchanged. |
+| FTS-099 | [Tantivy phrase weight](https://docs.rs/tantivy/latest/src/tantivy/query/bm25.rs.html) sums constituent IDFs into one weight for a phrase. | CH-U13 matches exact positions. TestCHU48RankedTokenPostingsIndex admits rows matching only one query term and scores each term separately. | Exclude replacing ranked OR with a phrase weight. The WAND trials preserve term contributions and remain closed. |
+| FTS-100 | [Tantivy for_one_term_without_explain](https://docs.rs/tantivy/latest/src/tantivy/query/bm25.rs.html) omits the explanation tree during weight construction. | MatchRankedInto already stores only term ID, query weight and IDF in tokenPostingsRankTerm. TestCHU48RankedTokenPostingsIndex checks public row and score output. | Represented by CH-U48. FTS-050 skips scoring entirely. The held singleton scorer is a different experiment. |
 
 ## Screen result
 
@@ -347,6 +355,8 @@ ownership isolation, while its HTTP table reader consumes a stream. No exact
 copy-removal attempt or matching performance profile exists. The new source
 row is parked with no behavior-preserving implementation candidate; the map
 now includes FTS-077 selective pairs and FTS-078 reversed tokens. CP4244 adds two Lucene mechanisms for 80 rows. CP4255 adds bounded suggestion matching for 81 rows. CP4259 adds five query and token mechanisms for 86 rows. CP4263 adds six Lucene suggestion mechanisms for 92 rows.
+CP4267 adds eight BM25 mechanisms for 100 rows. The two arithmetic
+shortcuts failed the public score contract before timing.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

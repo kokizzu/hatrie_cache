@@ -2,10 +2,56 @@ package hatDataStructure
 
 import (
 	"errors"
+	"math"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 )
+
+// The order of floating-point products is observable even for ordinary
+// finite scores. Keep the reference independent of the production scorer.
+func TestCHU48RankedTokenPostingsIndexScoreOrder(t *testing.T) {
+	index := NewRankedTokenPostingsIndex()
+	index.Upsert(1, "go go go")
+	index.Upsert(2, "other")
+	k1, b := 1.2, 0.75
+	weight := math.Log1p(1) * (9.0 * 2 / (8 + 2))
+	for _, average := range []float64{2, 3} {
+		if average == 3 {
+			index.Upsert(2, "other other other")
+		}
+		got, err := index.MatchRanked("go go", TokenPostingsRankOptions{})
+		if err != nil || len(got) != 1 || got[0].Row != 1 {
+			t.Fatalf("average %v: got %v, %v", average, got, err)
+		}
+		norm := k1 * (1 - b + b*3/average)
+		want := weight * 3 * (k1 + 1) / (3 + norm)
+		if average == 2 {
+			// FTS-095 and FTS-096 both change the last bits in this case.
+			folded := weight * (k1 + 1)
+			for _, shortcut := range []float64{folded * (3 / (3 + norm)), folded - folded/(1+3*(1/norm))} {
+				if math.Float64bits(shortcut) == math.Float64bits(want) {
+					t.Fatal("fixture no longer distinguishes the reordered score")
+				}
+			}
+		}
+		if math.Float64bits(got[0].Score) != math.Float64bits(want) {
+			t.Fatalf("average %v: score bits %x, want %x", average, math.Float64bits(got[0].Score), math.Float64bits(want))
+		}
+	}
+}
+
+func TestCHU48RankedTokenPostingsIndexAdjacentLengths(t *testing.T) {
+	index := NewRankedTokenPostingsIndex()
+	// A tie would put the longer document first by row ID.
+	index.Upsert(1, "go"+strings.Repeat(" other", 256))
+	index.Upsert(2, "go"+strings.Repeat(" other", 255))
+	got, err := index.MatchRanked("go", TokenPostingsRankOptions{})
+	if err != nil || len(got) != 2 || got[0].Row != 2 || !(got[0].Score > got[1].Score) {
+		t.Fatalf("adjacent lengths: got %v, %v", got, err)
+	}
+}
 
 func TestCHU48RankedTokenPostingsIndex(t *testing.T) {
 	index := NewRankedTokenPostingsIndex()

@@ -144,7 +144,7 @@ that each mapping covers the source's full scope and remains current.
 | incremental-fetch-sessions | RPD-056 | excluded | CP4230 | Kafka session state and eviction are absent from journal subscriptions. |
 | sparse-offset-linger | RPD-057 | held | CP4230 | Interarrival gaps differ from queue pressure. Preserve the C201 regression. |
 | queue-pressure-commit | RPD-057 TR-07 | represented | CP4230 | Adaptive group commit preserves the configured window for an idle queue. |
-| ranked-postings | CH-U48 FTS-001 FTS-019 | represented | CP3237 | MatchRankedInto scores term frequency and document length with deterministic ties. |
+| ranked-postings | CH-U48 FTS-001 FTS-019 FTS-097 FTS-098 FTS-100 | represented | CP4267 | CP3237 ranking already shares corpus statistics and bounded query weights without explanation trees. |
 | block-max-pruning | FTS-001 | held | CP3237 | Exact WAND parity passed. Both unchanged controls failed before timing. |
 | minimum-posting-seed | FTS-002 FTS-058 CH-25 | represented | CP3237 | MatchAllInto starts with the smallest bitmap. No scorer object is built. |
 | intersection-cardinality | FTS-003 | held | CP3237 | Dense Roaring containers exist. Require a measured count-only caller. |
@@ -778,3 +778,8 @@ that each mapping covers the source's full scope and remains current.
 | journal-byte-retention | RPD-075 | represented | CP4265 | Archive byte accounting already honors protected segments. |
 | partition-replay-concurrency | RPD-076 | held | CP4265 | A single journal needs ordered checkpoint validation and callbacks. |
 | journal-segment-reserve | RPD-077 | excluded | CP4265 | A new segment reserve could reject writes that currently succeed. |
+| query-length-normalization | FTS-093 | held | CP4267 | Exact length reuse needs a workload and must reflect the current corpus. |
+| lossy-length-buckets | FTS-094 | excluded | CP4267 | Merging adjacent lengths can turn a strict score order into an ID tie. |
+| folded-frequency-weight | FTS-095 | excluded | CP4267 | Folding the saturation factor changes a finite score for go go. |
+| inverse-norm-saturation | FTS-096 | excluded | CP4267 | The reciprocal subtraction form fails finite score parity. |
+| phrase-idf-sum | FTS-099 | excluded | CP4267 | A phrase weight cannot replace independent per-term contributions. |

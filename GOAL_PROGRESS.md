@@ -70281,3 +70281,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   001. Load 18.37/16.65/19.56 with eight runnable exceeded the host
   gate. No timing started or receipts created. This is a pending
   experiment within RP099, with no new catalog ID or adoption claim.
+
+## CP4267 — Ranked text score parity — 2026-12-27
+
+- [x] Screened FTS-093 through FTS-100. Three map to CH-U48, four
+  change semantics and an exact query-local length cache needs workload
+  evidence. Preserve the FT033 multi-term hold, both WAND closures and
+  the guarded scorer hold (101 adverse medians, 94 control warnings).
+- [x] At 00:32 the original three CH-U48 ranked index tests passed
+  (0.38s). Five passed with new public score and length checks (3.44s).
+  Both arithmetic counterexamples were then verified in the same five
+  tests (4.63s). Temporary audits empty after every run. No production
+  change or candidate timing. Host load 17.65/16.52/19.08 exceeded 8.
+- [x] At 00:34 six catalog checks passed with 100/100 FTS rows
+  mapped. The 798 IDs have 928 links to 758 distinct mechanisms
+  (545 represented, 98 excluded, 115 held, zero eligible). No
+  temporary leftovers detected.

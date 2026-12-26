@@ -48565,3 +48565,19 @@ at least one median allocation and 90% of 48 bytes per descriptor on
 64-bit Go. Empty and missing cases may not increase either heap metric.
 Reject any failed gate. No replay throughput inference from this listing
 workload. No timing or memory result yet.
+
+### CP4267 — Reject FTS-095 and FTS-096 before timing
+
+TestCHU48RankedTokenPostingsIndexScoreOrder uses two documents, "go go go"
+and "other", with query "go go". Document frequency is one, the average
+length is two and the query weight is 1.8. Compare float64 bits against
+the public MatchRanked result with default parameters. With w equal to
+IDF times query weight, f equal to three and n the length normalization,
+the current order is w × f × (k1 + 1) / (f + n).
+
+Both folding (k1 + 1) into w before multiplying by f / (f + n) and
+subtracting the scaled weight divided by (1 + f × (1/n)) from that
+weight change the result. Do not retry either expression unchanged.
+This finite case is separate from the single-term NaN failure.
+TestCHU48RankedTokenPostingsIndexAdjacentLengths also rules out merging
+lengths 256 and 257. No performance measurements for these exclusions.

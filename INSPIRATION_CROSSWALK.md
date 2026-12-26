@@ -19,7 +19,7 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 77 | CP4265 adds six journal storage screens. | Current overlaps and dispositions are recorded; the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 92 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 92/92 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 100 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 100/100 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 92 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 100 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 697-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 92 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 100 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-092)
+## FTS primary-catalog deduplication (FTS-001 through FTS-100)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -335,6 +335,14 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-090 | No minimum typo length. | No short-name suppression. | CH-26 owns phrase terms. | No short-field cutoff. | No name search. | TestFTS087Call/short requires key on ke. | Exclude short-input suppression. |
 | FTS-091 | No transposition metric. | No edit metric. | TR-31 does not rank candidates. | No edit model. | No candidate scorer. | TestFTS087Call/threeEdits protects the no-winner result. The earlier kyeq fixture was incorrect. | Exclude changing swap cost. |
 | FTS-092 | CH-U48 uses document counts. | TT-024 stores text positions. | CH-25 indexes document terms. | No field popularity policy. | No parser usage ranking. | TestFTS087Call/tie preserves the empty suggestion when value and values tie. | Exclude frequency filtering. No vocabulary statistics justify dropping either. |
+| FTS-093 | CH-U48 owns ranking. | TT-024 stores positions without BM25. | CH-25 membership does not use lengths. | No BM25 weight owner. | No ranked text scorer. | TestCHU48RankedTokenPostingsIndexScoreOrder changes the corpus average while preserving the matched document. | Hold an exact query-local length cache until length reuse justifies its setup. Avoid cross-query reuse and the failed single-term dispatch. |
+| FTS-094 | CH-U48 owns ranking. | TT-024 stores positions without BM25. | CH-25 preserves exact token membership. | No BM25 weight owner. | No ranked text scorer. | TestCHU48RankedTokenPostingsIndexAdjacentLengths ranks the shorter 256-token row ahead of the lower ID with 257 tokens. | Exclude lossy length buckets. A collision would reverse these rows. FTS-093 retains exact lengths. |
+| FTS-095 | CH-U48 owns ranking. | TT-024 stores positions without BM25. | CH-25 has no scoring product. | No BM25 weight owner. | No ranked text scorer. | TestCHU48RankedTokenPostingsIndexScoreOrder observes different finite score bits when moving k1+1 ahead of term frequency. | Reject the reassociation. The earlier direct-ID scorer also broke NaN parity. No timing warranted. |
+| FTS-096 | CH-U48 owns ranking. | TT-024 stores positions without BM25. | CH-25 does not calculate saturation. | No BM25 weight owner. | No ranked text scorer. | TestCHU48RankedTokenPostingsIndexScoreOrder distinguishes the reciprocal subtraction form even with float64 and the local scale restored. | Reject. It changes exact score bits. The guarded single-term resource hold gives no exemption. |
+| FTS-097 | CH-U48 owns ranking. | TT-024 stores positions without BM25. | CH-25 set membership differs from weighted frequency. | No BM25 weight owner. | No ranked text scorer. | tokenPostingsBM25QueryWeight already uses k3=8. TestCHU48RankedTokenPostingsIndexScoreOrder requires the weight for two occurrences. | Represented by CH-U48. FTS-031 set deduplication cannot erase ranking multiplicity. |
+| FTS-098 | CH-U48 owns ranking. | TT-024 stores positions without BM25. | CH-25 postings alone lack corpus length. | No BM25 weight owner. | No ranked text scorer. | MatchRankedInto reads totalLength and the live document count under the read lock. TestCHU48RankedTokenPostingsIndexScoreOrder covers a replacement changing the average. | Represented by CH-U48. A stale mean changes scores even when the matching document stays unchanged. |
+| FTS-099 | CH-U48 ranks individual terms. | TT-024 stores positions without BM25. | CH-26 positional matching differs from scoring. | No BM25 weight owner. | No ranked text scorer. | CH-U13 matches exact positions. TestCHU48RankedTokenPostingsIndex admits rows matching only one query term and scores each term separately. | Exclude replacing ranked OR with a phrase weight. The WAND trials preserve term contributions and remain closed. |
+| FTS-100 | CH-U48 owns ranking. | TT-024 stores positions without BM25. | CH-25 has no explanation objects. | No BM25 weight owner. | No ranked text scorer. | MatchRankedInto already stores only term ID, query weight and IDF in tokenPostingsRankTerm. TestCHU48RankedTokenPostingsIndex checks public row and score output. | Represented by CH-U48. FTS-050 skips scoring entirely. The held singleton scorer is a different experiment. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -362,7 +370,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 92 rows and maps 92/92 to the five
+The supplementary FTS inventory now has 100 rows and maps 100/100 to the five
 primary catalogs. The primary gross total is 697. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.
