@@ -71453,3 +71453,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   163 excluded, 146 held). Zero production eligible.
 - [ ] Defer fts143-paired at load 21.20/19.41/16.75 with 15 runnable.
   Require unchanged controls before matched time and byte comparisons.
+
+## CP4326 — RPD-160 through RPD-166 journal retention — 2026-12-27
+
+- [x] At 07:14 the six existing retention, projection and outbox checks
+  passed in 2.22s. At 07:15 all 20 passed in 15.26s and at 07:16
+  under the race detector in 33.11s. All three owned-temp audits
+  returned zero. TestRPD160RetentionBoundaries uses private temporary
+  directories with synthetic segment sizes and real pruning.
+- [x] With 26 bytes at a 25-byte cap, stopping before reclaiming
+  more than the excess would leave seven extra bytes relative to
+  primary. At sequence 20 an outbox pin protects the second archive
+  while a projection through 20 permits its removal. Preserve both
+  boundaries, active bytes and the newest archive. Keep the prior
+  projection calibration and RP012 stat audit closed.
+- [x] Nine Redpanda audit cases passed. The 166 unique source IDs
+  split into 49 existing or partial overlaps, 46 parked and 71 excluded.
+  All 145 FTS mappings passed. The ledger maps 932 IDs through 1,112
+  edges to 879 mechanisms (566 represented, 167 excluded, 146 held).
+  Zero production eligible. No production change.
+- [ ] FTS-143 timing remains deferred at load 17.22/17.03/16.42.

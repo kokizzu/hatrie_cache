@@ -31,7 +31,8 @@ CP4313 adds ten wire decisions for 148 rows.
 CP4316 adds buffered generation replay for 149 rows.
 CP4318 adds replay metadata reuse for 150 rows.
 CP4319 adds eight journal parser decisions for 158 rows.
-CP4322 adds buffered RowBinary decoding for 159 rows total. It remains a
+CP4322 adds buffered RowBinary decoding for 159 rows.
+CP4326 adds seven retention decisions for 166 rows total. It remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -263,6 +264,13 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-157 | [Advance physical offsets from the declared batch size](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc) | consume_header advances the physical cursor for accepted and skipped batches. Hatrie can report encoded physical bytes separately from decoded lengths. | Exclude using logical size as physical progress. encryptedFrameReader.PhysicalBytes tracks consumed encoded frames. Preserve TR008 legacy and truncated tail handling. |
 | RPD-158 | [Buffer output until transform completion](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc) | copy_helper::run flushes the output stream after the copy loop. writeFileAtomicStream already buffers and flushes before sync, close and rename. | Represented. TestRPD152JournalScanBoundaries verifies that a later decode or sequence failure never publishes partial output. |
 | RPD-159 | [Inspect a span before advancing the cursor](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/bytes/iobuf_parser.h) | Adapt share_no_consume and skip to already buffered SQL RowBinary values. CH-50 reads each fixed field into scratch and copies strings twice. Decode before advancing while retaining owned values. | Hold for paired timing and bytes. RPD-142 excluded escaped borrowed slices. T-G34 writer reuse addresses a separate HTTP stream without a current consumer. TestRPD159Boundaries protects truncation and caller UnreadByte. |
+| RPD-160 | [Stop before reclaiming more than the excess](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/disk_log_impl.cc) | size_based_gc_max_offset stops before crossing the excess. TestRPD160RetentionBoundaries/oneOver drops seven bytes when one byte over budget. | Exclude. RPD-075 requires reaching the budget when possible. The Redpanda cutoff would leave all 26 bytes. |
+| RPD-161 | [Expire an old segment prefix by timestamp](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/disk_log_impl.cc) | time_based_gc_max_offset uses segment retention timestamps. The journal prunes by sequence, count and bytes even with reversed file ages. | Exclude an added age cutoff. No journal timestamp expiry option exists. RPD-074 changes rotation time instead. |
+| RPD-162 | [Discard empty trailing segments](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/disk_log_impl.cc) | remove_empty_segments closes and removes empty tail segments. The emptyTail case retains the final named archive at the exact byte limit. | Exclude automatic tail deletion. Archive bounds remain observable. RPD-120 concerns rebuilding a derived index. |
+| RPD-163 | [Require another segment before requesting eviction](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/disk_log_impl.cc) | request_eviction_until_offset requires more than one segment. Hatrie caps removal at archive count minus one even with a separate active file. | Represented. keepNewest retains a six-byte archive under a one-byte cap. RPD-122 size reuse cannot relax this rule. |
+| RPD-164 | [Stop at the first segment beyond the removable offset](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/disk_log_impl.cc) | Reclaim categorization stops when the dirty offset exceeds max_removable. Hatrie stops at an inclusive outbox pin or beyond the minimum projection watermark. | Represented. outboxInclusive and projectionInclusive differ at sequence 20. The prior projection minimum calibration remains on hold. |
+| RPD-165 | [Combine independent retention cutoffs](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/disk_log_impl.cc) | retention_offset takes the greater size or time offset. Hatrie combines count and bytes by removing until both pass, subject to pins. | Represented for count and bytes. countWins and bytesWin exercise both directions. Preserve the RP012 stat-error checks. |
+| RPD-166 | [Report a partially collectible active segment for forced rotation](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/disk_log_impl.cc) | Reclaim categorization reports force_roll for an active segment within reach. Hatrie keeps active bytes outside pruneSegmentsLocked and rotates separately. | Exclude pressure-driven rotation. Every boundary case preserves the active file. RPD-073 already records how changed boundaries affect retained history. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -295,9 +303,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 159-row screen classifies no implementation-ready candidates,
-forty-six existing or partial overlaps, forty-six conditional or parked patterns,
-and sixty-seven exclusions. RPD-002's remote upload/backup residual is now parked
+The current 166-row screen classifies no implementation-ready candidates,
+forty-nine existing or partial overlaps, forty-six conditional or parked patterns,
+and seventy-one exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

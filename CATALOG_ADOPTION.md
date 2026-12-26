@@ -897,3 +897,10 @@ that each mapping covers the source's full scope and remains current.
 | sql-exact-phrase-prefix-table | FTS-143 | held | CP4325 | SQL CONTAINS_PHRASE can stream exact runs of 3–32 tokens using a bounded prefix table to recover overlaps. |
 | sql-aggregate-interval-gap | FTS-144 | excluded | CP4325 | At gap one, a x b y c matches a b c while a x y b c fails. Both spans have width five and two skipped words. |
 | sql-unordered-proximity | FTS-145 | excluded | CP4325 | CONTAINS_PROXIMITY rejects c b a for a b c even at gap two. Ignoring order admits a new row. |
+| journal-reclaim-floor | RPD-160 | excluded | CP4326 | size_based_gc_max_offset stops before crossing the excess. TestRPD160RetentionBoundaries/oneOver drops seven bytes when one byte over budget. |
+| journal-age-expiration | RPD-161 | excluded | CP4326 | time_based_gc_max_offset uses segment retention timestamps. The journal prunes by sequence, count and bytes even with reversed file ages. |
+| journal-empty-tail-delete | RPD-162 | excluded | CP4326 | remove_empty_segments closes and removes empty tail segments. The emptyTail case retains the final named archive at the exact byte limit. |
+| journal-newest-archive | RPD-163 | represented | CP4326 | request_eviction_until_offset requires more than one segment. Hatrie caps removal at archive count minus one even with a separate active file. |
+| journal-pinned-prefix | RPD-164 | represented | CP4326 | Reclaim categorization stops when the dirty offset exceeds max_removable. Hatrie stops at an inclusive outbox pin or beyond the minimum projection watermark. |
+| journal-combined-cutoff | RPD-165 | represented | CP4326 | retention_offset takes the greater size or time offset. Hatrie combines count and bytes by removing until both pass, subject to pins. |
+| journal-pressure-roll | RPD-166 | excluded | CP4326 | Reclaim categorization reports force_roll for an active segment within reach. Hatrie keeps active bytes outside pruneSegmentsLocked and rotates separately. |
