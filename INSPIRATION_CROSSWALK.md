@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 114 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 118 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 731-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 114 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 118 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-114)
+## FTS primary-catalog deduplication (FTS-001 through FTS-118)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -357,6 +357,10 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-112 | CH-U48 owns ranked search. | TT-024 stores positions without BM25. | CH-25 supplies postings. | No ranked union owner. | No text scorer. | MatchRankedInto rebuilds a bitmap when one term resolves. TestFTS112Ranked checks exact score bits, ties and repeated query weights while reusing that posting under the read lock. | Hold for time and bytes. CP4287 found five allocation wins and three ties. CH-U48 WAND and output reuse failed controls on different mechanisms. |
 | FTS-113 | CH-U48 owns the result heap. | TT-024 indexes positions. | CH-25 supplies postings. | No ranked heap builder. | No BM25 heap. | MatchRankedInto can append the first K ranked rows and heapify once when full. TestFTS113Nonfinite shows why custom K1 must retain insertion order. | Hold for time and bytes. CP4289 recorded six allocation wins and two ties. FTS-112 skips a posting union. The closed CH-U48 output and WAND trials changed different stages. |
 | FTS-114 | CH-U13 already stops on missing phrase terms. | TT-024 handles positional postings. | CH-25 owns MatchAllInto. | No matching token resolver. | No posting dictionary. | MatchAllInto resolves sorted tokens through a helper that skips misses for MatchAnyInto. TestFTS114Required checks stopping on the first absent required token and delaying ID storage until the first hit. | Hold for latency and bytes. CP4290 saved one allocation on the long first miss. Keep the unstable CH-U13 scratch controls closed. FTS-058 changes clause ordering and FTS-074 also covers distributed warmup. |
+| FTS-115 | CH-U09 caches full results. | CH-013 owns condition matches. | CH-25 postings have no query cache. | C207 owns versioned selections. | No SQL predicate cache. | SQLQueryConditionCache.get releases the lock before readers consume matches. A concurrent miss can finish later. TestSQLQueryConditionCacheDuplicateFill reproduces a write to a live selection. | CP4291 keeps equal fills allocation free and copies changed replacements. Preserve global recency and statistics. M248 stale publication remains closed. No timing claim. |
+| FTS-116 | CH-U09 caches full results. | CH-013 owns condition matches. | CH-25 postings have no query cache. | C207 owns versioned selections. | No SQL predicate cache. | sqlColumnarConditionMatches scans the whole batch on a miss. It has no lead iterator estimating the subset needed by a conjunction. | Exclude. Bypassing selected fills changes observable cache statistics. C020 cold overhead does not establish a lead cost. |
+| FTS-117 | CH-U09 caches full results. | CH-013 owns condition matches. | CH-25 postings have no query cache. | C207 owns versioned selections. | No SQL predicate cache. | SQLQueryConditionCache.put evicts the global oldest entry. With capacity two, two keys mapped to the same single-slot partition would evict one early. | Exclude. Different victims change subsequent hit counts. C020 measured reuse without establishing lock contention. |
+| FTS-118 | CH-U09 caches full results. | CH-013 owns condition matches. | CH-25 postings have no query cache. | C207 owns versioned selections. | No SQL predicate cache. | SQLQueryConditionCache keys include source versions. No segment close event identifies an unreachable version. Bounds and version tests cover retention and bypass. | Exclude. Guessing retirement changes Entries and reuse. Keep the M248 stale-result attempt closed and avoid a background lifecycle. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -384,7 +388,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 114 rows and maps 114/114 to the five
+The supplementary FTS inventory now has 118 rows and maps 118/118 to the five
 primary catalogs. The primary gross total is 731. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.

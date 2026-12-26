@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 114 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 118 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -129,6 +129,10 @@ are not Hatrie measurements.
 | FTS-112 | [Lucene BooleanQuery single scoring clause rewrite](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/BooleanQuery.java) | MatchRankedInto rebuilds a bitmap when one term resolves. TestFTS112Ranked checks exact score bits, ties and repeated query weights while reusing that posting under the read lock. | Hold for time and bytes. CP4287 found five allocation wins and three ties. CH-U48 WAND and output reuse failed controls on different mechanisms. |
 | FTS-113 | [Lucene PriorityQueue.addAll bottom-up heap construction](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/PriorityQueue.java) | MatchRankedInto can append the first K ranked rows and heapify once when full. TestFTS113Nonfinite shows why custom K1 must retain insertion order. | Hold for time and bytes. CP4289 recorded six allocation wins and two ties. FTS-112 skips a posting union. The closed CH-U48 output and WAND trials changed different stages. |
 | FTS-114 | [Lucene BooleanWeight.scorerSupplier stops at an absent required scorer](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/BooleanWeight.java) | MatchAllInto resolves sorted tokens through a helper that skips misses for MatchAnyInto. TestFTS114Required checks stopping on the first absent required token and delaying ID storage until the first hit. | Hold for latency and bytes. CP4290 saved one allocation on the long first miss. Keep the unstable CH-U13 scratch controls closed. FTS-058 changes clause ordering and FTS-074 also covers distributed warmup. |
+| FTS-115 | [Lucene LRUQueryCache: Skip duplicate cache publication](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/LRUQueryCache.java) | SQLQueryConditionCache.get releases the lock before readers consume matches. A concurrent miss can finish later. TestSQLQueryConditionCacheDuplicateFill reproduces a write to a live selection. | CP4291 keeps equal fills allocation free and copies changed replacements. Preserve global recency and statistics. M248 stale publication remains closed. No timing claim. |
+| FTS-116 | [Lucene LRUQueryCache: Bypass expensive cache construction relative to leadCost](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/LRUQueryCache.java) | sqlColumnarConditionMatches scans the whole batch on a miss. It has no lead iterator estimating the subset needed by a conjunction. | Exclude. Bypassing selected fills changes observable cache statistics. C020 cold overhead does not establish a lead cost. |
+| FTS-117 | [Lucene LRUQueryCache: Divide cache capacity across independent LRU partitions](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/LRUQueryCache.java) | SQLQueryConditionCache.put evicts the global oldest entry. With capacity two, two keys mapped to the same single-slot partition would evict one early. | Exclude. Different victims change subsequent hit counts. C020 measured reuse without establishing lock contention. |
+| FTS-118 | [Lucene LRUQueryCache: Queue stale segment entries for deferred cleanup](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/LRUQueryCache.java) | SQLQueryConditionCache keys include source versions. No segment close event identifies an unreachable version. Bounds and version tests cover retention and bypass. | Exclude. Guessing retirement changes Entries and reuse. Keep the M248 stale-result attempt closed and avoid a background lifecycle. |
 
 ## Screen result
 
@@ -379,6 +383,7 @@ CP4283 adds direct SQL bitmap membership for 111 rows.
 CP4287 adds ranked single-posting reuse for 112 rows.
 CP4289 adds ranked heap initialization for 113 rows.
 CP4290 adds required term lookup for 114 rows.
+CP4291 adds four Lucene cache mechanisms for 118 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

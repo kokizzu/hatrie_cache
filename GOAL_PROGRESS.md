@@ -70669,3 +70669,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Qualify time and bytes via fts114-paired when the host permits.
   At 03:06 load 16.45/12.97/12.15 with ten runnable exceeded the gate.
   No receipt claimed and no production edit.
+
+## CP4291 — FTS-115 to FTS-118 SQL condition cache — 2026-12-27
+
+- [x] Reviewed Lucene LRUQueryCache and C207 on 902d8d668.
+  Keep global eviction, admission and version retention. FTS-116 to
+  FTS-118 would change observable cache stats. UsageTrackingQueryCachingPolicy
+  overlaps FTS-030. Keep M248 closed.
+- [x] At 03:12 SGT five existing tests passed in 2.14s. A new reader
+  test failed in 17.61s with [1 2] instead of [0 2]. At 03:13 the race
+  detector caught slicecopy in put against the live reader (50.69s).
+  Adding allocation coverage left only the reader failure (16.94s).
+- [x] FTS-115 skips rewriting equal fills and copies differing values
+  into fresh storage. Reusing the old backing array even for identical
+  positions is unsafe. Keep the last fill and LRU promotion under lock.
+  Differing same-key replacements now pay for a private copy when old
+  capacity would have sufficed. This is required for reader isolation.
+- [x] At 03:14–03:15 the agent-tools test target for ./hat/hatSql
+  with RUN='^TestSQLQueryConditionCache' passed seven tests normally
+  (18.22s) and with GOFLAGS=-race (41.44s). Identical 1,024-position
+  fills allocated zero times before and after over 100 runs.
+  RUN='^TestSQL.*(Columnar|ConditionCache)' passed 179 tests in 2.34s.
+  Temporary audits remained clear. Load 13.22/12.84/12.28 exceeded
+  eight. No timing claim or new benchmark schedule.

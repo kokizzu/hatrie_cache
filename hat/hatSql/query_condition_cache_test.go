@@ -179,3 +179,55 @@ func TestSQLQueryConditionCacheBoundsEntriesAndMatches(t *testing.T) {
 		t.Fatalf("bounded cache stats = %#v, want %#v", got, want)
 	}
 }
+
+func TestSQLQueryConditionCacheEqualFillAllocations(t *testing.T) {
+	cache := NewSQLQueryConditionCache(2, 1024)
+	key := sqlQueryConditionCacheKey{version: "v1", rows: 2048}
+	matches := make([]int, 1024)
+	for i := range matches {
+		matches[i] = 2 * i
+	}
+	cache.put(key, matches)
+	if got := testing.AllocsPerRun(100, func() { cache.put(key, matches) }); got != 0 {
+		t.Fatalf("identical fill allocated %g times", got)
+	}
+}
+
+func TestSQLQueryConditionCacheDuplicateFill(t *testing.T) {
+	cache := NewSQLQueryConditionCache(2, 4)
+	key := sqlQueryConditionCacheKey{version: "v1", rows: 4}
+	cache.put(key, []int{0, 2})
+	reader, ok := cache.get(key)
+	if !ok || !reflect.DeepEqual(reader, []int{0, 2}) {
+		t.Fatal("missing initial selection")
+	}
+
+	// An earlier miss can finish after this reader has left the cache lock.
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for i := 0; i < 100; i++ {
+			cache.put(key, []int{0, 2})
+		}
+	}()
+	var sum int
+	for i := 0; i < 100; i++ {
+		sum += reader[1]
+	}
+	<-done
+	if sum != 200 {
+		t.Fatalf("reader sum = %d", sum)
+	}
+	replacement := []int{1}
+	cache.put(key, replacement)
+	replacement[0] = 3
+	if !reflect.DeepEqual(reader, []int{0, 2}) {
+		t.Fatalf("published selection changed to %v", reader)
+	}
+	if got, ok := cache.get(key); !ok || !reflect.DeepEqual(got, []int{1}) {
+		t.Fatalf("replacement = %v, hit = %t", got, ok)
+	}
+	if got := cache.Stats(); got != (SQLQueryConditionCacheStats{Entries: 1, Hits: 2}) {
+		t.Fatalf("unexpected stats %+v", got)
+	}
+}

@@ -2,6 +2,7 @@ package hatSql
 
 import (
 	"container/list"
+	"slices"
 	"sync"
 )
 
@@ -99,8 +100,13 @@ func (cache *SQLQueryConditionCache) put(key sqlQueryConditionCacheKey, matches 
 	cache.mu.Lock()
 	defer cache.mu.Unlock()
 	if entry, ok := cache.entries[key]; ok {
-		entry.matches = append(entry.matches[:0], matches...)
-		cache.entries[key] = entry
+		// Readers can still hold the published slice after get unlocks.
+		// Even copying identical positions into it races with those readers.
+		if !slices.Equal(entry.matches, matches) {
+			entry.matches = make([]int, len(matches))
+			copy(entry.matches, matches)
+			cache.entries[key] = entry
+		}
 		cache.order.MoveToFront(entry.order)
 		return
 	}
