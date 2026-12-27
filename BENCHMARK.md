@@ -57075,3 +57075,33 @@ additional range checks can cost CPU on fallback. Require a separate
 timing plan covering all eleven inputs, unchanged controls and a
 comparison with the sparse merge where applicable. No timing claimed.
 Keep fts148-001 closed and fts148-paired-002 independent.
+
+## CP4565 — 2026-12-28 — Disjoint ranked range timing plan 001
+
+Run `make fts148ranges-paired` on clean synchronized master after
+FTS-205 and host recovery. Use BenchmarkFTS148Plan with limit 10 and
+CP4564's inputs in order. Require exact parity and race checks for
+both builds. Keep the old eight-case range timing path closed and
+the FTS-148 sparse merge schedules separate.
+
+- Require the 32-CPU host, all load averages below eight, at most
+  eight runnable, two consecutive ready samples after compilation
+  and unchanged HEAD. Select one physical core after twelve 500 ms
+  intervals at most 5% busy on every thread. Monitor sibling activity
+  at most 5% after warmup and each pair. Pin one logical CPU and one P.
+- Run all primary/primary controls before any trial warmup. In each
+  phase warm each participating arm per case, then run eight alternating
+  AB/BA pairs of 200 ms arms per case. Require max/min at most 1.05
+  for each arm and the paired ratios. Every control pair must agree
+  within 5% with identical allocated bytes and allocation counts.
+- Require both median time and median paired ratio at most 90% of
+  baseline for separate, tiny, mixed and many. Cap both at 105% for
+  interleaved, overlap, repeated, dense, multi, three and single.
+  Reject any pair with increased B/op or allocations/op. Stop on a
+  failed case. Preserve controls.jsonl and comparison.jsonl under
+  recovery-artifacts/fts148ranges-001 once created. Never replay
+  a consumed schedule. Compare with the sparse merge on shared
+  applicable inputs before any promotion.
+
+Only simulated scheduling and untimed parity/race checks have run.
+There is no CPU measurement or production change.

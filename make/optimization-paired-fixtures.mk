@@ -52,9 +52,9 @@ fts150-parity fts150-race fts150-paired:
 fts149-parity fts149-race fts149-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
-.PHONY: fts148ranges-parity fts148ranges-race inspect-fts148ranges-frames fts148ranges-memory
+.PHONY: fts148ranges-parity fts148ranges-race fts148ranges-paired inspect-fts148ranges-frames fts148ranges-memory
 .PHONY: fts148-parity fts148-race fts148-paired
-fts148-parity fts148-race fts148-paired fts148ranges-parity fts148ranges-race:
+fts148-parity fts148-race fts148-paired fts148ranges-parity fts148ranges-race fts148ranges-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 .PHONY: fts208-parity fts208-race fts208-paired

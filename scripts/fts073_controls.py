@@ -436,6 +436,10 @@ FTS148RANGES = replace(
     FTS148, candidate="ranges", receipt=Path("recovery-artifacts/fts148ranges-001/controls.jsonl"),
     required=(*FTS148.required, "FTS148Ranges", *("FTS148Shapes/" + shape for shape in RANGE_SHAPES)))
 
+FTS148PLAN = replace(
+    FTS148RANGES, benchmark="BenchmarkFTS148Plan", cells=(*FTS148.cells, *RANGE_SHAPES),
+    parity_prefix="FTS148Plan/", quiet_core=True, core_intervals=12, wait_after_build=True)
+
 FTS147 = Protocol(
     "BenchmarkFTS147Window", ("three", "overlap", "eight", "pair", "single", "mixed", "multi", "sparse"),
     Path("recovery-artifacts/fts147-001/controls.jsonl"), "Test",
@@ -869,6 +873,7 @@ STRICT_TARGETS = {
     FTS150.benchmark: ("wide", "repeated", "boundary"),
     FTS149.benchmark: ("run", "alternating", "dense"),
     FTS148.benchmark: ("interleaved", "overlap", "separate"),
+    FTS148PLAN.benchmark: ("separate", "tiny", "mixed", "many"),
     FTS122.benchmark: ("exhausted", "third"),
     FTS123.benchmark: ("late", "third", "pastEnd"),
     FTS142.benchmark: ("shortfall", "broken", "late"),
@@ -3957,7 +3962,10 @@ def ranked_borrow_overlay(tmp):
 
 
 def ranked_ranges_overlay(tmp):
-    ranked_sparse_source()
+    source, _ = ranked_sparse_source()
+    fixture = source.with_name("fts148_ranges_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "35a4888f15807f95cb7c29a4da6c0cdbd863ef3284d4ce2f4997000a9a7cda69":
+        raise ValueError("review CP4565 ranked range workloads")
     helper = """
 // Only the headers are private. Payloads stay read-only under the ranking lock.
 func (index *TokenPostingsIndex) rankedRanges(terms []tokenPostingsRankTerm) RoaringBitmap {
@@ -4690,7 +4698,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
-    FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
+    FTS112.benchmark, FTS113.benchmark, FTS150.benchmark, FTS148PLAN.benchmark,
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,
     TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
     FTS127.benchmark, FTS128.benchmark, FTS129.benchmark, FTS133.benchmark,
@@ -5108,7 +5116,7 @@ if __name__ == "__main__":
     group.add_argument("--fts150map", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired", "paired-002"))
-    group.add_argument("--fts148ranges", choices=("parity", "race"))
+    group.add_argument("--fts148ranges", choices=("parity", "race", "paired"))
     group.add_argument("--fts148", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
     group.add_argument("--fts142", choices=("parity", "race", "paired"))
@@ -5443,7 +5451,8 @@ if __name__ == "__main__":
             ok = search_run(FTS149, phrase_pair_overlay, args.fts149)
             raise SystemExit(0 if ok else 1)
         if args.fts148ranges:
-            ok = paired_binaries(FTS148RANGES, ranked_ranges_overlay, True, args.fts148ranges == "race")
+            mode = args.fts148ranges
+            ok = paired_binaries(FTS148PLAN, ranked_ranges_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts148:
             ok = search_run(FTS148, ranked_sparse_overlay, args.fts148)

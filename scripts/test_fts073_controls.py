@@ -495,6 +495,22 @@ class Controls(unittest.TestCase):
         self.assertIn("FTS149Concurrent", gate.FTS149.required)
         self.assertIn("FTS149Lifecycle", gate.FTS149.required)
 
+    def test_ranked_range_schedule(self):
+        spec = gate.FTS148PLAN
+        self.assertEqual(spec.cells, (*gate.FTS148.cells, "tiny", "mixed", "many"))
+        self.assertEqual(spec.receipt.parent.name, "fts148ranges-001")
+        self.assertNotEqual(spec.benchmark, gate.FTS148.benchmark)
+        self.assertEqual(spec.required, gate.FTS148RANGES.required)
+        self.assertEqual(spec.parity_prefix, "FTS148Plan/")
+        self.check_position_gate(spec, gate.ranked_ranges_overlay,
+                                 ("separate", "tiny", "mixed", "many"), count=11)
+        passes = [f"--- PASS: Test{name} (0s)" for name in spec.required]
+        passes.extend(f"--- PASS: TestFTS148Plan/{cell} (0s)" for cell in spec.cells)
+        gate.verify_checks("\n".join(passes), spec)
+        for i in range(11):
+            with self.assertRaisesRegex(RuntimeError, "missing parity"):
+                gate.verify_checks("\n".join(passes[:-(i+1)] + passes[len(passes)-i:]), spec)
+
     def test_ranked_disjoint_ranges(self):
         spec = gate.FTS148RANGES
         self.assertIn("FTS148Ranges", spec.required)
@@ -1131,7 +1147,7 @@ class Controls(unittest.TestCase):
         self.check_position_gate(spec, gate.aligned_packing_overlay, spec.cells[:4], "500ms", retired="CP4473")
 
     pending_search = (gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS110MULTI, gate.FTS110CONTAINERS, gate.FTS205, gate.FTS206INIT, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
-                      gate.FTS208, gate.FTS002IDS, gate.FTS208REFS)
+                      gate.FTS208, gate.FTS002IDS, gate.FTS208REFS, gate.FTS148PLAN)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (count, 8, duration))
@@ -1819,7 +1835,7 @@ class Controls(unittest.TestCase):
                 self.check_pair(spec, gate.call_overlay)
 
     cached_pairs = (gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
-                    gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS151, gate.FTS159,
+                    gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS148, gate.FTS148PLAN, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS031LONG, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
@@ -1979,7 +1995,7 @@ class Controls(unittest.TestCase):
                 self.assertNotIn("build_cache", metadata)
             for arm in built:
                 self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
-            pairs = 8 if protocol.benchmark in ("BenchmarkFTS031Membership", "BenchmarkFTSBigQuery", "BenchmarkCHU13Scratch", "BenchmarkFTS109Public", "BenchmarkFTS110Count",
+            pairs = 8 if protocol.benchmark in ("BenchmarkFTS148Plan", "BenchmarkFTS031Membership", "BenchmarkFTSBigQuery", "BenchmarkCHU13Scratch", "BenchmarkFTS109Public", "BenchmarkFTS110Count",
                                                 "BenchmarkFTS109Unary", "BenchmarkFTS109Disjoint", "BenchmarkFTS109Mixed", "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
                                                 "BenchmarkRPD102Pull", "BenchmarkRPD202History", "BenchmarkRPD202Decode", "BenchmarkFTS112Ranked",
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS208Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",

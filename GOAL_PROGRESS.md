@@ -74958,3 +74958,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Verified run directories absent.
 - [ ] Separate timing plan needed for all eleven inputs. Load
   16.44/15.66/16.18 exceeded eight. No production change.
+
+## CP4565 — 2026-12-28 03:48 SGT — Disjoint range timing registration
+
+- [x] test-fts073-controls failed on missing FTS148PLAN (10.26s).
+  The mock expected ten pairs, 473 calls, for an unlisted benchmark
+  (10.98s). Registered eight pairs, 385 calls. All 198 tests passed
+  in 10.58s. A resource mismatch on control call 187 stopped the
+  simulation before trial warmup. Missing parity failed for each case.
+- [x] fts148ranges-parity passed in 9.09s (4.17/4.22s builds).
+  fts148ranges-race passed in 26.52s (9.47/9.53s builds). Both
+  builds verified eleven cases and ten additional checks. Scratch
+  absent. Dry run confirmed the paired target dispatch.
+- [ ] After FTS-205 and host recovery use the CP4565 plan in
+  BENCHMARK.md. Load 14.81/14.72/15.66 exceeded eight. No receipt.

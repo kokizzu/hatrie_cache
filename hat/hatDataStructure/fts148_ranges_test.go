@@ -36,7 +36,7 @@ func TestFTS148Ranges(t *testing.T) {
 
 var rankedRangeShapes = []string{"tiny", "mixed", "many"}
 
-func rankedRangeFixture(t *testing.T, shape string) (*TokenPostingsIndex, string) {
+func rankedRangeFixture(t testing.TB, shape string) (*TokenPostingsIndex, string) {
 	idx := NewRankedTokenPostingsIndex()
 	switch shape {
 	case "tiny":
@@ -72,6 +72,28 @@ func TestFTS148Shapes(t *testing.T) {
 				}
 			})
 			t.Logf("FTS148 %s allocs=%.0f", shape, n)
+		})
+	}
+}
+
+// Reuse the two established suites under the same selector as the timing plan.
+func TestFTS148Plan(t *testing.T) {
+	TestFTS148Sparse(t)
+	TestFTS148Shapes(t)
+}
+
+func BenchmarkFTS148Plan(b *testing.B) {
+	BenchmarkFTS148Sparse(b)
+	for _, shape := range rankedRangeShapes {
+		b.Run(shape, func(b *testing.B) {
+			idx, q := rankedRangeFixture(b, shape)
+			opts := TokenPostingsRankOptions{Limit: 10}
+			b.ReportAllocs()
+			for b.Loop() {
+				if _, err := idx.MatchRanked(q, opts); err != nil {
+					b.Fatal(err)
+				}
+			}
 		})
 	}
 }
