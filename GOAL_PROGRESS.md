@@ -75357,3 +75357,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   empty scratch audits and both exact receipt exclusions.
 - [ ] Run sql-consume-paired 002 after FTS-205 and host recovery.
   Load 17.07/13.96/13.44 exceeded eight. Dry run only. Keep 001 closed.
+
+## CP4593 — 2026-12-28 06:02 SGT — Check FTS-205 evidence before SQL timing
+
+- [x] make test-sql-secondary-controls passed 19 baseline tests
+  (1.18s). New tests reproduced acceptance of missing pairs,
+  reversed arms and summaries inconsistent with measurements (1.85s).
+  Replay eight alternating pairs and their host record per reported
+  workload through the original stability rule for completed and
+  rejected phases. Preserve CP4532 interrupted-run handling.
+- [x] Passed 21 tests in 1.75s, then 22 in 1.79s with invalid time,
+  misplaced host and valid comparison rejection checks. Synthetic
+  receipts only. Dependency scratch and temp audits empty.
+- [ ] FTS-205 still needs quiet host controls. No live receipt.
+  Load 17.10/15.10/13.95 exceeded eight. No timing or production edit.

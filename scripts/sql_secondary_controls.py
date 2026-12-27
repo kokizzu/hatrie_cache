@@ -4,6 +4,7 @@ import argparse
 from dataclasses import dataclass
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -271,6 +272,36 @@ def run(tmp, mode, record, head=None):
     return wins
 
 
+def verify_ranked_pairs(body, phase, summary):
+    """Replay FTS-205's alternating measurements without rerunning the benchmark."""
+    spec = gate.FTS205
+    if len(body) != len(summary) * spec.pairs * 3:
+        raise ValueError("wrong FTS-205 record count")
+    records = iter(body)
+    for cell in spec.cells[:len(summary)]:
+        pairs = []
+        for pair in range(1, spec.pairs + 1):
+            values = {}
+            for arm in ("AB" if pair % 2 else "BA"):
+                row = json.loads(next(records))
+                if (not isinstance(row, dict) or row.get("cell") != cell or
+                        row.get("pair") != pair or row.get("arm") != arm):
+                    raise ValueError("unexpected FTS-205 measurement order")
+                sample = row.get("measurement")
+                if (not isinstance(sample, list) or len(sample) != 3 or
+                        type(sample[0]) not in (float, int) or not math.isfinite(sample[0]) or
+                        sample[0] <= 0 or any(type(x) is not int or x < 0 for x in sample[1:])):
+                    raise ValueError("invalid FTS-205 measurement")
+                values[arm] = sample
+            host = json.loads(next(records))
+            if (not isinstance(host, dict) or host.get("cell") != cell or
+                    host.get("pair") != pair or not isinstance(host.get("host"), dict)):
+                raise ValueError("missing FTS-205 pair check")
+            pairs.append((values["A"], values["B"]))
+        if gate.stable(pairs, cell if phase == "comparison" else None, spec) is not summary[cell]:
+            raise ValueError("FTS-205 summary disagrees with measurements")
+
+
 def ranked_phase(path, phase):
     rows = path.read_text(encoding="utf-8").splitlines()
     if not rows:
@@ -296,6 +327,8 @@ def ranked_phase(path, phase):
             raise ValueError("invalid FTS-205 rejection")
     elif status != "incomplete" or "reason" not in result:
         raise RuntimeError("FTS-205 still in progress")
+    if status in ("finished", "rejected"):
+        verify_ranked_pairs(rows[1:-1], phase, result["stable"])
     return identity, status
 
 

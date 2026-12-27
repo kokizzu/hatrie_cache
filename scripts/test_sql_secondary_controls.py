@@ -103,6 +103,40 @@ class RankedDependency(unittest.TestCase):
         self.assertFalse(self.comparison.exists())
         control.require_fts205()
 
+    def test_terminal_summary_requires_matching_pairs(self):
+        self.assertTrue(self.schedule(lambda key: (85 if key.endswith("/typed") else 100, 32, 1)))
+        for path in (self.path, self.comparison):
+            original = path.read_text()
+            rows = original.splitlines()
+            changed = json.loads(rows[2])
+            changed["measurement"][0] = 300
+            for case, body in (
+                    ("summary only", []),
+                    ("missing host", rows[1:3] + rows[4:-1]),
+                    ("wrong host pair", [*rows[1:3], rows[6], *rows[4:-1]]),
+                    ("zero time", [json.dumps(dict(json.loads(rows[1]), measurement=[0, 32, 1])),
+                                   *rows[2:-1]]),
+                    ("reversed arms", [rows[2], rows[1], *rows[3:-1]]),
+                    ("unstable", [rows[1], json.dumps(changed), *rows[3:-1]]),
+                    ("duplicate", [rows[1], *rows[1:-1]])):
+                with self.subTest(phase=path.name, case=case):
+                    path.write_text("\n".join([rows[0], *body, rows[-1]]) + "\n")
+                    with self.assertRaises(ValueError):
+                        control.require_fts205()
+            path.write_text(original)
+        self.assertEqual(control.require_fts205()["status"], "finished")
+
+    def test_measured_comparison_rejection_unblocks_queue(self):
+        self.assertFalse(self.schedule(lambda key: (100.5, 32, 1)))
+        self.assertEqual(control.require_fts205()["status"], "rejected")
+
+    def test_rejected_controls_require_measured_failure(self):
+        samples = [(100, 32, 1)] * len(self.spec.cells) + [(100, 32, 1), (110, 32, 1)] * self.spec.pairs
+        self.assertFalse(self.schedule(Mock(side_effect=samples)))
+        self.path.write_text(self.path.read_text().replace("[110, 32, 1]", "[100, 32, 1]"))
+        with self.assertRaises(ValueError):
+            control.require_fts205()
+
     def test_no_header_is_not_a_terminal_receipt(self):
         self.path.write_text('{"status":"rejected"}\n')
         with self.assertRaises(ValueError):
