@@ -42,8 +42,12 @@ WIDTH = replace(TAIL, candidate="width", receipt=Path("recovery-artifacts/chu13w
 
 QUERY_CASES = ("pair", "fit", "spill", "sixteen", "seventeen", "long", "wide")
 QUERY = replace(WIDTH, candidate="queryBound", receipt=Path("recovery-artifacts/chu13query-002/controls.jsonl"),
-                required=WIDTH.required + ("CHU13QueryBytes",) + tuple("CHU13QueryBytes/" + c for c in QUERY_CASES),
-                test_pattern=WIDTH.test_pattern.replace("CHU13Width", "CHU13Width|CHU13QueryBytes"))
+                benchmark="BenchmarkCHU13QueryPlan", duration="200ms", iterations=(),
+                cells=tuple(api + c for api in ("append", "visit") for c in QUERY_CASES),
+                parity_prefix="CHU13QueryPlan/",
+                required=WIDTH.required + ("CHU13QueryBytes",) + tuple("CHU13QueryBytes/" + c for c in QUERY_CASES)
+                + tuple("CHU13Scratch/" + c for c in WIDTH.cells),
+                test_pattern=WIDTH.test_pattern.replace("CHU13Width", "CHU13Width|CHU13QueryBytes|CHU13QueryPlan"))
 
 
 def query_overlay(tmp):
@@ -51,8 +55,8 @@ def query_overlay(tmp):
     raw = source.read_bytes()
     fixture = source.with_name("chu13_query_bytes_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "80207575a8f214114244efa56a2b70cbb6516d7eb2c29fc40b150b4e6d214816"
-            or hashlib.sha256(fixture).hexdigest() != "bc145cc4b75b42b40de7e4a149aafaf7b1ca0dd7085ea7502bd066900ff4fdc7"):
-        raise RuntimeError("review CP4573 phrase query inputs")
+            or hashlib.sha256(fixture).hexdigest() != "2627e2cc5a362a4005bdc4207cc0ec38a53159da63499a6226e7216c8f8b41d7"):
+        raise RuntimeError("review CP4574 phrase query inputs")
     text = raw.decode()
     encode = """phraseBytes := make([]byte, 0, 16)
 	// Eight IDs of at most two bytes each cannot spill this buffer.
@@ -316,7 +320,7 @@ def main():
     group.add_argument("--packed", choices=("frames", "race", "paired"))
     group.add_argument("--staged", choices=("frames", "race"))
     group.add_argument("--width", choices=("frames",))
-    group.add_argument("--query", choices=("frames", "race", "memory"))
+    group.add_argument("--query", choices=("frames", "race", "memory", "paired"))
     group.add_argument("--tail", choices=("frames", "race", "paired", "memory"))
     args = parser.parse_args()
     spec, build = (PACKED, packed_overlay) if args.packed else (SPEC, overlay)
@@ -331,13 +335,12 @@ def main():
     mode = args.query or args.width or args.tail or args.staged or args.packed
     if mode == "memory":
         if args.query:
-            cells = tuple(api + cell for api in ("append", "visit") for cell in QUERY_CASES)
-            compare_query_memory(spec, build, "phrase", profile_cells=cells)
+            compare_query_memory(spec, build, "phrase")
             return
         compare_memory()
         return
     if mode == "paired":
-        if spec == TAIL:
+        if spec in (TAIL, QUERY):
             raise SystemExit(0 if paired_binaries(spec, build) else 1)
         raise SystemExit("packed timing closed by CP4424 and CP4430")
     if mode == "race":

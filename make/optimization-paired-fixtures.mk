@@ -334,11 +334,11 @@ inspect-chu13-staged:
 chu13staged-race:
 	python3 -B scripts/phrase_upsert_frames.py --staged race
 
-.PHONY: inspect-chu13-query chu13query-race chu13query-memory
+.PHONY: inspect-chu13-query chu13query-race chu13query-memory chu13query-paired
 inspect-chu13-query:
 	python3 -B scripts/phrase_upsert_frames.py --query frames
 
-chu13query-race chu13query-memory:
+chu13query-race chu13query-memory chu13query-paired:
 	python3 -B scripts/phrase_upsert_frames.py --query $(subst chu13query-,,$@)
 
 .PHONY: inspect-chu13-width

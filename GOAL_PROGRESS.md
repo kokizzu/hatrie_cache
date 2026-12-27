@@ -75088,5 +75088,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   chu13query-memory in 4.12s (0.49/0.51s) and chu13query-race in
   34.12s (9.40/9.90s). Eight workloads and twenty extra checks per
   arm. Four reductions and ten ties. Scratch verified absent.
-- [ ] Register independent phrase read timing for 002. Run after
+- [x] CP4574 registered independent phrase read timing for 002. Run after
   FTS-205 and host recovery. Load 14.38/14.50/13.93 exceeded eight.
+
+## CP4574 — 2026-12-28 04:33 SGT — Phrase read controls
+
+- [x] The new schedule test failed in 13.43s on the inherited update
+  benchmark. TestCHU13QueryPlan and TestCHU13QueryBytes passed 23
+  baseline checks in 3.94s. test-fts073-controls passed 204 in 10.95s
+  and test-rpd197-frames passed 73 in 0.50s. The mock schedule verifies
+  238 primary-only calls before trial warmup and 490 calls overall.
+- [x] Changed fixture and parity requirements warranted rechecking both
+  builds. inspect-chu13-query took 10.98s (builds 0.60/3.98s),
+  chu13query-memory 4.20s (0.50/0.47s), chu13query-race 33.04s
+  (9.25/9.11s). Both passed 14 workloads and 28 extra checks.
+  CP4573 frames and bytes reproduced. Scratch verified absent.
+- [ ] Run chu13query-paired 002 after FTS-205 and host recovery.
+  Load 13.34/14.50/14.11 exceeded eight. Only dry-run dispatch
+  checked. No timing receipt or production change.

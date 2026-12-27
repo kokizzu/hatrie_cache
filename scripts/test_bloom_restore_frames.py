@@ -686,7 +686,7 @@ class BloomFrameTests(unittest.TestCase):
             phrase.main()
         spec, overlay, kind = run.call_args.args
         self.assertEqual((overlay, kind), (phrase.query_overlay, "phrase"))
-        cells = run.call_args.kwargs["profile_cells"]
+        cells = spec.cells
         self.assertEqual(len(set(cells)), 14)
         self.assertIn("visitwide", cells)
         for cell in cells:

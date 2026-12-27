@@ -12,6 +12,27 @@ import phrase_upsert_frames as phrase
 
 
 class Controls(unittest.TestCase):
+    def test_phrase_query_schedule(self):
+        spec = phrase.QUERY
+        self.assertEqual(spec.benchmark, "BenchmarkCHU13QueryPlan")
+        self.assertEqual(spec.cells, tuple(api + c for api in ("append", "visit")
+                                           for c in ("pair", "fit", "spill", "sixteen", "seventeen", "long", "wide")))
+        self.assertEqual(spec.receipt.parent.name, "chu13query-002")
+        self.assertEqual(spec.iterations, ())
+        self.assertEqual(spec.parity_prefix, "CHU13QueryPlan/")
+        self.assertTrue(set("CHU13Scratch/" + c for c in phrase.WIDTH.cells).issubset(spec.required))
+        self.check_position_gate(spec, phrase.query_overlay,
+                                 ("appendpair", "appendfit", "visitpair", "visitfit"), count=14)
+        with (patch.object(gate, "check_host", side_effect=AssertionError("unexpected host check")),
+              self.assertRaisesRegex(RuntimeError, "CP4573")):
+            gate.paired_binaries(replace(spec, candidate="queryBytes"), phrase.query_overlay)
+        with (patch("sys.argv", ["phrase_upsert_frames.py", "--query", "paired"]),
+              patch.object(phrase.os, "umask"), patch.object(phrase, "paired_binaries", return_value=True) as run,
+              self.assertRaises(SystemExit) as done):
+            phrase.main()
+        self.assertEqual(done.exception.code, 0)
+        run.assert_called_once_with(spec, phrase.query_overlay)
+
     def test_prefix_scan_schedule(self):
         spec = prefix.SCAN
         self.assertEqual(spec.cells, tuple(prefix.CASES))
@@ -1219,7 +1240,7 @@ class Controls(unittest.TestCase):
         self.check_position_gate(spec, gate.aligned_packing_overlay, spec.cells[:4], "500ms", retired="CP4473")
 
     pending_search = (gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS110MULTI, gate.FTS110CONTAINERS, gate.FTS205, gate.FTS206INIT, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
-                      gate.FTS208, gate.FTS002IDS, gate.FTS208REFS, gate.FTS148PLAN, gate.FTS147GROUPPLAN)
+                      gate.FTS208, gate.FTS002IDS, gate.FTS208REFS, gate.FTS148PLAN, gate.FTS147GROUPPLAN, phrase.QUERY)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (count, 8, duration))
@@ -1906,7 +1927,7 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
+    cached_pairs = (phrase.QUERY, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS147PLAN, gate.FTS147GROUPPLAN, gate.FTS148, gate.FTS148PLAN, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
@@ -2067,7 +2088,7 @@ class Controls(unittest.TestCase):
                 self.assertNotIn("build_cache", metadata)
             for arm in built:
                 self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
-            pairs = 8 if protocol.benchmark in ("BenchmarkFTS147GroupPlan", "BenchmarkFTS147CursorPlan", "BenchmarkFTS148Plan", "BenchmarkFTS031Membership", "BenchmarkFTSBigQuery", "BenchmarkCHU13Scratch", "BenchmarkFTS109Public", "BenchmarkFTS110Count",
+            pairs = 8 if protocol.benchmark in ("BenchmarkCHU13QueryPlan", "BenchmarkFTS147GroupPlan", "BenchmarkFTS147CursorPlan", "BenchmarkFTS148Plan", "BenchmarkFTS031Membership", "BenchmarkFTSBigQuery", "BenchmarkCHU13Scratch", "BenchmarkFTS109Public", "BenchmarkFTS110Count",
                                                 "BenchmarkFTS109Unary", "BenchmarkFTS109Disjoint", "BenchmarkFTS109Mixed", "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
                                                 "BenchmarkRPD102Pull", "BenchmarkRPD202History", "BenchmarkRPD202Decode", "BenchmarkFTS112Ranked",
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS208Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",

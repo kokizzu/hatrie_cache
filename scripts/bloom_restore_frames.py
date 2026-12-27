@@ -159,12 +159,10 @@ def audit_ranked_splits(arm, binary, env):
     return samples
 
 
-def compare_query_memory(spec, overlay, kind, *, profile_cells=None):
+def compare_query_memory(spec, overlay, kind):
     samples = {}
     allocations = {}
     cells = spec.cells + RANGE_SHAPES if spec == FTS148RANGES else spec.cells
-    if profile_cells is not None:
-        cells = profile_cells
 
     def inspect(arm, binary, env):
         if spec == FTS109MIXED:

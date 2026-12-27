@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-func phraseQueryIndex(t *testing.T) *TokenPostingsIndex {
+func phraseQueryIndex(t testing.TB) *TokenPostingsIndex {
 	idx := NewTokenPostingsIndexWithPhrases()
 	for i := range uint32(130) {
 		idx.Upsert(i+1, fmt.Sprintf("seed%d", i))
@@ -33,7 +33,7 @@ var phraseQueryCases = []struct {
 	{"wide", strings.Repeat("seed16384 ", 8)},
 }
 
-func seedWideQuery(t *testing.T, idx *TokenPostingsIndex, name string) {
+func seedWideQuery(t testing.TB, idx *TokenPostingsIndex, name string) {
 	if name != "wide" {
 		return
 	}
@@ -42,6 +42,58 @@ func seedWideQuery(t *testing.T, idx *TokenPostingsIndex, name string) {
 	}
 	if idx.termIDs["seed16384"] < 16384 {
 		t.Fatal("fixture needs a three-byte ID")
+	}
+}
+
+// Use the same one-row queries and reusable destination as the byte profiles.
+func phraseQueryRun(t testing.TB, api, name, query string) func() bool {
+	idx := phraseQueryIndex(t)
+	seedWideQuery(t, idx, name)
+	idx.Upsert(0, query)
+	if api == "append" {
+		dst := make([]uint32, 0, 8)
+		return func() bool {
+			got := idx.MatchPhraseInto(dst, query)
+			return len(got) == 1 && got[0] == 0
+		}
+	}
+	return func() bool {
+		count := 0
+		return idx.VisitPhrase(query, func(row uint32) bool {
+			count++
+			return row == 0
+		}) && count == 1
+	}
+}
+
+func TestCHU13QueryPlan(t *testing.T) {
+	for _, api := range []string{"append", "visit"} {
+		for _, tc := range phraseQueryCases {
+			t.Run(api+tc.name, func(t *testing.T) {
+				run := phraseQueryRun(t, api, tc.name, tc.query)
+				for range 8 {
+					if !run() {
+						t.Fatal("expected exactly row zero")
+					}
+				}
+			})
+		}
+	}
+}
+
+func BenchmarkCHU13QueryPlan(b *testing.B) {
+	for _, api := range []string{"append", "visit"} {
+		for _, tc := range phraseQueryCases {
+			b.Run(api+tc.name, func(b *testing.B) {
+				run := phraseQueryRun(b, api, tc.name, tc.query)
+				b.ReportAllocs()
+				for b.Loop() {
+					if !run() {
+						b.Fatal("expected exactly row zero")
+					}
+				}
+			})
+		}
 	}
 }
 

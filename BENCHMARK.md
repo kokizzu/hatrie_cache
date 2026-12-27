@@ -57397,3 +57397,29 @@ the shared candidate visitor. The wide fallback uses ID 16384.
 Hold 002 for independent CPU qualification on both APIs, including
 the fallback cases. Require stable unchanged controls first.
 No timing or production change.
+
+## CP4574 — CH-U13 read timing registration, 2026-12-28
+
+After FTS-205 and sustained host recovery, use chu13query-paired
+once for layout 002. Keep CP4573 layout 001 closed. The new
+BenchmarkCHU13QueryPlan measures MatchPhraseInto with a reusable
+eight-row destination and VisitPhrase with a counting callback.
+Each call must yield exactly row zero. Build the one-match fixture
+outside the loop and use the seven CP4573 queries for each API.
+The updated builds reproduced every byte and frame value above.
+
+Require synchronized primary, all three loads below eight, at most
+eight runnable tasks on 32 CPUs, a quiet core over twelve half-second
+intervals and continued sibling monitoring. Require 14 parity cases
+and 28 additional checks per build, then two ready samples and an
+unchanged source before warmup. Pin one P. Alternate AB/BA across
+eight pairs of 200 ms per arm per case. Warm each case first.
+
+Complete all primary versus primary controls before candidate warmup.
+Each control ratio must be within 5% of one with identical bytes and
+allocations. In both phases require max/min at most 1.05 for both
+time series and their ratios. Require both the ratio of medians and
+the median paired ratio at most 0.90 for pair and fit on each API,
+and at most 1.05 for spill, sixteen, seventeen, long and wide.
+Reject any pair with allocation or byte growth. Stop at the first
+failed case and preserve the receipt. No CPU data collected.
