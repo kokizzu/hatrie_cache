@@ -161,6 +161,14 @@ fts194-parity fts194-race fts194-paired:
 fts194count-parity fts194count-race fts194count-paired fts194count-paired-002 fts194count-memory:
 	python3 -B scripts/fts073_controls.py --fts194count $(patsubst fts194count-%,%,$@)
 
+.PHONY: test-sql-contains-allocation-sites
+test-sql-contains-allocation-sites:
+	python3 -B scripts/fts073_controls.py --contains-sites
+
+.PHONY: test-sql-contains-allocation-batches
+test-sql-contains-allocation-batches:
+	python3 -B scripts/fts073_controls.py --contains-batches
+
 .PHONY: fts135-parity fts135-race fts135-paired
 fts135-parity fts135-race fts135-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)

@@ -73441,3 +73441,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   make -n fts151-paired-002 selected the new mode. Scratch empty.
 - [ ] Run fts151-paired-002 only after host recovery. Load
   11.23/12.02/12.29 exceeded eight. No receipt or production edit.
+
+## CP4461 — 2026-12-27 18:53 SGT — SQL CONTAINS variance
+
+- [x] On b3c651c0c, TestFTS135SQL and TestFTS135Membership passed
+  ten checks first (2.08s). test-sql-contains-allocation-batches
+  passed 128 batches (21.44s). Pausing GC still left five cases
+  with variable integer bytes per query. Shared regex runner
+  regression passed 32 batches (3.17s). Allocation-site profiling
+  (19.87s) traced observed differences to four resolver checks.
+  See BENCHMARK.md. All temporary paths and cleanup audits empty.
+- [ ] Check a longer resolver warmup before timing. Keep FTS-135
+  schedule 001 closed. No production or candidate changes.

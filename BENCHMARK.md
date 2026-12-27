@@ -53922,3 +53922,58 @@ median paired ratio on numeric, identifiers and punctuation, at
 most 5% higher elsewhere and no resource growth on any pair. Stop
 on the first failed case. Static cost remains 256 bytes plus table
 initialization. Time and bytes per operation remain unqualified.
+
+### CP4461 — FTS-135 unchanged SQL allocation variance (2026-12-27)
+
+CP4399 stopped on different byte counts for identical SQL inputs.
+On b3c651c0c with Go 1.26.11 linux/amd64, make
+test-sql-contains-allocation-batches ran eight pairs per case
+on one P, alternating which GC mode ran first. Each batch began
+with a forced collection and one uncounted query. Every query
+checked all 65 outputs. Shorter batches bound memory for 256-word
+inputs. Ranges are process-wide totals over the stated number of
+queries. The last column counts distinct integer bytes per query
+over eight batches, one block per distinct value.
+
+| Case | Queries | GC | Bytes | Allocations | Collections | Integer B/op | Distinct |
+|---|---:|---|---:|---:|---:|---:|---|
+| early | 64 | on | 29111808–29111928 | 75648–75651 | 9–10 | 454872–454873 | 2 ██ |
+| early | 64 | paused | 29111832–29111928 | 75649–75651 | 0 | 454872–454873 | 2 ██ |
+| late | 8 | on | 29902528–29902600 | 14064–14067 | 10 | 3737816–3737825 | 4 ████ |
+| late | 8 | paused | 29902552–29902576 | 14065–14066 | 0 | 3737819–3737822 | 2 ██ |
+| absent | 8 | on | 29902552–29902600 | 14065–14066 | 9–10 | 3737819–3737825 | 3 ███ |
+| absent | 8 | paused | 29902552–29902576 | 14065–14066 | 0 | 3737819–3737822 | 2 ██ |
+| eight | 8 | on | 30001624–30001648 | 14065–14066 | 10 | 3750203–3750206 | 2 ██ |
+| eight | 8 | paused | 30001624–30001648 | 14065–14066 | 0 | 3750203–3750206 | 2 ██ |
+| nine | 64 | on | 31905304–31905376 | 87937–87940 | 10–11 | 498520–498521 | 2 ██ |
+| nine | 64 | paused | 31905304–31905328 | 87937–87938 | 0 | 498520 | 1 █ |
+| single32 | 64 | on | 28979736–28979760 | 75649–75650 | 9–10 | 452808 | 1 █ |
+| single32 | 64 | paused | 28979736–28979760 | 75649–75650 | 0 | 452808 | 1 █ |
+| single256 | 8 | on | 29886040–29886088 | 14065–14066 | 9–10 | 3735755–3735761 | 3 ███ |
+| single256 | 8 | paused | 29886040–29886064 | 14065–14066 | 0 | 3735755–3735758 | 2 ██ |
+| unicode | 64 | on | 5094912 | 42880 | 1–2 | 79608 | 1 █ |
+| unicode | 64 | paused | 5094912 | 42880 | 0 | 79608 | 1 █ |
+
+Even without collections, early varied by one byte per query and
+five cases had multiple integer byte counts. Reject fixed batches
+with GC paused as a sufficient solution. Keep the exact gate.
+
+In a separate primary process, make test-sql-contains-allocation-sites
+profiled all allocations with one P and automatic GC paused. Group
+stacks containing the query loop by their first SQL frame and take
+successive differences after three forced collections per snapshot.
+
+| Case | Queries | Batch 1 bytes | Batch 2 | Batch 3 | Batch 4 |
+|---|---:|---:|---:|---:|---:|
+| early | 64 | 29111920 | 29111808 | 29111808 | 29111808 |
+| late | 8 | 29902528 | 29902528 | 29902528 | 29902624 |
+
+All observed changes in this profile were at resolver checks.
+Early lost 48 bytes at query.go:14048 and 64 at
+m052p_auto_native_dataflow.go:264 after batch one. Late added
+48 bytes each at query.go:8978 and sql_snapshot_provider.go:22
+in batch four. These type assertions and the type switch are
+consistent with probabilistic cache updates in Go runtime/iface.go
+(typeAssert and interfaceSwitch). The profile cannot attribute the
+historical CP4399 sample. Test a longer resolver warmup separately
+before proposing new timing controls. No candidate or timing run.

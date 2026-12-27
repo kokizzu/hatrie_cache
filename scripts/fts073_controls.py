@@ -3300,20 +3300,22 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
             print(f"cleanup_preview={tmp}")
 
 
-def regex_batches():
+def sql_batches(contains, sites=False):
     """Inspect primary allocations without running either timing schedule."""
-    name = "TestSQLRegexAllocationBatches"
-    with tempfile.TemporaryDirectory(prefix="sql-regex-batches-", dir="/tmp") as tmp:
+    kind = "Contains" if contains else "Regex"
+    name = "TestSQLContainsAllocationSites" if sites else f"TestSQL{kind}AllocationBatches"
+    with tempfile.TemporaryDirectory(prefix=f"sql-{kind.lower()}-batches-", dir="/tmp") as tmp:
         try:
-            env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOWORK="off",
-                       GOFLAGS="", HATRIE_REGEX_BATCHES="1")
+            env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOWORK="off", GOFLAGS="")
+            env["HATRIE_CONTAINS_SITES" if sites else f"HATRIE_{kind.upper()}_BATCHES"] = "1"
+            flags = ["-memprofilerate=1"] if sites else []
             output = subprocess.check_output(
                 ["go", "test", "-mod=readonly", "-count=1", "-cpu=1", "-v",
-                 "-run", "^" + name + "$", "./hat/hatSql"],
+                 *flags, "-run", "^" + name + "$", "./hat/hatSql"],
                 env=env, text=True, stderr=subprocess.STDOUT)
             print(output)
             if "--- PASS: " + name + " " not in output:
-                raise RuntimeError("missing regex allocation batches")
+                raise RuntimeError(f"missing {kind} allocation batches")
         except subprocess.CalledProcessError as error:
             print(error.output)
             raise
@@ -3491,6 +3493,8 @@ if __name__ == "__main__":
         group.add_argument("--" + key, dest="spec", action="store_const", const=protocol)
     group.add_argument("--tr31", dest="spec", action="store_const", const=TR31)
     group.add_argument("--regex-batches", action="store_true")
+    group.add_argument("--contains-batches", action="store_true")
+    group.add_argument("--contains-sites", action="store_true")
     group.add_argument("--tr31-parity", action="store_true")
     group.add_argument("--bitmap-json", dest="spec", action="store_const", const=BITMAP)
     group.add_argument("--bitmap-json-parity", action="store_true")
@@ -3503,8 +3507,8 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
-        if args.regex_batches:
-            regex_batches()
+        if args.regex_batches or args.contains_batches or args.contains_sites:
+            sql_batches(args.contains_batches or args.contains_sites, args.contains_sites)
             raise SystemExit(0)
         if args.tr31_parity:
             raise SystemExit(0 if run(TR31, parity_only=True) else 1)
