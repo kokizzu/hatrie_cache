@@ -1,4 +1,6 @@
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import bloom_restore_frames as frames
@@ -7,6 +9,28 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_numeric_alternatives(self):
+        original = Path("hat/hatCodec/bitpacked_numeric.go").read_text()
+        for name in ("rpd204inline", "rpd205advance"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                base, _, roots, _ = sql.NUMERIC[name[:6]]
+                spec, overlay, symbols, helper = sql.NUMERIC[name]
+                self.assertEqual((symbols, helper), (roots, None))
+                self.assertNotEqual(spec.receipt, base.receipt)
+                self.assertEqual((spec.cells, spec.required), (base.cells, base.required))
+                overlay(tmp)
+                trial = (Path(tmp) / "bitpacked_numeric.go").read_text()
+                self.assertNotIn("compactUint64EncodeBitPackedValues", trial)
+                start = trial.index("\tswitch width {")
+                end = trial.index("\n\t}\n", start) + 4
+                self.assertEqual(trial[:start] + trial[end:], original)
+                for size in (2, 4, 8):
+                    if name == "rpd204inline":
+                        self.assertIn(f"PutUint{size*8}(payload[i*{size}:]", trial)
+                    else:
+                        self.assertIn(f"Uint{size*8}(payload)", trial)
+                        self.assertIn(f"payload = payload[{size}:]", trial)
+
     def test_codec_saved_bp_only(self):
         helper = "compactUint64EncodeBitPackedValues"
         source = self.example(helper).replace(frames.PACKAGE, sql.CODEC)

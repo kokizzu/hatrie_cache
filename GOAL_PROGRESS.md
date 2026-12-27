@@ -73609,5 +73609,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   inspect-rpd205-frames 7.43s (0.36s and 0.37s). All six builds
   passed eight workloads each. All private directories removed.
   RPD-203 public frames unchanged. No production or timing change.
-- [ ] Check a distinct RPD-204 inline writer and RPD-205 advancing
+- [x] Check a distinct RPD-204 inline writer and RPD-205 advancing
   reader against the frame increases in BENCHMARK.md before timing.
+
+## CP4474 — 2026-12-27 19:55 SGT — aligned codec alternatives
+
+- [x] On 8be6993c4 test-rpd197-frames caught both missing variants
+  (0.34s), then passed 19 tests (0.37s). Generic fallback preserved.
+- [x] inspect-rpd204inline-frames took 8.15s (builds 0.38s and 0.86s)
+  and inspect-rpd205advance-frames 8.26s (0.44s and 0.95s).
+  Eight workloads per arm passed plus eight writer and nine reader
+  checks per arm. Verified scratch removal. No production edits.
+- [ ] Run inline writer race checks and retain CP4467 gates for timing.
+  Host averages 27.60/25.82/24.14 exceeded 8. Reader still grew.

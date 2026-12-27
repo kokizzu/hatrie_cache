@@ -2367,7 +2367,7 @@ def compact_width_overlay(tmp):
     return write_position_overlay(tmp, source, text[:start] + body + text[end:])
 
 
-def aligned_decode_overlay(tmp):
+def aligned_decode_overlay(tmp, *, advance=False):
     source = packing_source()
     fixture = source.with_name("rpd205_decode_test.go")
     if hashlib.sha256(fixture.read_bytes()).hexdigest() != "d24f0c9b327658160428d7608dbe94432cfca11ccb7dc98c3f27e9eb825ab02f":
@@ -2400,10 +2400,15 @@ def aligned_decode_overlay(tmp):
 		return values, nil
 	}
 """
+    if advance:
+        for size in (2, 4, 8):
+            offset = f"payload[i*{size}:]"
+            line = next(line for line in fast.splitlines() if offset in line)
+            fast = fast.replace(line, line.replace(offset, "payload") + f"\n\t\t\tpayload = payload[{size}:]")
     return write_position_overlay(tmp, source, text.replace(marker, marker + fast))
 
 
-def aligned_packing_overlay(tmp):
+def aligned_packing_overlay(tmp, *, inline=False):
     source = packing_source()
     text = source.read_text()
     marker = "\tpayload := encoded[countBytes+1:]\n"
@@ -2413,6 +2418,30 @@ def aligned_packing_overlay(tmp):
     fast = """	switch width {
 	case 8, 16, 32, 64:
 		compactUint64EncodeBitPackedValues(payload, values, width)
+		return encoded, nil
+	}
+"""
+    if inline:
+        fast = """	switch width {
+	case 8:
+		for i, v := range values {
+			payload[i] = byte(v)
+		}
+		return encoded, nil
+	case 16:
+		for i, v := range values {
+			binary.LittleEndian.PutUint16(payload[i*2:], uint16(v))
+		}
+		return encoded, nil
+	case 32:
+		for i, v := range values {
+			binary.LittleEndian.PutUint32(payload[i*4:], uint32(v))
+		}
+		return encoded, nil
+	case 64:
+		for i, v := range values {
+			binary.LittleEndian.PutUint64(payload[i*8:], v)
+		}
 		return encoded, nil
 	}
 """

@@ -1,5 +1,12 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4474 advancing decoder
+
+Advancing slices after 16/32/64-bit reads passed parity but still
+grew the public decoder frame from 64 to 72 bytes, including generic
+fallback calls. Keep this variant for comparison. Avoid repeating
+it unchanged. The inline writer matched primary at 120 bytes.
+
 ## 2026-12-27 — CP4473 numeric stack tradeoffs
 
 The shared writer call grew EncodeBitPackedUint64 by 24 bytes.

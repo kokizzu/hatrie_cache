@@ -54297,3 +54297,19 @@ These are compiled frame sizes. Peak stack, heap and speed require
 separate evidence. Keep RPD-203 in the timing queue. Prefer testing
 direct inline stores and advancing read slices before spending
 timing slots on the larger frames. Retain CP4467 and CP4470 gates.
+
+## CP4474 — aligned codec alternatives, 2026-12-27
+
+On 8be6993c4 with Go 1.26.11 linux/amd64 run make
+inspect-rpd204inline-frames and make inspect-rpd205advance-frames.
+Each block represents eight bytes above the primary frame.
+
+| Symbol | Primary bytes | CP4473 bytes | Alternative bytes | Growth |
+|---|---:|---:|---:|---|
+| EncodeBitPackedUint64 | 120 | 144 | 120 | 0 |
+| DecodeBitPackedUint64 | 64 | 80 | 72 | 8 █ |
+| DecodeCompactUint64 | 32 | 32 | 32 | 0 |
+
+Direct stores remove the shared writer call. Advancing the payload
+after each multi-byte read halves the prior decoder frame increase.
+Only the writer matched primary throughout. Speed remains unmeasured.

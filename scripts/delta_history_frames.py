@@ -4,6 +4,9 @@ import argparse
 import os
 import re
 import subprocess
+from dataclasses import replace
+from functools import partial
+from pathlib import Path
 
 from bloom_restore_frames import frame_size
 from fts073_controls import (RPD203, RPD204, RPD205, compact_width_overlay,
@@ -22,6 +25,13 @@ NUMERIC = {
     "rpd204": (RPD204, aligned_packing_overlay, ("EncodeBitPackedUint64",), "compactUint64EncodeBitPackedValues"),
     "rpd205": (RPD205, aligned_decode_overlay, ("DecodeBitPackedUint64", "DecodeCompactUint64"), None),
 }
+for key, variant, options in (("rpd204", "inline", {"inline": True}),
+                              ("rpd205", "advance", {"advance": True})):
+    base, overlay, roots, _ = NUMERIC[key]
+    receipt = Path(f"recovery-artifacts/{key}{variant}-001/controls.jsonl")
+    NUMERIC[key + variant] = (replace(base, receipt=receipt, candidate=variant),
+                              partial(overlay, **options), roots, None)
+
 TEXT = {
     "fts031": (FTS031, membership_overlay, "textContains", "TextTokens"),
     "fts031fill": (FTS031FILL, fill_membership_overlay, "textContains", "TextTokens"),
