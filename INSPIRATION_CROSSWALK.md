@@ -489,6 +489,9 @@ stable timing controls.
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
 for all 208 source rows. Current classifications are:
 
+- RPD-147 remains represented for peer request sizing. CP4498 tests
+  seven-bit group counting on HCS1 suppressed payloads separately.
+  RPD-203 targets packed width and FTS-209 targets suppressed reads.
 - RPD-208 extracts sub-byte groups in the shared packed reader.
   RPD-205 reads aligned words and FTS-204 handles zero width.
   CP4496 retains validation and the generic tail. Hold for timing.

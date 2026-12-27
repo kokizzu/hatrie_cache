@@ -65,6 +65,17 @@ class BloomFrameTests(unittest.TestCase):
                 guard = "\n\tif width == 0 {\n\t\treturn " + result + ", nil\n\t}"
                 self.assertEqual(trial, original.replace(anchor, anchor + guard))
 
+    def test_suppressed_size_frame(self):
+        spec, overlay, roots, helper = sql.NUMERIC["rpd147size"]
+        self.assertEqual(roots, ("compactUint64DefaultPayloadSize", "SelectCompactUint64Encoding", "EncodeCompactUint64"))
+        self.assertIsNone(helper)
+        self.assertIn("RPD147Sizes", spec.required)
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay(tmp)
+            trial = (Path(tmp) / "default_value_suppression.go").read_text()
+        original = Path("hat/hatCodec/default_value_suppression.go").read_text()
+        self.assertEqual(trial.replace("(bits.Len64(value) + 6) / 7", "binary.PutUvarint(scratch[:], value)"), original)
+
     def test_suppressed_decoder_frame(self):
         spec, overlay, roots, helper = sql.NUMERIC["fts209"]
         self.assertEqual((roots, helper), (("decodeCompactUint64DefaultSuppressed", "DecodeCompactUint64"), None))
@@ -136,6 +147,8 @@ class BloomFrameTests(unittest.TestCase):
         source = self.example(helper).replace(frames.PACKAGE, sql.CODEC)
         leaf = source.replace("SUBQ $0x50, SP", "MOVQ AX, 0x10(SP)\n  d  POPQ BP\n  e  RET")
         self.assertEqual(sql.codec_frames(leaf, (frames.ROOT,), helper), (144, 8))
+        sizing = "compactUint64DefaultPayloadSize"
+        self.assertEqual(sql.codec_frames(leaf.replace(helper, sizing), (sizing, frames.ROOT)), (8, 144))
         for bad in (leaf.replace("POPQ BP", "POPQ AX"), leaf.replace("POPQ BP", "LEAQ -8(SP), SP\n  d  POPQ BP"),
                     leaf.replace("POPQ BP", "PUSHQ AX\n  d  POPQ BP"), leaf + leaf):
             with self.assertRaises(ValueError):

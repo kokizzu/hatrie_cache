@@ -976,6 +976,17 @@ class Controls(unittest.TestCase):
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
+    def test_suppressed_size(self):
+        spec = gate.RPD147SIZE
+        self.assertEqual(spec.cells, gate.RPD203.cells)
+        self.assertIn("RPD147Sizes", spec.required)
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/rpd147size-001/controls.jsonl"))
+        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+              patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
+            self.check_position_gate(spec, gate.suppressed_size_overlay, spec.cells[-2:], "500ms")
+            select.assert_called_once_with(12)
+            monitor.assert_called_once_with((20,), unittest.mock.ANY)
+
     def test_compact_width(self):
         spec = gate.RPD203
         self.assertEqual(spec.cells, ("selectbyte", "encodebyte", "selectword", "encodeword",
@@ -1433,7 +1444,7 @@ class Controls(unittest.TestCase):
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS031LONG, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
                     gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.TR023G, gate.FTS194, gate.FTS195,
-                    gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD208, gate.FTS209, gate.SUB001, prefix.SCAN)
+                    gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD147SIZE, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD208, gate.FTS209, gate.SUB001, prefix.SCAN)
 
     def test_build_cache_fallback(self):
         protocols = self.cached_pairs + (gate.BITMAP, gate.TR31)
@@ -1490,7 +1501,7 @@ class Controls(unittest.TestCase):
                 if args[1].startswith("-test.list="):
                     return spec.benchmark
                 self.assertEqual(args[:3], ["taskset", "-c", "4"])
-                if protocol in (gate.RPD203, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD208, gate.FTS209):
+                if protocol in (gate.RPD203, gate.RPD147SIZE, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD208, gate.FTS209):
                     self.assertEqual(kwargs["env"]["GOGC"], "100")
                 if protocol.benchmark == gate.FTS135.benchmark and protocol.iterations:
                     self.assertEqual(kwargs["env"]["HATRIE_FTS135_002"], "1")
@@ -1542,7 +1553,7 @@ class Controls(unittest.TestCase):
                   patch.object(gate.subprocess, "run", side_effect=build),
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
                 needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in self.pending_search or protocol in (
-                    gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD208, gate.FTS209,
+                    gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD147SIZE, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD208, gate.FTS209,
                     gate.KEY_PRIMARY, gate.KEY_EXACT, prefix.SCAN,
                     gate.RPD150, gate.MERGE_SAVE, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
                     protocol.benchmark in (gate.FTS031.benchmark, gate.FTS031LONG.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,

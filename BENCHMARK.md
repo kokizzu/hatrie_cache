@@ -54854,3 +54854,30 @@ Keep arm and ratio spreads within 5%. Require at least 10% improvement
 in median time and paired ratio on sparse, tail and scattered, at most
 5% slowdown on half, dense, tiny, empty and boundary and no increase in
 bytes or allocations in any pair.
+
+### CP4498 — RPD-147 suppressed varint sizes (2026-12-27)
+
+On f099191cc, compactUint64DefaultPayloadSize skips zeroes and
+writes each nonzero value into scratch to learn its encoded size.
+The overlay uses (bits.Len64(value) + 6) / 7 for those nonzero
+values only. It leaves the count, overflow checks, selector ties
+and final wire writes unchanged. RPD-203's width reduction is absent.
+
+Go 1.26.11 linux/amd64, make inspect-rpd147size-frames. Each block
+represents eight frame bytes, primary on the left.
+
+| Symbol | Primary B | Trial B | Frames |
+|---|---:|---:|:---|
+| compactUint64DefaultPayloadSize | 8 | 8 | █ / █ |
+| SelectCompactUint64Encoding | 56 | 56 | ███████ / ███████ |
+| EncodeCompactUint64 | 104 | 104 | █████████████ / █████████████ |
+
+Use make rpd147size-paired on a quiet host with rpd147size-001.
+Reuse CP4469's eight selector and encoder workloads. Require postbuild
+settling, twelve quiet physical core intervals and sibling monitoring.
+Use eight alternating pinned 500 ms pairs per cell per phase. Require
+equal control resources and ratios within 5% of unity before timing
+the trial. Keep both arm and ratio spreads within 5%. Require at least
+10% improvement in median time and paired ratio for selectsparse41
+and encodesparse41, at most 5% slowdown elsewhere and no byte or
+allocation growth in any pair. No latency claim.

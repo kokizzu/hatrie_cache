@@ -1,5 +1,12 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4498 compact sizing frame reader
+
+The ordinary amd64 frame parser rejected compactUint64DefaultPayloadSize
+before candidate inspection. Go 1.26.11 saves BP without reserving
+additional bytes. Use the validated saved-BP parser for this helper.
+The failed inspection did not measure candidate performance.
+
 ## 2026-12-27 — CP4497 suppressed bitmap decoder
 
 Reject the nested loop over bitmap bytes clearing the lowest set

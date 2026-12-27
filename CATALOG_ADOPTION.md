@@ -1008,3 +1008,4 @@ that each mapping covers the source's full scope and remains current.
 | numeric-residual-block | RPD-207 | held | CP4495 | Eight sub-byte values per word. CP4494 parity and race passed. Both encoder frames measured 120 B. Require stable timing and resource checks. |
 | numeric-residual-unpack | RPD-208 | held | CP4496 | Sub-byte groups passed raw and compact parity and race. Frames and allocations tied. Require stable timing and resource checks. |
 | suppressed-bitmap-seek | FTS-209 | held | CP4497 | Single-index seek passed parity and race with unchanged frames. Require stable CPU and resource checks. |
+| suppressed-varint-length | RPD-147 | held | CP4498 | Compute suppressed nonzero sizes without scratch writes. Selector and encoder parity, frames and race passed. Hold for timing. |

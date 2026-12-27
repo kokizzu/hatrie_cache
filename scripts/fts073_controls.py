@@ -260,6 +260,10 @@ RPD203 = replace(RPD204, benchmark="BenchmarkRPD203Width",
                  parity_prefix="RPD203Width/", candidate="union",
                  test_pattern="^Test(RPD203|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
+RPD147SIZE = replace(RPD203, candidate="size", required=("RPD147Sizes", *RPD203.required),
+                     receipt=Path("recovery-artifacts/rpd147size-001/controls.jsonl"),
+                     test_pattern=RPD203.test_pattern.replace("RPD203|", "RPD147Sizes|RPD203|"))
+
 RPD205 = replace(RPD204, benchmark="BenchmarkRPD205Decode",
                  cells=("byte", "compactbyte", "word", "compactword", "dword", "full", "seven", "sparse41"),
                  receipt=Path("recovery-artifacts/rpd205-001/controls.jsonl"),
@@ -827,6 +831,8 @@ def stable(pairs, cell=None, spec=BITMAP):
             targets = STRICT_TARGETS[spec.benchmark]
             if spec.benchmark == RPD206.benchmark and spec.candidate == RPD206.candidate:
                 targets = ("zero",)
+            elif spec.benchmark == RPD147SIZE.benchmark and spec.candidate == RPD147SIZE.candidate:
+                targets = ("selectsparse41", "encodesparse41")
             elif spec.benchmark == FTS207.benchmark and spec.candidate == FTS207.candidate:
                 targets = ("overlap",)
             limit = 0.90 if cell in targets else 1.05
@@ -2499,11 +2505,29 @@ def packing_source():
     return source
 
 
-def compact_width_overlay(tmp):
+def compact_width_source():
     source = packing_source().with_name("default_value_suppression.go")
     fixture = source.with_name("rpd203_width_test.go")
     if hashlib.sha256(fixture.read_bytes()).hexdigest() != "6e24f2f09fd861af5998f384dd292e1725a89737ab493baed72bfcb4671dea0d":
         raise ValueError("review CP4469 width fixture")
+    return source
+
+
+def suppressed_size_overlay(tmp):
+    source = compact_width_source()
+    fixture = source.with_name("rpd147_size_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "edc28b1fe5f2c0e02f79eae4107245448cfb15dc495c7aeed4869142d9f2e202":
+        raise ValueError("review suppressed size boundaries")
+    text = source.read_text()
+    marker = "valueBytes := binary.PutUvarint(scratch[:], value)"
+    if text.count(marker) != 1:
+        raise ValueError("unexpected suppressed size loop")
+    # Zeroes have no varint in the suppressed payload and are skipped above.
+    return write_position_overlay(tmp, source, text.replace(marker, "valueBytes := (bits.Len64(value) + 6) / 7"))
+
+
+def compact_width_overlay(tmp):
+    source = compact_width_source()
     text = source.read_text()
     start = text.index("\n", text.index("func compactUint64BitWidth("))
     end = text.index("\n}", start)
@@ -4031,6 +4055,7 @@ if __name__ == "__main__":
         group.add_argument("--" + key, choices=("parity", "race", "paired"))
     group.add_argument("--rpd205", choices=("parity", "race", "paired"))
     group.add_argument("--rpd205shift", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd147size", choices=("parity", "race", "paired"))
     group.add_argument("--rpd203", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204", choices=("parity", "race", "paired"))
     group.add_argument("--fts209", choices=("parity", "race", "paired"))
@@ -4263,6 +4288,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd205:
             ok = paired_binaries(RPD205, aligned_decode_overlay, args.rpd205 != "paired", args.rpd205 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd147size:
+            mode = args.rpd147size
+            ok = paired_binaries(RPD147SIZE, suppressed_size_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd203:
             ok = paired_binaries(RPD203, compact_width_overlay, args.rpd203 != "paired", args.rpd203 == "race")

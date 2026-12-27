@@ -13,6 +13,7 @@ from fts073_controls import (ZERO_WIDTH, RPD203, RPD204, RPD204INLINE, RPD205, c
                              RPD207, residual_packing_overlay,
                              RPD208, residual_decode_overlay,
                              FTS209, suppressed_overlay,
+                             RPD147SIZE, suppressed_size_overlay,
                              aligned_packing_overlay, aligned_decode_overlay, RPD205SHIFT, shift_decode_overlay)
 from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202D, delta_decode_overlay,
                              counted_compaction_overlay, delta_history_overlay, membership_overlay, minimum_width_overlay,
@@ -24,6 +25,8 @@ from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202
 PACKAGE = "hatrie_cache/hat/hatSql."
 CODEC = "hatrie_cache/hat/hatCodec."
 NUMERIC = {
+    "rpd147size": (RPD147SIZE, suppressed_size_overlay,
+                   ("compactUint64DefaultPayloadSize", "SelectCompactUint64Encoding", "EncodeCompactUint64"), None),
     "fts209": (FTS209, suppressed_overlay, ("decodeCompactUint64DefaultSuppressed", "DecodeCompactUint64"), None),
     "rpd208": (RPD208, residual_decode_overlay, ("DecodeBitPackedUint64", "DecodeCompactUint64"), None),
     "rpd207": (RPD207, residual_packing_overlay, ("EncodeBitPackedUint64",), None),
@@ -93,7 +96,8 @@ def codec_helper_size(assembly, helper):
 
 
 def codec_frames(assembly, roots, helper=None):
-    sizes = tuple(frame_size(assembly, root, helper, package=CODEC) for root in roots)
+    sizes = tuple(codec_helper_size(assembly, root) if root == "compactUint64DefaultPayloadSize" and not helper
+                  else frame_size(assembly, root, helper, package=CODEC) for root in roots)
     if helper:
         sizes += (codec_helper_size(assembly, helper),)
     return sizes

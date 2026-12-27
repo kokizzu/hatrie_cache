@@ -73911,3 +73911,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   0.99/0.99s). Eight cases and nine checks per arm. Scratch removed.
 - [ ] Load 13.82/12.31/12.84 exceeded 8. Hold for fts209-paired
   per BENCHMARK.md. No production changes.
+
+## CP4498 — 2026-12-27 21:27 SGT — RPD-147 suppressed sizing
+
+- [x] TestRPD147Sizes passed 280 cases on f099191cc first (0.48s).
+  Frame and controller suites caught missing support (0.27/8.22s)
+  then passed 29 and 164 tests (0.32/8.11s).
+- [x] Frame inspection stopped at the baseline prologue (4.60s).
+  Diagnostic runs (4.83/4.76s) isolated the BP-only helper. Its
+  regression test failed (0.24s), then all 29 passed (0.23s).
+  inspect-rpd147size-frames passed parity with unchanged frames
+  (5.89s, builds 0.27/0.49s). rpd147size-race passed (6.55s,
+  builds 0.91/0.89s). Eight cases and ten extra checks per arm.
+  Verified cleanup. One new adoption path for an existing source.
+- [ ] Host load 12.88/12.52/12.78 exceeded 8. Hold for stable
+  controls per BENCHMARK.md. No production changes.
