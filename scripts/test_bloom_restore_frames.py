@@ -9,6 +9,18 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_ranked_callback_calls_are_local(self):
+        root = "(*TokenPostingsIndex).MatchRankedInto"
+        source = self.example(root + ".func2").replace(frames.ROOT, root)
+        push = "  e  CALL runtime.convTnoptr(SB)\n  f  CALL container/heap.Push(SB)\n"
+        fix = "  g  CALL container/heap.Fix(SB)\n"
+        self.assertEqual(frames.ranked_frames(source + push + fix), (144, 88, 1, 1))
+        extra = "TEXT other.method(SB) file.go\n" + push + fix
+        self.assertEqual(frames.ranked_frames(source + fix + extra), (144, 88, 0, 0))
+        for bad in (source + extra, source + fix + fix, (source + fix) * 2):
+            with self.assertRaises(ValueError):
+                frames.ranked_frames(bad)
+
     def test_zero_width_overlays(self):
         original = Path("hat/hatCodec/bitpacked_numeric.go").read_text()
         for key, root, anchor, result in (

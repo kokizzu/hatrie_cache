@@ -73714,3 +73714,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   eight workloads and six required checks. Verified scratch removal.
 - [ ] Timing remains open under CP4289. Load 13.75/15.35/18.97
   exceeded 8. No production change.
+
+## CP4482 — 2026-12-27 20:23 SGT — ranked callback inspection
+
+- [x] On 7fc4c20ea test-rpd197-frames caught missing ranked inspection
+  (0.24s) then passed 21 tests (0.22s). Reject ambiguous symbols and
+  missing or duplicate replacement calls. Ignore unrelated call sites.
+- [x] inspect-fts205-frames ran 5.63s (builds 0.40s and 0.48s).
+  Both arms passed eight workloads and six extra checks. The public
+  and callback frames matched. See BENCHMARK.md. Verified cleanup.
+- [ ] Keep fts205-paired pending under CP4289. Load 16.41/15.36/18.43
+  exceeded 8. No timing run or production change.

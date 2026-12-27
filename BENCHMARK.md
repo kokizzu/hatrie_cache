@@ -54442,3 +54442,18 @@ IDs, error, nil state and destination reuse. Require multiple NaNs
 mixed with other hits, positive infinity and filtered hits in the
 matrix. Both builds passed parity and race. All eight allocation
 pairs reproduced the CP4480 table. Timing criteria remain unchanged.
+
+## CP4482 — FTS-205 compiled ranked insertion, 2026-12-27
+
+On 7fc4c20ea with Go 1.26.11 linux/amd64 use make inspect-fts205-frames.
+Count the saved BP and stack reservation per symbol. Count static
+direct calls in the scoring callback only. Each block is one call site.
+
+| Build | MatchRankedInto B | Callback B | runtime.convTnoptr | heap.Push | heap.Fix |
+|---|---:|---:|---:|---:|---:|
+| Primary | 736 | 248 | 1 █ | 1 █ | 1 █ |
+| Typed | 736 | 248 | 0 | 0 | 1 █ |
+
+The initial insertion no longer uses either boxing or heap.Push.
+The full-heap replacement still uses heap.Fix. All eight allocation
+pairs matched CP4480. These counts do not measure peak stack or CPU time.
