@@ -72381,8 +72381,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   5.88s. At 12:48 test-tr31-scalar-parity passed both cache modes
   in 4.17s configured and 58.07s private. Compilation dominated both
   runs. See BENCHMARK.md. Scratch paths and owned-temp audits clear.
-- [ ] Resume unchanged controls only after host recovery and a fresh
-  receipt check. Keep the scalar guard deferred until controls pass.
+- [x] Resumed after host recovery with no prior receipt. See CP4387.
 
 ## CP4386 — Lucene double points — 2026-12-27 SGT
 
@@ -72394,3 +72393,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   FTS-193 splits zeros that tie for SQL extrema. Keep the CH-048
   comparison path unchanged. The FTS-040 complement previously
   admitted NaN. No production candidate or timing run.
+
+## CP4387 — TR-31 scalar controls — 2026-12-27 SGT
+
+- [x] At 12:53 on d66f6c379 benchmark-tr31-scalar-controls stopped
+  after warmup at ten runnable in 8.52s (3.56s build). No receipt.
+  At 12:54 after repeated quiet samples the same target ran 18.20s
+  (3.51s build). Both waited zero seconds. Parity passed. The host
+  gate stopped pair six at 5.41/6.51/7.30 and ten runnable on 32 CPUs.
+  Five integer pairs passed host checks. See BENCHMARK.md for spreads.
+- [x] At 12:55 test-fts073-controls exposed unexpected setup without
+  a local receipt (5.86s), then passed 109 tests (5.98s). The closed
+  target refused replay in 0.13s. test-tr31-scalar-parity passed
+  six workloads and four checks in 4.05s (3.44s build, no wait).
+  Receipt unchanged. Scratch removed and owned-temp audits clear.
+- [ ] Require materially different preregistered controls or a controlled
+  runtime before scalar guard timing. Preserve CP4217 custom formatting.

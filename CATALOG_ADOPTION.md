@@ -678,7 +678,7 @@ that each mapping covers the source's full scope and remains current.
 | reverse-iterator | TR-29 | represented | CP4254 | OrderedIndex supports reverse seeks and LastSnapshotCursor. |
 | equality-planner | TR-30 TR-31 | represented | CP4254 | CP4216 links posting estimates and ranked conjunct selection as one planner optimization. |
 | probe-format-elision | TR-31 | held | CP4254 | CP4217 observed formatting effects on custom literals. |
-| builtin-scalar-probe | TR-31 | held | CP4254 | CP4218 allocation controls passed. Timing needs stable host controls. |
+| builtin-scalar-probe | TR-31 | held | CP4387 | CP4218 allocation controls passed. Schedule 001 stopped on pair six with 12.41% paired spread over five valid pairs. Require different controls or a controlled runtime. |
 | string-cas | TR-32 | represented | CP4254 | CompareAndSwapString conditionally replaces the current value. |
 | mutation-before-rows | TR-33 | represented | CP4254 | RETURNING mutations can expose prior images in BeforeRows. |
 | transaction-savepoints | TR-34 | represented | CP4254 | Savepoints retain private snapshots. |

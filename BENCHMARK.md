@@ -512,8 +512,31 @@ Use `GOCACHE=off` to exercise the private fallback. Only compilation
 can reuse the configured cache. The pinned binary still runs with a
 private cache. Parity mode skips timing and never claims a receipt.
 
-Run `make -s benchmark-tr31-scalar-controls` in the exclusive benchmark
-slot. Preserve `recovery-artifacts/tr31-scalar-001/receipt.jsonl`.
+### CP4387 — unchanged TR-31 controls closed, 2026-12-27
+
+On d66f6c379, Go 1.26.11 linux/amd64, CPU 12, both arms ran the
+same binary. Only five of ten integer pairs passed the host check.
+The sixth recorded B 13263 then A 13737 ns/op before the runnable count
+reached 10 of 32. Exclude it from the summary. All twelve samples
+used 11,184 B/op and 58 allocations/op. No other cell completed
+a timed pair. No candidate ran.
+
+Integer medians use ns/op for A and B and a dimensionless paired
+ratio for B/A. Spread is 100 × (max/min − 1). One block represents
+one rounded percentage point. All three partial spreads exceed 5%.
+
+| Series | Median | Spread | Spread chart |
+| --- | ---: | ---: | --- |
+| A | 13530 | 8.04% | ████████ |
+| B | 13373 | 5.41% | █████ |
+| B/A | 0.9957 | 12.41% | ████████████ |
+
+Keep `recovery-artifacts/tr31-scalar-001/receipt.jsonl` locally.
+SHA-256 `a73b9b56b30e170f3d6e2c1e5c62f16de2405694b22311cff90b395ee5715818`.
+Use a new preregistered method or controlled runtime before retesting.
+
+### CP4218 — original allocation controls
+
 At d2e16fa8c with the pending fixture (Go 1.26.11, linux/amd64),
 all three alternating pairs returned the following counts. The load
 gate stopped the latency run before setup. Both arms use identical code.
