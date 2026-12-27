@@ -31,6 +31,10 @@ benchmark-monitoring-entries-json-paired:
 benchmark-sql-ip-json-paired:
 	python3 -B scripts/fts073_controls.py --ip-json
 
+.PHONY: test-sql-bitmap-json-parity
+test-sql-bitmap-json-parity:
+	python3 -B scripts/fts073_controls.py --bitmap-json-parity
+
 .PHONY: benchmark-sql-bitmap-json-paired
 benchmark-sql-bitmap-json-paired:
 	python3 -B scripts/fts073_controls.py --bitmap-json

@@ -51408,3 +51408,23 @@ one rounded percentage point of paired ratio spread.
 
 Retire schedule 001. Preserve the ignored controls receipt locally.
 Its SHA-256 is `c140bbfbcff9997a84bc375d8635c96f748187e7fa3e25278f6785e24c5b3b66`.
+
+### CP4382 — SQL bitmap JSON build cache — 2026-12-27
+
+On abfa2bbf9 with the pending runner, Go 1.26.11 linux/amd64,
+the heavy slot ran `test-sql-bitmap-json-parity` first with the
+configured Go build cache and then with `GOCACHE=off` to select
+the private fallback. Each invocation built a new test executable,
+pinned execution to one CPU and verified the same six workloads,
+aggregate output, JSON parity and allocation checks. Only compilation
+can reuse the configured cache. Execution keeps a private cache path.
+
+| Cache | Compilation s | Job s | Compilation (one second per block) |
+| --- | ---: | ---: | --- |
+| Configured | 3.73 | 5.11 | ████ |
+| Private fallback | 36.00 | 37.42 | ████████████████████████████████████ |
+
+These single observations measure setup. The parity target stops before
+warmup and writes no timing receipts. The earlier 55.75s paired job
+included warmup and is excluded from this comparison. Preserve all
+CP4222 controls and visitor thresholds.

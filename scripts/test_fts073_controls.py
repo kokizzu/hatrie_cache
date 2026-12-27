@@ -689,10 +689,10 @@ class Controls(unittest.TestCase):
                 with (self.subTest(path=path),
                       patch.object(gate.subprocess, "check_output", return_value=path),
                       patch.object(gate.os, "access", return_value=False)):
-                    for protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.SUB001):
+                    for protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.SUB001, gate.BITMAP):
                         self.assertEqual(gate.build_cache(protocol, "private"), "private")
             with patch.object(gate.subprocess, "check_output", side_effect=OSError):
-                for protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.SUB001):
+                for protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.SUB001, gate.BITMAP):
                     self.assertEqual(gate.build_cache(protocol, "private"), "private")
 
     def check_pair(self, protocol, overlay):
@@ -1277,6 +1277,48 @@ class Controls(unittest.TestCase):
                                                   "v6mapped/append", "v6mapped/primary"])
                 with self.assertRaises(FileExistsError):
                     gate.json_schedule(path, sample, lambda: "ok", {}, gate.IP_JSON)
+
+    def test_bitmap_cache_is_compile_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            spec = replace(gate.BITMAP, receipt=Path(tmp) / "controls.jsonl")
+
+            def build(args, **kwargs):
+                self.assertEqual(kwargs["env"]["GOCACHE"], tmp)
+                args[args.index("-o") + 1].write_bytes(b"fixture")
+
+            def output(args, **kwargs):
+                if args == ["go", "env", "GOCACHE"]:
+                    return tmp
+                if args == ["go", "version"]:
+                    return "fixture"
+                env = kwargs["env"]
+                self.assertEqual(env["GOCACHE"], kwargs["cwd"] + "/cache")
+                self.assertEqual(env["GOMAXPROCS"], "1")
+                if "-test.v" in args:
+                    self.assertEqual(env[spec.allocation_env], "1")
+                    names = list(spec.required) + [spec.parity_prefix + cell for cell in spec.cells]
+                    return "\n".join(f"--- PASS: {spec.test}{name} (0s)" for name in names)
+                return "BenchmarkSQLBitmapJSON/dense/primary 42 123 ns/op 70 B/op 3 allocs/op"
+
+            def schedule(path, measure, check, metadata, protocol):
+                self.assertEqual(metadata["build_cache"], "configured")
+                self.assertGreaterEqual(metadata["compile_seconds"], 0)
+                self.assertEqual(measure("dense/primary"), (123, 70, 3))
+                return True
+
+            with (patch.object(gate, "primary", return_value="head"),
+                  patch.object(gate, "check_host", return_value={}),
+                  patch.object(gate, "pin_to_least_busy_cpu", return_value=(4, "test")),
+                  patch.object(gate.subprocess, "run", side_effect=build),
+                  patch.object(gate.subprocess, "check_output", side_effect=output),
+                  patch.object(gate, "json_schedule", side_effect=schedule) as timing):
+                self.assertTrue(gate.run(spec))
+                timing.assert_called_once()
+                timing.reset_mock()
+                with patch.object(gate, "primary", side_effect=AssertionError("timing setup")):
+                    self.assertTrue(gate.run(spec, parity_only=True))
+                timing.assert_not_called()
+                self.assertFalse(spec.receipt.exists())
 
     def test_bitmap_thresholds(self):
         def passes(cell, ns=95, size=40, allocs=1):

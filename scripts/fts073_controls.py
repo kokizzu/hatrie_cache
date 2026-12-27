@@ -2415,7 +2415,10 @@ def spool_heap(commands, tmp, env, spec=RPD149):
     return True
 
 
-CONFIGURED_CACHE_BENCHMARKS = frozenset((FTS153.benchmark, FTS160.benchmark, FTS173.benchmark, FTS179.benchmark, SUB001.benchmark))
+CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    FTS153.benchmark, FTS160.benchmark, FTS173.benchmark, FTS179.benchmark,
+    SUB001.benchmark, BITMAP.benchmark,
+))
 
 
 def build_cache(spec, private):
@@ -2544,24 +2547,34 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
             print(f"cleanup_preview={tmp}")
 
 
-def run(spec=FTS073):
+def run(spec=FTS073, *, parity_only=False):
     if spec == IP_JSON:
         raise RuntimeError("CH-34 IP JSON schedule 001 closed by CP4381")
     if spec == ENTRIES:
         raise RuntimeError("monitoring entries JSON schedule 001 closed by CP4380")
-    if spec.receipt.exists():
-        raise FileExistsError(spec.receipt)
-    initial = check_host()
-    head = primary()
+    if not parity_only:
+        if spec.receipt.exists():
+            raise FileExistsError(spec.receipt)
+        initial = check_host()
+        head = primary()
     with tempfile.TemporaryDirectory(prefix=spec.receipt.parent.name + "-aa-", dir="/tmp") as tmp:
         binary = Path(tmp) / "benchmark.test"
         env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOCACHE=tmp + "/cache",
                    GOWORK="off", GOFLAGS="")
         try:
             flags = [parser_overlay(tmp)] if spec == FTS081 else []
-            subprocess.run(["go", "test", "-mod=readonly", *flags, "-c", "-o", binary, spec.package],
-                           check=True, env=env)
-            if primary() != head:
+            cache = build_cache(spec, env["GOCACHE"])
+            compile_env = dict(env, GOCACHE=cache)
+            started = time.monotonic()
+            try:
+                subprocess.run(["go", "test", "-mod=readonly", *flags, "-c", "-o", binary, spec.package],
+                               check=True, env=compile_env)
+            finally:
+                elapsed = time.monotonic() - started
+                mode = "private" if cache == env["GOCACHE"] else "configured"
+                if spec.benchmark in CONFIGURED_CACHE_BENCHMARKS:
+                    print(f"compilation elapsed {elapsed:.2f}s, cache: {mode}", flush=True)
+            if not parity_only and primary() != head:
                 raise RuntimeError("source changed during build")
             cpu, method = pin_to_least_busy_cpu()
             if cpu is None:
@@ -2576,6 +2589,9 @@ def run(spec=FTS073):
                 command + [f"-test.run={test_pattern}", "-test.v"],
                 cwd=tmp, env=check_env, text=True)
             verify_checks(checks, spec)
+            if parity_only:
+                print(f"verified {len(spec.cells)} workloads and {len(spec.required)} required checks")
+                return True
             with binary.open("rb") as stream:
                 digest = hashlib.file_digest(stream, "sha256").hexdigest()
 
@@ -2589,6 +2605,8 @@ def run(spec=FTS073):
                 benchmark=spec.benchmark,
                 head=head, cpu=cpu, method=method, initial=initial, sha256=digest,
                 go=subprocess.check_output(["go", "version"], text=True).strip())
+            if spec.benchmark in CONFIGURED_CACHE_BENCHMARKS:
+                metadata.update(build_cache=mode, compile_seconds=elapsed)
             if spec.candidate:
                 return json_schedule(spec.receipt, measure, check_host, metadata, spec)
             return schedule(spec.receipt, measure, check_host, metadata, spec)
@@ -2669,6 +2687,7 @@ if __name__ == "__main__":
     group.add_argument("--fts081", dest="spec", action="store_const", const=FTS081)
     group.add_argument("--tr31", dest="spec", action="store_const", const=TR31)
     group.add_argument("--bitmap-json", dest="spec", action="store_const", const=BITMAP)
+    group.add_argument("--bitmap-json-parity", action="store_true")
     group.add_argument("--ip-json", dest="spec", action="store_const", const=IP_JSON)
     group.add_argument("--entries-json", dest="spec", action="store_const", const=ENTRIES)
     group.add_argument("--csv-export", dest="spec", action="store_const", const=CSV_EXPORT)
@@ -2678,6 +2697,8 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.bitmap_json_parity:
+            raise SystemExit(0 if run(BITMAP, parity_only=True) else 1)
         if args.rpd102:
             ok = paired_binaries(RPD102, compact_prefix_overlay, args.rpd102 != "paired", args.rpd102 == "race")
             raise SystemExit(0 if ok else 1)

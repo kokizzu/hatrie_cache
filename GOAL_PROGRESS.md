@@ -72327,3 +72327,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   target refused replay in 0.13s and the receipt digest was unchanged.
 - [ ] Reconsider CH-34 IP JSON only with a materially different method
   or controlled runtime. Keep schedule 001 closed.
+
+## CP4382 — SQL bitmap JSON setup — 2026-12-27 SGT
+
+- [x] At 12:32 on abfa2bbf9 the paired job waited 0s and ran 55.75s.
+  Make exited 2 after warmup with load 14.35/8.93/7.60. No receipts.
+- [x] The new compile-only cache test failed in 17.00s with a private
+  build and passed with the suite in 5.87s. The parity-only assertion
+  failed in 5.88s before integration. At 12:35 all 108 runner tests
+  passed in 5.93s. Both live parity runs waited 0s. Configured setup
+  took 5.11s and private setup 37.42s by 12:36. See BENCHMARK.md.
+  Scratch removal verified and owned audits empty. Production unchanged.
+- [ ] Run bitmap-json-002 when the host qualifies on clean synchronized
+  master. Keep the candidate test-only until unchanged controls pass.
