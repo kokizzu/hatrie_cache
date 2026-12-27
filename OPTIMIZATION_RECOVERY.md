@@ -1,5 +1,13 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4490 delayed term IDs
+
+Do not repeat the fused MatchAnyInto lookup that holds the first ID
+in a scalar and makes a length-one slice on the second partial hit.
+It passed parity but added 8–32 B and one allocation per call in six
+cases. Keeping the original capacity from the start removed the growth.
+See CP4490 in BENCHMARK.md.
+
 ## 2026-12-27 — CP4487 typed root repair
 
 Removing the remaining heap interface calls from CP4485 grew

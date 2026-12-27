@@ -364,8 +364,9 @@ FTS147 = Protocol(
     package="./hat/hatDataStructure", parity_prefix="FTS147Window/", candidate="window", duration="200ms", pairs=8,
     test_pattern="^Test(FTS147|CH025TokenPostingsIndex|CHU13MatchAnyPairwiseUnionCandidateParity|CH025MatchAnyDensityCandidateParity)")
 FTS207 = replace(FTS147, candidate="cover", receipt=Path("recovery-artifacts/fts207-001/controls.jsonl"),
-                 required=(*FTS147.required, "FTS207Coverage"),
+                 required=(*FTS147.required, "FTS207Coverage", "FTS207Wide"),
                  test_pattern=FTS147.test_pattern.replace("FTS147|", "FTS207|FTS147|"))
+FTS207FUSED = replace(FTS207, candidate="fused", receipt=Path("recovery-artifacts/fts207fused-001/controls.jsonl"))
 
 FTS114 = Protocol(
     "BenchmarkFTS114Required", ("first", "middle", "last", "complete", "shortMiss", "shortHit", "unicode", "tokenless"),
@@ -2304,11 +2305,45 @@ def posting_union_inputs():
     return source, raw, marker
 
 
-def covering_posting_overlay(tmp):
+def covering_inputs():
     source, raw, marker = posting_union_inputs()
+    wide = source.with_name("fts207_wide_test.go").read_bytes()
+    if hashlib.sha256(wide).hexdigest() != "105013d2827e3d938f41dff45cdf5c2baf4ce715ab6e99a748450df8acf30d28":
+        raise RuntimeError("review wide MatchAny coverage")
     fixture = source.with_name("fts207_coverage_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "c7f44330ed4e9f939544f03bdf5a6ccdf1af6a8453c16d9a4037a907601facf9":
         raise RuntimeError("review MatchAny coverage transitions")
+    return source, raw, marker
+
+
+def fused_cover_overlay(tmp):
+    source, raw, marker = covering_inputs()
+    text = raw.decode()
+    start = text.index("\ttermIDs := index.lookupTermIDsLocked(tokens)", text.index("func (index *TokenPostingsIndex) MatchAnyInto("))
+    end = text.index(marker, start)
+    lookup = '''	termIDs := make([]uint32, 0, len(tokens))
+	for _, token := range tokens {
+		termID, ok := index.termIDs[token]
+		if !ok {
+			continue
+		}
+		if index.termRefRows[termID] == uint64(len(index.rows)) {
+			return appendTokenPostingRows(dst, index.postings[termID])
+		}
+		termIDs = append(termIDs, termID)
+	}
+	if len(termIDs) == 0 {
+		return dst
+	}
+	if len(termIDs) == 1 {
+		return appendTokenPostingRows(dst, index.postings[termIDs[0]])
+	}
+'''
+    return write_position_overlay(tmp, source, text[:start] + lookup + text[end:])
+
+
+def covering_posting_overlay(tmp):
+    source, raw, marker = covering_inputs()
     guard = '''	for _, termID := range termIDs {
 		if index.termRefRows[termID] == uint64(len(index.rows)) {
 			return appendTokenPostingRows(dst, index.postings[termID])

@@ -73812,3 +73812,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Both arms passed each suite. Scratch removal verified.
 - [ ] Load 12.74/13.57/15.01 exceeds 8. Keep FTS-205 then FTS-207
   pending stable controls. No production edits.
+
+## CP4490 — 2026-12-27 20:55 SGT — wide Boolean queries
+
+- [x] TestFTS207Wide passed first on deb7a4916 (3.52s). Checked 257
+  resolved terms with the universal ID first or last, one missing row,
+  boundary IDs, duplicate terms and three destination capacities.
+  test-fts073-controls caught missing support (8.03s), then passed
+  158 tests (7.98s and 8.58s). test-rpd197-frames passed 24 (0.26s).
+- [x] fts207fused-memory rejected delayed IDs (6.65s, builds 0.49/3.77s).
+  Original capacity passed (6.42s, builds 0.40/3.60s). fts207-parity
+  passed expanded coverage (4.70s, builds 0.40/3.60s). Eight cases
+  and nine checks per arm. Verified cleanup. Same FTS-207 mechanism.
+- [ ] Keep fusion parked pending evidence of scan cost. No new race
+  or timing run for this variant. Load 15.36/13.75/14.70 exceeded 8.

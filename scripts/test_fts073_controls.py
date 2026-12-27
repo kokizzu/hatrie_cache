@@ -998,6 +998,18 @@ class Controls(unittest.TestCase):
                 self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec), passed, cell)
         self.check_last_resource_mismatch(spec, 136)
 
+    def test_fused_cover(self):
+        spec = gate.FTS207FUSED
+        self.assertIn("FTS207Wide", spec.required)
+        self.assertEqual(spec.cells, gate.FTS207.cells)
+        self.assertNotEqual(spec.receipt, gate.FTS207.receipt)
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay = gate.fused_cover_overlay(tmp).removeprefix("-overlay=")
+            path, = json.loads(Path(overlay).read_text())["Replace"].values()
+            source = Path(path).read_text()
+            self.assertEqual(source.count("termIDs := index.lookupTermIDsLocked(tokens)"), 1)
+            self.assertIn("index.termRefRows[termID] == uint64(len(index.rows))", source)
+
     def test_covering_posting(self):
         spec = gate.FTS207
         self.assertIn("FTS207Coverage", spec.required)

@@ -54643,3 +54643,29 @@ down to whole blocks.
 The shortcut avoids 44,072 B per full-overlap call. The other seven
 cases tie. Allocation profiles do not measure the extra term scan's
 CPU cost. Keep CP4488 timing and stability requirements unchanged.
+
+### CP4490 — FTS-207 coverage during lookup (2026-12-27)
+
+On deb7a4916, compare two ways to stop token resolution on the first
+universal posting. Both avoid CP4488's separate scan. Delaying the ID
+slice until the second partial hit added one allocation on six cases.
+Reject that version. The retained make fts207fused-memory experiment
+keeps the original zero-length slice with capacity len(tokens).
+Same eight-call profiles as CP4489, Go 1.26.11 linux/amd64. All
+values are bytes per call. Each block marks eight excess bytes in
+the rejected version relative to the retained experiment.
+
+| Case | Primary | Delayed | Original capacity | Excess |
+|---|---:|---:|---:|:---|
+| three | 44200 | 44216 | 44200 | 16 ██ |
+| overlap | 44208 | 136 | 136 | 0  |
+| eight | 44200 | 44232 | 44200 | 32 ████ |
+| pair | 44200 | 44208 | 44200 | 8 █ |
+| single | 128 | 128 | 128 | 0  |
+| mixed | 44200 | 44216 | 44200 | 16 ██ |
+| multi | 44304 | 44320 | 44304 | 16 ██ |
+| sparse | 184 | 200 | 184 | 16 ██ |
+
+No live query bytes after GC. Original capacity ties CP4489 across
+all cases. Keep the simpler CP4488 overlay first for timing. Revisit
+fusion only if the extra scan proves expensive. No production change.
