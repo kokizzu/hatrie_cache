@@ -980,3 +980,6 @@ that each mapping covers the source's full scope and remains current.
 | ip-mapped-storage | FTS-188 | excluded | CP4384 | RowBinary uses four bytes for IPv4. Both typed parsers reject IPv4-mapped IPv6 input. |
 | ip-prefix-range | FTS-189 | excluded | CP4384 | Typed address parsers reject CIDR prefixes. No network predicate owns this rewrite. |
 | ip-point-set | FTS-190 | excluded | CP4384 | The SQL codec and min/max stats have no sorted point-set reader. |
+| float-sortable-key | FTS-191 | excluded | CP4386 | RowBinary writes little-endian IEEE bits. Replacing them changes the wire format. |
+| float-canonical-nan | FTS-192 | excluded | CP4386 | Distinct signed NaN payloads survive SQL round trips. Canonicalization loses data. |
+| float-zero-step | FTS-193 | excluded | CP4386 | SQL stats keep the first zero on ties. Stepping between signs would split equal values. |

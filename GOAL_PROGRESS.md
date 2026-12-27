@@ -72383,3 +72383,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   runs. See BENCHMARK.md. Scratch paths and owned-temp audits clear.
 - [ ] Resume unchanged controls only after host recovery and a fresh
   receipt check. Keep the scalar guard deferred until controls pass.
+
+## CP4386 — Lucene double points — 2026-12-27 SGT
+
+- [x] On e68309109 at 12:50 the focused SQLRowBinaryStats and
+  SQLRowBinaryRoundTrip baseline passed six tests in 1.83s. At 12:51
+  seven passed in 3.18s including both zero orders and distinct signed
+  NaN payloads through the public stats codec. Both temp audits clear.
+- [x] FTS-191 changes wire ordering, FTS-192 loses payload bits and
+  FTS-193 splits zeros that tie for SQL extrema. Keep the CH-048
+  comparison path unchanged. The FTS-040 complement previously
+  admitted NaN. No production candidate or timing run.

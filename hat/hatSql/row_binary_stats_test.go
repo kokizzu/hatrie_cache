@@ -69,6 +69,42 @@ func TestSQLRowBinaryStatsRoundTripAndExactMetadata(t *testing.T) {
 	}
 }
 
+func TestSQLRowBinaryStatsFloatBitsAndZeroTies(t *testing.T) {
+	columns := []hatSql.SQLRowBinaryColumn{{Name: "score", Type: hatSql.SQLRowBinaryFloat64}}
+	for _, first := range []float64{0, math.Copysign(0, -1)} {
+		values := []float64{
+			math.Float64frombits(0x7ff8000000000042), first, -first,
+			math.Float64frombits(0xfff8000000000099),
+		}
+		rows := make([]hatSql.SQLRow, len(values))
+		for i, value := range values {
+			rows[i] = hatSql.SQLRow{"score": value}
+		}
+		wire, err := hatSql.EncodeSQLRowBinaryWithStats(columns, rows)
+		if err != nil {
+			t.Fatal(err)
+		}
+		decoded, stats, err := hatSql.DecodeSQLRowBinaryWithStats(columns, wire)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(decoded) != len(values) || len(stats) != 1 || !stats[0].HasMinMax {
+			t.Fatalf("got %d rows and stats %#v", len(decoded), stats)
+		}
+		for i, value := range values {
+			if got := math.Float64bits(decoded[i]["score"].(float64)); got != math.Float64bits(value) {
+				t.Fatalf("row %d bits = %x, want %x", i, got, math.Float64bits(value))
+			}
+		}
+		// NaNs do not set bounds. Equal zeros keep the sign of the first value.
+		for _, bound := range []interface{}{stats[0].Min, stats[0].Max} {
+			if math.Float64bits(bound.(float64)) != math.Float64bits(first) {
+				t.Fatalf("first zero %v, unexpected extrema %#v", first, stats[0])
+			}
+		}
+	}
+}
+
 func TestSQLRowBinaryStatsHandlesNaNAndEmptyRows(t *testing.T) {
 	columns := []hatSql.SQLRowBinaryColumn{{Name: "score", Type: hatSql.SQLRowBinaryFloat64, Nullable: true}}
 	rows := []hatSql.SQLRow{{"score": math.NaN()}, {"score": nil}, {"score": math.Inf(1)}}
