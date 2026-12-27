@@ -74276,3 +74276,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Assess combined timing after the independent schedules.
   Load 15.90/15.06/15.75 exceeded eight. Keep FTS-205 first.
   Production unchanged.
+
+## CP4522 — 2026-12-27 23:40 SGT — Ranked destination ownership
+
+- [x] Original parity and nonfinite coverage passed in 0.39s. New
+  destination and local-buffer tests passed primary in 3.76s.
+  The controller test failed before registration (9.27s).
+- [x] Reject and remove append-first suffix sorting. The first run
+  stopped at the local hit in 9.81s (builds 0.57/3.86s). Reporting
+  both queries in 12.93s (4.00/3.69s) exposed the miss regression
+  from two to three allocations. No timing or production changes.
+- [x] Expanded fts205map-parity and fts205map-race passed eight
+  workloads and 22 checks per arm in 5.25/27.53s (0.54/3.67 and
+  9.79/8.77s builds). test-fts073-controls passed 179 in 8.80s.
+  Verified scratch removal. CP4521 component timing stays open.

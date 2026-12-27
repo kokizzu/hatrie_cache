@@ -1259,6 +1259,11 @@ class Controls(unittest.TestCase):
         self.assertNotIn("heap.Push(&top, candidate)", trial)
         self.assertIn("heap.Fix(&top, 0)", trial)
 
+    def test_ranked_destination(self):
+        for name in ("FTS194Destination", "FTS194LocalBuffer"):
+            self.assertIn(name, gate.FTS205MAP.required)
+            self.assertRegex("Test" + name, gate.FTS205MAP.test_pattern)
+
     def test_ranked_narrow_heap(self):
         spec = gate.FTS205MAP
         self.assertEqual(spec.cells, gate.FTS205.cells)

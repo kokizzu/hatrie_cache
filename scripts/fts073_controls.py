@@ -463,9 +463,9 @@ FTS205 = replace(FTS113, candidate="typed", receipt=Path("recovery-artifacts/fts
 
 FTS205MAP = replace(
     FTS205, candidate="narrowHeap", receipt=Path("recovery-artifacts/fts205map-001/controls.jsonl"),
-    required=tuple(dict.fromkeys(FTS205.required + FTS150MAP.required))
+    required=("FTS194Destination", "FTS194LocalBuffer") + tuple(dict.fromkeys(FTS205.required + FTS150MAP.required))
              + tuple(FTS150MAP.parity_prefix + cell for cell in FTS150MAP.cells),
-    test_pattern=FTS205.test_pattern.replace("FTS205|", "FTS150|FTS148Concurrent|FTS205|"))
+    test_pattern=FTS205.test_pattern.replace("FTS205|", "FTS194Destination|FTS194LocalBuffer|FTS150|FTS148Concurrent|FTS205|"))
 
 FTS206 = replace(FTS205, candidate="reserve", receipt=Path("recovery-artifacts/fts206-001/controls.jsonl"))
 FTS205REPAIR = replace(FTS205, candidate="repair", receipt=Path("recovery-artifacts/fts205repair-001/controls.jsonl"))

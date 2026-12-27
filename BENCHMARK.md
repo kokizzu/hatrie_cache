@@ -55649,3 +55649,34 @@ Hold for independent FTS-205, FTS-206 and FTS-150 map timing first.
 The combined fixture exposes parity, race, frame and heap checks only.
 Require fresh unchanged controls on both workload families before
 any combined timing. No latency claim.
+
+## CP4522 — Ranked destination allocation regression — 2026-12-27
+
+On a9523d844, Go 1.26.11 linux/amd64, screen the FTS-194 buffer
+reuse idea on MatchRankedInto. Append the retained heap to dst, then
+sort only dst[oldLength:] using the original comparator. This leaves
+the private heap unsorted. The two closed CH-U48 output control
+schedules sorted that heap in the proposed variant. Neither ran here.
+
+TestFTS194Destination compared returned rows, score bits, errors,
+capacity, backing array identity and every backing slot against the
+exhaustive reference with four spare-capacity settings per case.
+The suffix passed. TestFTS194LocalBuffer with the FTS-112 index,
+limit ten and AllocsPerRun(5) exposed a cost invisible with a buffer
+allocated outside the measured call. Both arrays have 128 slots.
+Each block is one allocation per query with the caller-local array.
+
+| Layout | Query | Reusable | Local | Local allocations |
+|---|---|---:|---:|:---|
+| Primary | rare | 30 | 30 | ██████████████████████████████ |
+| Primary | missing | 2 | 2 | ██ |
+| Append then sort | rare | 29 | 30 | ██████████████████████████████ |
+| Append then sort | missing | 2 | 3 | ███ |
+| CP4521 | rare | 16 | 16 | ████████████████ |
+| CP4521 | missing | 2 | 2 | ██ |
+
+Reject append-first sort.Slice. A local miss allocates three times
+instead of two even though it returns before sorting. The reusable
+hit saving also disappears for a local array. Removed the experiment
+before timing. Keep the tests required for `make fts205map-parity`
+and `make fts205map-race`. CP4521 retains the original output path.

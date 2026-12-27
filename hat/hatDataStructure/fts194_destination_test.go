@@ -1,0 +1,59 @@
+package hatDataStructure
+
+import (
+	"math"
+	"testing"
+)
+
+func TestFTS194Destination(t *testing.T) {
+	idx := fts112Index()
+	for _, tc := range fts113Queries {
+		opts := TokenPostingsRankOptions{Limit: tc.limit, K1: tc.k1}
+		checkRankedDestination(t, idx, tc.query, opts)
+	}
+	checkRankedDestination(t, idx, "common", TokenPostingsRankOptions{Limit: -1})
+	checkRankedDestination(t, idx, "common", TokenPostingsRankOptions{Limit: 100, K1: math.MaxFloat64, B: 1})
+	checkRankedDestination(t, NewTokenPostingsIndex(), "common", TokenPostingsRankOptions{})
+	checkRankedDestination(t, nil, "common", TokenPostingsRankOptions{})
+}
+
+func checkRankedDestination(t *testing.T, idx *TokenPostingsIndex, query string, opts TokenPostingsRankOptions) {
+	t.Helper()
+	rows, _ := chu48RankedExhaustiveReference(idx, nil, query, opts)
+	for _, spare := range []int{0, max(0, len(rows)-1), len(rows), len(rows) + 7} {
+		backing := make([]TokenPostingsRankedRow, 2+spare+3)
+		for i := range backing {
+			backing[i] = TokenPostingsRankedRow{Row: uint32(i), Score: math.Float64frombits(0x7ff8000000000001 + uint64(i))}
+		}
+		ref := append([]TokenPostingsRankedRow(nil), backing...)
+		want, wantErr := chu48RankedExhaustiveReference(idx, ref[:2:2+spare], query, opts)
+		got, err := idx.MatchRankedInto(backing[:2:2+spare], query, opts)
+		if err != wantErr || cap(got) != cap(want) || !sameCHU48RankedRows(got, want) ||
+			!sameCHU48RankedRows(backing, ref) || (&got[0] == &backing[0]) != (&want[0] == &ref[0]) {
+			t.Fatalf("query=%q limit=%d spare=%d destination or result mismatch", query, opts.Limit, spare)
+		}
+	}
+}
+
+func TestFTS194LocalBuffer(t *testing.T) {
+	idx := fts112Index()
+	opts := TokenPostingsRankOptions{Limit: 10}
+	for _, q := range []string{"rare", "missing"} {
+		var reusable [128]TokenPostingsRankedRow
+		warm := testing.AllocsPerRun(5, func() {
+			if _, err := idx.MatchRankedInto(reusable[:0], q, opts); err != nil {
+				t.Fatal(err)
+			}
+		})
+		local := testing.AllocsPerRun(5, func() {
+			var buf [128]TokenPostingsRankedRow
+			if _, err := idx.MatchRankedInto(buf[:0], q, opts); err != nil {
+				t.Fatal(err)
+			}
+		})
+		t.Logf("FTS113 %s reusable=%.0f local allocs=%.0f", q, warm, local)
+		if local > warm {
+			t.Errorf("%s caller-local destination allocated more: %.0f vs %.0f", q, local, warm)
+		}
+	}
+}
