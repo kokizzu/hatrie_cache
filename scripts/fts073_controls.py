@@ -396,7 +396,10 @@ FTS150LINKS = replace(FTS150, candidate="links", required=(*FTS150.required, "FT
 FTS150BYTE = replace(FTS150LINKS, candidate="byte", required=(*FTS150LINKS.required, "FTS150Byte"),
                      receipt=Path("recovery-artifacts/fts150byte-001/controls.jsonl"))
 
-FTS150MAP = replace(FTS150LINKS, candidate="narrow", receipt=Path("recovery-artifacts/fts150map-001/controls.jsonl"))
+RANKED_DESTINATION = ("FTS194Destination", "FTS194LocalBuffer")
+FTS150MAP = replace(FTS150LINKS, candidate="narrow", receipt=Path("recovery-artifacts/fts150map-001/controls.jsonl"),
+                    required=FTS150LINKS.required + RANKED_DESTINATION,
+                    test_pattern=FTS150LINKS.test_pattern.replace("FTS150|", "FTS150|FTS194Destination|FTS194LocalBuffer|"))
 
 FTS149 = Protocol(
     "BenchmarkFTS149Pairs", ("run", "alternating", "dense", "short", "distinct", "period3", "unicode", "single"),
@@ -459,13 +462,15 @@ FTS113 = Protocol(
     test_pattern="^Test(FTS205|FTS113|FTS112|CHU48RankedTokenPostingsIndex)")
 
 FTS205 = replace(FTS113, candidate="typed", receipt=Path("recovery-artifacts/fts205-001/controls.jsonl"),
+                 required=FTS113.required + RANKED_DESTINATION,
+                 test_pattern=FTS113.test_pattern.replace("FTS205|", "FTS205|FTS194Destination|FTS194LocalBuffer|"),
                  quiet_core=True, core_intervals=12, wait_after_build=True)
 
 FTS205MAP = replace(
     FTS205, candidate="narrowHeap", receipt=Path("recovery-artifacts/fts205map-001/controls.jsonl"),
-    required=("FTS194Destination", "FTS194LocalBuffer") + tuple(dict.fromkeys(FTS205.required + FTS150MAP.required))
+    required=tuple(dict.fromkeys(FTS205.required + FTS150MAP.required))
              + tuple(FTS150MAP.parity_prefix + cell for cell in FTS150MAP.cells),
-    test_pattern=FTS205.test_pattern.replace("FTS205|", "FTS194Destination|FTS194LocalBuffer|FTS150|FTS148Concurrent|FTS205|"))
+    test_pattern=FTS205.test_pattern.replace("FTS205|", "FTS150|FTS148Concurrent|FTS205|"))
 
 FTS206 = replace(FTS205, candidate="reserve", receipt=Path("recovery-artifacts/fts206-001/controls.jsonl"))
 FTS205REPAIR = replace(FTS205, candidate="repair", receipt=Path("recovery-artifacts/fts205repair-001/controls.jsonl"))
@@ -4155,6 +4160,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
+        if layout == (FTS206.benchmark, FTS206.candidate):
+            raise RuntimeError("FTS-206 reservation timing closed by CP4523 after frame growth")
+        if layout == (FTS205BOTH.benchmark, FTS205BOTH.candidate):
+            raise RuntimeError("combined ranked heap timing closed after CP4485 frame growth")
         if layout == (FTS150.benchmark, FTS150.candidate):
             raise RuntimeError("FTS-150 fixed table timing closed by CP4503 after frame growth")
         if layout == (RPD159.benchmark, RPD159.candidate):
@@ -4232,7 +4241,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
-                        if label in line and "allocs=" in line:
+                        if (label in line or "fts194_destination_test.go:" in line) and "allocs=" in line:
                             print(arm, line.strip())
                 names = subprocess.check_output([binary, "-test.list=^" + spec.benchmark + "$"],
                                                 cwd=tmp, env=env, text=True)

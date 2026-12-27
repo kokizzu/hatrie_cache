@@ -93,8 +93,10 @@ inspect-fts002ids-frames inspect-fts208-frames inspect-fts207-frames inspect-fts
 	python3 -B scripts/bloom_restore_frames.py --frames $(word 2,$(subst -, ,$@))
 
 .PHONY: inspect-fts205once-frames inspect-fts205first-frames
+.PHONY: inspect-fts206-frames
 .PHONY: inspect-fts205map-frames
 .PHONY: inspect-fts205repair-frames
+inspect-fts206-frames \
 inspect-fts205map-frames \
 inspect-fts150byte-frames \
 inspect-fts150links-frames inspect-fts150map-frames \

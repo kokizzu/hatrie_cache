@@ -1104,13 +1104,14 @@ class Controls(unittest.TestCase):
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
-    pending_search = (gate.FTS205, gate.FTS206, gate.FTS207, gate.FTS208, gate.FTS002IDS, gate.FTS208REFS, gate.FTS205BOTH,
+    pending_search = (gate.FTS205, gate.FTS207, gate.FTS208, gate.FTS002IDS, gate.FTS208REFS,
                       gate.FTS205FIRST, gate.FTS205ONCE, gate.FTS205REPAIR)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (count, 8, duration))
         if retired:
-            with self.assertRaisesRegex(RuntimeError, retired):
+            with (patch.object(gate, "select_quiet_core", side_effect=AssertionError("unexpected core selection")),
+                  self.assertRaisesRegex(RuntimeError, retired)):
                 self.check_pair(spec, overlay)
         elif spec in self.pending_search:
             sample = Mock(return_value={"sibling_busy": 0.0})
@@ -1142,7 +1143,7 @@ class Controls(unittest.TestCase):
         self.check_last_resource_mismatch(spec, 136)
 
     def test_pending_search_core_policy(self):
-        for spec in (gate.FTS205, gate.FTS206, gate.FTS207, gate.FTS208):
+        for spec in (gate.FTS205, gate.FTS207, gate.FTS208):
             with self.subTest(spec=spec.candidate):
                 self.assertTrue(spec.wait_after_build)
                 self.assertTrue(spec.quiet_core)
@@ -1260,9 +1261,11 @@ class Controls(unittest.TestCase):
         self.assertIn("heap.Fix(&top, 0)", trial)
 
     def test_ranked_destination(self):
-        for name in ("FTS194Destination", "FTS194LocalBuffer"):
-            self.assertIn(name, gate.FTS205MAP.required)
-            self.assertRegex("Test" + name, gate.FTS205MAP.test_pattern)
+        for spec in (gate.FTS205, gate.FTS206, gate.FTS150MAP, gate.FTS205MAP):
+            for name in ("FTS194Destination", "FTS194LocalBuffer"):
+                with self.subTest(layout=spec.candidate, check=name):
+                    self.assertEqual(spec.required.count(name), 1)
+                    self.assertRegex("Test" + name, spec.test_pattern)
 
     def test_ranked_narrow_heap(self):
         spec = gate.FTS205MAP
@@ -1282,7 +1285,7 @@ class Controls(unittest.TestCase):
         spec = gate.FTS205BOTH
         self.assertEqual(spec, replace(gate.FTS205, candidate="both",
                                       receipt=Path("recovery-artifacts/fts205both-001/controls.jsonl")))
-        self.check_position_gate(spec, gate.ranked_combined_overlay, ("large", "all"))
+        self.check_position_gate(spec, gate.ranked_combined_overlay, ("large", "all"), retired="CP4485")
         source = gate.ranked_insertion_source()
         def read_overlay(build):
             with tempfile.TemporaryDirectory() as tmp:
@@ -1302,7 +1305,7 @@ class Controls(unittest.TestCase):
         spec = gate.FTS206
         self.assertEqual(spec, replace(gate.FTS205, candidate="reserve",
                                       receipt=Path("recovery-artifacts/fts206-001/controls.jsonl")))
-        self.check_position_gate(spec, gate.ranked_capacity_overlay, ("large", "all"))
+        self.check_position_gate(spec, gate.ranked_capacity_overlay, ("large", "all"), retired="CP4523")
         with tempfile.TemporaryDirectory() as tmp:
             gate.ranked_capacity_overlay(tmp)
             trial = (Path(tmp) / "chu48_ranked_token_postings_index.go").read_text()
@@ -1313,6 +1316,8 @@ class Controls(unittest.TestCase):
     def test_ranked_incremental_insertion(self):
         spec = gate.FTS205
         self.assertEqual(spec, replace(gate.FTS113, candidate="typed",
+                                      required=gate.FTS113.required + gate.RANKED_DESTINATION,
+                                      test_pattern=gate.FTS113.test_pattern.replace("FTS205|", "FTS205|FTS194Destination|FTS194LocalBuffer|"),
                                       quiet_core=True, core_intervals=12, wait_after_build=True,
                                       receipt=Path("recovery-artifacts/fts205-001/controls.jsonl")))
         self.check_position_gate(spec, gate.ranked_incremental_overlay, ("large", "all"))
@@ -2124,6 +2129,8 @@ class Controls(unittest.TestCase):
 
     def test_retired_frames_stop_before_setup(self):
         for spec, overlay, checkpoint in ((gate.FTS150, gate.ranked_positions_overlay, "CP4503"),
+                                          (gate.FTS206, gate.ranked_capacity_overlay, "CP4523"),
+                                          (gate.FTS205BOTH, gate.ranked_combined_overlay, "CP4485"),
                                           (gate.RPD159, gate.buffered_row_overlay, "CP4508")):
             for path in (spec.receipt, Path("renamed/controls.jsonl")):
                 with (self.subTest(checkpoint=checkpoint, path=path),
@@ -2137,6 +2144,8 @@ class Controls(unittest.TestCase):
 
     def test_retired_frames_keep_untimed_inspection(self):
         for spec, overlay in ((gate.FTS150, gate.ranked_positions_overlay),
+                              (gate.FTS206, gate.ranked_capacity_overlay),
+                              (gate.FTS205BOTH, gate.ranked_combined_overlay),
                               (gate.RPD159, gate.buffered_row_overlay)):
             with (self.subTest(layout=spec.candidate),
                   patch.object(gate, "check_host", side_effect=AssertionError("timing setup")),

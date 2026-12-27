@@ -74290,3 +74290,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   workloads and 22 checks per arm in 5.25/27.53s (0.54/3.67 and
   9.79/8.77s builds). test-fts073-controls passed 179 in 8.80s.
   Verified scratch removal. CP4521 component timing stays open.
+
+## CP4523 — 2026-12-27 23:46 SGT — Ranked component qualification
+
+- [x] Six missing CP4522 checks failed first in 8.82s. Individual
+  frame inspections passed parity for FTS-206, FTS-205 and FTS-150
+  map in 9.26/9.77/10.11s (builds 0.45/4.01, 0.49/4.08, 0.46/4.09s).
+  Reject standalone reservation 001 for 744 versus 736 B.
+- [x] Supersede CP4483 timing. fts206-paired and fts205both-paired
+  stopped before setup in 0.19/0.14s. Closure tests first reached
+  physical core selection (65.11s), then found stale settling checks
+  (9.26s). Mock core selection on retired paths and remove them from
+  pending timing. Final test-fts073-controls and test-rpd197-frames
+  passed 179 and 47 tests in 8.88/0.36s.
+- [x] fts205-race and fts150map-race passed expanded checks in
+  16.60/16.72s (builds 0.70/8.82 and 0.60/8.76s). Verified cleanup.
+- [ ] FTS-205 remains first after host recovery. Load 12.79/14.67/15.28
+  exceeded eight. CP4521 needs a replacement for the rejected reservation
+  before combined timing. Production unchanged.

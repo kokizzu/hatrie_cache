@@ -1004,7 +1004,7 @@ that each mapping covers the source's full scope and remains current.
 | numeric-zero-pack | RPD-206 | held | CP4479 | Public writer parity, race and frame passed. Require stable timing on RPD204Packing/zero. No internal production caller found. |
 | numeric-zero-unpack | FTS-204 | held | CP4479 | Both APIs passed parity, race and frame checks. Require stable controls and timing on both sizes. |
 | ranked-typed-insertion | FTS-205 | held | CP4480 | Initial pushes retained exact order while saving one allocation per inserted hit. Require stable timing and resource checks. |
-| ranked-bounded-capacity | FTS-206 | held | CP4483 | Reserve empty heap storage without sentinel hits. Five allocation improvements and three ties. Require stable timing and byte checks. |
+| ranked-bounded-capacity | FTS-206 | excluded | CP4523 | Standalone reservation saved heap but increased the public frame by 8 B. Retire 001 and CP4485 combined timing. |
 | boolean-covering-posting | FTS-207 | held | CP4512 | Both covering layouts match primary frames. Time separate scan first when controls pass. |
 | boolean-required-universal | FTS-208 | held | CP4513 | Count partial postings during seed selection. Baseline frames and three heap reductions. Await 004 timing. CP4515 combined savings overlap. |
 | numeric-residual-block | RPD-207 | held | CP4495 | Eight sub-byte values per word. CP4494 parity and race passed. Both encoder frames measured 120 B. Require stable timing and resource checks. |
@@ -1019,5 +1019,5 @@ that each mapping covers the source's full scope and remains current.
 | numeric-direct-count | RPD-147 | held | CP4518 | Direct packed count alone saved 48 B of encoder frame. Overlaps CP4517. Await 001 timing. |
 | numeric-wide-unpack | RPD-208 | held | CP4519 | Read intersecting bytes for wider fields. Close 001 and 002 for stack growth. 003 matched frames and allocations. Await timing. |
 | compact-width-count | FTS-167 RPD-147 | held | CP4520 | Count zeros during maximum scan and omit common size prefix. Reject eager sizing and 001/002 stack growth. Hold 003 for timing. |
-| ranked-narrow-heap | FTS-150 FTS-205 FTS-206 | held | CP4521 | Narrow positions with typed reserved heap saved 56 public frame bytes versus primary and heap bytes in 16 of 18 cases. Await component timing. |
+| ranked-narrow-heap | FTS-150 FTS-205 FTS-206 | held | CP4521 | Narrow positions with typed reserved heap saved 56 public frame bytes versus primary and heap bytes in 16 of 18 cases. CP4523 blocked reservation timing on stack growth. |
 | ranked-destination-sort | FTS-194 | excluded | CP4522 | Appending before sorting the destination suffix added one allocation on a caller-local miss. Keep private heap sort controls closed. |

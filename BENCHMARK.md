@@ -55680,3 +55680,28 @@ instead of two even though it returns before sorting. The reusable
 hit saving also disappears for a local array. Removed the experiment
 before timing. Keep the tests required for `make fts205map-parity`
 and `make fts205map-race`. CP4521 retains the original output path.
+
+## CP4523 — Ranked component buffer and frame gates — 2026-12-27
+
+On 3564674c5, Go 1.26.11 linux/amd64, compare each CP4521 component
+separately with primary. Run `make inspect-fts205-frames`,
+`make inspect-fts206-frames` and `make inspect-fts150map-frames`.
+CP4522 measures reusable/local allocations with 128 slots at limit
+ten, five runs each. All three primary samples agree. One block
+represents one allocation saved on the caller-local rare query.
+
+| Layout | MatchRankedInto B | Callback B | Rare | Missing | Saved |
+|---|---:|---:|---:|:---|:---|
+| primary | 736 | 248 | 30/30 | 2/2 | – |
+| typed | 736 | 248 | 20/20 | 2/2 | ██████████ |
+| reserve | 744 | 248 | 26/26 | 2/2 | ████ |
+| narrow | 672 | 248 | 30/30 | 2/2 | – |
+
+Close FTS-206 reservation 001. Despite CP4484's heap savings, the
+public frame grew 8 B even without typed insertion. The combined
+FTS-205 both layout already showed the same growth in CP4485.
+Both timing targets now stop before host checks regardless of receipt
+path. Keep untimed inspection available. CP4521 remains held until
+a materially different reservation passes the individual checks.
+The typed and narrow trials keep their existing timing targets and
+require both destination tests before measurement. No latency claim.
