@@ -74683,3 +74683,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run benchmark-fts111-membership-paired 002 after FTS-205 and
   host recovery. Load 18.56/20.47/20.06 exceeded eight. No production
   change or timing claim.
+
+## CP4547 — 2026-12-28 02:19 SGT — guarded membership heap
+
+- [x] On c847e11bf test-rpd197-frames failed only on the new
+  membership profile test (0.48s), then passed all 51 (0.50s).
+- [x] fts111-memory took 57.18s (22.96/22.64s builds). Both arms
+  passed 21 evaluator cases and five extra checks. Trial evaluator
+  allocations and retained bytes were zero for all 21 cases.
+  See BENCHMARK.md for the table, chart and scope.
+- [x] The shared batch helper changed, so fts110multi-memory reran
+  in 63.08s (4.49/32.05s builds). Both arms passed 39 cases and eight
+  extra checks. All 78 measurements matched CP4545. Scratch absent.
+- [ ] Keep FTS-111 schedule 002 pending FTS-205 and host recovery.
+  Load 23.55/20.02/19.78 exceeded eight. No production changes.

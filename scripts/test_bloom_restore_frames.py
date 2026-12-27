@@ -9,6 +9,20 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_membership_memory(self):
+        with patch("sys.argv", ["frames", "--memory", "fts111"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+        spec, overlay, kind = run.call_args.args
+        self.assertEqual(spec.cells, frames.FTS111.cells[:12] + frames.FTS111.cells[16:])
+        self.assertEqual(len(spec.cells), 21)
+        self.assertIs(overlay, frames.bitmap_membership_overlay)
+        self.assertEqual(kind, "membership")
+        line = "membership-memory denseMissOR calls=8 allocated=0 live=0"
+        self.assertEqual(frames.query_bytes(line, "denseMissOR", kind), 0)
+        for bad in (line.replace("live=0", "live=8"), line.replace("membership", "bitmap"), line * 2):
+            with self.assertRaises(ValueError):
+                frames.query_bytes(bad, "denseMissOR", kind)
+
     def test_bitmap_memory(self):
         with patch("sys.argv", ["frames", "--memory", "fts110multi"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()

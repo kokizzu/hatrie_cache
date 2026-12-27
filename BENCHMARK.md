@@ -56511,3 +56511,33 @@ pairs per cell per phase, 10% lower median time and paired ratio on
 12 dense and mixed cases, at most 5% regression elsewhere, and no
 increase in bytes or allocations per pair. Report the 21 evaluator
 and four public query workloads separately. No timing result yet.
+
+## CP4547 — 2026-12-28 SGT — guarded SQL bitmap membership heap
+
+`make fts111-memory` compared c847e11bf with the CP4546 trial on
+Go 1.26.11 linux/amd64. Each arm ran eight checked calls per fresh
+single-P process at full heap profiling. The CP4544 marker had to
+be present alone, then released completely before subtracting it.
+Every row below reports bytes per prebuilt evaluator call, primary
+→ trial. The sum covers one call per operation. One block represents
+16 KiB of savings, rounded up.
+
+| Shape | AND | OR | XOR | Total saved |
+| --- | ---: | ---: | ---: | --- |
+| dense | 126128 → 0 | 126128 → 0 | 126024 → 0 | 378280 ████████████████████████ |
+| mixed | 41168 → 0 | 85184 → 0 | 85080 → 0 | 211432 █████████████ |
+| sparse | 224 → 0 | 224 → 0 | 120 → 0 | 568 █ |
+| empty | 32 → 0 | 32 → 0 | 32 → 0 | 96 █ |
+| denseMiss | 126128 → 0 | 126128 → 0 | 126024 → 0 | 378280 ████████████████████████ |
+| mixedMiss | 41168 → 0 | 85184 → 0 | 85080 → 0 | 211432 █████████████ |
+| sparseMiss | 62000 → 0 | 81072 → 0 | 36952 → 0 | 180024 ███████████ |
+
+The first four shapes probe 2. The final three probe 15000 and
+include two 4096-entry low arrays in sparseMiss. No trial batch
+allocated evaluator heap or retained bytes. The shared profiler
+also reproduced all 78 CP4545 count measurements exactly.
+
+The four parsing and execution controls and copied-operand fallback
+remain outside this profile. The scan on misses can cost CPU even
+with zero heap traffic. Require all 25 CP4546 timing cells, unchanged
+controls and per-pair resource checks before production adoption.
