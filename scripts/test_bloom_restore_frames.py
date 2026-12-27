@@ -9,6 +9,14 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_unary_union_checks(self):
+        with patch("sys.argv", ["frames", "--memory", "fts109unary"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+        run.assert_called_once_with(frames.FTS109UNARY, frames.unary_union_overlay, "unary")
+        with patch("sys.argv", ["frames", "--frames", "fts109unary"]), patch.object(frames, "compare_union_frames") as run:
+            frames.main()
+        run.assert_called_once_with(frames.FTS109UNARY, frames.unary_union_overlay, "(*BitmapIndex[go.shape.int]).cloneUnary")
+
     def test_dense_fallback_allocation_growth(self):
         spec = frames.replace(frames.FTS109, cells=("overlap", "single"))
 

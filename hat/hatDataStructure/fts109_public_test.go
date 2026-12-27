@@ -40,11 +40,30 @@ func (tc fts109Case) build() *BitmapIndex[int] {
 }
 
 func TestFTS109Public(t *testing.T) {
-	for _, tc := range fts109Cases {
+	fts109CheckCases(t, fts109Cases)
+}
+
+var fts109UnaryCases = []fts109Case{
+	{"dense", 0, 0, 8192, 8192, []int{1}},
+	{"sparse", 0, 0, 4096, 4096, []int{2}},
+	{"multi", 64000, 0, 8192, 8192, []int{1}},
+	{"maxRow", 0xffffefff, 0, 4097, 4097, []int{2}},
+	{"retained", 0, 0, 4097, 4096, []int{1}},
+	{"lateRetained", 64000, 0, 5633, 5632, []int{2}},
+	{"tiny", 7, 0, 1, 1, []int{1}},
+	{"pair", 0, 2048, 8192, 8192, []int{1, 2}},
+}
+
+func TestFTS109Unary(t *testing.T) {
+	fts109CheckCases(t, fts109UnaryCases)
+}
+
+func fts109CheckCases(t *testing.T, cases []fts109Case) {
+	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			idx := tc.build()
 			before := idx.Info()
-			for _, keys := range [][]int{tc.keys, {2, 1}, {1, 1}, {1, 3}, {1}, {}, {1, 2, 1}} {
+			for _, keys := range [][]int{tc.keys, {2, 1}, {1, 1}, {1, 3}, {1}, {3}, {}, {1, 2, 1}} {
 				// Reconstruct directly from fixture rows, independent of Union.
 				want := NewRoaringBitmap()
 				for _, key := range keys {
@@ -59,10 +78,18 @@ func TestFTS109Public(t *testing.T) {
 					!reflect.DeepEqual(got.Values(), want.Values()) {
 					t.Fatalf("public union %v differs from fixture", keys)
 				}
-				got.Remove(tc.start, tc.start+tc.offset)
-				if !idx.Contains(1, tc.start) || !idx.Contains(2, tc.start+tc.offset) || idx.Info() != before {
+				got.Remove(tc.start, tc.start+tc.offset, tc.start+tc.retain-1)
+				if !idx.Contains(1, tc.start) || !idx.Contains(2, tc.start+tc.offset) || idx.Info() != before ||
+					!idx.Contains(1, tc.start+tc.retain-1) || !idx.Contains(2, tc.start+tc.offset+tc.retain-1) {
 					t.Fatalf("result aliases input for %v", keys)
 				}
+			}
+			got := idx.Union(tc.keys...)
+			saved := got.Snapshot()
+			idx.Remove(1, tc.start)
+			idx.Remove(2, tc.start+tc.offset)
+			if !reflect.DeepEqual(got.Snapshot(), saved) {
+				t.Fatal("operand mutation changed the result")
 			}
 		})
 	}
@@ -71,7 +98,15 @@ func TestFTS109Public(t *testing.T) {
 var fts109Result RoaringBitmap
 
 func BenchmarkFTS109Public(b *testing.B) {
-	for _, tc := range fts109Cases {
+	fts109BenchmarkCases(b, fts109Cases)
+}
+
+func BenchmarkFTS109Unary(b *testing.B) {
+	fts109BenchmarkCases(b, fts109UnaryCases)
+}
+
+func fts109BenchmarkCases(b *testing.B, cases []fts109Case) {
+	for _, tc := range cases {
 		b.Run(tc.name, func(b *testing.B) {
 			idx := tc.build()
 			b.ReportAllocs()

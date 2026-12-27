@@ -81,11 +81,22 @@ func TestDenseQueryMemory(t *testing.T) {
 	if os.Getenv("DENSE_PROFILE") != "query" {
 		t.Skip("use make fts109-memory")
 	}
+	fts109PublicProfile(t, "dense", fts109Cases)
+}
+
+func TestUnaryQueryMemory(t *testing.T) {
+	if os.Getenv("UNARY_PROFILE") != "query" {
+		t.Skip("use make fts109unary-memory")
+	}
+	fts109PublicProfile(t, "unary", fts109UnaryCases)
+}
+
+func fts109PublicProfile(t *testing.T, kind string, cases []fts109Case) {
 	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("requires isolated single-P full profiling")
 	}
 	name := runtime.FuncForPC(reflect.ValueOf(fts109UnionBatch).Pointer()).Name()
-	for _, tc := range fts109Cases {
+	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			idx := tc.build()
 			want := NewRoaringBitmap()
@@ -98,15 +109,15 @@ func TestDenseQueryMemory(t *testing.T) {
 				t.Fatal("prior union batch")
 			}
 			if !fts109UnionBatch(idx, tc.keys, want.Count()) {
-				t.Fatal("unexpected dense union count")
+				t.Fatal("unexpected union count")
 			}
 			allocated, live := chU13UpdateBytes(t, name)
 			if allocated <= 0 || live != 0 {
 				t.Fatalf("allocated=%d live=%d", allocated, live)
 			}
-			t.Logf("dense-memory %s calls=8 allocated=%d live=%d", tc.name, allocated, live)
+			t.Logf("%s-memory %s calls=8 allocated=%d live=%d", kind, tc.name, allocated, live)
 			n := testing.AllocsPerRun(32, func() { fts109Result = idx.Union(tc.keys...) })
-			t.Logf("dense-allocs %s calls=32 allocs=%.0f", tc.name, n)
+			t.Logf("%s-allocs %s calls=32 allocs=%.0f", kind, tc.name, n)
 		})
 	}
 }

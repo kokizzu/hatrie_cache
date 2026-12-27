@@ -84,6 +84,8 @@ fts147-parity fts147-race fts147-paired:
 .PHONY: fts150map-memory inspect-fts150map-frames
 .PHONY: fts150byte-memory inspect-fts150byte-frames
 .PHONY: fts109-memory fts109mixed-memory fts109disjoint-memory fts110multi-memory fts111-memory
+.PHONY: fts109unary-memory
+fts109unary-memory \
 fts109-memory fts109mixed-memory fts109disjoint-memory fts110multi-memory fts111-memory \
 fts208refs-memory \
 fts002ids-memory \
@@ -101,8 +103,8 @@ fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memo
 	python3 -B scripts/bloom_restore_frames.py --memory $(firstword $(subst -, ,$@))
 
 .PHONY: inspect-fts002ids-frames inspect-fts208-frames inspect-fts207-frames inspect-fts207fused-frames
-.PHONY: inspect-fts109-frames inspect-fts109disjoint-frames
-inspect-fts109-frames inspect-fts109disjoint-frames \
+.PHONY: inspect-fts109-frames inspect-fts109disjoint-frames inspect-fts109unary-frames
+inspect-fts109-frames inspect-fts109disjoint-frames inspect-fts109unary-frames \
 inspect-fts208refs-frames \
 inspect-fts002ids-frames inspect-fts208-frames inspect-fts207-frames inspect-fts207fused-frames:
 	python3 -B scripts/bloom_restore_frames.py --frames $(word 2,$(subst -, ,$@))
@@ -433,7 +435,9 @@ race-fts110-count:
 benchmark-fts110-count-paired:
 	python3 -B scripts/fts073_controls.py --fts110 paired
 
+.PHONY: fts109unary-parity fts109unary-race fts109unary-paired
 .PHONY: fts109disjoint-parity fts109disjoint-race fts109disjoint-paired
+fts109unary-parity fts109unary-race fts109unary-paired \
 fts109disjoint-parity fts109disjoint-race fts109disjoint-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 

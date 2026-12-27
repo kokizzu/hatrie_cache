@@ -56747,3 +56747,40 @@ tied. The disjoint input here uses one high key, distinct from
 the CP4550 split-range trial. Keep repeated in the control group.
 Reject growth in either metric in any case. CP4275 paired timing
 and per-pair resource checks remain required.
+
+## CP4555 — FTS-109 single-key union, 2026-12-28
+
+CP4554 measured 44072 bytes for a single dense bucket. With one
+key there is no overlap to combine. CloneRoaringBitmap owns its
+storage but preserves dense containers after deletion. An unguarded
+clone failed afterDelete, retained and lateRetained on 46f74fddf.
+Reject it. The trial checks every container before cloning and
+uses original row replay when a dense container has ≤4096 rows.
+The separate CP4548 mixed-pair rejection remains closed.
+
+`make fts109unary-memory` used CP4554 isolated eight-call profiles
+and 32 allocation samples. Each block represents 4096 bytes saved
+per call rounded up. No batch bytes remained live.
+
+| Input | Allocations | Bytes per call | Saved bytes |
+| --- | ---: | ---: | --- |
+| dense | 16 → 2 | 44072 → 8240 | 35832 █████████ |
+| sparse | 14 → 2 | 25000 → 8240 | 16760 █████ |
+| multi | 28 → 3 | 54784 → 11360 | 43424 ███████████ |
+| maxRow | 16 → 2 | 44072 → 8240 | 35832 █████████ |
+| retained | 14 → 14 | 25000 → 25000 | 0 |
+| lateRetained | 26 → 26 | 35712 → 35712 | 0 |
+| tiny | 2 → 2 | 56 → 56 | 0 |
+| pair | 16 → 16 | 44072 → 44072 | 0 |
+
+The int Union frame stayed at 112 bytes. The helper used 144 bytes
+against the CP4551 traversal budget of 216. Both builds matched
+independent row replay, Info, snapshots and mutation checks.
+
+After FTS-205 and host recovery, run `make fts109unary-paired`
+with fresh 001 receipts, CP4493 quiet-core checks and CP4275
+stability criteria. Require unchanged controls on all eight inputs
+first. Use eight alternating 200 ms pairs per case per phase.
+Require ≥10% lower median time and paired ratio on each of the
+first four cases, ≤5% regression on the rest and no increase in
+bytes or allocations on any pair. No CPU claim or production edit.

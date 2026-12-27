@@ -8,6 +8,7 @@ from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
                              FTS109, dense_union_overlay, FTS109DISJOINT, disjoint_union_overlay,
+                             FTS109UNARY, unary_union_overlay,
                              FTS109MIXED, mixed_union_overlay,
                              FTS110MULTI, FTS110_CASES, FTS110_MULTI_CASES, multi_count_overlay,
                              FTS111, FTS111_CASES, FTS111_MISSES, bitmap_membership_overlay,
@@ -94,10 +95,11 @@ def audit_union_batches(arm, binary, env):
                 print(arm, mode, gc, i, "mallocs", mallocs, "bytes", size, "gc", cycles, flush=True)
 
 
-def dense_allocs(output, cell):
-    lines = [line for line in output.splitlines() if "dense-allocs " in line]
-    pattern = rf".*dense-allocs {re.escape(cell)} calls=32 allocs=([1-9]\d*)"
-    match = re.fullmatch(pattern, lines[0]) if output.count("dense-allocs ") == 1 else None
+def dense_allocs(output, cell, kind="dense"):
+    label = kind + "-allocs "
+    lines = [line for line in output.splitlines() if label in line]
+    pattern = rf".*{re.escape(label)}{re.escape(cell)} calls=32 allocs=([1-9]\d*)"
+    match = re.fullmatch(pattern, lines[0]) if output.count(label) == 1 else None
     if not match:
         raise ValueError(f"invalid allocation sample for {cell}: {lines}")
     return int(match[1])
@@ -120,8 +122,8 @@ def compare_query_memory(spec, overlay, kind):
             except subprocess.CalledProcessError as error:
                 raise RuntimeError(f"{arm} {cell} profile failed: {(error.output or '')[-2000:]}") from error
             size = query_bytes(output, cell, kind)
-            if kind == "dense":
-                allocations[arm, cell] = dense_allocs(output, cell)
+            if kind in ("dense", "unary"):
+                allocations[arm, cell] = dense_allocs(output, cell, kind)
                 print(arm, cell, "allocs", allocations[arm, cell], flush=True)
             if kind == "union" and cell == "otherKey":
                 for line in output.splitlines():
@@ -132,7 +134,7 @@ def compare_query_memory(spec, overlay, kind):
 
     paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
     worse = [cell for cell in spec.cells if samples[spec.candidate, cell] > samples["primary", cell]]
-    if kind == "dense":
+    if kind in ("dense", "unary"):
         worse.extend(cell + " allocs" for cell in spec.cells
                      if allocations[spec.candidate, cell] > allocations["primary", cell])
     if worse:
@@ -161,9 +163,16 @@ def compare_union_frames(spec, overlay, symbol):
 
     def inspect(arm, binary, env):
         names = UNION_ROOT, symbol, "visitRoaringBitmapRows", "RoaringBitmap.VisitContainers"
+        if spec == FTS109UNARY:
+            names += ("CloneRoaringBitmap",)
         selector = "^(" + "|".join(re.escape(PACKAGE + name) for name in names) + ")$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
         root, helper = union_frames(assembly, arm == spec.candidate, symbol)
+        if spec == FTS109UNARY and arm == spec.candidate:
+            if "CALL " + PACKAGE + "CloneRoaringBitmap(SB)" in symbol_body(assembly, symbol, PACKAGE):
+                nested = frame_size(assembly, "CloneRoaringBitmap")
+                print(f"{arm} cloneUnary={helper} CloneRoaringBitmap={nested}", flush=True)
+                helper += nested
         visit, scan = union_replay_frames(assembly)
         sizes[arm] = root, visit, scan, helper
         print(f"{arm} Union={root} helper={helper} visit={visit} scan={scan}", flush=True)
@@ -261,12 +270,14 @@ def main():
                "fts208": (FTS208, universal_required_overlay, intersection),
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
-    group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109", "fts109mixed", "fts109disjoint", "fts110multi", "fts111"))
-    group.add_argument("--frames", choices=(*ranked, *boolean, "fts109", "fts109disjoint"))
+    group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109", "fts109mixed", "fts109disjoint", "fts109unary", "fts110multi", "fts111"))
+    group.add_argument("--frames", choices=(*ranked, *boolean, "fts109", "fts109disjoint", "fts109unary"))
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
     if args.memory:
-        if args.memory == "fts109":
+        if args.memory == "fts109unary":
+            compare_query_memory(FTS109UNARY, unary_union_overlay, "unary")
+        elif args.memory == "fts109":
             compare_query_memory(FTS109, dense_union_overlay, "dense")
         elif args.memory == "fts109disjoint":
             compare_query_memory(FTS109DISJOINT, disjoint_union_overlay, "disjoint")
@@ -298,6 +309,9 @@ def main():
                 spec, overlay = ranked[args.memory]
                 positions = replace(FTS150MAP, candidate=spec.candidate, receipt=spec.receipt)
                 compare_query_memory(positions, overlay, "positions")
+        return
+    if args.frames == "fts109unary":
+        compare_union_frames(FTS109UNARY, unary_union_overlay, "(*BitmapIndex[go.shape.int]).cloneUnary")
         return
     if args.frames == "fts109":
         compare_union_frames(FTS109, dense_union_overlay, "(*BitmapIndex[go.shape.int]).unionDensePair")

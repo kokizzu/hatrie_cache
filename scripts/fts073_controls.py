@@ -572,6 +572,14 @@ FTS109MIXED = replace(
     quiet_core=True, core_intervals=12, wait_after_build=True,
     test_pattern=FTS109.test_pattern.replace("FTS109Public|", "FTS109Mixed|FTS109Public|"))
 
+FTS109UNARY = replace(
+    FTS109, benchmark="BenchmarkFTS109Unary", candidate="cloneOne",
+    cells=("dense", "sparse", "multi", "maxRow", "retained", "lateRetained", "tiny", "pair"),
+    receipt=Path("recovery-artifacts/fts109unary-001/controls.jsonl"),
+    parity_prefix="FTS109Unary/", required=(*FTS109.required, "FTS109Public"),
+    quiet_core=True, core_intervals=12, wait_after_build=True,
+    test_pattern=FTS109.test_pattern.replace("FTS109Public|", "FTS109Unary|FTS109Public|"))
+
 FTS109DISJOINT = replace(
     FTS109MIXED, benchmark="BenchmarkFTS109Disjoint", candidate="copyRanges",
     cells=("splitMixed", "splitDense", "splitSparse", "splitMulti",
@@ -867,6 +875,7 @@ STRICT_TARGETS = {
     FTS109.benchmark: FTS109_TARGETS,
     FTS109MIXED.benchmark: FTS109MIXED.cells[:4],
     FTS109DISJOINT.benchmark: FTS109DISJOINT.cells[:5],
+    FTS109UNARY.benchmark: FTS109UNARY.cells[:4],
     FTS110.benchmark: FTS110_CASES[:12],
     FTS111.benchmark: FTS111_CASES[:6] + FTS111_MISSES[:6],
     RPD101.benchmark: ("large", "varint127", "varint128", "late", "optional"),
@@ -4017,6 +4026,42 @@ def bitmap_count_overlay(tmp, *, containers=False):
     return f"-overlay={config}"
 
 
+def unary_union_overlay(tmp):
+    source = Path("hat/hatDataStructure/tr026_bitmap_index.go").resolve()
+    inputs = {
+        source: "ad6e72bb995c6565c0906c2a4661a372bd590b1f1c0bcc690c679e8c91de44a0",
+        source.with_name("roaring.go"): "c51d06c8fa39df35112f35ab59a17e636a8954131ac1e88a5a1adadd561b6112",
+        source.with_name("fts109_public_test.go"): "a59b4ec1b48aef2c848e9c4e3aff1d7766e5623b4879b5b88906494ed5173d81",
+    }
+    if any(hashlib.sha256(path.read_bytes()).hexdigest() != digest for path, digest in inputs.items()):
+        raise RuntimeError("review unary union inputs against CP4555")
+    anchor = ("func (index *BitmapIndex[K]) Union(keys ...K) RoaringBitmap {\n"
+              "\tresult := NewRoaringBitmap()\n"
+              "\tif index == nil || index.buckets == nil {\n\t\treturn result\n\t}\n")
+    text = source.read_text()
+    if text.count(anchor) != 1:
+        raise RuntimeError("missing unique BitmapIndex.Union anchor")
+    body = """	if len(keys) == 1 {
+		if copied := index.cloneUnary(keys); copied.containers != nil {
+			return copied
+		}
+	}
+"""
+    helper = """
+func (index *BitmapIndex[K]) cloneUnary(keys []K) RoaringBitmap {
+	src := index.buckets[keys[0]]
+	for i := range src.containers {
+		c := &src.containers[i]
+		if c.bits != nil && c.cardinality <= roaringBitmapArrayMaxSize {
+			return RoaringBitmap{}
+		}
+	}
+	return CloneRoaringBitmap(src)
+}
+"""
+    return write_position_overlay(tmp, source, text.replace(anchor, anchor + body) + helper)
+
+
 def disjoint_union_overlay(tmp):
     source = Path("hat/hatDataStructure/tr026_bitmap_index.go").resolve()
     inputs = {
@@ -4513,7 +4558,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    FTS109MIXED.benchmark, FTS109DISJOINT.benchmark,
+    FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
     FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
@@ -4972,6 +5017,7 @@ if __name__ == "__main__":
     group.add_argument("--fts110", choices=("parity", "race", "paired"))
     group.add_argument("--fts110multi", choices=("parity", "race", "paired"))
     group.add_argument("--fts110containers", choices=("parity", "race", "paired"))
+    group.add_argument("--fts109unary", choices=("parity", "race", "paired"))
     group.add_argument("--fts109disjoint", choices=("parity", "race", "paired"))
     group.add_argument("--fts109mixed", choices=("parity", "race", "paired"))
     group.add_argument("--fts109", choices=("parity", "race", "paired"))
@@ -5324,6 +5370,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts110:
             ok = paired_binaries(FTS110, bitmap_count_overlay, args.fts110 != "paired", args.fts110 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts109unary:
+            mode = args.fts109unary
+            ok = paired_binaries(FTS109UNARY, unary_union_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts109disjoint:
             mode = args.fts109disjoint

@@ -74815,3 +74815,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   removed and verified. No production edits.
 - [ ] Keep CP4275 timing pending after FTS-205 and host recovery.
   Load 18.39/18.68/18.70 exceeded eight.
+
+## CP4555 — 2026-12-28 03:04 SGT — Single-key bitmap union
+
+- [x] make test-fts073-controls red 11.22s then 191 passed in
+  10.92s. test-rpd197-frames red 0.55s then 60 passed in 0.52s.
+  fts109unary-parity rejected unguarded cloning in 10.74s on
+  three deletion cases. Guarded parity passed in 5.62s.
+- [x] inspect-fts109unary-frames passed in 18.57s (4.61/6.99s
+  builds). fts109unary-memory passed in 2.95s (0.89/0.89s builds).
+  Four reductions and four ties. fts109unary-race passed in
+  33.54s (13.87/12.80s builds). Eight cases and four additional
+  checks per build. Shared profile changes required fts109-memory
+  (38.91s, 29.78/7.40s builds), matching CP4554 exactly. Scratch
+  absent. No production edits.
+- [ ] Measure fts109unary-001 per BENCHMARK.md after FTS-205 and
+  host recovery. Load 28.71/21.21/19.44 exceeded eight.
