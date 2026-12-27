@@ -69581,7 +69581,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and rejection of the final unstable control pair before append timing.
   Verified ignore rules for the two receipts and an unrelated negative
   control. Reused CP4228's unchanged Go fixture and allocation evidence.
-- [ ] On e3c76c9b0 with the pending runner the exclusive Make target
+- [x] CP4381 supersedes this host stop. On e3c76c9b0 the exclusive Make target
   stopped before setup in 0.24s after 0.01s queueing. Load was
   17.82/19.75/20.91 with 16 runnable on 32 CPUs. No receipts, scratch,
   candidate timing or production changes. All immediate temp audits
@@ -72312,3 +72312,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Require a controlled runtime or materially different method for
   monitoring JSON. Keep schedule 001 closed and verify HTTP parity
   before and after any production adoption.
+
+## CP4381 — CH-34 IP JSON controls — 2026-12-27 SGT
+
+- [x] At 12:29 on 82b8fed17 the exclusive job waited 0s and ran
+  137.13s. All required parity, allocation, parse and RowBinary checks
+  passed before timing. Make exited 2 after 78 host-checked pairs
+  when the next pair ended with nine runnable tasks. Six completed
+  cells already exceeded the spread limit. BENCHMARK.md records the
+  results. The ignored 27560-byte controls receipt remains local.
+  No comparison, scratch or production change. Owned audits empty.
+- [x] At 12:29 test-fts073-controls reproduced setup without a receipt
+  in 5.74s. All 107 passed in 5.58s after adding the guard. The Make
+  target refused replay in 0.13s and the receipt digest was unchanged.
+- [ ] Reconsider CH-34 IP JSON only with a materially different method
+  or controlled runtime. Keep schedule 001 closed.

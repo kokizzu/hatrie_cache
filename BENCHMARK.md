@@ -360,8 +360,8 @@ Use `BenchmarkSQLIPJSON` with the cells in table order, each tagged
 `primary` or `append`. Run all primary versus primary controls before
 any comparison. Keep receipts separate from bitmap JSON runs.
 
-Run `make -s benchmark-sql-ip-json-paired` in the exclusive benchmark
-slot on clean synchronized master. The runner requires the eight parity
+CP4381 closed `make -s benchmark-sql-ip-json-paired`. The original plan
+used clean synchronized master and required the eight parity
 subtests, allocation screen, parse/order and three RowBinary checks.
 Each phase warms the relevant arms and records ten alternating pairs
 per cell using one pinned executable and 500 ms samples. The unchanged
@@ -51382,3 +51382,29 @@ and 22.78% for B. No ten-pair control decision or direct timing is available.
 Schedule 001 is closed even without the ignored local receipt.
 The direct encoder remains test-only. Preserve CP4232 limits and
 the HTTP route checks for any future qualification.
+
+### CP4381 — CH-34 IP JSON incomplete controls — 2026-12-27
+
+On 82b8fed17 with Go 1.26.11 linux/amd64, both arms ran the primary
+encoder on CPU 8. The host check after v6mapped pair nine found nine
+runnable tasks, above the limit of eight. Exclude that pair (146.9 and
+145.8 ns/op) from the summaries. Both arms used identical allocation
+counts and bytes in each cell. Only v6loop passed all ten-pair criteria.
+The partial v6mapped row is descriptive only. No append timing ran.
+
+Spreads are maximum divided by minimum minus one. Each block represents
+one rounded percentage point of paired ratio spread.
+
+| Case | Pairs | Median A ns/op | Median B ns/op | Median B/A | B/op | allocs/op | Spread A | Spread B | Spread B/A | Ratio spread |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| v4zero | 10 | 97.700 | 97.475 | 1.0017 | 24 | 2 | 12.10% | 3.42% | 9.77% | ██████████ |
+| v4mixed | 10 | 114.700 | 114.000 | 1.0031 | 32 | 2 | 11.79% | 13.22% | 20.87% | █████████████████████ |
+| v4max | 10 | 145.000 | 144.200 | 0.9965 | 40 | 2 | 18.71% | 16.33% | 29.31% | █████████████████████████████ |
+| v6zero | 10 | 138.800 | 138.350 | 1.0030 | 24 | 3 | 13.38% | 7.80% | 17.41% | █████████████████ |
+| v6loop | 10 | 139.900 | 140.050 | 0.9989 | 24 | 3 | 3.90% | 3.83% | 2.44% | ██ |
+| v6tie | 10 | 186.800 | 187.850 | 1.0075 | 40 | 2 | 9.50% | 14.82% | 9.26% | █████████ |
+| v6max | 10 | 370.750 | 369.000 | 0.9957 | 208 | 4 | 3.45% | 3.04% | 6.59% | ███████ |
+| v6mapped | 8 | 145.700 | 147.950 | 0.9972 | 40 | 2 | 15.85% | 15.99% | 27.70% | ████████████████████████████ |
+
+Retire schedule 001. Preserve the ignored controls receipt locally.
+Its SHA-256 is `c140bbfbcff9997a84bc375d8635c96f748187e7fa3e25278f6785e24c5b3b66`.
