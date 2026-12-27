@@ -276,6 +276,17 @@ class BloomFrameTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 frames.query_bytes(bad, "large", "ranked")
 
+    def test_ranked_init_frames(self):
+        helper = "(*rankedTokenPostingsHeap).initCapacity"
+        source = self.example(helper).replace(frames.ROOT, frames.RANKED)
+        source += "  g  CALL container/heap.Init(SB)\n"
+        source += "TEXT container/heap.Init(SB) heap.go\n  a  PUSHQ BP\n  b  MOVQ SP, BP\n  c  SUBQ $0x50, SP\n"
+        self.assertEqual(frames.init_frames(source), (88, 88))
+        for bad in (source * 2, source.replace("CALL container", "JMP container"),
+                    source.replace("initCapacity", "wrong")):
+            with self.assertRaises(ValueError):
+                frames.init_frames(bad)
+
     def test_ranked_typed_repair_frame(self):
         callback = frames.RANKED + ".func2"
         source = self.example(callback).replace(frames.ROOT, frames.RANKED)

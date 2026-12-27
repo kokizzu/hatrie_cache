@@ -1117,7 +1117,7 @@ class Controls(unittest.TestCase):
         self.assertIn("RPD204Widths", spec.required)
         self.check_position_gate(spec, gate.aligned_packing_overlay, spec.cells[:4], "500ms", retired="CP4473")
 
-    pending_search = (gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS110MULTI, gate.FTS110CONTAINERS, gate.FTS205, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
+    pending_search = (gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS110MULTI, gate.FTS110CONTAINERS, gate.FTS205, gate.FTS206INIT, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
                       gate.FTS208, gate.FTS002IDS, gate.FTS208REFS)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
@@ -1156,7 +1156,7 @@ class Controls(unittest.TestCase):
         self.check_last_resource_mismatch(spec, 136)
 
     def test_pending_search_core_policy(self):
-        for spec in (gate.FTS205, gate.FTS194SUFFIX, gate.FTS207, gate.FTS208):
+        for spec in (gate.FTS205, gate.FTS206INIT, gate.FTS194SUFFIX, gate.FTS207, gate.FTS208):
             with self.subTest(spec=spec.candidate):
                 self.assertTrue(spec.wait_after_build)
                 self.assertTrue(spec.quiet_core)
@@ -1351,6 +1351,23 @@ class Controls(unittest.TestCase):
         self.assertEqual(reserved.split(boundary)[1], original.split(boundary)[1])
         self.assertEqual(read_overlay(gate.ranked_combined_overlay),
                          reserved.split(boundary)[0] + boundary + typed.split(boundary)[1])
+
+    def test_ranked_heap_initializer(self):
+        spec = gate.FTS206INIT
+        self.check_position_gate(spec, gate.ranked_init_overlay, ("large", "all"))
+        self.assertEqual(spec, replace(gate.FTS205, candidate="initCapacity",
+                                      receipt=Path("recovery-artifacts/fts206init-001/controls.jsonl")))
+        source = gate.ranked_insertion_source()
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_init_overlay(tmp)
+            trial = (Path(tmp) / source.name).read_text()
+        original = source.read_text()
+        self.assertTrue(trial.startswith(original.replace("heap.Init(&top)",
+                                                         "top.initCapacity(k1, limit, candidates.Count())")))
+        self.assertIn("if k1 == DefaultTokenPostingsRankK1 {", trial)
+        self.assertIn("make(rankedTokenPostingsHeap, 0, min(uint64(limit), count))", trial)
+        self.assertIn("heap.Init(top)", trial)
+        self.assertIn("//go:noinline\nfunc (top *rankedTokenPostingsHeap) initCapacity", trial)
 
     def test_ranked_empty_heap_growth(self):
         spec = gate.FTS206GROW

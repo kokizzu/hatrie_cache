@@ -497,6 +497,7 @@ FTS205GROW = replace(FTS205MAP, candidate="grow", receipt=Path("recovery-artifac
 FTS206 = replace(FTS205, candidate="reserve", receipt=Path("recovery-artifacts/fts206-001/controls.jsonl"))
 FTS206SINGLE = replace(FTS205, candidate="singleReserve", receipt=Path("recovery-artifacts/fts206single-001/controls.jsonl"))
 FTS206GROW = replace(FTS205, candidate="growEmpty", receipt=Path("recovery-artifacts/fts206grow-001/controls.jsonl"))
+FTS206INIT = replace(FTS205, candidate="initCapacity", receipt=Path("recovery-artifacts/fts206init-001/controls.jsonl"))
 FTS205REPAIR = replace(FTS205, candidate="repair", receipt=Path("recovery-artifacts/fts205repair-001/controls.jsonl"))
 FTS205BOTH = replace(FTS205, candidate="both", receipt=Path("recovery-artifacts/fts205both-001/controls.jsonl"))
 FTS205ONCE = replace(FTS205, candidate="once", receipt=Path("recovery-artifacts/fts205once-001/controls.jsonl"))
@@ -3740,6 +3741,25 @@ def ranked_single_capacity_overlay(tmp):
     return write_position_overlay(tmp, source, text)
 
 
+def ranked_init_overlay(tmp):
+    source = ranked_insertion_source()
+    text = source.read_text()
+    anchor = "heap.Init(&top)"
+    if text.count(anchor) != 1:
+        raise ValueError("expected one ranked initializer")
+    helper = """
+//go:noinline
+func (top *rankedTokenPostingsHeap) initCapacity(k1 float64, limit int, count uint64) {
+	if k1 == DefaultTokenPostingsRankK1 {
+		*top = make(rankedTokenPostingsHeap, 0, min(uint64(limit), count))
+	}
+	heap.Init(top)
+}
+"""
+    dispatch = "top.initCapacity(k1, limit, candidates.Count())"
+    return write_position_overlay(tmp, source, text.replace(anchor, dispatch) + helper)
+
+
 def ranked_capacity_overlay(tmp):
     source = ranked_insertion_source()
     return write_position_overlay(tmp, source, reserve_ranked_capacity(source.read_text()))
@@ -5038,6 +5058,7 @@ if __name__ == "__main__":
     group.add_argument("--fts205map", choices=("parity", "race"))
     group.add_argument("--fts205both", choices=("parity", "race", "paired"))
     group.add_argument("--fts206", choices=("parity", "race", "paired"))
+    group.add_argument("--fts206init", choices=("parity", "race", "paired"))
     group.add_argument("--fts206single", choices=("parity", "race"))
     group.add_argument("--fts194suffix", choices=("parity", "race", "paired"))
     group.add_argument("--fts205suffix", choices=("parity", "race"))
@@ -5370,6 +5391,10 @@ if __name__ == "__main__":
         if args.fts194suffix:
             mode = args.fts194suffix
             ok = paired_binaries(FTS194SUFFIX, ranked_suffix_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts206init:
+            mode = args.fts206init
+            ok = paired_binaries(FTS206INIT, ranked_init_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts206single:
             ok = paired_binaries(FTS206SINGLE, ranked_single_capacity_overlay, True, args.fts206single == "race")

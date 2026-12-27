@@ -74870,3 +74870,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Eight workloads matched public encoder output. Scratch absent.
 - [ ] Measure rpd147terminal-002 per BENCHMARK.md after FTS-205
   and host recovery. Load 21.12/19.60/19.03 exceeded eight.
+
+## CP4559 — 2026-12-28 03:21 SGT — Ranked heap initialization
+
+- [x] make test-fts073-controls red 11.61s then 193 passed in
+  19.19s. test-rpd197-frames red 0.60s then 62 passed in 0.62s.
+- [x] inspect-fts206init-frames rejected the inlineable initializer
+  in 16.61s (0.84/5.49s builds). The separate call passed in
+  13.65s (0.64/5.42s builds) with unchanged 736/248-byte frames.
+  fts206init-memory passed in 3.53s (0.62/0.63s builds), five
+  reductions and three ties. fts206init-race passed in 20.66s
+  (1.13/10.83s builds). Eight workloads and eight extra checks
+  passed per build. Scratch removed. No production edits.
+- [ ] Measure fts206init-001 per BENCHMARK.md after FTS-205 and
+  host recovery. Load 20.02/18.93/18.77 exceeded eight.

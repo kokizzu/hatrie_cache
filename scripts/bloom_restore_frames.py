@@ -31,6 +31,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              ranked_capacity_overlay, ranked_combined_overlay, ranked_incremental_overlay,
                              FTS206SINGLE, ranked_single_capacity_overlay,
                              FTS206GROW, ranked_empty_growth_overlay,
+                             FTS206INIT, ranked_init_overlay,
                              FTS194SUFFIX, ranked_suffix_overlay,
                              FTS205SUFFIX, ranked_typed_suffix_overlay,
                              ranked_once_overlay, FTS205FIRST, ranked_first_overlay, FTS205REPAIR, ranked_repair_overlay)
@@ -213,11 +214,29 @@ def ranked_frames(assembly, *, typed_repair=False):
             section.count("CALL runtime.convTnoptr(SB)"), section.count("CALL container/heap.Push(SB)"))
 
 
+INIT_HEAP = "(*rankedTokenPostingsHeap).initCapacity"
+
+
+def init_frames(assembly):
+    frame_size(assembly, RANKED, INIT_HEAP)
+    if "CALL container/heap.Init(SB)" not in symbol_body(assembly, INIT_HEAP, PACKAGE):
+        raise ValueError("missing heap initialization")
+    return frame_size(assembly, INIT_HEAP), frame_size(assembly, "Init", package="container/heap.")
+
+
 def inspect_ranked(arm, binary, env):
     selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func2)?$"
+    if arm == FTS206INIT.candidate:
+        selector += "|^" + re.escape(PACKAGE + INIT_HEAP) + r"$|^container/heap\.Init$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
     root, callback, boxes, pushes = ranked_frames(assembly, typed_repair=arm == FTS205REPAIR.candidate)
     print(f"{arm} MatchRankedInto={root} callback={callback} convTnoptr={boxes} Push={pushes}", flush=True)
+    if arm == FTS206INIT.candidate:
+        helper, init = init_frames(assembly)
+        print(f"{arm} helper={helper} heap.Init={init}", flush=True)
+        if helper + init > callback:
+            raise RuntimeError("initializer exceeds callback frame")
+    return root, callback
 
 
 def measure(assembly, arm):
@@ -248,6 +267,7 @@ def main():
     ranked = {"fts205": (FTS205, ranked_incremental_overlay), "fts206": (FTS206, ranked_capacity_overlay),
               "fts206single": (FTS206SINGLE, ranked_single_capacity_overlay),
               "fts206grow": (FTS206GROW, ranked_empty_growth_overlay),
+              "fts206init": (FTS206INIT, ranked_init_overlay),
               "fts194suffix": (FTS194SUFFIX, ranked_suffix_overlay),
               "fts205suffix": (FTS205SUFFIX, ranked_typed_suffix_overlay),
               "fts150byte": (FTS150BYTE, ranked_byte_overlay),
@@ -324,7 +344,14 @@ def main():
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
-        if key == "fts031rank":
+        if key == "fts206init":
+            def inspect_init(arm, binary, env):
+                frames[arm] = inspect_ranked(arm, binary, env)
+
+            paired_binaries(*ranked[key], parity_only=True, inspect_binary=inspect_init)
+            if not fits(frames["primary"], frames[FTS206INIT.candidate]):
+                raise RuntimeError("ranked initializer frame growth")
+        elif key == "fts031rank":
             def inspect_frequency(arm, binary, env):
                 inspect_ranked(arm, binary, env)
                 helper = "tokenPostingsUniqueTokenFrequencies" if arm == "primary" else "rankedQueryFrequencies"

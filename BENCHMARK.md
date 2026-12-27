@@ -56861,3 +56861,43 @@ original cases. Require the same ≥10% improvement on mixed and
 long as on half and dense. Short joins the ≤5% slowdown controls.
 Require stable unchanged pairs first and no resource growth on
 any pair. FTS-209 keeps its own schedule. No CPU measurements.
+
+## CP4559 — FTS-206 ranked heap initializer, 2026-12-28
+
+On 2e1173811 the CP4523 reservation lives in a separate initializer
+that calls heap.Init. It bounds capacity by candidate count and limit
+for default K1 only. The typed FTS-205 insertion is absent. Original
+heap.Push, heap.Fix, score filtering, sort and destination logic remain.
+
+Reject the inlineable helper. `make inspect-fts206init-frames` found
+no direct call and the public frame rose from 736 to 744 bytes.
+With go:noinline, public and callback frames matched primary at 736
+and 248 bytes. The initializer (40 bytes) and heap.Init (56 bytes)
+return before scoring. Their combined 96 bytes fit below the callback.
+These static frames exclude runtime calls and do not measure peak use.
+
+`make fts206init-memory` used CP4484 isolated eight-query profiles.
+All stacks had zero retained bytes. Allocation counts use five runs.
+Each block is 32768 bytes saved per query rounded up.
+
+| Query | Allocations | Bytes per query | Saved bytes |
+| --- | ---: | ---: | --- |
+| large | 4140 → 4125 | 500544 → 306768 | 193776 ██████ |
+| all | 8241 → 8224 | 959376 → 593568 | 365808 ████████████ |
+| exact | 89 → 82 | 8072 → 5144 | 2928 █ |
+| replace | 136 → 129 | 53888 → 51600 | 2288 █ |
+| one | 28 → 28 | 44624 → 44624 | 0 |
+| repeated | 44 → 40 | 45656 → 45320 | 336 █ |
+| custom | 136 → 136 | 53888 → 53888 | 0 |
+| miss | 2 → 2 | 132 → 132 | 0 |
+
+Both destination variants fell from 30 to 26 allocations for rare
+and stayed at two for missing. Keep CP4523, CP4527 and CP4538 closed.
+After FTS-205 and host recovery use `make fts206init-paired` with
+independent 001 receipts and CP4493 quiet-core checks. Require stable
+unchanged controls on all eight inputs before comparison. Use eight
+alternating 200 ms pairs per case per phase, CP4275 stability limits,
+≥10% improvement by both median measures for large and all, ≤5%
+slowdown elsewhere and no per-pair allocation or byte increase.
+No CPU result or production change. CP4521 still requires separate
+component qualification and a revised combined layout.
