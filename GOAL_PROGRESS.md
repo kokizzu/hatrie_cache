@@ -75150,3 +75150,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run chu13tokens-paired 001 under BENCHMARK.md after FTS-205
   and host recovery. Load 11.97/13.06/13.79 exceeded eight.
   Dispatch dry-run only. Production unchanged.
+
+## CP4578 — 2026-12-28 04:51 SGT — Short phrase boundaries
+
+- [x] TestCHU13Edges and TestCHU13ReadCorpus passed on primary
+  in 4.35s. Missing frame support failed first in 0.52s.
+  test-rpd197-frames passed 77 tests in 0.51s.
+- [x] inspect-chu13-edges took 10.78s (0.51/4.18s builds),
+  chu13edges-memory 3.84s (0.51/0.61s) and chu13edges-race
+  34.14s (9.75/9.54s). Both arms passed 22 workloads and 34
+  extra checks. Twelve reductions and ten ties. Scratch absent.
+- [ ] Extend measurements to the 64-byte cutoff and saved corpus
+  before registering independent controls. Load 13.28/13.81/13.97
+  exceeded eight. Production unchanged.

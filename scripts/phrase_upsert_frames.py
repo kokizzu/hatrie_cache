@@ -65,7 +65,56 @@ READ_TOKENS = replace(MISS, candidate="readTokens", receipt=Path("recovery-artif
                       test_pattern=MISS.test_pattern.replace("CHU13Miss", "CHU13Miss|CHU13ReadTokens"))
 
 
-def read_tokens_overlay(tmp):
+EDGES = replace(READ_TOKENS, candidate="edges", receipt=Path("recovery-artifacts/chu13edges-001/controls.jsonl"),
+                required=READ_TOKENS.required + ("CHU13Edges", "CHU13ReadCorpus"),
+                test_pattern=READ_TOKENS.test_pattern.replace("CHU13Miss", "CHU13Miss|CHU13Edges|CHU13ReadCorpus"))
+
+
+def edge_overlay(tmp):
+    source, text = read_token_inputs()
+    fixture = source.with_name("chu13_edges_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "5400c095520dbdc4c094dda3c47e4be59947c7e9a81ace901d931fc289d64294":
+        raise RuntimeError("review CP4578 boundary cases")
+    text = text.replace('"strings"', '"strings"\n\t"math/bits"')
+    text = text.replace("tokens := tokenPostingsOrderedTokens(query)", """var tokens []string
+	if len(query) <= 64 {
+		tokens = tokenPostingsEdges(query)
+	} else {
+		tokens = tokenPostingsOrderedTokens(query)
+	}""")
+    return write_position_overlay(tmp, source, text + """
+func tokenPostingsEdges(text string) []string {
+	var edges uint64
+	inside := false
+	for offset, r := range text {
+		word := isTokenPostingsRune(r)
+		if word != inside {
+			edges |= uint64(1) << offset
+			inside = word
+		}
+	}
+	tokens := make([]string, (bits.OnesCount64(edges)+1)/2)
+	for i := range tokens {
+		start := bits.TrailingZeros64(edges)
+		edges &= edges - 1
+		// TrailingZeros64(0) is 64 for a final unterminated word.
+		end := min(len(text), bits.TrailingZeros64(edges))
+		edges &= edges - 1
+		tokens[i] = strings.ToLower(text[start:end])
+	}
+	return tokens
+}
+""")
+
+
+def edge_frames(assembly, caller):
+    helpers = ("tokenPostingsOrderedTokens", "tokenPostingsEdges")
+    for helper in helpers:
+        size = frame_size(assembly, caller, helper)
+    return size, max(frame_size(assembly, helper) for helper in helpers)
+
+
+def read_token_inputs():
     source, raw = miss_inputs()
     fixture = source.with_name("chu13_read_tokens_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "43b2794e53fd18e606bd9949caf62bd3c42f3b10a24d18eb3e3315011bbcf318":
@@ -73,6 +122,11 @@ def read_tokens_overlay(tmp):
     text = raw.decode().replace('"encoding/binary"', '"encoding/binary"\n\t"strings"')
     if text.count("tokenPostingsOrderedTokens(query)") != 2:
         raise ValueError("missing phrase query tokenizers")
+    return source, text
+
+
+def read_tokens_overlay(tmp):
+    source, text = read_token_inputs()
     text = text.replace("tokenPostingsOrderedTokens(query)", "tokenPostingsPhraseWords(query)")
     return write_position_overlay(tmp, source, text + phrase_words(False))
 
@@ -400,6 +454,7 @@ def main():
     group.add_argument("--width", choices=("frames",))
     group.add_argument("--miss", choices=("frames", "race", "memory", "paired"))
     group.add_argument("--read-tokens", choices=("frames", "race", "memory", "paired"))
+    group.add_argument("--edges", choices=("frames", "race", "memory"))
     group.add_argument("--query", choices=("frames", "race", "memory", "paired"))
     group.add_argument("--tail", choices=("frames", "race", "paired", "memory"))
     args = parser.parse_args()
@@ -416,9 +471,11 @@ def main():
         spec, build = MISS, miss_overlay
     if args.read_tokens:
         spec, build = READ_TOKENS, read_tokens_overlay
-    mode = args.read_tokens or args.miss or args.query or args.width or args.tail or args.staged or args.packed
+    if args.edges:
+        spec, build = EDGES, edge_overlay
+    mode = args.edges or args.read_tokens or args.miss or args.query or args.width or args.tail or args.staged or args.packed
     if mode == "memory":
-        if args.miss or args.read_tokens:
+        if args.miss or args.read_tokens or args.edges:
             compare_query_memory(spec, build, "miss")
             return
         if args.query:
@@ -436,7 +493,9 @@ def main():
     frames = {}
 
     def inspect(arm, binary, env):
-        if args.read_tokens:
+        if args.edges:
+            helper, callers = "tokenPostingsOrderedTokens", READERS
+        elif args.read_tokens:
             helper, callers = ("tokenPostingsOrderedTokens" if arm == "primary" else "tokenPostingsPhraseWords"), READERS
         elif args.miss:
             helper, callers = LOOKUP, READERS
@@ -446,10 +505,14 @@ def main():
             helper, callers = "encodeTokenPhrase", WIDTH_CALLERS
         else:
             helper, callers = tokenizer(arm), (UPSERT,)
-        selector = "^" + re.escape(PACKAGE) + "(" + "|".join(map(re.escape, (*callers, helper))) + ")$"
+        symbols = (*callers, helper, "tokenPostingsEdges") if args.edges else (*callers, helper)
+        selector = "^" + re.escape(PACKAGE) + "(" + "|".join(map(re.escape, symbols)) + ")$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
-        if args.width or args.query or args.miss or args.read_tokens:
-            if args.read_tokens:
+        if args.width or args.query or args.miss or args.read_tokens or args.edges:
+            if args.edges and arm != "primary":
+                frames[arm] = {name: edge_frames(assembly, name) for name in callers}
+                print(arm, "short helper", frame_size(assembly, "tokenPostingsEdges"), flush=True)
+            elif args.read_tokens or args.edges:
                 frames[arm] = {name: (frame_size(assembly, name, helper), frame_size(assembly, helper)) for name in callers}
             elif args.width:
                 frames[arm] = {name: width_frames(assembly, name, arm) for name in callers}
@@ -465,7 +528,7 @@ def main():
         frames[arm] = caller, size
 
     paired_binaries(spec, build, parity_only=True, inspect_binary=inspect)
-    if args.width or args.query or args.miss or args.read_tokens:
+    if args.width or args.query or args.miss or args.read_tokens or args.edges:
         fits = all(phrase_fits(pair, frames[spec.candidate][name]) for name, pair in frames["primary"].items())
         print("frame decision:", "pass" if fits else "reject")
         return

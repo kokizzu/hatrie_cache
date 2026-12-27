@@ -680,6 +680,19 @@ class BloomFrameTests(unittest.TestCase):
         self.assertFalse(phrase.memory_fits("nine", (64000, 200), (60000, 201)))
         self.assertFalse(phrase.memory_fits("base", (64000, 200), (60000, 200)))
 
+    def test_phrase_edge_frames(self):
+        spec = phrase.EDGES
+        self.assertIn("CHU13ReadCorpus", spec.required)
+        self.assertIn("CHU13Edges", spec.required)
+        self.assertNotEqual(spec.receipt, phrase.READ_TOKENS.receipt)
+        caller = phrase.READERS[0]
+        asm = self.example("tokenPostingsOrderedTokens").replace(frames.ROOT, caller)
+        with self.assertRaises(ValueError):
+            phrase.edge_frames(asm, caller)
+        both = asm.replace("  d  CALL", "  d  CALL " + frames.PACKAGE + "tokenPostingsEdges(SB)\n  d  CALL")
+        both += both[both.index("TEXT ", 1):].replace("tokenPostingsOrderedTokens", "tokenPostingsEdges")
+        self.assertEqual(phrase.edge_frames(both, caller), (144, 88))
+
     def test_phrase_read_tokens(self):
         spec = phrase.READ_TOKENS
         self.assertEqual(spec.cells, phrase.MISS.cells)

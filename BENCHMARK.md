@@ -57542,3 +57542,38 @@ spread, unchanged-control and resource gates on the same 22 cells
 with 32 extra checks. Require both median time ratios at most 0.90
 on nine, first, second, last and long for each API and at most 1.05
 elsewhere. Stop on the first failure. No CPU or production claim.
+
+## CP4578 — CH-U13 short phrase boundary mask, 2026-12-28
+
+On 3d9552849, chu13edges-memory applied FTS-209 set-bit iteration
+to query word boundaries. Through 64 bytes, mark transitions at
+their byte offsets in one uint64. Round half the population up for
+the word count and extract starts and ends with trailing-zero counts.
+An unmatched start ends at the string length. Keep lowercase rules
+and use primary above 64 bytes. CP4497 concerned decoder frames.
+
+Fresh single-P profiles over eight calls agreed for both readers
+with zero live bytes. CP4577 used identical fixtures and primary
+totals. One block per 48 B saved per call by CP4578, rounded up.
+
+| Case | Primary B | CP4577 two scans B | CP4578 short mask B | Saved |
+|---|---:|---:|---:|---|
+| empty | 128 | 0 | 0 | ███ |
+| singleMiss | 136 | 24 | 24 | ███ |
+| eight | 128 | 128 | 128 | – |
+| nine | 432 | 192 | 192 | █████ |
+| first | 4928 | 2880 | 4928 | – |
+| second | 4928 | 2880 | 4928 | – |
+| last | 4928 | 2880 | 4928 | – |
+| noPair | 128 | 32 | 32 | ██ |
+| one | 136 | 24 | 24 | ███ |
+| two | 144 | 48 | 48 | ██ |
+| long | 5360 | 3312 | 5360 | – |
+
+Short inputs matched CP4577. The long fallback gave up its 2048 B
+saving. The mask helper used 88 B versus 136 B for primary and
+fallback. Public frames remained 192/152 B. Both callers retained
+direct calls to the fallback. TestCHU13ReadCorpus checked all 8000
+ordered results on the 20000-row fixture for two query spellings.
+Require independent profiles and timing at 63, 64 and 65 bytes
+and on the corpus before adoption. No CPU claim.
