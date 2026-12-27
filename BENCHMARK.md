@@ -57361,3 +57361,39 @@ introduced a 104 B call frame at each site.
 
 Reject this layout before timing or race testing. Smaller retained
 capacities do not offset the stack regression under the project gate.
+
+## CP4573 — CH-U13 bounded phrase query encoding, 2026-12-28
+
+On 12e6327d3 an isolated read-path overlay drops the unused term ID
+argument to visitPhraseCandidatesLocked and appends unsigned varints
+to a local 16-byte buffer. It keeps every sequence check, including
+two-term queries. The earlier two-token shortcut failed calibration.
+CP4572 changed the shared encoder and grew frames. Neither is reused.
+
+Reject layout 001. Falling back only above sixteen terms let nine
+terms encoding to seventeen bytes grow from 456 to 464 B per call
+on both APIs despite matching allocation counts. Layout 002 limits
+the buffer to eight IDs and at most 16384 dictionary slots under the
+read lock. Every ID then fits two bytes. All other queries retain
+the original initial capacity. Writes and stored bytes are unchanged.
+
+MatchPhraseInto with reused destination and VisitPhrase yielded
+identical numbers independently. Each byte measurement divides a
+fresh single-P profile by eight calls with zero live bytes. Counts
+use AllocsPerRun(32). Each block represents 8 B saved per call.
+
+| Query | Allocations | Primary B | 002 B | Saved |
+|---|---:|---:|---:|---|
+| pair | 2 → 1 | 136 | 128 | █ |
+| fit | 2 → 1 | 144 | 128 | ██ |
+| spill | 4 → 4 | 456 | 456 | – |
+| sixteen | 3 → 3 | 448 | 448 | – |
+| seventeen | 4 → 4 | 976 | 976 | – |
+| long | 8 → 8 | 5248 | 5248 | – |
+| wide | 3 → 3 | 176 | 176 | – |
+
+Both builds used 264 B for append, 216 B for visit and 96 B for
+the shared candidate visitor. The wide fallback uses ID 16384.
+Hold 002 for independent CPU qualification on both APIs, including
+the fallback cases. Require stable unchanged controls first.
+No timing or production change.

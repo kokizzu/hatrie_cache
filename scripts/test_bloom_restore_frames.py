@@ -680,6 +680,25 @@ class BloomFrameTests(unittest.TestCase):
         self.assertFalse(phrase.memory_fits("nine", (64000, 200), (60000, 201)))
         self.assertFalse(phrase.memory_fits("base", (64000, 200), (60000, 200)))
 
+    def test_phrase_query_profiles(self):
+        with (patch("sys.argv", ["phrase_upsert_frames.py", "--query", "memory"]),
+              patch.object(phrase.os, "umask"), patch.object(phrase, "compare_query_memory") as run):
+            phrase.main()
+        spec, overlay, kind = run.call_args.args
+        self.assertEqual((overlay, kind), (phrase.query_overlay, "phrase"))
+        cells = run.call_args.kwargs["profile_cells"]
+        self.assertEqual(len(set(cells)), 14)
+        self.assertIn("visitwide", cells)
+        for cell in cells:
+            self.assertIn("CHU13QueryBytes/" + cell.removeprefix("append").removeprefix("visit"), spec.required)
+
+    def test_phrase_query_frames(self):
+        asm = self.example(phrase.QUERY_VISITOR).replace(frames.ROOT, phrase.WIDTH_CALLERS[1])
+        self.assertEqual(phrase.query_frames(asm, phrase.WIDTH_CALLERS[1]), (144, 88))
+        with self.assertRaises(ValueError):
+            phrase.query_frames(asm.replace("CALL ", "JMP "), phrase.WIDTH_CALLERS[1])
+        self.assertIn("CHU13QueryBytes", phrase.QUERY.required)
+
     def test_phrase_width_frames(self):
         asm = self.example("encodeTokenPhrase").replace(frames.ROOT, phrase.UPSERT)
         self.assertEqual(phrase.width_frames(asm), (144, 88))

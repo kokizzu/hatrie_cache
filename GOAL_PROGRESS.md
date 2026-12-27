@@ -75074,3 +75074,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Reject after combined stack growth of 72/24/24 B despite up
   to two fewer allocations. No race or CPU trial. Scratch absent.
   See BENCHMARK.md. Production unchanged.
+
+## CP4573 — 2026-12-28 04:29 SGT — Phrase read buffer
+
+- [x] TestCHU13QueryBytes passed seven baseline checks in 4.12s
+  and eight with three-byte IDs in 4.07s. Missing frame, memory
+  and wide coverage failed first in 0.55/0.53/0.47s. Final
+  test-rpd197-frames passed 73 tests in 0.52s.
+- [x] inspect-chu13-query 001 passed frames in 14.54s (builds
+  3.65/4.36s). chu13query-memory failed in 10.48s (4.25/4.15s).
+  Close 001 for 8 B growth on both spill profiles.
+- [x] Bounded 002 passed inspect-chu13-query in 10.66s (0.49/4.43s),
+  chu13query-memory in 4.12s (0.49/0.51s) and chu13query-race in
+  34.12s (9.40/9.90s). Eight workloads and twenty extra checks per
+  arm. Four reductions and ten ties. Scratch verified absent.
+- [ ] Register independent phrase read timing for 002. Run after
+  FTS-205 and host recovery. Load 14.38/14.50/13.93 exceeded eight.

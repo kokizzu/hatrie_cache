@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from bloom_restore_frames import PACKAGE, frame_size, symbol_body
+from bloom_restore_frames import PACKAGE, compare_query_memory, frame_size, symbol_body
 from fts073_controls import FTS149, Protocol, paired_binaries, write_position_overlay
 
 
@@ -38,6 +38,41 @@ TAIL = replace(PACKED, candidate="tail", quiet_core=True, core_intervals=12, dur
 WIDTH = replace(TAIL, candidate="width", receipt=Path("recovery-artifacts/chu13width-001/controls.jsonl"),
                 required=TAIL.required + ("CHU13Width", "CHU13Replay"),
                 test_pattern=TAIL.test_pattern.replace("CHU13Scratch", "CHU13Scratch|CHU13Width|CHU13Replay"))
+
+
+QUERY_CASES = ("pair", "fit", "spill", "sixteen", "seventeen", "long", "wide")
+QUERY = replace(WIDTH, candidate="queryBound", receipt=Path("recovery-artifacts/chu13query-002/controls.jsonl"),
+                required=WIDTH.required + ("CHU13QueryBytes",) + tuple("CHU13QueryBytes/" + c for c in QUERY_CASES),
+                test_pattern=WIDTH.test_pattern.replace("CHU13Width", "CHU13Width|CHU13QueryBytes"))
+
+
+def query_overlay(tmp):
+    source = inputs()[0].with_name("ch_u13_phrase_postings_index.go")
+    raw = source.read_bytes()
+    fixture = source.with_name("chu13_query_bytes_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "80207575a8f214114244efa56a2b70cbb6516d7eb2c29fc40b150b4e6d214816"
+            or hashlib.sha256(fixture).hexdigest() != "bc145cc4b75b42b40de7e4a149aafaf7b1ca0dd7085ea7502bd066900ff4fdc7"):
+        raise RuntimeError("review CP4573 phrase query inputs")
+    text = raw.decode()
+    encode = """phraseBytes := make([]byte, 0, 16)
+	// Eight IDs of at most two bytes each cannot spill this buffer.
+	if len(termIDs) > 8 || len(index.terms) > 1<<14 {
+		phraseBytes = make([]byte, 0, len(termIDs))
+	}
+	for _, id := range termIDs {
+		phraseBytes = binary.AppendUvarint(phraseBytes, uint64(id))
+	}"""
+    for old, new in (
+        ("phraseBytes := encodeTokenPhrase(termIDs)", encode),
+        ("candidate, termIDs, phraseBytes, func", "candidate, phraseBytes, func"),
+        ("return index.visitPhraseCandidatesLocked(candidate, termIDs, encodeTokenPhrase(termIDs), visit)",
+         encode + "\n\treturn index.visitPhraseCandidatesLocked(candidate, phraseBytes, visit)"),
+        ("candidate RoaringBitmap, termIDs []uint32, phraseBytes", "candidate RoaringBitmap, phraseBytes"),
+    ):
+        if text.count(old) != 1:
+            raise ValueError("review phrase query encoder")
+        text = text.replace(old, new)
+    return write_position_overlay(tmp, source, text)
 
 
 def width_overlay(tmp):
@@ -213,6 +248,11 @@ def phrase_frames(assembly, arm):
 
 WIDTH_CALLERS = (UPSERT, "(*TokenPostingsIndex).appendPhraseMatchesLocked",
                  "(*TokenPostingsIndex).visitPhraseMatchesLocked")
+QUERY_VISITOR = "(*TokenPostingsIndex).visitPhraseCandidatesLocked"
+
+
+def query_frames(assembly, caller):
+    return frame_size(assembly, caller, QUERY_VISITOR), frame_size(assembly, QUERY_VISITOR)
 
 
 def width_frames(assembly, caller=UPSERT, arm="primary"):
@@ -276,6 +316,7 @@ def main():
     group.add_argument("--packed", choices=("frames", "race", "paired"))
     group.add_argument("--staged", choices=("frames", "race"))
     group.add_argument("--width", choices=("frames",))
+    group.add_argument("--query", choices=("frames", "race", "memory"))
     group.add_argument("--tail", choices=("frames", "race", "paired", "memory"))
     args = parser.parse_args()
     spec, build = (PACKED, packed_overlay) if args.packed else (SPEC, overlay)
@@ -285,8 +326,14 @@ def main():
         spec, build = TAIL, tail_overlay
     if args.width:
         spec, build = WIDTH, width_overlay
-    mode = args.width or args.tail or args.staged or args.packed
+    if args.query:
+        spec, build = QUERY, query_overlay
+    mode = args.query or args.width or args.tail or args.staged or args.packed
     if mode == "memory":
+        if args.query:
+            cells = tuple(api + cell for api in ("append", "visit") for cell in QUERY_CASES)
+            compare_query_memory(spec, build, "phrase", profile_cells=cells)
+            return
         compare_memory()
         return
     if mode == "paired":
@@ -299,12 +346,17 @@ def main():
     frames = {}
 
     def inspect(arm, binary, env):
-        helper = "encodeTokenPhrase" if args.width else tokenizer(arm)
-        callers = WIDTH_CALLERS if args.width else (UPSERT,)
+        if args.query:
+            helper, callers = QUERY_VISITOR, WIDTH_CALLERS[1:]
+        elif args.width:
+            helper, callers = "encodeTokenPhrase", WIDTH_CALLERS
+        else:
+            helper, callers = tokenizer(arm), (UPSERT,)
         selector = "^" + re.escape(PACKAGE) + "(" + "|".join(map(re.escape, (*callers, helper))) + ")$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
-        if args.width:
-            frames[arm] = {name: width_frames(assembly, name, arm) for name in callers}
+        if args.width or args.query:
+            frames[arm] = {name: query_frames(assembly, name) if args.query else width_frames(assembly, name, arm)
+                           for name in callers}
             print(arm, frames[arm], flush=True)
             return
         caller, size = phrase_frames(assembly, arm)
@@ -313,8 +365,8 @@ def main():
         frames[arm] = caller, size
 
     paired_binaries(spec, build, parity_only=True, inspect_binary=inspect)
-    if args.width:
-        fits = all(phrase_fits(frames["primary"][name], frames[spec.candidate][name]) for name in WIDTH_CALLERS)
+    if args.width or args.query:
+        fits = all(phrase_fits(pair, frames[spec.candidate][name]) for name, pair in frames["primary"].items())
         print("frame decision:", "pass" if fits else "reject")
         return
     print("frame decision:", "pass" if phrase_fits(frames["primary"], frames[spec.candidate]) else "reject")
