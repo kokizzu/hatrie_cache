@@ -7,6 +7,7 @@ import subprocess
 from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
+                             FTS082, trigram_overlay, compare_costs, no_heap_growth,
                              RPD102, compact_prefix_overlay,
                              RPD101, tail_reservation_overlay,
                              RPD101_SNAPSHOT, tail_snapshot_overlay,
@@ -70,6 +71,29 @@ def frame_size(assembly, name, callee=None, *, package=PACKAGE):
     if not match:
         raise ValueError(f"unrecognized amd64 prologue for {name}")
     return 8 + int(match[1], 16)
+
+
+TRIGRAM_PACKAGE = "hatrie_cache/hat/hatSql."
+TRIGRAM_ROOT = "sqlColumnarStringNGramMaterialize"
+
+
+def trigram_frame(assembly):
+    return frame_size(assembly, TRIGRAM_ROOT, package=TRIGRAM_PACKAGE)
+
+
+def compare_trigram_costs():
+    sizes = {}
+
+    def inspect(arm, binary, env):
+        selector = "^" + re.escape(TRIGRAM_PACKAGE + TRIGRAM_ROOT) + "$"
+        assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
+        sizes[arm] = trigram_frame(assembly)
+        print(f"{arm} {TRIGRAM_ROOT}={sizes[arm]}", flush=True)
+
+    compare_costs(FTS082, trigram_overlay, "FTS082_COST", "trigram", "TestFTS082Costs",
+                  no_heap_growth, inspect_binary=inspect)
+    if sizes[FTS082.candidate] > sizes[FTS082.baseline]:
+        raise RuntimeError("FTS-082 materializer frame grew, review before timing")
 
 
 def query_bytes(output, cell, kind):
@@ -553,8 +577,11 @@ def main():
     group.add_argument("--compact-frames", action="store_true")
     group.add_argument("--tail-memory", action="store_true")
     group.add_argument("--tail-snapshot", action="store_true")
+    group.add_argument("--trigram-costs", action="store_true")
     group.add_argument("--tail-paths", action="store_true")
     args = parser.parse_args()
+    if args.trigram_costs:
+        return compare_trigram_costs()
     if args.tail_paths:
         return compare_tail_paths()
     if args.tail_snapshot:

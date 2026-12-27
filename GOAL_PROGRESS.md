@@ -75652,3 +75652,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   both scratch directories absent.
 - [ ] Load 20.29/19.89/19.30 exceeds 8. Keep CP4258 timing open.
   No timing receipt or production edit.
+
+## CP4615 — 2026-12-28 07:59 SGT — FTS-082 eight-probe rejection
+
+- [x] test-fts073-controls failed on the missing frame reader (15.52s)
+  then passed 225 tests in 32.08s. inspect-fts082-costs via heavy
+  rejected the layout in 40.89s (7.08/25.75s builds). Both builds
+  passed eleven public checks. Reused CP4260 race results for unchanged
+  query logic and helper. All 180 samples tied by workload, but the
+  materializer frame grew from 736 to 768 B. Scratch verified absent.
+- [x] A retirement test reached the mocked host gate in 15.31s before
+  the guard. All 226 passed in 15.02s after it. The normal paired
+  command refused schedule 001 in 0.19s before setup. No receipts.
+- [ ] Assess a smaller layout for the four trigrams of needle before
+  reconsidering timing. Keep the eight-probe schedule closed.

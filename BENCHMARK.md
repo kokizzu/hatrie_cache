@@ -58627,3 +58627,38 @@ All five writer-only cases saved two allocations. The 64 KiB message
 saved 163840 bytes per call with warm buffers. This does not measure
 cold encoding, retained memory or I/O latency. Both controls tied.
 Keep CP4258 paired timing and resource requirements before adoption.
+
+## CP4615 — FTS-082 eight-probe stack regression — 2026-12-28
+
+`make -s inspect-fts082-costs` compared 2509dab81 and the CP4260
+eight-probe overlay on Go 1.26.11 linux/amd64. Each public query ran
+in a fresh process per build with one P and GOGC and GOMEMLIMIT off.
+After two warmups, ten MemStats deltas cover ExecuteQueryParameters
+and the benchmark result check. Reject GC during a sample. All ten
+samples agreed per cell. Neither build instrumented probe creation.
+
+| Query | Primary B | Allocs | Reuse B | Allocs |
+| --- | ---: | ---: | ---: | ---: |
+| firstMiss | 5880 | 27 | 5880 | 27 |
+| saturated | 5880 | 27 | 5880 | 27 |
+| utf8 | 5880 | 27 | 5880 | 27 |
+| long | 5960 | 27 | 5960 | 27 |
+| partial | 5880 | 27 | 5880 | 27 |
+| absent | 5880 | 27 | 5880 | 27 |
+| limit | 5912 | 27 | 5912 | 27 |
+| single | 5880 | 27 | 5880 | 27 |
+| events | 5880 | 27 | 5880 | 27 |
+
+The same binaries showed a 32-byte increase in the local frame of
+sqlColumnarStringNGramMaterialize, including saved BP. Each block is
+32 bytes. These sizes exclude callees and do not measure latency.
+
+| Build | Frame B | Local frame |
+| --- | ---: | --- |
+| Primary | 736 | ███████████████████████ |
+| Eight probes | 768 | ████████████████████████ |
+
+Close schedule 001 before timing. The frame grows even when the
+query has no filters. Retain CP4259 probe counts as diagnostic evidence.
+A smaller layout must pass the frame check, heap limits and public
+parity before separate timing controls. No production change.

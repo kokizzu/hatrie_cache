@@ -2,7 +2,10 @@ package hatSql_test
 
 import (
 	"context"
+	"os"
 	"reflect"
+	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
@@ -77,6 +80,41 @@ func fts082Fixture(name string) fts082Query {
 }
 
 var fts082Cells = []string{"firstMiss", "saturated", "utf8", "long", "partial", "absent", "limit", "single", "events"}
+
+func TestFTS082Costs(t *testing.T) {
+	name := os.Getenv("FTS082_COST")
+	if name == "" {
+		t.Skip("run make inspect-fts082-costs")
+	}
+	if !slices.Contains(fts082Cells, name) || runtime.GOMAXPROCS(0) != 1 ||
+		os.Getenv("GOGC") != "off" || os.Getenv("GOMEMLIMIT") != "off" {
+		t.Fatal("need a public workload and one P with automatic GC disabled")
+	}
+	q := fts082Fixture(name)
+	ctx := context.Background()
+	run := func() {
+		got, err := hatSql.ExecuteQueryParameters(ctx, q.sql, q.resolver, nil, q.options)
+		if err != nil || len(got.Rows) != 1 || got.Rows[0]["name"] != q.want {
+			t.Fatalf("rows=%v err=%v", got.Rows, err)
+		}
+	}
+	run()
+	run()
+	var samples [10][2]uint64
+	var before, after runtime.MemStats
+	for i := range samples {
+		runtime.ReadMemStats(&before)
+		run()
+		runtime.ReadMemStats(&after)
+		if before.NumGC != after.NumGC {
+			t.Fatal("collection during query")
+		}
+		samples[i] = [2]uint64{after.TotalAlloc - before.TotalAlloc, after.Mallocs - before.Mallocs}
+	}
+	for i, sample := range samples {
+		t.Logf("trigram-cost %s %d %d %d", name, i, sample[0], sample[1])
+	}
+}
 
 func BenchmarkFTS082Public(b *testing.B) {
 	for _, name := range fts082Cells {

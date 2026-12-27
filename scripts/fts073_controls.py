@@ -4744,10 +4744,12 @@ def cost_samples(output, cell, label, test):
     return [(int(size), int(count)) for _, _, size, count in rows]
 
 
-def compare_costs(spec, overlay, variable, label, test, resources):
+def compare_costs(spec, overlay, variable, label, test, resources, *, inspect_binary=None):
     samples = {}
 
     def inspect(arm, binary, env):
+        if inspect_binary is not None:
+            inspect_binary(arm, binary, env)
         for cell in spec.cells:
             settings = dict(env, GOMAXPROCS="1", GOGC="off", GOMEMLIMIT="off")
             settings[variable] = cell
@@ -5100,7 +5102,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     RPD101.benchmark, RPD101_ENTRY.benchmark, RPD066.benchmark, RPD061.benchmark, SEGMENTS.benchmark,
     SQL_COMPOSITE.benchmark,
     SQL_POSTING.benchmark, SQL_POSITION.benchmark, SQL_UNION.benchmark,
-    FTS104.benchmark, FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
+    FTS082.benchmark, FTS104.benchmark, FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
     FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
@@ -5158,6 +5160,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
         # A missing or renamed receipt cannot reopen a rejected layout.
         check_sql_growth_timing(spec)
         layout = (spec.benchmark, spec.candidate)
+        if layout == (FTS082.benchmark, "reuse"):
+            raise RuntimeError("CP4615 closed FTS-082 eight-probe timing for 32 B materializer stack growth")
         if layout == (RPD101.benchmark, RPD101.candidate):
             raise RuntimeError("CP4607 closed RPD-101 reserved timing for 16 B writer stack growth")
         if spec.benchmark == RPD101.benchmark and spec.candidate in ("tailPointer", "tailIndexed"):

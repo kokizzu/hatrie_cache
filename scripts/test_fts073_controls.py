@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import fts073_controls as gate
+import bloom_restore_frames as frames
 import sql_prefix_stream as prefix
 import sql_posting_tail
 import sql_secondary_controls
@@ -2185,6 +2186,19 @@ class Controls(unittest.TestCase):
             self.assertEqual(len(calls), 189)
             self.assertTrue(all(name.endswith("/primary") for name in calls))
             self.assertFalse(path.with_name("comparison.jsonl").exists())
+
+    def test_trigram_frame(self):
+        header = "TEXT hatrie_cache/hat/hatSql.sqlColumnarStringNGramMaterialize(SB) query.go\n"
+        body = "PUSHQ BP\n MOVQ SP, BP\n SUBQ $0x100, SP\n"
+        self.assertEqual(frames.trigram_frame(header + body), 264)
+        for invalid in (header, body, header + body + header + body, header.replace("hatSql", "other") + body):
+            with self.assertRaises(ValueError):
+                frames.trigram_frame(invalid)
+
+    def test_fts082_retired_layout(self):
+        with patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")):
+            with self.assertRaisesRegex(RuntimeError, "CP4615 closed"):
+                gate.paired_binaries(gate.FTS082, gate.trigram_overlay)
 
     def test_fts082_public_contract(self):
         spec = gate.FTS082
