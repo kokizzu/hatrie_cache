@@ -66,6 +66,10 @@ fts133-parity fts133-race fts133-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # SQL LIKE wildcard matching
+.PHONY: fts153-parity fts153-race fts153-paired
+fts153-parity fts153-race fts153-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 .PHONY: fts129-parity fts129-race fts129-paired
 fts129-parity fts129-race fts129-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)

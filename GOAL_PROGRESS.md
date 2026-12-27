@@ -71959,3 +71959,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   scratch removal, empty owned audit and absent comparison. Keep
   the incomplete receipt and production code. Require a controlled
   runtime or distinct preregistration before any further timing.
+
+## CP4356 — FTS-153 multi-percent LIKE — 2026-12-27
+
+- [x] At 10:46 SGT on a473b68fe the helper passed 25 existing
+  FTS129 and CH056 checks in 1.81s. With the new FTS153 cases the
+  baseline passed 25 FTS153 and CH056 checks in 15.95s. The controls
+  suite failed on missing FTS153 (9.80s) then passed 100 tests in
+  44.70s at 10:48. Verified 45 reported scratch paths absent.
+- [x] At 10:49 fts153-parity passed eight workloads plus nine checks
+  per arm in 53.35s (35.50s and 17.24s builds). Allocation counts
+  tied. At 10:51 fts153-race passed both in 109.64s (64.74s and
+  40.01s builds). Neither queued. Verified exact scratch removal and
+  zero owned residuals after each run. See BENCHMARK.md.
+- [ ] At 10:52 load 8.96/8.42/7.27 exceeded the host gate. Use
+  fts153-paired after recovery on clean synchronized master. No
+  receipt claimed. Production code remains unchanged.

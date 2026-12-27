@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 152 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 153 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -167,6 +167,7 @@ are not Hatrie measurements.
 | FTS-150 | [Tantivy uses vector storage for bounded term cardinality](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/CHANGELOG.md) | In MatchRankedInto use one-based query positions indexed by term ID for at most 256 allocated term slots. Keep the map above that bound. | Hold for timing and bytes. FTS-018 concerns facet buckets. This use targets BM25 membership without changing multiplication order or the candidate union. |
 | FTS-151 | [Lucene maps scanner inputs to character classes through zzCMap](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/analysis/standard/StandardTokenizerImpl.java) | Use one Latin-1 class lookup for Go letter or digit membership and retain the original predicate above U+00FF. Preserve case conversion and all token boundaries. | CP4354 stopped during identifier controls. Candidate timing remains unknown. FTS-049 addresses lowercase conversion. FTS-137 would discard Unicode tokens. |
 | FTS-152 | [Tantivy FacetTokenizer emits a root and cumulative ancestor paths](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/tokenizer/facet_tokenizer.rs) | SQL uses consecutive word positions. A suffix can match both a path and plain prose. | Exclude. Replacing word positions with ancestors loses suffix matches. FTS-018 counts facet buckets. No prior path tokenizer trial found. |
+| FTS-153 | [Lucene checks a shared suffix before running the automaton](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/index/AutomatonTermsEnum.java) | For two or more percent signs and a nonempty suffix, use the confirmed suffix as the upper bound of the SQL LIKE interior search. Exclude already matched prefix bytes too. | Hold for timing. FTS-129 handles one percent only. FTS-132 checks the prefix and FTS-146 targets regex. No prior multi-percent interior rejection found. |
 
 ## Screen result
 
@@ -437,6 +438,7 @@ CP4335 adds repeated pair updates for 149 rows.
 CP4337 adds ranked position lookup for 150 rows.
 CP4339 adds token character classification for 151 rows.
 CP4345 adds hierarchical facet tokenization for 152 rows.
+CP4356 adds bounded interior matching for 153 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

@@ -50853,3 +50853,45 @@ interleaved 1 +0.9% #
 interleaved 2 -0.1%
 interleaved 3 +0.2%
 ```
+
+### CP4356 — FTS-153 bounded SQL LIKE search — 2026-12-27
+
+For a pattern with multiple percent signs and a final literal,
+sqlLikeParts checks both anchors before searching all parts again.
+Reserve the known suffix at its last possible position. The first
+literal is fixed at zero or empty. Reject overlapping endpoints.
+Greedy matching of the remaining literals in that gap leaves the
+most room for later parts. The overlay keeps the original paths for
+one percent, trailing percent, and equality. No FTS-129 timing applies.
+
+The CP4312 recursive oracle checks 116,281 pattern/value pairs.
+TestFTS153Interior adds 360 checks over binary and Unicode CI inputs.
+Each SQL query checks 64 values and a NULL in the middle and verifies
+the exact order of selected IDs. The three targets put 32 KiB of
+filler after the last interior match and before the fixed suffix.
+The missing case has the same filler but lacks the interior literal.
+
+On a473b68fe plus fixtures, AllocsPerRun(5) tied in all eight cases.
+Each block represents about ten allocations per query in both builds.
+
+| Case | Primary | Interior | Both |
+| --- | ---: | ---: | --- |
+| middle | 148 | 148 | ███████████████ |
+| leading | 148 | 148 | ███████████████ |
+| several | 148 | 148 | ███████████████ |
+| overlap | 20 | 20 | ██ |
+| adjacent | 148 | 148 | ███████████████ |
+| missing | 20 | 20 | ██ |
+| open | 148 | 148 | ███████████████ |
+| single | 148 | 148 | ███████████████ |
+
+Require parity and race checks before fts153-paired. On clean
+synchronized master use the exclusive scheduler, one pinned CPU,
+loads below eight and at most eight runnable. Schedule fts153-001
+uses eight alternating 200 ms pairs per case per phase after warmup.
+Require max/min at most 1.05 for each arm and paired ratios, all
+unchanged ratios within 5% and identical bytes and allocations.
+Only after all controls pass, require median time and median paired
+ratio at most 0.90 times primary for middle, leading and several,
+and at most 1.05 elsewhere. No extra bytes or allocations on any
+pair. Stop on the first failed gate.

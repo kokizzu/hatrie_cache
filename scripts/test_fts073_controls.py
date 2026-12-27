@@ -160,7 +160,7 @@ class Controls(unittest.TestCase):
 
     def test_strict_schedule_stops_after_first_failed_workload(self):
         for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.FTS112, gate.FTS113,
-                     gate.FTS114, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS150, gate.FTS151, gate.RPD186, gate.RPD197, gate.FTS122, gate.FTS123, gate.FTS142, gate.FTS127, gate.FTS128, gate.FTS143, gate.FTS129, gate.FTS133, gate.FTS134, gate.FTS146, gate.FTS135, gate.RPD159, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.RPD167, gate.SUB001,
+                     gate.FTS114, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS150, gate.FTS151, gate.RPD186, gate.RPD197, gate.FTS122, gate.FTS123, gate.FTS142, gate.FTS127, gate.FTS128, gate.FTS143, gate.FTS129, gate.FTS153, gate.FTS133, gate.FTS134, gate.FTS146, gate.FTS135, gate.RPD159, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.RPD167, gate.SUB001,
                      gate.JRN001, gate.JRN002, gate.JRN003):
             for comparison in (False, True):
                 with self.subTest(name=spec.benchmark, comparison=comparison), \
@@ -325,6 +325,11 @@ class Controls(unittest.TestCase):
 
     def test_sql_captures(self):
         self.check_position_gate(gate.FTS133, gate.capture_overlay, ("whole", "zero", "last"))
+
+    def test_sql_like_interior(self):
+        self.check_position_gate(gate.FTS153, gate.interior_overlay, ("middle", "leading", "several"))
+        self.assertIn("FTS129Anchors", gate.FTS153.required)
+        self.assertIn("FTS153Interior", gate.FTS153.required)
 
     def test_sql_like_anchors(self):
         self.check_position_gate(gate.FTS129, gate.anchor_overlay, ("suffix", "bookends"))
@@ -701,7 +706,7 @@ class Controls(unittest.TestCase):
                                                 "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
                                                 "BenchmarkRPD102Pull", "BenchmarkFTS112Ranked",
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",
-                                                "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
+                                                "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS153SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
                                                 "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
                                                 "BenchmarkJRN002Payload", "BenchmarkJRN003Size") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))

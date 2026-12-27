@@ -135,6 +135,13 @@ FTS129 = Protocol(
      "CH056LiteralLikeBatchEvaluationUsesPreparedProgram"), parity_prefix="FTS129SQL/", candidate="anchors",
     duration="200ms", pairs=8, test_pattern="^Test(FTS129|CH056)")
 
+FTS153 = replace(
+    FTS129, benchmark="BenchmarkFTS153SQL",
+    cells=("middle", "leading", "several", "overlap", "adjacent", "missing", "open", "single"),
+    receipt=Path("recovery-artifacts/fts153-001/controls.jsonl"),
+    required=FTS129.required + ("FTS153Interior",), parity_prefix="FTS153SQL/",
+    candidate="interior", test_pattern="^Test(FTS153|FTS129|CH056)")
+
 FTS142 = Protocol(
     "BenchmarkFTS142Lookup", ("shortfall", "broken", "late", "spaced", "pair", "mixed", "missing", "single"),
     Path("recovery-artifacts/fts142-001/controls.jsonl"), "Test",
@@ -487,6 +494,7 @@ STRICT_TARGETS = {
     FTS146.benchmark: ("late", "absent", "repeated"),
     FTS133.benchmark: ("whole", "zero", "last"),
     FTS129.benchmark: ("suffix", "bookends"),
+    FTS153.benchmark: ("middle", "leading", "several"),
     FTS113.benchmark: ("large", "all"),
     FTS112.benchmark: ("dense", "repeated", "partial"),
     RPD102.benchmark: (),  # Resource savings, with the same time ceiling everywhere.
@@ -1266,7 +1274,7 @@ def capture_overlay(tmp):
     return write_position_overlay(tmp, source, text.replace(marker, guard + marker))
 
 
-def anchor_overlay(tmp):
+def like_inputs():
     source = Path("hat/hatSql/query.go").resolve()
     raw = source.read_bytes()
     fixture = source.with_name("fts129_anchors_test.go").read_bytes()
@@ -1280,6 +1288,31 @@ def anchor_overlay(tmp):
     marker = "\tposition := 0\n"
     if method.count(marker) != 1:
         raise RuntimeError("unexpected LIKE scan")
+    return source, text, start, end, method, marker
+
+
+def interior_overlay(tmp):
+    source, text, start, end, method, marker = like_inputs()
+    fixture = source.with_name("fts153_interior_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "78db410836286e3e4b0b2a575252a8d4378efbf50e601d41ea83498c777526a0":
+        raise RuntimeError("review changed multi-percent LIKE workload")
+    # The last literal must fit after all earlier matches. Its rightmost
+    # occurrence leaves the largest possible gap for the interior literals.
+    bound = """\tif last := len(parts) - 1; last >= 2 && parts[last] != "" {
+		position = len(parts[0])
+		end := len(value) - len(parts[last])
+		if position > end {
+			return false
+		}
+		value = value[:end]
+		parts = parts[1:last]
+	}
+"""
+    return write_position_overlay(tmp, source, text[:start] + method.replace(marker, marker + bound) + text[end:])
+
+
+def anchor_overlay(tmp):
+    source, text, start, end, method, marker = like_inputs()
     # The prefix and suffix have already matched. A single percent
     # permits any gap, including an empty gap, but never overlapping bytes.
     guard = "\tif len(parts) == 2 {\n\t\treturn len(value) >= len(parts[0])+len(parts[1])\n\t}\n"
@@ -2277,7 +2310,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     raise
                 verify_checks(checks, spec)
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS122.benchmark,
-                                      FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark,
+                                      FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
@@ -2418,6 +2451,7 @@ if __name__ == "__main__":
     group.add_argument("--fts146", choices=("parity", "race", "paired"))
     group.add_argument("--fts133", choices=("parity", "race", "paired"))
     group.add_argument("--fts129", choices=("parity", "race", "paired"))
+    group.add_argument("--fts153", choices=("parity", "race", "paired"))
     group.add_argument("--sub001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
@@ -2501,6 +2535,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts133:
             ok = paired_binaries(FTS133, capture_overlay, args.fts133 != "paired", args.fts133 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts153:
+            ok = paired_binaries(FTS153, interior_overlay, args.fts153 != "paired", args.fts153 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts129:
             ok = paired_binaries(FTS129, anchor_overlay, args.fts129 != "paired", args.fts129 == "race")

@@ -940,3 +940,4 @@ that each mapping covers the source's full scope and remains current.
 | pool-external-seeding | RPD-196 | excluded | CP4344 | External provisioning changes dial timing and error ownership. |
 | facet-ancestor-tokens | FTS-152 | excluded | CP4345 | Ancestor terms cannot replace independent words at consecutive positions for SQL phrase searches. |
 | bloom-validated-decode-reuse | RPD-197 | held | CP4353 | Five allocation wins and three ties. Both schedules stopped during controls. Require a controlled runtime for timing. |
+| sql-like-bounded-interior | FTS-153 | held | CP4356 | Search only between verified anchors for multiple percent signs and a fixed suffix. FTS-129 covers a single percent. |
