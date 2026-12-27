@@ -20,7 +20,7 @@ SPEC = Protocol(
     test_pattern="^Test(CHU13Scratch|CHU13PhrasePostingsIndex|CH025TokenPostingsIndex|CHU48RankedTokenPostingsIndex|FTS149|FTS198)")
 
 
-PACKED = replace(SPEC, candidate="packed", pairs=8, duration="200ms",
+PACKED = replace(SPEC, candidate="packed", pairs=8, duration="200ms", wait_after_build=True,
                  receipt=Path("recovery-artifacts/chu13packed-001/controls.jsonl"),
                  required=SPEC.required + ("CHU13PackedBoundaries",),
                  test_pattern=SPEC.test_pattern.replace("CHU13Scratch", "CHU13Scratch|CHU13Packed"))

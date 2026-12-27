@@ -927,7 +927,8 @@ class Controls(unittest.TestCase):
                   patch.object(gate, "pin_to_least_busy_cpu", return_value=(4, "test")),
                   patch.object(gate.subprocess, "run", side_effect=build),
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
-                needs_settle = protocol in (gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D)
+                needs_settle = protocol in (gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D,
+                                            gate.TR023G, phrase.PACKED)
                 if needs_settle:
                     settle.side_effect = RuntimeError("host did not settle")
                     with self.assertRaisesRegex(RuntimeError, "did not settle"):

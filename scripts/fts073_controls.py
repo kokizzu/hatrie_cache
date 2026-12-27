@@ -35,6 +35,7 @@ class Protocol:
     quiet_core: bool = False
     core_intervals: int = 3
     iterations: tuple[int, ...] = ()
+    wait_after_build: bool = False
 
     def benchtime(self, cell):
         if self.iterations:
@@ -99,7 +100,8 @@ FTS195 = replace(FTS143, benchmark="BenchmarkFTS195SQL",
                  parity_prefix="FTS195SQL/", candidate="width",
                  test_pattern="^Test(FTS12[78]|FTS143|FTS195|SQLContainsPhrase)")
 
-FTS195LEFT = replace(FTS195, candidate="left", receipt=Path("recovery-artifacts/fts195left-001/controls.jsonl"))
+FTS195LEFT = replace(FTS195, candidate="left", wait_after_build=True,
+                     receipt=Path("recovery-artifacts/fts195left-001/controls.jsonl"))
 
 RPD202 = Protocol(
     "BenchmarkRPD202History", ("wide", "wideDouble", "one", "oneDouble", "batch", "batchDouble", "nullable", "nullableDouble"),
@@ -107,7 +109,7 @@ RPD202 = Protocol(
     ("RPD202Wire", "SQLRowBinaryDeltaRoundTrip", "SQLRowBinaryDeltaRejectsMalformedInput",
      "SQLRowBinaryDeltaReducesMonotonicNumericWireSize", "SQLRowBinaryEnumDeltaRejectsOverflowBeforeNarrowing"),
     parity_prefix="RPD202History/", candidate="history", duration="200ms", pairs=8,
-    test_pattern="^Test(RPD202(History|Wire)|SQLRowBinaryDelta|SQLRowBinaryEnumDelta)")
+    test_pattern="^Test(RPD202(History|Wire)|SQLRowBinaryDelta|SQLRowBinaryEnumDelta)", wait_after_build=True)
 
 RPD202D = replace(RPD202, benchmark="BenchmarkRPD202Decode",
                   receipt=Path("recovery-artifacts/rpd202d-001/controls.jsonl"),
@@ -147,7 +149,7 @@ TR023G = Protocol(
      "FunctionalIndexLookupIntoReusesScratchAndClear", "FunctionalIndexRejectsMissingExtractorAndNilReceiver",
      "FunctionalIndexConcurrentMixedOperations"), package="./hat/hatDataStructure",
     parity_prefix="TR023GLookup/", candidate="direct", duration="200ms", pairs=8,
-    test_pattern="^Test(TR023G|FunctionalIndex)")
+    test_pattern="^Test(TR023G|FunctionalIndex)", wait_after_build=True)
 
 FTS194 = Protocol(
     "BenchmarkFTS194Tokens", ("one", "short", "duplicates", "distinct", "unicode", "empty", "sqlLate", "sqlSingle"),
@@ -240,7 +242,7 @@ FTS179 = Protocol(
     Path("recovery-artifacts/fts179-001/controls.jsonl"), "Test",
     ("FTS179Thresholds", "GeoIndexSubMillimeterBoundaries", "GeoIndexRadiusAcrossDateline"),
     parity_prefix="FTS179Radius/", candidate="prepared", duration="200ms", pairs=8,
-    test_pattern="^Test(FTS179|GeoIndex|SQLSpatial)")
+    test_pattern="^Test(FTS179|GeoIndex|SQLSpatial)", wait_after_build=True)
 
 FTS173 = Protocol(
     "BenchmarkFTS173Merge", ("dense", "sparse", "large", "tiny", "adopt", "empty", "first", "last"),
@@ -2821,8 +2823,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 return True
             if primary() != metadata["head"]:
                 raise RuntimeError("source changed during paired build")
-            if (spec.benchmark in (FTS179.benchmark, RPD202.benchmark, RPD202D.benchmark)
-                    or (spec.benchmark, spec.candidate) == (FTS195LEFT.benchmark, FTS195LEFT.candidate)):
+            if spec.wait_after_build:
                 metadata["postbuild"] = postbuild_ready_samples()
                 if primary() != metadata["head"]:
                     raise RuntimeError("source changed before benchmark warmup")

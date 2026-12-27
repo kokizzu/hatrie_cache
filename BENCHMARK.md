@@ -52621,3 +52621,20 @@ Each block represents one rounded percentage point of spread.
 Ratio spread reached 6.41%, above 5%. Seven pairs differed in bytes.
 Close fts195left-001. Require different preregistered controls or
 a controlled runtime. No candidate timing or production change.
+
+## CP4421 — TR-23 and CH-U13 setup stops, 2026-12-27
+
+On 380c6dc1b both exclusive jobs passed parity and stopped at nine
+runnable before any recorded control pair. Setup only. Each block
+represents 0.25 s rounded to the nearest block.
+
+| Job | Primary build s | Overlay build s | Total s | Load 1/5/15 | Job time |
+| --- | ---: | ---: | ---: | --- | --- |
+| tr023g | 0.41 | 3.44 | 4.49 | 6.89/6.72/6.89 | ██████████████████ |
+| chu13packed | 0.41 | 3.54 | 4.71 | 6.94/6.73/6.90 | ███████████████████ |
+
+Apply CP4419 readiness independently to these two builds. After parity
+allow up to six ten-second waits for two consecutive qualifying host
+samples. Check the revision again before CPU selection. Preserve
+CP4397 and CP4403 workloads, all host, resource and latency gates,
+and the stop on the first failed case. No timed pairs may be retried.

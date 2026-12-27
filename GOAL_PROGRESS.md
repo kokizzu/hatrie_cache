@@ -72908,3 +72908,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and temporary audit empty. Close fts195left-001.
 - [ ] Require different controls or a controlled runtime before
   timing FTS-195 remaining-position guard. Keep the original acceptance gates.
+
+## CP4421 — TR-23 and CH-U13 readiness — 2026-12-27 SGT
+
+- [x] At 15:36 on 380c6dc1b tr023g-paired (4.49s) and
+  chu13packed-paired (4.71s) both exited 2 with no slot wait.
+  Both arms passed eight workloads plus five and nine extra checks
+  respectively. Nine runnable stopped each before a control receipt.
+  Scratch absent. See BENCHMARK.md for setup costs.
+- [x] At 15:37 test-fts073-controls failed both new readiness cases
+  (6.52s), then passed all 122 tests (6.32s). At 15:38 after moving
+  all existing readiness choices onto Protocol, the 122 tests passed
+  again (41.71s suite time). test-rpd197-frames passed nine checks
+  (1.44s). Reported temporary paths absent and cleanup audits empty.
+- [ ] Run tr023g-paired on quiet synchronized master.
+- [ ] Run chu13packed-paired independently under the same host limits.
