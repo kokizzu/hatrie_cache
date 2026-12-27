@@ -75196,3 +75196,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and test-rpd197-frames passed 80 in 0.59s. See BENCHMARK.md.
 - [ ] Run chu13result-paired 001 after FTS-205 and host recovery.
   Load 13.79/12.77/13.28 exceeded eight. Dry-run dispatch only.
+
+## CP4581 — 2026-12-28 05:07 SGT — SQL text index rebuilds
+
+- [x] Verified only master, clean checkout and existing local exclusions.
+  Leave the twelve reviewed stashes intact.
+- [x] TestSQLText baseline passed 17 tests in 2.71s. Primary posting
+  characterization passed in 15.92s before adding the trial.
+- [x] test-sql-text-posting-tail passed both tests in 18.30s including
+  0.45s for four allocation comparisons. Prefix dropped 20076 to 76
+  allocations per rebuild. See BENCHMARK.md for all four results.
+  Focused rerun took 2.10s, 18 passed and the opt-in allocation test
+  skipped as expected. All four scratch audits returned zero.
+- [ ] Qualify SQL posting tails on the real refresh path after FTS-205
+  and host recovery. Load 19.50/15.15/14.01 exceeded eight. No CPU
+  timing or production changes.

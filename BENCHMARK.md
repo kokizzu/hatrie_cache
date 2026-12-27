@@ -57646,3 +57646,36 @@ unchanged controls before candidate warmup. Require both median time
 ratios at most 0.90 for fresh and reused results on both corpus
 spellings and at most 1.05 elsewhere. Stop at the first failure.
 No CPU measurement or production change.
+
+## CP4581 — SQL text index posting tails, 2026-12-28
+
+FTS-031 deduplicates terms. CP4320 and CP4417 target query evaluation,
+CP4449 compacts public TextTokens results and C218 skips a search on
+ascending inserts. Here refreshSQLJSONTextIndexSourceRows starts with
+an empty map and consumes each row once in order. A term has already
+occurred in this row exactly when its last posting equals the row ID.
+Stream FieldsFuncSeq over the whole lowercased string with the same
+letter and number predicate. This test-only shortcut would be invalid
+for arbitrary update order. Do not extend it to phrase positions.
+
+Go 1.26.11 linux/amd64, make -s test-sql-text-posting-tail. Compare
+fresh indexes including sorted keys with identical predecoded body
+fields. Each arm warms once then measures five 10000-row rebuilds
+with testing.AllocsPerRun. Each block shows about 5% fewer allocations.
+
+| Input | Primary allocations/rebuild | Trial | Saved |
+|---|---:|---:|---|
+| prefix | 20076 | 76 | ████████████████████ |
+| repeat | 60043 | 41 | ████████████████████ |
+| mixed | 30060 | 10060 | █████████████ |
+| empty | 1 | 1 | – |
+
+Prefix uses BenchmarkSQLTextPrefixScanVsIndex body frequencies.
+Repeat has 48 terms per row, mixed includes Unicode and invalid UTF-8,
+and empty contains separators. Parsing and query execution are outside
+the measurement. The trial fixes the field name and constructs fresh
+state directly. Before adoption compare identical resolver builds
+including refresh, reuse, high cardinality, repeated terms and memory
+retention. Require race and exact parity, stable unchanged controls
+and matched timing after host recovery. Allocation counts alone do
+not establish latency or byte savings.

@@ -1,3 +1,7 @@
+.PHONY: test-sql-text-posting-tail
+test-sql-text-posting-tail:
+	bash scripts/sql_text_posting_tail.sh
+
 .PHONY: optimization-ordered-index-rekey-fixture-syntax test-ordered-index-rekey-parity
 optimization-ordered-index-rekey-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \
