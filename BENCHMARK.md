@@ -52210,3 +52210,43 @@ extra retained bytes rounded to 512 KiB.
 Reject this layout before timing. Both survivor orders pin the deleted
 bytes, even with exact preallocation. Reconsider only with a different
 ownership scheme that bounds retention without restricting key length.
+
+## CP4408 — FTS-197 adjacent term pairs, 2026-12-27
+
+On d2c38d467 with Go 1.26.11 linux/amd64 the isolated overlay pairs
+two adjacent misses only when their combined length fits 16 bytes.
+The write lock and unique sorted tokens ensure the successor remains
+a miss. Longer terms and unpaired misses still use independent clones.
+
+`make inspect-fts197-pairs` counts allocations per phrase insert and
+delete with testing.AllocsPerRun(50), keeping an existing brown posting.
+One block represents one allocation saved. Sixteen and seventeen name
+the combined byte lengths. Mixed includes a repeated term and Unicode.
+
+| Case | Primary | Pairs | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| short | 22 | 20 | 2 | ██ |
+| sixteen | 12 | 11 | 1 | █ |
+| seventeen | 12 | 12 | 0 |  |
+| mixed | 26 | 25 | 1 | █ |
+| single | 7 | 7 | 0 |  |
+
+Median HeapAlloc deltas in bytes over three fresh processes per arm.
+The first three cases repeat the CP4407 inputs with the new layout.
+Cases a and z keep 4,096 four-byte keys before or after a deleted
+twelve-byte term in sort order. Small signed differences include
+runtime noise. The two long-word survivor cases now match primary.
+
+| Case | Primary | Pairs | Difference |
+| --- | ---: | ---: | ---: |
+| released | -4296 | -4088 | 208 |
+| first | 18552 | 18552 | 0 |
+| last | 18536 | 18536 | 0 |
+| a | 1234568 | 1234584 | 16 |
+| z | 1234568 | 1199768 | -34800 |
+
+`make inspect-fts197-pair-frames` measured the direct amd64 frame of
+resolveTermIDsLocked including saved BP. Primary used 152 bytes and
+pairs used 200 bytes, an increase of 48 bytes on the shared path.
+All eight CH-U13 allocation cases tied. Reject this tradeoff before
+timing. Keep CP4407's per-insert block and this pair layout closed.

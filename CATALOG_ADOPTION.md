@@ -986,7 +986,7 @@ that each mapping covers the source's full scope and remains current.
 | float-zero-step | FTS-193 | excluded | CP4386 | SQL stats keep the first zero on ties. Stepping between signs would split equal values. |
 | private-token-compaction | FTS-194 | held | CP4393 | Compact distinct terms in the private FieldsFunc slice and clear its tail. Require stable paired measurements. |
 | sql-minimum-phrase-width | FTS-195 | held | CP4394 | Bound candidate starts by the number of query tokens, preserving the entire successor scan. Require stable paired SQL evidence. |
-| term-block-ownership | FTS-197 | held | CP4407 | Reject per-insert blocks. Require a distinct design that bounds retention on individual deletion without limiting term length. |
+| term-block-ownership | FTS-197 | held | CP4408 | CP4407 retained deleted text. Bounded adjacent pairs grew the shared resolver frame by 48 bytes. Require distinct ownership with bounded retention and no frame growth. |
 | phrase-ordinal-handoff | FTS-198 | held | CP4402 | Zero exact matches in 20,000 CH-U13 documents. The separate sort buffer enlarged the shared frame. |
 | phrase-token-storage | CH-U13 | held | CP4403 | Size two disjoint token slices together. Require paired evidence covering the extra scan and unchanged shared frame. |
 | retained-term-reset | FTS-199 | excluded | CP4401 | Clear already releases all term tables. Avoid new retention. |

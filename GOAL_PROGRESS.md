@@ -72726,3 +72726,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   across 64 rows. The released control tied. Reject per-insert
   blocks and keep independent clones. See BENCHMARK.md. No timing
   or production change. Scratch absent and temporary audits empty.
+
+## CP4408 — FTS-197 bounded pairs — 2026-12-27 SGT
+
+- [x] Reused CP4407 baseline on unchanged production source. At 14:43
+  the added cutoff, membership and churn fixtures passed 30 focused
+  tests in 3.51s before the overlay. gofmt reported no changes.
+- [x] At 14:44 inspect-fts197-pairs passed in 5.34s (0.44s and 3.49s
+  builds). Three allocation wins, two ties. The 64 long-word survivor
+  cases matched primary in both orders. inspect-fts197-pair-frames
+  took 5.14s (0.41s and 0.40s builds). All four builds passed eight
+  workloads and 18 extra checks. Zero wait and no remaining scratch.
+- [x] Reject the 48-byte shared frame increase. See BENCHMARK.md.
+  No production edit or timing. RPD-202 remains pending at load
+  11.95/9.90/9.12.

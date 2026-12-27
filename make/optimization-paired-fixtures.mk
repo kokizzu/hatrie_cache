@@ -85,6 +85,10 @@ rpd159-parity rpd159-race rpd159-paired rpd159-imports rpd159-importrace:
 inspect-fts197-churn:
 	python3 -B scripts/term_block_churn.py
 
+.PHONY: inspect-fts197-pairs inspect-fts197-pair-frames
+inspect-fts197-pairs inspect-fts197-pair-frames:
+	python3 -B scripts/term_block_churn.py --$(patsubst inspect-fts197-%,%,$@)
+
 .PHONY: inspect-chu13-scratch
 inspect-chu13-scratch:
 	python3 -B scripts/phrase_upsert_frames.py
