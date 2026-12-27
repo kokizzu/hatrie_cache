@@ -73092,3 +73092,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   paths absent. Four cleanup audits empty. See BENCHMARK.md.
 - [ ] Run each 002 separately after host recovery. Loads
   11.40/10.87/10.17 prevented timing. No production change.
+
+## CP4435 — CH-U13 corpus coverage, 2026-12-27
+
+- [x] At 16:33 SGT test-rpd197-frames caught the missing lifecycle
+  requirement (0.23s), then all 14 passed (0.23s). At 16:34
+  inspect-chu13-tail (11.88s) and chu13tail-race (31.22s) passed
+  eight workloads and ten extra checks per build with no queue wait.
+  Saved 28,000 allocations on insert and 56,000 over a replacement
+  cycle. See BENCHMARK.md. No production edit.
+- [x] At 16:35 test-fts073-controls passed 126 checks (6.71s).
+  Both build directories and 112 reported scratch paths absent.
+  Five cleanup audits empty.
+- [ ] Run chu13tail-paired when qualified. Loads 8.93/9.84/9.93
+  exceeded the limit. No timing receipt exists.

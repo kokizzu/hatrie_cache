@@ -49,7 +49,8 @@ class BloomFrameTests(unittest.TestCase):
 
     def test_phrase_tail_storage(self):
         self.assertEqual(phrase.TAIL.cells, phrase.PACKED.cells)
-        self.assertEqual(phrase.TAIL.required, phrase.PACKED.required)
+        self.assertEqual(phrase.TAIL.required, phrase.PACKED.required + ("CHU13Lifecycle",))
+        self.assertRegex("TestCHU13Lifecycle", phrase.TAIL.test_pattern)
         self.assertNotIn(phrase.TAIL.receipt, (phrase.PACKED.receipt, phrase.STAGED.receipt))
         self.assertEqual(phrase.tokenizer(phrase.TAIL.candidate), "tokenPostingsPhraseWords")
         with patch.object(phrase, "write_position_overlay") as write:

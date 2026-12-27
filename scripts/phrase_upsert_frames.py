@@ -29,6 +29,8 @@ PACKED = replace(SPEC, candidate="packed", pairs=8, duration="200ms", wait_after
 STAGED = replace(PACKED, candidate="staged",
                  receipt=Path("recovery-artifacts/chu13staged-001/controls.jsonl"))
 TAIL = replace(PACKED, candidate="tail", quiet_core=True, core_intervals=12, duration="fixed",
+               required=PACKED.required + ("CHU13Lifecycle",),
+               test_pattern=PACKED.test_pattern.replace("CHU13Packed", "CHU13Packed|CHU13Lifecycle"),
                iterations=(131072, 131072, 131072, 131072, 524288, 16384, 524288, 524288),
                receipt=Path("recovery-artifacts/chu13tail-001/controls.jsonl"))
 
@@ -59,6 +61,9 @@ def phrase_source(replacement="orderedTokens, tokens = tokenPostingsPhraseTokens
 def tail_overlay(tmp):
     source, text = phrase_source("""orderedTokens = tokenPostingsPhraseWords(text)
 		tokens = tokenPostingsUniqueTokens(append(orderedTokens[len(orderedTokens):], orderedTokens...))""")
+    fixture = source.with_name("chu13_lifecycle_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "6c3f6669ae029ed6e95b5441664a343d4697d1a4d0b4c91956f321b66b40d103":
+        raise RuntimeError("review phrase lifecycle coverage against CP4435")
     return write_position_overlay(tmp, source, text + """
 func tokenPostingsPhraseWords(text string) []string {
 	n := 0

@@ -53013,3 +53013,25 @@ Keep CP4395 and CP4396 limits per direction. Save at least 1152 bytes
 and two allocations per wide pair, 128 bytes and one allocation per
 wideDouble pair. Allow no resource growth in any pair. Require median
 time and median ratio at most 1.05 times baseline on every case.
+
+## CP4435 — CH-U13 phrase index lifecycle, 2026-12-27
+
+On e171eed17 with Go 1.26.11 linux/amd64, make inspect-chu13-tail
+compared primary with the CP4431 indexed writes. TestCHU13Lifecycle
+uses the existing 20,000 rows with five repeating English sentences.
+One replacement cycle shifts every row to the next sentence then
+restores the originals. Counts are testing.AllocsPerRun(2) per full
+operation after warmup. One block represents 4,000 allocations saved.
+
+| Operation | Primary | Indexed | Saved | Reduction | Saved allocations |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Insert 20,000 | 96666 | 68666 | 28000 | 28.97% | ███████ |
+| Replace 40,000 | 192000 | 136000 | 56000 | 29.17% | ██████████████ |
+
+Outside the allocation samples, six phrase queries check the complete
+ordered row IDs against space-delimited text after insert, restoration,
+rotation, deletion of every third document and reinsertion. This covers
+repeated words, reversed order and a miss. Normal and race builds
+passed. The shared Upsert frame stayed at 376 bytes. The direct sum
+remained 512 versus 472 bytes. This synthetic corpus does not establish
+latency or bytes per update. CP4431 timing gates remain unchanged.

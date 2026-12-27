@@ -24,6 +24,8 @@ class Controls(unittest.TestCase):
     def test_tail_phrase_gate(self):
         spec = phrase.TAIL
         self.assertEqual(spec, replace(phrase.PACKED, candidate="tail", quiet_core=True, core_intervals=12,
+                                       required=phrase.PACKED.required + ("CHU13Lifecycle",),
+                                       test_pattern=phrase.PACKED.test_pattern.replace("CHU13Packed", "CHU13Packed|CHU13Lifecycle"),
                                        iterations=(131072, 131072, 131072, 131072, 524288, 16384, 524288, 524288),
                                        duration="fixed", receipt=Path("recovery-artifacts/chu13tail-001/controls.jsonl")))
         with (patch("sys.argv", ["phrase_upsert_frames.py", "--tail", "paired"]),
