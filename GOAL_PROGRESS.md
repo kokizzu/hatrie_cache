@@ -73582,5 +73582,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   0.55–0.93s primary and 0.82–0.93s stream. Both counters fell
   in 64 comparisons and tied in eight. Scratch verified absent.
   See BENCHMARK.md. CP4448 remains closed.
-- [ ] Verify race parity and implement the CP4471 timing plan.
-  Defer CPU measurement at load 26.51/24.40/21.18.
+- [x] CP4472 verified race parity and implemented the timing plan.
+
+## CP4472 — 2026-12-27 19:46 SGT — SQL prefix race and timing harness
+
+- [x] On 7c4e92178 test-fts073-controls exposed the missing
+  schedule (17.93s), then passed 147 checks (9.23s). All seven
+  test-sql-prefix-controls checks passed (0.29s).
+- [x] Sharing the query runner required rechecking allocations.
+  sql-prefix-isolated matched CP4471 in all 72 comparisons
+  (137.60s, builds 60.44s and 61.91s). Configured cache reuse
+  kept sql-prefix-parity to 12.53s (builds 5.28s and 5.14s).
+  sql-prefix-race passed in 128.35s (builds 49.53s and 67.55s).
+  Each build passed nine workloads and three extra checks.
+  Scratch removal verified. Production code unchanged.
+- [ ] Run sql-prefix-paired after host recovery. All load
+  averages exceeded 8 at 24.34/25.75/23.05. No CPU result.

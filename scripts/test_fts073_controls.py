@@ -6,11 +6,29 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import fts073_controls as gate
+import sql_prefix_stream as prefix
 import delta_single
 import phrase_upsert_frames as phrase
 
 
 class Controls(unittest.TestCase):
+    def test_prefix_scan_schedule(self):
+        spec = prefix.SCAN
+        self.assertEqual(spec.cells, tuple(prefix.CASES))
+        self.assertEqual((spec.pairs, spec.duration), (8, "500ms"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/sql-prefix-scan-001/controls.jsonl"))
+        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+              patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
+            self.check_pair(spec, prefix.overlay)
+            select.assert_called_once_with(12)
+            monitor.assert_called_once_with((20,), unittest.mock.ANY)
+        for cell in spec.cells:
+            limit = 90 if cell in ("early", "late", "miss", "repeat", "mixed") else 105
+            for value in ((limit, 96, 3), (limit+1, 96, 3), (limit, 97, 3), (limit, 96, 4)):
+                self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec),
+                                 value == (limit, 96, 3), cell)
+        self.check_last_resource_mismatch(spec, 153)
+
     def test_contains_warm_batches(self):
         lines = [f"{cell} pair={pair} paused={str(pause).lower()} queries={count} bytes=6400 allocs=128 cycles={int(not pause)}"
                  for cell, count in gate.CONTAINS_BATCHES.items() for pair in range(1, 9)
@@ -1216,7 +1234,7 @@ class Controls(unittest.TestCase):
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS031LONG, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
                     gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.TR023G, gate.FTS194, gate.FTS195,
-                    gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD204, gate.RPD205, gate.SUB001)
+                    gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD204, gate.RPD205, gate.SUB001, prefix.SCAN)
 
     def test_build_cache_fallback(self):
         protocols = self.cached_pairs + (gate.BITMAP, gate.TR31)
@@ -1258,6 +1276,10 @@ class Controls(unittest.TestCase):
                     return tmp
                 if args == ["go", "version"]:
                     return "test"
+                if protocol == prefix.SCAN:
+                    self.assertEqual(kwargs["env"]["SQL_PREFIX_PAIRED"], "1")
+                    self.assertEqual(kwargs["env"]["SQL_PREFIX_BYTES"], "0")
+                    self.assertEqual(kwargs["env"]["GOGC"], "100")
                 if args[1] == "-test.v":
                     if protocol.benchmark == gate.FTS135.benchmark and protocol.iterations:
                         self.assertEqual(kwargs["env"]["HATRIE_FTS135_002"], "1")
@@ -1322,7 +1344,7 @@ class Controls(unittest.TestCase):
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
                 needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in (
                     gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD204, gate.RPD205,
-                    gate.KEY_PRIMARY, gate.KEY_EXACT,
+                    gate.KEY_PRIMARY, gate.KEY_EXACT, prefix.SCAN,
                     gate.RPD150, gate.MERGE_SAVE, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
                     protocol.benchmark in (gate.FTS031.benchmark, gate.FTS031LONG.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,
                                            gate.RPD202.benchmark, gate.RPD202D.benchmark, gate.FTS147.benchmark,
@@ -1372,7 +1394,7 @@ class Controls(unittest.TestCase):
                                                 "BenchmarkTR023GLookup", "BenchmarkFTS194Tokens", "BenchmarkFTS195SQL", "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
                                                 "BenchmarkJRN002Payload", "BenchmarkJRN003Size", "BenchmarkRPD150VariableKeys",
                                                 "BenchmarkRPD150MergeFallback", "BenchmarkRPD203Width", "BenchmarkRPD204Packing",
-                                                "BenchmarkRPD205Decode") else 10
+                                                "BenchmarkRPD205Decode", "BenchmarkSQLPrefixScan") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))
             controls = (2*pairs + 1) * len(spec.cells)
             self.assertTrue(all(arm == spec.baseline for arm, _ in runs[:controls]))

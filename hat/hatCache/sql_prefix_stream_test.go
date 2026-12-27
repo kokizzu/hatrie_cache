@@ -15,13 +15,12 @@ import (
 	"github.com/kpango/fastime"
 )
 
-func TestSQLTextPrefixStreamScan(t *testing.T) {
-	measure := os.Getenv("SQL_PREFIX_BYTES") == "1"
-	if measure && runtime.GOMAXPROCS(0) != 1 {
+func preparePrefixScan(t testing.TB, measure, paired bool) {
+	if (measure || paired) && runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("resource checks require one P")
 	}
 	// Dedicated process only. These rows have no expiry or clock expressions.
-	if measure && os.Getenv("SQL_PREFIX_ISOLATE") == "1" {
+	if paired || measure && os.Getenv("SQL_PREFIX_ISOLATE") == "1" {
 		if !fastime.IsDaemonRunning() {
 			t.Fatal("expected default timer")
 		}
@@ -38,8 +37,9 @@ func TestSQLTextPrefixStreamScan(t *testing.T) {
 		}
 		t.Log("prefix timer stopped")
 	}
-	if measure && os.Getenv("SQL_PREFIX_WARM") == "1" {
-		trie := newTestTrie(t)
+	if paired || measure && os.Getenv("SQL_PREFIX_WARM") == "1" {
+		trie := CreateHatTrie()
+		t.Cleanup(trie.Destroy)
 		trie.UpsertString("articles", `[{"id":1,"body":"one"},{"id":2,"body":"two"}]`)
 		const query = "FROM CACHE('articles') AS a WHERE CONTAINS_PREFIX(a.body, 'o') SELECT a.id ORDER BY a.id"
 		for range 32768 {
@@ -50,15 +50,20 @@ func TestSQLTextPrefixStreamScan(t *testing.T) {
 		}
 		t.Log("prefix warmup complete")
 	}
+}
+
+type prefixScanCase struct {
+	name, body, prefix string
+	hit                bool
+}
+
+func prefixScanCases() []prefixScanCase {
 	words := make([]string, 128)
 	for i := range words {
 		words[i] = fmt.Sprintf("word%03d", i)
 	}
 	long := strings.Join(words, " ")
-	for _, tc := range []struct {
-		name, body, prefix string
-		hit                bool
-	}{
+	return []prefixScanCase{
 		{"early", "marker " + long, "mar", true},
 		{"late", long + " marker", "mar", true},
 		{"miss", long, "ord", false},
@@ -68,35 +73,63 @@ func TestSQLTextPrefixStreamScan(t *testing.T) {
 		{"invalid", long, "w x", false},
 		{"empty", long, "!!!", false},
 		{"short", "one", "one", true},
-	} {
+	}
+}
+
+func (tc prefixScanCase) runner(t testing.TB) func() {
+	trie := CreateHatTrie()
+	t.Cleanup(trie.Destroy)
+	rows := make([]SQLRow, 16)
+	var want []SQLRow
+	for i := range rows {
+		body := tc.body
+		if i%4 == 0 {
+			body = "unrelated"
+		} else if tc.hit {
+			want = append(want, SQLRow{"id": float64(i)})
+		}
+		rows[i] = SQLRow{"body": body, "id": i}
+	}
+	data, err := json.Marshal(rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	trie.UpsertString("articles", string(data))
+	query := "FROM CACHE('articles') AS a WHERE CONTAINS_PREFIX(a.body, '" + tc.prefix + "') SELECT a.id ORDER BY a.id"
+	return func() {
+		result, err := ExecuteSQLQuery(query, trie)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(result.Rows) != len(want) || len(want) > 0 && !reflect.DeepEqual(result.Rows, want) {
+			t.Fatalf("rows = %#v, want %#v", result.Rows, want)
+		}
+	}
+}
+
+func BenchmarkSQLPrefixScan(b *testing.B) {
+	if os.Getenv("SQL_PREFIX_PAIRED") != "1" {
+		b.Skip("requires dedicated prefix scan process")
+	}
+	preparePrefixScan(b, false, true)
+	for _, tc := range prefixScanCases() {
+		b.Run(tc.name, func(b *testing.B) {
+			check := tc.runner(b)
+			check()
+			b.ReportAllocs()
+			for b.Loop() {
+				check()
+			}
+		})
+	}
+}
+
+func TestSQLTextPrefixStreamScan(t *testing.T) {
+	measure := os.Getenv("SQL_PREFIX_BYTES") == "1"
+	preparePrefixScan(t, measure, os.Getenv("SQL_PREFIX_PAIRED") == "1")
+	for _, tc := range prefixScanCases() {
 		t.Run(tc.name, func(t *testing.T) {
-			trie := newTestTrie(t)
-			rows := make([]SQLRow, 16)
-			var want []SQLRow
-			for i := range rows {
-				body := tc.body
-				if i%4 == 0 {
-					body = "unrelated"
-				} else if tc.hit {
-					want = append(want, SQLRow{"id": float64(i)})
-				}
-				rows[i] = SQLRow{"body": body, "id": i}
-			}
-			data, err := json.Marshal(rows)
-			if err != nil {
-				t.Fatal(err)
-			}
-			trie.UpsertString("articles", string(data))
-			query := "FROM CACHE('articles') AS a WHERE CONTAINS_PREFIX(a.body, '" + tc.prefix + "') SELECT a.id ORDER BY a.id"
-			check := func() {
-				result, err := ExecuteSQLQuery(query, trie)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if len(result.Rows) != len(want) || len(want) > 0 && !reflect.DeepEqual(result.Rows, want) {
-					t.Fatalf("rows = %#v, want %#v", result.Rows, want)
-				}
-			}
+			check := tc.runner(t)
 			check()
 			if !measure {
 				return

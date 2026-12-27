@@ -1,3 +1,7 @@
+.PHONY: sql-prefix-parity sql-prefix-race sql-prefix-paired
+sql-prefix-parity sql-prefix-race sql-prefix-paired:
+	python3 -B scripts/sql_prefix_stream.py --scan $(subst sql-prefix-,,$@)
+
 .PHONY: sql-prefix-isolated
 sql-prefix-isolated: test-sql-prefix-controls
 	python3 -B scripts/sql_prefix_stream.py --isolated

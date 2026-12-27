@@ -229,6 +229,14 @@ FTS123 = Protocol(
     FTS122.required + ("FTS123ExactSQL",), package=FTS122.package, parity_prefix="FTS123Alignment/",
     candidate="align", duration="200ms", pairs=8, test_pattern=FTS122.test_pattern.replace("FTS122", "FTS12[23]"))
 
+PREFIX_SCAN = Protocol(
+    "BenchmarkSQLPrefixScan", ("early", "late", "miss", "repeat", "mixed", "duplicate", "invalid", "empty", "short"),
+    Path("recovery-artifacts/sql-prefix-scan-001/controls.jsonl"), "Test",
+    ("SQLTextIndexPrefixContains", "SQLTextPrefixContainsWithoutIndex", "SQLTextPrefixResolverRefreshesAndNormalizes"),
+    package="./hat/hatCache", parity_prefix="SQLTextPrefixStreamScan/", candidate="stream",
+    duration="500ms", pairs=8, quiet_core=True, core_intervals=12, wait_after_build=True,
+    test_pattern="^TestSQLText.*Prefix")
+
 RPD204 = Protocol(
     "BenchmarkRPD204Packing", ("byte", "word", "dword", "full", "zero", "one", "seven", "sparse41"),
     Path("recovery-artifacts/rpd204-001/controls.jsonl"), "Test",
@@ -628,6 +636,7 @@ JOURNAL_SAVINGS = {
 }
 
 STRICT_TARGETS = {
+    PREFIX_SCAN.benchmark: ("early", "late", "miss", "repeat", "mixed"),
     RPD205.benchmark: ("byte", "compactbyte", "word", "compactword", "dword", "full"),
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
     RPD204.benchmark: ("byte", "word", "dword", "full"),
@@ -3270,6 +3279,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    PREFIX_SCAN.benchmark,
     RPD203.benchmark, RPD204.benchmark, RPD205.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
@@ -3327,6 +3337,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 env.update(HATRIE_FTS135_002="1", GOGC="100")
             if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD205.benchmark):
                 env["GOGC"] = "100"
+            if spec.benchmark == PREFIX_SCAN.benchmark:
+                env.update(SQL_PREFIX_PAIRED="1", SQL_PREFIX_BYTES="0", GOGC="100")
             cache = build_cache(spec, env["GOCACHE"])
             compile_env = dict(env, GOCACHE=cache)
             if spec.benchmark in CONFIGURED_CACHE_BENCHMARKS:

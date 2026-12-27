@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import time
 
-from fts073_controls import token_inputs, write_position_overlay
+from fts073_controls import PREFIX_SCAN as SCAN, paired_binaries, token_inputs, write_position_overlay
 
 CASES = "early late miss repeat mixed duplicate invalid empty short".split()
 
@@ -231,12 +231,17 @@ def warm(profile=False, isolate=False):
 def main():
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--scan", choices=("parity", "race", "paired"))
     group.add_argument("--profile-primary", action="store_true")
     group.add_argument("--warm", action="store_true")
     group.add_argument("--stack-series", action="store_true")
     group.add_argument("--warm-profile", action="store_true")
     group.add_argument("--isolated", action="store_true")
     args = parser.parse_args()
+    if args.scan:
+        os.umask(0o077)
+        ok = paired_binaries(SCAN, overlay, args.scan != "paired", args.scan == "race")
+        raise SystemExit(0 if ok else 1)
     if args.isolated:
         return warm(isolate=True)
     if args.warm_profile:

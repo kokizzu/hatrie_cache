@@ -54258,3 +54258,18 @@ checks, and exact unchanged resource controls with 5% stability
 before candidate timing. Require at least 10% median time savings
 on early, late, miss, repeat and mixed, at most 5% regression on
 each remaining case and no resource growth in any pair.
+
+## CP4472 — public prefix timing harness, 2026-12-27
+
+On 7c4e92178 with the shared fixture, make sql-prefix-isolated
+reproduced every CP4471 table entry in eight fresh processes
+per build. The chart above applies unchanged. Both builds passed
+make sql-prefix-parity and make sql-prefix-race for the nine
+ordered scans and the index, fallback and resolver checks.
+
+Use make sql-prefix-paired on clean synchronized master when
+CP4471 host conditions hold. BenchmarkSQLPrefixScan shares
+the isolated preparation and checked queries with parity.
+Automatic GC remains enabled during timing. A simulated mismatch
+on the last unchanged measurement stopped the schedule before
+comparison. Host load 24.34/25.75/23.05 prevented live timing.
