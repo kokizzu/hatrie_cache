@@ -306,6 +306,28 @@ class BloomFrameTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 frames.init_frames(bad)
 
+    def test_split_comparison(self):
+        baseline = [(48, 4, 3, 48, 3)] * 8
+        frames.check_ranked_splits({"primary": baseline, "rankWords": baseline.copy()})
+        for trial in (baseline[:-1], [*baseline[:-1], (64, 4, 4, 64, 4)]):
+            with self.assertRaises(RuntimeError):
+                frames.check_ranked_splits({"primary": baseline, "rankWords": trial})
+
+    def test_ranked_gc_split(self):
+        line = "split=3 calls=8 gc=1 bytes=48 mallocs=4 class16=3 profiled=48 objects16=3 live=0"
+        self.assertEqual(frames.ranked_split_sample(line, 3), (48, 4, 3, 48, 3))
+        for bad in ("", line + "\n" + line, line.replace("gc=1", "gc=0"), line.replace("live=0", "live=1"),
+                    line.replace("split=3", "split=2"), line.replace("objects16=3", "objects16=4")):
+            with self.assertRaises(ValueError):
+                frames.ranked_split_sample(bad, 3)
+        with patch("sys.argv", ["frames", "--ranked-splits"]), patch.object(frames, "paired_binaries") as run, \
+                patch.object(frames, "check_ranked_splits") as check:
+            frames.main()
+            run.assert_called_once()
+            self.assertEqual(run.call_args.args, (frames.FTS147RANK, frames.ranked_words_overlay))
+            self.assertTrue(run.call_args.kwargs["parity_only"])
+            check.assert_called_once_with({})
+
     def test_ranked_word_callback(self):
         source = self.example(frames.RANKED + ".func1").replace(frames.ROOT, frames.RANKED)
         fix = "  f  CALL container/heap.Fix(SB)\n"

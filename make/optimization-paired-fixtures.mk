@@ -52,6 +52,10 @@ fts150-parity fts150-race fts150-paired:
 fts149-parity fts149-race fts149-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
+.PHONY: fts147rank-splits
+fts147rank-splits:
+	python3 -B scripts/bloom_restore_frames.py --ranked-splits
+
 .PHONY: fts147rank-parity fts147rank-race fts147rank-memory inspect-fts147rank-frames
 .PHONY: fts148ranges-parity fts148ranges-race fts148ranges-paired inspect-fts148ranges-frames fts148ranges-memory
 .PHONY: fts148-parity fts148-race fts148-paired

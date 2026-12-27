@@ -111,6 +111,42 @@ def dense_allocs(output, cell, kind="dense"):
     return int(match[1])
 
 
+def ranked_split_sample(output, split):
+    lines = [line for line in output.splitlines() if "split=" in line]
+    pattern = (rf".*split={split} calls=8 gc={int(split != 0)} bytes=(\d+) mallocs=(\d+) "
+               r"class16=(\d+) profiled=(\d+) objects16=(\d+) live=0")
+    match = re.fullmatch(pattern, lines[0]) if len(lines) == 1 else None
+    if not match:
+        raise ValueError(f"incomplete ranked split {split}: {lines}")
+    size, count, small, profiled, objects = map(int, match.groups())
+    if not (0 < objects <= small <= count and objects * 16 <= profiled <= size):
+        raise ValueError(f"inconsistent ranked split {split}")
+    return size, count, small, profiled, objects
+
+
+def check_ranked_splits(samples):
+    primary = samples.get("primary", [])
+    if len(primary) != 8 or samples.get(FTS147RANK.candidate) != primary:
+        raise RuntimeError("missing or unequal matched GC splits")
+
+
+def audit_ranked_splits(arm, binary, env):
+    samples = []
+    for split in range(8):
+        settings = dict(env, GOGC="off", GOMAXPROCS="1", GODEBUG="memprofilerate=1", RANKED_GC_SPLIT=str(split))
+        result = subprocess.run([binary, "-test.v", "-test.cpu=1", "-test.run=^TestRankedAllocationSplit$"],
+                                cwd=binary.parent, env=settings, text=True, stdout=subprocess.PIPE)
+        if result.returncode:
+            raise RuntimeError(result.stdout[-1500:])
+        sample = ranked_split_sample(result.stdout, split)
+        samples.append(sample)
+        print(arm, split, sample, flush=True)
+        for line in result.stdout.splitlines():
+            if "sites16=" in line:
+                print(arm, split, line.strip(), flush=True)
+    return samples
+
+
 def compare_query_memory(spec, overlay, kind):
     samples = {}
     allocations = {}
@@ -313,12 +349,22 @@ def main():
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
     destinations = ("fts205", "fts206init", "fts194suffix", "fts205initsuffix")
+    group.add_argument("--ranked-splits", action="store_true")
     group.add_argument("--reuse", choices=destinations)
     group.add_argument("--short", choices=destinations)
     group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109", "fts109mixed", "fts109disjoint", "fts109unary", "fts110multi", "fts111"))
     group.add_argument("--frames", choices=(*ranked, *boolean, "fts109", "fts109disjoint", "fts109unary"))
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
+    if args.ranked_splits:
+        samples = {}
+
+        def inspect_splits(arm, binary, env):
+            samples[arm] = audit_ranked_splits(arm, binary, env)
+
+        paired_binaries(FTS147RANK, ranked_words_overlay, parity_only=True, inspect_binary=inspect_splits)
+        check_ranked_splits(samples)
+        return
     if args.reuse or args.short:
         compare_query_memory(*ranked[args.reuse or args.short], "reuse" if args.reuse else "short")
         return

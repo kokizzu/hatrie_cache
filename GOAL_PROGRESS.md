@@ -74988,3 +74988,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   See BENCHMARK.md. Keep timing closed. All 199 controls passed
   in 12.58s after verifying the rejection guard. Scratch absent.
   Production unchanged.
+
+## CP4567 — 2026-12-28 03:58 SGT — Mixed allocation attribution
+
+- [x] test-rpd197-frames failed on missing split parser (0.57s),
+  then passed 66 tests in 0.50s. Initial fts147rank-splits passed
+  in 11.71s (4.31/4.33s builds) but named only runtime.mallocgc.
+- [x] Added first non-runtime site and a matched comparison guard.
+  Missing guard failed in 0.53s, then 67 tests passed in 0.58s.
+  fts147rank-splits passed in 11.11s (3.95/4.30s builds). Both
+  builds verified eight workloads plus seven checks. The 16 isolated
+  profiles reproduced a one-block change at the sparse array append
+  on both arms with odd collection splits. See BENCHMARK.md.
+  Scratch absent. CP4566 remains closed. Production unchanged.

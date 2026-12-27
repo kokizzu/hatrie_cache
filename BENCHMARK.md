@@ -57142,3 +57142,34 @@ counts. The cause of the 16 B difference is unresolved. Do not repeat
 the same profile to select a passing sample. Require an independent
 allocation attribution method or a different design before revisiting.
 No timing, production edit or speedup claim.
+
+## CP4567 — 2026-12-28 — Attribute the mixed fallback difference
+
+On d38e9579f with Go 1.26.11 linux/amd64, `make fts147rank-splits`
+compares the CP4566 mixed query on primary and the rejected trial.
+Each process uses one P, full allocation sampling and GOGC=off.
+After fixture setup, collect and flush allocator caches with
+ReadMemStats. Check eight results against the exhaustive oracle.
+Split zero has no intervening collection. Other splits force exactly
+one collection after the indicated call. Read counters again, then
+measure query stacks separately after collection with the index live.
+
+Both builds matched at every split. All 16 processes reported 320
+mallocs, zero retained query bytes and identical totals from
+ReadMemStats and the query profile. Each block below represents one
+16-byte object attributed to roaringBitmapContainer.add.
+
+| GC after call | Bytes over eight calls | 16 B objects | Sparse append objects |
+| --- | ---: | ---: | --- |
+| None, 2, 4, 6 | 363072 | 116 | 12 ████████████ |
+| 1, 3, 5, 7 | 363088 | 117 | 13 █████████████ |
+
+The only changing site was the values append in roaring.go line 385.
+The scoring callback accounted for 80 objects, heap Push for eight,
+query frequencies for eight and reflectlite for eight in both groups.
+Go's mallocgcTiny packs small pointer-free allocations into a block.
+The cache reset in mcache.releaseAll clears that packing state.
+An odd split reproduced the entire 16 B shift even on primary.
+CP4566 did not record GC boundaries, so its original cause remains
+unproven. Preserve its failure and timing lock. Use matched collection
+boundaries for future attribution and keep ordinary allocation gates.
