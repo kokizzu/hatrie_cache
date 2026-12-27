@@ -8,7 +8,7 @@ import subprocess
 from bloom_restore_frames import frame_size
 from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202D, delta_decode_overlay,
                              counted_compaction_overlay, delta_history_overlay, membership_overlay, minimum_width_overlay,
-                             paired_binaries, token_compaction_overlay)
+                             FTS195LEFT, paired_binaries, remaining_width_overlay, token_compaction_overlay)
 
 
 PACKAGE = "hatrie_cache/hat/hatSql."
@@ -17,6 +17,7 @@ TEXT = {
     "fts194": (FTS194, token_compaction_overlay, "textContains", "TextTokens"),
     "fts194count": (FTS194COUNT, counted_compaction_overlay, "textContains", "TextTokens"),
     "fts195": (FTS195, minimum_width_overlay, "textContainsProximity", "TextTokenPositions"),
+    "fts195left": (FTS195LEFT, remaining_width_overlay, "textContainsProximity", "TextTokenPositions"),
 }
 
 

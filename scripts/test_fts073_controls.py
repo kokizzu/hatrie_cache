@@ -495,6 +495,27 @@ class Controls(unittest.TestCase):
         self.assertIn("FTS195LastStart", gate.FTS195.required)
         self.assertNotEqual(gate.FTS195.receipt, gate.FTS143.receipt)
 
+    def test_remaining_phrase_width(self):
+        spec = gate.FTS195LEFT
+        with patch.object(gate, "paired_binaries") as build:
+            with self.assertRaisesRegex(RuntimeError, "CP4411"):
+                gate.width_run("paired", remaining=False)
+            build.assert_not_called()
+            gate.width_run("paired", remaining=True)
+            build.assert_called_once_with(spec, gate.remaining_width_overlay, False, False)
+            build.reset_mock()
+            gate.width_run("race", remaining=True)
+            build.assert_called_once_with(spec, gate.remaining_width_overlay, True, True)
+        self.assertEqual(spec.cells, gate.FTS195.cells)
+        self.assertEqual(spec.required, gate.FTS195.required)
+        self.assertNotEqual(spec.receipt, gate.FTS195.receipt)
+        self.check_position_gate(spec, gate.remaining_width_overlay, ("shortfall", "equalMiss", "gapMiss"))
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.remaining_width_overlay(tmp)
+            source = (Path(tmp) / "text_phrase.go").read_text()
+            self.assertIn("if len(valueTokens)-start < len(queryTokens) {", source)
+            self.assertNotIn("valueTokens[:starts]", source)
+
     def test_sql_phrase_prefix_table(self):
         self.check_position_gate(gate.FTS143, gate.phrase_overlay, ("early", "late", "absent"))
 

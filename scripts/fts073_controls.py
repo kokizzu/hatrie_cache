@@ -99,6 +99,8 @@ FTS195 = replace(FTS143, benchmark="BenchmarkFTS195SQL",
                  parity_prefix="FTS195SQL/", candidate="width",
                  test_pattern="^Test(FTS12[78]|FTS143|FTS195|SQLContainsPhrase)")
 
+FTS195LEFT = replace(FTS195, candidate="left", receipt=Path("recovery-artifacts/fts195left-001/controls.jsonl"))
+
 RPD202 = Protocol(
     "BenchmarkRPD202History", ("wide", "wideDouble", "one", "oneDouble", "batch", "batchDouble", "nullable", "nullableDouble"),
     Path("recovery-artifacts/rpd202-001/controls.jsonl"), "Test",
@@ -1578,11 +1580,26 @@ def sql_phrase_inputs():
     return source, raw.decode()
 
 
-def minimum_width_overlay(tmp):
+def width_inputs():
     source, text = sql_phrase_inputs()
     fixture = source.with_name("fts195_width_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "d9bf1ee2ee933c1d2326ed2941984cf45cdca6329406349e0558b9f4dd767eef":
         raise RuntimeError("review minimum phrase width workloads")
+    return source, text
+
+
+def remaining_width_overlay(tmp):
+    source, text = width_inputs()
+    # Each later start has even fewer positions. Do not truncate the successor scan.
+    loop = "for start, valueToken := range valueTokens {"
+    if text.count(loop) != 1:
+        raise RuntimeError("unexpected phrase start loop")
+    guard = "\n\t\tif len(valueTokens)-start < len(queryTokens) {\n\t\t\treturn false\n\t\t}"
+    return write_position_overlay(tmp, source, text.replace(loop, loop + guard))
+
+
+def minimum_width_overlay(tmp):
+    source, text = width_inputs()
     # Each successive query token consumes at least one more position.
     # Bound only the starting positions. A match can still use the full tail.
     text = text.replace("len(valueTokens) == 0 || len(queryTokens) == 0",
@@ -1591,6 +1608,13 @@ def minimum_width_overlay(tmp):
                         "starts := len(valueTokens) - len(queryTokens) + 1\n"
                         "\tfor start, valueToken := range valueTokens[:starts] {")
     return write_position_overlay(tmp, source, text)
+
+
+def width_run(mode, *, remaining):
+    if mode == "paired" and not remaining:
+        raise RuntimeError("sliced starts superseded by remaining width in CP4411")
+    spec, overlay = (FTS195LEFT, remaining_width_overlay) if remaining else (FTS195, minimum_width_overlay)
+    return paired_binaries(spec, overlay, mode != "paired", mode == "race")
 
 
 def phrase_overlay(tmp):
@@ -2948,6 +2972,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd202d", choices=("parity", "race", "paired"))
     group.add_argument("--rpd159", choices=("parity", "race", "paired", "imports", "importrace"))
     group.add_argument("--fts195", choices=("parity", "race", "paired"))
+    group.add_argument("--fts195left", choices=("parity", "race", "paired"))
     group.add_argument("--tr023g", choices=("parity", "race", "paired"))
     group.add_argument("--fts031", choices=("parity", "race", "paired"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
@@ -3048,8 +3073,8 @@ if __name__ == "__main__":
                 raise SystemExit(0)
             ok = paired_binaries(RPD159, buffered_row_overlay, args.rpd159 != "paired", args.rpd159 == "race")
             raise SystemExit(0 if ok else 1)
-        if args.fts195:
-            ok = paired_binaries(FTS195, minimum_width_overlay, args.fts195 != "paired", args.fts195 == "race")
+        if args.fts195 or args.fts195left:
+            ok = width_run(args.fts195left or args.fts195, remaining=bool(args.fts195left))
             raise SystemExit(0 if ok else 1)
         if args.tr023g:
             ok = paired_binaries(TR023G, functional_lookup_overlay, args.tr023g != "paired", args.tr023g == "race")

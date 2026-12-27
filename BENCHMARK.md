@@ -52331,3 +52331,49 @@ Require identical resources and ratios within 5% of unity in every
 unchanged pair. Pass all controls before comparison. Require median
 time and median ratio ≤0.90 of primary for one and short and ≤1.05
 elsewhere with no per-pair allocation or byte growth. Stop on failure.
+
+## CP4411 — FTS-195 remaining positions, 2026-12-27
+
+On dd097a945 with Go 1.26.11 linux/amd64, the isolated guard returns
+false when the number of positions left at a start is less than the
+query length. Later starts have even fewer positions. Equality still
+permits the final possible start. The inner scan, greedy choice and
+gap limit stay unchanged. This avoids retaining a separate slice
+bound while preserving the CP4394 counts of impossible starts.
+
+`make inspect-fts195left-frames` checks the direct call from
+textContainsProximity to TextTokenPositions on ordinary parity builds.
+Bytes include saved BP. Each block represents 16 combined frame bytes.
+The sliced row is the historical CP4410 result.
+
+| Layout | Caller | Helper | Combined | Frame bytes |
+| --- | ---: | ---: | ---: | --- |
+| Primary | 112 | 48 | 160 | ██████████ |
+| Sliced | 128 | 48 | 176 | ███████████ |
+| Remaining | 112 | 48 | 160 | ██████████ |
+
+Public SQL allocations per query, testing.AllocsPerRun(5) on CP4394's
+64-row inputs. Treat the single allocation difference as inconclusive.
+
+| Case | Primary | Remaining | Difference |
+| --- | ---: | ---: | ---: |
+| shortfall | 795 | 795 | 0 |
+| equalMiss | 730 | 730 | 0 |
+| gapMiss | 731 | 730 | -1 |
+| lastStart | 925 | 925 | 0 |
+| greedy | 474 | 474 | 0 |
+| bounded | 605 | 605 | 0 |
+| unicode | 669 | 669 | 0 |
+| single | 605 | 605 | 0 |
+
+Supersede sliced timing before collecting any samples. After parity
+and race checks use `make fts195left-paired` in the exclusive slot on
+clean synchronized master. Use recovery-artifacts/fts195left-001.
+Keep CP4394's eight workloads, one pinned CPU, all loads below eight
+and at most eight runnable. Eight alternating 200 ms AB/BA pairs per
+workload per phase. Require max/min ≤1.05 on both arms and ratios.
+Each unchanged pair must match bytes and allocations exactly and stay
+within 5% of unity. Complete all controls before comparison. Require
+median time and median paired ratio ≤0.90 of primary on shortfall,
+equalMiss and gapMiss and ≤1.05 elsewhere. Forbid per-pair growth
+in bytes or allocations. Stop on failure. No latency result yet.

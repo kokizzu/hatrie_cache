@@ -72777,3 +72777,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Hold fts194count-paired for host recovery at 8.60/9.68/9.29.
   Append timing superseded. Review FTS-031 and FTS-195 frame costs
   with timing before adoption. See BENCHMARK.md. No production edits.
+
+## CP4411 — FTS-195 remaining-position guard — 2026-12-27 SGT
+
+- [x] At 14:59 on dd097a945 the unchanged SQL baseline passed
+  52 focused tests in 2.17s. test-fts073-controls failed first
+  on missing FTS195LEFT (6.29s), then passed 122 tests (6.48s).
+- [x] At 15:00 inspect-fts195left-frames passed in 25.99s (3.54s
+  and 17.75s builds). The guard matched primary's 112-byte caller
+  and 48-byte helper. Supersede the 128-byte sliced caller.
+  Allocation differences were inconclusive. See BENCHMARK.md.
+- [x] At 15:01 test-fts073-controls failed on missing width_run
+  (6.37s), then passed all 122 tests (6.29s). At 15:02 fts195left-race
+  passed in 50.21s (3.77s and 39.70s builds). Each of four builds
+  verified eight workloads and ten extra checks. All waits zero.
+  Exact scratch absent and temporary audits empty.
+- [ ] Run fts195left-paired after host recovery. Load 5.82/7.32/8.38
+  kept timing closed. No production change or latency measurement.
