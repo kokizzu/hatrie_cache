@@ -1056,7 +1056,7 @@ class Controls(unittest.TestCase):
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
-    pending_search = (gate.FTS205, gate.FTS206, gate.FTS207, gate.FTS208, gate.FTS002IDS, gate.FTS205BOTH,
+    pending_search = (gate.FTS205, gate.FTS206, gate.FTS207, gate.FTS208, gate.FTS002IDS, gate.FTS208REFS, gate.FTS205BOTH,
                       gate.FTS205FIRST, gate.FTS205ONCE, gate.FTS205REPAIR)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8):
@@ -1100,6 +1100,20 @@ class Controls(unittest.TestCase):
                 self.assertEqual((spec.duration, spec.pairs, len(spec.cells)), ("200ms", 8, expected))
         for original in (gate.FTS113, gate.FTS147, gate.FTS114):
             self.assertFalse(original.quiet_core)
+
+    def test_pruned_refs(self):
+        spec = gate.FTS208REFS
+        self.assertEqual(spec.cells, (*gate.FTS208.cells, "mixedCoverage"))
+        self.assertEqual(spec.receipt.parent.name, "fts208refs-001")
+        self.assertEqual(spec.required, gate.FTS002IDS.required)
+        self.check_position_gate(spec, gate.pruned_refs_overlay,
+                                 ("all", "onePartial", "pair", "partialOnly", "mixedCoverage"), count=10)
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay = gate.pruned_refs_overlay(tmp).removeprefix("-overlay=")
+            path, = json.loads(Path(overlay).read_text())["Replace"].values()
+            source = Path(path).read_text()
+            self.assertIn("make([]*RoaringBitmap, 0, max(0, partial-1))", source)
+            self.assertIn("others = append(others, &index.postings[termID])", source)
 
     def test_required_posting_pointers(self):
         spec = gate.FTS002IDS

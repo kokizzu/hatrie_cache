@@ -74164,3 +74164,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   per build. Verified temporary cleanup.
 - [ ] Time only pointer layout 002 after stable controls. Keep 001
   closed. Load 15.94/16.34/16.17 exceeded eight. FTS-205 remains first.
+
+## CP4515 — 2026-12-27 22:57 SGT — Mixed posting coverage
+
+- [x] Primary passed partialOnly and mixedCoverage in 3.45s. Missing
+  dispatch failed first (0.29s). test-rpd197-frames passed 43 tests
+  in 0.48s. test-fts073-controls passed 171 in 9.92s. A new timing
+  test then caught a missing partialOnly threshold (8.76s). All 171
+  passed in 8.82s with both target sets and mixedCoverage enforced.
+- [x] inspect-fts208refs-frames passed in 9.49s (0.49/4.11s builds).
+  fts208-memory, fts002ids-memory and fts208refs-memory passed in
+  6.52s (0.46/3.53s), 6.75s (0.44/3.73s) and 3.52s (0.43/0.46s).
+  Mixed coverage improved 352 to 128 B per call. fts208refs-race
+  passed ten workloads and seven checks per arm in 23.59s
+  (9.18/8.86s). Verified cleanup after each run.
+- [ ] Qualify combined timing after individual checks and host recovery.
+  Load 13.67/14.62/15.44 exceeded eight. Keep FTS-205 first.

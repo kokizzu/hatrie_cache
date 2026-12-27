@@ -49,20 +49,26 @@ func fts208Fixture() (*TokenPostingsIndex, []fts208Case) {
 		{"missing", "a b missing", nil, 0},
 		{"pair", "a H h", all, len(all)},
 		{"partialOnly", "a b c d e f g h", partial, 7680},
+		{"mixedCoverage", "a b c d e f g h", partial, 7168},
 	}
 }
 
 func (tc fts208Case) index(original *TokenPostingsIndex) *TokenPostingsIndex {
-	if tc.name != "partialOnly" {
+	span := 8
+	switch tc.name {
+	case "mixedCoverage":
+		// Four partial postings each omit 1024 rows. The other four cover all rows.
+		span = 4
+	case "partialOnly":
+		// Each of eight partial postings omits 512 rows.
+	default:
 		return original
 	}
-	// Keep the original eight fixtures unchanged. In the second half
-	// each of the eight terms is absent from exactly 512 rows.
 	idx := NewTokenPostingsIndex()
 	for i := range 8192 {
 		text := tc.query
 		if i >= 4096 {
-			text = strings.Replace(text, string(rune('a'+i%8)), "", 1)
+			text = strings.Replace(text, string(rune('a'+i%span)), "", 1)
 		}
 		idx.Upsert(uint32(i), text)
 	}

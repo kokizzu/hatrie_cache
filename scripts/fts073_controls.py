@@ -429,6 +429,9 @@ FTS002IDS = replace(FTS208, candidate="refs", receipt=Path("recovery-artifacts/f
                     required=(*FTS208.required, "FTS002SeedPositions"),
                     test_pattern=FTS208.test_pattern.replace("FTS208|", "FTS002SeedPositions|FTS208|"))
 
+FTS208REFS = replace(FTS002IDS, candidate="prunedRefs", cells=(*FTS208.cells, "mixedCoverage"),
+                     receipt=Path("recovery-artifacts/fts208refs-001/controls.jsonl"))
+
 FTS113 = Protocol(
     "BenchmarkFTS113Heap", ("large", "all", "exact", "replace", "one", "repeated", "custom", "miss"),
     Path("recovery-artifacts/fts113-001/controls.jsonl"), "Test",
@@ -861,6 +864,8 @@ def stable(pairs, cell=None, spec=BITMAP):
                 targets = ("fixed", "mixed")
             elif spec.benchmark == FTS002IDS.benchmark and spec.candidate == FTS002IDS.candidate:
                 targets = ("partialOnly",)
+            elif spec.benchmark == FTS208REFS.benchmark and spec.candidate == FTS208REFS.candidate:
+                targets = (*STRICT_TARGETS[FTS208.benchmark], "partialOnly", "mixedCoverage")
             elif spec.benchmark == FTS207.benchmark and spec.candidate == FTS207.candidate:
                 targets = ("overlap",)
             limit = 0.90 if cell in targets else 1.05
@@ -2488,27 +2493,38 @@ def required_posting_source():
     raw = source.read_bytes()
     fixture = source.with_name("fts208_required_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "324ba0eef678dedbf6ce1976e1c32e9086f652a1d2b8855a1aac3d72e00ca462"
-            or hashlib.sha256(fixture).hexdigest() != "379095506651512b0fb61499996a289ef0f0d39f0fbf8ac2f558ee2302847fce"):
+            or hashlib.sha256(fixture).hexdigest() != "b1909ec6e81b39711ce7864c267f67445545ecfb907acfdfc216d911ec3d7886"):
         raise RuntimeError("review universal required posting inputs")
     return source, raw
 
 
 def required_ids_overlay(tmp):
     source, raw = required_posting_source()
+    return write_position_overlay(tmp, source, posting_refs(source, raw.decode()))
+
+
+def posting_refs(source, text):
     fixture = source.with_name("fts002_ids_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "22373a37873803539081061827f973fb26e485c9e9d1bc491279f391f9d876d5":
         raise RuntimeError("review private posting ID cases")
-    text = raw.decode()
     # MatchAllInto holds the read lock until the synchronous visit finishes.
     text = text.replace("others := make([]RoaringBitmap", "others := make([]*RoaringBitmap", 1)
     text = text.replace("others = append(others, index.postings[termID])",
                         "others = append(others, &index.postings[termID])", 1)
-    return write_position_overlay(tmp, source, text)
+    return text
+
+
+def pruned_refs_overlay(tmp):
+    source, raw = required_posting_source()
+    return write_position_overlay(tmp, source, posting_refs(source, prune_required(raw.decode())))
 
 
 def universal_required_overlay(tmp):
     source, raw = required_posting_source()
-    text = raw.decode()
+    return write_position_overlay(tmp, source, prune_required(raw.decode()))
+
+
+def prune_required(text):
     start = text.index("\tcandidateIndex := 0")
     end = text.index("\tdst = growTokenPostingRows", start)
     selection = '''	candidateIndex := 0
@@ -2531,7 +2547,7 @@ def universal_required_overlay(tmp):
 		}
 	}
 '''
-    return write_position_overlay(tmp, source, text[:start] + selection + text[end:])
+    return text[:start] + selection + text[end:]
 
 
 def required_posting_overlay(tmp):
@@ -4261,6 +4277,7 @@ if __name__ == "__main__":
     group.add_argument("--fts114", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts208", choices=("parity", "race", "paired"))
     group.add_argument("--fts002ids", choices=("parity", "race", "paired"))
+    group.add_argument("--fts208refs", choices=("parity", "race", "paired"))
     group.add_argument("--fts207", choices=("parity", "race", "paired"))
     group.add_argument("--fts147", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
@@ -4582,6 +4599,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts148:
             ok = search_run(FTS148, ranked_sparse_overlay, args.fts148)
+            raise SystemExit(0 if ok else 1)
+        if args.fts208refs:
+            mode = args.fts208refs
+            ok = paired_binaries(FTS208REFS, pruned_refs_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts002ids:
             mode = args.fts002ids

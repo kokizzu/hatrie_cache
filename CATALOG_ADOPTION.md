@@ -1006,7 +1006,7 @@ that each mapping covers the source's full scope and remains current.
 | ranked-typed-insertion | FTS-205 | held | CP4480 | Initial pushes retained exact order while saving one allocation per inserted hit. Require stable timing and resource checks. |
 | ranked-bounded-capacity | FTS-206 | held | CP4483 | Reserve empty heap storage without sentinel hits. Five allocation improvements and three ties. Require stable timing and byte checks. |
 | boolean-covering-posting | FTS-207 | held | CP4512 | Both covering layouts match primary frames. Time separate scan first when controls pass. |
-| boolean-required-universal | FTS-208 | held | CP4513 | Count partial postings during seed selection. Baseline frames and three heap reductions. Await 004 timing. |
+| boolean-required-universal | FTS-208 | held | CP4513 | Count partial postings during seed selection. Baseline frames and three heap reductions. Await 004 timing. CP4515 combined savings overlap. |
 | numeric-residual-block | RPD-207 | held | CP4495 | Eight sub-byte values per word. CP4494 parity and race passed. Both encoder frames measured 120 B. Require stable timing and resource checks. |
 | numeric-residual-unpack | RPD-208 | held | CP4496 | Sub-byte groups passed raw and compact parity and race. Frames and allocations tied. Require stable timing and resource checks. |
 | suppressed-bitmap-seek | FTS-209 | held | CP4497 | Single-index seek passed parity and race with unchanged frames. Require stable CPU and resource checks. |
@@ -1014,4 +1014,4 @@ that each mapping covers the source's full scope and remains current.
 | compact-selected-size | RPD-197 | held | CP4499 | Reuse the selected HCS1 payload size during encoding. Parity, frames and race passed. Hold for timing. |
 | compact-zero-threshold | FTS-207 | held | CP4500 | End the HCS1 eligibility scan after eight zeros. Exact bytes, frames and race passed. Hold for timing. |
 | rowbinary-field-scratch | RPD-147 RPD-159 | held | CP4510 | Preserve direct source capacity. Narrower fields retain five heap reductions with unchanged frames. Hold for 002 paired checks. |
-| required-private-ids | FTS-002 | held | CP4514 | Retire per-row ID lookup for callback growth. Posting pointers preserve the callback and save 160 B on partialOnly. Await 002 timing. |
+| required-private-ids | FTS-002 | held | CP4514 | Retire per-row ID lookup for callback growth. Posting pointers preserve the callback and save 160 B on partialOnly. Await 002 timing. CP4515 combined savings overlap. |

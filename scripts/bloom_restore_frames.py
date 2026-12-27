@@ -4,6 +4,7 @@ import argparse
 import os
 import re
 import subprocess
+from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
                              RPD159WIDTH, row_width_overlay,
@@ -17,6 +18,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS113, ranked_heap_overlay,
                              FTS208, universal_required_overlay,
                              FTS002IDS, required_ids_overlay,
+                             FTS208REFS, pruned_refs_overlay,
                              ranked_capacity_overlay, ranked_combined_overlay, ranked_incremental_overlay,
                              ranked_once_overlay, FTS205FIRST, ranked_first_overlay, FTS205REPAIR, ranked_repair_overlay)
 
@@ -149,13 +151,14 @@ def main():
               "fts205repair": (FTS205REPAIR, ranked_repair_overlay),
               "fts205first": (FTS205FIRST, ranked_first_overlay),
               "fts205both": (FTS205BOTH, ranked_combined_overlay), "fts205once": (FTS205ONCE, ranked_once_overlay)}
-    group.add_argument("--memory", choices=(*ranked, "fts207", "fts207fused", "fts208", "fts002ids", "rpd159", "rpd159width"))
     intersection = "(*TokenPostingsIndex).MatchAllInto"
     union = "(*TokenPostingsIndex).MatchAnyInto"
     boolean = {"fts002ids": (FTS002IDS, required_ids_overlay, intersection),
+               "fts208refs": (FTS208REFS, pruned_refs_overlay, intersection),
                "fts208": (FTS208, universal_required_overlay, intersection),
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
+    group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width"))
     group.add_argument("--frames", choices=(*ranked, *boolean))
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
@@ -164,14 +167,13 @@ def main():
             compare_query_memory(RPD159WIDTH, row_width_overlay, "rowbinary")
         elif args.memory == "rpd159":
             compare_query_memory(RPD159, buffered_row_overlay, "rowbinary")
-        elif args.memory == "fts002ids":
-            compare_query_memory(FTS002IDS, required_ids_overlay, "required")
-        elif args.memory == "fts208":
-            compare_query_memory(FTS208, universal_required_overlay, "required")
-        elif args.memory == "fts207fused":
-            compare_query_memory(FTS207FUSED, fused_cover_overlay, "cover")
-        elif args.memory == "fts207":
-            compare_query_memory(FTS207, covering_posting_overlay, "cover")
+        elif args.memory in boolean:
+            spec, overlay, method = boolean[args.memory]
+            if method == intersection:
+                # Compare all three layouts without changing either individual timing schedule.
+                compare_query_memory(replace(spec, cells=FTS208REFS.cells), overlay, "required")
+            else:
+                compare_query_memory(spec, overlay, "cover")
         else:
             kind = {"fts112": "single", "fts150": "positions", "fts150links": "positions",
                     "fts150map": "positions", "fts150byte": "positions"}.get(args.memory, "ranked")

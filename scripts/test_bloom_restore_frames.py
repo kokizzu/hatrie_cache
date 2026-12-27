@@ -21,6 +21,7 @@ class BloomFrameTests(unittest.TestCase):
 
     def test_boolean_frame_dispatch(self):
         for key, spec, overlay in (("fts002ids", frames.FTS002IDS, frames.required_ids_overlay),
+                                   ("fts208refs", frames.FTS208REFS, frames.pruned_refs_overlay),
                                    ("fts208", frames.FTS208, frames.universal_required_overlay),
                                    ("fts207", frames.FTS207, frames.covering_posting_overlay),
                                    ("fts207fused", frames.FTS207FUSED, frames.fused_cover_overlay)):
@@ -127,12 +128,15 @@ class BloomFrameTests(unittest.TestCase):
                                         inspect_binary=frames.inspect_ranked)
 
     def test_required_memory_dispatch(self):
-        with patch("sys.argv", ["frames", "--memory", "fts002ids"]), patch.object(frames, "compare_query_memory") as run:
-            frames.main()
-            run.assert_called_once_with(frames.FTS002IDS, frames.required_ids_overlay, "required")
-        with patch("sys.argv", ["frames", "--memory", "fts208"]), patch.object(frames, "compare_query_memory") as run:
-            frames.main()
-            run.assert_called_once_with(frames.FTS208, frames.universal_required_overlay, "required")
+        for key, spec, overlay in (("fts002ids", frames.FTS002IDS, frames.required_ids_overlay),
+                                   ("fts208", frames.FTS208, frames.universal_required_overlay),
+                                   ("fts208refs", frames.FTS208REFS, frames.pruned_refs_overlay)):
+            with patch("sys.argv", ["frames", "--memory", key]), patch.object(frames, "compare_query_memory") as run:
+                frames.main()
+                measured, fn, kind = run.call_args.args
+                self.assertEqual((fn, kind), (overlay, "required"))
+                self.assertEqual(measured.cells, (*frames.FTS208.cells, "mixedCoverage"))
+                self.assertEqual(measured.candidate, spec.candidate)
 
     def test_cover_bytes(self):
         line = "cover-memory overlap calls=8 allocated=3072 live=0"

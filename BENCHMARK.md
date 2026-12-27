@@ -55391,3 +55391,48 @@ Require at least 10% improvement on partialOnly by median time and
 median paired ratio and at most 5% slowdown on other cases by both
 measures. No byte or allocation growth in any pair. Stop on first
 failure. No production change or timing claim.
+
+## CP4515 — 2026-12-27 — Required term pruning with posting pointers
+
+On 99b955ca8, compare CP4513 and CP4514 separately and together
+against unchanged MatchAllInto. The new mixedCoverage case has
+four universal terms and four partial terms. Each partial posting
+excludes a different 1,024 of 8,192 rows. The intersection has
+4,096 hits and preserves capacity 7,168 on fresh output.
+
+`make fts208-memory`, `make fts002ids-memory` and
+`make fts208refs-memory` used CP4492's separate single-P processes
+with eight calls per profile. The three primary runs matched on
+all ten cases. No live query bytes after collection. Values are
+bytes per query. One block represents 32 B saved versus primary.
+
+| Case | Primary | Prune | Pointers | Both | Saved |
+|---|---:|---:|---:|---:|:---|
+| all | 352 | 128 | 192 | 128 | 224 ███████ |
+| onePartial | 688 | 432 | 496 | 432 | 256 ████████ |
+| twoPartial | 256 | 128 | 128 | 128 | 128 ████ |
+| ordinary | 128 | 128 | 128 | 128 | 0 – |
+| disjoint | 128 | 128 | 128 | 128 | 0 – |
+| single | 136 | 136 | 136 | 136 | 0 – |
+| missing | 128 | 128 | 128 | 128 | 0 – |
+| pair | 136 | 136 | 136 | 136 | 0 – |
+| partialOnly | 352 | 352 | 192 | 192 | 160 █████ |
+| mixedCoverage | 352 | 224 | 192 | 128 | 224 ███████ |
+
+Only mixedCoverage improves beyond both individual layouts. Five
+allocation runs per case reported two allocations there for primary
+and each separate overlay, one combined. Savings overlap. Adding
+the separate savings would overstate the reduction by 64 B there.
+The combined public frame fell from 480 to 464 B while the callback
+stayed at 104 B on Go 1.26.11 linux/amd64.
+
+Keep both individual nine-case timing plans unchanged. Preregister
+`make fts208refs-paired` schedule 001 on clean synchronized master
+under CP4493 host and core checks. Require all ten unchanged controls
+before trials, eight alternating 200 ms pairs per case per phase.
+Require equal control resources, control ratios within 5% of unity,
+and arm and ratio spreads within 5% throughout. Require a 10% gain
+on all, onePartial, pair, partialOnly and mixedCoverage in both
+median time and median paired ratio. At most 5% slowdown elsewhere
+by both measures. No allocation or byte growth in any pair. Stop
+on first failure. No production edit or speed claim.
