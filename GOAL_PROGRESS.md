@@ -72172,3 +72172,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   DEFER-HLL-SNAPSHOT-RESTORE-PINNED-WARM-001 closed after unstable controls.
   No new timing or production change. The inventory now covers 172 FTS
   and 201 Redpanda rows.
+
+## CP4371 — SUB001 build cost and host gate — 2026-12-27 SGT
+
+- [x] At 11:48 on 9c2258344 sub001-paired waited 0s and ran 53.80s.
+  Both binaries passed parity. Load 12.86/8.98/7.66 with four runnable
+  stopped Make before timing (exit 2). Neither receipt exists.
+- [x] At 11:49 test-fts073-controls passed 103 cases in 5.71s, then
+  failed only test_subscription_transfer in 5.45s with the new cache
+  expectation. Enabling configured compilation with private fallback
+  passed all 103 in 6.64s. At 11:50 sub001-parity passed twice in
+  24.29s and 7.82s. See BENCHMARK.md for per-arm build costs.
+  Scratch removal verified and owned audits empty. Production unchanged.
+- [ ] Run the unconsumed CP4298 controls when all host limits pass.
+  Retain the prior race evidence for the unchanged subscription code.

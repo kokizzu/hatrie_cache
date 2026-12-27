@@ -51192,3 +51192,22 @@ empty 6 -2.1% ##
 empty 7 -2.7% ###
 empty 8 -0.5% #
 ```
+
+## CP4371 — SUB001 compilation cache — 2026-12-27
+
+On 9c2258344 with Go 1.26.11 linux/amd64, the private build in
+`make sub001-paired` passed parity before host load stopped timing.
+Two `make sub001-parity` runs used the configured cache for the same
+two non-race compilations. Each binary passed eight workloads and six
+additional checks. Both parity runs reproduced every CP4298 allocation
+count. Test execution still uses a private directory and cache path.
+
+| Cache | Primary s | Transfer s | Total s | Compilation (2 s per block) |
+| --- | ---: | ---: | ---: | --- |
+| Private | 35.23 | 17.65 | 52.88 | ██████████████████████████ |
+| Configured first | 3.58 | 20.30 | 23.88 | ████████████ |
+| Configured warm | 3.46 | 3.95 | 7.41 | ████ |
+
+These are individual build observations. The first configured transfer
+build took 2.65 s longer than the private transfer build. No subscription
+latency samples were collected. All CP4298 acceptance limits still apply.

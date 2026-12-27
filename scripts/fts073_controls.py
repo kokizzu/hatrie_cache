@@ -2326,7 +2326,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
     return True
 
 
-CONFIGURED_CACHE_BENCHMARKS = frozenset((FTS153.benchmark, FTS160.benchmark))
+CONFIGURED_CACHE_BENCHMARKS = frozenset((FTS153.benchmark, FTS160.benchmark, SUB001.benchmark))
 
 
 def build_cache(spec, private):

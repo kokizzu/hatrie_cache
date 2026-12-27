@@ -652,16 +652,16 @@ class Controls(unittest.TestCase):
                 with (self.subTest(path=path),
                       patch.object(gate.subprocess, "check_output", return_value=path),
                       patch.object(gate.os, "access", return_value=False)):
-                    for protocol in (gate.FTS153, gate.FTS160):
+                    for protocol in (gate.FTS153, gate.FTS160, gate.SUB001):
                         self.assertEqual(gate.build_cache(protocol, "private"), "private")
             with patch.object(gate.subprocess, "check_output", side_effect=OSError):
-                for protocol in (gate.FTS153, gate.FTS160):
+                for protocol in (gate.FTS153, gate.FTS160, gate.SUB001):
                     self.assertEqual(gate.build_cache(protocol, "private"), "private")
 
     def check_pair(self, protocol, overlay):
         runs = []
         built = []
-        reuse_cache = protocol in (gate.FTS153, gate.FTS160)
+        reuse_cache = protocol in (gate.FTS153, gate.FTS160, gate.SUB001)
         with tempfile.TemporaryDirectory() as tmp:
             spec = replace(protocol, receipt=Path(tmp) / "controls.jsonl")
 
