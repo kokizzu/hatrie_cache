@@ -883,7 +883,14 @@ SQL_POSITION = replace(
     required=("TextPositionStream", "TextPhraseIndexMatchesAndRefreshes",
               "TextPhraseResolverPreservesSourceOrder", "TextPhraseIndexUnionDeduplicatesAndPreservesSourceOrder"),
     test_pattern="^TestSQL(PositionPlan|TextPositionStream|TextPhrase)")
-SQL_INDEX_PLANS = (SQL_POSTING, SQL_POSITION)
+SQL_UNION = replace(
+    SQL_POSTING, benchmark="BenchmarkSQLPhraseUnion", candidate="unionWords",
+    cells=("overlap", "sparse", "dense", "boundary", "miss", "rows1", "rows63", "rows64", "rows65"),
+    receipt=Path("recovery-artifacts/sql-union-001/controls.jsonl"), parity_prefix="PhraseUnionPlan/",
+    required=("TextPhraseUnionWords", "TextPhraseIndexMatchesAndRefreshes",
+              "TextPhraseResolverPreservesSourceOrder", "TextPhraseIndexUnionDeduplicatesAndPreservesSourceOrder"),
+    test_pattern="^TestSQL(PhraseUnionPlan|TextPhrase)")
+SQL_INDEX_PLANS = (SQL_POSTING, SQL_POSITION, SQL_UNION)
 
 STRICT_TARGETS = {
     FTS204.benchmark: FTS204.cells[:4],
@@ -1043,7 +1050,8 @@ def posting_stable(pairs, cell, spec):
         if controls and not all(0.95 <= ratio <= 1.05 for ratio in ratios):
             return False
         if not controls and len(pairs) == spec.pairs:
-            limit = 0.90 if cell in ("prefix", "repeat") else 1.05
+            targets = ("overlap", "sparse") if spec == SQL_UNION else ("prefix", "repeat")
+            limit = 0.90 if cell in targets else 1.05
             if median(ratios) > limit or median(b) > limit * median(a):
                 return False
     return True
@@ -4954,7 +4962,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    SQL_POSTING.benchmark, SQL_POSITION.benchmark,
+    SQL_POSTING.benchmark, SQL_POSITION.benchmark, SQL_UNION.benchmark,
     FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
     FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,

@@ -6,6 +6,21 @@ import (
 )
 
 var postingShapes = []string{"prefix", "repeat", "mixed", "empty", "distinct", "fold", "reuse"}
+var unionShapes = []string{"overlap", "sparse", "dense", "boundary", "miss", "rows1", "rows63", "rows64", "rows65"}
+
+func phraseUnionPlan(t testing.TB, shape string) (func(), func()) {
+	size := 20000
+	if n, ok := map[string]int{"rows1": 1, "rows63": 63, "rows64": 64, "rows65": 65}[shape]; ok {
+		shape, size = "boundary", n
+	}
+	trie, queries, want := phraseUnionFixture(t, shape, size)
+	var rows []SQLRow
+	resolve := func() { rows = resolvePhraseUnion(t, trie, queries) }
+	check := func() { checkPhraseUnion(t, rows, want) }
+	resolve()
+	check()
+	return resolve, check
+}
 
 func postingPlan(t testing.TB, shape string) (func(), func()) {
 	rows, want := postingFixture(t, shape)
@@ -62,16 +77,20 @@ func positionPlan(t testing.TB, shape string) (func(), func()) {
 	return refresh, check
 }
 
+func TestSQLPhraseUnionPlan(t *testing.T) {
+	checkSQLIndexPlan(t, unionShapes, phraseUnionPlan)
+}
+
 func TestSQLPositionPlan(t *testing.T) {
-	checkSQLIndexPlan(t, positionPlan)
+	checkSQLIndexPlan(t, postingShapes, positionPlan)
 }
 
 func TestSQLPostingTailPlan(t *testing.T) {
-	checkSQLIndexPlan(t, postingPlan)
+	checkSQLIndexPlan(t, postingShapes, postingPlan)
 }
 
-func checkSQLIndexPlan(t *testing.T, plan func(testing.TB, string) (func(), func())) {
-	for _, shape := range postingShapes {
+func checkSQLIndexPlan(t *testing.T, shapes []string, plan func(testing.TB, string) (func(), func())) {
+	for _, shape := range shapes {
 		t.Run(shape, func(t *testing.T) {
 			refresh, check := plan(t, shape)
 			for range 2 {
@@ -82,16 +101,20 @@ func checkSQLIndexPlan(t *testing.T, plan func(testing.TB, string) (func(), func
 	}
 }
 
+func BenchmarkSQLPhraseUnion(b *testing.B) {
+	benchmarkSQLIndexPlan(b, unionShapes, phraseUnionPlan)
+}
+
 func BenchmarkSQLPostingTail(b *testing.B) {
-	benchmarkSQLIndexPlan(b, postingPlan)
+	benchmarkSQLIndexPlan(b, postingShapes, postingPlan)
 }
 
 func BenchmarkSQLPosition(b *testing.B) {
-	benchmarkSQLIndexPlan(b, positionPlan)
+	benchmarkSQLIndexPlan(b, postingShapes, positionPlan)
 }
 
-func benchmarkSQLIndexPlan(b *testing.B, plan func(testing.TB, string) (func(), func())) {
-	for _, shape := range postingShapes {
+func benchmarkSQLIndexPlan(b *testing.B, shapes []string, plan func(testing.TB, string) (func(), func())) {
+	for _, shape := range shapes {
 		b.Run(shape, func(b *testing.B) {
 			refresh, check := plan(b, shape)
 			b.ResetTimer()

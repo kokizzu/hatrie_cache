@@ -75278,6 +75278,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] test-sql-union-memory took 36.47s including 4.07s and 17.69s
   builds. Each 20000-row case saved 17792 temporary bytes. Retained
   bytes tied and scratch audits returned zero. See BENCHMARK.md.
-- [ ] Implement independent packed union controls. Timing awaits
+- [x] CP4588 implemented packed union controls. Timing awaits
   FTS-205 and host recovery. Load 11.92/12.50/13.08 exceeded eight.
   Production unchanged.
+
+## CP4588 — 2026-12-28 05:37 SGT — SQL union controls
+
+- [x] test-fts073-controls failed on missing SQL_UNION in 13.00s.
+  All 212 passed after implementation in 12.37s. The shared runner
+  passed 16 posting-tail and position checks in 3.31s.
+- [x] sql-union-parity passed nine workloads and four additional checks
+  per arm in 36.11s including 17.33s and 17.51s builds. Verified
+  both receipt exclusions and empty scratch audits.
+- [ ] Run sql-union-paired 001 after FTS-205 and host recovery.
+  Load 18.18/14.54/13.69 exceeded eight. Production unchanged.

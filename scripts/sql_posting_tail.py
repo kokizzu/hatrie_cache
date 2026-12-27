@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import time
 
-from fts073_controls import SQL_POSITION, SQL_POSTING, paired_binaries, write_position_overlay
+from fts073_controls import SQL_POSITION, SQL_POSTING, SQL_UNION, paired_binaries, write_position_overlay
 
 
 def overlay(tmp):
@@ -119,14 +119,19 @@ def main():
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--memory", action="store_true")
-    group.add_argument("--union", choices=("memory", "race"))
+    group.add_argument("--union", choices=("memory", "race", "parity", "paired"))
     group.add_argument("--position", choices=("memory", "race", "parity", "paired"))
     group.add_argument("--plan", choices=("parity", "paired"))
     args = parser.parse_args()
-    if args.plan or args.position in ("parity", "paired"):
+    mode = args.plan or args.position or args.union
+    if mode in ("parity", "paired"):
         os.umask(0o077)
-        spec, build = (SQL_POSTING, overlay) if args.plan else (SQL_POSITION, position_overlay)
-        mode = args.plan or args.position
+        if args.union:
+            spec, build = SQL_UNION, union_overlay
+        elif args.position:
+            spec, build = SQL_POSITION, position_overlay
+        else:
+            spec, build = SQL_POSTING, overlay
         if mode == "paired":
             from sql_secondary_controls import require_fts205
             require_fts205()

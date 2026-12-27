@@ -57837,3 +57837,18 @@ controls and resource gates on the five warm cases plus 1, 63, 64
 and 65 row boundary controls. Require both median ratios ≤0.90 for
 overlap and sparse and ≤1.05 elsewhere. Check order and capacity
 outside timing. Keep both index construction trials out of the builds.
+
+## CP4588 — Packed SQL phrase union controls, 2026-12-28
+
+make -s sql-union-parity ran the nine CP4587 cases and four additional
+checks on primary and unionWords. Each case warms the public resolver,
+checks source order, contents and slice capacity, then repeats those
+checks after the batch. The ordinary text and position builders stay
+unchanged. Only the JSON union membership and emission loop differ.
+
+Run make -s sql-union-paired exclusively on synchronized master after
+FTS-205 and host recovery. Keep CP4584 CPU, wall and resource checks
+and CP4587 targets. The 1, 63, 64 and 65 row cases use gap one and
+include the final row. Keep controls.jsonl and comparison.jsonl under
+recovery-artifacts/sql-union-001. Only parity, synthetic controls and
+dispatch dry run completed. No CPU result.

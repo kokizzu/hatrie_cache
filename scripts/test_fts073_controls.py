@@ -42,18 +42,36 @@ class Controls(unittest.TestCase):
         prerequisite.assert_called_once_with()
         run.assert_called_once_with(spec, sql_posting_tail.position_overlay, parity_only=False)
 
-    def check_sql_plan(self, spec):
-        self.assertEqual(spec.cells, ("prefix", "repeat", "mixed", "empty", "distinct", "fold", "reuse"))
+    def test_sql_union_plan(self):
+        spec = gate.SQL_UNION
+        self.assertEqual(spec.receipt.parent.name, "sql-union-001")
+        self.assertEqual(spec.benchmark, "BenchmarkSQLPhraseUnion")
+        self.assertEqual(spec.candidate, "unionWords")
+        self.check_sql_plan(spec, ("overlap", "sparse", "dense", "boundary", "miss",
+                                   "rows1", "rows63", "rows64", "rows65"))
+        with (patch("sys.argv", ["plan", "--union", "paired"]),
+              patch.object(sql_posting_tail.os, "umask"),
+              patch.object(sql_secondary_controls, "require_fts205") as prerequisite,
+              patch.object(sql_posting_tail, "paired_binaries", return_value=True) as run,
+              self.assertRaises(SystemExit) as done):
+            sql_posting_tail.main()
+        self.assertEqual(done.exception.code, 0)
+        prerequisite.assert_called_once_with()
+        run.assert_called_once_with(spec, sql_posting_tail.union_overlay, parity_only=False)
+
+    def check_sql_plan(self, spec, cells=("prefix", "repeat", "mixed", "empty", "distinct", "fold", "reuse")):
+        self.assertEqual(spec.cells, cells)
+        first = cells[0]
         self.assertEqual((spec.duration, spec.pairs, spec.core_intervals), ("200ms", 8, 12))
         self.assertTrue(spec.quiet_core and spec.wait_after_build)
-        line = f"{spec.benchmark}/prefix 100 100 ns/op 80.2 cpu-ns/op 32 B/op 1 allocs/op"
-        self.assertEqual(gate.parse(line, "prefix", spec), (100, 80.2, 32, 1))
+        line = f"{spec.benchmark}/{first} 100 100 ns/op 80.2 cpu-ns/op 32 B/op 1 allocs/op"
+        self.assertEqual(gate.parse(line, first, spec), (100, 80.2, 32, 1))
         for bad in ("", "0 cpu-ns/op", "nan cpu-ns/op"):
             with self.assertRaises(ValueError):
-                gate.parse(line.replace("80.2 cpu-ns/op", bad), "prefix", spec)
+                gate.parse(line.replace("80.2 cpu-ns/op", bad), first, spec)
         base = (100, 100, 32, 1)
         for cell in spec.cells:
-            limit = 90 if cell in ("prefix", "repeat") else 105
+            limit = 90 if cell in cells[:2] else 105
             good = (limit, limit, 32, 1)
             self.assertTrue(gate.stable([(base, good)]*8, cell, spec))
             for i in range(4):
@@ -77,7 +95,7 @@ class Controls(unittest.TestCase):
             self.assertTrue(gate.json_schedule(path, measure, dict, {}, spec))
             count = len(spec.cells) * (1 + 2 * spec.pairs)
             self.assertTrue(all(name.endswith("/primary") for name in calls[:count]))
-            self.assertEqual(calls[count:count+2], ["prefix/primary", "prefix/" + spec.candidate])
+            self.assertEqual(calls[count:count+2], [first + "/primary", first + "/" + spec.candidate])
             self.assertEqual(len(calls), count + len(spec.cells) * (2 + 2 * spec.pairs))
 
     def test_result_schedule(self):
