@@ -74541,3 +74541,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Verified scratch absent. No production change or timing.
 - [ ] CP4521 needs a distinct reservation passing its own gates.
   Keep CP4523, CP4527 and CP4538 closed. CP4524 is independent.
+
+## CP4539 — 2026-12-28 01:27 SGT — FTS-194 typed destination
+
+- [x] Three primary destination tests passed in 4.10s using the
+  agent-tools test target. make test-fts073-controls failed first
+  on the missing overlay in 33.08s. Keep CP4522 sort.Slice closed.
+- [x] inspect-fts194suffix-frames passed in 11.04s (0.53/4.50s
+  builds). Both measured frames unchanged. fts194suffix-memory
+  passed in 3.11s (0.50/0.52s), six savings and two ties with zero
+  live query bytes. fts194suffix-race passed in 26.26s (9.14/9.31s).
+  Both arms passed eight workloads and nine other checks.
+- [x] test-fts073-controls passed 185 tests in 37.01s and
+  test-rpd197-frames passed 48 in 0.54s. Verified scratch absent
+  and both local receipt ignore rules. No production edits.
+- [ ] Measure fts194suffix-001 after FTS-205 and host recovery.
+  Load 13.86/13.65/14.67 exceeded eight.

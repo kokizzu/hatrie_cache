@@ -1113,7 +1113,7 @@ class Controls(unittest.TestCase):
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
-    pending_search = (gate.FTS205, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
+    pending_search = (gate.FTS205, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
                       gate.FTS208, gate.FTS002IDS, gate.FTS208REFS)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
@@ -1152,7 +1152,7 @@ class Controls(unittest.TestCase):
         self.check_last_resource_mismatch(spec, 136)
 
     def test_pending_search_core_policy(self):
-        for spec in (gate.FTS205, gate.FTS207, gate.FTS208):
+        for spec in (gate.FTS205, gate.FTS194SUFFIX, gate.FTS207, gate.FTS208):
             with self.subTest(spec=spec.candidate):
                 self.assertTrue(spec.wait_after_build)
                 self.assertTrue(spec.quiet_core)
@@ -1268,6 +1268,22 @@ class Controls(unittest.TestCase):
         self.assertIn("min(uint64(limit), candidates.Count())", trial)
         self.assertNotIn("heap.Push(&top, candidate)", trial)
         self.assertIn("heap.Fix(&top, 0)", trial)
+
+    def test_typed_ranked_suffix(self):
+        spec = gate.FTS194SUFFIX
+        self.assertEqual(spec.receipt.parent.name, "fts194suffix-001")
+        self.check_position_gate(spec, gate.ranked_suffix_overlay, ("large", "all"))
+        self.assertEqual(spec.required, (*gate.FTS205.required, "FTS194SuffixOrder"))
+        self.assertRegex("TestFTS194SuffixOrder", spec.test_pattern)
+        source = gate.ranked_insertion_source()
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_suffix_overlay(tmp)
+            trial = (Path(tmp) / source.name).read_text()
+        before, after = source.read_text().split("\tresults := make([]TokenPostingsRankedRow, top.Len())")
+        self.assertTrue(trial.startswith(before.replace('"sort"', '"slices"\n\t"sort"')))
+        self.assertTrue(trial.endswith("\tresults := make([]TokenPostingsRankedRow, top.Len())" + after))
+        self.assertIn("if k1 == DefaultTokenPostingsRankK1 {", trial)
+        self.assertIn("slices.SortFunc(dst[start:]", trial)
 
     def test_ranked_destination(self):
         for spec in (gate.FTS205, gate.FTS206, gate.FTS150MAP, gate.FTS205MAP):

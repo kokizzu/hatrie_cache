@@ -56215,3 +56215,44 @@ at 248 B but MatchRankedInto grew from 736 to 768 B. Reject this
 layout for the 32 B increase. No timing, race or byte profiles after
 the frame failure. CP4521 remains blocked. CP4524 omits reservation
 and still requires separate typed insertion and narrow map timing.
+
+## CP4539 — 2026-12-28 SGT — FTS-194 typed ranked destination sort
+
+On f13a2b06d with Go 1.26.11 linux/amd64, append the retained heap
+to the destination and use slices.SortFunc on only the appended range
+at normalized default K1. Preserve the original score and row comparator,
+scoring, heap and custom K1 path. Extreme custom scores can be NaN.
+CP4522 used sort.Slice and caused the caller-local buffer to escape
+even on misses. The two closed CH-U48 controls sorted the private heap.
+No previous schedule ran here.
+
+make inspect-fts194suffix-frames measured 736 B for MatchRankedInto
+and 248 B for its scoring callback in both builds. Local and reusable
+buffers each fell from 30 to 26 allocations on rare and tied at two
+on missing. TestFTS194SuffixOrder checks 11 limits and three B values
+with four spare capacities, exact score bits, ties, prefix, backing
+identity and unused slots. Both arms passed ordinary and race checks.
+
+make fts194suffix-memory used CP4484 isolated eight-call profiles with
+one P. All 16 profiles had zero live query bytes after GC. Allocations
+use AllocsPerRun(5). One block per percentage point of heap bytes saved,
+rounded to nearest with a minimum of one for any saving.
+
+| Query | Allocations/call | Primary B/call | Trial B/call | Saved B/call | Reduction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| large | 4140 → 4136 | 500544 | 434920 | 65624 | █████████████ |
+| all | 8241 → 8237 | 959376 | 820024 | 139352 | ███████████████ |
+| exact | 89 → 85 | 8072 | 6832 | 1240 | ███████████████ |
+| replace | 136 → 132 | 53888 | 52008 | 1880 | ███ |
+| one | 28 → 26 | 44624 | 44584 | 40 | █ |
+| repeated | 44 → 40 | 45656 | 45408 | 248 | █ |
+| custom | 136 → 136 | 53888 | 53888 | 0 | 0 |
+| miss | 2 → 2 | 132 | 132 | 0 | 0 |
+
+After FTS-205 and host recovery, run `make fts194suffix-paired`
+with independent fts194suffix-001 receipts. Use CP4493 physical core
+checks and CP4289 eight alternating 200 ms pairs per workload per phase.
+Require stable unchanged controls first, at least 10% savings on large
+and all in median time and median paired ratio, at most 5% regression
+elsewhere and no byte or allocation growth. No CPU result or production
+change.

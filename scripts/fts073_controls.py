@@ -474,6 +474,10 @@ FTS205 = replace(FTS113, candidate="typed", receipt=Path("recovery-artifacts/fts
                  test_pattern=FTS113.test_pattern.replace("FTS205|", "FTS205|FTS194Destination|FTS194LocalBuffer|"),
                  quiet_core=True, core_intervals=12, wait_after_build=True)
 
+FTS194SUFFIX = replace(FTS205, candidate="suffix", receipt=Path("recovery-artifacts/fts194suffix-001/controls.jsonl"),
+                       required=(*FTS205.required, "FTS194SuffixOrder"),
+                       test_pattern=FTS205.test_pattern.replace("FTS205|", "FTS194SuffixOrder|FTS205|"))
+
 FTS205MAP = replace(
     FTS205, candidate="narrowHeap", receipt=Path("recovery-artifacts/fts205map-001/controls.jsonl"),
     required=tuple(dict.fromkeys(FTS205.required + FTS150MAP.required))
@@ -3594,6 +3598,31 @@ def type_ranked_insertion(text):
     return text.replace(push, branch)
 
 
+def ranked_suffix_overlay(tmp):
+    source = ranked_insertion_source()
+    text = source.read_text().replace('"sort"', '"slices"\n\t"sort"')
+    anchor = "\tresults := make([]TokenPostingsRankedRow, top.Len())"
+    if text.count(anchor) != 1:
+        raise ValueError("review ranked result copy")
+    # Custom K1 may produce NaNs and requires the original sorting path.
+    suffix = """	if k1 == DefaultTokenPostingsRankK1 {
+		start := len(dst)
+		dst = append(dst, top...)
+		slices.SortFunc(dst[start:], func(a, b TokenPostingsRankedRow) int {
+			if rankedTokenPostingsBetter(a, b) {
+				return -1
+			}
+			if rankedTokenPostingsBetter(b, a) {
+				return 1
+			}
+			return 0
+		})
+		return dst, nil
+	}
+"""
+    return write_position_overlay(tmp, source, text.replace(anchor, suffix + anchor))
+
+
 def ranked_empty_growth_overlay(tmp):
     source = ranked_insertion_source()
     text = source.read_text().replace('"sort"', '"slices"\n\t"sort"')
@@ -4713,6 +4742,7 @@ if __name__ == "__main__":
     group.add_argument("--fts205both", choices=("parity", "race", "paired"))
     group.add_argument("--fts206", choices=("parity", "race", "paired"))
     group.add_argument("--fts206single", choices=("parity", "race"))
+    group.add_argument("--fts194suffix", choices=("parity", "race", "paired"))
     group.add_argument("--fts205", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
     group.add_argument("--fts207rank", choices=("parity", "race", "paired"))
@@ -5026,6 +5056,10 @@ if __name__ == "__main__":
         if args.fts205both:
             mode = args.fts205both
             ok = paired_binaries(FTS205BOTH, ranked_combined_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts194suffix:
+            mode = args.fts194suffix
+            ok = paired_binaries(FTS194SUFFIX, ranked_suffix_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts206single:
             ok = paired_binaries(FTS206SINGLE, ranked_single_capacity_overlay, True, args.fts206single == "race")

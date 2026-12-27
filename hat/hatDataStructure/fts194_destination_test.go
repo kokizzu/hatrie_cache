@@ -35,6 +35,26 @@ func checkRankedDestination(t *testing.T, idx *TokenPostingsIndex, query string,
 	}
 }
 
+func TestFTS194SuffixOrder(t *testing.T) {
+	idx := NewRankedTokenPostingsIndex()
+	for i := range 257 {
+		text := "blue"
+		if i%3 == 0 {
+			text += " green green"
+		}
+		if i%5 == 0 {
+			text += " red"
+		}
+		idx.Upsert(math.MaxUint32-uint32(i*65537), text)
+	}
+	for _, limit := range []int{1, 2, 11, 12, 13, 63, 64, 65, 256, 257, 258} {
+		for _, b := range []float64{0, math.SmallestNonzeroFloat64, 1} {
+			opts := TokenPostingsRankOptions{Limit: limit, K1: DefaultTokenPostingsRankK1, B: b}
+			checkRankedDestination(t, idx, "blue green green red", opts)
+		}
+	}
+}
+
 func TestFTS194LocalBuffer(t *testing.T) {
 	idx := fts112Index()
 	opts := TokenPostingsRankOptions{Limit: 10}
