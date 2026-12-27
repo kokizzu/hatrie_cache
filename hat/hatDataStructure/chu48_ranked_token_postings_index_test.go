@@ -2,12 +2,51 @@ package hatDataStructure
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"reflect"
 	"strings"
 	"sync"
 	"testing"
 )
+
+func TestFTS154RankedTermSelection(t *testing.T) {
+	index := NewRankedTokenPostingsIndex()
+	terms := make([]string, 32)
+	for i := range terms {
+		terms[i] = fmt.Sprintf("term%d", i)
+		index.Upsert(uint32(i+1), "common "+terms[i])
+	}
+	match := func(query string, count int) []TokenPostingsRankedRow {
+		t.Helper()
+		rows, err := index.MatchRanked(query, TokenPostingsRankOptions{Limit: len(terms)})
+		if err != nil || len(rows) != count {
+			t.Fatalf("%q: got %d rows, %v, want %d", query, len(rows), err, count)
+		}
+		return rows
+	}
+	// Every singleton contributes a distinct result, even beyond 25 terms.
+	query := strings.Join(terms, " ")
+	all := match(query, len(terms))
+	for i, row := range all {
+		if row.Row != uint32(i+1) || row.Score != all[0].Score {
+			t.Fatalf("unexpected tied row %d: %+v", i, row)
+		}
+	}
+	if !reflect.DeepEqual(all, match("unknown "+query, len(terms))) {
+		t.Fatal("unindexed term changed ranked results")
+	}
+	common := match("common", len(terms))
+	if common[0].Score <= 0 {
+		t.Fatal("ubiquitous term lost its score")
+	}
+	// Repeating the sole term must still increase its absolute score.
+	once := match("term0", 1)[0]
+	twice := match("term0 term0", 1)[0]
+	if twice.Row != once.Row || !(twice.Score > once.Score) {
+		t.Fatalf("unexpected repeated term scores: %+v, %+v", once, twice)
+	}
+}
 
 // The order of floating-point products is observable even for ordinary
 // finite scores. Keep the reference independent of the production scorer.

@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 153 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 158 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -168,6 +168,11 @@ are not Hatrie measurements.
 | FTS-151 | [Lucene maps scanner inputs to character classes through zzCMap](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/analysis/standard/StandardTokenizerImpl.java) | Use one Latin-1 class lookup for Go letter or digit membership and retain the original predicate above U+00FF. Preserve case conversion and all token boundaries. | CP4354 stopped during identifier controls. Candidate timing remains unknown. FTS-049 addresses lowercase conversion. FTS-137 would discard Unicode tokens. |
 | FTS-152 | [Tantivy FacetTokenizer emits a root and cumulative ancestor paths](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/tokenizer/facet_tokenizer.rs) | SQL uses consecutive word positions. A suffix can match both a path and plain prose. | Exclude. Replacing word positions with ancestors loses suffix matches. FTS-018 counts facet buckets. No prior path tokenizer trial found. |
 | FTS-153 | [Lucene checks a shared suffix before running the automaton](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/index/AutomatonTermsEnum.java) | For two or more percent signs and a nonempty suffix, use the confirmed suffix as the upper bound of the SQL LIKE interior search. Exclude already matched prefix bytes too. | CP4358 held after middle controls failed bytes and time stability. FTS-129 handles one percent only. FTS-132 checks the prefix and FTS-146 targets regex. Do not repeat schedule 001. |
+| FTS-154 | [Tantivy Drop low-frequency input terms](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/more_like_this/more_like_this.rs) | min_term_frequency can discard terms seen once in an example. | Excluded. Ranked queries must retain all 32 singletons. |
+| FTS-155 | [Tantivy Filter by corpus document frequency](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/more_like_this/more_like_this.rs) | min_doc_frequency and max_doc_frequency screen rare and common terms. | Excluded. Both a one-row term and a term in every row contribute. |
+| FTS-156 | [Tantivy Limit source terms with a score heap](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/more_like_this/more_like_this.rs) | max_query_terms limits expansion using a reverse heap. | Excluded. A bound of 25 or 26 loses rows in a 32-term disjunction. |
+| FTS-157 | [Tantivy Normalize boosts by the best term](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/more_like_this/more_like_this.rs) | create_query divides each boosted weight by the highest score. | Excluded. A lone term would have the same boost after repetition. The public score increases. |
+| FTS-158 | [Tantivy Skip terms absent from the corpus](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/more_like_this/more_like_this.rs) | create_score_term skips zero document frequency before scoring. | Represented. MatchRankedInto already skips unknown term IDs and returns identical rows and scores. |
 
 ## Screen result
 
@@ -439,6 +444,7 @@ CP4337 adds ranked position lookup for 150 rows.
 CP4339 adds token character classification for 151 rows.
 CP4345 adds hierarchical facet tokenization for 152 rows.
 CP4356 adds bounded interior matching for 153 rows.
+CP4361 adds five Tantivy MoreLikeThis decisions for 158 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

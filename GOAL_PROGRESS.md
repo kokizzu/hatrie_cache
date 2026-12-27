@@ -72029,3 +72029,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Verified 201 Redpanda rows, 153 FTS mappings and 975 IDs across
   1,155 edges. Of 920 mechanisms, 576 are represented, 187 excluded
   and 157 held. Zero eligible.
+
+## CP4361 — Tantivy MoreLikeThis and ranked OR — 2026-12-27
+
+- [ ] At 11:11 SGT on 9bcea4141 fts150-paired waited 0s and ran
+  20.31s. Both builds (14.36s and 3.14s) passed eight workloads
+  and six extra checks. Nine runnable tasks stopped the job before
+  controls. Verified neither receipt exists and scratch was removed.
+  Defer until a controlled runtime is available.
+- [x] At 11:12 the focused hatDataStructure helper passed five
+  ranked tests in 0.29s and six in 2.90s with the new selection
+  case. Empty owned audits after both runs. All 32 singleton terms
+  affect membership. A ubiquitous term scores positively and a
+  repeated singleton scores higher. Unknown terms leave output intact.
+- [x] FTS-154 through FTS-157 conflict with explicit ranked queries.
+  FTS-158 already exists. Tantivy selects terms from examples.
+  CH-U48 must honor the supplied query. Leave CP4267 arithmetic
+  and prior row heap trials closed. No production change or timing.
+- [x] At 11:14 all 15 audit tests passed. All 158 FTS rows mapped.
+  The ledger covers 980 IDs and 1,160 edges across 925 mechanisms
+  (577 represented, 191 excluded, 157 held). Zero eligible.
