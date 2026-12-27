@@ -39,10 +39,10 @@ CP4336 adds five retry decisions for 179 rows.
 CP4338 adds six admission and refill decisions for 185 rows.
 CP4342 adds five replication histogram decisions for 190 rows.
 CP4344 adds six connection pool decisions for 196 rows.
-CP4349 adds validated Bloom decoding for 197 rows total. The inventory remains a
-seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
-preserve existing contracts and behavior, add
-focused tests first, measure against stable controls, and reject regressions.
+CP4349 adds validated Bloom decoding for 197 rows.
+CP4360 adds four moving average mechanisms for 201 rows total.
+Each candidate still requires focused tests, stable controls and
+preservation of existing behavior. Reject regressions.
 
 ## Primary sources
 
@@ -309,6 +309,10 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-195 | [Take an idle object before subscribing to abort](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/object_pool.h) | allocate_object can return before checking for abort. The replication pool checks ctx.Err before tryIdle. | Exclude for replication. A canceled caller leaves both objects idle. Peer acquisition has a separate control flow. |
 | RPD-196 | [Seed the pool externally instead of creating objects on demand](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/object_pool.h) | object_pool requires initial releases. Replication acquires capacity and calls Dial on a miss. | Exclude. The new test confirms zero construction dials and two on demand. External seeding changes ownership and dial errors. Keep T237 health checks closed. |
 | RPD-197 | [Pass the checked decoded value to its consumer](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/parser.cc) | read_header_impl returns the parsed header after its CRC check. Reuse the validated Bloom snapshot bytes during restoration. Keep the public validator and independent words. | Hold for time and bytes. RPD-155 checks header integrity. Canonical Base64 direct decoding into replication buffers and Count-Min frame growth are separate failed attempts. |
+| RPD-198 | [Retain a circular sample history](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/moving_average.h) | moving_average keeps only the outgoing window in an array. RollingAverage retains a second complete point slice after sorting. | Hold. The prior float ring raised the native frame from 160 to 168 bytes and prefix history reached 176. Preserve caller ownership and stable order. |
+| RPD-199 | [Cap the warmup divisor at the sample limit](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/moving_average.h) | moving_average increments valid samples until full. RollingAverage uses min(index+1, window). | Represented. TestRollingAverageEvictionOrder checks the first partial window and the full window. |
+| RPD-200 | [Evict before adding the incoming sample](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/moving_average.h) | moving_average subtracts the old value first. Hatrie adds first. | Exclude. With window one, values 2^54 then 1 give zero locally and one if reversed. Preserve float rounding. |
+| RPD-201 | [End the scan on a missing time bucket](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/moving_average.h) | timed_moving_average.get stops at a bucket generation mismatch. QueryTimeSeries uses an observation window across gaps. | Exclude. TestTimeSeriesBucketsIncludeGapsAndRollingAverage requires an empty middle bucket and a rolling mean of five across it. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -341,9 +345,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 197-row screen classifies no implementation-ready candidates,
-sixty existing or partial overlaps, forty-nine conditional or parked patterns,
-and eighty-eight exclusions. RPD-002's remote upload/backup residual is now parked
+The current 201-row screen classifies no implementation-ready candidates,
+sixty-one existing or partial overlaps, fifty conditional or parked patterns,
+and ninety exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

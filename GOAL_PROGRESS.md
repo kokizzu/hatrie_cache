@@ -72009,3 +72009,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   See BENCHMARK.md for all 14 observations. Keep production unchanged.
 - [ ] Reconsider FTS-149 only with a controlled runtime or a distinct
   preregistered method. Do not append to or replay schedule 001.
+
+## CP4360 — Redpanda moving averages — 2026-12-27
+
+- [x] At 11:08 SGT on f8e6deacd the focused hatDataStructure
+  helper passed one existing test in 0.28s and both tests in 0.70s
+  with TestRollingAverageEvictionOrder. Both owned audits were empty.
+  Checked equal timestamps, UTC output, ownership, partial width
+  and exact add-before-evict rounding. The existing gap test retains
+  observations across empty buckets.
+- [x] Linked RPD-198 through RPD-201 to QueryTimeSeries and
+  RollingAverage. The October 15 ring and prefix attempts raised
+  local reservations from 160 to 168 and 176 bytes respectively.
+  Do not retry either unchanged. One mechanism already exists,
+  two conflict with results and the ring remains held. No new
+  timing or production change.
+- [x] At 11:09 nine Redpanda audit cases passed. Restored the
+  required “rows total” declaration after the first audit failed.
+  Verified 201 Redpanda rows, 153 FTS mappings and 975 IDs across
+  1,155 edges. Of 920 mechanisms, 576 are represented, 187 excluded
+  and 157 held. Zero eligible.

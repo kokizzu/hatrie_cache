@@ -941,3 +941,7 @@ that each mapping covers the source's full scope and remains current.
 | facet-ancestor-tokens | FTS-152 | excluded | CP4345 | Ancestor terms cannot replace independent words at consecutive positions for SQL phrase searches. |
 | bloom-validated-decode-reuse | RPD-197 | held | CP4353 | Five allocation wins and three ties. Both schedules stopped during controls. Require a controlled runtime for timing. |
 | sql-like-bounded-interior | FTS-153 | held | CP4358 | Middle controls failed. Search only between verified anchors for multiple percent signs and a fixed suffix. FTS-129 covers a single percent. |
+| rolling-sample-ring | RPD-198 | held | CP4360 | Prior ring and prefix trials increased local frames. |
+| rolling-warmup-width | RPD-199 | represented | CP4360 | The divisor already caps the number observed at the requested width. |
+| rolling-evict-first | RPD-200 | excluded | CP4360 | Subtracting first changes floating-point rounding. |
+| rolling-stop-at-gap | RPD-201 | excluded | CP4360 | Rolling windows span gaps in timestamps. |
