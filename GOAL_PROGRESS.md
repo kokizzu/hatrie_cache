@@ -72562,3 +72562,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Zero slot waits, all owned scratch absent.
 - [ ] Timing deferred at 6.24/8.63/9.30 load. No production edits or
   receipt. See CP4397 in BENCHMARK.md for the independent CPU gate.
+
+## CP4398 — reduce repeated search builds — 2026-12-27 SGT
+
+- [x] At 13:54 on 5c1563d92 the six new cache expectations failed
+  in test-fts073-controls (6.07s). At 13:55 all 114 passed in 6.35s
+  after enabling compiler cache reuse. The private fallback and
+  runtime isolation remain covered.
+- [x] At 13:55 fts112, fts113, fts150, fts122, fts123 and fts142
+  parity passed in 20.34s total. Across 48 workloads, 19 allocation
+  counts fell and 29 tied against primary. At 13:56 private builds
+  for fts112 and fts122 reproduced all 32 allocation readings.
+  See CP4398 in BENCHMARK.md for build times. All eight scratch
+  directories were removed and each temporary audit was empty.
+- [ ] Load 7.68/8.41/9.10 kept timing closed at 13:56. No receipts
+  claimed. FTS-135 remains first after host recovery.

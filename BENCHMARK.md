@@ -51862,3 +51862,34 @@ within 5% with identical resources before candidate timing. Require
 median time and median paired ratio at most 0.90 of baseline for
 eight and 1.05 elsewhere. No pair may grow bytes or allocations.
 Timing and bytes remain unverified.
+
+## CP4398 — ranked and positional search verification costs, 2026-12-27
+
+On 5c1563d92 with the runner change, Go 1.26.11 linux/amd64, six
+pending search protocols reused the configured cache for compilation.
+Each primary and candidate executable ran with a private cache path.
+The heavy scheduler reported zero queue time. For one target in each
+package, GOCACHE=off selected the private compilation fallback after
+the configured run. Both modes returned identical allocation counts
+on all eight workloads in both arms for each of those two targets.
+
+Build and job times are seconds. Each block represents about one
+second of job time. Lower and tied count workloads by candidate
+allocations compared with primary within that job.
+
+| Target | Compiler cache | Primary build | Candidate build | Job | Lower | Tied | Job time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| fts112-parity | Configured | 0.38 | 3.20 | 3.91 | 5 | 3 | ████ |
+| fts112-parity | Private | 14.71 | 3.19 | 18.30 | 5 | 3 | ██████████████████ |
+| fts113-parity | Configured | 0.37 | 3.21 | 4.06 | 6 | 2 | ████ |
+| fts150-parity | Configured | 0.40 | 3.26 | 4.14 | 3 | 5 | ████ |
+| fts122-parity | Configured | 0.89 | 1.47 | 2.74 | 0 | 8 | ███ |
+| fts122-parity | Private | 22.28 | 1.34 | 24.18 | 0 | 8 | ████████████████████████ |
+| fts123-parity | Configured | 0.83 | 1.58 | 2.82 | 0 | 8 | ███ |
+| fts142-parity | Configured | 0.85 | 1.38 | 2.67 | 5 | 3 | ███ |
+
+The two matched checks took 6.65 seconds combined with cache reuse
+and 42.48 seconds with private builds. Each configuration ran once.
+The difference came primarily from building the primary executable.
+These setup observations do not qualify search latency or bytes.
+Keep the original paired schedules, host limits and acceptance rules.

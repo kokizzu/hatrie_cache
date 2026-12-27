@@ -718,7 +718,8 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
+    cached_pairs = (gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
+                    gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
                     gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.TR023G, gate.FTS194, gate.FTS195, gate.RPD202, gate.RPD202D, gate.SUB001)
 
