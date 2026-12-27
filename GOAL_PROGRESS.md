@@ -73725,3 +73725,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and callback frames matched. See BENCHMARK.md. Verified cleanup.
 - [ ] Keep fts205-paired pending under CP4289. Load 16.41/15.36/18.43
   exceeded 8. No timing run or production change.
+
+## CP4483 — 2026-12-27 20:26 SGT — bounded ranked capacity
+
+- [x] Screened Lucene collector reservation against FTS-113, FTS-202,
+  FTS-205 and FT006. On 1c4a68ee8 test-fts073-controls caught the
+  missing protocol (8.72s) then passed 152 tests (7.75s).
+- [x] fts206-parity took 4.36s (builds 0.40s and 3.44s). fts206-race
+  took 15.33s (0.65s and 8.62s). Both builds passed eight workloads
+  and six additional checks including CP4481 mixed scores. Verified
+  cleanup after each run. See BENCHMARK.md for allocation counts.
+- [ ] Defer fts206-paired behind FTS-205 after host recovery.
+  Preserve CP4289 criteria and separate trials. No production change.

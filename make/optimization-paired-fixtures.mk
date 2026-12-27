@@ -62,6 +62,8 @@ inspect-fts205-frames:
 	python3 -B scripts/bloom_restore_frames.py --ranked
 
 .PHONY: fts205-parity fts205-race fts205-paired
+.PHONY: fts206-parity fts206-race fts206-paired
+fts206-parity fts206-race fts206-paired \
 fts205-parity fts205-race fts205-paired \
 fts112-parity fts112-race fts112-paired fts113-parity fts113-race fts113-paired fts114-parity fts114-race fts114-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)

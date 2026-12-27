@@ -998,6 +998,18 @@ class Controls(unittest.TestCase):
                 self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec), passed, cell)
         self.check_last_resource_mismatch(spec, 136)
 
+    def test_ranked_capacity(self):
+        spec = gate.FTS206
+        self.assertEqual(spec, replace(gate.FTS205, candidate="reserve",
+                                      receipt=Path("recovery-artifacts/fts206-001/controls.jsonl")))
+        self.check_position_gate(spec, gate.ranked_capacity_overlay, ("large", "all"))
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_capacity_overlay(tmp)
+            trial = (Path(tmp) / "chu48_ranked_token_postings_index.go").read_text()
+            self.assertIn("min(uint64(limit), candidates.Count())", trial)
+            self.assertIn("if k1 == DefaultTokenPostingsRankK1", trial)
+            self.assertIn("heap.Push(&top, candidate)", trial)
+
     def test_ranked_incremental_insertion(self):
         spec = gate.FTS205
         self.assertEqual(spec, replace(gate.FTS113, candidate="typed",

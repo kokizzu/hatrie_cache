@@ -54457,3 +54457,29 @@ direct calls in the scoring callback only. Each block is one call site.
 The initial insertion no longer uses either boxing or heap.Push.
 The full-heap replacement still uses heap.Fix. All eight allocation
 pairs matched CP4480. These counts do not measure peak stack or CPU time.
+
+## CP4483 — FTS-206 bounded ranked heap capacity, 2026-12-27
+
+On 1c4a68ee8 make fts206-parity compares MatchRanked using
+testing.AllocsPerRun(5) on CP4289's 8,194-document index. Reserve
+min(limit, candidates.Count()) slots only at default normalized K1.
+Extreme custom K1 can filter hits after the union. Keep length zero,
+incremental heap.Push, replacement order and output copying unchanged.
+One block represents one allocation saved.
+
+| Case | Primary allocs | Reserved allocs | Saved | Reduction |
+|---|---:|---:|---:|---|
+| large | 4140 | 4125 | 15 | ███████████████ |
+| all | 8241 | 8224 | 17 | █████████████████ |
+| exact | 89 | 82 | 7 | ███████ |
+| replace | 136 | 129 | 7 | ███████ |
+| one | 28 | 28 | 0 | – |
+| repeated | 44 | 40 | 4 | ████ |
+| custom | 136 | 136 | 0 | – |
+| miss | 2 | 2 | 0 | – |
+
+Reservation saved 15 allocations for large versus 4,096 with typed
+insertion in CP4480. Prioritize FTS-205. These isolated counts cannot
+establish combined savings or byte costs. Use make fts206-paired with
+separate fts206-001 receipts under CP4289 controls and thresholds.
+Load 15.36/15.48/17.92 exceeded 8. No CPU measurements.
