@@ -71652,3 +71652,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   With the checkpoint recorded, 944 IDs mapped through 1,124 edges
   to 891 mechanisms (569 represented, 171 excluded, 151 held).
   Zero eligible for production.
+
+## CP4336 — Redpanda retry admission and delays — 2026-12-27
+
+- [x] At 09:05 SGT on ba10aedf3 the shared test helper for
+  ./hat/hatPeer with RUN=^TestRetryPolicy passed seven baseline
+  checks in 0.46s and eight in 0.59s with the new deadline case.
+  Both owned-temp audits were empty.
+- [x] RPD-175 and RPD-176 map to T-U48. Exclude RPD-177 through
+  RPD-179. With a one-minute timeout an injected sleeper receives
+  the full hour after the observer, returns immediately and allows
+  success on attempt two. Rejecting that delay would change the
+  outcome. Positive-only jitter and fixed polling alter delay
+  semantics. CP3173's duplicate compact mutation remains closed.
+  No production edit or timing comparison was warranted.
+- [x] At 09:06 nine Redpanda audit tests passed. All 179 Redpanda
+  and 149 FTS rows mapped. Across 949 IDs and 1,129 edges there
+  are 894 mechanisms (569 represented, 174 excluded, 151 held).
+  Zero eligible for production.

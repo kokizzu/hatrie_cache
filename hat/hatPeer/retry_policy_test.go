@@ -116,6 +116,46 @@ func TestRetryPolicyRequiresIdentityForIdempotentMutations(t *testing.T) {
 	}
 }
 
+// A custom sleeper can complete before the requested delay. Comparing the
+// delay with the remaining deadline would suppress both hooks and a valid call.
+func TestRetryPolicyDelayBeyondDeadline(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	var events, sleeps, calls int
+	policy, err := hatPeer.NewRetryPolicy(hatPeer.RetryPolicyOptions{
+		MaxAttempts:    2,
+		InitialBackoff: time.Hour,
+		MaxBackoff:     time.Hour,
+		DisableJitter:  true,
+		Observer: func(event hatPeer.RetryEvent) {
+			events++
+			if event.Delay != time.Hour || event.NextAttempt != 2 || event.Error != retryPolicyTestError {
+				t.Fatalf("unexpected retry event %+v", event)
+			}
+		},
+		Sleep: func(got context.Context, delay time.Duration) error {
+			sleeps++
+			if got != ctx || delay != time.Hour || events != 1 {
+				t.Fatal("expected original context and full delay after observer")
+			}
+			return nil
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = policy.Execute(ctx, hatPeer.RetryRequest{Operation: hatPeer.RetryRead}, func(context.Context, hatPeer.RetryAttempt) error {
+		calls++
+		if calls == 1 {
+			return retryPolicyTestError
+		}
+		return nil
+	})
+	if err != nil || calls != 2 || events != 1 || sleeps != 1 {
+		t.Fatalf("err=%v calls=%d events=%d sleeps=%d", err, calls, events, sleeps)
+	}
+}
+
 func TestRetryPolicyCancellationStopsBackoff(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()

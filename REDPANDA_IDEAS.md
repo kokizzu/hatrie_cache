@@ -34,7 +34,8 @@ CP4319 adds eight journal parser decisions for 158 rows.
 CP4322 adds buffered RowBinary decoding for 159 rows.
 CP4326 adds seven retention decisions for 166 rows.
 CP4327 adds Pebble capture header reservation for 167 rows.
-CP4332 adds seven log reader decisions for 174 rows total. The inventory remains a
+CP4332 adds seven log reader decisions for 174 rows.
+CP4336 adds five retry decisions for 179 rows total. The inventory remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -281,6 +282,11 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-172 | [Keep the stream open across range resets](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/log_reader.cc) | reset_config reuses the current segment reader. A warmed Tail must still detect later damage before its cursor. | Exclude resuming at the old stream position. M232 and RPD-118 require revalidation. RPD-084 covers idle expiry. |
 | RPD-173 | [Stop disk parsing before the next cached batch](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/log_reader.cc) | consume_batch_end can yield to the cache at the next offset. Hatrie has no validated batch cache and checks archives beyond a full page. | Exclude. RPD-154 stops at a consumer boundary. A cached copy also needs invalidation for changes outside the writer. |
 | RPD-174 | [Allow an oversized first batch under a soft byte limit](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/log_reader.cc) | accept_batch_start can admit a first batch over budget and stop before the next. Tail(0, 2) returns a 70 KiB value and a second record in one page. | Exclude substituting a 64 KiB soft budget. The local limit counts entries. RPD-082 limits incoming requests. |
+| RPD-175 | [Disallow a second attempt](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/retry_chain_node.cc) | retry_strategy::disallow grants at most one attempt. RetryPolicy.Execute already limits non-idempotent mutations to one call. | Existing T-U48 behavior. Keep CP3173 compact mutation replay closed. |
+| RPD-176 | [Double the base delay per retry](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/retry_chain_node.cc) | get_backoff scales the base by a power of two. retryDelay already doubles with a cap. | Overlap with T-U48. Preserve the local cap and the tested 1, 2, 4 ms sequence. |
+| RPD-177 | [Reject retries that cannot fit the deadline](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/retry_chain_node.cc) | retry requires the requested delay to end strictly before the deadline. A custom Sleep can finish immediately. | Exclude. TestRetryPolicyDelayBeyondDeadline observes a successful retry after a requested hour with one minute left. |
+| RPD-178 | [Add only positive jitter to backoff](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/retry_chain_node.cc) | get_backoff adds a nonnegative random offset below one base interval. Local jitter defaults to a symmetric 20% before clipping. | Exclude. This changes the delay distribution visible to Observer and Sleep. |
+| RPD-179 | [Poll around a fixed base interval](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/retry_chain_node.cc) | get_poll_interval draws jitter from the initial interval each time. RetryPolicy grows its base across failures. | Exclude. Fixed polling changes observed delays even with jitter disabled. RPD-117 concerns compaction debt. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -313,9 +319,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 174-row screen classifies no implementation-ready candidates,
-fifty-two existing or partial overlaps, forty-seven conditional or parked patterns,
-and seventy-five exclusions. RPD-002's remote upload/backup residual is now parked
+The current 179-row screen classifies no implementation-ready candidates,
+fifty-four existing or partial overlaps, forty-seven conditional or parked patterns,
+and seventy-eight exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

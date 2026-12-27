@@ -658,7 +658,7 @@ that each mapping covers the source's full scope and remains current.
 | space-metrics | T-U45 | represented | CP4254 | SpaceOperationMetrics exposes per-space counters. |
 | index-hotkeys | T-U46 | represented | CP4254 | Tracker estimates cardinality and hot keys within bounds. |
 | peer-pool-cancellation | T-U47 TR-40 | represented | CP4254 | DoWithLifecycleContext composes caller and pool cancellation. |
-| peer-retries | T-U48 | represented | CP4254 | RetryPolicy restricts bounded retries by method. |
+| peer-retries | T-U48 RPD-175 RPD-176 | represented | CP4336 | RetryPolicy restricts bounded retries by method and caps exponential delay. |
 | hedged-read | T-U49 | represented | CP4254 | ExecuteReplicaHedged bounds concurrent replica requests. |
 | leader-lease | TR-01 T203 | represented | CP4254 | LeaderLeaseStore.WithFence validates monotone leadership tokens. |
 | raft-lease-integration | TR-01 | excluded | CP4254 | Transport and durable consensus integration exceed the lease primitive. |
@@ -916,3 +916,6 @@ that each mapping covers the source's full scope and remains current.
 | dense-matchany-word-replay | FTS-147 | held | CP4333 | Count and emit dense three-to-eight term unions directly to the row destination. FTS-109 builds a bitmap and FTS-039 sorts sparse hits. |
 | ranked-sparse-pair-merge | FTS-148 | held | CP4334 | Visit the ordered union of two sparse postings directly during ranked scoring. Advance both lists on equal IDs. Four allocation wins and four ties. |
 | phrase-recent-pair-writes | FTS-149 | held | CP4335 | Skip repeated per-row phrase bitmap writes for the last two adjacent keys. Allocation counts tied on eight workloads. |
+| retry-delay-admission | RPD-177 | excluded | CP4336 | A custom sleeper can return early enough for another successful attempt. |
+| retry-additive-jitter | RPD-178 | excluded | CP4336 | One-sided jitter changes the observed distribution. |
+| retry-fixed-polling | RPD-179 | excluded | CP4336 | Fixed polling loses the observed exponential delay sequence. |
