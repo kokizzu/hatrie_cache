@@ -12,6 +12,19 @@ import phrase_upsert_frames as phrase
 
 
 class Controls(unittest.TestCase):
+    def test_result_schedule(self):
+        spec = phrase.RESULT
+        self.assertEqual(spec.receipt.parent.name, "chu13result-001")
+        self.assertEqual(spec.cells, phrase.EDGES.cells)
+        self.check_position_gate(spec, phrase.result_overlay,
+                                 ("appendcorpus", "appendnormalized", "freshcorpus", "freshnormalized"), count=37)
+        with (patch("sys.argv", ["frames", "--result", "paired"]),
+              patch.object(phrase.os, "umask"), patch.object(phrase, "paired_binaries", return_value=True) as run,
+              self.assertRaises(SystemExit) as done):
+            phrase.main()
+        self.assertEqual(done.exception.code, 0)
+        run.assert_called_once_with(spec, phrase.result_overlay)
+
     def test_edge_schedule(self):
         spec = phrase.EDGES
         self.assertEqual(spec.benchmark, "BenchmarkCHU13EdgePlan")
@@ -1285,7 +1298,7 @@ class Controls(unittest.TestCase):
         self.check_position_gate(spec, gate.aligned_packing_overlay, spec.cells[:4], "500ms", retired="CP4473")
 
     pending_search = (gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS110MULTI, gate.FTS110CONTAINERS, gate.FTS205, gate.FTS206INIT, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
-                      gate.FTS208, gate.FTS002IDS, gate.FTS208REFS, gate.FTS148PLAN, gate.FTS147GROUPPLAN, phrase.QUERY, phrase.MISS, phrase.READ_TOKENS, phrase.EDGES)
+                      gate.FTS208, gate.FTS002IDS, gate.FTS208REFS, gate.FTS148PLAN, gate.FTS147GROUPPLAN, phrase.QUERY, phrase.MISS, phrase.READ_TOKENS, phrase.EDGES, phrase.RESULT)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (count, 8, duration))

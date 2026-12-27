@@ -73,11 +73,49 @@ EDGES = replace(READ_TOKENS, candidate="edges", receipt=Path("recovery-artifacts
                 test_pattern=READ_TOKENS.test_pattern.replace("CHU13Miss", "CHU13Miss|CHU13Edge|CHU13ReadCorpus"))
 
 
-def edge_overlay(tmp):
-    source, text = read_token_inputs()
+RESULT = replace(EDGES, candidate="collect", receipt=Path("recovery-artifacts/chu13result-001/controls.jsonl"),
+                 required=EDGES.required + ("CHU13ResultStorage",),
+                 test_pattern=EDGES.test_pattern.replace("CHU13Edge", "CHU13Edge|CHU13ResultStorage"))
+
+
+def result_overlay(tmp):
+    source, raw = miss_inputs()
+    check_edge_fixture(source)
+    fixture = source.with_name("chu13_result_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "333be60d6fd8ca99bed19c2f0173a73f3abe9802ecd8e6110f8cd7c1135695fb":
+        raise RuntimeError("review CP4580 result storage")
+    old = """index.visitPhraseCandidatesLocked(candidate, termIDs, phraseBytes, func(row uint32) bool {
+		dst = append(dst, row)"""
+    new = """state := index.phrase
+	visitTokenPostingRows(candidate, func(row uint32) bool {
+		if sequence, ok := state.sequences[row]; ok && containsEncodedTokenPhrase(sequence, phraseBytes) {
+			dst = append(dst, row)
+		}"""
+    text = raw.decode()
+    if text.count(old) != 1:
+        raise ValueError("review phrase collection")
+    return write_position_overlay(tmp, source, text.replace(old, new))
+
+
+def result_frames(assembly, arm):
+    name = WIDTH_CALLERS[1]
+    callback = frame_size(assembly, name + ".func1")
+    if arm == "primary":
+        visitor = frame_size(assembly, QUERY_VISITOR, "visitTokenPostingRows")
+        wrapper = frame_size(assembly, QUERY_VISITOR + ".func1")
+        return frame_size(assembly, name, QUERY_VISITOR), visitor + wrapper + callback
+    return frame_size(assembly, name, "visitTokenPostingRows"), callback
+
+
+def check_edge_fixture(source):
     fixture = source.with_name("chu13_edges_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "938f18e1537400640514cee4c35f06d5452ef1a593b9323c9e6381dca7976bb2":
         raise RuntimeError("review CP4579 boundary cases")
+
+
+def edge_overlay(tmp):
+    source, text = read_token_inputs()
+    check_edge_fixture(source)
     text = text.replace('"strings"', '"strings"\n\t"math/bits"')
     text = text.replace("tokens := tokenPostingsOrderedTokens(query)", """var tokens []string
 	if len(query) <= 64 {
@@ -458,6 +496,7 @@ def main():
     group.add_argument("--miss", choices=("frames", "race", "memory", "paired"))
     group.add_argument("--read-tokens", choices=("frames", "race", "memory", "paired"))
     group.add_argument("--edges", choices=("frames", "race", "memory", "extra-memory", "paired"))
+    group.add_argument("--result", choices=("frames", "race", "memory", "extra-memory", "paired"))
     group.add_argument("--query", choices=("frames", "race", "memory", "paired"))
     group.add_argument("--tail", choices=("frames", "race", "paired", "memory"))
     args = parser.parse_args()
@@ -476,9 +515,11 @@ def main():
         spec, build = READ_TOKENS, read_tokens_overlay
     if args.edges:
         spec, build = EDGES, edge_overlay
-    mode = args.edges or args.read_tokens or args.miss or args.query or args.width or args.tail or args.staged or args.packed
-    if args.edges in ("memory", "extra-memory"):
-        extra = args.edges == "extra-memory"
+    if args.result:
+        spec, build = RESULT, result_overlay
+    mode = args.result or args.edges or args.read_tokens or args.miss or args.query or args.width or args.tail or args.staged or args.packed
+    if (args.edges or args.result) and mode in ("memory", "extra-memory"):
+        extra = mode == "extra-memory"
         compare_query_memory(replace(spec, cells=EDGE_EXTRA if extra else MISS.cells), build, "edge" if extra else "miss")
         return
     if mode == "memory":
@@ -491,7 +532,7 @@ def main():
         compare_memory()
         return
     if mode == "paired":
-        if spec in (TAIL, QUERY, MISS, READ_TOKENS, EDGES):
+        if spec in (TAIL, QUERY, MISS, READ_TOKENS, EDGES, RESULT):
             raise SystemExit(0 if paired_binaries(spec, build) else 1)
         raise SystemExit("packed timing closed by CP4424 and CP4430")
     if mode == "race":
@@ -500,7 +541,10 @@ def main():
     frames = {}
 
     def inspect(arm, binary, env):
-        if args.edges:
+        if args.result:
+            name = WIDTH_CALLERS[1]
+            symbols = (name, name + ".func1", QUERY_VISITOR, QUERY_VISITOR + ".func1")
+        elif args.edges:
             helper, callers = "tokenPostingsOrderedTokens", READERS
         elif args.read_tokens:
             helper, callers = ("tokenPostingsOrderedTokens" if arm == "primary" else "tokenPostingsPhraseWords"), READERS
@@ -512,9 +556,14 @@ def main():
             helper, callers = "encodeTokenPhrase", WIDTH_CALLERS
         else:
             helper, callers = tokenizer(arm), (UPSERT,)
-        symbols = (*callers, helper, "tokenPostingsEdges") if args.edges else (*callers, helper)
+        if not args.result:
+            symbols = (*callers, helper, "tokenPostingsEdges") if args.edges else (*callers, helper)
         selector = "^" + re.escape(PACKAGE) + "(" + "|".join(map(re.escape, symbols)) + ")$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
+        if args.result:
+            frames[arm] = result_frames(assembly, arm)
+            print(arm, "collector and callback frames", frames[arm], flush=True)
+            return
         if args.width or args.query or args.miss or args.read_tokens or args.edges:
             if args.edges and arm != "primary":
                 frames[arm] = {name: edge_frames(assembly, name) for name in callers}

@@ -680,6 +680,24 @@ class BloomFrameTests(unittest.TestCase):
         self.assertFalse(phrase.memory_fits("nine", (64000, 200), (60000, 201)))
         self.assertFalse(phrase.memory_fits("base", (64000, 200), (60000, 200)))
 
+    def test_phrase_result_memory(self):
+        for mode, cells, kind in (("memory", phrase.MISS.cells, "miss"), ("extra-memory", phrase.EDGE_EXTRA, "edge")):
+            with (patch("sys.argv", ["frames", "--result", mode]),
+                  patch.object(phrase.os, "umask"), patch.object(phrase, "compare_query_memory") as run):
+                phrase.main()
+            spec, overlay, label = run.call_args.args
+            self.assertEqual((spec.cells, overlay, label), (cells, phrase.result_overlay, kind))
+
+    def test_phrase_result_frames(self):
+        self.assertIn("CHU13ResultStorage", phrase.RESULT.required)
+        self.assertNotEqual(phrase.RESULT.receipt, phrase.EDGES.receipt)
+        name = phrase.WIDTH_CALLERS[1]
+        asm = self.example(name + ".func1").replace(frames.ROOT, name).replace(
+            "CALL " + frames.PACKAGE + name + ".func1", "CALL " + frames.PACKAGE + "visitTokenPostingRows")
+        self.assertEqual(phrase.result_frames(asm, phrase.RESULT.candidate), (144, 88))
+        with self.assertRaises(ValueError):
+            phrase.result_frames(asm, "primary")
+
     def test_edge_profiles(self):
         with (patch("sys.argv", ["frames", "--edges", "extra-memory"]),
               patch.object(phrase.os, "umask"), patch.object(phrase, "compare_query_memory") as run):

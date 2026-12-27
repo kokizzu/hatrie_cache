@@ -57610,3 +57610,39 @@ and median paired ratio at most 0.90 on appendnine, visitnine and
 all six cut63/cut64 reads. Require at most 1.05 on the remaining
 29 cases, including corpus output and the 65-byte fallback.
 Stop on the first failed workload. No CPU claim.
+
+## CP4580 — CH-U13 result ownership and direct collection, 2026-12-28
+
+On add092103, TestCHU13ResultStorage reproduced 8000 matches and
+capacity 12000 for quick brown fox. Both adjacent pairs have 12000
+candidates. The 48000 B reservation for uint32 rows accounts for
+the 49152 B allocator charge measured in CP4579. Reject shrinking
+to the exact hit count. With a one-row prefix and capacity 8001
+or 12000, primary allocates new storage and preserves the original
+tail. Exact sizing would overwrite it. At capacity 12001 primary
+reuses the backing array. When all pairs exist but no row matches,
+primary can also return a non-nil empty result with spare capacity.
+No other non-test Go caller of these two APIs was found in-tree.
+
+Instead test collecting matches in the posting callback, retaining
+the sequence lookup and aligned byte check for every candidate.
+This removes one callback per hit, including 8000 on the corpus.
+VisitPhrase remains unchanged. The separate two-token shortcut and
+CP4578 tokenizer were not used. Selected frames from ordinary builds
+below exclude common traversal code and are not total stack usage.
+Each block represents 24 B in the selected sum.
+
+| Build | Collector B | Visitor and callbacks B | Sum B | Selected frames |
+|---|---:|---:|---:|---|
+| Primary | 264 | 264 | 528 | ██████████████████████ |
+| Direct | 256 | 104 | 360 | ███████████████ |
+
+All 37 heap profiles tied with zero live query bytes, including
+49280 B/call fresh and 128 B/call reused on the plain corpus.
+After FTS-205 and host recovery, run chu13result-paired 001 once.
+Use CP4579's 37 workloads and CP4576 host, source, order, stability
+and resource gates. Require 35 additional checks per arm and all
+unchanged controls before candidate warmup. Require both median time
+ratios at most 0.90 for fresh and reused results on both corpus
+spellings and at most 1.05 elsewhere. Stop at the first failure.
+No CPU measurement or production change.

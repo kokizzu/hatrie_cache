@@ -1017,7 +1017,9 @@ def stable(pairs, cell=None, spec=BITMAP):
             return False
         if spec.benchmark in STRICT_TARGETS:
             targets = STRICT_TARGETS[spec.benchmark]
-            if (spec.benchmark, spec.candidate) == ("BenchmarkCHU13MissPlan", "readTokens"):
+            if (spec.benchmark, spec.candidate) == ("BenchmarkCHU13EdgePlan", "collect"):
+                targets = ("appendcorpus", "appendnormalized", "freshcorpus", "freshnormalized")
+            elif (spec.benchmark, spec.candidate) == ("BenchmarkCHU13MissPlan", "readTokens"):
                 targets = tuple(api + c for api in ("append", "visit") for c in ("nine", "first", "second", "last", "long"))
             elif (spec.benchmark, spec.candidate) == (FTS110CONTAINERS.benchmark, FTS110CONTAINERS.candidate):
                 targets = (*targets, *FTS110_CASES[12:15], *FTS110_CASES[18:21])

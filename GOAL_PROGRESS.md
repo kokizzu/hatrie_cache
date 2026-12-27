@@ -75178,3 +75178,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run chu13edges-paired 001 after FTS-205 and host recovery.
   Load 14.16/13.55/13.74 exceeded eight. Dry-run dispatch only.
   See BENCHMARK.md. Production unchanged.
+
+## CP4580 — 2026-12-28 05:01 SGT — Phrase result collection
+
+- [x] TestCHU13ResultStorage passed in 3.84s. Reject exact hit
+  sizing on capacity and aliasing. Missing frame support failed
+  in 0.51s. inspect-chu13-result passed in 10.70s (0.51/3.83s
+  builds). chu13result-race passed in 36.68s (9.62/9.30s).
+  Both builds passed 37 workloads and 35 additional checks.
+- [x] chu13result-memory took 4.13s (0.54/0.48s). The initial
+  4.01s extra run repeated those 22 cases. Discard that duplicate.
+  The regression test failed in 0.57s. Fixed mode selection and
+  reran only chu13result-extra-memory in 6.89s (0.52/0.53s).
+  All 15 extra profiles tied. Scratch verified absent.
+- [x] Inherited tokenizer thresholds failed the schedule test
+  in 13.23s. test-fts073-controls passed 208 tests in 11.68s
+  and test-rpd197-frames passed 80 in 0.59s. See BENCHMARK.md.
+- [ ] Run chu13result-paired 001 after FTS-205 and host recovery.
+  Load 13.79/12.77/13.28 exceeded eight. Dry-run dispatch only.
