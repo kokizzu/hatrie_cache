@@ -73,6 +73,16 @@ jrn002-parity jrn002-race jrn002-paired:
 jrn003-parity jrn003-race jrn003-paired:
 	python3 -B scripts/fts073_controls.py --jrn003 $(patsubst jrn003-%,%,$@)
 
+.PHONY: inspect-rpd101-entry race-rpd101-entry benchmark-rpd101-entry-paired
+inspect-rpd101-entry:
+	python3 -B scripts/fts073_controls.py --rpd101-entry costs
+
+race-rpd101-entry:
+	python3 -B scripts/fts073_controls.py --rpd101-entry race
+
+benchmark-rpd101-entry-paired:
+	python3 -B scripts/fts073_controls.py --rpd101-entry paired
+
 .PHONY: test-rpd101-snapshot race-rpd101-snapshot benchmark-rpd101-snapshot-paired
 test-rpd101-snapshot:
 	python3 -B scripts/fts073_controls.py --rpd101-snapshot parity

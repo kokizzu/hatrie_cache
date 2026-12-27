@@ -75588,3 +75588,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Both scratch directories verified absent.
 - [ ] Independent entry and tail performance remain open. CPU load
   17.36/19.07/17.32 exceeds 8. No production change or CPU timing.
+
+## CP4610 — 2026-12-28 07:35 SGT — RPD-101 entry checks
+
+- [x] Unchanged encoder passed seven focused TestRPD101Entry checks
+  in 27.20s. test-fts073-controls exposed the missing entry protocol,
+  then passed 220 tests in 21.97s including a final control mismatch.
+- [x] inspect-rpd101-entry via heavy took 44.54s (22.87/20.86s builds).
+  Six workloads and eight extra checks passed per build. All 96
+  allocation samples tied. race-rpd101-entry via heavy passed the
+  same checks in 97.17s (43.43/48.21s). Both scratch directories
+  verified absent. BENCHMARK.md records all counters and thresholds.
+- [ ] Load 19.51/20.47/18.47 above 8. Keep entry and tail paired
+  timings open. No receipt, production change or speedup claim.

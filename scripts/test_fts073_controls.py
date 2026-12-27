@@ -1882,6 +1882,26 @@ class Controls(unittest.TestCase):
                     self.assertFalse(gate.stable([(base, good)] * 7 + [(base, bad)], cell, spec))
         self.check_last_resource_mismatch(spec, 187)
 
+    def test_journal_entry_protocol(self):
+        spec = gate.RPD101_ENTRY
+        self.assertEqual(spec.receipt.parent.name, "rpd101-entry-004")
+        self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (6, 8, "200ms"))
+        self.check_pair(spec, gate.tail_snapshot_overlay)
+        self.check_last_resource_mismatch(spec, 102)
+        for cell in spec.cells:
+            base = (100, 64, 2)
+            self.assertTrue(gate.stable([(base, (105, 64, 2))] * 8, cell, spec))
+            for bad in ((106, 64, 2), (105, 65, 2), (105, 64, 3)):
+                self.assertFalse(gate.stable([(base, bad)] * 8, cell, spec))
+
+    def test_journal_entry_counters(self):
+        text = "entry-cost scalarReuse 0 0\n--- PASS: TestRPD101Entry/scalarReuse (0.01s)\n"
+        self.assertEqual(gate.entry_cost(text, "scalarReuse"), (0, 0))
+        for bad in (text * 2, text.replace("PASS", "SKIP"), text.replace(" 0 0", " -1 0"),
+                    text.replace("scalarReuse", "structuredReuse")):
+            with self.assertRaises(ValueError):
+                gate.entry_cost(bad, "scalarReuse")
+
     def test_journal_tail_snapshot(self):
         spec = gate.RPD101_SNAPSHOT
         self.assertEqual(spec.receipt.parent.name, "rpd101-004")
@@ -2169,7 +2189,7 @@ class Controls(unittest.TestCase):
     cached_pairs = (phrase.EDGES, phrase.MISS, phrase.QUERY, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS147PLAN, gate.FTS147GROUPPLAN, gate.FTS148, gate.FTS148PLAN, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
-                    gate.RPD101_SNAPSHOT, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
+                    gate.RPD101_SNAPSHOT, gate.RPD101_ENTRY, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS031LONG, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
                     gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.TR023G, gate.FTS194, gate.FTS195,
                     gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD197PLAN, gate.RPD147SIZE, gate.FTS207COUNT, gate.FTS167WIDTH, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD207BOOL, gate.RPD207CARRY, gate.RPD147HEADER, gate.RPD208, gate.RPD208WIDE, gate.FTS209, gate.RPD147TERMINAL, gate.SUB001, prefix.SCAN)
@@ -2328,7 +2348,7 @@ class Controls(unittest.TestCase):
             for arm in built:
                 self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
             pairs = 8 if protocol.benchmark in ("BenchmarkCHU13EdgePlan", "BenchmarkCHU13MissPlan", "BenchmarkCHU13QueryPlan", "BenchmarkFTS147GroupPlan", "BenchmarkFTS147CursorPlan", "BenchmarkFTS148Plan", "BenchmarkFTS031Membership", "BenchmarkFTSBigQuery", "BenchmarkCHU13Scratch", "BenchmarkFTS109Public", "BenchmarkFTS110Count",
-                                                "BenchmarkFTS109Unary", "BenchmarkFTS109Disjoint", "BenchmarkFTS109Mixed", "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
+                                                "BenchmarkFTS109Unary", "BenchmarkFTS109Disjoint", "BenchmarkFTS109Mixed", "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD101Entry", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
                                                 "BenchmarkRPD102Pull", "BenchmarkRPD202History", "BenchmarkRPD202Decode", "BenchmarkFTS112Ranked",
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS208Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS153SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",

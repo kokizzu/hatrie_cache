@@ -820,7 +820,7 @@ that each mapping covers the source's full scope and remains current.
 | journal-tail-wire-reservation | RPD-101 | excluded | CP4607 | Reservation 001 reduced allocated bytes on six inputs but grew the shared writer stack by 16 B. Close this layout. |
 | journal-tail-pointer-sizing | RPD-101 | excluded | CP4608 | Passing the tail address to sizing still grew the shared writer stack 16 B in 002. |
 | journal-tail-indexed-copy | RPD-101 | excluded | CP4608 | Indexed record copies in 003 still grew the shared writer stack 8 B. |
-| journal-tail-request-snapshot | RPD-101 | held | CP4609 | 004 passed heap, parity, race and bounded sizing and growth stack checks. Require independent entry and tail costs. |
+| journal-tail-request-snapshot | RPD-101 | held | CP4610 | 004 passed heap, parity, race and bounded stack checks. Six entry allocation ties. Require matched entry and tail timings. |
 | bitmap-pair-direct-membership | FTS-111 CH-38 | held | CP4546 | Unchecked direct lookup missed nine copied-operand results. Verify misses against stored members and preserve materialization on disagreement. Await schedule 002. |
 | compact-tail-prefix | RPD-102 | excluded | CP4606 | Eight local records add 360 B to the decoder stack even on empty pulls. Retire prefix 001 after CP4286 parity. |
 | ranked-single-posting | FTS-112 CH-U48 | held | CP4502 | Skip the temporary union after resolving one ranked term. Five query byte reductions, three ties and unchanged frames. Await timing. |

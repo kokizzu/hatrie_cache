@@ -58486,3 +58486,38 @@ The initial private-cache run took 73.81s (53.12/18.45s compilation).
 The stricter symbol check with the configured Go cache took 29.01s
 (4.95/17.87s compilation). The reported paths, sizes and parity
 counts matched exactly. These durations measure validation cost only.
+
+## CP4610 — RPD-101 snapshot 004 journal entries, 2026-12-28
+
+On 548675930 with Go 1.26.11 linux/amd64, `make -s inspect-rpd101-entry`
+compared the CP4608 overlay with primary. Use the existing scalar and
+structured serialization fixtures. Check the complete binary record
+against the buffered encoder, the payload against its length-delimited
+body and repeated append against an exact-capacity destination with
+the same prefix and backing array. Exclude oracle and fixture setup.
+
+After two warmups, read TotalAlloc and Mallocs around each of eight
+encodes per case in a fresh single-P process per build and case with
+GOGC and GOMEMLIMIT off. Check bytes after each sample. Reject a GC,
+any within-case variation or any candidate increase. All 96 samples
+passed. The chart shows bytes per call for either build, rounded to
+200 B per block with at least one block for positive values.
+
+| Case | Primary B | 004 B | Primary allocations | 004 allocations | Bytes |
+| --- | ---: | ---: | ---: | ---: | --- |
+| scalarRecord | 3200 | 3200 | 1 | 1 | ████████████████ |
+| scalarPayload | 3200 | 3200 | 1 | 1 | ████████████████ |
+| scalarReuse | 0 | 0 | 0 | 0 | – |
+| structuredRecord | 600 | 600 | 2 | 2 | ███ |
+| structuredPayload | 600 | 600 | 2 | 2 | ███ |
+| structuredReuse | 24 | 24 | 1 | 1 | █ |
+
+After host recovery run `make -s benchmark-rpd101-entry-paired`
+on clean synchronized primary. Preserve separate rpd101-entry-004
+and rpd101-004 receipts. Use CP4278 host and stability limits and eight
+alternating 200 ms pairs per case on one pinned CPU. All six unchanged
+controls must pass before any comparison. Allow at most 5% increase
+in both median duration and median paired ratio on each entry case.
+Reject any increase in bytes or allocations per pair. Keep CP4278's
+10% improvement requirement on the five target tail cases. The
+counter comparison establishes no latency or throughput result.

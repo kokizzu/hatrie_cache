@@ -846,6 +846,11 @@ RPD101_SNAPSHOT = replace(
               "CommandJournalBinaryStructuredFieldsMatchBufferedEncoding"),
     test_pattern=RPD101.test_pattern[:-1] + "|CommandJournalBinary)")
 
+RPD101_ENTRY = replace(
+    RPD101_SNAPSHOT, benchmark="BenchmarkRPD101Entry", parity_prefix="RPD101Entry/",
+    cells=("scalarRecord", "scalarPayload", "scalarReuse", "structuredRecord", "structuredPayload", "structuredReuse"),
+    receipt=Path("recovery-artifacts/rpd101-entry-004/controls.jsonl"))
+
 JRN001 = Protocol(
     "BenchmarkJRN001Scan", ("active", "one", "many", "late", "zstd", "replay", "progress", "recovery"),
     Path("recovery-artifacts/jrn001-001/controls.jsonl"), "Test",
@@ -989,6 +994,7 @@ STRICT_TARGETS = {
     FTS110.benchmark: FTS110_CASES[:12],
     FTS111.benchmark: FTS111_CASES[:6] + FTS111_MISSES[:6],
     RPD101.benchmark: ("large", "varint127", "varint128", "late", "optional"),
+    RPD101_ENTRY.benchmark: (),
     RPD149.benchmark: ("small", "batch", "medium"),
     MERGE_SAVE.benchmark: ("mixed", "full"),
     KEY_PRIMARY.benchmark: (),
@@ -4340,6 +4346,35 @@ def compact_prefix_overlay(tmp):
     return f"-overlay={config}"
 
 
+def entry_cost(output, cell):
+    rows = re.findall(r"entry-cost (\w+) (\d+) (\d+)$", output, re.MULTILINE)
+    if (len(rows) != 1 or rows[0][0] != cell or
+            output.count(f"--- PASS: TestRPD101Entry/{cell} ") != 1):
+        raise ValueError(f"invalid entry profile for {cell}")
+    return int(rows[0][1]), int(rows[0][2])
+
+
+def compare_entry_costs():
+    baseline = {}
+
+    def inspect(arm, binary, env):
+        settings = dict(env, GOMAXPROCS="1", GOGC="off", GOMEMLIMIT="off", RPD101_ENTRY_COST="1")
+        for cell in RPD101_ENTRY.cells:
+            result = subprocess.run([binary, "-test.v", f"-test.run=^TestRPD101Entry$/^{cell}$"],
+                                    cwd=binary.parent, env=settings, text=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if result.returncode:
+                raise RuntimeError(f"{arm} {cell} profile failed: {result.stdout[-1000:]}")
+            sample = entry_cost(result.stdout, cell)
+            print(arm, cell, *sample, flush=True)
+            if arm == RPD101_ENTRY.baseline:
+                baseline[cell] = sample
+            elif any(value > limit for value, limit in zip(sample, baseline[cell], strict=True)):
+                raise RuntimeError(f"entry allocation growth on {cell}")
+
+    return paired_binaries(RPD101_ENTRY, tail_snapshot_overlay, parity_only=True, inspect_binary=inspect)
+
+
 def tail_snapshot_overlay(tmp):
     return tail_reservation_overlay(tmp, snapshot=True)
 
@@ -5015,7 +5050,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    RPD101.benchmark,
+    RPD101.benchmark, RPD101_ENTRY.benchmark,
     SQL_COMPOSITE.benchmark,
     SQL_POSTING.benchmark, SQL_POSITION.benchmark, SQL_UNION.benchmark,
     FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
@@ -5428,6 +5463,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101-snapshot", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd101-entry", choices=("costs", "race", "paired"))
     group.add_argument("--rpd167", choices=("parity", "race", "paired", "paired-002", "heap"))
     group.add_argument("--rpd150", choices=("parity", "race", "paired", "heap", "keys"))
     group.add_argument("--rpd150spare", choices=("parity", "race"))
@@ -5610,6 +5646,13 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd132:
             ok = compact_run(args.rpd132)
+            raise SystemExit(0 if ok else 1)
+        if args.rpd101_entry:
+            if args.rpd101_entry == "costs":
+                ok = compare_entry_costs()
+            else:
+                ok = paired_binaries(RPD101_ENTRY, tail_snapshot_overlay, parity_only=args.rpd101_entry == "race",
+                                     race=args.rpd101_entry == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd101_snapshot:
             ok = paired_binaries(RPD101_SNAPSHOT, tail_snapshot_overlay, parity_only=args.rpd101_snapshot != "paired",
