@@ -927,12 +927,13 @@ class Controls(unittest.TestCase):
 
     def test_terminal_decoding(self):
         spec = gate.RPD147TERMINAL
-        self.assertEqual(spec.cells, gate.FTS209.cells)
+        self.assertEqual(spec.cells, (*gate.FTS209.cells, "short", "mixed", "long"))
+        self.assertEqual(spec.benchmark, "BenchmarkRPD147Decode")
         self.assertIn("RPD147Terminal", spec.required)
-        self.assertEqual(spec.receipt, Path("recovery-artifacts/rpd147terminal-001/controls.jsonl"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/rpd147terminal-002/controls.jsonl"))
         with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
               patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
-            self.check_position_gate(spec, gate.terminal_overlay, ("half", "dense"), "500ms")
+            self.check_position_gate(spec, gate.terminal_overlay, ("half", "dense", "mixed", "long"), "500ms", count=11)
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
@@ -1910,7 +1911,7 @@ class Controls(unittest.TestCase):
                                                 "BenchmarkTR023GLookup", "BenchmarkFTS194Tokens", "BenchmarkFTS195SQL", "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
                                                 "BenchmarkJRN002Payload", "BenchmarkJRN003Size", "BenchmarkRPD150VariableKeys",
                                                 "BenchmarkRPD150MergeFallback", "BenchmarkRPD203Width", "BenchmarkRPD204Packing", "BenchmarkRPD207Packing", "BenchmarkRPD207Bool", "BenchmarkRPD207Carry", "BenchmarkRPD208Decode", "BenchmarkRPD208Wide", "BenchmarkFTS209Decode",
-                                                "BenchmarkRPD205Decode", "BenchmarkFTS204Decode", "BenchmarkSQLPrefixScan") else 10
+                                                "BenchmarkRPD205Decode", "BenchmarkRPD147Decode", "BenchmarkFTS204Decode", "BenchmarkSQLPrefixScan") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))
             controls = (2*pairs + 1) * len(spec.cells)
             self.assertTrue(all(arm == spec.baseline for arm, _ in runs[:controls]))

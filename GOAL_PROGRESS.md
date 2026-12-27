@@ -74856,5 +74856,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   rpd147terminal-race passed in 7.14s (1.27/1.18s builds).
   Shared fixture validation required fts209-parity (1.45s, passed).
   Scratch removed. No production change.
-- [ ] Measure rpd147terminal-001 per BENCHMARK.md after FTS-205
-  and host recovery. Load 17.34/17.73/18.46 exceeded eight.
+- [x] Superseded unrun rpd147terminal-001 with CP4558 schedule 002.
+
+## CP4558 — 2026-12-28 03:16 SGT — Public HCS1 decoder inputs
+
+- [x] TestRPD147Decode passed on unchanged primary in 0.72s.
+  make test-fts073-controls failed on the eight-case schedule in
+  12.85s then passed 192 tests in 10.91s. test-rpd197-frames
+  passed 61 tests in 0.48s. CP4557 decoder overlay unchanged.
+- [x] rpd147terminal-parity passed in 1.51s (0.39/0.72s builds).
+  rpd147terminal-race passed in 7.31s (1.29/1.27s builds).
+  Both builds passed 11 workloads and ten additional checks.
+  Eight workloads matched public encoder output. Scratch absent.
+- [ ] Measure rpd147terminal-002 per BENCHMARK.md after FTS-205
+  and host recovery. Load 21.12/19.60/19.03 exceeded eight.

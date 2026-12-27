@@ -337,10 +337,11 @@ FTS209 = replace(RPD204, benchmark="BenchmarkFTS209Decode", candidate="setbits",
                  required=(*RPD204.required, "FTS209Masks"), parity_prefix="FTS209Decode/",
                  test_pattern="^Test(FTS209|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
-RPD147TERMINAL = replace(FTS209, candidate="terminal",
-                         receipt=Path("recovery-artifacts/rpd147terminal-001/controls.jsonl"),
+RPD147TERMINAL = replace(FTS209, candidate="terminal", benchmark="BenchmarkRPD147Decode",
+                         cells=(*FTS209.cells, "short", "mixed", "long"), parity_prefix="RPD147Decode/",
+                         receipt=Path("recovery-artifacts/rpd147terminal-002/controls.jsonl"),
                          required=(*FTS209.required, "RPD147Terminal"),
-                         test_pattern=FTS209.test_pattern.replace("FTS209|", "RPD147Terminal|FTS209|"))
+                         test_pattern=FTS209.test_pattern.replace("FTS209|", "RPD147Terminal|RPD147Decode|FTS209|"))
 
 RPD197 = Protocol(
     "BenchmarkRPD197Restore", ("small", "partial", "medium", "large", "empty", "zero", "invalid", "validate"),
@@ -836,6 +837,7 @@ STRICT_TARGETS = {
     RPD208WIDE.benchmark: RPD208WIDE.cells[:5],
     RPD208.benchmark: RPD208.cells[:7],
     FTS209.benchmark: ("sparse", "tail", "scattered"),
+    RPD147TERMINAL.benchmark: ("half", "dense", "mixed", "long"),
     "BenchmarkCHU13Scratch": (),
     JRN003.benchmark: (),
     JRN002.benchmark: (),
@@ -964,8 +966,6 @@ def stable(pairs, cell=None, spec=BITMAP):
             return False
         if spec.benchmark in STRICT_TARGETS:
             targets = STRICT_TARGETS[spec.benchmark]
-            if (spec.benchmark, spec.candidate) == (RPD147TERMINAL.benchmark, RPD147TERMINAL.candidate):
-                targets = ("half", "dense")
             if (spec.benchmark, spec.candidate) == (FTS110CONTAINERS.benchmark, FTS110CONTAINERS.candidate):
                 targets = (*targets, *FTS110_CASES[12:15], *FTS110_CASES[18:21])
             if (spec.benchmark, spec.candidate) == (FTS110MULTI.benchmark, FTS110MULTI.candidate):
@@ -2883,8 +2883,8 @@ def suppressed_source():
 def terminal_overlay(tmp):
     source = suppressed_source()
     fixture = source.with_name("rpd147_terminal_test.go").read_bytes()
-    if hashlib.sha256(fixture).hexdigest() != "f81315befaf11365155977d4e2d07921f366534245353408002229c72368801a":
-        raise ValueError("review CP4557 terminal cases")
+    if hashlib.sha256(fixture).hexdigest() != "9ee71c412c34cbf7d8c2d12bc4db50bbc06bc6060f8ee9bb9817abcae69212f6":
+        raise ValueError("review CP4558 terminal cases")
     text = source.read_text()
     scratch = "\tvar scratch [binary.MaxVarintLen64]byte\n"
     start = text.index(scratch, text.index("func decodeCompactUint64DefaultSuppressed("))
@@ -4590,7 +4590,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
-    RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD205.benchmark, FTS204.benchmark,
+    RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
@@ -4670,7 +4670,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 env.update(HATRIE_FTS135_002="1", GOGC="100")
             if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207BOOL.benchmark,
                                   RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark,
-                                  FTS209.benchmark, RPD205.benchmark, FTS204.benchmark):
+                                  FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark):
                 env["GOGC"] = "100"
             if spec.benchmark == PREFIX_SCAN.benchmark:
                 env.update(SQL_PREFIX_PAIRED="1", SQL_PREFIX_BYTES="0", GOGC="100")
@@ -4735,7 +4735,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     for line in checks.splitlines():
                         if "varintBytes=" in line:
                             print(arm, line.strip())
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS031.benchmark, FTS031LONG.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,

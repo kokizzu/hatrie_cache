@@ -56826,3 +56826,38 @@ Target half and dense for ≥10% lower median time and paired ratio.
 These forced encodings exercise accepted input, with no assumption
 about frequency. Allow ≤5% slowdown elsewhere and no increase in
 bytes or allocations in any pair. No CPU result or production edit.
+
+## CP4558 — HCS1 decoder input selection, 2026-12-28
+
+On 2ecc127d0, `make rpd147terminal-parity` checked selector choice
+and byte equality against EncodeCompactUint64. The table shows
+suppressed input size even where the encoder chooses another format.
+Both builds agreed. Each block is 2048 wire bytes rounded up.
+
+| Input | Encoder selected | Wire bytes | Allocs per decode | Size |
+| --- | --- | ---: | ---: | --- |
+| sparse | yes | 1287 | 1 | █ |
+| tail | yes | 526 | 1 | █ |
+| scattered | yes | 501 | 1 | █ |
+| half | yes | 12807 | 1 | ███████ |
+| dense | no | 25095 | 1 | █████████████ |
+| tiny | no | 25 | 1 | █ |
+| empty | no | 135 | 1 | █ |
+| boundary | yes | 69 | 1 | █ |
+| short | yes | 3600 | 1 | ██ |
+| mixed | yes | 17415 | 1 | █████████ |
+| long | yes | 31239 | 1 | ████████████████ |
+
+Five of the original eight inputs match public encoder output.
+Keep all eight. Add three blocks with 4096 rows, 3072 present
+values and the same 64-bit maximum. Short has one ten-byte outlier
+among single-byte values. Mixed cycles through all ten widths
+with a final maximum. Long uses ten bytes throughout. All three
+match public encoding. These are synthetic distributions.
+
+Supersede unrun rpd147terminal-001 with 002 using
+BenchmarkRPD147Decode. Keep CP4557 controls and thresholds on all
+original cases. Require the same ≥10% improvement on mixed and
+long as on half and dense. Short joins the ≤5% slowdown controls.
+Require stable unchanged pairs first and no resource growth on
+any pair. FTS-209 keeps its own schedule. No CPU measurements.
