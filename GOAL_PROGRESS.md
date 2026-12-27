@@ -74603,5 +74603,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   the fallback. fts110multi-race passed in 116.82s (56.79/53.72s
   builds). Both arms passed 32 workloads and six extra checks.
   Verified task scratch absent. No production edits.
-- [ ] Measure fts110multi-001 after FTS-205 and host recovery.
+- [x] Superseded unrun fts110multi-001 with CP4543 for full coverage.
   Load 18.76/18.42/16.77 exceeded eight. See BENCHMARK.md CP4542.
+
+## CP4543 — 2026-12-28 01:54 SGT — bounded counts via public SQL
+
+- [x] On dbc945119 the new TestFTS110MultiPublicCounts failed
+  in 26.49s with 32 instead of 47 queries. test-fts073-controls
+  failed only on the same missing 15 cells in 11.02s. No 001
+  receipts existed. Switched the two exact ignore paths to 002.
+- [x] All 55 focused Go tests passed in 25.38s and 188 runner
+  tests in 12.11s. fts110multi-parity took 31.05s (5.33/25.01s
+  builds), reproducing the CP4542 allocation table exactly.
+  fts110multi-race took 125.51s (58.63/60.64s builds). Both arms
+  passed 47 public cases and seven extra checks. Verified scratch
+  absent. Catalog audit mapped 1038 IDs with zero eligible.
+- [ ] Run fts110multi-paired schedule 002 after FTS-205 and host
+  recovery. Load 20.06/19.73/17.82 exceeded eight. No production
+  changes or speed claims. See BENCHMARK.md CP4543 for gates.

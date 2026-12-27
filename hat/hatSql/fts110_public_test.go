@@ -53,7 +53,7 @@ func fts110Queries() []fts110Query {
 	}
 	sparse.Add(0, 8191, 8192)
 	rows := []Row{{"lhs": dense, "rhs": sparse}}
-	return append(queries,
+	queries = append(queries,
 		fts110Query{name: "mixed", sql: "BITMAP_COUNT(BITMAP_AND(lhs, rhs))", rows: rows, want: int64(2)},
 		fts110Query{name: "reverse", sql: "BITMAP_COUNT(BITMAP_XOR(rhs, lhs))", rows: rows, want: int64(8191)},
 		fts110Query{name: "nested", sql: "BITMAP_COUNT(BITMAP_OR(lhs, BITMAP_XOR(lhs, rhs)))", rows: rows, want: int64(8193)},
@@ -66,6 +66,18 @@ func fts110Queries() []fts110Query {
 		fts110Query{name: "leftError", sql: "BITMAP_COUNT(BITMAP_AND(lhs, rhs))", rows: []Row{{"lhs": "bad", "rhs": int64(9)}},
 			failure: "expected bitmap value, got string"},
 	)
+	for _, tc := range fts110MultiPairs() {
+		for _, op := range []string{"AND", "OR", "XOR"} {
+			queries = append(queries, fts110Query{
+				name: tc.name + op,
+				sql:  "BITMAP_COUNT(BITMAP_" + op + "(lhs, rhs))",
+				rows: []Row{{"lhs": tc.l, "rhs": tc.r}},
+				want: int64(sqlCombineBitmaps("BITMAP_"+op, tc.l, tc.r).Count()),
+				expr: fts110CountExpr(op, tc.l, tc.r),
+			})
+		}
+	}
+	return queries
 }
 
 func (q fts110Query) execute() (SQLQueryResult, error) {

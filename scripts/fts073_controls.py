@@ -543,10 +543,14 @@ FTS110CONTAINERS = replace(
     required=(*FTS110.required, "FTS110Containers"), quiet_core=True, core_intervals=12, wait_after_build=True,
     test_pattern=FTS110.test_pattern.replace("FTS110Public|", "FTS110Containers|FTS110Public|"))
 
+FTS110_MULTI_CASES = tuple(shape + op for shape in ("four", "late", "alias", "mixed", "fallback")
+                           for op in ("AND", "OR", "XOR"))
 FTS110MULTI = replace(
-    FTS110CONTAINERS, candidate="multiCount", receipt=Path("recovery-artifacts/fts110multi-001/controls.jsonl"),
-    required=(*FTS110CONTAINERS.required, "FTS110Multi"),
-    test_pattern=FTS110CONTAINERS.test_pattern.replace("FTS110Containers|", "FTS110Multi|FTS110Containers|"))
+    FTS110CONTAINERS, candidate="multiCount", receipt=Path("recovery-artifacts/fts110multi-002/controls.jsonl"),
+    cells=FTS110.cells + FTS110_MULTI_CASES,
+    required=(*FTS110CONTAINERS.required, "FTS110Multi", "FTS110MultiPublicCounts"),
+    test_pattern=FTS110CONTAINERS.test_pattern.replace(
+        "FTS110Containers|", "FTS110MultiPublicCounts|FTS110Multi|FTS110Containers|"))
 
 FTS109_TARGETS = ("overlap", "disjoint", "maxRow", "sameRows")
 FTS109 = Protocol(
@@ -929,7 +933,7 @@ def stable(pairs, cell=None, spec=BITMAP):
             if (spec.benchmark, spec.candidate) == (FTS110CONTAINERS.benchmark, FTS110CONTAINERS.candidate):
                 targets = (*targets, *FTS110_CASES[12:15], *FTS110_CASES[18:21])
             if (spec.benchmark, spec.candidate) == (FTS110MULTI.benchmark, FTS110MULTI.candidate):
-                targets = FTS110_CASES[:21]
+                targets = FTS110_CASES[:21] + FTS110_MULTI_CASES[:12]
             if spec.benchmark == RPD206.benchmark and spec.candidate == RPD206.candidate:
                 targets = ("zero",)
             elif spec.benchmark == FTS167WIDTH.benchmark and spec.candidate == FTS167WIDTH.candidate:
@@ -3929,8 +3933,10 @@ def container_count_overlay(tmp):
 def multi_count_overlay(tmp):
     overlay = container_count_overlay(tmp)
     fixture = Path("hat/hatSql/fts110_multi_test.go")
-    if hashlib.sha256(fixture.read_bytes()).hexdigest() != "e92280fbc2aa0efa4d281376d2fa1bb242afcb7a9722f0ca2c70ec1961371649":
-        raise RuntimeError("review multi-container fixture against CP4542")
+    public = fixture.with_name("fts110_public_test.go")
+    if (hashlib.sha256(fixture.read_bytes()).hexdigest() != "caa82a512e38715160b93d3b1e559c88524f4c083362eb75f740dee977ddc817"
+            or hashlib.sha256(public.read_bytes()).hexdigest() != "c466a3372933b70e757f06e5bd49aa7714c2bd9c53ada122c5633a3abd494d98"):
+        raise RuntimeError("review multi-container fixtures against CP4543")
     # Extend the hash-checked CP4541 helper only in the private overlay.
     # Each high key matches once. Bound the new nested visits at 4 x 4.
     helper = Path(tmp) / "fts110_count.go"

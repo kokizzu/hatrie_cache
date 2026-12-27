@@ -56377,3 +56377,32 @@ lower median time and median paired ratio on CP4541's 18 targets
 plus crossing AND, OR and XOR. Cap remaining regressions at 5%.
 The five focused fixtures above measure allocations only. Timing
 and bytes remain unverified.
+
+## CP4543 — 2026-12-28 SGT — SQL bitmap coverage for bounded scans
+
+Schedule fts110multi-002 supersedes the unrun CP4542 schedule 001.
+The 32 original workloads had only one shape crossing a container
+boundary on both sides. A successful result could have missed costs
+at the four-key cap or the five-key fallback. The 15 additional
+workloads reuse CP4542 operands through ExecuteSQLQuery and check
+the materialized reference against independent fixed counts.
+
+| Shape | AND | OR | XOR | Timing requirement |
+| --- | ---: | ---: | ---: | --- |
+| four | 4100 | 24578 | 20478 | ≥10% faster |
+| late | 1 | 6 | 5 | ≥10% faster |
+| alias | 12291 | 12291 | 0 | ≥10% faster |
+| mixed | 2 | 16389 | 16387 | ≥10% faster |
+| fallback | 3 | 12293 | 12290 | ≤5% slower |
+
+These are expected cardinalities. The 15 new subbenchmarks time
+prebuilt evaluator expressions, excluding fixture setup and query
+parsing. The 32 original cells keep their workloads. The CP4542
+allocation table and chart reproduced exactly on both arms.
+
+Use `make fts110multi-paired` only after FTS-205 and host recovery.
+Require all 47 unchanged controls before comparison. Keep CP4542's
+eight alternating 200 ms pairs, stability and core checks. Apply the
+10% gate to 33 targets and the 5% limit to the other 14 cases on both
+median time and median paired ratio. Reject any per-pair increase in
+bytes or allocations. No timing or production change in this checkpoint.

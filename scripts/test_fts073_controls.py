@@ -1495,9 +1495,12 @@ class Controls(unittest.TestCase):
     def test_sql_multi_count(self):
         spec = gate.FTS110MULTI
         self.assertNotEqual(spec.receipt, gate.FTS110CONTAINERS.receipt)
-        self.assertEqual(spec.cells, gate.FTS110.cells)
+        extra = tuple(shape + op for shape in ("four", "late", "alias", "mixed", "fallback")
+                      for op in ("AND", "OR", "XOR"))
+        self.assertEqual(spec.cells, gate.FTS110.cells + extra)
+        self.assertEqual(spec.receipt.parent.name, "fts110multi-002")
         self.assertIn("FTS110Multi", spec.required)
-        self.check_position_gate(spec, gate.multi_count_overlay, gate.FTS110_CASES[:21], count=32)
+        self.check_position_gate(spec, gate.multi_count_overlay, gate.FTS110_CASES[:21] + extra[:12], count=47)
 
     def test_sql_container_count(self):
         spec = gate.FTS110CONTAINERS
