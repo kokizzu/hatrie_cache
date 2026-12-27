@@ -20,6 +20,25 @@ func TestSQLPostingTailMemory(t *testing.T) {
 	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("need complete allocation sampling and a single P")
 	}
+	rows, want := postingFixture(t, shape)
+	var index sqlJSONTextIndex
+	if err := refreshSQLJSONTextIndexSourceRows(&index, "body", sqlJSONSource{raw: "fixture"}, rows); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(index.tokens, want) || !reflect.DeepEqual(index.tokenKeys, sortedSQLTextTokenKeys(want)) {
+		t.Fatal("refresh differs from TextTokens")
+	}
+	allocated, held := postingRefreshBytes(t)
+	runtime.KeepAlive(index)
+	index = sqlJSONTextIndex{}
+	total, released := postingRefreshBytes(t)
+	if total != allocated || held <= 0 || held > allocated || released != 0 {
+		t.Fatalf("invalid profile allocated=%d held=%d total=%d remaining=%d", allocated, held, total, released)
+	}
+	t.Logf("posting-memory %s %d %d %d", shape, allocated, held, released)
+}
+
+func postingFixture(t testing.TB, shape string) ([]SQLRow, map[string][]int) {
 	rows := make([]SQLRow, 10000)
 	if shape == "fold" {
 		rows = rows[:32]
@@ -28,7 +47,7 @@ func TestSQLPostingTailMemory(t *testing.T) {
 	for i := range rows {
 		var body string
 		switch shape {
-		case "prefix":
+		case "prefix", "reuse":
 			body = "ordinary database record"
 			if i%100 == 0 {
 				body = "cacheable target record"
@@ -51,21 +70,7 @@ func TestSQLPostingTailMemory(t *testing.T) {
 			want[term] = append(want[term], i)
 		}
 	}
-	var index sqlJSONTextIndex
-	if err := refreshSQLJSONTextIndexSourceRows(&index, "body", sqlJSONSource{raw: "fixture"}, rows); err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(index.tokens, want) || !reflect.DeepEqual(index.tokenKeys, sortedSQLTextTokenKeys(want)) {
-		t.Fatal("refresh differs from TextTokens")
-	}
-	allocated, held := postingRefreshBytes(t)
-	runtime.KeepAlive(index)
-	index = sqlJSONTextIndex{}
-	total, released := postingRefreshBytes(t)
-	if total != allocated || held <= 0 || held > allocated || released != 0 {
-		t.Fatalf("invalid profile allocated=%d held=%d total=%d remaining=%d", allocated, held, total, released)
-	}
-	t.Logf("posting-memory %s %d %d %d", shape, allocated, held, released)
+	return rows, want
 }
 
 func postingRefreshBytes(t *testing.T) (allocated, live int64) {

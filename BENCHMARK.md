@@ -57730,3 +57730,23 @@ warmup. Require identical control resources, control ratios within 5%,
 max/min ≤1.05 per arm and ratio series, no byte or allocation growth
 and both CPU and wall median ratios ≤0.90 on prefix and repeat, ≤1.05
 elsewhere. Stop on first failure. No timing performed here.
+
+## CP4584 — SQL text refresh paired controls, 2026-12-28
+
+make -s sql-posting-tail-parity compiled primary and postingTail
+and verified seven workloads and five additional checks per build.
+The six CP4583 heap fixtures share their generator with the timing
+plan. Each rebuild advances a tracked generation. Reuse keeps the
+prefix generation fixed. A positions sentinel detects unnecessary
+rebuilds. Check postings and sorted keys outside the measured loop.
+
+After the existing FTS-205 receipt check and host recovery, run
+make -s sql-posting-tail-paired exclusively on synchronized master.
+Keep CP4583 limits. Each receipt measurement records wall ns/op,
+process user plus system CPU ns/op, bytes/op and allocations/op in
+that order. Control pairs must match both resource counts exactly.
+Check both time series and paired ratios for instability after each
+pair. Apply the median limits after eight pairs. All seven unchanged
+controls must finish before trial warmup. Preserve controls.jsonl
+and comparison.jsonl under recovery-artifacts/sql-posting-tail-001.
+Dispatch verified by dry run only. No timing or production changes.

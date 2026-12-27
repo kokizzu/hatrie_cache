@@ -40,7 +40,7 @@ func row50SwitchIndex(t *testing.T, pattern string) (*HatTrie, []int) {
 	return trie, want
 }
 
-func row50CPU(t *testing.T) int64 {
+func row50CPU(t testing.TB) int64 {
 	var usage syscall.Rusage
 	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &usage); err != nil {
 		t.Fatal(err)

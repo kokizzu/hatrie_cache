@@ -75229,6 +75229,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   build. Six pairs matched postings, sorted keys and retained bytes.
   Five allocated fewer bytes, one tied. No residual refresh bytes.
   Scratch removed, cleanup audit zero. See BENCHMARK.md.
-- [ ] Implement the paired CPU checks before timing. FTS-205 and
+- [x] CP4584 implemented the paired CPU checks. FTS-205 and
   host recovery must precede timing. Load 11.73/14.28/14.11 exceeded
   eight. Production unchanged.
+
+## CP4584 — 2026-12-28 05:20 SGT — SQL posting-tail controls
+
+- [x] test-fts073-controls failed on the missing schedule in 19.94s.
+  After implementation all 210 passed in 11.37s. All 19 checks in
+  test-sql-secondary-controls passed in 1.29s. Secondary batch tests
+  passed 33 cases in 2.30s after quoting the shell pattern.
+- [x] sql-posting-tail-parity passed seven workloads and five extra
+  checks per arm in 33.74s including 16.17s and 16.63s builds.
+  Cleanup checks returned zero, exact receipt exclusions verified.
+- [ ] Run sql-posting-tail-paired 001 once after FTS-205 and host
+  recovery. No FTS-205 receipt yet. Load 12.55/13.40/13.77 exceeded
+  eight. Only dispatch and synthetic controls ran. See BENCHMARK.md.

@@ -1,3 +1,7 @@
+.PHONY: sql-posting-tail-parity sql-posting-tail-paired
+sql-posting-tail-parity sql-posting-tail-paired:
+	python3 -B scripts/sql_posting_tail.py --plan $(subst sql-posting-tail-,,$@)
+
 .PHONY: test-sql-text-posting-tail-memory
 test-sql-text-posting-tail-memory:
 	python3 -B scripts/sql_posting_tail.py --memory

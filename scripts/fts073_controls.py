@@ -868,6 +868,15 @@ JOURNAL_SAVINGS = {
     JRN003.benchmark: (512, 64),
 }
 
+SQL_POSTING = Protocol(
+    "BenchmarkSQLPostingTail", ("prefix", "repeat", "mixed", "empty", "distinct", "fold", "reuse"),
+    Path("recovery-artifacts/sql-posting-tail-001/controls.jsonl"), "TestSQL",
+    ("TextPostingTailRefresh", "TextPostingTail", "JSONTextIndexAcceleratesTokenContains",
+     "TextPhraseIndexMatchesAndRefreshes", "TextPrefixResolverRefreshesAndNormalizes"),
+    package="./hat/hatCache", parity_prefix="PostingTailPlan/", candidate="postingTail",
+    test_pattern="^TestSQL(PostingTailPlan|TextPostingTail(Refresh)?$|JSONTextIndexAcceleratesTokenContains|TextPhraseIndexMatchesAndRefreshes|TextPrefixResolverRefreshesAndNormalizes)",
+    duration="200ms", pairs=8, quiet_core=True, core_intervals=12, wait_after_build=True)
+
 STRICT_TARGETS = {
     FTS204.benchmark: FTS204.cells[:4],
     PREFIX_SCAN.benchmark: ("early", "late", "miss", "repeat", "mixed"),
@@ -988,6 +997,13 @@ def postbuild_ready_samples():
 
 def parse(output, cell, spec=FTS073):
     lines = [line for line in output.splitlines() if line.startswith("Benchmark")]
+    if spec == SQL_POSTING:
+        pattern = (rf"{spec.benchmark}/{re.escape(cell)}\s+[1-9]\d*\s+([\d.]+) ns/op"
+                   r"\s+([\d.]+) cpu-ns/op\s+(\d+) B/op\s+(\d+) allocs/op\s*")
+        match = re.fullmatch(pattern, lines[0]) if len(lines) == 1 else None
+        if not match or not all(0 < float(match[i]) < math.inf for i in (1, 2)):
+            raise ValueError("invalid SQL refresh sample")
+        return float(match[1]), float(match[2]), int(match[3]), int(match[4])
     pattern = (rf"{spec.benchmark}/{re.escape(cell)}\s+[1-9]\d*\s+([\d.]+) ns/op"
                r"\s+(\d+) B/op\s+(\d+) allocs/op\s*")
     match = re.fullmatch(pattern, lines[0]) if len(lines) == 1 else None
@@ -1001,9 +1017,35 @@ def parse(output, cell, spec=FTS073):
     return ns, int(match[2]), int(match[3])
 
 
+def posting_stable(pairs, cell):
+    if not pairs or (cell is not None and cell not in SQL_POSTING.cells):
+        return False
+    controls = cell is None
+    for left, right in pairs:
+        if controls and left[2:] != right[2:]:
+            return False
+        if any(right[i] > left[i] for i in (2, 3)):
+            return False
+    for i in (0, 1):
+        a = [left[i] for left, _ in pairs]
+        b = [right[i] for _, right in pairs]
+        ratios = [y / x for x, y in zip(a, b)]
+        if any(max(values) / min(values) > 1.05 for values in (a, b, ratios)):
+            return False
+        if controls and not all(0.95 <= ratio <= 1.05 for ratio in ratios):
+            return False
+        if not controls and len(pairs) == SQL_POSTING.pairs:
+            limit = 0.90 if cell in ("prefix", "repeat") else 1.05
+            if median(ratios) > limit or median(b) > limit * median(a):
+                return False
+    return True
+
+
 def stable(pairs, cell=None, spec=BITMAP):
     if len(pairs) != spec.pairs:
         return False
+    if spec == SQL_POSTING:
+        return posting_stable(pairs, cell)
     left, right = zip(*pairs)
     a = [row[0] for row in left]
     b = [row[0] for row in right]
@@ -1172,6 +1214,8 @@ def schedule(path, measure, check, metadata, spec=FTS073, visitor=None):
                         record(cell=cell, pair=pair, arm=arm, measurement=values[arm])
                     record(cell=cell, pair=pair, host=check())
                     pairs.append((values["A"], values["B"]))
+                    if spec == SQL_POSTING and not posting_stable(pairs, cell if visitor else None):
+                        break
                 results[cell] = stable(pairs, cell if visitor is not None else None, spec)
                 if (spec.benchmark in STRICT_TARGETS or spec.quiet_core) and not results[cell]:
                     remaining = spec.cells[len(results):]
@@ -4902,6 +4946,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    SQL_POSTING.benchmark,
     FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
     FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,

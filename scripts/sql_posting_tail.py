@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import time
 
-from fts073_controls import write_position_overlay
+from fts073_controls import SQL_POSTING, paired_binaries, write_position_overlay
 
 
 def overlay(tmp):
@@ -74,10 +74,23 @@ def memory():
             print(arm, "total seconds", round(time.monotonic() - start, 2), flush=True)
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--memory", action="store_true")
-    if parser.parse_args().memory:
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--memory", action="store_true")
+    group.add_argument("--plan", choices=("parity", "paired"))
+    args = parser.parse_args()
+    if args.plan:
+        os.umask(0o077)
+        if args.plan == "paired":
+            from sql_secondary_controls import require_fts205
+            require_fts205()
+        raise SystemExit(0 if paired_binaries(SQL_POSTING, overlay, parity_only=args.plan == "parity") else 1)
+    if args.memory:
         memory()
     else:
         race()
+
+
+if __name__ == "__main__":
+    main()

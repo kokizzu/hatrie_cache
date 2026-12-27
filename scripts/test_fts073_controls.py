@@ -7,11 +7,61 @@ from unittest.mock import Mock, patch
 
 import fts073_controls as gate
 import sql_prefix_stream as prefix
+import sql_posting_tail
+import sql_secondary_controls
 import delta_single
 import phrase_upsert_frames as phrase
 
 
 class Controls(unittest.TestCase):
+    def test_sql_posting_tail_prerequisite(self):
+        with (patch("sys.argv", ["plan", "--plan", "paired"]),
+              patch.object(sql_posting_tail.os, "umask"),
+              patch.object(sql_secondary_controls, "require_fts205", side_effect=RuntimeError("pending")),
+              patch.object(sql_posting_tail, "paired_binaries") as run,
+              self.assertRaisesRegex(RuntimeError, "pending")):
+            sql_posting_tail.main()
+        run.assert_not_called()
+
+    def test_sql_posting_tail_plan(self):
+        spec = gate.SQL_POSTING
+        self.assertEqual(spec.cells, ("prefix", "repeat", "mixed", "empty", "distinct", "fold", "reuse"))
+        self.assertEqual((spec.duration, spec.pairs, spec.core_intervals), ("200ms", 8, 12))
+        self.assertTrue(spec.quiet_core and spec.wait_after_build)
+        line = "BenchmarkSQLPostingTail/prefix 100 100 ns/op 80.2 cpu-ns/op 32 B/op 1 allocs/op"
+        self.assertEqual(gate.parse(line, "prefix", spec), (100, 80.2, 32, 1))
+        for bad in ("", "0 cpu-ns/op", "nan cpu-ns/op"):
+            with self.assertRaises(ValueError):
+                gate.parse(line.replace("80.2 cpu-ns/op", bad), "prefix", spec)
+        base = (100, 100, 32, 1)
+        for cell in spec.cells:
+            limit = 90 if cell in ("prefix", "repeat") else 105
+            good = (limit, limit, 32, 1)
+            self.assertTrue(gate.stable([(base, good)]*8, cell, spec))
+            for i in range(4):
+                bad = list(good)
+                bad[i] += 1
+                self.assertFalse(gate.stable([(base, bad)]*8, cell, spec))
+        with tempfile.TemporaryDirectory() as tmp:
+            sample = Mock(side_effect=[base]*len(spec.cells) + [base, (100, 94, 32, 1)])
+            path = Path(tmp) / "controls.jsonl"
+            self.assertFalse(gate.json_schedule(path, sample, dict, {}, spec))
+            self.assertEqual(sample.call_count, len(spec.cells)+2)
+            self.assertFalse(path.with_name("comparison.jsonl").exists())
+        with tempfile.TemporaryDirectory() as tmp:
+            calls = []
+
+            def measure(name):
+                calls.append(name)
+                return base if name.endswith("/primary") else (90, 90, 32, 1)
+
+            path = Path(tmp) / "controls.jsonl"
+            self.assertTrue(gate.json_schedule(path, measure, dict, {}, spec))
+            count = len(spec.cells) * (1 + 2 * spec.pairs)
+            self.assertTrue(all(name.endswith("/primary") for name in calls[:count]))
+            self.assertEqual(calls[count:count+2], ["prefix/primary", "prefix/postingTail"])
+            self.assertEqual(len(calls), count + len(spec.cells) * (2 + 2 * spec.pairs))
+
     def test_result_schedule(self):
         spec = phrase.RESULT
         self.assertEqual(spec.receipt.parent.name, "chu13result-001")
