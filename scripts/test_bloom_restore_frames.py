@@ -10,6 +10,18 @@ import sql_posting_tail as posting
 
 
 class RetentionTests(unittest.TestCase):
+    def test_controlled_profiles(self):
+        base = {"x": (32, 16), "y": (32, 16)}
+        rows, _ = posting.retention_pairs(lambda: (64, 32))
+        self.assertTrue(posting.stable_profiles(rows, [base] * 16))
+        for change in ({"x": (64, 32)}, {"x": (32, 32), "y": (32, 0)},
+                       {"x": (48, 16), "y": (16, 16)}):
+            self.assertFalse(posting.stable_profiles(rows, [base] * 15 + [change]))
+        self.assertFalse(posting.stable_profiles(rows, [base] * 15))
+        for sample in ((80, 32), (64, 48)):
+            changed = rows[:-1] + [("BA", sample, (64, 32))]
+            self.assertFalse(posting.stable_profiles(changed, [base] * 16))
+
     def test_profile_sites_reconcile(self):
         row = "posting-site append:1:2:16 32 16\n"
         output = row * 2 + "posting-site map:3:4:48 48 0\n"

@@ -58273,3 +58273,40 @@ control variation to tiny allocation accounting at that append. It
 cannot establish which site changed in the old uninstrumented trial.
 The zero-range gate still fails. Keep 004 closed, count all bytes and
 require stable controls before comparing any new candidate.
+
+## CP4604 — Controlled SQL posting heap baseline, 2026-12-28
+
+Run `make -s control-sql-posting-retention`. Go 1.26.11 linux/amd64,
+2973ba2fb with test instrumentation. SHA256 after build and each shape
+`053c3f038555d92f2606726ec371373079e375bfdba124108d56868cbfbfe636`.
+Apply CP4567 fixture isolation to CP4603. In each fresh single-P
+process use GOGC=off, GOMEMLIMIT=off and memprofilerate=1. After
+fixture construction force GC and read MemStats. Reject a collection
+during refresh. Reuse includes the initial build and a second call
+with the same raw source, checking positionsReady survives. The
+other inputs build once. Preserve all CP4603 accounting and parity checks.
+
+Eight alternating AB/BA pairs per input on one binary. Stop at the
+first shape with any difference in allocated or held totals or any
+site. All 160 processes passed with zero bytes after release.
+Each row gives the exact values for every process on that input.
+Seconds cover the 16 processes and binary verification, not query latency.
+
+| Input | Allocated B | Held B | Sites | Seconds | Held (~100 kB/block) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| distinct | 3369832 | 1369280 | 36 | 7.16 | ██████████████ |
+| prefix | 2037440 | 297440 | 23 | 3.68 | ███ |
+| reuse | 2037440 | 297440 | 23 | 3.7 | ███ |
+| repeat | 47195680 | 197040 | 27 | 7.59 | ██ |
+| mixed | 3313328 | 295392 | 24 | 4.53 | ███ |
+| empty | 48 | 48 | 1 | 2.88 | · |
+| fold | 2100128 | 66208 | 11 | 2.43 | █ |
+| eight | 10862264 | 787376 | 30 | 6.43 | ████████ |
+| nine | 11859912 | 885696 | 30 | 6.64 | █████████ |
+| many | 10463608 | 537560 | 27 | 2.91 | █████ |
+
+Distinct was stable at the higher of the two CP4603 totals.
+This qualifies the controlled heap method for a new comparison only.
+Recheck controls with the matched primary build before a trial.
+Keep default-runtime checks, stack, race and CPU gates independent.
+No retry of 004 or speedup claim.

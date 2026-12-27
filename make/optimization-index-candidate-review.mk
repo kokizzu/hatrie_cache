@@ -76,6 +76,10 @@ test-sql-position-memory test-sql-position-race:
 sql-posting-tail-parity sql-posting-tail-paired:
 	python3 -B scripts/sql_posting_tail.py --plan $(subst sql-posting-tail-,,$@)
 
+.PHONY: control-sql-posting-retention
+control-sql-posting-retention:
+	python3 -B scripts/sql_posting_tail.py --controlled-retention
+
 .PHONY: attribute-sql-posting-retention
 attribute-sql-posting-retention:
 	python3 -B scripts/sql_posting_tail.py --attribute-retention

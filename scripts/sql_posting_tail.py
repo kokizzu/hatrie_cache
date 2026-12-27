@@ -321,6 +321,8 @@ def profile_sample(binary, tmp, env, test, shape, profiles=None):
     if result.returncode:
         raise RuntimeError(result.stdout)
     totals = parse_profile(result.stdout, test, shape)
+    if env.get("SQL_POSTING_CONTROL") == "1" and f"posting-controlled {shape}\n" not in result.stdout:
+        raise RuntimeError("missing controlled refresh confirmation")
     if profiles is not None:
         profiles.append(profile_sites(result.stdout, totals))
     return totals
@@ -336,7 +338,13 @@ def retention_pairs(sample):
     return rows, max(held) - min(held)
 
 
-def calibrate_retention(attribute=False):
+def stable_profiles(rows, profiles):
+    return (len(rows) == 8 and len(profiles) == 16
+            and all(a == b == rows[0][1] for _, a, b in rows)
+            and all(profile == profiles[0] for profile in profiles))
+
+
+def calibrate_retention(attribute=False, controlled=False):
     with tempfile.TemporaryDirectory(prefix="sql-posting-tail-") as tmp:
         try:
             binary = Path(tmp) / "refresh.test"
@@ -346,22 +354,35 @@ def calibrate_retention(attribute=False):
                            check=True, env=env)
             digest = hashlib.sha256(binary.read_bytes()).hexdigest()
             print("build", round(time.monotonic() - start, 2), digest, flush=True)
-            profiles = [] if attribute else None
-            env["SQL_POSTING_SITES"] = "1" if attribute else "0"
-            rows, spread = retention_pairs(partial(profile_sample, binary, tmp, env,
-                                                    "TestSQLPostingTailMemory", "distinct", profiles))
-            if hashlib.sha256(binary.read_bytes()).hexdigest() != digest:
-                raise RuntimeError("calibration binary changed")
-            for order, a, b in rows:
-                print(order, *a, *b, b[1] - a[1])
-            print("held range", spread, "stable", spread == 0)
-            if attribute:
+            shapes = ["distinct"]
+            env["SQL_POSTING_CONTROL"] = "1" if controlled else "0"
+            if controlled:
+                env.update(GOGC="off", GOMEMLIMIT="off")
+                shapes.extend(("prefix", "reuse", "repeat", "mixed", "empty", "fold", "eight", "nine", "many"))
+            env["SQL_POSTING_SITES"] = "1" if attribute or controlled else "0"
+            for shape in shapes:
+                started = time.monotonic()
+                profiles = [] if attribute or controlled else None
+                rows, spread = retention_pairs(partial(profile_sample, binary, tmp, env,
+                                                        "TestSQLPostingTailMemory", shape, profiles))
+                if hashlib.sha256(binary.read_bytes()).hexdigest() != digest:
+                    raise RuntimeError("calibration binary changed")
+                for order, a, b in rows:
+                    print(order, *a, *b, b[1] - a[1])
+                print("held range", spread, "stable", spread == 0)
+                if profiles is None:
+                    continue
                 keys = sorted(set().union(*profiles))
                 print("sites", len(keys), "in process order")
                 for key in keys:
                     values = [profile.get(key, (0, 0)) for profile in profiles]
                     if len(set(values)) > 1:
                         print("varying", key, *(f"{a}/{h}" for a, h in values))
+                if controlled:
+                    stable = stable_profiles(rows, profiles)
+                    print("control", shape, stable, round(time.monotonic() - started, 2), flush=True)
+                    if not stable:
+                        raise RuntimeError(f"unstable controlled profile: {shape}")
         finally:
             print("cleanup_preview", tmp, flush=True)
 
@@ -396,6 +417,7 @@ def main():
     group.add_argument("--memory", action="store_true")
     group.add_argument("--calibrate-retention", action="store_true")
     group.add_argument("--attribute-retention", action="store_true")
+    group.add_argument("--controlled-retention", action="store_true")
     plans = ("parity", "paired", "frames")
     group.add_argument("--position-row", choices=("memory", "race", *plans))
     group.add_argument("--row", choices=("memory", "race", *plans))
@@ -404,8 +426,8 @@ def main():
     group.add_argument("--position", choices=("memory", "race", *plans))
     group.add_argument("--plan", choices=plans)
     args = parser.parse_args()
-    if args.calibrate_retention or args.attribute_retention:
-        return calibrate_retention(args.attribute_retention)
+    if args.calibrate_retention or args.attribute_retention or args.controlled_retention:
+        return calibrate_retention(args.attribute_retention, args.controlled_retention)
     if args.parts:
         return composite(args.parts, SQL_PARTS, parts_overlay)
     if args.composite:

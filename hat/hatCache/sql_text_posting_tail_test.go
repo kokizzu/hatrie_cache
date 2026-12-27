@@ -22,8 +22,31 @@ func TestSQLPostingTailMemory(t *testing.T) {
 	}
 	rows, want := postingFixture(t, shape)
 	var index sqlJSONTextIndex
-	if err := refreshSQLJSONTextIndexSourceRows(&index, "body", sqlJSONSource{raw: "fixture"}, rows); err != nil {
+	source := sqlJSONSource{raw: "fixture"}
+	controlled := os.Getenv("SQL_POSTING_CONTROL") == "1"
+	var before, after runtime.MemStats
+	if controlled {
+		if os.Getenv("GOGC") != "off" || os.Getenv("GOMEMLIMIT") != "off" {
+			t.Fatal("controlled profile requires automatic GC disabled")
+		}
+		runtime.GC()
+		runtime.ReadMemStats(&before)
+	}
+	if err := refreshSQLJSONTextIndexSourceRows(&index, "body", source, rows); err != nil {
 		t.Fatal(err)
+	}
+	if controlled {
+		if shape == "reuse" {
+			index.positionsReady = true
+			if err := refreshSQLJSONTextIndexSourceRows(&index, "body", source, rows); err != nil || !index.positionsReady {
+				t.Fatal("expected current index reuse")
+			}
+		}
+		runtime.ReadMemStats(&after)
+		if after.NumGC != before.NumGC {
+			t.Fatal("collection during controlled refresh")
+		}
+		t.Log("posting-controlled", shape)
 	}
 	if !reflect.DeepEqual(index.tokens, want) || !reflect.DeepEqual(index.tokenKeys, sortedSQLTextTokenKeys(want)) {
 		t.Fatal("refresh differs from TextTokens")

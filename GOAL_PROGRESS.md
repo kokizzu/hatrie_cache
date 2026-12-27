@@ -75512,3 +75512,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   18.84s build. All 16 profiles reconciled. Only the tiny allocator
   under the posting append varied by 16 B. See BENCHMARK.md.
   Verified cleanup. No production changes, timings or adoption.
+
+## CP4604 — 2026-12-28 06:53 SGT — Controlled SQL posting heap
+
+- [x] make -s test-rpd197-frames failed the missing stability check
+  in 0.54s then passed 92 tests in 0.62s. Go formatting clean.
+- [x] control-sql-posting-retention via heavy ran 67.59s including
+  19.31s build. All ten workloads stable across 160 fresh processes,
+  including every site and both byte totals. BENCHMARK.md records
+  all inputs. Scratch verified absent. No production or catalog change.
+- [ ] Use matched controls for a distinct future candidate. Keep 004
+  closed. CPU trials still require host recovery.
