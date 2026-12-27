@@ -51013,3 +51013,36 @@ one 6 +0.1%
 one 7 +0.1%
 one 8 +0.5%
 ```
+
+### CP4363 — FTS-159 single-token validation — 2026-12-27
+
+Lucene Analyzer.normalize checks for a second token. Hatrie can
+recognize one at its first letter or digit. Save the first span
+and lowercase only after validating the whole input. The FTS-151
+classifier trial stays closed. No prior rejection of deferred
+single-token normalization was found. No application traffic mix
+is established for this public API.
+
+RowsForTokenInto with reusable destination on bb57167f9, measured
+with AllocsPerRun(5). One block per saved allocation, dot for ties.
+
+| Input | Primary | Deferred | Saved |
+| --- | ---: | ---: | --- |
+| pair | 1 | 0 | █ |
+| long | 0 | 0 | · |
+| broken | 1 | 0 | █ |
+| plain | 0 | 0 | · |
+| upper | 1 | 1 | · |
+| wrapped | 1 | 1 | · |
+| unicode | 0 | 0 | · |
+| missing | 0 | 0 | · |
+
+After parity and race checks run fts159-paired on clean synchronized
+master. Schedule 001 uses one pinned CPU, all loads below eight,
+at most eight runnable and eight alternating 200 ms pairs per input
+per phase after warmup. Cap max/min at 1.05 for arms and paired
+ratios. Require all unchanged ratios within 5% with identical bytes
+and allocations. Only then require median time and median paired
+ratio at most 0.90 times baseline on pair, long and broken, at most
+1.05 elsewhere and no extra bytes or allocations per pair. Stop at
+the first failed gate. Check valid traffic separately before adoption.

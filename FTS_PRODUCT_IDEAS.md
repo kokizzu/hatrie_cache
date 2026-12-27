@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 158 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 159 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -173,6 +173,7 @@ are not Hatrie measurements.
 | FTS-156 | [Tantivy Limit source terms with a score heap](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/more_like_this/more_like_this.rs) | max_query_terms limits expansion using a reverse heap. | Excluded. A bound of 25 or 26 loses rows in a 32-term disjunction. |
 | FTS-157 | [Tantivy Normalize boosts by the best term](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/more_like_this/more_like_this.rs) | create_query divides each boosted weight by the highest score. | Excluded. A lone term would have the same boost after repetition. The public score increases. |
 | FTS-158 | [Tantivy Skip terms absent from the corpus](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/more_like_this/more_like_this.rs) | create_score_term skips zero document frequency before scoring. | Represented. MatchRankedInto already skips unknown term IDs and returns identical rows and scores. |
+| FTS-159 | [Lucene Analyzer.normalize checks for a second token](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/analysis/Analyzer.java) | Reject a second word at its first rune in tokenPostingsSingleToken and delay lowercasing until exactly one span remains. | Hold for timing and bytes. FTS-049 changes lowercase execution and FTS-151 changes rune classification. Keep both paths unchanged. |
 
 ## Screen result
 
@@ -445,6 +446,7 @@ CP4339 adds token character classification for 151 rows.
 CP4345 adds hierarchical facet tokenization for 152 rows.
 CP4356 adds bounded interior matching for 153 rows.
 CP4361 adds five Tantivy MoreLikeThis decisions for 158 rows.
+CP4363 adds single-token validation for 159 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

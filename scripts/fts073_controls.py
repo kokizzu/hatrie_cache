@@ -178,6 +178,14 @@ FTS151 = Protocol(
     package="./hat/hatDataStructure", parity_prefix="FTS151Classes/", candidate="classes", duration="200ms", pairs=8,
     test_pattern="^Test(FTS151|CH025TokenPostingsIndex(Search|Normalization|Deduplicates|Concurrent))")
 
+FTS159 = replace(
+    FTS151, benchmark="BenchmarkFTS159Single",
+    cells=("pair", "long", "broken", "plain", "upper", "wrapped", "unicode", "missing"),
+    receipt=Path("recovery-artifacts/fts159-001/controls.jsonl"),
+    required=FTS151.required + ("FTS159Boundaries",),
+    parity_prefix="FTS159Single/", candidate="deferred",
+    test_pattern=FTS151.test_pattern.replace("FTS151", "FTS151|FTS159"))
+
 FTS150 = Protocol(
     "BenchmarkFTS150Positions", ("wide", "repeated", "boundary", "above", "large", "tiny", "single", "missing"),
     Path("recovery-artifacts/fts150-001/controls.jsonl"), "Test",
@@ -479,6 +487,7 @@ STRICT_TARGETS = {
     RPD186.benchmark: ("kilo", "tail", "mixed"),
     RPD197.benchmark: ("partial", "medium", "large"),
     FTS151.benchmark: ("numeric", "identifiers", "punctuation"),
+    FTS159.benchmark: ("pair", "long", "broken"),
     FTS150.benchmark: ("wide", "repeated", "boundary"),
     FTS149.benchmark: ("run", "alternating", "dense"),
     FTS148.benchmark: ("interleaved", "overlap", "separate"),
@@ -1692,6 +1701,43 @@ func snapshotBatches(source map[string]*batchHistogram) map[string]HistogramSnap
     return write_position_overlay(tmp, source, text)
 
 
+def single_token_overlay(tmp):
+    source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("fts159_single_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "324ba0eef678dedbf6ce1976e1c32e9086f652a1d2b8855a1aac3d72e00ca462"
+            or hashlib.sha256(fixture).hexdigest() != "47a8551956a31ea81c915446088b05618301063f856b49ba1e52924a7ad45661"):
+        raise RuntimeError("review single token inputs against CP4363")
+    text = raw.decode()
+    start = text.index("func tokenPostingsSingleToken(")
+    end = text.index("func isTokenPostingsRune(", start)
+    candidate = """func tokenPostingsSingleToken(text string) (string, bool) {
+	start, end := -1, -1
+	for offset, r := range text {
+		if isTokenPostingsRune(r) {
+			if end >= 0 {
+				return "", false
+			}
+			if start < 0 {
+				start = offset
+			}
+		} else if start >= 0 && end < 0 {
+			end = offset
+		}
+	}
+	if start < 0 {
+		return "", false
+	}
+	if end < 0 {
+		end = len(text)
+	}
+	return strings.ToLower(text[start:end]), true
+}
+
+"""
+    return write_position_overlay(tmp, source, text[:start] + candidate + text[end:])
+
+
 def token_classes_overlay(tmp):
     source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
     raw = source.read_bytes()
@@ -2326,7 +2372,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS122.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
@@ -2453,6 +2499,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts151", choices=("parity", "race", "paired"))
+    group.add_argument("--fts159", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired"))
     group.add_argument("--fts148", choices=("parity", "race", "paired"))
@@ -2582,6 +2629,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd186:
             ok = paired_binaries(RPD186, batch_observation_overlay, args.rpd186 != "paired", args.rpd186 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts159:
+            ok = paired_binaries(FTS159, single_token_overlay, args.fts159 != "paired", args.fts159 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts151:
             ok = paired_binaries(FTS151, token_classes_overlay, args.fts151 != "paired", args.fts151 == "race")

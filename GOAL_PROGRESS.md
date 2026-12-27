@@ -72060,3 +72060,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Require a controlled runtime or materially different method
   before reassessing RPD-186. Keep schedule 001 and the generic
   histogram search trial closed.
+
+## CP4363 — FTS-159 single-token validation — 2026-12-27
+
+- [x] At 11:19 SGT on bb57167f9 the focused hatDataStructure
+  helper passed 18 original checks in 0.36s and 28 with the new
+  fixture in 3.23s. Checked Unicode boundaries, malformed bytes,
+  destination reuse and callback stops. test-fts073-controls failed
+  on missing FTS159 in 5.34s then passed 102 tests in 5.41s at
+  11:20. Verified 45 and 46 reported temporary paths removed.
+- [x] At 11:20 fts159-parity passed eight workloads and six extra
+  checks per arm in 18.05s (14.49s and 3.16s builds). At 11:21
+  fts159-race passed both in 35.88s (22.78s and 7.83s builds).
+  Neither job queued. Verified both scratch paths absent and
+  empty owned audits after each test. See BENCHMARK.md.
+- [ ] Run fts159-paired only after host and publication checks.
+  Two allocation wins on invalid input. Production remains unchanged.
