@@ -73499,3 +73499,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run fts135-paired-002 only after host recovery. Load
   16.92/15.11/13.80 exceeded the limit of 8. Require unchanged
   controls before measuring the candidate under CP4464.
+
+## CP4466 — 2026-12-27 19:17 SGT — ranked queue screen
+
+- [x] On 987fae0d1 the focused FTS113 and CHU48Ranked baseline
+  passed 39 checks (0.40s). TestFTS201QueueOrder exposed both
+  mismatches (3.67s). With the rejection cases recorded and
+  public output checked against the frozen reference, all 40
+  passed (4.11s). Scratch audits empty. See BENCHMARK.md.
+- [x] FTS-201 and FTS-202 fail parity. FTS-203 already exists.
+  No production edits and zero new eligible candidates.
+- [x] All 15 parser checks and 203 FTS mappings passed. Across
+  six inventories, 1,026 IDs map through 1,208 edges to 970
+  mechanisms. 584 represented, 218 excluded, 168 held, zero
+  eligible and zero unmapped. Benchmark documentation passed.

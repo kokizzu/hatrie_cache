@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-200)
+## FTS primary-catalog deduplication (FTS-001 through FTS-203)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -443,6 +443,9 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-198 | CH-U13 stores phrases. | TT-024 indexes positions. | CH-25 resolves term IDs. | No phrase-ID handoff. | No token ordinals. | Upsert resolves sorted distinct tokens before lookupOrderedTermIDsLocked. TestFTS198PhraseOrder rules out length-only reuse. Equal sequences occurred in seven of 363 synthetic documents. | CP4402 found zero hits in 20,000 CH-U13 documents. Hold for real input. FTS-149 skips pair writes later. Keep its original controls closed. |
 | FTS-199 | No reusable term table. | No term reset policy. | CH-25 already releases tables. | No capacity target. | No matching reset. | TokenPostingsIndex.Clear drops term maps and posting slices. A smaller retained table would still keep memory across Clear. Delete has a separate free list. | Exclude retained reset storage. FTS-062 concerns live keys. No measured reset bottleneck. |
 | FTS-200 | CH-U13 consumes normalized tokens. | TT-024 has separate tokenization. | CH-25 already slices input. | No character-array API. | No text span owner. | tokenPostingsOrderedTokens slices the input at rune boundaries before lowercasing. resolveTermIDsLocked probes by string and clones only new stored keys. | Span lookup is represented. Keep normalization and storage ownership. FTS-159 changes second-word rejection and its first schedule is closed. |
+| FTS-201 | CH-U48 final ordering. | TT-024 indexes positions. | CH-25 supplies postings. | No ranked collector. | No BM25 heap. | MatchRankedInto copies and sorts the retained heap. TestFTS201QueueOrder reverses successive minima for descending output. | Reject unconditional drain. A valid K1 changes row order. Output reuse 001 and 002 kept sorting and failed calibration. |
+| FTS-202 | CH-U48 initial admission. | TT-024 indexes positions. | CH-25 supplies postings. | No ranked collector. | No BM25 heap. | Underfilled CH-U48 heaps push every qualifying hit. TestFTS201QueueOrder shows that even negative infinity fails to admit a NaN score. | Reject unconditional sentinel comparison. FTS-113 builds from actual hits and already guards nonfinite order. |
+| FTS-203 | CH-U48 full heap. | TT-024 indexes positions. | CH-25 supplies postings. | No ranked collector. | No BM25 heap. | MatchRankedInto assigns top[0] and calls heap.Fix at index zero only for a better candidate. | Already represented. FTS-121 covers equal scores and FTS-120 changes buffering. Keep WAND controls closed. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 

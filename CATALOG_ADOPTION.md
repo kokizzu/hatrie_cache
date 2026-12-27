@@ -992,3 +992,6 @@ that each mapping covers the source's full scope and remains current.
 | phrase-token-storage | CH-U13 | held | CP4431 | CP4429 staging and CP4430 packed frames grew by 184 and 88 bytes. Indexed writes with reserved tail space saved 40 combined frame bytes. Require stable timing and byte checks. |
 | retained-term-reset | FTS-199 | excluded | CP4401 | Clear already releases all term tables. Avoid new retention. |
 | token-span-probe | FTS-200 | represented | CP4401 | Probe normalized input slices before cloning new resident keys. |
+| ranked-reverse-drain | FTS-201 | excluded | CP4466 | Reversing heap pops changes public order with unordered scores. |
+| ranked-sentinel-fill | FTS-202 | excluded | CP4466 | Comparing every hit to a sentinel loses an unordered hit during initial fill. |
+| ranked-root-repair | FTS-203 | represented | CP4466 | A competitive hit already replaces the root in place with one heap repair. |

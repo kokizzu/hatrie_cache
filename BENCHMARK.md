@@ -54112,3 +54112,21 @@ Use make fts135-paired-002 on clean synchronized master once
 the host gate passes. Each timed process runs the preparation
 before its selected subbenchmark. Keep schedule 001 closed.
 Parity allocations alone establish neither bytes nor speed.
+
+## CP4466 — ranked queue shortcuts rejected before timing, 2026-12-27
+
+TestFTS201QueueOrder inserts rows 1 through 4 with one occurrence
+of x except row 3 with sixteen. MatchRanked searches x with limit
+5 and B=1. Rebuild the underfilled heap in posting order from the
+public scores and compare reversed pops to the frozen public path.
+Separately check each hit against a negative infinity sentinel.
+
+| K1 | Reverse drain | Sentinel admission |
+|---|---|---|
+| Default | Exact order and score bits | 4/4 |
+| MaxFloat64 | 1,3,2,4 instead of 2,4,3,1 | 3/4 |
+
+Row 3 has a NaN score at the valid extreme, as in FTS-113.
+Keep the current sort and unconditional initial insertion.
+No race or timing run for these rejected models. The earlier
+output reuse calibrations kept the sort and remain closed.
