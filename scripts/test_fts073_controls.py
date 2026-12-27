@@ -887,8 +887,20 @@ class Controls(unittest.TestCase):
     def test_position_alignment(self):
         self.check_position_gate(gate.FTS123, gate.alignment_overlay, ("late", "third", "pastEnd"))
 
-    def check_position_gate(self, spec, overlay, targets):
-        self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (8, 8, "200ms"))
+    def test_aligned_numeric_packing(self):
+        spec = gate.RPD204
+        self.assertEqual(spec.cells, ("byte", "word", "dword", "full", "zero", "one", "seven", "sparse41"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/rpd204-001/controls.jsonl"))
+        self.assertIn("BitPackedUint64RejectsCorruptionAndTrailingBytes", spec.required)
+        self.assertIn("RPD204Widths", spec.required)
+        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+              patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
+            self.check_position_gate(spec, gate.aligned_packing_overlay, spec.cells[:4], "500ms")
+            select.assert_called_once_with(12)
+            monitor.assert_called_once_with((20,), unittest.mock.ANY)
+
+    def check_position_gate(self, spec, overlay, targets, duration="200ms"):
+        self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (8, 8, duration))
         self.check_pair(spec, overlay)
         for cell in spec.cells:
             limit = 90 if cell in targets else 105
@@ -1180,7 +1192,8 @@ class Controls(unittest.TestCase):
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS031LONG, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
-                    gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.TR023G, gate.FTS194, gate.FTS195, gate.RPD202, gate.RPD202D, gate.SUB001)
+                    gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.TR023G, gate.FTS194, gate.FTS195,
+                    gate.RPD202, gate.RPD202D, gate.RPD204, gate.SUB001)
 
     def test_build_cache_fallback(self):
         protocols = self.cached_pairs + (gate.BITMAP, gate.TR31)
@@ -1233,6 +1246,8 @@ class Controls(unittest.TestCase):
                 if args[1].startswith("-test.list="):
                     return spec.benchmark
                 self.assertEqual(args[:3], ["taskset", "-c", "4"])
+                if protocol == gate.RPD204:
+                    self.assertEqual(kwargs["env"]["GOGC"], "100")
                 if protocol.benchmark == gate.FTS135.benchmark and protocol.iterations:
                     self.assertEqual(kwargs["env"]["HATRIE_FTS135_002"], "1")
                     self.assertEqual(kwargs["env"]["GOGC"], "100")
@@ -1283,7 +1298,7 @@ class Controls(unittest.TestCase):
                   patch.object(gate.subprocess, "run", side_effect=build),
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
                 needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in (
-                    gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.KEY_PRIMARY, gate.KEY_EXACT,
+                    gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.RPD204, gate.KEY_PRIMARY, gate.KEY_EXACT,
                     gate.RPD150, gate.MERGE_SAVE, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
                     protocol.benchmark in (gate.FTS031.benchmark, gate.FTS031LONG.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,
                                            gate.RPD202.benchmark, gate.RPD202D.benchmark, gate.FTS147.benchmark,
@@ -1332,7 +1347,7 @@ class Controls(unittest.TestCase):
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS153SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
                                                 "BenchmarkTR023GLookup", "BenchmarkFTS194Tokens", "BenchmarkFTS195SQL", "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
                                                 "BenchmarkJRN002Payload", "BenchmarkJRN003Size", "BenchmarkRPD150VariableKeys",
-                                                "BenchmarkRPD150MergeFallback") else 10
+                                                "BenchmarkRPD150MergeFallback", "BenchmarkRPD204Packing") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))
             controls = (2*pairs + 1) * len(spec.cells)
             self.assertTrue(all(arm == spec.baseline for arm, _ in runs[:controls]))

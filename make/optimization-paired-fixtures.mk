@@ -82,6 +82,10 @@ rpd202short-screen rpd202short-race rpd202short-paired:
 rpd202-paired-002 rpd202d-paired-002:
 	python3 -B scripts/fts073_controls.py --$(firstword $(subst -, ,$@)) paired-002
 
+.PHONY: rpd204-parity rpd204-race rpd204-paired
+rpd204-parity rpd204-race rpd204-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 .PHONY: rpd202-parity rpd202-race rpd202-paired
 .PHONY: rpd202d-parity rpd202d-race rpd202d-paired
 .PHONY: rpd202-widths rpd202d-widths

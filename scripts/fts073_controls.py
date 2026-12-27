@@ -229,6 +229,17 @@ FTS123 = Protocol(
     FTS122.required + ("FTS123ExactSQL",), package=FTS122.package, parity_prefix="FTS123Alignment/",
     candidate="align", duration="200ms", pairs=8, test_pattern=FTS122.test_pattern.replace("FTS122", "FTS12[23]"))
 
+RPD204 = Protocol(
+    "BenchmarkRPD204Packing", ("byte", "word", "dword", "full", "zero", "one", "seven", "sparse41"),
+    Path("recovery-artifacts/rpd204-001/controls.jsonl"), "Test",
+    ("RPD204Widths", "BitPackedUint64RoundTripUsesValueWidth", "BitPackedUint64HandlesZeroAndFullWidth",
+     "BitPackedUint64RejectsCorruptionAndTrailingBytes", "DefaultValueSuppressionCompactPreservesBitPackedWidths",
+     "DefaultValueSuppressionCompactRejectsMalformedPayload", "DefaultValueSuppressionCompactSelectsSparseEncoding",
+     "DefaultValueSuppressionCompactKeepsDenseFallback"),
+    package="./hat/hatCodec", parity_prefix="RPD204Packing/", candidate="aligned", duration="500ms", pairs=8,
+    quiet_core=True, core_intervals=12, wait_after_build=True,
+    test_pattern="^Test(RPD204|BitPackedUint64|DefaultValueSuppression)")
+
 RPD197 = Protocol(
     "BenchmarkRPD197Restore", ("small", "partial", "medium", "large", "empty", "zero", "invalid", "validate"),
     Path("recovery-artifacts/rpd197-001/controls.jsonl"), "Test",
@@ -602,6 +613,7 @@ JOURNAL_SAVINGS = {
 }
 
 STRICT_TARGETS = {
+    RPD204.benchmark: ("byte", "word", "dword", "full"),
     "BenchmarkCHU13Scratch": (),
     JRN003.benchmark: (),
     JRN002.benchmark: (),
@@ -2297,6 +2309,31 @@ def required_posting_overlay(tmp):
     return f"-overlay={config}"
 
 
+def aligned_packing_overlay(tmp):
+    source = Path("hat/hatCodec/bitpacked_numeric.go").resolve()
+    inputs = {
+        source: "317e2c8daa6815cfba5205bce4031b300b0a4a130d8f86f37640b5579b5ec57c",
+        source.with_name("default_value_suppression.go"): "ced9d1108aa1dd469e047ebbf0ba09cb30dac844146cd667cea456eb7b214713",
+        source.with_name("default_value_suppression_benchmark_test.go"): "0cbd0c523626f90167e208a67aaaf4ed864b7715ccf245262091cf1078045c57",
+        source.with_name("rpd204_packing_test.go"): "e01915fd3533e727d80715fff17be809c448e74b405321fc12ee28d66092b99d",
+    }
+    for path, expected in inputs.items():
+        if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"review CP4467 packing input {path.name}")
+    text = source.read_text()
+    marker = "\tpayload := encoded[countBytes+1:]\n"
+    if text.count(marker) != 1:
+        raise ValueError("unexpected numeric encoder layout")
+    # Only whole-word stores use byte offsets bounded by the checked output size.
+    fast = """	switch width {
+	case 8, 16, 32, 64:
+		compactUint64EncodeBitPackedValues(payload, values, width)
+		return encoded, nil
+	}
+"""
+    return write_position_overlay(tmp, source, text.replace(marker, marker + fast))
+
+
 def bloom_restore_overlay(tmp):
     source = Path("hat/hatDataStructure/bloom_filter.go").resolve()
     fixture = source.with_name("rpd197_restore_test.go")
@@ -3157,6 +3194,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    RPD204.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
@@ -3211,6 +3249,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                        GOWORK="off", GOFLAGS="")
             if spec.benchmark == FTS135.benchmark and spec.iterations:
                 env.update(HATRIE_FTS135_002="1", GOGC="100")
+            if spec.benchmark == RPD204.benchmark:
+                env["GOGC"] = "100"
             cache = build_cache(spec, env["GOCACHE"])
             compile_env = dict(env, GOCACHE=cache)
             if spec.benchmark in CONFIGURED_CACHE_BENCHMARKS:
@@ -3485,6 +3525,7 @@ if __name__ == "__main__":
     group.add_argument("--fts114", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts147", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd204", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts151", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts159", choices=("parity", "race", "paired", "paired-002"))
@@ -3696,6 +3737,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts122:
             ok = paired_binaries(FTS122, position_overlay, args.fts122 != "paired", args.fts122 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd204:
+            ok = paired_binaries(RPD204, aligned_packing_overlay, args.rpd204 != "paired", args.rpd204 == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd197:
             ok = bloom_run(args.rpd197)

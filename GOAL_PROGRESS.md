@@ -73524,5 +73524,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   204 distinct Redpanda IDs (61 overlaps, 53 conditional, 90 excluded).
   Across all catalogs 1,028 IDs have 1,210 adoption edges to 972
   mechanisms (584 represented, 218 excluded, 170 held, zero eligible).
-- [ ] Qualify RPD-204 via an isolated overlay and paired controls.
-  Keep RPD-203 separate. Load 17.34/14.90/13.96 precluded timing.
+- [x] Validated the isolated RPD-204 overlay in CP4468.
+
+## CP4468 — 2026-12-27 19:25 SGT — RPD-204 correctness
+
+- [x] On e19c1fb7e test-fts073-controls exposed the missing
+  protocol (9.09s), then passed 144 tests (8.62s). The new
+  case checks thresholds, a final resource mismatch, build
+  settling, core selection and alternating pair order.
+- [x] rpd204-parity passed in 1.59s (builds 0.44s and 0.73s).
+  rpd204-race passed in 7.21s (builds 1.23s and 1.28s).
+  Both arms verified eight workloads and eight extra checks.
+  Scratch removal verified. Production code unchanged.
+- [ ] Run rpd204-paired after host recovery. Load exceeded
+  the limit at 24.30/20.84/16.80. See CP4467 for acceptance.

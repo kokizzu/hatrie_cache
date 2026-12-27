@@ -54157,3 +54157,16 @@ counts before comparison. Require at least 10% median time saved
 on each of byte, word, dword and full, at most 5% regression
 on zero, one, seven and sparse41, and no increase in bytes or
 allocations in any pair. No speed or adoption claim from parity.
+
+## CP4468 — RPD-204 encoder parity, 2026-12-27
+
+On e19c1fb7e, make rpd204-parity and make rpd204-race verified
+the public encoder against the independent bit cursor on primary
+and with aligned stores. Both builds passed eight workloads and
+eight required checks, including 780 width and length combinations,
+empty input and malformed payload rejection. Only the overlay
+changed the encoder. RPD-203 remains separate.
+
+Load 24.30/20.84/16.80 exceeded the limit before timing.
+Use make rpd204-paired on synchronized clean master once the
+host passes CP4467. No timing samples or receipts were produced.
