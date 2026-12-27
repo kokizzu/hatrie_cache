@@ -1113,7 +1113,7 @@ class Controls(unittest.TestCase):
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
-    pending_search = (gate.FTS205, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
+    pending_search = (gate.FTS110CONTAINERS, gate.FTS205, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
                       gate.FTS208, gate.FTS002IDS, gate.FTS208REFS)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
@@ -1492,6 +1492,15 @@ class Controls(unittest.TestCase):
                 self.assertEqual(gate.stable([(a, value)]*8, cell, spec), passed, cell)
         self.check_last_resource_mismatch(spec, 272)
 
+    def test_sql_container_count(self):
+        spec = gate.FTS110CONTAINERS
+        self.assertNotEqual(spec.receipt, gate.FTS110.receipt)
+        self.assertEqual(spec.cells, gate.FTS110.cells)
+        self.assertIn("FTS110Containers", spec.required)
+        targets = tuple(c for c in spec.cells if c.startswith(
+            ("overlap", "same", "disjoint", "maximum", "differentHigh", "sparse")))
+        self.check_position_gate(spec, gate.container_count_overlay, targets, count=32)
+
     def test_sql_bitmap_count(self):
         spec = gate.FTS110
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (32, 8, "200ms"))
@@ -1697,7 +1706,7 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
+    cached_pairs = (gate.FTS110, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,

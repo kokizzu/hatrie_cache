@@ -74573,3 +74573,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   See BENCHMARK.md for both runs. Verified scratch absent.
 - [ ] Hold combined timing until both FTS-205 and CP4539 qualify.
   Host load 13.80/14.02/14.59 exceeded eight. No live timing.
+
+## CP4541 — 2026-12-28 01:39 SGT — SQL bitmap container counts
+
+- [x] agent-tools test passed 67 primary checks in 25.97s.
+  make test-fts073-controls failed on the missing variant in 10.42s
+  then passed 187 tests in 11.07s. Both FTS-110 variants now reuse
+  the configured compile cache. Scratch remains private per run.
+- [x] fts110containers-parity passed in 28.59s (4.29/23.76s builds).
+  All 21 focused evaluator cases saved allocations against primary.
+  fts110containers-race passed in 96.84s (45.38/46.01s builds).
+  Both arms passed 32 workloads and five extra checks. Verified
+  scratch absent. Moved CP4540 after CP4539 in BENCHMARK.md and
+  recorded CP4541 separately. No production changes.
+- [ ] Measure fts110containers-001 after FTS-205 and host recovery.
+  Load 13.84/15.24/15.06 exceeded eight. Keep CP4277 separate.

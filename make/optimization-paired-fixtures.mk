@@ -411,6 +411,10 @@ benchmark-fts111-membership-paired:
 inspect-fts110-count:
 	bash scripts/test_primary_fixtures.sh fts110
 
+.PHONY: fts110containers-parity fts110containers-race fts110containers-paired
+fts110containers-parity fts110containers-race fts110containers-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 .PHONY: test-fts110-count race-fts110-count benchmark-fts110-count-paired
 test-fts110-count:
 	python3 -B scripts/fts073_controls.py --fts110 parity

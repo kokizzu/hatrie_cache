@@ -73,6 +73,8 @@ dist/
 /recovery-artifacts/segment-list-001/comparison.jsonl
 /recovery-artifacts/fts104-001/controls.jsonl
 /recovery-artifacts/fts104-001/comparison.jsonl
+/recovery-artifacts/fts110containers-001/controls.jsonl
+/recovery-artifacts/fts110containers-001/comparison.jsonl
 /recovery-artifacts/fts205-001/controls.jsonl
 /recovery-artifacts/fts205-001/comparison.jsonl
 /recovery-artifacts/fts194suffix-001/controls.jsonl

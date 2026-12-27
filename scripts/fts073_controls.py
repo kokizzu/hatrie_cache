@@ -538,6 +538,11 @@ FTS110 = Protocol(
     parity_prefix="FTS110Public/", candidate="fused", duration="200ms", pairs=8,
     test_pattern="^Test(FTS110Public|FTS110Count|FTS110CountErrors|SQLBitmapAggregateAndSetFunctions|SQLBitmapFunctionsRejectInvalidValues)$")
 
+FTS110CONTAINERS = replace(
+    FTS110, candidate="containers", receipt=Path("recovery-artifacts/fts110containers-001/controls.jsonl"),
+    required=(*FTS110.required, "FTS110Containers"), quiet_core=True, core_intervals=12, wait_after_build=True,
+    test_pattern=FTS110.test_pattern.replace("FTS110Public|", "FTS110Containers|FTS110Public|"))
+
 FTS109_TARGETS = ("overlap", "disjoint", "maxRow", "sameRows")
 FTS109 = Protocol(
     "BenchmarkFTS109Public", FTS109_TARGETS + ("afterDelete", "sparse", "differentHigh", "crossing",
@@ -916,6 +921,8 @@ def stable(pairs, cell=None, spec=BITMAP):
             return False
         if spec.benchmark in STRICT_TARGETS:
             targets = STRICT_TARGETS[spec.benchmark]
+            if (spec.benchmark, spec.candidate) == (FTS110CONTAINERS.benchmark, FTS110CONTAINERS.candidate):
+                targets = (*targets, *FTS110_CASES[12:15], *FTS110_CASES[18:21])
             if spec.benchmark == RPD206.benchmark and spec.candidate == RPD206.candidate:
                 targets = ("zero",)
             elif spec.benchmark == FTS167WIDTH.benchmark and spec.candidate == FTS167WIDTH.candidate:
@@ -3908,7 +3915,11 @@ def bitmap_membership_overlay(tmp):
     return f"-overlay={config}"
 
 
-def bitmap_count_overlay(tmp):
+def container_count_overlay(tmp):
+    return bitmap_count_overlay(tmp, containers=True)
+
+
+def bitmap_count_overlay(tmp, *, containers=False):
     root = Path("hat/hatSql").resolve()
     source = root / "bitmap_aggregates.go"
     helper = root / "testdata/fts110_count.go"
@@ -3918,6 +3929,22 @@ def bitmap_count_overlay(tmp):
             or hashlib.sha256(raw).hexdigest() != "79aedf9750a68790bdec4df0d4e884ac3494f5a9e6155ac60d5a09703f8929e1"
             or hashlib.sha256(helper.read_bytes()).hexdigest() != "2e552d8307337797b46ea066fb3a1c0350efa1ed8c534dbced52f9ec7384aaca"):
         raise RuntimeError("review count inputs against CP4276 before timing")
+    if containers:
+        extra = root / "testdata/fts110_containers.go"
+        fixture = root / "fts110_containers_test.go"
+        if ((root / extra.name).exists()
+                or hashlib.sha256(extra.read_bytes()).hexdigest() != "d2361a0703f0bc72aba00e173b7333a803a4709f83169d0d3643fd732720859d"
+                or hashlib.sha256(fixture.read_bytes()).hexdigest() != "92c07efe0652ab1ebd96be2bb853762a16d7df857c9f3a26276d171a42e7f660"):
+            raise RuntimeError("review SQL container inputs against CP4541")
+        # Reuse the checked operand evaluation and cardinality formulas.
+        original = helper.read_text()
+        prefix = original[original.index("func fts110Count"):original.index("\tif left.bitmap.ContainerCount()")]
+        formulas = original[original.index("\t\t\tsum :="):original.index("\n\t\t}\n\t}\n\treturn int64(sqlCombine")]
+        fallback = original[original.index("\treturn int64(sqlCombine"):]
+        helper = Path(tmp) / target.name
+        helper.write_text(extra.read_text() + "\n" + prefix + """	if left.bitmap.ContainerCount() <= 1 || right.bitmap.ContainerCount() <= 1 {
+		common := fts110Common(left, right)
+""" + formulas + "\n\t}\n" + fallback)
     anchor = "\t\tbitmap, null, err := evalSQLBitmapArgument(expr.args[0], group, row)"
     guard = ('\t\tif child := expr.args[0]; child.kind == "func" && len(child.args) == 2 {\n'
              '\t\t\tswitch child.name {\n'
@@ -4321,6 +4348,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    FTS110.benchmark,
     RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
     RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD205.benchmark, FTS204.benchmark,
@@ -4447,6 +4475,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
+                if spec == FTS110CONTAINERS and parity_only and not race:
+                    for line in checks.splitlines():
+                        if "containers " in line and "allocs=" in line:
+                            print(arm, line.strip())
                 if spec.benchmark == RPD207BOOL.benchmark and not race:
                     verify_bool_allocations(checks)
                 if spec == FTS167WIDTH and parity_only and not race:
@@ -4765,6 +4797,7 @@ if __name__ == "__main__":
     group.add_argument("--fts112", choices=("parity", "race", "paired"))
     group.add_argument("--fts111", choices=("parity", "race", "paired"))
     group.add_argument("--fts110", choices=("parity", "race", "paired"))
+    group.add_argument("--fts110containers", choices=("parity", "race", "paired"))
     group.add_argument("--fts109", choices=("parity", "race", "paired"))
     group.add_argument("--fts104", choices=("parity", "race", "paired"))
     group.add_argument("--segments", choices=("parity", "race", "paired"))
@@ -5104,6 +5137,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts111:
             ok = paired_binaries(FTS111, bitmap_membership_overlay, args.fts111 != "paired", args.fts111 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts110containers:
+            mode = args.fts110containers
+            ok = paired_binaries(FTS110CONTAINERS, container_count_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts110:
             ok = paired_binaries(FTS110, bitmap_count_overlay, args.fts110 != "paired", args.fts110 == "race")

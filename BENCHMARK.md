@@ -13376,48 +13376,6 @@ identical 4,224 B and 129 allocations for 128 values. There is no retained
 state, wire byte, persistent-format, hash, false-positive, or configuration
 change.
 
-## CP4540 — 2026-12-28 SGT — ranked insertion and suffix sorting
-
-On bcfe6a319, Go 1.26.11 linux/amd64, apply only CP4480 typed initial
-insertion and CP4539 typed destination sorting. Keep heap.Fix, the
-custom K1 output path and ordinary append growth. Exclude the CP4522
-escaping sort and the CP4523, CP4527 and CP4538 reservations.
-
-`make inspect-fts205suffix-frames` measured 736 B in MatchRankedInto
-and 248 B in its scoring callback for both builds. The callback no
-longer called heap.Push or runtime.convTnoptr. Reusable and caller-local
-buffers both fell from 30 to 16 allocations on rare and tied at two on
-missing. Both builds passed all eight workloads and nine additional
-checks including ordering, destination ownership and concurrent queries.
-
-`make fts205suffix-memory` uses one P, AllocsPerRun(5) and independent
-eight-call profiles with memprofilerate=1. All 32 profiles across two
-runs retained zero query bytes after GC. The first primary miss measured
-1072 B across eight calls versus 1056 B in CP4484 and CP4539. Repeating
-the comparison gave 1056 B in both arms. All other totals reproduced.
-Miss returns before either change. Count it as a tie.
-
-Bytes per query from the repeat. Insertion and suffix columns reuse CP4484
-and CP4539. For all eight cases the measured combined bytes and allocation
-counts equal the sum of the individual results minus the primary value.
-Each block represents five percentage points saved, rounded to nearest
-with a minimum of one per saving.
-
-| Query | Allocations/call | Primary | Insertion | Suffix | Combined | Saved B | Reduction |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| large | 4140 → 40 | 500544 | 435008 | 434920 | 369384 | 131160 | █████ |
-| all | 8241 → 43 | 959376 | 828272 | 820024 | 688920 | 270456 | ██████ |
-| exact | 89 → 20 | 8072 | 7032 | 6832 | 5792 | 2280 | ██████ |
-| replace | 136 → 32 | 53888 | 52288 | 52008 | 50408 | 3480 | █ |
-| one | 28 → 25 | 44624 | 44608 | 44584 | 44568 | 56 | █ |
-| repeated | 44 → 30 | 45656 | 45496 | 45408 | 45248 | 408 | █ |
-| custom | 136 → 36 | 53888 | 52288 | 53888 | 52288 | 1600 | █ |
-| miss | 2 → 2 | 132 | 132 | 132 | 132 | 0 | 0 |
-
-Hold for independent FTS-205 and CP4539 timing. Require fresh unchanged
-controls and comparisons with each qualifying component before adopting
-a combination. No CPU or peak memory claim. No production edit.
-
 A broader split-first candidate encoded one key locally and allocated a second
 slice for the remaining values. It made safe/structured scalar calls
 1.39x/1.31x faster and two-value batches 1.23x faster, but the 128-value median
@@ -56298,3 +56256,88 @@ Require stable unchanged controls first, at least 10% savings on large
 and all in median time and median paired ratio, at most 5% regression
 elsewhere and no byte or allocation growth. No CPU result or production
 change.
+
+
+## CP4540 — 2026-12-28 SGT — ranked insertion and suffix sorting
+
+On bcfe6a319, Go 1.26.11 linux/amd64, apply only CP4480 typed initial
+insertion and CP4539 typed destination sorting. Keep heap.Fix, the
+custom K1 output path and ordinary append growth. Exclude the CP4522
+escaping sort and the CP4523, CP4527 and CP4538 reservations.
+
+`make inspect-fts205suffix-frames` measured 736 B in MatchRankedInto
+and 248 B in its scoring callback for both builds. The callback no
+longer called heap.Push or runtime.convTnoptr. Reusable and caller-local
+buffers both fell from 30 to 16 allocations on rare and tied at two on
+missing. Both builds passed all eight workloads and nine additional
+checks including ordering, destination ownership and concurrent queries.
+
+`make fts205suffix-memory` uses one P, AllocsPerRun(5) and independent
+eight-call profiles with memprofilerate=1. All 32 profiles across two
+runs retained zero query bytes after GC. The first primary miss measured
+1072 B across eight calls versus 1056 B in CP4484 and CP4539. Repeating
+the comparison gave 1056 B in both arms. All other totals reproduced.
+Miss returns before either change. Count it as a tie.
+
+Bytes per query from the repeat. Insertion and suffix columns reuse CP4484
+and CP4539. For all eight cases the measured combined bytes and allocation
+counts equal the sum of the individual results minus the primary value.
+Each block represents five percentage points saved, rounded to nearest
+with a minimum of one per saving.
+
+| Query | Allocations/call | Primary | Insertion | Suffix | Combined | Saved B | Reduction |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| large | 4140 → 40 | 500544 | 435008 | 434920 | 369384 | 131160 | █████ |
+| all | 8241 → 43 | 959376 | 828272 | 820024 | 688920 | 270456 | ██████ |
+| exact | 89 → 20 | 8072 | 7032 | 6832 | 5792 | 2280 | ██████ |
+| replace | 136 → 32 | 53888 | 52288 | 52008 | 50408 | 3480 | █ |
+| one | 28 → 25 | 44624 | 44608 | 44584 | 44568 | 56 | █ |
+| repeated | 44 → 30 | 45656 | 45496 | 45408 | 45248 | 408 | █ |
+| custom | 136 → 36 | 53888 | 52288 | 53888 | 52288 | 1600 | █ |
+| miss | 2 → 2 | 132 | 132 | 132 | 132 | 0 | 0 |
+
+Hold for independent FTS-205 and CP4539 timing. Require fresh unchanged
+controls and comparisons with each qualifying component before adopting
+a combination. No CPU or peak memory claim. No production edit.
+## CP4541 — 2026-12-28 SGT — FTS-110 SQL container counts
+
+On 4c5f5757b the CP4276 trial only avoided materializing a set for
+two dense containers with the same high key. Extend its count-only
+dispatch when at least one operand has at most one container. Compare
+high keys, then merge two sorted arrays, probe the array against dense
+words, or count common dense bits. There can be at most one shared key.
+Keep both views inside VisitContainers. When both operands have multiple
+containers use the original materialized operation. Keep CP4276 operand
+evaluation, null and error order and cardinality formulas. No change to
+callers requesting the actual set or to CH-38 and TR-26 schedules.
+
+`make fts110containers-parity` measured allocations per evalSQLExpr
+call via AllocsPerRun(5) on prebuilt operands. Each entry is primary
+to trial. The final column sums savings for one call of each operation.
+Each block represents two allocations saved, rounded up.
+
+| Fixture | AND | OR | XOR | Total saved |
+| --- | ---: | ---: | ---: | --- |
+| mixed | 6 → 0 | 20 → 1 | 20 → 1 | 44 ██████████████████████ |
+| retained | 6 → 0 | 20 → 1 | 18 → 1 | 42 █████████████████████ |
+| different | 3 → 0 | 9 → 0 | 9 → 0 | 21 ███████████ |
+| crossing | 5 → 0 | 9 → 0 | 9 → 0 | 23 ████████████ |
+| self | 7 → 0 | 7 → 0 | 3 → 0 | 17 █████████ |
+| empty | 2 → 0 | 19 → 1 | 19 → 1 | 38 ███████████████████ |
+| multi | 9 → 8 | 9 → 8 | 3 → 2 | 3 ██ |
+
+Mixed uses ten sparse members and 8192 dense members. Retained removes
+half the dense values without demotion. Different uses disjoint high
+keys. Crossing pairs a multi-container input with a single high key.
+Self reuses the same sparse operand. Empty pairs zero and 8192 values.
+Multi still builds a set but avoids boxing the intermediate bitmap.
+The 21 reductions compare against primary, not against CP4276.
+
+After FTS-205 and host recovery use `make fts110containers-paired`
+with independent fts110containers-001 receipts. Require CP4493 physical
+core checks and all 32 unchanged controls before comparison. Use eight
+alternating 200 ms pairs per case per phase under CP4276 stability and
+resource limits. Require at least 10% savings in median time and median
+paired ratio on all twelve original dense targets plus the six sparse
+and differentHigh cases. Limit other regressions to 5%. No timing,
+byte savings or production change claimed.
